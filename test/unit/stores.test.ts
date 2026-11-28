@@ -1,7 +1,7 @@
 /* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a second page hears of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refused, Storage, type Item, type OntologyDocument, type ProjectStorage, type SchemaDocument } from '../../src/storage';
+import { Refused, Storage, type Item, type OntologyDocument, type PageDocument, type ProjectStorage, type SchemaDocument } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
@@ -220,4 +220,38 @@ test('a storage that holds nothing yet still gives a project to work in', async 
   assert.equal(project.content.doc(doc.item), null, 'nothing was written of it yet');
   await project.content.write(doc.item, { html: '<p>First words</p>' });
   assert.deepEqual(project.content.doc(doc.item), { html: '<p>First words</p>' });
+});
+
+test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
+  const { storage, project } = await page(), component = named(project, 'Live outage map');
+  assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
+  assert.ok(named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'), 'a TypeScript component cannot be added where this one is, or takes no TypeScript files');
+  /* what it is made of: items for its source files, with the files beside them that a package has */
+  const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)], parts = below(component), sources = parts.filter(x => x.kind === 'typescript');
+  assert.ok(sources.some(x => x.file!.endsWith('.ts')) && sources.some(x => x.file!.endsWith('.tsx')) && sources.some(x => x.file!.endsWith('.test.tsx')), 'the component has no .ts, .tsx or test file');
+  assert.ok(['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) && parts.some(x => x.files?.some(f => f.endsWith('.css'))), 'the component has no package, TypeScript settings, readme or style sheet');
+  for (const x of sources) project.content.text(x);
+  const files = parts.flatMap(x => [...x.files ?? [], ...x.ignoredFiles ?? []].map((f): [Item, string] => [x, f]));
+  for (const [x, f] of files) project.content.file(x, f);
+  await soon();
+  for (const x of sources) assert.ok(project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!), `${x.file} has no TypeScript in it`);
+  for (const [x, f] of files) assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
+  /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
+  const shows = named(project, 'Outage map'), home = named(project, 'Home');
+  project.content.doc(shows); project.content.doc(home);
+  await soon();
+  const doc = project.content.doc<PageDocument>(shows)!, own = doc.sections.filter(s => s.component);
+  assert.deepEqual(own.map(s => [s.name, s.component, s.type]), [['Live outage map', component.id, 'map']]);
+  assert.ok(doc.components.includes('Live outage map') && doc.components.includes('Header'));
+  assert.ok(project.content.doc<PageDocument>(home)!.sections.every(s => !s.component), 'a page that does not show the component says it does');
+});
+
+test('a section that is a component of the project is called what that component is called', async () => {
+  const { project } = await page(), component = named(project, 'Live outage map'), shows = named(project, 'Outage map');
+  await project.solution.rename(component, 'Grid map');
+  project.content.doc(shows);
+  await soon();
+  const doc = project.content.doc<PageDocument>(shows)!;
+  assert.equal(doc.sections.find(s => s.component === component.id)!.name, 'Grid map');
+  assert.ok(doc.components.includes('Grid map') && !doc.components.includes('Live outage map'));
 });

@@ -28,7 +28,8 @@ test('every item a file names is one item of the hierarchy', () => {
     ['workspace.yaml suggestedLink', workspace.suggestedLink.under],
     ...[...Object.values(forms.kinds), forms.otherwise].flatMap(sections => sections!.flatMap(s => s.fields.filter(f => f[1] === 'ref').flatMap(f => every(f[2]).map((name): [string, string] => ['forms.yaml', name as string])))),
     ...Object.values(schemas.usedBy).flat().map((name): [string, string] => ['schemas.yaml usedBy', name]),
-    ['pages.yaml library', pages.library.item],
+    ['pages.yaml library', pages.library.item], ['pages.yaml library own', pages.library.own.item],
+    ...Object.values(pages.sections).flatMap(s => s.component ? [['pages.yaml sections', s.component] as [string, string]] : []),
   ];
   assert.ok(uses.length > 100, 'the files name fewer items than they did');
   for (const [where, name] of uses) assert.equal(named.get(name), 1, `${where}: "${name}" is the name of ${named.get(name) ?? 'no'} items`);
@@ -44,7 +45,7 @@ test('what the files say an item holds is said of an item that is there, of a ki
     ['forms.yaml', [...Object.values(forms.kinds), forms.otherwise].flatMap(sections => sections!.flatMap(s => s.fields.flatMap(f => typeof f[2] === 'object' && !Array.isArray(f[2]) ? Object.keys(f[2].items) : [])))],
   ];
   for (const [file, names] of held) for (const name of names) assert.ok(named.has(name), `${file}: no item is called "${name}"`);
-  const kinds = [...Object.keys(flows.kinds), ...Object.keys(checks.kinds), ...Object.keys(code.kinds), ...Object.keys(forms.kinds), pages.library.kind, ...workspace.linkedRepository.items.map(i => i.kind)];
+  const kinds = [...Object.keys(flows.kinds), ...Object.keys(checks.kinds), ...Object.keys(code.kinds), ...Object.keys(forms.kinds), pages.library.kind, pages.library.own.kind, ...workspace.linkedRepository.items.map(i => i.kind)];
   for (const kind of kinds) assert.ok(world.kinds.has(kind), `no kind is called "${kind}"`);
   for (const [name, model] of Object.entries(ontology.models)) {
     const entities = new Set(model.entities.map(e => e.name));

@@ -129,6 +129,13 @@ export async function walk(page, base, { backend } = {}) {
   await step('applications: a folder git ignores', async () => { await open('bin'); await expand('bin'); await expand('Debug'); await expand('net10.0'); await open('atlas.dll'); });
   await step('applications: python', () => reach('reading-collector', 'reading_collector', 'settings.py'));
   await step('applications: back to logical', () => context('Applications', 'View As', 'Logical Structure'));
+  /* a component of the project: the files of its package, and the page that shows it */
+  const shown = () => page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
+  await step('components: a TypeScript component', () => reach('Components', 'Live outage map'));
+  await step('components: a source file', () => reach('Live outage map', 'src', 'OutageMap.tsx'));
+  await step('components: its package', () => open('package.json'));
+  await step('components: the page that shows it', async () => { await reach('Portal', 'Pages', 'Outage map'); await shown().click(); });
+  await step('components: from the page', async () => { await shown().dblclick(); await page.locator('#doc .card').first().waitFor(); });
 
   /* the canvas */
   /* a canvas says something of its layout only while it is a person's own, where the way back to the shared one is */

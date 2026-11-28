@@ -11,7 +11,7 @@ const kind = (name: string, label: string, icon: string, colour: string, stored?
 export const KINDS: KindInit[] = [
   kind('solution', 'Solution', 'cube', 'blue'),
   /* an area that is added takes whatever a solution is made of; the areas of a seed say themselves what they take */
-  kind('area', 'Area', 'folder', 'muted', undefined, '', ['group', 'source', 'pipeline', 'schema', 'ontology', 'vocabulary', 'model', 'prompt', 'agent', 'evalset', 'dashboard', 'code', 'notebook', 'page', 'theme', 'component', 'csapp', 'pyproject', 'release', 'environment', 'testsuite', 'procedure', 'doc']),
+  kind('area', 'Area', 'folder', 'muted', undefined, '', ['group', 'source', 'pipeline', 'schema', 'ontology', 'vocabulary', 'model', 'prompt', 'agent', 'evalset', 'dashboard', 'code', 'notebook', 'page', 'theme', 'component', 'tscomponent', 'csapp', 'pyproject', 'release', 'environment', 'testsuite', 'procedure', 'doc']),
   kind('group', 'Group', 'folder', 'muted'),
   kind('source', 'Data source', 'plug', 'teal', '.source.yaml', 'form'),
   kind('pipeline', 'Data pipeline', 'flow', 'green', ['pipeline.did', 'mapping.yaml', 'transform.sql'], 'flow'),
@@ -28,6 +28,8 @@ export const KINDS: KindInit[] = [
   kind('page', 'Web page', 'window', 'teal', ['page.ded', 'page.html', 'page.css'], 'page'),
   kind('theme', 'Theme', 'palette', 'teal', '.theme.json', 'form'),
   kind('component', 'Component', 'puzzle', 'purple', ['component.ded', 'component.tsx', 'component.css'], 'form'),
+  kind('tscomponent', 'TypeScript component', 'puzzle', 'blue', undefined, '', ['typescript', 'group']),
+  kind('typescript', 'TypeScript file', 'filecode', 'blue', '.ts', 'code'),
   kind('csapp', 'C# console application', 'terminal', 'purple', undefined, '', ['csharp', 'group']),
   kind('csharp', 'C# file', 'filecode', 'purple', '.cs', 'code'),
   kind('pyproject', 'Python project', 'package', 'blue', undefined, '', ['python', 'group']),
@@ -40,8 +42,8 @@ export const KINDS: KindInit[] = [
   kind('code', 'Query', 'code', 'yellow', '.sql', 'code'),
   kind('file', 'File', 'file', 'muted'),
   /* What the recipes of the New Project wizard bring beside the kinds above. No kind above takes one of these: a level takes them where a recipe says so. */
-  kind('webapp', 'Web application', 'window', 'teal', undefined, '', ['group', 'page', 'component', 'theme']),
-  kind('mobileapp', 'Mobile app', 'phone', 'teal', undefined, '', ['group', 'page', 'component', 'theme']),
+  kind('webapp', 'Web application', 'window', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
+  kind('mobileapp', 'Mobile app', 'phone', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
   kind('service', 'Service', 'server', 'blue', undefined, '', ['group', 'srcproject', 'schema']),
   kind('srcproject', 'Source project', 'package', 'blue', undefined, '', ['srcfile', 'group']),
   kind('srcfile', 'Source file', 'filecode', 'blue', '', 'code'),

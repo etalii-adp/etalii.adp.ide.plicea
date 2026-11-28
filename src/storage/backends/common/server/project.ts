@@ -54,7 +54,7 @@ export const filesOf = (world: World, state: ProjectState, x: Item): string[] =>
   return x.container ? ['.adp'] : [disk(world, x)];
 };
 /* a kind's label as it reads inside a sentence: without its capital, unless it starts with a name */
-export const inSentence = (k: Kind): string => /^(AI|C#|Python) /.test(k.label) ? k.label : k.label[0].toLowerCase() + k.label.slice(1);
+export const inSentence = (k: Kind): string => /^(AI|C#|Python|TypeScript) /.test(k.label) ? k.label : k.label[0].toLowerCase() + k.label.slice(1);
 
 /* the settings of a level, made when it gets its first one */
 export const levelOf = (state: ProjectState, id: string, make = false): Level | undefined => {

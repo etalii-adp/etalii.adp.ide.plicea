@@ -10,7 +10,7 @@ problems:
   - severity: warning
     message: Pinned to branch release/2.x. A tag gives repeatable releases
     item: Identity and access
-  - { severity: warning, message: Component "Map" has no data binding, item: Outage map }
+  - { severity: warning, message: Component "Live outage map" has no data binding, item: Outage map }
   - { severity: warning, message: 2 rules have no owner, item: Data quality rules }
   - severity: info
     message: Evaluation set is 43 days older than the model

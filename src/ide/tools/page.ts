@@ -2,7 +2,8 @@
 import { h } from 'preact';
 import { $$, $maybe, draw, esc } from '../../common/dom';
 import { K, WORD } from '../kinds';
-import { inspect } from '../open';
+import { byId } from '../model';
+import { inspect, openDoc } from '../open';
 import { project } from '../storage';
 import { offerFor, offers } from '../toolbox';
 import type { Item, PageDocument, Point } from '../types';
@@ -19,8 +20,11 @@ let width: number | null = null, picked = -1;
 function paint(d: HTMLElement, x: Item): void {
   const doc = project.content.doc<PageDocument>(x);
   if (doc === undefined) { waiting(d, x); return; }
-  draw(d, h(Page, { key: x.id, item: x, sections: doc?.sections ?? [EMPTY], width, picked, setWidth: w => { width = w; paint(d, x); }, pick: at => pick(d, x, at) }));
+  draw(d, h(Page, { key: x.id, item: x, sections: doc?.sections ?? [EMPTY], width, picked, setWidth: w => { width = w; paint(d, x); }, pick: at => pick(d, x, at), open: at => { const own = ownOf(doc?.sections[at]); if (own) openDoc(own, own.children ? 'canvas' : 'editor'); } }));
 }
+
+/* the item of the project a section is, where its component is one of the project's own */
+const ownOf = (s: Section | undefined): Item | undefined => s?.component ? byId(s.component) : undefined;
 
 /* marks a section and shows it in the Properties, as a click on it does */
 function pick(d: HTMLElement, x: Item, at: number): void {
@@ -28,7 +32,8 @@ function pick(d: HTMLElement, x: Item, at: number): void {
   if (!s) return;
   picked = at;
   paint(d, x);
-  inspect({ icon: 'puzzle', title: s.name, sub: 'Section on ' + x.name, g: [['Component', [['Name', s.name], ['From', doc?.from ?? ''], ['Position', (at + 1) + ' of ' + bs.length]]], ['Data', [['Binding', s.binding, s.unbound ? 1 : 0], ['Refresh', s.refresh]]], ['Layout', [['Width', 'Full'], ['Spacing', 'Comfortable'], ['Visible on', 'Desktop, tablet, phone']]]] });
+  const own = ownOf(s);
+  inspect({ icon: 'puzzle', title: s.name, sub: 'Section on ' + x.name, g: [['Component', [['Name', s.name], ['From', own ? (own.parent ? own.parent.name + ', in this project' : 'This project') : doc?.from ?? ''], ['Position', (at + 1) + ' of ' + bs.length]]], ['Data', [['Binding', s.binding, s.unbound ? 1 : 0], ['Refresh', s.refresh]]], ['Layout', [['Width', 'Full'], ['Spacing', 'Comfortable'], ['Visible on', 'Desktop, tablet, phone']]]] });
 }
 
 /* Adds a section that shows a component, and selects it. Dropped at a point of the page, it goes before the section whose lower half, or anything under it, the point is over; without a point it goes last, before the footer when the page ends with one. */

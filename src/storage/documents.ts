@@ -41,6 +41,8 @@ export interface PageSection {
   type: SectionType;
   /* what the section is called */
   name: string;
+  /* the item of the project the section is, by its id, where the component is one of the project's own */
+  component?: string;
   html: string;
   /* what its data comes from, and how often; unbound marks a section that needs a binding and has none */
   binding: string;
