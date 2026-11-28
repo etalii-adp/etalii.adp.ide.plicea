@@ -250,6 +250,10 @@ root:
         - name: Live outage map
           kind: tscomponent
           file: outage-map
+          link:
+            repository: git@git.example.com:portal/outage-map.git
+            ref: v0.3.0
+            refs: [ v0.3.0, v0.2.1, main, next ]
           accepts: [ typescript, group ]
           view: files
           files: [ package.json, tsconfig.json, vite.config.ts, README.md ]

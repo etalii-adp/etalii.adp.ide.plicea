@@ -225,6 +225,9 @@ test('a storage that holds nothing yet still gives a project to work in', async 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
   const { storage, project } = await page(), component = named(project, 'Live outage map');
   assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
+  /* it is a repository of its own, linked in at a version, and one of the assets */
+  assert.ok(component.link!.repo.endsWith('/outage-map.git') && component.link!.ref === 'v0.3.0' && component.link!.refs.includes('main') && component.link!.refs.includes('v0.3.0'));
+  assert.ok(storage.projects.list.some(p => p.asset && p.name === 'Outage map'), 'the component is not among the assets');
   assert.ok(named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'), 'a TypeScript component cannot be added where this one is, or takes no TypeScript files');
   /* what it is made of: items for its source files, with the files beside them that a package has */
   const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)], parts = below(component), sources = parts.filter(x => x.kind === 'typescript');
