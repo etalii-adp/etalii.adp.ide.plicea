@@ -1113,7 +1113,60 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
 /* what the field with the focus is, what it holds and where the caret is in it */
 const typingIn = page => page.evaluate(() => { const a = document.activeElement; return `${a.id || a.localName} "${a.value}" at ${a.selectionStart}`; });
 
-await test('typing: a field somebody is typing in keeps what was typed and the place in it while another tab changes the project', async (context, errors) => {
+await test('components: a component of the project shows the TypeScript files it is made of, each opens as its text, and the page that shows it leads to it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html'); await ready(page);
+  const rows = () => page.locator('#tree .row .nm').allInnerTexts();
+  /* the component is among the components, and what is under it are the folders and files of a TypeScript package */
+  await row(page, 'Live outage map').waitFor();
+  await expand(page, 'Live outage map');
+  const under = await rows(), at = under.indexOf('Live outage map');
+  assert(under.slice(at + 1, at + 9).join(' ') === 'src tests stories package.json tsconfig.json vite.config.ts README.md .adp', `under the component are: ${under.slice(at + 1, at + 9).join(' ')}`);
+  await expand(page, 'src'); await expand(page, 'tests'); await expand(page, 'stories');
+  const files = await rows();
+  for (const file of ['index.ts', 'OutageMap.tsx', 'useOutages.ts', 'types.ts', 'OutageMap.css', 'OutageMap.test.tsx', 'setup.ts', 'OutageMap.stories.tsx']) assert(files.includes(file), `the component has no ${file}`);
+  /* a source file opens as its text, in its language */
+  const bar = () => page.locator('#doc .tb').innerText(), text = () => page.locator('#doc .code').innerText();
+  await row(page, 'OutageMap.tsx').click();
+  await page.locator('#doc .code').waitFor();
+  assert(/TypeScript file\s+TypeScript JSX/.test(await bar()) && (await text()).includes('export function OutageMap(') && await page.locator('#doc .code .kw', { hasText: 'export' }).count() > 0, `a .tsx file opens as: ${await bar()}`);
+  await row(page, 'useOutages.ts').click();
+  await page.waitForFunction(() => document.querySelector('#doc .code')?.textContent.includes('export function useOutages('));
+  assert(/TypeScript file\s+TypeScript$/.test((await bar()).trim()), `a .ts file opens as: ${await bar()}`);
+  /* the files beside the items have their own text */
+  for (const [file, language, has] of [['package.json', 'JSON', '"react"'], ['OutageMap.css', 'CSS', '.outage-marker'], ['README.md', 'Markdown', 'refreshSeconds'], ['tsconfig.json', 'JSON', '"jsx"']]) {
+    await row(page, file).click();
+    await page.waitForFunction(has => document.querySelector('#doc .code')?.textContent.includes(has), has);
+    assert((await bar()).includes(language), `${file} opens as: ${await bar()}`);
+  }
+  /* as a canvas, the component shows its folders */
+  await row(page, 'Live outage map').dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert(await showing(page) === 'Live outage map as canvas' && await page.locator('#doc .card .ch b').allInnerTexts().then(n => n.join(' ')) === 'Source Tests Stories', `the component opens as ${await showing(page)}`);
+  /* the page that shows the map: the section is the component, says where it is from, and a double click opens it */
+  await expand(page, 'Portal'); await expand(page, 'Pages');
+  await row(page, 'Outage map').click();
+  const section = page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
+  await section.click();
+  await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Live outage map' }).waitFor();
+  assert((await page.locator('[data-panel="properties"]').innerText()).includes('Components, in this project'), 'the Properties of the section do not say that its component is the project\'s own');
+  const other = page.locator('#doc .bk:has(.bl:text-is("Table"))');
+  await other.click();
+  await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Table' }).waitFor();
+  assert((await page.locator('[data-panel="properties"]').innerText()).includes('Design system @ '), 'the Properties of a section of the design system do not say where it is from');
+  await other.dblclick();
+  assert(await showing(page) === 'Outage map as editor', 'a double click on a section that is no component of the project left the page');
+  await section.dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert(await showing(page) === 'Live outage map as canvas' && await selectedRow(page) === 'Live outage map', `a double click on the section opens ${await showing(page)}`);
+  /* and a page can use it: the Toolbox of a page offers it after the components of the design system */
+  await row(page, 'Home').click();
+  await toolbox(page);
+  await page.waitForFunction(() => document.querySelectorAll('#toolbox .tx-e').length > 0);
+  assert((await offered(page)).endsWith('Footer Live outage map'), `the Toolbox of a page offers: ${await offered(page)}`);
+});
+
+await test('typing: a field somebody is typing in keeps what was typed and the place in it while another tab changes the project', async (context, errors)=> {
   const one = await newPage(context, errors), two = await newPage(context, errors);
   for (const page of [one, two]) { await page.goto(site.url + 'ide/index.html?backend=browser'); await ready(page); await expand(page, 'Ingestion'); await expand(page, 'Pipelines'); await expand(page, 'Ontology'); await expand(page, 'Asset model'); }
   /* the other tab gives an item another name, and this one shows it */

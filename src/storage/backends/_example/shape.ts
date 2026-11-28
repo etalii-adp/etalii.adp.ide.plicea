@@ -3,7 +3,7 @@ import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionTyp
 
 export type KindName =
   | 'solution' | 'area' | 'group' | 'source' | 'pipeline' | 'schema' | 'entity' | 'ontology' | 'vocabulary' | 'model' | 'prompt' | 'agent' | 'evalset'
-  | 'dashboard' | 'notebook' | 'page' | 'theme' | 'component' | 'csapp' | 'csharp' | 'pyproject' | 'python' | 'release' | 'environment' | 'testsuite' | 'procedure' | 'doc' | 'code' | 'file';
+  | 'dashboard' | 'notebook' | 'page' | 'theme' | 'component' | 'tscomponent' | 'typescript' | 'csapp' | 'csharp' | 'pyproject' | 'python' | 'release' | 'environment' | 'testsuite' | 'procedure' | 'doc' | 'code' | 'file';
 /* modified, or added and not committed */
 export type Change = 'modified' | 'added';
 export type Severity = 'error' | 'warning' | 'info';
@@ -88,13 +88,14 @@ export interface OntologyData { models: Record<string, ModelData> }
 export interface SchemasData { items: Record<string, SchemaField[]>; otherwise: SchemaField[]; usedBy: Record<string, string[]>; settings: { format: Choice<string>; version: string; compat: string } }
 
 /* pages.yaml */
-export interface SectionData { name: string; binding: string; refresh: string; html: string; parts?: Record<string, Choice<string>> }
+/* component names the item of the solution a section is, where it is one */
+export interface SectionData { name: string; component?: string; binding: string; refresh: string; html: string; parts?: Record<string, Choice<string>> }
 export interface PagesData {
   items: Record<string, SectionType[]>;
   otherwise: SectionType[];
   sections: Record<SectionType, SectionData>;
   unbound: { binding: string; sections: Record<string, SectionType[]> };
-  library: { item: string; kind: KindName; more: string[]; from: string };
+  library: { item: string; kind: KindName; more: string[]; from: string; own: { item: string; kind: KindName } };
 }
 
 /* dashboards.yaml */

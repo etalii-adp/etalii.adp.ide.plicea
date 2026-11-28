@@ -245,8 +245,46 @@ root:
     - name: Components
       kind: area
       icon: puzzle
-      accepts: [ group, component ]
+      accepts: [ group, component, tscomponent ]
       children:
+        - name: Live outage map
+          kind: tscomponent
+          file: outage-map
+          accepts: [ typescript, group ]
+          view: files
+          files: [ package.json, tsconfig.json, vite.config.ts, README.md ]
+          ignoredFiles: [ dist/index.js, dist/index.d.ts, dist/outage-map.css, node_modules/.package-lock.json ]
+          flows: [ { from: Tests, to: Source }, { from: Stories, to: Source } ]
+          children:
+            - name: Source
+              kind: group
+              file: src
+              accepts: [ typescript, group ]
+              view: files
+              files: [ OutageMap.css ]
+              children:
+                - { name: Entry point, kind: typescript, file: index.ts }
+                - { name: Outage map view, kind: typescript, file: OutageMap.tsx }
+                - { name: Outage marker, kind: typescript, file: OutageMarker.tsx }
+                - { name: Outages hook, kind: typescript, file: useOutages.ts }
+                - { name: Region projection, kind: typescript, file: projection.ts }
+                - { name: Outage types, kind: typescript, file: types.ts }
+            - name: Tests
+              kind: group
+              file: tests
+              accepts: [ typescript, group ]
+              view: files
+              files: [ setup.ts ]
+              children:
+                - { name: Outage map view tests, kind: typescript, file: OutageMap.test.tsx }
+                - { name: Region projection tests, kind: typescript, file: projection.test.ts }
+            - name: Stories
+              kind: group
+              file: stories
+              accepts: [ typescript, group ]
+              view: files
+              children:
+                - { name: Outage map stories, kind: typescript, file: OutageMap.stories.tsx }
         - name: Design system
           kind: group
           icon: puzzle

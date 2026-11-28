@@ -135,7 +135,7 @@ function notesText(state: ProjectState, o: Item): string {
 /* the text an editor shows for an item: a source file of an application by its name on disk, the others by their name or their kind */
 function codeText(x: Item, world: World): string {
   if (x.fresh) return '';
-  if (x.kind === 'csharp' || x.kind === 'python') return at(files.texts, disk(world, x)) ?? '';
+  if (x.kind === 'csharp' || x.kind === 'python' || x.kind === 'typescript') return at(files.texts, disk(world, x)) ?? '';
   return at(code.items, first(x)) ?? fill(at(code.kinds, x.kind) ?? code.otherwise, { name: x.name, slug: slug(x.name) });
 }
 
@@ -145,12 +145,15 @@ function section(type: SectionType, x: Item): string {
   return fill(fill(s.html, Object.fromEntries(Object.entries(s.parts ?? {}).map(([part, choice]) => [part, pick(choice, was)]))), { name: x.name }, true);
 }
 function pageDocument(state: ProjectState, x: Item): PageDocument {
-  const was = first(x), types = x.fresh ? pages.otherwise : at(pages.items, was) ?? pages.otherwise, library = state.items.get(idOf(state, pages.library.item));
+  const was = first(x), types = x.fresh ? pages.otherwise : at(pages.items, was) ?? pages.otherwise, library = state.items.get(idOf(state, pages.library.item)), own = state.items.get(idOf(state, pages.library.own.item));
+  const of = (from: Item | undefined, kind: string): string[] => from ? childrenOf(state, from).filter(k => k.kind === kind).map(k => k.name) : [];
   const sections = types.map((type): PageSection => {
     const s = pages.sections[type], unbound = !!at(pages.unbound.sections, was)?.includes(type);
-    return { type, name: s.name, html: section(type, x), unbound, binding: unbound ? pages.unbound.binding : s.binding, refresh: s.refresh };
+    /* a section that is a component of the project is called what that item is called now */
+    const component = s.component ? state.items.get(idOf(state, s.component)) : undefined;
+    return { type, name: component?.name ?? s.name, ...(component ? { component: component.id } : {}), html: section(type, x), unbound, binding: unbound ? pages.unbound.binding : s.binding, refresh: s.refresh };
   });
-  return { sections, components: [...(library ? childrenOf(state, library).filter(k => k.kind === pages.library.kind).map(k => k.name) : []), ...pages.library.more], from: fill(pages.library.from, { ref: library?.link?.ref ?? '' }) };
+  return { sections, components: [...of(library, pages.library.kind), ...pages.library.more, ...of(own, pages.library.own.kind)], from: fill(pages.library.from, { ref: library?.link?.ref ?? '' }) };
 }
 
 function ontologyDocument(state: ProjectState, x: Item): OntologyDocument {
@@ -210,7 +213,7 @@ export const example: Seed = {
 
   file(state, owner, path, world) {
     const name = path.split('/').pop() ?? path, holds = at(files.holds, name) ?? '', text = at(files.texts, name), parts = { file: name, name: owner.name, id: owner.id, kind: owner.kind };
-    if (text !== undefined) return { text, holds, syntax: /\.(cs|py|sql)$/.test(name) ? '' : 'settings' };
+    if (text !== undefined) return { text, holds, syntax: /\.(cs|py|sql|tsx?|js|css|md)$/.test(name) ? '' : 'settings' };
     if (name === '.adp') return { text: adpText(state, owner, world, false), holds };
     if (name === '.user.adp') return { text: adpText(state, owner, world, true), holds };
     return { text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts), holds };

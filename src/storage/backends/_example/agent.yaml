@@ -73,10 +73,10 @@ conversations:
       - author: agent
         time: 11:07
         text: |-
-          The Map component on that page has no data binding, which is why it draws its background and no outages.
+          The Live outage map component on that page has no data binding, which is why it draws its background and no outages.
 
           The table below it gets its rows from Outage heatmap in Data analysis. The map needs places as well, and those are in Grid topology: a Feeder is fed by a Substation, which a Region contains. Bind the map to Grid topology and it can place each outage on its feeder.
-        items: [ Outage map, Grid topology, Outage heatmap ]
+        items: [ Outage map, Live outage map, Grid topology, Outage heatmap ]
         steps: [ "Read Outage map: 5 sections", Read the entity types of Grid topology ]
       - { author: user, time: 11:08, text: "Good, I will do that after the review." }
       - author: agent

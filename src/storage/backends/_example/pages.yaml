@@ -1,6 +1,8 @@
 # The portal pages: the sections each page is made of, and how each kind of section looks.
 # A part of a section is filled in by the page it is on: {{name}} is the page's name, and a name under parts is the text that part has for that page.
-# unbound names the sections that have no data yet; library is where the components a page can use come from.
+# A section that names a component is that item of the solution, and is called what the item is called.
+# unbound names the sections that have no data yet; library is where the components a page can use come from: the ones of a kind under an item, and the
+# project's own, of another kind under another item.
 
 items:
   Home: [ nav, hero, cards, footer ]
@@ -33,7 +35,8 @@ sections:
       <div class="b-cards"><div><b>3 active outages</b><p>Affecting 412 homes in the North region</p></div><div><b>My usage</b><p>7.4 kWh today, 12%
       below last week</p></div><div><b>Report a problem</b><p>Tell us about an outage or a damaged cable</p></div></div>
   map:
-    name: Map
+    name: Live outage map
+    component: Live outage map
     binding: Data analysis / Outage heatmap
     refresh: Every 60 s
     html: >-
@@ -99,4 +102,5 @@ library:
   item: Design system
   kind: component
   more: [ Table, Footer ]
+  own: { item: Components, kind: tscomponent }
   from: Design system @ {{ref}}

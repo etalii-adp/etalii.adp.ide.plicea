@@ -8,17 +8,18 @@ import type { Item } from '../types';
 import { Code } from './code.tsx';
 import type { Tool } from './shared';
 
-/* what a text is highlighted as: a query, C#, Python, or a file of settings such as a project file; without one, strings, numbers, keys and comments are marked as the .adp files need them */
-export type Syntax = 'query' | 'csharp' | 'python' | 'settings';
+/* what a text is highlighted as: a query, C#, Python, TypeScript, or a file of settings such as a project file; without one, strings, numbers, keys and comments are marked as the .adp files need them */
+export type Syntax = 'query' | 'csharp' | 'python' | 'typescript' | 'settings';
 
 const words = (list: string, flags: string): RegExp => new RegExp(`(<span[^>]*>.*?</span>)|\\b(${list})\\b`, flags);
 const WORDS: Partial<Record<Syntax, RegExp>> = {
   query: words('select|from|where|group by|order by|left join|join|on|as|and|or|not|null|is|sum|max|count|desc|with|having|interval|limit|import|def|return', 'gi'),
   csharp: words('using|namespace|public|private|internal|sealed|static|readonly|class|record|interface|async|await|var|new|return|if|else|foreach|for|in|is|not|null|true|false|throw|get|set|string|int|decimal|bool|void', 'g'),
+  typescript: words('import|export|from|default|const|let|var|function|return|if|else|for|of|in|while|new|throw|try|catch|finally|async|await|type|interface|extends|implements|class|declare|satisfies|as|typeof|void|null|undefined|true|false|string|number|boolean', 'g'),
   python: words('import|from|def|class|return|if|elif|else|for|while|in|is|not|and|or|with|as|yield|assert|raise|try|except|pass|None|True|False', 'g'),
 };
 /* the comment a line ends with */
-const COMMENT: Record<Syntax | 'plain', RegExp> = { plain: /^(.*?)((?:--|#|\/\/) .*|#$)$/, query: /^(.*?)((?:--|#|\/\/) .*|#$)$/, csharp: /^(|.*?\s)(\/\/.*)$/, python: /^(|.*?\s)(#.*)$/, settings: /^(|.*?\s)(#.*)$/ };
+const COMMENT: Record<Syntax | 'plain', RegExp> = { plain: /^(.*?)((?:--|#|\/\/) .*|#$)$/, query: /^(.*?)((?:--|#|\/\/) .*|#$)$/, csharp: /^(|.*?\s)(\/\/.*)$/, typescript: /^(|.*?\s)(\/\/.*)$/, python: /^(|.*?\s)(#.*)$/, settings: /^(|.*?\s)(#.*)$/ };
 
 /* a text as highlighted lines: strings, numbers and comments, the keys of a .adp file, and the keywords of a query or a language */
 export function hl(src: string, syntax?: Syntax): string {
@@ -33,15 +34,15 @@ export function hl(src: string, syntax?: Syntax): string {
 }
 
 /* what the bar of the editor calls a file, where that is not its extension in capitals */
-const LANGUAGE: Record<string, string> = { cs: 'C#', py: 'Python', csproj: 'MSBuild', env: 'Text', tag: 'Text', 'python-version': 'Text' };
+const LANGUAGE: Record<string, string> = { cs: 'C#', py: 'Python', ts: 'TypeScript', tsx: 'TypeScript JSX', js: 'JavaScript', md: 'Markdown', csproj: 'MSBuild', env: 'Text', tag: 'Text', 'python-version': 'Text' };
 /* what a text is highlighted as: by the name it has on disk, or else as the storage says of the file */
 const syntaxOf = (x: Item, said = ''): Syntax | undefined => {
   const name = x.pseudo ? x.name : x.kind === 'code' || x.kind === 'notebook' ? '.sql' : disk(x);
-  return name.endsWith('.sql') ? 'query' : name.endsWith('.cs') ? 'csharp' : name.endsWith('.py') ? 'python' : said === 'settings' ? 'settings' : undefined;
+  return name.endsWith('.sql') ? 'query' : name.endsWith('.cs') ? 'csharp' : name.endsWith('.py') ? 'python' : /\.(tsx?|js)$/.test(name) ? 'typescript' : said === 'settings' ? 'settings' : undefined;
 };
 
 export const rCode: Tool = (d, x) => {
-  const ext = x.pseudo ? x.name.split('.').pop() || 'adp' : suffixOf(x).replace(/^\./, ''), lang = LANGUAGE[ext.toLowerCase()] ?? ext.toUpperCase(), bin = binary(x);
+  const ext = x.pseudo ? x.name.split('.').pop() || 'adp' : x.file?.includes('.') ? x.file.split('.').pop() ?? '' : suffixOf(x).replace(/^\./, ''), lang = LANGUAGE[ext.toLowerCase()] ?? ext.toUpperCase(), bin = binary(x);
   /* a binary file has no text to ask for; of anything else the text may still be on its way */
   const file = x.pseudo && !bin ? project.content.file(ownerOf(x), fileOf(x)) : undefined, text = bin ? '' : x.pseudo ? file?.text : project.content.text(x);
   draw(d, h(Code, { key: x.id, what: x.pseudo ? 'File' : K[x.kind].label, language: bin ? 'Binary' : lang, ignored: !!x.ignored, binary: bin ? x.name : null, lines: bin || text === undefined ? undefined : hl(text || ' ', syntaxOf(x, file?.syntax)) }));
