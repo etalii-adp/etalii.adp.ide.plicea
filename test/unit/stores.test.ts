@@ -144,6 +144,32 @@ test('a level keeps how it shows and where its cards are, for this person', asyn
   assert.equal(project.git.ignores(level, 'other.txt'), undefined);
 });
 
+test('the notes of a level show on its item, for the page that changed them and for a second page', async () => {
+  const world = makeWorld(example), one = await page(world), two = await page(world);
+  /* the notes the example starts with, with a moment for when each was added */
+  const root = one.project.solution.root, [first] = root.notes!;
+  assert.equal(first.author, 'Priya Nair');
+  assert.ok(first.addedAt instanceof Date && first.addedAt.getTime() < Date.now() && first.text.includes('- [x] Outage map page'));
+
+  const level = named(one.project, 'Pipelines'), there = named(two.project, 'Pipelines');
+  assert.equal(level.notes, undefined);
+  const { note } = await one.project.levels.addNote(level, { x: 40, y: 50, width: 220, height: 150 }, 'green', 'Hello');
+  assert.deepEqual([note.x, note.y, note.width, note.height, note.colour, note.text, note.author], [40, 50, 220, 150, 'green', 'Hello', one.storage.identity.user.name]);
+  assert.equal(level.vcs, 'M');
+  await soon();
+  assert.equal(there.notes![0].id, note.id);
+  assert.equal(two.told(), 1);
+
+  await two.project.levels.changeNote(there, note.id, { text: '**Hello**', box: { x: 1, y: 2, width: 300, height: 200 } });
+  await soon();
+  assert.deepEqual([level.notes![0].text, level.notes![0].x, level.notes![0].width, level.notes![0].colour], ['**Hello**', 1, 300, 'green']);
+  await one.project.levels.removeNote(level, note.id);
+  assert.equal(level.notes, undefined);
+  await one.project.history.undo();
+  assert.equal(level.notes![0].text, '**Hello**');
+  assert.equal((await refused(one.project.levels.addNote(named(one.project, 'Customer sync'), { x: 0, y: 0, width: 200, height: 100 }))).code, 'invalid');
+});
+
 test('a commit takes the chosen files, clears their marks and ends what Undo can take back', async () => {
   const { project } = await page(), pipelines = named(project, 'Pipelines');
   await project.solution.add(pipelines, 'pipeline');

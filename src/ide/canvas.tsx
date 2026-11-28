@@ -2,6 +2,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { K } from './kinds';
+import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { sev } from './severity';
 import { Arrow } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
@@ -57,18 +58,20 @@ export interface CanvasActions {
   shared: () => void;
 }
 
-/* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned out */
-export const Canvas = ({ level: L, items, at, view: V, panning, paths, selected, animated, on }: {
-  level: Item; items: readonly Item[]; at: readonly Point[]; view: View; panning: boolean; paths: readonly string[]; selected: Item; animated: boolean; on: CanvasActions;
+/* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned out; selected is the item whose card is marked, and none while a note is selected; notes are the notes on the plane, colours the colours a note can have, and noteOn what a note asks for */
+export const Canvas = ({ level: L, items, at, view: V, panning, paths, selected, notes, colours, noteOn, animated, on }: {
+  level: Item; items: readonly Item[]; at: readonly Point[]; view: View; panning: boolean; paths: readonly string[]; selected: Item | null; notes: readonly NoteView[]; colours: readonly string[]; noteOn: NoteActions; animated: boolean; on: CanvasActions;
 }): VNode =>
   <>
     <div class={'cv' + (panning ? ' pan' : '')} tabindex={0} aria-label={`Canvas of ${L.name}`} style={{ backgroundSize: `${24 * V.k}px ${24 * V.k}px`, backgroundPosition: `${V.x}px ${V.y}px` }}
       onPointerDown={on.press} onWheel={on.wheel} onContextMenu={on.menu} onKeyDown={on.key}>
-      <div class="plane" style={{ transform: `translate(${V.x}px,${V.y}px) scale(${V.k})` }}>
+      <div class="plane" style={`transform:translate(${V.x}px,${V.y}px) scale(${V.k});--k:${V.k}`}>
         <svg><Arrow /><g id="cv-e">{paths.map(d => <path marker-end="url(#ar)" d={d} />)}</g></svg>
         {items.map((k, i) => <Card key={k.id} item={k} place={i} at={at[i]} selected={k === selected} />)}
+        {/* the notes lie over the cards, as a note that is stuck on something does */}
+        {notes.map(n => <NoteCard key={n.note.id} view={n} colours={colours} on={noteOn} />)}
       </div>
-      {items.length ? '' : <div class="hint" style="position:absolute;inset:0;display:grid;place-items:center">{`${L.name} is empty. Right-click it in the Explorer and choose New.`}</div>}
+      {items.length || notes.length ? '' : <div class="hint" style="position:absolute;inset:0;display:grid;place-items:center">{`${L.name} is empty. Add an item or a note from the Toolbox, or right-click ${L.name} in the Explorer and choose New.`}</div>}
     </div>
     <div class="cv-tl"><button class="ib" id="cv-up" title="Up one level" disabled={!L.parent} onClick={on.up}>{ico('up')}</button><span>{L.name}</span></div>
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}

@@ -1,10 +1,12 @@
-/* What the diagram of an ontology model looks like: a toolbox, and the entity types with the relations between them. */
+/* What the diagram of an ontology model looks like: the entity types, with the relations between them. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
 import type { Item, Point, Relation } from '../types';
 import { Arrow, ToolBar } from './shared.tsx';
 
-const W = 170, M = 24;
+/* how wide the box of an entity type is, and the margin around the diagram */
+export const BOX = { W: 170, M: 24 } as const;
+const { W, M } = BOX;
 /* how high the box of an entity type is: its name, and a line for each attribute */
 export const heightOf = (e: Item): number => 38 + (e.attrs?.length ?? 0) * 19;
 
@@ -26,16 +28,11 @@ export const Ontology = ({ item, entities, relations, at, marked, pick, open }: 
 }): VNode => {
   const w = M * 2 + W + Math.max(0, ...entities.map(e => at(e).x)), h = M * 2 + Math.max(0, ...entities.map(e => at(e).y + heightOf(e)));
   return <div class="tool">
-    <ToolBar item={item}><span>{`${entities.length} entity types, ${relations.length} relations`}</span></ToolBar>
+    <ToolBar item={item}>
+      <span>{`${entities.length} entity types, ${relations.length} relations`}</span>
+      {entities.length ? <span class="hide-s">{`· Double-click an entity type to edit its attributes${entities.some(e => e.ext) ? '; dashed ones come from another model' : ''}`}</span> : ''}
+    </ToolBar>
     <div class="tbody">
-      <div class="tbox">
-        <h4>Toolbox</h4>
-        <div><span class="sq c-purple"></span>Entity type</div>
-        <div><span class="sq c-blue"></span>Relation</div>
-        <div><span class="sq c-yellow"></span>Attribute</div>
-        <div><span class="sq c-muted"></span>Reference</div>
-        <small>Dashed entity types come from another model. Double-click one to edit its attributes.</small>
-      </div>
       <div class="surf" style="display:flex">
         {entities.length
           ? <div class="dg" style={`width:${w}px;height:${h}px;flex:none`}>
@@ -46,7 +43,7 @@ export const Ontology = ({ item, entities, relations, at, marked, pick, open }: 
                 {(e.attrs || []).map(a => <i>{a}</i>)}
               </button>)}
           </div>
-          : <div class="hint">{`No entity types yet. Right-click ${item.name} in the Explorer and choose New, or drag one from the toolbox.`}</div>}
+          : <div class="hint">{`No entity types yet. Right-click ${item.name} in the Explorer and choose New, or drag one from the Toolbox.`}</div>}
       </div>
     </div>
   </div>;

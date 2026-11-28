@@ -29,11 +29,11 @@ export function pick(x: Item): void {
   repaint('explorer', 'properties', 'status', 'marks');
 }
 
-/* shows a part of the open tool in the Properties, and brings the Properties up when there is room */
+/* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays where it shows in their place, so what is added from it can be added to */
 export function inspect(sheet: PropSheet): void {
   S.insp = sheet;
   repaint('properties');
-  if (S.act.right !== 'properties' && S.dock.properties === 'right' && innerWidth > 900) show('properties');
+  if (S.act.right !== 'properties' && S.act.right !== 'toolbox' && S.dock.properties === 'right' && innerWidth > 900) show('properties');
 }
 
 /* switches the open document between its tool and the canvas */

@@ -143,6 +143,20 @@ export async function walk(page, base, { backend } = {}) {
   await step('canvas: up', () => page.locator('#cv-up').click());
   await step('canvas: shared layout', () => page.locator('#cv-reset').click());
   await step('canvas: nothing is said of the shared layout again', () => silent());
+  /* the Toolbox, and the notes of a canvas: what a note holds is kept with its level, by every backend alike */
+  const entry = id => page.locator(`#toolbox [data-entry="${id}"]`);
+  const note = () => page.locator('#doc .note');
+  await step('toolbox: of the canvas', () => stripe('toolbox'));
+  await step('notes: select', async () => { const b = await note().first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height - 6); });
+  await step('notes: tick a checkbox', () => note().first().locator('.md-check input').nth(1).click());
+  await step('notes: add from the Toolbox', () => entry('note').dblclick());
+  await step('notes: type', async () => { await typed('Check the **feeds**'); await page.keyboard.press('Enter'); await typed('- [ ] hourly'); await page.keyboard.press('Enter'); await typed('daily'); await page.keyboard.press('Escape'); });
+  await step('notes: colour', () => page.locator('#doc .note.on [data-colour="teal"]').click());
+  await step('notes: move', async () => { const b = await page.locator('#doc .note.on .nf').boundingBox(); await page.mouse.move(b.x + 30, b.y + 5); await page.mouse.down(); await page.mouse.move(b.x + 70, b.y + 35, { steps: 4 }); await page.mouse.up(); });
+  await step('notes: resize', async () => { const b = await page.locator('#doc .note.on .nrz').boundingBox(); await page.mouse.move(b.x + 8, b.y + 8); await page.mouse.down(); await page.mouse.move(b.x + 48, b.y + 28, { steps: 4 }); await page.mouse.up(); });
+  await step('notes: delete', () => page.keyboard.press('Delete'));
+  await step('notes: undo the delete', () => page.locator('.toast button').click());
+  await step('toolbox: back to the Properties', () => stripe('properties'));
   await step('canvas: as contents', () => page.locator('#dm [data-dm="editor"]').click());
   await step('contents: an item', () => page.locator('#doc tr.clk').nth(3).click());
   await step('canvas: of a model', async () => { await open('Asset model'); await page.locator('#dm [data-dm="canvas"]').click(); });
@@ -253,9 +267,11 @@ export function normalise(trace) {
   const seen = new Map(), name = (kind, v) => { if (!seen.has(v)) seen.set(v, `${kind}${seen.size}`); return seen.get(v); };
   /* who last changed an item is worked out from its id, so for a new item it differs per visit */
   const last = /(Last change<\/span><\/span><span><span class=\\"v\\" title=\\")[^"\\]*(\\">)[^<]*(<)/g;
+  /* when a note was added is the moment of the visit, in the note and in the Properties */
+  const moment = /(<time)[^>]*>[^<]*(<\/time>)/g, added = /(Added<\/span><\/span><span><span class=\\"v\\" title=\\")[^"\\]*(\\">)[^<]*(<)/g;
   /* a project is found by its id, where it once was by its name; neither says anything about how the page behaves */
   const project = /data-p=\\"[^"\\]*\\"/g;
-  return JSON.parse(JSON.stringify(trace).replace(last, '$1$2$3').replace(project, 'data-p').replace(/ id=\\"pj-(ver|me)\\"/g, '').replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v)).replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b));
+  return JSON.parse(JSON.stringify(trace).replace(last, '$1$2$3').replace(moment, '$1>$2').replace(added, '$1$2$3').replace(project, 'data-p').replace(/ id=\\"pj-(ver|me)\\"/g, '').replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v)).replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b));
 }
 
 /* the differences between two traces, step by step and region by region */

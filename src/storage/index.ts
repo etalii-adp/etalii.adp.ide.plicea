@@ -29,6 +29,7 @@ export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';
 export type { Added, Removed } from './stores/solution';
+export type { NoteAdded } from './stores/levels';
 
 /* the stores of one open project */
 export class ProjectStorage {

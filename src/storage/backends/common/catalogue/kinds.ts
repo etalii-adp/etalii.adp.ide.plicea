@@ -59,6 +59,8 @@ export const OPTIONS: Record<string, string[]> = {
   'field-types': ['string', 'int', 'decimal', 'boolean', 'date', 'datetime', 'enum', 'object', 'array'],
   'schema-formats': ['JSON', 'Avro', 'Parquet', 'CSV'],
   'schema-compatibility': ['Backward', 'Forward', 'Full', 'None'],
+  /* the colours a note on a canvas can have; a new note gets the first */
+  'note-colours': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
 };
 
 /* what a level takes when it does not say */

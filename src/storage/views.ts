@@ -26,6 +26,20 @@ export interface RepoLink { readonly repo: string; readonly ref: string; readonl
 
 export type Relation = readonly [from: Item, to: Item, label: string];
 
+/* A note on a level's canvas: where it is and how large, its colour by name, its text as Markdown, and who added it and when. */
+export interface Note {
+  readonly id: string;
+  readonly x: number; readonly y: number; readonly width: number; readonly height: number;
+  readonly colour: string;
+  readonly text: string;
+  readonly author: string;
+  readonly addedAt: Date;
+}
+/* where a note is and how large */
+export interface NoteBox { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+/* what of a note is changed: only what is given */
+export interface NoteChange { readonly box?: NoteBox; readonly colour?: string; readonly text?: string }
+
 /* One item of the hierarchy. Every item has an id, a name, a kind and a parent; the rest is there for the items it applies to. */
 export interface Item {
   /* a ShortGuid: it stays the same when the item is renamed or moved */
@@ -48,11 +62,12 @@ export interface Item {
   readonly files?: readonly string[];
   readonly ignoredFiles?: readonly string[];
 
-  /* from the levels: how it shows where it has a setting of its own, the layout its canvas shares, and the places of the cards a person moved */
+  /* from the levels: how it shows where it has a setting of its own, the layout its canvas shares, the places of the cards a person moved, and the notes on its canvas */
   readonly mode?: ViewMode;
   readonly showAll?: boolean;
   readonly shared?: ReadonlyMap<string, Point>;
   readonly own?: ReadonlyMap<string, Point>;
+  readonly notes?: readonly Note[];
 
   /* from git: whether it has changes that are not committed, and who last changed it */
   readonly vcs?: Vcs;

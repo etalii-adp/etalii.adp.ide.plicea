@@ -5,13 +5,16 @@ import { menu } from '../common/popups';
 import { personal } from '../storage';
 import { Canvas, Picture, type CanvasActions } from './canvas.tsx';
 import { ctx } from './explorer';
+import { acceptsOf } from './kinds';
 import { byId, crumbsOf, inside } from './model';
+import { addNote, leaveNotes, noteActions, noteBoxes, noteColours, noteKey, noteSelected, noteViews, pressNote, selectNote, showNotes } from './notes';
 import { openDoc, pick } from './open';
-import { repaint } from './repaint';
+import { repaint, repaintAll } from './repaint';
 import { keep, S } from './state';
-import { project, refused } from './storage';
+import { act, project, refused } from './storage';
+import { kindEntries, kindOf, offerFor, offers } from './toolbox';
 import { curve, curveL } from './tools/shared';
-import type { Item, Point, View } from './types';
+import type { Item, KindName, Point, View } from './types';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of that card. Going higher zooms out completely, which is the same played backwards: the level above starts so large that the card of what showed is all there is to see, and shrinks into place with what showed in that card. Between levels beside each other there is a short move in the direction the two have on their shared ancestor's canvas, with a zoom when the target sits deeper or higher in another branch. */
 interface Box { x: number; y: number; w: number; h: number }
@@ -137,7 +140,7 @@ function edges({ d, L, items, pos }: Live): string[] {
 function paint(): void {
   const c = live;
   if (!c) return;
-  const show = (): void => draw(c.d, h(Canvas, { key: c.L.id, level: c.L, items: c.items, at: c.pos, view: c.V, panning: c.panning, paths: c.paths, selected: S.sel, animated: S.anim, on }));
+  const show = (): void => draw(c.d, h(Canvas, { key: c.L.id, level: c.L, items: c.items, at: c.pos, view: c.V, panning: c.panning, paths: c.paths, selected: noteSelected() ? null : S.sel, notes: noteViews(), colours: noteColours(), noteOn: noteActions, animated: S.anim, on }));
   show();
   const paths = edges(c);
   if (paths.join('|') !== c.paths.join('|')) { c.paths = paths; show(); }
@@ -150,10 +153,11 @@ function apply(c: Live): void {
   paint();
 }
 function fit(c: Live): void {
-  const cards = $$('.card', c.d);
-  if (!cards.length) { c.V = { x: 0, y: 0, k: 1 }; apply(c); return; }
+  const cards = $$('.card', c.d), notes = noteBoxes(c.L);
+  if (!cards.length && !notes.length) { c.V = { x: 0, y: 0, k: 1 }; apply(c); return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   cards.forEach((cd, i) => { x0 = Math.min(x0, c.pos[i].x); y0 = Math.min(y0, c.pos[i].y); x1 = Math.max(x1, c.pos[i].x + cd.offsetWidth); y1 = Math.max(y1, c.pos[i].y + cd.offsetHeight); });
+  for (const n of notes) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.width); y1 = Math.max(y1, n.y + n.height); }
   const cv = $('.cv', c.d), W = cv.clientWidth, H = cv.clientHeight, k = clamp(Math.min((W - 70) / (x1 - x0), (H - 110) / (y1 - y0)), .3, 1);
   c.V = { k, x: (W - (x1 - x0) * k) / 2 - x0 * k, y: (H - (y1 - y0) * k) / 2 - y0 * k };
   apply(c);
@@ -171,6 +175,8 @@ const on: CanvasActions = {
   wheel: e => {
     const c = live;
     if (!c) return;
+    /* the text of a note that is typed in scrolls by itself */
+    if (hit(e, 'textarea')) return;
     e.preventDefault();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     zoom(c, Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top);
@@ -178,6 +184,10 @@ const on: CanvasActions = {
   press: e => {
     const c = live;
     if (!c || e.button) return;
+    /* the bar of a note, the text that is typed in one and its checkboxes take the pointer themselves; the rest of a note is moved, resized and selected by it */
+    if (hit(e, '.nbar,.nt,.md-check input')) return;
+    const note = hit(e, '.note');
+    if (note) { pressNote(e, note, e.currentTarget as HTMLElement); return; }
     const cv = e.currentTarget as HTMLElement, cd = hit(e, '.card'), sx = e.clientX, sy = e.clientY, i = cd ? Number(cd.dataset.i) : -1, o: Point = cd ? { ...c.pos[i] } : { x: c.V.x, y: c.V.y };
     let moved = false;
     cv.setPointerCapture(e.pointerId);
@@ -194,7 +204,8 @@ const on: CanvasActions = {
       cv.removeEventListener('pointermove', mv);
       if (live !== c) return;
       if (c.panning) { c.panning = false; paint(); }
-      if (!cd) return;
+      /* a click beside everything selects no note */
+      if (!cd) { if (!moved && noteSelected()) selectNote(null); return; }
       if (moved) { project.levels.setLayout(c.L, new Map(c.items.map((k, j) => [k.id, c.pos[j]]))).then(() => { if (live === c) paint(); }, refused); return; }
       /* a second click on the same card within a moment goes into it */
       const k = byId(cd.dataset.id!), now = Date.now();
@@ -216,7 +227,9 @@ const on: CanvasActions = {
   },
   key: e => {
     const L = live?.L;
-    if (!L) return;
+    /* a key in a field or on a button of a note is that field's or that button's */
+    if (!L || (e.target !== e.currentTarget && hit(e, 'input,textarea,button'))) return;
+    if (noteKey(e)) return;
     if (e.key === 'Enter' && S.sel !== S.doc && inside(S.sel, L)) openDoc(S.sel, S.sel.children ? 'canvas' : 'editor');
     if (e.key === 'Backspace' && L.parent) openDoc(L.parent, 'canvas');
   },
@@ -234,11 +247,37 @@ const on: CanvasActions = {
 /* Draws the canvas of a level afresh: the cards where the layout has them, and the plane where it was left, or so that every card fits. */
 export function renderCanvas(d: HTMLElement, L: Item): void {
   const kept = S.view[L.id], c: Live = live = { d, L, items: L.children || [], pos: layoutOf(L).map(p => ({ ...p })), V: kept ?? { x: 0, y: 0, k: 1 }, panning: false, paths: [] };
+  showNotes({ level: L, view: () => c.V, cv: () => live === c ? $maybe('.cv', d) : null, cards: () => $$('.card', d).map((cd, i) => ({ x: c.pos[i].x, y: c.pos[i].y, width: cd.offsetWidth, height: cd.offsetHeight })), paint: () => { if (live === c) paint(); } });
+  /* the Toolbox offers what a canvas takes: a note, and the kinds of item its level takes */
+  offers(offerFor(L, 'Canvas', 'the canvas', [{ title: 'Canvas', entries: [{ id: 'note', label: 'Note', icon: 'note', colour: 'yellow' }] }, { title: 'Items', entries: kindEntries(acceptsOf(L)) }], (entry, at) => entry === 'note' ? addNote(at) : addToCanvas(kindOf(entry), at)));
   /* a view the user set by hand is left alone when only the window changed */
   S.cvFit = auto => { if (live === c && (!auto || !S.viewOwn.has(L.id))) fit(c); };
   if (kept) apply(c); else { paint(); fit(c); }
 }
-/* the document area shows something else from here on */
-export function leaveCanvas(): void { live = null; }
+/* the document area shows something else from here on, or with next the canvas of that level, drawn afresh */
+export function leaveCanvas(next: Item | null = null): void { live = null; leaveNotes(next); }
+
+/* the level whose canvas shows, and none while the document area shows something else */
+export const canvasLevel = (): Item | null => live?.L ?? null;
+
+/* Puts a new item of a kind on the canvas that shows, and selects it. With a point of the page, its card goes there with its middle, as a card that a person moved; without one it goes where the layout has it, and the canvas shows all of it again. */
+export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
+  const L = live?.L;
+  if (!L) return;
+  const made = await act(project.solution.add(L, kind));
+  if (!made) return;
+  S.open.add(L.id);
+  /* the canvas is drawn afresh, with the card of the new item on it */
+  repaintAll();
+  const c = live, cv = c?.L === L ? $maybe('.cv', c.d) : null, i = c ? c.items.indexOf(made.item) : -1;
+  if (c && cv && at && i >= 0) {
+    const r = cv.getBoundingClientRect(), card = $$('.card', c.d)[i];
+    c.pos[i] = { x: Math.round((at.x - r.left - c.V.x) / c.V.k - (card?.offsetWidth ?? 220) / 2), y: Math.round((at.y - r.top - c.V.y) / c.V.k - (card?.offsetHeight ?? 80) / 2) };
+    await project.levels.setLayout(L, new Map(c.items.map((k, j) => [k.id, c.pos[j]]))).catch(refused);
+  }
+  pick(made.item);
+  if (live === c && c && !at) { S.viewOwn.delete(L.id); fit(c); }
+  $maybe('.cv', c?.d)?.focus();
+}
 /* shows the selected item as the marked card, on the canvas that shows */
 export function markCanvas(): void { paint(); }

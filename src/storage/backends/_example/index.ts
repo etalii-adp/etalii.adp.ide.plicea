@@ -10,7 +10,7 @@ import type { Item } from '../../gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../gen/adp/storage/v1/status_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
 import type { ProjectState, World } from '../common/server/core';
-import { childrenOf, disk, kindOf, parentOf, showsAll, slug, viewOf } from '../common/server/project';
+import { childrenOf, disk, kindOf, levelOf, parentOf, showsAll, slug, viewOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 import { data } from './gen/data';
 import type { Change, Choice, ItemData, Severity } from './shape';
@@ -39,6 +39,14 @@ const projectId = (name: string): string => shortGuidOf('project/' + name);
 /* the one project that opens */
 const OPENS = projectId(workspace.opens);
 
+/* a moment some days ago at a time of day, as the contract writes a moment */
+function daysAgo(days: number, time: string): string {
+  const [hours, minutes] = time.split(':').map(Number), at = new Date();
+  at.setDate(at.getDate() - days);
+  at.setHours(hours, minutes, 0, 0);
+  return at.toISOString();
+}
+
 /* The hierarchy as it starts: every item with an id made from its place, so it has the same id on every load. Each ontology model carries its entity types as child items, so the hierarchy and the diagram show the same things. */
 interface Start { items: ItemInit[]; levels: LevelInit[]; names: Map<string, string>; byName: Map<string, string> }
 function start(): Start {
@@ -52,7 +60,10 @@ function start(): Start {
     const child = (name: string): string => { const i = kids.findIndex(k => k.name === name); if (i < 0) throw new Error(`solution.yaml: ${from.name} has no child ${name}`); return children[i]; };
     x.children = children;
     x.flows = (from.flows ?? []).map(f => ({ fromId: child(f.from), toId: child(f.to) }));
-    if (from.view || from.layout) levels.push({ itemId: id, view: from.view === 'files' ? ViewMode.FILES : from.view === 'logical' ? ViewMode.LOGICAL : ViewMode.UNSPECIFIED, layout: (from.layout ?? []).map(l => ({ itemId: child(l.item), x: l.x, y: l.y })) });
+    if (from.view || from.layout || from.notes) levels.push({
+      itemId: id, view: from.view === 'files' ? ViewMode.FILES : from.view === 'logical' ? ViewMode.LOGICAL : ViewMode.UNSPECIFIED, layout: (from.layout ?? []).map(l => ({ itemId: child(l.item), x: l.x, y: l.y })),
+      notes: (from.notes ?? []).map((n, i) => ({ id: shortGuidOf(`${place}/note/${i}`), box: { x: n.x, y: n.y, width: n.width, height: n.height }, colour: n.colour, text: n.text.trimEnd(), author: n.author, addedAt: daysAgo(n.days, n.time) })),
+    });
     if (from.kind === 'ontology') models.push(x);
     return id;
   };
@@ -113,7 +124,12 @@ const cutLine = (text: string): string => { const line = text.replace(/\s+/g, ' 
 function adpText(state: ProjectState, o: Item, world: World, user: boolean): string {
   const children = childrenOf(state, o);
   return user ? `# Your personal overrides for ${o.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, o) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, o)}\ncanvas:\n  layout:\n${children.slice(0, 3).map((k, i) => `    ${k.id}: { x: ${i * 300 + 40}, y: ${i % 2 * 120 + 20} }   # ${k.name}`).join('\n') || '    {}'}`
-    : `# Shared settings for ${o.name}. Committed with the project.\nid: ${o.id}\nname: "${o.name}"\nkind: ${o.kind}\nicon: ${o.icon || kindOf(world, o).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${o.link ? `link:\n  repository: "${o.link.repository}"\n  ref: "${o.link.ref}"\n` : ''}children:\n${children.map(k => `  - id: ${k.id}            # ${k.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((k, i) => `    ${k.id}: { x: ${i % 3 * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}`;
+    : `# Shared settings for ${o.name}. Committed with the project.\nid: ${o.id}\nname: "${o.name}"\nkind: ${o.kind}\nicon: ${o.icon || kindOf(world, o).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${o.link ? `link:\n  repository: "${o.link.repository}"\n  ref: "${o.link.ref}"\n` : ''}children:\n${children.map(k => `  - id: ${k.id}            # ${k.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((k, i) => `    ${k.id}: { x: ${i % 3 * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, o)}`;
+}
+/* the notes of a level as its .adp file holds them: the text of each as the Markdown it is */
+function notesText(state: ProjectState, o: Item): string {
+  const notes = levelOf(state, o.id)?.notes ?? [];
+  return notes.length ? '\n  notes:\n' + notes.map(n => `    - id: ${n.id}\n      by: "${n.author}"\n      at: ${n.addedAt}\n      colour: ${n.colour}\n      box: { x: ${n.box?.x ?? 0}, y: ${n.box?.y ?? 0}, width: ${n.box?.width ?? 0}, height: ${n.box?.height ?? 0} }\n      text: |\n${n.text.split('\n').map(l => '        ' + l).join('\n')}`).join('\n') : '';
 }
 
 /* the text an editor shows for an item: a source file of an application by its name on disk, the others by their name or their kind */

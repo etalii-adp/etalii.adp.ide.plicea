@@ -35,7 +35,7 @@
 .grid{width:100%;border-collapse:collapse}
 .grid th{position:sticky;top:0;background:var(--editor);text-align:left;font-weight:500;color:var(--muted);height:28px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .grid td{height:28px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.grid tr.clk{cursor:pointer}.grid tbody tr:hover{background:var(--hover)}
+.grid tr.clk{cursor:pointer}.grid tbody tr:hover{background:var(--hover)}.grid tbody tr.on{background:var(--sel)}
 .grid td .i{vertical-align:-3px;margin-right:6px}
 .cell{width:100%;height:24px;border-color:transparent;background:transparent}.cell:hover{border-color:var(--ctl)}.grid td:has(.cell){padding:0 4px}.cell.badmap{color:var(--red)}
 .ok{color:var(--green)}.bad{color:var(--red)}.wait{color:var(--muted)}
