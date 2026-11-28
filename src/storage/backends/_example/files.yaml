@@ -1,5 +1,5 @@
 # The files beside the items: texts has the text of a file by its name on disk, and holds says what a file or folder is for.
-# sql and otherwise are what a file starts as that has no text here: {{file}} is its name, and {{name}}, {{id}} and {{kind}} are of the item it belongs to.
+# sql and otherwise are what a file starts as that has no text here: {{file}} is its name, and {{name}}, {{id}} and {{kind}} are of the item it belongs to, {{kind}} being what its kind is called in a file.
 
 holds:
   .adp: Shared settings and canvas layout

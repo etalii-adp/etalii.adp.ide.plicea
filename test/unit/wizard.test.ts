@@ -127,6 +127,10 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   const wizardTests = storage.catalogue.recipesFor(web.sizeId, web.optionIds).filter(r => r.id.startsWith('quality-')).flatMap(r => r.elements.filter(e => e.name === 'Tests').flatMap(e => e.children.map(c => c.name)));
   assert.ok(wizardTests.length >= 2);
   assert.deepEqual(names(tests), wizardTests);
+  /* a file of a made project says the kind of its item by what the kind is called */
+  const fileOf = async (x: Item): Promise<string> => { for (let i = 0; i < 20; i++) { const f = project.content.file(x, '.adp'); if (f) return f.text; await soon(); } throw new Error('The file did not arrive.'); };
+  assert.match(await fileOf(root), /^kind: adp\/structure-solution@0\.0\.1$/m);
+  assert.match(await fileOf(child(root, 'Quality')), /^kind: adp\/structure-area@0\.0\.1$/m);
   /* what was counted is what was made */
   const items = [...project.solution.all()].filter(x => x.parent && x.kind !== 'area' && x.name !== 'Project brief').length;
   assert.equal(made.about, `Web application · ${items} items from ${recipeIds.length} recipes`);

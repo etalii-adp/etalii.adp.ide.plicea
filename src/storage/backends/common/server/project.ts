@@ -148,7 +148,7 @@ export function tellHistory(world: World, state: ProjectState, call: Call): void
 /* The text of an item's stored form before anything was written of it, and of a file beside the items: what the seed gives for the projects it brought, and nothing for a project that was made here. */
 export const startText = (world: World, state: ProjectState, x: Item): string => state.kept.made ? '' : world.seed.document(state, x, world);
 export const startFile = (world: World, state: ProjectState, owner: Item, path: string): MessageInitShape<typeof FileTextSchema> =>
-  state.kept.made ? { text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${owner.kind}`, holds: '' } : world.seed.file(state, owner, path, world);
+  state.kept.made ? { text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}`, holds: '' } : world.seed.file(state, owner, path, world);
 
 /* the project as it is now, without the window's own state and the conversations with the agent: what a step puts back */
 export const picture = (state: ProjectState): Uint8Array => toBinary(KeptProjectSchema, create(KeptProjectSchema, { ...state.kept, workbench: undefined, agent: undefined }));

@@ -1143,6 +1143,11 @@ await test('components: a component of the project shows the TypeScript files it
     await page.waitForFunction(has => document.querySelector('#doc .code')?.textContent.includes(has), has);
     assert((await bar()).includes(language), `${file} opens as: ${await bar()}`);
   }
+  /* its .adp file says what kind of item it is by what the kind is called: a media type with a version */
+  const listed = await rows(), settings = listed.indexOf('.adp', listed.indexOf('README.md'));
+  await page.locator('#tree .row').nth(settings).click();
+  await page.waitForFunction(() => document.querySelector('#doc .code')?.textContent.includes('Shared settings for Live outage map'));
+  assert(/^kind: adp\/component-tscript@0\.0\.1$/m.test(await text()), `the .adp file of the component says: ${(await text()).split('\n').find(l => l.startsWith('kind'))}`);
   /* as a canvas, the component shows its folders */
   await row(page, 'Live outage map').dblclick();
   await page.locator('#doc .card').first().waitFor();

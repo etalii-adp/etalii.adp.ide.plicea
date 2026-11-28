@@ -30,6 +30,8 @@ message Kind {
   string tool = 8;
   // The kinds an item of this kind takes, where the kind decides it.
   repeated string takes = 9;
+  // What the kind is called in the files of a project: a media type with a semantic version, as "adp/structure-group@0.0.1".
+  string type = 10;
 }
 
 message OptionList {

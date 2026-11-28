@@ -1,55 +1,60 @@
-/* The catalogue's kinds of item: label, icon, colour, stored form, tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a choice from. */
+/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form, tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a choice from. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { KindSchema } from '../../../gen/adp/storage/v1/catalogue_pb';
 
 type KindInit = MessageInitShape<typeof KindSchema>;
 
-/* stored says how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file */
-const kind = (name: string, label: string, icon: string, colour: string, stored?: string | string[], tool = '', takes: string[] = []): KindInit =>
-  ({ name, label, icon, colour, tool, takes, storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '', storedFiles: Array.isArray(stored) ? stored : [], storedInside: stored === '@' });
+/* The version every kind has now. A kind gets one of its own the day what is kept of its items changes. */
+const VERSION = '0.0.1';
+/* What a kind is called in the files of a project: a media type, adp/ and then what the kind belongs to and what it is, with a semantic version after an @. */
+const typeOf = (called: string): string => `adp/${called}@${VERSION}`;
+
+/* called is what the kind belongs to and what it is, as its type has it; stored says how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file */
+const kind = (name: string, called: string, label: string, icon: string, colour: string, stored?: string | string[], tool = '', takes: string[] = []): KindInit =>
+  ({ name, type: typeOf(called), label, icon, colour, tool, takes, storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '', storedFiles: Array.isArray(stored) ? stored : [], storedInside: stored === '@' });
 
 export const KINDS: KindInit[] = [
-  kind('solution', 'Solution', 'cube', 'blue'),
+  kind('solution', 'structure-solution', 'Solution', 'cube', 'blue'),
   /* an area that is added takes whatever a solution is made of; the areas of a seed say themselves what they take */
-  kind('area', 'Area', 'folder', 'muted', undefined, '', ['group', 'source', 'pipeline', 'schema', 'ontology', 'vocabulary', 'model', 'prompt', 'agent', 'evalset', 'dashboard', 'code', 'notebook', 'page', 'theme', 'component', 'tscomponent', 'csapp', 'pyproject', 'release', 'environment', 'testsuite', 'procedure', 'doc']),
-  kind('group', 'Group', 'folder', 'muted'),
-  kind('source', 'Data source', 'plug', 'teal', '.source.yaml', 'form'),
-  kind('pipeline', 'Data pipeline', 'flow', 'green', ['pipeline.did', 'mapping.yaml', 'transform.sql'], 'flow'),
-  kind('schema', 'Schema', 'braces', 'yellow', '.schema.json', 'schema'),
-  kind('entity', 'Entity type', 'shapes', 'purple', '@', 'entity'),
-  kind('ontology', 'Ontology model', 'graph', 'purple', ['model.did', 'shapes.ttl'], 'onto', ['entity']),
-  kind('vocabulary', 'Vocabulary', 'list', 'purple', '.skos.ttl', 'code'),
-  kind('model', 'AI model', 'chip', 'orange', ['model.ded', 'evaluation.yaml'], 'form'),
-  kind('prompt', 'Prompt', 'chat', 'orange', '.prompt.md', 'code'),
-  kind('agent', 'Agent', 'bot', 'orange', ['agent.ded', 'instructions.md', 'tools.yaml'], 'form'),
-  kind('evalset', 'Evaluation set', 'beaker', 'orange', '.eval.jsonl', 'check'),
-  kind('dashboard', 'Analysis view', 'chart', 'blue', ['view.ded', 'queries.sql'], 'dash'),
-  kind('notebook', 'Notebook', 'notebook', 'blue', '.ipynb', 'code'),
-  kind('page', 'Web page', 'window', 'teal', ['page.ded', 'page.html', 'page.css'], 'page'),
-  kind('theme', 'Theme', 'palette', 'teal', '.theme.json', 'form'),
-  kind('component', 'Component', 'puzzle', 'purple', ['component.ded', 'component.tsx', 'component.css'], 'form'),
-  kind('tscomponent', 'TypeScript component', 'puzzle', 'blue', undefined, '', ['typescript', 'group']),
-  kind('typescript', 'TypeScript file', 'filecode', 'blue', '.ts', 'code'),
-  kind('csapp', 'C# console application', 'terminal', 'purple', undefined, '', ['csharp', 'group']),
-  kind('csharp', 'C# file', 'filecode', 'purple', '.cs', 'code'),
-  kind('pyproject', 'Python project', 'package', 'blue', undefined, '', ['python', 'group']),
-  kind('python', 'Python file', 'filecode', 'blue', '.py', 'code'),
-  kind('release', 'Release pipeline', 'rocket', 'red', ['pipeline.did', 'stages.yaml'], 'flow'),
-  kind('environment', 'Environment', 'server', 'red', '.env.yaml', 'form'),
-  kind('testsuite', 'Test suite', 'check', 'green', ['suite.yaml', 'cases.jsonl'], 'check'),
-  kind('procedure', 'Validation procedure', 'clipboard', 'green', '.procedure.ded', 'check'),
-  kind('doc', 'Document', 'doc', 'muted', '.md', 'doc'),
-  kind('code', 'Query', 'code', 'yellow', '.sql', 'code'),
-  kind('file', 'File', 'file', 'muted'),
+  kind('area', 'structure-area', 'Area', 'folder', 'muted', undefined, '', ['group', 'source', 'pipeline', 'schema', 'ontology', 'vocabulary', 'model', 'prompt', 'agent', 'evalset', 'dashboard', 'code', 'notebook', 'page', 'theme', 'component', 'tscomponent', 'csapp', 'pyproject', 'release', 'environment', 'testsuite', 'procedure', 'doc']),
+  kind('group', 'structure-group', 'Group', 'folder', 'muted'),
+  kind('source', 'data-source', 'Data source', 'plug', 'teal', '.source.yaml', 'form'),
+  kind('pipeline', 'data-pipeline', 'Data pipeline', 'flow', 'green', ['pipeline.did', 'mapping.yaml', 'transform.sql'], 'flow'),
+  kind('schema', 'data-schema', 'Schema', 'braces', 'yellow', '.schema.json', 'schema'),
+  kind('entity', 'data-entity', 'Entity type', 'shapes', 'purple', '@', 'entity'),
+  kind('ontology', 'data-ontology', 'Ontology model', 'graph', 'purple', ['model.did', 'shapes.ttl'], 'onto', ['entity']),
+  kind('vocabulary', 'data-vocabulary', 'Vocabulary', 'list', 'purple', '.skos.ttl', 'code'),
+  kind('model', 'ai-model', 'AI model', 'chip', 'orange', ['model.ded', 'evaluation.yaml'], 'form'),
+  kind('prompt', 'ai-prompt', 'Prompt', 'chat', 'orange', '.prompt.md', 'code'),
+  kind('agent', 'ai-agent', 'Agent', 'bot', 'orange', ['agent.ded', 'instructions.md', 'tools.yaml'], 'form'),
+  kind('evalset', 'ai-evaluation-set', 'Evaluation set', 'beaker', 'orange', '.eval.jsonl', 'check'),
+  kind('dashboard', 'analysis-view', 'Analysis view', 'chart', 'blue', ['view.ded', 'queries.sql'], 'dash'),
+  kind('notebook', 'analysis-notebook', 'Notebook', 'notebook', 'blue', '.ipynb', 'code'),
+  kind('page', 'web-page', 'Web page', 'window', 'teal', ['page.ded', 'page.html', 'page.css'], 'page'),
+  kind('theme', 'web-theme', 'Theme', 'palette', 'teal', '.theme.json', 'form'),
+  kind('component', 'component-web', 'Component', 'puzzle', 'purple', ['component.ded', 'component.tsx', 'component.css'], 'form'),
+  kind('tscomponent', 'component-tscript', 'TypeScript component', 'puzzle', 'blue', undefined, '', ['typescript', 'group']),
+  kind('typescript', 'source-tscript', 'TypeScript file', 'filecode', 'blue', '.ts', 'code'),
+  kind('csapp', 'application-console-csharp', 'C# console application', 'terminal', 'purple', undefined, '', ['csharp', 'group']),
+  kind('csharp', 'source-csharp', 'C# file', 'filecode', 'purple', '.cs', 'code'),
+  kind('pyproject', 'application-project-python', 'Python project', 'package', 'blue', undefined, '', ['python', 'group']),
+  kind('python', 'source-python', 'Python file', 'filecode', 'blue', '.py', 'code'),
+  kind('release', 'deployment-release', 'Release pipeline', 'rocket', 'red', ['pipeline.did', 'stages.yaml'], 'flow'),
+  kind('environment', 'deployment-environment', 'Environment', 'server', 'red', '.env.yaml', 'form'),
+  kind('testsuite', 'quality-test-suite', 'Test suite', 'check', 'green', ['suite.yaml', 'cases.jsonl'], 'check'),
+  kind('procedure', 'quality-procedure', 'Validation procedure', 'clipboard', 'green', '.procedure.ded', 'check'),
+  kind('doc', 'document-markdown', 'Document', 'doc', 'muted', '.md', 'doc'),
+  kind('code', 'analysis-query', 'Query', 'code', 'yellow', '.sql', 'code'),
+  kind('file', 'structure-file', 'File', 'file', 'muted'),
   /* What the recipes of the New Project wizard bring beside the kinds above. No kind above takes one of these: a level takes them where a recipe says so. */
-  kind('webapp', 'Web application', 'window', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
-  kind('mobileapp', 'Mobile app', 'phone', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
-  kind('service', 'Service', 'server', 'blue', undefined, '', ['group', 'srcproject', 'schema']),
-  kind('srcproject', 'Source project', 'package', 'blue', undefined, '', ['srcfile', 'group']),
-  kind('srcfile', 'Source file', 'filecode', 'blue', '', 'code'),
-  kind('datastore', 'Data store', 'database', 'yellow', '.store.yaml', 'form'),
-  kind('channel', 'Message channel', 'queue', 'green', '.channel.yaml', 'form'),
-  kind('platformservice', 'Platform service', 'cloud', 'red', '.service.yaml', 'form'),
+  kind('webapp', 'application-web', 'Web application', 'window', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
+  kind('mobileapp', 'application-mobile', 'Mobile app', 'phone', 'teal', undefined, '', ['group', 'page', 'component', 'tscomponent', 'theme']),
+  kind('service', 'application-service', 'Service', 'server', 'blue', undefined, '', ['group', 'srcproject', 'schema']),
+  kind('srcproject', 'application-project', 'Source project', 'package', 'blue', undefined, '', ['srcfile', 'group']),
+  kind('srcfile', 'source-file', 'Source file', 'filecode', 'blue', '', 'code'),
+  kind('datastore', 'platform-data-store', 'Data store', 'database', 'yellow', '.store.yaml', 'form'),
+  kind('channel', 'platform-channel', 'Message channel', 'queue', 'green', '.channel.yaml', 'form'),
+  kind('platformservice', 'platform-service', 'Platform service', 'cloud', 'red', '.service.yaml', 'form'),
 ];
 
 /* what each tool is called */

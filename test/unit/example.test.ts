@@ -4,8 +4,10 @@ import { test } from 'node:test';
 import { example } from '../../src/storage/backends/_example';
 import { data } from '../../src/storage/backends/_example/gen/data';
 import type { Choice, ItemData } from '../../src/storage/backends/_example/shape';
+import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
 import { makeWorld } from '../../src/storage/backends/common/server';
-import { kindOf } from '../../src/storage/backends/common/server/project';
+import { kindOf, startFile } from '../../src/storage/backends/common/server/project';
+import { empty } from '../../src/storage/backends/empty/seed';
 
 /* how often each name is an item's: the hierarchy, and the entity types of the models in it */
 const named = new Map<string, number>();
@@ -69,4 +71,27 @@ test('the project the files describe opens, and every item in it has a document 
   }
   const about = example.projects.find(p => p.id === example.lastOpenedId)!.about!;
   assert.match(about, /^Platform · \d+ areas, \d+ items · \d+ linked repositories$/);
+});
+
+test('every kind is called a media type with a semantic version, which no other kind has', () => {
+  const types = new Map(KINDS.map(k => [k.name, k.type]));
+  for (const [name, type] of types) assert.match(type ?? '', /^adp\/[a-z]+(-[a-z]+)+@\d+\.\d+\.\d+$/, `${name} is called ${type}`);
+  assert.equal(new Set(types.values()).size, KINDS.length, 'two kinds are called the same');
+  const called = (...names: string[]): (string | undefined)[] => names.map(name => types.get(name));
+  assert.deepEqual(called('group', 'area', 'solution', 'tscomponent', 'csapp', 'pipeline', 'ontology', 'schema', 'release'),
+    ['adp/structure-group@0.0.1', 'adp/structure-area@0.0.1', 'adp/structure-solution@0.0.1', 'adp/component-tscript@0.0.1', 'adp/application-console-csharp@0.0.1', 'adp/data-pipeline@0.0.1', 'adp/data-ontology@0.0.1', 'adp/data-schema@0.0.1', 'adp/deployment-release@0.0.1']);
+});
+
+test('a file of the project says the kind of its item by what the kind is called, in the example and in a project that starts empty', () => {
+  const kindIn = (text: string | undefined): string | undefined => /^kind: (.*)$/m.exec(text ?? '')?.[1];
+  const world = makeWorld(example), state = world.project(example.lastOpenedId);
+  for (const x of state.items.values()) {
+    assert.equal(kindIn(example.file(state, x, '.adp', world).text), kindOf(world, x).type, `${x.name}: its .adp file`);
+    assert.equal(kindIn(example.file(state, x, 'notes.txt', world).text), kindOf(world, x).type, `${x.name}: a file beside it`);
+  }
+  const root = [...state.items.values()].find(x => !x.parentId)!;
+  assert.equal(kindIn(example.file(state, root, '.adp', world).text), 'adp/structure-solution@0.0.1');
+  const bare = makeWorld(empty), start = bare.project(empty.lastOpenedId), first = [...start.items.values()].find(x => !x.parentId)!;
+  assert.equal(kindIn(startFile(bare, start, first, '.adp').text), kindOf(bare, first).type);
+  assert.equal(kindIn(empty.file(start, first, '.adp', bare).text), 'adp/structure-solution@0.0.1');
 });

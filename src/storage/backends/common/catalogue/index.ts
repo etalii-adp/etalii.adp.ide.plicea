@@ -6,7 +6,7 @@ import { DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
 import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
 
 /* changes when anything in this folder does */
-const VERSION = '2026.3-2';
+const VERSION = '2026.3-3';
 
 export const catalogue = (): CatalogueSnapshot => create(CatalogueSnapshotSchema, {
   version: VERSION, product: '2026.3', kinds: KINDS, words: WORDS, defaultAccepts: DEFAULT_ACCEPTS,

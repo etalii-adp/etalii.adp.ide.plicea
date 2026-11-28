@@ -124,7 +124,7 @@ const cutLine = (text: string): string => { const line = text.replace(/\s+/g, ' 
 function adpText(state: ProjectState, o: Item, world: World, user: boolean): string {
   const children = childrenOf(state, o);
   return user ? `# Your personal overrides for ${o.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, o) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, o)}\ncanvas:\n  layout:\n${children.slice(0, 3).map((k, i) => `    ${k.id}: { x: ${i * 300 + 40}, y: ${i % 2 * 120 + 20} }   # ${k.name}`).join('\n') || '    {}'}`
-    : `# Shared settings for ${o.name}. Committed with the project.\nid: ${o.id}\nname: "${o.name}"\nkind: ${o.kind}\nicon: ${o.icon || kindOf(world, o).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${o.link ? `link:\n  repository: "${o.link.repository}"\n  ref: "${o.link.ref}"\n` : ''}children:\n${children.map(k => `  - id: ${k.id}            # ${k.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((k, i) => `    ${k.id}: { x: ${i % 3 * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, o)}`;
+    : `# Shared settings for ${o.name}. Committed with the project.\nid: ${o.id}\nname: "${o.name}"\nkind: ${kindOf(world, o).type}\nicon: ${o.icon || kindOf(world, o).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${o.link ? `link:\n  repository: "${o.link.repository}"\n  ref: "${o.link.ref}"\n` : ''}children:\n${children.map(k => `  - id: ${k.id}            # ${k.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((k, i) => `    ${k.id}: { x: ${i % 3 * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, o)}`;
 }
 /* the notes of a level as its .adp file holds them: the text of each as the Markdown it is */
 function notesText(state: ProjectState, o: Item): string {
@@ -212,7 +212,7 @@ export const example: Seed = {
   },
 
   file(state, owner, path, world) {
-    const name = path.split('/').pop() ?? path, holds = at(files.holds, name) ?? '', text = at(files.texts, name), parts = { file: name, name: owner.name, id: owner.id, kind: owner.kind };
+    const name = path.split('/').pop() ?? path, holds = at(files.holds, name) ?? '', text = at(files.texts, name), parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
     if (text !== undefined) return { text, holds, syntax: /\.(cs|py|sql|tsx?|js|css|md)$/.test(name) ? '' : 'settings' };
     if (name === '.adp') return { text: adpText(state, owner, world, false), holds };
     if (name === '.user.adp') return { text: adpText(state, owner, world, true), holds };
