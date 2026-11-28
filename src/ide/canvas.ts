@@ -16,7 +16,7 @@ import { kindEntries, kindOf, offerFor, offers } from './toolbox';
 import { curve, curveL } from './tools/shared';
 import type { Item, KindName, Point, View } from './types';
 
-/* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of that card. Going higher zooms out completely, which is the same played backwards: the level above starts so large that the card of what showed is all there is to see, and shrinks into place with what showed in that card. Between levels beside each other there is a short move in the direction the two have on their shared ancestor's canvas, with a zoom when the target sits deeper or higher in another branch. */
+/* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of that card. Going higher zooms out completely, which is the same played backwards: the level above starts so large that the card of what showed is all there is to see, and shrinks into place with what showed in that card. Either way what showed and what shows now move and fade as one: in the same time, at the same pace, the one going exactly as far as the other has come. Between levels beside each other there is a short move in the direction the two have on their shared ancestor's canvas, with a zoom when the target sits deeper or higher in another branch. */
 interface Box { x: number; y: number; w: number; h: number }
 type Scroll = [left: number, top: number];
 /* card is where the card of the item is in the document area, and id the item whose card it is on the level that comes; was is the picture of what showed, and scroll how far its diagram was scrolled */
@@ -26,11 +26,11 @@ const cardOf = (id: string, d: HTMLElement): HTMLElement | null => $maybe(`.card
 /* the transform of something that is where it belongs, written as every other one is, so a tween between the two moves and zooms evenly */
 const STILL = 'translate(0px,0px) scale(1)';
 
-/* What the document area shows now, as a picture that can stay while something else is drawn: a copy that takes no part in the page. Only an arrowhead keeps its id, which the arrows of the copy point at. A picture that shrinks shows what is under it around the copy. */
-function picture(d: HTMLElement, shrinks = false): HTMLElement | null {
+/* What the document area shows now, as a picture that can stay while something else is drawn: a copy that takes no part in the page. Only an arrowhead keeps its id, which the arrows of the copy point at. */
+function picture(d: HTMLElement): HTMLElement | null {
   const shown = d.firstElementChild;
   if (!(shown instanceof HTMLElement)) return null;
-  const frame = el(h(Picture, { shrinks })), copy = shown.cloneNode(true) as HTMLElement;
+  const frame = el(h(Picture, null)), copy = shown.cloneNode(true) as HTMLElement;
   for (const e of [copy, ...$$('[id]:not(marker)', copy)]) e.removeAttribute('id');
   frame.append(copy);
   return frame;
@@ -45,14 +45,15 @@ function lay(was: HTMLElement, scroll: Scroll, o: DOMRect): void {
   const surf = $maybe('.surf', was);
   if (surf) { surf.scrollLeft = scroll[0]; surf.scrollTop = scroll[1]; }
 }
-/* a tween of a picture that takes the picture away when it is over, however it ends */
-function fade(was: HTMLElement, frames: Keyframe[], duration: KeyframeAnimationOptions['duration']): void {
-  const over = (): void => { was.parentNode?.removeChild(was); };
-  was.animate(frames, { duration }).finished.then(over, over);
-}
 /* the move and zoom, from its own corner, of something that is at a place in the document area, which takes a point of the area to another one at a scale */
 const about = (at: Point, from: Point, to: Point, k: number): Keyframe => ({ transformOrigin: '0 0', transform: `translate(${to.x - k * from.x - at.x * (1 - k)}px,${to.y - k * from.y - at.y * (1 - k)}px) scale(${k})` });
+/* how long a tween into an item or out of one takes, and its pace: the one timing of everything that moves or fades in it */
 const TIMING: KeyframeAnimationOptions = { duration: 340, easing: 'cubic-bezier(.3,0,.2,1)' };
+/* Fades the picture of what showed, from all of it to nothing over all of the tween and at its pace, and takes the picture away when that is over, however it ends. The picture covers the document area, and what shows now is under it, so at every moment there is as much to see of the one as there is not of the other. */
+function fade(was: HTMLElement): void {
+  const over = (): void => { was.parentNode?.removeChild(was); };
+  was.animate([{ opacity: 1 }, { opacity: 0 }], TIMING).finished.then(over, over);
+}
 
 /* Works out the tween from what shows to what is shown next. What shows is a level, or with fromLevel false an item in its tool, which is only zoomed out of; what is shown next is a level, or with level false an item in its tool, which is only zoomed into. Asked before the document area is drawn again, so it can still measure, and copy, what is left. Null when there is nothing to play. */
 export function tween(from: Item, to: Item, d: HTMLElement, level = true, fromLevel = true): Tween | null {
@@ -69,25 +70,25 @@ export function tween(from: Item, to: Item, d: HTMLElement, level = true, fromLe
   }
   if (!level) return null;
   /* higher: out of the card of what showed, or of the item on the way to it */
-  if (!b) return { k: 'out', id: a.id, was: picture(d, true), scroll: scrolled(d) };
+  if (!b) return { k: 'out', id: a.id, was: picture(d), scroll: scrolled(d) };
   if (!fromLevel) return null;
   const levels = A.children || [], P = layoutOf(A), va = P[levels.indexOf(a)], vb = P[levels.indexOf(b)], dx = vb.x - va.x, dy = vb.y - va.y, len = Math.hypot(dx, dy) || 1;
   const dd = pb.length - pa.length;
   return { k: 'move', dx: dx / len, dy: dy / len, s: dd < 0 ? 1.6 : dd > 0 ? .55 : a !== from ? .8 : 1 };
 }
 
-/* Zooms in completely. The picture of what showed lies over the document area and grows around the card until the card covers the area, fading in its second half; under it, what shows now starts inside the card, as small as the card makes it, and grows with it, so at every moment it is where the card of the picture is, and as large. */
+/* Zooms in completely. The picture of what showed lies over the document area and grows around the card until the card covers the area, fading all the way; under it, what shows now starts inside the card, as small as the card makes it, and grows with it, so at every moment it is where the card of the picture is, and as large. */
 function zoomIn(t: Tween & { k: 'in' }, d: HTMLElement): void {
   const shown = d.firstElementChild, copy = t.was.firstElementChild;
   if (!(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) return;
   const o = d.getBoundingClientRect(), W = o.width, H = o.height, K = Math.max(W / t.card.w, H / t.card.h), card = { x: t.card.x + t.card.w / 2, y: t.card.y + t.card.h / 2 }, middle = { x: W / 2, y: H / 2 }, e = shown.getBoundingClientRect();
   lay(t.was, t.scroll, o);
   copy.animate([{ transformOrigin: '0 0', transform: STILL }, about({ x: 0, y: 0 }, card, middle, K)], TIMING);
-  fade(t.was, [{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], TIMING.duration);
+  fade(t.was);
   shown.animate([about({ x: e.left - o.left, y: e.top - o.top }, middle, card, 1 / K), { transformOrigin: '0 0', transform: STILL }], TIMING);
 }
 
-/* Zooms out completely, which is zooming in played backwards. What shows now, the level above, starts so large that the card of what showed covers the document area, and shrinks into place; over it the picture of what showed shrinks with that card, at every moment where the card is and as large, and fades as it gets there. False when there is no card to zoom out of, or no picture of what showed. */
+/* Zooms out completely, which is zooming in played backwards. What shows now, the level above, starts so large that the card of what showed covers the document area, and shrinks into place; over it the picture of what showed shrinks with that card, at every moment where the card is and as large, fading all the way, so the level above comes as what showed goes. False when there is no card to zoom out of, or no picture of what showed. */
 function zoomOut(t: Tween & { k: 'out' }, d: HTMLElement): boolean {
   const shown = d.firstElementChild, copy = t.was?.firstElementChild, at = cardOf(t.id, d);
   if (!t.was || !at || !(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) return false;
@@ -95,7 +96,7 @@ function zoomOut(t: Tween & { k: 'out' }, d: HTMLElement): boolean {
   lay(t.was, t.scroll, o);
   shown.animate([about({ x: e.left - o.left, y: e.top - o.top }, card, middle, K), { transformOrigin: '0 0', transform: STILL }], TIMING);
   copy.animate([{ transformOrigin: '0 0', transform: STILL }, about({ x: 0, y: 0 }, middle, card, 1 / K)], TIMING);
-  fade(t.was, [{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0, offset: .7 }, { opacity: 0 }], TIMING.duration);
+  fade(t.was);
   return true;
 }
 
@@ -109,7 +110,7 @@ export function play(t: Tween, d: HTMLElement): void {
   let f: Keyframe;
   if (t.k === 'out') { const r = cardOf(t.id, d)?.getBoundingClientRect() ?? o; cv.style.transformOrigin = `${r.left + r.width / 2 - o.left}px ${r.top + r.height / 2 - o.top}px`; f = { transform: 'translate(0px,0px) scale(1.9)', opacity: .1 }; }
   else { cv.style.transformOrigin = '50% 50%'; f = { transform: `translate(${t.dx * (t.s === 1 ? 90 : 140)}px,${t.dy * (t.s === 1 ? 90 : 140)}px) scale(${t.s})`, opacity: .15 }; }
-  cv.animate([f, { transform: STILL, opacity: 1 }], { duration: t.k !== 'move' ? 230 : t.s === 1 ? 210 : 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  cv.animate([f, { transform: STILL, opacity: 1 }], t.k !== 'move' ? TIMING : { duration: t.s === 1 ? 210 : 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
 
 /* where the cards of a level are before anyone moved them: the shared layout, the places of a model's entity types, or a grid */

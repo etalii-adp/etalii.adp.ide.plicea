@@ -666,7 +666,7 @@ const covers = (a, b) => a.x <= b.x + 1 && a.y <= b.y + 1 && a.x + a.width >= b.
 /* as wide or as high as another box */
 const fills = (a, b) => Math.abs(a.width - b.width) < 1.5 || Math.abs(a.height - b.height) < 1.5;
 const cardOf = (page, name) => page.locator(`#doc .card:has(.ch b:text-is("${name}"))`);
-/* a page of a person who did not ask for less motion, at the canvas of the root; every animation the page plays is noted in window.played with what it is played on, and plays as it would */
+/* a page of a person who did not ask for less motion, at the canvas of the root; every animation the page plays is noted in window.played with what it is played on, how long it takes and at what pace, and plays as it would */
 async function withMotion(errors, run) {
   const moving = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -675,7 +675,7 @@ async function withMotion(errors, run) {
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (frames, timing) {
         const r = this.getBoundingClientRect();
-        window.played.push({ picture: this.classList.contains('zoom-from'), copy: !!this.parentElement?.classList.contains('zoom-from'), shrinks: !!this.closest('.zoom-out'), frames, box: { x: r.x, y: r.y, width: r.width, height: r.height } });
+        window.played.push({ picture: this.classList.contains('zoom-from'), copy: !!this.parentElement?.classList.contains('zoom-from'), ground: getComputedStyle(this).backgroundColor, frames, duration: timing.duration, easing: timing.easing, box: { x: r.x, y: r.y, width: r.width, height: r.height } });
         return animate.call(this, frames, timing);
       };
     });
@@ -696,16 +696,19 @@ async function playedBy(page, step, shows) {
   assert(await page.locator('#doc > :first-child').evaluate(e => getComputedStyle(e).transform) === 'none', 'what shows now stays zoomed');
   const copy = played.find(p => p.copy), shown = played.find(p => !p.copy && !p.picture), frame = played.find(p => p.picture);
   assert(played.length === 3 && copy && shown && frame, `on the way to ${shows} something else plays than a picture and what shows now`);
+  /* what showed and what shows now move and fade as one: all three take the same time at the same pace, and the picture, which covers what is under it, goes from all of it to nothing over all of that time, with no moment at which it waits or is gone early */
+  assert(played.every(p => p.duration > 0 && p.duration === frame.duration && p.easing && p.easing === frame.easing), `on the way to ${shows} what showed and what shows now do not take the same time at the same pace: ${JSON.stringify(played.map(p => [p.duration, p.easing]))}`);
+  assert(frame.frames.length === 2 && frame.frames[0].opacity === 1 && frame.frames[1].opacity === 0 && frame.frames.every(f => f.offset === undefined), `on the way to ${shows} what showed does not fade over all of the time it moves: ${JSON.stringify(frame.frames)}`);
+  assert(/^rgb\(/.test(frame.ground), `on the way to ${shows} the picture of what showed does not cover what is under it: ${frame.ground}`);
   return { copy, shown, frame };
 }
 
 await test('canvas: going into an item zooms in until its card is all there is to see, to a canvas and to a tool alike', (_context, errors) => withMotion(errors, async (page, area) => {
   const into = async (name, shows) => {
     const card = await cardOf(page, name).boundingBox();
-    const { copy, shown, frame } = await playedBy(page, async () => { await page.mouse.click(card.x + 20, card.y + 12); await page.mouse.click(card.x + 20, card.y + 12); }, shows);
+    const { copy, shown } = await playedBy(page, async () => { await page.mouse.click(card.x + 20, card.y + 12); await page.mouse.click(card.x + 20, card.y + 12); }, shows);
     /* the picture of what showed starts as it was, and ends with the card over all of the document area, and no larger than that takes */
     const grown = under(copy.frames[1].transform, card, copy.box);
-    assert(!frame.shrinks && frame.frames[0].opacity === 1 && frame.frames.at(-1).opacity === 0, 'the picture of what showed does not cover the document area until it fades');
     assert(copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]), `the picture of what showed does not start where it was: ${copy.frames[0].transform}`);
     assert(covers(grown, area) && near(middle(grown), middle(area)) && fills(grown, area), `the card of ${name} does not end as all there is to see: ${JSON.stringify(grown)} in ${JSON.stringify(area)}`);
     /* what shows now starts inside the card, as high or as wide as the card is and around its middle, and ends where it belongs */
@@ -723,15 +726,14 @@ await test('canvas: going higher zooms out of the card of what showed, from a to
   await into('Ingestion'); await into('Pipelines'); await into('Customer sync');
   /* out of name, by a step that shows the level above it */
   const outOf = async (name, step, shows) => {
-    const { copy, shown, frame } = await playedBy(page, step, shows), card = await cardOf(page, name).boundingBox();
+    const { copy, shown } = await playedBy(page, step, shows), card = await cardOf(page, name).boundingBox();
     /* the level above starts with the card of what showed over all of the document area, and no larger than that takes, and ends where it belongs */
     const large = under(shown.frames[0].transform, card, shown.box);
     assert(shown.frames[1].transform === still && covers(large, area) && near(middle(large), middle(area)) && fills(large, area), `the card of ${name} does not start as all there is to see: ${JSON.stringify(large)} in ${JSON.stringify(area)}`);
-    /* over it the picture of what showed starts as it was and ends inside the card, as high or as wide as the card is and around its middle; it covers no more than itself, and is gone before the end */
+    /* over it the picture of what showed starts as it was and ends inside the card, as high or as wide as the card is and around its middle */
     const small = under(copy.frames[1].transform, area, copy.box);
     assert(copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]), `the picture of what showed does not start where it was: ${copy.frames[0].transform}`);
     assert(near(middle(small), middle(card)) && covers(card, small) && fills(small, card), `what showed does not shrink into the card of ${name}: ${JSON.stringify(small)} for ${JSON.stringify(card)}`);
-    assert(frame.shrinks && frame.frames[0].opacity === 1 && frame.frames.at(-1).opacity === 0, 'the picture of what showed does not fade over the level above');
   };
   await outOf('Customer sync', () => page.locator('#crumbs button', { hasText: 'Pipelines' }).click(), 'Pipelines as canvas');
   await outOf('Pipelines', () => page.locator('#cv-up').click(), 'Ingestion as canvas');
