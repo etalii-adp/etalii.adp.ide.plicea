@@ -1117,8 +1117,10 @@ await test('components: a component of the project shows the TypeScript files it
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html'); await ready(page);
   const rows = () => page.locator('#tree .row .nm').allInnerTexts();
-  /* the component is among the components, and what is under it are the folders and files of a TypeScript package */
+  /* the component is among the components, at the version of its repository it follows as the others are, and what is under it are the folders and files of a TypeScript package */
   await row(page, 'Live outage map').waitFor();
+  const chips = await page.locator('#tree .row:has(.ref)').evaluateAll(list => list.map(r => `${r.querySelector('.nm').textContent} ${r.querySelector('.ref').textContent.trim()}`));
+  assert(chips[0] === 'Live outage map v0.3.0' && chips.length === 4 && chips[1].startsWith('Design system v'), `the linked repositories show as: ${chips.join(', ')}`);
   await expand(page, 'Live outage map');
   const under = await rows(), at = under.indexOf('Live outage map');
   assert(under.slice(at + 1, at + 9).join(' ') === 'src tests stories package.json tsconfig.json vite.config.ts README.md .adp', `under the component are: ${under.slice(at + 1, at + 9).join(' ')}`);
@@ -1149,7 +1151,7 @@ await test('components: a component of the project shows the TypeScript files it
   const section = page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
   await section.click();
   await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Live outage map' }).waitFor();
-  assert((await page.locator('[data-panel="properties"]').innerText()).includes('Components, in this project'), 'the Properties of the section do not say that its component is the project\'s own');
+  assert((await page.locator('[data-panel="properties"]').innerText()).includes('outage-map @ v0.3.0'), 'the Properties of the section do not say which repository and version its component is from');
   const other = page.locator('#doc .bk:has(.bl:text-is("Table"))');
   await other.click();
   await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Table' }).waitFor();
@@ -1159,6 +1161,15 @@ await test('components: a component of the project shows the TypeScript files it
   await section.dblclick();
   await page.locator('#doc .card').first().waitFor();
   assert(await showing(page) === 'Live outage map as canvas' && await selectedRow(page) === 'Live outage map', `a double click on the section opens ${await showing(page)}`);
+  /* its card among the components has the version too, and the Properties offer its branches and versions */
+  await page.locator('#cv-up').click();
+  await cardOf(page, 'Live outage map').waitFor();
+  assert(await cardOf(page, 'Live outage map').locator('.ref').innerText().then(t => t.trim()) === 'v0.3.0', 'the card of the component does not show its version');
+  await row(page, 'Live outage map').click();
+  await page.locator('#p-ref').waitFor();
+  assert(await page.locator('#p-ref option').allInnerTexts().then(o => o.join(' ')) === 'v0.3.0 v0.2.1 main next' && await page.locator('#p-ref').inputValue() === 'v0.3.0', 'the Properties of the component do not offer its branches and versions');
+  await page.locator('#p-ref').selectOption('main');
+  await page.waitForFunction(() => document.querySelector('#tree .row.sel .ref')?.textContent.trim() === 'main');
   /* and a page can use it: the Toolbox of a page offers it after the components of the design system */
   await row(page, 'Home').click();
   await toolbox(page);
