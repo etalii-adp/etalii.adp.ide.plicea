@@ -1,6 +1,7 @@
 # The hierarchy of the project that opens, from its root down, in the fields an item has in the storage contract.
 # key is what the ids of the items are made from, with their names from the root down, so an item has the same id on every load.
 # An item with children is a level. flows and layout name its children; view says how the level shows where that is not the default.
+# notes are on its canvas: who added each, how many days ago and at what time of day, and its text as Markdown.
 
 key: atlas
 path: atlas-platform
@@ -30,12 +31,39 @@ root:
     - { item: Delivery, x: 255, y: 275 }
     - { item: Quality, x: 0, y: 275 }
     - { item: Documentation, x: 765, y: -75 }
+  notes:
+    - x: 1030
+      y: -75
+      width: 250
+      height: 176
+      colour: yellow
+      author: Priya Nair
+      days: 1
+      time: "16:05"
+      text: |
+        **Before the 0.9 release**
+        - [x] Outage map page
+        - [ ] Tariff classes in the ontology
+        - [ ] Backtest of the load forecast
+          - *2025 data is still missing*
   children:
     - name: Ingestion
       kind: area
       icon: inbox
       accepts: [ group, pipeline, source ]
       flows: [ { from: Sources, to: Pipelines } ]
+      notes:
+        - x: 0
+          y: 230
+          width: 300
+          height: 120
+          colour: blue
+          author: Jonas Weber
+          days: 3
+          time: "11:20"
+          text: |
+            The <u>weather feed</u> is asked every hour.
+            Everything else arrives as it happens.
       children:
         - name: Sources
           kind: group

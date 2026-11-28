@@ -1,10 +1,12 @@
 /* Designer: data schemas, with the generated JSON Schema beside it. */
 import { h } from 'preact';
 import { $$, draw } from '../../common/dom';
+import { K, WORD } from '../kinds';
 import { byId, ro } from '../model';
 import { openDoc } from '../open';
 import { repaint } from '../repaint';
 import { project, storage } from '../storage';
+import { offerFor, offers } from '../toolbox';
 import type { DeepReadonly, Item, SchemaDocument, SchemaField } from '../types';
 import { hl } from './code';
 import { Schema } from './schema.tsx';
@@ -32,8 +34,16 @@ const jsonSchema = (x: Item, fields: DeepReadonly<SchemaField[]>): string => JSO
 export const rSchema: Tool = (d, x) => {
   const doc = project.content.doc<SchemaDocument>(x);
   if (doc === undefined) { waiting(d, x); return; }
-  const { fields, settings } = doc ?? EMPTY, options = (list: string) => storage.catalogue.options(list);
+  const { fields, settings } = doc ?? EMPTY, options = (list: string) => storage.catalogue.options(list), tool = K[x.kind].tool;
   const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => edit(x, EMPTY, by);
+  /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
+  const add = (type: string): Promise<void> => change(s => { s.fields.push(['newField', type, false, '', '']); }).then(() => {
+    asJson.delete(x.id);
+    repaint('editor');
+    const added = $$<HTMLInputElement>('input[data-c="0"]', d).pop();
+    added?.focus(); added?.select();
+  });
+  offers(offerFor(x, tool ? WORD[tool] : '', 'the designer', [{ title: 'Fields', entries: options('field-types').map(t => ({ id: t, label: t, colour: 'teal', square: true })) }], entry => add(entry)));
   draw(d, h(Schema, {
     key: x.id, item: x, fields, settings,
     json: asJson.has(x.id) ? hl(jsonSchema(x, fields)) : null,
@@ -46,13 +56,7 @@ export const rSchema: Tool = (d, x) => {
       text: (at, column, value) => { void change(s => { s.fields[at][column] = value; }); },
       required: (at, on) => { void change(s => { s.fields[at][2] = on; }); },
       remove: at => { void change(s => { s.fields.splice(at, 1); }).then(() => repaint('editor')); },
-      add: () => {
-        void change(s => { s.fields.push(['newField', 'string', false, '', '']); }).then(() => {
-          repaint('editor');
-          const added = $$<HTMLInputElement>('input[data-c="0"]', d).pop();
-          added?.focus(); added?.select();
-        });
-      },
+      add: () => void add('string'),
       open: item => { const to = byId(item.id); if (to) openDoc(to); },
       mark: (field, maps) => { field.classList.toggle('badmap', !mapOk(maps)); field.title = mapTitle(maps); },
     },

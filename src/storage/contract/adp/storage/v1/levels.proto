@@ -1,5 +1,5 @@
-// Levels: the settings of each level of the hierarchy. What is shared is kept in the level's .adp file,
-// and what is one user's own in its .user.adp file.
+// Levels: the settings of each level of the hierarchy, and the notes on its canvas. What is shared is kept in
+// the level's .adp file, and what is one user's own in its .user.adp file.
 syntax = "proto3";
 
 package adp.storage.v1;
@@ -12,6 +12,9 @@ service Levels {
   rpc SetShowAll(SetShowAllRequest) returns (Done);
   rpc SetLayout(SetLayoutRequest) returns (Done);
   rpc ResetLayout(ResetLayoutRequest) returns (Done);
+  rpc AddNote(AddNoteRequest) returns (NoteAdded);
+  rpc ChangeNote(ChangeNoteRequest) returns (Done);
+  rpc RemoveNote(RemoveNoteRequest) returns (Done);
 }
 
 enum ViewMode {
@@ -28,6 +31,27 @@ message Place {
   double y = 3;
 }
 
+// Where a note is on its level's canvas, and how large.
+message NoteBox {
+  double x = 1;
+  double y = 2;
+  double width = 3;
+  double height = 4;
+}
+
+// A note on a level's canvas: a text for everyone who opens the level, with who put it there and when.
+message Note {
+  string id = 1;
+  NoteBox box = 2;
+  // One of the colours the catalogue lists as "note-colours".
+  string colour = 3;
+  // Markdown.
+  string text = 4;
+  // The name of who added it, and when, as RFC 3339.
+  string author = 5;
+  string added_at = 6;
+}
+
 message Level {
   string item_id = 1;
   // The user's own: how the level is shown, and whether the files git ignores show too.
@@ -36,6 +60,8 @@ message Level {
   // The layout of the canvas everyone gets, and the user's own in place of it.
   repeated Place layout = 4;
   repeated Place own_layout = 5;
+  // The notes on the canvas, which everyone gets.
+  repeated Note notes = 6;
 }
 
 message LevelsSnapshot {
@@ -65,4 +91,34 @@ message SetLayoutRequest {
 message ResetLayoutRequest {
   string project_id = 1;
   string item_id = 2;
+}
+
+// The backend says who adds the note, and when.
+message AddNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  NoteBox box = 3;
+  string colour = 4;
+  string text = 5;
+}
+
+message NoteAdded {
+  string note_id = 1;
+  string message = 2;
+}
+
+// Only what is given changes.
+message ChangeNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string note_id = 3;
+  NoteBox box = 4;
+  optional string colour = 5;
+  optional string text = 6;
+}
+
+message RemoveNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string note_id = 3;
 }

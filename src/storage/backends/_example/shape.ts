@@ -48,6 +48,8 @@ export interface ItemData {
   /* the flows between its children and the shared layout of its canvas, by the names of the children */
   flows?: { from: string; to: string }[];
   layout?: { item: string; x: number; y: number }[];
+  /* the notes on its canvas: where and how large, the colour, who added it, how many days ago and at what time of day, and the text as Markdown */
+  notes?: { x: number; y: number; width: number; height: number; colour: string; author: string; days: number; time: string; text: string }[];
   children?: ItemData[];
 }
 export interface SolutionData { key: string; path: string; root: ItemData }

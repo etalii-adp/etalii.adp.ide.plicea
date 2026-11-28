@@ -789,6 +789,327 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   assert(mine.dots > 0 && mine.dots < 10 && mine.lanes === 1 && !mine.ends.length, `the log of one user on develop shows ${JSON.stringify(mine)}`);
 });
 
+/* the Toolbox tool window, the entry of it that stands for something, and what it says it is for */
+const toolbox = async page => { if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click(); await page.locator('#toolbox').waitFor(); };
+const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
+const offered = page => page.locator('#toolbox .tx-e').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
+const offeredFor = page => page.locator('.tx-for').innerText().then(t => t.replace(/\s+/g, ' ').trim());
+/* drags an entry of the Toolbox to a point of the page, and lets it go there unless told to hold it */
+const dragEntry = async (page, id, x, y, hold = false) => {
+  const b = await entry(page, id).boundingBox();
+  await page.mouse.move(b.x + 20, b.y + 10); await page.mouse.down();
+  await page.mouse.move(b.x - 30, b.y + 30, { steps: 3 });
+  await page.mouse.move(x, y, { steps: 5 });
+  if (!hold) await page.mouse.up();
+};
+const boxOf = async locator => { const b = await locator.boundingBox(); return [b.x, b.y, b.width, b.height]; };
+const notes = page => page.locator('#doc .note');
+const fieldOf = page => page.evaluate(() => { const a = document.activeElement; return a instanceof HTMLTextAreaElement && a.closest('.note') ? a.value : null; });
+
+await test('toolbox: the canvas offers a note and the items its level takes, added by a double click or by dragging, and what was added is selected', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  /* the Toolbox is a tool window of the right dock, beside the Properties, which show until it is asked for */
+  assert(await page.locator('#stripe-r [data-tw="toolbox"]').count() === 1 && await page.locator('[data-panel="toolbox"]').isHidden() && await page.locator('[data-panel="properties"]').isVisible(), 'the Toolbox is not a tool window of the right dock that waits behind the Properties');
+  await toolbox(page);
+  assert(await page.locator('#dock-right [data-panel="toolbox"]').isVisible() && await page.locator('[data-panel="properties"]').isHidden(), 'the Toolbox does not show in the right dock');
+  assert(await offeredFor(page) === 'Atlas Platform Canvas' && await offered(page) === 'note kind:group', `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  const was = await cardsAt(page), area = await page.locator('#doc').boundingBox(), free = [area.x + 140, area.y + area.height - 60];
+  /* an entry that is dragged follows the pointer, and the document area shows that it takes it */
+  await dragEntry(page, 'kind:group', free[0], free[1], true);
+  const ghost = await page.locator('.tx-ghost').boundingBox();
+  assert(ghost && Math.abs(ghost.x - free[0]) < 30 && Math.abs(ghost.y - free[1]) < 30, 'what is dragged from the Toolbox does not follow the pointer');
+  assert(await page.locator('#doc.tx-over').count() === 1 && await entry(page, 'kind:group').evaluate(e => e.classList.contains('drag')), 'the document area does not show that it takes what is dragged over it');
+  /* Escape gives it up */
+  await page.keyboard.press('Escape');
+  assert(await page.locator('.tx-ghost').count() === 0 && await page.locator('#doc.tx-over').count() === 0, 'Escape does not give up what is dragged');
+  await page.mouse.up();
+  /* and so does letting go beside the document area */
+  const tree = await page.locator('#tree').boundingBox();
+  await dragEntry(page, 'kind:group', tree.x + 60, tree.y + 200);
+  await page.waitForTimeout(150);
+  assert(Object.keys(await cardsAt(page)).length === Object.keys(was).length && await page.locator('.tx-ghost').count() === 0, 'an entry that was given up, or let go beside the document area, was added');
+  /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer and the status bar have it */
+  await dragEntry(page, 'kind:group', free[0], free[1]);
+  await page.locator('#doc .card.on .ch b:text-is("New group")').waitFor();
+  const made = await page.locator('#doc .card.on').boundingBox();
+  assert(Math.abs(made.x + made.width / 2 - free[0]) < 3 && Math.abs(made.y + made.height / 2 - free[1]) < 3, `the card is not where the entry was dropped: its middle is ${[made.x + made.width / 2, made.y + made.height / 2]} for ${free}`);
+  assert(allAt(was, await cardsAt(page)), 'dropping an item on the canvas moved the cards that were there');
+  assert(await selectedRow(page) === 'New group' && await showing(page) === 'Atlas Platform as canvas', `what was added is not selected, or the document area left the canvas: ${await selectedRow(page)}, ${await showing(page)}`);
+  assert(await page.locator('#tree #rn').count() === 0 && await page.locator('[data-panel="toolbox"]').isVisible(), 'adding from the Toolbox started a rename, or took the Toolbox away');
+  /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
+  await entry(page, 'kind:group').dblclick();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .card').length === 13 && document.querySelectorAll('#doc .card.on').length === 1);
+  const all = await page.locator('#doc .card').evaluateAll(list => list.map(c => { const r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+  assert(all.every(([l, t, r, b]) => l >= area.x && t >= area.y && r <= area.x + area.width && b <= area.y + area.height), 'a card is outside of what the canvas shows after an item was added by a double click');
+  assert(await page.locator('#status').innerText().then(t => t.includes('Atlas Platform › New group')), 'the status bar does not have the item that was added by a double click');
+  /* Enter on an entry adds as a double click does */
+  await entry(page, 'note').focus(); await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note').length === 2);
+  assert(await fieldOf(page) === '', 'a note that was added with Enter is not typed in');
+});
+
+await test('toolbox: every tool offers what can be added to it, and adds it where it was dropped or where it belongs, selected', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html'); await ready(page);
+  await toolbox(page);
+  await expand(page, 'Ingestion'); await expand(page, 'Pipelines');
+  /* a data pipeline: its steps, on the grid of the diagram */
+  await row(page, 'Telemetry stream').click();
+  assert(await offeredFor(page) === 'Telemetry stream Diagram' && await offered(page) === 'Source Transform Validate Map Sink', `the Toolbox of a data pipeline offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  assert(await page.locator('#doc .tbox').count() === 0, 'the diagram still has a toolbox of its own');
+  const steps = await page.locator('#doc .dn').count(), lines = await page.locator('#doc .dg svg > path').count();
+  await entry(page, 'Validate').dblclick();
+  await page.locator('#doc .dn.on').waitFor();
+  assert(await page.locator('#doc .dn').count() === steps + 1 && await page.locator('#doc .dn.on').innerText().then(t => /VALIDATE\s+New validate/i.test(t)), 'a double click on a step did not add it to the diagram, selected');
+  assert(await page.locator('#doc .dg svg > path').count() === lines + 1, 'a step that was added by a double click is not connected to the step before it');
+  assert(await page.locator('#doc .tb').innerText().then(t => t.includes(`${steps + 1} steps`)) && await row(page, 'Telemetry stream').locator('.nm').evaluate(e => e.classList.contains('vM')), 'the pipeline does not count the new step, or does not show as changed');
+  /* the Toolbox stays where it is, with the step that was added in the Properties behind it */
+  assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'selecting what was added took the Toolbox away');
+  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows */
+  const dg = await page.locator('#doc .dg').boundingBox(), drop = [dg.x + 24 + 3 * 200 + 80, dg.y + 24 + 3 * 80 + 24];
+  await dragEntry(page, 'Sink', drop[0], drop[1]);
+  await page.locator('#doc .dn.on:has-text("New sink")').waitFor();
+  const sink = await page.locator('#doc .dn.on').boundingBox(), cell = [(await page.locator('#doc .dg').boundingBox()).x + 24 + 3 * 200, (await page.locator('#doc .dg').boundingBox()).y + 24 + 3 * 80];
+  assert(near([sink.x, sink.y], cell, 2), `a step that was dropped is not at the place of the grid under the pointer: ${[sink.x, sink.y]} for ${cell}`);
+  assert(await page.locator('#doc .dg svg > path').count() === lines + 1, 'a step that was dropped somewhere was connected to another');
+  await page.locator('[data-tw="properties"]').click();
+  assert(await page.locator('.pg-head').innerText().then(t => /New sink\s+Sink step/.test(t)), 'the Properties do not show the step that was added');
+  await toolbox(page);
+  /* a release pipeline has other steps */
+  await expand(page, 'Delivery'); await expand(page, 'Release pipelines');
+  await page.locator('#tree .row .nm:text-is("Deploy to staging")').click();
+  assert(await offered(page) === 'Stage Gate Deploy Test', `the Toolbox of a release pipeline offers: ${await offered(page)}`);
+  /* an ontology model: an entity type, where it was dropped */
+  await expand(page, 'Ontology');
+  await row(page, 'Asset model').click();
+  assert(await offeredFor(page) === 'Asset model Diagram' && await offered(page) === 'kind:entity', `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  const model = await page.locator('#doc .dg').boundingBox(), at = [model.x + 24 + 500 + 85, model.y + 24 + 330 + 19], types = await page.locator('#doc .en').count();
+  await dragEntry(page, 'kind:entity', at[0], at[1]);
+  await page.locator('#doc .en.on:has-text("New entity type")').waitFor();
+  const en = await page.locator('#doc .en.on').boundingBox(), there = await page.locator('#doc .dg').boundingBox();
+  assert(near([en.x, en.y], [there.x + 24 + 500, there.y + 24 + 330], 2), `an entity type that was dropped is not under the pointer: ${[en.x, en.y]} for ${[there.x + 524, there.y + 354]}`);
+  assert(await page.locator('#doc .en').count() === types + 1 && await selectedRow(page) === 'New entity type' && await showing(page) === 'Asset model as editor', 'the entity type that was added is not the selected item of the model that still shows');
+  /* an entity type: an attribute of the data type that was chosen, ready to be named */
+  await row(page, 'Meter').click();
+  assert(await offeredFor(page) === 'Meter Designer' && (await offered(page)).startsWith('text int decimal date '), `the Toolbox of an entity type offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  const attributes = await page.locator('#doc input[data-f="n"]').count();
+  await entry(page, 'date').dblclick();
+  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-f="n"]').length === n + 1, attributes);
+  assert(await page.evaluate(() => { const a = document.activeElement; return a.matches('#doc input[data-f="n"]') && a.value === 'newAttribute' && a.selectionEnd - a.selectionStart === a.value.length && a.closest('tr').querySelector('select').value; }) === 'date', 'the attribute that was added is not of the type that was chosen, with its name ready to be typed over');
+  /* a reference to an entity type of another model takes nothing */
+  await row(page, 'Customer').click();
+  assert(await page.locator('#toolbox .tx-lock').innerText().then(t => t.startsWith('A reference to ')) && await entry(page, 'date').isDisabled(), 'a reference to an entity type offers attributes that it cannot take');
+  /* a data schema: a field of the type that was chosen */
+  await expand(page, 'Schemas'); await expand(page, 'Source schemas');
+  await row(page, 'Meter reading').click();
+  assert(await offeredFor(page) === 'Meter reading Designer' && (await offered(page)).startsWith('string int decimal boolean '), `the Toolbox of a schema offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  await page.locator('#doc input[data-c="0"]').first().waitFor();
+  const fields = await page.locator('#doc input[data-c="0"]').count();
+  await entry(page, 'boolean').dblclick();
+  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-c="0"]').length === n + 1, fields);
+  assert(await page.evaluate(() => { const a = document.activeElement; return a.matches('#doc input[data-c="0"]') && a.value === 'newField' && a.closest('tr').querySelector('select').value; }) === 'boolean', 'the field that was added is not of the type that was chosen, with its name ready to be typed over');
+  /* a page: the components of its library, as a section before the one it was dropped on, or before the footer */
+  await expand(page, 'Portal'); await expand(page, 'Pages');
+  await row(page, 'Home').click();
+  await page.locator('#doc .bk').first().waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('#toolbox .tx-e').length > 0);
+  assert(await offeredFor(page) === 'Home Designer' && (await offered(page)).includes('Map') && await page.locator('#doc .tbox').count() === 0, `the Toolbox of a page offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  const sections = await page.locator('#doc .bk').count();
+  await entry(page, 'Map').dblclick();
+  await page.locator('#doc .bk.on').waitFor();
+  assert(await page.locator('#doc .bk').count() === sections + 1 && await page.locator('#doc .bk.on .bl').innerText() === 'Map' && await page.locator('#doc .bk.on').getAttribute('data-el') === String(sections - 1), 'a component that was added by a double click is not the selected section before the footer');
+  const second = await page.locator('#doc .bk').nth(1).boundingBox();
+  await dragEntry(page, 'Chart', second.x + 100, second.y + 6);
+  await page.locator('#doc .bk.on:has(.bl:text-is("Chart"))').waitFor();
+  assert(await page.locator('#doc .bk.on').getAttribute('data-el') === '1' && await page.locator('#doc .bk').count() === sections + 2, 'a component that was dropped on a section is not the section before it');
+  /* the contents of a container: the items it takes, as a row that is marked */
+  await row(page, 'Pipelines').click();
+  await page.locator('#dm [data-dm="editor"]').click();
+  assert(await offeredFor(page) === 'Pipelines Contents' && await offered(page) === 'kind:pipeline kind:group', `the Toolbox of a contents list offers: ${await offeredFor(page)}: ${await offered(page)}`);
+  await entry(page, 'kind:pipeline').dblclick();
+  await page.locator('#doc tr.on').waitFor();
+  assert(await page.locator('#doc tr.on td').first().innerText() === 'New data pipeline' && await selectedRow(page) === 'New data pipeline' && await showing(page) === 'Pipelines as editor', 'the item that was added to a contents list is not its marked row and the selected item');
+  /* a tool nothing can be added to says so */
+  await expand(page, 'Data analysis'); await expand(page, 'Views');
+  await row(page, 'Load forecast overview').click();
+  assert(await page.locator('#toolbox .tx-e').count() === 0 && await page.locator('#toolbox .tx-note').innerText() === 'Nothing can be added to Load forecast overview here.', 'a tool nothing can be added to does not say so');
+  /* what comes from a linked repository is read-only: it shows what it would take, and takes nothing */
+  await expand(page, 'Components');
+  await row(page, 'Design system').click();
+  await page.locator('#dm [data-dm="canvas"]').click();
+  const cards = await page.locator('#doc .card').count();
+  assert(await page.locator('#toolbox .tx-lock').innerText().then(t => t.startsWith('Read-only, from Design system @ ')) && await entry(page, 'note').isDisabled(), 'the canvas of a linked repository does not say that nothing can be added to it');
+  await entry(page, 'note').dblclick({ force: true });
+  await page.waitForTimeout(150);
+  assert(await notes(page).count() === 0 && await page.locator('#doc .card').count() === cards, 'something was added to the canvas of a linked repository');
+});
+
+await test('notes: a note says who added it and when, shows its Markdown, and is typed in with the bar and the keys', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const first = notes(page).first();
+  /* the note the project starts with: who and when under it, and its Markdown as what it stands for */
+  assert(await first.locator('.nwho').innerText() === 'Priya Nair' && /^Yesterday 16:05$/.test(await first.locator('time').innerText()), `the note does not say who added it and when: ${await first.locator('.nf').innerText()}`);
+  const when = await first.locator('time').getAttribute('datetime'), ago = (Date.now() - new Date(when).getTime()) / 36e5;
+  assert(ago > 0 && ago < 48 && /^\d{1,2} \w{3} \d{4}, 16:05$/.test(await first.locator('time').getAttribute('title')), `the moment the note was added is not kept in full: ${when}`);
+  assert(await first.locator('.nb strong').innerText() === 'Before the 0.9 release' && await first.locator('.md-check').count() === 3 && await first.locator('.md-check input').first().isChecked() && await first.locator('.nb em').count() === 1 && await first.locator('.nb').innerText().then(t => !/[*\[\]]/.test(t)), 'the Markdown of the note does not show as bold, checkboxes and italic');
+  assert(await first.locator('.md-item').evaluate(e => e.style.getPropertyValue('--in')) === '1', 'a line that is indented does not show a step in');
+  /* a checkbox is ticked in the note itself, which changes the level and can be taken back */
+  const root = () => page.locator('#tree .row').first().locator('.nm').evaluate(e => e.classList.contains('vM'));
+  assert(!(await root()), 'the project shows as changed before anything was');
+  await first.locator('.md-check input').nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 2);
+  assert(await root(), 'ticking a checkbox of a note did not change its level');
+  await page.locator('#doc .cv').focus(); await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 1);
+  /* a new note, from the Toolbox: by the one who is signed in, now, and typed in at once; a card is selected meanwhile, which Enter on the canvas would open */
+  const beside = await cardOf(page, 'Ingestion').boundingBox();
+  await page.mouse.click(beside.x + 20, beside.y + 12);
+  assert(await selectedRow(page) === 'Ingestion', `a click on a card selects ${await selectedRow(page)}`);
+  await toolbox(page);
+  await entry(page, 'note').dblclick();
+  const mine = page.locator('#doc .note.on');
+  await mine.locator('textarea').waitFor();
+  assert(await notes(page).count() === 2 && await fieldOf(page) === '' && await mine.evaluate(e => e.classList.contains('editing')), 'a note that was added is not selected with the caret in it');
+  assert(await mine.locator('.nwho').innerText() === await page.locator('#w-user').getAttribute('title') && /^Today \d\d:\d\d$/.test(await mine.locator('time').innerText()), `a new note is not by the one who is signed in, now: ${await mine.locator('.nf').innerText()}`);
+  /* it touches no card and no other note, and all of it shows */
+  const box = await mine.boundingBox(), area = await page.locator('#doc .cv').boundingBox(), others = [...await page.locator('#doc .card').evaluateAll(list => list.map(c => c.getBoundingClientRect().toJSON())), await first.boundingBox()];
+  assert(others.every(o => box.x >= o.x + o.width || o.x >= box.x + box.width || box.y >= o.y + o.height || o.y >= box.y + box.height), 'a note that was added by a double click lies on a card or on another note');
+  assert(box.x >= area.x && box.y >= area.y && box.x + box.width <= area.x + area.width && box.y + box.height <= area.y + area.height, 'a note that was added by a double click is not all on what shows of the canvas');
+  /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab out */
+  await page.keyboard.type('plan');
+  await page.keyboard.press('Control+a'); await page.keyboard.press('Control+b');
+  assert(await fieldOf(page) === '**plan**', `Ctrl+B on what is selected gives: ${await fieldOf(page)}`);
+  await page.keyboard.press('Control+b');
+  assert(await fieldOf(page) === 'plan', `Ctrl+B again gives: ${await fieldOf(page)}`);
+  await page.keyboard.press('Control+b'); await page.keyboard.press('End'); await page.keyboard.press('Enter');
+  await page.keyboard.type('- [ ] one'); await page.keyboard.press('Enter'); await page.keyboard.type('two'); await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab'); await page.keyboard.type('deep '); await page.keyboard.press('Control+i'); await page.keyboard.type('it');
+  assert(await fieldOf(page) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*', `the keys of a note give: ${JSON.stringify(await fieldOf(page))}`);
+  await page.keyboard.press('Shift+Tab');
+  assert(await fieldOf(page) === '**plan**\n- [ ] one\n- [ ] two\n- [ ] deep *it*', `Shift+Tab gives: ${JSON.stringify(await fieldOf(page))}`);
+  await page.keyboard.press('Tab');
+  /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page stays where it is */
+  await page.keyboard.press('End'); await page.keyboard.type('x'); await page.keyboard.press('Backspace');
+  assert(await showing(page) === 'Atlas Platform as canvas' && await fieldOf(page) !== null, `a key that was typed in a note was taken by the canvas, which shows ${await showing(page)}`);
+  /* the bar: its buttons leave the caret in the text, and do what the keys do */
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+  await page.keyboard.type('under');
+  await page.keyboard.press('Shift+Home');
+  await mine.locator('[data-format="underline"]').click();
+  await page.keyboard.press('End'); await page.keyboard.press('Enter'); await page.keyboard.type('a'); await page.keyboard.press('Enter'); await page.keyboard.type('b');
+  await page.keyboard.press('Shift+ArrowUp');
+  await mine.locator('[data-format="bullet"]').click();
+  assert(await fieldOf(page) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n- a\n- b', `the buttons of the bar give: ${JSON.stringify(await fieldOf(page))}`);
+  await mine.locator('[data-format="check"]').click();
+  await mine.locator('[data-format="in"]').click();
+  assert(await fieldOf(page) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n  - [ ] a\n  - [ ] b', `the checkbox and indentation buttons give: ${JSON.stringify(await fieldOf(page))}`);
+  await mine.locator('[data-format="out"]').click();
+  /* with nothing selected, a button puts its marks in with the caret between them */
+  await page.keyboard.press('ArrowRight'); await page.keyboard.type(' ');
+  await mine.locator('[data-format="bold"]').click(); await page.keyboard.type('B');
+  await page.keyboard.press('End'); await page.keyboard.type(' ');
+  await mine.locator('[data-format="italic"]').click(); await page.keyboard.type('I');
+  assert((await fieldOf(page)).endsWith('\n- [ ] a\n- [ ] b **B** *I*'), `the bold and italic buttons give: ${JSON.stringify(await fieldOf(page))}`);
+  /* Escape hands the text over: it shows as what it stands for, and is kept as Markdown */
+  await page.keyboard.press('Escape');
+  await mine.locator('.nb').waitFor();
+  assert(await mine.locator('.nb strong').first().innerText() === 'plan' && await mine.locator('.nb u').innerText() === 'under' && await mine.locator('.nb em').first().innerText() === 'it' && await mine.locator('.md-check').count() === 5, `the note does not show what was typed as what it stands for: ${await mine.locator('.nb').innerHTML()}`);
+  assert(await mine.locator('.md-check').nth(2).evaluate(e => e.style.getPropertyValue('--in')) === '1' && await mine.evaluate(e => e.classList.contains('on') && !e.classList.contains('editing')), 'the line that was moved in does not show a step in, or the note is no longer selected');
+  /* Enter on the selected note types in it again, with its Markdown as it was typed */
+  await page.keyboard.press('Enter');
+  assert((await fieldOf(page) ?? '').startsWith('**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n'), `the note is not kept as the Markdown that was typed: ${JSON.stringify(await fieldOf(page))}`);
+  await page.keyboard.press('Escape');
+  /* the Properties have who, when and what of the selected note */
+  await page.locator('[data-tw="properties"]').click();
+  const sheet = await page.locator('[data-panel="properties"]').innerText();
+  assert(/^Note\s+On Atlas Platform/.test(sheet.replace(/^Properties\s*/, '')) && /Added by\s+Sam Rivera/.test(sheet) && /Checkboxes\s+0 of 5 ticked/.test(sheet) && /Stored as\s+Markdown, in \.adp/.test(sheet), `the Properties of the selected note: ${sheet.replace(/\s+/g, ' ').slice(0, 260)}`);
+});
+
+await test('notes: a note is selected, coloured, moved and resized with the pointer, and deleted with a way back', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const note = notes(page).first(), k = Number((await page.locator('#cv-z').innerText()).replace('%', '')) / 100;
+  assert(k < 1 && await page.locator('#doc .nbar').count() === 0, 'the canvas of the project fits at its full size, or a note has its bar before it is selected');
+  /* a click selects the note: it has its bar, no card is marked, and the Properties show it */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on .nbar').waitFor();
+  assert(await page.locator('#doc .card.on').count() === 0 && await page.locator('.pg-head').innerText().then(t => /^Note\s+On Atlas Platform$/.test(t.trim())), 'a note that is selected leaves a card marked, or is not what the Properties show');
+  /* the bar keeps its size however far the canvas is zoomed out */
+  const bar = await page.locator('#doc .nbar .ib').first().boundingBox();
+  assert(Math.abs(bar.width - 24) < 1 && Math.abs(bar.height - 24) < 1, `the bar of a note shrinks with the canvas: a button is ${bar.width} by ${bar.height}`);
+  /* its colour */
+  assert(await page.locator('#doc .nbar [data-colour]').count() === 7 && await page.locator('#doc .nbar [data-colour="yellow"]').getAttribute('aria-pressed') === 'true', 'the bar does not offer the colours of a note with the one it has');
+  const paper = () => note.evaluate(e => getComputedStyle(e).backgroundColor);
+  const yellow = await paper();
+  await page.locator('#doc .nbar [data-colour="green"]').click();
+  await page.waitForFunction(() => document.querySelector('#doc .note').classList.contains('n-green'));
+  assert(await paper() !== yellow && await page.locator('#doc .nbar [data-colour="green"]').getAttribute('aria-pressed') === 'true' && await note.evaluate(e => e.classList.contains('on')), 'the note does not show in the colour that was chosen, still selected');
+  /* dragged, it follows the pointer and stays where it is let go; the cards stay */
+  const cards = await cardsAt(page), was = await boxOf(note), grip = middle(await note.locator('.nf').boundingBox());
+  await page.mouse.move(...grip); await page.mouse.down();
+  await page.mouse.move(grip[0] + 30, grip[1] + 20, { steps: 3 });
+  assert(near(await boxOf(note), [was[0] + 30, was[1] + 20], 2), `the note is not under the pointer while it is dragged: ${await boxOf(note)} for ${[was[0] + 30, was[1] + 20]}`);
+  await page.mouse.move(grip[0] - 60, grip[1] + 90, { steps: 3 }); await page.mouse.up();
+  await page.waitForTimeout(250);
+  const moved = await boxOf(note);
+  assert(near(moved, [was[0] - 60, was[1] + 90], 2) && Math.abs(moved[2] - was[2]) < 1 && Math.abs(moved[3] - was[3]) < 1, `the note is not where it was let go, as large as it was: ${moved} for ${[was[0] - 60, was[1] + 90]}`);
+  assert(allAt(cards, await cardsAt(page)) && await page.locator('#cv-note').isHidden(), 'moving a note moved a card, or made the layout a person\'s own');
+  /* dragged by its corner, it grows and shrinks, down to the smallest a note can be */
+  const corner = middle(await note.locator('.nrz').boundingBox());
+  await page.mouse.move(...corner); await page.mouse.down();
+  await page.mouse.move(corner[0] + 40, corner[1] + 30, { steps: 3 });
+  const larger = await boxOf(note);
+  assert(near(larger, moved, 1) && Math.abs(larger[2] - moved[2] - 40) < 2 && Math.abs(larger[3] - moved[3] - 30) < 2, `the corner does not resize the note with the pointer: ${larger} from ${moved}`);
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  assert(near((await boxOf(note)).slice(2), larger.slice(2), 1), 'the note does not stay as large as it was made');
+  const again = middle(await note.locator('.nrz').boundingBox());
+  await page.mouse.move(...again); await page.mouse.down(); await page.mouse.move(again[0] - 600, again[1] - 600, { steps: 3 });
+  const held = await boxOf(note);
+  assert(Math.abs(held[2] - 120 * k) < 2 && Math.abs(held[3] - 72 * k) < 2, `a note is smaller than the smallest while its corner is dragged: ${held.slice(2)} at ${k}`);
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const small = await boxOf(note);
+  assert(Math.abs(small[2] - 120 * k) < 2 && Math.abs(small[3] - 72 * k) < 2, `a note can be made smaller than the smallest: ${small.slice(2)} at ${k}`);
+  /* every change is one that can be taken back */
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(await page.locator('body > .menu > .mi', { hasText: 'Undo' }).count() === 1 && await page.locator('body > .menu > .mi.dis', { hasText: 'Undo' }).count() === 0, 'a change of a note cannot be taken back');
+  await page.keyboard.press('Escape');
+  /* a click on a card selects the card and no note; a click beside everything selects no note either */
+  await page.mouse.click(cards.Schemas[0] + 20, cards.Schemas[1] + 12);
+  await page.locator('#doc .card.on .ch b:text-is("Schemas")').waitFor();
+  assert(await page.locator('#doc .note.on').count() === 0 && await page.locator('#p-name').inputValue() === 'Schemas', 'a card that was clicked did not take the selection from the note');
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on').waitFor();
+  const cv = await page.locator('#doc .cv').boundingBox();
+  await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
+  await page.waitForFunction(() => !document.querySelector('#doc .note.on'));
+  assert(await page.locator('#p-name').inputValue() === 'Schemas', 'with no note selected the Properties do not show the selected item again');
+  /* two clicks in a moment type in it, and a click beside it hands the text over */
+  const at = middle(await note.locator('.nf').boundingBox());
+  await page.mouse.click(...at); await page.mouse.click(...at);
+  await note.locator('textarea').waitFor();
+  assert((await fieldOf(page) ?? '').startsWith('**Before the 0.9 release**\n- [x] '), `two clicks on a note do not type in its Markdown: ${JSON.stringify(await fieldOf(page))}`);
+  await page.keyboard.press('Control+End'); await page.keyboard.type('\nlast line');
+  await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
+  await page.waitForFunction(() => !document.querySelector('#doc .note textarea') && document.querySelector('#doc .note .nb').textContent.includes('last line'));
+  /* Delete takes the selected note away, and Undo puts it back as it was */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on').waitFor();
+  await page.keyboard.press('Delete');
+  await page.locator('.toast', { hasText: 'Note deleted' }).waitFor();
+  assert(await notes(page).count() === 0 && await showing(page) === 'Atlas Platform as canvas', 'Delete did not take the selected note away, or did something to the canvas');
+  await page.locator('.toast button').click();
+  await note.waitFor();
+  assert(await note.evaluate(e => e.classList.contains('n-green')) && near((await boxOf(note)).slice(2), small.slice(2), 1) && await note.locator('.nb').innerText().then(t => t.includes('last line')) && await note.locator('.nwho').innerText() === 'Priya Nair', 'the note that was put back is not as it was');
+  /* the bar has the same, with a click */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .nbar [data-do="delete"]').click();
+  await page.waitForFunction(() => !document.querySelector('#doc .note'));
+});
+
 /* what the field with the focus is, what it holds and where the caret is in it */
 const typingIn = page => page.evaluate(() => { const a = document.activeElement; return `${a.id || a.localName} "${a.value}" at ${a.selectionStart}`; });
 

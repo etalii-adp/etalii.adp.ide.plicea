@@ -19,6 +19,7 @@ import { rForm } from './tools/form';
 import { rOnto } from './tools/ontology';
 import { rPage } from './tools/page';
 import { rSchema } from './tools/schema';
+import { offerFor, offers, renderToolbox } from './toolbox';
 import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
 import type { DocMode, Item, ToolName } from './types';
@@ -68,7 +69,9 @@ export function renderEditor(): void {
   S.cvFit = null;
   S.cvL = V;
   inTool = V ? null : x;
-  leaveCanvas();
+  leaveCanvas(L);
+  /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added */
+  offers(offerFor(x, L ? 'Canvas' : word));
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from nothing */
   if (L) renderCanvas(d, L);
   else if (x.entries) rContents(d, x);
@@ -76,6 +79,7 @@ export function renderEditor(): void {
   else if (isBox(x)) rContents(d, x);
   else if (kindTool) tools[kindTool](d, x);
   else draw(d, null);
+  renderToolbox();
   if (tw) play(tw, d);
 }
 

@@ -48,7 +48,12 @@ target:c(8,8,5.5)+c(8,8,1.2),collapse:'<path d="M4 6l4-3.500L12 6M4 10l4 3.500 4
 motion:'<path d="M1.500 5h4M1.500 8h2.500M1.500 11h4"/><rect x="8" y="4.500" width="6" height="7" rx="1.300"/>',
 menu:'<path d="M2 4h12M2 8h12M2 12h12"/>',filter:'<path d="M2 3h12l-4.500 5.500V13l-3-1.500V8.500z"/>',tagi:'<path d="M2 2h6l6 6-6 6-6-6zM5 5h.01"/>',
 clock:c(8,8,6.2)+'<path d="M8 4.500V8l2.500 1.500"/>',
-user:c(8,5.5,2.8)+'<path d="M2.500 14c.5-3 2.500-4.500 5.500-4.500s5 1.500 5.500 4.500"/>',lock:'<path d="M4 7h8v6.500H4zM5.500 7V5a2.500 2.500 0 015 0v2"/>'
+user:c(8,5.5,2.8)+'<path d="M2.500 14c.5-3 2.500-4.500 5.500-4.500s5 1.500 5.500 4.500"/>',lock:'<path d="M4 7h8v6.500H4zM5.500 7V5a2.500 2.500 0 015 0v2"/>',
+note:'<path d="M2.500 2.500h11v7l-4 4h-7zM13.500 9.500h-4v4M5 6h6M5 9h2.500"/>',
+toolbox:'<path d="M1.500 5.500h13v8h-13zM5.500 5.500v-3h5v3M1.500 9h13M8 8v2"/>',
+checkbox:'<path d="M2.500 2.500h11v11h-11zM5 8l2.200 2.200L11 5.800"/>',
+indent:'<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M2 6.300l2.500 1.700L2 9.700"/>',
+outdent:'<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M4.500 6.300L2 8l2.500 1.700"/>'
 };
 
 export const addIcons = (more: Record<string, string>): void => { Object.assign(I, more); };

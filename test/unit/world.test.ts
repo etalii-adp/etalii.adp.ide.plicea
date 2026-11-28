@@ -11,7 +11,7 @@ import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { ChangeState, Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
+import { Levels, ViewMode, type Note } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { RunScope, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
@@ -111,6 +111,47 @@ test('a level keeps how it shows and its own layout', async () => {
   assert.equal((await backend.call(Levels.method.read, { projectId })).levels.find(l => l.itemId === sources.id)!.view, ViewMode.UNSPECIFIED);
   await backend.call(Levels.method.setLayout, { projectId, itemId: sources.id, places: [{ itemId: sources.children[0], x: 10, y: 20 }] });
   assert.equal((await backend.call(Levels.method.read, { projectId })).levels.find(l => l.itemId === sources.id)!.ownLayout[0].y, 20);
+});
+
+test('a note on a level says who added it and when, changes only in what is given, and can be taken back', async () => {
+  const { backend, projectId, events } = await open();
+  const solution = await backend.call(Solution.method.read, { projectId }), sources = solution.items.find(x => x.name === 'Sources')!;
+  const notesOf = async (): Promise<Note[]> => (await backend.call(Levels.method.read, { projectId })).levels.find(l => l.itemId === sources.id)?.notes ?? [];
+  const before = Date.now();
+  const added = await backend.call(Levels.method.addNote, { projectId, itemId: sources.id, box: { x: 10.4, y: 20.6, width: 5, height: 4000 }, text: 'one\r\ntwo' });
+  const [note] = await notesOf(), identity = await backend.call(Identity.method.read, {});
+  assert.equal(note.id, added.noteId);
+  assert.match(note.id, /^[0-9a-z]{25}$/);
+  /* a place in whole numbers, a size a note can have, the first colour, and the text with the line ends of Markdown */
+  assert.deepEqual([note.box!.x, note.box!.y, note.box!.width, note.box!.height, note.colour, note.text], [10, 21, 120, 1200, 'yellow', 'one\ntwo']);
+  assert.equal(note.author, identity.user!.name);
+  assert.ok(Date.parse(note.addedAt) >= before - 1000 && Date.parse(note.addedAt) <= Date.now());
+  /* it is a change to the level's .adp file, told to the levels and to git */
+  assert.equal((await backend.call(Git.method.read, { projectId })).items.find(g => g.itemId === sources.id)!.state, ChangeState.MODIFIED);
+  assert.ok(events.some(e => e.store === 'Levels') && events.some(e => e.store === 'Git') && events.some(e => e.store === 'History'));
+
+  await backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: note.id, colour: 'blue' });
+  await backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: note.id, text: '- [x] done' });
+  await backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: note.id, box: { x: 30, y: 40, width: 300, height: 200 } });
+  const [changed] = await notesOf();
+  assert.deepEqual([changed.box!.x, changed.box!.y, changed.box!.width, changed.box!.height, changed.colour, changed.text, changed.author, changed.addedAt], [30, 40, 300, 200, 'blue', '- [x] done', note.author, note.addedAt]);
+  /* a change that changes nothing is no step to take back */
+  const steps = (await backend.call(History.method.read, { projectId })).entries.length;
+  await backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: note.id, colour: 'blue', text: '- [x] done' });
+  assert.equal((await backend.call(History.method.read, { projectId })).entries.length, steps);
+  assert.equal((await backend.call(History.method.read, { projectId })).undoLabel, 'Resize a note on Sources');
+
+  assert.equal((await refused(backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: note.id, colour: 'mauve' }))).code, 'invalid');
+  assert.equal((await refused(backend.call(Levels.method.changeNote, { projectId, itemId: sources.id, noteId: 'nothing', text: '' }))).code, 'gone');
+  const linked = solution.items.find(x => x.link)!;
+  assert.match((await refused(backend.call(Levels.method.addNote, { projectId, itemId: linked.id, box: { x: 0, y: 0, width: 200, height: 100 } }))).message, /^Read-only, from /);
+  const leaf = solution.items.find(x => !x.container)!;
+  assert.equal((await refused(backend.call(Levels.method.addNote, { projectId, itemId: leaf.id }))).code, 'invalid');
+
+  assert.equal((await backend.call(Levels.method.removeNote, { projectId, itemId: sources.id, noteId: note.id })).message, 'Note deleted');
+  assert.equal((await notesOf()).length, 0);
+  await backend.call(History.method.undo, { projectId });
+  assert.deepEqual((await notesOf()).map(n => n.text), ['- [x] done']);
 });
 
 test('writing a document needs the revision it was read at', async () => {

@@ -47,7 +47,7 @@ export interface State {
 }
 
 /* the layout a new window starts with, to go back to */
-const DOCKS: Record<PanelId, DockId> = { explorer: 'left', commit: 'left', properties: 'right', problems: 'right', agent: 'right', git: 'bottom' };
+const DOCKS: Record<PanelId, DockId> = { explorer: 'left', commit: 'left', properties: 'right', toolbox: 'right', problems: 'right', agent: 'right', git: 'bottom' };
 const ACTIVE: Record<DockId, PanelId | null> = { left: 'explorer', right: 'properties', bottom: 'git' };
 export const defaultLayout = (): [State['dock'], State['act']] => [{ ...DOCKS }, { ...ACTIVE }];
 

@@ -15,10 +15,6 @@
 .tb{height:32px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
 .tb .tk{color:var(--fg);font-weight:500;margin-right:6px}
 .tbody{flex:1;min-height:0;display:flex;overflow:hidden}
-.tbox{width:150px;flex:none;border-right:1px solid var(--line);padding:8px 6px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-.tbox h4{margin:2px 6px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.tbox div{height:26px;display:flex;align-items:center;gap:7px;padding:0 6px;border-radius:4px;cursor:grab}.tbox div:hover{background:var(--hover)}
-.tbox small{color:var(--dim);margin:6px}
 .sq{width:9px;height:9px;border-radius:2px;background:currentColor;flex:none}
 .surf{flex:1;min-width:0;overflow:auto;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px}
 .dg{position:relative;margin:8px}
@@ -31,5 +27,6 @@
 .dn:hover{border-color:var(--muted)}.dn.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .dn.err{border-color:var(--red)}.dn.new span{color:var(--green)}
 .en{position:absolute;width:170px;background:var(--bg);border:1px solid var(--ctl);border-radius:6px;overflow:hidden;text-align:left;padding:0}
+.en:hover{border-color:var(--muted)}.en.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .en b{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-bottom:1px solid var(--line);font-weight:600}
 .en i{font-style:normal;display:block;padding:0 9px;height:19px;line-height:19px;font:11.5px/19px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
