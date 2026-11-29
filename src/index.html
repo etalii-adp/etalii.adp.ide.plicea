@@ -1,22 +1,9 @@
-<!doctype html>
-<html lang="en" data-page="start" data-root="">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ADP · A Different Perspective</title>
-<!-- before the first paint: theme, and which way the page turns in -->
-<script src="common/boot.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="common/css/tokens.css">
-<link rel="stylesheet" href="common/css/base.css">
-<link rel="stylesheet" href="common/css/transitions.css">
-<link rel="stylesheet" href="splash/splash.css">
-<!-- the page's script, bundled from TypeScript by npm run build; the page is painted once the script has drawn it -->
-<script type="module" blocking="render" src="splash/splash.js"></script>
-<noscript><style>html body{opacity:1}</style></noscript>
-</head>
-<body>
-<div id="app">
+<!--
+page: start
+title: ADP · A Different Perspective
+styles: splash/splash.css
+script: splash/splash.js
+-->
   <section class="view splash" id="v-start">
     <header class="sp-top">
       <span class="logo-slot" data-size="30"></span><b>ADP</b><span>2026.3</span>
@@ -34,7 +21,3 @@
       </div>
     </main>
   </section>
-</div>
-<noscript><p style="padding:24px">This page is drawn by its scripts. Turn JavaScript on to see it.</p></noscript>
-</body>
-</html>

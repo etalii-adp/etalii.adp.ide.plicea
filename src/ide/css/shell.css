@@ -202,7 +202,11 @@ html {
   font-weight: 600;
   margin-right: auto;
 }
-.pb {
+/* a column that fills what it is in: the body of a tool window, a tool of the document area, and the conversations that
+   are over */
+.pb,
+.tool,
+.ag-list {
   flex: 1;
   min-height: 0;
   display: flex;

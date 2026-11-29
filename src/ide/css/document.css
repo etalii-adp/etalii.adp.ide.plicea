@@ -98,12 +98,6 @@
   position: relative;
   overflow: hidden;
 }
-.tool {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
 .tb {
   height: 32px;
   flex: none;

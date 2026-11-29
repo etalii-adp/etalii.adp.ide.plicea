@@ -1,24 +1,9 @@
-<!doctype html>
-<html lang="en" data-page="projects" data-root="../">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Projects · ADP</title>
-<!-- before the first paint: theme, and which way the page turns in -->
-<script src="../common/boot.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../common/css/tokens.css">
-<link rel="stylesheet" href="../common/css/base.css">
-<link rel="stylesheet" href="../common/css/transitions.css">
-<link rel="stylesheet" href="../common/css/popups.css">
-<link rel="stylesheet" href="projects.css">
-<link rel="stylesheet" href="wizard.css">
-<!-- the page's script, bundled from TypeScript by npm run build; the page is painted once the script has drawn it -->
-<script type="module" blocking="render" src="projects.js"></script>
-<noscript><style>html body{opacity:1}</style></noscript>
-</head>
-<body>
-<div id="app">
+<!--
+page: projects
+title: Projects · ADP
+styles: ../common/css/popups.css projects.css wizard.css
+script: projects.js
+-->
   <section class="view" id="v-projects">
     <div class="stage">
       <div class="sheet pj">
@@ -42,7 +27,3 @@
       </div>
     </div>
   </section>
-</div>
-<noscript><p style="padding:24px">This page is drawn by its scripts. Turn JavaScript on to see it.</p></noscript>
-</body>
-</html>

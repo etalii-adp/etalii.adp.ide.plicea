@@ -1529,6 +1529,23 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
     (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
   );
+  /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
+  const head = await page.evaluate(() => {
+    const look = selector => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return [style.fontWeight, style.color, style.whiteSpace].join(' ');
+    };
+    const muted = document.createElement('i');
+    muted.style.color = 'var(--muted)';
+    document.body.append(muted);
+    const grey = getComputedStyle(muted).color;
+    muted.remove();
+    return { name: look('.tx-for b'), shows: look('.tx-for small'), grey };
+  });
+  assert(
+    head.name.startsWith('600 ') && head.shows.includes(head.grey) && head.shows.endsWith(' nowrap'),
+    `the head of the Toolbox does not read as a head: ${JSON.stringify(head)}`,
+  );
   const was = await cardsAt(page);
   const area = await page.locator('#doc').boundingBox();
   const free = [area.x + 140, area.y + area.height - 60];

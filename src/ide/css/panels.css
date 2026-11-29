@@ -1,7 +1,8 @@
 /* The Properties, Problems and Commit tool windows. */
 
-/* properties */
-.pg-head {
+/* properties; the Toolbox has the same head, and the same header over a group */
+.pg-head,
+.tx-for {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -9,13 +10,15 @@
   flex: none;
   min-width: 0;
 }
-.pg-head b {
+.pg-head b,
+.tx-for b {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pg-head small {
+.pg-head small,
+.tx-for small {
   color: var(--muted);
   white-space: nowrap;
 }
@@ -24,7 +27,8 @@
   overflow: auto;
   border-top: 1px solid var(--line);
 }
-.pc {
+.pc,
+.tx-g {
   height: 24px;
   display: flex;
   align-items: center;
@@ -158,7 +162,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cm-box {
+/* the box a commit message is typed in; a question to the agent is typed in the same */
+.cm-box,
+.ag-ask {
   flex: none;
   border-top: 1px solid var(--line);
   padding: 8px 10px 10px;

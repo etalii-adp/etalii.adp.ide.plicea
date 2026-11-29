@@ -1,13 +1,19 @@
-/* Builds the pages into dist/: the script of each page from its TypeScript modules, and every other file under src/ as
-   it is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
+/* Builds the pages into dist/: the script of each page from its TypeScript modules, each page in the frame every page
+   has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/ as it
+   is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
 import { build } from 'esbuild';
-import { cp, rm } from 'node:fs/promises';
+import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
+import { framed, themed } from './frame.mjs';
 
 const src = 'src';
 const out = 'dist';
 /* the script each page loads */
 const pages = ['splash/splash', 'login/login', 'projects/projects', 'ide/main'];
+/* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colours */
+const roots = { 'index.html': '', 'login/index.html': '../', 'projects/index.html': '../', 'ide/index.html': '../' };
+const frame = 'common/page.html';
+const colours = 'common/css/tokens.css';
 
 const refused = await checkBoundary();
 if (refused.length) {
@@ -19,8 +25,15 @@ await rm(out, { recursive: true, force: true });
 /* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts */
 await cp(src, out, {
   recursive: true,
-  filter: file => !/\.tsx?$/.test(file) && !file.replaceAll('\\', '/').startsWith(src + '/storage'),
+  filter: file =>
+    !/\.tsx?$/.test(file) &&
+    !file.replaceAll('\\', '/').startsWith(src + '/storage') &&
+    file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
+const text = file => readFile(`${src}/${file}`, 'utf8');
+for (const [page, root] of Object.entries(roots))
+  await writeFile(`${out}/${page}`, framed(await text(frame), await text(page), root));
+await writeFile(`${out}/${colours}`, themed(await text(colours)));
 
 /* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module
    is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with

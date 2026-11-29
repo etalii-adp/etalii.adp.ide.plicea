@@ -1,31 +1,9 @@
-<!doctype html>
-<html lang="en" data-page="ide" data-root="../">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ADP</title>
-<!-- before the first paint: theme, and which way the page turns in -->
-<script src="../common/boot.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../common/css/tokens.css">
-<link rel="stylesheet" href="../common/css/base.css">
-<link rel="stylesheet" href="../common/css/transitions.css">
-<link rel="stylesheet" href="../common/css/popups.css">
-<link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/explorer.css">
-<link rel="stylesheet" href="css/document.css">
-<link rel="stylesheet" href="css/tools.css">
-<link rel="stylesheet" href="css/canvas.css">
-<link rel="stylesheet" href="css/notes.css">
-<link rel="stylesheet" href="css/panels.css">
-<link rel="stylesheet" href="css/agent.css">
-<link rel="stylesheet" href="css/git.css">
-<!-- the page's script, bundled from TypeScript by npm run build; the page is painted once the script has drawn it -->
-<script type="module" blocking="render" src="main.js"></script>
-<noscript><style>html body{opacity:1}</style></noscript>
-</head>
-<body>
-<div id="app">
+<!--
+page: ide
+title: ADP
+styles: ../common/css/popups.css css/shell.css css/explorer.css css/document.css css/tools.css css/canvas.css css/notes.css css/panels.css css/agent.css css/git.css
+script: main.js
+-->
   <section class="view" id="v-ide">
     <header class="titlebar">
       <button class="ib" id="burger" title="Main menu"></button>
@@ -61,7 +39,3 @@
     </div>
     <footer class="statusbar" id="status"></footer>
   </section>
-</div>
-<noscript><p style="padding:24px">This page is drawn by its scripts. Turn JavaScript on to see it.</p></noscript>
-</body>
-</html>

@@ -42,39 +42,7 @@
   --mono: 'JetBrains Mono', Consolas, ui-monospace, monospace;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f7f8fa;
-    --editor: #fff;
-    --border: #e3e5ea;
-    --line: #ebecf0;
-    --fg: #1e1f22;
-    --muted: #6c707e;
-    --dim: #a8adbd;
-    --accent: #3574f0;
-    --link: #315fbd;
-    --sel: #d4e2ff;
-    --hover: #ebecf0;
-    --pop: #fff;
-    --popb: #d3d5db;
-    --ctl: #c9ccd6;
-    --grid: #e3e5ea;
-    --green: #208a3c;
-    --red: #db3b4b;
-    --yellow: #b47b05;
-    --blue: #3574f0;
-    --purple: #834df0;
-    --orange: #d9621a;
-    --teal: #0e8f8a;
-    --kw: #0033b3;
-    --str: #067d17;
-    --num: #1750eb;
-    --com: #8c8c8c;
-    --key: #871094;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-    color-scheme: light;
-  }
-}
+/* light-theme-again: the build repeats the light theme here, for a browser that prefers light while no theme was chosen */
 :root[data-theme='light'] {
   --bg: #f7f8fa;
   --editor: #fff;

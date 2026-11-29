@@ -189,11 +189,6 @@
 
 /* the field a question is typed in, and the item it is asked of */
 .ag-ask {
-  flex: none;
-  border-top: 1px solid var(--line);
-  padding: 8px 10px 10px;
-  display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 .ag-about {
@@ -252,12 +247,6 @@ button.ag-on:hover {
 }
 
 /* the conversations that are over */
-.ag-list {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
 .ag-list > .in {
   margin: 8px 10px;
   flex: none;
