@@ -60,6 +60,7 @@ export class ProjectsStore {
         sizeId: answers.sizeId,
         optionIds: [...answers.optionIds],
         recipeIds: [...answers.recipeIds],
+        exampleId: answers.exampleId ?? '',
       })
     ).project;
     if (!made) throw new Error('The storage made no project.');

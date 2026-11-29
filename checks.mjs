@@ -34,13 +34,14 @@ const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids'
 
 /* the names the example data gives its projects, its people and its items, read from its YAML files */
 async function exampleNames() {
-  const { workspace, git, solution } = await exampleData();
-  const names = new Set([...workspace.projects.map(p => p.name), ...git.people]);
+  const { workspace, git, solution, knowledge } = await exampleData();
+  const names = new Set([...workspace.projects.map(p => p.name), ...git.people, ...knowledge.project.git.people]);
   const walk = x => {
     names.add(x.name);
     x.children?.forEach(walk);
   };
   walk(solution.root);
+  walk(knowledge.solution.root);
   /* a name of one common word says nothing about where it came from */
   return [...names].filter(n => /\s/.test(n));
 }

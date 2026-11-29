@@ -15,6 +15,23 @@ export interface Repository {
   items: { name: string; kind: string }[];
 }
 
+/* An example: a whole project as somebody could have made it, which the New Project wizard offers to make a copy of.
+   It says what the wizard shows of it, the state a copy opens with, and the text of everything in a copy that was never
+   written. */
+export interface Example {
+  id: string;
+  name: string;
+  about: string;
+  icon: string;
+  /* what it shows, a few words each */
+  parts: string[];
+  /* what the list of projects says of a copy */
+  summary: string;
+  opened(): MessageInitShape<typeof KeptProjectSchema>;
+  document(state: ProjectState, item: Item, world: World): string;
+  file(state: ProjectState, owner: Item, path: string, world: World): MessageInitShape<typeof FileTextSchema>;
+}
+
 export interface Seed {
   /* changes when the data does, so state that was kept from an older seed is left behind */
   version: string;
@@ -27,6 +44,8 @@ export interface Seed {
   providers: string[];
   projects: MessageInitShape<typeof ProjectSchema>[];
   lastOpenedId: string;
+  /* the examples a new project can be made as a copy of */
+  examples: Example[];
   /* the state a project opens with, or the reason it does not open */
   project(about: Project, world: World): MessageInitShape<typeof KeptProjectSchema> | string;
   /* the text of an item's stored form that was never written, and of a file beside the items */

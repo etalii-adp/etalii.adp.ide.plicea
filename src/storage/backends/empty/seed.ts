@@ -29,6 +29,7 @@ export const empty: Seed = {
     },
   ],
   lastOpenedId: PROJECT,
+  examples: [],
   project: () => ({
     solution: {
       revision: 1,

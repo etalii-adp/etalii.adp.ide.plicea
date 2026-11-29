@@ -54,4 +54,6 @@ message CreateProjectRequest {
   repeated string option_ids = 5;
   // The recipes to make it of, by id.
   repeated string recipe_ids = 6;
+  // The example to make it a copy of, by id; with one, the answers and the recipes say nothing.
+  string example_id = 7;
 }

@@ -202,6 +202,64 @@
   color: var(--fg);
 }
 
+/* the examples, under the kinds of solution: each is one line of a tile, its icon beside what it is */
+.wz-exs {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.wz-exs h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wz-exs h4 span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.wz-exs .wz-sizes {
+  grid-template-columns: repeat(2, 1fr);
+}
+.wz-ex {
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.wz-ex:hover {
+  background: var(--hover);
+}
+.wz-ex.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.wz-ex > .i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--link);
+}
+.wz-ext {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wz-ex b {
+  font-weight: 600;
+}
+.wz-ex small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 /* a question and what there is to choose */
 .wz-q {
   border: 0;

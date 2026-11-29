@@ -30,4 +30,6 @@ message KeptProject {
   KeptAgent agent = 10;
   // For a project that was made here and is not one the backend started from: how the list of projects shows it. Nothing in such a project has a text it was not given here.
   Project made = 11;
+  // For a project that was made here as a copy of an example: the id of that example, which gives every text of it that was not written here.
+  string example = 12;
 }

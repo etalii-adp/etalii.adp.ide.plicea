@@ -141,6 +141,20 @@ message RecipeArea {
   repeated string accepts = 3;
 }
 
+// An example: a whole project as somebody could have made it, which a new project starts as a copy of.
+message ProjectExample {
+  string id = 1;
+  string name = 2;
+  string about = 3;
+  string icon = 4;
+  // What it shows, a few words each.
+  repeated string parts = 5;
+  // The branch a copy of it is on.
+  string branch = 6;
+  // What the list of projects says of a copy of it.
+  string summary = 7;
+}
+
 message ProjectWizard {
   string version = 1;
   repeated SolutionSize sizes = 2;
@@ -150,4 +164,6 @@ message ProjectWizard {
   repeated RecipeArea areas = 5;
   // The name of the document a new project starts with, which says what the wizard was told.
   string brief = 6;
+  // The examples a project can be made as, in place of answering the questions.
+  repeated ProjectExample examples = 7;
 }

@@ -1,7 +1,21 @@
 /* The shapes of the YAML files the example data is written in, one per file. The build reads the files into one module
    (gen/data.ts) that is checked against these shapes, so a field that is missing or misspelt in a file fails the
    build. */
-import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../documents';
+import type {
+  CausalLoopDocument,
+  CheckRow,
+  DashboardDocument,
+  DependencyDocument,
+  FlowDocument,
+  HypeCycleDocument,
+  KnowledgeDocument,
+  MindMapDocument,
+  RequirementsDocument,
+  SchemaField,
+  SectionType,
+  TimelineDocument,
+  WardleyDocument,
+} from '../../documents';
 
 export type KindName =
   | 'solution'
@@ -32,6 +46,14 @@ export type KindName =
   | 'environment'
   | 'testsuite'
   | 'procedure'
+  | 'mindmap'
+  | 'timeline'
+  | 'depgraph'
+  | 'knowledgebase'
+  | 'hypecycle'
+  | 'wardley'
+  | 'causalloop'
+  | 'requirements'
   | 'doc'
   | 'code'
   | 'file';
@@ -74,6 +96,8 @@ export interface WorkspaceData {
   linkedRepository: { icon: string; refs: string[]; items: { name: string; kind: KindName }[] };
   sinceFetch: string;
   environment: string;
+  /* what the New Project wizard says of the project that opens, where it offers it as an example */
+  example: { id: string; about: string; icon: string; parts: string[] };
 }
 
 /* solution.yaml */
@@ -241,6 +265,37 @@ export interface FilesData {
   texts: Record<string, string>;
 }
 
+/* The knowledge management example, in the files of knowledge/: a second project, which is only ever made as a copy.
+   In each of its documents link names the item an element leads to, by the name the item has in its solution.yaml. */
+export interface KnowledgeProjectData {
+  id: string;
+  name: string;
+  about: string;
+  icon: string;
+  parts: string[];
+  /* what the list of projects says of a copy */
+  summary: string;
+  git: GitData;
+  workbench: WorkbenchData;
+}
+/* what the items of one tool hold, by their names */
+interface Items<T> {
+  items: Record<string, T>;
+}
+export interface KnowledgeExampleData {
+  project: KnowledgeProjectData;
+  solution: SolutionData;
+  mindmaps: Items<MindMapDocument>;
+  timelines: Items<TimelineDocument>;
+  dependencies: Items<DependencyDocument>;
+  bases: Items<KnowledgeDocument>;
+  hypecycles: Items<HypeCycleDocument>;
+  wardley: Items<WardleyDocument>;
+  loops: Items<CausalLoopDocument>;
+  requirements: Items<RequirementsDocument>;
+  documents: Items<string> & { otherwise: string };
+}
+
 /* every file, by its name */
 export interface Data {
   workspace: WorkspaceData;
@@ -259,4 +314,5 @@ export interface Data {
   documents: DocumentsData;
   code: CodeData;
   files: FilesData;
+  knowledge: KnowledgeExampleData;
 }

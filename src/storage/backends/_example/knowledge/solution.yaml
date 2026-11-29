@@ -1,0 +1,67 @@
+# The hierarchy of the knowledge management example, from its root down, in the fields an item has in the storage contract.
+# key is what the ids of the items are made from, with their names from the root down, so an item has the same id on every load.
+# An item with children is a level. flows and layout name its children. notes are on its canvas.
+
+key: knowledge
+path: smart-charging-strategy
+root:
+  name: Smart Charging Strategy
+  kind: solution
+  accepts: [ area, group, doc ]
+  flows:
+    - { from: Explore, to: Decide }
+    - { from: Decide, to: Plan }
+  layout:
+    - { item: Read me first, x: 0, y: -150 }
+    - { item: Explore, x: 0, y: 20 }
+    - { item: Decide, x: 290, y: 20 }
+    - { item: Plan, x: 580, y: 20 }
+  notes:
+    - x: 290
+      y: -160
+      width: 270
+      height: 130
+      colour: yellow
+      author: Priya Nair
+      days: 2
+      time: "14:10"
+      text: |
+        **From thinking to doing**
+        Explore what could be done, decide what will be done, and plan it.
+        Each tool *leads to* the ones it builds on.
+  children:
+    - name: Explore
+      kind: area
+      icon: compass
+      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      flows:
+        - { from: Congestion dynamics, to: Charging options }
+        - { from: Technology radar, to: Charging options }
+      layout:
+        - { item: Congestion dynamics, x: 0, y: 0 }
+        - { item: Technology radar, x: 0, y: 150 }
+        - { item: Charging options, x: 300, y: 75 }
+      children:
+        - { name: Congestion dynamics, kind: causalloop }
+        - { name: Technology radar, kind: hypecycle }
+        - { name: Charging options, kind: mindmap }
+    - name: Decide
+      kind: area
+      icon: balance
+      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      flows: [ { from: Charging value chain, to: Decision log } ]
+      children:
+        - { name: Charging value chain, kind: wardley }
+        - { name: Decision log, kind: knowledgebase }
+    - name: Plan
+      kind: area
+      icon: calendar
+      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      flows:
+        - { from: Smart charging requirements, to: Rollout dependencies }
+        - { from: Rollout dependencies, to: Rollout roadmap }
+      children:
+        - { name: Smart charging requirements, kind: requirements }
+        - { name: Rollout dependencies, kind: depgraph }
+        - { name: Rollout roadmap, kind: timeline }
+    - { name: Read me first, kind: doc }

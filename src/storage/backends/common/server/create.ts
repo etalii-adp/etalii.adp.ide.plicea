@@ -1,17 +1,25 @@
 /* The New Project wizard: what it asks, and making a project of the answers. The recipes a person kept become the
    hierarchy of the project: each puts its elements in an area, and a group two recipes share is made once. Nothing in
-   such a project is written yet, but a brief of what the wizard was told. */
+   such a project is written yet, but a brief of what the wizard was told and what a tool starts a new item with. A
+   project can be made as a copy of an example instead: then it is all the example is. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { TextDocument } from '../../../documents';
-import { Catalogue, type ProjectWizard, type RecipeElement } from '../../../gen/adp/storage/v1/catalogue_pb';
+import {
+  Catalogue,
+  ProjectExampleSchema,
+  type ProjectWizard,
+  type RecipeElement,
+} from '../../../gen/adp/storage/v1/catalogue_pb';
 import { RefKind } from '../../../gen/adp/storage/v1/git_pb';
-import { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
-import { Projects, ProjectSchema, ProjectsSnapshotSchema } from '../../../gen/adp/storage/v1/projects_pb';
+import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1/kept_pb';
+import { Projects, ProjectSchema, ProjectsSnapshotSchema, type Project } from '../../../gen/adp/storage/v1/projects_pb';
 import { ItemSchema, type Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { newGitHash, newShortGuid } from '../../../ids';
 import { projectWizard } from '../catalogue';
 import type { Call, World } from './core';
+import type { Example } from './seed';
+import { starterOf } from './starters';
 import { answersOf, fits, slug } from '../../../rules';
 import { escapeHtml } from '../../../text';
 
@@ -33,7 +41,59 @@ export function tellProjects(world: World, call: Call): void {
 export function serveCreate(world: World): void {
   const { server } = world;
   let wizard: ProjectWizard | null = null;
-  const asked = (): ProjectWizard => (wizard ??= projectWizard());
+  /* what the wizard asks, with the examples the seed has to make a copy of */
+  const asked = (): ProjectWizard => {
+    if (!wizard) {
+      wizard = projectWizard();
+      for (const example of world.seed.examples)
+        wizard.examples.push(
+          create(ProjectExampleSchema, {
+            id: example.id,
+            name: example.name,
+            about: example.about,
+            icon: example.icon,
+            parts: example.parts,
+            branch: example.opened().git?.branch ?? '',
+            summary: example.summary,
+          }),
+        );
+    }
+    return wizard;
+  };
+  /* how the list of projects shows a project that is made here */
+  const listed = (name: string, path: string, branch: string, about: string): Project =>
+    create(ProjectSchema, {
+      id: newShortGuid(),
+      name,
+      initials: initialsOf(name),
+      colour: COLOURS[world.projects.projects.length % COLOURS.length],
+      path: path.trim() || '~/git/' + slug(name),
+      branch,
+      opened: 'Just now',
+      about,
+    });
+  /* lists a project that was made and opens it */
+  const adopt = (kept: KeptProject, call: Call): { project: Project } => {
+    const about = kept.made!;
+    world.adoptMade(kept);
+    world.projects.lastOpenedId = about.id;
+    world.server.changed.add(about.id);
+    tellProjects(world, call);
+    return { project: about };
+  };
+  /* A copy of an example: everything the example opens with, under the name and at the place the copy was given. Its
+     items keep the ids they have in the example, so what the example says of an item it says of the copy's as well. */
+  const copyOf = (example: Example, name: string, path: string, call: Call): { project: Project } => {
+    const kept = create(KeptProjectSchema, example.opened());
+    const about = listed(name, path, kept.git?.branch ?? 'main', example.summary);
+    const root = kept.solution!.items.find(item => item.id === kept.solution!.rootId);
+    if (root) root.name = name;
+    kept.solution!.path = about.path.split('/').pop() || slug(name);
+    kept.seed = world.seed.version;
+    kept.made = about;
+    kept.example = example.id;
+    return adopt(kept, call);
+  };
 
   server.on(Catalogue.method.readProjectWizard, () => asked());
 
@@ -46,6 +106,11 @@ export function serveCreate(world: World): void {
     if (/[\\/:*?"<>|]/.test(name)) throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
     if (world.projects.projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
       throw new Refused('taken', `There is already a project called "${name}".`);
+    if (request.exampleId) {
+      const example = world.seed.examples.find(example => example.id === request.exampleId);
+      if (!example) throw new Refused('invalid', 'That example is not here.');
+      return copyOf(example, name, request.path, call);
+    }
     if (!size) throw new Refused('invalid', 'Choose what kind of solution it is.');
     /* only what is offered for the answers is made, in the order the wizard lists it */
     const recipes = wizard.recipes.filter(
@@ -97,9 +162,9 @@ export function serveCreate(world: World): void {
           container: level,
         });
       if (same) item.accepts = [...new Set([...item.accepts, ...accepts])];
-      /* a model starts with an empty document, as one that is added in the Explorer does */
-      if (!same && kind.tool === 'onto')
-        documents.push({ itemId: item.id, revision: 1, text: JSON.stringify({ entities: {}, relations: [] }) });
+      /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
+      const starter = same ? undefined : starterOf(kind.tool, item.name);
+      if (starter !== undefined) documents.push({ itemId: item.id, revision: 1, text: starter });
       for (const child of element.children) put(item, child);
     };
 
@@ -139,18 +204,14 @@ export function serveCreate(world: World): void {
     const made = items.filter(item => item.parentId && item.kind !== 'area').length - 1;
     const user = world.seed.user.name || 'You';
     const first = newGitHash();
-    const about = create(ProjectSchema, {
-      id: newShortGuid(),
+    const about = listed(
       name,
-      initials: initialsOf(name),
-      colour: COLOURS[world.projects.projects.length % COLOURS.length],
-      path: request.path.trim() || '~/git/' + slug(name),
-      branch: request.branch.trim() || 'main',
-      opened: 'Just now',
-      about: `${size.label} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
-    });
+      request.path,
+      request.branch.trim() || 'main',
+      `${size.label} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
+    );
     const levels = children(root).filter(item => item.container);
-    world.adoptMade(
+    return adopt(
       create(KeptProjectSchema, {
         seed: world.seed.version,
         made: about,
@@ -182,10 +243,7 @@ export function serveCreate(world: World): void {
         contentRevision: 1,
         documents,
       }),
+      call,
     );
-    world.projects.lastOpenedId = about.id;
-    world.server.changed.add(about.id);
-    tellProjects(world, call);
-    return { project: about };
   });
 }

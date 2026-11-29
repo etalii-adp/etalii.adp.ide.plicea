@@ -2,7 +2,7 @@
    key does is handed to it by wizard.ts. */
 import type { ComponentChild, VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import type { RecipeAreaInfo, RecipeInfo, SolutionSizeInfo, WizardQuestionInfo } from '../storage';
+import type { ProjectExampleInfo, RecipeAreaInfo, RecipeInfo, SolutionSizeInfo, WizardQuestionInfo } from '../storage';
 import { plural } from '../storage/text';
 
 /* one line of the hierarchy a project would start with */
@@ -22,18 +22,22 @@ interface Drawn {
 /* the form is the dialog itself; the typings of JSX give a form fewer roles than a page may use */
 const dialog = 'dialog' as never;
 
-/* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet */
+/* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
+   skipped says the project is made as a copy of an example, which the steps between the first and the last ask nothing
+   about. */
 const Steps = ({
   labels,
   step,
   reached,
   sized,
+  skipped,
   go,
 }: {
   labels: readonly string[];
   step: number;
   reached: number;
   sized: boolean;
+  skipped: boolean;
   go: (step: number) => void;
 }): VNode => (
   <>
@@ -41,13 +45,13 @@ const Steps = ({
       <li>
         <button
           type="button"
-          class={'wz-step' + (i === step ? ' on' : '') + (i < step ? ' done' : '')}
+          class={'wz-step' + (i === step ? ' on' : '') + (i < step && !(skipped && i > 0) ? ' done' : '')}
           data-step={i}
           aria-current={i === step ? 'step' : undefined}
-          disabled={i > reached || (i > 0 && !sized)}
+          disabled={i > reached || (i > 0 && !sized) || (skipped && i > 0 && i < labels.length - 1)}
           onClick={() => go(i)}
         >
-          <span class="wz-n">{i < step ? ico('check') : i + 1}</span>
+          <span class="wz-n">{i < step && !(skipped && i > 0) ? ico('check') : i + 1}</span>
           {label}
         </button>
       </li>
@@ -62,6 +66,7 @@ export const Wizard = ({
   step,
   reached,
   sized,
+  skipped,
   title,
   about,
   at,
@@ -74,6 +79,7 @@ export const Wizard = ({
   step: number;
   reached: number;
   sized: boolean;
+  skipped: boolean;
   title: string;
   about: string;
   at: string;
@@ -97,7 +103,7 @@ export const Wizard = ({
       <aside class="wz-steps">
         <h2>New Project</h2>
         <ol>
-          <Steps labels={labels} step={step} reached={reached} sized={sized} go={on.step} />
+          <Steps labels={labels} step={step} reached={reached} sized={sized} skipped={skipped} go={on.step} />
         </ol>
       </aside>
       <div class="wz-main">
@@ -172,6 +178,49 @@ export const Sizes = ({
     ))}
   </div>
 );
+
+/* The examples, under the kinds of solution: a project is made as a copy of one in place of answering the questions.
+   choose gets the one that was clicked and whether it was clicked a second time; press gets the one a key was pressed
+   on, and says whether the key was meant for it. Where there is no example, there is nothing. */
+export const Examples = ({
+  examples,
+  exampleId,
+  choose,
+  press,
+}: {
+  examples: readonly ProjectExampleInfo[];
+  exampleId: string;
+  choose: (id: string, again: boolean) => void;
+  press: (id: string, key: string) => boolean;
+}): VNode | null =>
+  examples.length ? (
+    <section class="wz-exs">
+      <h4>
+        Or start from an example <span>A copy of a whole project, to look around in and to change.</span>
+      </h4>
+      <div class="wz-sizes" role="radiogroup" aria-label="Example">
+        {examples.map(example => (
+          <button
+            type="button"
+            class={'wz-ex' + (example.id === exampleId ? ' on' : '')}
+            role="radio"
+            aria-checked={example.id === exampleId}
+            data-example={example.id}
+            onClick={event => choose(example.id, event.detail > 1)}
+            onKeyDown={event => {
+              if (press(example.id, event.key)) event.preventDefault();
+            }}
+          >
+            {ico(example.icon)}
+            <span class="wz-ext">
+              <b>{example.name}</b>
+              <small>{example.about}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  ) : null;
 
 /* the questions of a step, each with the options that can be chosen together */
 export const Questions = ({
@@ -321,11 +370,12 @@ export const Recipes = ({
 );
 
 /* the last step: the name, where the repository goes, and what the wizard was told; typed gets a field and what it
-   holds now */
+   holds now. fixed says the branch is not to choose: a copy of an example is on the branch the example is on. */
 export const Naming = ({
   name,
   path,
   branch,
+  fixed,
   folder,
   refused,
   icon,
@@ -336,6 +386,7 @@ export const Naming = ({
   name: string;
   path: string;
   branch: string;
+  fixed: boolean;
   folder: string;
   refused: string;
   icon: string;
@@ -378,6 +429,8 @@ export const Naming = ({
         spellcheck={false}
         value={branch}
         placeholder="main"
+        disabled={fixed}
+        title={fixed ? 'A copy of an example is on the branch the example is on' : undefined}
         onInput={event => typed('branch', event.currentTarget.value)}
       />
     </div>

@@ -6,20 +6,28 @@ import { parse } from 'yaml';
 
 const dir = 'src/storage/backends/_example/';
 
-/* every YAML file of the example data, by its name without the ending */
-export async function exampleData() {
+/* every YAML file of a folder, by its name without the ending */
+async function folderData(folder) {
   const data = {};
-  for (const file of (await readdir(dir)).filter(f => f.endsWith('.yaml')).sort()) {
+  for (const file of (await readdir(folder)).filter(f => f.endsWith('.yaml')).sort()) {
     try {
-      data[file.replace(/\.yaml$/, '')] = parse(await readFile(dir + file, 'utf8'), {
+      data[file.replace(/\.yaml$/, '')] = parse(await readFile(folder + file, 'utf8'), {
         prettyErrors: true,
         strict: true,
         uniqueKeys: true,
       });
     } catch (e) {
-      throw new Error(`${dir}${file}: ${e.message}`);
+      throw new Error(`${folder}${file}: ${e.message}`);
     }
   }
+  return data;
+}
+/* The example data: every YAML file of its folder, by its name without the ending, and under the name of each folder
+   in it (but the one the build writes) the files of that folder, which are another example. */
+export async function exampleData() {
+  const data = await folderData(dir);
+  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name)))
+    if (entry.isDirectory() && entry.name !== 'gen') data[entry.name] = await folderData(dir + entry.name + '/');
   return data;
 }
 

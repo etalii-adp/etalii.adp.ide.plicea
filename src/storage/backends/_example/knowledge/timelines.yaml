@@ -1,0 +1,21 @@
+# The timelines, by the name their item has in solution.yaml. A time is a month. A lane holds periods, and a moment is over every lane.
+
+items:
+  Rollout roadmap:
+    lanes:
+      - name: Product
+        periods:
+          - { name: "App, first version", from: 2027-01, to: 2027-04, colour: blue, link: Smart charging requirements }
+          - { name: Dynamic tariff in the app, from: 2027-05, to: 2027-08, colour: blue }
+      - name: Grid
+        periods:
+          - { name: Signal to the charge points, from: 2027-02, to: 2027-05, colour: purple }
+          - { name: Reinforce the weakest streets, from: 2027-03, to: 2027-12, colour: orange, link: Congestion dynamics }
+      - name: Rollout
+        periods:
+          - { name: Pilot in two neighbourhoods, from: 2027-05, to: 2027-08, colour: green, link: Rollout dependencies }
+          - { name: Every new charge point, from: 2027-09, to: 2027-12, colour: green }
+    moments:
+      - { name: Decision to go, at: 2027-01, link: Decision log }
+      - { name: Pilot starts, at: 2027-05 }
+      - { name: Smart by default, at: 2027-09 }

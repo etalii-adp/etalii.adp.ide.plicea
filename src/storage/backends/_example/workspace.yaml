@@ -81,3 +81,9 @@ linkedRepository:
     - { name: Delivery monitor, kind: dashboard }
 sinceFetch: 4 minutes ago
 environment: Staging
+# What the New Project wizard says of the project that opens, which it offers as an example to make a copy of.
+example:
+  id: atlas
+  about: A whole solution on a platform as an energy utility builds it, from data to delivery.
+  icon: cloud
+  parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality ]

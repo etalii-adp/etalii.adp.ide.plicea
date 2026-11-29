@@ -16,21 +16,20 @@ import type {
   TextDocument,
 } from '../../documents';
 import { Author } from '../../gen/adp/storage/v1/agent_pb';
-import { ChangeState, RefKind } from '../../gen/adp/storage/v1/git_pb';
 import type { KeptProjectSchema } from '../../gen/adp/storage/v1/kept_pb';
-import { ViewMode, type LevelSchema } from '../../gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../gen/adp/storage/v1/solution_pb';
 import type { Item } from '../../gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../gen/adp/storage/v1/status_pb';
-import { gitHashOf, shortGuidOf } from '../../ids';
+import { shortGuidOf } from '../../ids';
 import { SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../rules';
-import { escapeHtml } from '../../text';
 import type { ProjectState, World } from '../common/server/core';
 import { settingsText } from '../common/server/files';
 import { childrenOf, disk, kindOf, parentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 import { data } from './gen/data';
-import type { Change, Choice, ItemData, Severity } from './shape';
+import { knowledge } from './knowledge';
+import type { Choice, Severity } from './shape';
+import { at, entityId, fill, gitOf, start, workbenchOf } from './start';
 
 const {
   workspace,
@@ -52,25 +51,13 @@ const {
 } = data;
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
-type LevelInit = MessageInitShape<typeof LevelSchema>;
 
-const stateOf: Record<Change, ChangeState> = { modified: ChangeState.MODIFIED, added: ChangeState.ADDED };
 const severityOf: Record<Severity, ProblemSeverity> = {
   error: ProblemSeverity.ERROR,
   warning: ProblemSeverity.WARNING,
   info: ProblemSeverity.INFO,
 };
-const refKindOf = { local: RefKind.LOCAL, remote: RefKind.REMOTE, tag: RefKind.TAG };
 
-/* what a file has under a name, if it has that name itself */
-const at = <T>(under: Partial<Record<string, T>>, name: string): T | undefined =>
-  Object.hasOwn(under, name) ? under[name] : undefined;
-/* a text with every part between {{ and }} filled in; a part nothing is known of stays as it is. Where the text is
-   HTML, what is filled in is escaped. */
-const fill = (text: string, parts: Record<string, string>, html = false): string =>
-  text.replace(/\{\{(\w+)\}\}/g, (all, part: string) =>
-    Object.hasOwn(parts, part) ? (html ? escapeHtml(parts[part]) : parts[part]) : all,
-  );
 /* what a choice comes to for an item, by the name the item started with */
 function pick<T extends string | boolean | string[]>(choice: Choice<T>, was: string): T {
   return typeof choice === 'object' && !Array.isArray(choice) ? (at(choice.items, was) ?? choice.otherwise) : choice;
@@ -80,99 +67,7 @@ const projectId = (name: string): string => shortGuidOf('project/' + name);
 /* the one project that opens */
 const OPENS = projectId(workspace.opens);
 
-/* a moment some days ago at a time of day, as the contract writes a moment */
-function daysAgo(days: number, time: string): string {
-  const [hours, minutes] = time.split(':').map(Number);
-  const at = new Date();
-  at.setDate(at.getDate() - days);
-  at.setHours(hours, minutes, 0, 0);
-  return at.toISOString();
-}
-
-/* The hierarchy as it starts: every item with an id made from its place, so it has the same id on every load. Each
-   ontology model carries its entity types as child items, so the hierarchy and the diagram show the same things. */
-interface Start {
-  items: ItemInit[];
-  levels: LevelInit[];
-  names: Map<string, string>;
-  byName: Map<string, string>;
-}
-function start(): Start {
-  const items: ItemInit[] = [];
-  const levels: LevelInit[] = [];
-  const models: ItemInit[] = [];
-  const adopt = (from: ItemData, parentId: string, place: string): string => {
-    const id = shortGuidOf(place);
-    const item: ItemInit = {
-      id,
-      name: from.name,
-      kind: from.kind,
-      parentId,
-      container: !!from.children,
-      icon: from.icon ?? '',
-      accepts: from.accepts ?? [],
-      file: from.file ?? '',
-      files: from.files ?? [],
-      ignoredFiles: from.ignoredFiles ?? [],
-    };
-    if (from.link)
-      item.link = {
-        repository: from.link.repository,
-        ref: from.link.ref,
-        refs: from.link.refs,
-        resolved: gitHashOf(from.link.ref + from.name),
-      };
-    items.push(item);
-    const childData = from.children ?? [];
-    const children = childData.map(child => adopt(child, id, place + '/' + child.name));
-    /* a flow and a place on the canvas name a child of this level */
-    const child = (name: string): string => {
-      const i = childData.findIndex(child => child.name === name);
-      if (i < 0) throw new Error(`solution.yaml: ${from.name} has no child ${name}`);
-      return children[i];
-    };
-    item.children = children;
-    item.flows = (from.flows ?? []).map(flow => ({ fromId: child(flow.from), toId: child(flow.to) }));
-    if (from.view || from.layout || from.notes)
-      levels.push({
-        itemId: id,
-        view:
-          from.view === 'files' ? ViewMode.FILES : from.view === 'logical' ? ViewMode.LOGICAL : ViewMode.UNSPECIFIED,
-        layout: (from.layout ?? []).map(place => ({ itemId: child(place.item), x: place.x, y: place.y })),
-        notes: (from.notes ?? []).map((note, i) => ({
-          id: shortGuidOf(`${place}/note/${i}`),
-          box: { x: note.x, y: note.y, width: note.width, height: note.height },
-          colour: note.colour,
-          text: note.text.trimEnd(),
-          author: note.author,
-          addedAt: daysAgo(note.days, note.time),
-        })),
-      });
-    if (from.kind === 'ontology') models.push(item);
-    return id;
-  };
-  adopt(solution.root, '', solution.key);
-  for (const model of models) {
-    const made = (at(ontology.models, model.name!)?.entities ?? []).map((entity): ItemInit => ({
-      id: entityId(model.id!, entity.name),
-      name: entity.name,
-      kind: 'entity',
-      parentId: model.id,
-      icon: entity.definedIn ? 'link' : '',
-    }));
-    model.container = true;
-    model.accepts = ['entity'];
-    model.children = made.map(item => item.id!);
-    items.push(...made);
-  }
-  const names = new Map(items.map(item => [item.id!, item.name!]));
-  const byName = new Map<string, string>();
-  for (const listed of items) if (!byName.has(listed.name!)) byName.set(listed.name!, listed.id!);
-  return { items, levels, names, byName };
-}
-const entityId = (modelId: string, name: string): string => shortGuidOf('entity/' + modelId + '/' + name);
-
-const STARTED = start();
+const STARTED = start(solution, ontology.models);
 /* what the project overview says of the one project that opens: counted, so it agrees with what validation counts */
 const count = (is: (item: ItemInit) => boolean): string => String(STARTED.items.filter(is).length);
 const COUNTED = {
@@ -204,42 +99,7 @@ function opened(): MessageInitShape<typeof KeptProjectSchema> {
       suggestedLinkParentId: id(link.under),
     },
     levels: { revision: 1, levels },
-    git: {
-      revision: 1,
-      branch: git.branch,
-      upstream: git.upstream,
-      ahead: git.ahead,
-      behind: git.behind,
-      fetched: git.fetched,
-      people: git.people,
-      suggestedMessage: git.suggestedMessage,
-      refs: git.refs.map(ref => ({
-        name: ref.name,
-        label: ref.name.replace(/^origin\//, ''),
-        kind: refKindOf[ref.kind],
-        hash: ref.at,
-      })),
-      commits: git.commits.map(commit => ({
-        hash: commit.hash,
-        lane: commit.lane,
-        parents: commit.parents,
-        message: commit.message,
-        author: commit.author,
-        when: commit.when,
-        days: commit.days,
-        touched: commit.touched.map(touched => ({ itemId: id(touched.item), state: stateOf[touched.state] })),
-      })),
-      changes: git.changes.map(change => ({
-        itemId: id(change.item),
-        files: change.files.map(file => ({ path: file.path, state: stateOf[file.state] })),
-      })),
-      items: git.items.map(item => ({
-        itemId: id(item.item),
-        state: stateOf[item.state],
-        lastAuthor: item.lastAuthor,
-        lastDays: item.lastDays,
-      })),
-    },
+    git: gitOf(git, id),
     status: {
       revision: 1,
       problems: status.problems.map(problem => ({
@@ -250,12 +110,7 @@ function opened(): MessageInitShape<typeof KeptProjectSchema> {
       environments: status.environments,
       defaultRunId: id(status.defaultRun),
     },
-    workbench: {
-      selectedId: id(workbench.selected),
-      documentId: id(workbench.document),
-      tabIds: workbench.tabs.map(id),
-      expandedIds: workbench.expanded.map(id),
-    },
+    workbench: workbenchOf(workbench, id),
     contentRevision: 1,
     agent: {
       revision: 1,
@@ -420,6 +275,22 @@ export const example: Seed = {
   }),
   lastOpenedId: OPENS,
   project: about => (about.id === OPENS ? opened() : fill(workspace.closed, { name: workspace.opens })),
+  /* the project that opens is an example to make a copy of as well, and beside it there is the one of knowledge
+     management */
+  examples: [
+    {
+      id: workspace.example.id,
+      name: workspace.opens,
+      about: workspace.example.about,
+      icon: workspace.example.icon,
+      parts: workspace.example.parts,
+      summary: fill(workspace.projects.find(project => project.name === workspace.opens)?.about ?? '', COUNTED),
+      opened,
+      document: (state, item, world) => example.document(state, item, world),
+      file: (state, owner, path, world) => example.file(state, owner, path, world),
+    },
+    knowledge,
+  ],
 
   document(state, item, world) {
     const tool = kindOf(world, item).tool;

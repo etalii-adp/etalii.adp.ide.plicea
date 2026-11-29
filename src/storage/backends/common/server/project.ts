@@ -23,6 +23,7 @@ import { SolutionChangesSchema, type Item } from '../../../gen/adp/storage/v1/so
 import { StatusSnapshotSchema } from '../../../gen/adp/storage/v1/status_pb';
 import * as rules from '../../../rules';
 import type { Call, ProjectState, World } from './core';
+import type { Example } from './seed';
 
 /* how many steps can be taken back */
 const STEPS = 60;
@@ -123,14 +124,15 @@ export const gitOf = (state: ProjectState, item: Item): ItemGit => {
   if (!tracked) {
     /* who last changed it is not kept: it follows from the id, as a stand-in for the log of a real repository */
     const h = parseInt(item.id.slice(-6), 36);
-    /* a project that was made here has one commit, of today, by who made it */
-    tracked = state.kept.made
-      ? create(ItemGitSchema, { itemId: item.id, lastAuthor: git.people[0] ?? '' })
-      : create(ItemGitSchema, {
-          itemId: item.id,
-          lastAuthor: git.people[h % Math.min(4, git.people.length || 1)] ?? '',
-          lastDays: (h % 9) + 2,
-        });
+    /* a project that was made here from recipes has one commit, of today, by who made it */
+    tracked =
+      state.kept.made && !state.kept.example
+        ? create(ItemGitSchema, { itemId: item.id, lastAuthor: git.people[0] ?? '' })
+        : create(ItemGitSchema, {
+            itemId: item.id,
+            lastAuthor: git.people[h % Math.min(4, git.people.length || 1)] ?? '',
+            lastDays: (h % 9) + 2,
+          });
     git.items.push(tracked);
   }
   return tracked;
@@ -225,10 +227,15 @@ export function tellHistory(world: World, state: ProjectState, call: Call): void
   world.server.emit('History', state.id, state.historyRevision, call, HistorySnapshotSchema, historyOf(state));
 }
 
+/* the example a project was made as a copy of, when it was and the example is still here */
+export const exampleOf = (world: World, state: ProjectState): Example | undefined =>
+  state.kept.example ? world.seed.examples.find(example => example.id === state.kept.example) : undefined;
 /* The text of an item's stored form before anything was written of it: what the seed gives for the projects it
-   brought, and nothing for a project that was made here. */
+   brought, what its example gives for a copy of one, and nothing for any other project that was made here. */
 export const startText = (world: World, state: ProjectState, item: Item): string =>
-  state.kept.made ? '' : world.seed.document(state, item, world);
+  state.kept.made
+    ? (exampleOf(world, state)?.document(state, item, world) ?? '')
+    : world.seed.document(state, item, world);
 /* the project as it is now, without the window's own state and the conversations with the agent: what a step puts
    back */
 export const picture = (state: ProjectState): Uint8Array =>

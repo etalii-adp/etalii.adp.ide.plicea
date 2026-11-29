@@ -1,8 +1,9 @@
 /* The New Project wizard. It asks what is being built, from a console application up to a solution on a platform as a
    service, what it is built with, and what it needs beside its code. The answers bring recipes: sets of elements that
    belong together. The recipes a person keeps become the hierarchy of the new project, which is composed further in the
-   IDE. */
-import { h, type ComponentChild } from 'preact';
+   IDE. In place of all that a project can be made as a copy of an example: then the wizard goes from its first step to
+   its last. */
+import { Fragment, h, type ComponentChild } from 'preact';
 import { $, $maybe, drop, raise, redraw } from '../common/dom';
 import { addIcons } from '../common/icons';
 import { go } from '../common/nav';
@@ -10,7 +11,7 @@ import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo, type Storage } from '../storage';
 import { answersOf } from '../storage/rules';
 import { plural } from '../storage/text';
-import { Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
+import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 
 const STEPS = [
   {
@@ -59,6 +60,10 @@ export async function openWizard(storage: Storage): Promise<void> {
   let step = 0;
   let reached = 0;
   let sizeId = '';
+  /* the example the project is made as a copy of, in place of a kind of solution */
+  let exampleId = '';
+  /* the name the wizard gave the project itself, after an example; a name a person typed is not replaced */
+  let suggested = '';
   let busy = false;
   let refused = '';
   let name = '';
@@ -69,6 +74,15 @@ export async function openWizard(storage: Storage): Promise<void> {
   const aside = new Set<string>();
 
   const size = () => catalogue.sizes.find(size => size.id === sizeId);
+  const example = () => catalogue.examples.find(example => example.id === exampleId);
+  const LAST = STEPS.length - 1;
+  /* a name no project has yet: the one that is wanted, or that with a number after it */
+  const free = (wanted: string): string => {
+    const taken = new Set(projects.list.map(project => project.name.toLowerCase()));
+    let name = wanted;
+    for (let next = 2; taken.has(name.toLowerCase()); next++) name = `${wanted} ${next}`;
+    return name;
+  };
   const offered = (): readonly RecipeInfo[] => (sizeId ? catalogue.recipesFor(sizeId, options) : []);
   const kept = (): RecipeInfo[] => offered().filter(recipe => !aside.has(recipe.id));
 
@@ -131,7 +145,13 @@ export async function openWizard(storage: Storage): Promise<void> {
   /* What a step asks. Each step is a piece of the page of its own (its key), so a step never takes over the fields or
      the focus of the one before it. */
   function body(id: StepId): ComponentChild {
-    if (id === 'size') return h(Sizes, { key: id, sizes: catalogue.sizes, sizeId, choose: pickSize, press: pressSize });
+    if (id === 'size')
+      return h(
+        Fragment,
+        { key: id },
+        h(Sizes, { sizes: catalogue.sizes, sizeId, choose: pickSize, press: pressSize }),
+        h(Examples, { examples: catalogue.examples, exampleId, choose: pickExample, press: pressExample }),
+      );
     if (id === 'technology' || id === 'delivery')
       return h(Questions, {
         key: id,
@@ -158,17 +178,18 @@ export async function openWizard(storage: Storage): Promise<void> {
         all: keepAll,
       });
     }
-    const asked = answersOf(catalogue.questionsFor(sizeId), options);
+    const copied = example();
     return h(Naming, {
       key: id,
       name,
       path,
-      branch,
+      branch: copied ? copied.branch : branch,
+      fixed: !!copied,
       folder: folderOf(name),
       refused,
-      icon: size()!.icon,
-      summary: summary(),
-      asked,
+      icon: copied ? copied.icon : size()!.icon,
+      summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
+      asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(sizeId), options),
       typed,
     });
   }
@@ -180,7 +201,8 @@ export async function openWizard(storage: Storage): Promise<void> {
       labels: STEPS.map(step => step.label),
       step,
       reached,
-      sized: !!sizeId,
+      sized: !!sizeId || !!exampleId,
+      skipped: !!exampleId,
       title: at.title,
       about: at.about,
       at: at.id,
@@ -203,7 +225,13 @@ export async function openWizard(storage: Storage): Promise<void> {
       const field = $<HTMLInputElement>('#wz-name', popup);
       field.focus();
       field.select();
-    } else ($maybe('.wz-size.on', popup) ?? $maybe('.wz-body button', popup) ?? $('[data-next]', popup)).focus();
+    } else
+      (
+        $maybe('.wz-size.on', popup) ??
+        $maybe('.wz-ex.on', popup) ??
+        $maybe('.wz-body button', popup) ??
+        $('[data-next]', popup)
+      ).focus();
   }
   /* draws the step again and leaves the focus on what was clicked */
   function show(selector: string): void {
@@ -215,12 +243,26 @@ export async function openWizard(storage: Storage): Promise<void> {
     if (id === sizeId) return;
     const chosen = catalogue.sizes.find(size => size.id === id);
     if (!chosen) return;
-    /* another kind of solution starts from what is usual for it */
+    /* another kind of solution starts from what is usual for it, and is no copy of an example */
     sizeId = id;
+    exampleId = '';
+    if (name === suggested) name = '';
     options.clear();
     aside.clear();
     reached = 0;
     for (const suggest of chosen.suggests) options.add(suggest);
+  }
+
+  /* an example in place of a kind of solution: the project is a copy of it, under a name of its own */
+  function copy(id: string): void {
+    const chosen = catalogue.examples.find(example => example.id === id);
+    if (!chosen || id === exampleId) return;
+    exampleId = id;
+    sizeId = '';
+    options.clear();
+    aside.clear();
+    reached = 0;
+    if (!name || name === suggested) name = suggested = free(chosen.name);
   }
 
   async function createProject(): Promise<void> {
@@ -235,6 +277,7 @@ export async function openWizard(storage: Storage): Promise<void> {
         sizeId,
         optionIds: [...options],
         recipeIds: kept().map(recipe => recipe.id),
+        exampleId,
       });
       /* the IDE page opens the project the visit remembers */
       visit.set('project', made.id);
@@ -257,8 +300,9 @@ export async function openWizard(storage: Storage): Promise<void> {
       if (!busy) does(...args);
     };
   const close = idle(() => drop(popup));
+  /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
-    step = Math.max(0, step - 1);
+    step = exampleId ? 0 : Math.max(0, step - 1);
     render();
   });
   const goTo = idle((to: number) => {
@@ -273,6 +317,21 @@ export async function openWizard(storage: Storage): Promise<void> {
       render();
     } else show(`[data-size="${id}"]`);
   });
+  /* a second click on an example goes on with it, and so does Enter */
+  const pickExample = idle((id: string, again: boolean) => {
+    copy(id);
+    if (again) {
+      step = LAST;
+      render();
+    } else show(`[data-example="${id}"]`);
+  });
+  function pressExample(id: string, key: string): boolean {
+    if (busy || key !== 'Enter') return false;
+    copy(id);
+    step = LAST;
+    render();
+    return true;
+  }
   const toggleOption = idle((id: string) => {
     if (!options.delete(id)) options.add(id);
     show(`[data-opt="${id}"]`);
@@ -314,14 +373,15 @@ export async function openWizard(storage: Storage): Promise<void> {
     else if (field === 'branch') branch = value;
     else {
       name = value;
+      suggested = '';
       refused = '';
       redraw(popup, view());
     }
   }
   function next(): void {
-    if (busy || !sizeId) return;
-    if (step < STEPS.length - 1) {
-      step++;
+    if (busy || (!sizeId && !exampleId)) return;
+    if (step < LAST) {
+      step = exampleId ? LAST : step + 1;
       render();
       return;
     }

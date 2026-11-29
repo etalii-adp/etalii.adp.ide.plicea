@@ -7,6 +7,7 @@ import type {
   IconGroup,
   KindInfo,
   KindName,
+  ProjectExampleInfo,
   RecipeAreaInfo,
   RecipeElementInfo,
   RecipeInfo,
@@ -23,6 +24,7 @@ interface Wizard {
   recipes: (RecipeInfo & { sizes: readonly string[]; needs: readonly string[] })[];
   areas: RecipeAreaInfo[];
   brief: string;
+  examples: ProjectExampleInfo[];
 }
 
 export interface Icons {
@@ -125,6 +127,15 @@ export class CatalogueStore {
       }),
       areas: wizard.areas.map(area => ({ name: area.name, icon: area.icon })),
       brief: wizard.brief,
+      examples: wizard.examples.map(example => ({
+        id: example.id,
+        name: example.name,
+        about: example.about,
+        icon: example.icon,
+        parts: example.parts,
+        branch: example.branch,
+        summary: example.summary,
+      })),
     };
   }
   get sizes(): readonly SolutionSizeInfo[] {
@@ -132,6 +143,10 @@ export class CatalogueStore {
   }
   get areas(): readonly RecipeAreaInfo[] {
     return this.wizard?.areas ?? [];
+  }
+  /* the examples a new project can be made as a copy of */
+  get examples(): readonly ProjectExampleInfo[] {
+    return this.wizard?.examples ?? [];
   }
   /* the name of the document a new project starts with */
   get brief(): string {

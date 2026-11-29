@@ -6,7 +6,7 @@ import { ViewMode } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../rules';
 import type { ProjectState, World } from './core';
-import { childrenOf, kindOf, levelOf, showsAll, viewOf } from './project';
+import { childrenOf, exampleOf, kindOf, levelOf, showsAll, viewOf } from './project';
 
 /* the text of a folder's .adp file, or of its .user.adp file */
 export function settingsText(world: World, state: ProjectState, owner: Item, user: boolean): string {
@@ -50,12 +50,14 @@ export function plainFile(
   if (name === USER_SETTINGS_FILE) return { text: settingsText(world, state, owner, true), holds: '' };
   return { text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}`, holds: '' };
 }
-/* a file as a project starts with it: what the seed gives for the projects it brought, and a plain one for a project
-   that was made here */
+/* a file as a project starts with it: what the seed gives for the projects it brought, what its example gives for a
+   copy of one, and a plain one for any other project that was made here */
 export const startFile = (
   world: World,
   state: ProjectState,
   owner: Item,
   path: string,
 ): MessageInitShape<typeof FileTextSchema> =>
-  state.kept.made ? plainFile(world, state, owner, path) : world.seed.file(state, owner, path, world);
+  state.kept.made
+    ? (exampleOf(world, state)?.file(state, owner, path, world) ?? plainFile(world, state, owner, path))
+    : world.seed.file(state, owner, path, world);
