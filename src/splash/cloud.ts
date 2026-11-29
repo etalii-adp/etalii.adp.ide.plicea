@@ -1,9 +1,14 @@
-/* A cloud of points in space that is one picture from the front and another from the side. Each point keeps its height; its place from left to right is the first picture, and its depth is the next one. Turning the cloud a quarter brings the next picture to the front, so nothing is redrawn: the same points are only looked at from somewhere else. */
+/* A cloud of points in space that is one picture from the front and another from the side. Each point keeps its height;
+   its place from left to right is the first picture, and its depth is the next one. Turning the cloud a quarter brings
+   the next picture to the front, so nothing is redrawn: the same points are only looked at from somewhere else. */
 import type { Stroke } from './shapes';
 
 export type Rgb = number[];
 /* one colour per picture, and the accent one point in nine takes */
-export interface CloudColours { views: Rgb[]; accent: Rgb }
+export interface CloudColours {
+  views: Rgb[];
+  accent: Rgb;
+}
 export interface Cloud {
   /* the picture in front, or the one the cloud is turning to */
   index: number;
@@ -13,58 +18,120 @@ export interface Cloud {
   show(index: number, byHand?: boolean): void;
 }
 
-/* dots along the strokes of a picture, n of them, ordered from top to bottom so that a point keeps roughly its height from one picture to the next */
+/* dots along the strokes of a picture, n of them, ordered from top to bottom so that a point keeps roughly its height
+   from one picture to the next */
 function cloudPoints(strokes: Stroke[], n: number): Float32Array {
   let seed = 20261127;
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const len = strokes.map(s => Math.hypot(s[2] - s[0], s[3] - s[1]) * s[4]), total = len.reduce((a, b) => a + b, 0);
+  const len = strokes.map(stroke => Math.hypot(stroke[2] - stroke[0], stroke[3] - stroke[1]) * stroke[4]);
+  const total = len.reduce((a, b) => a + b, 0);
   const pts: [x: number, y: number, order: number][] = [];
-  strokes.forEach((s, i) => {
-    const k = Math.max(2, Math.round(n * len[i] / total));
-    for (let j = 0; j < k; j++) { const t = (j + .2 + .6 * rnd()) / k; pts.push([s[0] + (s[2] - s[0]) * t, s[1] + (s[3] - s[1]) * t, rnd()]); }
+  strokes.forEach((stroke, i) => {
+    const k = Math.max(2, Math.round((n * len[i]) / total));
+    for (let j = 0; j < k; j++) {
+      const t = (j + 0.2 + 0.6 * rnd()) / k;
+      pts.push([stroke[0] + (stroke[2] - stroke[0]) * t, stroke[1] + (stroke[3] - stroke[1]) * t, rnd()]);
+    }
   });
   /* the picture sits in the middle of the cloud */
-  const mid = (k: 0 | 1) => { let lo = Infinity, hi = -Infinity; for (const q of pts) { lo = Math.min(lo, q[k]); hi = Math.max(hi, q[k]); } return (lo + hi) / 2; };
-  const mx = mid(0), my = mid(1);
-  pts.forEach(q => { q[0] -= mx; q[1] -= my; });
+  const mid = (k: 0 | 1) => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const q of pts) {
+      lo = Math.min(lo, q[k]);
+      hi = Math.max(hi, q[k]);
+    }
+    return (lo + hi) / 2;
+  };
+  const mx = mid(0);
+  const my = mid(1);
+  pts.forEach(q => {
+    q[0] -= mx;
+    q[1] -= my;
+  });
   while (pts.length > n) pts.splice(Math.floor(rnd() * pts.length), 1);
-  while (pts.length < n) { const p = pts[Math.floor(rnd() * pts.length)]; pts.push([p[0], p[1], rnd()]); }
+  while (pts.length < n) {
+    const p = pts[Math.floor(rnd() * pts.length)];
+    pts.push([p[0], p[1], rnd()]);
+  }
   pts.sort((p, q) => p[1] - q[1] || p[2] - q[2]);
   const out = new Float32Array(n * 2);
-  pts.forEach((p, i) => { out[i * 2] = p[0]; out[i * 2 + 1] = p[1]; });
+  pts.forEach((p, i) => {
+    out[i * 2] = p[0];
+    out[i * 2 + 1] = p[1];
+  });
   return out;
 }
 
 /* colours that were read from a style sheet that has arrived: three numbers each */
-const known = (c: CloudColours): boolean => [...c.views, c.accent].every(rgb => rgb.length === 3 && rgb.every(Number.isFinite));
+const known = (c: CloudColours): boolean =>
+  [...c.views, c.accent].every(rgb => rgb.length === 3 && rgb.every(Number.isFinite));
 
-/* draws pictures[0] on the canvas and keeps it moving. colours() is asked again whenever the theme changes, and once a second besides: a browser may run this before the style sheets are in, on a first visit, and then the colours are not there yet and the canvas has no place. Nothing is drawn or sized until they are. */
+/* draws pictures[0] on the canvas and keeps it moving. colours() is asked again whenever the theme changes, and once a
+   second besides: a browser may run this before the style sheets are in, on a first visit, and then the colours are not
+   there yet and the canvas has no place. Nothing is drawn or sized until they are. */
 export function makeCloud(canvas: HTMLCanvasElement, pictures: Stroke[][], colours: () => CloudColours): Cloud {
-  const N = innerWidth < 700 ? 1500 : 2600, P = pictures.map(s => cloudPoints(s, N)), g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const depth = new Float32Array(N), tone = new Uint8Array(N);
-  let at = 0, to = 0, p = 1, z0 = depth, W = 0, H = 0, U = 1, yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0, held = 0, last = 0, auto = !still, col = colours(), styled = known(col), asked = 0;
-  for (let i = 0; i < N; i++) { depth[i] = P[1][i * 2]; tone[i] = i % 9 === 0 ? 1 : 0; }
+  const N = innerWidth < 700 ? 1500 : 2600;
+  const P = pictures.map(picture => cloudPoints(picture, N));
+  const context = canvas.getContext('2d')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const depth = new Float32Array(N);
+  const tone = new Uint8Array(N);
+  let at = 0;
+  let to = 0;
+  let p = 1;
+  let z0 = depth;
+  let W = 0;
+  let H = 0;
+  let U = 1;
+  let yaw = 0;
+  let pitch = 0;
+  let yawTo = 0;
+  let pitchTo = 0;
+  let held = 0;
+  let last = 0;
+  let auto = !still;
+  let col = colours();
+  let styled = known(col);
+  let asked = 0;
+  for (let i = 0; i < N; i++) {
+    depth[i] = P[1][i * 2];
+    tone[i] = i % 9 === 0 ? 1 : 0;
+  }
   const api: Cloud = {
     index: 0,
     onturn: null,
     show(i, byHand) {
       if (byHand) auto = false;
       if (i === to || p < 1) return;
-      to = i; p = 0; z0 = Float32Array.from(depth); api.index = i;
+      to = i;
+      p = 0;
+      z0 = Float32Array.from(depth);
+      api.index = i;
       api.onturn?.(i);
-      if (still) { p = 1; land(); }
+      if (still) {
+        p = 1;
+        land();
+      }
     },
   };
-  const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  function land(): void { for (let i = 0; i < N; i++) depth[i] = -P[at][i * 2]; at = to; held = 0; }
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  function land(): void {
+    for (let i = 0; i < N; i++) depth[i] = -P[at][i * 2];
+    at = to;
+    held = 0;
+  }
   function size(): void {
-    /* without its style sheet the canvas is as large as its own width and height say, and following that would grow it without end */
+    /* without its style sheet the canvas is as large as its own width and height say, and following that would grow it
+       without end */
     if (!styled) return;
     /* its size on the page, whatever the page is turned or scaled by while it comes in */
     const d = Math.min(devicePixelRatio || 1, 2);
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
-    g.setTransform(d, 0, 0, d, 0, 0);
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    canvas.width = Math.round(W * d);
+    canvas.height = Math.round(H * d);
+    context.setTransform(d, 0, 0, d, 0, 0);
     U = Math.min(W / 3.7, H / 2.25);
   }
   /* asks for the colours again, and takes them when the style sheet gave them */
@@ -72,52 +139,90 @@ export function makeCloud(canvas: HTMLCanvasElement, pictures: Stroke[][], colou
     const c = colours();
     if (!known(c)) return;
     col = c;
-    if (!styled) { styled = true; size(); }
+    if (!styled) {
+      styled = true;
+      size();
+    }
   }
   const mix = (a: Rgb, b: Rgb, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
   function frame(now: number): void {
     const dt = Math.min(50, now - last || 16);
     last = now;
-    if (p < 1) { p = Math.min(1, p + dt / 1500); if (p === 1) land(); }
-    else {
+    if (p < 1) {
+      p = Math.min(1, p + dt / 1500);
+      if (p === 1) land();
+    } else {
       held += dt;
       const next = P[(at + 1) % P.length];
-      for (let i = 0; i < N; i++) depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * .004);
+      for (let i = 0; i < N; i++) depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004);
       if (auto && held > 3200) api.show((at + 1) % P.length);
     }
     /* a nudge from the pointer rocks the cloud, and it settles back into the picture */
-    yawTo *= Math.pow(.9, dt / 16); pitchTo *= Math.pow(.9, dt / 16);
-    yaw += (yawTo - yaw) * .12; pitch += (pitchTo - pitch) * .12;
-    const e = p < 1 ? ease(p) : 0, A = P[at], B = P[to], th = e * Math.PI / 2, cs = Math.cos(th), sn = Math.sin(th), sway = still ? 0 : .012 * Math.sin(now / 1700), cy = Math.cos(yaw + sway), sy = Math.sin(yaw + sway), cp = Math.cos(pitch), sp = Math.sin(pitch), lens = Math.sin(Math.PI * e) * .11;
-    if (!styled || now - asked > 1000) { look(); asked = now; }
-    if (!styled) { requestAnimationFrame(frame); return; }
-    g.clearRect(0, 0, W, H);
+    yawTo *= Math.pow(0.9, dt / 16);
+    pitchTo *= Math.pow(0.9, dt / 16);
+    yaw += (yawTo - yaw) * 0.12;
+    pitch += (pitchTo - pitch) * 0.12;
+    const e = p < 1 ? ease(p) : 0;
+    const A = P[at];
+    const B = P[to];
+    const th = (e * Math.PI) / 2;
+    const cs = Math.cos(th);
+    const sn = Math.sin(th);
+    const sway = still ? 0 : 0.012 * Math.sin(now / 1700);
+    const cy = Math.cos(yaw + sway);
+    const sy = Math.sin(yaw + sway);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const lens = Math.sin(Math.PI * e) * 0.11;
+    if (!styled || now - asked > 1000) {
+      look();
+      asked = now;
+    }
+    if (!styled) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    context.clearRect(0, 0, W, H);
     /* most points take the picture's colour, one in nine the accent */
     const paint = [mix(col.views[at], col.views[to], e), mix(col.accent, col.accent, 0)];
-    for (let band = 0; band < 3; band++) for (let t = 0; t < 2; t++) {
-      g.fillStyle = paint[t];
-      g.globalAlpha = [.45, .75, 1][band];
-      const sz = [1.4, 1.9, 2.4][band] + (t ? .4 : 0);
-      for (let i = 0; i < N; i++) {
-        if (tone[i] !== t) continue;
-        const xa = A[i * 2], ya = A[i * 2 + 1];
-        let x = xa, y = ya, z = depth[i];
-        if (p < 1) { const zb = z0[i] + (B[i * 2] - z0[i]) * e; x = xa * cs + zb * sn; z = -xa * sn + zb * cs; y = ya + (B[i * 2 + 1] - ya) * e; x *= 1 + z * lens; y *= 1 + z * lens; }
-        const x2 = x * cy + z * sy, z2 = -x * sy + z * cy, y2 = y * cp - z2 * sp, z3 = y * sp + z2 * cp;
-        if ((z3 < -.45 ? 0 : z3 < .5 ? 1 : 2) !== band) continue;
-        g.fillRect(W / 2 + x2 * U - sz / 2, H / 2 + y2 * U - sz / 2, sz, sz);
+    for (let band = 0; band < 3; band++)
+      for (let t = 0; t < 2; t++) {
+        context.fillStyle = paint[t];
+        context.globalAlpha = [0.45, 0.75, 1][band];
+        const sz = [1.4, 1.9, 2.4][band] + (t ? 0.4 : 0);
+        for (let i = 0; i < N; i++) {
+          if (tone[i] !== t) continue;
+          const xa = A[i * 2];
+          const ya = A[i * 2 + 1];
+          let x = xa;
+          let y = ya;
+          let z = depth[i];
+          if (p < 1) {
+            const zb = z0[i] + (B[i * 2] - z0[i]) * e;
+            x = xa * cs + zb * sn;
+            z = -xa * sn + zb * cs;
+            y = ya + (B[i * 2 + 1] - ya) * e;
+            x *= 1 + z * lens;
+            y *= 1 + z * lens;
+          }
+          const x2 = x * cy + z * sy;
+          const z2 = -x * sy + z * cy;
+          const y2 = y * cp - z2 * sp;
+          const z3 = y * sp + z2 * cp;
+          if ((z3 < -0.45 ? 0 : z3 < 0.5 ? 1 : 2) !== band) continue;
+          context.fillRect(W / 2 + x2 * U - sz / 2, H / 2 + y2 * U - sz / 2, sz, sz);
+        }
       }
-    }
-    g.globalAlpha = 1;
+    context.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
   addEventListener('resize', size);
   /* the canvas takes its size from the style sheet, which may arrive after this has started */
   new ResizeObserver(size).observe(canvas);
-  addEventListener('pointermove', e => {
+  addEventListener('pointermove', event => {
     if (still) return;
-    yawTo = Math.max(-.5, Math.min(.5, yawTo + (e.movementX || 0) * .0016));
-    pitchTo = Math.max(-.3, Math.min(.3, pitchTo + (e.movementY || 0) * .0012));
+    yawTo = Math.max(-0.5, Math.min(0.5, yawTo + (event.movementX || 0) * 0.0016));
+    pitchTo = Math.max(-0.3, Math.min(0.3, pitchTo + (event.movementY || 0) * 0.0012));
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);
   new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

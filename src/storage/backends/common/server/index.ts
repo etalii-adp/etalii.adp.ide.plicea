@@ -17,45 +17,62 @@ import type { Seed } from './seed';
 import { serveSolution } from './solution';
 import { serveStatus } from './status';
 
-const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
+const wait = (milliseconds: number): Promise<void> => new Promise(done => setTimeout(done, milliseconds));
 
 export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = []): World {
-  const world = new World(seed, catalogue(), icons(), kept), { server } = world;
+  const world = new World(seed, catalogue(), icons(), kept);
+  const { server } = world;
 
   server.on(Catalogue.method.read, () => world.catalogue);
   server.on(Catalogue.method.readIcons, () => world.icons);
 
-  server.on(Identity.method.read, () => ({ workspace: seed.workspace, user: seed.user, signedIn: world.signedIn, providers: seed.providers }));
-  server.on(Identity.method.signIn, r => {
-    if (seed.password && r.password !== seed.password) throw new Refused('denied', 'The email or the password is not right.');
+  server.on(Identity.method.read, () => ({
+    workspace: seed.workspace,
+    user: seed.user,
+    signedIn: world.signedIn,
+    providers: seed.providers,
+  }));
+  server.on(Identity.method.signIn, request => {
+    if (seed.password && request.password !== seed.password)
+      throw new Refused('denied', 'The email or the password is not right.');
     world.signedIn = true;
     return { user: seed.user };
   });
   /* the workspace is asked for its identity provider, and has none */
-  server.on(Identity.method.singleSignOn, async r => {
+  server.on(Identity.method.singleSignOn, async request => {
     await wait(seed.answerMs);
-    throw new Refused('not-set-up', `Single sign-on is not set up for ${r.workspace}. A workspace administrator can connect an identity provider. Until then, sign in with your email and password.`);
+    throw new Refused(
+      'not-set-up',
+      `Single sign-on is not set up for ${request.workspace}. A workspace administrator can connect an identity provider. Until then, sign in with your email and password.`,
+    );
   });
   /* a git provider confirms who you are, and the workspace knows no user with that account */
-  server.on(Identity.method.providerSignIn, async r => {
+  server.on(Identity.method.providerSignIn, async request => {
     await wait(seed.answerMs);
-    throw new Refused('not-linked', `No user of ${r.workspace || 'this workspace'} is linked to this ${r.provider} account. Sign in with your email and password, then link the account in your account settings.`);
+    throw new Refused(
+      'not-linked',
+      `No user of ${request.workspace || 'this workspace'} is linked to this ${request.provider} account. Sign in with your email and password, then link the account in your account settings.`,
+    );
   });
-  server.on(Identity.method.signOut, () => { world.signedIn = false; return {}; });
+  server.on(Identity.method.signOut, () => {
+    world.signedIn = false;
+    return {};
+  });
 
   server.on(Projects.method.read, () => world.projects);
-  server.on(Projects.method.open, r => {
-    const state = world.project(r.projectId), project = world.projects.projects.find(p => p.id === r.projectId)!;
-    project.errors = state.kept.status!.problems.filter(p => p.severity === Severity.ERROR).length;
+  server.on(Projects.method.open, request => {
+    const state = world.project(request.projectId);
+    const project = world.projects.projects.find(project => project.id === request.projectId)!;
+    project.errors = state.kept.status!.problems.filter(problem => problem.severity === Severity.ERROR).length;
     world.projects.lastOpenedId = project.id;
     return { project };
   });
 
-  server.on(Workbench.method.read, r => world.project(r.projectId).kept.workbench ?? {});
+  server.on(Workbench.method.read, ref => world.project(ref.projectId).kept.workbench ?? {});
   /* a window's own state: it is kept, and nobody else is told */
-  server.on(Workbench.method.write, r => {
-    const state = world.project(r.projectId);
-    state.kept.workbench = r.workbench;
+  server.on(Workbench.method.write, request => {
+    const state = world.project(request.projectId);
+    state.kept.workbench = request.workbench;
     server.quiet.add(state.id);
     return {};
   });

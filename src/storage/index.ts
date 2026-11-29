@@ -1,4 +1,6 @@
-/* The storage of the pages. Everything a page shows that is data comes from here, and everything it changes goes through here: a page asks a store, and the store asks the backend the visit uses. A page never reaches a backend, the messages of the contract, or the browser's own storage.
+/* The storage of the pages. Everything a page shows that is data comes from here, and everything it changes goes
+   through here: a page asks a store, and the store asks the backend the visit uses. A page never reaches a backend, the
+   messages of the contract, or the browser's own storage.
 
   connect()            picks the backend and gives the stores every page can use: catalogue, identity, projects
   storage.open(id)     opens a project and gives its stores: solution, levels, content, git, status, workbench, history, agent
@@ -43,7 +45,11 @@ export class ProjectStorage {
   readonly agent: AgentStore;
   private again: Promise<void> | null = null;
 
-  constructor(private readonly link: Link, readonly info: ProjectInfo, catalogue: CatalogueStore) {
+  constructor(
+    private readonly link: Link,
+    readonly info: ProjectInfo,
+    catalogue: CatalogueStore,
+  ) {
     const id = info.id;
     this.solution = new SolutionStore(link, id, () => this.resync());
     this.levels = new LevelsStore(link, id, this.solution);
@@ -58,7 +64,15 @@ export class ProjectStorage {
   /* reads everything of the project: the hierarchy first, because the others say things about its items */
   async load(): Promise<void> {
     await this.solution.load();
-    await Promise.all([this.levels.load(), this.git.load(), this.status.load(), this.content.load(), this.workbench.load(), this.history.load(), this.agent.load()]);
+    await Promise.all([
+      this.levels.load(),
+      this.git.load(),
+      this.status.load(),
+      this.content.load(),
+      this.workbench.load(),
+      this.history.load(),
+      this.agent.load(),
+    ]);
   }
 
   /* what a refusal offers to do instead, by the name of its call; null where the page has nothing for it */
@@ -75,8 +89,20 @@ export class ProjectStorage {
     this.again ??= Promise.resolve().then(async () => {
       try {
         await this.solution.load();
-        await Promise.all([this.levels.load(), this.git.load(), this.status.load(), this.content.load(), this.history.load(), this.agent.load()]);
-      } catch { /* the storage is away: it is read again when it is back */ } finally { this.again = null; this.link.tell(); }
+        await Promise.all([
+          this.levels.load(),
+          this.git.load(),
+          this.status.load(),
+          this.content.load(),
+          this.history.load(),
+          this.agent.load(),
+        ]);
+      } catch {
+        /* the storage is away: it is read again when it is back */
+      } finally {
+        this.again = null;
+        this.link.tell();
+      }
     });
   }
 }
@@ -102,20 +128,34 @@ export class Storage {
   }
 
   /* where the data is kept, by the name of the backend */
-  get keptIn(): string { return this.link.backend.name; }
-  get state(): BackendState { return this.link.state; }
-  onState(listener: (state: BackendState) => void): () => void { return this.link.onState(listener); }
+  get keptIn(): string {
+    return this.link.backend.name;
+  }
+  get state(): BackendState {
+    return this.link.state;
+  }
+  onState(listener: (state: BackendState) => void): () => void {
+    return this.link.onState(listener);
+  }
   /* told when an answer takes long enough to say so, and when it is there */
-  onWaiting(listener: (waiting: boolean) => void): () => void { return this.link.onWaiting(listener); }
-  /* told once after changes this page did not cause itself: another window, another user, or a connection that was away */
-  onForeign(listener: () => void): () => void { return this.link.onForeign(listener); }
+  onWaiting(listener: (waiting: boolean) => void): () => void {
+    return this.link.onWaiting(listener);
+  }
+  /* told once after changes this page did not cause itself: another window, another user, or a connection that was
+     away */
+  onForeign(listener: () => void): () => void {
+    return this.link.onForeign(listener);
+  }
 }
 
-/* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
+/* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a
+   hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
 export async function connect(): Promise<Storage> {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
-  const backend = asked.get('backend'), service = asked.get('service');
-  if (backend !== null) visit.set('backend', (BACKENDS as readonly string[]).includes(backend.split(':')[0]) ? backend : '');
+  const backend = asked.get('backend');
+  const service = asked.get('service');
+  if (backend !== null)
+    visit.set('backend', (BACKENDS as readonly string[]).includes(backend.split(':')[0]) ? backend : '');
   if (service !== null) visit.set('service', service);
   return new Storage(await backendFor(visit.get('backend') || DEFAULT_BACKEND, visit.get('service')));
 }

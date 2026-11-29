@@ -1,4 +1,5 @@
-/* kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the catalogue, never by hand: WRITE_KINDS=1 node test/unit/run.mjs kinds writes it again. */
+/* kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the
+   catalogue, never by hand: WRITE_KINDS=1 node test/unit/run.mjs kinds writes it again. */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -27,7 +28,8 @@ const keptAs = (kind: (typeof KINDS)[number]): string =>
           : kind.tool
             ? 'One file'
             : 'A folder';
-const opensIn = (kind: (typeof KINDS)[number]): string => (kind.tool ? WORDS[kind.tool] : isFile(kind) ? WORDS.code : 'Canvas');
+const opensIn = (kind: (typeof KINDS)[number]): string =>
+  kind.tool ? WORDS[kind.tool] : isFile(kind) ? WORDS.code : 'Canvas';
 const labelOf = new Map(KINDS.map(kind => [kind.name!, kind.label!]));
 
 function written(): string {
@@ -37,12 +39,20 @@ function written(): string {
     '',
     'Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.',
     '',
-    'Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else ' + DEFAULT_ACCEPTS.map(name => labelOf.get(name)).join(' and ') + '.',
+    'Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else ' +
+      DEFAULT_ACCEPTS.map(name => labelOf.get(name)).join(' and ') +
+      '.',
     '',
     `This file lists the ${KINDS.length} kinds of the catalogue (\`src/storage/backends/common/catalogue/kinds.ts\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
   ];
   for (const family of families) {
-    lines.push('', `## ${headingOf(family)}`, '', '| Kind | Type | Kept as | Opens in | Takes |', '| --- | --- | --- | --- | --- |');
+    lines.push(
+      '',
+      `## ${headingOf(family)}`,
+      '',
+      '| Kind | Type | Kept as | Opens in | Takes |',
+      '| --- | --- | --- | --- | --- |',
+    );
     for (const kind of KINDS.filter(one => familyOf(one.type!) === family))
       lines.push(
         `| ${kind.label} | ${code(kind.type!)} | ${keptAs(kind)} | ${opensIn(kind)} | ${(kind.takes ?? []).map(name => labelOf.get(name)).join(', ')} |`,

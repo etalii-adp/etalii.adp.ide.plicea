@@ -89,6 +89,16 @@ Three rules keep the modules of the IDE page apart:
 - **A part that changes the state asks for a repaint; it does not call the part that draws.** `ide/repaint.ts` knows the parts by name (`explorer`, `editor`, `properties`, `status`, `title`, `problems`, `commit`, `git`, `agent`, and `marks` for the selected item as the document area marks it), and `ide/main.ts` says which function draws which. That is how the Explorer can change what the document area shows, and the document area what the Explorer shows, without importing each other.
 - **Only `ide/main.ts` touches the page when it is loaded.** What wires another part to the page is in a function (`mountDocks`, `mountExplorer`, `mountTitlebar` and so on) that `main.ts` calls, in an order that can be read there.
 
+## How the code is written
+
+So that every file reads the same way:
+
+- **Layout is the formatter's.** [Prettier](https://prettier.io/) lays out every script, template and style sheet (`.prettierrc.json`: 120 columns, single quotes, a trailing comma where a list is broken over lines). `npm run format` writes it, and `npm run check` refuses a file that is laid out otherwise. A statement has a line of its own, and declares one variable.
+- **A name is a whole word that says what the thing is where it is used**: `event`, `error`, `item`, `level`, `button`, `selected`. A few names mean the same thing everywhere: `state` is what the IDE remembers while it is open, `area` the element a tool draws into, `on` the callbacks a component is given, `request` what a handler of the backend is asked, `snapshot` what a store reads from the backend, `listener` who is told of a change.
+- **A short name stays where it is the usual one**: `i` and `j` for a place in a list, `a` and `b` for the two of a comparison, `x` and `y` and what is made of them (`x1`, `dx`), `id`, `h` for Preact's own function, and `$` and `$$`, which find elements. The geometry of the start page (`src/splash/`) keeps the letters its formulas have.
+- **What is kept keeps its names.** The fields of the contract, of a document as a tool reads it and of what the browser keeps for a person are in files and in stored data, so they are not renamed with the code around them. The classes and ids of the pages stay as well: the style sheets and the tests go by them.
+- **A comment says what something is for, or why it is as it is**, not what the next line does. It is a block comment (`/* */`, which is what the checks of the build leave out when they read a file), stands above what it describes, and is broken at 120 columns. A file starts with one that says what the file is for; a name that says enough needs none.
+
 ## The storage
 
 Everything a page shows that is data comes from `src/storage/`, and everything a page changes goes there as a command: the hierarchy and its items, what each tool shows of an item, the views, layouts and notes of a level, git, problems and runs, the history for Undo, the window's own state, the conversations with the agent, the projects and making a new one, the user, the catalogue of kinds and icons and of what the New Project wizard asks, and a person's settings. A page imports `storage/index.ts` (the stores), `storage/local.ts` (what is kept in this browser and read before the first paint) and `storage/ids.ts`, and nothing behind them.

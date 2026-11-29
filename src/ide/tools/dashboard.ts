@@ -6,8 +6,11 @@ import type { DashboardDocument } from '../types';
 import { Dashboard } from './dashboard.tsx';
 import { waiting, type Tool } from './shared';
 
-export const rDash: Tool = (d, x) => {
-  const doc = project.content.doc<DashboardDocument>(x);
-  if (doc === undefined) { waiting(d, x); return; }
-  draw(d, h(Dashboard, { key: x.id, item: x, doc }));
+export const dashboardTool: Tool = (area, item) => {
+  const doc = project.content.doc<DashboardDocument>(item);
+  if (doc === undefined) {
+    waiting(area, item);
+    return;
+  }
+  draw(area, h(Dashboard, { key: item.id, item, doc }));
 };

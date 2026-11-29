@@ -19,8 +19,20 @@ export class IdentityStore {
     if (i.user) this.user = { id: i.user.id, name: i.user.name, email: i.user.email, initials: i.user.initials };
   }
   /* each of them signs in, or is refused with the reason */
-  async signIn(workspace: string, email: string, password: string, keep: boolean): Promise<void> { await this.link.call(Identity.method.signIn, { workspace, email, password, keep }); this.signedIn = true; }
-  async singleSignOn(workspace: string): Promise<void> { await this.link.call(Identity.method.singleSignOn, { workspace }); this.signedIn = true; }
-  async providerSignIn(workspace: string, provider: string): Promise<void> { await this.link.call(Identity.method.providerSignIn, { workspace, provider }); this.signedIn = true; }
-  async signOut(): Promise<void> { await this.link.call(Identity.method.signOut, {}); this.signedIn = false; }
+  async signIn(workspace: string, email: string, password: string, keep: boolean): Promise<void> {
+    await this.link.call(Identity.method.signIn, { workspace, email, password, keep });
+    this.signedIn = true;
+  }
+  async singleSignOn(workspace: string): Promise<void> {
+    await this.link.call(Identity.method.singleSignOn, { workspace });
+    this.signedIn = true;
+  }
+  async providerSignIn(workspace: string, provider: string): Promise<void> {
+    await this.link.call(Identity.method.providerSignIn, { workspace, provider });
+    this.signedIn = true;
+  }
+  async signOut(): Promise<void> {
+    await this.link.call(Identity.method.signOut, {});
+    this.signedIn = false;
+  }
 }

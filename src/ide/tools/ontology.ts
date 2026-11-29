@@ -1,60 +1,118 @@
-/* Diagram: ontology models. Each model carries its entity types as child items, so the hierarchy and the diagram show the same things. */
+/* Diagram: ontology models. Each model carries its entity types as child items, so the hierarchy and the diagram show
+   the same things. */
 import { h } from 'preact';
 import { $maybe, draw } from '../../common/dom';
-import { acceptsOf, K, WORD } from '../kinds';
+import { acceptsOf, KINDS, WORD } from '../kinds';
 import { byId } from '../model';
 import { openDoc, pick } from '../open';
 import { repaint } from '../repaint';
-import { S } from '../state';
+import { state } from '../state';
 import { act, project } from '../storage';
 import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
 import type { Item, OntologyDocument, Point } from '../types';
 import { BOX, heightOf, Ontology } from './ontology.tsx';
 import { edit, type Tool } from './shared';
 
-/* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the others. */
-function places(E: readonly Item[]): Map<Item, Point> {
+/* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
+   others. */
+function places(entities: readonly Item[]): Map<Item, Point> {
   const at = new Map<Item, Point>();
-  for (const e of E) if (e.ex !== undefined) at.set(e, { x: e.ex, y: e.ey ?? 0 });
-  for (const e of E) {
-    if (at.has(e)) continue;
+  for (const entity of entities)
+    if (entity.diagramX !== undefined) at.set(entity, { x: entity.diagramX, y: entity.diagramY ?? 0 });
+  for (const entity of entities) {
+    if (at.has(entity)) continue;
     const placed = [...at.keys()];
-    at.set(e, { x: (placed.filter(o => o.fresh).length % 4) * 250, y: Math.max(0, ...placed.filter(o => !o.fresh).map(o => at.get(o)!.y + heightOf(o))) + 40 });
+    at.set(entity, {
+      x: (placed.filter(other => other.fresh).length % 4) * 250,
+      y: Math.max(0, ...placed.filter(other => !other.fresh).map(other => at.get(other)!.y + heightOf(other))) + 40,
+    });
   }
   return at;
 }
 
-/* the entity type that is marked in the diagram, by its id: the selected one when the diagram is drawn afresh, and then the one that was clicked */
+/* the entity type that is marked in the diagram, by its id: the selected one when the diagram is drawn afresh, and then
+   the one that was clicked */
 let marked: string | null = null;
 
-function paint(d: HTMLElement, x: Item): void {
-  const E = x.children || [], at = places(E), R = (x.rels || []).filter(r => E.includes(r[0]) && E.includes(r[1]));
-  draw(d, h(Ontology, {
-    key: x.id, item: x, entities: E, relations: R, at: e => at.get(e) ?? { x: 0, y: 0 }, marked,
-    pick: e => { const en = byId(e.id); if (!en) return; marked = en.id; paint(d, x); pick(en); },
-    open: e => { const en = byId(e.id); if (en) openDoc(en); },
-  }));
+function paint(area: HTMLElement, item: Item): void {
+  const entities = item.children || [];
+  const at = places(entities);
+  const relations = (item.relations || []).filter(rel => entities.includes(rel[0]) && entities.includes(rel[1]));
+  draw(
+    area,
+    h(Ontology, {
+      key: item.id,
+      item,
+      entities,
+      relations,
+      at: entity => at.get(entity) ?? { x: 0, y: 0 },
+      marked,
+      pick: entity => {
+        const current = byId(entity.id);
+        if (!current) return;
+        marked = current.id;
+        paint(area, item);
+        pick(current);
+      },
+      open: entity => {
+        const current = byId(entity.id);
+        if (current) openDoc(current);
+      },
+    }),
+  );
 }
 
-/* Adds an entity type to a model and selects it. Dropped at a point of the page, its box goes there with its middle; without a point it goes under the others, where a new one goes by itself. */
-async function add(d: HTMLElement, x: Item, entry: string, at?: Point): Promise<void> {
-  const onto = $maybe('.dg', d) ?? $maybe('.surf', d), r = onto?.getBoundingClientRect(), made = await act(project.solution.add(x, kindOf(entry)));
+/* Adds an entity type to a model and selects it. Dropped at a point of the page, its box goes there with its middle;
+   without a point it goes under the others, where a new one goes by itself. */
+async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
+  const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
+  const rect = onto?.getBoundingClientRect();
+  const made = await act(project.solution.add(item, kindOf(entry)));
   if (!made) return;
-  const e = made.item;
-  if (at && r) await edit<OntologyDocument>(e, { entities: {}, relations: [] }, doc => { Object.assign(doc.entities[e.id] ??= { attrs: [] }, { x: Math.max(0, Math.round(at.x - r.left - BOX.M - BOX.W / 2)), y: Math.max(0, Math.round(at.y - r.top - BOX.M - 19)) }); }, x);
-  S.open.add(x.id);
-  marked = e.id;
-  pick(e);
+  const entity = made.item;
+  if (at && rect)
+    await edit<OntologyDocument>(
+      entity,
+      { entities: {}, relations: [] },
+      doc => {
+        Object.assign((doc.entities[entity.id] ??= { attrs: [] }), {
+          x: Math.max(0, Math.round(at.x - rect.left - BOX.margin - BOX.width / 2)),
+          y: Math.max(0, Math.round(at.y - rect.top - BOX.margin - 19)),
+        });
+      },
+      item,
+    );
+  state.expanded.add(item.id);
+  marked = entity.id;
+  pick(entity);
   /* the diagram is drawn again with the new entity type in it, when it is still what shows */
-  if (S.doc === x) { repaint('editor'); marked = e.id; paint(d, x); $maybe(`.en[data-id="${e.id}"]`, d)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  if (state.document === item) {
+    repaint('editor');
+    marked = entity.id;
+    paint(area, item);
+    $maybe(`.en[data-id="${entity.id}"]`, area)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
 
-export const rOnto: Tool = (d, x) => {
-  marked = (x.children || []).find(e => S.sel === e)?.id ?? null;
-  const tool = K[x.kind].tool;
-  offers(offerFor(x, tool ? WORD[tool] : '', 'the diagram', [{ title: 'Model', entries: kindEntries(acceptsOf(x)) }], (entry, at) => add(d, x, entry, at)));
-  paint(d, x);
+export const ontologyTool: Tool = (area, item) => {
+  marked = (item.children || []).find(child => state.selected === child)?.id ?? null;
+  const tool = KINDS[item.kind].tool;
+  offers(
+    offerFor(
+      item,
+      tool ? WORD[tool] : '',
+      'the diagram',
+      [{ title: 'Model', entries: kindEntries(acceptsOf(item)) }],
+      (entry, at) => add(area, item, entry, at),
+    ),
+  );
+  paint(area, item);
 };
 
 /* marks an entity type in the diagram of its model, which the document area shows */
-export function markEntity(d: HTMLElement, e: Item): void { if (e.parent) { marked = e.id; paint(d, e.parent); } }
+export function markEntity(area: HTMLElement, entity: Item): void {
+  if (entity.parent) {
+    marked = entity.id;
+    paint(area, entity.parent);
+  }
+}

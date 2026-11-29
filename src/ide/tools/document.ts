@@ -6,8 +6,11 @@ import type { TextDocument } from '../types';
 import { TextEditor } from './document.tsx';
 import { waiting, type Tool } from './shared';
 
-export const rDoc: Tool = (d, x) => {
-  const doc = project.content.doc<TextDocument>(x);
-  if (doc === undefined) { waiting(d, x); return; }
-  draw(d, h(TextEditor, { key: x.id, item: x, html: doc?.html || undefined }));
+export const documentTool: Tool = (area, item) => {
+  const doc = project.content.doc<TextDocument>(item);
+  if (doc === undefined) {
+    waiting(area, item);
+    return;
+  }
+  draw(area, h(TextEditor, { key: item.id, item, html: doc?.html || undefined }));
 };

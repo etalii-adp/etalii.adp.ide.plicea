@@ -1,211 +1,499 @@
-/* The Explorer: the tree, its two views, rename, add, delete, the icon picker and the context menu. A level's view is set from its context menu (View As) or in the Properties. */
+/* The Explorer: the tree, its two views, rename, add, delete, the icon picker and the context menu. A level's view is
+   set from its context menu (View As) or in the Properties. */
 import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, raise, redraw } from '../common/dom';
 import { reason } from '../common/reason';
-import { closePop, copy, dialog, menu, place, toast, type MenuEntry } from '../common/popups';
-import { body, pel, show } from './docks';
-import { Explorer, ExplorerButtons, IconPicker, LinkRepository, type ExplorerActions, type Naming, type TreeLine } from './explorer.tsx';
-import { acceptsOf, inSentence, K } from './kinds';
-import { byId, fileOf, inside, isBox, kids, modeOf, ownerOf, path, ro, ROOT, showAll } from './model';
+import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../common/popups';
+import { body, panelElements, show } from './docks';
+import {
+  Explorer,
+  ExplorerButtons,
+  IconPicker,
+  LinkRepository,
+  type ExplorerActions,
+  type Naming,
+  type TreeLine,
+} from './explorer.tsx';
+import { acceptsOf, inSentence, KINDS } from './kinds';
+import { byId, fileOf, inside, isBox, shownChildren, modeOf, ownerOf, path, readOnlyBy, ROOT, showAll } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { repaint, repaintAll } from './repaint';
-import { settle, S } from './state';
+import { settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 import type { Item, KindName, ViewMode } from './types';
 
-const match = (x: Item): boolean => x.name.toLowerCase().includes(S.q) || kids(x).some(match);
-const expanded = (x: Item): boolean => S.open.has(x.id);
-const expand = (x: Item, on = !expanded(x)): void => { if (on) S.open.add(x.id); else S.open.delete(x.id); };
+const match = (item: Item): boolean =>
+  item.name.toLowerCase().includes(state.search) || shownChildren(item).some(match);
+const expanded = (item: Item): boolean => state.expanded.has(item.id);
+const expand = (item: Item, on = !expanded(item)): void => {
+  if (on) state.expanded.add(item.id);
+  else state.expanded.delete(item.id);
+};
 const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
 const tree = (): HTMLElement => $('#tree');
 
-/* the item whose name is being typed in the tree, the name as far as it was typed, and why the storage refused it when it did */
-let named: Item | null = null, draft = '', refusal: string | null = null;
+/* the item whose name is being typed in the tree, the name as far as it was typed, and why the storage refused it when
+   it did */
+let named: Item | null = null;
+let draft = '';
+let refusal: string | null = null;
 
 /* what a click, a key and the search field do in the Explorer */
 const on: ExplorerActions = {
-  search: text => { S.q = text.trim().toLowerCase(); renderExplorer(); },
+  search: text => {
+    state.search = text.trim().toLowerCase();
+    renderExplorer();
+  },
   click: (id, twisty) => {
-    const x = byId(id) ?? ROOT;
-    if (twisty && kids(x).length) { expand(x); renderExplorer(); return; }
-    if (S.sel === x && kids(x).length) expand(x);
-    openDoc(x);
+    const item = byId(id) ?? ROOT;
+    if (twisty && shownChildren(item).length) {
+      expand(item);
+      renderExplorer();
+      return;
+    }
+    if (state.selected === item && shownChildren(item).length) expand(item);
+    openDoc(item);
   },
   menu: (id, x, y) => {
     const item = byId(id) ?? ROOT;
-    if (S.sel !== item) pick(item);
-    menu(ctx(item), x, y);
+    if (state.selected !== item) pick(item);
+    menu(contextMenu(item), x, y);
   },
-  key: e => {
-    if ((e.target as Element).id === 'rn') return;
-    const t = tree(), rows = $$('.row', t), i = rows.findIndex(r => r.classList.contains('sel')), x = S.sel;
-    const go = (j: number) => { const r = rows[clamp(j, 0, rows.length - 1)]; if (r) openDoc(itemOf(r)); $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' }); t.focus(); };
-    if (e.key === 'ArrowDown') { e.preventDefault(); go(i + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); go(i - 1); }
-    else if (e.key === 'ArrowRight' && kids(x).length) { expand(x, true); renderExplorer(); }
-    else if (e.key === 'ArrowLeft') { if (expanded(x) && kids(x).length) { expand(x, false); renderExplorer(); } else if (x.parent) openDoc(x.parent); }
-    else if (e.key === 'F2' && !x.pseudo && !ro(x)) { e.preventDefault(); rename(x); }
-    else if (e.key === 'Delete' && !x.pseudo && !ro(x) && x !== ROOT) void del(x);
-    else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const r = rows[i].getBoundingClientRect(); menu(ctx(x), r.left + 60, r.bottom); }
+  key: event => {
+    if ((event.target as Element).id === 'rn') return;
+    const treeElement = tree();
+    const rows = $$('.row', treeElement);
+    const i = rows.findIndex(row => row.classList.contains('sel'));
+    const item = state.selected;
+    const moveTo = (j: number) => {
+      const row = rows[clamp(j, 0, rows.length - 1)];
+      if (row) openDoc(itemOf(row));
+      $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+      treeElement.focus();
+    };
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      moveTo(i + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveTo(i - 1);
+    } else if (event.key === 'ArrowRight' && shownChildren(item).length) {
+      expand(item, true);
+      renderExplorer();
+    } else if (event.key === 'ArrowLeft') {
+      if (expanded(item) && shownChildren(item).length) {
+        expand(item, false);
+        renderExplorer();
+      } else if (item.parent) openDoc(item.parent);
+    } else if (event.key === 'F2' && !item.pseudo && !readOnlyBy(item)) {
+      event.preventDefault();
+      rename(item);
+    } else if (event.key === 'Delete' && !item.pseudo && !readOnlyBy(item) && item !== ROOT) void remove(item);
+    else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault();
+      const rect = rows[i].getBoundingClientRect();
+      menu(contextMenu(item), rect.left + 60, rect.bottom);
+    }
   },
 };
 
 /* draws the Explorer as it is now, with the name that is being typed as far as it was typed */
 function paint(): void {
   const lines: TreeLine[] = [];
-  const rows = (x: Item, d: number): void => {
-    const ks = kids(x), vis = S.q ? ks.filter(match) : ks, open = S.q ? true : expanded(x);
-    lines.push({ item: x, depth: d, has: ks.length > 0, open });
-    if (open) vis.forEach(k => rows(k, d + 1));
+  const rows = (item: Item, depth: number): void => {
+    const children = shownChildren(item);
+    const shown = state.search ? children.filter(match) : children;
+    const open = state.search ? true : expanded(item);
+    lines.push({ item, depth, has: children.length > 0, open });
+    if (open) shown.forEach(child => rows(child, depth + 1));
   };
   rows(ROOT, 0);
-  const naming: Naming | null = S.edit && {
-    item: S.edit, draft, refused: refusal,
+  const naming: Naming | null = state.renaming && {
+    item: state.renaming,
+    draft,
+    refused: refusal,
     /* typing takes away why the name before it was refused */
-    typed: text => { draft = text; if (refusal !== null) { refusal = null; paint(); } },
+    typed: text => {
+      draft = text;
+      if (refusal !== null) {
+        refusal = null;
+        paint();
+      }
+    },
     done: apply => void endRename(apply),
-    left: () => { if (S.edit) void endRename(true, true); },
+    left: () => {
+      if (state.renaming) void endRename(true, true);
+    },
   };
-  draw(body('explorer'), h(Explorer, { lines, selected: S.sel, naming, on }));
+  draw(body('explorer'), h(Explorer, { lines, selected: state.selected, naming, on }));
 }
 
-/* Draws the Explorer afresh. A name that is started shows the name the item has, with all of it selected; a name that is being typed stays as far as it was typed, whatever else changed in the tree. */
+/* Draws the Explorer afresh. A name that is started shows the name the item has, with all of it selected; a name that
+   is being typed stays as far as it was typed, whatever else changed in the tree. */
 export function renderExplorer(): void {
-  const started = S.edit !== named;
-  if (started) { named = S.edit; draft = S.edit?.name ?? ''; refusal = null; }
+  const started = state.renaming !== named;
+  if (started) {
+    named = state.renaming;
+    draft = state.renaming?.name ?? '';
+    refusal = null;
+  }
   paint();
-  const r = started ? $maybe<HTMLInputElement>('#rn') : null;
-  if (r) { r.focus(); r.select(); }
+  const field = started ? $maybe<HTMLInputElement>('#rn') : null;
+  if (field) {
+    field.focus();
+    field.select();
+  }
 }
 
-/* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its own */
-export async function setMode(t: Item, m: ViewMode): Promise<void> {
-  if (!await act(project.levels.setView(t, m))) return;
-  S.open.add(t.id);
+/* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
+   own */
+export async function setMode(level: Item, mode: ViewMode): Promise<void> {
+  if (!(await act(project.levels.setView(level, mode)))) return;
+  state.expanded.add(level.id);
   repaintAll();
 }
 
-export function rename(x: Item): void { S.edit = x; reveal(x); renderExplorer(); }
+export function rename(item: Item): void {
+  state.renaming = item;
+  reveal(item);
+  renderExplorer();
+}
 /* true while a new name is on its way to the storage */
 let renaming = false;
-/* ends the renaming in the tree: the storage takes the name, or says why it cannot be given, and that shows under the row */
+/* ends the renaming in the tree: the storage takes the name, or says why it cannot be given, and that shows under the
+   row */
 async function endRename(apply: boolean, blur = false): Promise<void> {
-  const x = S.edit, r = $maybe<HTMLInputElement>('#rn');
-  if (!x || !r || renaming) return;
+  const item = state.renaming;
+  const field = $maybe<HTMLInputElement>('#rn');
+  if (!item || !field || renaming) return;
   if (apply) {
     renaming = true;
-    try { await project.solution.rename(x, r.value.trim()); } catch (e) {
-      const why = reason(e);
-      if (blur || !r.isConnected) { S.edit = null; renderExplorer(); return; }
+    try {
+      await project.solution.rename(item, field.value.trim());
+    } catch (error) {
+      const why = reason(error);
+      if (blur || !field.isConnected) {
+        state.renaming = null;
+        renderExplorer();
+        return;
+      }
       refusal = why;
       paint();
       return;
-    } finally { renaming = false; }
+    } finally {
+      renaming = false;
+    }
   }
-  S.edit = null;
+  state.renaming = null;
   repaintAll();
   tree().focus();
 }
 
-async function add(p: Item, kind: KindName): Promise<void> {
-  const made = await act(project.solution.add(p, kind));
+/* adds an item of a kind under a parent, opens it and starts naming it */
+async function add(parent: Item, kind: KindName): Promise<void> {
+  const made = await act(project.solution.add(parent, kind));
   if (!made) return;
-  S.open.add(p.id);
+  state.expanded.add(parent.id);
   openDoc(made.item);
   rename(made.item);
 }
-async function del(x: Item): Promise<void> {
-  const p = x.parent;
-  if (!p) return;
+/* deletes an item with what is under it: its tabs close, and its parent shows where it was open or selected */
+async function remove(item: Item): Promise<void> {
+  const parent = item.parent;
+  if (!parent) return;
   let done;
-  try { done = await project.solution.remove(x); } catch (e) { refused(e); return; }
+  try {
+    done = await project.solution.remove(item);
+  } catch (error) {
+    refused(error);
+    return;
+  }
   const undo = done.undo;
-  S.tabs = S.tabs.filter(t => !inside(t, x));
-  if (inside(S.doc, x) || inside(S.sel, x)) openDoc(p); else repaintAll();
+  state.tabs = state.tabs.filter(tab => !inside(tab, item));
+  if (inside(state.document, item) || inside(state.selected, item)) openDoc(parent);
+  else repaintAll();
   /* Undo takes the delete back while it is the last change, and opens the item again */
-  toast(done.message, 'Undo', () => { project.history.undo(undo).then(() => { settle(); openDoc(x); }, refused); });
+  toast(done.message, 'Undo', () => {
+    project.history.undo(undo).then(() => {
+      settle();
+      openDoc(item);
+    }, refused);
+  });
 }
 
-/* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or domain */
-export function iconPick(x: Item, ax: number, ay: number): void {
-  closePop();
+/* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or
+   domain */
+export function iconPick(item: Item, atX: number, atY: number): void {
+  closePopup();
   const { general, byDomain, all: groups, count } = storage.catalogue.icons;
-  const current = x.icon || K[x.kind].icon, all = groups.flatMap(group => group[1]), nameOf = (i: string) => (all.find(o => o.nm === i) || { label: i }).label;
-  /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its label */
-  let query = '', only = '', over: string | null = null;
+  const current = item.icon || KINDS[item.kind].icon;
+  const all = groups.flatMap(group => group[1]);
+  const nameOf = (i: string) => (all.find(choice => choice.name === i) || { label: i }).label;
+  /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its
+     label */
+  let query = '';
+  let only = '';
+  let over: string | null = null;
   const found = () => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return groups.filter(([category]) => !only || category === only).map(([category, icons]) => [category, icons.filter(o => words.every(w => o.kw.includes(w)))] as const).filter(([, icons]) => icons.length);
+    return groups
+      .filter(([category]) => !only || category === only)
+      .map(
+        ([category, icons]) =>
+          [category, icons.filter(icon => words.every(word => icon.keywords.includes(word)))] as const,
+      )
+      .filter(([, icons]) => icons.length);
   };
   /* no name gives the item the icon of its kind again */
   const choose = (icon: string): void => {
-    closePop();
-    void act(project.solution.setIcon(x, icon)).then(done => { if (done) repaintAll(); });
+    closePopup();
+    void act(project.solution.setIcon(item, icon)).then(done => {
+      if (done) repaintAll();
+    });
   };
   /* another search starts at the top of what it finds */
-  const searched = (): void => { over = null; redraw(m, view()); $('#ip-list', m).scrollTop = 0; };
-  const view = () => h(IconPicker, {
-    name: x.name, kind: inSentence(x.kind), count, general, domains: byDomain, found: found(), current, query, only, note: over ?? 'Current: ' + nameOf(current),
-    on: {
-      search: text => { query = text.trim(); searched(); },
-      only: category => { only = category; searched(); },
-      over: label => { if (label !== over) { over = label; redraw(m, view()); } },
-      first: () => { const first = found()[0]?.[1][0]; if (first) choose(first.nm); },
-      choose,
-    },
-  });
-  const m: HTMLElement = raise(view());
-  place(m, ax, ay);
-  $('#ip-q', m).focus();
+  const searched = (): void => {
+    over = null;
+    redraw(popup, view());
+    $('#ip-list', popup).scrollTop = 0;
+  };
+  const view = () =>
+    h(IconPicker, {
+      name: item.name,
+      kind: inSentence(item.kind),
+      count,
+      general,
+      domains: byDomain,
+      found: found(),
+      current,
+      query,
+      only,
+      note: over ?? 'Current: ' + nameOf(current),
+      on: {
+        search: text => {
+          query = text.trim();
+          searched();
+        },
+        only: category => {
+          only = category;
+          searched();
+        },
+        over: label => {
+          if (label !== over) {
+            over = label;
+            redraw(popup, view());
+          }
+        },
+        first: () => {
+          const first = found()[0]?.[1][0];
+          if (first) choose(first.name);
+        },
+        choose,
+      },
+    });
+  const popup: HTMLElement = raise(view());
+  place(popup, atX, atY);
+  $('#ip-q', popup).focus();
 }
 
 /* links a repository from outside the project into a level; its items continue the hierarchy there */
-export function linkRepo(p: Item): void {
+export function linkRepo(parent: Item): void {
   const offer = project.solution.suggestedLink;
-  dialog('Link Repository into ' + p.name, h(LinkRepository, { offer }), 'Link', v => {
-    const value = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id, v).value;
-    void act(project.solution.linkRepository(p, value('#lr-u'), value('#lr-n').trim(), value('#lr-r'))).then(made => {
-      if (!made) return;
-      S.open.add(p.id); S.open.add(made.item.id);
-      openDoc(made.item);
-    });
+  dialog('Link Repository into ' + parent.name, h(LinkRepository, { offer }), 'Link', form => {
+    const value = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id, form).value;
+    void act(project.solution.linkRepository(parent, value('#lr-u'), value('#lr-n').trim(), value('#lr-r'))).then(
+      made => {
+        if (!made) return;
+        state.expanded.add(parent.id);
+        state.expanded.add(made.item.id);
+        openDoc(made.item);
+      },
+    );
   });
 }
 
-const changed = (x: Item): boolean => !!x.vcs || (x.children || []).some(changed);
+const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
 
 /* the context menu of an item: what it offers depends on the item */
-export function ctx(x: Item): MenuEntry[] {
-  if (x.pseudo) return [{ l: 'Open', k: 'Enter', on: () => openDoc(x) }, '-', { l: 'Git', i: 'branch', sub: [{ l: 'Show History', on: () => show('git') }, { l: x.ignored ? 'Remove from .gitignore' : 'Add to .gitignore', d: x.name === '.adp' ? '.adp files are always committed' : null, on: () => { project.git.setIgnored(ownerOf(x), fileOf(x), !x.ignored).then(() => repaint('explorer', 'properties'), refused); } }] }, { l: 'Copy Path', on: () => copy(path(x)) }];
-  const box = !!x.children, pure = isBox(x), R = ro(x), why = R ? `Read-only, from ${R.name} @ ${R.link!.ref}` : null, m = box ? modeOf(x) : null, link = x.link;
+export function contextMenu(item: Item): MenuEntry[] {
+  if (item.pseudo)
+    return [
+      { label: 'Open', shortcut: 'Enter', action: () => openDoc(item) },
+      '-',
+      {
+        label: 'Git',
+        icon: 'branch',
+        submenu: [
+          { label: 'Show History', action: () => show('git') },
+          {
+            label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
+            disabled: item.name === '.adp' ? '.adp files are always committed' : null,
+            action: () => {
+              project.git
+                .setIgnored(ownerOf(item), fileOf(item), !item.ignored)
+                .then(() => repaint('explorer', 'properties'), refused);
+            },
+          },
+        ],
+      },
+      { label: 'Copy Path', action: () => copy(path(item)) },
+    ];
+  const box = !!item.children;
+  const pure = isBox(item);
+  const lockedBy = readOnlyBy(item);
+  const why = lockedBy ? `Read-only, from ${lockedBy.name} @ ${lockedBy.link!.ref}` : null;
+  const mode = box ? modeOf(item) : null;
+  const link = item.link;
   return [
-    box && { l: 'New', i: 'plus', d: why, sub: acceptsOf(x).map(k => ({ l: K[k].label, i: K[k].icon, on: () => void add(x, k) })) },
-    { l: 'Open', k: 'Enter', i: pure ? 'canvas' : 'edit', on: () => openDoc(x) },
-    { l: pure ? 'Open as Contents List' : 'Show in Canvas', k: 'Alt+C', i: pure ? 'list' : 'canvas', on: () => openDoc(x, pure ? 'editor' : 'canvas') }, '-',
-    { l: 'Rename…', k: 'F2', d: why, on: () => rename(x) },
-    { l: 'Change Icon…', d: why, on: () => { const r = $maybe(`.row[data-id="${x.id}"]`)?.getBoundingClientRect(); iconPick(x, r ? r.left + 40 : 200, r ? r.bottom : 200); } },
-    { l: 'Delete', k: 'Del', d: x === ROOT ? 'The project root stays' : why, on: () => void del(x) }, '-',
-    box && { l: 'View As', i: 'eye', sub: [{ l: 'Logical Structure', chk: m === 'logical', on: () => void setMode(x, 'logical') }, { l: 'File System', chk: m === 'files', on: () => void setMode(x, 'files') }, '-', { l: 'Show All Files', chk: m === 'files' && showAll(x), d: m !== 'files' ? 'File System view only' : null, on: () => { project.levels.setShowAll(x, !showAll(x)).then(repaintAll, refused); } }] },
-    link && { l: 'Switch Branch or Tag', i: 'branch', sub: link.refs.map(r => ({ l: r, chk: r === link.ref, on: () => { void act(project.solution.setRef(x, r)).then(done => { if (done) repaintAll(); }); } })) },
-    link && { l: 'Update from Remote', i: 'fetch', on: () => void act(project.solution.updateLink(x)) },
-    link && { l: 'Unlink Repository', on: () => void del(x) },
-    pure && !link && { l: 'Link Repository…', i: 'link', d: why, on: () => linkRepo(x) }, '-',
-    { l: 'Git', i: 'branch', sub: [{ l: 'Commit…', k: 'Ctrl+K', d: changed(x) ? null : 'No local changes', on: () => show('commit') }, { l: 'Show History', on: () => show('git') }, { l: 'Compare with Branch…', on: () => toast('Comparing ' + x.name + ' with ' + project.git.upstream) }, { l: 'Rollback…', d: changed(x) ? null : 'No local changes', on: () => { void act(project.git.rollback(x)).then(done => { if (done) repaintAll(); }); } }] },
-    box && { l: `Find in ${x.name}…`, k: 'Ctrl+Shift+F', i: 'search', on: () => { show('explorer'); const q = $<HTMLInputElement>('#ex-q'); q.placeholder = 'Search in ' + x.name; q.focus(); } },
-    { l: 'Copy', sub: [{ l: 'Name', on: () => copy(x.name) }, { l: 'Path on Disk', on: () => copy(path(x)) }, { l: 'ID', on: () => copy(x.id) }] }, '-',
-    { l: 'Properties', k: 'Alt+Enter', i: 'props', on: () => { pick(x); show('properties'); } }];
+    box && {
+      label: 'New',
+      icon: 'plus',
+      disabled: why,
+      submenu: acceptsOf(item).map(kind => ({
+        label: KINDS[kind].label,
+        icon: KINDS[kind].icon,
+        action: () => void add(item, kind),
+      })),
+    },
+    { label: 'Open', shortcut: 'Enter', icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    {
+      label: pure ? 'Open as Contents List' : 'Show in Canvas',
+      shortcut: 'Alt+C',
+      icon: pure ? 'list' : 'canvas',
+      action: () => openDoc(item, pure ? 'editor' : 'canvas'),
+    },
+    '-',
+    { label: 'Rename…', shortcut: 'F2', disabled: why, action: () => rename(item) },
+    {
+      label: 'Change Icon…',
+      disabled: why,
+      action: () => {
+        const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
+        iconPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
+      },
+    },
+    {
+      label: 'Delete',
+      shortcut: 'Del',
+      disabled: item === ROOT ? 'The project root stays' : why,
+      action: () => void remove(item),
+    },
+    '-',
+    box && {
+      label: 'View As',
+      icon: 'eye',
+      submenu: [
+        { label: 'Logical Structure', checked: mode === 'logical', action: () => void setMode(item, 'logical') },
+        { label: 'File System', checked: mode === 'files', action: () => void setMode(item, 'files') },
+        '-',
+        {
+          label: 'Show All Files',
+          checked: mode === 'files' && showAll(item),
+          disabled: mode !== 'files' ? 'File System view only' : null,
+          action: () => {
+            project.levels.setShowAll(item, !showAll(item)).then(repaintAll, refused);
+          },
+        },
+      ],
+    },
+    link && {
+      label: 'Switch Branch or Tag',
+      icon: 'branch',
+      submenu: link.refs.map(ref => ({
+        label: ref,
+        checked: ref === link.ref,
+        action: () => {
+          void act(project.solution.setRef(item, ref)).then(done => {
+            if (done) repaintAll();
+          });
+        },
+      })),
+    },
+    link && { label: 'Update from Remote', icon: 'fetch', action: () => void act(project.solution.updateLink(item)) },
+    link && { label: 'Unlink Repository', action: () => void remove(item) },
+    pure && !link && { label: 'Link Repository…', icon: 'link', disabled: why, action: () => linkRepo(item) },
+    '-',
+    {
+      label: 'Git',
+      icon: 'branch',
+      submenu: [
+        {
+          label: 'Commit…',
+          shortcut: 'Ctrl+K',
+          disabled: changed(item) ? null : 'No local changes',
+          action: () => show('commit'),
+        },
+        { label: 'Show History', action: () => show('git') },
+        {
+          label: 'Compare with Branch…',
+          action: () => toast('Comparing ' + item.name + ' with ' + project.git.upstream),
+        },
+        {
+          label: 'Rollback…',
+          disabled: changed(item) ? null : 'No local changes',
+          action: () => {
+            void act(project.git.rollback(item)).then(done => {
+              if (done) repaintAll();
+            });
+          },
+        },
+      ],
+    },
+    box && {
+      label: `Find in ${item.name}…`,
+      shortcut: 'Ctrl+Shift+F',
+      icon: 'search',
+      action: () => {
+        show('explorer');
+        const field = $<HTMLInputElement>('#ex-q');
+        field.placeholder = 'Search in ' + item.name;
+        field.focus();
+      },
+    },
+    {
+      label: 'Copy',
+      submenu: [
+        { label: 'Name', action: () => copy(item.name) },
+        { label: 'Path on Disk', action: () => copy(path(item)) },
+        { label: 'ID', action: () => copy(item.id) },
+      ],
+    },
+    '-',
+    {
+      label: 'Properties',
+      shortcut: 'Alt+Enter',
+      icon: 'props',
+      action: () => {
+        pick(item);
+        show('properties');
+      },
+    },
+  ];
 }
 
 /* the menu File > New Item offers: what the level of the selection takes */
 export function newItemMenu(): MenuEntry[] {
-  const t = levelOf(S.sel);
-  return acceptsOf(t).map(k => ({ l: K[k].label, i: K[k].icon, on: () => void add(t, k) }));
+  const level = levelOf(state.selected);
+  return acceptsOf(level).map(kind => ({
+    label: KINDS[kind].label,
+    icon: KINDS[kind].icon,
+    action: () => void add(level, kind),
+  }));
 }
 
 /* draws what the Explorer adds to the header of its tool window */
 export function mountExplorer(): void {
-  draw($('[data-pa]', pel.explorer), h(ExplorerButtons, {
-    locate: () => { pick(S.doc); $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' }); },
-    collapse: () => { S.open = new Set([ROOT.id]); renderExplorer(); },
-  }));
+  draw(
+    $('[data-pa]', panelElements.explorer),
+    h(ExplorerButtons, {
+      locate: () => {
+        pick(state.document);
+        $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+      },
+      collapse: () => {
+        state.expanded = new Set([ROOT.id]);
+        renderExplorer();
+      },
+    }),
+  );
 }

@@ -1,4 +1,5 @@
-/* The workbench: a window's own state, such as the selection, the open tabs and where the tool windows are. It is read when the window opens and kept a moment after it changed; nobody else is told of it. */
+/* The workbench: a window's own state, such as the selection, the open tabs and where the tool windows are. It is read
+   when the window opens and kept a moment after it changed; nobody else is told of it. */
 import { create } from '@bufbuild/protobuf';
 import { Workbench, WorkbenchSnapshotSchema } from '../gen/adp/storage/v1/workbench_pb';
 import type { Link } from '../link';
@@ -9,19 +10,49 @@ const KEEP_MS = 300;
 
 export class WorkbenchStore {
   /* the state as it was read; a window takes it once, and hands in its own from then on */
-  state: WindowState = { selectedId: '', documentId: '', tabIds: [], expandedIds: [], documentModes: {}, views: {}, ownViews: [], docks: {}, active: {}, hiddenSeverities: [], git: { branch: '', user: '', days: 0 }, runTargetId: '', agentConversationId: '' };
+  state: WindowState = {
+    selectedId: '',
+    documentId: '',
+    tabIds: [],
+    expandedIds: [],
+    documentModes: {},
+    views: {},
+    ownViews: [],
+    docks: {},
+    active: {},
+    hiddenSeverities: [],
+    git: { branch: '', user: '', days: 0 },
+    runTargetId: '',
+    agentConversationId: '',
+  };
   private kept = '';
   private timer: ReturnType<typeof setTimeout> | undefined;
   private next: (() => WindowState) | null = null;
 
-  constructor(private readonly link: Link, private readonly projectId: string) {}
+  constructor(
+    private readonly link: Link,
+    private readonly projectId: string,
+  ) {}
 
   async load(): Promise<void> {
-    const w = await this.link.call(Workbench.method.read, { projectId: this.projectId });
+    const snapshot = await this.link.call(Workbench.method.read, { projectId: this.projectId });
     this.state = {
-      selectedId: w.selectedId, documentId: w.documentId, tabIds: [...w.tabIds], expandedIds: [...w.expandedIds], documentModes: { ...w.documentModes },
-      views: Object.fromEntries(Object.entries(w.views).map(([id, v]) => [id, { x: v.x, y: v.y, k: v.k }])), ownViews: [...w.ownViews], docks: { ...w.docks }, active: { ...w.active },
-      hiddenSeverities: [...w.hiddenSeverities], git: { branch: w.git?.branch ?? '', user: w.git?.user ?? '', days: w.git?.days ?? 0 }, runTargetId: w.runTargetId, commitMessage: w.commitMessage, agentConversationId: w.agentConversationId,
+      selectedId: snapshot.selectedId,
+      documentId: snapshot.documentId,
+      tabIds: [...snapshot.tabIds],
+      expandedIds: [...snapshot.expandedIds],
+      documentModes: { ...snapshot.documentModes },
+      views: Object.fromEntries(
+        Object.entries(snapshot.views).map(([id, view]) => [id, { x: view.x, y: view.y, k: view.k }]),
+      ),
+      ownViews: [...snapshot.ownViews],
+      docks: { ...snapshot.docks },
+      active: { ...snapshot.active },
+      hiddenSeverities: [...snapshot.hiddenSeverities],
+      git: { branch: snapshot.git?.branch ?? '', user: snapshot.git?.user ?? '', days: snapshot.git?.days ?? 0 },
+      runTargetId: snapshot.runTargetId,
+      commitMessage: snapshot.commitMessage,
+      agentConversationId: snapshot.agentConversationId,
     };
     this.kept = JSON.stringify(this.state);
   }
@@ -36,11 +67,16 @@ export class WorkbenchStore {
     clearTimeout(this.timer);
     this.timer = undefined;
     if (!this.next) return;
-    const state = this.next(), text = JSON.stringify(state);
+    const state = this.next();
+    const text = JSON.stringify(state);
     this.next = null;
     if (text === this.kept) return;
     this.kept = text;
     /* a write that does not arrive is no loss: the next change writes the whole state again */
-    this.link.call(Workbench.method.write, { projectId: this.projectId, workbench: create(WorkbenchSnapshotSchema, state) }).catch(() => { this.kept = ''; });
+    this.link
+      .call(Workbench.method.write, { projectId: this.projectId, workbench: create(WorkbenchSnapshotSchema, state) })
+      .catch(() => {
+        this.kept = '';
+      });
   }
 }

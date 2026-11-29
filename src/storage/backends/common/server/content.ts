@@ -1,4 +1,5 @@
-/* The calls of the Content store: the text of an item's stored form, the text of the files beside the items, and writing a document. */
+/* The calls of the Content store: the text of an item's stored form, the text of the files beside the items, and
+   writing a document. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { Content, DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
@@ -9,23 +10,29 @@ import { keepDocument } from './solution';
 export function serveContent(world: World): void {
   const { server } = world;
 
-  server.on(Content.method.read, r => {
-    const state = world.project(r.projectId), x = itemOf(state, r.itemId);
-    return state.documents.get(x.id) ?? create(DocumentSchema, { itemId: x.id, text: startText(world, state, x) });
+  server.on(Content.method.read, request => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    return (
+      state.documents.get(item.id) ?? create(DocumentSchema, { itemId: item.id, text: startText(world, state, item) })
+    );
   });
 
-  server.on(Content.method.readFile, r => {
-    const state = world.project(r.projectId);
-    return startFile(world, state, itemOf(state, r.ownerId), r.path);
+  server.on(Content.method.readFile, request => {
+    const state = world.project(request.projectId);
+    return startFile(world, state, itemOf(state, request.ownerId), request.path);
   });
 
-  server.on(Content.method.write, (r, call) => {
-    const state = world.project(r.projectId), x = itemOf(state, r.itemId), at = state.documents.get(x.id)?.revision ?? 0;
-    writable(state, x);
-    if (r.baseRevision !== at) throw new Refused('conflict', `${x.name} was changed in the meantime. It shows as it is now.`);
-    return step(world, state, call, `Edit ${x.name}`, () => {
-      const doc = keepDocument(state, x.id, r.text);
-      mark(world, state, r.touchedId ? itemOf(state, r.touchedId) : x);
+  server.on(Content.method.write, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    const at = state.documents.get(item.id)?.revision ?? 0;
+    writable(state, item);
+    if (request.baseRevision !== at)
+      throw new Refused('conflict', `${item.name} was changed in the meantime. It shows as it is now.`);
+    return step(world, state, call, `Edit ${item.name}`, () => {
+      const doc = keepDocument(state, item.id, request.text);
+      mark(world, state, request.touchedId ? itemOf(state, request.touchedId) : item);
       tellContent(world, state, call, [doc]);
       tellGit(world, state, call);
       return {};

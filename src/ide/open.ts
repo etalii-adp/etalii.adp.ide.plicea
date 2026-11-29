@@ -1,46 +1,65 @@
-/* Selecting and opening: which item is selected, which one the document area shows, and whether it shows as its tool or as a canvas. */
+/* Selecting and opening: which item is selected, which one the document area shows, and whether it shows as its tool or
+   as a canvas. */
 import { show } from './docks';
 import { isBox } from './model';
 import { repaint, repaintAll } from './repaint';
-import { S } from './state';
+import { state } from './state';
 import type { DocMode, Item, PropSheet } from './types';
 
 /* a container opens as a canvas and everything else in its tool, unless the item was switched */
-export const dmode = (x: Item): DocMode => x.pseudo ? 'editor' : S.dm[x.id] || (isBox(x) ? 'canvas' : 'editor');
+export const documentMode = (item: Item): DocMode =>
+  item.pseudo ? 'editor' : state.documentModes[item.id] || (isBox(item) ? 'canvas' : 'editor');
 /* the level an item belongs to: itself when it has children, else its parent */
-export const levelOf = (x: Item): Item => x.pseudo ? levelOf(x.parent!) : x.children ? x : x.parent!;
-export function reveal(x: Item): void { for (let p = x.parent; p; p = p.parent) S.open.add(p.id); }
+export const levelOf = (item: Item): Item =>
+  item.pseudo ? levelOf(item.parent!) : item.children ? item : item.parent!;
+export function reveal(item: Item): void {
+  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) state.expanded.add(ancestor.id);
+}
 
 /* opens an item in the document area and selects it; mode says tool or canvas */
-export function openDoc(x: Item, mode?: DocMode): void {
-  S.doc = S.sel = x;
-  S.insp = null;
-  if (mode && !x.pseudo) S.dm[x.id] = mode;
-  if (!S.tabs.includes(x)) { S.tabs.push(x); if (S.tabs.length > 7) S.tabs.splice(S.tabs.findIndex(t => t !== x), 1); }
-  reveal(x);
+export function openDoc(item: Item, mode?: DocMode): void {
+  state.document = state.selected = item;
+  state.inspected = null;
+  if (mode && !item.pseudo) state.documentModes[item.id] = mode;
+  if (!state.tabs.includes(item)) {
+    state.tabs.push(item);
+    if (state.tabs.length > 7)
+      state.tabs.splice(
+        state.tabs.findIndex(tab => tab !== item),
+        1,
+      );
+  }
+  reveal(item);
   repaintAll();
 }
 
 /* selects an item without opening it */
-export function pick(x: Item): void {
-  S.sel = x;
-  S.insp = null;
-  reveal(x);
+export function pick(item: Item): void {
+  state.selected = item;
+  state.inspected = null;
+  reveal(item);
   repaint('explorer', 'properties', 'status', 'marks');
 }
 
-/* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays where it shows in their place, so what is added from it can be added to */
+/* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
+   where it shows in their place, so what is added from it can be added to */
 export function inspect(sheet: PropSheet): void {
-  S.insp = sheet;
+  state.inspected = sheet;
   repaint('properties');
-  if (S.act.right !== 'properties' && S.act.right !== 'toolbox' && S.dock.properties === 'right' && innerWidth > 900) show('properties');
+  if (
+    state.active.right !== 'properties' &&
+    state.active.right !== 'toolbox' &&
+    state.docks.properties === 'right' &&
+    innerWidth > 900
+  )
+    show('properties');
 }
 
 /* switches the open document between its tool and the canvas */
 export function flip(): void {
-  const x = S.doc;
-  if (x.pseudo) return;
-  S.dm[x.id] = dmode(x) === 'canvas' ? 'editor' : 'canvas';
-  S.insp = null;
+  const item = state.document;
+  if (item.pseudo) return;
+  state.documentModes[item.id] = documentMode(item) === 'canvas' ? 'editor' : 'canvas';
+  state.inspected = null;
   repaint('editor', 'properties');
 }

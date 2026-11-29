@@ -6,9 +6,23 @@ import type { CheckDocument } from '../types';
 import { Check } from './check.tsx';
 import { waiting, type Tool } from './shared';
 
-export const rCheck: Tool = (d, x) => {
-  const doc = project.content.doc<CheckDocument>(x);
-  if (doc === undefined) { waiting(d, x); return; }
-  const column = x.kind === 'testsuite' ? 'Case' : x.kind === 'evalset' ? 'Scenario' : 'Rule or step';
-  draw(d, h(Check, { key: x.id, item: x, doc, column, run: () => { void act(project.status.run(x)); } }));
+export const checkTool: Tool = (area, item) => {
+  const doc = project.content.doc<CheckDocument>(item);
+  if (doc === undefined) {
+    waiting(area, item);
+    return;
+  }
+  const column = item.kind === 'testsuite' ? 'Case' : item.kind === 'evalset' ? 'Scenario' : 'Rule or step';
+  draw(
+    area,
+    h(Check, {
+      key: item.id,
+      item,
+      doc,
+      column,
+      run: () => {
+        void act(project.status.run(item));
+      },
+    }),
+  );
 };
