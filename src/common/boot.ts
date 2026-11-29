@@ -21,6 +21,11 @@ addEventListener('pagereveal', e => {
   if (came) visit.set('transition', e.viewTransition ? 'yes' : 'no');
 });
 /* a page that comes back from the back/forward cache is shown as it was left */
-addEventListener('pageshow', e => { if (e.persisted) { root.classList.remove('leaving'); root.classList.add('ready'); } });
+addEventListener('pageshow', e => {
+  if (e.persisted) {
+    root.classList.remove('leaving');
+    root.classList.add('ready');
+  }
+});
 /* a page shows itself once its scripts have drawn it (pageReady in nav.ts); should a script fail, it still shows */
 addEventListener('load', () => setTimeout(() => root.classList.add('ready'), 60));

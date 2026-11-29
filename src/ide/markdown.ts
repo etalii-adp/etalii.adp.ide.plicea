@@ -1,6 +1,13 @@
 /* The Markdown of a note, read line by line: what a note needs of it, and no more. A line is plain text, a bullet, a numbered item, a checkbox or a heading, at an indentation; within a line, text can be bold, italic, underlined, struck through or code. Reading it changes nothing: markdown.tsx draws what is read here. */
 
-export interface Span { readonly text: string; readonly bold?: true; readonly italic?: true; readonly underline?: true; readonly strike?: true; readonly code?: true }
+export interface Span {
+  readonly text: string;
+  readonly bold?: true;
+  readonly italic?: true;
+  readonly underline?: true;
+  readonly strike?: true;
+  readonly code?: true;
+}
 type Style = Omit<Span, 'text'>;
 
 /* indent counts the steps a line is in from the left; box is the place of a checkbox among the checkboxes of the text, from 0 */
@@ -8,13 +15,31 @@ export type Line =
   | { readonly kind: 'blank' }
   | { readonly kind: 'text' | 'bullet'; readonly indent: number; readonly spans: readonly Span[] }
   | { readonly kind: 'number'; readonly indent: number; readonly number: string; readonly spans: readonly Span[] }
-  | { readonly kind: 'check'; readonly indent: number; readonly checked: boolean; readonly box: number; readonly spans: readonly Span[] }
+  | {
+      readonly kind: 'check';
+      readonly indent: number;
+      readonly checked: boolean;
+      readonly box: number;
+      readonly spans: readonly Span[];
+    }
   | { readonly kind: 'heading'; readonly indent: number; readonly level: 1 | 2 | 3; readonly spans: readonly Span[] };
 
 /* one step in: two spaces, or a tab */
 export const STEP = '  ';
 /* how many steps the white space a line starts with is */
-export const stepsOf = (lead: string): number => { let n = 0, spaces = 0; for (const ch of lead) if (ch === '\t') { n++; spaces = 0; } else if (++spaces === STEP.length) { n++; spaces = 0; } return n; };
+export const stepsOf = (lead: string): number => {
+  let n = 0;
+  let spaces = 0;
+  for (const ch of lead)
+    if (ch === '\t') {
+      n++;
+      spaces = 0;
+    } else if (++spaces === STEP.length) {
+      n++;
+      spaces = 0;
+    }
+  return n;
+};
 
 /* what a line starts with when it is a checkbox, a bullet or a numbered item: its white space, its marker with the space after it, and for a checkbox what is between the brackets */
 export const MARKER = /^([ \t]*)(?:([-*+]) \[([ xX])\] |([-*+]) |(\d{1,3})([.)]) )/;
@@ -31,17 +56,28 @@ const MARKS: readonly (readonly [RegExp, keyof Style | 'both'])[] = [
   [/(?<![\p{L}\p{N}])_(?=\S)(.+?)(?<=\S)_(?![\p{L}\p{N}])/u, 'italic'],
 ];
 /* a mark with a backslash before it is the character itself; it is set aside while the marks are looked for */
-const ESCAPED = /\\([\\*_~`<])/g, KEPT = '*_~`<\\', FIRST = 0xE000;
-const aside = (text: string): string => text.replace(ESCAPED, (_all, ch: string) => String.fromCharCode(FIRST + KEPT.indexOf(ch)));
+const ESCAPED = /\\([\\*_~`<])/g;
+const KEPT = '*_~`<\\';
+const FIRST = 0xe000;
+const aside = (text: string): string =>
+  text.replace(ESCAPED, (_all, ch: string) => String.fromCharCode(FIRST + KEPT.indexOf(ch)));
 const back = (text: string): string => text.replace(/[-]/g, ch => KEPT[ch.charCodeAt(0) - FIRST]);
 
 function spansOf(text: string, style: Style, into: Span[]): void {
   while (text) {
-    let found: RegExpExecArray | null = null, as: keyof Style | 'both' | null = null;
-    for (const [mark, sets] of MARKS) { const m = mark.exec(text); if (m && (!found || m.index < found.index)) { found = m; as = sets; } }
+    let found: RegExpExecArray | null = null;
+    let as: keyof Style | 'both' | null = null;
+    for (const [mark, sets] of MARKS) {
+      const m = mark.exec(text);
+      if (m && (!found || m.index < found.index)) {
+        found = m;
+        as = sets;
+      }
+    }
     if (!found || !as) break;
     if (found.index) into.push({ ...style, text: back(text.slice(0, found.index)) });
-    if (as === 'code') into.push({ ...style, code: true, text: back(found[1]) }); else spansOf(found[1], as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
+    if (as === 'code') into.push({ ...style, code: true, text: back(found[1]) });
+    else spansOf(found[1], as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
     text = text.slice(found.index + found[0].length);
   }
   if (text) into.push({ ...style, text: back(text) });
@@ -56,26 +92,37 @@ export function inline(text: string): Span[] {
 /* the lines of a Markdown text */
 export function read(markdown: string): Line[] {
   let boxes = 0;
-  return markdown.replace(/\r\n?/g, '\n').split('\n').map((line): Line => {
-    if (!line.trim()) return { kind: 'blank' };
-    const m = MARKER.exec(line);
-    if (m) {
-      const indent = stepsOf(m[1]), spans = inline(line.slice(m[0].length));
-      if (m[2]) return { kind: 'check', indent, checked: m[3] !== ' ', box: boxes++, spans };
-      return m[4] ? { kind: 'bullet', indent, spans } : { kind: 'number', indent, number: m[5] + m[6], spans };
-    }
-    const lead = /^[ \t]*/.exec(line)![0], rest = line.slice(lead.length), heading = /^(#{1,3}) +(.*)$/.exec(rest);
-    return heading ? { kind: 'heading', indent: stepsOf(lead), level: heading[1].length as 1 | 2 | 3, spans: inline(heading[2]) } : { kind: 'text', indent: stepsOf(lead), spans: inline(rest) };
-  });
+  return markdown
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line): Line => {
+      if (!line.trim()) return { kind: 'blank' };
+      const m = MARKER.exec(line);
+      if (m) {
+        const indent = stepsOf(m[1]);
+        const spans = inline(line.slice(m[0].length));
+        if (m[2]) return { kind: 'check', indent, checked: m[3] !== ' ', box: boxes++, spans };
+        return m[4] ? { kind: 'bullet', indent, spans } : { kind: 'number', indent, number: m[5] + m[6], spans };
+      }
+      const lead = /^[ \t]*/.exec(line)![0];
+      const rest = line.slice(lead.length);
+      const heading = /^(#{1,3}) +(.*)$/.exec(rest);
+      return heading
+        ? { kind: 'heading', indent: stepsOf(lead), level: heading[1].length as 1 | 2 | 3, spans: inline(heading[2]) }
+        : { kind: 'text', indent: stepsOf(lead), spans: inline(rest) };
+    });
 }
 
 /* the text with one of its checkboxes ticked or cleared: the one at a place among the checkboxes, from 0 */
 export function tick(markdown: string, box: number, checked: boolean): string {
   let at = 0;
-  return markdown.split('\n').map(line => {
-    const m = MARKER.exec(line);
-    if (!m?.[2] || at++ !== box) return line;
-    const bracket = m[1].length + 2;
-    return line.slice(0, bracket + 1) + (checked ? 'x' : ' ') + line.slice(bracket + 2);
-  }).join('\n');
+  return markdown
+    .split('\n')
+    .map(line => {
+      const m = MARKER.exec(line);
+      if (!m?.[2] || at++ !== box) return line;
+      const bracket = m[1].length + 2;
+      return line.slice(0, bracket + 1) + (checked ? 'x' : ' ') + line.slice(bracket + 2);
+    })
+    .join('\n');
 }

@@ -35,7 +35,19 @@ export function place(m: HTMLElement, x: number, y: number): void {
 
 export function menu(items: MenuEntry[], x: number, y: number): void {
   closePop();
-  place(raise(h(Menu, { items, choose: item => { closePop(); item.on?.(); } })), x, y);
+  place(
+    raise(
+      h(Menu, {
+        items,
+        choose: item => {
+          closePop();
+          item.on?.();
+        },
+      }),
+    ),
+    x,
+    y,
+  );
 }
 
 /* the menu of a button, under it; a second click on the button closes it */
@@ -53,24 +65,59 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 /* a short message at the bottom of the page, with one action when act and fn are given */
 export function toast(msg: string, act?: string, fn?: () => void): void {
   drop($maybe('.toast'));
-  const t: HTMLElement = raise(h(Toast, { message: msg, action: act, act: () => { drop(t); fn?.(); } }));
+  const t: HTMLElement = raise(
+    h(Toast, {
+      message: msg,
+      action: act,
+      act: () => {
+        drop(t);
+        fn?.();
+      },
+    }),
+  );
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => drop(t), act ? 7000 : 3600);
 }
 
 /* a dialog with a form; fn gets the dialog when it is confirmed */
 export function dialog(title: string, body: ComponentChild, ok: string, fn: (dlg: HTMLElement) => void): void {
-  const v: HTMLElement = raise(h(Dialog, { title, body, ok, cancel: () => drop(v), confirm: () => { fn(v); drop(v); } }));
+  const v: HTMLElement = raise(
+    h(Dialog, {
+      title,
+      body,
+      ok,
+      cancel: () => drop(v),
+      confirm: () => {
+        fn(v);
+        drop(v);
+      },
+    }),
+  );
   $maybe('input', v)?.focus();
 }
 
 export function copy(text: string): void {
   const done = () => toast('Copied ' + text);
-  try { navigator.clipboard.writeText(text).then(done, done); } catch { done(); }
+  try {
+    navigator.clipboard.writeText(text).then(done, done);
+  } catch {
+    done();
+  }
 }
 
 /* a click outside a popup closes it, and so does Escape */
 export function wirePopups(): void {
-  addEventListener('pointerdown', e => { if (popEl && !popEl.contains(e.target as Node) && !hit(e, '.tbtn.open')) closePop(); }, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); drop($maybe('.veil')); } });
+  addEventListener(
+    'pointerdown',
+    e => {
+      if (popEl && !popEl.contains(e.target as Node) && !hit(e, '.tbtn.open')) closePop();
+    },
+    true,
+  );
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closePop();
+      drop($maybe('.veil'));
+    }
+  });
 }

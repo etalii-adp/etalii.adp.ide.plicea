@@ -24,17 +24,32 @@ import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
 import type { DocMode, Item, ToolName } from './types';
 
-const tools: Record<ToolName, Tool> = { flow: rFlow, onto: rOnto, entity: rEntity, schema: rSchema, page: rPage, dash: rDash, form: rForm, check: rCheck, doc: rDoc, code: rCode };
+const tools: Record<ToolName, Tool> = {
+  flow: rFlow,
+  onto: rOnto,
+  entity: rEntity,
+  schema: rSchema,
+  page: rPage,
+  dash: rDash,
+  form: rForm,
+  check: rCheck,
+  doc: rDoc,
+  code: rCode,
+};
 
 /* a tab or a breadcrumb opens the item it stands for, as it is now */
-const show = (x: Item): void => { const now = byId(x.id); if (now) openDoc(now); };
+const show = (x: Item): void => {
+  const now = byId(x.id);
+  if (now) openDoc(now);
+};
 /* closes a tab; when it was the open one, the tab before it opens */
 function close(tab: Item): void {
   const x = byId(tab.id);
   if (!x) return;
   const i = S.tabs.indexOf(x);
   S.tabs.splice(i, 1);
-  if (S.doc === x) openDoc(S.tabs[Math.max(0, i - 1)] || ROOT); else renderEditor();
+  if (S.doc === x) openDoc(S.tabs[Math.max(0, i - 1)] || ROOT);
+  else renderEditor();
 }
 /* switches the open item between its tool and the canvas */
 function choose(mode: DocMode): void {
@@ -57,7 +72,10 @@ export function mountDocumentArea(): void {
 let inTool: Item | null = null;
 
 export function renderEditor(): void {
-  const x = S.doc, m = dmode(x), kindTool = K[x.kind].tool, word = x.entries ? 'Contents' : x.pseudo ? 'Editor' : isBox(x) ? 'Contents' : kindTool ? WORD[kindTool] : '';
+  const x = S.doc;
+  const m = dmode(x);
+  const kindTool = K[x.kind].tool;
+  const word = x.entries ? 'Contents' : x.pseudo ? 'Editor' : isBox(x) ? 'Contents' : kindTool ? WORD[kindTool] : '';
   visited(x, m);
   draw($('#tabs'), h(Tabs, { tabs: S.tabs, open: x, show, close }));
   draw($('#dm'), h(Modes, { mode: m, word, list: isBox(x) || !!x.entries, choose }));
@@ -65,7 +83,11 @@ export function renderEditor(): void {
   const cr = crumbsOf(m === 'canvas' ? levelOf(x) : x);
   draw($('#crumbs'), h(Crumbs, { path: cr, show }));
   /* a model with child items shows that level in its own diagram, so it takes part in the level tweens just as a canvas does; an item that shows in its tool is zoomed into from the level it is in, and out of to a level above it */
-  const d = $('#doc'), L = m === 'canvas' ? levelOf(x) : null, V = L || (x.children && !x.pseudo && !isBox(x) ? x : null), from = S.cvL ?? inTool, tw = from && from !== (V ?? x) && S.anim ? tween(from, V ?? x, d, !!V, !!S.cvL) : null;
+  const d = $('#doc');
+  const L = m === 'canvas' ? levelOf(x) : null;
+  const V = L || (x.children && !x.pseudo && !isBox(x) ? x : null);
+  const from = S.cvL ?? inTool;
+  const tw = from && from !== (V ?? x) && S.anim ? tween(from, V ?? x, d, !!V, !!S.cvL) : null;
   S.cvFit = null;
   S.cvL = V;
   inTool = V ? null : x;
@@ -84,4 +106,6 @@ export function renderEditor(): void {
 }
 
 /* marks the selected item in what the document area shows, without drawing the open item again */
-export function markSelected(): void { markCanvas(); }
+export function markSelected(): void {
+  markCanvas();
+}

@@ -24,6 +24,23 @@ async function add(d: HTMLElement, x: Item, entry: string): Promise<void> {
 
 /* an item's child items, or what a folder of the File System view holds */
 export const rContents: Tool = (d, x) => {
-  if (x.children && !x.pseudo) offers(offerFor(x, 'Contents', 'the list', [{ title: 'Items', entries: kindEntries(acceptsOf(x)) }], entry => add(d, x, entry)));
-  draw(d, h(Contents, { key: x.id, name: x.name, rows: x.entries ?? x.children ?? [], selected: S.sel, open: row => { const now = byId(row.id); if (now) openDoc(now); } }));
+  if (x.children && !x.pseudo)
+    offers(
+      offerFor(x, 'Contents', 'the list', [{ title: 'Items', entries: kindEntries(acceptsOf(x)) }], entry =>
+        add(d, x, entry),
+      ),
+    );
+  draw(
+    d,
+    h(Contents, {
+      key: x.id,
+      name: x.name,
+      rows: x.entries ?? x.children ?? [],
+      selected: S.sel,
+      open: row => {
+        const now = byId(row.id);
+        if (now) openDoc(now);
+      },
+    }),
+  );
 };

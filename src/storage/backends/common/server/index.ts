@@ -20,32 +20,49 @@ import { serveStatus } from './status';
 const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
 
 export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = []): World {
-  const world = new World(seed, catalogue(), icons(), kept), { server } = world;
+  const world = new World(seed, catalogue(), icons(), kept);
+  const { server } = world;
 
   server.on(Catalogue.method.read, () => world.catalogue);
   server.on(Catalogue.method.readIcons, () => world.icons);
 
-  server.on(Identity.method.read, () => ({ workspace: seed.workspace, user: seed.user, signedIn: world.signedIn, providers: seed.providers }));
+  server.on(Identity.method.read, () => ({
+    workspace: seed.workspace,
+    user: seed.user,
+    signedIn: world.signedIn,
+    providers: seed.providers,
+  }));
   server.on(Identity.method.signIn, r => {
-    if (seed.password && r.password !== seed.password) throw new Refused('denied', 'The email or the password is not right.');
+    if (seed.password && r.password !== seed.password)
+      throw new Refused('denied', 'The email or the password is not right.');
     world.signedIn = true;
     return { user: seed.user };
   });
   /* the workspace is asked for its identity provider, and has none */
   server.on(Identity.method.singleSignOn, async r => {
     await wait(seed.answerMs);
-    throw new Refused('not-set-up', `Single sign-on is not set up for ${r.workspace}. A workspace administrator can connect an identity provider. Until then, sign in with your email and password.`);
+    throw new Refused(
+      'not-set-up',
+      `Single sign-on is not set up for ${r.workspace}. A workspace administrator can connect an identity provider. Until then, sign in with your email and password.`,
+    );
   });
   /* a git provider confirms who you are, and the workspace knows no user with that account */
   server.on(Identity.method.providerSignIn, async r => {
     await wait(seed.answerMs);
-    throw new Refused('not-linked', `No user of ${r.workspace || 'this workspace'} is linked to this ${r.provider} account. Sign in with your email and password, then link the account in your account settings.`);
+    throw new Refused(
+      'not-linked',
+      `No user of ${r.workspace || 'this workspace'} is linked to this ${r.provider} account. Sign in with your email and password, then link the account in your account settings.`,
+    );
   });
-  server.on(Identity.method.signOut, () => { world.signedIn = false; return {}; });
+  server.on(Identity.method.signOut, () => {
+    world.signedIn = false;
+    return {};
+  });
 
   server.on(Projects.method.read, () => world.projects);
   server.on(Projects.method.open, r => {
-    const state = world.project(r.projectId), project = world.projects.projects.find(p => p.id === r.projectId)!;
+    const state = world.project(r.projectId);
+    const project = world.projects.projects.find(p => p.id === r.projectId)!;
     project.errors = state.kept.status!.problems.filter(p => p.severity === Severity.ERROR).length;
     world.projects.lastOpenedId = project.id;
     return { project };

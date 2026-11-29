@@ -8,7 +8,11 @@ import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
 
 /* what a repository that is linked in brings: an icon, the branches and tags it has, and its items */
-export interface Repository { icon: string; refs: string[]; items: { name: string; kind: string }[] }
+export interface Repository {
+  icon: string;
+  refs: string[];
+  items: { name: string; kind: string }[];
+}
 
 export interface Seed {
   /* changes when the data does, so state that was kept from an older seed is left behind */

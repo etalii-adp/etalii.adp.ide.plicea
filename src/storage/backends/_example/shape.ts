@@ -2,18 +2,59 @@
 import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../documents';
 
 export type KindName =
-  | 'solution' | 'area' | 'group' | 'source' | 'pipeline' | 'schema' | 'entity' | 'ontology' | 'vocabulary' | 'model' | 'prompt' | 'agent' | 'evalset'
-  | 'dashboard' | 'notebook' | 'page' | 'theme' | 'component' | 'tscomponent' | 'typescript' | 'csapp' | 'csharp' | 'pyproject' | 'python' | 'release' | 'environment' | 'testsuite' | 'procedure' | 'doc' | 'code' | 'file';
+  | 'solution'
+  | 'area'
+  | 'group'
+  | 'source'
+  | 'pipeline'
+  | 'schema'
+  | 'entity'
+  | 'ontology'
+  | 'vocabulary'
+  | 'model'
+  | 'prompt'
+  | 'agent'
+  | 'evalset'
+  | 'dashboard'
+  | 'notebook'
+  | 'page'
+  | 'theme'
+  | 'component'
+  | 'tscomponent'
+  | 'typescript'
+  | 'csapp'
+  | 'csharp'
+  | 'pyproject'
+  | 'python'
+  | 'release'
+  | 'environment'
+  | 'testsuite'
+  | 'procedure'
+  | 'doc'
+  | 'code'
+  | 'file';
 /* modified, or added and not committed */
 export type Change = 'modified' | 'added';
 export type Severity = 'error' | 'warning' | 'info';
 /* a value that is the same for every item, or one for some items, by the name they have in solution.yaml, and another for the rest */
 export type Choice<T> = T | { items: Record<string, T>; otherwise: T };
 /* what an item holds by its name, and what every other item of a kind holds */
-interface Held<T> { items: Record<string, T>; kinds: Partial<Record<KindName, T>> }
+interface Held<T> {
+  items: Record<string, T>;
+  kinds: Partial<Record<KindName, T>>;
+}
 
 /* workspace.yaml */
-export interface ProjectData { name: string; initials: string; colour: string; path: string; branch: string; about: string; opened: string; asset: boolean }
+export interface ProjectData {
+  name: string;
+  initials: string;
+  colour: string;
+  path: string;
+  branch: string;
+  about: string;
+  opened: string;
+  asset: boolean;
+}
 export interface WorkspaceData {
   version: string;
   workspace: string;
@@ -49,10 +90,24 @@ export interface ItemData {
   flows?: { from: string; to: string }[];
   layout?: { item: string; x: number; y: number }[];
   /* the notes on its canvas: where and how large, the colour, who added it, how many days ago and at what time of day, and the text as Markdown */
-  notes?: { x: number; y: number; width: number; height: number; colour: string; author: string; days: number; time: string; text: string }[];
+  notes?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    colour: string;
+    author: string;
+    days: number;
+    time: string;
+    text: string;
+  }[];
   children?: ItemData[];
 }
-export interface SolutionData { key: string; path: string; root: ItemData }
+export interface SolutionData {
+  key: string;
+  path: string;
+  root: ItemData;
+}
 
 /* git.yaml */
 export interface GitData {
@@ -65,31 +120,77 @@ export interface GitData {
   /* the people who commit to the project */
   people: string[];
   refs: { name: string; kind: 'local' | 'remote' | 'tag'; at: string }[];
-  commits: { hash: string; lane: number; parents: string[]; message: string; author: string; when: string; days: number; touched: { item: string; state: Change }[] }[];
+  commits: {
+    hash: string;
+    lane: number;
+    parents: string[];
+    message: string;
+    author: string;
+    when: string;
+    days: number;
+    touched: { item: string; state: Change }[];
+  }[];
   changes: { item: string; files: { path: string; state: Change }[] }[];
   items: { item: string; state: Change; lastAuthor: string; lastDays: number }[];
 }
 
 /* status.yaml, workbench.yaml, agent.yaml */
-export interface StatusData { problems: { severity: Severity; message: string; item: string }[]; environments: { name: string; healthy: boolean; note: string }[]; defaultRun: string }
-export interface WorkbenchData { selected: string; document: string; tabs: string[]; expanded: string[] }
-export interface AgentData { conversations: { title: string; day: string; time: string; messages: { author: 'user' | 'agent'; time: string; text: string; items?: string[]; steps?: string[] }[] }[] }
+export interface StatusData {
+  problems: { severity: Severity; message: string; item: string }[];
+  environments: { name: string; healthy: boolean; note: string }[];
+  defaultRun: string;
+}
+export interface WorkbenchData {
+  selected: string;
+  document: string;
+  tabs: string[];
+  expanded: string[];
+}
+export interface AgentData {
+  conversations: {
+    title: string;
+    day: string;
+    time: string;
+    messages: { author: 'user' | 'agent'; time: string; text: string; items?: string[]; steps?: string[] }[];
+  }[];
+}
 
 /* flows.yaml, checks.yaml, code.yaml */
 export type FlowsData = Held<FlowDocument>;
-export interface ChecksData extends Held<CheckRow[]> { lastRun: string }
-export interface CodeData extends Held<string> { otherwise: string }
+export interface ChecksData extends Held<CheckRow[]> {
+  lastRun: string;
+}
+export interface CodeData extends Held<string> {
+  otherwise: string;
+}
 
 /* ontology.yaml */
-export interface ModelData { entities: { name: string; x: number; y: number; attrs: string[]; definedIn?: string }[]; relations: { from: string; to: string; label: string }[] }
-export interface OntologyData { models: Record<string, ModelData> }
+export interface ModelData {
+  entities: { name: string; x: number; y: number; attrs: string[]; definedIn?: string }[];
+  relations: { from: string; to: string; label: string }[];
+}
+export interface OntologyData {
+  models: Record<string, ModelData>;
+}
 
 /* schemas.yaml */
-export interface SchemasData { items: Record<string, SchemaField[]>; otherwise: SchemaField[]; usedBy: Record<string, string[]>; settings: { format: Choice<string>; version: string; compat: string } }
+export interface SchemasData {
+  items: Record<string, SchemaField[]>;
+  otherwise: SchemaField[];
+  usedBy: Record<string, string[]>;
+  settings: { format: Choice<string>; version: string; compat: string };
+}
 
 /* pages.yaml */
 /* component names the item of the solution a section is, where it is one */
-export interface SectionData { name: string; component?: string; binding: string; refresh: string; html: string; parts?: Record<string, Choice<string>> }
+export interface SectionData {
+  name: string;
+  component?: string;
+  binding: string;
+  refresh: string;
+  html: string;
+  parts?: Record<string, Choice<string>>;
+}
 export interface PagesData {
   items: Record<string, SectionType[]>;
   otherwise: SectionType[];
@@ -99,21 +200,59 @@ export interface PagesData {
 }
 
 /* dashboards.yaml */
-export interface DashboardsData { note: string; items: Record<string, Omit<DashboardDocument, 'note'>>; otherwise: string }
+export interface DashboardsData {
+  note: string;
+  items: Record<string, Omit<DashboardDocument, 'note'>>;
+  otherwise: string;
+}
 
 /* forms.yaml */
-export type FieldData = [label: string, type: 'sel' | 'text' | 'mono' | 'num' | 'area' | 'secret' | 'ref' | 'tog' | 'chips', value: Choice<string | boolean | string[]>];
-export interface FormSectionData { title: string; fields: FieldData[] }
-export interface FormsData { kinds: Partial<Record<KindName, FormSectionData[]>>; otherwise: FormSectionData[] }
+export type FieldData = [
+  label: string,
+  type: 'sel' | 'text' | 'mono' | 'num' | 'area' | 'secret' | 'ref' | 'tog' | 'chips',
+  value: Choice<string | boolean | string[]>,
+];
+export interface FormSectionData {
+  title: string;
+  fields: FieldData[];
+}
+export interface FormsData {
+  kinds: Partial<Record<KindName, FormSectionData[]>>;
+  otherwise: FormSectionData[];
+}
 
 /* documents.yaml */
-export interface DocumentsData { items: Record<string, string>; folders: Record<string, string>; otherwise: string; fresh: string }
+export interface DocumentsData {
+  items: Record<string, string>;
+  folders: Record<string, string>;
+  otherwise: string;
+  fresh: string;
+}
 
 /* files.yaml */
-export interface FilesData { holds: Record<string, string>; sql: string; otherwise: string; texts: Record<string, string> }
+export interface FilesData {
+  holds: Record<string, string>;
+  sql: string;
+  otherwise: string;
+  texts: Record<string, string>;
+}
 
 /* every file, by its name */
 export interface Data {
-  workspace: WorkspaceData; solution: SolutionData; git: GitData; status: StatusData; workbench: WorkbenchData; agent: AgentData;
-  flows: FlowsData; ontology: OntologyData; schemas: SchemasData; pages: PagesData; dashboards: DashboardsData; forms: FormsData; checks: ChecksData; documents: DocumentsData; code: CodeData; files: FilesData;
+  workspace: WorkspaceData;
+  solution: SolutionData;
+  git: GitData;
+  status: StatusData;
+  workbench: WorkbenchData;
+  agent: AgentData;
+  flows: FlowsData;
+  ontology: OntologyData;
+  schemas: SchemasData;
+  pages: PagesData;
+  dashboards: DashboardsData;
+  forms: FormsData;
+  checks: ChecksData;
+  documents: DocumentsData;
+  code: CodeData;
+  files: FilesData;
 }

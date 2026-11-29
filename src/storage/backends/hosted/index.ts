@@ -3,4 +3,5 @@ import { Wire, type WireOptions } from '../common/wire/client';
 import { webSocket } from './web-socket';
 
 /* by the address of the service's WebSocket */
-export const hosted = (url: string, options: Partial<WireOptions> = {}): Wire => new Wire('hosted', () => webSocket(url), options);
+export const hosted = (url: string, options: Partial<WireOptions> = {}): Wire =>
+  new Wire('hosted', () => webSocket(url), options);

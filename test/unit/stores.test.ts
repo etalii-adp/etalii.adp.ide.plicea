@@ -1,7 +1,15 @@
 /* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a second page hears of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refused, Storage, type Item, type OntologyDocument, type PageDocument, type ProjectStorage, type SchemaDocument } from '../../src/storage';
+import {
+  Refused,
+  Storage,
+  type Item,
+  type OntologyDocument,
+  type PageDocument,
+  type ProjectStorage,
+  type SchemaDocument,
+} from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
@@ -9,20 +17,41 @@ import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */
-async function page(world: World = makeWorld(example)): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; world: World }> {
+async function page(
+  world: World = makeWorld(example),
+): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; world: World }> {
   const storage = new Storage(new InPage('memory', world));
   let told = 0;
-  storage.onForeign(() => { told++; });
-  await Promise.all([storage.catalogue.load(), storage.catalogue.loadIcons(), storage.identity.load(), storage.projects.load()]);
+  storage.onForeign(() => {
+    told++;
+  });
+  await Promise.all([
+    storage.catalogue.load(),
+    storage.catalogue.loadIcons(),
+    storage.identity.load(),
+    storage.projects.load(),
+  ]);
   return { storage, project: await storage.open(storage.projects.lastOpenedId), told: () => told, world };
 }
-const named = (project: ProjectStorage, name: string): Item => { for (const x of project.solution.all()) if (x.name === name) return x; throw new Error('No item is called ' + name); };
-const refused = async (run: Promise<unknown>): Promise<Refused> => { try { await run; } catch (e) { if (e instanceof Refused) return e; throw e; } throw new Error('It was not refused.'); };
+const named = (project: ProjectStorage, name: string): Item => {
+  for (const x of project.solution.all()) if (x.name === name) return x;
+  throw new Error('No item is called ' + name);
+};
+const refused = async (run: Promise<unknown>): Promise<Refused> => {
+  try {
+    await run;
+  } catch (e) {
+    if (e instanceof Refused) return e;
+    throw e;
+  }
+  throw new Error('It was not refused.');
+};
 /* long enough for what a store tells in a microtask to have been told */
 const soon = (): Promise<void> => new Promise(done => setTimeout(done, 5));
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
-  const { storage, project } = await page(), root = project.solution.root;
+  const { storage, project } = await page();
+  const root = project.solution.root;
   assert.equal(root.parent, null);
   assert.ok(root.children!.length > 5 && root.children!.every(k => k.parent === root));
   assert.equal(storage.catalogue.kind(root.kind).label.length > 0, true);
@@ -31,9 +60,13 @@ test('a project opens with its hierarchy, and every store says something about i
   assert.ok(storage.catalogue.icons.count > 500 && storage.catalogue.icons.byDomain.length > 50);
   assert.equal(storage.identity.user.initials.length, 2);
   assert.ok(storage.projects.list.some(p => p.asset) && storage.projects.list.some(p => p.errors > 0));
-  assert.ok([...project.solution.all()].some(x => x.vcs === 'M') && [...project.solution.all()].some(x => x.vcs === 'A'));
+  assert.ok(
+    [...project.solution.all()].some(x => x.vcs === 'M') && [...project.solution.all()].some(x => x.vcs === 'A'),
+  );
   assert.ok(project.status.problems.every(p => project.solution.has(p.node)));
-  assert.ok(project.git.commits.length > 10 && project.git.changes.length > 0 && project.git.refs.some(r => r.kind === 'tag'));
+  assert.ok(
+    project.git.commits.length > 10 && project.git.changes.length > 0 && project.git.refs.some(r => r.kind === 'tag'),
+  );
   assert.equal(project.workbench.state.tabIds.length, 4);
   assert.equal(project.history.undoLabel, '');
   const meter = named(project, 'Asset model').children!.find(e => e.name === 'Meter')!;
@@ -42,12 +75,16 @@ test('a project opens with its hierarchy, and every store says something about i
 });
 
 test('a project that is not on this computer is refused with the reason', async () => {
-  const { storage } = await page(), other = storage.projects.list.find(p => p.id !== storage.projects.lastOpenedId)!;
+  const { storage } = await page();
+  const other = storage.projects.list.find(p => p.id !== storage.projects.lastOpenedId)!;
   assert.match((await refused(storage.open(other.id))).message, /^Only .* is available on this computer\.$/);
 });
 
 test('an item that is deleted and brought back by Undo is the same object, where it was', async () => {
-  const { project, told } = await page(), x = named(project, 'Weather enrichment'), parent = x.parent!, at = parent.children!.indexOf(x);
+  const { project, told } = await page();
+  const x = named(project, 'Weather enrichment');
+  const parent = x.parent!;
+  const at = parent.children!.indexOf(x);
   const done = await project.solution.remove(x);
   assert.equal(done.message, 'Deleted Weather enrichment');
   assert.ok(!project.solution.has(x) && !parent.children!.includes(x));
@@ -64,22 +101,35 @@ test('an item that is deleted and brought back by Undo is the same object, where
 });
 
 test('adding and renaming show in the views, and a name that is taken is refused', async () => {
-  const { project } = await page(), pipelines = named(project, 'Pipelines'), count = pipelines.children!.length;
+  const { project } = await page();
+  const pipelines = named(project, 'Pipelines');
+  const count = pipelines.children!.length;
   const made = await project.solution.add(pipelines, 'pipeline');
   assert.equal(pipelines.children!.at(-1), made.item);
   assert.equal(pipelines.children!.length, count + 1);
   assert.ok(made.item.fresh && made.item.vcs === 'A');
-  assert.equal((await refused(project.solution.rename(made.item, 'Customer sync'))).message, '"Customer sync" already exists in Pipelines.');
+  assert.equal(
+    (await refused(project.solution.rename(made.item, 'Customer sync'))).message,
+    '"Customer sync" already exists in Pipelines.',
+  );
   await project.solution.rename(made.item, 'Night batch');
   assert.equal(made.item.name, 'Night batch');
-  assert.equal(project.git.changes.some(c => c.node === made.item), true);
+  assert.equal(
+    project.git.changes.some(c => c.node === made.item),
+    true,
+  );
   assert.equal(project.content.doc(made.item), undefined, 'a document is on its way when it is first asked for');
 });
 
 test('a document arrives after it was asked for, and an edit of an entity type is written into its model', async () => {
-  const { project } = await page(), model = named(project, 'Asset model'), meter = model.children!.find(e => e.name === 'Meter')!, schema = named(project, 'Meter reading');
+  const { project } = await page();
+  const model = named(project, 'Asset model');
+  const meter = model.children!.find(e => e.name === 'Meter')!;
+  const schema = named(project, 'Meter reading');
   let arrived = 0;
-  project.content.onArrive(() => { arrived++; });
+  project.content.onArrive(() => {
+    arrived++;
+  });
   assert.equal(project.content.doc<SchemaDocument>(schema), undefined);
   await soon();
   assert.equal(arrived, 1);
@@ -88,7 +138,8 @@ test('a document arrives after it was asked for, and an edit of an entity type i
 
   const doc = structuredClone(project.content.doc<OntologyDocument>(model)) as OntologyDocument;
   doc.entities[meter.id].attrs.push('firmware: text');
-  const customer = named(project, 'Customer model').children!.find(e => e.name === 'Contract')!, theirs = structuredClone(project.content.doc<OntologyDocument>(customer.parent!)) as OntologyDocument;
+  const customer = named(project, 'Customer model').children!.find(e => e.name === 'Contract')!;
+  const theirs = structuredClone(project.content.doc<OntologyDocument>(customer.parent!)) as OntologyDocument;
   assert.equal(customer.vcs, undefined);
   theirs.entities[customer.id].attrs.push('signedOn: date');
   await project.content.write(customer.parent!, theirs, customer);
@@ -103,8 +154,12 @@ test('a document arrives after it was asked for, and an edit of an entity type i
 });
 
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {
-  const one = await page(), two = await page(one.world), schema = named(one.project, 'Meter reading'), theirs = named(two.project, 'Meter reading');
-  one.project.content.doc(schema); two.project.content.doc(theirs);
+  const one = await page();
+  const two = await page(one.world);
+  const schema = named(one.project, 'Meter reading');
+  const theirs = named(two.project, 'Meter reading');
+  one.project.content.doc(schema);
+  two.project.content.doc(theirs);
   await soon();
   const doc = structuredClone(one.project.content.doc<SchemaDocument>(schema)) as SchemaDocument;
   doc.fields[0][0] = 'meterNumber';
@@ -117,7 +172,9 @@ test('a second page hears of a change once, and a write on what is no longer the
 
   /* the second page writes from what it read before a third change it has not heard of yet */
   const stale = structuredClone(two.project.content.doc<SchemaDocument>(theirs)) as SchemaDocument;
-  const world = one.world, state = world.project(one.project.info.id), held = state.documents.get(schema.id)!;
+  const world = one.world;
+  const state = world.project(one.project.info.id);
+  const held = state.documents.get(schema.id)!;
   held.revision += 1;
   assert.equal((await refused(two.project.content.write(theirs, stale))).code, 'conflict');
   await soon();
@@ -130,7 +187,9 @@ test('a second page hears of a change once, and a write on what is no longer the
 });
 
 test('a level keeps how it shows and where its cards are, for this person', async () => {
-  const { project } = await page(), level = named(project, 'Sources'), card = level.children![0];
+  const { project } = await page();
+  const level = named(project, 'Sources');
+  const card = level.children![0];
   await project.levels.setLayout(level, new Map([[card.id, { x: 12, y: 34 }]]));
   assert.deepEqual(level.own!.get(card.id), { x: 12, y: 34 });
   await project.levels.resetLayout(level);
@@ -145,43 +204,72 @@ test('a level keeps how it shows and where its cards are, for this person', asyn
 });
 
 test('the notes of a level show on its item, for the page that changed them and for a second page', async () => {
-  const world = makeWorld(example), one = await page(world), two = await page(world);
+  const world = makeWorld(example);
+  const one = await page(world);
+  const two = await page(world);
   /* the notes the example starts with, with a moment for when each was added */
-  const root = one.project.solution.root, [first] = root.notes!;
+  const root = one.project.solution.root;
+  const [first] = root.notes!;
   assert.equal(first.author, 'Priya Nair');
-  assert.ok(first.addedAt instanceof Date && first.addedAt.getTime() < Date.now() && first.text.includes('- [x] Outage map page'));
+  assert.ok(
+    first.addedAt instanceof Date &&
+      first.addedAt.getTime() < Date.now() &&
+      first.text.includes('- [x] Outage map page'),
+  );
 
-  const level = named(one.project, 'Pipelines'), there = named(two.project, 'Pipelines');
+  const level = named(one.project, 'Pipelines');
+  const there = named(two.project, 'Pipelines');
   assert.equal(level.notes, undefined);
   const { note } = await one.project.levels.addNote(level, { x: 40, y: 50, width: 220, height: 150 }, 'green', 'Hello');
-  assert.deepEqual([note.x, note.y, note.width, note.height, note.colour, note.text, note.author], [40, 50, 220, 150, 'green', 'Hello', one.storage.identity.user.name]);
+  assert.deepEqual(
+    [note.x, note.y, note.width, note.height, note.colour, note.text, note.author],
+    [40, 50, 220, 150, 'green', 'Hello', one.storage.identity.user.name],
+  );
   assert.equal(level.vcs, 'M');
   await soon();
   assert.equal(there.notes![0].id, note.id);
   assert.equal(two.told(), 1);
 
-  await two.project.levels.changeNote(there, note.id, { text: '**Hello**', box: { x: 1, y: 2, width: 300, height: 200 } });
+  await two.project.levels.changeNote(there, note.id, {
+    text: '**Hello**',
+    box: { x: 1, y: 2, width: 300, height: 200 },
+  });
   await soon();
-  assert.deepEqual([level.notes![0].text, level.notes![0].x, level.notes![0].width, level.notes![0].colour], ['**Hello**', 1, 300, 'green']);
+  assert.deepEqual(
+    [level.notes![0].text, level.notes![0].x, level.notes![0].width, level.notes![0].colour],
+    ['**Hello**', 1, 300, 'green'],
+  );
   await one.project.levels.removeNote(level, note.id);
   assert.equal(level.notes, undefined);
   await one.project.history.undo();
   assert.equal(level.notes![0].text, '**Hello**');
-  assert.equal((await refused(one.project.levels.addNote(named(one.project, 'Customer sync'), { x: 0, y: 0, width: 200, height: 100 }))).code, 'invalid');
+  assert.equal(
+    (
+      await refused(
+        one.project.levels.addNote(named(one.project, 'Customer sync'), { x: 0, y: 0, width: 200, height: 100 }),
+      )
+    ).code,
+    'invalid',
+  );
 });
 
 test('a commit takes the chosen files, clears their marks and ends what Undo can take back', async () => {
-  const { project } = await page(), pipelines = named(project, 'Pipelines');
+  const { project } = await page();
+  const pipelines = named(project, 'Pipelines');
   await project.solution.add(pipelines, 'pipeline');
   assert.notEqual(project.history.undoLabel, '');
-  const files = project.git.changes.flatMap(c => c.files.map(f => ({ node: c.node, f: f.f }))), keep = files.pop()!;
+  const files = project.git.changes.flatMap(c => c.files.map(f => ({ node: c.node, f: f.f })));
+  const keep = files.pop()!;
   assert.equal((await refused(project.git.commit('', files, false))).message, 'Write a commit message first.');
   const before = project.git.commits.length;
   assert.equal((await project.git.commit('Work', files, false)).message, `Committed ${files.length} files to develop`);
   assert.equal(project.git.commits.length, before + 1);
   assert.equal(project.git.commits[0].m, 'Work');
   assert.ok(project.git.commits[0].touched.length > 0);
-  assert.deepEqual(project.git.changes.map(c => c.node), [keep.node]);
+  assert.deepEqual(
+    project.git.changes.map(c => c.node),
+    [keep.node],
+  );
   assert.equal(project.history.undoLabel, '');
   const push = await refused(project.git.push());
   assert.equal(push.actionLabel, 'Update');
@@ -194,7 +282,11 @@ test('validation and runs answer in words, and the window keeps its state', asyn
   assert.match((await one.project.status.validate()).message, /^Validated \d+ items: 2 errors, 3 warnings, 3 notes$/);
   assert.match((await one.project.status.run(named(one.project, 'Pipeline regression'))).message, / queued on /);
   assert.match((await one.project.status.run(one.project.status.defaultRun!, true)).message, / started$/);
-  const state = { ...one.project.workbench.state, selectedId: named(one.project, 'Pipelines').id, commitMessage: 'Half a message' };
+  const state = {
+    ...one.project.workbench.state,
+    selectedId: named(one.project, 'Pipelines').id,
+    commitMessage: 'Half a message',
+  };
   one.project.workbench.keepSoon(() => state);
   one.project.workbench.keepNow();
   await soon();
@@ -207,9 +299,15 @@ test('validation and runs answer in words, and the window keeps its state', asyn
 
 test('a storage that holds nothing yet still gives a project to work in', async () => {
   const storage = new Storage(new InPage('empty', makeWorld(empty)));
-  await Promise.all([storage.catalogue.load(), storage.catalogue.loadIcons(), storage.identity.load(), storage.projects.load()]);
+  await Promise.all([
+    storage.catalogue.load(),
+    storage.catalogue.loadIcons(),
+    storage.identity.load(),
+    storage.projects.load(),
+  ]);
   assert.equal(storage.projects.list.length, 1);
-  const project = await storage.open(storage.projects.list[0].id), root = project.solution.root;
+  const project = await storage.open(storage.projects.list[0].id);
+  const root = project.solution.root;
   assert.deepEqual(root.children, []);
   assert.equal(project.status.problems.length + project.git.changes.length, 0);
   const made = await project.solution.add(root, 'group');
@@ -223,34 +321,73 @@ test('a storage that holds nothing yet still gives a project to work in', async 
 });
 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
-  const { storage, project } = await page(), component = named(project, 'Live outage map');
+  const { storage, project } = await page();
+  const component = named(project, 'Live outage map');
   assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
   /* it is a repository of its own, linked in at a version, and one of the assets */
-  assert.ok(component.link!.repo.endsWith('/outage-map.git') && component.link!.ref === 'v0.3.0' && component.link!.refs.includes('main') && component.link!.refs.includes('v0.3.0'));
-  assert.ok(storage.projects.list.some(p => p.asset && p.name === 'Outage map'), 'the component is not among the assets');
-  assert.ok(named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'), 'a TypeScript component cannot be added where this one is, or takes no TypeScript files');
+  assert.ok(
+    component.link!.repo.endsWith('/outage-map.git') &&
+      component.link!.ref === 'v0.3.0' &&
+      component.link!.refs.includes('main') &&
+      component.link!.refs.includes('v0.3.0'),
+  );
+  assert.ok(
+    storage.projects.list.some(p => p.asset && p.name === 'Outage map'),
+    'the component is not among the assets',
+  );
+  assert.ok(
+    named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'),
+    'a TypeScript component cannot be added where this one is, or takes no TypeScript files',
+  );
   /* what it is made of: items for its source files, with the files beside them that a package has */
-  const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)], parts = below(component), sources = parts.filter(x => x.kind === 'typescript');
-  assert.ok(sources.some(x => x.file!.endsWith('.ts')) && sources.some(x => x.file!.endsWith('.tsx')) && sources.some(x => x.file!.endsWith('.test.tsx')), 'the component has no .ts, .tsx or test file');
-  assert.ok(['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) && parts.some(x => x.files?.some(f => f.endsWith('.css'))), 'the component has no package, TypeScript settings, readme or style sheet');
+  const below = (x: Item): Item[] => [x, ...(x.children ?? []).flatMap(below)];
+  const parts = below(component);
+  const sources = parts.filter(x => x.kind === 'typescript');
+  assert.ok(
+    sources.some(x => x.file!.endsWith('.ts')) &&
+      sources.some(x => x.file!.endsWith('.tsx')) &&
+      sources.some(x => x.file!.endsWith('.test.tsx')),
+    'the component has no .ts, .tsx or test file',
+  );
+  assert.ok(
+    ['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) &&
+      parts.some(x => x.files?.some(f => f.endsWith('.css'))),
+    'the component has no package, TypeScript settings, readme or style sheet',
+  );
   for (const x of sources) project.content.text(x);
-  const files = parts.flatMap(x => [...x.files ?? [], ...x.ignoredFiles ?? []].map((f): [Item, string] => [x, f]));
+  const files = parts.flatMap(x => [...(x.files ?? []), ...(x.ignoredFiles ?? [])].map((f): [Item, string] => [x, f]));
   for (const [x, f] of files) project.content.file(x, f);
   await soon();
-  for (const x of sources) assert.ok(project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!), `${x.file} has no TypeScript in it`);
-  for (const [x, f] of files) assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
+  for (const x of sources)
+    assert.ok(
+      project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!),
+      `${x.file} has no TypeScript in it`,
+    );
+  for (const [x, f] of files)
+    assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
   /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
-  const shows = named(project, 'Outage map'), home = named(project, 'Home');
-  project.content.doc(shows); project.content.doc(home);
+  const shows = named(project, 'Outage map');
+  const home = named(project, 'Home');
+  project.content.doc(shows);
+  project.content.doc(home);
   await soon();
-  const doc = project.content.doc<PageDocument>(shows)!, own = doc.sections.filter(s => s.component);
-  assert.deepEqual(own.map(s => [s.name, s.component, s.type]), [['Live outage map', component.id, 'map']]);
+  const doc = project.content.doc<PageDocument>(shows)!;
+  const own = doc.sections.filter(s => s.component);
+  assert.deepEqual(
+    own.map(s => [s.name, s.component, s.type]),
+    [['Live outage map', component.id, 'map']],
+  );
   assert.ok(doc.components.includes('Live outage map') && doc.components.includes('Header'));
-  assert.ok(project.content.doc<PageDocument>(home)!.sections.every(s => !s.component), 'a page that does not show the component says it does');
+  assert.ok(
+    project.content.doc<PageDocument>(home)!.sections.every(s => !s.component),
+    'a page that does not show the component says it does',
+  );
 });
 
 test('a section that is a component of the project is called what that component is called', async () => {
-  const { project } = await page(), component = named(project, 'Live outage map'), shows = named(project, 'Outage map');
+  const { project } = await page();
+  const component = named(project, 'Live outage map');
+  const shows = named(project, 'Outage map');
   await project.solution.rename(component, 'Grid map');
   project.content.doc(shows);
   await soon();

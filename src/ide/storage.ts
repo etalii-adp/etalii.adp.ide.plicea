@@ -10,10 +10,25 @@ export let project: ProjectStorage;
 /* Connects, and opens the project the visit remembers, or the one that was open last. False when there is none to open. */
 export async function openStorage(): Promise<boolean> {
   storage = await connect();
-  await Promise.all([storage.catalogue.load(), storage.catalogue.loadIcons(), storage.identity.load(), storage.projects.load()]);
-  for (const id of new Set([visit.get('project'), storage.projects.lastOpenedId, ...storage.projects.list.map(p => p.id)])) {
+  await Promise.all([
+    storage.catalogue.load(),
+    storage.catalogue.loadIcons(),
+    storage.identity.load(),
+    storage.projects.load(),
+  ]);
+  for (const id of new Set([
+    visit.get('project'),
+    storage.projects.lastOpenedId,
+    ...storage.projects.list.map(p => p.id),
+  ])) {
     if (!id) continue;
-    try { project = await storage.open(id); visit.set('project', id); return true; } catch (e) { if (!(e instanceof Refused)) throw e; }
+    try {
+      project = await storage.open(id);
+      visit.set('project', id);
+      return true;
+    } catch (e) {
+      if (!(e instanceof Refused)) throw e;
+    }
   }
   return false;
 }
@@ -21,7 +36,10 @@ export async function openStorage(): Promise<boolean> {
 /* shows why something was not done; a refusal that offers another step gets a button for it */
 export function refused(e: unknown): void {
   const again = e instanceof Refused && e.actionMethod ? project.action(e.actionMethod) : null;
-  if (again && e instanceof Refused) toast(e.message, e.actionLabel, () => { void act(again()).then(repaintEverything); });
+  if (again && e instanceof Refused)
+    toast(e.message, e.actionLabel, () => {
+      void act(again()).then(repaintEverything);
+    });
   else toast(reason(e));
 }
 
@@ -31,5 +49,8 @@ export async function act<T extends Done>(command: Promise<T>): Promise<T | null
     const done = await command;
     if (done.message) toast(done.message);
     return done;
-  } catch (e) { refused(e); return null; }
+  } catch (e) {
+    refused(e);
+    return null;
+  }
 }

@@ -9,19 +9,47 @@ const KEEP_MS = 300;
 
 export class WorkbenchStore {
   /* the state as it was read; a window takes it once, and hands in its own from then on */
-  state: WindowState = { selectedId: '', documentId: '', tabIds: [], expandedIds: [], documentModes: {}, views: {}, ownViews: [], docks: {}, active: {}, hiddenSeverities: [], git: { branch: '', user: '', days: 0 }, runTargetId: '', agentConversationId: '' };
+  state: WindowState = {
+    selectedId: '',
+    documentId: '',
+    tabIds: [],
+    expandedIds: [],
+    documentModes: {},
+    views: {},
+    ownViews: [],
+    docks: {},
+    active: {},
+    hiddenSeverities: [],
+    git: { branch: '', user: '', days: 0 },
+    runTargetId: '',
+    agentConversationId: '',
+  };
   private kept = '';
   private timer: ReturnType<typeof setTimeout> | undefined;
   private next: (() => WindowState) | null = null;
 
-  constructor(private readonly link: Link, private readonly projectId: string) {}
+  constructor(
+    private readonly link: Link,
+    private readonly projectId: string,
+  ) {}
 
   async load(): Promise<void> {
     const w = await this.link.call(Workbench.method.read, { projectId: this.projectId });
     this.state = {
-      selectedId: w.selectedId, documentId: w.documentId, tabIds: [...w.tabIds], expandedIds: [...w.expandedIds], documentModes: { ...w.documentModes },
-      views: Object.fromEntries(Object.entries(w.views).map(([id, v]) => [id, { x: v.x, y: v.y, k: v.k }])), ownViews: [...w.ownViews], docks: { ...w.docks }, active: { ...w.active },
-      hiddenSeverities: [...w.hiddenSeverities], git: { branch: w.git?.branch ?? '', user: w.git?.user ?? '', days: w.git?.days ?? 0 }, runTargetId: w.runTargetId, commitMessage: w.commitMessage, agentConversationId: w.agentConversationId,
+      selectedId: w.selectedId,
+      documentId: w.documentId,
+      tabIds: [...w.tabIds],
+      expandedIds: [...w.expandedIds],
+      documentModes: { ...w.documentModes },
+      views: Object.fromEntries(Object.entries(w.views).map(([id, v]) => [id, { x: v.x, y: v.y, k: v.k }])),
+      ownViews: [...w.ownViews],
+      docks: { ...w.docks },
+      active: { ...w.active },
+      hiddenSeverities: [...w.hiddenSeverities],
+      git: { branch: w.git?.branch ?? '', user: w.git?.user ?? '', days: w.git?.days ?? 0 },
+      runTargetId: w.runTargetId,
+      commitMessage: w.commitMessage,
+      agentConversationId: w.agentConversationId,
     };
     this.kept = JSON.stringify(this.state);
   }
@@ -36,11 +64,16 @@ export class WorkbenchStore {
     clearTimeout(this.timer);
     this.timer = undefined;
     if (!this.next) return;
-    const state = this.next(), text = JSON.stringify(state);
+    const state = this.next();
+    const text = JSON.stringify(state);
     this.next = null;
     if (text === this.kept) return;
     this.kept = text;
     /* a write that does not arrive is no loss: the next change writes the whole state again */
-    this.link.call(Workbench.method.write, { projectId: this.projectId, workbench: create(WorkbenchSnapshotSchema, state) }).catch(() => { this.kept = ''; });
+    this.link
+      .call(Workbench.method.write, { projectId: this.projectId, workbench: create(WorkbenchSnapshotSchema, state) })
+      .catch(() => {
+        this.kept = '';
+      });
   }
 }

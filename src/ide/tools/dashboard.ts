@@ -8,6 +8,9 @@ import { waiting, type Tool } from './shared';
 
 export const rDash: Tool = (d, x) => {
   const doc = project.content.doc<DashboardDocument>(x);
-  if (doc === undefined) { waiting(d, x); return; }
+  if (doc === undefined) {
+    waiting(d, x);
+    return;
+  }
   draw(d, h(Dashboard, { key: x.id, item: x, doc }));
 };

@@ -11,18 +11,36 @@ export class HistoryStore {
   undoLabel = '';
   redoLabel = '';
 
-  constructor(private readonly link: Link, private readonly projectId: string) {
-    link.listen('History', projectId, event => this.apply(event), () => this.load());
+  constructor(
+    private readonly link: Link,
+    private readonly projectId: string,
+  ) {
+    link.listen(
+      'History',
+      projectId,
+      event => this.apply(event),
+      () => this.load(),
+    );
   }
-  async load(): Promise<void> { this.take(await this.link.call(History.method.read, { projectId: this.projectId })); }
+  async load(): Promise<void> {
+    this.take(await this.link.call(History.method.read, { projectId: this.projectId }));
+  }
 
   /* takes back the last change; with the name of a change, only when that one is the last */
-  undo(change = ''): Promise<Done> { return this.link.call(History.method.undo, { projectId: this.projectId, entryId: change }); }
-  redo(): Promise<Done> { return this.link.call(History.method.redo, { projectId: this.projectId }); }
+  undo(change = ''): Promise<Done> {
+    return this.link.call(History.method.undo, { projectId: this.projectId, entryId: change });
+  }
+  redo(): Promise<Done> {
+    return this.link.call(History.method.redo, { projectId: this.projectId });
+  }
 
   private apply(event: Event): void {
     if (event.revision <= this.revision) return;
     this.take(fromBinary(HistorySnapshotSchema, event.changes));
   }
-  private take(h: HistorySnapshot): void { this.revision = h.revision; this.undoLabel = h.undoLabel; this.redoLabel = h.redoLabel; }
+  private take(h: HistorySnapshot): void {
+    this.revision = h.revision;
+    this.undoLabel = h.undoLabel;
+    this.redoLabel = h.redoLabel;
+  }
 }

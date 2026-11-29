@@ -11,17 +11,27 @@ import { Slow } from './slow';
 
 /* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow or hosted. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. */
 export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted'] as const;
-export type BackendName = typeof BACKENDS[number];
+export type BackendName = (typeof BACKENDS)[number];
 export const DEFAULT_BACKEND: BackendName = 'memory';
 
 export async function backendFor(choice: string, service: string): Promise<Backend> {
   const [name, how = ''] = choice.split(':');
   switch (name as BackendName) {
-    case 'browser': return browserBackend(example);
-    case 'loopback': return loopback(carried(example));
-    case 'empty': return emptyBackend();
-    case 'slow': return new Slow(memory(example), { delayMs: Number(how) || 700, offline: how === 'offline', refuseCommands: how === 'read-only' });
-    case 'hosted': return hosted(service);
-    default: return memory(example);
+    case 'browser':
+      return browserBackend(example);
+    case 'loopback':
+      return loopback(carried(example));
+    case 'empty':
+      return emptyBackend();
+    case 'slow':
+      return new Slow(memory(example), {
+        delayMs: Number(how) || 700,
+        offline: how === 'offline',
+        refuseCommands: how === 'read-only',
+      });
+    case 'hosted':
+      return hosted(service);
+    default:
+      return memory(example);
   }
 }

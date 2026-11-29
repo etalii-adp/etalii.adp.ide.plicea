@@ -11,11 +11,16 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function leave(url: string): void {
   visit.set('from', here);
-  if (smooth || still) { location.href = url; return; }
+  if (smooth || still) {
+    location.href = url;
+    return;
+  }
   const r = document.documentElement;
   r.classList.toggle('back', pages.indexOf(pageOf(url)) < pages.indexOf(here));
   r.classList.add('leaving');
-  setTimeout(() => { location.href = url; }, 200);
+  setTimeout(() => {
+    location.href = url;
+  }, 200);
 }
 
 export function go(page: PageName): void {
@@ -25,7 +30,9 @@ export function go(page: PageName): void {
 }
 
 /* a page calls this once it has drawn itself */
-export function pageReady(): void { document.documentElement.classList.add('ready'); }
+export function pageReady(): void {
+  document.documentElement.classList.add('ready');
+}
 
 /* links between the pages carry data-nav */
 export function wireNav(): void {

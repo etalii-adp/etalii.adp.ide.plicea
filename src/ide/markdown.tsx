@@ -13,13 +13,57 @@ const Text = ({ span: s }: { span: Span }): VNode => {
 };
 
 /* tick gets the place of a checkbox among the checkboxes of the text and whether it is ticked now; without it the checkboxes only show */
-export const Markdown = ({ lines, tick }: { lines: readonly Line[]; tick?: (box: number, checked: boolean) => void }): VNode =>
-  <>{lines.map(l => {
-    if (l.kind === 'blank') return <div class="md-gap"></div>;
-    const text = l.spans.map(s => <Text span={s} />), inn = `--in:${l.indent}`;
-    if (l.kind === 'check') return <label class={'md-l md-check' + (l.checked ? ' done' : '')} style={inn}><input type="checkbox" checked={l.checked} disabled={!tick} onChange={e => tick?.(l.box, e.currentTarget.checked)} /><span>{text}</span></label>;
-    if (l.kind === 'bullet') return <div class="md-l md-item" style={inn}><span class="md-m" aria-hidden="true">•</span><span>{text}</span></div>;
-    if (l.kind === 'number') return <div class="md-l md-item" style={inn}><span class="md-m">{l.number}</span><span>{text}</span></div>;
-    if (l.kind === 'heading') return <div class={`md-l md-h md-h${l.level}`} style={inn} role="heading" aria-level={l.level + 2}>{text}</div>;
-    return <div class="md-l" style={inn}>{text}</div>;
-  })}</>;
+export const Markdown = ({
+  lines,
+  tick,
+}: {
+  lines: readonly Line[];
+  tick?: (box: number, checked: boolean) => void;
+}): VNode => (
+  <>
+    {lines.map(l => {
+      if (l.kind === 'blank') return <div class="md-gap"></div>;
+      const text = l.spans.map(s => <Text span={s} />);
+      const inn = `--in:${l.indent}`;
+      if (l.kind === 'check')
+        return (
+          <label class={'md-l md-check' + (l.checked ? ' done' : '')} style={inn}>
+            <input
+              type="checkbox"
+              checked={l.checked}
+              disabled={!tick}
+              onChange={e => tick?.(l.box, e.currentTarget.checked)}
+            />
+            <span>{text}</span>
+          </label>
+        );
+      if (l.kind === 'bullet')
+        return (
+          <div class="md-l md-item" style={inn}>
+            <span class="md-m" aria-hidden="true">
+              •
+            </span>
+            <span>{text}</span>
+          </div>
+        );
+      if (l.kind === 'number')
+        return (
+          <div class="md-l md-item" style={inn}>
+            <span class="md-m">{l.number}</span>
+            <span>{text}</span>
+          </div>
+        );
+      if (l.kind === 'heading')
+        return (
+          <div class={`md-l md-h md-h${l.level}`} style={inn} role="heading" aria-level={l.level + 2}>
+            {text}
+          </div>
+        );
+      return (
+        <div class="md-l" style={inn}>
+          {text}
+        </div>
+      );
+    })}
+  </>
+);

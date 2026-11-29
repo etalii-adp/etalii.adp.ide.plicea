@@ -10,7 +10,8 @@ export function serveContent(world: World): void {
   const { server } = world;
 
   server.on(Content.method.read, r => {
-    const state = world.project(r.projectId), x = itemOf(state, r.itemId);
+    const state = world.project(r.projectId);
+    const x = itemOf(state, r.itemId);
     return state.documents.get(x.id) ?? create(DocumentSchema, { itemId: x.id, text: startText(world, state, x) });
   });
 
@@ -20,9 +21,12 @@ export function serveContent(world: World): void {
   });
 
   server.on(Content.method.write, (r, call) => {
-    const state = world.project(r.projectId), x = itemOf(state, r.itemId), at = state.documents.get(x.id)?.revision ?? 0;
+    const state = world.project(r.projectId);
+    const x = itemOf(state, r.itemId);
+    const at = state.documents.get(x.id)?.revision ?? 0;
     writable(state, x);
-    if (r.baseRevision !== at) throw new Refused('conflict', `${x.name} was changed in the meantime. It shows as it is now.`);
+    if (r.baseRevision !== at)
+      throw new Refused('conflict', `${x.name} was changed in the meantime. It shows as it is now.`);
     return step(world, state, call, `Edit ${x.name}`, () => {
       const doc = keepDocument(state, x.id, r.text);
       mark(world, state, r.touchedId ? itemOf(state, r.touchedId) : x);

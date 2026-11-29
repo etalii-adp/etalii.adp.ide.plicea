@@ -27,7 +27,11 @@ export interface OntologyDocument {
 
 /* Designer of a data schema */
 export type SchemaField = [name: string, type: string, required: boolean, constraint: string, mapsTo: string];
-export interface SchemaSettings { format: string; version: string; compat: string }
+export interface SchemaSettings {
+  format: string;
+  version: string;
+  compat: string;
+}
 export interface SchemaDocument {
   fields: SchemaField[];
   settings: SchemaSettings;
@@ -80,7 +84,9 @@ export type FormField =
   | [label: string, type: 'tog', value: boolean]
   | [label: string, type: 'chips', value: string[]];
 export type FormSection = [title: string, fields: FormField[]];
-export interface FormDocument { sections: FormSection[] }
+export interface FormDocument {
+  sections: FormSection[];
+}
 
 /* Designer of a test suite, an evaluation set or a validation procedure */
 export type CheckRow = [what: string, result: 'Passed' | 'Failed' | 'Not run', owner: string];
@@ -91,4 +97,6 @@ export interface CheckDocument {
 }
 
 /* Editor of documentation: Markdown, here already as the rich text it shows as */
-export interface TextDocument { html: string }
+export interface TextDocument {
+  html: string;
+}

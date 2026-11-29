@@ -7,7 +7,8 @@ type Place = `${string} ${DocMode}`;
 /* as many places as a person can find the way back through */
 const LONGEST = 60;
 
-let trail: Place[] = [], at = -1;
+let trail: Place[] = [];
+let at = -1;
 
 /* Notes what the document area shows. Something else than the place the trail is at goes behind it, and what was stepped back from is forgotten, as the forward of a browser is after a new page. */
 export function visited(x: Item, mode: DocMode): void {
@@ -20,8 +21,12 @@ export function visited(x: Item, mode: DocMode): void {
 /* The place one step back (-1) or forward (1) on the trail, and the trail is there from now on; places whose item is gone are stepped over. Null at either end. */
 export function step(by: -1 | 1): { item: Item; mode: DocMode } | null {
   for (let i = at + by; i >= 0 && i < trail.length; i += by) {
-    const [id, mode] = trail[i].split(' ') as [string, DocMode], item = byId(id);
-    if (item) { at = i; return { item, mode }; }
+    const [id, mode] = trail[i].split(' ') as [string, DocMode];
+    const item = byId(id);
+    if (item) {
+      at = i;
+      return { item, mode };
+    }
   }
   return null;
 }

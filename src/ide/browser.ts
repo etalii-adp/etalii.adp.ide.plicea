@@ -9,7 +9,9 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 /* inputs that take no text */
 const NO_TEXT = new Set(['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']);
 /* a field the user types text in */
-const typesIn = (t: EventTarget | null): boolean => t instanceof HTMLElement && (t.isContentEditable || t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && !NO_TEXT.has(t.type)));
+const typesIn = (t: EventTarget | null): boolean =>
+  t instanceof HTMLElement &&
+  (t.isContentEditable || t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && !NO_TEXT.has(t.type)));
 
 /* with Ctrl, or Command on a Mac, in a text field: moving and deleting, with or without Shift */
 const MOVES = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'backspace', 'delete', 'home', 'end']);
@@ -18,7 +20,8 @@ const MOVES = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'backs
 function edits(e: KeyboardEvent): boolean {
   if (!typesIn(e.target)) return false;
   if (e.getModifierState('AltGraph')) return true;
-  const key = e.key.toLowerCase(), main = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  const main = e.ctrlKey || e.metaKey;
   /* Option types characters and moves by word on a Mac; on Windows Alt with an arrow is the browser's history */
   if (e.altKey) return mac && !main;
   if (MOVES.has(key)) return true;
@@ -28,35 +31,64 @@ function edits(e: KeyboardEvent): boolean {
 }
 
 /* true for a key press the browser would answer itself: anything with Ctrl, Command or Alt, and the function keys */
-const shortcut = (e: KeyboardEvent): boolean => (e.ctrlKey || e.metaKey || e.altKey || /^F\d{1,2}$/.test(e.key)) && !edits(e);
+const shortcut = (e: KeyboardEvent): boolean =>
+  (e.ctrlKey || e.metaKey || e.altKey || /^F\d{1,2}$/.test(e.key)) && !edits(e);
 
-interface KeyboardLock { lock?: (keys?: string[]) => Promise<void> }
+interface KeyboardLock {
+  lock?: (keys?: string[]) => Promise<void>;
+}
 /* asks Chromium for the keys it otherwise keeps; it gives them in full screen and in an installed app, and refuses elsewhere */
-const lockKeys = (): void => { (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard?.lock?.().catch(() => { /* not in full screen: the browser keeps its few */ }); };
+const lockKeys = (): void => {
+  (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard?.lock?.().catch(() => {
+    /* not in full screen: the browser keeps its few */
+  });
+};
 
 /* puts the IDE in full screen, or takes it out */
 export function fullScreen(): void {
   if (document.fullscreenElement) void document.exitFullscreen();
-  else document.documentElement.requestFullscreen?.().catch(() => { /* the browser refused: the IDE stays in its window */ });
+  else
+    document.documentElement.requestFullscreen?.().catch(() => {
+      /* the browser refused: the IDE stays in its window */
+    });
 }
 export const isFullScreen = (): boolean => !!document.fullscreenElement;
 
 export function ownTheBrowser(): void {
   /* in the capture phase on the window, so no handler of the IDE has to remember it */
-  addEventListener('keydown', e => {
-    if (!shortcut(e)) return;
-    e.preventDefault();
-    if (e.key === 'F11' && !e.repeat) fullScreen();
-  }, true);
+  addEventListener(
+    'keydown',
+    e => {
+      if (!shortcut(e)) return;
+      e.preventDefault();
+      if (e.key === 'F11' && !e.repeat) fullScreen();
+    },
+    true,
+  );
   /* Alt alone moves the focus to the browser's menu when it is let go */
-  addEventListener('keyup', e => { if (e.key === 'Alt' || /^F\d{1,2}$/.test(e.key)) e.preventDefault(); }, true);
+  addEventListener(
+    'keyup',
+    e => {
+      if (e.key === 'Alt' || /^F\d{1,2}$/.test(e.key)) e.preventDefault();
+    },
+    true,
+  );
 
   /* buttons 3 and 4 of a mouse are the browser's back and forward */
-  const side = (e: MouseEvent): void => { if (e.button === 3 || e.button === 4) e.preventDefault(); };
-  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'] as const) addEventListener(type, side, true);
+  const side = (e: MouseEvent): void => {
+    if (e.button === 3 || e.button === 4) e.preventDefault();
+  };
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'] as const)
+    addEventListener(type, side, true);
 
   /* Ctrl or Command with the wheel zooms the browser's page */
-  addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { capture: true, passive: false });
+  addEventListener(
+    'wheel',
+    e => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
 
   /* the IDE shows its own menu where it has one, and none elsewhere */
   addEventListener('contextmenu', e => e.preventDefault(), true);

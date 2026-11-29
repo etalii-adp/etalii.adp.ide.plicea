@@ -8,7 +8,9 @@ import { toast, wirePopups } from './popups';
 
 /* every .logo-slot on the page gets the mark at its data-size, and the browser tab gets it too */
 function mountMark(): void {
-  $$('.logo-slot').forEach(slot => { draw(slot, h(Mark, { size: slot.dataset.size ?? '24' })); });
+  $$('.logo-slot').forEach(slot => {
+    draw(slot, h(Mark, { size: slot.dataset.size ?? '24' }));
+  });
   document.head.append(el(h(MarkAsPageIcon, null)));
 }
 

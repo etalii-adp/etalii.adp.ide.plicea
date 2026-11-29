@@ -19,17 +19,32 @@ const reads = (method: { name: string }): boolean => method.name.startsWith('Rea
 export class Slow implements Backend {
   readonly name: string;
   private readonly signal: StateSignal;
-  constructor(private readonly inner: Backend, private readonly how: Slowness) {
+  constructor(
+    private readonly inner: Backend,
+    private readonly how: Slowness,
+  ) {
     this.name = `slow ${inner.name}`;
     this.signal = new StateSignal(how.offline ? 'offline' : 'ready');
   }
-  async call<I extends DescMessage, O extends DescMessage>(method: DescMethodUnary<I, O>, request: MessageInitShape<I>, options?: CallOptions): Promise<MessageShape<O>> {
+  async call<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ): Promise<MessageShape<O>> {
     await wait(this.how.delayMs);
     if (this.how.offline || (this.how.refuseCommands && !reads(method))) throw new Unreachable();
     return this.inner.call(method, request, options);
   }
-  watch(listener: (event: Event) => void): () => void { return this.inner.watch(listener); }
-  get state(): BackendState { return this.signal.state; }
-  onState(listener: (state: BackendState) => void): () => void { return this.signal.on(listener); }
-  close(): void { this.inner.close(); }
+  watch(listener: (event: Event) => void): () => void {
+    return this.inner.watch(listener);
+  }
+  get state(): BackendState {
+    return this.signal.state;
+  }
+  onState(listener: (state: BackendState) => void): () => void {
+    return this.signal.on(listener);
+  }
+  close(): void {
+    this.inner.close();
+  }
 }

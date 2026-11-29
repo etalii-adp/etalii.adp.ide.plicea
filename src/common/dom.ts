@@ -8,22 +8,50 @@ export const $ = <T extends Element = HTMLElement>(selector: string, within: Par
   return found;
 };
 /* the same, for an element that is not always there */
-export const $maybe = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T | null => within.querySelector<T>(selector);
-export const $$ = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T[] => [...within.querySelectorAll<T>(selector)];
+export const $maybe = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T | null =>
+  within.querySelector<T>(selector);
+export const $$ = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T[] => [
+  ...within.querySelectorAll<T>(selector),
+];
 /* the element an event happened in or under, by selector */
-export const hit = <T extends Element = HTMLElement>(e: Event, selector: string): T | null => e.target instanceof Element ? e.target.closest<T>(selector) : null;
+export const hit = <T extends Element = HTMLElement>(e: Event, selector: string): T | null =>
+  e.target instanceof Element ? e.target.closest<T>(selector) : null;
 
 /* The field somebody is typing in: it was typed in since it got the focus, and what was typed was not handed over yet. */
 type Field = HTMLInputElement | HTMLTextAreaElement;
 let typing: Field | null = null;
 if (typeof document !== 'undefined') {
-  document.addEventListener('input', e => { const t = e.target; typing = t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && !/^(checkbox|radio|range|file|color)$/.test(t.type)) ? t : null; }, true);
-  for (const over of ['change', 'focusout']) document.addEventListener(over, () => { typing = null; }, true);
+  document.addEventListener(
+    'input',
+    e => {
+      const t = e.target;
+      typing =
+        t instanceof HTMLTextAreaElement ||
+        (t instanceof HTMLInputElement && !/^(checkbox|radio|range|file|color)$/.test(t.type))
+          ? t
+          : null;
+    },
+    true,
+  );
+  for (const over of ['change', 'focusout'])
+    document.addEventListener(
+      over,
+      () => {
+        typing = null;
+      },
+      true,
+    );
 }
 
 /* Draws what an element holds. Drawn again, only what differs from the last time changes on the page: an element that is still there keeps its focus and where it was scrolled to. A field somebody is typing in keeps what was typed as well, and the place in it, whatever the page has for it by now: what was typed is taken or dropped when the field is left, and not while it is drawn again around the one who types. */
 export const draw = (target: Element, what: ComponentChild): void => {
-  const field = typing && target.contains(typing) ? typing : null, held = field && { value: field.value, from: field.selectionStart, to: field.selectionEnd, way: field.selectionDirection };
+  const field = typing && target.contains(typing) ? typing : null;
+  const held = field && {
+    value: field.value,
+    from: field.selectionStart,
+    to: field.selectionEnd,
+    way: field.selectionDirection,
+  };
   render(what, target);
   if (!field || !held || document.activeElement !== field || field.value === held.value) return;
   field.value = held.value;
@@ -38,9 +66,23 @@ export const el = <T extends Element = HTMLElement>(what: ComponentChild): T => 
 };
 
 /* What draws a popup: Preact draws into it as into an element, and what it draws lands at the end of the page, beside what is there. */
-interface Layer { nodeType: 1; namespaceURI: string | null; ownerDocument: Document; firstChild: null; childNodes: Node[]; insertBefore(node: Node, before: Node | null): Node }
+interface Layer {
+  nodeType: 1;
+  namespaceURI: string | null;
+  ownerDocument: Document;
+  firstChild: null;
+  childNodes: Node[];
+  insertBefore(node: Node, before: Node | null): Node;
+}
 const layers = new WeakMap<Element, Layer>();
-const layer = (): Layer => ({ nodeType: 1, namespaceURI: document.body.namespaceURI, ownerDocument: document, firstChild: null, childNodes: [], insertBefore: (node, before) => document.body.insertBefore(node, before) });
+const layer = (): Layer => ({
+  nodeType: 1,
+  namespaceURI: document.body.namespaceURI,
+  ownerDocument: document,
+  firstChild: null,
+  childNodes: [],
+  insertBefore: (node, before) => document.body.insertBefore(node, before),
+});
 
 /* Puts a popup, a component with one element, at the end of the page and gives its element. The component may draw itself again while it is there. */
 export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T => {
@@ -51,12 +93,18 @@ export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T 
   return made;
 };
 /* draws a popup again, in place */
-export const redraw = (popup: Element, what: ComponentChild): void => { const into = layers.get(popup); if (into) render(what, into as unknown as Element); };
+export const redraw = (popup: Element, what: ComponentChild): void => {
+  const into = layers.get(popup);
+  if (into) render(what, into as unknown as Element);
+};
 /* takes a popup, or any element, off the page */
 export const drop = (popup: Element | null | undefined): void => {
   if (!popup) return;
   const into = layers.get(popup);
-  if (into) { layers.delete(popup); render(null, into as unknown as Element); }
+  if (into) {
+    layers.delete(popup);
+    render(null, into as unknown as Element);
+  }
   popup.remove();
 };
 

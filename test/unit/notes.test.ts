@@ -8,30 +8,63 @@ import { enter, indent, list, wrap, type Typed } from '../../src/ide/note-text';
 const typed = (marked: string): Typed => {
   const caret = marked.indexOf('|');
   if (caret >= 0) return { text: marked.replace('|', ''), from: caret, to: caret };
-  const from = marked.indexOf('‹'), to = marked.indexOf('›') - 1;
+  const from = marked.indexOf('‹');
+  const to = marked.indexOf('›') - 1;
   return { text: marked.replace('‹', '').replace('›', ''), from, to };
 };
-const shown = ({ text, from, to }: Typed): string => from === to ? text.slice(0, from) + '|' + text.slice(from) : text.slice(0, from) + '‹' + text.slice(from, to) + '›' + text.slice(to);
+const shown = ({ text, from, to }: Typed): string =>
+  from === to
+    ? text.slice(0, from) + '|' + text.slice(from)
+    : text.slice(0, from) + '‹' + text.slice(from, to) + '›' + text.slice(to);
 
 test('a line is read as the parts it is made of, each with how it is set', () => {
   assert.deepEqual(inline('plain'), [{ text: 'plain' }]);
   assert.deepEqual(inline('a **b** *c* _d_ <u>e</u> ~~f~~ `g*h*`'), [
-    { text: 'a ' }, { text: 'b', bold: true }, { text: ' ' }, { text: 'c', italic: true }, { text: ' ' }, { text: 'd', italic: true }, { text: ' ' },
-    { text: 'e', underline: true }, { text: ' ' }, { text: 'f', strike: true }, { text: ' ' }, { text: 'g*h*', code: true },
+    { text: 'a ' },
+    { text: 'b', bold: true },
+    { text: ' ' },
+    { text: 'c', italic: true },
+    { text: ' ' },
+    { text: 'd', italic: true },
+    { text: ' ' },
+    { text: 'e', underline: true },
+    { text: ' ' },
+    { text: 'f', strike: true },
+    { text: ' ' },
+    { text: 'g*h*', code: true },
   ]);
   /* one inside the other */
-  assert.deepEqual(inline('**bold and *both* and <u>under</u>**'), [{ text: 'bold and ', bold: true }, { text: 'both', bold: true, italic: true }, { text: ' and ', bold: true }, { text: 'under', bold: true, underline: true }]);
+  assert.deepEqual(inline('**bold and *both* and <u>under</u>**'), [
+    { text: 'bold and ', bold: true },
+    { text: 'both', bold: true, italic: true },
+    { text: ' and ', bold: true },
+    { text: 'under', bold: true, underline: true },
+  ]);
   assert.deepEqual(inline('***all***'), [{ text: 'all', bold: true, italic: true }]);
   /* what is no mark stays as it is typed */
-  assert.deepEqual(inline('2 * 3 * 4, snake_case_name and a \\*star\\*'), [{ text: '2 * 3 * 4, snake_case_name and a *star*' }]);
+  assert.deepEqual(inline('2 * 3 * 4, snake_case_name and a \\*star\\*'), [
+    { text: '2 * 3 * 4, snake_case_name and a *star*' },
+  ]);
   assert.deepEqual(inline('<b>not HTML</b> & <script>'), [{ text: '<b>not HTML</b> & <script>' }]);
 });
 
 test('the lines of a note are text, bullets, numbers, checkboxes and headings, each as far in as it is indented', () => {
-  const lines = read('# Title\nplain\n\n- one\n  - [ ] two\n\t* [x] three\n    1. four\n  in\n- [X] five\n-not a bullet');
-  assert.deepEqual(lines.map(l => l.kind === 'blank' ? 'blank' : `${l.kind} ${l.indent}`), ['heading 0', 'text 0', 'blank', 'bullet 0', 'check 1', 'check 1', 'number 2', 'text 1', 'check 0', 'text 0']);
+  const lines = read(
+    '# Title\nplain\n\n- one\n  - [ ] two\n\t* [x] three\n    1. four\n  in\n- [X] five\n-not a bullet',
+  );
+  assert.deepEqual(
+    lines.map(l => (l.kind === 'blank' ? 'blank' : `${l.kind} ${l.indent}`)),
+    ['heading 0', 'text 0', 'blank', 'bullet 0', 'check 1', 'check 1', 'number 2', 'text 1', 'check 0', 'text 0'],
+  );
   const checks = lines.filter(l => l.kind === 'check');
-  assert.deepEqual(checks.map(l => l.kind === 'check' && [l.box, l.checked]), [[0, false], [1, true], [2, true]]);
+  assert.deepEqual(
+    checks.map(l => l.kind === 'check' && [l.box, l.checked]),
+    [
+      [0, false],
+      [1, true],
+      [2, true],
+    ],
+  );
   const number = lines[6];
   assert.ok(number.kind === 'number' && number.number === '1.' && number.spans[0].text === 'four');
   assert.deepEqual(read('a\r\nb').length, 2);
@@ -45,7 +78,12 @@ test('a checkbox of the text is ticked and cleared by its place among the checkb
   assert.equal(tick(text, 2, true), '- [ ] one\ntext [ ] here\n  * [x] two\n- [x] three');
   assert.equal(tick(text, 3, true), text);
   /* reading what was ticked gives it as ticked */
-  assert.deepEqual(read(tick(text, 2, true)).filter(l => l.kind === 'check').map(l => l.kind === 'check' && l.checked), [false, true, true]);
+  assert.deepEqual(
+    read(tick(text, 2, true))
+      .filter(l => l.kind === 'check')
+      .map(l => l.kind === 'check' && l.checked),
+    [false, true, true],
+  );
 });
 
 test('bold, italic and underline set what is selected apart, and take their marks away again', () => {

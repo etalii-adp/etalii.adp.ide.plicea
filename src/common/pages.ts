@@ -12,5 +12,5 @@ export const base = root.dataset.root ?? '';
 
 export const pageOf = (url: string): PageName => {
   const m = /\/(login|projects|ide)\/(?:index\.html)?(?:[?#].*)?$/.exec(url);
-  return m ? m[1] as PageName : 'start';
+  return m ? (m[1] as PageName) : 'start';
 };

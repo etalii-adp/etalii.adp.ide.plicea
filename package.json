@@ -6,7 +6,8 @@
     "generate": "buf lint src/storage/contract && buf generate && node example.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test",
     "build": "node build.mjs",
-    "check": "npm run generate && npm run typecheck && npm run build",
+    "format": "prettier --write .",
+    "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
     "test:e2e": "node test/e2e/run.mjs",
     "test": "npm run test:unit && npm run test:e2e",
@@ -21,6 +22,7 @@
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
     "preact": "11.2.0",
+    "prettier": "3.10.1",
     "typescript": "7.0.2",
     "ws": "8.23.1",
     "yaml": "2.9.1"
