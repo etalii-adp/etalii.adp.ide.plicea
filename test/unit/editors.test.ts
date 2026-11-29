@@ -205,6 +205,13 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
   /* the wizard makes what the example has none of */
   for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
     assert.ok(made.has(editorNamed(needed)), `no project of the wizard has a ${needed}`);
+  /* and so does a copy of each example */
+  assert.equal(storage.catalogue.examples.length, 2);
+  for (const one of storage.catalogue.examples) {
+    const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
+    const project = await storage.projects.create(answers);
+    assert.ok(check(world, world.project(project.id), `a copy of ${one.name}`).has(editorNamed('area')));
+  }
 });
 
 test('a file that is not what its editor allows is refused, by its own schema and by the file with all schemas', () => {

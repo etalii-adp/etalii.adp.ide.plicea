@@ -612,7 +612,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   assert((await stepAt(page)) === 'Technology', 'Enter does not go on');
   assert(
     (await page.locator('.wz-q legend b').allInnerTexts()).join() ===
-      'Languages and runtimes,Web front end,Data,Hosting,AI',
+      'Languages and runtimes,Web front end,Data,Hosting,AI,Knowledge management',
     'a web application is asked other questions than its own',
   );
   assert(
@@ -807,7 +807,8 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.locator('[data-size="console"]').dblclick();
   assert(
     (await stepAt(page)) === 'Technology' &&
-      (await page.locator('.wz-q legend b').allInnerTexts()).join() === 'Languages and runtimes,AI',
+      (await page.locator('.wz-q legend b').allInnerTexts()).join() ===
+        'Languages and runtimes,AI,Knowledge management',
     'a second click on a kind does not go on with it',
   );
   await page
@@ -2500,6 +2501,221 @@ await test('typing: the next question stays in its field while the agent answers
     (await page.locator('.ag-msg.mine').count()) === 2 && (await page.locator('.ag-ask textarea').inputValue()) === '',
     'the second question shows twice, or is still in its field',
   );
+});
+
+/* the tools of knowledge management: what each is called over its document, and how many elements it starts with */
+const KNOWLEDGE = [
+  ['mindmap', 'Mind map', 'Diagram · Mind map', 8],
+  ['timeline', 'Timeline', 'Diagram · Timeline', 6],
+  ['dependencies', 'Dependency graph', 'Diagram · Dependency graph', 6],
+  ['knowledge', 'Knowledge base', 'Designer · Knowledge base', 3],
+  ['hypecycle', 'Hype cycle', 'Diagram · Gartner hype cycle', 5],
+  ['wardley', 'Wardley map', 'Diagram · Wardley map', 5],
+  ['causalloop', 'Causal loops', 'Diagram · Causal loop diagram', 6],
+  ['requirements', 'Requirements', 'Designer · Hierarchical requirements', 4],
+];
+/* opens an item of the Explorer and waits for its tool */
+const openTool = async (page, name) => {
+  await row(page, name).dblclick();
+  await page.locator('#tabs .on', { hasText: name }).waitFor();
+  await page.locator('#doc .tool').waitFor();
+};
+/* how many names a diagram draws to the left of where its surface starts, where no scrolling shows them */
+const cutOff = page =>
+  page.locator('#doc').evaluate(doc => {
+    const surface = doc.querySelector('.surf');
+    if (!surface) return 0;
+    const start = surface.getBoundingClientRect().left - surface.scrollLeft;
+    return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
+  });
+
+await test('knowledge management: the wizard brings its eight tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  await wizard(page);
+  await page.locator('[data-size="console"]').click();
+  await next(page);
+  const question = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
+  assert(
+    (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
+      KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
+    'knowledge management does not offer its eight tools',
+  );
+  assert(
+    (await question.locator('.wz-opt.on').count()) === 0,
+    'a tool of knowledge management is chosen before it is asked for',
+  );
+  for (const [option] of KNOWLEDGE) await page.locator(`[data-opt="km-${option}"]`).click();
+  await next(page);
+  await next(page);
+  assert((await stepAt(page)) === 'Recipes', 'the wizard is not at its recipes');
+  const shown = await lines(page, '.wz-tree .wz-row');
+  for (const [, name] of KNOWLEDGE)
+    assert(shown.includes(`2 ${name}`), `the hierarchy the wizard shows has no ${name}`);
+  await next(page);
+  await page.locator('#wz-name').fill('Thinking');
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await expand(page, 'Knowledge management');
+  for (const [, name, called, elements] of KNOWLEDGE) {
+    await openTool(page, name);
+    assert(
+      (await page.locator('#doc .tb .tk').innerText()) === called,
+      `${name} is not called ${called} over its document`,
+    );
+    const count = await page.locator('#doc [data-el]').count();
+    assert(count >= elements, `${name} starts with ${count} elements, not ${elements} or more`);
+    assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
+    /* an element that is clicked is marked, and the Properties are about it */
+    const element = page.locator('#doc [data-el]').nth(1);
+    await element.click();
+    const title = await page.locator('.pg-head b').innerText();
+    assert(
+      (await page.locator('#doc [data-el].on').count()) === 1 &&
+        title !== name &&
+        (await element.innerText()).includes(title),
+      `the Properties do not show the element of ${name} that was clicked, but ${title}`,
+    );
+  }
+  /* the canvas of the area shows a card for each, with a picture of its tool */
+  await row(page, 'Knowledge management').dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert((await page.locator('#doc .card').count()) === 8, 'the canvas of the area does not show its eight cards');
+  const pictures = await page.locator('#doc .card .th svg').evaluateAll(list => list.map(svg => svg.innerHTML));
+  assert(
+    new Set(pictures).size === 8 && pictures.every(Boolean),
+    'the cards do not each have a picture of their own tool',
+  );
+});
+
+await test('examples: the wizard makes a project as a copy of an example, without the steps between, and the tools of the copy lead to each other', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  const opens = await page.locator('.pj-row .pj-t b').first().innerText();
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-ex b').allInnerTexts()).join() === `${opens},Smart Charging Strategy`,
+    'the wizard does not offer its two examples',
+  );
+  /* both fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  assert(
+    await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
+    'the first step of the wizard has to be scrolled',
+  );
+  /* an example is chosen in place of a kind of solution, and goes on to the last step */
+  await page.locator('[data-size="web"]').click();
+  await page.locator('[data-example="knowledge"]').click();
+  assert(
+    (await page.locator('.wz-size.on').count()) === 0 && (await page.locator('.wz-ex.on').count()) === 1,
+    'an example and a kind of solution are chosen together',
+  );
+  await next(page);
+  assert((await stepAt(page)) === 'Name and location', 'an example does not go on to the name');
+  assert(
+    (await page.locator('.wz-step:disabled').count()) === 3 && (await page.locator('.wz-step.done').count()) === 1,
+    'the steps an example is not asked can be gone to, or count as done',
+  );
+  assert(
+    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy' &&
+      (await page.locator('#wz-branch').isDisabled()) &&
+      (await page.locator('#wz-branch').inputValue()) === 'main',
+    'the copy is not named after its example, or its branch can be chosen',
+  );
+  /* back is the first step again, with the example still chosen; a kind of solution takes its place */
+  await page.locator('.wz [data-back]').click();
+  assert(
+    (await stepAt(page)) === 'Solution' && (await page.locator('.wz-ex.on').count()) === 1,
+    'Back does not lead to the first step with the example chosen',
+  );
+  await page.locator('[data-size="console"]').click();
+  assert((await page.locator('.wz-ex.on').count()) === 0, 'the example stays chosen beside a kind of solution');
+  await next(page);
+  assert(
+    (await stepAt(page)) === 'Technology',
+    'a kind of solution is not asked what it is built with after an example',
+  );
+  await page.locator('.wz-step').first().click();
+  /* Enter on an example goes on with it */
+  await page.locator('[data-example="knowledge"]').focus();
+  await page.keyboard.press('Enter');
+  assert((await stepAt(page)) === 'Name and location', 'Enter on an example does not go on with it');
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+    'the copy does not open',
+  );
+  for (const area of ['Explore', 'Decide', 'Plan']) await expand(page, area);
+  const tools = [
+    'Congestion dynamics',
+    'Technology radar',
+    'Charging options',
+    'Charging value chain',
+    'Decision log',
+    'Smart charging requirements',
+    'Rollout dependencies',
+    'Rollout roadmap',
+  ];
+  const ledTo = new Set();
+  for (const name of tools) {
+    await openTool(page, name);
+    assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
+    assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
+    const links = page.locator('#doc .kl');
+    assert((await links.count()) >= 1, `${name} leads to no other item`);
+    for (const title of await links.evaluateAll(list => list.map(link => link.title)))
+      ledTo.add(title.replace(/^Open /, ''));
+  }
+  for (const name of tools) assert(ledTo.has(name), `no tool leads to ${name}`);
+  /* a link opens the item it names, in a tab of its own, and the way back is the tab it was clicked in */
+  await openTool(page, 'Charging options');
+  const link = page.locator('#doc .kl').first();
+  const to = (await link.getAttribute('title')).replace(/^Open /, '');
+  await link.click();
+  await page.locator('#tabs .on', { hasText: to }).waitFor();
+  await page.locator('#doc .tool').waitFor();
+  assert((await selectedRow(page)) === to, 'the Explorer does not show the item a link led to');
+  /* a mind map that is wider than its room opens with its central topic in the middle */
+  await openTool(page, 'Charging options');
+  assert(
+    await page.locator('#doc .km-mind [data-el="r"]').evaluate(topic => {
+      const surface = topic.closest('.surf');
+      const [area, box] = [surface.getBoundingClientRect(), topic.getBoundingClientRect()];
+      return (
+        surface.scrollWidth > surface.clientWidth &&
+        Math.abs((box.left + box.right) / 2 - (area.left + area.right) / 2) < 20
+      );
+    }),
+    'the mind map is not wider than its room, or its central topic is not in the middle of it',
+  );
+
+  /* a copy of the project that opens gets a name of its own, and opens as that project does */
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  assert(
+    (await page.locator('.pj-row .pj-t b').first().innerText()) === 'Smart Charging Strategy',
+    'the copy is not listed first',
+  );
+  await wizard(page);
+  await page.locator('[data-example="atlas"]').dblclick();
+  assert((await stepAt(page)) === 'Name and location', 'a second click on an example does not go on with it');
+  assert(
+    (await page.locator('#wz-name').inputValue()) === `${opens} 2`,
+    'a copy of a project that is there gets no name of its own',
+  );
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await row(page, 'Ingestion').waitFor();
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === `${opens} 2`,
+    'the copy of the project that opens does not open',
+  );
+  assert((await page.locator('#tabs .tab').count()) >= 3, 'the copy does not open with the tabs of its example');
 });
 
 await browser.close();
