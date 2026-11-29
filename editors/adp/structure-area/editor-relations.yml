@@ -33,7 +33,9 @@ children:
     - adp/knowledge-timeline
     - adp/knowledge-dependency-graph
     - adp/knowledge-base
-    - adp/knowledge-hype-cycle
+    - adp/knowledge-designer
+    - adp/knowledge-technology-radar
+    - adp/knowledge-hype-cycle-graph
     - adp/knowledge-wardley-map
     - adp/knowledge-causal-loop
     - adp/knowledge-requirements

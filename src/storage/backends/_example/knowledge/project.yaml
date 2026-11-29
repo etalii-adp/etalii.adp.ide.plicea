@@ -3,9 +3,9 @@
 
 id: knowledge
 name: Smart Charging Strategy
-about: A grid operator thinks through smart charging, in eight linked tools.
+about: A grid operator thinks through smart charging, in ten linked tools.
 icon: bulb
-parts: [ Mind map, Hype cycle, Causal loops, Wardley map, Knowledge base, Requirements, Timeline, Dependency graph ]
+parts: [ Knowledge tables, Mind map, Hype cycle graph, Global technology radar, Causal loops, Wardley map, Knowledge base, Requirements, Timeline, Dependency graph ]
 summary: Knowledge management · {{items}} items in {{areas}} areas
 git:
   branch: main
@@ -17,11 +17,11 @@ git:
   people: [ Sam Rivera, Priya Nair, Jonas Weber ]
   refs:
     - { name: main, kind: local, at: 4c1e9b7 }
-    - { name: origin/main, kind: remote, at: b82d0f3 }
+    - { name: origin/main, kind: remote, at: 2f7a1d4 }
   commits:
     - hash: 4c1e9b7
       lane: 0
-      parents: [ b82d0f3 ]
+      parents: [ 2f7a1d4 ]
       message: Plan the rollout, with what it depends on
       author: Sam Rivera
       when: Today 09:15
@@ -29,6 +29,19 @@ git:
       touched:
         - { item: Rollout roadmap, state: modified }
         - { item: Rollout dependencies, state: added }
+    - hash: 2f7a1d4
+      lane: 0
+      parents: [ b82d0f3 ]
+      message: Keep what we know in tables, and show the technologies over time
+      author: Jonas Weber
+      when: Yesterday 17:05
+      days: 1
+      touched:
+        - { item: Technologies, state: added }
+        - { item: Stakeholders, state: added }
+        - { item: Milestones, state: added }
+        - { item: Risks, state: added }
+        - { item: Technology hype cycle, state: added }
     - hash: b82d0f3
       lane: 0
       parents: [ 6a40c58 ]
@@ -56,7 +69,7 @@ git:
       days: 6
       touched:
         - { item: Charging options, state: added }
-        - { item: Technology radar, state: added }
+        - { item: Global technology radar, state: added }
         - { item: Congestion dynamics, state: added }
     - hash: 15f2c06
       lane: 0
@@ -67,11 +80,11 @@ git:
       days: 8
       touched: [ { item: Read me first, state: added } ]
   changes:
-    - { item: Decision log, files: [ { path: decision-log.knowledge.yaml, state: modified } ] }
+    - { item: Decision log, files: [ { path: decision-log.kb.yaml, state: modified } ] }
   items:
     - { item: Decision log, state: modified, lastAuthor: Jonas Weber, lastDays: 3 }
 workbench:
   selected: Smart Charging Strategy
   document: Smart Charging Strategy
   tabs: [ Smart Charging Strategy, Read me first, Charging options ]
-  expanded: [ Smart Charging Strategy, Explore, Decide, Plan ]
+  expanded: [ Smart Charging Strategy, Knowledge, Explore, Decide, Plan ]

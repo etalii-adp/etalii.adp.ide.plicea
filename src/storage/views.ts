@@ -20,6 +20,8 @@ export type ToolName =
   | 'deps'
   | 'knowledge'
   | 'hype'
+  | 'hypegraph'
+  | 'table'
   | 'wardley'
   | 'loops'
   | 'reqs';

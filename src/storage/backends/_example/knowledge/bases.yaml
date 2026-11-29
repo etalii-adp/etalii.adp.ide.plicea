@@ -12,7 +12,7 @@ items:
       - cells: [ Smart charging is the default for every new charge point, Decision, Accepted, Priya Nair, "2026-11-12" ]
         link: Smart charging requirements
       - cells: [ Vehicle-to-grid stays a pilot until it is past the peak of the hype, Decision, Accepted, Jonas Weber, "2026-11-12" ]
-        link: Technology radar
+        link: Global technology radar
       - cells: [ "Congestion comes from the evening peak, not from the number of cars", Insight, Accepted, Priya Nair, "2026-11-05" ]
         link: Congestion dynamics
       - cells: [ "We build the app ourselves, and buy the flexibility platform", Decision, Proposed, Sam Rivera, "2026-11-26" ]

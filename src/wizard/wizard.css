@@ -1,13 +1,10 @@
-/* The New Project wizard: its steps on the left, the step that is open on the right. */
+/* The New Project wizard, a page of its own: its steps on the left, the step that is open on the right, in a panel as
+   large as that of the projects it came from. */
 
 .wz {
-  width: min(940px, 100%);
-  height: min(640px, calc(100dvh - 32px));
+  width: min(960px, 100%);
+  height: min(640px, calc(100dvh - 48px));
   display: flex;
-  background: var(--bg);
-  border: 1px solid var(--popb);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
   overflow: hidden;
 }
 .wz-steps {
@@ -73,10 +70,23 @@
   color: var(--green);
 }
 .wz-main {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+.wz-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* the step that was left, as a picture that goes while the next one comes */
+.wz-page.was {
+  position: absolute;
+  pointer-events: none;
 }
 .wz-main header {
   padding: 18px 22px 12px;

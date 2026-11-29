@@ -108,6 +108,9 @@ export const libraryIcons: Record<string, string> = {
   depgraph:
     '<path d="M1.500 2.500h4v3h-4zM1.500 10.500h4v3h-4zM10.500 6.500h4v3h-4zM5.500 4h2.500v8H5.500M8 8h2.500M9 6.500L10.500 8 9 9.500"/>',
   hypecycle: '<path d="M1.500 13.500c2 0 2.500-11 4-11s1.500 8.500 3.500 8.500 2.500-3 5.500-3.500M1.500 14.500h13"/>',
+  hypegraph:
+    '<path d="M1.500 2.500h6l1.500 1.500-1.500 1.500h-6zM5 7h7.500L14 8.500 12.500 10H5zM2.500 11.500h5L9 13l-1.500 1.500h-5zM4.500 2.500v3M9 7v3"/>',
+  sheet: '<path d="M2 2.500h12v11H2zM2 5.500h12M6.500 5.500v8M2 8.200h12M2 10.900h12"/>',
   wardley:
     '<path d="M2 1.500v12.500h12.500M4.500 4l4 3.500 4 4M8.500 7.500l3.500-2"/>' +
     circle(4.5, 4, 1.2) +
@@ -211,7 +214,7 @@ const portfolio: [category: string, icons: string][] = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|hypecycle:Hype cycle;expectations maturity trends|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',

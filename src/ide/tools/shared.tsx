@@ -129,3 +129,37 @@ export const Waiting = ({ item }: { item: Item }): VNode => (
     <ToolBar item={item} />
   </div>
 );
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* The ruler of time under a diagram, which stays at the bottom of its room: the months from first on, each so wide,
+   where at says how far across a month is. A January says its year; the other months say their name when months
+   asks for that. */
+export const Ruler = ({
+  first,
+  count,
+  months,
+  at,
+  width,
+}: {
+  first: number;
+  count: number;
+  months?: boolean;
+  at: (month: number) => number;
+  width: number;
+}): VNode => (
+  <div class="km-ruler" style={`width:${width}px`}>
+    {Array.from({ length: count }, (_, i) => first + i).map(month =>
+      month % 12 === 0 ? (
+        <span key={month} class="y" style={`left:${at(month)}px`}>
+          <b>{Math.floor(month / 12)}</b>
+        </span>
+      ) : months ? (
+        <span key={month} style={`left:${at(month)}px`}>
+          {MONTHS[((month % 12) + 12) % 12]}
+        </span>
+      ) : (
+        ''
+      ),
+    )}
+  </div>
+);

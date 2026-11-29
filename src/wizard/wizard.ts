@@ -2,13 +2,16 @@
    service, what it is built with, and what it needs beside its code. The answers bring recipes: sets of elements that
    belong together. The recipes a person keeps become the hierarchy of the new project, which is composed further in the
    IDE. In place of all that a project can be made as a copy of an example: then the wizard goes from its first step to
-   its last. */
+   its last. The wizard is a page of its own, between the projects and the IDE: Cancel and Escape go back to the
+   projects, and a project that is made opens in the IDE. */
 import { Fragment, h, type ComponentChild } from 'preact';
-import { $, $maybe, drop, raise, redraw } from '../common/dom';
+import { startStored } from '../common/away';
+import { $, $$, $maybe, draw } from '../common/dom';
 import { addIcons } from '../common/icons';
-import { go } from '../common/nav';
+import { go, pageReady } from '../common/nav';
+import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { visit, type RecipeElementInfo, type RecipeInfo, type Storage } from '../storage';
+import { connect, visit, type RecipeElementInfo, type RecipeInfo } from '../storage';
 import { answersOf } from '../storage/rules';
 import { plural } from '../storage/text';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
@@ -51,11 +54,18 @@ const folderOf = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'project');
 
-/* Opens the wizard. What it asks is read from the storage when it opens for the first time. */
-export async function openWizard(storage: Storage): Promise<void> {
+/* how long one step takes to turn into another, and at what pace; nothing turns for who asked for less motion */
+const TURN: KeyframeAnimationOptions = { duration: 260, easing: 'cubic-bezier(.3,0,.2,1)' };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Starts the wizard. What it asks is read from the storage. */
+async function start(): Promise<void> {
+  startPage();
+  const storage = await connect();
   const { catalogue, projects } = storage;
-  await Promise.all([catalogue.loadWizard(), catalogue.icons.count ? undefined : catalogue.loadIcons()]);
+  await Promise.all([catalogue.load(), projects.load(), catalogue.loadWizard(), catalogue.loadIcons()]);
   addIcons(catalogue.icons.drawings);
+  const stage = $('#wz-stage');
 
   let step = 0;
   let reached = 0;
@@ -213,30 +223,76 @@ export async function openWizard(storage: Storage): Promise<void> {
     });
   }
 
+  /* the step that shows, to tell when another one does */
+  let shows = 0;
+  /* One step turns into another: what the step that is left asked stays as a picture that goes to the side it came
+     from, while what the next one asks comes in from the other side, both fading all the way, in the same time and at
+     the same pace. Going back turns the other way. */
+  function turn(was: HTMLElement | null, by: number): void {
+    const now = $maybe('.wz-page', stage);
+    if (!was || !now) return;
+    const far = by * 36;
+    const rect = now.getBoundingClientRect();
+    const within = now.parentElement!.getBoundingClientRect();
+    was.classList.add('was');
+    was.setAttribute('aria-hidden', 'true');
+    for (const element of [was, ...$$('[id]', was)]) element.removeAttribute('id');
+    Object.assign(was.style, {
+      left: `${rect.left - within.left}px`,
+      top: `${rect.top - within.top}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`,
+    });
+    now.parentElement!.append(was);
+    const over = (): void => {
+      was.parentNode?.removeChild(was);
+    };
+    was
+      .animate(
+        [
+          { opacity: 1, transform: 'translateX(0px)' },
+          { opacity: 0, transform: `translateX(${-far}px)` },
+        ],
+        TURN,
+      )
+      .finished.then(over, over);
+    now.animate(
+      [
+        { opacity: 0, transform: `translateX(${far}px)` },
+        { opacity: 1, transform: 'translateX(0px)' },
+      ],
+      TURN,
+    );
+  }
   function render(focus = true): void {
     const at = STEPS[step];
     reached = Math.max(reached, step);
-    const scroll = $maybe('.wz-recs', popup)?.scrollTop ?? 0;
-    redraw(popup, view());
-    const list = $maybe('.wz-recs', popup);
+    const scroll = $maybe('.wz-recs', stage)?.scrollTop ?? 0;
+    /* a picture of the step that is left, taken while it still shows */
+    const left = step === shows || still ? null : $maybe('.wz-page:not(.was)', stage);
+    const was = left ? (left.cloneNode(true) as HTMLElement) : null;
+    draw(stage, view());
+    turn(was, step > shows ? 1 : -1);
+    shows = step;
+    const list = $maybe('.wz-recs', stage);
     if (list) list.scrollTop = scroll;
     if (!focus) return;
     if (at.id === 'name') {
-      const field = $<HTMLInputElement>('#wz-name', popup);
+      const field = $<HTMLInputElement>('#wz-name', stage);
       field.focus();
       field.select();
     } else
       (
-        $maybe('.wz-size.on', popup) ??
-        $maybe('.wz-ex.on', popup) ??
-        $maybe('.wz-body button', popup) ??
-        $('[data-next]', popup)
+        $maybe('.wz-size.on', stage) ??
+        $maybe('.wz-ex.on', stage) ??
+        $maybe('.wz-body button', stage) ??
+        $('[data-next]', stage)
       ).focus();
   }
   /* draws the step again and leaves the focus on what was clicked */
   function show(selector: string): void {
     render(false);
-    $maybe(selector, popup)?.focus();
+    $maybe(selector, stage)?.focus();
   }
 
   function choose(id: string): void {
@@ -299,7 +355,7 @@ export async function openWizard(storage: Storage): Promise<void> {
     (...args: A): void => {
       if (!busy) does(...args);
     };
-  const close = idle(() => drop(popup));
+  const close = idle(() => go('projects'));
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
     step = exampleId ? 0 : Math.max(0, step - 1);
@@ -375,7 +431,7 @@ export async function openWizard(storage: Storage): Promise<void> {
       name = value;
       suggested = '';
       refused = '';
-      redraw(popup, view());
+      draw(stage, view());
     }
   }
   function next(): void {
@@ -393,6 +449,12 @@ export async function openWizard(storage: Storage): Promise<void> {
     void createProject();
   }
 
-  const popup: HTMLElement = raise(view());
+  /* Escape leaves the wizard as Cancel does */
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) close();
+  });
   render();
+  pageReady();
 }
+
+startStored(start);

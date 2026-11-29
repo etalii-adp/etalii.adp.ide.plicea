@@ -19,12 +19,14 @@ import { entityTool } from './tools/entity';
 import { flowTool } from './tools/flow';
 import { formTool } from './tools/form';
 import { hypeCycleTool } from './tools/hype-cycle';
+import { hypeGraphTool } from './tools/hype-graph';
 import { knowledgeTool } from './tools/knowledge';
 import { mindMapTool } from './tools/mind-map';
 import { ontologyTool } from './tools/ontology';
 import { pageTool } from './tools/page';
 import { requirementsTool } from './tools/requirements';
 import { schemaTool } from './tools/schema';
+import { tableTool } from './tools/table';
 import { timelineTool } from './tools/timeline';
 import { wardleyTool } from './tools/wardley';
 import { offerFor, offers, renderToolbox } from './toolbox';
@@ -48,6 +50,8 @@ const tools: Record<ToolName, Tool> = {
   deps: dependenciesTool,
   knowledge: knowledgeTool,
   hype: hypeCycleTool,
+  hypegraph: hypeGraphTool,
+  table: tableTool,
   wardley: wardleyTool,
   loops: causalLoopsTool,
   reqs: requirementsTool,
@@ -110,14 +114,15 @@ export function renderEditor(): void {
   const crumbs = crumbsOf(mode === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   /* a model with child items shows that level in its own diagram, so it takes part in the level tweens just as a canvas
-     does; an item that shows in its tool is zoomed into from the level it is in, and out of to a level above it */
+     does; an item that shows in its tool is zoomed into from the level it is in, out of to a level above it, and
+     panned to from what is beside it */
   const area = $('#doc');
   const level = mode === 'canvas' ? levelOf(item) : null;
   const shownLevel = level || (item.children && !item.pseudo && !isBox(item) ? item : null);
   const from = state.canvasLevel ?? inTool;
   const motion =
     from && from !== (shownLevel ?? item) && state.animated
-      ? tween(from, shownLevel ?? item, area, !!shownLevel, !!state.canvasLevel)
+      ? tween(from, shownLevel ?? item, area, !!shownLevel)
       : null;
   state.fitCanvas = null;
   state.canvasLevel = shownLevel;

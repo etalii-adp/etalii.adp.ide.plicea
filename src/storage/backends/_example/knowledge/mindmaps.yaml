@@ -9,22 +9,23 @@ items:
         - text: Shift the load
           children:
             - { text: Charge after midnight by default, link: Smart charging requirements }
-            - { text: Dynamic tariffs, link: Technology radar }
+            - { text: Dynamic tariffs, link: Global technology radar }
             - { text: Let the driver set a deadline }
         - text: Use the cars
           children:
-            - { text: Vehicle-to-grid, link: Technology radar, note: The car gives power back at the peak. }
+            - { text: Vehicle-to-grid, link: Global technology radar, note: The car gives power back at the peak. }
             - { text: Cars as a buffer for solar }
         - text: Add capacity
           children:
             - { text: Reinforce the weakest streets, link: Rollout roadmap }
-            - { text: Neighbourhood batteries }
+            - { text: Neighbourhood batteries, link: Technologies }
         - text: Understand the problem
           link: Congestion dynamics
           children:
             - { text: The evening peak }
             - { text: Where it hurts first }
         - text: Who has to agree
+          link: Stakeholders
           children:
             - { text: The regulator, link: Rollout dependencies }
             - { text: Charge point operators }

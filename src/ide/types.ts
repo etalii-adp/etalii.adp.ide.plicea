@@ -15,10 +15,12 @@ export type {
   FormDocument,
   FormField,
   HypeCycleDocument,
+  HypeGraphDocument,
   Item,
   KindInfo,
   KindName,
   KnowledgeDocument,
+  KnowledgeTableDocument,
   MindMapDocument,
   MindNode,
   Note,
@@ -37,19 +39,58 @@ export type {
   SchemaField,
   SchemaSettings,
   SectionType,
+  TableProperty,
+  TablePropertyType,
+  TableRow,
+  TableValue,
+  TableView,
   Severity,
   StepType,
   TextDocument,
   TimelineDocument,
+  TimelineElement,
   ToolName,
   ViewMode,
   Vcs,
   WardleyDocument,
 } from '../storage';
 
+/* something to choose: what is kept, and what it is called */
+export type Choice = readonly [value: string, label: string];
+/* A field of a part of a tool that can be changed: a text, a longer one (long), a tick (tick, where a text that is
+   not empty is a tick), or one of a list (options). set is told what it holds once it was changed. */
+export interface PropField {
+  field: string;
+  set: (value: string) => void;
+  options?: readonly Choice[];
+  long?: boolean;
+  tick?: boolean;
+  lock?: boolean;
+}
+/* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
+export interface PropMany {
+  many: readonly Choice[];
+  options: readonly Choice[];
+  add: (value: string) => void;
+  remove: (value: string) => void;
+  lock?: boolean;
+}
+/* something that is done to a part of a tool, as taking it away */
+export interface PropAction {
+  action: string;
+  icon: string;
+  run: () => void;
+}
 /* The Properties tool window shows a sheet: groups of rows, and a row is a label with a text or a control. */
 export type PropControl =
-  { name: 1; lock: boolean } | { icon: 1; lock: boolean } | { mode: 1 } | { all: 1 } | { ref: 1 };
+  | { name: 1; lock: boolean }
+  | { icon: 1; lock: boolean }
+  | { mode: 1 }
+  | { all: 1 }
+  | { ref: 1 }
+  | PropField
+  | PropMany
+  | PropAction;
 export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
 export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;

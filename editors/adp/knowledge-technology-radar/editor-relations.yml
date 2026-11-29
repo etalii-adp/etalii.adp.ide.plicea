@@ -1,6 +1,6 @@
-# What a Gartner hype cycle can be placed in, and what can be placed in it.
+# What a technology radar can be placed in, and what can be placed in it.
 # A side names the only editors that are allowed, or the ones that are not; an empty list of allowed means none.
-editor: adp/knowledge-hype-cycle
+editor: adp/knowledge-technology-radar
 parents:
   allowed:
     - adp/structure-area

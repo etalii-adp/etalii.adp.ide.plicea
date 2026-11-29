@@ -1,4 +1,4 @@
-/* Knowledge management in the New Project wizard, and its examples: the option that brings the eight tools of knowledge
+/* Knowledge management in the New Project wizard, and its examples: the option that brings the ten tools of knowledge
    management with a document each, and the projects that are made as a copy of an example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -61,25 +61,39 @@ const links = (doc: unknown): string[] =>
   Array.isArray(doc)
     ? doc.flatMap(links)
     : doc && typeof doc === 'object'
-      ? Object.entries(doc).flatMap(([key, value]) =>
-          key === 'link' && typeof value === 'string' ? [value] : links(value),
-        )
+      ? 'views' in doc
+        ? tableLinks(doc as Json)
+        : Object.entries(doc).flatMap(([key, value]) =>
+            key === 'link' && typeof value === 'string' ? [value] : links(value),
+          )
       : [];
+/* the items a knowledge table names: the tables its relations name rows of, and what the links of its rows lead to */
+const tableLinks = (doc: Json): string[] => {
+  const linking: string[] = doc.properties.filter((property: Json) => property.type === 'link').map((p: Json) => p.id);
+  return [
+    ...doc.properties.flatMap((property: Json) => (property.target ? [property.target as string] : [])),
+    ...doc.rows.flatMap((row: Json) =>
+      linking.flatMap(id => (typeof row.values[id] === 'string' ? [row.values[id] as string] : [])),
+    ),
+  ];
+};
 
 /* the options of knowledge management, each with the kind of the item it brings and what its document holds */
 const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-mindmap', 'Mind map', 'mindmap', 'root'],
-  ['km-timeline', 'Timeline', 'timeline', 'lanes'],
+  ['km-timeline', 'Timeline', 'timeline', 'elements'],
   ['km-dependencies', 'Dependency graph', 'depgraph', 'nodes'],
+  ['km-designer', 'Knowledge', 'knowledgetable', 'rows'],
   ['km-knowledge', 'Knowledge base', 'knowledgebase', 'properties'],
-  ['km-hypecycle', 'Hype cycle', 'hypecycle', 'trends'],
+  ['km-hypegraph', 'Hype cycle graph', 'hypegraph', 'trends'],
+  ['km-hypecycle', 'Technology radar', 'hypecycle', 'trends'],
   ['km-wardley', 'Wardley map', 'wardley', 'components'],
   ['km-causalloop', 'Causal loops', 'causalloop', 'variables'],
   ['km-requirements', 'Requirements', 'requirements', 'requirements'],
 ];
 const copy = (name: string, exampleId: string) => ({ name, sizeId: '', optionIds: [], recipeIds: [], exampleId });
 
-test('the wizard asks about knowledge management for every kind of solution, and each of its eight options brings one tool with a document to start from', async () => {
+test('the wizard asks about knowledge management for every kind of solution, and each of its ten options brings one tool with a document to start from', async () => {
   const storage = await page();
   for (const size of storage.catalogue.sizes) {
     const question = storage.catalogue.questionsFor(size.id).find(asked => asked.title === 'Knowledge management');
@@ -113,12 +127,36 @@ test('the wizard asks about knowledge management for every kind of solution, and
   assert.equal(mind!.root.text, 'Mind map');
   assert.ok(mind!.root.children.length >= 3);
   /* the arrows and the edges of a starter are between elements that are there */
-  const loops = await read(project, area.children![6]);
+  const started = (kind: string): Promise<Json | null> =>
+    read(
+      project,
+      area.children!.find(child => child.kind === kind)!,
+    );
+  const loops = await started('causalloop');
   for (const link of loops!.links) assert.ok(loops!.variables[link.from] && loops!.variables[link.to]);
-  const graph = await read(project, area.children![2]);
+  const graph = await started('depgraph');
   for (const [node, needs] of graph!.edges) assert.ok(graph!.nodes[node] && graph!.nodes[needs]);
-  const map = await read(project, area.children![5]);
+  const map = await started('wardley');
   for (const [component, needs] of map!.needs) assert.ok(map!.components[component] && map!.components[needs]);
+  const timeline = await started('timeline');
+  assert.ok(
+    timeline!.elements.some((element: Json) => !element.end),
+    'the timeline starts without a moment',
+  );
+  for (const relation of timeline!.relations)
+    assert.ok(timeline!.elements[relation.from] && timeline!.elements[relation.to]);
+  const hype = await started('hypegraph');
+  for (const influence of hype!.influences)
+    assert.ok(hype!.trends[influence.to] && (hype!.trends[influence.trend] || hype!.triggers[influence.trigger]));
+  /* a table starts with a title, a row for each id, views, and relations to rows that are there */
+  const table = await started('knowledgetable');
+  assert.equal(table!.properties[0].type, 'title');
+  assert.ok(table!.views.length >= 2);
+  const rows = new Set(table!.rows.map((row: Json) => row.id));
+  assert.equal(rows.size, table!.rows.length);
+  const relation = table!.properties.find((property: Json) => property.type === 'relation');
+  assert.ok(table!.rows.some((row: Json) => row.values[relation.id]?.length));
+  for (const row of table!.rows) for (const id of row.values[relation.id] ?? []) assert.ok(rows.has(id));
 });
 
 test('the wizard offers the project that opens and the knowledge management example to make a copy of, and an empty storage offers none', async () => {
@@ -199,18 +237,19 @@ test('a copy of the project that opens is that project under a name of its own: 
   assert.deepEqual(await read(untouched, items(untouched)[model]), before);
 });
 
-test('a copy of the knowledge management example has its eight tools in three areas, each with a document, and their links tie them all together', async () => {
+test('a copy of the knowledge management example has its ten tools in four areas, each with a document, and their links tie them all together', async () => {
   const storage = await page();
   const made = await storage.projects.create(copy('Smart Charging Strategy', 'knowledge'));
   assert.equal(made.branch, 'main');
   assert.equal(made.about, storage.catalogue.examples[1].summary);
-  assert.match(made.about, /^Knowledge management · 9 items in 3 areas$/);
+  assert.match(made.about, /^Knowledge management · 14 items in 4 areas$/);
   const project = await storage.open(made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Smart Charging Strategy');
   assert.deepEqual(
     root.children!.map(child => [child.name, child.kind]),
     [
+      ['Knowledge', 'area'],
       ['Explore', 'area'],
       ['Decide', 'area'],
       ['Plan', 'area'],
@@ -218,10 +257,16 @@ test('a copy of the knowledge management example has its eight tools in three ar
     ],
   );
   const tools = root.children!.flatMap(area => area.children ?? []);
-  assert.deepEqual(tools.map(tool => tool.kind).sort(), TOOLS.map(tool => tool[2]).sort());
+  assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), TOOLS.map(tool => tool[2]).sort());
+  /* what is known is in the tables of the first area, and every other tool is there once */
+  assert.deepEqual(
+    root.children![0].children!.map(table => [table.name, table.kind]),
+    ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledgetable']),
+  );
+  assert.equal(tools.length, TOOLS.length + 3);
   /* the areas show their items along the arrows between them */
-  for (const area of root.children!.slice(0, 3)) assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
-  assert.equal(root.flows!.length, 2);
+  for (const area of root.children!.slice(0, 4)) assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
+  assert.equal(root.flows!.length, 3);
   assert.equal(root.notes!.length, 1);
 
   const ids = new Map(items(project).map(item => [item.id, item]));
@@ -255,10 +300,27 @@ test('a copy of the knowledge management example has its eight tools in three ar
         }
   }
   assert.equal(reached.size, tools.length);
+  /* a relation of a table names rows that are there, of the table it says: its own, or that of another item */
+  let related = 0;
+  for (const tool of root.children![0].children!) {
+    const table = (await read(project, tool))!;
+    assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
+    for (const property of table.properties.filter((one: Json) => one.type === 'relation')) {
+      const target = property.target ? ids.get(property.target as string) : tool;
+      assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
+      const there = new Set((await read(project, target!))!.rows.map((row: Json) => row.id));
+      for (const row of table.rows)
+        for (const id of row.values[property.id] ?? []) {
+          assert.ok(there.has(id), `${tool.name} relates to ${id}, which is no row of ${target!.name}`);
+          related++;
+        }
+    }
+  }
+  assert.ok(related >= 20, `the tables relate to ${related} rows only`);
   /* the document that says how to read the project, and what git knows of it */
-  const text = await read(project, root.children![3]);
+  const text = await read(project, root.children![4]);
   assert.match(text!.html, /Smart charging/i);
-  assert.equal(project.git.commits.length, 5);
+  assert.equal(project.git.commits.length, 6);
   assert.deepEqual(
     project.git.changes.map(change => change.item.name),
     ['Decision log'],
@@ -307,7 +369,7 @@ test('what is kept of a copy brings it back in a world that starts again, with i
   );
   const mind = items(again).find(item => item.kind === 'mindmap')!;
   assert.equal((await read(again, mind))!.root.text, 'Smart charging');
-  assert.equal(again.git.commits.length, 5);
+  assert.equal(again.git.commits.length, 6);
   /* what was kept for another seed is left alone */
   const elsewhere = await page(makeWorld({ ...example, version: example.version + '-next' }, carried));
   assert.equal(elsewhere.projects.list.length, count);

@@ -121,59 +121,360 @@
   box-shadow: 0 0 0 2px var(--sel);
 }
 
-/* timeline */
-.km-time line.m {
+/* a diagram over time: its plane takes the room there is, and its ruler stays at the bottom of that room */
+.surf.km-ruled {
+  display: flex;
+  flex-direction: column;
+}
+.km-ruled .dg {
+  flex: 1 0 auto;
+  margin: 0;
+}
+.km-ruled line.y {
   stroke: var(--line);
 }
-.km-time line.y {
-  stroke: var(--ctl);
+.km-ruler {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  height: 28px;
+  background: var(--editor);
+  border-top: 1px solid var(--ctl);
 }
-.km-time line.l {
-  stroke: var(--line);
-}
-.km-time line.at {
-  stroke: var(--orange);
-  stroke-dasharray: 3 3;
-}
-.km-month {
+.km-ruler span {
   position: absolute;
   top: 0;
-  height: 26px;
-  padding-left: 6px;
+  height: 100%;
+  padding-left: 5px;
   display: flex;
   align-items: center;
   font-size: 11.5px;
   color: var(--muted);
   white-space: nowrap;
+  border-left: 1px solid var(--line);
 }
-.km-lane {
-  position: absolute;
-  left: 0;
-  display: flex;
-  align-items: center;
-  padding-right: 10px;
-  font-weight: 500;
-  background: var(--editor);
-  border-right: 1px solid var(--line);
+.km-ruler span.y {
+  border-left-color: var(--muted);
 }
-.km-period {
-  height: 22px;
+.km-ruler b {
+  color: var(--fg);
+  font-weight: 600;
 }
-.km-period .kn {
-  border-color: currentColor;
-  background: color-mix(in srgb, currentColor 16%, var(--editor));
-  border-radius: 4px;
+/* what is dragged is over everything else, and does not take the pointer from what is under it */
+.kx.dragged,
+.km-loop.dragged {
+  z-index: 3;
+  opacity: 0.85;
+  cursor: grabbing;
 }
-.km-period .kn.on {
+
+/* timeline */
+.km-span .kn {
+  justify-content: center;
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--editor));
+  border-radius: 8px;
+}
+.km-span .kn.on,
+.km-moment .kn.on {
   border-color: var(--accent);
 }
-.km-moment {
-  height: 20px;
+.km-span .kl {
+  position: absolute;
+  right: 4px;
+}
+.km-span:has(.kl) .kn {
+  padding-right: 30px;
 }
 .km-moment .kn {
-  padding: 0 7px 0 4px;
+  flex: none;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
   font-size: 12px;
-  border-radius: 10px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+}
+.km-moment .kn:hover {
+  border-color: var(--muted);
+}
+.km-diamond {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0 3.5px;
+  rotate: 45deg;
+  border: 1.5px solid var(--orange);
+  background: color-mix(in srgb, var(--orange) 30%, var(--editor));
+  border-radius: 2px;
+}
+.km-time text {
+  fill: var(--fg);
+}
+
+/* Gartner hype cycle graph */
+.km-trendbar,
+.km-trigger {
+  gap: 6px;
+}
+.km-before {
+  position: absolute;
+  right: calc(100% + 8px);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+  pointer-events: none;
+}
+/* the banner of a trend: a segment for each phase, each pointing on to the next */
+.km-banner {
+  display: flex;
+  height: 100%;
+  border-radius: 3px;
+}
+.km-banner i {
+  --tip: 8px;
+  height: 100%;
+  min-width: 10px;
+  margin-right: -6px;
+  background: color-mix(in srgb, currentColor 62%, var(--editor));
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%);
+}
+.km-banner i:first-child {
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.km-banner i:last-child {
+  margin-right: 0;
+}
+.km-banner:hover i {
+  background: color-mix(in srgb, currentColor 78%, var(--editor));
+}
+.km-banner.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* the name of a trigger is before its dot, and the dot is at its moment */
+.km-trigger {
+  width: 0;
+  overflow: visible;
+}
+.km-trigger .kn {
+  position: absolute;
+  right: 10px;
+  flex: none;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+}
+.km-trigger .kn:hover {
+  border-color: var(--muted);
+}
+.km-trigger .kn.on {
+  border-color: var(--accent);
+}
+.km-trigger .km-dot {
+  position: absolute;
+  left: -7.5px;
+}
+.km-trigger .kl {
+  position: absolute;
+  left: 12px;
+}
+.km-tags {
+  gap: 8px;
+}
+.km-tags .pill {
+  color: var(--muted);
+  cursor: pointer;
+}
+.km-tags .pill:hover {
+  color: var(--fg);
+}
+.km-tags .pill.on {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.km-legend .sq {
+  display: inline-block;
+}
+
+/* knowledge table */
+.km-views {
+  gap: 2px;
+}
+.km-view {
+  height: 24px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.km-view:hover {
+  background: var(--hover);
+}
+.km-view.on {
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 5px 5px 0 0;
+}
+.km-view.pk {
+  background: var(--sel);
+}
+.km-view .i {
+  width: 13px;
+  height: 13px;
+}
+/* what the view that shows is kept to and sorted by */
+.km-views .chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+.km-views .chip .i {
+  width: 13px;
+  height: 13px;
+}
+/* the search gives way first where the bar has no room */
+.km-find {
+  flex: 0 1 180px;
+  min-width: 70px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+}
+.km-find .i {
+  flex: none;
+}
+.km-find .in {
+  height: 24px;
+  width: 100%;
+  min-width: 0;
+}
+.km-sheet {
+  width: auto;
+  min-width: 100%;
+}
+.km-sheet th {
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+.km-sheet th .i {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  color: var(--dim);
+}
+.km-sheet th:hover,
+.km-sheet th.on {
+  color: var(--fg);
+}
+.km-sheet th.on {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.km-sheet td {
+  border-right: 1px solid var(--line);
+  height: 32px;
+}
+.km-sheet td .cell {
+  min-width: 90px;
+}
+.km-sheet td.t-title .cell {
+  min-width: 240px;
+  font-weight: 600;
+}
+.km-sheet td.t-text .cell {
+  min-width: 260px;
+}
+.km-sheet td.t-number .cell {
+  min-width: 60px;
+  width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.km-sheet td.t-checkbox {
+  text-align: center;
+}
+.km-sheet td .pill + .pill,
+.km-sheet td .km-rel + .km-rel {
+  margin-left: 5px;
+}
+.km-rel {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+/* a selection shows as the pill of what is chosen, and chooses in its place */
+.km-pick {
+  appearance: none;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.km-pick.none {
+  color: var(--muted);
+  border-color: transparent;
+  min-width: 60px;
+}
+.km-pick.none:hover {
+  border-color: var(--ctl);
+}
+.km-pick option {
+  background: var(--pop);
+  color: var(--fg);
+}
+.km-sheet tfoot td {
+  position: sticky;
+  background: var(--editor);
+  border-right: 0;
+}
+.km-new td {
+  bottom: 26px;
+  padding: 0 4px;
+}
+.km-new button {
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.km-new button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.km-sums td {
+  bottom: 0;
+  height: 26px;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-align: right;
+}
+.grid.km-sheet tfoot tr:hover {
+  background: none;
 }
 
 /* dependency graph */

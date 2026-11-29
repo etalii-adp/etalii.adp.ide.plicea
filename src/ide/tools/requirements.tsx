@@ -19,7 +19,10 @@ const rowsOf = (list: DeepReadonly<Requirement[]>, under = '', depth = 0): Row[]
 
 export const Requirements = ({ item, doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
   const rows = rowsOf(doc?.requirements ?? []);
-  if (!rows.length) return <Nothing item={item} says="No requirements yet. A goal is the first one to write down." />;
+  if (!rows.length)
+    return (
+      <Nothing item={item} says="No requirements yet. A goal is the first one to write down: the Toolbox adds one." />
+    );
   const verified = rows.filter(row => row.requirement.state === 'Verified').length;
   return (
     <div class="tool">

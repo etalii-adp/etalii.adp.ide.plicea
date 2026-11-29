@@ -1,21 +1,25 @@
-# The timelines, by the name their item has in solution.yaml. A time is a month. A lane holds periods, and a moment is over every lane.
+# The timelines, by the name their item has in solution.yaml. A time is a month.
+# An element lasts from when it begins to when it ends, and one without an end is a moment. A relation leads from one element to another, by their place.
 
 items:
   Rollout roadmap:
-    lanes:
-      - name: Product
-        periods:
-          - { name: "App, first version", from: 2027-01, to: 2027-04, colour: blue, link: Smart charging requirements }
-          - { name: Dynamic tariff in the app, from: 2027-05, to: 2027-08, colour: blue }
-      - name: Grid
-        periods:
-          - { name: Signal to the charge points, from: 2027-02, to: 2027-05, colour: purple }
-          - { name: Reinforce the weakest streets, from: 2027-03, to: 2027-12, colour: orange, link: Congestion dynamics }
-      - name: Rollout
-        periods:
-          - { name: Pilot in two neighbourhoods, from: 2027-05, to: 2027-08, colour: green, link: Rollout dependencies }
-          - { name: Every new charge point, from: 2027-09, to: 2027-12, colour: green }
-    moments:
-      - { name: Decision to go, at: 2027-01, link: Decision log }
-      - { name: Pilot starts, at: 2027-05 }
-      - { name: Smart by default, at: 2027-09 }
+    elements:
+      - { name: Decision to go, begin: 2026-12, row: 0, link: Decision log }
+      - { name: "App, first version", begin: 2027-01, end: 2027-03, row: 1, link: Smart charging requirements }
+      - { name: Signal to the charge points, begin: 2027-01, end: 2027-04, row: 2 }
+      - { name: Reinforce the weakest streets, begin: 2027-02, end: 2027-12, row: 4, link: Congestion dynamics }
+      - { name: Pilot starts, begin: 2027-05, row: 0, link: Milestones }
+      - { name: Pilot in two neighbourhoods, begin: 2027-06, end: 2027-09, row: 3, link: Rollout dependencies }
+      - { name: Dynamic tariff in the app, begin: 2027-05, end: 2027-08, row: 1 }
+      - { name: Smart by default, begin: 2027-10, row: 0, link: Milestones }
+      - { name: Every new charge point, begin: 2027-11, end: 2028-02, row: 3 }
+    relations:
+      - { from: 0, to: 1 }
+      - { from: 0, to: 2 }
+      - { from: 1, to: 4 }
+      - { from: 2, to: 4 }
+      - { from: 4, to: 5 }
+      - { from: 1, to: 6 }
+      - { from: 5, to: 7, label: decides }
+      - { from: 6, to: 7 }
+      - { from: 7, to: 8 }

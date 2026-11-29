@@ -31,6 +31,7 @@ test('every page of the experiment says what the frame asks of it', async () => 
     ['index.html', ''],
     ['login/index.html', '../'],
     ['projects/index.html', '../'],
+    ['wizard/index.html', '../'],
     ['ide/index.html', '../'],
   ]) {
     const page = put(frame, await readFile('src/' + file, 'utf8'), root);

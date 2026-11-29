@@ -1,25 +1,41 @@
 /* Designer: knowledge bases. */
-import type { KnowledgeDocument } from '../types';
+import type { KnowledgeDocument, PropRow } from '../types';
 import { Knowledge } from './knowledge.tsx';
-import { leadsTo, viewer } from './shared';
+import { editor, leads, removes, typed } from './shared';
 
-export const knowledgeTool = viewer<KnowledgeDocument>(Knowledge, (doc, element, item, named) => {
-  const entry = doc.entries[Number(element)];
-  if (!entry) return null;
-  const title = doc.properties.findIndex(property => property.type === 'title');
-  return {
-    icon: 'table',
-    title: entry.cells[Math.max(0, title)] || 'Entry',
-    subtitle: 'Entry',
-    groups: [
-      [
-        'Entry',
+export const knowledgeTool = editor<KnowledgeDocument>({
+  View: Knowledge,
+  empty: () => ({ properties: [{ name: 'Title', type: 'title' }], entries: [] }),
+  onto: 'the designer',
+  offers: [{ title: 'Entries', entries: [{ id: 'entry', label: 'Entry', icon: 'table', colour: 'yellow' }] }],
+  add: doc =>
+    String(
+      doc.entries.push({ cells: doc.properties.map(property => (property.type === 'title' ? 'New entry' : '')) }) - 1,
+    ),
+  sheet: (doc, element, sheets) => {
+    const at = Number(element);
+    const entry = doc.entries[at];
+    if (!entry) return null;
+    const { change, locked } = sheets;
+    const title = doc.properties.findIndex(property => property.type === 'title');
+    return {
+      icon: 'table',
+      title: entry.cells[Math.max(0, title)] || 'Entry',
+      subtitle: 'Entry',
+      groups: [
         [
-          ...doc.properties.map((property, i): [string, string] => [property.name, entry.cells[i] ?? '']),
-          ['In', item.name],
+          'Entry',
+          [
+            ...doc.properties.map((property, i): PropRow => [
+              property.name,
+              typed(entry.cells[i] ?? '', value => void change(doc => void (doc.entries[at].cells[i] = value)), locked),
+            ]),
+            ['In', sheets.item.name],
+          ],
         ],
+        leads(entry.link, sheets, (doc, link) => void (doc.entries[at].link = link)),
+        removes('entry', () => void change(doc => void doc.entries.splice(at, 1), ''), locked),
       ],
-      leadsTo(named(entry.link)),
-    ],
-  };
+    };
+  },
 });

@@ -17,7 +17,7 @@ type Element = MessageInitShape<typeof RecipeElementSchema>;
 type Area = MessageInitShape<typeof RecipeAreaSchema>;
 
 /* changes when anything in this file does */
-export const WIZARD_VERSION = '2026.3-2';
+export const WIZARD_VERSION = '2026.3-3';
 
 /* from small to large */
 export const SIZES: Size[] = [
@@ -157,10 +157,12 @@ const AI = options(
 /* knowledge management: one option for each of the ADP tools a team thinks with */
 const KNOWLEDGE = options(
   ['km-mindmap', 'Mind map diagram', 'Ideas that branch out from one topic'],
-  ['km-timeline', 'Timeline diagram', 'Periods and moments, in lanes over time'],
+  ['km-timeline', 'Timeline diagram', 'What lasts how long, the moments that matter, and what leads to what'],
   ['km-dependencies', 'Dependency graph', 'What has to be there before what'],
-  ['km-knowledge', 'Knowledge designer', 'Decisions, insights and questions, kept as a table'],
-  ['km-hypecycle', 'Gartner hype cycle graph', 'How far along the hype each technology is'],
+  ['km-designer', 'Knowledge designer', 'Tables of what is known, with typed properties, views and relations'],
+  ['km-knowledge', 'Knowledge base', 'Decisions, insights and questions, kept as a list'],
+  ['km-hypegraph', 'Gartner hype cycle graph', 'Each technology as a bar over time, in the phases of its hype'],
+  ['km-hypecycle', 'Technology radar', 'How far along the curve of the hype each technology is'],
   ['km-wardley', 'Wardley map', 'A value chain, by how evolved each part of it is'],
   ['km-causalloop', 'Causal loop diagram', 'What drives what, and the loops that makes'],
   ['km-requirements', 'Hierarchical requirement designer', 'Goals, and the requirements under them'],
@@ -262,7 +264,9 @@ export const AREAS: Area[] = [
       'timeline',
       'depgraph',
       'knowledgebase',
+      'knowledgetable',
       'hypecycle',
+      'hypegraph',
       'wardley',
       'causalloop',
       'requirements',
@@ -734,8 +738,22 @@ const knowledge = (
     ['mindmap', 'km-mindmap', 'Mind map', 'mindmap', 'A mind map to collect ideas in, around one topic.'],
     ['timeline', 'km-timeline', 'Timeline', 'timeline', 'A timeline of the periods and moments ahead.'],
     ['dependencies', 'km-dependencies', 'Dependency graph', 'depgraph', 'A graph of what has to be there first.'],
-    ['knowledge', 'km-knowledge', 'Knowledge base', 'knowledgebase', 'A table of decisions, insights and questions.'],
-    ['hypecycle', 'km-hypecycle', 'Hype cycle', 'hypecycle', 'A hype cycle of the technologies that matter here.'],
+    [
+      'designer',
+      'km-designer',
+      'Knowledge',
+      'knowledgetable',
+      'A table of what is known, to add properties and views to.',
+    ],
+    ['knowledge', 'km-knowledge', 'Knowledge base', 'knowledgebase', 'A list of decisions, insights and questions.'],
+    ['hypegraph', 'km-hypegraph', 'Hype cycle graph', 'hypegraph', 'The technologies that matter here, over time.'],
+    [
+      'hypecycle',
+      'km-hypecycle',
+      'Technology radar',
+      'hypecycle',
+      'Where each technology is on the curve of the hype.',
+    ],
     ['wardley', 'km-wardley', 'Wardley map', 'wardley', 'A map of the value chain and how evolved its parts are.'],
     ['causalloop', 'km-causalloop', 'Causal loops', 'causalloop', 'A diagram of what drives what.'],
     ['requirements', 'km-requirements', 'Requirements', 'requirements', 'The goals, and the requirements under them.'],

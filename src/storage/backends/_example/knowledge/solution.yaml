@@ -11,11 +11,13 @@ root:
   flows:
     - { from: Explore, to: Decide }
     - { from: Decide, to: Plan }
+    - { from: Knowledge, to: Decide }
   layout:
     - { item: Read me first, x: 0, y: -150 }
     - { item: Explore, x: 0, y: 20 }
     - { item: Decide, x: 290, y: 20 }
     - { item: Plan, x: 580, y: 20 }
+    - { item: Knowledge, x: 290, y: 200 }
   notes:
     - x: 290
       y: -160
@@ -30,25 +32,41 @@ root:
         Explore what could be done, decide what will be done, and plan it.
         Each tool *leads to* the ones it builds on.
   children:
+    - name: Knowledge
+      kind: area
+      icon: database
+      accepts: [ knowledgetable, knowledgebase, doc, group ]
+      flows:
+        - { from: Stakeholders, to: Technologies }
+        - { from: Technologies, to: Milestones }
+        - { from: Milestones, to: Risks }
+      children:
+        - { name: Technologies, kind: knowledgetable }
+        - { name: Stakeholders, kind: knowledgetable }
+        - { name: Milestones, kind: knowledgetable }
+        - { name: Risks, kind: knowledgetable }
     - name: Explore
       kind: area
       icon: compass
-      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      accepts: [ mindmap, hypecycle, hypegraph, causalloop, wardley, knowledgebase, knowledgetable, requirements, timeline, depgraph, doc, group ]
       flows:
         - { from: Congestion dynamics, to: Charging options }
-        - { from: Technology radar, to: Charging options }
+        - { from: Global technology radar, to: Charging options }
+        - { from: Technology hype cycle, to: Global technology radar }
       layout:
         - { item: Congestion dynamics, x: 0, y: 0 }
-        - { item: Technology radar, x: 0, y: 150 }
+        - { item: Global technology radar, x: 0, y: 150 }
+        - { item: Technology hype cycle, x: -300, y: 150 }
         - { item: Charging options, x: 300, y: 75 }
       children:
         - { name: Congestion dynamics, kind: causalloop }
-        - { name: Technology radar, kind: hypecycle }
+        - { name: Technology hype cycle, kind: hypegraph }
+        - { name: Global technology radar, kind: hypecycle }
         - { name: Charging options, kind: mindmap }
     - name: Decide
       kind: area
       icon: balance
-      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      accepts: [ mindmap, hypecycle, hypegraph, causalloop, wardley, knowledgebase, knowledgetable, requirements, timeline, depgraph, doc, group ]
       flows: [ { from: Charging value chain, to: Decision log } ]
       children:
         - { name: Charging value chain, kind: wardley }
@@ -56,7 +74,7 @@ root:
     - name: Plan
       kind: area
       icon: calendar
-      accepts: [ mindmap, hypecycle, causalloop, wardley, knowledgebase, requirements, timeline, depgraph, doc, group ]
+      accepts: [ mindmap, hypecycle, hypegraph, causalloop, wardley, knowledgebase, knowledgetable, requirements, timeline, depgraph, doc, group ]
       flows:
         - { from: Smart charging requirements, to: Rollout dependencies }
         - { from: Rollout dependencies, to: Rollout roadmap }

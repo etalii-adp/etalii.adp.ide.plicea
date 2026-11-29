@@ -1,7 +1,7 @@
 # The hype cycles, by the name their item has in solution.yaml. at is how far along the curve a trend is, from 0 to 100.
 
 items:
-  Technology radar:
+  Global technology radar:
     trends:
       - { name: Digital twin of the grid, at: 7, plateau: over 10 years }
       - { name: AI load forecasting, at: 16, plateau: 5 to 10 years }
@@ -10,12 +10,12 @@ items:
         plateau: 5 to 10 years
         note: Works in pilots. Few cars and few charge points support it.
         link: Decision log
-      - { name: Neighbourhood batteries, at: 30, plateau: 5 to 10 years }
+      - { name: Neighbourhood batteries, at: 30, plateau: 5 to 10 years, link: Technology hype cycle }
       - { name: Flexibility markets, at: 36, plateau: 2 to 5 years, link: Charging value chain }
       - name: Hydrogen for home heating
         at: 44
         plateau: obsolete before
         note: Kept here because it is still asked about.
-      - { name: Dynamic tariffs, at: 58, plateau: 2 to 5 years }
+      - { name: Dynamic tariffs, at: 58, plateau: 2 to 5 years, link: Technologies }
       - { name: Smart charging, at: 72, plateau: 2 to 5 years, link: Smart charging requirements }
       - { name: Smart meters, at: 94, plateau: under 2 years }

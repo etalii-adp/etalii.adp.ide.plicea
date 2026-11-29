@@ -88,6 +88,57 @@
 .pr .red {
   color: var(--red);
 }
+/* the fields a part of a tool is changed with: a text of several lines, several things with one to add, a button */
+.pr textarea.in {
+  height: auto;
+  min-height: 58px;
+  margin: 3px 0 3px -4px;
+  padding: 3px 4px;
+  resize: vertical;
+  line-height: 1.35;
+}
+.pr .pmany {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.pr .pmany .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 0 2px 0 7px;
+  height: 20px;
+  border: 1px solid var(--ctl);
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pr .pmany .ib {
+  width: 16px;
+  height: 16px;
+}
+.pr .pmany .ib .i {
+  width: 10px;
+  height: 10px;
+}
+.pr .pmany select.in {
+  width: auto;
+  max-width: 100%;
+  color: var(--muted);
+}
+.pr .btn {
+  height: 22px;
+  padding: 0 9px;
+  margin: 3px 0;
+  color: var(--red);
+}
+.pr .btn .i {
+  width: 12px;
+  height: 12px;
+}
 
 /* problems */
 .prb-bar {

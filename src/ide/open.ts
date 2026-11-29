@@ -55,6 +55,13 @@ export function inspect(sheet: PropSheet): void {
     show('properties');
 }
 
+/* shows the selected item in the Properties again, when a sheet is what they show: the part it was of is gone */
+export function uninspect(sheet: PropSheet | null): void {
+  if (!sheet || state.inspected !== sheet) return;
+  state.inspected = null;
+  repaint('properties');
+}
+
 /* switches the open document between its tool and the canvas */
 export function flip(): void {
   const item = state.document;

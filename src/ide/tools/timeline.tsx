@@ -1,147 +1,150 @@
-/* What the diagram of a timeline looks like: the months across, a lane for each line of work with its periods as bars,
-   and the moments as flags over all of them. */
+/* What the diagram of a timeline looks like: each element as a box from when it begins to when it ends, a moment as a
+   diamond with its name beside it, a bent line from an element to what it leads to, and the years and months on a
+   ruler that stays at the bottom. */
 import type { VNode } from 'preact';
-import { ico } from '../../common/icons.tsx';
-import type { DeepReadonly, TimelineDocument } from '../types';
-import type { Shown } from './shared';
-import { Leads, Nothing, ToolBar } from './shared.tsx';
+import type { DeepReadonly, Point, TimelineDocument, TimelineElement } from '../types';
+import { curve, drag, monthName, monthOf, monthText, type Shown } from './shared';
+import { Arrow, Leads, Nothing, Ruler, ToolBar } from './shared.tsx';
 
-/* how wide a month is, how wide the names of the lanes, how high a bar with the room under it, and how high the rows
-   of the months and of the moments */
-const GRID = { month: 68, narrow: 52, names: 100, bar: 30, months: 26, moments: 50, margin: 16 } as const;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
+   margin around the plane */
+const GRID = { month: 56, narrow: 34, row: 46, box: 30, diamond: 20, margin: 20 } as const;
 
-/* a month as a number that goes up by one every month, and back */
-const monthOf = (text: string): number => {
-  const [year, month] = text.split('-').map(Number);
-  return (year || 0) * 12 + (month || 1) - 1;
-};
-/* a month as people write it; a January says its year as well, and so does one that is asked to */
-export const monthName = (text: string | number, full = false): string => {
-  const month = typeof text === 'number' ? text : monthOf(text);
-  const name = MONTHS[((month % 12) + 12) % 12];
-  return full || month % 12 === 0 ? `${name} ${Math.floor(month / 12)}` : name;
+/* the last month of an element; a moment is over in the month it is in */
+const endOf = (element: DeepReadonly<TimelineElement>): number => monthOf(element.end ?? element.begin);
+/* how long an element lasts, in words */
+export const lasts = (element: DeepReadonly<TimelineElement>): string => {
+  if (!element.end) return 'A moment';
+  const months = endOf(element) - monthOf(element.begin) + 1;
+  return months === 1 ? '1 month' : `${months} months`;
 };
 
-/* the rows the periods of a lane go in, so that two that overlap are under each other */
-function rowsOf(periods: DeepReadonly<TimelineDocument['lanes'][number]['periods']>): number[] {
-  const ends: number[] = [];
-  return periods.map(period => {
-    let row = ends.findIndex(end => end < monthOf(period.from));
-    if (row < 0) row = ends.length;
-    ends[row] = monthOf(period.to);
-    return row;
-  });
+/* A timeline as it is laid out: the month it begins with, one before the first of its elements, how many months it
+   shows, and how wide each of them is. */
+function laidOut(doc: DeepReadonly<TimelineDocument>) {
+  const begins = doc.elements.map(element => monthOf(element.begin));
+  const first = Math.min(...begins) - 1;
+  const count = Math.max(...doc.elements.map(endOf)) + 2 - first;
+  const wide = count > 26 ? GRID.narrow : GRID.month;
+  const rows = Math.max(...doc.elements.map(element => element.row)) + 1;
+  return { first, count, wide, rows };
 }
+/* the month and the row at a point of the plane */
+export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month: number; row: number } => {
+  const { first, wide } = laidOut(doc);
+  return {
+    month: first + Math.floor((at.x - GRID.margin) / wide),
+    row: Math.max(0, Math.floor((at.y - GRID.margin) / GRID.row)),
+  };
+};
 
-export const Timeline = ({ item, doc, picked, pick, named, open }: Shown<TimelineDocument>): VNode => {
-  const lanes = doc?.lanes ?? [];
-  const moments = doc?.moments ?? [];
-  const times = [
-    ...lanes.flatMap(lane => lane.periods.flatMap(period => [monthOf(period.from), monthOf(period.to)])),
-    ...moments.map(moment => monthOf(moment.at)),
-  ];
-  if (!times.length) return <Nothing item={item} says="This timeline has no periods or moments yet." />;
-  const first = Math.min(...times);
-  const count = Math.max(...times) - first + 1;
-  const months = Array.from({ length: count }, (_, i) => first + i);
-  /* a timeline of many months gives each of them less room */
-  const wide = count > 9 ? GRID.narrow : GRID.month;
-  const x = (month: number): number => GRID.names + (month - first) * wide;
-  const rows = lanes.map(lane => rowsOf(lane.periods));
-  const heights = rows.map(row => (Math.max(0, ...row) + 1) * GRID.bar + 14);
-  const top = GRID.months + GRID.moments;
-  const tops = heights.map((_, i) => top + heights.slice(0, i).reduce((sum, height) => sum + height, 0));
-  const height = top + heights.reduce((sum, one) => sum + one, 0);
-  const width = GRID.names + count * wide;
+export const Timeline = ({ item, doc, picked, pick, named, open, locked, change }: Shown<TimelineDocument>): VNode => {
+  if (!doc?.elements.length)
+    return <Nothing item={item} says="This timeline has no elements yet. The Toolbox adds one." />;
+  const { first, count, wide, rows } = laidOut(doc);
+  const years = Array.from({ length: count }, (_, i) => first + i).filter(month => month % 12 === 0);
+  const x = (month: number): number => GRID.margin + (month - first) * wide;
+  const y = (row: number): number => GRID.margin + row * GRID.row;
+  const width = GRID.margin * 2 + count * wide;
+  const height = GRID.margin * 2 + rows * GRID.row;
+  /* where an element is drawn: its left edge, its width, and the middle of its height */
+  const boxes = doc.elements.map(element => ({
+    left: x(monthOf(element.begin)) + (element.end ? 2 : 0),
+    width: element.end ? (endOf(element) - monthOf(element.begin) + 1) * wide - 4 : GRID.diamond,
+    middle: y(element.row) + GRID.row / 2,
+  }));
+  const moments = doc.elements.filter(element => !element.end).length;
   return (
     <div class="tool">
       <ToolBar item={item}>
-        <span>{`${lanes.reduce((sum, lane) => sum + lane.periods.length, 0)} periods in ${lanes.length} lanes, ${moments.length} moments · ${monthName(first, true)} to ${monthName(first + count - 1, true)}`}</span>
+        <span>{`${doc.elements.length - moments} elements, ${moments} moments, ${doc.relations.length} relations · ${monthName(first + 1)} to ${monthName(first + count - 2)}`}</span>
       </ToolBar>
       <div class="tbody">
-        <div class="surf" style="display:flex">
-          <div class="dg km-time" style={`width:${width}px;height:${height}px;flex:none;margin:${GRID.margin}px`}>
+        <div class="surf km-ruled">
+          <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
             <svg>
-              {months.map(month => (
-                <line
-                  key={month}
-                  class={month % 12 ? 'm' : 'y'}
-                  x1={x(month)}
-                  x2={x(month)}
-                  y1={GRID.months}
-                  y2={height}
-                />
+              <Arrow />
+              {years.map(month => (
+                <line key={month} class="y" x1={x(month)} x2={x(month)} y1={0} y2="100%" />
               ))}
-              {tops.map(at => (
-                <line key={at} class="l" x1={0} x2={width} y1={at} y2={at} />
-              ))}
-              <line class="l" x1={0} x2={width} y1={height} y2={height} />
-              {moments.map((moment, i) => (
-                <line
-                  key={i}
-                  class="at"
-                  x1={x(monthOf(moment.at))}
-                  x2={x(monthOf(moment.at))}
-                  y1={GRID.months + 10 + (i % 2) * 20}
-                  y2={height}
-                />
-              ))}
+              {doc.relations.map((relation, i) => {
+                const [from, to] = [boxes[relation.from], boxes[relation.to]];
+                if (!from || !to) return '';
+                const x2 = to.left - 5;
+                /* The name of a moment is beside it, so what leaves a moment for another row leaves it from under or
+                   over its diamond, and bends into what it leads to. */
+                const turns = !doc.elements[relation.from].end && from.middle !== to.middle;
+                const x1 = turns ? from.left + GRID.diamond / 2 : from.left + from.width + 2;
+                const y1 = turns
+                  ? from.middle + (to.middle > from.middle ? 1 : -1) * (GRID.diamond / 2 + 2)
+                  : from.middle;
+                return (
+                  <>
+                    <path
+                      key={i}
+                      marker-end="url(#ar)"
+                      d={
+                        turns
+                          ? `M${x1} ${y1}C${x1} ${to.middle} ${Math.min(x1, x2 - 30)} ${to.middle} ${x2} ${to.middle}`
+                          : curve(x1, y1, x2, to.middle)
+                      }
+                    />
+                    {relation.label ? (
+                      <text x={(x1 + x2) / 2} y={(y1 + to.middle) / 2 - 5} text-anchor="middle">
+                        {relation.label}
+                      </text>
+                    ) : (
+                      ''
+                    )}
+                  </>
+                );
+              })}
             </svg>
-            {months.map(month => (
-              <span key={month} class="km-month" style={`left:${x(month)}px;width:${wide}px`}>
-                {/* a January is where its year begins, and says the year */}
-                {month % 12 === 0 ? <b>{Math.floor(month / 12)}</b> : monthName(month)}
-              </span>
-            ))}
-            {moments.map((moment, i) => (
+            {doc.elements.map((element, i) => (
               <div
-                key={'m' + i}
-                class="kx km-moment"
-                style={`left:${x(monthOf(moment.at)) - 8}px;top:${GRID.months + 2 + (i % 2) * 20}px`}
+                key={i}
+                class={'kx ' + (element.end ? 'km-span' : 'km-moment')}
+                style={`left:${boxes[i].left}px;top:${boxes[i].middle - GRID.box / 2}px;height:${GRID.box}px;${element.end ? `width:${boxes[i].width}px` : ''}`}
+                /* an element is dragged to another time and another row, a month and a row at a time */
+                onPointerDown={event => {
+                  if (locked) return;
+                  const to = (dx: number, dy: number): [months: number, rows: number] => [
+                    Math.round(dx / wide),
+                    Math.max(-element.row, Math.round(dy / GRID.row)),
+                  ];
+                  drag(
+                    event,
+                    (dx, dy) => {
+                      const [by, down] = to(dx, dy);
+                      void change(doc => moveBy(doc.elements[i], by, down), String(i));
+                    },
+                    (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
+                  );
+                }}
               >
+                {element.end ? '' : <i class="km-diamond"></i>}
                 <button
-                  class={'kn' + (picked === `m.${i}` ? ' on' : '')}
-                  data-el={`m.${i}`}
-                  onClick={() => pick(`m.${i}`)}
+                  class={'kn' + (picked === String(i) ? ' on' : '')}
+                  data-el={i}
+                  title={`${element.name}: ${monthName(element.begin)}${element.end ? ` to ${monthName(element.end)}` : ''}`}
+                  onClick={() => pick(String(i))}
                 >
-                  {ico('flag', 'c-orange')}
-                  <span>{moment.name}</span>
+                  <span>{element.name}</span>
                 </button>
-                <Leads to={named(moment.link)} open={open} short />
+                <Leads to={named(element.link)} open={open} short />
               </div>
             ))}
-            {lanes.map((lane, l) => (
-              <>
-                <b
-                  key={'l' + l}
-                  class="km-lane"
-                  style={`top:${tops[l]}px;height:${heights[l]}px;width:${GRID.names}px`}
-                >
-                  {lane.name}
-                </b>
-                {lane.periods.map((period, p) => (
-                  <div
-                    key={`p${l}.${p}`}
-                    class={'kx km-period c-' + (period.colour || 'blue')}
-                    style={`left:${x(monthOf(period.from)) + 2}px;top:${tops[l] + 8 + rows[l][p] * GRID.bar}px;width:${(monthOf(period.to) - monthOf(period.from) + 1) * wide - 4}px`}
-                  >
-                    <button
-                      class={'kn' + (picked === `p.${l}.${p}` ? ' on' : '')}
-                      data-el={`p.${l}.${p}`}
-                      title={`${period.name}: ${monthName(period.from, true)} to ${monthName(period.to, true)}`}
-                      onClick={() => pick(`p.${l}.${p}`)}
-                    >
-                      <span>{period.name}</span>
-                    </button>
-                    <Leads to={named(period.link)} open={open} short />
-                  </div>
-                ))}
-              </>
-            ))}
           </div>
+          <Ruler first={first} count={count} months={wide >= GRID.month} at={x} width={width} />
         </div>
       </div>
     </div>
   );
 };
+
+/* moves an element so many months and so many rows */
+export function moveBy(element: TimelineElement, months: number, rows: number): void {
+  element.begin = monthText(monthOf(element.begin) + months);
+  if (element.end) element.end = monthText(monthOf(element.end) + months);
+  element.row = Math.max(0, element.row + rows);
+}
