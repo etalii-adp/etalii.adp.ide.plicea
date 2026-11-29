@@ -2,6 +2,7 @@
    resizing, colouring and deleting do. A note is kept with its level, so every change here is a command of the levels
    store, which can be taken back. */
 import { $maybe, clamp, hit } from '../common/dom';
+import { Clicks, follow, still } from '../common/drag';
 import { toast } from '../common/popups';
 import { read, tick } from './markdown';
 import { linkOf } from './model';
@@ -36,8 +37,8 @@ let editing: { id: string; draft: string } | null = null;
 let moving: { id: string; box: NoteBox } | null = null;
 /* what the Properties show of the selected note: while they show something else, no note is selected */
 let sheet: PropSheet | null = null;
-/* the last note clicked and when, to tell a double click */
-let last: { id: string | null; t: number } = { id: null, t: 0 };
+/* the clicks on the notes, to tell a double click */
+const clicks = new Clicks();
 
 const noteOf = (id: string | null): Note | undefined =>
   id ? stage?.level.notes?.find(note => note.id === id) : undefined;
@@ -170,7 +171,7 @@ export function noteViews(): NoteView[] {
   if (selected && (state.inspected !== sheet || !noteOf(selected))) {
     selected = null;
     sheet = null;
-    last = { id: null, t: 0 };
+    clicks.forget();
   }
   if (editing && !noteOf(editing.id)) editing = null;
   const locked = !!lockOf(level);
@@ -206,7 +207,7 @@ export function selectNote(id: string | null): void {
   if (editing && editing.id !== id) commit();
   selected = id;
   /* a click after the selection went elsewhere is a first click again */
-  if (!id) last = { id: null, t: 0 };
+  if (!id) clicks.forget();
   show();
 }
 /* starts typing in a note: its text shows as Markdown, with the caret at its end */
@@ -327,21 +328,14 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
   if (!on || !note) return;
   const locked = !!lockOf(on.level);
   const resizes = !locked && !!hit(event, '[data-resize]');
-  const startX = event.clientX;
-  const startY = event.clientY;
   const from: NoteBox = { x: note.x, y: note.y, width: note.width, height: note.height };
   let moved = false;
-  surface.setPointerCapture(event.pointerId);
-  const move = (event: PointerEvent): void => {
-    if (stage !== on) {
-      surface.removeEventListener('pointermove', move);
-      return;
-    }
-    if (locked || editing?.id === id || (!moved && Math.hypot(event.clientX - startX, event.clientY - startY) < 4))
-      return;
+  const move = (byX: number, byY: number): void | false => {
+    if (stage !== on) return false;
+    if (locked || editing?.id === id || (!moved && still(byX, byY))) return;
     const scale = on.view().k;
-    const dx = (event.clientX - startX) / scale;
-    const dy = (event.clientY - startY) / scale;
+    const dx = byX / scale;
+    const dy = byY / scale;
     if (!moved) {
       moved = true;
       if (editing) commit();
@@ -362,7 +356,6 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
     on.paint();
   };
   const up = (): void => {
-    surface.removeEventListener('pointermove', move);
     if (stage !== on) {
       moving = null;
       return;
@@ -378,17 +371,10 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
       });
       return;
     }
-    const now = Date.now();
-    if (!locked && last.id === id && now - last.t < 450) {
-      last = { id: null, t: 0 };
-      edit(id);
-    } else {
-      last = { id, t: now };
-      if (editing?.id !== id) selectNote(id);
-    }
+    if (clicks.second(id, !locked)) edit(id);
+    else if (editing?.id !== id) selectNote(id);
   };
-  surface.addEventListener('pointermove', move);
-  surface.addEventListener('pointerup', up, { once: true });
+  follow(event, surface, { move, up });
 }
 
 /* A place for a new note on what shows of the canvas: the free place nearest to its middle, where the note touches no

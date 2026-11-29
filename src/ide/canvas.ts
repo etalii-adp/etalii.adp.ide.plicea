@@ -1,6 +1,7 @@
 /* Canvas mode: a card per child item on an infinite plane, with pan, zoom, drag and the tweens between levels. */
 import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, elementOf, hit } from '../common/dom';
+import { Clicks, follow, still } from '../common/drag';
 import { menu } from '../common/popups';
 import { personal } from '../storage';
 import { Canvas, Picture, type CanvasActions } from './canvas.tsx';
@@ -407,6 +408,8 @@ function zoom(canvas: Live, factor: number, aroundX?: number, aroundY?: number):
   apply(canvas);
 }
 
+/* the clicks on the cards, to tell a double click */
+const clicks = new Clicks();
 /* what the pointer, the wheel, the keys and the buttons do on the canvas that shows */
 const on: CanvasActions = {
   wheel: event => {
@@ -431,21 +434,13 @@ const on: CanvasActions = {
     }
     const surface = event.currentTarget as HTMLElement;
     const card = hit(event, '.card');
-    const startX = event.clientX;
-    const startY = event.clientY;
     const i = card ? Number(card.dataset.i) : -1;
     const start: Point = card ? { ...canvas.places[i] } : { x: canvas.view.x, y: canvas.view.y };
     let moved = false;
-    surface.setPointerCapture(event.pointerId);
-    const move = (event: PointerEvent): void => {
+    const move = (dx: number, dy: number): void | false => {
       /* the canvas was drawn afresh under the pointer: what was being moved is no longer what shows */
-      if (live !== canvas) {
-        surface.removeEventListener('pointermove', move);
-        return;
-      }
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (live !== canvas) return false;
+      if (!moved && still(dx, dy)) return;
       moved = true;
       if (card) {
         canvas.places[i] = { x: start.x + dx / canvas.view.k, y: start.y + dy / canvas.view.k };
@@ -458,7 +453,6 @@ const on: CanvasActions = {
       }
     };
     const up = (): void => {
-      surface.removeEventListener('pointermove', move);
       if (live !== canvas) return;
       if (canvas.panning) {
         canvas.panning = false;
@@ -479,19 +473,11 @@ const on: CanvasActions = {
       }
       /* a second click on the same card within a moment goes into it */
       const child = byId(card.dataset.id!);
-      const now = Date.now();
       if (!child) return;
-      if (state.lastCard === child.id && now - state.lastCardTime < 450) {
-        state.lastCard = null;
-        openDoc(child, child.children ? 'canvas' : 'editor');
-      } else {
-        state.lastCard = child.id;
-        state.lastCardTime = now;
-        pick(child);
-      }
+      if (clicks.second(child.id)) openDoc(child, child.children ? 'canvas' : 'editor');
+      else pick(child);
     };
-    surface.addEventListener('pointermove', move);
-    surface.addEventListener('pointerup', up, { once: true });
+    follow(event, surface, { move, up });
   },
   menu: event => {
     const canvas = live;

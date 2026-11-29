@@ -27,9 +27,6 @@ export interface State {
      the user */
   canvasLevel: Item | null;
   fitCanvas: ((auto?: boolean) => void) | null;
-  /* the last card clicked on a canvas and when, to tell a double click */
-  lastCard: string | null;
-  lastCardTime: number;
   /* whether moving between levels is animated */
   animated: boolean;
   /* the commit message being written; undefined before anything was typed */
@@ -89,8 +86,6 @@ export function bindState(): void {
     ownViews: new Set(saved.ownViews),
     canvasLevel: null,
     fitCanvas: null,
-    lastCard: null,
-    lastCardTime: 0,
     animated: personal.get().anim ?? !matchMedia('(prefers-reduced-motion: reduce)').matches,
     commitMessage: saved.commitMessage,
     shownSeverities: Object.fromEntries(
