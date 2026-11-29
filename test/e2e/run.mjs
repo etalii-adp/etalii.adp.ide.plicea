@@ -2743,7 +2743,6 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   assert((await page.locator('#tabs .tab').count()) >= 3, 'the copy does not open with the tabs of its example');
 });
 
-/*<new1>*/
 /* a copy of the knowledge management example, open in the IDE with its areas unfolded; kept says where the storage
    is, when that is not in memory */
 const charging = async (page, kept = '') => {
@@ -2768,6 +2767,9 @@ const typeIn = async (page, label, value) => {
   await field(page, label).press('Enter');
 };
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+/* marks a row of a designer by a click at its start: its middle may hold a link, which leads elsewhere, and where
+   that is depends on how wide the font draws the text before it */
+const markRow = (page, element) => mark(page, element).click({ position: { x: 12, y: 8 } });
 const barOf = page =>
   page
     .locator('#doc .tb')
@@ -3055,8 +3057,6 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   );
 });
 
-/*</new1>*/
-/*<new2>*/
 await test('editing: a knowledge table shows its rows through its views, a cell is changed in its place, and its relations lead to the rows of other tables', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');
@@ -3139,7 +3139,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   assert((await shownRows()).join() === 'Smart meters', `a search for meter shows: ${await shownRows()}`);
   await page.locator('#doc .km-find input').fill('');
   /* in the Properties a row gets several of what a property offers, and a relation to a row of another table */
-  await mark(page, 'r.smart-meters').click();
+  await markRow(page, 'r.smart-meters');
   await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption('market');
   await page.locator('#doc [data-el="r.smart-meters"] .t-multipleSelection .pill:text-is("market")').waitFor();
   await page.locator('[data-panel="properties"] [aria-label="Add to Owner"]').selectOption({ label: 'The regulator' });
@@ -3242,8 +3242,6 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   );
 });
 
-/*</new2>*/
-/*<new3>*/
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page);
@@ -3372,7 +3370,7 @@ await test('editing: every other tool of knowledge management is changed in the 
   await mark(page, 9).and(page.locator('.on')).waitFor();
   /* a knowledge base: an entry is answered */
   await openTool(page, 'Decision log');
-  await mark(page, 5).click();
+  await markRow(page, 5);
   await properties(page);
   await typeIn(page, 'Status', 'Accepted');
   await page.waitForFunction(() => document.querySelector('#doc [data-el="5"]').innerText.includes('Accepted'));
@@ -3382,7 +3380,7 @@ await test('editing: every other tool of knowledge management is changed in the 
   assert((await barOf(page)).includes('8 entries'), 'an entry that was added is not counted');
   /* requirements: a goal is worded again, and gets a requirement */
   await openTool(page, 'Smart charging requirements');
-  await mark(page, '1').click();
+  await markRow(page, '1');
   await properties(page);
   await typeIn(page, 'Title', 'The rollout fits the organisation');
   await page.locator('#doc [data-el="1"]:has-text("The rollout fits the organisation")').waitFor();
@@ -3392,8 +3390,6 @@ await test('editing: every other tool of knowledge management is changed in the 
   assert((await barOf(page)).includes('11 requirements under 2 goals'), `the requirements count: ${await barOf(page)}`);
 });
 
-/*</new3>*/
-/*<new4>*/
 await test('canvas: going to what is beside what shows pans there, with what showed going out as what shows now comes in, a level and an item in its tool alike', (_context, errors) =>
   withMotion(errors, async (page, area) => {
     const places = await cardsAt(page);
@@ -3574,7 +3570,6 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
   }
 });
 
-/*</new4>*/
 await browser.close();
 await site.close();
 console.log(`${ran - failed} of ${ran} passed`);
