@@ -59,18 +59,16 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   });
 
   server.on(Projects.method.read, () => world.projects);
-  server.on(Projects.method.open, request => {
-    const state = world.project(request.projectId);
+  world.on(Projects.method.open, (state, request) => {
     const project = world.projects.projects.find(project => project.id === request.projectId)!;
     project.errors = state.kept.status!.problems.filter(problem => problem.severity === Severity.ERROR).length;
     world.projects.lastOpenedId = project.id;
     return { project };
   });
 
-  server.on(Workbench.method.read, ref => world.project(ref.projectId).kept.workbench ?? {});
+  world.on(Workbench.method.read, state => state.kept.workbench ?? {});
   /* a window's own state: it is kept, and nobody else is told */
-  server.on(Workbench.method.write, request => {
-    const state = world.project(request.projectId);
+  world.on(Workbench.method.write, (state, request) => {
     state.kept.workbench = request.workbench;
     server.quiet.add(state.id);
     return {};

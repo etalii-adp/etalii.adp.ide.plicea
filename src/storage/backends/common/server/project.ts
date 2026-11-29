@@ -1,6 +1,6 @@
 /* What the calls on a project share: finding items, the names things have on disk, what git says of an item, telling
    what changed, and the steps that can be taken back. */
-import { create, toBinary } from '@bufbuild/protobuf';
+import { create, toBinary, type DescMessage, type MessageShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Kind } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { ContentChangesSchema, type Document } from '../../../gen/adp/storage/v1/content_pb';
@@ -173,25 +173,28 @@ export function tellSolution(
   world.server.changed.add(state.id);
   world.server.emit('Solution', state.id, solution.revision, call, SolutionChangesSchema, { upserted, removed });
 }
+/* a store that is told of as a whole: its revision goes up, and what is kept of it is what is told */
+function tellWhole<D extends DescMessage>(
+  world: World,
+  state: ProjectState,
+  call: Call,
+  store: string,
+  schema: D,
+  kept: MessageShape<D> & { revision: number },
+): void {
+  kept.revision++;
+  world.server.changed.add(state.id);
+  world.server.emit(store, state.id, kept.revision, call, schema, kept);
+}
 export function tellGit(world: World, state: ProjectState, call: Call): void {
-  const git = state.kept.git!;
+  /* every item has a last change, made the first time it is asked for */
   for (const item of state.items.values()) gitOf(state, item);
-  git.revision++;
-  world.server.changed.add(state.id);
-  world.server.emit('Git', state.id, git.revision, call, GitSnapshotSchema, git);
+  tellWhole(world, state, call, 'Git', GitSnapshotSchema, state.kept.git!);
 }
-export function tellLevels(world: World, state: ProjectState, call: Call): void {
-  const levels = state.kept.levels!;
-  levels.revision++;
-  world.server.changed.add(state.id);
-  world.server.emit('Levels', state.id, levels.revision, call, LevelsSnapshotSchema, levels);
-}
-export function tellStatus(world: World, state: ProjectState, call: Call): void {
-  const status = state.kept.status!;
-  status.revision++;
-  world.server.changed.add(state.id);
-  world.server.emit('Status', state.id, status.revision, call, StatusSnapshotSchema, status);
-}
+export const tellLevels = (world: World, state: ProjectState, call: Call): void =>
+  tellWhole(world, state, call, 'Levels', LevelsSnapshotSchema, state.kept.levels!);
+export const tellStatus = (world: World, state: ProjectState, call: Call): void =>
+  tellWhole(world, state, call, 'Status', StatusSnapshotSchema, state.kept.status!);
 /* documents that were written, and the items whose document may read differently now; without either, every document
    may */
 export function tellContent(

@@ -167,6 +167,20 @@ export class World {
     for (const [id, bytes] of kept) this.adopt(id, bytes);
   }
 
+  /* answers a call on one project: what answers it is handed the project that its request names */
+  on<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    run: (
+      state: ProjectState,
+      request: MessageShape<I>,
+      call: Call,
+    ) => MessageInitShape<O> | Promise<MessageInitShape<O>>,
+  ): void {
+    this.server.on(method, (request, call) =>
+      run(this.project((request as { projectId?: string }).projectId ?? ''), request, call),
+    );
+  }
+
   /* an open project, opened from the seed when it is asked for the first time */
   project(id: string): ProjectState {
     const known = this.open.get(id);

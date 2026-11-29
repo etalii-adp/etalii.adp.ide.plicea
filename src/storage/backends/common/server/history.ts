@@ -35,12 +35,9 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
 }
 
 export function serveHistory(world: World): void {
-  const { server } = world;
+  world.on(History.method.read, state => historyOf(state));
 
-  server.on(History.method.read, ref => historyOf(world.project(ref.projectId)));
-
-  server.on(History.method.undo, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(History.method.undo, (state, request, call) => {
     const last = state.steps.at(-1);
     if (!last) throw new Refused('nothing', 'There is nothing to undo.');
     if (request.entryId && last.entry.id !== request.entryId)
@@ -57,8 +54,7 @@ export function serveHistory(world: World): void {
     return { message: `Undid: ${last.entry.label}` };
   });
 
-  server.on(History.method.redo, (ref, call) => {
-    const state = world.project(ref.projectId);
+  world.on(History.method.redo, (state, _request, call) => {
     const last = state.undone.at(-1);
     if (!last?.after) throw new Refused('nothing', 'There is nothing to redo.');
     state.undone.pop();

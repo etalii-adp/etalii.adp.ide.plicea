@@ -58,12 +58,9 @@ function put(state: ProjectState, item: Item, parent: Item): void {
 }
 
 export function serveSolution(world: World): void {
-  const { server } = world;
+  world.on(Solution.method.read, state => state.kept.solution!);
 
-  server.on(Solution.method.read, ref => world.project(ref.projectId).kept.solution!);
-
-  server.on(Solution.method.add, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.add, (state, request, call) => {
     const parent = itemOf(state, request.parentId);
     const kind = world.kinds.get(request.kind);
     if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);
@@ -115,8 +112,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.rename, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.rename, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     const name = request.name.trim();
     writable(state, item);
@@ -134,8 +130,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.delete, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.delete, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     const parent = parentOf(state, item);
     if (!parent) throw new Refused('invalid', 'The project root stays');
@@ -168,8 +163,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.setIcon, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.setIcon, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     writable(state, item);
     return step(world, state, call, `Change the icon of ${item.name}`, () => {
@@ -182,8 +176,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.link, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.link, (state, request, call) => {
     const parent = itemOf(state, request.parentId);
     if (!parent.container || parent.link)
       throw new Refused('invalid', `A repository cannot be linked into ${parent.name}.`);
@@ -219,8 +212,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.setRef, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.setRef, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     if (!item.link) throw new Refused('invalid', `${item.name} is not a linked repository.`);
     if (!item.link.refs.includes(request.ref))
@@ -234,8 +226,7 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.updateLink, request => {
-    const state = world.project(request.projectId);
+  world.on(Solution.method.updateLink, (state, request) => {
     const item = itemOf(state, request.itemId);
     if (!item.link) throw new Refused('invalid', `${item.name} is not a linked repository.`);
     return { message: `${item.name} is up to date with ${item.link.ref}` };

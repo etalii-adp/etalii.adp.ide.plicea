@@ -37,17 +37,13 @@ function commitOnTop(
 }
 
 export function serveGit(world: World): void {
-  const { server } = world;
-
-  server.on(Git.method.read, ref => {
-    const state = world.project(ref.projectId);
+  world.on(Git.method.read, state => {
     /* every item has a last change, made the first time it is asked for */
     for (const item of state.items.values()) gitOf(state, item);
     return state.kept.git!;
   });
 
-  server.on(Git.method.commit, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Git.method.commit, (state, request, call) => {
     const git = state.kept.git!;
     const message = request.message.trim();
     if (!message) throw new Refused('invalid', 'Write a commit message first.');
@@ -82,8 +78,7 @@ export function serveGit(world: World): void {
   });
 
   /* takes the commits of the upstream branch in, with a merge commit on top of the log */
-  server.on(Git.method.pull, (ref, call) => {
-    const state = world.project(ref.projectId);
+  world.on(Git.method.pull, (state, _request, call) => {
     const git = state.kept.git!;
     if (!git.behind) return { message: `${git.branch} is up to date with ${git.upstream}` };
     const incoming = git.behind;
@@ -99,8 +94,7 @@ export function serveGit(world: World): void {
     return { message: `Merged ${incoming} incoming commits into ${git.branch}` };
   });
 
-  server.on(Git.method.push, (ref, call) => {
-    const state = world.project(ref.projectId);
+  world.on(Git.method.push, (state, _request, call) => {
     const git = state.kept.git!;
     if (!git.ahead) return { message: 'Nothing to push' };
     if (git.behind)
@@ -118,21 +112,16 @@ export function serveGit(world: World): void {
     return { message: `Pushed ${outgoing} commits to ${git.upstream}` };
   });
 
-  server.on(Git.method.fetch, ref => {
-    world.project(ref.projectId);
-    return { message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` };
-  });
+  world.on(Git.method.fetch, () => ({ message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` }));
 
-  server.on(Git.method.rollback, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Git.method.rollback, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     unmark(state, subtree(state, item));
     tellGit(world, state, call);
     return { message: 'Rolled back local changes in ' + item.name };
   });
 
-  server.on(Git.method.setIgnored, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Git.method.setIgnored, (state, request, call) => {
     const git = state.kept.git!;
     itemOf(state, request.ownerId);
     git.ignored = git.ignored.filter(file => !(file.ownerId === request.ownerId && file.path === request.path));

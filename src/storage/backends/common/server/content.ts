@@ -9,23 +9,18 @@ import { itemOf, mark, startText, step, tellContent, tellGit, writable } from '.
 import { keepDocument } from './solution';
 
 export function serveContent(world: World): void {
-  const { server } = world;
-
-  server.on(Content.method.read, request => {
-    const state = world.project(request.projectId);
+  world.on(Content.method.read, (state, request) => {
     const item = itemOf(state, request.itemId);
     return (
       state.documents.get(item.id) ?? create(DocumentSchema, { itemId: item.id, text: startText(world, state, item) })
     );
   });
 
-  server.on(Content.method.readFile, request => {
-    const state = world.project(request.projectId);
+  world.on(Content.method.readFile, (state, request) => {
     return startFile(world, state, itemOf(state, request.ownerId), request.path);
   });
 
-  server.on(Content.method.write, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Content.method.write, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     const at = state.documents.get(item.id)?.revision ?? 0;
     writable(state, item);

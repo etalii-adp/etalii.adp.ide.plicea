@@ -6,12 +6,9 @@ import type { World } from './core';
 import { itemOf, kindOf, tellStatus } from './project';
 
 export function serveStatus(world: World): void {
-  const { server } = world;
+  world.on(Status.method.read, state => state.kept.status!);
 
-  server.on(Status.method.read, ref => world.project(ref.projectId).kept.status!);
-
-  server.on(Status.method.validate, ref => {
-    const state = world.project(ref.projectId);
+  world.on(Status.method.validate, state => {
     const found = state.kept.status!.problems;
     const count = (severity: Severity) => found.filter(problem => problem.severity === severity).length;
     /* the root is the solution itself, and an entity type is part of its model */
@@ -21,8 +18,7 @@ export function serveStatus(world: World): void {
     };
   });
 
-  server.on(Status.method.run, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Status.method.run, (state, request, call) => {
     const status = state.kept.status!;
     const on = world.seed.environment;
     const start = (itemId: string, label: string, queued: boolean): void => {

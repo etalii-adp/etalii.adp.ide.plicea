@@ -360,16 +360,13 @@ function answer(world: World, projectId: string, conversationId: string, asked: 
 export function serveAgent(world: World): void {
   const { server } = world;
 
-  server.on(Agent.method.read, ref => {
-    const agent = agentOf(world.project(ref.projectId));
+  world.on(Agent.method.read, state => {
+    const agent = agentOf(state);
     return { revision: agent.revision, conversations: agent.conversations.map(conversation => conversation.about!) };
   });
-  server.on(Agent.method.readConversation, request =>
-    conversation(world.project(request.projectId), request.conversationId),
-  );
+  world.on(Agent.method.readConversation, (state, request) => conversation(state, request.conversationId));
 
-  server.on(Agent.method.ask, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Agent.method.ask, (state, request, call) => {
     const agent = agentOf(state);
     const text = request.text.trim();
     if (!text) throw new Refused('empty', 'There is nothing to ask yet.');
@@ -390,8 +387,7 @@ export function serveAgent(world: World): void {
     return { conversationId: id };
   });
 
-  server.on(Agent.method.rename, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Agent.method.rename, (state, request, call) => {
     const found = conversation(state, request.conversationId);
     const title = request.title.trim();
     if (!title) throw new Refused('empty', 'A conversation needs a title.');
@@ -400,8 +396,7 @@ export function serveAgent(world: World): void {
     return {};
   });
 
-  server.on(Agent.method.delete, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Agent.method.delete, (state, request, call) => {
     const found = conversation(state, request.conversationId);
     const agent = agentOf(state);
     agent.conversations = agent.conversations.filter(conversation => conversation !== found);

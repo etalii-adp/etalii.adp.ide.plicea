@@ -54,7 +54,6 @@ function noteOf(state: ProjectState, item: Item, id: string): Note {
 }
 
 export function serveLevels(world: World): void {
-  const { server } = world;
   /* a change to the notes of a level is a change to its .adp file, and can be taken back */
   const noted = <T>(state: ProjectState, item: Item, call: Call, label: string, run: () => T): T =>
     step(world, state, call, label, () => {
@@ -66,12 +65,11 @@ export function serveLevels(world: World): void {
       return result;
     });
 
-  server.on(Levels.method.read, ref => world.project(ref.projectId).kept.levels!);
+  world.on(Levels.method.read, state => state.kept.levels!);
 
   /* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
      own */
-  server.on(Levels.method.setView, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.setView, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     const parent = parentOf(state, item);
     const level = levelOf(state, item.id, true)!;
@@ -86,8 +84,7 @@ export function serveLevels(world: World): void {
     };
   });
 
-  server.on(Levels.method.setShowAll, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.setShowAll, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     levelOf(state, item.id, true)!.showAll = request.showAll;
     tellLevels(world, state, call);
@@ -95,8 +92,7 @@ export function serveLevels(world: World): void {
     return {};
   });
 
-  server.on(Levels.method.setLayout, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.setLayout, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     levelOf(state, item.id, true)!.ownLayout = request.places.map(place => create(PlaceSchema, place));
     tellLevels(world, state, call);
@@ -104,8 +100,7 @@ export function serveLevels(world: World): void {
     return {};
   });
 
-  server.on(Levels.method.resetLayout, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.resetLayout, (state, request, call) => {
     const item = itemOf(state, request.itemId);
     const level = levelOf(state, item.id);
     if (level?.ownLayout.length) {
@@ -117,8 +112,7 @@ export function serveLevels(world: World): void {
   });
 
   /* who adds a note and when is said here, not by the page */
-  server.on(Levels.method.addNote, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.addNote, (state, request, call) => {
     const item = noteLevel(state, request.itemId);
     const note = create(NoteSchema, {
       id: newShortGuid(),
@@ -134,8 +128,7 @@ export function serveLevels(world: World): void {
     });
   });
 
-  server.on(Levels.method.changeNote, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.changeNote, (state, request, call) => {
     const item = noteLevel(state, request.itemId);
     const note = noteOf(state, item, request.noteId);
     const box = request.box ? boxOf(request.box, note.box) : undefined;
@@ -164,8 +157,7 @@ export function serveLevels(world: World): void {
     });
   });
 
-  server.on(Levels.method.removeNote, (request, call) => {
-    const state = world.project(request.projectId);
+  world.on(Levels.method.removeNote, (state, request, call) => {
     const item = noteLevel(state, request.itemId);
     const note = noteOf(state, item, request.noteId);
     return noted(state, item, call, `Delete a note from ${item.name}`, () => {
