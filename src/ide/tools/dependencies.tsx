@@ -36,7 +36,8 @@ const down = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`;
 
 export const Dependencies = ({ item, doc, picked, pick, named, open }: Shown<DependencyDocument>): VNode => {
-  if (!doc?.nodes.length) return <Nothing item={item} says="This dependency graph has no nodes yet." />;
+  if (!doc?.nodes.length)
+    return <Nothing item={item} says="This dependency graph has no nodes yet. The Toolbox adds one." />;
   /* what is needed first is at the top, and what needs it under it; the nodes of a row are in the middle */
   const rows = rowsOf(doc);
   const count = Math.max(...rows) + 1;

@@ -7,7 +7,7 @@ items:
       - { name: A full battery in the morning, visibility: 0.85, evolution: 0.6 }
       - { name: Smart charging app, visibility: 0.72, evolution: 0.28, evolving: 0.52, link: Smart charging requirements }
       - { name: Charge point, visibility: 0.6, evolution: 0.76 }
-      - { name: Dynamic tariff, visibility: 0.5, evolution: 0.42, link: Technology radar }
+      - { name: Dynamic tariff, visibility: 0.5, evolution: 0.42, link: Global technology radar }
       - { name: Flexibility platform, visibility: 0.38, evolution: 0.16, evolving: 0.4, link: Decision log }
       - { name: Load forecast, visibility: 0.26, evolution: 0.36 }
       - { name: Smart meter data, visibility: 0.15, evolution: 0.74 }

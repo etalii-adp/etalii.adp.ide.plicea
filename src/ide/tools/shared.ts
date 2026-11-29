@@ -1,12 +1,17 @@
 /* What the tools of the document area share: how a tool draws, the curves of a diagram, how a tool shows what was added
-   to it, and how a tool changes a document. */
+   to it, how a tool changes a document, and the tool that shows a document with what the Properties, the Toolbox and
+   the pointer change of it. */
 import { h, type VNode } from 'preact';
 import { $maybe, draw } from '../../common/dom';
-import { byId } from '../model';
-import { inspect, openDoc } from '../open';
+import { still } from '../../common/drag';
+import { byId, readOnlyBy } from '../model';
+import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
+import { state } from '../state';
 import { act, project } from '../storage';
-import type { DeepReadonly, Item, PropSheet } from '../types';
+import { toolOffers } from '../toolbox';
+import type { ToolboxGroup } from '../toolbox.tsx';
+import type { Choice, DeepReadonly, Falsy, Item, Point, PropField, PropGroup, PropSheet } from '../types';
 import { Waiting } from './shared.tsx';
 
 /* A tool draws an item into the document area. It draws it under the item's id as its key: another item starts from
@@ -69,7 +74,8 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
 }
 
 /* What a tool that shows a document is handed: the document, the element of it that is marked, by what the tool calls
-   it, what a click on an element asks for, the item an element names, and what opens such an item. */
+   it, what a click on an element asks for, the item an element names, what opens such an item, whether nothing can be
+   changed, and how the document is changed. */
 export interface Shown<T> {
   item: Item;
   doc: DeepReadonly<T> | null;
@@ -77,16 +83,74 @@ export interface Shown<T> {
   pick: (element: string) => void;
   named: (link: string | undefined) => Item | undefined;
   open: (item: Item) => void;
+  locked: boolean;
+  change: Change<T>;
 }
-/* A tool that shows a document and changes nothing in it: an element that is clicked is marked and shows in the
-   Properties, as sheet says of it, and an element that names another item of the project leads to that item. */
-export function viewer<T>(
-  View: (shown: Shown<T>) => VNode,
-  sheet: (doc: DeepReadonly<T>, element: string, item: Item, named: Shown<T>['named']) => PropSheet | null,
-): Tool {
-  /* the element that was clicked; an item that is drawn afresh starts with none */
+/* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
+   named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
+   said. */
+export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string)) => Promise<void>;
+/* what the sheet of an element is made with: the item, the item a link names, how the document is changed, and
+   whether nothing can be */
+export interface Sheets<T> {
+  item: Item;
+  named: Shown<T>['named'];
+  change: Change<T>;
+  locked: boolean;
+}
+/* what the Toolbox adds to a tool: the entry, where on the plane of the diagram it was dropped, when it was, and the
+   element that is marked */
+export interface Adding {
+  entry: string;
+  at?: Point;
+  picked: string;
+  item: Item;
+}
+/* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
+   sheet says of it, with the fields that change it; an element that names another item of the project leads to that
+   item. offers is what the Toolbox adds to the tool, and add puts an entry into the document and says which element
+   that is. The document of an item nothing was written of yet is empty(). */
+export function editor<T>(tool: {
+  View: (shown: Shown<T>) => VNode;
+  sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
+  empty: () => T;
+  onto?: string;
+  offers?: readonly ToolboxGroup[];
+  add?: (doc: T, adding: Adding) => string;
+}): Tool {
+  /* the item that shows, the element of it that was clicked, and the sheet the Properties were given for it */
+  let shows = '';
   let picked = '';
+  let shown: PropSheet | null = null;
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
+  /* shows the marked element in the Properties as it is now; one that is gone is no longer marked */
+  const inspectPicked = (area: HTMLElement, item: Item): void => {
+    const now = project.content.doc<T>(item);
+    const was = shown;
+    shown = picked && now ? tool.sheet(now, picked, sheets(area, item)) : null;
+    if (shown) inspect(shown);
+    else {
+      picked = '';
+      uninspect(was);
+    }
+  };
+  const change =
+    (area: HTMLElement, item: Item): Change<T> =>
+    (by, pick) =>
+      edit(item, tool.empty(), by).then(() => {
+        if (shows !== item.id) return;
+        const to = typeof pick === 'function' ? pick() : pick;
+        if (to !== undefined) picked = to;
+        inspectPicked(area, item);
+        paint(area, item);
+        if (to) reveal(area, `[data-el="${to}"]`);
+      });
+  const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
+    item,
+    named,
+    change: change(area, item),
+    locked: !!readOnlyBy(item),
+  });
   const paint = (area: HTMLElement, item: Item): void => {
     const doc = project.content.doc<T>(item);
     if (doc === undefined) {
@@ -95,28 +159,152 @@ export function viewer<T>(
     }
     draw(
       area,
-      h(View, {
+      h(tool.View, {
         key: item.id,
         item,
         doc,
         picked,
         named,
         open: openNow,
+        locked: !!readOnlyBy(item),
+        change: change(area, item),
         pick: element => {
-          const now = project.content.doc<T>(item);
-          const shows = now ? sheet(now, element, item, named) : null;
-          if (!shows) return;
           picked = element;
+          inspectPicked(area, item);
           paint(area, item);
-          inspect(shows);
         },
       }),
     );
   };
   return (area, item) => {
-    picked = '';
+    /* the same item drawn again keeps its marked element for as long as the Properties show it */
+    if (shows !== item.id || !shown || state.inspected !== shown) {
+      picked = '';
+      shown = null;
+    }
+    shows = item.id;
+    if (tool.offers && tool.add) {
+      const add = tool.add;
+      toolOffers(item, tool.onto ?? 'the diagram', tool.offers, (entry, dropped) => {
+        const plane = $maybe('.dg', area)?.getBoundingClientRect();
+        const at = dropped && plane ? { x: dropped.x - plane.left, y: dropped.y - plane.top } : undefined;
+        let made = '';
+        return change(area, item)(
+          doc => {
+            made = add(doc, { entry, at, picked, item });
+          },
+          () => made,
+        );
+      });
+    }
     paint(area, item);
   };
 }
-/* the rows of the Properties that say where an element leads to, when it names an item that is there */
-export const leadsTo = (to: Item | undefined): PropSheet['groups'][number] => !!to && ['Link', [['Leads to', to.name]]];
+
+/* Lets an element of a diagram be dragged to another place. From a press on, once the pointer moved, the element
+   follows it, as far as within allows; where it is let go, done is told how far it went. A press that does not move
+   stays a click. */
+export function drag(
+  event: PointerEvent,
+  done: (dx: number, dy: number) => void,
+  within: (dx: number, dy: number) => [dx: number, dy: number] = (dx, dy) => [dx, dy],
+): void {
+  const element = event.currentTarget as HTMLElement;
+  if (event.button) return;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  let moved: [number, number] | null = null;
+  const move = (event: PointerEvent): void => {
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    if (!moved && still(dx, dy)) return;
+    moved = within(dx, dy);
+    element.style.translate = `${moved[0]}px ${moved[1]}px`;
+    element.classList.add('dragged');
+  };
+  const end = (): void => {
+    removeEventListener('pointermove', move, true);
+    removeEventListener('pointerup', up, true);
+    removeEventListener('pointercancel', end, true);
+    element.style.translate = '';
+    element.classList.remove('dragged');
+  };
+  const up = (): void => {
+    const went = moved;
+    end();
+    if (!went) return;
+    /* the click that follows letting go is not one on the element */
+    const swallow = (event: Event): void => {
+      event.stopPropagation();
+      event.preventDefault();
+    };
+    addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', swallow, true), 0);
+    done(went[0], went[1]);
+  };
+  addEventListener('pointermove', move, true);
+  addEventListener('pointerup', up, true);
+  addEventListener('pointercancel', end, true);
+}
+
+/* A month as a number that goes up by one every month, and back as "2027-03". */
+export const monthOf = (text: string): number => {
+  const [year, month] = text.split('-').map(Number);
+  return (year || 0) * 12 + (month || 1) - 1;
+};
+export const monthText = (month: number): string =>
+  `${Math.floor(month / 12)}-${String((((month % 12) + 12) % 12) + 1).padStart(2, '0')}`;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* a month as people write it */
+export const monthName = (text: string | number): string => {
+  const month = typeof text === 'number' ? text : monthOf(text);
+  return `${MONTHS[((month % 12) + 12) % 12]} ${Math.floor(month / 12)}`;
+};
+/* whether a text is a month as the tools keep one */
+export const isMonth = (text: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+
+/* The rows of a sheet that a part of a tool is changed with. */
+/* a text that can be changed; long for one of several lines */
+export const typed = (value: string, set: (value: string) => void, locked: boolean, long = false): PropField => ({
+  field: value,
+  set,
+  lock: locked,
+  long,
+});
+/* one of a list */
+export const choice = (
+  value: string,
+  options: readonly (string | Choice)[],
+  set: (value: string) => void,
+  locked: boolean,
+): PropField => ({
+  field: value,
+  set,
+  lock: locked,
+  options: options.map(option => (typeof option === 'string' ? [option, option] : option)),
+});
+/* the rows that take a part of a tool away, by what it is called; none where nothing can be changed */
+export const removes = (what: string, run: () => void, locked: boolean): PropGroup | Falsy =>
+  !locked && ['Change', [['', { action: `Remove ${what}`, icon: 'x', run }]]];
+/* The rows that say where an element leads, and change it: any item of the project but the one the element is in. */
+export function leads<T>(
+  link: string | undefined,
+  sheets: Sheets<T>,
+  set: (doc: T, link: string | undefined) => void,
+): PropGroup {
+  const items = [...project.solution.all()].filter(other => other !== sheets.item && !!other.parent && !other.pseudo);
+  return [
+    'Link',
+    [
+      [
+        'Leads to',
+        choice(
+          sheets.named(link)?.id ?? '',
+          [['', 'Nothing'], ...items.map((other): Choice => [other.id, other.name])],
+          value => void sheets.change(doc => set(doc, value || undefined)),
+          sheets.locked,
+        ),
+      ],
+    ],
+  ];
+}

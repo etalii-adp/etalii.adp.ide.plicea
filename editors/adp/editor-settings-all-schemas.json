@@ -39,7 +39,9 @@
         "adp/knowledge-timeline@0.0.1",
         "adp/knowledge-dependency-graph@0.0.1",
         "adp/knowledge-base@0.0.1",
-        "adp/knowledge-hype-cycle@0.0.1",
+        "adp/knowledge-designer@0.0.1",
+        "adp/knowledge-technology-radar@0.0.1",
+        "adp/knowledge-hype-cycle-graph@0.0.1",
         "adp/knowledge-wardley-map@0.0.1",
         "adp/knowledge-causal-loop@0.0.1",
         "adp/knowledge-requirements@0.0.1",
@@ -449,12 +451,36 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "adp/knowledge-hype-cycle@0.0.1"
+            "const": "adp/knowledge-designer@0.0.1"
           }
         }
       },
       "then": {
-        "$ref": "knowledge-hype-cycle/editor-settings-schema.json"
+        "$ref": "knowledge-designer/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-technology-radar@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-technology-radar/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-hype-cycle-graph@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-hype-cycle-graph/editor-settings-schema.json"
       }
     },
     {
@@ -678,7 +704,9 @@
             "adp/knowledge-timeline",
             "adp/knowledge-dependency-graph",
             "adp/knowledge-base",
-            "adp/knowledge-hype-cycle",
+            "adp/knowledge-designer",
+            "adp/knowledge-technology-radar",
+            "adp/knowledge-hype-cycle-graph",
             "adp/knowledge-wardley-map",
             "adp/knowledge-causal-loop",
             "adp/knowledge-requirements",
@@ -1088,7 +1116,9 @@
               "adp/knowledge-timeline",
               "adp/knowledge-dependency-graph",
               "adp/knowledge-base",
-              "adp/knowledge-hype-cycle",
+              "adp/knowledge-designer",
+              "adp/knowledge-technology-radar",
+              "adp/knowledge-hype-cycle-graph",
               "adp/knowledge-wardley-map",
               "adp/knowledge-causal-loop",
               "adp/knowledge-requirements",
@@ -1932,7 +1962,7 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "$id": "https://etalii.net/adp/editors/adp/knowledge-base/editor-settings-schema.json",
       "title": "Knowledge base",
-      "description": "The settings of a knowledge base, as its .adp file keeps them. It is kept as one file, *.knowledge.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "description": "The settings of a knowledge base, as its .adp file keeps them. It is kept as one file, *.kb.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
       "allOf": [
         {
@@ -1944,19 +1974,19 @@
           "const": "adp/knowledge-base@0.0.1"
         },
         "file": {
-          "description": "The name of its file, where that is not made from its name. It ends in .knowledge.yaml.",
+          "description": "The name of its file, where that is not made from its name. It ends in .kb.yaml.",
           "type": "string",
           "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
-          "pattern": "\\.knowledge\\.yaml$"
+          "pattern": "\\.kb\\.yaml$"
         }
       },
       "unevaluatedProperties": false
     },
-    "knowledge-hype-cycle": {
+    "knowledge-designer": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/editors/adp/knowledge-hype-cycle/editor-settings-schema.json",
-      "title": "Gartner hype cycle",
-      "description": "The settings of a Gartner hype cycle, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-designer/editor-settings-schema.json",
+      "title": "Knowledge table",
+      "description": "The settings of a knowledge table, as its .adp file keeps them. It is kept as one file, *.knowledge.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
       "allOf": [
         {
@@ -1965,7 +1995,55 @@
       ],
       "properties": {
         "kind": {
-          "const": "adp/knowledge-hype-cycle@0.0.1"
+          "const": "adp/knowledge-designer@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .knowledge.yaml.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.knowledge\\.yaml$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-technology-radar": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-technology-radar/editor-settings-schema.json",
+      "title": "Technology radar",
+      "description": "The settings of a technology radar, as its .adp file keeps them. It is kept as one file, *.radar.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-technology-radar@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .radar.yaml.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.radar\\.yaml$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-hype-cycle-graph": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-hype-cycle-graph/editor-settings-schema.json",
+      "title": "Gartner hype cycle graph",
+      "description": "The settings of a Gartner hype cycle graph, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-hype-cycle-graph@0.0.1"
         },
         "file": {
           "description": "The name of its file, where that is not made from its name. It ends in .ghg.",

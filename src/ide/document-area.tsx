@@ -56,6 +56,14 @@ export const Modes = ({
 }): VNode => (
   <>
     <button
+      data-dm="canvas"
+      class={mode === 'canvas' ? 'on' : ''}
+      title="Alt+C switches between the two"
+      onClick={() => choose('canvas')}
+    >
+      {ico('canvas')}Canvas
+    </button>
+    <button
       data-dm="editor"
       class={mode === 'editor' ? 'on' : ''}
       title="Alt+C switches between the two"
@@ -63,14 +71,6 @@ export const Modes = ({
     >
       {ico(list ? 'list' : 'edit')}
       {word}
-    </button>
-    <button
-      data-dm="canvas"
-      class={mode === 'canvas' ? 'on' : ''}
-      title="Alt+C switches between the two"
-      onClick={() => choose('canvas')}
-    >
-      {ico('canvas')}Canvas
     </button>
   </>
 );

@@ -9,9 +9,15 @@ import { framed, themed } from './frame.mjs';
 const src = 'src';
 const out = 'dist';
 /* the script each page loads */
-const pages = ['splash/splash', 'login/login', 'projects/projects', 'ide/main'];
+const pages = ['splash/splash', 'login/login', 'projects/projects', 'wizard/wizard', 'ide/main'];
 /* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colours */
-const roots = { 'index.html': '', 'login/index.html': '../', 'projects/index.html': '../', 'ide/index.html': '../' };
+const roots = {
+  'index.html': '',
+  'login/index.html': '../',
+  'projects/index.html': '../',
+  'wizard/index.html': '../',
+  'ide/index.html': '../',
+};
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
 

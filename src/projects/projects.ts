@@ -8,7 +8,6 @@ import { reason } from '../common/reason';
 import { toast } from '../common/popups';
 import { connect, visit } from '../storage';
 import { ProjectRows, SignedIn } from './projects.tsx';
-import { openWizard } from './wizard';
 
 async function start(): Promise<void> {
   startPage();
@@ -47,18 +46,10 @@ async function start(): Promise<void> {
   }
 
   search.oninput = renderProjects;
-  /* a new project starts with the wizard; what it asks comes from the storage, so the button waits for it, as it waited
-     for the page */
+  /* a new project starts with the wizard, which is a page of its own */
   const add = $<HTMLButtonElement>('#pj-new');
   add.disabled = false;
-  add.onclick = () => {
-    add.disabled = true;
-    openWizard(storage)
-      .catch((error: unknown) => toast(reason(error)))
-      .finally(() => {
-        add.disabled = false;
-      });
-  };
+  add.onclick = () => go('wizard');
   /* a project that was made in another window is listed here as well */
   projects.onChange(renderProjects);
   document.addEventListener('click', event => {

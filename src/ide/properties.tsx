@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { KINDS } from './kinds';
 import { modeOf, showAll } from './model';
-import type { Item, PropControl, PropGroup, PropSheet, ViewMode } from './types';
+import type { Item, PropAction, PropControl, PropField, PropGroup, PropMany, PropSheet, ViewMode } from './types';
 
 /* what the controls of a sheet ask for; the name and the icon get their element, for what was typed and for where the
    icon picker goes */
@@ -16,8 +16,111 @@ export interface PropActions {
   ref: (ref: string) => void;
 }
 
-/* a control in place of a text, for the rows of an item that can be changed */
-const Control = ({ control, item, on }: { control: PropControl; item: Item; on: PropActions }): VNode => {
+/* a field of a part of a tool: what was typed or chosen is told once the field is left or Enter is pressed */
+const Field = ({ control, label }: { control: PropField; label: string }): VNode => (
+  <span>
+    {control.tick ? (
+      <input
+        type="checkbox"
+        data-f={label}
+        aria-label={label}
+        checked={!!control.field}
+        disabled={control.lock}
+        onChange={event => control.set(event.currentTarget.checked ? 'true' : '')}
+      />
+    ) : control.options ? (
+      <select
+        class="in"
+        data-f={label}
+        aria-label={label}
+        value={control.field}
+        disabled={control.lock}
+        onChange={event => control.set(event.currentTarget.value)}
+      >
+        {control.options.map(([value, name]) => (
+          <option value={value}>{name}</option>
+        ))}
+      </select>
+    ) : control.long ? (
+      <textarea
+        class="in"
+        data-f={label}
+        aria-label={label}
+        rows={3}
+        value={control.field}
+        disabled={control.lock}
+        onChange={event => control.set(event.currentTarget.value.trim())}
+      />
+    ) : (
+      <input
+        class="in"
+        data-f={label}
+        aria-label={label}
+        value={control.field}
+        disabled={control.lock}
+        onChange={event => control.set(event.currentTarget.value.trim())}
+      />
+    )}
+  </span>
+);
+/* several things, each with a button that takes it away, and a list to add another from */
+const Many = ({ control, label }: { control: PropMany; label: string }): VNode => (
+  <span class="pmany" data-f={label}>
+    {control.many.map(([value, name]) => (
+      <span class="chip">
+        {name}
+        {control.lock ? (
+          ''
+        ) : (
+          <button class="ib" title={`Remove ${name}`} data-out={value} onClick={() => control.remove(value)}>
+            {ico('x')}
+          </button>
+        )}
+      </span>
+    ))}
+    {control.lock || !control.options.length ? (
+      ''
+    ) : (
+      <select
+        class="in"
+        aria-label={`Add to ${label}`}
+        value=""
+        onChange={event => {
+          if (event.currentTarget.value) control.add(event.currentTarget.value);
+        }}
+      >
+        <option value="">Add…</option>
+        {control.options.map(([value, name]) => (
+          <option value={value}>{name}</option>
+        ))}
+      </select>
+    )}
+  </span>
+);
+const Action = ({ control }: { control: PropAction }): VNode => (
+  <span>
+    <button class="btn" data-act={control.action} onClick={control.run}>
+      {ico(control.icon)}
+      {control.action}
+    </button>
+  </span>
+);
+
+/* a control in place of a text, for the rows of an item or of a part of a tool that can be changed */
+const Control = ({
+  control,
+  label,
+  item,
+  on,
+}: {
+  control: PropControl;
+  label: string;
+  item: Item;
+  on: PropActions;
+}): VNode => {
+  if ('field' in control) return <Field control={control} label={label} />;
+  if ('many' in control) return <Many control={control} label={label} />;
+  if ('action' in control) return <Action control={control} />;
   if ('name' in control)
     return (
       <span>
@@ -129,7 +232,7 @@ export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; 
                 {typeof value === 'string' ? (
                   <Text text={value} red={red} />
                 ) : (
-                  <Control control={value} item={item} on={on} />
+                  <Control control={value} label={label} item={item} on={on} />
                 )}
               </div>
             ))}

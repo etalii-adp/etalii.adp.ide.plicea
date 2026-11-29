@@ -2,21 +2,30 @@
    as it is evolved, with a line to what it needs. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import type { WardleyDocument } from '../types';
-import type { Shown } from './shared';
+import type { Point, WardleyDocument } from '../types';
+import { drag, type Shown } from './shared';
 import { Arrow, Leads, Nothing, ToolBar } from './shared.tsx';
 
 /* the plane the map is drawn on */
 const PLANE = { width: 740, height: 470, left: 60, right: 680, top: 30, bottom: 410 } as const;
 /* the stages of evolution, each a quarter of the way */
-const STAGES = ['Genesis', 'Custom built', 'Product and rental', 'Commodity and utility'];
+export const STAGES = ['Genesis', 'Custom built', 'Product and rental', 'Commodity and utility'];
 export const stageOf = (evolution: number): string => STAGES[Math.min(3, Math.max(0, Math.floor(evolution * 4)))];
 
 const x = (evolution: number): number => PLANE.left + evolution * (PLANE.right - PLANE.left);
 const y = (visibility: number): number => PLANE.top + (1 - visibility) * (PLANE.bottom - PLANE.top);
 
-export const Wardley = ({ item, doc, picked, pick, named, open }: Shown<WardleyDocument>): VNode => {
-  if (!doc?.components.length) return <Nothing item={item} says="This Wardley map has no components yet." />;
+/* a part of the way from 0 to 1, to two places */
+const part = (value: number): number => Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
+/* how visible and how evolved a place on the plane is */
+export const placeAt = (at: Point): { visibility: number; evolution: number } => ({
+  visibility: part(1 - (at.y - PLANE.top) / (PLANE.bottom - PLANE.top)),
+  evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
+});
+
+export const Wardley = ({ item, doc, picked, pick, named, open, locked, change }: Shown<WardleyDocument>): VNode => {
+  if (!doc?.components.length)
+    return <Nothing item={item} says="This Wardley map has no components yet. The Toolbox adds one." />;
   const { components } = doc;
   return (
     <div class="tool">
@@ -86,6 +95,20 @@ export const Wardley = ({ item, doc, picked, pick, named, open }: Shown<WardleyD
                 /* at the commodity end a name has no room to the right of its component */
                 class={'kx km-comp' + (component.user ? ' user' : '') + (component.evolution > 0.78 ? ' left' : '')}
                 style={`left:${x(component.evolution).toFixed(1)}px;top:${y(component.visibility).toFixed(1)}px`}
+                /* a component is dragged to how visible and how evolved it is */
+                onPointerDown={event => {
+                  if (locked) return;
+                  const to = (dx: number, dy: number) =>
+                    placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
+                  drag(
+                    event,
+                    (dx, dy) => void change(doc => void Object.assign(doc.components[i], to(dx, dy)), String(i)),
+                    (dx, dy) => [
+                      x(to(dx, dy).evolution) - x(component.evolution),
+                      y(to(dx, dy).visibility) - y(component.visibility),
+                    ],
+                  );
+                }}
               >
                 {component.user ? ico('user', 'c-blue') : <i class="km-dot"></i>}
                 <button class={'kn' + (picked === String(i) ? ' on' : '')} data-el={i} onClick={() => pick(String(i))}>

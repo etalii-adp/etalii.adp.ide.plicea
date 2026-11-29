@@ -1,8 +1,8 @@
 /* The knowledge management example: a second project in the YAML files of knowledge/, which the New Project wizard
-   offers to make a copy of. It shows the eight tools of knowledge management on one subject, each leading to the
-   others: in the files an element names the item it leads to by the name that item has in solution.yaml, and here it
-   gets that item's id. */
-import type { TextDocument } from '../../documents';
+   offers to make a copy of. It shows the tools of knowledge management on one subject, each leading to the others: in
+   the files an element names the item it leads to by the name that item has in solution.yaml, and here it gets that
+   item's id. */
+import type { KnowledgeTableDocument, TextDocument } from '../../documents';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../rules';
 import type { ProjectState } from '../common/server/core';
 import { plainFile, settingsText } from '../common/server/files';
@@ -18,7 +18,9 @@ const {
   timelines,
   dependencies,
   bases,
+  tables,
   hypecycles,
+  hypegraphs,
   wardley,
   loops,
   requirements,
@@ -36,7 +38,9 @@ const HELD: Record<string, { items: Record<string, unknown> }> = {
   timeline: timelines,
   deps: dependencies,
   knowledge: bases,
+  table: tables,
   hype: hypecycles,
+  hypegraph: hypegraphs,
   wardley,
   loops,
   reqs: requirements,
@@ -46,6 +50,27 @@ const linked = (doc: unknown, state: ProjectState): string =>
   JSON.stringify(doc, (key, value: unknown) =>
     key === 'link' && typeof value === 'string' ? (state.items.has(id(value)) ? id(value) : undefined) : value,
   );
+
+/* a knowledge table with the items it names given as their ids: the table a relation names rows of, and what the
+   links of its rows lead to */
+const tabled = (doc: KnowledgeTableDocument, state: ProjectState): string => {
+  const held = (name: string | undefined): string | undefined =>
+    name !== undefined && state.items.has(id(name)) ? id(name) : undefined;
+  const links = doc.properties.filter(property => property.type === 'link').map(property => property.id);
+  return JSON.stringify({
+    ...doc,
+    properties: doc.properties.map(property => ({ ...property, target: held(property.target) })),
+    rows: doc.rows.map(row => ({
+      ...row,
+      values: Object.fromEntries(
+        Object.entries(row.values).map(([property, value]) => [
+          property,
+          links.includes(property) ? held(String(value)) : value,
+        ]),
+      ),
+    })),
+  } satisfies { [K in keyof KnowledgeTableDocument]: unknown });
+};
 
 export const knowledge: Example = {
   id: project.id,
@@ -71,7 +96,8 @@ export const knowledge: Example = {
         html: at(documents.items, was) ?? fill(documents.otherwise, { name: item.name }, true),
       } satisfies TextDocument);
     const held = Object.hasOwn(HELD, tool) ? at(HELD[tool].items, was) : undefined;
-    return held === undefined ? '' : linked(held, state);
+    if (held === undefined) return '';
+    return tool === 'table' ? tabled(held as KnowledgeTableDocument, state) : linked(held, state);
   },
 
   file(state, owner, path, world) {

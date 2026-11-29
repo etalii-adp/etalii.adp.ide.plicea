@@ -5,8 +5,9 @@ items:
   Read me first: >-
     <h1>Smart charging strategy</h1><p>More electric cars arrive in every street, and most of them start charging when their drivers come home. This
     project is how a grid operator thinks that through: what could be done, what will be done, and when.</p><h2>How it is composed</h2><p>Each area in
-    the Explorer is one step of the thinking, and each item opens in the tool that fits it.</p><ul><li><strong>Explore</strong>: a mind map of the
-    options, a hype cycle of the technologies, and a causal loop diagram of why streets get congested.</li><li><strong>Decide</strong>: a Wardley map
+    the Explorer is one step of the thinking, and each item opens in the tool that fits it.</p><ul><li><strong>Knowledge</strong>: the tables everything
+    else builds on: the technologies, the stakeholders, the milestones and the risks, each row related to rows of the other tables.</li><li><strong>Explore</strong>: a mind map of the
+    options, the technologies over time in a hype cycle graph and on a radar, and a causal loop diagram of why streets get congested.</li><li><strong>Decide</strong>: a Wardley map
     of the value chain, and a knowledge base that logs every decision, insight and open question.</li><li><strong>Plan</strong>: the requirements of
     smart charging, a timeline of the rollout, and a graph of what the rollout depends on.</li></ul><h2>How the tools lead to each other</h2><p>An
     element that builds on something elsewhere in the project carries a small button with the icon of that item. Click it to go there: from an option

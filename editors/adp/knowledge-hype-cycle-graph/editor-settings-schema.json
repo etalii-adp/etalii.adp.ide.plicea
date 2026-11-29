@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/editors/adp/knowledge-hype-cycle/editor-settings-schema.json",
-  "title": "Gartner hype cycle",
-  "description": "The settings of a Gartner hype cycle, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "$id": "https://etalii.net/adp/editors/adp/knowledge-hype-cycle-graph/editor-settings-schema.json",
+  "title": "Gartner hype cycle graph",
+  "description": "The settings of a Gartner hype cycle graph, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
   "type": "object",
   "allOf": [
     {
@@ -11,7 +11,7 @@
   ],
   "properties": {
     "kind": {
-      "const": "adp/knowledge-hype-cycle@0.0.1"
+      "const": "adp/knowledge-hype-cycle-graph@0.0.1"
     },
     "file": {
       "description": "The name of its file, where that is not made from its name. It ends in .ghg.",

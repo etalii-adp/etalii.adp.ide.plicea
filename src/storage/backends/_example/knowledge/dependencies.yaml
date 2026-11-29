@@ -7,11 +7,11 @@ items:
       - { name: Signal to the charge points, state: doing, owner: Jonas Weber }
       - { name: "App, first version", state: doing, owner: Priya Nair, link: Smart charging requirements }
       - { name: Installers certified, state: done, owner: Jonas Weber }
-      - { name: Tariff approved by the regulator, state: blocked, owner: Priya Nair }
+      - { name: Tariff approved by the regulator, state: blocked, owner: Priya Nair, link: Risks }
       - { name: Pilot in two neighbourhoods, state: todo, owner: Sam Rivera, link: Rollout roadmap }
       - { name: Dynamic tariff in the app, state: todo, owner: Priya Nair }
       - { name: Evaluation of the pilot, state: todo }
-      - { name: Smart by default, state: todo, owner: Sam Rivera }
+      - { name: Smart by default, state: todo, owner: Sam Rivera, link: Milestones }
     edges:
       - [ 1, 0 ]
       - [ 2, 0 ]

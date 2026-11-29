@@ -4,7 +4,9 @@ import type {
   CausalLoopDocument,
   DependencyDocument,
   HypeCycleDocument,
+  HypeGraphDocument,
   KnowledgeDocument,
+  KnowledgeTableDocument,
   MindMapDocument,
   OntologyDocument,
   RequirementsDocument,
@@ -33,27 +35,23 @@ const STARTERS: Record<string, (name: string) => unknown> = {
     },
   }),
   timeline: (): TimelineDocument => ({
-    lanes: [
-      { name: 'Explore', periods: [{ name: 'Discover', from: month(0), to: month(2), colour: 'purple' }] },
-      {
-        name: 'Build',
-        periods: [
-          { name: 'First version', from: month(2), to: month(5), colour: 'blue' },
-          { name: 'Second version', from: month(5), to: month(8), colour: 'blue' },
-        ],
-      },
-      {
-        name: 'Roll out',
-        periods: [
-          { name: 'Pilot', from: month(5), to: month(7), colour: 'green' },
-          { name: 'Everyone', from: month(8), to: month(11), colour: 'green' },
-        ],
-      },
+    elements: [
+      { name: 'Start', begin: month(0), row: 1 },
+      { name: 'Discover', begin: month(0), end: month(2), row: 1 },
+      { name: 'First version', begin: month(3), end: month(5), row: 0 },
+      { name: 'Pilot', begin: month(6), end: month(8), row: 0 },
+      { name: 'Prepare the roll-out', begin: month(4), end: month(8), row: 2 },
+      { name: 'Go live', begin: month(9), row: 1 },
+      { name: 'Everyone', begin: month(9), end: month(13), row: 2 },
     ],
-    moments: [
-      { name: 'Start', at: month(0) },
-      { name: 'Decision', at: month(2) },
-      { name: 'Go live', at: month(8) },
+    relations: [
+      { from: 0, to: 1 },
+      { from: 1, to: 2 },
+      { from: 1, to: 4 },
+      { from: 2, to: 3 },
+      { from: 3, to: 5, label: 'decides' },
+      { from: 4, to: 5 },
+      { from: 5, to: 6 },
     ],
   }),
   deps: (): DependencyDocument => ({
@@ -86,6 +84,60 @@ const STARTERS: Record<string, (name: string) => unknown> = {
       { cells: ['What we decided first', 'Decision', 'Accepted', '', month(0) + '-01'] },
       { cells: ['What we learned', 'Insight', 'Draft', '', month(0) + '-01'] },
       { cells: ['What we still ask ourselves', 'Question', 'Open', '', month(0) + '-01'] },
+    ],
+  }),
+  table: (): KnowledgeTableDocument => ({
+    properties: [
+      { id: 'name', name: 'Name', type: 'title' },
+      {
+        id: 'type',
+        name: 'Type',
+        type: 'selection',
+        options: [
+          { name: 'Decision', colour: 'blue' },
+          { name: 'Insight', colour: 'green' },
+          { name: 'Question', colour: 'orange' },
+        ],
+      },
+      { id: 'tags', name: 'Tags', type: 'multipleSelection', options: [{ name: 'Important', colour: 'red' }] },
+      { id: 'since', name: 'Since', type: 'date' },
+      { id: 'settled', name: 'Settled', type: 'checkbox' },
+      { id: 'follows', name: 'Follows from', type: 'relation' },
+    ],
+    rows: [
+      {
+        id: 'first',
+        values: { name: 'What we decided first', type: 'Decision', since: month(0) + '-01', settled: true },
+      },
+      {
+        id: 'learned',
+        values: { name: 'What we learned', type: 'Insight', tags: ['Important'], since: month(0) + '-01' },
+      },
+      {
+        id: 'asked',
+        values: {
+          name: 'What we still ask ourselves',
+          type: 'Question',
+          since: month(0) + '-01',
+          follows: ['learned'],
+        },
+      },
+    ],
+    views: [{ name: 'All' }, { name: 'Open', filter: { property: 'settled', is: '' } }],
+  }),
+  hypegraph: (): HypeGraphDocument => ({
+    trends: [
+      { name: 'Established practice', start: month(-96), stop: month(-12), row: 0, phases: 4, tags: ['practice'] },
+      { name: 'Maturing technology', start: month(-48), stop: month(36), row: 1, phases: 4, tags: ['technology'] },
+      { name: 'Hyped technology', start: month(-18), stop: month(60), row: 2, phases: 3, tags: ['technology'] },
+      { name: 'Emerging idea', start: month(-3), stop: month(72), row: 3, phases: 2, tags: ['idea'] },
+    ],
+    triggers: [{ name: 'A breakthrough', at: month(-24), row: 3 }],
+    influences: [
+      { trend: 0, to: 1 },
+      { trend: 1, to: 2 },
+      { trigger: 0, to: 2 },
+      { trend: 2, to: 3 },
     ],
   }),
   hype: (): HypeCycleDocument => ({

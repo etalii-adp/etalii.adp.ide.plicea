@@ -2,7 +2,7 @@
    each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../types';
-import { widthOf, type Shown } from './shared';
+import { drag, widthOf, type Shown } from './shared';
 import { Leads, Nothing, ToolBar } from './shared.tsx';
 
 /* the plane the curve is drawn on */
@@ -17,7 +17,7 @@ const PHASES: [name: string, to: number][] = [
 ];
 export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
 /* the colour of each time to the plateau */
-const PLATEAUS: [plateau: Plateau, colour: string][] = [
+export const PLATEAUS: [plateau: Plateau, colour: string][] = [
   ['under 2 years', 'green'],
   ['2 to 5 years', 'blue'],
   ['5 to 10 years', 'yellow'],
@@ -29,10 +29,23 @@ const PLATEAUS: [plateau: Plateau, colour: string][] = [
 const expected = (at: number): number => Math.exp(-(((at - 22) / 11) ** 2)) + 0.55 / (1 + Math.exp(-(at - 54) / 8));
 const x = (at: number): number => PLANE.left + (at / 100) * (PLANE.right - PLANE.left);
 const y = (at: number): number => PLANE.bottom - expected(at) * (PLANE.bottom - PLANE.top - 10);
+/* how far along the curve a place across the plane is */
+export const alongAt = (across: number): number =>
+  Math.min(100, Math.max(0, Math.round(((across - PLANE.left) / (PLANE.right - PLANE.left)) * 100)));
 const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
-export const HypeCycle = ({ item, doc, picked, pick, named, open }: Shown<HypeCycleDocument>): VNode => {
-  if (!doc?.trends.length) return <Nothing item={item} says="This hype cycle has no trends yet." />;
+export const HypeCycle = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+}: Shown<HypeCycleDocument>): VNode => {
+  if (!doc?.trends.length)
+    return <Nothing item={item} says="This technology radar has no trends yet. The Toolbox adds one." />;
   /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
   const flat = doc.trends
     .map((trend, i) => ({ trend, i }))
@@ -104,6 +117,16 @@ export const HypeCycle = ({ item, doc, picked, pick, named, open }: Shown<HypeCy
                   key={i}
                   class={'kx km-trend ' + where}
                   style={`left:${x(trend.at).toFixed(1)}px;top:${y(trend.at).toFixed(1)}px`}
+                  /* a trend is dragged along the curve, and stays on it */
+                  onPointerDown={event => {
+                    if (locked) return;
+                    const to = (dx: number): number => alongAt(x(trend.at) + dx);
+                    drag(
+                      event,
+                      dx => void change(doc => void (doc.trends[i].at = to(dx)), String(i)),
+                      dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
+                    );
+                  }}
                 >
                   <i class={'km-dot c-' + colour}></i>
                   <button

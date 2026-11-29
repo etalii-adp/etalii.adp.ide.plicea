@@ -52,11 +52,11 @@ const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
   ),
   timeline: () => (
     <>
-      <path d="M4 5h184" opacity=".5" />
-      <rect x="6" y="11" width="60" height="9" rx="2" />
-      <rect x="70" y="11" width="74" height="9" rx="2" />
-      <rect x="40" y="26" width="52" height="9" rx="2" />
-      <rect x="110" y="26" width="72" height="9" rx="2" />
+      <rect x="6" y="4" width="52" height="10" rx="3" />
+      <rect x="84" y="4" width="64" height="10" rx="3" />
+      <rect x="40" y="22" width="56" height="10" rx="3" />
+      <path d="M58 9h26M96 27c14 0 8-18 22-18M150 27l5-5 5 5-5 5z" />
+      <path d="M4 38h184M30 36v4M82 36v4M134 36v4M186 36v4" opacity=".5" />
     </>
   ),
   deps: () => (
@@ -69,6 +69,18 @@ const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
     </>
   ),
   knowledge: () => <path d="M4 3h184v36H4zM4 12h184M4 21h184M4 30h184M64 3v36M112 3v36M150 3v36" />,
+  table: () => (
+    <>
+      <path d="M4 10h184v29H4zM4 19h184M4 29h184M70 10v29M118 10v29M152 10v29" />
+      <path d="M4 3h30M40 3h22" />
+    </>
+  ),
+  hypegraph: () => (
+    <>
+      <path d="M8 3h70l5 5-5 5H8zM46 17h104l5 5-5 5H46zM96 31h80l5 5-5 5H96z" />
+      <path d="M36 3v10M62 3v10M88 17v10M120 17v10" opacity=".6" />
+    </>
+  ),
   hype: () => (
     <>
       <path d="M6 38c20 0 22-34 34-34s14 28 38 28 36-12 108-13" />

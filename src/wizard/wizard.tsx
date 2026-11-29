@@ -19,9 +19,6 @@ interface Drawn {
   colour: string;
 }
 
-/* the form is the dialog itself; the typings of JSX give a form fewer roles than a page may use */
-const dialog = 'dialog' as never;
-
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
    skipped says the project is made as a copy of an example, which the steps between the first and the last ask nothing
    about. */
@@ -60,7 +57,7 @@ const Steps = ({
 );
 
 /* The wizard: the steps, the step it is at with what that step asks (body), and the way back and on. busy says a
-   project is being made. */
+   project is being made. What a step asks is a piece of its own (wz-page), which turns into that of the next step. */
 export const Wizard = ({
   labels,
   step,
@@ -88,25 +85,23 @@ export const Wizard = ({
   busy: boolean;
   on: { close: () => void; back: () => void; step: (step: number) => void; next: () => void };
 }): VNode => (
-  <div class="veil">
-    <form
-      class="wz"
-      role={dialog}
-      aria-modal="true"
-      aria-labelledby="wz-t"
-      novalidate
-      onSubmit={event => {
-        event.preventDefault();
-        on.next();
-      }}
-    >
-      <aside class="wz-steps">
-        <h2>New Project</h2>
-        <ol>
-          <Steps labels={labels} step={step} reached={reached} sized={sized} skipped={skipped} go={on.step} />
-        </ol>
-      </aside>
-      <div class="wz-main">
+  <form
+    class="sheet wz"
+    aria-labelledby="wz-t"
+    novalidate
+    onSubmit={event => {
+      event.preventDefault();
+      on.next();
+    }}
+  >
+    <aside class="wz-steps">
+      <h2>New Project</h2>
+      <ol>
+        <Steps labels={labels} step={step} reached={reached} sized={sized} skipped={skipped} go={on.step} />
+      </ol>
+    </aside>
+    <div class="wz-main">
+      <div class="wz-page">
         <header>
           <h3 id="wz-t">{title}</h3>
           <p>{about}</p>
@@ -114,21 +109,21 @@ export const Wizard = ({
         <div class="wz-body" data-at={at}>
           {body}
         </div>
-        <footer>
-          <span class="wz-note">{note}</span>
-          <button type="button" class="btn" data-x="" onClick={on.close}>
-            Cancel
-          </button>
-          <button type="button" class="btn" data-back="" hidden={step === 0} onClick={on.back}>
-            Back
-          </button>
-          <button class="btn pri" data-next="" disabled={busy || !sized}>
-            {step < labels.length - 1 ? 'Next' : busy ? 'Creating…' : 'Create Project'}
-          </button>
-        </footer>
       </div>
-    </form>
-  </div>
+      <footer>
+        <span class="wz-note">{note}</span>
+        <button type="button" class="btn" data-x="" onClick={on.close}>
+          Cancel
+        </button>
+        <button type="button" class="btn" data-back="" hidden={step === 0} onClick={on.back}>
+          Back
+        </button>
+        <button class="btn pri" data-next="" disabled={busy || !sized}>
+          {step < labels.length - 1 ? 'Next' : busy ? 'Creating…' : 'Create Project'}
+        </button>
+      </footer>
+    </div>
+  </form>
 );
 
 const Box = ({ on }: { on: boolean }): VNode => <span class="wz-box">{on ? ico('check') : ''}</span>;

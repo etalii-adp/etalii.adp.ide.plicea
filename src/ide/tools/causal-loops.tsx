@@ -1,8 +1,8 @@
 /* What a causal loop diagram looks like: the variables, a bent arrow from each cause to what it changes with a plus or
    a minus at its end and two strokes across it where the change comes late, and a mark in the middle of each loop. */
 import type { VNode } from 'preact';
-import type { CausalLoopDocument } from '../types';
-import { widthOf, type Shown } from './shared';
+import type { CausalLoopDocument, DeepReadonly, Point } from '../types';
+import { drag, widthOf, type Shown } from './shared';
 import { Arrow, Leads, Nothing, ToolBar } from './shared.tsx';
 
 /* how high a variable is, and the margin around the diagram */
@@ -15,10 +15,6 @@ interface Drawn {
   late: string;
   /* how far its bend takes it: the point halfway along it */
   reach: [x: number, y: number];
-}
-interface Point {
-  x: number;
-  y: number;
 }
 /* a variable as it is drawn: its middle, and half its size */
 interface Box extends Point {
@@ -79,9 +75,10 @@ function arrow(from: Box, to: Box, around: readonly Point[], both: boolean): Dra
 /* how much room the mark of a loop takes around its middle: half the name under it, and the name's height */
 const MARK = { across: 84, up: 18, down: 36 } as const;
 
-export const CausalLoops = ({ item, doc, picked, pick, named, open }: Shown<CausalLoopDocument>): VNode => {
-  if (!doc?.variables.length) return <Nothing item={item} says="This causal loop diagram has no variables yet." />;
-  /* everything is laid out as the document places it, and then moved so the whole of it is inside the margin */
+/* A causal loop diagram as it is laid out: everything where the document places it, inside the margin. What the
+   document places left of or over where it starts moves the whole of it, so that nothing is cut off; nothing else
+   does, so what is dragged away from an edge stays where it was let go. */
+function laidOut(doc: DeepReadonly<CausalLoopDocument>) {
   const boxes = doc.variables.map(variable => {
     const width = widthOf(variable.name) + (variable.link ? 26 : 0);
     return {
@@ -123,7 +120,45 @@ export const CausalLoops = ({ item, doc, picked, pick, named, open }: Shown<Caus
     ...doc.loops.map(loop => loop.y + MARK.down),
     ...reaches.map(reach => reach[1] + 16),
   );
-  const moved = { x: BOX.margin - left, y: BOX.margin - top };
+  return {
+    boxes,
+    arrows,
+    moved: { x: BOX.margin - Math.min(0, left), y: BOX.margin - Math.min(0, top) },
+    width: right - Math.min(0, left) + 2 * BOX.margin,
+    height: bottom - Math.min(0, top) + 2 * BOX.margin,
+  };
+}
+/* where the document places what is at a point of the diagram as it shows */
+export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point => {
+  const { moved } = laidOut(doc);
+  return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
+};
+
+export const CausalLoops = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+}: Shown<CausalLoopDocument>): VNode => {
+  if (!doc || !(doc.variables.length + doc.loops.length))
+    return <Nothing item={item} says="This causal loop diagram has no variables yet. The Toolbox adds one." />;
+  const { boxes, arrows, moved, width, height } = laidOut(doc);
+  /* a variable or the mark of a loop is dragged to another place */
+  const moves =
+    (list: 'variables' | 'loops', at: number, element: string) =>
+    (event: PointerEvent): void => {
+      if (locked) return;
+      drag(event, (dx, dy) => {
+        void change(doc => {
+          doc[list][at].x += Math.round(dx);
+          doc[list][at].y += Math.round(dy);
+        }, element);
+      });
+    };
   const reinforcing = doc.loops.filter(loop => loop.type === 'R').length;
   const balancing = doc.loops.length - reinforcing;
   const loops = [reinforcing ? `${reinforcing} reinforcing` : '', balancing ? `${balancing} balancing` : '']
@@ -137,10 +172,7 @@ export const CausalLoops = ({ item, doc, picked, pick, named, open }: Shown<Caus
       </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex">
-          <div
-            class="dg km-loops"
-            style={`width:${right - left + 2 * BOX.margin}px;height:${bottom - top + 2 * BOX.margin}px;flex:none`}
-          >
+          <div class="dg km-loops" style={`width:${width}px;height:${height}px;flex:none`}>
             <svg>
               <Arrow />
               <g transform={`translate(${moved.x.toFixed(1)} ${moved.y.toFixed(1)})`}>
@@ -169,6 +201,7 @@ export const CausalLoops = ({ item, doc, picked, pick, named, open }: Shown<Caus
                 key={'v' + i}
                 class="kx"
                 style={`left:${(moved.x + boxes[i].x - boxes[i].w).toFixed(1)}px;top:${(moved.y + boxes[i].y - boxes[i].h).toFixed(1)}px;width:${boxes[i].width}px;height:${BOX.height}px`}
+                onPointerDown={moves('variables', i, `v.${i}`)}
               >
                 <button
                   class={'kn' + (picked === `v.${i}` ? ' on' : '')}
@@ -187,6 +220,7 @@ export const CausalLoops = ({ item, doc, picked, pick, named, open }: Shown<Caus
                 data-el={`o.${i}`}
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
                 title={loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop'}
+                onPointerDown={moves('loops', i, `o.${i}`)}
                 onClick={() => pick(`o.${i}`)}
               >
                 <b>{loop.type}</b>

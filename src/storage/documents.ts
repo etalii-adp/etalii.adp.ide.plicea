@@ -118,23 +118,24 @@ export interface MindMapDocument {
   root: MindNode;
 }
 
-/* Diagram of a timeline: lanes with the periods in them, and the moments that matter. A time is a month, as
-   "2027-03". */
-export interface TimelinePeriod {
+/* Diagram of a timeline, as the timeline diagram of ADP has it: elements that last from one month to another and
+   moments at one month, each on a row, and what leads to what, by index. A time is a month, as "2027-03". */
+export interface TimelineElement {
   name: string;
-  from: string;
-  to: string;
-  colour?: string;
+  begin: string;
+  /* an element without an end is a moment */
+  end?: string;
+  row: number;
   link?: string;
 }
-export interface TimelineMoment {
-  name: string;
-  at: string;
-  link?: string;
+export interface TimelineRelation {
+  from: number;
+  to: number;
+  label?: string;
 }
 export interface TimelineDocument {
-  lanes: { name: string; periods: TimelinePeriod[] }[];
-  moments: TimelineMoment[];
+  elements: TimelineElement[];
+  relations: TimelineRelation[];
 }
 
 /* Diagram of a dependency graph: what there is to do, and what each needs to be there first, by index */
@@ -161,7 +162,45 @@ export interface KnowledgeDocument {
   entries: KnowledgeEntry[];
 }
 
-/* Diagram of a Gartner hype cycle: the trends on the curve, by how far along it they are (0 to 100), and how long each
+/* Designer of knowledge, as the knowledge designer of ADP has it: a table of rows with a value for each property, where
+   a property is of a type, and views that each show the table in their own way. A relation names rows of a table,
+   which is this one or another item of the project (target, by its id); a link names an item, by its id. */
+export type TablePropertyType =
+  'title' | 'text' | 'number' | 'selection' | 'multipleSelection' | 'checkbox' | 'date' | 'relation' | 'link';
+export interface TableOption {
+  name: string;
+  colour?: string;
+}
+export interface TableProperty {
+  id: string;
+  name: string;
+  type: TablePropertyType;
+  /* what a selection chooses from */
+  options?: TableOption[];
+  /* the item that holds the table a relation names rows of; without one, this table */
+  target?: string;
+}
+/* a text, a number, a tick, or several: the names of options, or the ids of rows */
+export type TableValue = string | number | boolean | string[];
+export interface TableRow {
+  id: string;
+  values: Record<string, TableValue>;
+}
+export interface TableView {
+  name: string;
+  sort?: { property: string; descending?: boolean };
+  /* only the rows that have this value for the property */
+  filter?: { property: string; is: string };
+  /* the properties this view leaves out */
+  hidden?: string[];
+}
+export interface KnowledgeTableDocument {
+  properties: TableProperty[];
+  rows: TableRow[];
+  views: TableView[];
+}
+
+/* Diagram of a technology radar: the trends on the curve of a Gartner hype cycle, by how far along it they are (0 to 100), and how long each
    has to go to the plateau */
 export type Plateau = 'under 2 years' | '2 to 5 years' | '5 to 10 years' | 'over 10 years' | 'obsolete before';
 export interface HypeTrend {
@@ -173,6 +212,42 @@ export interface HypeTrend {
 }
 export interface HypeCycleDocument {
   trends: HypeTrend[];
+}
+
+/* Diagram of a Gartner hype cycle graph, as ADP has it: each trend is a bar over time in the phases it goes through, a
+   trigger is a moment that set something off, and an influence leads from a trend or a trigger to a trend, by index.
+   A time is a month, as "2027-03". */
+export interface HypeGraphTrend {
+  name: string;
+  start: string;
+  stop: string;
+  row: number;
+  /* how many of the four phases it shows, from the peak on */
+  phases: number;
+  /* where the first three phases end; without them the phases are equally long */
+  peakEnd?: string;
+  troughEnd?: string;
+  slopeEnd?: string;
+  tags?: string[];
+  description?: string;
+  link?: string;
+}
+export interface HypeGraphTrigger {
+  name: string;
+  at: string;
+  row: number;
+  link?: string;
+}
+export interface HypeGraphInfluence {
+  /* what it comes from: a trend or a trigger */
+  trend?: number;
+  trigger?: number;
+  to: number;
+}
+export interface HypeGraphDocument {
+  trends: HypeGraphTrend[];
+  triggers: HypeGraphTrigger[];
+  influences: HypeGraphInfluence[];
 }
 
 /* Diagram of a Wardley map: the components of a value chain by how visible they are to the user (0 to 1, 1 the user)

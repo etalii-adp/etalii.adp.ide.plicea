@@ -8,7 +8,9 @@ import type {
   DependencyDocument,
   FlowDocument,
   HypeCycleDocument,
+  HypeGraphDocument,
   KnowledgeDocument,
+  KnowledgeTableDocument,
   MindMapDocument,
   RequirementsDocument,
   SchemaField,
@@ -50,6 +52,8 @@ export type KindName =
   | 'timeline'
   | 'depgraph'
   | 'knowledgebase'
+  | 'knowledgetable'
+  | 'hypegraph'
   | 'hypecycle'
   | 'wardley'
   | 'causalloop'
@@ -266,7 +270,8 @@ export interface FilesData {
 }
 
 /* The knowledge management example, in the files of knowledge/: a second project, which is only ever made as a copy.
-   In each of its documents link names the item an element leads to, by the name the item has in its solution.yaml. */
+   In each of its documents link names the item an element leads to, by the name the item has in its solution.yaml;
+   in a knowledge table the target of a relation and the value of a link name an item so too. */
 export interface KnowledgeProjectData {
   id: string;
   name: string;
@@ -289,7 +294,9 @@ export interface KnowledgeExampleData {
   timelines: Items<TimelineDocument>;
   dependencies: Items<DependencyDocument>;
   bases: Items<KnowledgeDocument>;
+  tables: Items<KnowledgeTableDocument>;
   hypecycles: Items<HypeCycleDocument>;
+  hypegraphs: Items<HypeGraphDocument>;
   wardley: Items<WardleyDocument>;
   loops: Items<CausalLoopDocument>;
   requirements: Items<RequirementsDocument>;
