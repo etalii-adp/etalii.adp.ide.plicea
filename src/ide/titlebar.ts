@@ -9,6 +9,7 @@ import { visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, newItemMenu, rename } from './explorer';
+import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOnlyBy, ROOT } from './model';
 import { flip, levelOf, openDoc, pick } from './open';
@@ -46,14 +47,24 @@ const signOut = (): void => {
   go('login');
 };
 
+/* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
+const GIT = {
+  update: { label: 'Update Project…', shortcut: KEYS.update, action: pull },
+  commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => show('commit') },
+  push: { label: 'Push…', shortcut: KEYS.push, action: push },
+  fetch: { label: 'Fetch', action: fetched },
+} satisfies Record<string, MenuEntry>;
+/* the settings as a menu has them, under the name it gives them */
+const settings = (label: string): MenuEntry => ({ label, shortcut: KEYS.settings });
+
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
-    { label: 'New Item…', shortcut: 'Ctrl+N', action: () => menu(newItemMenu(), 220, 60) },
+    { label: 'New Item…', shortcut: KEYS.newItem, action: () => menu(newItemMenu(), 220, 60) },
     { label: 'Open Project…' },
     { label: 'Link Repository…', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
     '-',
-    { label: 'Settings…', shortcut: 'Ctrl+Alt+S' },
+    settings('Settings…'),
     '-',
     { label: 'Close Project', action: () => go('projects') },
     { label: 'Sign Out', action: signOut },
@@ -61,25 +72,25 @@ const menus = (): Record<string, MenuEntry[]> => ({
   Edit: [
     {
       label: 'Undo',
-      shortcut: 'Ctrl+Z',
+      shortcut: KEYS.undo,
       disabled: project.history.undoLabel ? null : 'Nothing to undo',
       action: () => undo(),
     },
     {
       label: 'Redo',
-      shortcut: 'Ctrl+Y',
+      shortcut: KEYS.redo,
       disabled: project.history.redoLabel ? null : 'Nothing to redo',
       action: () => undo(true),
     },
     '-',
     {
       label: 'Rename…',
-      shortcut: 'F2',
+      shortcut: KEYS.rename,
       action: () => {
         if (!state.selected.pseudo && !readOnlyBy(state.selected)) rename(state.selected);
       },
     },
-    { label: 'Find in Items…', shortcut: 'Ctrl+Shift+F', action: search },
+    { label: 'Find in Items…', shortcut: KEYS.find, action: search },
   ],
   View: [
     { heading: 'Tool windows' },
@@ -91,12 +102,12 @@ const menus = (): Record<string, MenuEntry[]> => ({
       action: () => toggle(id),
     })),
     '-',
-    { label: 'Switch Document and Canvas', shortcut: 'Alt+C', action: flip },
+    { label: 'Switch Document and Canvas', shortcut: KEYS.flip, action: flip },
     { label: 'Restore Default Layout', action: resetLayout },
     '-',
     {
       label: 'Full Screen',
-      shortcut: 'F11',
+      shortcut: KEYS.fullScreen,
       get checked() {
         return isFullScreen();
       },
@@ -104,7 +115,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     },
   ],
   Navigate: [
-    { label: 'Search Everywhere', shortcut: 'Shift Shift', action: search },
+    { label: 'Search Everywhere', shortcut: KEYS.search, action: search },
     { label: 'Go to Item by ID…' },
     { label: 'Select Open Document in Explorer', action: () => pick(state.document) },
     {
@@ -126,10 +137,10 @@ const menus = (): Record<string, MenuEntry[]> => ({
     { label: 'Generate Documentation' },
   ],
   Git: [
-    { label: 'Commit…', shortcut: 'Ctrl+K', action: () => show('commit') },
-    { label: 'Push…', shortcut: 'Ctrl+Shift+K', action: push },
-    { label: 'Update Project…', shortcut: 'Ctrl+T', action: pull },
-    { label: 'Fetch', action: fetched },
+    GIT.commit,
+    GIT.push,
+    GIT.update,
+    GIT.fetch,
     '-',
     { label: 'New Branch…' },
     { label: 'Show Git Log', action: () => show('git') },
@@ -260,10 +271,10 @@ export function mountTitlebar(): void {
       .map(ref => ({ label: ref.name, checked: ref.name === project.git.branch }));
   $('#w-branch').onclick = event =>
     menuAt(at(event), [
-      { label: 'Update Project…', shortcut: 'Ctrl+T', icon: 'down', action: pull },
-      { label: 'Commit…', shortcut: 'Ctrl+K', icon: 'commit', action: () => show('commit') },
-      { label: 'Push…', shortcut: 'Ctrl+Shift+K', icon: 'up', action: push },
-      { label: 'Fetch', icon: 'fetch', action: fetched },
+      { ...GIT.update, icon: 'down' },
+      { ...GIT.commit, icon: 'commit' },
+      { ...GIT.push, icon: 'up' },
+      { ...GIT.fetch, icon: 'fetch' },
       '-',
       { label: 'New Branch…', icon: 'plus' },
       { label: 'Checkout Tag or Revision…' },
@@ -336,7 +347,7 @@ export function mountTitlebar(): void {
         ...densities.map(([value, label]) => ({ label, checked: row === value, action: () => setVar('--row', value) })),
         '-',
         { label: 'Restore Default Layout', action: resetLayout },
-        { label: 'All Settings…', shortcut: 'Ctrl+Alt+S' },
+        settings('All Settings…'),
       ],
       rect.right - 210,
       rect.bottom + 3,
@@ -368,18 +379,18 @@ export function mountTitlebar(): void {
   /* Alt+C switches between tool and canvas; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
      field, where they belong to the typing */
   addEventListener('keydown', event => {
-    const key = event.key.toLowerCase();
     const target = event.target;
     const typing =
       target instanceof HTMLInputElement ||
       target instanceof HTMLTextAreaElement ||
       (target instanceof HTMLElement && target.isContentEditable);
-    if (event.altKey && key === 'c') {
+    const redo = pressed(event, KEYS.redo);
+    if (pressed(event, KEYS.flip)) {
       event.preventDefault();
       flip();
-    } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !typing && (key === 'z' || key === 'y')) {
+    } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
       event.preventDefault();
-      undo(key === 'y' || event.shiftKey);
+      undo(redo || event.shiftKey);
     }
   });
 }
