@@ -13,12 +13,11 @@ import { newGitHash, newShortGuid } from '../../../ids';
 import { projectWizard } from '../catalogue';
 import type { Call, World } from './core';
 import { answersOf, fits, slug } from '../../../rules';
+import { escapeHtml } from '../../../text';
 
 /* the colours a new project's badge gets, by turns */
 const COLOURS = ['teal', 'orange', 'purple', 'green', 'blue', 'red'];
 
-const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const esc = (text: string): string => text.replace(/[&<>"]/g, character => entities[character]);
 /* two letters for a badge: the first letters of the first two words, or of the one word */
 const initialsOf = (name: string): string => {
   const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -127,12 +126,12 @@ export function serveCreate(world: World): void {
       revision: 1,
       text: JSON.stringify({
         html:
-          `<h1>${esc(name)}</h1><p>${esc(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${esc(size.label.toLowerCase())}. ${esc(size.about)}</p>` +
+          `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${escapeHtml(size.label.toLowerCase())}. ${escapeHtml(size.about)}</p>` +
           (answers.length
-            ? `<h2>What it is built with</h2><ul>${answers.map(([title, labels]) => `<li><strong>${esc(title)}</strong>: ${esc(labels.join(', '))}</li>`).join('')}</ul>`
+            ? `<h2>What it is built with</h2><ul>${answers.map(([title, labels]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(labels.join(', '))}</li>`).join('')}</ul>`
             : '') +
           (recipes.length
-            ? `<h2>The recipes it started from</h2><p>Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.</p><ul>${recipes.map(recipe => `<li><strong>${esc(recipe.name)}</strong>, in ${esc(recipe.area)}. ${esc(recipe.about)}</li>`).join('')}</ul>`
+            ? `<h2>The recipes it started from</h2><p>Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.</p><ul>${recipes.map(recipe => `<li><strong>${escapeHtml(recipe.name)}</strong>, in ${escapeHtml(recipe.area)}. ${escapeHtml(recipe.about)}</li>`).join('')}</ul>`
             : '<p>No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.</p>'),
       } satisfies TextDocument),
     });

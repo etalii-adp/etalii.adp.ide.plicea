@@ -3,6 +3,7 @@
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { StateSignal, Unreachable, type Backend, type BackendState, type CallOptions } from '../../backend';
 import type { Event } from '../../gen/adp/storage/v1/envelope_pb';
+import { wait } from '../common/wait';
 
 export interface Slowness {
   /* how long every answer takes */
@@ -13,7 +14,6 @@ export interface Slowness {
   refuseCommands?: boolean;
 }
 
-const wait = (milliseconds: number): Promise<void> => new Promise(done => setTimeout(done, milliseconds));
 /* a call that changes nothing a person made, by the name the contract gives its method: one that reads, and opening a
    project */
 const reads = (method: { name: string }): boolean => method.name.startsWith('Read') || method.name === 'Open';

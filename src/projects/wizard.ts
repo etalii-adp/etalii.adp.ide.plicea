@@ -9,7 +9,8 @@ import { go } from '../common/nav';
 import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo, type Storage } from '../storage';
 import { answersOf } from '../storage/rules';
-import { plural, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
+import { plural } from '../storage/text';
+import { Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 
 const STEPS = [
   {

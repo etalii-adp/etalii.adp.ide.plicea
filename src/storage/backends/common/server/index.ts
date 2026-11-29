@@ -16,8 +16,7 @@ import { serveLevels } from './levels';
 import type { Seed } from './seed';
 import { serveSolution } from './solution';
 import { serveStatus } from './status';
-
-const wait = (milliseconds: number): Promise<void> => new Promise(done => setTimeout(done, milliseconds));
+import { wait } from '../wait';
 
 export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = []): World {
   const world = new World(seed, catalogue(), icons(), kept);

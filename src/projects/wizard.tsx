@@ -3,6 +3,7 @@
 import type { ComponentChild, VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type { RecipeAreaInfo, RecipeInfo, SolutionSizeInfo, WizardQuestionInfo } from '../storage';
+import { plural } from '../storage/text';
 
 /* one line of the hierarchy a project would start with */
 export interface Level {
@@ -20,8 +21,6 @@ interface Drawn {
 
 /* the form is the dialog itself; the typings of JSX give a form fewer roles than a page may use */
 const dialog = 'dialog' as never;
-
-export const plural = (count: number, one: string, more = one + 's'): string => `${count} ${count === 1 ? one : more}`;
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet */
 const Steps = ({

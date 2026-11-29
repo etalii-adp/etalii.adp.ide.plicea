@@ -1,6 +1,6 @@
 /* The icon set, 16px strokes. The shapes of an icon are kept as the text an SVG has, which is how the icon library of
    the storage delivers its icons too; icons.tsx draws an icon from that text. */
-export const circle = (x: number, y: number, radius: number): string => `<circle cx="${x}" cy="${y}" r="${radius}"/>`;
+import { circle } from '../storage/text';
 
 /* a page that needs more icons adds them with addIcons */
 export const ICONS: Record<string, string> = {

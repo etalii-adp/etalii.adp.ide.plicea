@@ -101,7 +101,7 @@ So that every file reads the same way:
 
 ## The storage
 
-Everything a page shows that is data comes from `src/storage/`, and everything a page changes goes there as a command: the hierarchy and its items, what each tool shows of an item, the views, layouts and notes of a level, git, problems and runs, the history for Undo, the window's own state, the conversations with the agent, the projects and making a new one, the user, the catalogue of kinds and icons and of what the New Project wizard asks, and a person's settings. A page imports `storage/index.ts` (the stores), `storage/local.ts` (what is kept in this browser and read before the first paint), `storage/ids.ts` and `storage/rules.ts`, and nothing behind them.
+Everything a page shows that is data comes from `src/storage/`, and everything a page changes goes there as a command: the hierarchy and its items, what each tool shows of an item, the views, layouts and notes of a level, git, problems and runs, the history for Undo, the window's own state, the conversations with the agent, the projects and making a new one, the user, the catalogue of kinds and icons and of what the New Project wizard asks, and a person's settings. A page imports `storage/index.ts` (the stores), `storage/local.ts` (what is kept in this browser and read before the first paint), `storage/ids.ts`, `storage/rules.ts` and `storage/text.ts`, and nothing behind them.
 
 | Under `src/storage/` | Holds |
 |---|---|
@@ -109,6 +109,7 @@ Everything a page shows that is data comes from `src/storage/`, and everything a
 | `index.ts`, `views.ts`, `documents.ts` | What a page imports: `connect()`, the stores, the shapes a page reads (all of them read-only), and the documents of the tools |
 | `stores/` | The eleven stores: catalogue, identity, projects, solution, levels, content, git, status, history, workbench, agent. A store holds one object per thing for as long as it exists and brings it up to date when the backend tells of a change, so a page keeps the objects it has |
 | `rules.ts` | The rules of the hierarchy that a page and the storage in the page both go by, each written once: the name an element has on disk and its path, the linked repository it is in, a setting a level has from the level above, how a kind reads inside a sentence, the names of the settings files of a folder, and what the New Project wizard offers and was told. Each side hands a rule how its own form of an item is read |
+| `text.ts` | Small things done to a text that a page and the storage both do: escaping for HTML, a count with its noun, a capital, a circle as the text an SVG has |
 | `link.ts` | What the stores share: one way to a backend, which changes this page caused itself, and when the page is waiting |
 | `backend.ts` | What a store asks of a backend: `call`, `watch`, its state, and the two ways a call fails (`Refused` with words for the user, `Unreachable`) |
 | `backends/` | The backends, one folder each, with `common/` for what more than one of them uses and `_example/` for the example data. `index.ts` picks the backend a visit asked for |
@@ -132,7 +133,7 @@ A backend is chosen by the address of a page, and the choice holds for the visit
 
 A hosted service is reached with Protocol Buffers messages over one WebSocket, in an envelope of this contract's own (hello, request, response, cancel, event, ping, pong). A command carries an id; when its answer is lost it is sent again under the same id and is carried out once. What changes is told to every page as events, and the events a command caused arrive before its answer. A page that was cut off reads again what it missed when the connection is back.
 
-`checks.mjs` holds the boundary, and the build runs it first and builds nothing when it finds something: a page that uses what a browser keeps or a way to a network itself (`localStorage`, `indexedDB`, `fetch`, `WebSocket` and the like), a page that imports past the four modules above, and a name of the example data anywhere but in its YAML files, the TypeScript beside them included.
+`checks.mjs` holds the boundary, and the build runs it first and builds nothing when it finds something: a page that uses what a browser keeps or a way to a network itself (`localStorage`, `indexedDB`, `fetch`, `WebSocket` and the like), a page that imports past the five modules above, and a name of the example data anywhere but in its YAML files, the TypeScript beside them included.
 
 ### The example data
 

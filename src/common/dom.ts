@@ -116,9 +116,5 @@ export const drop = (popup: Element | null | undefined): void => {
   popup.remove();
 };
 
-/* A text as the text of HTML. Only for what is kept or made as HTML and handed to an element as that: the lines of the
-   highlighter, and a section of a page as the storage keeps it. Everything else is drawn by a template, which needs no
-   escaping. */
-const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-export const escapeHtml = (text: unknown): string => String(text).replace(/[&<>"]/g, character => entities[character]);
+export { escapeHtml } from '../storage/text';
 export const clamp = (value: number, low: number, high: number): number => Math.max(low, Math.min(high, value));

@@ -21,6 +21,7 @@ import { RunState, Severity } from '../../../gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../ids';
 import type { Call, ProjectState, World } from './core';
 import { childrenOf, gitOf, inSentence, kindOf, parentOf, subtree } from './project';
+import { plural } from '../../../text';
 
 /* how much of a question is its conversation's title, and how much of a message a list shows */
 const TITLE = 56;
@@ -93,7 +94,6 @@ export function settleAgent(world: World, state: ProjectState): void {
   }
 }
 
-const plural = (count: number, one: string, many = one + 's'): string => `${count} ${count === 1 ? one : many}`;
 const has = (text: string, ...words: string[]): boolean => words.some(word => text.includes(word));
 /* a list in a sentence: "a, b and c", and how many more there are past the first few */
 function listed(names: string[]): string {

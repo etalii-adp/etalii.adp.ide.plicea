@@ -24,6 +24,7 @@ import type { Item } from '../../gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../gen/adp/storage/v1/status_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
 import { SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../rules';
+import { escapeHtml } from '../../text';
 import type { ProjectState, World } from '../common/server/core';
 import { settingsText } from '../common/server/files';
 import { childrenOf, disk, kindOf, parentOf } from '../common/server/project';
@@ -53,8 +54,6 @@ const {
 type ItemInit = MessageInitShape<typeof ItemSchema>;
 type LevelInit = MessageInitShape<typeof LevelSchema>;
 
-const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const esc = (text: unknown): string => String(text).replace(/[&<>"]/g, character => entities[character]);
 const stateOf: Record<Change, ChangeState> = { modified: ChangeState.MODIFIED, added: ChangeState.ADDED };
 const severityOf: Record<Severity, ProblemSeverity> = {
   error: ProblemSeverity.ERROR,
@@ -70,7 +69,7 @@ const at = <T>(under: Partial<Record<string, T>>, name: string): T | undefined =
    HTML, what is filled in is escaped. */
 const fill = (text: string, parts: Record<string, string>, html = false): string =>
   text.replace(/\{\{(\w+)\}\}/g, (all, part: string) =>
-    Object.hasOwn(parts, part) ? (html ? esc(parts[part]) : parts[part]) : all,
+    Object.hasOwn(parts, part) ? (html ? escapeHtml(parts[part]) : parts[part]) : all,
   );
 /* what a choice comes to for an item, by the name the item started with */
 function pick<T extends string | boolean | string[]>(choice: Choice<T>, was: string): T {

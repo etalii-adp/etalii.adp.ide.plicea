@@ -5,6 +5,7 @@ import { menu } from '../common/popups';
 import { Panel, Stripe, type StripeButton } from './docks.tsx';
 import { defaultLayout, keep, state } from './state';
 import type { DockId, PanelId } from './types';
+import { capital } from '../storage/text';
 
 /* the tool windows: title and icon */
 export const PANELS: Record<PanelId, [title: string, icon: string]> = {
@@ -26,7 +27,7 @@ const whereTo = (id: PanelId, button: HTMLElement): void => {
     [
       { heading: 'Move ' + PANELS[id][0] + ' to' },
       ...docks.map(dock => ({
-        label: dock[0].toUpperCase() + dock.slice(1),
+        label: capital(dock),
         checked: state.docks[id] === dock,
         action: () => move(id, dock),
       })),

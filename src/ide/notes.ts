@@ -11,6 +11,7 @@ import { repaint, repaintEverything } from './repaint';
 import { settle, state } from './state';
 import { project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
+import { capital } from '../storage/text';
 
 /* The canvas the notes are on, as its module hands it over: its level, how far its plane is moved and zoomed, the
    element of the plane's surroundings, where its cards are and how large, and how it is drawn again. */
@@ -42,7 +43,6 @@ const noteOf = (id: string | null): Note | undefined =>
   id ? stage?.level.notes?.find(note => note.id === id) : undefined;
 /* the linked repository that makes the notes of a level read-only: one the level is, or is in */
 const lockOf = (level: Item): Item | null => linkOf(level);
-const capital = (text: string): string => (text ? text[0].toUpperCase() + text.slice(1) : text);
 
 const two = (value: number): string => String(value).padStart(2, '0');
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

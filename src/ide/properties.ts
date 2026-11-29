@@ -10,6 +10,7 @@ import { repaint, repaintAll } from './repaint';
 import { state } from './state';
 import { act, project, refused } from './storage';
 import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
+import { capital } from '../storage/text';
 
 const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
 
@@ -106,11 +107,7 @@ function nodeProps(item: Item): PropSheet {
   ];
   const problems: PropGroup | false = mine.length > 0 && [
     'Problems',
-    mine.map((problem): PropRow => [
-      problem.severity[0].toUpperCase() + problem.severity.slice(1),
-      problem.message,
-      problem.severity === 'error' ? 1 : 0,
-    ]),
+    mine.map((problem): PropRow => [capital(problem.severity), problem.message, problem.severity === 'error' ? 1 : 0]),
   ];
   return {
     icon: item.icon || KINDS[item.kind].icon,

@@ -29,26 +29,19 @@ export const nearest = (item: Item): Item => {
 /* an ontology model by its name, as a reference to an entity type names it */
 export const modelNamed = (name: string): Item | undefined =>
   [...project.solution.all()].find(item => item.name === name && KINDS[item.kind].tool === 'onto');
-/* every item of a kind, in the order of the hierarchy */
-export const ofKind = (kind: string): Item[] => {
+/* every item something holds for, in the order of the hierarchy */
+const every = (holds: (item: Item) => boolean): Item[] => {
   const found: Item[] = [];
   const look = (item: Item): void => {
-    if (item.kind === kind) found.push(item);
+    if (holds(item)) found.push(item);
     item.children?.forEach(look);
   };
   look(ROOT);
   return found;
 };
-/* the repositories linked into the project, at whatever level, in the order of the hierarchy */
-export const linkedRepos = (): Item[] => {
-  const found: Item[] = [];
-  const look = (item: Item): void => {
-    if (item.link) found.push(item);
-    item.children?.forEach(look);
-  };
-  look(ROOT);
-  return found;
-};
+export const ofKind = (kind: string): Item[] => every(item => item.kind === kind);
+/* the repositories linked into the project, at whatever level */
+export const linkedRepos = (): Item[] => every(item => !!item.link);
 
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */

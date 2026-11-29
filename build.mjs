@@ -77,14 +77,16 @@ for (const file of Object.keys(imports)) {
   }
 }
 
-/* the start page stays light: nothing of the storage but what is kept in this browser */
+/* the start page stays light: nothing of the storage but what is kept in this browser, and the few lines on a text
+   that a page and the storage share */
+const light = [`${src}/storage/local.ts`, `${src}/storage/text.ts`];
 const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inputs)
   .concat(
     result.metafile.outputs[`${out}/splash/splash.js`].imports.flatMap(i =>
       Object.keys(result.metafile.outputs[i.path]?.inputs ?? {}),
     ),
   )
-  .filter(f => f.startsWith(`${src}/storage/`) && f !== `${src}/storage/local.ts`);
+  .filter(f => f.startsWith(`${src}/storage/`) && !light.includes(f));
 if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);

@@ -5,6 +5,7 @@ import { ico } from '../common/icons.tsx';
 import type { Line } from './markdown';
 import { Markdown } from './markdown.tsx';
 import type { Note, NoteBox } from './types';
+import { capital } from '../storage/text';
 
 /* what a button of the bar does to the text that is being typed */
 export type Format = 'bold' | 'italic' | 'underline' | 'bullet' | 'check' | 'in' | 'out';
@@ -46,7 +47,6 @@ export interface NoteActions {
   done: (id: string) => void;
 }
 
-const capital = (text: string): string => text[0].toUpperCase() + text.slice(1);
 /* a button of the bar leaves the focus where it is, so the text stays selected for what the button does */
 const keepFocus = (event: Event): void => event.preventDefault();
 

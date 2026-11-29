@@ -28,9 +28,9 @@ const lineOf = (text, at) => text.slice(0, at).split('\n').length;
 /* What only the storage may use: what a browser keeps, and every way of reaching a network or another tab. */
 const KEPT =
   /\b(localStorage|sessionStorage|indexedDB|WebSocket|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
-/* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and the
-   rules of the hierarchy that a page and the storage both go by. */
-const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids', 'storage/rules']);
+/* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
+   a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
+const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids', 'storage/rules', 'storage/text']);
 
 /* the names the example data gives its projects, its people and its items, read from its YAML files */
 async function exampleNames() {
