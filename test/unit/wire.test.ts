@@ -16,10 +16,10 @@ import { EnvelopeSchema, type Event } from '../../src/storage/gen/adp/storage/v1
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { wait } from './support';
 
 /* short times, so a test waits milliseconds where a page would wait seconds */
 const quick: Partial<WireOptions> = { limitMs: 150, retryMs: [5, 5, 5], pingMs: 0 };
-const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
 const until = async (what: () => boolean, ms = 500): Promise<void> => {
   for (const end = Date.now() + ms; !what();) {
     if (Date.now() > end) throw new Error('It did not happen in time.');

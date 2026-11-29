@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  Refused,
   Storage,
   type Item,
   type OntologyDocument,
@@ -16,39 +15,15 @@ import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
+import { named, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */
 async function page(
   world: World = makeWorld(example),
 ): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; world: World }> {
-  const storage = new Storage(new InPage('memory', world));
-  let told = 0;
-  storage.onForeign(() => {
-    told++;
-  });
-  await Promise.all([
-    storage.catalogue.load(),
-    storage.catalogue.loadIcons(),
-    storage.identity.load(),
-    storage.projects.load(),
-  ]);
-  return { storage, project: await storage.open(storage.projects.lastOpenedId), told: () => told, world };
+  const { storage, told } = await pageOn(world, 'icons');
+  return { storage, project: await storage.open(storage.projects.lastOpenedId), told, world };
 }
-const named = (project: ProjectStorage, name: string): Item => {
-  for (const x of project.solution.all()) if (x.name === name) return x;
-  throw new Error('No item is called ' + name);
-};
-const refused = async (run: Promise<unknown>): Promise<Refused> => {
-  try {
-    await run;
-  } catch (e) {
-    if (e instanceof Refused) return e;
-    throw e;
-  }
-  throw new Error('It was not refused.');
-};
-/* long enough for what a store tells in a microtask to have been told */
-const soon = (): Promise<void> => new Promise(done => setTimeout(done, 5));
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
   const { storage, project } = await page();

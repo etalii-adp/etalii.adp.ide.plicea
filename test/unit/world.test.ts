@@ -1,7 +1,7 @@
 /* The backend in the page, asked directly: every store reads, and every command does what its message says. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refused, type Backend } from '../../src/storage/backend';
+import type { Backend } from '../../src/storage/backend';
 import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
@@ -16,6 +16,7 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { RunScope, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { refused } from './support';
 
 async function open(): Promise<{ backend: Backend; projectId: string; events: Event[] }> {
   const backend = new InPage('memory', makeWorld(example));
@@ -25,15 +26,6 @@ async function open(): Promise<{ backend: Backend; projectId: string; events: Ev
   await backend.call(Projects.method.open, { projectId: projects.lastOpenedId });
   return { backend, projectId: projects.lastOpenedId, events };
 }
-const refused = async (run: Promise<unknown>): Promise<Refused> => {
-  try {
-    await run;
-  } catch (e) {
-    if (e instanceof Refused) return e;
-    throw e;
-  }
-  throw new Error('It was not refused.');
-};
 
 test('every store reads', async () => {
   const { backend, projectId } = await open();

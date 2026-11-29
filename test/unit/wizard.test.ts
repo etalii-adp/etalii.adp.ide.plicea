@@ -4,56 +4,28 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import {
-  Refused,
-  Storage,
-  type Item,
-  type ProjectStorage,
-  type RecipeElementInfo,
-  type TextDocument,
-} from '../../src/storage';
+import { Storage, type Item, type ProjectStorage, type RecipeElementInfo, type TextDocument } from '../../src/storage';
 import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/storage/backends/common/catalogue/wizard';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
-import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import { loopback } from '../../src/storage/backends/loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
+import { pageOn, refused, soon } from './support';
 
 /* a page on a world, with the wizard read; told counts what the page as a whole was told, listed what the list of
    projects was */
 async function page(
   world: World = makeWorld({ ...example, answerMs: 0 }),
 ): Promise<{ storage: Storage; told: () => number; listed: () => number; world: World }> {
-  const storage = new Storage(new InPage('memory', world));
-  let told = 0;
+  const { storage, told } = await pageOn(world, 'icons', 'wizard');
   let listed = 0;
-  storage.onForeign(() => {
-    told++;
-  });
-  await Promise.all([
-    storage.catalogue.load(),
-    storage.catalogue.loadIcons(),
-    storage.catalogue.loadWizard(),
-    storage.identity.load(),
-    storage.projects.load(),
-  ]);
   storage.projects.onChange(() => {
     listed++;
   });
-  return { storage, told: () => told, listed: () => listed, world };
+  return { storage, told, listed: () => listed, world };
 }
-const refused = async (run: Promise<unknown>): Promise<Refused> => {
-  try {
-    await run;
-  } catch (e) {
-    if (e instanceof Refused) return e;
-    throw e;
-  }
-  throw new Error('It was not refused.');
-};
-const soon = (ms = 5): Promise<void> => new Promise(done => setTimeout(done, ms));
 const names = (x: Item): string[] => (x.children ?? []).map(k => k.name);
 const child = (x: Item, name: string): Item => {
   const found = (x.children ?? []).find(k => k.name === name);

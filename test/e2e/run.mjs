@@ -3,6 +3,7 @@
    WebSocket. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { errorsTo, expand, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { compare, normalise, walk } from './walk.mjs';
@@ -18,25 +19,12 @@ const newContext = () => browser.newContext({ viewport: { width: 1440, height: 9
 async function newPage(context, errors) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
-  page.on('pageerror', e => errors.push('page error: ' + e.message));
-  page.on('console', m => {
-    if (m.type() === 'error' && !/Failed to load resource|WebSocket connection/.test(m.text()))
-      errors.push('console error: ' + m.text());
-  });
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   return page;
 }
 const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
-const row = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).first();
-const expand = async (page, name) => {
-  const tw = row(page, name).locator('.tw');
-  if (!(await tw.evaluate(e => e.classList.contains('open')))) await tw.click();
-};
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const typed = async (page, text) => {
-  await page.waitForFunction(() => document.activeElement?.matches('input:not([type=checkbox]), textarea'));
-  await page.keyboard.type(text);
-};
 const rename = async (page, from, to) => {
   await row(page, from).click();
   await page.keyboard.press('F2');

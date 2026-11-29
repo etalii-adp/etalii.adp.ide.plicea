@@ -1,5 +1,6 @@
 /* The walk: one visit through the login page, the projects and the IDE, as a list of steps. After each step the page is
    read as text, so two builds, or two backends, can be compared step by step. */
+import * as on from './page.mjs';
 
 /* what a page shows, region by region */
 const read = () => {
@@ -46,10 +47,7 @@ export async function walk(page, base, { backend } = {}) {
   const trace = [];
   const problems = [];
   page.setDefaultTimeout(3000);
-  page.on('pageerror', e => problems.push('page error: ' + e.message));
-  page.on('console', m => {
-    if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push('console error: ' + m.text());
-  });
+  on.errorsTo(page, problems);
   await page.route(
     u => !u.href.startsWith(base),
     r => r.abort(),
@@ -79,12 +77,7 @@ export async function walk(page, base, { backend } = {}) {
           setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(quiet)), 0);
         }),
     );
-  /* types into the field that has the focus, once there is one: a field for a name comes up when the storage has
-     answered */
-  const typed = async text => {
-    await page.waitForFunction(() => document.activeElement?.matches('input:not([type=checkbox]), textarea'));
-    await page.keyboard.type(text);
-  };
+  const typed = text => on.typed(page, text);
   const step = async (label, fn) => {
     try {
       await fn();
@@ -96,13 +89,10 @@ export async function walk(page, base, { backend } = {}) {
       if (process.env.WALK_VERBOSE) console.log('FAILED ' + label);
     }
   };
-  const row = name => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).first();
+  const row = name => on.row(page, name);
   const open = name => row(name).click();
   /* opens the rows on the way to an item, by their twisties, and then the item itself */
-  const expand = async name => {
-    const tw = row(name).locator('.tw');
-    if (!(await tw.evaluate(e => e.classList.contains('open')))) await tw.click();
-  };
+  const expand = name => on.expand(page, name);
   const reach = async (...path) => {
     for (const name of path.slice(0, -1)) await expand(name);
     await open(path.at(-1));

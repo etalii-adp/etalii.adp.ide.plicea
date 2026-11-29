@@ -2,47 +2,31 @@
    kept apart from. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
+import type { Item, ProjectStorage, Storage } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
-import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import type { Seed } from '../../src/storage/backends/common/server/seed';
+import { named, pageOn, refused, wait } from './support';
 
 /* the agent answers at once in these tests, unless a test wants to catch it at work */
 const quick = (seed: Seed, answerMs = 0): Seed => ({ ...seed, answerMs });
 
+/* a page on a world with its project open; changed counts what the agent store told */
 async function page(
   world: World = makeWorld(quick(example)),
 ): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; changed: () => number; world: World }> {
-  const storage = new Storage(new InPage('memory', world));
-  let told = 0;
+  const { storage, told } = await pageOn(world);
   let changed = 0;
-  storage.onForeign(() => {
-    told++;
-  });
-  await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const project = await storage.open(storage.projects.lastOpenedId);
   project.agent.onChange(() => {
     changed++;
   });
-  return { storage, project, told: () => told, changed: () => changed, world };
+  return { storage, project, told, changed: () => changed, world };
 }
-const named = (project: ProjectStorage, name: string): Item => {
-  for (const x of project.solution.all()) if (x.name === name) return x;
-  throw new Error('No item is called ' + name);
-};
-const refused = async (run: Promise<unknown>): Promise<Refused> => {
-  try {
-    await run;
-  } catch (e) {
-    if (e instanceof Refused) return e;
-    throw e;
-  }
-  throw new Error('It was not refused.');
-};
-const later = (ms = 15): Promise<void> => new Promise(done => setTimeout(done, ms));
+/* long enough for an answer that was asked for to have arrived */
+const later = (ms = 15): Promise<void> => wait(ms);
 /* what was said in a conversation, once it has arrived */
 async function said(project: ProjectStorage, id: string) {
   for (let i = 0; i < 20; i++) {
