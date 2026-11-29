@@ -1,4 +1,6 @@
-/* The shapes of the YAML files the example data is written in, one per file. The build reads the files into one module (gen/data.ts) that is checked against these shapes, so a field that is missing or misspelt in a file fails the build. */
+/* The shapes of the YAML files the example data is written in, one per file. The build reads the files into one module
+   (gen/data.ts) that is checked against these shapes, so a field that is missing or misspelt in a file fails the
+   build. */
 import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../documents';
 
 export type KindName =
@@ -36,7 +38,8 @@ export type KindName =
 /* modified, or added and not committed */
 export type Change = 'modified' | 'added';
 export type Severity = 'error' | 'warning' | 'info';
-/* a value that is the same for every item, or one for some items, by the name they have in solution.yaml, and another for the rest */
+/* a value that is the same for every item, or one for some items, by the name they have in solution.yaml, and another
+   for the rest */
 export type Choice<T> = T | { items: Record<string, T>; otherwise: T };
 /* what an item holds by its name, and what every other item of a kind holds */
 interface Held<T> {
@@ -89,7 +92,8 @@ export interface ItemData {
   /* the flows between its children and the shared layout of its canvas, by the names of the children */
   flows?: { from: string; to: string }[];
   layout?: { item: string; x: number; y: number }[];
-  /* the notes on its canvas: where and how large, the colour, who added it, how many days ago and at what time of day, and the text as Markdown */
+  /* the notes on its canvas: where and how large, the colour, who added it, how many days ago and at what time of day,
+     and the text as Markdown */
   notes?: {
     x: number;
     y: number;

@@ -1,4 +1,6 @@
-/* The Markdown of a note, read line by line: what a note needs of it, and no more. A line is plain text, a bullet, a numbered item, a checkbox or a heading, at an indentation; within a line, text can be bold, italic, underlined, struck through or code. Reading it changes nothing: markdown.tsx draws what is read here. */
+/* The Markdown of a note, read line by line: what a note needs of it, and no more. A line is plain text, a bullet, a
+   numbered item, a checkbox or a heading, at an indentation; within a line, text can be bold, italic, underlined,
+   struck through or code. Reading it changes nothing: markdown.tsx draws what is read here. */
 
 export interface Span {
   readonly text: string;
@@ -10,7 +12,8 @@ export interface Span {
 }
 type Style = Omit<Span, 'text'>;
 
-/* indent counts the steps a line is in from the left; box is the place of a checkbox among the checkboxes of the text, from 0 */
+/* indent counts the steps a line is in from the left; box is the place of a checkbox among the checkboxes of the text,
+   from 0 */
 export type Line =
   | { readonly kind: 'blank' }
   | { readonly kind: 'text' | 'bullet'; readonly indent: number; readonly spans: readonly Span[] }
@@ -28,20 +31,21 @@ export type Line =
 export const STEP = '  ';
 /* how many steps the white space a line starts with is */
 export const stepsOf = (lead: string): number => {
-  let n = 0;
+  let steps = 0;
   let spaces = 0;
-  for (const ch of lead)
-    if (ch === '\t') {
-      n++;
+  for (const character of lead)
+    if (character === '\t') {
+      steps++;
       spaces = 0;
     } else if (++spaces === STEP.length) {
-      n++;
+      steps++;
       spaces = 0;
     }
-  return n;
+  return steps;
 };
 
-/* what a line starts with when it is a checkbox, a bullet or a numbered item: its white space, its marker with the space after it, and for a checkbox what is between the brackets */
+/* what a line starts with when it is a checkbox, a bullet or a numbered item: its white space, its marker with the
+   space after it, and for a checkbox what is between the brackets */
 export const MARKER = /^([ \t]*)(?:([-*+]) \[([ xX])\] |([-*+]) |(\d{1,3})([.)]) )/;
 
 /* the marks that set a part of a line apart, in the order they are looked for where two start at the same place */
@@ -60,17 +64,17 @@ const ESCAPED = /\\([\\*_~`<])/g;
 const KEPT = '*_~`<\\';
 const FIRST = 0xe000;
 const aside = (text: string): string =>
-  text.replace(ESCAPED, (_all, ch: string) => String.fromCharCode(FIRST + KEPT.indexOf(ch)));
-const back = (text: string): string => text.replace(/[-]/g, ch => KEPT[ch.charCodeAt(0) - FIRST]);
+  text.replace(ESCAPED, (_all, character: string) => String.fromCharCode(FIRST + KEPT.indexOf(character)));
+const back = (text: string): string => text.replace(/[-]/g, character => KEPT[character.charCodeAt(0) - FIRST]);
 
 function spansOf(text: string, style: Style, into: Span[]): void {
   while (text) {
     let found: RegExpExecArray | null = null;
     let as: keyof Style | 'both' | null = null;
     for (const [mark, sets] of MARKS) {
-      const m = mark.exec(text);
-      if (m && (!found || m.index < found.index)) {
-        found = m;
+      const match = mark.exec(text);
+      if (match && (!found || match.index < found.index)) {
+        found = match;
         as = sets;
       }
     }
@@ -97,12 +101,14 @@ export function read(markdown: string): Line[] {
     .split('\n')
     .map((line): Line => {
       if (!line.trim()) return { kind: 'blank' };
-      const m = MARKER.exec(line);
-      if (m) {
-        const indent = stepsOf(m[1]);
-        const spans = inline(line.slice(m[0].length));
-        if (m[2]) return { kind: 'check', indent, checked: m[3] !== ' ', box: boxes++, spans };
-        return m[4] ? { kind: 'bullet', indent, spans } : { kind: 'number', indent, number: m[5] + m[6], spans };
+      const match = MARKER.exec(line);
+      if (match) {
+        const indent = stepsOf(match[1]);
+        const spans = inline(line.slice(match[0].length));
+        if (match[2]) return { kind: 'check', indent, checked: match[3] !== ' ', box: boxes++, spans };
+        return match[4]
+          ? { kind: 'bullet', indent, spans }
+          : { kind: 'number', indent, number: match[5] + match[6], spans };
       }
       const lead = /^[ \t]*/.exec(line)![0];
       const rest = line.slice(lead.length);
@@ -119,9 +125,9 @@ export function tick(markdown: string, box: number, checked: boolean): string {
   return markdown
     .split('\n')
     .map(line => {
-      const m = MARKER.exec(line);
-      if (!m?.[2] || at++ !== box) return line;
-      const bracket = m[1].length + 2;
+      const match = MARKER.exec(line);
+      if (!match?.[2] || at++ !== box) return line;
+      const bracket = match[1].length + 2;
       return line.slice(0, bracket + 1) + (checked ? 'x' : ' ') + line.slice(bracket + 2);
     })
     .join('\n');

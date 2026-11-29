@@ -1,14 +1,16 @@
-/* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System view. */
+/* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System
+   view. */
 import { h } from 'preact';
-import { draw, esc } from '../../common/dom';
-import { K } from '../kinds';
+import { draw, escapeHtml } from '../../common/dom';
+import { KINDS } from '../kinds';
 import { binary, disk, fileOf, ownerOf, suffixOf } from '../model';
 import { project } from '../storage';
 import type { Item } from '../types';
 import { Code } from './code.tsx';
 import type { Tool } from './shared';
 
-/* what a text is highlighted as: a query, C#, Python, TypeScript, or a file of settings such as a project file; without one, strings, numbers, keys and comments are marked as the .adp files need them */
+/* what a text is highlighted as: a query, C#, Python, TypeScript, or a file of settings such as a project file; without
+   one, strings, numbers, keys and comments are marked as the .adp files need them */
 export type Syntax = 'query' | 'csharp' | 'python' | 'typescript' | 'settings';
 
 const words = (list: string, flags: string): RegExp => new RegExp(`(<span[^>]*>.*?</span>)|\\b(${list})\\b`, flags);
@@ -40,33 +42,34 @@ const COMMENT: Record<Syntax | 'plain', RegExp> = {
   settings: /^(|.*?\s)(#.*)$/,
 };
 
-/* a text as highlighted lines: strings, numbers and comments, the keys of a .adp file, and the keywords of a query or a language */
-export function hl(src: string, syntax?: Syntax): string {
+/* a text as highlighted lines: strings, numbers and comments, the keys of a .adp file, and the keywords of a query or a
+   language */
+export function highlight(source: string, syntax?: Syntax): string {
   const plain = !syntax || syntax === 'query';
   const keywords = syntax && WORDS[syntax];
   const marks = plain
     ? /(&quot;[^&]*?&quot;|'[^']*')|\b(\d+(?:\.\d+)?)\b|^(\s*-?\s*)([\w.@-]+)(:)(?=\s|$)/g
     : /(&quot;(?:(?!&quot;).)*&quot;|'[^']*')|(?<![\w.])(\d+(?:\.\d+)?)\b/g;
-  return src
+  return source
     .split('\n')
-    .map(l => {
-      const m = l.match(COMMENT[syntax ?? 'plain']);
-      const com = m ? m[2] : '';
-      let code = esc(m ? m[1] : l).replace(
+    .map(line => {
+      const match = line.match(COMMENT[syntax ?? 'plain']);
+      const comment = match ? match[2] : '';
+      let code = escapeHtml(match ? match[1] : line).replace(
         marks,
-        (_all, s?: string, nu?: string, lead?: string, key?: string, col?: string) =>
-          s
-            ? `<span class="s">${s}</span>`
-            : nu
-              ? `<span class="nu">${nu}</span>`
-              : `${lead}<span class="ky">${key}</span>${col}`,
+        (_all, quoted?: string, numeral?: string, lead?: string, key?: string, colon?: string) =>
+          quoted
+            ? `<span class="s">${quoted}</span>`
+            : numeral
+              ? `<span class="nu">${numeral}</span>`
+              : `${lead}<span class="ky">${key}</span>${colon}`,
       );
       if (keywords)
         code = code.replace(
           keywords,
           (_all, span?: string, word?: string) => span || `<span class="kw">${word}</span>`,
         );
-      return `<div>${code}${com ? `<span class="cm">${esc(com)}</span>` : ''}</div>`;
+      return `<div>${code}${comment ? `<span class="cm">${escapeHtml(comment)}</span>` : ''}</div>`;
     })
     .join('');
 }
@@ -85,8 +88,8 @@ const LANGUAGE: Record<string, string> = {
   'python-version': 'Text',
 };
 /* what a text is highlighted as: by the name it has on disk, or else as the storage says of the file */
-const syntaxOf = (x: Item, said = ''): Syntax | undefined => {
-  const name = x.pseudo ? x.name : x.kind === 'code' || x.kind === 'notebook' ? '.sql' : disk(x);
+const syntaxOf = (item: Item, said = ''): Syntax | undefined => {
+  const name = item.pseudo ? item.name : item.kind === 'code' || item.kind === 'notebook' ? '.sql' : disk(item);
   return name.endsWith('.sql')
     ? 'query'
     : name.endsWith('.cs')
@@ -100,26 +103,26 @@ const syntaxOf = (x: Item, said = ''): Syntax | undefined => {
             : undefined;
 };
 
-export const rCode: Tool = (d, x) => {
-  const ext = x.pseudo
-    ? x.name.split('.').pop() || 'adp'
-    : x.file?.includes('.')
-      ? (x.file.split('.').pop() ?? '')
-      : suffixOf(x).replace(/^\./, '');
-  const lang = LANGUAGE[ext.toLowerCase()] ?? ext.toUpperCase();
-  const bin = binary(x);
+export const codeTool: Tool = (area, item) => {
+  const extension = item.pseudo
+    ? item.name.split('.').pop() || 'adp'
+    : item.file?.includes('.')
+      ? (item.file.split('.').pop() ?? '')
+      : suffixOf(item).replace(/^\./, '');
+  const language = LANGUAGE[extension.toLowerCase()] ?? extension.toUpperCase();
+  const isBinary = binary(item);
   /* a binary file has no text to ask for; of anything else the text may still be on its way */
-  const file = x.pseudo && !bin ? project.content.file(ownerOf(x), fileOf(x)) : undefined;
-  const text = bin ? '' : x.pseudo ? file?.text : project.content.text(x);
+  const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
+  const text = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
   draw(
-    d,
+    area,
     h(Code, {
-      key: x.id,
-      what: x.pseudo ? 'File' : K[x.kind].label,
-      language: bin ? 'Binary' : lang,
-      ignored: !!x.ignored,
-      binary: bin ? x.name : null,
-      lines: bin || text === undefined ? undefined : hl(text || ' ', syntaxOf(x, file?.syntax)),
+      key: item.id,
+      what: item.pseudo ? 'File' : KINDS[item.kind].label,
+      language: isBinary ? 'Binary' : language,
+      ignored: !!item.ignored,
+      binary: isBinary ? item.name : null,
+      lines: isBinary || text === undefined ? undefined : highlight(text || ' ', syntaxOf(item, file?.syntax)),
     }),
   );
 };

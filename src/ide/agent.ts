@@ -1,4 +1,6 @@
-/* The Agent tool window: a conversation with the agent about the project, and the conversations that are over. The question is asked of the selected item unless that is switched off; the agent's answer arrives a moment later, and names the items it is about. */
+/* The Agent tool window: a conversation with the agent about the project, and the conversations that are over. The
+   question is asked of the selected item unless that is switched off; the agent's answer arrives a moment later, and
+   names the items it is about. */
 import { h } from 'preact';
 import { $, draw } from '../common/dom';
 import { dialog, menu } from '../common/popups';
@@ -11,10 +13,10 @@ import {
   type Listing,
   type Talk,
 } from './agent.tsx';
-import { body, pel } from './docks';
+import { body, panelElements } from './docks';
 import { alive, ownerOf, ROOT } from './model';
 import { openDoc } from './open';
-import { itemAt, keep, S } from './state';
+import { itemAt, keep, state } from './state';
 import { act, project, refused } from './storage';
 import type { Item } from './types';
 
@@ -26,7 +28,8 @@ const STARTERS = [
   'Who changed what lately?',
 ];
 
-/* What the tool window shows, part by part. Each part is as it was last worked out: the conversation while the list shows, the list while a conversation shows, and what a question is asked of while the tool window is out of sight. */
+/* What the tool window shows, part by part. Each part is as it was last worked out: the conversation while the list
+   shows, the list while a conversation shows, and what a question is asked of while the tool window is out of sight. */
 let title = '';
 let talk: Talk = {
   hello: null,
@@ -41,21 +44,23 @@ let listing: Listing | null = null;
 let about: About | null = null;
 /* true once the tool window was drawn */
 let drawn = false;
-/* whether the question is asked of the selected item, and what the log showed last: a conversation and how much of it */
+/* whether the question is asked of the selected item, and what the log showed last: a conversation and how much of
+   it */
 let aboutSelected = true;
 let shown = '';
-/* a question that is on its way to the storage: that it is, its text, and how much the conversation held when it left */
+/* a question that is on its way to the storage: that it is, its text, and how much the conversation held when it
+   left */
 let sending = false;
 let pending = '';
 let heldAtSend = 0;
 
 /* the item a question is asked of: the selected one, or the item a file of the File System view belongs to */
-const selected = (): Item => ownerOf(S.sel);
-const field = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('.ag-ask textarea', pel.agent);
-const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', pel.agent);
+const selected = (): Item => ownerOf(state.selected);
+const field = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('.ag-ask textarea', panelElements.agent);
+const search = (): HTMLInputElement => $<HTMLInputElement>('#ag-q', panelElements.agent);
 const showConversation = (id: string): void => {
-  S.chat = id;
-  S.chats = false;
+  state.conversationId = id;
+  state.showsConversations = false;
   renderAgent();
   keep();
 };
@@ -78,8 +83,8 @@ const on: AgentActions = {
   },
   show: showConversation,
   more: (conversation, button) => {
-    const r = button.getBoundingClientRect();
-    conversationMenu(conversation, r.left - 110, r.bottom + 3);
+    const rect = button.getBoundingClientRect();
+    conversationMenu(conversation, rect.left - 110, rect.bottom + 3);
   },
   menu: conversationMenu,
 };
@@ -87,24 +92,24 @@ const on: AgentActions = {
 /* draws the tool window from its parts as they are */
 function paint(): void {
   draw(
-    $('[data-pa]', pel.agent),
+    $('[data-pa]', panelElements.agent),
     h(AgentButtons, {
-      lists: S.chats,
+      lists: state.showsConversations,
       fresh: () => {
-        S.chat = '';
-        S.chats = false;
+        state.conversationId = '';
+        state.showsConversations = false;
         renderAgent();
         keep();
         field().focus();
       },
       all: () => {
-        S.chats = !S.chats;
+        state.showsConversations = !state.showsConversations;
         renderAgent();
-        if (S.chats) search().focus();
+        if (state.showsConversations) search().focus();
       },
     }),
   );
-  draw(body('agent'), h(Agent, { title, lists: S.chats, talk, listing, about, on }));
+  draw(body('agent'), h(Agent, { title, lists: state.showsConversations, talk, listing, about, on }));
   drawn = true;
 }
 
@@ -115,22 +120,22 @@ export function mountAgent(): void {
 }
 
 function conversationMenu(id: string, x: number, y: number): void {
-  const c = project.agent.conversation(id);
-  if (!c) return;
+  const conversation = project.agent.conversation(id);
+  if (!conversation) return;
   menu(
     [
-      { l: 'Open', on: () => showConversation(id) },
+      { label: 'Open', action: () => showConversation(id) },
       {
-        l: 'Rename…',
-        on: () =>
-          dialog('Rename Conversation', h(RenameConversation, { title: c.title }), 'Rename', dlg => {
+        label: 'Rename…',
+        action: () =>
+          dialog('Rename Conversation', h(RenameConversation, { title: conversation.title }), 'Rename', dlg => {
             void act(project.agent.rename(id, $<HTMLInputElement>('input', dlg).value));
           }),
       },
       '-',
       {
-        l: 'Delete',
-        on: () => {
+        label: 'Delete',
+        action: () => {
           void act(project.agent.remove(id));
         },
       },
@@ -148,19 +153,19 @@ function say(text: string): void {
   const typed = field().value;
   sending = true;
   pending = question;
-  heldAtSend = S.chat ? (project.agent.messages(S.chat)?.length ?? 0) : 0;
+  heldAtSend = state.conversationId ? (project.agent.messages(state.conversationId)?.length ?? 0) : 0;
   field().value = '';
-  S.chats = false;
+  state.showsConversations = false;
   renderAgent();
   project.agent
-    .ask(question, S.chat, about)
+    .ask(question, state.conversationId, about)
     .then(
       id => {
-        S.chat = id;
+        state.conversationId = id;
         keep();
       },
-      (e: unknown) => {
-        refused(e);
+      (error: unknown) => {
+        refused(error);
         if (!field().value) field().value = typed;
       },
     )
@@ -171,32 +176,33 @@ function say(text: string): void {
 }
 
 function renderAbout(): void {
-  const x = selected();
-  about = { item: x, whole: x === ROOT, selected: aboutSelected };
+  const item = selected();
+  about = { item, whole: item === ROOT, selected: aboutSelected };
   paint();
 }
 /* the item a question is asked of follows the selection */
 export function agentFollowsSelection(): void {
-  if (drawn && !pel.agent.hidden) renderAbout();
+  if (drawn && !panelElements.agent.hidden) renderAbout();
 }
 
 export function renderAgent(): void {
   const agent = project.agent;
-  if (S.chat && !agent.conversation(S.chat) && !sending) {
-    S.chat = '';
+  if (state.conversationId && !agent.conversation(state.conversationId) && !sending) {
+    state.conversationId = '';
     keep();
   }
-  const open = agent.conversation(S.chat);
-  title = S.chats ? 'Conversations' : (open?.title ?? 'New conversation');
+  const open = agent.conversation(state.conversationId);
+  title = state.showsConversations ? 'Conversations' : (open?.title ?? 'New conversation');
 
-  if (S.chats) {
-    const q = drawn ? search().value.trim().toLowerCase() : '';
+  if (state.showsConversations) {
+    const query = drawn ? search().value.trim().toLowerCase() : '';
     const found = agent.conversations.filter(
-      c => !q || c.title.toLowerCase().includes(q) || c.last.toLowerCase().includes(q),
+      conversation =>
+        !query || conversation.title.toLowerCase().includes(query) || conversation.last.toLowerCase().includes(query),
     );
     listing = {
       found,
-      open: S.chat,
+      open: state.conversationId,
       none: agent.conversations.length ? 'No conversation matches that search.' : 'There are no conversations yet.',
     };
     paint();
@@ -204,7 +210,7 @@ export function renderAgent(): void {
   }
 
   const said = open ? agent.messages(open.id) : [];
-  const now = `${S.chat}/${said?.length ?? -1}/${open?.answering ?? sending}`;
+  const now = `${state.conversationId}/${said?.length ?? -1}/${open?.answering ?? sending}`;
   talk = {
     hello: !open && !sending ? { project: ROOT.name, starters: STARTERS } : null,
     said: said ?? [],
@@ -214,13 +220,13 @@ export function renderAgent(): void {
     hint: open ? 'Ask a follow-up' : 'Ask about this project',
     unsendable: sending || !(drawn && field().value.trim()) || !!open?.answering,
   };
-  const x = selected();
-  about = { item: x, whole: x === ROOT, selected: aboutSelected };
+  const item = selected();
+  about = { item, whole: item === ROOT, selected: aboutSelected };
   paint();
   /* what is new is at the end, so the log shows its end when it changed */
   if (now !== shown) {
     shown = now;
-    const log = $('.ag-log', pel.agent);
+    const log = $('.ag-log', panelElements.agent);
     log.scrollTop = log.scrollHeight;
   }
 }

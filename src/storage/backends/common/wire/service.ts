@@ -1,4 +1,5 @@
-/* The far end of the wire: serves a world over a connection, one envelope in and one out. A hosted service does the same behind a WebSocket; here it runs in the page, so the wire can be shown and tested without one. */
+/* The far end of the wire: serves a world over a connection, one envelope in and one out. A hosted service does the
+   same behind a WebSocket; here it runs in the page, so the wire can be shown and tested without one. */
 import { create, fromBinary, toBinary, type MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { EnvelopeSchema, type Envelope } from '../../../gen/adp/storage/v1/envelope_pb';
@@ -9,7 +10,8 @@ import type { Socket } from './socket';
 export function serve(world: World, socket: Socket): void {
   const send = (kind: MessageInitShape<typeof EnvelopeSchema>['kind']): void =>
     socket.send(toBinary(EnvelopeSchema, create(EnvelopeSchema, { kind })));
-  /* what changes is told to every connection, in the order it happened; a command's own changes leave before its answer does */
+  /* what changes is told to every connection, in the order it happened; a command's own changes leave before its answer
+     does */
   const stop = world.server.watch(event => send({ case: 'event', value: event }));
   socket.onclose = stop;
   socket.onmessage = data => {
@@ -27,23 +29,23 @@ export function serve(world: World, socket: Socket): void {
       const { id, method, message } = kind.value;
       world.server.handle(method, message, id).then(
         result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),
-        (e: unknown) =>
+        (error: unknown) =>
           send({
             case: 'response',
             value: {
               id,
               outcome:
-                e instanceof Refused
+                error instanceof Refused
                   ? {
                       case: 'refusal',
                       value: {
-                        code: e.code,
-                        message: e.message,
-                        actionLabel: e.actionLabel,
-                        actionMethod: e.actionMethod,
+                        code: error.code,
+                        message: error.message,
+                        actionLabel: error.actionLabel,
+                        actionMethod: error.actionMethod,
                       },
                     }
-                  : { case: 'fault', value: { message: e instanceof Error ? e.message : String(e) } },
+                  : { case: 'fault', value: { message: error instanceof Error ? error.message : String(error) } },
             },
           }),
       );

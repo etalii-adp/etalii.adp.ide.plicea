@@ -17,27 +17,27 @@ const MenuLine = ({
   toggle: () => void;
   choose: (item: MenuItem) => void;
 }): VNode => {
-  const disabled = !!item.d;
-  const why = typeof item.d === 'string' ? item.d : null;
-  const sub = item.sub && !disabled ? item.sub : null;
+  const disabled = !!item.disabled;
+  const why = typeof item.disabled === 'string' ? item.disabled : null;
+  const submenu = item.submenu && !disabled ? item.submenu : null;
   return (
     <button
       class={'mi' + (disabled ? ' dis' : '') + (open ? ' open' : '')}
       role="menuitem"
       title={why ?? undefined}
-      onClick={e => {
+      onClick={event => {
         /* a click in the submenu is not a click on the line that holds it */
-        if (sub && hit(e, '.menu') !== e.currentTarget.parentElement) return;
-        e.stopPropagation();
-        if (sub) toggle();
+        if (submenu && hit(event, '.menu') !== event.currentTarget.parentElement) return;
+        event.stopPropagation();
+        if (submenu) toggle();
         else if (!disabled) choose(item);
       }}
     >
-      <span class="lead">{item.chk ? ico('check') : item.i ? ico(item.i) : ''}</span>
-      <span>{item.l}</span>
-      {why ? <span class="why">{why}</span> : item.k ? <kbd>{item.k}</kbd> : ''}
-      {sub ? ico('chev', 'more') : ''}
-      {sub ? <Menu items={sub} choose={choose} /> : ''}
+      <span class="lead">{item.checked ? ico('check') : item.icon ? ico(item.icon) : ''}</span>
+      <span>{item.label}</span>
+      {why ? <span class="why">{why}</span> : item.shortcut ? <kbd>{item.shortcut}</kbd> : ''}
+      {submenu ? ico('chev', 'more') : ''}
+      {submenu ? <Menu items={submenu} choose={choose} /> : ''}
     </button>
   );
 };
@@ -47,15 +47,15 @@ export const Menu = ({ items, choose }: { items: readonly MenuEntry[]; choose: (
   const [open, setOpen] = useState(-1);
   return (
     <div class="menu" role="menu">
-      {items.map((it, i) =>
-        !it ? (
+      {items.map((item, i) =>
+        !item ? (
           ''
-        ) : it === '-' ? (
+        ) : item === '-' ? (
           <div class="msep"></div>
-        ) : 'h' in it ? (
-          <div class="mhead">{it.h}</div>
+        ) : 'heading' in item ? (
+          <div class="mhead">{item.heading}</div>
         ) : (
-          <MenuLine item={it} open={open === i} toggle={() => setOpen(open === i ? -1 : i)} choose={choose} />
+          <MenuLine item={item} open={open === i} toggle={() => setOpen(open === i ? -1 : i)} choose={choose} />
         ),
       )}
     </div>
@@ -87,8 +87,8 @@ export const Dialog = ({
   <div class="veil">
     <form
       class="dlg"
-      onSubmit={e => {
-        e.preventDefault();
+      onSubmit={event => {
+        event.preventDefault();
         confirm();
       }}
     >

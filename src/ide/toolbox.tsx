@@ -1,8 +1,10 @@
-/* What the Toolbox tool window looks like: what the document area shows, and under it what can be added there, group by group. */
+/* What the Toolbox tool window looks like: what the document area shows, and under it what can be added there, group by
+   group. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
-/* something that can be added: an icon in a colour, or with square a small square of that colour, as the steps of a diagram have */
+/* something that can be added: an icon in a colour, or with square a small square of that colour, as the steps of a
+   diagram have */
 export interface ToolboxEntry {
   readonly id: string;
   readonly label: string;
@@ -14,7 +16,8 @@ export interface ToolboxGroup {
   readonly title: string;
   readonly entries: readonly ToolboxEntry[];
 }
-/* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; locked says why nothing can be added, and how says how adding goes */
+/* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; locked says why nothing
+   can be added, and how says how adding goes */
 export interface ToolboxView {
   readonly icon: string;
   readonly colour: string;
@@ -25,76 +28,77 @@ export interface ToolboxView {
   readonly how: string;
 }
 
-const Sign = ({ entry: e }: { entry: ToolboxEntry }): VNode =>
-  e.square || !e.icon ? (
-    <span class={'sq c-' + (e.colour ?? 'muted')}></span>
+const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
+  entry.square || !entry.icon ? (
+    <span class={'sq c-' + (entry.colour ?? 'muted')}></span>
   ) : (
-    ico(e.icon, 'c-' + (e.colour ?? 'muted'))
+    ico(entry.icon, 'c-' + (entry.colour ?? 'muted'))
   );
 
-/* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or chosen with Enter; dragged is the entry that is being dragged */
+/* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or
+   chosen with Enter; dragged is the entry that is being dragged */
 export const Toolbox = ({
-  view: v,
+  view,
   dragged,
   press,
   add,
 }: {
   view: ToolboxView | null;
   dragged: string | null;
-  press: (e: PointerEvent, entry: string) => void;
+  press: (event: PointerEvent, entry: string) => void;
   add: (entry: string) => void;
 }): VNode =>
-  v ? (
+  view ? (
     <>
       <div class="tx-for">
-        {ico(v.icon, 'c-' + v.colour)}
-        <b>{v.name}</b>
-        <small>{v.what}</small>
+        {ico(view.icon, 'c-' + view.colour)}
+        <b>{view.name}</b>
+        <small>{view.what}</small>
       </div>
       <div class="tx" id="toolbox">
-        {v.locked ? (
+        {view.locked ? (
           <div class="tx-lock">
             {ico('lock')}
-            {v.locked}
+            {view.locked}
           </div>
         ) : (
           ''
         )}
-        {v.groups
-          .filter(g => g.entries.length)
-          .map(g => (
+        {view.groups
+          .filter(group => group.entries.length)
+          .map(group => (
             <>
-              <div class="tx-g">{g.title}</div>
-              {g.entries.map(e => (
+              <div class="tx-g">{group.title}</div>
+              {group.entries.map(entry => (
                 <button
-                  key={e.id}
-                  class={'tx-e' + (dragged === e.id ? ' drag' : '')}
-                  data-entry={e.id}
-                  disabled={!!v.locked}
-                  title={v.locked || v.how}
-                  onPointerDown={ev => press(ev, e.id)}
-                  onDblClick={() => add(e.id)}
-                  onKeyDown={ev => {
-                    if (ev.key === 'Enter') {
-                      ev.preventDefault();
-                      add(e.id);
+                  key={entry.id}
+                  class={'tx-e' + (dragged === entry.id ? ' drag' : '')}
+                  data-entry={entry.id}
+                  disabled={!!view.locked}
+                  title={view.locked || view.how}
+                  onPointerDown={event => press(event, entry.id)}
+                  onDblClick={() => add(entry.id)}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      add(entry.id);
                     }
                   }}
                 >
-                  <Sign entry={e} />
-                  <span>{e.label}</span>
+                  <Sign entry={entry} />
+                  <span>{entry.label}</span>
                 </button>
               ))}
             </>
           ))}
-        {v.groups.some(g => g.entries.length) ? (
-          v.locked ? (
+        {view.groups.some(group => group.entries.length) ? (
+          view.locked ? (
             ''
           ) : (
-            <div class="tx-note">{v.how}</div>
+            <div class="tx-note">{view.how}</div>
           )
         ) : (
-          <div class="tx-note">{`Nothing can be added to ${v.name} here.`}</div>
+          <div class="tx-note">{`Nothing can be added to ${view.name} here.`}</div>
         )}
       </div>
     </>

@@ -1,4 +1,5 @@
-/* Builds the pages into dist/: the script of each page from its TypeScript modules, and every other file under src/ as it is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
+/* Builds the pages into dist/: the script of each page from its TypeScript modules, and every other file under src/ as
+   it is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
 import { build } from 'esbuild';
 import { cp, rm } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
@@ -21,7 +22,9 @@ await cp(src, out, {
   filter: file => !/\.tsx?$/.test(file) && !file.replaceAll('\\', '/').startsWith(src + '/storage'),
 });
 
-/* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with its extension. */
+/* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module
+   is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with
+   its extension. */
 const shared = {
   outbase: src,
   outdir: out,
@@ -37,7 +40,8 @@ const shared = {
 };
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
 const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
-/* The pages are modules that share what they have in common as chunks, so a browser loads the storage once for all of them and the start page, which needs none of it, loads none of it. */
+/* The pages are modules that share what they have in common as chunks, so a browser loads the storage once for all of
+   them and the start page, which needs none of it, loads none of it. */
 const result = await build({
   ...shared,
   entryPoints: pages.map(e => `${src}/${e}.ts`),
@@ -46,7 +50,8 @@ const result = await build({
   chunkNames: 'common/chunks/[hash]',
 });
 
-/* Modules may not import each other in a circle: a module in a circle can run before a module it reads from, and then finds its names empty. */
+/* Modules may not import each other in a circle: a module in a circle can run before a module it reads from, and then
+   finds its names empty. */
 const imports = Object.fromEntries(
   [boot, result]
     .flatMap(r => Object.entries(r.metafile.inputs))

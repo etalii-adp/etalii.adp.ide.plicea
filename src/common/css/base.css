@@ -1,4 +1,5 @@
-/* What every page is built from: the page frame, buttons, inputs, segmented controls, icons and the small shared pieces. */
+/* What every page is built from: the page frame, buttons, inputs, segmented controls, icons and the small shared
+   pieces. */
 
 html,
 body {
@@ -200,7 +201,8 @@ textarea.in {
 }
 
 /* pieces more than one page uses */
-/* a panel on the dotted plane: the login form and the project overview. Named sheet, because the tool windows of the IDE are .panel */
+/* a panel on the dotted plane: the login form and the project overview. Named sheet, because the tool windows of the
+   IDE are .panel */
 .stage {
   flex: 1;
   min-height: 0;

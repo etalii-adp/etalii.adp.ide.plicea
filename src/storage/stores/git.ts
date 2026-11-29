@@ -1,4 +1,5 @@
-/* Git: the branch and how far it is from its upstream, the log, the changes that are not committed, and what git says of each item. */
+/* Git: the branch and how far it is from its upstream, the log, the changes that are not committed, and what git says
+   of each item. */
 import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { ChangeState, Git, GitSnapshotSchema, RefKind, type GitSnapshot } from '../gen/adp/storage/v1/git_pb';
@@ -6,8 +7,8 @@ import type { Link } from '../link';
 import type { Change, Commit, Done, GitRef, Item, Vcs, Writable } from '../views';
 import type { SolutionStore } from './solution';
 
-const vcs = (s: ChangeState): Vcs | undefined =>
-  s === ChangeState.ADDED ? 'A' : s === ChangeState.MODIFIED ? 'M' : undefined;
+const vcs = (state: ChangeState): Vcs | undefined =>
+  state === ChangeState.ADDED ? 'A' : state === ChangeState.MODIFIED ? 'M' : undefined;
 const kinds: Record<number, GitRef['kind']> = {
   [RefKind.LOCAL]: 'local',
   [RefKind.REMOTE]: 'remote',
@@ -54,11 +55,11 @@ export class GitStore {
     return this.ignored.get(owner.id + '/' + path);
   }
 
-  commit(message: string, files: readonly { node: Item; f: string }[], push: boolean): Promise<Done> {
+  commit(message: string, files: readonly { item: Item; file: string }[], push: boolean): Promise<Done> {
     return this.link.call(Git.method.commit, {
       projectId: this.projectId,
       message,
-      files: files.map(f => ({ itemId: f.node.id, path: f.f })),
+      files: files.map(file => ({ itemId: file.item.id, path: file.file })),
       push,
     });
   }
@@ -71,8 +72,8 @@ export class GitStore {
   fetch(): Promise<Done> {
     return this.link.call(Git.method.fetch, { projectId: this.projectId });
   }
-  rollback(x: Item): Promise<Done> {
-    return this.link.call(Git.method.rollback, { projectId: this.projectId, itemId: x.id });
+  rollback(item: Item): Promise<Done> {
+    return this.link.call(Git.method.rollback, { projectId: this.projectId, itemId: item.id });
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.link.call(Git.method.setIgnored, { projectId: this.projectId, ownerId: owner.id, path, ignored });
@@ -82,46 +83,53 @@ export class GitStore {
     if (event.revision <= this.revision) return;
     this.take(fromBinary(GitSnapshotSchema, event.changes));
   }
-  private take(g: GitSnapshot): void {
+  private take(snapshot: GitSnapshot): void {
     const item = (id: string): Item | undefined => this.solution.byId(id);
-    this.revision = g.revision;
-    this.branch = g.branch;
-    this.upstream = g.upstream;
-    this.ahead = g.ahead;
-    this.behind = g.behind;
-    this.fetched = g.fetched;
-    this.people = g.people;
-    this.suggestedMessage = g.suggestedMessage;
-    this.refs = g.refs.map(r => ({ name: r.name, label: r.label, kind: kinds[r.kind] ?? 'local', hash: r.hash }));
-    this.commits = g.commits.map(c => ({
-      h: c.hash,
-      l: c.lane,
-      p: c.parents,
-      m: c.message,
-      a: c.author,
-      w: c.when,
-      d: c.days,
-      touched: c.touched.flatMap(t => {
-        const node = item(t.itemId);
-        return node ? [{ node, s: vcs(t.state) ?? 'M' }] : [];
+    this.revision = snapshot.revision;
+    this.branch = snapshot.branch;
+    this.upstream = snapshot.upstream;
+    this.ahead = snapshot.ahead;
+    this.behind = snapshot.behind;
+    this.fetched = snapshot.fetched;
+    this.people = snapshot.people;
+    this.suggestedMessage = snapshot.suggestedMessage;
+    this.refs = snapshot.refs.map(ref => ({
+      name: ref.name,
+      label: ref.label,
+      kind: kinds[ref.kind] ?? 'local',
+      hash: ref.hash,
+    }));
+    this.commits = snapshot.commits.map(commit => ({
+      hash: commit.hash,
+      lane: commit.lane,
+      parents: commit.parents,
+      message: commit.message,
+      author: commit.author,
+      when: commit.when,
+      daysAgo: commit.days,
+      touched: commit.touched.flatMap(touched => {
+        const found = item(touched.itemId);
+        return found ? [{ item: found, vcs: vcs(touched.state) ?? 'M' }] : [];
       }),
     }));
-    this.changes = g.changes.flatMap(group => {
-      const node = item(group.itemId);
-      return node && group.files.length
-        ? [{ node, files: group.files.map(f => ({ f: f.path, s: vcs(f.state) ?? 'M' })) }]
+    this.changes = snapshot.changes.flatMap(group => {
+      const found = item(group.itemId);
+      return found && group.files.length
+        ? [{ item: found, files: group.files.map(file => ({ file: file.path, vcs: vcs(file.state) ?? 'M' })) }]
         : [];
     });
-    this.ignored = new Map(g.ignored.map(f => [f.ownerId + '/' + f.path, f.ignored]));
-    for (const x of this.solution.all() as IterableIterator<Writable<Item>>) {
-      x.vcs = undefined;
-      x.lastChange = undefined;
+    this.ignored = new Map(snapshot.ignored.map(file => [file.ownerId + '/' + file.path, file.ignored]));
+    for (const live of this.solution.all() as IterableIterator<Writable<Item>>) {
+      live.vcs = undefined;
+      live.lastChange = undefined;
     }
-    for (const o of g.items) {
-      const x = item(o.itemId) as Writable<Item> | undefined;
-      if (!x) continue;
-      x.vcs = vcs(o.state);
-      x.lastChange = o.lastDays ? `${o.lastAuthor}, ${o.lastDays} days ago` : `${o.lastAuthor}, today`;
+    for (const tracked of snapshot.items) {
+      const live = item(tracked.itemId) as Writable<Item> | undefined;
+      if (!live) continue;
+      live.vcs = vcs(tracked.state);
+      live.lastChange = tracked.lastDays
+        ? `${tracked.lastAuthor}, ${tracked.lastDays} days ago`
+        : `${tracked.lastAuthor}, today`;
     }
   }
 }

@@ -10,8 +10,8 @@ export const Away = ({ why, again }: { why: string; again: () => void }): VNode 
       class="dlg"
       role={alertdialog}
       aria-labelledby="away-t"
-      onSubmit={e => {
-        e.preventDefault();
+      onSubmit={event => {
+        event.preventDefault();
         again();
       }}
     >

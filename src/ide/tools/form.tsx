@@ -1,14 +1,16 @@
-/* What the designer of form-based settings looks like: sections, and in each a line per setting with the control its type gets. */
+/* What the designer of form-based settings looks like: sections, and in each a line per setting with the control its
+   type gets. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { K } from '../kinds';
+import { KINDS } from '../kinds';
 import { slug } from '../model';
 import type { DeepReadonly, FormDocument, FormField, Item } from '../types';
 import { ToolBar } from './shared.tsx';
 
-/* The control of one setting. id is what the control is called on the page; item gives the item a reference names, and open opens it. */
+/* The control of one setting. id is what the control is called on the page; item gives the item a reference names, and
+   open opens it. */
 const Control = ({
-  field: f,
+  field,
   id,
   locked,
   item,
@@ -20,62 +22,62 @@ const Control = ({
   item: (id: string) => Item | undefined;
   open: (item: Item) => void;
 }): VNode => {
-  if (f[1] === 'sel')
+  if (field[1] === 'sel')
     return (
-      <select class="in" id={id} value={f[2]} disabled={locked}>
-        <option>{f[2]}</option>
+      <select class="in" id={id} value={field[2]} disabled={locked}>
+        <option>{field[2]}</option>
         <option>Other…</option>
       </select>
     );
-  if (f[1] === 'area') return <textarea class="in" id={id} rows={4} disabled={locked} value={f[2]} />;
-  if (f[1] === 'tog')
+  if (field[1] === 'area') return <textarea class="in" id={id} rows={4} disabled={locked} value={field[2]} />;
+  if (field[1] === 'tog')
     return (
       <span>
-        <input type="checkbox" id={id} checked={f[2]} disabled={locked} />
+        <input type="checkbox" id={id} checked={field[2]} disabled={locked} />
       </span>
     );
-  if (f[1] === 'chips')
+  if (field[1] === 'chips')
     return (
       <span class="chips" id={id}>
-        {f[2].map(s => (
-          <span class="chip">{s}</span>
+        {field[2].map(choice => (
+          <span class="chip">{choice}</span>
         ))}
         <button class="chip" type="button" data-nyi="Add">
           {ico('plus')}
         </button>
       </span>
     );
-  if (f[1] === 'ref') {
-    const r = item(f[3]);
+  if (field[1] === 'ref') {
+    const referred = item(field[3]);
     return (
       <button
         type="button"
         class="lnk"
         id={id}
-        data-ref={r ? r.id : ''}
+        data-ref={referred ? referred.id : ''}
         onClick={() => {
-          if (r) open(r);
+          if (referred) open(referred);
         }}
       >
-        {r ? ico(r.icon || K[r.kind].icon, 'c-' + K[r.kind].colour) : ''}
-        {f[2]}
+        {referred ? ico(referred.icon || KINDS[referred.kind].icon, 'c-' + KINDS[referred.kind].colour) : ''}
+        {field[2]}
       </button>
     );
   }
-  if (f[1] === 'secret')
+  if (field[1] === 'secret')
     return (
       <span class="mono" id={id} style="display:flex;gap:6px;align-items:center;color:var(--muted)">
         {ico('lock')}
-        {f[2]}
+        {field[2]}
       </span>
     );
   return (
     <input
-      class={'in' + (f[1] === 'mono' ? ' mono' : '')}
+      class={'in' + (field[1] === 'mono' ? ' mono' : '')}
       id={id}
-      value={f[2]}
-      inputmode={f[1] === 'num' ? 'decimal' : undefined}
-      style={f[1] === 'num' ? 'max-width:120px' : undefined}
+      value={field[2]}
+      inputmode={field[1] === 'num' ? 'decimal' : undefined}
+      style={field[1] === 'num' ? 'max-width:120px' : undefined}
       disabled={locked}
     />
   );
@@ -104,10 +106,16 @@ export const Form = ({
           {sections.map(([title, fields]) => (
             <>
               <h3>{title}</h3>
-              {fields.map(f => (
+              {fields.map(field => (
                 <div class="fl">
-                  <span>{f[0]}</span>
-                  <Control field={f} id={'f' + at++ + '-' + slug(f[0])} locked={locked} item={itemOf} open={open} />
+                  <span>{field[0]}</span>
+                  <Control
+                    field={field}
+                    id={'f' + at++ + '-' + slug(field[0])}
+                    locked={locked}
+                    item={itemOf}
+                    open={open}
+                  />
                 </div>
               ))}
             </>

@@ -1,4 +1,5 @@
-/* The agent store: the conversations that are over, asking, the answer that arrives later, and what a conversation is kept apart from. */
+/* The agent store: the conversations that are over, asking, the answer that arrives later, and what a conversation is
+   kept apart from. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';

@@ -1,4 +1,6 @@
-/* A hosted service for the tests: the backend the pages carry, behind a real WebSocket on localhost. It serves one world to every connection, as a service would, and can be stopped and started again to show what a page does meanwhile. */
+/* A hosted service for the tests: the backend the pages carry, behind a real WebSocket on localhost. It serves one
+   world to every connection, as a service would, and can be stopped and started again to show what a page does
+   meanwhile. */
 import { build } from 'esbuild';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';

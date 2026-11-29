@@ -1,4 +1,5 @@
-/* The loopback backend: every call crosses a connection as an encoded envelope and comes back as one, to a service that runs in this page. It shows and tests the wire without anything hosted. */
+/* The loopback backend: every call crosses a connection as an encoded envelope and comes back as one, to a service that
+   runs in this page. It shows and tests the wire without anything hosted. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { EnvelopeSchema } from '../../gen/adp/storage/v1/envelope_pb';
 import type { World } from '../common/server/core';
@@ -6,6 +7,7 @@ import { Wire, type WireOptions } from '../common/wire/client';
 import { serve } from '../common/wire/service';
 import { noFaults, pair, type Faults } from './pair';
 
+/* whether what goes over the wire is a response */
 const isAnswer = (data: Uint8Array): boolean => {
   try {
     return fromBinary(EnvelopeSchema, data).kind.case === 'response';

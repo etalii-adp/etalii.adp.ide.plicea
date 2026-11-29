@@ -1,12 +1,15 @@
-/* What the Agent tool window looks like: a conversation with the field to ask in, or the list of the conversations there are, and what it adds to the header of its tool window. */
+/* What the Agent tool window looks like: a conversation with the field to ask in, or the list of the conversations
+   there are, and what it adds to the header of its tool window. */
 import type { VNode } from 'preact';
 import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { AgentMessage, ConversationInfo } from '../storage';
-import { K } from './kinds';
+import { KINDS } from './kinds';
 import type { Item } from './types';
 
-/* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question that is on its way, and waiting says that the agent is answering. With it go the field's hint and whether a question can be sent. */
+/* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question
+   that is on its way, and waiting says that the agent is answering. With it go the field's hint and whether a question
+   can be sent. */
 export interface Talk {
   hello: { project: string; starters: readonly string[] } | null;
   said: readonly AgentMessage[];
@@ -41,47 +44,47 @@ export interface AgentActions {
   menu: (conversation: string, x: number, y: number) => void;
 }
 
-const Chip = ({ item: x, open }: { item: Item; open: (itemId: string) => void }): VNode => (
-  <button type="button" class="ag-item" data-i={x.id} title={`Open ${x.name}`} onClick={() => open(x.id)}>
-    {ico(x.icon || K[x.kind].icon, 'c-' + K[x.kind].colour)}
-    <span>{x.name}</span>
+const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): VNode => (
+  <button type="button" class="ag-item" data-i={item.id} title={`Open ${item.name}`} onClick={() => open(item.id)}>
+    {ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour)}
+    <span>{item.name}</span>
   </button>
 );
 
-const Log = ({ talk: t, on }: { talk: Talk; on: AgentActions }): VNode =>
-  t.hello ? (
+const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
+  talk.hello ? (
     <div class="ag-hello">
       {ico('bot')}
-      <b>{`Ask the agent about ${t.hello.project}`}</b>
+      <b>{`Ask the agent about ${talk.hello.project}`}</b>
       <p>It reads the hierarchy, what validation found and what git says, and answers from that.</p>
-      {t.hello.starters.map(s => (
-        <button type="button" class="ag-start" data-say="" onClick={() => on.say(s)}>
-          {s}
+      {talk.hello.starters.map(starter => (
+        <button type="button" class="ag-start" data-say="" onClick={() => on.say(starter)}>
+          {starter}
         </button>
       ))}
     </div>
   ) : (
     <>
-      {t.said.map(m => (
-        <div class={'ag-msg' + (m.mine ? ' mine' : '')}>
-          <small>{`${m.mine ? 'You' : 'Agent'} · ${m.time}`}</small>
-          {m.steps.length ? (
+      {talk.said.map(message => (
+        <div class={'ag-msg' + (message.mine ? ' mine' : '')}>
+          <small>{`${message.mine ? 'You' : 'Agent'} · ${message.time}`}</small>
+          {message.steps.length ? (
             <ul class="ag-steps">
-              {m.steps.map(s => (
+              {message.steps.map(step => (
                 <li>
                   {ico('check')}
-                  {s}
+                  {step}
                 </li>
               ))}
             </ul>
           ) : (
             ''
           )}
-          <div class="ag-text">{m.text}</div>
-          {m.items.some(t.alive) ? (
+          <div class="ag-text">{message.text}</div>
+          {message.items.some(talk.alive) ? (
             <div class="ag-items">
-              {m.items.filter(t.alive).map(x => (
-                <Chip item={x} open={on.open} />
+              {message.items.filter(talk.alive).map(item => (
+                <Chip item={item} open={on.open} />
               ))}
             </div>
           ) : (
@@ -89,15 +92,15 @@ const Log = ({ talk: t, on }: { talk: Talk; on: AgentActions }): VNode =>
           )}
         </div>
       ))}
-      {t.pending === null ? (
+      {talk.pending === null ? (
         ''
       ) : (
         <div class="ag-msg mine">
           <small>You</small>
-          <div class="ag-text">{t.pending}</div>
+          <div class="ag-text">{talk.pending}</div>
         </div>
       )}
-      {t.waiting ? (
+      {talk.waiting ? (
         <div class="ag-msg ag-wait">
           <small>Agent</small>
           <div class="ag-dots" aria-label="The agent is answering">
@@ -115,29 +118,29 @@ const Log = ({ talk: t, on }: { talk: Talk; on: AgentActions }): VNode =>
 const Conversations = ({ listing: { found, open, none }, on }: { listing: Listing; on: AgentActions }): VNode =>
   found.length ? (
     <>
-      {found.map((c, i) => (
+      {found.map((conversation, i) => (
         <>
-          {(i ? found[i - 1].day : '') !== c.day ? <div class="ag-day">{c.day}</div> : ''}
+          {(i ? found[i - 1].day : '') !== conversation.day ? <div class="ag-day">{conversation.day}</div> : ''}
           {/* the right button on a conversation gives the same menu as its button */}
           <div
-            class={'ag-row' + (c.id === open ? ' on' : '')}
-            data-c={c.id}
-            onClick={e => {
-              if (!hit(e, '[data-cm]')) on.show(c.id);
+            class={'ag-row' + (conversation.id === open ? ' on' : '')}
+            data-c={conversation.id}
+            onClick={event => {
+              if (!hit(event, '[data-cm]')) on.show(conversation.id);
             }}
-            onContextMenu={e => on.menu(c.id, e.clientX, e.clientY)}
+            onContextMenu={event => on.menu(conversation.id, event.clientX, event.clientY)}
           >
             <button type="button" class="ag-open">
-              <b>{c.title}</b>
-              <small>{`${c.time} · ${c.messages} ${c.messages === 1 ? 'message' : 'messages'}`}</small>
-              <span>{c.last}</span>
+              <b>{conversation.title}</b>
+              <small>{`${conversation.time} · ${conversation.messages} ${conversation.messages === 1 ? 'message' : 'messages'}`}</small>
+              <span>{conversation.last}</span>
             </button>
             <button
               type="button"
               class="ib"
               data-cm=""
               title="Rename or delete"
-              onClick={e => on.more(c.id, e.currentTarget)}
+              onClick={event => on.more(conversation.id, event.currentTarget)}
             >
               {ico('more')}
             </button>
@@ -149,7 +152,8 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
     <div class="hint">{none}</div>
   );
 
-/* lists says that the conversations show in place of one conversation; there is no listing before they were asked for */
+/* lists says that the conversations show in place of one conversation; there is no listing before they were asked
+   for */
 export const Agent = ({
   title,
   lists,
@@ -185,9 +189,9 @@ export const Agent = ({
     <form
       class="ag-ask"
       hidden={lists}
-      onSubmit={e => {
-        e.preventDefault();
-        on.say(e.currentTarget.querySelector('textarea')!.value);
+      onSubmit={event => {
+        event.preventDefault();
+        on.say(event.currentTarget.querySelector('textarea')!.value);
       }}
     >
       <div class="ag-about">
@@ -195,7 +199,7 @@ export const Agent = ({
           ''
         ) : about.whole ? (
           <span class="ag-on">
-            {ico(about.item.icon || K[about.item.kind].icon)}
+            {ico(about.item.icon || KINDS[about.item.kind].icon)}
             <span>About the whole project</span>
           </span>
         ) : (
@@ -211,7 +215,7 @@ export const Agent = ({
                 : 'Click to ask of the selected item.'
             }
           >
-            {ico(about.item.icon || K[about.item.kind].icon)}
+            {ico(about.item.icon || KINDS[about.item.kind].icon)}
             <span>{about.selected ? 'About ' + about.item.name : 'About the whole project'}</span>
           </button>
         )}
@@ -223,11 +227,11 @@ export const Agent = ({
           rows={2}
           placeholder={talk.hint}
           aria-label="Ask the agent"
-          onInput={e => on.typed(e.currentTarget.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-              e.preventDefault();
-              on.say(e.currentTarget.value);
+          onInput={event => on.typed(event.currentTarget.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+              event.preventDefault();
+              on.say(event.currentTarget.value);
             }
           }}
         />

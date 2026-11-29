@@ -1,4 +1,5 @@
-/* The solution: the hierarchy of a project. It holds one object per item for as long as the item exists, and brings it up to date when the backend tells of a change. */
+/* The solution: the hierarchy of a project. It holds one object per item for as long as the item exists, and brings it
+   up to date when the backend tells of a change. */
 import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { Solution, SolutionChangesSchema, type Item as Kept } from '../gen/adp/storage/v1/solution_pb';
@@ -45,18 +46,18 @@ export class SolutionStore {
   }
 
   async load(): Promise<void> {
-    const s = await this.link.call(Solution.method.read, { projectId: this.projectId });
-    this.take(s.items);
-    this.drop([...this.live.keys()].filter(id => !s.items.some(x => x.id === id)));
-    this.root = this.must(s.rootId);
-    this.path = s.path;
+    const snapshot = await this.link.call(Solution.method.read, { projectId: this.projectId });
+    this.take(snapshot.items);
+    this.drop([...this.live.keys()].filter(id => !snapshot.items.some(item => item.id === id)));
+    this.root = this.must(snapshot.rootId);
+    this.path = snapshot.path;
     this.suggestedLink = {
-      repo: s.suggestedLink?.repository ?? '',
-      name: s.suggestedLinkName,
-      refs: s.suggestedLink?.refs ?? [],
-      parent: this.byId(s.suggestedLinkParentId) ?? null,
+      repo: snapshot.suggestedLink?.repository ?? '',
+      name: snapshot.suggestedLinkName,
+      refs: snapshot.suggestedLink?.refs ?? [],
+      parent: this.byId(snapshot.suggestedLinkParentId) ?? null,
     };
-    this.revision = s.revision;
+    this.revision = snapshot.revision;
   }
 
   byId(id: string): Item | undefined {
@@ -67,47 +68,47 @@ export class SolutionStore {
     return this.live.values();
   }
   /* true while an item is part of the hierarchy */
-  has(x: Item): boolean {
-    return this.live.get(x.id) === x;
+  has(item: Item): boolean {
+    return this.live.get(item.id) === item;
   }
 
   async add(parent: Item, kind: string): Promise<Added> {
-    const r = await this.link.call(Solution.method.add, { projectId: this.projectId, parentId: parent.id, kind });
-    return { item: this.must(r.itemId), message: r.message };
+    const added = await this.link.call(Solution.method.add, { projectId: this.projectId, parentId: parent.id, kind });
+    return { item: this.must(added.itemId), message: added.message };
   }
-  rename(x: Item, name: string): Promise<Done> {
-    return this.link.call(Solution.method.rename, { projectId: this.projectId, itemId: x.id, name });
+  rename(item: Item, name: string): Promise<Done> {
+    return this.link.call(Solution.method.rename, { projectId: this.projectId, itemId: item.id, name });
   }
-  async remove(x: Item): Promise<Removed> {
+  async remove(item: Item): Promise<Removed> {
     const id = newCallId();
-    const done = await this.link.call(Solution.method.delete, { projectId: this.projectId, itemId: x.id }, id);
+    const done = await this.link.call(Solution.method.delete, { projectId: this.projectId, itemId: item.id }, id);
     return { message: done.message, undo: id };
   }
   /* an empty name gives the item the icon of its kind again */
-  setIcon(x: Item, icon: string): Promise<Done> {
-    return this.link.call(Solution.method.setIcon, { projectId: this.projectId, itemId: x.id, icon });
+  setIcon(item: Item, icon: string): Promise<Done> {
+    return this.link.call(Solution.method.setIcon, { projectId: this.projectId, itemId: item.id, icon });
   }
   async linkRepository(parent: Item, repository: string, name: string, ref: string): Promise<Added> {
-    const r = await this.link.call(Solution.method.link, {
+    const added = await this.link.call(Solution.method.link, {
       projectId: this.projectId,
       parentId: parent.id,
       repository,
       name,
       ref,
     });
-    return { item: this.must(r.itemId), message: r.message };
+    return { item: this.must(added.itemId), message: added.message };
   }
-  setRef(x: Item, ref: string): Promise<Done> {
-    return this.link.call(Solution.method.setRef, { projectId: this.projectId, itemId: x.id, ref });
+  setRef(item: Item, ref: string): Promise<Done> {
+    return this.link.call(Solution.method.setRef, { projectId: this.projectId, itemId: item.id, ref });
   }
-  updateLink(x: Item): Promise<Done> {
-    return this.link.call(Solution.method.updateLink, { projectId: this.projectId, itemId: x.id });
+  updateLink(item: Item): Promise<Done> {
+    return this.link.call(Solution.method.updateLink, { projectId: this.projectId, itemId: item.id });
   }
 
   private must(id: string): Item {
-    const x = this.live.get(id);
-    if (!x) throw new Error(`The storage named an item it did not give: ${id}`);
-    return x;
+    const item = this.live.get(id);
+    if (!item) throw new Error(`The storage named an item it did not give: ${id}`);
+    return item;
   }
 
   private apply(event: Event): void {
@@ -125,40 +126,41 @@ export class SolutionStore {
   }
 
   private take(items: Kept[]): void {
-    for (const k of items) {
-      const x: Live = this.live.get(k.id) ?? this.gone.get(k.id) ?? { id: k.id, name: '', kind: '', parent: null };
-      this.gone.delete(k.id);
-      this.live.set(k.id, x);
-      x.name = k.name;
-      x.kind = k.kind;
-      x.icon = k.icon || undefined;
-      x.fresh = k.fresh || undefined;
-      x.accepts = k.accepts.length ? k.accepts : undefined;
-      x.link = k.link
-        ? { repo: k.link.repository, ref: k.link.ref, refs: k.link.refs, resolved: k.link.resolved }
+    for (const item of items) {
+      const live: Live = this.live.get(item.id) ??
+        this.gone.get(item.id) ?? { id: item.id, name: '', kind: '', parent: null };
+      this.gone.delete(item.id);
+      this.live.set(item.id, live);
+      live.name = item.name;
+      live.kind = item.kind;
+      live.icon = item.icon || undefined;
+      live.fresh = item.fresh || undefined;
+      live.accepts = item.accepts.length ? item.accepts : undefined;
+      live.link = item.link
+        ? { repo: item.link.repository, ref: item.link.ref, refs: item.link.refs, resolved: item.link.resolved }
         : undefined;
-      x.file = k.file || undefined;
-      x.files = k.files.length ? k.files : undefined;
-      x.ignoredFiles = k.ignoredFiles.length ? k.ignoredFiles : undefined;
+      live.file = item.file || undefined;
+      live.files = item.files.length ? item.files : undefined;
+      live.ignoredFiles = item.ignoredFiles.length ? item.ignoredFiles : undefined;
     }
     /* once every item is there, the ones that name others can point at them */
     const known = (id: string): Item | undefined => this.live.get(id);
-    for (const k of items) {
-      const x = this.live.get(k.id)!;
-      x.parent = known(k.parentId) ?? null;
-      x.children = k.container ? k.children.map(known).filter((c): c is Item => !!c) : undefined;
-      const flows = k.flows
-        .map(f => [known(f.fromId), known(f.toId)] as const)
-        .filter((f): f is readonly [Item, Item] => !!f[0] && !!f[1]);
-      x.flows = flows.length ? flows : undefined;
+    for (const sent of items) {
+      const live = this.live.get(sent.id)!;
+      live.parent = known(sent.parentId) ?? null;
+      live.children = sent.container ? sent.children.map(known).filter((child): child is Item => !!child) : undefined;
+      const flows = sent.flows
+        .map(flow => [known(flow.fromId), known(flow.toId)] as const)
+        .filter((pair): pair is readonly [Item, Item] => !!pair[0] && !!pair[1]);
+      live.flows = flows.length ? flows : undefined;
     }
   }
   private drop(ids: string[]): void {
     for (const id of ids) {
-      const x = this.live.get(id);
-      if (x) {
+      const item = this.live.get(id);
+      if (item) {
         this.live.delete(id);
-        this.gone.set(id, x);
+        this.gone.set(id, item);
       }
     }
   }

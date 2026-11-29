@@ -1,4 +1,7 @@
-/* A backend in this page that keeps what changes in the browser's IndexedDB, so a project is as it was left after a reload, and that tells the other tabs of this browser. One write of a whole project per command keeps a command all or nothing; a lock over the tabs lets one of them write at a time, and a tab first takes in what another one wrote. */
+/* A backend in this page that keeps what changes in the browser's IndexedDB, so a project is as it was left after a
+   reload, and that tells the other tabs of this browser. One write of a whole project per command keeps a command all
+   or nothing; a lock over the tabs lets one of them write at a time, and a tab first takes in what another one
+   wrote. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import type { CallOptions } from '../../backend';
 import { InPage } from '../common/in-page';
@@ -15,7 +18,9 @@ const TABLE = 'projects';
 const LOCK = 'adp-hosted-write';
 const CHANNEL = 'adp-hosted';
 
-/* A project as it is kept: its encoded state, a stamp that changes when the project changed, and one that changes when the conversations with the agent did. A window's own state is written under the stamps that are there, so no other tab takes it for a change. */
+/* A project as it is kept: its encoded state, a stamp that changes when the project changed, and one that changes when
+   the conversations with the agent did. A window's own state is written under the stamps that are there, so no other
+   tab takes it for a change. */
 interface Kept {
   bytes: Uint8Array;
   stamp: string;
@@ -47,8 +52,8 @@ function openDatabase(): Promise<IDBDatabase> {
   };
   return asked(request);
 }
-const table = (db: IDBDatabase, mode: IDBTransactionMode): IDBObjectStore =>
-  db.transaction(TABLE, mode).objectStore(TABLE);
+const table = (database: IDBDatabase, mode: IDBTransactionMode): IDBObjectStore =>
+  database.transaction(TABLE, mode).objectStore(TABLE);
 /* a call that only reads, by the name the contract gives its method */
 const reads = (method: { name: string }): boolean => method.name.startsWith('Read');
 
@@ -61,12 +66,12 @@ class Browser extends InPage {
 
   constructor(
     world: World,
-    private readonly db: IDBDatabase,
+    private readonly database: IDBDatabase,
     private readonly prefix: string,
     marks: Iterable<[string, Marks]>,
   ) {
     super('browser', world);
-    for (const [id, m] of marks) this.marks.set(id, m);
+    for (const [id, mark] of marks) this.marks.set(id, mark);
     world.server.applied = (ids, quiet, talked) => {
       this.waiting.push(
         ...ids.map(id => ({ id, project: true, talk: false })),
@@ -74,7 +79,8 @@ class Browser extends InPage {
         ...quiet.map(id => ({ id, project: false, talk: false })),
       );
     };
-    /* what happens outside a call is kept as a call's changes are: alone, and after what another tab wrote was taken in */
+    /* what happens outside a call is kept as a call's changes are: alone, and after what another tab wrote was taken
+       in */
     world.server.later = run => {
       void this.alone(async () => {
         await this.catchUp();
@@ -109,7 +115,7 @@ class Browser extends InPage {
   }
   override close(): void {
     this.channel?.close();
-    this.db.close();
+    this.database.close();
   }
 
   private alone<T>(run: () => Promise<T>): Promise<T> {
@@ -124,16 +130,16 @@ class Browser extends InPage {
     const changed = this.waiting.splice(0);
     if (!changed.length) return;
     try {
-      const store = table(this.db, 'readwrite');
-      for (const id of new Set(changed.map(c => c.id))) {
+      const store = table(this.database, 'readwrite');
+      for (const id of new Set(changed.map(change => change.id))) {
         const was = this.marks.get(id);
-        const mine = changed.filter(c => c.id === id);
-        const m: Marks = {
-          stamp: mine.some(c => c.project) ? fresh() : (was?.stamp ?? ''),
-          talk: mine.some(c => c.talk) ? fresh() : (was?.talk ?? ''),
+        const mine = changed.filter(change => change.id === id);
+        const marks: Marks = {
+          stamp: mine.some(change => change.project) ? fresh() : (was?.stamp ?? ''),
+          talk: mine.some(change => change.talk) ? fresh() : (was?.talk ?? ''),
         };
-        this.marks.set(id, m);
-        store.put({ bytes: this.world.keep(id), ...m } satisfies Kept, this.prefix + id);
+        this.marks.set(id, marks);
+        store.put({ bytes: this.world.keep(id), ...marks } satisfies Kept, this.prefix + id);
       }
       await new Promise<void>((done, fail) => {
         store.transaction.oncomplete = () => done();
@@ -142,15 +148,17 @@ class Browser extends InPage {
     } catch {
       /* the browser keeps nothing: the project lasts as long as the page */
     }
-    if (changed.some(c => c.project || c.talk)) this.channel?.postMessage('changed');
+    if (changed.some(change => change.project || change.talk)) this.channel?.postMessage('changed');
   }
 
-  /* Takes in what another tab wrote to a project that is open here, and the projects it made, and tells this tab's stores. What another tab kept of its own window is no change here, and a conversation with the agent is taken in while the project, and what can be taken back in it, stay as they are. */
+  /* Takes in what another tab wrote to a project that is open here, and the projects it made, and tells this tab's
+     stores. What another tab kept of its own window is no change here, and a conversation with the agent is taken in
+     while the project, and what can be taken back in it, stay as they are. */
   private async catchUp(): Promise<void> {
     /* a project another tab made is taken in whole, and listed */
     let keys: string[];
     try {
-      keys = (await asked(table(this.db, 'readonly').getAllKeys())) as string[];
+      keys = (await asked(table(this.database, 'readonly').getAllKeys())) as string[];
     } catch {
       return;
     }
@@ -162,7 +170,7 @@ class Browser extends InPage {
       if (!key.startsWith(this.prefix) || open.has(id)) continue;
       let made: Kept | undefined;
       try {
-        made = await asked<Kept | undefined>(table(this.db, 'readonly').get(key));
+        made = await asked<Kept | undefined>(table(this.database, 'readonly').get(key));
       } catch {
         return;
       }
@@ -179,7 +187,7 @@ class Browser extends InPage {
     for (const id of this.world.opened()) {
       let kept: Kept | undefined;
       try {
-        kept = await asked<Kept | undefined>(table(this.db, 'readonly').get(this.prefix + id));
+        kept = await asked<Kept | undefined>(table(this.database, 'readonly').get(this.prefix + id));
       } catch {
         return;
       }
@@ -208,8 +216,8 @@ class Browser extends InPage {
 export async function browserBackend(seed: Seed): Promise<InPage> {
   const prefix = seed.version + '/';
   try {
-    const db = await openDatabase();
-    const store = table(db, 'readwrite');
+    const database = await openDatabase();
+    const store = table(database, 'readwrite');
     const keys = (await asked(store.getAllKeys())) as string[];
     const kept: [string, Uint8Array][] = [];
     const marks: [string, Marks][] = [];
@@ -219,13 +227,13 @@ export async function browserBackend(seed: Seed): Promise<InPage> {
         store.delete(key);
         continue;
       }
-      const found = await asked<Kept | undefined>(table(db, 'readonly').get(key));
+      const found = await asked<Kept | undefined>(table(database, 'readonly').get(key));
       if (found) {
         kept.push([key.slice(prefix.length), found.bytes]);
         marks.push([key.slice(prefix.length), marksOf(found)]);
       }
     }
-    return new Browser(makeWorld(seed, kept), db, prefix, marks);
+    return new Browser(makeWorld(seed, kept), database, prefix, marks);
   } catch {
     return new InPage('browser', makeWorld(seed));
   }

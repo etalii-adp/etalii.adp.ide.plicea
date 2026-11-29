@@ -12,35 +12,36 @@ export const SignedIn = ({ user }: { user: UserInfo }): VNode => (
   </>
 );
 
-const ProjectRow = ({ project: p, open }: { project: ProjectInfo; open: (id: string) => void }): VNode => (
-  <button class="pj-row" data-p={p.id} onClick={() => open(p.id)}>
-    <span class="av" style={`background:var(--${p.colour})`}>
-      {p.initials}
+const ProjectRow = ({ project, open }: { project: ProjectInfo; open: (id: string) => void }): VNode => (
+  <button class="pj-row" data-p={project.id} onClick={() => open(project.id)}>
+    <span class="av" style={`background:var(--${project.colour})`}>
+      {project.initials}
     </span>
     <span class="pj-t">
-      <b>{p.name}</b>
-      <small>{p.about}</small>
-      <small class="mono">{p.path}</small>
+      <b>{project.name}</b>
+      <small>{project.about}</small>
+      <small class="mono">{project.path}</small>
     </span>
     <span class="pj-m">
-      {p.errors ? (
+      {project.errors ? (
         <span class="chip">
           {ico('error', 'c-red')}
-          {p.errors}
+          {project.errors}
         </span>
       ) : (
         ''
       )}
       <span class="chip">
         {ico('branch')}
-        {p.branch}
+        {project.branch}
       </span>
-      <span class="when">{p.opened}</span>
+      <span class="when">{project.opened}</span>
     </span>
   </button>
 );
 
-/* the rows that are shown, or why there are none; any says whether there is a project at all, and open gets the project that was clicked */
+/* the rows that are shown, or why there are none; any says whether there is a project at all, and open gets the project
+   that was clicked */
 export const ProjectRows = ({
   rows,
   any,
@@ -52,8 +53,8 @@ export const ProjectRows = ({
 }): VNode =>
   rows.length ? (
     <>
-      {rows.map(p => (
-        <ProjectRow key={p.id} project={p} open={open} />
+      {rows.map(row => (
+        <ProjectRow key={row.id} project={row} open={open} />
       ))}
     </>
   ) : (

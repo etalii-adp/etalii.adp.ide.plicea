@@ -1,6 +1,6 @@
 /* How an icon of the icon set is drawn, and the ADP mark. */
 import type { VNode } from 'preact';
-import { I } from './icons';
+import { ICONS } from './icons';
 import { base } from './pages';
 
 /* an icon by its name, with the classes that colour it; a name the set lacks shows as a file */
@@ -9,7 +9,7 @@ export const ico = (name: string, cls = ''): VNode => (
     class={'i ' + cls}
     viewBox="0 0 16 16"
     aria-hidden="true"
-    dangerouslySetInnerHTML={{ __html: I[name] || I.file }}
+    dangerouslySetInnerHTML={{ __html: ICONS[name] || ICONS.file }}
   />
 );
 

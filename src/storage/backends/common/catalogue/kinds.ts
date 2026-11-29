@@ -1,4 +1,6 @@
-/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form, tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a choice from. */
+/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form,
+   tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
+   choice from. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { KindSchema } from '../../../gen/adp/storage/v1/catalogue_pb';
 
@@ -6,10 +8,12 @@ type KindInit = MessageInitShape<typeof KindSchema>;
 
 /* The version every kind has now. A kind gets one of its own the day what is kept of its items changes. */
 const VERSION = '0.0.1';
-/* What a kind is called in the files of a project: a media type, adp/ and then what the kind belongs to and what it is, with a semantic version after an @. */
+/* What a kind is called in the files of a project: a media type, adp/ and then what the kind belongs to and what it is,
+   with a semantic version after an @. */
 const typeOf = (called: string): string => `adp/${called}@${VERSION}`;
 
-/* called is what the kind belongs to and what it is, as its type has it; stored says how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file */
+/* called is what the kind belongs to and what it is, as its type has it; stored says how an item is kept: a file
+   suffix, the files of its folder, or '@' for inside its parent's file */
 const kind = (
   name: string,
   called: string,
@@ -117,7 +121,8 @@ export const KINDS: KindInit[] = [
   kind('doc', 'document-markdown', 'Document', 'doc', 'muted', '.md', 'doc'),
   kind('code', 'analysis-query', 'Query', 'code', 'yellow', '.sql', 'code'),
   kind('file', 'structure-file', 'File', 'file', 'muted'),
-  /* What the recipes of the New Project wizard bring beside the kinds above. No kind above takes one of these: a level takes them where a recipe says so. */
+  /* What the recipes of the New Project wizard bring beside the kinds above. No kind above takes one of these: a level
+     takes them where a recipe says so. */
   kind('webapp', 'application-web', 'Web application', 'window', 'teal', undefined, '', [
     'group',
     'page',

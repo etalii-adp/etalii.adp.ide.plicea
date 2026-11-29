@@ -1,4 +1,5 @@
-/* The walk: one visit through the login page, the projects and the IDE, as a list of steps. After each step the page is read as text, so two builds, or two backends, can be compared step by step. */
+/* The walk: one visit through the login page, the projects and the IDE, as a list of steps. After each step the page is
+   read as text, so two builds, or two backends, can be compared step by step. */
 
 /* what a page shows, region by region */
 const read = () => {
@@ -54,7 +55,8 @@ export async function walk(page, base, { backend } = {}) {
     r => r.abort(),
   );
 
-  /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may come a little later than the click that asked for it */
+  /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
+     come a little later than the click that asked for it */
   const settle = () =>
     page.evaluate(
       () =>
@@ -77,7 +79,8 @@ export async function walk(page, base, { backend } = {}) {
           setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(quiet)), 0);
         }),
     );
-  /* types into the field that has the focus, once there is one: a field for a name comes up when the storage has answered */
+  /* types into the field that has the focus, once there is one: a field for a name comes up when the storage has
+     answered */
   const typed = async text => {
     await page.waitForFunction(() => document.activeElement?.matches('input:not([type=checkbox]), textarea'));
     await page.keyboard.type(text);
@@ -621,9 +624,11 @@ export async function walk(page, base, { backend } = {}) {
   return { trace, problems };
 }
 
-/* Ids and commit hashes that are made anew on every visit are replaced by the order in which they first show, so two visits can be compared. */
+/* Ids and commit hashes that are made anew on every visit are replaced by the order in which they first show, so two
+   visits can be compared. */
 export function normalise(trace) {
-  /* a message that says what was done stays for a few seconds, so it shows in the steps that happen to follow; it counts in the step it came up in */
+  /* a message that says what was done stays for a few seconds, so it shows in the steps that happen to follow; it
+     counts in the step it came up in */
   trace = trace.map((step, i) =>
     step.popups
       ? {

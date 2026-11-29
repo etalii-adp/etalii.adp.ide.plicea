@@ -1,4 +1,5 @@
-/* What the build refuses before it builds: a page that reaches past the storage boundary, a name of the example data anywhere but in its YAML files, a script that draws without a template, and a template that holds state. */
+/* What the build refuses before it builds: a page that reaches past the storage boundary, a name of the example data
+   anywhere but in its YAML files, a script that draws without a template, and a template that holds state. */
 import { readdir, readFile } from 'node:fs/promises';
 import { exampleData } from './example.mjs';
 
@@ -54,9 +55,11 @@ const pattern = names =>
     'g',
   );
 
-/* What a script draws is in the template file beside it. A script that sets the HTML of an element itself draws without one. */
+/* What a script draws is in the template file beside it. A script that sets the HTML of an element itself draws without
+   one. */
 const DRAWN = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b/g;
-/* A template says what something looks like, and asks for what a click does through what it is handed. It holds no state and changes none: not the state of the page, not the storage, not what is open or drawn. */
+/* A template says what something looks like, and asks for what a click does through what it is handed. It holds no
+   state and changes none: not the state of the page, not the storage, not what is open or drawn. */
 const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repaint|open)'/gm;
 
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */

@@ -1,4 +1,5 @@
-/* What the designer of one entity type looks like: its attributes, each with a name, a data type and whether it is required, and the relations it takes part in. */
+/* What the designer of one entity type looks like: its attributes, each with a name, a data type and whether it is
+   required, and the relations it takes part in. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
 import type { Item, Relation } from '../types';
@@ -21,7 +22,8 @@ export interface EntityActions {
   diagram: () => void;
 }
 
-/* model is the model the entity type is in; types are the data types an attribute can have; locked says that nothing can be changed, and original is the entity type a reference stands for */
+/* model is the model the entity type is in; types are the data types an attribute can have; locked says that nothing
+   can be changed, and original is the entity type a reference stands for */
 export const Entity = ({
   item,
   model,
@@ -44,10 +46,10 @@ export const Entity = ({
   <div class="tool">
     <ToolBar item={item}>
       <span>{`${attributes.length} attributes · in ${model.name}`}</span>
-      {item.ext ? (
+      {item.definedIn ? (
         <span class="chip">
           {ico('link')}
-          {`Reference to ${item.ext}`}
+          {`Reference to ${item.definedIn}`}
         </span>
       ) : (
         ''
@@ -67,19 +69,20 @@ export const Entity = ({
             <th></th>
           </tr>
         </thead>
-        {/* with an attribute more or less, every row is made anew: what had the focus is gone with its row, and is not the same control of another attribute */}
+        {/* with an attribute more or less, every row is made anew: what had the focus is gone with its row, and is not
+            the same control of another attribute */}
         <tbody key={attributes.length}>
-          {attributes.map((a, i) => (
+          {attributes.map((attribute, i) => (
             <tr>
               <td>
                 <input
                   class="in mono cell"
                   data-i={i}
                   data-f="n"
-                  value={a.name}
+                  value={attribute.name}
                   aria-label="Attribute name"
                   disabled={locked}
-                  onChange={e => on.name(i, e.currentTarget.value)}
+                  onChange={event => on.name(i, event.currentTarget.value)}
                 />
               </td>
               <td>
@@ -88,12 +91,12 @@ export const Entity = ({
                   data-i={i}
                   data-f="t"
                   aria-label="Data type"
-                  value={a.type}
+                  value={attribute.type}
                   disabled={locked}
-                  onChange={e => on.type(i, e.currentTarget.value)}
+                  onChange={event => on.type(i, event.currentTarget.value)}
                 >
-                  {[...new Set([a.type, ...types])].map(o => (
-                    <option>{o}</option>
+                  {[...new Set([attribute.type, ...types])].map(option => (
+                    <option>{option}</option>
                   ))}
                 </select>
               </td>
@@ -103,9 +106,9 @@ export const Entity = ({
                   data-i={i}
                   data-f="r"
                   aria-label="Required"
-                  checked={a.required}
+                  checked={attribute.required}
                   disabled={locked}
-                  onChange={e => on.required(i, e.currentTarget.checked)}
+                  onChange={event => on.required(i, event.currentTarget.checked)}
                 />
               </td>
               <td>
@@ -126,7 +129,7 @@ export const Entity = ({
           original ? (
             <button class="lnk" data-ent={original.id} onClick={() => on.open(original)}>
               {ico('shapes', 'c-purple')}
-              {`Open ${item.name} in ${item.ext}`}
+              {`Open ${item.name} in ${item.definedIn}`}
             </button>
           ) : (
             ''
@@ -147,14 +150,14 @@ export const Entity = ({
             </tr>
           </thead>
           <tbody>
-            {relations.map(r => (
+            {relations.map(relation => (
               <tr>
-                <td class="mono">{r[2]}</td>
-                {[r[0], r[1]].map(e => (
+                <td class="mono">{relation[2]}</td>
+                {[relation[0], relation[1]].map(entity => (
                   <td>
-                    <button class="lnk" data-ent={e.id} onClick={() => on.open(e)}>
-                      {ico(e.icon || 'shapes', 'c-purple')}
-                      {e.name}
+                    <button class="lnk" data-ent={entity.id} onClick={() => on.open(entity)}>
+                      {ico(entity.icon || 'shapes', 'c-purple')}
+                      {entity.name}
                     </button>
                   </td>
                 ))}

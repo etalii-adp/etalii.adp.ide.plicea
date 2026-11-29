@@ -7,15 +7,15 @@ import { menu, menuAt, type MenuEntry } from '../common/popups';
 import { setTheme, setVar } from '../common/prefs';
 import { visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
-import { PAN, panelIds, resetLayout, show, toggle } from './docks';
+import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, newItemMenu, rename } from './explorer';
-import { K } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, ro, ROOT } from './model';
+import { KINDS } from './kinds';
+import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOnlyBy, ROOT } from './model';
 import { flip, levelOf, openDoc, pick } from './open';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
-import { keep, settle, S } from './state';
+import { keep, settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 
 const search = (): void => {
@@ -49,95 +49,110 @@ const signOut = (): void => {
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
-    { l: 'New Item…', k: 'Ctrl+N', on: () => menu(newItemMenu(), 220, 60) },
-    { l: 'Open Project…' },
-    { l: 'Link Repository…', on: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
+    { label: 'New Item…', shortcut: 'Ctrl+N', action: () => menu(newItemMenu(), 220, 60) },
+    { label: 'Open Project…' },
+    { label: 'Link Repository…', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
     '-',
-    { l: 'Settings…', k: 'Ctrl+Alt+S' },
+    { label: 'Settings…', shortcut: 'Ctrl+Alt+S' },
     '-',
-    { l: 'Close Project', on: () => go('projects') },
-    { l: 'Sign Out', on: signOut },
+    { label: 'Close Project', action: () => go('projects') },
+    { label: 'Sign Out', action: signOut },
   ],
   Edit: [
-    { l: 'Undo', k: 'Ctrl+Z', d: project.history.undoLabel ? null : 'Nothing to undo', on: () => undo() },
-    { l: 'Redo', k: 'Ctrl+Y', d: project.history.redoLabel ? null : 'Nothing to redo', on: () => undo(true) },
+    {
+      label: 'Undo',
+      shortcut: 'Ctrl+Z',
+      disabled: project.history.undoLabel ? null : 'Nothing to undo',
+      action: () => undo(),
+    },
+    {
+      label: 'Redo',
+      shortcut: 'Ctrl+Y',
+      disabled: project.history.redoLabel ? null : 'Nothing to redo',
+      action: () => undo(true),
+    },
     '-',
     {
-      l: 'Rename…',
-      k: 'F2',
-      on: () => {
-        if (!S.sel.pseudo && !ro(S.sel)) rename(S.sel);
+      label: 'Rename…',
+      shortcut: 'F2',
+      action: () => {
+        if (!state.selected.pseudo && !readOnlyBy(state.selected)) rename(state.selected);
       },
     },
-    { l: 'Find in Items…', k: 'Ctrl+Shift+F', on: search },
+    { label: 'Find in Items…', shortcut: 'Ctrl+Shift+F', action: search },
   ],
   View: [
-    { h: 'Tool windows' },
+    { heading: 'Tool windows' },
     ...panelIds.map(id => ({
-      l: PAN[id][0],
-      get chk() {
-        return S.act[S.dock[id]] === id;
+      label: PANELS[id][0],
+      get checked() {
+        return state.active[state.docks[id]] === id;
       },
-      on: () => toggle(id),
+      action: () => toggle(id),
     })),
     '-',
-    { l: 'Switch Document and Canvas', k: 'Alt+C', on: flip },
-    { l: 'Restore Default Layout', on: resetLayout },
+    { label: 'Switch Document and Canvas', shortcut: 'Alt+C', action: flip },
+    { label: 'Restore Default Layout', action: resetLayout },
     '-',
     {
-      l: 'Full Screen',
-      k: 'F11',
-      get chk() {
+      label: 'Full Screen',
+      shortcut: 'F11',
+      get checked() {
         return isFullScreen();
       },
-      on: fullScreen,
+      action: fullScreen,
     },
   ],
   Navigate: [
-    { l: 'Search Everywhere', k: 'Shift Shift', on: search },
-    { l: 'Go to Item by ID…' },
-    { l: 'Select Open Document in Explorer', on: () => pick(S.doc) },
+    { label: 'Search Everywhere', shortcut: 'Shift Shift', action: search },
+    { label: 'Go to Item by ID…' },
+    { label: 'Select Open Document in Explorer', action: () => pick(state.document) },
     {
-      l: 'Up One Level',
-      on: () => {
-        if (S.doc.parent) openDoc(S.doc.parent);
+      label: 'Up One Level',
+      action: () => {
+        if (state.document.parent) openDoc(state.document.parent);
       },
     },
   ],
   Tools: [
     {
-      l: 'Validate Solution',
-      on: () => {
+      label: 'Validate Solution',
+      action: () => {
         show('problems');
         void act(project.status.validate());
       },
     },
-    { l: 'Run Test Suites', on: () => void act(project.status.runTestSuites()) },
-    { l: 'Generate Documentation' },
+    { label: 'Run Test Suites', action: () => void act(project.status.runTestSuites()) },
+    { label: 'Generate Documentation' },
   ],
   Git: [
-    { l: 'Commit…', k: 'Ctrl+K', on: () => show('commit') },
-    { l: 'Push…', k: 'Ctrl+Shift+K', on: push },
-    { l: 'Update Project…', k: 'Ctrl+T', on: pull },
-    { l: 'Fetch', on: fetched },
+    { label: 'Commit…', shortcut: 'Ctrl+K', action: () => show('commit') },
+    { label: 'Push…', shortcut: 'Ctrl+Shift+K', action: push },
+    { label: 'Update Project…', shortcut: 'Ctrl+T', action: pull },
+    { label: 'Fetch', action: fetched },
     '-',
-    { l: 'New Branch…' },
-    { l: 'Show Git Log', on: () => show('git') },
+    { label: 'New Branch…' },
+    { label: 'Show Git Log', action: () => show('git') },
   ],
   Window: [
-    { l: 'Restore Default Layout', on: resetLayout },
+    { label: 'Restore Default Layout', action: resetLayout },
     {
-      l: 'Close All Tabs',
-      on: () => {
-        S.tabs = [];
+      label: 'Close All Tabs',
+      action: () => {
+        state.tabs = [];
         openDoc(ROOT);
       },
     },
   ],
-  Help: [{ l: 'Getting Started' }, { l: 'Keyboard Shortcuts' }, { l: 'About ADP ' + storage.catalogue.product }],
+  Help: [
+    { label: 'Getting Started' },
+    { label: 'Keyboard Shortcuts' },
+    { label: 'About ADP ' + storage.catalogue.product },
+  ],
 });
 const MENU_NAMES = ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window', 'Help'];
 
+/* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {
   const { branch, behind, ahead } = project.git;
   draw($('#w-branch'), h(BranchLabel, { branch }));
@@ -157,32 +172,33 @@ const storageNote = (): string =>
         ? 'Waiting for the storage…'
         : '';
 
+/* draws the status bar, for the selected item */
 export function renderStatus(): void {
-  const x = S.sel;
-  const count = (s: string) => project.status.problems.filter(p => p.s === s).length;
+  const item = state.selected;
+  const count = (severity: string) => project.status.problems.filter(problem => problem.severity === severity).length;
   const { branch, behind, ahead, fetched: when } = project.git;
   const note = storageNote();
-  const code = x.pseudo ? !x.entries && !binary(x) : K[x.kind].tool === 'code';
+  const code = item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
   draw(
     $('#status'),
     h(Status, {
-      trail: crumbsOf(x)
-        .map(p => p.name)
+      trail: crumbsOf(item)
+        .map(crumb => crumb.name)
         .join(' › '),
-      path: path(x),
-      id: x.id,
+      path: path(item),
+      id: item.id,
       errors: count('error'),
       warnings: count('warning'),
-      view: x.entries
+      view: item.entries
         ? 'Folder'
-        : x.pseudo
+        : item.pseudo
           ? 'File'
-          : modeOf(levelOf(x)) === 'files'
+          : modeOf(levelOf(item)) === 'files'
             ? 'File System'
             : 'Logical Structure',
       code,
       linked: linkedRepos().length,
-      environments: project.status.environments.map(e => e.note),
+      environments: project.status.environments.map(environment => environment.note),
       branch,
       behind,
       ahead,
@@ -194,26 +210,26 @@ export function renderStatus(): void {
 }
 
 /* what the run button starts: what a person picked, or what the project starts by itself */
-const running = (): Item | null => S.run ?? project.status.defaultRun;
+const running = (): Item | null => state.runTarget ?? project.status.defaultRun;
 
 /* fills the title bar's buttons and wires them, with the shortcut that switches between tool and canvas */
 export function mountTitlebar(): void {
   const root = document.documentElement;
-  const at = (e: MouseEvent): HTMLElement => e.currentTarget as HTMLElement;
+  const at = (event: MouseEvent): HTMLElement => event.currentTarget as HTMLElement;
   const { info } = project;
   const { user } = storage.identity;
   document.title = `${info.name} · ADP`;
   draw($('#menus'), h(Menus, { names: MENU_NAMES, open: (name, button) => menuAt(button, menus()[name]) }));
   draw($('#burger'), ico('menu'));
-  $('#burger').onclick = e => {
+  $('#burger').onclick = event => {
     const all = menus();
-    menuAt(at(e), [
-      ...MENU_NAMES.map(m => ({ l: m, sub: all[m] })),
+    menuAt(at(event), [
+      ...MENU_NAMES.map(menuName => ({ label: menuName, submenu: all[menuName] })),
       '-',
-      { h: 'Go to' },
-      { l: 'Start', on: () => go('start') },
-      { l: 'Login', on: () => go('login') },
-      { l: 'Projects', on: () => go('projects') },
+      { heading: 'Go to' },
+      { label: 'Start', action: () => go('start') },
+      { label: 'Login', action: () => go('login') },
+      { label: 'Projects', action: () => go('projects') },
     ]);
   };
   /* another project opens in this window, when it can be opened here */
@@ -225,34 +241,36 @@ export function mountTitlebar(): void {
     }, refused);
   };
   draw($('#w-proj'), h(ProjectLabel, { initials: info.initials, name: info.name }));
-  $('#w-proj').onclick = e =>
-    menuAt(at(e), [
-      { h: 'Open project' },
-      { l: info.name, chk: true },
-      { h: 'Recent' },
+  $('#w-proj').onclick = event =>
+    menuAt(at(event), [
+      { heading: 'Open project' },
+      { label: info.name, checked: true },
+      { heading: 'Recent' },
       ...storage.projects.list
-        .filter(p => p.id !== info.id && !p.asset)
+        .filter(project => project.id !== info.id && !project.asset)
         .slice(0, 2)
-        .map(p => ({ l: p.name, on: () => open(p.id) })),
+        .map(project => ({ label: project.name, action: () => open(project.id) })),
       '-',
-      { l: 'All Projects…', on: () => go('projects') },
-      { l: 'Close Project', on: () => go('projects') },
+      { label: 'All Projects…', action: () => go('projects') },
+      { label: 'Close Project', action: () => go('projects') },
     ]);
   const refs = (kind: string): MenuEntry[] =>
-    project.git.refs.filter(r => r.kind === kind).map(r => ({ l: r.name, chk: r.name === project.git.branch }));
-  $('#w-branch').onclick = e =>
-    menuAt(at(e), [
-      { l: 'Update Project…', k: 'Ctrl+T', i: 'down', on: pull },
-      { l: 'Commit…', k: 'Ctrl+K', i: 'commit', on: () => show('commit') },
-      { l: 'Push…', k: 'Ctrl+Shift+K', i: 'up', on: push },
-      { l: 'Fetch', i: 'fetch', on: fetched },
+    project.git.refs
+      .filter(ref => ref.kind === kind)
+      .map(ref => ({ label: ref.name, checked: ref.name === project.git.branch }));
+  $('#w-branch').onclick = event =>
+    menuAt(at(event), [
+      { label: 'Update Project…', shortcut: 'Ctrl+T', icon: 'down', action: pull },
+      { label: 'Commit…', shortcut: 'Ctrl+K', icon: 'commit', action: () => show('commit') },
+      { label: 'Push…', shortcut: 'Ctrl+Shift+K', icon: 'up', action: push },
+      { label: 'Fetch', icon: 'fetch', action: fetched },
       '-',
-      { l: 'New Branch…', i: 'plus' },
-      { l: 'Checkout Tag or Revision…' },
+      { label: 'New Branch…', icon: 'plus' },
+      { label: 'Checkout Tag or Revision…' },
       '-',
-      { h: 'Local' },
+      { heading: 'Local' },
       ...refs('local'),
-      { h: 'Remote' },
+      { heading: 'Remote' },
       ...refs('remote'),
     ]);
   $('#w-pull').onclick = pull;
@@ -266,12 +284,12 @@ export function mountTitlebar(): void {
     const items = ofKind(kind);
     return items.length
       ? [
-          { h: K[kind].label + 's' },
-          ...items.map(k => ({
-            l: k.name,
-            chk: running() === k,
-            on: () => {
-              S.run = k;
+          { heading: KINDS[kind].label + 's' },
+          ...items.map(item => ({
+            label: item.name,
+            checked: running() === item,
+            action: () => {
+              state.runTarget = item;
               runButton();
               keep();
             },
@@ -280,21 +298,21 @@ export function mountTitlebar(): void {
       : [];
   };
   runButton();
-  $('#w-run').onclick = e => menuAt(at(e), [...runs('release'), ...runs('testsuite')]);
+  $('#w-run').onclick = event => menuAt(at(event), [...runs('release'), ...runs('testsuite')]);
   draw($('#w-go'), ico('play'));
   $('#w-go').onclick = () => {
-    const x = running();
-    if (x) void act(project.status.run(x, true));
+    const item = running();
+    if (item) void act(project.status.run(item, true));
   };
   draw($('#w-search'), ico('search'));
   $('#w-search').onclick = search;
 
   draw($('#w-gear'), ico('gear'));
-  $('#w-gear').onclick = e => {
-    const r = at(e).getBoundingClientRect();
+  $('#w-gear').onclick = event => {
+    const rect = at(event).getBoundingClientRect();
     const theme = root.dataset.theme;
     const style = getComputedStyle(root);
-    const fs = style.getPropertyValue('--fs').trim();
+    const fontSize = style.getPropertyValue('--fs').trim();
     const row = style.getPropertyValue('--row').trim();
     const sizes: [string, string][] = [
       ['12px', 'Small'],
@@ -308,36 +326,36 @@ export function mountTitlebar(): void {
     ];
     menu(
       [
-        { h: 'Theme' },
-        { l: 'Dark', chk: theme === 'dark', on: () => setTheme('dark') },
-        { l: 'Light', chk: theme === 'light', on: () => setTheme('light') },
-        { l: 'Follow the system', chk: !theme, on: () => setTheme(null) },
-        { h: 'Font size' },
-        ...sizes.map(([v, l]) => ({ l, chk: fs === v, on: () => setVar('--fs', v) })),
-        { h: 'Density' },
-        ...densities.map(([v, l]) => ({ l, chk: row === v, on: () => setVar('--row', v) })),
+        { heading: 'Theme' },
+        { label: 'Dark', checked: theme === 'dark', action: () => setTheme('dark') },
+        { label: 'Light', checked: theme === 'light', action: () => setTheme('light') },
+        { label: 'Follow the system', checked: !theme, action: () => setTheme(null) },
+        { heading: 'Font size' },
+        ...sizes.map(([value, label]) => ({ label, checked: fontSize === value, action: () => setVar('--fs', value) })),
+        { heading: 'Density' },
+        ...densities.map(([value, label]) => ({ label, checked: row === value, action: () => setVar('--row', value) })),
         '-',
-        { l: 'Restore Default Layout', on: resetLayout },
-        { l: 'All Settings…', k: 'Ctrl+Alt+S' },
+        { label: 'Restore Default Layout', action: resetLayout },
+        { label: 'All Settings…', shortcut: 'Ctrl+Alt+S' },
       ],
-      r.right - 210,
-      r.bottom + 3,
+      rect.right - 210,
+      rect.bottom + 3,
     );
   };
   $('#w-user').title = user.name;
   draw($('#w-user'), h(Avatar, { initials: user.initials }));
-  $('#w-user').onclick = e => {
-    const r = at(e).getBoundingClientRect();
+  $('#w-user').onclick = event => {
+    const rect = at(event).getBoundingClientRect();
     menu(
       [
-        { h: `${user.name} · ${user.email}` },
-        { l: 'Account Settings…', i: 'user' },
-        { l: 'Switch Project…', on: () => go('projects') },
+        { heading: `${user.name} · ${user.email}` },
+        { label: 'Account Settings…', icon: 'user' },
+        { label: 'Switch Project…', action: () => go('projects') },
         '-',
-        { l: 'Sign Out', on: signOut },
+        { label: 'Sign Out', action: signOut },
       ],
-      r.right - 230,
-      r.bottom + 3,
+      rect.right - 230,
+      rect.bottom + 3,
     );
   };
 
@@ -347,20 +365,21 @@ export function mountTitlebar(): void {
   });
   storage.onState(renderStatus);
 
-  /* Alt+C switches between tool and canvas; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text field, where they belong to the typing */
-  addEventListener('keydown', e => {
-    const key = e.key.toLowerCase();
-    const t = e.target;
+  /* Alt+C switches between tool and canvas; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
+     field, where they belong to the typing */
+  addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    const target = event.target;
     const typing =
-      t instanceof HTMLInputElement ||
-      t instanceof HTMLTextAreaElement ||
-      (t instanceof HTMLElement && t.isContentEditable);
-    if (e.altKey && key === 'c') {
-      e.preventDefault();
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      (target instanceof HTMLElement && target.isContentEditable);
+    if (event.altKey && key === 'c') {
+      event.preventDefault();
       flip();
-    } else if ((e.ctrlKey || e.metaKey) && !e.altKey && !typing && (key === 'z' || key === 'y')) {
-      e.preventDefault();
-      undo(key === 'y' || e.shiftKey);
+    } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !typing && (key === 'z' || key === 'y')) {
+      event.preventDefault();
+      undo(key === 'y' || event.shiftKey);
     }
   });
 }

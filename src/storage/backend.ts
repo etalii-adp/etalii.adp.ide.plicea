@@ -1,4 +1,6 @@
-/* What a store asks of a backend. A backend answers calls and tells what changed; where it keeps things is its own business. The calls are the methods of the contract (contract/adp/storage/v1), so every backend speaks in the same messages, whether it is in this page or behind a WebSocket. */
+/* What a store asks of a backend. A backend answers calls and tells what changed; where it keeps things is its own
+   business. The calls are the methods of the contract (contract/adp/storage/v1), so every backend speaks in the same
+   messages, whether it is in this page or behind a WebSocket. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
 
@@ -62,7 +64,7 @@ export class StateSignal {
   set(state: BackendState): void {
     if (state === this.current) return;
     this.current = state;
-    for (const l of [...this.listeners]) l(state);
+    for (const listener of [...this.listeners]) listener(state);
   }
   on(listener: (state: BackendState) => void): () => void {
     this.listeners.add(listener);

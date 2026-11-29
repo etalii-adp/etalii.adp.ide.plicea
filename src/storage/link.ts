@@ -1,4 +1,6 @@
-/* What the stores share: one way to a backend. It gives every call an id, knows which changes this page caused itself, hands each change to the store it belongs to, and says when the page is waiting and when the storage cannot be reached. */
+/* What the stores share: one way to a backend. It gives every call an id, knows which changes this page caused itself,
+   hands each change to the store it belongs to, and says when the page is waiting and when the storage cannot be
+   reached. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import type { Backend, BackendState } from './backend';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
@@ -49,7 +51,8 @@ export class Link {
     }
   }
 
-  /* a store takes the changes of one store of the contract, of one project or of none; a store that tells the one part that shows it itself says so, and the page as a whole is not told of its changes */
+  /* a store takes the changes of one store of the contract, of one project or of none; a store that tells the one part
+     that shows it itself says so, and the page as a whole is not told of its changes */
   listen(
     store: string,
     projectId: string,
@@ -74,7 +77,7 @@ export class Link {
     this.told = true;
     queueMicrotask(() => {
       this.told = false;
-      for (const l of [...this.foreign]) l();
+      for (const listener of [...this.foreign]) listener();
     });
   }
   onWaiting(listener: (waiting: boolean) => void): () => void {
@@ -112,6 +115,6 @@ export class Link {
   private setWaiting(on: boolean): void {
     if (on === this.waiting) return;
     this.waiting = on;
-    for (const l of [...this.waits]) l(on);
+    for (const listener of [...this.waits]) listener(on);
   }
 }

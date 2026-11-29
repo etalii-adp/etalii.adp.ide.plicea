@@ -1,4 +1,5 @@
-/* What the text of an item's stored form reads as, per tool. A backend writes these and a tool reads them; in this concept every one of them is JSON, except the text an editor shows as it is. */
+/* What the text of an item's stored form reads as, per tool. A backend writes these and a tool reads them; in this
+   concept every one of them is JSON, except the text an editor shows as it is. */
 
 /* Diagram of a pipeline: steps on a grid, and the arrows between them by index */
 export type StepType = 'Source' | 'Validate' | 'Transform' | 'Map' | 'Sink' | 'Stage' | 'Gate' | 'Deploy' | 'Test';
@@ -9,7 +10,8 @@ export interface FlowDocument {
   edges: [from: number, to: number][];
 }
 
-/* Diagram of an ontology model: what each of its entity types holds, by the id of the entity type's item, and the relations between them */
+/* Diagram of an ontology model: what each of its entity types holds, by the id of the entity type's item, and the
+   relations between them */
 export interface EntityContent {
   /* attributes as "name: type", and which of them are required */
   attrs: string[];
@@ -77,7 +79,8 @@ export interface DashboardDocument {
   bars: [label: string, value: number][];
 }
 
-/* Designer of form-based settings. One setting is its label, the control it gets and its value; a reference names an item and carries its id. */
+/* Designer of form-based settings. One setting is its label, the control it gets and its value; a reference names an
+   item and carries its id. */
 export type FormField =
   | [label: string, type: 'sel' | 'text' | 'mono' | 'num' | 'area' | 'secret', value: string]
   | [label: string, type: 'ref', value: string, itemId: string]

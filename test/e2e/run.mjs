@@ -1,4 +1,6 @@
-/* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real WebSocket. */
+/* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the
+   walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real
+   WebSocket. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
@@ -1051,7 +1053,8 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
   const drawn = await arrowsOf(page);
   const selected = await selectedRow(page);
   const [x, y] = was.Ontology;
-  /* the cards are shown smaller than they are, so a card that keeps up with the pointer shows that the zoom is reckoned with */
+  /* the cards are shown smaller than they are, so a card that keeps up with the pointer shows that the zoom is reckoned
+     with */
   assert(
     (await page.locator('#cv-z').innerText()) !== '100%' && drawn.length > 0,
     'the canvas of the project fits at its full size, or has no arrows',
@@ -1126,7 +1129,8 @@ await test('canvas: the plane moves with the pointer and zooms around it, and Fi
     'letting the plane go moved or zoomed it',
   );
   assert((await page.locator('#doc .card.on').count()) === 0, 'moving the plane selected a card');
-  /* the wheel zooms around the pointer: the corner of the card under it stays under it, and the other cards move away from it */
+  /* the wheel zooms around the pointer: the corner of the card under it stays under it, and the other cards move away
+     from it */
   const [ox, oy] = moved.Ontology;
   await page.mouse.move(ox, oy);
   await page.mouse.wheel(0, -240);
@@ -1156,7 +1160,9 @@ const showing = page =>
     () =>
       `${document.querySelector('#crumbs .cur').textContent.trim()} as ${document.querySelector('#dm .on').dataset.dm}`,
   );
-/* A back (3) or forward (4) button of the mouse, pressed and let go over the middle of an element. It goes through the browser's own input, as a mouse does, so the page gets the events a browser gives for it and no others. True when the page got some, and the browser's own answer to each was taken away. */
+/* A back (3) or forward (4) button of the mouse, pressed and let go over the middle of an element. It goes through the
+   browser's own input, as a mouse does, so the page gets the events a browser gives for it and no others. True when the
+   page got some, and the browser's own answer to each was taken away. */
 const wires = new WeakMap();
 async function sideButton(page, button, over = '#doc') {
   if (!wires.has(page)) wires.set(page, await page.context().newCDPSession(page));
@@ -1209,7 +1215,8 @@ const covers = (a, b) =>
 /* as wide or as high as another box */
 const fills = (a, b) => Math.abs(a.width - b.width) < 1.5 || Math.abs(a.height - b.height) < 1.5;
 const cardOf = (page, name) => page.locator(`#doc .card:has(.ch b:text-is("${name}"))`);
-/* a page of a person who did not ask for less motion, at the canvas of the root; every animation the page plays is noted in window.played with what it is played on, how long it takes and at what pace, and plays as it would */
+/* a page of a person who did not ask for less motion, at the canvas of the root; every animation the page plays is
+   noted in window.played with what it is played on, how long it takes and at what pace, and plays as it would */
 async function withMotion(errors, run) {
   const moving = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
@@ -1259,7 +1266,9 @@ async function playedBy(page, step, shows) {
     played.length === 3 && copy && shown && frame,
     `on the way to ${shows} something else plays than a picture and what shows now`,
   );
-  /* what showed and what shows now move and fade as one: all three take the same time at the same pace, and the picture, which covers what is under it, goes from all of it to nothing over all of that time, with no moment at which it waits or is gone early */
+  /* what showed and what shows now move and fade as one: all three take the same time at the same pace, and the
+     picture, which covers what is under it, goes from all of it to nothing over all of that time, with no moment at
+     which it waits or is gone early */
   assert(
     played.every(p => p.duration > 0 && p.duration === frame.duration && p.easing && p.easing === frame.easing),
     `on the way to ${shows} what showed and what shows now do not take the same time at the same pace: ${JSON.stringify(played.map(p => [p.duration, p.easing]))}`,
@@ -1290,7 +1299,8 @@ await test('canvas: going into an item zooms in until its card is all there is t
         },
         shows,
       );
-      /* the picture of what showed starts as it was, and ends with the card over all of the document area, and no larger than that takes */
+      /* the picture of what showed starts as it was, and ends with the card over all of the document area, and no
+         larger than that takes */
       const grown = under(copy.frames[1].transform, card, copy.box);
       assert(
         copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]),
@@ -1300,7 +1310,8 @@ await test('canvas: going into an item zooms in until its card is all there is t
         covers(grown, area) && near(middle(grown), middle(area)) && fills(grown, area),
         `the card of ${name} does not end as all there is to see: ${JSON.stringify(grown)} in ${JSON.stringify(area)}`,
       );
-      /* what shows now starts inside the card, as high or as wide as the card is and around its middle, and ends where it belongs */
+      /* what shows now starts inside the card, as high or as wide as the card is and around its middle, and ends where
+         it belongs */
       const small = under(shown.frames[0].transform, area, shown.box);
       assert(
         shown.frames[1].transform === still &&
@@ -1335,7 +1346,8 @@ await test('canvas: going higher zooms out of the card of what showed, from a to
     const outOf = async (name, step, shows) => {
       const { copy, shown } = await playedBy(page, step, shows);
       const card = await cardOf(page, name).boundingBox();
-      /* the level above starts with the card of what showed over all of the document area, and no larger than that takes, and ends where it belongs */
+      /* the level above starts with the card of what showed over all of the document area, and no larger than that
+         takes, and ends where it belongs */
       const large = under(shown.frames[0].transform, card, shown.box);
       assert(
         shown.frames[1].transform === still &&
@@ -1344,7 +1356,8 @@ await test('canvas: going higher zooms out of the card of what showed, from a to
           fills(large, area),
         `the card of ${name} does not start as all there is to see: ${JSON.stringify(large)} in ${JSON.stringify(area)}`,
       );
-      /* over it the picture of what showed starts as it was and ends inside the card, as high or as wide as the card is and around its middle */
+      /* over it the picture of what showed starts as it was and ends inside the card, as high or as wide as the card is
+         and around its middle */
       const small = under(copy.frames[1].transform, area, copy.box);
       assert(
         copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]),
@@ -1559,7 +1572,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
       (await page.locator('.tx-ghost').count()) === 0,
     'an entry that was given up, or let go beside the document area, was added',
   );
-  /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer and the status bar have it */
+  /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer
+     and the status bar have it */
   await dragEntry(page, 'kind:group', free[0], free[1]);
   await page.locator('#doc .card.on .ch b:text-is("New group")').waitFor();
   const made = await page.locator('#doc .card.on').boundingBox();
@@ -1878,7 +1892,8 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.locator('#doc .cv').focus();
   await page.keyboard.press('Control+z');
   await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 1);
-  /* a new note, from the Toolbox: by the one who is signed in, now, and typed in at once; a card is selected meanwhile, which Enter on the canvas would open */
+  /* a new note, from the Toolbox: by the one who is signed in, now, and typed in at once; a card is selected meanwhile,
+     which Enter on the canvas would open */
   const beside = await cardOf(page, 'Ingestion').boundingBox();
   await page.mouse.click(beside.x + 20, beside.y + 12);
   assert((await selectedRow(page)) === 'Ingestion', `a click on a card selects ${await selectedRow(page)}`);
@@ -1917,7 +1932,8 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
       box.y + box.height <= area.y + area.height,
     'a note that was added by a double click is not all on what shows of the canvas',
   );
-  /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab out */
+  /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab
+     out */
   await page.keyboard.type('plan');
   await page.keyboard.press('Control+a');
   await page.keyboard.press('Control+b');
@@ -1945,7 +1961,8 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
     `Shift+Tab gives: ${JSON.stringify(await fieldOf(page))}`,
   );
   await page.keyboard.press('Tab');
-  /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page stays where it is */
+  /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page
+     stays where it is */
   await page.keyboard.press('End');
   await page.keyboard.type('x');
   await page.keyboard.press('Backspace');
@@ -2201,7 +2218,8 @@ await test('components: a component of the project shows the TypeScript files it
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
   const rows = () => page.locator('#tree .row .nm').allInnerTexts();
-  /* the component is among the components, at the version of its repository it follows as the others are, and what is under it are the folders and files of a TypeScript package */
+  /* the component is among the components, at the version of its repository it follows as the others are, and what is
+     under it are the folders and files of a TypeScript package */
   await row(page, 'Live outage map').waitFor();
   const chips = await page
     .locator('#tree .row:has(.ref)')

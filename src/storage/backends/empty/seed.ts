@@ -1,4 +1,5 @@
-/* A seed with nothing in it but one project that holds only its root. A page that draws with it shows that it has no name or number of the example data in its own code. */
+/* A seed with nothing in it but one project that holds only its root. A page that draws with it shows that it has no
+   name or number of the example data in its own code. */
 import { RefKind } from '../../gen/adp/storage/v1/git_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
 import { kindOf } from '../common/server/project';

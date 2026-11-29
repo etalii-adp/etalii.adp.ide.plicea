@@ -1,4 +1,6 @@
-/* A backend's inside, when the backend is in this page: one object that answers every call of the contract from state it holds in memory. It takes and gives encoded messages, as a service behind a connection would, so nothing a caller holds is shared with it. What it starts from is a seed; keeping its state, or not, is up to the backend around it. */
+/* A backend's inside, when the backend is in this page: one object that answers every call of the contract from state
+   it holds in memory. It takes and gives encoded messages, as a service behind a connection would, so nothing a caller
+   holds is shared with it. What it starts from is a seed; keeping its state, or not, is up to the backend around it. */
 import {
   create,
   fromBinary,
@@ -37,7 +39,9 @@ export class Server {
   private readonly handlers = new Map<string, Handler>();
   private readonly listeners = new Set<(event: Event) => void>();
   private readonly answered = new Map<string, Uint8Array | Refused>();
-  /* told after a call changed something that is kept: the ids of the projects it changed, of those where only a window's own state changed, which nobody else needs to hear of, and of those where the conversations with the agent changed */
+  /* told after a call changed something that is kept: the ids of the projects it changed, of those where only a
+     window's own state changed, which nobody else needs to hear of, and of those where the conversations with the agent
+     changed */
   applied: (projectIds: string[], quietIds: string[], talkedIds: string[]) => void = () => {
     /* nothing keeps it */
   };
@@ -68,9 +72,9 @@ export class Server {
       const bytes = toBinary(handler.output, create(handler.output, result as MessageInitShape<DescMessage>));
       this.remember(id, bytes);
       return bytes;
-    } catch (e) {
-      if (e instanceof Refused) this.remember(id, e);
-      throw e;
+    } catch (error) {
+      if (error instanceof Refused) this.remember(id, error);
+      throw error;
     } finally {
       this.settle();
     }
@@ -80,13 +84,14 @@ export class Server {
     if (!this.changed.size && !this.quiet.size && !this.talked.size) return;
     const ids = [...this.changed];
     const talked = [...this.talked];
-    const quiet = [...this.quiet].filter(q => !this.changed.has(q) && !this.talked.has(q));
+    const quiet = [...this.quiet].filter(name => !this.changed.has(name) && !this.talked.has(name));
     this.changed.clear();
     this.quiet.clear();
     this.talked.clear();
     this.applied(ids, quiet, talked);
   }
-  /* Carries out something nobody called for at that moment, such as an answer that is ready later. A backend that keeps its state puts its own way of doing that here, so the change is kept as a call's would be. */
+  /* Carries out something nobody called for at that moment, such as an answer that is ready later. A backend that keeps
+     its state puts its own way of doing that here, so the change is kept as a call's would be. */
   later: (run: () => void) => void = run => {
     run();
     this.settle();
@@ -154,7 +159,7 @@ export class World {
     readonly icons: IconsSnapshot,
     kept: Iterable<[string, Uint8Array]> = [],
   ) {
-    for (const k of catalogue.kinds) this.kinds.set(k.name, k);
+    for (const kind of catalogue.kinds) this.kinds.set(kind.name, kind);
     this.projects = create(ProjectsSnapshotSchema, {
       revision: 1,
       projects: seed.projects,
@@ -168,7 +173,7 @@ export class World {
   project(id: string): ProjectState {
     const known = this.open.get(id);
     if (known) return known;
-    const about = this.projects.projects.find(p => p.id === id);
+    const about = this.projects.projects.find(project => project.id === id);
     if (!about) throw new Refused('unknown', 'That project is not here.');
     const start = this.seed.project(about, this);
     if (typeof start === 'string') throw new Refused('unavailable', start);
@@ -195,13 +200,14 @@ export class World {
     this.made(about.id, this.keep(about.id));
     return state;
   }
-  /* told when a project was made here, with what is kept of it; a backend that keeps nothing else can still carry it to the next page */
+  /* told when a project was made here, with what is kept of it; a backend that keeps nothing else can still carry it to
+     the next page */
   made: (id: string, bytes: Uint8Array) => void = () => {
     /* nothing carries it */
   };
   /* a project that was made here is in the list of projects, before the ones the seed brought */
   private list(about: Project, id: string): void {
-    if (about.id !== id || this.projects.projects.some(p => p.id === id)) return;
+    if (about.id !== id || this.projects.projects.some(project => project.id === id)) return;
     this.projects.projects.unshift(about);
   }
   /* the projects that are open here */
@@ -218,8 +224,8 @@ export class World {
     const state: ProjectState = {
       id,
       kept,
-      items: new Map(kept.solution!.items.map(x => [x.id, x])),
-      documents: new Map(kept.documents.map(d => [d.itemId, d])),
+      items: new Map(kept.solution!.items.map(item => [item.id, item])),
+      documents: new Map(kept.documents.map(kept => [kept.itemId, kept])),
       steps: was?.steps ?? [],
       undone: was?.undone ?? [],
       historyRevision: was?.historyRevision ?? 1,
@@ -227,12 +233,14 @@ export class World {
     this.open.set(id, state);
     return state;
   }
-  /* puts back what a step holds, keeping the window's own state, the conversations with the agent and the revisions of the stores */
+  /* puts back what a step holds, keeping the window's own state, the conversations with the agent and the revisions of
+     the stores */
   restore(state: ProjectState, bytes: Uint8Array): ProjectState {
     const kept = fromBinary(KeptProjectSchema, bytes);
     kept.workbench = state.kept.workbench;
     kept.agent = state.kept.agent;
-    /* the revisions only ever go up: a store that already heard of a later one would take what is put back for old news */
+    /* the revisions only ever go up: a store that already heard of a later one would take what is put back for old
+       news */
     kept.solution!.revision = state.kept.solution!.revision;
     kept.levels!.revision = state.kept.levels!.revision;
     kept.git!.revision = state.kept.git!.revision;

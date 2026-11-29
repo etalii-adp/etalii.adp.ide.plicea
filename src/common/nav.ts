@@ -1,8 +1,10 @@
-/* Going from one page to another without a hard cut. Where the browser runs a view transition between two documents (transitions.css asks for it), a link simply navigates. Elsewhere the page turns out before it leaves and the next one turns in. */
+/* Going from one page to another without a hard cut. Where the browser runs a view transition between two documents
+   (transitions.css asks for it), a link simply navigates. Elsewhere the page turns out before it leaves and the next
+   one turns in. */
 import { hit } from './dom';
 import { visit } from '../storage/local';
 import { base, here, pageOf, pages, type PageName } from './pages';
-import { closePop } from './popups';
+import { closePopup } from './popups';
 
 const pageUrl = (page: PageName): string => base + (page === 'start' ? '' : page + '/') + 'index.html';
 /* the browser knows view transitions between documents, and the last arrival did not show otherwise (boot.ts) */
@@ -15,9 +17,9 @@ function leave(url: string): void {
     location.href = url;
     return;
   }
-  const r = document.documentElement;
-  r.classList.toggle('back', pages.indexOf(pageOf(url)) < pages.indexOf(here));
-  r.classList.add('leaving');
+  const root = document.documentElement;
+  root.classList.toggle('back', pages.indexOf(pageOf(url)) < pages.indexOf(here));
+  root.classList.add('leaving');
   setTimeout(() => {
     location.href = url;
   }, 200);
@@ -25,7 +27,7 @@ function leave(url: string): void {
 
 export function go(page: PageName): void {
   if (page === here) return;
-  closePop();
+  closePopup();
   leave(pageUrl(page));
 }
 
@@ -36,10 +38,19 @@ export function pageReady(): void {
 
 /* links between the pages carry data-nav */
 export function wireNav(): void {
-  document.addEventListener('click', e => {
-    const a = hit<HTMLAnchorElement>(e, 'a[data-nav]');
-    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (pageOf(a.href) !== here) leave(a.href);
+  document.addEventListener('click', event => {
+    const link = hit<HTMLAnchorElement>(event, 'a[data-nav]');
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    if (pageOf(link.href) !== here) leave(link.href);
   });
 }

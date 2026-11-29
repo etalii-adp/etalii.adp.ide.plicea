@@ -1,13 +1,14 @@
-/* What the diagram of a data pipeline or a release pipeline looks like: the steps on a grid, with the lines between them. */
+/* What the diagram of a data pipeline or a release pipeline looks like: the steps on a grid, with the lines between
+   them. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { K } from '../kinds';
+import { KINDS } from '../kinds';
 import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
 import { curve } from './shared';
 import { Arrow, ToolBar } from './shared.tsx';
 
 /* the colour of each type of step */
-export const TC: Record<StepType, string> = {
+export const TYPE_COLOURS: Record<StepType, string> = {
   Source: 'teal',
   Validate: 'yellow',
   Transform: 'blue',
@@ -19,8 +20,8 @@ export const TC: Record<StepType, string> = {
   Test: 'green',
 };
 /* the grid of the diagram: how large a step is, how far the places are apart, and the margin around them */
-export const GRID = { W: 160, H: 48, SX: 200, SY: 80, M: 24 } as const;
-const { W, H, SX, SY, M } = GRID;
+export const GRID = { stepWidth: 160, stepHeight: 48, columnWidth: 200, rowHeight: 80, margin: 24 } as const;
+const { stepWidth, stepHeight, columnWidth, rowHeight, margin } = GRID;
 
 /* picked is the step that was clicked, by its place, and pick gets the one that is */
 export const Flow = ({
@@ -36,15 +37,15 @@ export const Flow = ({
   run: () => void;
   pick: (step: number) => void;
 }): VNode => {
-  const F = doc ?? { nodes: [], edges: [] };
-  const px = (o: { x: number }) => M + o.x * SX;
-  const py = (o: { y: number }) => M + o.y * SY;
-  const w = M * 2 + W + Math.max(0, ...F.nodes.map(o => o.x)) * SX;
-  const h = M * 2 + H + Math.max(0, ...F.nodes.map(o => o.y)) * SY;
+  const flow = doc ?? { nodes: [], edges: [] };
+  const placeX = (node: { x: number }) => margin + node.x * columnWidth;
+  const placeY = (node: { y: number }) => margin + node.y * rowHeight;
+  const width = margin * 2 + stepWidth + Math.max(0, ...flow.nodes.map(node => node.x)) * columnWidth;
+  const height = margin * 2 + stepHeight + Math.max(0, ...flow.nodes.map(node => node.y)) * rowHeight;
   return (
     <div class="tool">
       <ToolBar item={item}>
-        <span>{`${F.nodes.length} steps`}</span>
+        <span>{`${flow.nodes.length} steps`}</span>
         <span class="sp"></span>
         <button class="btn" style="height:24px" id="f-run" onClick={run}>
           {ico('play', 'c-green')}Run
@@ -52,35 +53,40 @@ export const Flow = ({
       </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex">
-          {F.nodes.length ? (
-            <div class="dg" style={`width:${w}px;height:${h}px;flex:none`}>
+          {flow.nodes.length ? (
+            <div class="dg" style={`width:${width}px;height:${height}px;flex:none`}>
               <svg>
                 <Arrow />
-                {F.edges.map(([a, b]) => (
+                {flow.edges.map(([from, to]) => (
                   <path
                     marker-end="url(#ar)"
-                    d={curve(px(F.nodes[a]) + W, py(F.nodes[a]) + H / 2, px(F.nodes[b]) - 2, py(F.nodes[b]) + H / 2)}
+                    d={curve(
+                      placeX(flow.nodes[from]) + stepWidth,
+                      placeY(flow.nodes[from]) + stepHeight / 2,
+                      placeX(flow.nodes[to]) - 2,
+                      placeY(flow.nodes[to]) + stepHeight / 2,
+                    )}
                   />
                 ))}
               </svg>
-              {F.nodes.map((o, i) => (
+              {flow.nodes.map((node, i) => (
                 <button
-                  class={'dn' + (o.f ? ' ' + o.f : '') + (i === picked ? ' on' : '')}
+                  class={'dn' + (node.f ? ' ' + node.f : '') + (i === picked ? ' on' : '')}
                   data-el={i}
-                  style={`left:${px(o)}px;top:${py(o)}px;width:${W}px;height:${H}px`}
+                  style={`left:${placeX(node)}px;top:${placeY(node)}px;width:${stepWidth}px;height:${stepHeight}px`}
                   onClick={() => pick(i)}
                 >
                   <small>
-                    <span class={'sq c-' + TC[o.t]}></span>
-                    {o.t}
-                    {o.f === 'err' ? ico('error', 'c-red') : ''}
+                    <span class={'sq c-' + TYPE_COLOURS[node.t]}></span>
+                    {node.t}
+                    {node.f === 'err' ? ico('error', 'c-red') : ''}
                   </small>
-                  <span>{o.n}</span>
+                  <span>{node.n}</span>
                 </button>
               ))}
             </div>
           ) : (
-            <div class="hint">{`This ${K[item.kind].label.toLowerCase()} has no steps yet. Drag a step from the Toolbox to start.`}</div>
+            <div class="hint">{`This ${KINDS[item.kind].label.toLowerCase()} has no steps yet. Drag a step from the Toolbox to start.`}</div>
           )}
         </div>
       </div>

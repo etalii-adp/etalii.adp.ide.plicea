@@ -1,4 +1,5 @@
-/* The wire: calls as envelopes over a connection, and what happens when the connection loses a message, drops, or cannot be made at all. */
+/* The wire: calls as envelopes over a connection, and what happens when the connection loses a message, drops, or
+   cannot be made at all. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';

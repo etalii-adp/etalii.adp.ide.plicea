@@ -1,4 +1,5 @@
-/* Moving between the pages. Every page shares one background, so nothing flashes, and a page turns a few degrees as it leaves or arrives: the next page is the same place, seen from another side. */
+/* Moving between the pages. Every page shares one background, so nothing flashes, and a page turns a few degrees as it
+   leaves or arrives: the next page is the same place, seen from another side. */
 
 html {
   background: var(--editor);

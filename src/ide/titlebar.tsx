@@ -1,4 +1,5 @@
-/* What the scripts draw in the title bar and the status bar: the menus, what the widgets say, and the status of the selected item, of validation, of git and of the storage. The widgets themselves are part of the page. */
+/* What the scripts draw in the title bar and the status bar: the menus, what the widgets say, and the status of the
+   selected item, of validation, of git and of the storage. The widgets themselves are part of the page. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
@@ -11,9 +12,9 @@ export const Menus = ({
   open: (name: string, button: HTMLElement) => void;
 }): VNode => (
   <>
-    {names.map(m => (
-      <button class="tbtn" data-m={m} onClick={e => open(m, e.currentTarget)}>
-        {m}
+    {names.map(name => (
+      <button class="tbtn" data-m={name} onClick={event => open(name, event.currentTarget)}>
+        {name}
       </button>
     ))}
   </>
@@ -33,7 +34,8 @@ export const BranchLabel = ({ branch }: { branch: string }): VNode => (
     <span>{branch}</span>
   </>
 );
-/* what the update and push buttons say: how many commits there are to take in or to push, in colour when there are any */
+/* what the update and push buttons say: how many commits there are to take in or to push, in colour when there are
+   any */
 export const CommitCount = ({ icon, colour, count }: { icon: string; colour: string; count: number }): VNode => (
   <>
     {ico(icon, count ? colour : '')}
@@ -55,7 +57,8 @@ export interface StorageNote {
   offline: boolean;
 }
 
-/* trail is where the selected item is in the hierarchy; view is how its level shows; code says that it is text with lines; toggle shows or hides a tool window */
+/* trail is where the selected item is in the hierarchy; view is how its level shows; code says that it is text with
+   lines; toggle shows or hides a tool window */
 export const Status = ({
   trail,
   path,

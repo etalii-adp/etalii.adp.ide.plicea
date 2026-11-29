@@ -1,4 +1,7 @@
-/* Content: the stored form of each item, as the document its tool reads, and the text of the files beside the items. A document is asked for when a tool first needs it and kept until the backend says it changed. The documents of the ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places of the entity types. */
+/* Content: the stored form of each item, as the document its tool reads, and the text of the files beside the items. A
+   document is asked for when a tool first needs it and kept until the backend says it changed. The documents of the
+   ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places
+   of the entity types. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
 import type { EntityContent, OntologyDocument } from '../documents';
@@ -15,15 +18,15 @@ interface Held {
   parsed: unknown;
 }
 
-const hold = (d: { revision: number; text: string }, json: boolean): Held => {
+const hold = (doc: { revision: number; text: string }, json: boolean): Held => {
   let parsed: unknown = null;
-  if (json && d.text)
+  if (json && doc.text)
     try {
-      parsed = JSON.parse(d.text);
+      parsed = JSON.parse(doc.text);
     } catch {
       /* not a document a tool can read: it shows as empty */
     }
-  return { revision: d.revision, text: d.text, parsed };
+  return { revision: doc.revision, text: doc.text, parsed };
 };
 
 export class ContentStore {
@@ -51,37 +54,43 @@ export class ContentStore {
   /* reads the documents the hierarchy shows */
   async load(): Promise<void> {
     await Promise.all(
-      this.models().map(async m => {
-        this.keep(await this.read(m.id));
+      this.models().map(async model => {
+        this.keep(await this.read(model.id));
       }),
     );
     this.show();
   }
 
-  /* An item's document as its tool reads it: undefined while it is on its way, null when nothing was written yet. Asking starts the reading; onArrive tells when it is there. */
-  doc<T>(x: Item): DeepReadonly<T> | null | undefined {
-    const held = this.docs.get(x.id);
+  /* An item's document as its tool reads it: undefined while it is on its way, null when nothing was written yet.
+     Asking starts the reading; onArrive tells when it is there. */
+  doc<T>(item: Item): DeepReadonly<T> | null | undefined {
+    const held = this.docs.get(item.id);
     if (held) return held.parsed as DeepReadonly<T> | null;
-    this.fetch(x.id, () =>
-      this.read(x.id).then(d => {
-        this.keep(d);
+    this.fetch(item.id, () =>
+      this.read(item.id).then(doc => {
+        this.keep(doc);
       }),
     );
     return undefined;
   }
   /* an item's stored form as the text an editor shows; undefined while it is on its way */
-  text(x: Item): string | undefined {
-    this.doc(x);
-    return this.docs.get(x.id)?.text;
+  text(item: Item): string | undefined {
+    this.doc(item);
+    return this.docs.get(item.id)?.text;
   }
-  /* the text of a file beside the items, by the item it belongs to and its path from there; undefined while it is on its way */
+  /* the text of a file beside the items, by the item it belongs to and its path from there; undefined while it is on
+     its way */
   file(owner: Item, path: string): FileText | undefined {
     const key = owner.id + '/' + path;
     const held = this.files.get(key);
     if (held) return held;
     this.fetch(key, async () => {
-      const f = await this.link.call(Content.method.readFile, { projectId: this.projectId, ownerId: owner.id, path });
-      this.files.set(key, { text: f.text, holds: f.holds, syntax: f.syntax });
+      const file = await this.link.call(Content.method.readFile, {
+        projectId: this.projectId,
+        ownerId: owner.id,
+        path,
+      });
+      this.files.set(key, { text: file.text, holds: file.holds, syntax: file.syntax });
     });
     return undefined;
   }
@@ -93,29 +102,31 @@ export class ContentStore {
     };
   }
 
-  /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the document, as an entity type inside its model. When somebody else wrote in between, it is refused and the document is read again. */
-  async write(x: Item, doc: unknown, touched?: Item): Promise<Done> {
+  /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the
+     document, as an entity type inside its model. When somebody else wrote in between, it is refused and the document
+     is read again. */
+  async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
     try {
       return await this.link.call(Content.method.write, {
         projectId: this.projectId,
-        itemId: x.id,
-        baseRevision: this.docs.get(x.id)?.revision ?? 0,
+        itemId: item.id,
+        baseRevision: this.docs.get(item.id)?.revision ?? 0,
         text: typeof doc === 'string' ? doc : JSON.stringify(doc),
         touchedId: touched?.id ?? '',
       });
-    } catch (e) {
+    } catch (error) {
       /* what was written on is no longer what is there: it is read again, and the page is told when it is */
-      if (e instanceof Refused && e.code === 'conflict') {
-        this.docs.delete(x.id);
+      if (error instanceof Refused && error.code === 'conflict') {
+        this.docs.delete(item.id);
         this.refresh();
-        this.fetch(x.id, () =>
-          this.read(x.id).then(d => {
-            this.keep(d);
+        this.fetch(item.id, () =>
+          this.read(item.id).then(doc => {
+            this.keep(doc);
             this.show();
           }),
         );
       }
-      throw e;
+      throw error;
     }
   }
 
@@ -123,17 +134,17 @@ export class ContentStore {
     return this.link.call(Content.method.read, { projectId: this.projectId, itemId });
   }
   private json(itemId: string): boolean {
-    const x = this.solution.byId(itemId);
-    return !x || this.catalogue.kind(x.kind).tool !== 'code';
+    const item = this.solution.byId(itemId);
+    return !item || this.catalogue.kind(item.kind).tool !== 'code';
   }
-  private keep(d: Document): boolean {
-    const was = this.docs.get(d.itemId);
-    if (was && was.revision > d.revision) return false;
-    this.docs.set(d.itemId, hold(d, this.json(d.itemId)));
-    return !was || was.text !== d.text;
+  private keep(doc: Document): boolean {
+    const was = this.docs.get(doc.itemId);
+    if (was && was.revision > doc.revision) return false;
+    this.docs.set(doc.itemId, hold(doc, this.json(doc.itemId)));
+    return !was || was.text !== doc.text;
   }
   private models(): Item[] {
-    return [...this.solution.all()].filter(x => this.catalogue.kind(x.kind).tool === 'onto');
+    return [...this.solution.all()].filter(item => this.catalogue.kind(item.kind).tool === 'onto');
   }
 
   private fetch(key: string, run: () => Promise<void>): void {
@@ -147,7 +158,7 @@ export class ContentStore {
         this.arrived = true;
         queueMicrotask(() => {
           this.arrived = false;
-          for (const l of [...this.arrivals]) l();
+          for (const listener of [...this.arrivals]) listener();
         });
       });
   }
@@ -161,7 +172,7 @@ export class ContentStore {
     this.files.clear();
     if (changes.allStale || gap) this.docs.clear();
     else for (const id of changes.stale) this.docs.delete(id);
-    for (const d of changes.written) this.keep(d);
+    for (const doc of changes.written) this.keep(doc);
     this.show();
     this.refresh();
   }
@@ -172,17 +183,17 @@ export class ContentStore {
   }
   /* reads again what the hierarchy shows and is no longer held; the page is told when that changed what it shows */
   private refresh(): void {
-    const missing = this.models().filter(m => !this.docs.has(m.id) && !this.asked.has(m.id));
+    const missing = this.models().filter(model => !this.docs.has(model.id) && !this.asked.has(model.id));
     if (!missing.length) return;
-    for (const m of missing) this.asked.add(m.id);
+    for (const model of missing) this.asked.add(model.id);
     void Promise.all(
-      missing.map(m =>
-        this.read(m.id)
+      missing.map(model =>
+        this.read(model.id)
           .then(
-            d => this.keep(d),
+            doc => this.keep(doc),
             () => false,
           )
-          .finally(() => this.asked.delete(m.id)),
+          .finally(() => this.asked.delete(model.id)),
       ),
     ).then(changed => {
       const before = this.shown();
@@ -191,32 +202,33 @@ export class ContentStore {
     });
   }
 
-  /* puts what the documents of the models hold onto the items: the relations on a model, and on each entity type its attributes and its place */
+  /* puts what the documents of the models hold onto the items: the relations on a model, and on each entity type its
+     attributes and its place */
   private show(): void {
-    for (const m of this.models() as Writable<Item>[]) {
-      const doc = this.docs.get(m.id)?.parsed as OntologyDocument | null | undefined;
+    for (const model of this.models() as Writable<Item>[]) {
+      const doc = this.docs.get(model.id)?.parsed as OntologyDocument | null | undefined;
       if (doc === undefined) continue;
       const entities = doc?.entities ?? {};
       const item = (id: string): Item | undefined => this.solution.byId(id);
-      m.rels = (doc?.relations ?? []).flatMap(([a, b, label]): Relation[] => {
-        const from = item(a);
-        const to = item(b);
+      model.relations = (doc?.relations ?? []).flatMap(([fromId, toId, label]): Relation[] => {
+        const from = item(fromId);
+        const to = item(toId);
         return from && to ? [[from, to, label]] : [];
       });
-      for (const e of (m.children ?? []) as Writable<Item>[]) {
-        const c: EntityContent = entities[e.id] ?? { attrs: [] };
-        e.attrs = c.attrs;
+      for (const entity of (model.children ?? []) as Writable<Item>[]) {
+        const content: EntityContent = entities[entity.id] ?? { attrs: [] };
+        entity.attributes = content.attrs;
         /* where nobody said, the first two attributes are the required ones */
-        e.req = c.req ?? c.attrs.map((_, i) => i < 2);
-        e.ext = c.ext;
-        e.ex = c.x;
-        e.ey = c.y;
+        entity.required = content.req ?? content.attrs.map((_, i) => i < 2);
+        entity.definedIn = content.ext;
+        entity.diagramX = content.x;
+        entity.diagramY = content.y;
       }
     }
   }
   private shown(): string {
     return this.models()
-      .map(m => this.docs.get(m.id)?.text ?? '')
+      .map(model => this.docs.get(model.id)?.text ?? '')
       .join('\u0000');
   }
 }

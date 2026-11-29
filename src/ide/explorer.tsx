@@ -1,11 +1,12 @@
-/* What the Explorer looks like: its search field and the rows of the tree, what it adds to the header of its tool window, the icon picker and the dialog that links a repository. */
+/* What the Explorer looks like: its search field and the rows of the tree, what it adds to the header of its tool
+   window, the icon picker and the dialog that links a repository. */
 import type { VNode } from 'preact';
 import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { IconChoice, IconGroup } from '../storage';
-import { K } from './kinds';
-import { asFile, disk, multi } from './model';
-import { sev } from './severity';
+import { KINDS } from './kinds';
+import { asFile, disk, storedAsFiles } from './model';
+import { worstSeverity } from './severity';
 import type { Item } from './types';
 
 /* a row of the tree: an item at its depth, whether it has rows under it and whether those show */
@@ -15,7 +16,8 @@ export interface TreeLine {
   has: boolean;
   open: boolean;
 }
-/* The name that is being typed in the tree: what was typed so far, and why the storage refused it when it did. done ends the typing, and takes the name when it says so; left is the field losing the focus. */
+/* The name that is being typed in the tree: what was typed so far, and why the storage refused it when it did. done
+   ends the typing, and takes the name when it says so; left is the field losing the focus. */
 export interface Naming {
   item: Item;
   draft: string;
@@ -24,16 +26,17 @@ export interface Naming {
   done: (apply: boolean) => void;
   left: () => void;
 }
-/* what the Explorer asks for; an item is named by its id, and twisty says that the click was on the arrow that opens a row */
+/* what the Explorer asks for; an item is named by its id, and twisty says that the click was on the arrow that opens a
+   row */
 export interface ExplorerActions {
   search: (text: string) => void;
   click: (id: string, twisty: boolean) => void;
   menu: (id: string, x: number, y: number) => void;
-  key: (e: KeyboardEvent) => void;
+  key: (event: KeyboardEvent) => void;
 }
 
 const Row = ({
-  line: { item: x, depth, has, open },
+  line: { item, depth, has, open },
   selected,
   naming,
   on,
@@ -43,26 +46,34 @@ const Row = ({
   naming: Naming | null;
   on: ExplorerActions;
 }): VNode => {
-  const f = !x.pseudo && asFile(x);
-  const box = x.children || (!x.pseudo && multi(x));
-  const icon = x.pseudo ? (x.entries ? 'folder' : 'file') : f ? (box ? 'folder' : 'file') : x.icon || K[x.kind].icon;
-  const sv = x.pseudo ? null : sev(x);
+  const isFile = !item.pseudo && asFile(item);
+  const box = item.children || (!item.pseudo && storedAsFiles(item));
+  const icon = item.pseudo
+    ? item.entries
+      ? 'folder'
+      : 'file'
+    : isFile
+      ? box
+        ? 'folder'
+        : 'file'
+      : item.icon || KINDS[item.kind].icon;
+  const severity = item.pseudo ? null : worstSeverity(item);
   return (
     <div
-      class={'row' + (selected ? ' sel' : '') + (x.ignored ? ' ign' : '')}
-      data-id={x.id}
+      class={'row' + (selected ? ' sel' : '') + (item.ignored ? ' ign' : '')}
+      data-id={item.id}
       style={`--d:${depth}`}
       role="treeitem"
-      onClick={e => {
-        if (!hit(e, '.rn')) on.click(x.id, !!hit(e, '.tw'));
+      onClick={event => {
+        if (!hit(event, '.rn')) on.click(item.id, !!hit(event, '.tw'));
       }}
-      onContextMenu={e => {
-        e.preventDefault();
-        on.menu(x.id, e.clientX, e.clientY);
+      onContextMenu={event => {
+        event.preventDefault();
+        on.menu(item.id, event.clientX, event.clientY);
       }}
     >
       <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
-      {ico(icon, 'c-' + (x.pseudo ? 'muted' : K[x.kind].colour))}
+      {ico(icon, 'c-' + (item.pseudo ? 'muted' : KINDS[item.kind].colour))}
       {naming ? (
         /* a key typed in the name is no key for the tree */
         <input
@@ -70,40 +81,41 @@ const Row = ({
           id="rn"
           value={naming.draft}
           aria-label="Name"
-          onKeyDown={e => {
-            e.stopPropagation();
-            if (e.key === 'Enter') naming.done(true);
-            if (e.key === 'Escape') naming.done(false);
+          onKeyDown={event => {
+            event.stopPropagation();
+            if (event.key === 'Enter') naming.done(true);
+            if (event.key === 'Escape') naming.done(false);
           }}
           onBlur={naming.left}
-          onInput={e => naming.typed(e.currentTarget.value)}
+          onInput={event => naming.typed(event.currentTarget.value)}
         />
       ) : (
-        <span class={'nm' + (x.vcs ? ' v' + x.vcs : '') + (f || x.pseudo ? ' mono' : '')}>
-          {x.pseudo ? x.name : f ? disk(x) : x.name}
+        <span class={'nm' + (item.vcs ? ' v' + item.vcs : '') + (isFile || item.pseudo ? ' mono' : '')}>
+          {item.pseudo ? item.name : isFile ? disk(item) : item.name}
         </span>
       )}
-      {x.link ? (
-        <span class="ref" title={'Linked repository ' + x.link.repo}>
+      {item.link ? (
+        <span class="ref" title={'Linked repository ' + item.link.repo}>
           {ico('link')}
-          {x.link.ref}
+          {item.link.ref}
         </span>
       ) : (
         ''
       )}
-      {x.mode ? (
+      {item.mode ? (
         <span class="tag" title="This level has its own view setting">
-          {x.mode}
+          {item.mode}
         </span>
       ) : (
         ''
       )}
-      {sv ? <span class={'dot ' + sv} title={`Has ${sv}s`}></span> : ''}
+      {severity ? <span class={'dot ' + severity} title={`Has ${severity}s`}></span> : ''}
     </div>
   );
 };
 
-/* the search field, and the tree as the rows that show, with the selected item and the name that is being typed; why a name was refused shows under its row */
+/* the search field, and the tree as the rows that show, with the selected item and the name that is being typed; why a
+   name was refused shows under its row */
 export const Explorer = ({
   lines,
   selected,
@@ -122,7 +134,7 @@ export const Explorer = ({
         id="ex-q"
         placeholder="Search items"
         aria-label="Search items"
-        onInput={e => on.search(e.currentTarget.value)}
+        onInput={event => on.search(event.currentTarget.value)}
       />
     </div>
     <div class="tree" id="tree" tabindex={0} role="tree" aria-label="Explorer" onKeyDown={on.key}>
@@ -161,7 +173,8 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
   </>
 );
 
-/* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label, the first icon that was found, and an icon by its name, where no name is the icon of the kind */
+/* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label,
+   the first icon that was found, and an icon by its name, where no name is the icon of the kind */
 export interface IconActions {
   search: (query: string) => void;
   only: (category: string) => void;
@@ -170,7 +183,9 @@ export interface IconActions {
   choose: (icon: string) => void;
 }
 
-/* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by category, and the way back to the icon of its kind. note is the line under the icons: the icon the pointer is over, or the current one. */
+/* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by
+   category, and the way back to the icon of its kind. note is the line under the icons: the icon the pointer is over,
+   or the current one. */
 export const IconPicker = ({
   name,
   kind,
@@ -198,9 +213,9 @@ export const IconPicker = ({
 }): VNode => (
   <div
     class="menu ipick"
-    onClick={e => {
-      const b = hit(e, '[data-ic]');
-      if (b) on.choose(b.dataset.ic ?? '');
+    onClick={event => {
+      const button = hit(event, '[data-ic]');
+      if (button) on.choose(button.dataset.ic ?? '');
     }}
   >
     <div class="mhead">{`Icon for ${name}`}</div>
@@ -211,12 +226,17 @@ export const IconPicker = ({
         placeholder={`Search ${count} icons`}
         aria-label="Search icons"
         autocomplete="off"
-        onInput={e => on.search(e.currentTarget.value)}
-        onKeyDown={e => {
-          if (e.key === 'Enter') on.first();
+        onInput={event => on.search(event.currentTarget.value)}
+        onKeyDown={event => {
+          if (event.key === 'Enter') on.first();
         }}
       />
-      <select class="in" id="ip-cat" aria-label="Category or domain" onChange={e => on.only(e.currentTarget.value)}>
+      <select
+        class="in"
+        id="ip-cat"
+        aria-label="Category or domain"
+        onChange={event => on.only(event.currentTarget.value)}
+      >
         <option value="">All categories</option>
         <optgroup label="General">
           <Categories groups={general} />
@@ -229,7 +249,7 @@ export const IconPicker = ({
     <div
       class="ip-list"
       id="ip-list"
-      onMouseOver={e => on.over(hit(e, '[data-ic]')?.title ?? null)}
+      onMouseOver={event => on.over(hit(event, '[data-ic]')?.title ?? null)}
       onMouseLeave={() => on.over(null)}
     >
       {found.length ? (
@@ -237,14 +257,14 @@ export const IconPicker = ({
           <>
             <h6>{category}</h6>
             <div class="icongrid">
-              {icons.map(o => (
+              {icons.map(icon => (
                 <button
-                  class={'ib' + (o.nm === current ? ' on' : '')}
-                  data-ic={o.nm}
-                  title={o.label}
-                  aria-label={o.label}
+                  class={'ib' + (icon.name === current ? ' on' : '')}
+                  data-ic={icon.name}
+                  title={icon.label}
+                  aria-label={icon.label}
                 >
-                  {ico(o.nm)}
+                  {ico(icon.name)}
                 </button>
               ))}
             </div>
@@ -278,8 +298,8 @@ export const LinkRepository = ({
     <input class="in" id="lr-n" value={offer.name} />
     <label for="lr-r">Branch or tag</label>
     <select class="in" id="lr-r">
-      {offer.refs.map(r => (
-        <option>{r}</option>
+      {offer.refs.map(ref => (
+        <option>{ref}</option>
       ))}
     </select>
   </>

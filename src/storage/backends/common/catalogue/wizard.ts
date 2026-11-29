@@ -1,4 +1,6 @@
-/* What the New Project wizard asks and what it makes of the answers: the sizes a solution comes in, the questions on technology and delivery, and the recipes. A recipe is a set of elements that belong together; the recipes a person keeps become the hierarchy of the new project, where they are composed further. */
+/* What the New Project wizard asks and what it makes of the answers: the sizes a solution comes in, the questions on
+   technology and delivery, and the recipes. A recipe is a set of elements that belong together; the recipes a person
+   keeps become the hierarchy of the new project, where they are composed further. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type {
   RecipeAreaSchema,
@@ -264,7 +266,7 @@ interface Language {
 const pascal = (words: string): string =>
   words
     .split(' ')
-    .map(w => w[0].toUpperCase() + w.slice(1))
+    .map(word => word[0].toUpperCase() + word.slice(1))
     .join('');
 const snake = (words: string): string => words.toLowerCase().replace(/ /g, '_');
 const LANGUAGE: Record<string, Language> = {
@@ -274,7 +276,7 @@ const LANGUAGE: Record<string, Language> = {
     project: 'srcproject',
     file: 'csharp',
     main: 'Program.cs',
-    named: w => pascal(w) + '.cs',
+    named: word => pascal(word) + '.cs',
   },
   typescript: {
     short: 'TypeScript',
@@ -282,7 +284,7 @@ const LANGUAGE: Record<string, Language> = {
     project: 'srcproject',
     file: 'srcfile',
     main: 'main.ts',
-    named: w => w.toLowerCase().replace(/ /g, '-') + '.ts',
+    named: word => word.toLowerCase().replace(/ /g, '-') + '.ts',
   },
   python: {
     short: 'Python',
@@ -290,7 +292,7 @@ const LANGUAGE: Record<string, Language> = {
     project: 'pyproject',
     file: 'python',
     main: '__main__.py',
-    named: w => snake(w) + '.py',
+    named: word => snake(word) + '.py',
   },
   java: {
     short: 'Java',
@@ -298,7 +300,7 @@ const LANGUAGE: Record<string, Language> = {
     project: 'srcproject',
     file: 'srcfile',
     main: 'Main.java',
-    named: w => pascal(w) + '.java',
+    named: word => pascal(word) + '.java',
   },
   go: {
     short: 'Go',
@@ -306,7 +308,7 @@ const LANGUAGE: Record<string, Language> = {
     project: 'srcproject',
     file: 'srcfile',
     main: 'main.go',
-    named: w => snake(w) + '.go',
+    named: word => snake(word) + '.go',
   },
   rust: {
     short: 'Rust',
@@ -314,57 +316,58 @@ const LANGUAGE: Record<string, Language> = {
     project: 'srcproject',
     file: 'srcfile',
     main: 'main.rs',
-    named: w => snake(w) + '.rs',
+    named: word => snake(word) + '.rs',
   },
 };
-const source = (l: Language, name: string, file = l.named(name)): Element => item(name, l.file, file);
-const sources = (l: Language, name: string, files: string[] = []): Element =>
+const source = (language: Language, name: string, file = language.named(name)): Element =>
+  item(name, language.file, file);
+const sources = (language: Language, name: string, files: string[] = []): Element =>
   group(
     name,
-    [l.file],
-    files.map(f => source(l, f)),
+    [language.file],
+    files.map(file => source(language, file)),
   );
-const code = (l: Language, name: string, kind: string, children: Element[]): Element =>
-  level(name, kind, [l.file, 'group'], children);
+const code = (language: Language, name: string, kind: string, children: Element[]): Element =>
+  level(name, kind, [language.file, 'group'], children);
 
-const label = (list: Question['options'], id: string): string => list!.find(o => o.id === id)!.label!;
+const label = (list: Question['options'], id: string): string => list!.find(option => option.id === id)!.label!;
 const BACKED = ['web', 'mobile', 'service', 'distributed', 'platform'];
 const LARGE = ['distributed', 'platform'];
 
-const perLanguage: Recipe[] = Object.entries(LANGUAGE).flatMap(([id, l]): Recipe[] => [
+const perLanguage: Recipe[] = Object.entries(LANGUAGE).flatMap(([id, language]): Recipe[] => [
   {
     id: 'console-' + id,
-    name: `${l.short} console application`,
+    name: `${language.short} console application`,
     area: 'Applications',
     sizes: ['console'],
     needs: [id],
     about: 'One application that runs from the command line, with its commands apart from where it starts.',
     elements: [
-      code(l, 'Console application', l.console, [
-        source(l, 'Main', l.main),
-        sources(l, 'Commands', ['Command', 'Help command']),
-        sources(l, 'Tests', ['Command tests']),
+      code(language, 'Console application', language.console, [
+        source(language, 'Main', language.main),
+        sources(language, 'Commands', ['Command', 'Help command']),
+        sources(language, 'Tests', ['Command tests']),
       ]),
     ],
   },
   {
     id: 'service-' + id,
-    name: `${l.short} service with an API`,
+    name: `${language.short} service with an API`,
     area: 'Services',
     sizes: BACKED,
     needs: [id],
     about: 'A service: where it starts, its endpoints, what it knows of its domain, and the contracts of its API.',
     elements: [
       level(
-        `${l.short} service`,
+        `${language.short} service`,
         'service',
-        ['group', l.project, 'schema'],
+        ['group', language.project, 'schema'],
         [
-          code(l, 'Host', l.project, [
-            source(l, 'Main', l.main),
-            sources(l, 'Endpoints', ['Health endpoint']),
-            sources(l, 'Domain'),
-            sources(l, 'Tests', ['Endpoint tests']),
+          code(language, 'Host', language.project, [
+            source(language, 'Main', language.main),
+            sources(language, 'Endpoints', ['Health endpoint']),
+            sources(language, 'Domain'),
+            sources(language, 'Tests', ['Endpoint tests']),
           ]),
           group('Contracts', ['schema'], [item('Request', 'schema'), item('Response', 'schema')]),
         ],
@@ -373,17 +376,22 @@ const perLanguage: Recipe[] = Object.entries(LANGUAGE).flatMap(([id, l]): Recipe
   },
   {
     id: 'worker-' + id,
-    name: `${l.short} worker`,
+    name: `${language.short} worker`,
     area: 'Services',
     sizes: LARGE,
     needs: [id],
     about: 'A service without an API of its own: it takes messages and jobs and handles them.',
     elements: [
       level(
-        `${l.short} worker`,
+        `${language.short} worker`,
         'service',
-        ['group', l.project, 'schema'],
-        [code(l, 'Host', l.project, [source(l, 'Main', l.main), sources(l, 'Handlers', ['Message handler'])])],
+        ['group', language.project, 'schema'],
+        [
+          code(language, 'Host', language.project, [
+            source(language, 'Main', language.main),
+            sources(language, 'Handlers', ['Message handler']),
+          ]),
+        ],
       ),
     ],
   },
@@ -395,23 +403,23 @@ const client = (pages: string): Element[] => [
   item('Theme', 'theme'),
 ];
 const perClient: Recipe[] = [
-  ...WEB!.map((o): Recipe => ({
-    id: 'web-' + o.id,
-    name: `${o.label} web client`,
+  ...WEB!.map((option): Recipe => ({
+    id: 'web-' + option.id,
+    name: `${option.label} web client`,
     area: 'Web',
     sizes: ['web', 'distributed', 'platform'],
-    needs: [o.id!],
+    needs: [option.id!],
     about: 'A web client: its pages, the components they are made of, and its theme.',
-    elements: [level(`${o.label} client`, 'webapp', ['group', 'page', 'component', 'theme'], client('Pages'))],
+    elements: [level(`${option.label} client`, 'webapp', ['group', 'page', 'component', 'theme'], client('Pages'))],
   })),
-  ...MOBILE!.map((o): Recipe => ({
-    id: 'mobile-' + o.id,
-    name: `${o.label} app`,
+  ...MOBILE!.map((option): Recipe => ({
+    id: 'mobile-' + option.id,
+    name: `${option.label} app`,
     area: 'Mobile',
     sizes: ['mobile', 'platform'],
-    needs: [o.id!],
+    needs: [option.id!],
     about: 'A mobile app: its screens, the components they are made of, and its theme.',
-    elements: [level(`${o.label} app`, 'mobileapp', ['group', 'page', 'component', 'theme'], client('Screens'))],
+    elements: [level(`${option.label} app`, 'mobileapp', ['group', 'page', 'component', 'theme'], client('Screens'))],
   })),
 ];
 
@@ -483,20 +491,20 @@ const perStore: Recipe[] = [
   },
 ];
 
-const perBroker: Recipe[] = MESSAGING!.map((o): Recipe => ({
-  id: 'messaging-' + o.id,
-  name: `${o.label} messaging`,
+const perBroker: Recipe[] = MESSAGING!.map((option): Recipe => ({
+  id: 'messaging-' + option.id,
+  name: `${option.label} messaging`,
   area: 'Messaging',
   sizes: ['service', 'distributed', 'platform'],
-  needs: [o.id!],
+  needs: [option.id!],
   about: 'The channels the parts of the solution talk through, and the schemas of their messages.',
   elements: [
-    group('Channels', ['channel'], [item(`${o.label} events`, 'channel')]),
+    group('Channels', ['channel'], [item(`${option.label} events`, 'channel')]),
     group('Messages', ['schema'], [item('Event envelope', 'schema')]),
   ],
 }));
 
-const service = (...names: string[]): Element[] => names.map(n => item(n, 'platformservice'));
+const service = (...names: string[]): Element[] => names.map(name => item(name, 'platformservice'));
 const managed: [id: string, name: string][] = [
   ['postgres', 'Managed PostgreSQL'],
   ['sqlserver', 'Managed SQL Server'],
@@ -509,8 +517,8 @@ const managed: [id: string, name: string][] = [
 ];
 /* the sizes that are asked about an option, among some: a recipe is not offered where what it needs cannot be chosen */
 const askedOf = (optionId: string, among: string[]): string[] => {
-  const q = QUESTIONS.find(x => x.options!.some(o => o.id === optionId))!;
-  return among.filter(size => !q.sizes?.length || q.sizes.includes(size));
+  const question = QUESTIONS.find(candidate => candidate.options!.some(option => option.id === optionId))!;
+  return among.filter(size => !question.sizes?.length || question.sizes.includes(size));
 };
 const perHost: Recipe[] = [
   {

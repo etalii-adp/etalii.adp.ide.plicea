@@ -1,4 +1,5 @@
-/* A backend that lives in this page: a world that answers every call from memory. The call still goes through the encoded form of its messages, as it would over a connection, so a page never holds an object the world holds. */
+/* A backend that lives in this page: a world that answers every call from memory. The call still goes through the
+   encoded form of its messages, as it would over a connection, so a page never holds an object the world holds. */
 import {
   create,
   fromBinary,

@@ -1,4 +1,5 @@
-/* The IDE shell: title bar, tool-window stripes, three docks (left, right, bottom) around a document area, status bar. */
+/* The IDE shell: title bar, tool-window stripes, three docks (left, right, bottom) around a document area, status
+   bar. */
 
 /* a swipe to the side does not take the browser back or forward (see browser.ts) */
 html {

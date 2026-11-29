@@ -1,4 +1,5 @@
-/* The parts of the IDE page that are drawn from its state. A part that changes the state asks for the parts that show it to be drawn again, without knowing the modules that draw them; main.ts says which function draws which part. */
+/* The parts of the IDE page that are drawn from its state. A part that changes the state asks for the parts that show
+   it to be drawn again, without knowing the modules that draw them; main.ts says which function draws which part. */
 
 /* marks is the selected item as the document area marks it, without the open item being drawn again */
 export type Part =
@@ -16,7 +17,8 @@ export function repaint(...parts: Part[]): void {
   for (const part of parts) painters[part]?.();
   after?.();
 }
-/* everything that shows the hierarchy, the selection or the open document; the Git tool window is among them for the linked repositories it lists */
+/* everything that shows the hierarchy, the selection or the open document; the Git tool window is among them for the
+   linked repositories it lists */
 export function repaintAll(): void {
   repaint('explorer', 'editor', 'properties', 'status', 'git');
 }

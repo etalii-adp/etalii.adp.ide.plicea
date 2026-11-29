@@ -1,4 +1,5 @@
-/* The example data as its YAML files have it: every name a file uses finds one item, and the project they describe opens with every item's document readable. */
+/* The example data as its YAML files have it: every name a file uses finds one item, and the project they describe
+   opens with every item's document readable. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { example } from '../../src/storage/backends/_example';

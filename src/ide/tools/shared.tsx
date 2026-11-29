@@ -1,17 +1,18 @@
-/* What the tools of the document area share in how they look: the bar at the top of a tool, and the arrowhead of a diagram. */
+/* What the tools of the document area share in how they look: the bar at the top of a tool, and the arrowhead of a
+   diagram. */
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { K, WORD } from '../kinds';
-import { linkOf, ro } from '../model';
+import { KINDS, WORD } from '../kinds';
+import { linkOf, readOnlyBy } from '../model';
 import type { Item } from '../types';
 
 /* the bar of a tool: what it is, a note when the item is read-only, and whatever the tool adds */
-export const ToolBar = ({ item: x, children }: { item: Item; children?: ComponentChildren }): VNode => {
-  const tool = K[x.kind].tool;
-  const from = ro(x) || x.link ? linkOf(x) : null;
+export const ToolBar = ({ item, children }: { item: Item; children?: ComponentChildren }): VNode => {
+  const tool = KINDS[item.kind].tool;
+  const from = readOnlyBy(item) || item.link ? linkOf(item) : null;
   return (
     <div class="tb">
-      <span class="tk">{`${tool ? WORD[tool] : ''} · ${K[x.kind].label}`}</span>
+      <span class="tk">{`${tool ? WORD[tool] : ''} · ${KINDS[item.kind].label}`}</span>
       {from?.link ? (
         <span class="chip">
           {ico('lock')}

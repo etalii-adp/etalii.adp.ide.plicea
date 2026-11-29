@@ -9,17 +9,17 @@ import {
 import type { Link } from '../link';
 import type { ProjectAnswers, ProjectInfo } from '../views';
 
-const info = (p: Project): ProjectInfo => ({
-  id: p.id,
-  name: p.name,
-  initials: p.initials,
-  colour: p.colour,
-  path: p.path,
-  branch: p.branch,
-  about: p.about,
-  opened: p.opened,
-  asset: p.asset,
-  errors: p.errors,
+const info = (project: Project): ProjectInfo => ({
+  id: project.id,
+  name: project.name,
+  initials: project.initials,
+  colour: project.colour,
+  path: project.path,
+  branch: project.branch,
+  about: project.about,
+  opened: project.opened,
+  asset: project.asset,
+  errors: project.errors,
 });
 
 export class ProjectsStore {
@@ -51,13 +51,14 @@ export class ProjectsStore {
     };
   }
   private tell(): void {
-    for (const l of [...this.listeners]) l();
+    for (const listener of [...this.listeners]) listener();
   }
 
   async load(): Promise<void> {
     this.take(await this.link.call(Projects.method.read, {}));
   }
-  /* Makes a project of the answers of the New Project wizard, or is refused with the reason. The project is the first of the list, and the one a page opens next. */
+  /* Makes a project of the answers of the New Project wizard, or is refused with the reason. The project is the first
+     of the list, and the one a page opens next. */
   async create(answers: ProjectAnswers): Promise<ProjectInfo> {
     const made = (
       await this.link.call(Projects.method.create, {
@@ -70,14 +71,14 @@ export class ProjectsStore {
       })
     ).project;
     if (!made) throw new Error('The storage made no project.');
-    if (!this.list.some(p => p.id === made.id)) this.list = [info(made), ...this.list];
+    if (!this.list.some(project => project.id === made.id)) this.list = [info(made), ...this.list];
     this.lastOpenedId = made.id;
     return info(made);
   }
-  private take(p: ProjectsSnapshot): void {
-    this.revision = p.revision;
-    this.list = p.projects.map(info);
-    this.lastOpenedId = p.lastOpenedId;
+  private take(snapshot: ProjectsSnapshot): void {
+    this.revision = snapshot.revision;
+    this.list = snapshot.projects.map(info);
+    this.lastOpenedId = snapshot.lastOpenedId;
   }
   /* opens a project, or is refused with the reason it cannot be opened here */
   async open(id: string): Promise<ProjectInfo> {

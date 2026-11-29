@@ -1,4 +1,5 @@
-/* The shapes the IDE page works with. What comes from the storage is defined there and passed on here; the rest is what the page's own parts show. */
+/* The shapes the IDE page works with. What comes from the storage is defined there and passed on here; the rest is what
+   the page's own parts show. */
 import type { Item, Severity } from '../storage';
 
 export type {
@@ -42,10 +43,10 @@ export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;
 export interface PropSheet {
   icon: string;
-  col?: string;
+  colour?: string;
   title: string;
-  sub: string;
-  g: (PropGroup | Falsy)[];
+  subtitle: string;
+  groups: (PropGroup | Falsy)[];
 }
 
 export type PanelId = 'explorer' | 'commit' | 'properties' | 'toolbox' | 'problems' | 'agent' | 'git';

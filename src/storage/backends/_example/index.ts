@@ -1,4 +1,7 @@
-/* The example data as a seed: the Atlas Platform of an energy utility, with its user, its projects, its git log and the text of everything in it. Every example name, number and text is in the YAML files of this folder and nowhere else: the build reads them into gen/data.ts, and this module turns them into the messages of the contract. An item is named in the files by the name it has in solution.yaml, and gets its id here. */
+/* The example data as a seed: the Atlas Platform of an energy utility, with its user, its projects, its git log and the
+   text of everything in it. Every example name, number and text is in the YAML files of this folder and nowhere else:
+   the build reads them into gen/data.ts, and this module turns them into the messages of the contract. An item is named
+   in the files by the name it has in solution.yaml, and gets its id here. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type {
   CheckDocument,
@@ -49,7 +52,7 @@ type ItemInit = MessageInitShape<typeof ItemSchema>;
 type LevelInit = MessageInitShape<typeof LevelSchema>;
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const esc = (s: unknown): string => String(s).replace(/[&<>"]/g, ch => entities[ch]);
+const esc = (text: unknown): string => String(text).replace(/[&<>"]/g, character => entities[character]);
 const stateOf: Record<Change, ChangeState> = { modified: ChangeState.MODIFIED, added: ChangeState.ADDED };
 const severityOf: Record<Severity, ProblemSeverity> = {
   error: ProblemSeverity.ERROR,
@@ -61,7 +64,8 @@ const refKindOf = { local: RefKind.LOCAL, remote: RefKind.REMOTE, tag: RefKind.T
 /* what a file has under a name, if it has that name itself */
 const at = <T>(under: Partial<Record<string, T>>, name: string): T | undefined =>
   Object.hasOwn(under, name) ? under[name] : undefined;
-/* a text with every part between {{ and }} filled in; a part nothing is known of stays as it is. Where the text is HTML, what is filled in is escaped. */
+/* a text with every part between {{ and }} filled in; a part nothing is known of stays as it is. Where the text is
+   HTML, what is filled in is escaped. */
 const fill = (text: string, parts: Record<string, string>, html = false): string =>
   text.replace(/\{\{(\w+)\}\}/g, (all, part: string) =>
     Object.hasOwn(parts, part) ? (html ? esc(parts[part]) : parts[part]) : all,
@@ -84,7 +88,8 @@ function daysAgo(days: number, time: string): string {
   return at.toISOString();
 }
 
-/* The hierarchy as it starts: every item with an id made from its place, so it has the same id on every load. Each ontology model carries its entity types as child items, so the hierarchy and the diagram show the same things. */
+/* The hierarchy as it starts: every item with an id made from its place, so it has the same id on every load. Each
+   ontology model carries its entity types as child items, so the hierarchy and the diagram show the same things. */
 interface Start {
   items: ItemInit[];
   levels: LevelInit[];
@@ -97,7 +102,7 @@ function start(): Start {
   const models: ItemInit[] = [];
   const adopt = (from: ItemData, parentId: string, place: string): string => {
     const id = shortGuidOf(place);
-    const x: ItemInit = {
+    const item: ItemInit = {
       id,
       name: from.name,
       kind: from.kind,
@@ -110,72 +115,73 @@ function start(): Start {
       ignoredFiles: from.ignoredFiles ?? [],
     };
     if (from.link)
-      x.link = {
+      item.link = {
         repository: from.link.repository,
         ref: from.link.ref,
         refs: from.link.refs,
         resolved: gitHashOf(from.link.ref + from.name),
       };
-    items.push(x);
-    const kids = from.children ?? [];
-    const children = kids.map(k => adopt(k, id, place + '/' + k.name));
+    items.push(item);
+    const childData = from.children ?? [];
+    const children = childData.map(child => adopt(child, id, place + '/' + child.name));
     /* a flow and a place on the canvas name a child of this level */
     const child = (name: string): string => {
-      const i = kids.findIndex(k => k.name === name);
+      const i = childData.findIndex(child => child.name === name);
       if (i < 0) throw new Error(`solution.yaml: ${from.name} has no child ${name}`);
       return children[i];
     };
-    x.children = children;
-    x.flows = (from.flows ?? []).map(f => ({ fromId: child(f.from), toId: child(f.to) }));
+    item.children = children;
+    item.flows = (from.flows ?? []).map(flow => ({ fromId: child(flow.from), toId: child(flow.to) }));
     if (from.view || from.layout || from.notes)
       levels.push({
         itemId: id,
         view:
           from.view === 'files' ? ViewMode.FILES : from.view === 'logical' ? ViewMode.LOGICAL : ViewMode.UNSPECIFIED,
-        layout: (from.layout ?? []).map(l => ({ itemId: child(l.item), x: l.x, y: l.y })),
-        notes: (from.notes ?? []).map((n, i) => ({
+        layout: (from.layout ?? []).map(place => ({ itemId: child(place.item), x: place.x, y: place.y })),
+        notes: (from.notes ?? []).map((note, i) => ({
           id: shortGuidOf(`${place}/note/${i}`),
-          box: { x: n.x, y: n.y, width: n.width, height: n.height },
-          colour: n.colour,
-          text: n.text.trimEnd(),
-          author: n.author,
-          addedAt: daysAgo(n.days, n.time),
+          box: { x: note.x, y: note.y, width: note.width, height: note.height },
+          colour: note.colour,
+          text: note.text.trimEnd(),
+          author: note.author,
+          addedAt: daysAgo(note.days, note.time),
         })),
       });
-    if (from.kind === 'ontology') models.push(x);
+    if (from.kind === 'ontology') models.push(item);
     return id;
   };
   adopt(solution.root, '', solution.key);
   for (const model of models) {
-    const made = (at(ontology.models, model.name!)?.entities ?? []).map((e): ItemInit => ({
-      id: entityId(model.id!, e.name),
-      name: e.name,
+    const made = (at(ontology.models, model.name!)?.entities ?? []).map((entity): ItemInit => ({
+      id: entityId(model.id!, entity.name),
+      name: entity.name,
       kind: 'entity',
       parentId: model.id,
-      icon: e.definedIn ? 'link' : '',
+      icon: entity.definedIn ? 'link' : '',
     }));
     model.container = true;
     model.accepts = ['entity'];
-    model.children = made.map(e => e.id!);
+    model.children = made.map(item => item.id!);
     items.push(...made);
   }
-  const names = new Map(items.map(x => [x.id!, x.name!]));
+  const names = new Map(items.map(item => [item.id!, item.name!]));
   const byName = new Map<string, string>();
-  for (const x of items) if (!byName.has(x.name!)) byName.set(x.name!, x.id!);
+  for (const listed of items) if (!byName.has(listed.name!)) byName.set(listed.name!, listed.id!);
   return { items, levels, names, byName };
 }
 const entityId = (modelId: string, name: string): string => shortGuidOf('entity/' + modelId + '/' + name);
 
 const STARTED = start();
 /* what the project overview says of the one project that opens: counted, so it agrees with what validation counts */
-const count = (is: (x: ItemInit) => boolean): string => String(STARTED.items.filter(is).length);
+const count = (is: (item: ItemInit) => boolean): string => String(STARTED.items.filter(is).length);
 const COUNTED = {
-  areas: count(x => x.kind === 'area'),
-  items: count(x => !!x.parentId && x.kind !== 'entity'),
-  links: count(x => !!x.link),
+  areas: count(item => item.kind === 'area'),
+  items: count(item => !!item.parentId && item.kind !== 'entity'),
+  links: count(item => !!item.link),
 };
-/* the name an item had when the example was made: what it holds is looked up by that name, so renaming an item does not change what it holds */
-const first = (x: Item): string => STARTED.names.get(x.id) ?? '';
+/* the name an item had when the example was made: what it holds is looked up by that name, so renaming an item does not
+   change what it holds */
+const first = (item: Item): string => STARTED.names.get(item.id) ?? '';
 /* the id of the item that had a name in the example, if it is still there */
 const idOf = (state: ProjectState, name: string): string => {
   const id = STARTED.byName.get(name);
@@ -206,39 +212,39 @@ function opened(): MessageInitShape<typeof KeptProjectSchema> {
       fetched: git.fetched,
       people: git.people,
       suggestedMessage: git.suggestedMessage,
-      refs: git.refs.map(r => ({
-        name: r.name,
-        label: r.name.replace(/^origin\//, ''),
-        kind: refKindOf[r.kind],
-        hash: r.at,
+      refs: git.refs.map(ref => ({
+        name: ref.name,
+        label: ref.name.replace(/^origin\//, ''),
+        kind: refKindOf[ref.kind],
+        hash: ref.at,
       })),
-      commits: git.commits.map(c => ({
-        hash: c.hash,
-        lane: c.lane,
-        parents: c.parents,
-        message: c.message,
-        author: c.author,
-        when: c.when,
-        days: c.days,
-        touched: c.touched.map(t => ({ itemId: id(t.item), state: stateOf[t.state] })),
+      commits: git.commits.map(commit => ({
+        hash: commit.hash,
+        lane: commit.lane,
+        parents: commit.parents,
+        message: commit.message,
+        author: commit.author,
+        when: commit.when,
+        days: commit.days,
+        touched: commit.touched.map(touched => ({ itemId: id(touched.item), state: stateOf[touched.state] })),
       })),
-      changes: git.changes.map(c => ({
-        itemId: id(c.item),
-        files: c.files.map(f => ({ path: f.path, state: stateOf[f.state] })),
+      changes: git.changes.map(change => ({
+        itemId: id(change.item),
+        files: change.files.map(file => ({ path: file.path, state: stateOf[file.state] })),
       })),
-      items: git.items.map(x => ({
-        itemId: id(x.item),
-        state: stateOf[x.state],
-        lastAuthor: x.lastAuthor,
-        lastDays: x.lastDays,
+      items: git.items.map(item => ({
+        itemId: id(item.item),
+        state: stateOf[item.state],
+        lastAuthor: item.lastAuthor,
+        lastDays: item.lastDays,
       })),
     },
     status: {
       revision: 1,
-      problems: status.problems.map(p => ({
-        severity: severityOf[p.severity],
-        message: p.message,
-        itemId: id(p.item),
+      problems: status.problems.map(problem => ({
+        severity: severityOf[problem.severity],
+        message: problem.message,
+        itemId: id(problem.item),
       })),
       environments: status.environments,
       defaultRunId: id(status.defaultRun),
@@ -252,23 +258,23 @@ function opened(): MessageInitShape<typeof KeptProjectSchema> {
     contentRevision: 1,
     agent: {
       revision: 1,
-      conversations: agent.conversations.map((c, n) => {
-        const messages = c.messages.map((m, i) => ({
-          id: shortGuidOf(`agent/${n}/${i}`),
-          author: m.author === 'user' ? Author.USER : Author.AGENT,
-          text: m.text,
-          time: m.time,
-          itemIds: (m.items ?? []).map(id).filter(Boolean),
-          steps: m.steps ?? [],
+      conversations: agent.conversations.map((conversation, index) => {
+        const messages = conversation.messages.map((message, i) => ({
+          id: shortGuidOf(`agent/${index}/${i}`),
+          author: message.author === 'user' ? Author.USER : Author.AGENT,
+          text: message.text,
+          time: message.time,
+          itemIds: (message.items ?? []).map(id).filter(Boolean),
+          steps: message.steps ?? [],
         }));
         return {
           about: {
-            id: shortGuidOf(`agent/${n}`),
-            title: c.title,
-            day: c.day,
-            time: c.time,
+            id: shortGuidOf(`agent/${index}`),
+            title: conversation.title,
+            day: conversation.day,
+            time: conversation.time,
             messages: messages.length,
-            last: cutLine(c.messages.at(-1)!.text),
+            last: cutLine(conversation.messages.at(-1)!.text),
           },
           messages,
         };
@@ -283,78 +289,83 @@ const cutLine = (text: string): string => {
 };
 
 /* the text of a level's .adp file, or of its .user.adp file */
-function adpText(state: ProjectState, o: Item, world: World, user: boolean): string {
-  const children = childrenOf(state, o);
+function adpText(state: ProjectState, owner: Item, world: World, user: boolean): string {
+  const children = childrenOf(state, owner);
   return user
-    ? `# Your personal overrides for ${o.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, o) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, o)}\ncanvas:\n  layout:\n${
+    ? `# Your personal overrides for ${owner.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, owner) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, owner)}\ncanvas:\n  layout:\n${
         children
           .slice(0, 3)
-          .map((k, i) => `    ${k.id}: { x: ${i * 300 + 40}, y: ${(i % 2) * 120 + 20} }   # ${k.name}`)
+          .map((child, i) => `    ${child.id}: { x: ${i * 300 + 40}, y: ${(i % 2) * 120 + 20} }   # ${child.name}`)
           .join('\n') || '    {}'
       }`
-    : `# Shared settings for ${o.name}. Committed with the project.\nid: ${o.id}\nname: "${o.name}"\nkind: ${kindOf(world, o).type}\nicon: ${o.icon || kindOf(world, o).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${o.link ? `link:\n  repository: "${o.link.repository}"\n  ref: "${o.link.ref}"\n` : ''}children:\n${children.map(k => `  - id: ${k.id}            # ${k.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((k, i) => `    ${k.id}: { x: ${(i % 3) * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, o)}`;
+    : `# Shared settings for ${owner.name}. Committed with the project.\nid: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}\nicon: ${owner.icon || kindOf(world, owner).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${owner.link ? `link:\n  repository: "${owner.link.repository}"\n  ref: "${owner.link.ref}"\n` : ''}children:\n${children.map(child => `  - id: ${child.id}            # ${child.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((child, i) => `    ${child.id}: { x: ${(i % 3) * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, owner)}`;
 }
 /* the notes of a level as its .adp file holds them: the text of each as the Markdown it is */
-function notesText(state: ProjectState, o: Item): string {
-  const notes = levelOf(state, o.id)?.notes ?? [];
+function notesText(state: ProjectState, owner: Item): string {
+  const notes = levelOf(state, owner.id)?.notes ?? [];
   return notes.length
     ? '\n  notes:\n' +
         notes
           .map(
-            n =>
-              `    - id: ${n.id}\n      by: "${n.author}"\n      at: ${n.addedAt}\n      colour: ${n.colour}\n      box: { x: ${n.box?.x ?? 0}, y: ${n.box?.y ?? 0}, width: ${n.box?.width ?? 0}, height: ${n.box?.height ?? 0} }\n      text: |\n${n.text
+            note =>
+              `    - id: ${note.id}\n      by: "${note.author}"\n      at: ${note.addedAt}\n      colour: ${note.colour}\n      box: { x: ${note.box?.x ?? 0}, y: ${note.box?.y ?? 0}, width: ${note.box?.width ?? 0}, height: ${note.box?.height ?? 0} }\n      text: |\n${note.text
                 .split('\n')
-                .map(l => '        ' + l)
+                .map(line => '        ' + line)
                 .join('\n')}`,
           )
           .join('\n')
     : '';
 }
 
-/* the text an editor shows for an item: a source file of an application by its name on disk, the others by their name or their kind */
-function codeText(x: Item, world: World): string {
-  if (x.fresh) return '';
-  if (x.kind === 'csharp' || x.kind === 'python' || x.kind === 'typescript')
-    return at(files.texts, disk(world, x)) ?? '';
+/* the text an editor shows for an item: a source file of an application by its name on disk, the others by their name
+   or their kind */
+function codeText(item: Item, world: World): string {
+  if (item.fresh) return '';
+  if (item.kind === 'csharp' || item.kind === 'python' || item.kind === 'typescript')
+    return at(files.texts, disk(world, item)) ?? '';
   return (
-    at(code.items, first(x)) ?? fill(at(code.kinds, x.kind) ?? code.otherwise, { name: x.name, slug: slug(x.name) })
+    at(code.items, first(item)) ??
+    fill(at(code.kinds, item.kind) ?? code.otherwise, { name: item.name, slug: slug(item.name) })
   );
 }
 
 /* one section of a portal page, as it will look on that page */
-function section(type: SectionType, x: Item): string {
-  const was = first(x);
-  const s = pages.sections[type];
+function section(type: SectionType, item: Item): string {
+  const was = first(item);
+  const sectionData = pages.sections[type];
   return fill(
-    fill(s.html, Object.fromEntries(Object.entries(s.parts ?? {}).map(([part, choice]) => [part, pick(choice, was)]))),
-    { name: x.name },
+    fill(
+      sectionData.html,
+      Object.fromEntries(Object.entries(sectionData.parts ?? {}).map(([part, choice]) => [part, pick(choice, was)])),
+    ),
+    { name: item.name },
     true,
   );
 }
-function pageDocument(state: ProjectState, x: Item): PageDocument {
-  const was = first(x);
-  const types = x.fresh ? pages.otherwise : (at(pages.items, was) ?? pages.otherwise);
+function pageDocument(state: ProjectState, item: Item): PageDocument {
+  const was = first(item);
+  const types = item.fresh ? pages.otherwise : (at(pages.items, was) ?? pages.otherwise);
   const library = state.items.get(idOf(state, pages.library.item));
   const own = state.items.get(idOf(state, pages.library.own.item));
   const of = (from: Item | undefined, kind: string): string[] =>
     from
       ? childrenOf(state, from)
-          .filter(k => k.kind === kind)
-          .map(k => k.name)
+          .filter(item => item.kind === kind)
+          .map(item => item.name)
       : [];
   const sections = types.map((type): PageSection => {
-    const s = pages.sections[type];
+    const sectionData = pages.sections[type];
     const unbound = !!at(pages.unbound.sections, was)?.includes(type);
     /* a section that is a component of the project is called what that item is called now */
-    const component = s.component ? state.items.get(idOf(state, s.component)) : undefined;
+    const component = sectionData.component ? state.items.get(idOf(state, sectionData.component)) : undefined;
     return {
       type,
-      name: component?.name ?? s.name,
+      name: component?.name ?? sectionData.name,
       ...(component ? { component: component.id } : {}),
-      html: section(type, x),
+      html: section(type, item),
       unbound,
-      binding: unbound ? pages.unbound.binding : s.binding,
-      refresh: s.refresh,
+      binding: unbound ? pages.unbound.binding : sectionData.binding,
+      refresh: sectionData.refresh,
     };
   });
   return {
@@ -364,42 +375,47 @@ function pageDocument(state: ProjectState, x: Item): PageDocument {
   };
 }
 
-function ontologyDocument(state: ProjectState, x: Item): OntologyDocument {
-  const model = x.fresh ? undefined : at(ontology.models, first(x));
+function ontologyDocument(state: ProjectState, item: Item): OntologyDocument {
+  const model = item.fresh ? undefined : at(ontology.models, first(item));
   const doc: OntologyDocument = { entities: {}, relations: [] };
   if (!model) return doc;
-  const id = (name: string): string => entityId(x.id, name);
-  for (const e of model.entities)
-    if (state.items.has(id(e.name)))
-      doc.entities[id(e.name)] = { attrs: [...e.attrs], x: e.x, y: e.y, ...(e.definedIn ? { ext: e.definedIn } : {}) };
+  const id = (name: string): string => entityId(item.id, name);
+  for (const entity of model.entities)
+    if (state.items.has(id(entity.name)))
+      doc.entities[id(entity.name)] = {
+        attrs: [...entity.attrs],
+        x: entity.x,
+        y: entity.y,
+        ...(entity.definedIn ? { ext: entity.definedIn } : {}),
+      };
   doc.relations = model.relations
-    .filter(r => state.items.has(id(r.from)) && state.items.has(id(r.to)))
-    .map(r => [id(r.from), id(r.to), r.label]);
+    .filter(relation => state.items.has(id(relation.from)) && state.items.has(id(relation.to)))
+    .map(relation => [id(relation.from), id(relation.to), relation.label]);
   return doc;
 }
 
-function formDocument(state: ProjectState, x: Item): FormDocument {
-  const was = first(x);
-  const parts = { name: x.name, slug: slug(x.name) };
+function formDocument(state: ProjectState, item: Item): FormDocument {
+  const was = first(item);
+  const parts = { name: item.name, slug: slug(item.name) };
   return {
-    sections: (at(forms.kinds, x.kind) ?? forms.otherwise).map(s => [
-      s.title,
-      s.fields.map(([label, type, value]): FormField => {
-        const v = pick(value, was);
+    sections: (at(forms.kinds, item.kind) ?? forms.otherwise).map(section => [
+      section.title,
+      section.fields.map(([label, type, value]): FormField => {
+        const picked = pick(value, was);
         /* a reference names an item, and gets that item's id when the form is read */
-        if (type === 'ref') return [label, 'ref', v as string, idOf(state, v as string)];
-        return [label, type, typeof v === 'string' ? fill(v, parts) : v] as FormField;
+        if (type === 'ref') return [label, 'ref', picked as string, idOf(state, picked as string)];
+        return [label, type, typeof picked === 'string' ? fill(picked, parts) : picked] as FormField;
       }),
     ]),
   };
 }
 
-function textDocument(state: ProjectState, x: Item): TextDocument {
-  const folder = parentOf(state, x)?.name ?? '';
-  const parts = { name: x.name, folder };
-  if (x.fresh) return { html: fill(documents.fresh, parts, true) };
+function textDocument(state: ProjectState, item: Item): TextDocument {
+  const folder = parentOf(state, item)?.name ?? '';
+  const parts = { name: item.name, folder };
+  if (item.fresh) return { html: fill(documents.fresh, parts, true) };
   return {
-    html: at(documents.items, first(x)) ?? fill(at(documents.folders, folder) ?? documents.otherwise, parts, true),
+    html: at(documents.items, first(item)) ?? fill(at(documents.folders, folder) ?? documents.otherwise, parts, true),
   };
 }
 
@@ -415,37 +431,37 @@ export const example: Seed = {
   password: workspace.password,
   answerMs: workspace.answerMs,
   providers: workspace.providers,
-  projects: workspace.projects.map(p => {
-    const opens = projectId(p.name) === OPENS;
+  projects: workspace.projects.map(project => {
+    const opens = projectId(project.name) === OPENS;
     return {
-      id: projectId(p.name),
-      name: p.name,
-      initials: p.initials,
-      colour: p.colour,
-      path: p.path,
-      branch: p.branch,
-      about: opens ? fill(p.about, COUNTED) : p.about,
-      opened: p.opened,
-      asset: p.asset,
-      errors: opens ? status.problems.filter(f => f.severity === 'error').length : 0,
+      id: projectId(project.name),
+      name: project.name,
+      initials: project.initials,
+      colour: project.colour,
+      path: project.path,
+      branch: project.branch,
+      about: opens ? fill(project.about, COUNTED) : project.about,
+      opened: project.opened,
+      asset: project.asset,
+      errors: opens ? status.problems.filter(problem => problem.severity === 'error').length : 0,
     };
   }),
   lastOpenedId: OPENS,
   project: about => (about.id === OPENS ? opened() : fill(workspace.closed, { name: workspace.opens })),
 
-  document(state, x, world) {
-    const tool = kindOf(world, x).tool;
-    const was = first(x);
+  document(state, item, world) {
+    const tool = kindOf(world, item).tool;
+    const was = first(item);
     if (tool === 'flow')
       return JSON.stringify(
-        x.fresh
+        item.fresh
           ? { nodes: [], edges: [] }
-          : (at(flows.items, was) ?? at(flows.kinds, x.kind) ?? { nodes: [], edges: [] }),
+          : (at(flows.items, was) ?? at(flows.kinds, item.kind) ?? { nodes: [], edges: [] }),
       );
-    if (tool === 'onto') return JSON.stringify(ontologyDocument(state, x));
+    if (tool === 'onto') return JSON.stringify(ontologyDocument(state, item));
     if (tool === 'schema')
       return JSON.stringify({
-        fields: x.fresh ? [] : (at(schemas.items, was) ?? schemas.otherwise),
+        fields: item.fresh ? [] : (at(schemas.items, was) ?? schemas.otherwise),
         settings: {
           format: pick(schemas.settings.format, was),
           version: schemas.settings.version,
@@ -453,20 +469,20 @@ export const example: Seed = {
         },
         usedBy: (at(schemas.usedBy, was) ?? []).map(name => idOf(state, name)).filter(Boolean),
       } satisfies SchemaDocument);
-    if (tool === 'page') return JSON.stringify(pageDocument(state, x));
+    if (tool === 'page') return JSON.stringify(pageDocument(state, item));
     if (tool === 'dash')
       return JSON.stringify({
         note: dashboards.note,
         ...(at(dashboards.items, was) ?? dashboards.items[dashboards.otherwise]),
       } satisfies DashboardDocument);
-    if (tool === 'form') return JSON.stringify(formDocument(state, x));
+    if (tool === 'form') return JSON.stringify(formDocument(state, item));
     if (tool === 'check')
       return JSON.stringify({
-        rows: x.fresh ? [] : (at(checks.items, was) ?? at(checks.kinds, x.kind) ?? []),
+        rows: item.fresh ? [] : (at(checks.items, was) ?? at(checks.kinds, item.kind) ?? []),
         lastRun: checks.lastRun,
       } satisfies CheckDocument);
-    if (tool === 'doc') return JSON.stringify(textDocument(state, x));
-    if (tool === 'code') return codeText(x, world);
+    if (tool === 'doc') return JSON.stringify(textDocument(state, item));
+    if (tool === 'code') return codeText(item, world);
     return '';
   },
 

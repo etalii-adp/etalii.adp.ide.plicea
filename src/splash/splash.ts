@@ -19,18 +19,20 @@ const SEEN: [name: string, line: string, picture: Stroke[]][] = [
 /* the cloud takes its colours from the theme, so it follows dark and light */
 const rgbOf = (name: string): Rgb => {
   const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#', '');
-  return h.length === 3 ? [...h].map(ch => parseInt(ch + ch, 16)) : [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  return h.length === 3
+    ? [...h].map(character => parseInt(character + character, 16))
+    : [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 };
 const cloud = makeCloud(
   $<HTMLCanvasElement>('#cloud'),
-  SEEN.map(s => s[2]),
+  SEEN.map(way => way[2]),
   () => ({ views: ['--fg', '--blue', '--green', '--purple'].map(rgbOf), accent: rgbOf('--mark') }),
 );
 
 const pick = $('#sp-pick');
 const line = $('#sp-line');
 const ways = (shown: number): void =>
-  draw(pick, h(Ways, { names: SEEN.map(s => s[0]), shown, choose: i => cloud.show(i, true) }));
+  draw(pick, h(Ways, { names: SEEN.map(way => way[0]), shown, choose: i => cloud.show(i, true) }));
 ways(0);
 cloud.onturn = i => {
   ways(i);
@@ -43,9 +45,9 @@ cloud.onturn = i => {
 line.textContent = SEEN[0][1];
 const turn = () => cloud.show((cloud.index + 1) % SEEN.length, true);
 $('#cloud').onclick = turn;
-addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') turn();
-  if (e.key === 'ArrowLeft') cloud.show((cloud.index + SEEN.length - 1) % SEEN.length, true);
+addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') turn();
+  if (event.key === 'ArrowLeft') cloud.show((cloud.index + SEEN.length - 1) % SEEN.length, true);
 });
 
 pageReady();

@@ -1,4 +1,7 @@
-/* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was left, which backend the visit uses, which project is open, which projects were made in it) and a person's own settings (theme, sizes, animation). Both answer at once, so the script in the head of every page can use them; everything else of the storage is asked from a backend. */
+/* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
+   left, which backend the visit uses, which project is open, which projects were made in it) and a person's own
+   settings (theme, sizes, animation). Both answer at once, so the script in the head of every page can use them;
+   everything else of the storage is asked from a backend. */
 
 export type Theme = 'dark' | 'light';
 export type SizeVar = '--fs' | '--row';
@@ -18,6 +21,7 @@ const PERSONAL = 'adp-hosted-prefs';
 /* where the animation setting was kept before it joined the others */
 const LEGACY_ANIM = 'adp-ide-anim';
 
+/* a storage of the browser by its name, or nothing where the browser keeps it from the page */
 const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
   try {
     return globalThis[name] ?? null;
@@ -54,8 +58,8 @@ function read(): Personal {
     /* unreadable: the defaults stand */
   }
   try {
-    const a = store?.getItem(LEGACY_ANIM);
-    if (found.anim === undefined && a != null) found.anim = a === '1';
+    const kept = store?.getItem(LEGACY_ANIM);
+    if (found.anim === undefined && kept != null) found.anim = kept === '1';
   } catch {
     /* storage is off */
   }

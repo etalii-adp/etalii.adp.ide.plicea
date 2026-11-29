@@ -20,15 +20,15 @@ import { itemOf, levelOf, linkOf, mark, parentOf, step, tellContent, tellGit, te
 const SMALLEST = { width: 120, height: 72 };
 const LARGEST = { width: 1200, height: 1200 };
 const LONGEST = 20000;
-const within = (v: number, least: number, most: number): number =>
-  Math.min(most, Math.max(least, Number.isFinite(v) ? v : least));
+const within = (value: number, least: number, most: number): number =>
+  Math.min(most, Math.max(least, Number.isFinite(value) ? value : least));
 /* a note's place and size as they are kept: whole numbers, and a size a note can have */
-const boxOf = (b: NoteBox | undefined, otherwise?: NoteBox): NoteBox =>
+const boxOf = (box: NoteBox | undefined, otherwise?: NoteBox): NoteBox =>
   create(NoteBoxSchema, {
-    x: Math.round(b?.x ?? otherwise?.x ?? 0),
-    y: Math.round(b?.y ?? otherwise?.y ?? 0),
-    width: Math.round(within(b?.width || otherwise?.width || 220, SMALLEST.width, LARGEST.width)),
-    height: Math.round(within(b?.height || otherwise?.height || 150, SMALLEST.height, LARGEST.height)),
+    x: Math.round(box?.x ?? otherwise?.x ?? 0),
+    y: Math.round(box?.y ?? otherwise?.y ?? 0),
+    width: Math.round(within(box?.width || otherwise?.width || 220, SMALLEST.width, LARGEST.width)),
+    height: Math.round(within(box?.height || otherwise?.height || 150, SMALLEST.height, LARGEST.height)),
   });
 const colours = OPTIONS['note-colours'];
 function colourOf(colour: string): string {
@@ -41,14 +41,14 @@ function textOf(text: string): string {
 }
 /* the level a note is on: one that holds items, and is not read from another repository */
 function noteLevel(state: ProjectState, id: string): Item {
-  const x = itemOf(state, id);
-  const from = linkOf(state, x);
-  if (!x.container) throw new Refused('invalid', `${x.name} has no canvas.`);
+  const item = itemOf(state, id);
+  const from = linkOf(state, item);
+  if (!item.container) throw new Refused('invalid', `${item.name} has no canvas.`);
   if (from) throw new Refused('read-only', `Read-only, from ${from.name} @ ${from.link!.ref}`);
-  return x;
+  return item;
 }
-function noteOf(state: ProjectState, x: Item, id: string): Note {
-  const note = levelOf(state, x.id)?.notes.find(n => n.id === id);
+function noteOf(state: ProjectState, item: Item, id: string): Note {
+  const note = levelOf(state, item.id)?.notes.find(note => note.id === id);
   if (!note) throw new Refused('gone', 'That note is no longer there.');
   return note;
 }
@@ -56,55 +56,58 @@ function noteOf(state: ProjectState, x: Item, id: string): Note {
 export function serveLevels(world: World): void {
   const { server } = world;
   /* a change to the notes of a level is a change to its .adp file, and can be taken back */
-  const noted = <T>(state: ProjectState, x: Item, call: Call, label: string, run: () => T): T =>
+  const noted = <T>(state: ProjectState, item: Item, call: Call, label: string, run: () => T): T =>
     step(world, state, call, label, () => {
       const result = run();
-      mark(world, state, x);
+      mark(world, state, item);
       tellLevels(world, state, call);
       tellGit(world, state, call);
       tellContent(world, state, call);
       return result;
     });
 
-  server.on(Levels.method.read, r => world.project(r.projectId).kept.levels!);
+  server.on(Levels.method.read, ref => world.project(ref.projectId).kept.levels!);
 
-  /* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its own */
-  server.on(Levels.method.setView, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    const p = parentOf(state, x);
-    const level = levelOf(state, x.id, true)!;
+  /* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
+     own */
+  server.on(Levels.method.setView, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    const parent = parentOf(state, item);
+    const level = levelOf(state, item.id, true)!;
     level.view =
-      (p && viewOf(state, p) === r.view) || (!p && r.view === ViewMode.LOGICAL) ? ViewMode.UNSPECIFIED : r.view;
+      (parent && viewOf(state, parent) === request.view) || (!parent && request.view === ViewMode.LOGICAL)
+        ? ViewMode.UNSPECIFIED
+        : request.view;
     tellLevels(world, state, call);
     tellContent(world, state, call);
     return {
-      message: `${x.name} now shows as ${r.view === ViewMode.FILES ? 'File System' : 'Logical Structure'}. Saved in its .user.adp`,
+      message: `${item.name} now shows as ${request.view === ViewMode.FILES ? 'File System' : 'Logical Structure'}. Saved in its .user.adp`,
     };
   });
 
-  server.on(Levels.method.setShowAll, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    levelOf(state, x.id, true)!.showAll = r.showAll;
+  server.on(Levels.method.setShowAll, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    levelOf(state, item.id, true)!.showAll = request.showAll;
     tellLevels(world, state, call);
     tellContent(world, state, call);
     return {};
   });
 
-  server.on(Levels.method.setLayout, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    levelOf(state, x.id, true)!.ownLayout = r.places.map(p => create(PlaceSchema, p));
+  server.on(Levels.method.setLayout, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    levelOf(state, item.id, true)!.ownLayout = request.places.map(place => create(PlaceSchema, place));
     tellLevels(world, state, call);
     tellContent(world, state, call);
     return {};
   });
 
-  server.on(Levels.method.resetLayout, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    const level = levelOf(state, x.id);
+  server.on(Levels.method.resetLayout, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    const level = levelOf(state, item.id);
     if (level?.ownLayout.length) {
       level.ownLayout = [];
       tellLevels(world, state, call);
@@ -114,30 +117,30 @@ export function serveLevels(world: World): void {
   });
 
   /* who adds a note and when is said here, not by the page */
-  server.on(Levels.method.addNote, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = noteLevel(state, r.itemId);
+  server.on(Levels.method.addNote, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = noteLevel(state, request.itemId);
     const note = create(NoteSchema, {
       id: newShortGuid(),
-      box: boxOf(r.box),
-      colour: colourOf(r.colour || colours[0]),
-      text: textOf(r.text),
+      box: boxOf(request.box),
+      colour: colourOf(request.colour || colours[0]),
+      text: textOf(request.text),
       author: call.user,
       addedAt: new Date().toISOString(),
     });
-    return noted(state, x, call, `Add a note to ${x.name}`, () => {
-      levelOf(state, x.id, true)!.notes.push(note);
+    return noted(state, item, call, `Add a note to ${item.name}`, () => {
+      levelOf(state, item.id, true)!.notes.push(note);
       return { noteId: note.id };
     });
   });
 
-  server.on(Levels.method.changeNote, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = noteLevel(state, r.itemId);
-    const note = noteOf(state, x, r.noteId);
-    const box = r.box ? boxOf(r.box, note.box) : undefined;
-    const colour = r.colour === undefined ? undefined : colourOf(r.colour);
-    const text = r.text === undefined ? undefined : textOf(r.text);
+  server.on(Levels.method.changeNote, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = noteLevel(state, request.itemId);
+    const note = noteOf(state, item, request.noteId);
+    const box = request.box ? boxOf(request.box, note.box) : undefined;
+    const colour = request.colour === undefined ? undefined : colourOf(request.colour);
+    const text = request.text === undefined ? undefined : textOf(request.text);
     const moved =
       !!box &&
       !!note.box &&
@@ -153,7 +156,7 @@ export function serveLevels(world: World): void {
               : 'Move'
             : '';
     if (!what) return {};
-    return noted(state, x, call, `${what} a note on ${x.name}`, () => {
+    return noted(state, item, call, `${what} a note on ${item.name}`, () => {
       if (box) note.box = box;
       if (colour !== undefined) note.colour = colour;
       if (text !== undefined) note.text = text;
@@ -161,13 +164,13 @@ export function serveLevels(world: World): void {
     });
   });
 
-  server.on(Levels.method.removeNote, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = noteLevel(state, r.itemId);
-    const note = noteOf(state, x, r.noteId);
-    return noted(state, x, call, `Delete a note from ${x.name}`, () => {
-      const level = levelOf(state, x.id)!;
-      level.notes = level.notes.filter(n => n !== note);
+  server.on(Levels.method.removeNote, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = noteLevel(state, request.itemId);
+    const note = noteOf(state, item, request.noteId);
+    return noted(state, item, call, `Delete a note from ${item.name}`, () => {
+      const level = levelOf(state, item.id)!;
+      level.notes = level.notes.filter(other => other !== note);
       return { message: 'Note deleted' };
     });
   });

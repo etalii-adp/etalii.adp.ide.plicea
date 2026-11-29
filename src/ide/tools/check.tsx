@@ -17,7 +17,7 @@ export const Check = ({
   run: () => void;
 }): VNode => {
   const rows = doc?.rows ?? [];
-  const passed = rows.filter(r => r[1] === 'Passed').length;
+  const passed = rows.filter(row => row[1] === 'Passed').length;
   return (
     <div class="tool">
       <ToolBar item={item}>
@@ -39,16 +39,16 @@ export const Check = ({
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
+              {rows.map((row, i) => (
                 <tr>
-                  <td>{r[0]}</td>
+                  <td>{row[0]}</td>
                   <td>
-                    <span class={'pill ' + (r[1] === 'Passed' ? 'ok' : r[1] === 'Failed' ? 'bad' : 'wait')}>
-                      {r[1]}
+                    <span class={'pill ' + (row[1] === 'Passed' ? 'ok' : row[1] === 'Failed' ? 'bad' : 'wait')}>
+                      {row[1]}
                     </span>
                   </td>
-                  <td>{r[2] ? r[2] : <span class="bad">No owner</span>}</td>
-                  <td class="wait">{r[1] === 'Not run' ? '' : (1.2 + i * 0.7).toFixed(1) + ' s'}</td>
+                  <td>{row[2] ? row[2] : <span class="bad">No owner</span>}</td>
+                  <td class="wait">{row[1] === 'Not run' ? '' : (1.2 + i * 0.7).toFixed(1) + ' s'}</td>
                 </tr>
               ))}
             </tbody>

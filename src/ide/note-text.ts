@@ -1,4 +1,5 @@
-/* What the buttons and keys of a note do to its Markdown while it is typed: each takes the text with what is selected in it, and gives both as they are afterwards. Nothing here knows of a page. */
+/* What the buttons and keys of a note do to its Markdown while it is typed: each takes the text with what is selected
+   in it, and gives both as they are afterwards. Nothing here knows of a page. */
 import { MARKER, STEP } from './markdown';
 
 /* a text, and the part of it that is selected: from a place up to another, the same place twice for a caret */
@@ -8,7 +9,9 @@ export interface Typed {
   readonly to: number;
 }
 
-/* Whether a mark stands at a place of the text, read forwards (1) or backwards (-1) from there. A mark of asterisks is one or two of however many stand there: one asterisk is there when their number is odd, as in *italic* and ***both***, and two are there in a run of two or three. */
+/* Whether a mark stands at a place of the text, read forwards (1) or backwards (-1) from there. A mark of asterisks is
+   one or two of however many stand there: one asterisk is there when their number is odd, as in *italic* and
+   ***both***, and two are there in a run of two or three. */
 function ends(text: string, at: number, way: 1 | -1, mark: string): boolean {
   if (!/^\*+$/.test(mark))
     return way > 0 ? text.startsWith(mark, at) : text.slice(Math.max(0, at - mark.length), at) === mark;
@@ -17,7 +20,9 @@ function ends(text: string, at: number, way: 1 | -1, mark: string): boolean {
   return mark.length === 1 ? run % 2 === 1 : run === 2 || run === 3;
 }
 
-/* Sets what is selected apart with a mark before and after it, such as ** for bold, or takes the marks away when they are there already, inside the selection or right around it. With nothing selected the marks are put in with the caret between them. */
+/* Sets what is selected apart with a mark before and after it, such as ** for bold, or takes the marks away when they
+   are there already, inside the selection or right around it. With nothing selected the marks are put in with the caret
+   between them. */
 export function wrap({ text, from, to }: Typed, open: string, close = open): Typed {
   const inner = text.slice(from, to);
   if (inner.length >= open.length + close.length && ends(inner, 0, 1, open) && ends(inner, inner.length, -1, close)) {
@@ -44,7 +49,8 @@ const span = ({ text, from, to }: Typed): [start: number, end: number] => {
   const end = text.indexOf('\n', last);
   return [start, end < 0 ? text.length : end];
 };
-/* the same text with the lines the selection touches changed one by one; everything that was touched is selected afterwards, and a caret stays where it was in its line */
+/* the same text with the lines the selection touches changed one by one; everything that was touched is selected
+   afterwards, and a caret stays where it was in its line */
 function lines(typed: Typed, change: (line: string) => string): Typed {
   const [start, end] = span(typed);
   const before = typed.text.slice(start, end);
@@ -56,23 +62,24 @@ function lines(typed: Typed, change: (line: string) => string): Typed {
 }
 
 const MARKERS = { bullet: '- ', check: '- [ ] ' } as const;
-/* Makes the lines that are touched bullets or checkboxes, each where it is indented; when all of them are that already, they become plain lines again. A numbered item or the other kind of item is changed into what was asked for. */
+/* Makes the lines that are touched bullets or checkboxes, each where it is indented; when all of them are that already,
+   they become plain lines again. A numbered item or the other kind of item is changed into what was asked for. */
 export function list(typed: Typed, kind: keyof typeof MARKERS): Typed {
   const [start, end] = span(typed);
   const touched = typed.text
     .slice(start, end)
     .split('\n')
-    .filter(l => l.trim());
+    .filter(line => line.trim());
   const is = (line: string): boolean => {
-    const m = MARKER.exec(line);
-    return !!m && (kind === 'check' ? !!m[2] : !!m[4]);
+    const match = MARKER.exec(line);
+    return !!match && (kind === 'check' ? !!match[2] : !!match[4]);
   };
   const all = touched.length > 0 && touched.every(is);
   return lines(typed, line => {
     if (!line.trim() && touched.length) return line;
-    const m = MARKER.exec(line);
+    const match = MARKER.exec(line);
     const lead = /^[ \t]*/.exec(line)![0];
-    const rest = m ? line.slice(m[0].length) : line.slice(lead.length);
+    const rest = match ? line.slice(match[0].length) : line.slice(lead.length);
     return lead + (all ? '' : MARKERS[kind]) + rest;
   });
 }
@@ -84,18 +91,23 @@ export function indent(typed: Typed, by: 1 | -1): Typed {
   );
 }
 
-/* What Enter does in a list: the next line starts as the one the caret is in, with a bullet, an empty checkbox or the next number, as far in. On an item with nothing in it, Enter ends the list: the marker goes. Null where Enter is just a new line. */
+/* What Enter does in a list: the next line starts as the one the caret is in, with a bullet, an empty checkbox or the
+   next number, as far in. On an item with nothing in it, Enter ends the list: the marker goes. Null where Enter is just
+   a new line. */
 export function enter(typed: Typed): Typed | null {
   if (typed.from !== typed.to) return null;
   const { text, from } = typed;
   const start = text.lastIndexOf('\n', from - 1) + 1;
   const upTo = text.slice(start, from);
-  const m = MARKER.exec(upTo);
-  if (!m) return null;
+  const match = MARKER.exec(upTo);
+  if (!match) return null;
   const end = text.indexOf('\n', from);
   const line = text.slice(start, end < 0 ? text.length : end);
-  if (!line.slice(m[0].length).trim())
+  if (!line.slice(match[0].length).trim())
     return { text: text.slice(0, start) + text.slice(start + line.length), from: start, to: start };
-  const next = '\n' + m[1] + (m[2] ? `${m[2]} [ ] ` : m[4] ? `${m[4]} ` : `${Number(m[5]) + 1}${m[6]} `);
+  const next =
+    '\n' +
+    match[1] +
+    (match[2] ? `${match[2]} [ ] ` : match[4] ? `${match[4]} ` : `${Number(match[5]) + 1}${match[6]} `);
   return { text: text.slice(0, from) + next + text.slice(from), from: from + next.length, to: from + next.length };
 }

@@ -1,4 +1,5 @@
-/* What a backend in this page starts from: the workspace and its user, the projects, the state each project opens with, and the text of everything that was never written. The example data is one seed and the empty workspace another. */
+/* What a backend in this page starts from: the workspace and its user, the projects, the state each project opens with,
+   and the text of everything that was never written. The example data is one seed and the empty workspace another. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
 import type { UserSchema } from '../../../gen/adp/storage/v1/identity_pb';
@@ -19,7 +20,8 @@ export interface Seed {
   version: string;
   workspace: string;
   user: MessageInitShape<typeof UserSchema>;
-  /* the password every user of the workspace has, where empty lets any password in; and how long an identity provider takes to answer */
+  /* the password every user of the workspace has, where empty lets any password in; and how long an identity provider
+     takes to answer */
   password: string;
   answerMs: number;
   providers: string[];

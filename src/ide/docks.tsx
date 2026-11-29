@@ -2,7 +2,8 @@
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
-/* a tool window: its header with what it adds itself (data-pa), and where it draws its content; more gets the button that asks where the tool window goes */
+/* a tool window: its header with what it adds itself (data-pa), and where it draws its content; more gets the button
+   that asks where the tool window goes */
 export const Panel = ({
   id,
   title,
@@ -18,7 +19,7 @@ export const Panel = ({
     <header class="ph">
       <b>{title}</b>
       <span data-pa="" style="display:flex;gap:2px"></span>
-      <button class="ib" data-pm="" title="Move or hide this tool window" onClick={e => more(e.currentTarget)}>
+      <button class="ib" data-pm="" title="Move or hide this tool window" onClick={event => more(event.currentTarget)}>
         {ico('more')}
       </button>
       <button class="ib" data-hide="" title="Hide" onClick={hide}>
@@ -36,7 +37,8 @@ export interface StripeButton {
   icon: string;
   on: boolean;
 }
-/* a stripe holds the buttons of one dock, or of two docks one above the other; toggle gets the tool window whose button was clicked */
+/* a stripe holds the buttons of one dock, or of two docks one above the other; toggle gets the tool window whose button
+   was clicked */
 export const Stripe = ({
   docks,
   toggle,
@@ -47,16 +49,16 @@ export const Stripe = ({
   <>
     {docks.map(buttons => (
       <div>
-        {buttons.map(b => (
+        {buttons.map(stripeButton => (
           <button
-            key={b.id}
-            class={'sb' + (b.on ? ' on' : '')}
-            data-tw={b.id}
-            title={b.title}
-            aria-label={b.title}
-            onClick={() => toggle(b.id)}
+            key={stripeButton.id}
+            class={'sb' + (stripeButton.on ? ' on' : '')}
+            data-tw={stripeButton.id}
+            title={stripeButton.title}
+            aria-label={stripeButton.title}
+            onClick={() => toggle(stripeButton.id)}
           >
-            {ico(b.icon)}
+            {ico(stripeButton.icon)}
           </button>
         ))}
       </div>

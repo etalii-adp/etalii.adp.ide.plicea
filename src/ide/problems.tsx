@@ -1,4 +1,5 @@
-/* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the problems. */
+/* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the
+   problems. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { crumbsOf } from './model';
@@ -26,24 +27,24 @@ export const Problems = ({
 }): VNode => (
   <>
     <div class="prb-bar">
-      {severities.map(s => (
-        <button data-s={s} class={shown[s] ? 'on' : ''} onClick={() => toggle(s)}>
-          {ico(look[s][0], 'c-' + look[s][1])}
-          {`${found.filter(p => p.s === s).length} ${s === 'info' ? 'notes' : s + 's'}`}
+      {severities.map(severity => (
+        <button data-s={severity} class={shown[severity] ? 'on' : ''} onClick={() => toggle(severity)}>
+          {ico(look[severity][0], 'c-' + look[severity][1])}
+          {`${found.filter(problem => problem.severity === severity).length} ${severity === 'info' ? 'notes' : severity + 's'}`}
         </button>
       ))}
     </div>
     <div class="prb">
-      {found.map((p, i) =>
-        shown[p.s] ? (
+      {found.map((problem, i) =>
+        shown[problem.severity] ? (
           <button data-i={i} onClick={() => open(i)}>
-            {ico(look[p.s][0], 'c-' + look[p.s][1])}
+            {ico(look[problem.severity][0], 'c-' + look[problem.severity][1])}
             <span>
-              {p.m}
+              {problem.message}
               <small>
-                {crumbsOf(p.node)
+                {crumbsOf(problem.item)
                   .slice(1)
-                  .map(q => q.name)
+                  .map(crumb => crumb.name)
                   .join(' › ')}
               </small>
             </span>

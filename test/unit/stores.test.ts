@@ -1,4 +1,5 @@
-/* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a second page hears of it. */
+/* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a
+   second page hears of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -63,15 +64,19 @@ test('a project opens with its hierarchy, and every store says something about i
   assert.ok(
     [...project.solution.all()].some(x => x.vcs === 'M') && [...project.solution.all()].some(x => x.vcs === 'A'),
   );
-  assert.ok(project.status.problems.every(p => project.solution.has(p.node)));
+  assert.ok(project.status.problems.every(p => project.solution.has(p.item)));
   assert.ok(
     project.git.commits.length > 10 && project.git.changes.length > 0 && project.git.refs.some(r => r.kind === 'tag'),
   );
   assert.equal(project.workbench.state.tabIds.length, 4);
   assert.equal(project.history.undoLabel, '');
   const meter = named(project, 'Asset model').children!.find(e => e.name === 'Meter')!;
-  assert.ok(meter.attrs!.length > 2 && meter.req!.length === meter.attrs!.length && meter.ex !== undefined);
-  assert.ok(named(project, 'Asset model').rels!.every(r => project.solution.has(r[0]) && project.solution.has(r[1])));
+  assert.ok(
+    meter.attributes!.length > 2 && meter.required!.length === meter.attributes!.length && meter.diagramX !== undefined,
+  );
+  assert.ok(
+    named(project, 'Asset model').relations!.every(r => project.solution.has(r[0]) && project.solution.has(r[1])),
+  );
 });
 
 test('a project that is not on this computer is refused with the reason', async () => {
@@ -115,7 +120,7 @@ test('adding and renaming show in the views, and a name that is taken is refused
   await project.solution.rename(made.item, 'Night batch');
   assert.equal(made.item.name, 'Night batch');
   assert.equal(
-    project.git.changes.some(c => c.node === made.item),
+    project.git.changes.some(c => c.item === made.item),
     true,
   );
   assert.equal(project.content.doc(made.item), undefined, 'a document is on its way when it is first asked for');
@@ -143,14 +148,14 @@ test('a document arrives after it was asked for, and an edit of an entity type i
   assert.equal(customer.vcs, undefined);
   theirs.entities[customer.id].attrs.push('signedOn: date');
   await project.content.write(customer.parent!, theirs, customer);
-  assert.equal(customer.attrs!.at(-1), 'signedOn: date');
+  assert.equal(customer.attributes!.at(-1), 'signedOn: date');
   assert.equal(customer.vcs, 'M', 'the entity type shows as changed');
   assert.equal(customer.parent!.vcs, undefined, 'and its model does not, for it');
   await project.content.write(model, doc, meter);
-  assert.equal(meter.attrs!.at(-1), 'firmware: text');
+  assert.equal(meter.attributes!.at(-1), 'firmware: text');
   await project.history.undo();
-  assert.notEqual(meter.attrs!.at(-1), 'firmware: text', 'at once, not a moment later');
-  assert.equal(customer.attrs!.at(-1), 'signedOn: date');
+  assert.notEqual(meter.attributes!.at(-1), 'firmware: text', 'at once, not a moment later');
+  assert.equal(customer.attributes!.at(-1), 'signedOn: date');
 });
 
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {
@@ -258,17 +263,17 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
   const pipelines = named(project, 'Pipelines');
   await project.solution.add(pipelines, 'pipeline');
   assert.notEqual(project.history.undoLabel, '');
-  const files = project.git.changes.flatMap(c => c.files.map(f => ({ node: c.node, f: f.f })));
+  const files = project.git.changes.flatMap(c => c.files.map(f => ({ item: c.item, file: f.file })));
   const keep = files.pop()!;
   assert.equal((await refused(project.git.commit('', files, false))).message, 'Write a commit message first.');
   const before = project.git.commits.length;
   assert.equal((await project.git.commit('Work', files, false)).message, `Committed ${files.length} files to develop`);
   assert.equal(project.git.commits.length, before + 1);
-  assert.equal(project.git.commits[0].m, 'Work');
+  assert.equal(project.git.commits[0].message, 'Work');
   assert.ok(project.git.commits[0].touched.length > 0);
   assert.deepEqual(
-    project.git.changes.map(c => c.node),
-    [keep.node],
+    project.git.changes.map(c => c.item),
+    [keep.item],
   );
   assert.equal(project.history.undoLabel, '');
   const push = await refused(project.git.push());

@@ -1,4 +1,6 @@
-/* The agent: the conversations a user has with it about the project, the ones that are over included. The list is read when the project opens; what was said in a conversation is read when it is asked for. The agent's answer arrives as a change a moment after the question, so a part that shows a conversation asks to be told. */
+/* The agent: the conversations a user has with it about the project, the ones that are over included. The list is read
+   when the project opens; what was said in a conversation is read when it is asked for. The agent's answer arrives as a
+   change a moment after the question, so a part that shows a conversation asks to be told. */
 import { fromBinary } from '@bufbuild/protobuf';
 import {
   Agent,
@@ -12,14 +14,14 @@ import type { Link } from '../link';
 import type { AgentMessage, ConversationInfo, Done, Item } from '../views';
 import type { SolutionStore } from './solution';
 
-const info = (c: ConversationSummary): ConversationInfo => ({
-  id: c.id,
-  title: c.title,
-  day: c.day,
-  time: c.time,
-  messages: c.messages,
-  last: c.last,
-  answering: c.answering,
+const info = (summary: ConversationSummary): ConversationInfo => ({
+  id: summary.id,
+  title: summary.title,
+  day: summary.day,
+  time: summary.time,
+  messages: summary.messages,
+  last: summary.last,
+  answering: summary.answering,
 });
 
 export class AgentStore {
@@ -46,18 +48,19 @@ export class AgentStore {
     );
   }
   async load(): Promise<void> {
-    const a = await this.link.call(Agent.method.read, { projectId: this.projectId });
-    this.revision = a.revision;
-    this.conversations = a.conversations.map(info);
+    const snapshot = await this.link.call(Agent.method.read, { projectId: this.projectId });
+    this.revision = snapshot.revision;
+    this.conversations = snapshot.conversations.map(info);
     /* what was held of a conversation may be behind after a break: it is asked for again when it is shown */
     this.said.clear();
     this.tell();
   }
 
   conversation(id: string): ConversationInfo | undefined {
-    return this.conversations.find(c => c.id === id);
+    return this.conversations.find(conversation => conversation.id === id);
   }
-  /* What was said in a conversation: undefined while it is on its way. A part that gets undefined draws without it, and is told when it is there. */
+  /* What was said in a conversation: undefined while it is on its way. A part that gets undefined draws without it, and
+     is told when it is there. */
   messages(id: string): readonly AgentMessage[] | undefined {
     const known = this.said.get(id);
     if (known || this.asked.has(id) || !this.conversation(id)) return known;
@@ -65,10 +68,10 @@ export class AgentStore {
     this.link
       .call(Agent.method.readConversation, { projectId: this.projectId, conversationId: id })
       .then(
-        c => {
+        conversation => {
           this.said.set(
             id,
-            c.messages.map(m => this.message(m)),
+            conversation.messages.map(message => this.message(message)),
           );
         },
         () => {
@@ -82,7 +85,8 @@ export class AgentStore {
     return undefined;
   }
 
-  /* Says something to the agent, in a conversation or to start one, about an item when one is given. Gives the id of the conversation; the answer follows as a change. */
+  /* Says something to the agent, in a conversation or to start one, about an item when one is given. Gives the id of
+     the conversation; the answer follows as a change. */
   async ask(text: string, conversationId = '', about?: Item): Promise<string> {
     return (
       await this.link.call(Agent.method.ask, {
@@ -116,7 +120,7 @@ export class AgentStore {
     if (change.spoken?.about)
       this.said.set(
         change.spoken.about.id,
-        change.spoken.messages.map(m => this.message(m)),
+        change.spoken.messages.map(message => this.message(message)),
       );
     /* what is held of a conversation that is gone, or that has more in it than is held here, is let go */
     for (const [id, held] of this.said) {
@@ -125,17 +129,17 @@ export class AgentStore {
     }
     this.tell();
   }
-  private message(m: KeptMessage): AgentMessage {
+  private message(message: KeptMessage): AgentMessage {
     return {
-      id: m.id,
-      mine: m.author === Author.USER,
-      text: m.text,
-      time: m.time,
-      items: m.itemIds.map(id => this.solution.byId(id)).filter((x): x is Item => !!x),
-      steps: m.steps,
+      id: message.id,
+      mine: message.author === Author.USER,
+      text: message.text,
+      time: message.time,
+      items: message.itemIds.map(id => this.solution.byId(id)).filter((item): item is Item => !!item),
+      steps: message.steps,
     };
   }
   private tell(): void {
-    for (const l of [...this.listeners]) l();
+    for (const listener of [...this.listeners]) listener();
   }
 }

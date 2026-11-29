@@ -1,9 +1,10 @@
-/* What a canvas looks like: a card per child item on a plane, the arrows between them, and the controls in its corners. */
+/* What a canvas looks like: a card per child item on a plane, the arrows between them, and the controls in its
+   corners. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import { K } from './kinds';
+import { KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
-import { sev } from './severity';
+import { worstSeverity } from './severity';
 import { Arrow } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
 
@@ -48,50 +49,55 @@ const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
 };
 
 /* the card of an item: what it is, and what it holds, its attributes or a picture of its tool */
-const Card = ({ item: k, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }): VNode => {
-  const sv = sev(k);
-  const t = K[k.kind];
+const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }): VNode => {
+  const severity = worstSeverity(item);
+  const kind = KINDS[item.kind];
   return (
-    <div class={'card' + (selected ? ' on' : '')} data-id={k.id} data-i={place} style={`left:${at.x}px;top:${at.y}px`}>
+    <div
+      class={'card' + (selected ? ' on' : '')}
+      data-id={item.id}
+      data-i={place}
+      style={`left:${at.x}px;top:${at.y}px`}
+    >
       <div class="ch">
-        {ico(k.icon || t.icon, 'c-' + t.colour)}
-        <b class={k.vcs ? 'nm v' + k.vcs : ''}>{k.name}</b>
-        {sv ? <span class={'dot ' + sv}></span> : ''}
+        {ico(item.icon || kind.icon, 'c-' + kind.colour)}
+        <b class={item.vcs ? 'nm v' + item.vcs : ''}>{item.name}</b>
+        {severity ? <span class={'dot ' + severity}></span> : ''}
       </div>
       <div class="ck">
-        {`${t.label}${k.children ? ' · ' + k.children.length + ' items' : ''}`}
-        {k.link ? (
+        {`${kind.label}${item.children ? ' · ' + item.children.length + ' items' : ''}`}
+        {item.link ? (
           <span class="ref">
             {ico('link')}
-            {k.link.ref}
+            {item.link.ref}
           </span>
         ) : (
           ''
         )}
       </div>
-      {k.children ? (
+      {item.children ? (
         <ul>
-          {k.children.slice(0, 5).map(q => (
+          {item.children.slice(0, 5).map(child => (
             <li>
-              {ico(q.icon || K[q.kind].icon, 'c-' + K[q.kind].colour)}
-              {q.name}
+              {ico(child.icon || KINDS[child.kind].icon, 'c-' + KINDS[child.kind].colour)}
+              {child.name}
             </li>
           ))}
-          {k.children.length > 5 ? <li class="more">{`and ${k.children.length - 5} more`}</li> : ''}
-          {k.children.length ? '' : <li class="more">Empty</li>}
+          {item.children.length > 5 ? <li class="more">{`and ${item.children.length - 5} more`}</li> : ''}
+          {item.children.length ? '' : <li class="more">Empty</li>}
         </ul>
-      ) : k.attrs ? (
+      ) : item.attributes ? (
         <ul>
-          {k.attrs.slice(0, 4).map(a => (
-            <li class="mono">{a}</li>
+          {item.attributes.slice(0, 4).map(attr => (
+            <li class="mono">{attr}</li>
           ))}
-          {k.attrs.length > 4 ? <li class="more">{`and ${k.attrs.length - 4} more`}</li> : ''}
-          {k.attrs.length ? '' : <li class="more">No attributes yet</li>}
+          {item.attributes.length > 4 ? <li class="more">{`and ${item.attributes.length - 4} more`}</li> : ''}
+          {item.attributes.length ? '' : <li class="more">No attributes yet</li>}
         </ul>
       ) : (
         <div class="th">
           <svg viewBox="0 0 192 42" preserveAspectRatio="xMinYMid meet">
-            {((t.tool && THUMB[t.tool]) || THUMB.doc)()}
+            {((kind.tool && THUMB[kind.tool]) || THUMB.doc)()}
           </svg>
         </div>
       )}
@@ -99,15 +105,17 @@ const Card = ({ item: k, place, at, selected }: { item: Item; place: number; at:
   );
 };
 
-/* the frame of a picture of what the document area showed, which lies over it while the page zooms into an item or out of one: it is as large as the document area, covers it, and takes no part in the page. */
+/* the frame of a picture of what the document area showed, which lies over it while the page zooms into an item or out
+   of one: it is as large as the document area, covers it, and takes no part in the page. */
 export const Picture = (): VNode => <div class="doc zoom-from" aria-hidden="true"></div>;
 
-/* what the canvas asks for: what the pointer, the wheel and the keys do on the plane get the event, for where it happened and with what; the buttons say what they are for */
+/* what the canvas asks for: what the pointer, the wheel and the keys do on the plane get the event, for where it
+   happened and with what; the buttons say what they are for */
 export interface CanvasActions {
-  press: (e: PointerEvent) => void;
-  wheel: (e: WheelEvent) => void;
-  menu: (e: MouseEvent) => void;
-  key: (e: KeyboardEvent) => void;
+  press: (event: PointerEvent) => void;
+  wheel: (event: WheelEvent) => void;
+  menu: (event: MouseEvent) => void;
+  key: (event: KeyboardEvent) => void;
   up: () => void;
   animate: () => void;
   zoom: (by: number) => void;
@@ -115,12 +123,15 @@ export interface CanvasActions {
   shared: () => void;
 }
 
-/* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned out; selected is the item whose card is marked, and none while a note is selected; notes are the notes on the plane, colours the colours a note can have, and noteOn what a note asks for */
+/* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning
+   says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned
+   out; selected is the item whose card is marked, and none while a note is selected; notes are the notes on the plane,
+   colours the colours a note can have, and noteOn what a note asks for */
 export const Canvas = ({
-  level: L,
+  level,
   items,
   at,
-  view: V,
+  view,
   panning,
   paths,
   selected,
@@ -147,28 +158,28 @@ export const Canvas = ({
     <div
       class={'cv' + (panning ? ' pan' : '')}
       tabindex={0}
-      aria-label={`Canvas of ${L.name}`}
-      style={{ backgroundSize: `${24 * V.k}px ${24 * V.k}px`, backgroundPosition: `${V.x}px ${V.y}px` }}
+      aria-label={`Canvas of ${level.name}`}
+      style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
       onPointerDown={on.press}
       onWheel={on.wheel}
       onContextMenu={on.menu}
       onKeyDown={on.key}
     >
-      <div class="plane" style={`transform:translate(${V.x}px,${V.y}px) scale(${V.k});--k:${V.k}`}>
+      <div class="plane" style={`transform:translate(${view.x}px,${view.y}px) scale(${view.k});--k:${view.k}`}>
         <svg>
           <Arrow />
           <g id="cv-e">
-            {paths.map(d => (
-              <path marker-end="url(#ar)" d={d} />
+            {paths.map(curve => (
+              <path marker-end="url(#ar)" d={curve} />
             ))}
           </g>
         </svg>
-        {items.map((k, i) => (
-          <Card key={k.id} item={k} place={i} at={at[i]} selected={k === selected} />
+        {items.map((item, i) => (
+          <Card key={item.id} item={item} place={i} at={at[i]} selected={item === selected} />
         ))}
         {/* the notes lie over the cards, as a note that is stuck on something does */}
-        {notes.map(n => (
-          <NoteCard key={n.note.id} view={n} colours={colours} on={noteOn} />
+        {notes.map(note => (
+          <NoteCard key={note.note.id} view={note} colours={colours} on={noteOn} />
         ))}
       </div>
       {items.length || notes.length ? (
@@ -177,18 +188,18 @@ export const Canvas = ({
         <div
           class="hint"
           style="position:absolute;inset:0;display:grid;place-items:center"
-        >{`${L.name} is empty. Add an item or a note from the Toolbox, or right-click ${L.name} in the Explorer and choose New.`}</div>
+        >{`${level.name} is empty. Add an item or a note from the Toolbox, or right-click ${level.name} in the Explorer and choose New.`}</div>
       )}
     </div>
     <div class="cv-tl">
-      <button class="ib" id="cv-up" title="Up one level" disabled={!L.parent} onClick={on.up}>
+      <button class="ib" id="cv-up" title="Up one level" disabled={!level.parent} onClick={on.up}>
         {ico('up')}
       </button>
-      <span>{L.name}</span>
+      <span>{level.name}</span>
     </div>
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
-    <div class="cv-bl" id="cv-note" hidden={!L.own}>
-      {L.own ? (
+    <div class="cv-bl" id="cv-note" hidden={!level.own}>
+      {level.own ? (
         <>
           {'Your own layout, saved in .user.adp. '}
           <button id="cv-reset" onClick={on.shared}>
@@ -212,7 +223,7 @@ export const Canvas = ({
       <button class="ib" id="cv-out" title="Zoom out" onClick={() => on.zoom(1 / 1.2)}>
         {ico('minus')}
       </button>
-      <span class="zl" id="cv-z">{`${Math.round(V.k * 100)}%`}</span>
+      <span class="zl" id="cv-z">{`${Math.round(view.k * 100)}%`}</span>
       <button class="ib" id="cv-in" title="Zoom in" onClick={() => on.zoom(1.2)}>
         {ico('plus')}
       </button>

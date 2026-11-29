@@ -1,4 +1,5 @@
-/* The catalogue every backend in this page serves: the kinds, the words and the icons of the product. It is the same whatever project is open, so it is here once and not in the data of a project. */
+/* The catalogue every backend in this page serves: the kinds, the words and the icons of the product. It is the same
+   whatever project is open, so it is here once and not in the data of a project. */
 import { create } from '@bufbuild/protobuf';
 import {
   CatalogueSnapshotSchema,
@@ -33,7 +34,7 @@ export const icons = (): IconsSnapshot =>
     groups: ICONSET.map(([name, list], i) => ({
       name,
       domain: i >= GENERAL.length,
-      icons: list.map(o => ({ name: o.nm, label: o.label, keywords: o.kw })),
+      icons: list.map(choice => ({ name: choice.name, label: choice.label, keywords: choice.keywords })),
     })),
   });
 

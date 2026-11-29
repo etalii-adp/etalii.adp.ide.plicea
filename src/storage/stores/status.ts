@@ -51,10 +51,10 @@ export class StatusStore {
     return this.link.call(Status.method.validate, { projectId: this.projectId });
   }
   /* starts one item; as the run button's target it is started as it is, without a word on where */
-  run(x: Item, asTarget = false): Promise<Done> {
+  run(item: Item, asTarget = false): Promise<Done> {
     return this.link.call(Status.method.run, {
       projectId: this.projectId,
-      itemId: x.id,
+      itemId: item.id,
       scope: asTarget ? RunScope.TARGET : RunScope.ITEM,
     });
   }
@@ -66,13 +66,17 @@ export class StatusStore {
     if (event.revision <= this.revision) return;
     this.take(fromBinary(StatusSnapshotSchema, event.changes));
   }
-  private take(s: StatusSnapshot): void {
-    this.revision = s.revision;
-    this.problems = s.problems.flatMap(p => {
-      const node = this.solution.byId(p.itemId);
-      return node ? [{ s: severities[p.severity] ?? 'info', m: p.message, node }] : [];
+  private take(snapshot: StatusSnapshot): void {
+    this.revision = snapshot.revision;
+    this.problems = snapshot.problems.flatMap(problem => {
+      const item = this.solution.byId(problem.itemId);
+      return item ? [{ severity: severities[problem.severity] ?? 'info', message: problem.message, item }] : [];
     });
-    this.environments = s.environments.map(e => ({ name: e.name, healthy: e.healthy, note: e.note }));
-    this.defaultRun = this.solution.byId(s.defaultRunId) ?? null;
+    this.environments = snapshot.environments.map(environment => ({
+      name: environment.name,
+      healthy: environment.healthy,
+      note: environment.note,
+    }));
+    this.defaultRun = this.solution.byId(snapshot.defaultRunId) ?? null;
   }
 }

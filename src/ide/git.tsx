@@ -1,11 +1,13 @@
-/* What the Git tool window looks like: the branches, the log with its filters and its graph, and the commit that is selected. */
+/* What the Git tool window looks like: the branches, the log with its filters and its graph, and the commit that is
+   selected. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type { Commit } from '../storage';
-import { K } from './kinds';
+import { KINDS } from './kinds';
 import type { Item } from './types';
 
-/* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and whether the log is kept to it; note is what stands behind it */
+/* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
+   whether the log is kept to it; note is what stands behind it */
 export interface RefRow {
   name: string;
   label: string;
@@ -46,12 +48,12 @@ export interface GitActions {
   open: (itemId: string) => void;
 }
 
-const Ref = ({ row: r, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): VNode => (
-  <div class={'row' + (r.selected ? ' sel' : '')} data-b={r.name} style="--d:0" onClick={() => keepTo(r.name)}>
+const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): VNode => (
+  <div class={'row' + (row.selected ? ' sel' : '')} data-b={row.name} style="--d:0" onClick={() => keepTo(row.name)}>
     <span class="tw"></span>
-    {ico(r.icon, r.current ? 'c-green' : 'c-muted')}
-    <span class="nm">{r.label}</span>
-    {r.note === undefined ? '' : <span class="ref">{r.note}</span>}
+    {ico(row.icon, row.current ? 'c-green' : 'c-muted')}
+    <span class="nm">{row.label}</span>
+    {row.note === undefined ? '' : <span class="ref">{row.note}</span>}
   </div>
 );
 
@@ -80,24 +82,24 @@ export const Git = ({
   <div class="git">
     <div class="g-br" id="g-br">
       <h5>Local</h5>
-      {local.map(r => (
-        <Ref row={r} keepTo={on.keepTo} />
+      {local.map(row => (
+        <Ref row={row} keepTo={on.keepTo} />
       ))}
       <h5>Remote · origin</h5>
-      {remote.map(r => (
-        <Ref row={r} keepTo={on.keepTo} />
+      {remote.map(row => (
+        <Ref row={row} keepTo={on.keepTo} />
       ))}
       <h5>Tags</h5>
-      {tags.map(r => (
-        <Ref row={r} keepTo={on.keepTo} />
+      {tags.map(tag => (
+        <Ref row={tag} keepTo={on.keepTo} />
       ))}
       <h5>Linked repositories</h5>
-      {linked.map(k => (
-        <div class="row" style="--d:0" data-open={k.id} onClick={() => on.open(k.id)}>
+      {linked.map(repository => (
+        <div class="row" style="--d:0" data-open={repository.id} onClick={() => on.open(repository.id)}>
           <span class="tw"></span>
           {ico('link', 'c-muted')}
-          <span class="nm">{k.name}</span>
-          <span class="ref">{k.link!.ref}</span>
+          <span class="nm">{repository.name}</span>
+          <span class="ref">{repository.link!.ref}</span>
         </div>
       ))}
     </div>
@@ -108,15 +110,15 @@ export const Git = ({
           id="g-q"
           placeholder="Text or hash"
           aria-label="Search commits"
-          onInput={e => on.search(e.currentTarget.value)}
+          onInput={event => on.search(event.currentTarget.value)}
         />
-        <button class="tbtn" id="g-fb" onClick={e => on.branches(e.currentTarget)}>
+        <button class="tbtn" id="g-fb" onClick={event => on.branches(event.currentTarget)}>
           Branch: <b>{filters.branch}</b>
         </button>
-        <button class="tbtn" id="g-fu" onClick={e => on.users(e.currentTarget)}>
+        <button class="tbtn" id="g-fu" onClick={event => on.users(event.currentTarget)}>
           User: <b>{filters.user}</b>
         </button>
-        <button class="tbtn" id="g-fd" onClick={e => on.dates(e.currentTarget)}>
+        <button class="tbtn" id="g-fd" onClick={event => on.dates(event.currentTarget)}>
           Date: <b>{filters.date}</b>
         </button>
         <span class="sp"></span>
@@ -128,21 +130,21 @@ export const Git = ({
         {rows.length ? (
           <>
             <svg width="64" height={graph.height}>
-              {graph.lines.map(l => (
-                <path d={l.d} style={`fill:none;stroke:${l.colour};stroke-width:1.6`} />
+              {graph.lines.map(line => (
+                <path d={line.d} style={`fill:none;stroke:${line.colour};stroke-width:1.6`} />
               ))}
-              {graph.dots.map(o => (
-                <circle cx={o.x} cy={o.y} r="4" style={`fill:${o.colour};stroke:var(--bg);stroke-width:1.5`} />
+              {graph.dots.map(dot => (
+                <circle cx={dot.x} cy={dot.y} r="4" style={`fill:${dot.colour};stroke:var(--bg);stroke-width:1.5`} />
               ))}
             </svg>
-            {rows.map(({ at, commit: cm, labels, selected }) => (
+            {rows.map(({ at, commit, labels, selected }) => (
               <button class={'g-row' + (selected ? ' on' : '')} data-c={at} onClick={() => on.select(at)}>
-                {labels.map(l => (
-                  <span class={'lbl c-' + l.colour}>{`${l.head ? 'HEAD → ' : ''}${l.name}`}</span>
+                {labels.map(label => (
+                  <span class={'lbl c-' + label.colour}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
                 ))}
-                <span class="msg">{cm.m}</span>
-                <span class="who">{cm.a}</span>
-                <span class="when">{cm.w}</span>
+                <span class="msg">{commit.message}</span>
+                <span class="who">{commit.author}</span>
+                <span class="when">{commit.when}</span>
               </button>
             ))}
           </>
@@ -154,15 +156,15 @@ export const Git = ({
     <div class="g-det" id="g-det">
       {shown ? (
         <>
-          <h6>{shown.m}</h6>
+          <h6>{shown.message}</h6>
           <p>
-            <span class="mono">{shown.h}</span>
-            {` · ${shown.a} · ${shown.w}`}
+            <span class="mono">{shown.hash}</span>
+            {` · ${shown.author} · ${shown.when}`}
           </p>
-          {shown.touched.map(({ node: q, s }) => (
+          {shown.touched.map(({ item: node, vcs }) => (
             <div>
-              {ico(q.icon || K[q.kind].icon, 'c-' + K[q.kind].colour)}
-              <span class={'nm v' + s}>{q.name}</span>
+              {ico(node.icon || KINDS[node.kind].icon, 'c-' + KINDS[node.kind].colour)}
+              <span class={'nm v' + vcs}>{node.name}</span>
             </div>
           ))}
         </>

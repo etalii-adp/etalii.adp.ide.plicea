@@ -1,4 +1,5 @@
-/* The calls of the Solution store: reading the hierarchy, and adding, renaming, deleting, giving an icon, and linking a repository in. */
+/* The calls of the Solution store: reading the hierarchy, and adding, renaming, deleting, giving an icon, and linking a
+   repository in. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
@@ -27,12 +28,15 @@ import {
 } from './project';
 
 /* why a name cannot be given to an item; nothing is thrown when it can */
-function nameable(state: ProjectState, x: Item, name: string): void {
-  const p = parentOf(state, x);
+function nameable(state: ProjectState, item: Item, name: string): void {
+  const parent = parentOf(state, item);
   if (!name) throw new Refused('invalid', 'A name is required.');
   if (/[\\/:*?"<>|]/.test(name)) throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
-  if (p && childrenOf(state, p).some(s => s !== x && s.name.toLowerCase() === name.toLowerCase()))
-    throw new Refused('taken', `"${name}" already exists in ${p.name}.`);
+  if (
+    parent &&
+    childrenOf(state, parent).some(sibling => sibling !== item && sibling.name.toLowerCase() === name.toLowerCase())
+  )
+    throw new Refused('taken', `"${name}" already exists in ${parent.name}.`);
 }
 
 /* the document of a model, as it is kept or as it starts */
@@ -47,110 +51,113 @@ export function keepDocument(state: ProjectState, itemId: string, text: string) 
   return doc;
 }
 
-function put(state: ProjectState, x: Item, parent: Item): void {
-  state.items.set(x.id, x);
-  state.kept.solution!.items.push(x);
-  parent.children.push(x.id);
+function put(state: ProjectState, item: Item, parent: Item): void {
+  state.items.set(item.id, item);
+  state.kept.solution!.items.push(item);
+  parent.children.push(item.id);
 }
 
 export function serveSolution(world: World): void {
   const { server } = world;
 
-  server.on(Solution.method.read, r => world.project(r.projectId).kept.solution!);
+  server.on(Solution.method.read, ref => world.project(ref.projectId).kept.solution!);
 
-  server.on(Solution.method.add, (r, call) => {
-    const state = world.project(r.projectId);
-    const p = itemOf(state, r.parentId);
-    const k = world.kinds.get(r.kind);
-    if (!k) throw new Refused('unknown-kind', `There is no kind of item called ${r.kind}.`);
-    if (!p.container) throw new Refused('invalid', `${p.name} does not hold items.`);
-    writable(state, p);
-    const siblings = childrenOf(state, p);
-    const base = 'New ' + inSentence(k);
+  server.on(Solution.method.add, (request, call) => {
+    const state = world.project(request.projectId);
+    const parent = itemOf(state, request.parentId);
+    const kind = world.kinds.get(request.kind);
+    if (!kind) throw new Refused('unknown-kind', `There is no kind of item called ${request.kind}.`);
+    if (!parent.container) throw new Refused('invalid', `${parent.name} does not hold items.`);
+    writable(state, parent);
+    const siblings = childrenOf(state, parent);
+    const base = 'New ' + inSentence(kind);
     let name = base;
     let i = 2;
-    while (siblings.some(s => s.name === name)) name = base + ' ' + i++;
-    const x = create(ItemSchema, { id: newShortGuid(), name, kind: k.name, parentId: p.id, fresh: true });
-    if (k.name === 'group') {
-      x.container = true;
-      x.accepts = [...p.accepts];
+    while (siblings.some(sibling => sibling.name === name)) name = base + ' ' + i++;
+    const item = create(ItemSchema, { id: newShortGuid(), name, kind: kind.name, parentId: parent.id, fresh: true });
+    if (kind.name === 'group') {
+      item.container = true;
+      item.accepts = [...parent.accepts];
     }
-    if (k.takes.length) {
-      x.container = true;
-      x.accepts = [...k.takes];
+    if (kind.takes.length) {
+      item.container = true;
+      item.accepts = [...kind.takes];
     }
     return step(world, state, call, `Add ${name}`, () => {
-      put(state, x, p);
-      mark(world, state, x, ChangeState.ADDED);
-      tellSolution(world, state, call, [x, p]);
-      /* a model starts with an empty document, and an entity type gets a place in its model's document, under the others */
-      if (kindOf(world, x).tool === 'onto')
+      put(state, item, parent);
+      mark(world, state, item, ChangeState.ADDED);
+      tellSolution(world, state, call, [item, parent]);
+      /* a model starts with an empty document, and an entity type gets a place in its model's document, under the
+         others */
+      if (kindOf(world, item).tool === 'onto')
         tellContent(world, state, call, [
-          keepDocument(state, x.id, JSON.stringify({ entities: {}, relations: [] } satisfies OntologyDocument)),
+          keepDocument(state, item.id, JSON.stringify({ entities: {}, relations: [] } satisfies OntologyDocument)),
         ]);
-      if (k.storedInside && kindOf(world, p).tool === 'onto') {
-        const doc = ontologyOf(world, state, p);
-        const placed = siblings.filter(s => doc.entities[s.id]?.x !== undefined);
-        const height = (e: EntityContent) => 38 + e.attrs.length * 19;
-        doc.entities[x.id] = {
+      if (kind.storedInside && kindOf(world, parent).tool === 'onto') {
+        const doc = ontologyOf(world, state, parent);
+        const placed = siblings.filter(sibling => doc.entities[sibling.id]?.x !== undefined);
+        const height = (entity: EntityContent) => 38 + entity.attrs.length * 19;
+        doc.entities[item.id] = {
           attrs: [],
-          x: (placed.filter(s => s.fresh).length % 4) * 250,
+          x: (placed.filter(other => other.fresh).length % 4) * 250,
           y:
             Math.max(
               0,
-              ...placed.filter(s => !s.fresh).map(s => (doc.entities[s.id].y ?? 0) + height(doc.entities[s.id])),
+              ...placed
+                .filter(other => !other.fresh)
+                .map(other => (doc.entities[other.id].y ?? 0) + height(doc.entities[other.id])),
             ) + 40,
         };
-        tellContent(world, state, call, [keepDocument(state, p.id, JSON.stringify(doc))]);
+        tellContent(world, state, call, [keepDocument(state, parent.id, JSON.stringify(doc))]);
       }
       tellGit(world, state, call);
-      return { itemId: x.id };
+      return { itemId: item.id };
     });
   });
 
-  server.on(Solution.method.rename, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    const name = r.name.trim();
-    writable(state, x);
-    nameable(state, x, name);
-    if (name === x.name) return {};
-    return step(world, state, call, `Rename ${x.name} to ${name}`, () => {
-      const added = state.kept.git!.items.find(g => g.itemId === x.id)?.state === ChangeState.ADDED;
-      x.name = name;
-      if (x.link) x.link.resolved = gitHashOf(x.link.ref + x.name);
-      mark(world, state, x, added ? ChangeState.ADDED : ChangeState.MODIFIED);
-      tellSolution(world, state, call, [x]);
+  server.on(Solution.method.rename, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    const name = request.name.trim();
+    writable(state, item);
+    nameable(state, item, name);
+    if (name === item.name) return {};
+    return step(world, state, call, `Rename ${item.name} to ${name}`, () => {
+      const added = state.kept.git!.items.find(tracked => tracked.itemId === item.id)?.state === ChangeState.ADDED;
+      item.name = name;
+      if (item.link) item.link.resolved = gitHashOf(item.link.ref + item.name);
+      mark(world, state, item, added ? ChangeState.ADDED : ChangeState.MODIFIED);
+      tellSolution(world, state, call, [item]);
       tellGit(world, state, call);
       tellContent(world, state, call);
       return {};
     });
   });
 
-  server.on(Solution.method.delete, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    const p = parentOf(state, x);
-    if (!p) throw new Refused('invalid', 'The project root stays');
-    writable(state, x);
-    const message = `Deleted ${x.name}${x.container ? ' and its ' + x.children.length + ' items' : ''}`;
-    return step(world, state, call, `Delete ${x.name}`, () => {
-      const gone = subtree(state, x);
-      const ids = new Set(gone.map(g => g.id));
-      p.children = p.children.filter(id => id !== x.id);
-      p.flows = p.flows.filter(f => f.fromId !== x.id && f.toId !== x.id);
+  server.on(Solution.method.delete, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    const parent = parentOf(state, item);
+    if (!parent) throw new Refused('invalid', 'The project root stays');
+    writable(state, item);
+    const message = `Deleted ${item.name}${item.container ? ' and its ' + item.children.length + ' items' : ''}`;
+    return step(world, state, call, `Delete ${item.name}`, () => {
+      const gone = subtree(state, item);
+      const ids = new Set(gone.map(one => one.id));
+      parent.children = parent.children.filter(id => id !== item.id);
+      parent.flows = parent.flows.filter(flow => flow.fromId !== item.id && flow.toId !== item.id);
       for (const id of ids) state.items.delete(id);
-      state.kept.solution!.items = state.kept.solution!.items.filter(o => !ids.has(o.id));
+      state.kept.solution!.items = state.kept.solution!.items.filter(item => !ids.has(item.id));
       unmark(state, gone, true);
       const status = state.kept.status!;
-      const problems = status.problems.filter(q => !ids.has(q.itemId));
-      tellSolution(world, state, call, [p], [...ids]);
+      const problems = status.problems.filter(problem => !ids.has(problem.itemId));
+      tellSolution(world, state, call, [parent], [...ids]);
       /* an entity type leaves its model's document as well, with the relations it was in */
-      if (kindOf(world, x).storedInside && kindOf(world, p).tool === 'onto') {
-        const doc = ontologyOf(world, state, p);
-        delete doc.entities[x.id];
-        doc.relations = doc.relations.filter(([a, b]) => a !== x.id && b !== x.id);
-        tellContent(world, state, call, [keepDocument(state, p.id, JSON.stringify(doc))]);
+      if (kindOf(world, item).storedInside && kindOf(world, parent).tool === 'onto') {
+        const doc = ontologyOf(world, state, parent);
+        delete doc.entities[item.id];
+        doc.relations = doc.relations.filter(([from, to]) => from !== item.id && to !== item.id);
+        tellContent(world, state, call, [keepDocument(state, parent.id, JSON.stringify(doc))]);
       } else tellContent(world, state, call);
       tellGit(world, state, call);
       if (problems.length !== status.problems.length) {
@@ -161,72 +168,76 @@ export function serveSolution(world: World): void {
     });
   });
 
-  server.on(Solution.method.setIcon, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    writable(state, x);
-    return step(world, state, call, `Change the icon of ${x.name}`, () => {
-      x.icon = r.icon;
-      tellSolution(world, state, call, [x]);
+  server.on(Solution.method.setIcon, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    writable(state, item);
+    return step(world, state, call, `Change the icon of ${item.name}`, () => {
+      item.icon = request.icon;
+      tellSolution(world, state, call, [item]);
       tellContent(world, state, call);
-      return { message: 'Icon saved in ' + pathOf(world, state, x.container ? x : parentOf(state, x)!) + '/.adp' };
+      return {
+        message: 'Icon saved in ' + pathOf(world, state, item.container ? item : parentOf(state, item)!) + '/.adp',
+      };
     });
   });
 
-  server.on(Solution.method.link, (r, call) => {
-    const state = world.project(r.projectId);
-    const p = itemOf(state, r.parentId);
-    if (!p.container || p.link) throw new Refused('invalid', `A repository cannot be linked into ${p.name}.`);
-    writable(state, p);
-    const repo = world.seed.repository(r.repository);
-    const name = r.name.trim() || 'Linked repository';
-    nameable(state, create(ItemSchema, { parentId: p.id }), name);
+  server.on(Solution.method.link, (request, call) => {
+    const state = world.project(request.projectId);
+    const parent = itemOf(state, request.parentId);
+    if (!parent.container || parent.link)
+      throw new Refused('invalid', `A repository cannot be linked into ${parent.name}.`);
+    writable(state, parent);
+    const repo = world.seed.repository(request.repository);
+    const name = request.name.trim() || 'Linked repository';
+    nameable(state, create(ItemSchema, { parentId: parent.id }), name);
     return step(world, state, call, `Link ${name}`, () => {
-      const x = create(ItemSchema, {
+      const item = create(ItemSchema, {
         id: newShortGuid(),
         name,
         kind: 'group',
-        parentId: p.id,
+        parentId: parent.id,
         container: true,
         icon: repo.icon,
         link: {
-          repository: r.repository,
-          ref: r.ref || repo.refs[0],
+          repository: request.repository,
+          ref: request.ref || repo.refs[0],
           refs: repo.refs,
-          resolved: gitHashOf((r.ref || repo.refs[0]) + name),
+          resolved: gitHashOf((request.ref || repo.refs[0]) + name),
         },
       });
-      put(state, x, p);
-      const inside = repo.items.map(o =>
-        create(ItemSchema, { id: newShortGuid(), name: o.name, kind: o.kind, parentId: x.id }),
+      put(state, item, parent);
+      const inside = repo.items.map(entry =>
+        create(ItemSchema, { id: newShortGuid(), name: entry.name, kind: entry.kind, parentId: item.id }),
       );
-      for (const k of inside) put(state, k, x);
-      mark(world, state, x, ChangeState.ADDED);
-      tellSolution(world, state, call, [x, ...inside, p]);
+      for (const child of inside) put(state, child, item);
+      mark(world, state, item, ChangeState.ADDED);
+      tellSolution(world, state, call, [item, ...inside, parent]);
       tellGit(world, state, call);
       tellContent(world, state, call);
-      return { itemId: x.id, message: `${x.name} is linked. Its items continue the hierarchy here.` };
+      return { itemId: item.id, message: `${item.name} is linked. Its items continue the hierarchy here.` };
     });
   });
 
-  server.on(Solution.method.setRef, (r, call) => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    if (!x.link) throw new Refused('invalid', `${x.name} is not a linked repository.`);
-    if (!x.link.refs.includes(r.ref)) throw new Refused('invalid', `${x.name} has no branch or tag called ${r.ref}.`);
-    return step(world, state, call, `Let ${x.name} follow ${r.ref}`, () => {
-      x.link!.ref = r.ref;
-      x.link!.resolved = gitHashOf(r.ref + x.name);
-      tellSolution(world, state, call, [x]);
+  server.on(Solution.method.setRef, (request, call) => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    if (!item.link) throw new Refused('invalid', `${item.name} is not a linked repository.`);
+    if (!item.link.refs.includes(request.ref))
+      throw new Refused('invalid', `${item.name} has no branch or tag called ${request.ref}.`);
+    return step(world, state, call, `Let ${item.name} follow ${request.ref}`, () => {
+      item.link!.ref = request.ref;
+      item.link!.resolved = gitHashOf(request.ref + item.name);
+      tellSolution(world, state, call, [item]);
       tellContent(world, state, call);
-      return { message: `${x.name} now follows ${r.ref}` };
+      return { message: `${item.name} now follows ${request.ref}` };
     });
   });
 
-  server.on(Solution.method.updateLink, r => {
-    const state = world.project(r.projectId);
-    const x = itemOf(state, r.itemId);
-    if (!x.link) throw new Refused('invalid', `${x.name} is not a linked repository.`);
-    return { message: `${x.name} is up to date with ${x.link.ref}` };
+  server.on(Solution.method.updateLink, request => {
+    const state = world.project(request.projectId);
+    const item = itemOf(state, request.itemId);
+    if (!item.link) throw new Refused('invalid', `${item.name} is not a linked repository.`);
+    return { message: `${item.name} is up to date with ${item.link.ref}` };
   });
 }

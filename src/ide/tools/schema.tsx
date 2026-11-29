@@ -1,7 +1,8 @@
-/* What the designer of a data schema looks like: its settings, the items that use it, and its fields, or the JSON Schema it stands for. */
+/* What the designer of a data schema looks like: its settings, the items that use it, and its fields, or the JSON
+   Schema it stands for. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { K } from '../kinds';
+import { KINDS } from '../kinds';
 import type { DeepReadonly, Item, SchemaField, SchemaSettings } from '../types';
 import { ToolBar } from './shared.tsx';
 
@@ -22,9 +23,10 @@ export interface SchemaActions {
 
 /* a list to choose from: the one that is chosen, where a value the list lacks shows as its first, and what it offers */
 const chosen = (list: readonly string[], value: string): string => (list.includes(value) ? value : list[0]);
-const offered = (list: readonly string[]): VNode[] => list.map(o => <option>{o}</option>);
+const offered = (list: readonly string[]): VNode[] => list.map(option => <option>{option}</option>);
 
-/* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types are what the lists offer; used are the items that use the schema */
+/* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types
+   are what the lists offer; used are the items that use the schema */
 export const Schema = ({
   item,
   fields,
@@ -75,7 +77,7 @@ export const Schema = ({
               data-h="format"
               value={chosen(formats, settings.format)}
               disabled={locked}
-              onChange={e => on.setting('format', e.currentTarget.value)}
+              onChange={event => on.setting('format', event.currentTarget.value)}
             >
               {offered(formats)}
             </select>
@@ -89,7 +91,7 @@ export const Schema = ({
               value={settings.version}
               style="max-width:120px"
               disabled={locked}
-              onChange={e => on.setting('version', e.currentTarget.value)}
+              onChange={event => on.setting('version', event.currentTarget.value)}
             />
           </div>
           <div class="fl">
@@ -100,7 +102,7 @@ export const Schema = ({
               data-h="compat"
               value={chosen(compatibilities, settings.compat)}
               disabled={locked}
-              onChange={e => on.setting('compat', e.currentTarget.value)}
+              onChange={event => on.setting('compat', event.currentTarget.value)}
             >
               {offered(compatibilities)}
             </select>
@@ -109,10 +111,10 @@ export const Schema = ({
             <span>Used by</span>
             <span class="chips">
               {used.length ? (
-                used.map(u => (
-                  <button type="button" class="lnk" data-ent={u.id} onClick={() => on.open(u)}>
-                    {ico(u.icon || K[u.kind].icon, 'c-' + K[u.kind].colour)}
-                    {u.name}
+                used.map(item => (
+                  <button type="button" class="lnk" data-ent={item.id} onClick={() => on.open(item)}>
+                    {ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour)}
+                    {item.name}
                   </button>
                 ))
               ) : (
@@ -133,19 +135,20 @@ export const Schema = ({
               <th></th>
             </tr>
           </thead>
-          {/* with a field more or less, every row is made anew: what had the focus is gone with its row, and is not the same control of another field */}
+          {/* with a field more or less, every row is made anew: what had the focus is gone with its row, and is not the
+              same control of another field */}
           <tbody key={fields.length}>
-            {fields.map((f, i) => (
+            {fields.map((schemaField, i) => (
               <tr>
                 <td>
                   <input
                     class="in mono cell"
                     data-i={i}
                     data-c="0"
-                    value={f[0]}
+                    value={schemaField[0]}
                     aria-label="Field name"
                     disabled={locked}
-                    onChange={e => on.text(i, 0, e.currentTarget.value.trim())}
+                    onChange={event => on.text(i, 0, event.currentTarget.value.trim())}
                   />
                 </td>
                 <td>
@@ -154,9 +157,9 @@ export const Schema = ({
                     data-i={i}
                     data-c="1"
                     aria-label="Type"
-                    value={chosen(types, f[1])}
+                    value={chosen(types, schemaField[1])}
                     disabled={locked}
-                    onChange={e => on.text(i, 1, e.currentTarget.value.trim())}
+                    onChange={event => on.text(i, 1, event.currentTarget.value.trim())}
                   >
                     {offered(types)}
                   </select>
@@ -167,9 +170,9 @@ export const Schema = ({
                     data-i={i}
                     data-c="2"
                     aria-label="Required"
-                    checked={f[2]}
+                    checked={schemaField[2]}
                     disabled={locked}
-                    onChange={e => on.required(i, e.currentTarget.checked)}
+                    onChange={event => on.required(i, event.currentTarget.checked)}
                   />
                 </td>
                 <td>
@@ -177,30 +180,31 @@ export const Schema = ({
                     class="in cell"
                     data-i={i}
                     data-c="3"
-                    value={f[3]}
+                    value={schemaField[3]}
                     placeholder="None"
                     aria-label="Constraint"
                     disabled={locked}
-                    onChange={e => on.text(i, 3, e.currentTarget.value.trim())}
+                    onChange={event => on.text(i, 3, event.currentTarget.value.trim())}
                   />
                 </td>
-                {/* whether the mapping is right shows on the field itself and follows what is typed, so it is marked on the element each time it is drawn and not through its class here */}
+                {/* whether the mapping is right shows on the field itself and follows what is typed, so it is marked on
+                    the element each time it is drawn and not through its class here */}
                 <td>
                   <input
                     class="in mono cell"
                     data-i={i}
                     data-c="4"
-                    value={f[4]}
+                    value={schemaField[4]}
                     placeholder="Not mapped"
                     aria-label="Maps to ontology"
                     disabled={locked}
                     ref={field => {
-                      if (field) on.mark(field, f[4]);
+                      if (field) on.mark(field, schemaField[4]);
                     }}
-                    onChange={e => {
-                      const maps = e.currentTarget.value.trim();
+                    onChange={event => {
+                      const maps = event.currentTarget.value.trim();
                       on.text(i, 4, maps);
-                      on.mark(e.currentTarget, maps);
+                      on.mark(event.currentTarget, maps);
                     }}
                   />
                 </td>

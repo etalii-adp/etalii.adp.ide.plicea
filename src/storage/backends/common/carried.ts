@@ -1,15 +1,17 @@
-/* A world that keeps nothing starts from its seed on every page. A project that was made in this visit is the one thing it carries to the next page, as it was made: the visit holds it, and the world takes it from there when it starts. What is changed in it afterwards lasts as long as the page, like every other change here. */
+/* A world that keeps nothing starts from its seed on every page. A project that was made in this visit is the one thing
+   it carries to the next page, as it was made: the visit holds it, and the world takes it from there when it starts.
+   What is changed in it afterwards lasts as long as the page, like every other change here. */
 import { visit } from '../../local';
 import { makeWorld } from './server';
 import type { World } from './server/core';
 import type { Seed } from './server/seed';
 
 const toText = (bytes: Uint8Array): string => {
-  let s = '';
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s);
+  let text = '';
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return btoa(text);
 };
-const toBytes = (text: string): Uint8Array => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
+const toBytes = (text: string): Uint8Array => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 
 export function carried(seed: Seed): World {
   let made: Record<string, string> = {};

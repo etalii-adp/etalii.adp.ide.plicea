@@ -1,4 +1,7 @@
-/* The near end of the wire: a backend that reaches its service with protobuf messages over one connection. Every message is an envelope: a hello to open, a request and its response by one id, a cancel, an event for what changed, and a ping to see that the other side is there. A request that got no answer is sent again under the same id when the connection is back, so a command is carried out once. */
+/* The near end of the wire: a backend that reaches its service with protobuf messages over one connection. Every
+   message is an envelope: a hello to open, a request and its response by one id, a cancel, an event for what changed,
+   and a ping to see that the other side is there. A request that got no answer is sent again under the same id when the
+   connection is back, so a command is carried out once. */
 import {
   create,
   fromBinary,
@@ -27,7 +30,8 @@ export const PROTOCOL = 1;
 export interface WireOptions {
   /* how long a call may take before it counts as not answered */
   limitMs: number;
-  /* how long to wait before connecting again, longer each time; after the last one the storage counts as offline, and the last wait repeats */
+  /* how long to wait before connecting again, longer each time; after the last one the storage counts as offline, and
+     the last wait repeats */
   retryMs: number[];
   /* how often an idle connection is checked, and how long the answer may take; 0 leaves it out */
   pingMs: number;
@@ -112,9 +116,9 @@ export class Wire implements Backend {
     clearInterval(this.ping);
     clearTimeout(this.pong);
     this.socket?.close();
-    for (const [, w] of this.waiting) {
-      clearTimeout(w.timer);
-      w.fail(new Unreachable());
+    for (const [, waiting] of this.waiting) {
+      clearTimeout(waiting.timer);
+      waiting.fail(new Unreachable());
     }
     this.waiting.clear();
   }
@@ -152,11 +156,12 @@ export class Wire implements Backend {
     this.failures++;
     const offline = this.failures >= waits.length;
     this.signal.set(offline ? 'offline' : 'connecting');
-    /* once the storage counts as offline, what waits for an answer is told so at once; it is asked again by whoever still wants it when the storage is back */
+    /* once the storage counts as offline, what waits for an answer is told so at once; it is asked again by whoever
+       still wants it when the storage is back */
     if (offline) {
-      for (const [, w] of this.waiting) {
-        clearTimeout(w.timer);
-        w.fail(new Unreachable());
+      for (const [, waiting] of this.waiting) {
+        clearTimeout(waiting.timer);
+        waiting.fail(new Unreachable());
       }
       this.waiting.clear();
     }
@@ -181,21 +186,21 @@ export class Wire implements Backend {
       this.greeted = true;
       this.failures = 0;
       /* what was asked and not answered goes out again, under the ids it had */
-      for (const [, w] of this.waiting) this.socket?.send(w.bytes);
+      for (const [, waiting] of this.waiting) this.socket?.send(waiting.bytes);
       this.signal.set('ready');
       this.watchOver();
     } else if (kind.case === 'response') {
-      const w = this.waiting.get(kind.value.id);
+      const pending = this.waiting.get(kind.value.id);
       const { outcome } = kind.value;
-      if (!w) return;
+      if (!pending) return;
       this.waiting.delete(kind.value.id);
-      clearTimeout(w.timer);
-      if (outcome.case === 'result') w.done(outcome.value);
+      clearTimeout(pending.timer);
+      if (outcome.case === 'result') pending.done(outcome.value);
       else if (outcome.case === 'refusal')
-        w.fail(
+        pending.fail(
           new Refused(outcome.value.code, outcome.value.message, outcome.value.actionLabel, outcome.value.actionMethod),
         );
-      else w.fail(new Error(outcome.case === 'fault' ? outcome.value.message : 'The storage gave no answer.'));
+      else pending.fail(new Error(outcome.case === 'fault' ? outcome.value.message : 'The storage gave no answer.'));
     } else if (kind.case === 'event') {
       for (const listener of [...this.listeners]) listener(kind.value);
     } else if (kind.case === 'ping') {

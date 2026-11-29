@@ -1,4 +1,6 @@
-/* The storage of the pages. Everything a page shows that is data comes from here, and everything it changes goes through here: a page asks a store, and the store asks the backend the visit uses. A page never reaches a backend, the messages of the contract, or the browser's own storage.
+/* The storage of the pages. Everything a page shows that is data comes from here, and everything it changes goes
+   through here: a page asks a store, and the store asks the backend the visit uses. A page never reaches a backend, the
+   messages of the contract, or the browser's own storage.
 
   connect()            picks the backend and gives the stores every page can use: catalogue, identity, projects
   storage.open(id)     opens a project and gives its stores: solution, levels, content, git, status, workbench, history, agent
@@ -139,13 +141,15 @@ export class Storage {
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.link.onWaiting(listener);
   }
-  /* told once after changes this page did not cause itself: another window, another user, or a connection that was away */
+  /* told once after changes this page did not cause itself: another window, another user, or a connection that was
+     away */
   onForeign(listener: () => void): () => void {
     return this.link.onForeign(listener);
   }
 }
 
-/* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
+/* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a
+   hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
 export async function connect(): Promise<Storage> {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
   const backend = asked.get('backend');

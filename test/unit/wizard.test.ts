@@ -1,4 +1,5 @@
-/* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the project that is made of the answers. */
+/* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the
+   project that is made of the answers. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -20,7 +21,8 @@ import type { World } from '../../src/storage/backends/common/server/core';
 import { loopback } from '../../src/storage/backends/loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 
-/* a page on a world, with the wizard read; told counts what the page as a whole was told, listed what the list of projects was */
+/* a page on a world, with the wizard read; told counts what the page as a whole was told, listed what the list of
+   projects was */
 async function page(
   world: World = makeWorld({ ...example, answerMs: 0 }),
 ): Promise<{ storage: Storage; told: () => number; listed: () => number; world: World }> {
@@ -67,7 +69,8 @@ async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
   }
   throw new Error('The document did not arrive.');
 }
-/* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded here */
+/* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded
+   here */
 const builtIn = new Set([...readFileSync('src/common/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]));
 /* an icon is drawn when the catalogue brings its drawing, or every page has it */
 const drawn = (storage: Storage, icon: string): boolean =>
@@ -151,7 +154,8 @@ test('every option brings a recipe, and every recipe is made of what the catalog
       assert.ok(area.accepts!.includes(e.kind!), `${r.area} does not take the ${e.kind} of ${r.id}`);
   }
   for (const a of AREAS) assert.ok(drawn(storage, a.icon!) && RECIPES.some(r => r.area === a.name), a.name);
-  /* as a page reads them: every element is of a kind the catalogue knows, with an icon that is drawn, in a level that takes it */
+  /* as a page reads them: every element is of a kind the catalogue knows, with an icon that is drawn, in a level that
+     takes it */
   const wizard = SIZES.flatMap(s => catalogue.recipesFor(s.id!, optionIds));
   assert.equal(new Set(wizard.map(r => r.id)).size, RECIPES.length, 'every recipe is offered for some size');
   const raw = new Map(RECIPES.map(r => [r.id!, r]));
@@ -257,7 +261,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.equal(await read(project, source), null, 'a file of a recipe is empty');
   /* the project is a repository with one commit, and nothing to commit or to fix */
   assert.equal(project.git.commits.length, 1);
-  assert.equal(project.git.commits[0].m, `Start Harbour Logistics from ${recipeIds.length} recipes`);
+  assert.equal(project.git.commits[0].message, `Start Harbour Logistics from ${recipeIds.length} recipes`);
   assert.equal(project.git.branch, 'main');
   assert.equal(project.git.changes.length + project.status.problems.length, 0);
   assert.ok([...project.solution.all()].every(x => x.vcs === undefined));

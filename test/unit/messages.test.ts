@@ -1,4 +1,5 @@
-/* The contract: every message of it survives the trip as bytes and as JSON, and every call of it is answered by the backend in the page. */
+/* The contract: every message of it survives the trip as bytes and as JSON, and every call of it is answered by the
+   backend in the page. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -104,7 +105,8 @@ test('every call is answered, and what it answers with survives both trips', asy
     let answered = 0;
     for (const service of services)
       for (const method of service.methods) {
-        /* what a call names is given the project and its root, where it has a field for them; whatever else it needs is left empty, and may be refused for it */
+        /* what a call names is given the project and its root, where it has a field for them; whatever else it needs is
+           left empty, and may be refused for it */
         const init: Record<string, unknown> = {};
         for (const field of method.input.fields) {
           if (field.localName === 'projectId') init.projectId = projectId;

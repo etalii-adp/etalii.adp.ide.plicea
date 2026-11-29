@@ -1,8 +1,9 @@
-/* What the Commit tool window looks like: the changed files grouped by item, each with a tick for whether it goes into the commit, and the message with its buttons. */
+/* What the Commit tool window looks like: the changed files grouped by item, each with a tick for whether it goes into
+   the commit, and the message with its buttons. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type { Change } from '../storage';
-import { K } from './kinds';
+import { KINDS } from './kinds';
 import { crumbsOf } from './model';
 
 /* what the Commit tool window asks for; a group is named by its place, and a file by its place in its group */
@@ -30,7 +31,7 @@ export const Commit = ({
   message: string;
   on: CommitActions;
 }): VNode => {
-  const total = changes.reduce((a, group) => a + group.files.length, 0);
+  const total = changes.reduce((sum, group) => sum + group.files.length, 0);
   return (
     <>
       <div class="cm-h">{`Changes on ${branch} · ${picked} of ${total} files selected · grouped by item`}</div>
@@ -42,39 +43,39 @@ export const Commit = ({
                 <input
                   type="checkbox"
                   data-g={i}
-                  checked={group.files.every(f => ticked(group.node.id, f.f))}
-                  aria-label={group.node.name}
-                  onChange={e => on.group(i, e.currentTarget.checked)}
+                  checked={group.files.every(file => ticked(group.item.id, file.file))}
+                  aria-label={group.item.name}
+                  onChange={event => on.group(i, event.currentTarget.checked)}
                 />
-                {ico(group.node.icon || K[group.node.kind].icon, 'c-' + K[group.node.kind].colour)}
+                {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + KINDS[group.item.kind].colour)}
                 {/* the name opens the item, and does not tick the group it is the label of */}
                 <span
-                  data-open={group.node.id}
-                  onClick={e => {
-                    e.preventDefault();
-                    on.open(group.node.id);
+                  data-open={group.item.id}
+                  onClick={event => {
+                    event.preventDefault();
+                    on.open(group.item.id);
                   }}
                 >
-                  {group.node.name}
+                  {group.item.name}
                 </span>
                 <small>
-                  {crumbsOf(group.node)
+                  {crumbsOf(group.item)
                     .slice(1, -1)
-                    .map(q => q.name)
+                    .map(crumb => crumb.name)
                     .join(' › ')}
                 </small>
               </label>
-              {group.files.map((f, j) => (
+              {group.files.map((file, j) => (
                 <label class="cm-f">
                   <input
                     type="checkbox"
                     data-g={i}
                     data-f={j}
-                    checked={ticked(group.node.id, f.f)}
-                    onChange={e => on.file(i, j, e.currentTarget.checked)}
+                    checked={ticked(group.item.id, file.file)}
+                    onChange={event => on.file(i, j, event.currentTarget.checked)}
                   />
                   {ico('file', 'c-muted')}
-                  <span class={'mono nm v' + f.s}>{f.f}</span>
+                  <span class={'mono nm v' + file.vcs}>{file.file}</span>
                 </label>
               ))}
             </>
@@ -90,7 +91,7 @@ export const Commit = ({
           placeholder="Commit message"
           aria-label="Commit message"
           value={message}
-          onInput={e => on.message(e.currentTarget.value)}
+          onInput={event => on.message(event.currentTarget.value)}
         />
         <div class="acts">
           <button class="btn pri" id="cm-go" disabled={!picked} onClick={() => on.commit(false)}>

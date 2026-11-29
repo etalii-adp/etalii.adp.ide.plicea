@@ -20,7 +20,8 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
   );
   tellLevels(world, next, call);
   next.kept.contentRevision++;
-  /* a document that was written and is not any more reads as before it was written; it is told with the others, so nobody shows the text that was taken back while asking for the old one */
+  /* a document that was written and is not any more reads as before it was written; it is told with the others, so
+     nobody shows the text that was taken back while asking for the old one */
   const unwritten = written
     .filter(id => !next.documents.has(id) && next.items.has(id))
     .map(id => create(DocumentSchema, { itemId: id, text: startText(world, next, next.items.get(id)!) }));
@@ -36,13 +37,13 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
 export function serveHistory(world: World): void {
   const { server } = world;
 
-  server.on(History.method.read, r => historyOf(world.project(r.projectId)));
+  server.on(History.method.read, ref => historyOf(world.project(ref.projectId)));
 
-  server.on(History.method.undo, (r, call) => {
-    const state = world.project(r.projectId);
+  server.on(History.method.undo, (request, call) => {
+    const state = world.project(request.projectId);
     const last = state.steps.at(-1);
     if (!last) throw new Refused('nothing', 'There is nothing to undo.');
-    if (r.entryId && last.entry.id !== r.entryId)
+    if (request.entryId && last.entry.id !== request.entryId)
       throw new Refused(
         'later-changes',
         'That cannot be undone by itself any more: something else was changed after it. Undo takes back the last change first.',
@@ -56,8 +57,8 @@ export function serveHistory(world: World): void {
     return { message: `Undid: ${last.entry.label}` };
   });
 
-  server.on(History.method.redo, (r, call) => {
-    const state = world.project(r.projectId);
+  server.on(History.method.redo, (ref, call) => {
+    const state = world.project(ref.projectId);
     const last = state.undone.at(-1);
     if (!last?.after) throw new Refused('nothing', 'There is nothing to redo.');
     state.undone.pop();

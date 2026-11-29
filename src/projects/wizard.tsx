@@ -1,4 +1,5 @@
-/* What the New Project wizard looks like: its frame, the list of its steps, and what each step asks. What a click or a key does is handed to it by wizard.ts. */
+/* What the New Project wizard looks like: its frame, the list of its steps, and what each step asks. What a click or a
+   key does is handed to it by wizard.ts. */
 import type { ComponentChild, VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type { RecipeAreaInfo, RecipeInfo, SolutionSizeInfo, WizardQuestionInfo } from '../storage';
@@ -20,7 +21,7 @@ interface Drawn {
 /* the form is the dialog itself; the typings of JSX give a form fewer roles than a page may use */
 const dialog = 'dialog' as never;
 
-export const many = (n: number, one: string, more = one + 's'): string => `${n} ${n === 1 ? one : more}`;
+export const plural = (count: number, one: string, more = one + 's'): string => `${count} ${count === 1 ? one : more}`;
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet */
 const Steps = ({
@@ -55,7 +56,8 @@ const Steps = ({
   </>
 );
 
-/* The wizard: the steps, the step it is at with what that step asks (body), and the way back and on. busy says a project is being made. */
+/* The wizard: the steps, the step it is at with what that step asks (body), and the way back and on. busy says a
+   project is being made. */
 export const Wizard = ({
   labels,
   step,
@@ -88,8 +90,8 @@ export const Wizard = ({
       aria-modal="true"
       aria-labelledby="wz-t"
       novalidate
-      onSubmit={e => {
-        e.preventDefault();
+      onSubmit={event => {
+        event.preventDefault();
         on.next();
       }}
     >
@@ -126,7 +128,8 @@ export const Wizard = ({
 
 const Box = ({ on }: { on: boolean }): VNode => <span class="wz-box">{on ? ico('check') : ''}</span>;
 
-/* the kinds of solution, from the smallest to the largest; choose gets the one that was clicked and whether it was clicked a second time; press gets the one a key was pressed on, and says whether the key was meant for it */
+/* the kinds of solution, from the smallest to the largest; choose gets the one that was clicked and whether it was
+   clicked a second time; press gets the one a key was pressed on, and says whether the key was meant for it */
 export const Sizes = ({
   sizes,
   sizeId,
@@ -139,31 +142,31 @@ export const Sizes = ({
   press: (id: string, key: string) => boolean;
 }): VNode => (
   <div class="wz-sizes" role="radiogroup" aria-label="Kind of solution">
-    {sizes.map(s => (
+    {sizes.map(size => (
       <button
         type="button"
-        class={'wz-size' + (s.id === sizeId ? ' on' : '')}
+        class={'wz-size' + (size.id === sizeId ? ' on' : '')}
         role="radio"
-        aria-checked={s.id === sizeId}
-        data-size={s.id}
-        onClick={e => choose(s.id, e.detail > 1)}
-        onKeyDown={e => {
-          if (press(s.id, e.key)) e.preventDefault();
+        aria-checked={size.id === sizeId}
+        data-size={size.id}
+        onClick={event => choose(size.id, event.detail > 1)}
+        onKeyDown={event => {
+          if (press(size.id, event.key)) event.preventDefault();
         }}
       >
         <span class="wz-top">
-          {ico(s.icon)}
-          <span class="wz-scale" title={`Size ${s.scale} of ${sizes.length}`}>
+          {ico(size.icon)}
+          <span class="wz-scale" title={`Size ${size.scale} of ${sizes.length}`}>
             {sizes.map((_, i) => (
-              <i class={i < s.scale ? 'on' : undefined}></i>
+              <i class={i < size.scale ? 'on' : undefined}></i>
             ))}
           </span>
         </span>
-        <b>{s.label}</b>
-        <small>{s.about}</small>
+        <b>{size.label}</b>
+        <small>{size.about}</small>
         <span class="wz-parts">
-          {s.parts.map(p => (
-            <span class="chip">{p}</span>
+          {size.parts.map(part => (
+            <span class="chip">{part}</span>
           ))}
         </span>
       </button>
@@ -182,26 +185,26 @@ export const Questions = ({
   toggle: (optionId: string) => void;
 }): VNode => (
   <>
-    {asked.map(q => (
+    {asked.map(question => (
       <fieldset class="wz-q">
         <legend>
-          <b>{q.title}</b>
-          <small>{q.about}</small>
+          <b>{question.title}</b>
+          <small>{question.about}</small>
         </legend>
         <div class="wz-opts">
-          {q.options.map(o => (
+          {question.options.map(option => (
             <button
               type="button"
-              class={'wz-opt' + (chosen.has(o.id) ? ' on' : '')}
+              class={'wz-opt' + (chosen.has(option.id) ? ' on' : '')}
               role="checkbox"
-              aria-checked={chosen.has(o.id)}
-              data-opt={o.id}
-              onClick={() => toggle(o.id)}
+              aria-checked={chosen.has(option.id)}
+              data-opt={option.id}
+              onClick={() => toggle(option.id)}
             >
-              <Box on={chosen.has(o.id)} />
+              <Box on={chosen.has(option.id)} />
               <span>
-                <b>{o.label}</b>
-                <small>{o.about}</small>
+                <b>{option.label}</b>
+                <small>{option.about}</small>
               </span>
             </button>
           ))}
@@ -213,13 +216,13 @@ export const Questions = ({
 
 const Rows = ({ list, depth }: { list: readonly Level[]; depth: number }): VNode => (
   <>
-    {list.map(x => (
+    {list.map(level => (
       <>
         <div class="wz-row" style={`--d:${depth}`}>
-          {ico(x.icon, 'c-' + x.colour)}
-          <span>{x.name}</span>
+          {ico(level.icon, 'c-' + level.colour)}
+          <span>{level.name}</span>
         </div>
-        <Rows list={x.children} depth={depth + 1} />
+        <Rows list={level.children} depth={depth + 1} />
       </>
     ))}
   </>
@@ -260,7 +263,7 @@ export const Recipes = ({
     <div class="wz-recs">
       <div class="wz-all">
         <span>
-          {many(kept, 'recipe')} of {offered.length}
+          {plural(kept, 'recipe')} of {offered.length}
         </span>
         <button type="button" data-all="1" onClick={() => all(true)}>
           Select all
@@ -269,31 +272,31 @@ export const Recipes = ({
           Select none
         </button>
       </div>
-      {areas.map(a => {
-        const mine = offered.filter(r => r.area === a.name);
+      {areas.map(area => {
+        const mine = offered.filter(recipe => recipe.area === area.name);
         return mine.length ? (
           <>
             <h4>
-              {ico(a.icon)}
-              {a.name}
+              {ico(area.icon)}
+              {area.name}
             </h4>
-            {mine.map(r => {
-              const on = !aside.has(r.id);
+            {mine.map(recipe => {
+              const on = !aside.has(recipe.id);
               return (
                 <button
                   type="button"
                   class={'wz-rec' + (on ? ' on' : '')}
                   role="checkbox"
                   aria-checked={on}
-                  data-rec={r.id}
-                  onClick={() => toggle(r.id)}
+                  data-rec={recipe.id}
+                  onClick={() => toggle(recipe.id)}
                 >
                   <Box on={on} />
                   <span>
-                    <b>{r.name}</b>
-                    <small>{r.about}</small>
+                    <b>{recipe.name}</b>
+                    <small>{recipe.about}</small>
                   </span>
-                  <span class="wz-count">{many(r.count, 'item')}</span>
+                  <span class="wz-count">{plural(recipe.count, 'item')}</span>
                 </button>
               );
             })}
@@ -318,7 +321,8 @@ export const Recipes = ({
   </div>
 );
 
-/* the last step: the name, where the repository goes, and what the wizard was told; typed gets a field and what it holds now */
+/* the last step: the name, where the repository goes, and what the wizard was told; typed gets a field and what it
+   holds now */
 export const Naming = ({
   name,
   path,
@@ -352,7 +356,7 @@ export const Naming = ({
         value={name}
         aria-invalid={refused ? 'true' : undefined}
         aria-describedby={refused ? 'wz-err' : undefined}
-        onInput={e => typed('name', e.currentTarget.value)}
+        onInput={event => typed('name', event.currentTarget.value)}
       />
       <p class="wz-err" id="wz-err" role="alert" hidden={!refused}>
         {refused}
@@ -365,7 +369,7 @@ export const Naming = ({
         spellcheck={false}
         value={path}
         placeholder={folder}
-        onInput={e => typed('path', e.currentTarget.value)}
+        onInput={event => typed('path', event.currentTarget.value)}
       />
       <label for="wz-branch">Branch</label>
       <input
@@ -375,7 +379,7 @@ export const Naming = ({
         spellcheck={false}
         value={branch}
         placeholder="main"
-        onInput={e => typed('branch', e.currentTarget.value)}
+        onInput={event => typed('branch', event.currentTarget.value)}
       />
     </div>
     <div class="wz-sum">
@@ -387,8 +391,8 @@ export const Naming = ({
         <div class="wz-ans">
           <span>{title}</span>
           <span>
-            {labels.map(l => (
-              <span class="chip">{l}</span>
+            {labels.map(label => (
+              <span class="chip">{label}</span>
             ))}
           </span>
         </div>
