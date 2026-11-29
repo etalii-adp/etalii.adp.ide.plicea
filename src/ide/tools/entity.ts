@@ -2,16 +2,15 @@
    model's document, so an edit here writes that document. */
 import { h } from 'preact';
 import { $$, draw } from '../../common/dom';
-import { KINDS, WORD } from '../kinds';
-import { byId, modelNamed, readOnlyBy } from '../model';
+import { modelNamed, readOnlyBy } from '../model';
 import { openDoc, pick } from '../open';
 import { repaint } from '../repaint';
 import { storage } from '../storage';
-import { lockedBy, offerFor, offers } from '../toolbox';
+import { lockedBy, toolOffers } from '../toolbox';
 import type { Item, OntologyDocument } from '../types';
 import { Entity } from './entity.tsx';
 import { markEntity } from './ontology';
-import { edit, type Tool } from './shared';
+import { edit, openNow, type Tool } from './shared';
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -44,7 +43,6 @@ export const entityTool: Tool = (area, entity) => {
   const required = entity.required ?? attributes.map((_, i) => i < 2);
   const definedIn = entity.definedIn ? modelNamed(entity.definedIn) : undefined;
   const types = storage.catalogue.options('attribute-types');
-  const tool = KINDS[entity.kind].tool;
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(entity, held => {
@@ -56,20 +54,17 @@ export const entityTool: Tool = (area, entity) => {
       added?.focus();
       added?.select();
     });
-  offers(
-    offerFor(
-      entity,
-      tool ? WORD[tool] : '',
-      'the designer',
-      [
-        {
-          title: 'Attributes',
-          entries: types.map(type => ({ id: type, label: type, colour: 'yellow', square: true })),
-        },
-      ],
-      entry => add(entry),
-      lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
-    ),
+  toolOffers(
+    entity,
+    'the designer',
+    [
+      {
+        title: 'Attributes',
+        entries: types.map(type => ({ id: type, label: type, colour: 'yellow', square: true })),
+      },
+    ],
+    entry => add(entry),
+    lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
   );
   draw(
     area,
@@ -111,10 +106,7 @@ export const entityTool: Tool = (area, entity) => {
           }).then(() => repaint('editor'));
         },
         add: () => void add('text'),
-        open: item => {
-          const to = byId(item.id);
-          if (to) openDoc(to);
-        },
+        open: openNow,
         diagram: () => {
           openDoc(model, 'editor');
           pick(entity);

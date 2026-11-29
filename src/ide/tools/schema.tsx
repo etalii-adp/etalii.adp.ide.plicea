@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
 import { KINDS } from '../kinds';
 import type { DeepReadonly, Item, SchemaField, SchemaSettings } from '../types';
-import { ToolBar } from './shared.tsx';
+import { Add, Remove, Required, ToolBar } from './shared.tsx';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
 export type TextColumn = 0 | 1 | 3 | 4;
@@ -165,15 +165,7 @@ export const Schema = ({
                   </select>
                 </td>
                 <td>
-                  <input
-                    type="checkbox"
-                    data-i={i}
-                    data-c="2"
-                    aria-label="Required"
-                    checked={schemaField[2]}
-                    disabled={locked}
-                    onChange={event => on.required(i, event.currentTarget.checked)}
-                  />
+                  <Required at={i} mark={{ 'data-c': '2' }} on={schemaField[2]} locked={locked} change={on.required} />
                 </td>
                 <td>
                   <input
@@ -209,27 +201,13 @@ export const Schema = ({
                   />
                 </td>
                 <td>
-                  {locked ? (
-                    ''
-                  ) : (
-                    <button class="ib" data-del={i} title="Remove field" onClick={() => on.remove(i)}>
-                      {ico('x')}
-                    </button>
-                  )}
+                  <Remove at={i} what="field" locked={locked} remove={on.remove} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div style="padding:8px 10px">
-          {locked ? (
-            ''
-          ) : (
-            <button class="btn" id="s-add" onClick={on.add}>
-              {ico('plus')}Add Field
-            </button>
-          )}
-        </div>
+        <div style="padding:8px 10px">{locked ? '' : <Add id="s-add" what="Field" add={on.add} />}</div>
       </div>
     )}
   </div>

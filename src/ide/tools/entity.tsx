@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
 import type { Item, Relation } from '../types';
-import { ToolBar } from './shared.tsx';
+import { Add, Remove, Required, ToolBar } from './shared.tsx';
 
 /* an attribute as the designer shows it */
 export interface Attribute {
@@ -101,24 +101,16 @@ export const Entity = ({
                 </select>
               </td>
               <td>
-                <input
-                  type="checkbox"
-                  data-i={i}
-                  data-f="r"
-                  aria-label="Required"
-                  checked={attribute.required}
-                  disabled={locked}
-                  onChange={event => on.required(i, event.currentTarget.checked)}
+                <Required
+                  at={i}
+                  mark={{ 'data-f': 'r' }}
+                  on={attribute.required}
+                  locked={locked}
+                  change={on.required}
                 />
               </td>
               <td>
-                {locked ? (
-                  ''
-                ) : (
-                  <button class="ib" data-del={i} title="Remove attribute" onClick={() => on.remove(i)}>
-                    {ico('x')}
-                  </button>
-                )}
+                <Remove at={i} what="attribute" locked={locked} remove={on.remove} />
               </td>
             </tr>
           ))}
@@ -135,9 +127,7 @@ export const Entity = ({
             ''
           )
         ) : (
-          <button class="btn" id="e-add" onClick={on.add}>
-            {ico('plus')}Add Attribute
-          </button>
+          <Add id="e-add" what="Attribute" add={on.add} />
         )}
       </div>
       {relations.length ? (

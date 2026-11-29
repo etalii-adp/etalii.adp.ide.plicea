@@ -3,8 +3,9 @@
    added is selected by the one that added it. */
 import { h } from 'preact';
 import { $, draw, drop, raise, redraw } from '../common/dom';
+import { follow, still } from '../common/drag';
 import { body } from './docks';
-import { KINDS } from './kinds';
+import { KINDS, WORD } from './kinds';
 import { linkOf } from './model';
 import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
 import type { Item, KindName, Point } from './types';
@@ -56,6 +57,17 @@ export const offerFor = (
   add,
   locked: groups.some(group => group.entries.length) ? locked : '',
 });
+/* says what the tool of an item offers: it shows as the word of that tool */
+export const toolOffers = (
+  item: Item,
+  onto: string,
+  groups: readonly ToolboxGroup[],
+  add: Offer['add'],
+  locked?: string,
+): void => {
+  const tool = KINDS[item.kind].tool;
+  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked));
+};
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
   kinds.map(kind => ({
@@ -82,8 +94,6 @@ function press(event: PointerEvent, id: string): void {
   const doc = $('#doc');
   const current = offer;
   if (event.button || !entry || !current || current.locked) return;
-  const startX = event.clientX;
-  const startY = event.clientY;
   let ghost: HTMLElement | null = null;
   const over = (event: PointerEvent): boolean => {
     const rect = doc.getBoundingClientRect();
@@ -101,9 +111,7 @@ function press(event: PointerEvent, id: string): void {
     doc.classList.toggle('tx-over', over(event));
   };
   const end = (): void => {
-    from.removeEventListener('pointermove', move);
-    from.removeEventListener('pointerup', up);
-    from.removeEventListener('pointercancel', end);
+    stop();
     removeEventListener('keydown', key, true);
     drop(ghost);
     ghost = null;
@@ -113,8 +121,8 @@ function press(event: PointerEvent, id: string): void {
       renderToolbox();
     }
   };
-  const move = (event: PointerEvent): void => {
-    if (!ghost && Math.hypot(event.clientX - startX, event.clientY - startY) < 5) return;
+  const move = (dx: number, dy: number, event: PointerEvent): void => {
+    if (!ghost && still(dx, dy, 5)) return;
     if (!dragged) {
       dragged = id;
       renderToolbox();
@@ -132,10 +140,7 @@ function press(event: PointerEvent, id: string): void {
       end();
     }
   };
-  from.setPointerCapture(event.pointerId);
-  from.addEventListener('pointermove', move);
-  from.addEventListener('pointerup', up);
-  from.addEventListener('pointercancel', end);
+  const stop = follow(event, from, { move, up, cancel: end });
   addEventListener('keydown', key, true);
 }
 

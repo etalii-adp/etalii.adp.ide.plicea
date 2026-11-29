@@ -1,5 +1,5 @@
-/* What the tools of the document area share in how they look: the bar at the top of a tool, and the arrowhead of a
-   diagram. */
+/* What the tools of the document area share in how they look: the bar at the top of a tool, the parts of a table of
+   rows, and the arrowhead of a diagram. */
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
 import { KINDS, WORD } from '../kinds';
@@ -25,6 +25,59 @@ export const ToolBar = ({ item, children }: { item: Item; children?: ComponentCh
     </div>
   );
 };
+
+/* The parts of a designer that edits a table of rows, where a row is named by its place. mark is how the designer tells
+   the controls of a row apart. */
+/* the box that says whether a row is required */
+export const Required = ({
+  at,
+  mark,
+  on,
+  locked,
+  change,
+}: {
+  at: number;
+  mark: Record<string, string>;
+  on: boolean;
+  locked: boolean;
+  change: (at: number, on: boolean) => void;
+}): VNode => (
+  <input
+    type="checkbox"
+    data-i={at}
+    {...mark}
+    aria-label="Required"
+    checked={on}
+    disabled={locked}
+    onChange={event => change(at, event.currentTarget.checked)}
+  />
+);
+/* the button that removes a row, of which what says what it is; there is none where nothing can be changed */
+export const Remove = ({
+  at,
+  what,
+  locked,
+  remove,
+}: {
+  at: number;
+  what: string;
+  locked: boolean;
+  remove: (at: number) => void;
+}): VNode | '' =>
+  locked ? (
+    ''
+  ) : (
+    <button class="ib" data-del={at} title={`Remove ${what}`} onClick={() => remove(at)}>
+      {ico('x')}
+    </button>
+  );
+/* the button under the table that adds a row */
+export const Add = ({ id, what, add }: { id: string; what: string; add: () => void }): VNode => (
+  <button class="btn" id={id} onClick={add}>
+    {ico('plus')}
+    {`Add ${what}`}
+  </button>
+);
 
 /* the arrowhead the lines of a diagram end with; it goes first in the svg that draws them */
 export const Arrow = (): VNode => (

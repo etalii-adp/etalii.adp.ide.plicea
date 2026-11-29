@@ -1,14 +1,13 @@
 /* Designer: portal pages, shown as they will look. */
 import { h } from 'preact';
-import { $$, $maybe, draw, escapeHtml } from '../../common/dom';
-import { KINDS, WORD } from '../kinds';
+import { $$, draw, escapeHtml } from '../../common/dom';
 import { byId } from '../model';
 import { inspect, openDoc } from '../open';
 import { project } from '../storage';
-import { offerFor, offers } from '../toolbox';
+import { toolOffers } from '../toolbox';
 import type { Item, PageDocument, Point } from '../types';
 import { Page } from './page.tsx';
-import { edit, waiting, type Tool } from './shared';
+import { added, edit, waiting, type Tool } from './shared';
 
 type Section = PageDocument['sections'][number];
 /* a page nothing was written of yet is one empty section */
@@ -130,38 +129,32 @@ function add(area: HTMLElement, item: Item, component: string, at?: Point): Prom
       binding: 'Static',
       refresh: 'On load',
     });
-  }).then(() => {
-    /* the designer may have given way to something else by now */
-    if (made < 0 || !$maybe('.pg', area) || project.content.doc<PageDocument>(item)?.sections[made]?.name !== component)
-      return;
-    pick(area, item, made);
-    $maybe(`[data-el="${made}"]`, area)?.scrollIntoView({ block: 'nearest' });
-  });
+  }).then(() =>
+    added(area, '.pg', made, project.content.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
+      pick(area, item, section),
+    ),
+  );
 }
 
 export const pageTool: Tool = (area, item) => {
   width = null;
   picked = -1;
   const doc = project.content.doc<PageDocument>(item);
-  const tool = KINDS[item.kind].tool;
-  offers(
-    offerFor(
-      item,
-      tool ? WORD[tool] : '',
-      'the page',
-      [
-        {
-          title: 'Components',
-          entries: (doc?.components ?? []).map(component => ({
-            id: component,
-            label: component,
-            icon: 'puzzle',
-            colour: 'purple',
-          })),
-        },
-      ],
-      (entry, at) => add(area, item, entry, at),
-    ),
+  toolOffers(
+    item,
+    'the page',
+    [
+      {
+        title: 'Components',
+        entries: (doc?.components ?? []).map(component => ({
+          id: component,
+          label: component,
+          icon: 'puzzle',
+          colour: 'purple',
+        })),
+      },
+    ],
+    (entry, at) => add(area, item, entry, at),
   );
   paint(area, item);
 };

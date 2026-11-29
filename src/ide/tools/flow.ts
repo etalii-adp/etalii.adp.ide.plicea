@@ -1,13 +1,12 @@
 /* Diagram: data pipelines and release pipelines. */
 import { h } from 'preact';
 import { $maybe, draw } from '../../common/dom';
-import { KINDS, WORD } from '../kinds';
 import { inspect } from '../open';
 import { act, project } from '../storage';
-import { offerFor, offers } from '../toolbox';
+import { toolOffers } from '../toolbox';
 import type { FlowDocument, Item, Point, StepType } from '../types';
 import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
-import { edit, waiting, type Tool } from './shared';
+import { added, edit, waiting, type Tool } from './shared';
 
 /* the step that was clicked, by its place; a diagram that is drawn afresh starts with none */
 let picked = -1;
@@ -93,31 +92,25 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
     while (taken(column, row)) row++;
     made = doc.nodes.push({ n: 'New ' + type.toLowerCase(), t: type, x: column, y: row, f: 'new' }) - 1;
     if (!at && last >= 0) doc.edges.push([last, made]);
-  }).then(() => {
-    /* the diagram may have given way to something else by now */
-    if (made < 0 || !$maybe('.dg,.surf', area) || project.content.doc<FlowDocument>(item)?.nodes[made]?.t !== type)
-      return;
-    pick(area, item, made);
-    $maybe(`[data-el="${made}"]`, area)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
+  }).then(() =>
+    added(area, '.dg,.surf', made, project.content.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
+      pick(area, item, step),
+    ),
+  );
 }
 
 export const flowTool: Tool = (area, item) => {
   picked = -1;
-  const tool = KINDS[item.kind].tool;
-  offers(
-    offerFor(
-      item,
-      tool ? WORD[tool] : '',
-      'the diagram',
-      [
-        {
-          title: 'Steps',
-          entries: typesOf(item).map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
-        },
-      ],
-      (entry, at) => add(area, item, entry as StepType, at),
-    ),
+  toolOffers(
+    item,
+    'the diagram',
+    [
+      {
+        title: 'Steps',
+        entries: typesOf(item).map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
+      },
+    ],
+    (entry, at) => add(area, item, entry as StepType, at),
   );
   paint(area, item);
 };

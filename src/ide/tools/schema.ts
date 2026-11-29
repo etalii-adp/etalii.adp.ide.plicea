@@ -1,16 +1,14 @@
 /* Designer: data schemas, with the generated JSON Schema beside it. */
 import { h } from 'preact';
 import { $$, draw } from '../../common/dom';
-import { KINDS, WORD } from '../kinds';
 import { byId, readOnlyBy } from '../model';
-import { openDoc } from '../open';
 import { repaint } from '../repaint';
 import { project, storage } from '../storage';
-import { offerFor, offers } from '../toolbox';
+import { toolOffers } from '../toolbox';
 import type { DeepReadonly, Item, SchemaDocument, SchemaField } from '../types';
 import { highlight } from './code';
 import { Schema } from './schema.tsx';
-import { edit, waiting, type Tool } from './shared';
+import { edit, openNow, waiting, type Tool } from './shared';
 
 const jsonType: Record<string, string> = {
   int: 'integer',
@@ -80,7 +78,6 @@ export const schemaTool: Tool = (area, schemaItem) => {
   }
   const { fields, settings } = doc ?? EMPTY;
   const options = (list: string) => storage.catalogue.options(list);
-  const tool = KINDS[schemaItem.kind].tool;
   const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => edit(schemaItem, EMPTY, by);
   /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
@@ -93,19 +90,16 @@ export const schemaTool: Tool = (area, schemaItem) => {
       added?.focus();
       added?.select();
     });
-  offers(
-    offerFor(
-      schemaItem,
-      tool ? WORD[tool] : '',
-      'the designer',
-      [
-        {
-          title: 'Fields',
-          entries: options('field-types').map(type => ({ id: type, label: type, colour: 'teal', square: true })),
-        },
-      ],
-      entry => add(entry),
-    ),
+  toolOffers(
+    schemaItem,
+    'the designer',
+    [
+      {
+        title: 'Fields',
+        entries: options('field-types').map(type => ({ id: type, label: type, colour: 'teal', square: true })),
+      },
+    ],
+    entry => add(entry),
   );
   draw(
     area,
@@ -147,10 +141,7 @@ export const schemaTool: Tool = (area, schemaItem) => {
           }).then(() => repaint('editor'));
         },
         add: () => void add('string'),
-        open: item => {
-          const to = byId(item.id);
-          if (to) openDoc(to);
-        },
+        open: openNow,
         mark: (field, maps) => {
           field.classList.toggle('badmap', !mappingExists(maps));
           field.title = mapTitle(maps);

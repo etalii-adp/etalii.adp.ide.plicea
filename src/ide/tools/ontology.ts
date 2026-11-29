@@ -2,16 +2,16 @@
    the same things. */
 import { h } from 'preact';
 import { $maybe, draw } from '../../common/dom';
-import { acceptsOf, KINDS, WORD } from '../kinds';
+import { acceptsOf } from '../kinds';
 import { byId } from '../model';
-import { openDoc, pick } from '../open';
+import { pick } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
 import { act, project } from '../storage';
-import { kindEntries, kindOf, offerFor, offers } from '../toolbox';
+import { kindEntries, kindOf, toolOffers } from '../toolbox';
 import type { Item, OntologyDocument, Point } from '../types';
 import { BOX, heightOf, Ontology } from './ontology.tsx';
-import { edit, type Tool } from './shared';
+import { edit, openNow, reveal, type Tool } from './shared';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -54,10 +54,7 @@ function paint(area: HTMLElement, item: Item): void {
         paint(area, item);
         pick(current);
       },
-      open: entity => {
-        const current = byId(entity.id);
-        if (current) openDoc(current);
-      },
+      open: openNow,
     }),
   );
 }
@@ -90,21 +87,14 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
     repaint('editor');
     marked = entity.id;
     paint(area, item);
-    $maybe(`.en[data-id="${entity.id}"]`, area)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    reveal(area, `.en[data-id="${entity.id}"]`);
   }
 }
 
 export const ontologyTool: Tool = (area, item) => {
   marked = (item.children || []).find(child => state.selected === child)?.id ?? null;
-  const tool = KINDS[item.kind].tool;
-  offers(
-    offerFor(
-      item,
-      tool ? WORD[tool] : '',
-      'the diagram',
-      [{ title: 'Model', entries: kindEntries(acceptsOf(item)) }],
-      (entry, at) => add(area, item, entry, at),
-    ),
+  toolOffers(item, 'the diagram', [{ title: 'Model', entries: kindEntries(acceptsOf(item)) }], (entry, at) =>
+    add(area, item, entry, at),
   );
   paint(area, item);
 };
