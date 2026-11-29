@@ -2218,6 +2218,19 @@ await test('components: a component of the project shows the TypeScript files it
     chips[0] === 'Live outage map v0.3.0' && chips.length === 4 && chips[1].startsWith('Design system v'),
     `the linked repositories show as: ${chips.join(', ')}`,
   );
+  /* the icon picker names the kind of an item as it reads inside a sentence: without its capital, unless it starts
+     with a name */
+  const defaultOf = async name => {
+    await row(page, name).click({ button: 'right' });
+    await menuItem(page, 'Change Icon…').click();
+    const text = (await page.locator('.mi[data-ic=""]').innerText()).trim();
+    await page.keyboard.press('Escape');
+    return text;
+  };
+  const ofComponent = await defaultOf('Live outage map');
+  assert(ofComponent === 'Use the default for TypeScript component', `the icon picker of a component: ${ofComponent}`);
+  const ofGroup = await defaultOf('Design system');
+  assert(ofGroup === 'Use the default for group', `the icon picker of a group: ${ofGroup}`);
   await expand(page, 'Live outage map');
   const under = await rows();
   const at = under.indexOf('Live outage map');

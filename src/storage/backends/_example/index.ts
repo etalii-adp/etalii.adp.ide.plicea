@@ -23,8 +23,10 @@ import type { ItemSchema } from '../../gen/adp/storage/v1/solution_pb';
 import type { Item } from '../../gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../gen/adp/storage/v1/status_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
+import { SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../rules';
 import type { ProjectState, World } from '../common/server/core';
-import { childrenOf, disk, kindOf, levelOf, parentOf, showsAll, slug, viewOf } from '../common/server/project';
+import { settingsText } from '../common/server/files';
+import { childrenOf, disk, kindOf, parentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 import { data } from './gen/data';
 import type { Change, Choice, ItemData, Severity } from './shape';
@@ -288,35 +290,6 @@ const cutLine = (text: string): string => {
   return line.length > 90 ? line.slice(0, line.lastIndexOf(' ', 90)) + '…' : line;
 };
 
-/* the text of a level's .adp file, or of its .user.adp file */
-function adpText(state: ProjectState, owner: Item, world: World, user: boolean): string {
-  const children = childrenOf(state, owner);
-  return user
-    ? `# Your personal overrides for ${owner.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, owner) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, owner)}\ncanvas:\n  layout:\n${
-        children
-          .slice(0, 3)
-          .map((child, i) => `    ${child.id}: { x: ${i * 300 + 40}, y: ${(i % 2) * 120 + 20} }   # ${child.name}`)
-          .join('\n') || '    {}'
-      }`
-    : `# Shared settings for ${owner.name}. Committed with the project.\nid: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}\nicon: ${owner.icon || kindOf(world, owner).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${owner.link ? `link:\n  repository: "${owner.link.repository}"\n  ref: "${owner.link.ref}"\n` : ''}children:\n${children.map(child => `  - id: ${child.id}            # ${child.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((child, i) => `    ${child.id}: { x: ${(i % 3) * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, owner)}`;
-}
-/* the notes of a level as its .adp file holds them: the text of each as the Markdown it is */
-function notesText(state: ProjectState, owner: Item): string {
-  const notes = levelOf(state, owner.id)?.notes ?? [];
-  return notes.length
-    ? '\n  notes:\n' +
-        notes
-          .map(
-            note =>
-              `    - id: ${note.id}\n      by: "${note.author}"\n      at: ${note.addedAt}\n      colour: ${note.colour}\n      box: { x: ${note.box?.x ?? 0}, y: ${note.box?.y ?? 0}, width: ${note.box?.width ?? 0}, height: ${note.box?.height ?? 0} }\n      text: |\n${note.text
-                .split('\n')
-                .map(line => '        ' + line)
-                .join('\n')}`,
-          )
-          .join('\n')
-    : '';
-}
-
 /* the text an editor shows for an item: a source file of an application by its name on disk, the others by their name
    or their kind */
 function codeText(item: Item, world: World): string {
@@ -493,8 +466,8 @@ export const example: Seed = {
     const parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
     if (text !== undefined)
       return { text, holds, syntax: /\.(cs|py|sql|tsx?|js|css|md)$/.test(name) ? '' : 'settings' };
-    if (name === '.adp') return { text: adpText(state, owner, world, false), holds };
-    if (name === '.user.adp') return { text: adpText(state, owner, world, true), holds };
+    if (name === SETTINGS_FILE) return { text: settingsText(world, state, owner, false), holds };
+    if (name === USER_SETTINGS_FILE) return { text: settingsText(world, state, owner, true), holds };
     return { text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts), holds };
   },
 

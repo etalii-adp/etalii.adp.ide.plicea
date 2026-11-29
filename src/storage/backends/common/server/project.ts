@@ -1,9 +1,9 @@
 /* What the calls on a project share: finding items, the names things have on disk, what git says of an item, telling
    what changed, and the steps that can be taken back. */
-import { create, toBinary, type MessageInitShape } from '@bufbuild/protobuf';
+import { create, toBinary } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Kind } from '../../../gen/adp/storage/v1/catalogue_pb';
-import { ContentChangesSchema, type Document, type FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
+import { ContentChangesSchema, type Document } from '../../../gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,
   ChangeGroupSchema,
@@ -21,6 +21,7 @@ import { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
 import { LevelSchema, LevelsSnapshotSchema, ViewMode, type Level } from '../../../gen/adp/storage/v1/levels_pb';
 import { SolutionChangesSchema, type Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../../gen/adp/storage/v1/status_pb';
+import * as rules from '../../../rules';
 import type { Call, ProjectState, World } from './core';
 
 /* how many steps can be taken back */
@@ -48,44 +49,46 @@ export const subtree = (state: ProjectState, item: Item): Item[] => [
 /* the linked repository an item is, or is in; and the one that makes it read-only: one it is in, not one it is
    itself */
 export const linkOf = (state: ProjectState, item: Item | undefined): Item | undefined =>
-  !item ? undefined : item.link ? item : linkOf(state, parentOf(state, item));
+  rules.linkOf(
+    item,
+    one => parentOf(state, one),
+    one => !!one.link,
+  );
 export const readOnly = (state: ProjectState, item: Item): Item | undefined => linkOf(state, parentOf(state, item));
 export function writable(state: ProjectState, item: Item): void {
   const from = readOnly(state, item);
   if (from) throw new Refused('read-only', `Read-only, from ${from.name} @ ${from.link!.ref}`);
 }
 
-export const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-/* the name an item has on disk: the one it was given, or one made from its name */
-export const disk = (world: World, item: Item): string => {
+/* an item as the rules of the hierarchy read it */
+const elementOf = (world: World, item: Item): rules.Element => {
   const kind = kindOf(world, item);
-  return (
-    item.file || (item.container || kind.storedFiles.length ? slug(item.name) : slug(item.name) + kind.storedSuffix)
-  );
+  return {
+    name: item.name,
+    file: item.file,
+    folder: item.container,
+    kept: { suffix: kind.storedSuffix, files: kind.storedFiles, inside: kind.storedInside },
+    repository: item.link?.repository,
+  };
 };
-export const pathOf = (world: World, state: ProjectState, item: Item): string => {
-  const parent = parentOf(state, item);
-  if (!parent) return state.kept.solution!.path;
-  if (kindOf(world, item).storedInside)
-    return pathOf(world, state, parent) + '/' + (kindOf(world, parent).storedFiles[0] ?? '') + '#' + item.name;
-  if (item.link) return '../shared/' + item.link.repository.split('/').pop()!.replace('.git', '');
-  return pathOf(world, state, parent) + '/' + disk(world, item);
-};
+/* the name an item has on disk, and where it is */
+export const disk = (world: World, item: Item): string => rules.diskOf(elementOf(world, item));
+export const pathOf = (world: World, state: ProjectState, item: Item): string =>
+  rules.pathOf(item, {
+    parentOf: one => parentOf(state, one),
+    read: one => elementOf(world, one),
+    root: () => state.kept.solution!.path,
+  });
 /* the files an item is stored in, as they show among the changes */
 export const filesOf = (world: World, state: ProjectState, item: Item): string[] => {
   const kind = kindOf(world, item);
   const parent = parentOf(state, item);
-  if (kind.storedInside) return parent ? [kindOf(world, parent).storedFiles[0] ?? '.adp'] : [];
+  if (kind.storedInside) return parent ? [kindOf(world, parent).storedFiles[0] ?? rules.SETTINGS_FILE] : [];
   if (kind.storedFiles.length) return [...kind.storedFiles];
-  return item.container ? ['.adp'] : [disk(world, item)];
+  return item.container ? [rules.SETTINGS_FILE] : [disk(world, item)];
 };
-/* a kind's label as it reads inside a sentence: without its capital, unless it starts with a name */
-export const inSentence = (kind: Kind): string =>
-  /^(AI|C#|Python|TypeScript) /.test(kind.label) ? kind.label : kind.label[0].toLowerCase() + kind.label.slice(1);
+/* a kind's label as it reads inside a sentence */
+export const inSentence = (kind: Kind): string => rules.inSentence(kind.label);
 
 /* the settings of a level, made when it gets its first one */
 export const levelOf = (state: ProjectState, id: string, make = false): Level | undefined => {
@@ -98,13 +101,20 @@ export const levelOf = (state: ProjectState, id: string, make = false): Level | 
   return level;
 };
 /* how a level shows: its own setting, or that of the level above */
-export const viewOf = (state: ProjectState, item: Item | undefined): ViewMode => {
-  if (!item) return ViewMode.LOGICAL;
-  const own = levelOf(state, item.id)?.view;
-  return own ? own : viewOf(state, parentOf(state, item));
-};
+export const viewOf = (state: ProjectState, item: Item | undefined): ViewMode =>
+  rules.inherited(
+    item,
+    one => parentOf(state, one),
+    one => levelOf(state, one.id)?.view || undefined,
+    ViewMode.LOGICAL,
+  );
 export const showsAll = (state: ProjectState, item: Item | undefined): boolean =>
-  !item ? false : (levelOf(state, item.id)?.showAll ?? showsAll(state, parentOf(state, item)));
+  rules.inherited(
+    item,
+    one => parentOf(state, one),
+    one => levelOf(state, one.id)?.showAll,
+    false,
+  );
 
 /* what git says of an item, made when it is first needed */
 export const gitOf = (state: ProjectState, item: Item): ItemGit => {
@@ -212,20 +222,10 @@ export function tellHistory(world: World, state: ProjectState, call: Call): void
   world.server.emit('History', state.id, state.historyRevision, call, HistorySnapshotSchema, historyOf(state));
 }
 
-/* The text of an item's stored form before anything was written of it, and of a file beside the items: what the seed
-   gives for the projects it brought, and nothing for a project that was made here. */
+/* The text of an item's stored form before anything was written of it: what the seed gives for the projects it
+   brought, and nothing for a project that was made here. */
 export const startText = (world: World, state: ProjectState, item: Item): string =>
   state.kept.made ? '' : world.seed.document(state, item, world);
-export const startFile = (
-  world: World,
-  state: ProjectState,
-  owner: Item,
-  path: string,
-): MessageInitShape<typeof FileTextSchema> =>
-  state.kept.made
-    ? { text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}`, holds: '' }
-    : world.seed.file(state, owner, path, world);
-
 /* the project as it is now, without the window's own state and the conversations with the agent: what a step puts
    back */
 export const picture = (state: ProjectState): Uint8Array =>

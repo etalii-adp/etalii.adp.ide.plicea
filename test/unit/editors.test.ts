@@ -12,7 +12,11 @@ import { example } from '../../src/storage/backends/_example';
 import { KINDS, OPTIONS } from '../../src/storage/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/storage/backends/common/catalogue/wizard';
 import { makeWorld } from '../../src/storage/backends/common/server';
+import type { ProjectState, World } from '../../src/storage/backends/common/server/core';
+import { plainFile } from '../../src/storage/backends/common/server/files';
 import { kindOf } from '../../src/storage/backends/common/server/project';
+import { empty } from '../../src/storage/backends/empty/seed';
+import { pageOn } from './support';
 
 const ROOT = 'editors/adp';
 const BASE = 'https://etalii.net/adp/editors/adp/';
@@ -165,6 +169,42 @@ test('every .adp and .user.adp file of the example is what the schema of its edi
   }
   assert.ok(notes > 0, 'no file of the example has a note');
   assert.ok(linked > 0, 'no file of the example is of a linked repository');
+});
+
+test('a project that starts empty, and one the wizard made of every recipe, write files their editors allow', async () => {
+  const check = (world: World, state: ProjectState, of: string): Set<string> => {
+    const editors = new Set<string>();
+    for (const item of state.items.values()) {
+      if (!item.container && !kindOf(world, item).storedFiles.length) continue;
+      const editor = editorNamed(item.kind);
+      editors.add(editor);
+      const shared = settingsOf(editor);
+      assert.ok(
+        shared(parse(plainFile(world, state, item, '.adp').text ?? '')),
+        `${item.name} of ${of}, .adp: ${said(shared)}`,
+      );
+      const own = userSettingsOf(editor);
+      assert.ok(
+        own(parse(plainFile(world, state, item, '.user.adp').text ?? '')),
+        `${item.name} of ${of}, .user.adp: ${said(own)}`,
+      );
+    }
+    return editors;
+  };
+  const bare = makeWorld(empty);
+  assert.deepEqual([...check(bare, bare.project(empty.lastOpenedId), 'the empty project')], [editorNamed('solution')]);
+
+  const { storage, world } = await pageOn(makeWorld({ ...example, answerMs: 0 }), 'wizard');
+  const made = new Set<string>();
+  for (const size of storage.catalogue.sizes) {
+    const optionIds = storage.catalogue.questionsFor(size.id).flatMap(question => question.options.map(o => o.id));
+    const recipeIds = storage.catalogue.recipesFor(size.id, optionIds).map(recipe => recipe.id);
+    const project = await storage.projects.create({ name: `Of ${size.id}`, sizeId: size.id, optionIds, recipeIds });
+    for (const editor of check(world, world.project(project.id), `a ${size.label}`)) made.add(editor);
+  }
+  /* the wizard makes what the example has none of */
+  for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
+    assert.ok(made.has(editorNamed(needed)), `no project of the wizard has a ${needed}`);
 });
 
 test('a file that is not what its editor allows is refused, by its own schema and by the file with all schemas', () => {

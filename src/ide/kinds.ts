@@ -1,5 +1,6 @@
 /* The kinds of item a solution holds, as the catalogue gives them: label, icon, colour, stored form, tool. WORD says
    what each tool is called. */
+import { inSentence as sentence } from '../storage/rules';
 import { storage } from './storage';
 import type { KindInfo, KindName, ToolName } from './types';
 
@@ -14,8 +15,5 @@ export const WORD = new Proxy({} as Record<ToolName, string>, {
 /* the kinds a level takes: what it says itself, or what every level takes */
 export const acceptsOf = (level: { accepts?: readonly KindName[] }): readonly KindName[] =>
   level.accepts ?? storage.catalogue.defaultAccepts;
-/* a kind's label as it reads inside a sentence: without its capital, unless it starts with a name */
-export const inSentence = (kind: KindName): string => {
-  const label = KINDS[kind].label;
-  return /^(AI|C#|Python) /.test(label) ? label : label[0].toLowerCase() + label.slice(1);
-};
+/* a kind's label as it reads inside a sentence */
+export const inSentence = (kind: KindName): string => sentence(KINDS[kind].label);

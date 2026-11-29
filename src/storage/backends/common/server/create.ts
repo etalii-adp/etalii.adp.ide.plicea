@@ -4,12 +4,7 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { TextDocument } from '../../../documents';
-import {
-  Catalogue,
-  type ProjectWizard,
-  type Recipe,
-  type RecipeElement,
-} from '../../../gen/adp/storage/v1/catalogue_pb';
+import { Catalogue, type ProjectWizard, type RecipeElement } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { RefKind } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
 import { Projects, ProjectSchema, ProjectsSnapshotSchema } from '../../../gen/adp/storage/v1/projects_pb';
@@ -17,7 +12,7 @@ import { ItemSchema, type Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { newGitHash, newShortGuid } from '../../../ids';
 import { projectWizard } from '../catalogue';
 import type { Call, World } from './core';
-import { slug } from './project';
+import { answersOf, fits, slug } from '../../../rules';
 
 /* the colours a new project's badge gets, by turns */
 const COLOURS = ['teal', 'orange', 'purple', 'green', 'blue', 'red'];
@@ -29,10 +24,6 @@ const initialsOf = (name: string): string => {
   const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return ((words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2)) ?? 'P').toUpperCase();
 };
-
-/* whether a recipe is offered for a size and the options that were chosen */
-export const fits = (recipe: Recipe, sizeId: string, chosen: ReadonlySet<string>): boolean =>
-  (!recipe.sizes.length || recipe.sizes.includes(sizeId)) && recipe.needs.every(id => chosen.has(id));
 
 /* tells every page that the list of projects changed */
 export function tellProjects(world: World, call: Call): void {
@@ -130,15 +121,7 @@ export function serveCreate(world: World): void {
     /* what the wizard was told, as the first document of the project */
     const brief = make(root, { name: wizard.brief, kind: 'doc' });
     brief.fresh = false;
-    const answers = wizard.questions
-      .map(
-        question =>
-          [
-            question.title,
-            question.options.filter(option => chosen.has(option.id)).map(option => option.label),
-          ] as const,
-      )
-      .filter(([, labels]) => labels.length);
+    const answers = answersOf(wizard.questions, chosen);
     documents.push({
       itemId: brief.id,
       revision: 1,

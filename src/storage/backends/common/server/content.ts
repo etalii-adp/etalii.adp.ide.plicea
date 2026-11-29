@@ -4,7 +4,8 @@ import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { Content, DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
 import type { World } from './core';
-import { itemOf, mark, startFile, startText, step, tellContent, tellGit, writable } from './project';
+import { startFile } from './files';
+import { itemOf, mark, startText, step, tellContent, tellGit, writable } from './project';
 import { keepDocument } from './solution';
 
 export function serveContent(world: World): void {

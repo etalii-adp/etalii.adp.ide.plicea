@@ -2,6 +2,7 @@
    from, and the icons. It is the same whatever project is open. */
 import { Catalogue, type RecipeElement } from '../gen/adp/storage/v1/catalogue_pb';
 import type { Link } from '../link';
+import { fits } from '../rules';
 import type {
   IconGroup,
   KindInfo,
@@ -143,9 +144,7 @@ export class CatalogueStore {
   }
   recipesFor(sizeId: string, optionIds: Iterable<string>): readonly RecipeInfo[] {
     const chosen = new Set(optionIds);
-    return (this.wizard?.recipes ?? []).filter(
-      recipe => (!recipe.sizes.length || recipe.sizes.includes(sizeId)) && recipe.needs.every(id => chosen.has(id)),
-    );
+    return (this.wizard?.recipes ?? []).filter(recipe => fits(recipe, sizeId, chosen));
   }
 
   /* a kind the catalogue does not know still shows, as a plain file */

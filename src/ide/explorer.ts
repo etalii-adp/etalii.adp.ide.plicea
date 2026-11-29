@@ -4,6 +4,7 @@ import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, raise, redraw } from '../common/dom';
 import { reason } from '../common/reason';
 import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../common/popups';
+import { SETTINGS_FILE } from '../storage/rules';
 import { body, panelElements, show } from './docks';
 import {
   Explorer,
@@ -327,7 +328,7 @@ export function contextMenu(item: Item): MenuEntry[] {
           { label: 'Show History', action: () => show('git') },
           {
             label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
-            disabled: item.name === '.adp' ? '.adp files are always committed' : null,
+            disabled: item.name === SETTINGS_FILE ? '.adp files are always committed' : null,
             action: () => {
               project.git
                 .setIgnored(ownerOf(item), fileOf(item), !item.ignored)

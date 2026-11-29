@@ -1,6 +1,7 @@
 /* The hierarchy as the IDE reads it: lookup, paths on disk, and the logical and file-system views of a level. The items
    come from the solution store; the files of the File System view that are no items are made here. */
 import { shortGuidOf } from '../storage/ids';
+import * as rules from '../storage/rules';
 import { KINDS } from './kinds';
 import { project } from './storage';
 import type { Item, ViewMode } from './types';
@@ -49,11 +50,7 @@ export const linkedRepos = (): Item[] => {
   return found;
 };
 
-export const slug = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
 export const filesOf = (item: Item): readonly string[] => {
   const stored = KINDS[item.kind].stored;
@@ -68,25 +65,29 @@ export const storedAsFiles = (item: Item): boolean => typeof KINDS[item.kind].st
 export const embedded = (item: Item): boolean => KINDS[item.kind].stored === '@';
 /* a pure container, with no tool of its own */
 export const isBox = (item: Item): boolean => !!item.children && !KINDS[item.kind].tool;
+/* an item as the rules of the hierarchy read it */
+const elementOf = (item: Item): rules.Element => ({
+  name: item.name,
+  file: item.file,
+  folder: !!item.children,
+  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: filesOf(item), inside: embedded(item) },
+  repository: item.link?.repo,
+});
+const parentOf = (item: Item): Item | null => item.parent;
 /* the name an item has on disk: the one it was given, or one made from its name */
-export const disk = (item: Item): string =>
-  item.file ?? (item.children || storedAsFiles(item) ? slug(item.name) : slug(item.name) + suffixOf(item));
+export const disk = (item: Item): string => rules.diskOf(elementOf(item));
 /* the linked repository an item is, or is in */
-export const linkOf = (item: Item | null): Item | null => (!item ? null : item.link ? item : linkOf(item.parent));
+export const linkOf = (item: Item | null): Item | null => rules.linkOf(item, parentOf, one => !!one.link) ?? null;
 /* the linked repository that makes an item read-only: one it is in, not one it is itself */
 export const readOnlyBy = (item: Item): Item | null => linkOf(item.parent);
+/* where an item is on disk; a file of the File System view is in the folder of what it is under */
 export const path = (item: Item): string =>
-  !item.parent
-    ? project.solution.path
-    : item.pseudo
-      ? path(item.parent) + '/' + item.name
-      : embedded(item)
-        ? path(item.parent) + '/' + filesOf(item.parent)[0] + '#' + item.name
-        : item.link
-          ? '../shared/' + item.link.repo.split('/').pop()!.replace('.git', '')
-          : path(item.parent) + '/' + disk(item);
-export const modeOf = (item: Item): ViewMode => item.mode || (item.parent ? modeOf(item.parent) : 'logical');
-export const showAll = (item: Item): boolean => item.showAll ?? (item.parent ? showAll(item.parent) : false);
+  item.pseudo
+    ? path(item.parent!) + '/' + item.name
+    : rules.pathOf(item, { parentOf, read: elementOf, root: () => project.solution.path });
+export const modeOf = (item: Item): ViewMode =>
+  rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
+export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {
   const crumbs: Item[] = [];
@@ -158,11 +159,11 @@ export function shownChildren(item: Item): Item[] {
   if (storedAsFiles(item)) shown.push(...filesOf(item).map(name => pseudoFile(item, name)));
   if (item.files) shown.push(...pseudoFiles(item, item.files, false));
   if (item.children || storedAsFiles(item)) {
-    shown.push(pseudoFile(item, '.adp'));
+    shown.push(pseudoFile(item, rules.SETTINGS_FILE));
     if (showAll(item)) {
       if (item.ignoredFiles) shown.push(...pseudoFiles(item, item.ignoredFiles, true));
-      shown.push(pseudoFile(item, '.user.adp', true));
-      if (storedAsFiles(item)) shown.push(pseudoFile(item, 'preview.cache', true));
+      shown.push(pseudoFile(item, rules.USER_SETTINGS_FILE, true));
+      if (storedAsFiles(item)) shown.push(pseudoFile(item, rules.PREVIEW_FILE, true));
     }
   }
   return shown;

@@ -2,7 +2,7 @@
    name or number of the example data in its own code. */
 import { RefKind } from '../../gen/adp/storage/v1/git_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
-import { kindOf } from '../common/server/project';
+import { plainFile } from '../common/server/files';
 import type { Seed } from '../common/server/seed';
 
 const PROJECT = shortGuidOf('project/empty');
@@ -52,10 +52,7 @@ export const empty: Seed = {
   }),
   /* nothing was written yet: every document starts as the empty form of its tool, which the tools know to show */
   document: () => '',
-  file: (_state, owner, path, world) => ({
-    text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}`,
-    holds: '',
-  }),
+  file: (state, owner, path, world) => plainFile(world, state, owner, path),
   suggestedLink: { repository: '', name: '', refs: [] },
   repository: () => ({ icon: '', refs: ['main'], items: [] }),
   sinceFetch: 'the last time',

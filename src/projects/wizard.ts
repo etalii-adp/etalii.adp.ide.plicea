@@ -8,6 +8,7 @@ import { addIcons } from '../common/icons';
 import { go } from '../common/nav';
 import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo, type Storage } from '../storage';
+import { answersOf } from '../storage/rules';
 import { plural, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 
 const STEPS = [
@@ -156,16 +157,7 @@ export async function openWizard(storage: Storage): Promise<void> {
         all: keepAll,
       });
     }
-    const asked = catalogue
-      .questionsFor(sizeId)
-      .map(
-        question =>
-          [
-            question.title,
-            question.options.filter(option => options.has(option.id)).map(option => option.label),
-          ] as const,
-      )
-      .filter(([, labels]) => labels.length);
+    const asked = answersOf(catalogue.questionsFor(sizeId), options);
     return h(Naming, {
       key: id,
       name,

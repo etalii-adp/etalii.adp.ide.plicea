@@ -7,7 +7,8 @@ import { data } from '../../src/storage/backends/_example/gen/data';
 import type { Choice, ItemData } from '../../src/storage/backends/_example/shape';
 import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
 import { makeWorld } from '../../src/storage/backends/common/server';
-import { kindOf, startFile } from '../../src/storage/backends/common/server/project';
+import { startFile } from '../../src/storage/backends/common/server/files';
+import { kindOf } from '../../src/storage/backends/common/server/project';
 import { empty } from '../../src/storage/backends/empty/seed';
 
 /* how often each name is an item's: the hierarchy, and the entity types of the models in it */
