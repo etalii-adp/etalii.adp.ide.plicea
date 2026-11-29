@@ -1,0 +1,106 @@
+# Element kinds
+
+Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.
+
+Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Document.
+
+This file lists the 39 kinds of the catalogue (`src/storage/backends/common/catalogue/kinds.ts`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+
+## Structure
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
+| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Document |
+| Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
+| File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
+
+## Data
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Data source | `adp/data-source@0.0.1` | One file, `*.source.yaml` | Designer |  |
+| Data pipeline | `adp/data-pipeline@0.0.1` | A folder with `pipeline.did`, `mapping.yaml`, `transform.sql` | Diagram |  |
+| Schema | `adp/data-schema@0.0.1` | One file, `*.schema.json` | Designer |  |
+| Entity type | `adp/data-entity@0.0.1` | Inside its parent's file | Designer |  |
+| Ontology model | `adp/data-ontology@0.0.1` | A folder with `model.did`, `shapes.ttl` | Diagram | Entity type |
+| Vocabulary | `adp/data-vocabulary@0.0.1` | One file, `*.skos.ttl` | Editor |  |
+
+## AI
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| AI model | `adp/ai-model@0.0.1` | A folder with `model.ded`, `evaluation.yaml` | Designer |  |
+| Prompt | `adp/ai-prompt@0.0.1` | One file, `*.prompt.md` | Editor |  |
+| Agent | `adp/ai-agent@0.0.1` | A folder with `agent.ded`, `instructions.md`, `tools.yaml` | Designer |  |
+| Evaluation set | `adp/ai-evaluation-set@0.0.1` | One file, `*.eval.jsonl` | Designer |  |
+
+## Analysis
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Analysis view | `adp/analysis-view@0.0.1` | A folder with `view.ded`, `queries.sql` | Designer |  |
+| Notebook | `adp/analysis-notebook@0.0.1` | One file, `*.ipynb` | Editor |  |
+| Query | `adp/analysis-query@0.0.1` | One file, `*.sql` | Editor |  |
+
+## Web
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Web page | `adp/web-page@0.0.1` | A folder with `page.ded`, `page.html`, `page.css` | Designer |  |
+| Theme | `adp/web-theme@0.0.1` | One file, `*.theme.json` | Designer |  |
+
+## Component
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Component | `adp/component-web@0.0.1` | A folder with `component.ded`, `component.tsx`, `component.css` | Designer |  |
+| TypeScript component | `adp/component-tscript@0.0.1` | A folder | Canvas | TypeScript file, Group |
+
+## Source
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| TypeScript file | `adp/source-tscript@0.0.1` | One file, `*.ts` | Editor |  |
+| C# file | `adp/source-csharp@0.0.1` | One file, `*.cs` | Editor |  |
+| Python file | `adp/source-python@0.0.1` | One file, `*.py` | Editor |  |
+| Source file | `adp/source-file@0.0.1` | One file | Editor |  |
+
+## Application
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| C# console application | `adp/application-console-csharp@0.0.1` | A folder | Canvas | C# file, Group |
+| Python project | `adp/application-project-python@0.0.1` | A folder | Canvas | Python file, Group |
+| Web application | `adp/application-web@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
+| Mobile app | `adp/application-mobile@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
+| Service | `adp/application-service@0.0.1` | A folder | Canvas | Group, Source project, Schema |
+| Source project | `adp/application-project@0.0.1` | A folder | Canvas | Source file, Group |
+
+## Deployment
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Release pipeline | `adp/deployment-release@0.0.1` | A folder with `pipeline.did`, `stages.yaml` | Diagram |  |
+| Environment | `adp/deployment-environment@0.0.1` | One file, `*.env.yaml` | Designer |  |
+
+## Quality
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Test suite | `adp/quality-test-suite@0.0.1` | A folder with `suite.yaml`, `cases.jsonl` | Designer |  |
+| Validation procedure | `adp/quality-procedure@0.0.1` | One file, `*.procedure.ded` | Designer |  |
+
+## Document
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
+
+## Platform
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Data store | `adp/platform-data-store@0.0.1` | One file, `*.store.yaml` | Designer |  |
+| Message channel | `adp/platform-channel@0.0.1` | One file, `*.channel.yaml` | Designer |  |
+| Platform service | `adp/platform-service@0.0.1` | One file, `*.service.yaml` | Designer |  |
