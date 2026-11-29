@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/editors/adp/application-project/editor-settings-schema.json",
+  "title": "Source project",
+  "description": "The settings of a source project, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/application-project@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "adp/structure-group",
+          "adp/source-tscript",
+          "adp/source-csharp",
+          "adp/source-python",
+          "adp/source-file"
+        ]
+      }
+    },
+    "link": {
+      "$ref": "../editor-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../editor-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

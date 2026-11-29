@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/editors/adp/source-tscript/editor-settings-schema.json",
+  "title": "TypeScript file",
+  "description": "The settings of a TypeScript file, as its .adp file keeps them. It is kept as one file, *.ts, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/source-tscript@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .ts.",
+      "type": "string",
+      "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.ts$"
+    }
+  },
+  "unevaluatedProperties": false
+}

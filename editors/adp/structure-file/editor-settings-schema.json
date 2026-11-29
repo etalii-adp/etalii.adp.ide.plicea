@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/editors/adp/structure-file/editor-settings-schema.json",
+  "title": "File",
+  "description": "The settings of a file, as its .adp file keeps them. It is any file in the folder of an element that is no element itself, so it has no id and no name of its own: it is known by its path. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "const": "adp/structure-file@0.0.1"
+    },
+    "file": {
+      "$ref": "../editor-settings-common-schema.json#/$defs/filePath"
+    },
+    "icon": {
+      "$ref": "../editor-settings-common-schema.json#/$defs/icon"
+    }
+  },
+  "required": [
+    "kind",
+    "file"
+  ],
+  "additionalProperties": false
+}

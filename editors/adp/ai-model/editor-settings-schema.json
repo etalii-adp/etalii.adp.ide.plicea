@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/editors/adp/ai-model/editor-settings-schema.json",
+  "title": "AI model",
+  "description": "The settings of an AI model, as its .adp file keeps them. It is kept as a folder with model.ded and evaluation.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../editor-settings-common-schema.json#/$defs/leaf"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/ai-model@0.0.1"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../editor-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

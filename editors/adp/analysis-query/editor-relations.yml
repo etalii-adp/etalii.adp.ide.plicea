@@ -1,0 +1,9 @@
+# What a query can be placed in, and what can be placed in it.
+# A side names the only editors that are allowed, or the ones that are not; an empty list of allowed means none.
+editor: adp/analysis-query
+parents:
+  allowed:
+    - adp/structure-area
+    - adp/structure-group
+children:
+  allowed: []

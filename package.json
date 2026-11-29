@@ -19,6 +19,7 @@
     "@bufbuild/protoc-gen-es": "2.17.0",
     "@types/node": "22.20.7",
     "@types/ws": "8.18.2",
+    "ajv": "8.20.0",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
     "preact": "11.2.0",
