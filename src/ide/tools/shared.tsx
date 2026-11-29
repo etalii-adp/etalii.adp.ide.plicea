@@ -88,6 +88,41 @@ export const Arrow = (): VNode => (
   </defs>
 );
 
+/* Where an element of a tool leads: a small button with the icon of the item it names, which opens that item. short
+   leaves the name of the item to the title. There is none for an element that names nothing. */
+export const Leads = ({
+  to,
+  open,
+  short,
+}: {
+  to: Item | undefined;
+  open: (item: Item) => void;
+  short?: boolean;
+}): VNode | '' =>
+  to ? (
+    <button
+      class={'kl' + (short ? ' ic' : '')}
+      data-link={to.id}
+      title={`Open ${to.name}`}
+      onClick={event => {
+        event.stopPropagation();
+        open(to);
+      }}
+    >
+      {ico(to.icon || KINDS[to.kind].icon, 'c-' + KINDS[to.kind].colour)}
+      {short ? '' : <span>{to.name}</span>}
+    </button>
+  ) : (
+    ''
+  );
+/* what a tool says when its item holds nothing yet */
+export const Nothing = ({ item, says }: { item: Item; says: string }): VNode => (
+  <div class="tool">
+    <ToolBar item={item} />
+    <div class="hint">{says}</div>
+  </div>
+);
+
 /* what a tool shows while the document of its item is on its way: its bar, and nothing under it */
 export const Waiting = ({ item }: { item: Item }): VNode => (
   <div class="tool">

@@ -8,17 +8,25 @@ import { byId, crumbsOf, isBox, ROOT } from './model';
 import { documentMode, levelOf, openDoc } from './open';
 import { repaint } from './repaint';
 import { state } from './state';
+import { causalLoopsTool } from './tools/causal-loops';
 import { checkTool } from './tools/check';
 import { codeTool } from './tools/code';
 import { contentsTool } from './tools/contents';
 import { dashboardTool } from './tools/dashboard';
+import { dependenciesTool } from './tools/dependencies';
 import { documentTool } from './tools/document';
 import { entityTool } from './tools/entity';
 import { flowTool } from './tools/flow';
 import { formTool } from './tools/form';
+import { hypeCycleTool } from './tools/hype-cycle';
+import { knowledgeTool } from './tools/knowledge';
+import { mindMapTool } from './tools/mind-map';
 import { ontologyTool } from './tools/ontology';
 import { pageTool } from './tools/page';
+import { requirementsTool } from './tools/requirements';
 import { schemaTool } from './tools/schema';
+import { timelineTool } from './tools/timeline';
+import { wardleyTool } from './tools/wardley';
 import { offerFor, offers, renderToolbox } from './toolbox';
 import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
@@ -35,6 +43,14 @@ const tools: Record<ToolName, Tool> = {
   check: checkTool,
   doc: documentTool,
   code: codeTool,
+  mind: mindMapTool,
+  timeline: timelineTool,
+  deps: dependenciesTool,
+  knowledge: knowledgeTool,
+  hype: hypeCycleTool,
+  wardley: wardleyTool,
+  loops: causalLoopsTool,
+  reqs: requirementsTool,
 };
 
 /* a tab or a breadcrumb opens the item it stands for, as it is now */

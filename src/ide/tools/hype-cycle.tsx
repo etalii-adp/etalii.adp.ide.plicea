@@ -1,0 +1,126 @@
+/* What the diagram of a Gartner hype cycle looks like: the curve of expectations over time with its five phases, and
+   each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
+import type { VNode } from 'preact';
+import type { HypeCycleDocument, Plateau } from '../types';
+import { widthOf, type Shown } from './shared';
+import { Leads, Nothing, ToolBar } from './shared.tsx';
+
+/* the plane the curve is drawn on */
+const PLANE = { width: 740, height: 430, left: 56, right: 690, top: 34, bottom: 340 } as const;
+/* the phases, each with where along the curve it ends */
+const PHASES: [name: string, to: number][] = [
+  ['Innovation trigger', 12],
+  ['Peak of inflated expectations', 32],
+  ['Trough of disillusionment', 54],
+  ['Slope of enlightenment', 78],
+  ['Plateau of productivity', 100],
+];
+export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
+/* the colour of each time to the plateau */
+const PLATEAUS: [plateau: Plateau, colour: string][] = [
+  ['under 2 years', 'green'],
+  ['2 to 5 years', 'blue'],
+  ['5 to 10 years', 'yellow'],
+  ['over 10 years', 'purple'],
+  ['obsolete before', 'red'],
+];
+
+/* how high expectations are at a place along the curve, from 0 to 1: the peak, and then the rise to the plateau */
+const expected = (at: number): number => Math.exp(-(((at - 22) / 11) ** 2)) + 0.55 / (1 + Math.exp(-(at - 54) / 8));
+const x = (at: number): number => PLANE.left + (at / 100) * (PLANE.right - PLANE.left);
+const y = (at: number): number => PLANE.bottom - expected(at) * (PLANE.bottom - PLANE.top - 10);
+const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
+
+export const HypeCycle = ({ item, doc, picked, pick, named, open }: Shown<HypeCycleDocument>): VNode => {
+  if (!doc?.trends.length) return <Nothing item={item} says="This hype cycle has no trends yet." />;
+  /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
+  const flat = doc.trends
+    .map((trend, i) => ({ trend, i }))
+    .filter(one => one.trend.at >= 78)
+    .sort((a, b) => a.trend.at - b.trend.at)
+    .map(one => one.i);
+  return (
+    <div class="tool">
+      <ToolBar item={item}>
+        <span>{`${doc.trends.length} trends`}</span>
+        <span class="sp"></span>
+        <span class="km-legend hide-s">
+          Plateau in
+          {PLATEAUS.map(([plateau, colour]) => (
+            <span>
+              <i class={'km-dot c-' + colour}></i>
+              {plateau}
+            </span>
+          ))}
+        </span>
+      </ToolBar>
+      <div class="tbody">
+        <div class="surf" style="display:flex">
+          <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px;flex:none`}>
+            <svg>
+              <line class="ax" x1={PLANE.left} x2={PLANE.left} y1={PLANE.top - 14} y2={PLANE.bottom + 12} />
+              <line class="ax" x1={PLANE.left} x2={PLANE.right + 20} y1={PLANE.bottom + 12} y2={PLANE.bottom + 12} />
+              {PHASES.slice(0, 4).map(([, to]) => (
+                <line class="ph" x1={x(to)} x2={x(to)} y1={PLANE.top} y2={PLANE.bottom + 12} />
+              ))}
+              <polyline class="cv" points={CURVE} />
+              <text x={PLANE.left - 12} y={PLANE.top - 20}>
+                Expectations
+              </text>
+              <text x={PLANE.right + 20} y={PLANE.bottom + 30} text-anchor="end">
+                Time
+              </text>
+            </svg>
+            {PHASES.map(([name, to], i) => (
+              <span
+                class="km-phase"
+                style={`left:${x(i ? PHASES[i - 1][1] : 0)}px;width:${x(to) - x(i ? PHASES[i - 1][1] : 0)}px;top:${PLANE.bottom + 22}px`}
+              >
+                {name}
+              </span>
+            ))}
+            {doc.trends.map((trend, i) => {
+              const colour = PLATEAUS.find(plateau => plateau[0] === trend.plateau)?.[1] ?? 'muted';
+              /* Up the peak and up the slope a name goes to the left of its trend, where the curve is under it; a name
+                 that has no room there goes under the curve. Down the peak it goes to the right. */
+              const room = x(trend.at) - 16 - (trend.link ? 24 : 0);
+              const fits = widthOf(trend.name, 6.6, 14) <= room;
+              const where =
+                trend.at < 22
+                  ? fits
+                    ? 'left'
+                    : 'low'
+                  : trend.at < 50
+                    ? 'right'
+                    : trend.at < 78
+                      ? fits
+                        ? 'left'
+                        : 'low'
+                      : flat.indexOf(i) % 2
+                        ? 'under'
+                        : 'over';
+              return (
+                <div
+                  key={i}
+                  class={'kx km-trend ' + where}
+                  style={`left:${x(trend.at).toFixed(1)}px;top:${y(trend.at).toFixed(1)}px`}
+                >
+                  <i class={'km-dot c-' + colour}></i>
+                  <button
+                    class={'kn' + (picked === String(i) ? ' on' : '')}
+                    data-el={i}
+                    title={trend.note ?? undefined}
+                    onClick={() => pick(String(i))}
+                  >
+                    <span>{trend.name}</span>
+                  </button>
+                  <Leads to={named(trend.link)} open={open} short />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

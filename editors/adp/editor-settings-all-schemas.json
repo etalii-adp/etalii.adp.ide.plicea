@@ -35,6 +35,14 @@
         "adp/deployment-environment@0.0.1",
         "adp/quality-test-suite@0.0.1",
         "adp/quality-procedure@0.0.1",
+        "adp/knowledge-mind-map@0.0.1",
+        "adp/knowledge-timeline@0.0.1",
+        "adp/knowledge-dependency-graph@0.0.1",
+        "adp/knowledge-base@0.0.1",
+        "adp/knowledge-hype-cycle@0.0.1",
+        "adp/knowledge-wardley-map@0.0.1",
+        "adp/knowledge-causal-loop@0.0.1",
+        "adp/knowledge-requirements@0.0.1",
         "adp/document-markdown@0.0.1",
         "adp/analysis-query@0.0.1",
         "adp/structure-file@0.0.1",
@@ -393,6 +401,102 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "adp/knowledge-mind-map@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-mind-map/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-timeline@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-timeline/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-dependency-graph@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-dependency-graph/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-base@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-base/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-hype-cycle@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-hype-cycle/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-wardley-map@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-wardley-map/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-causal-loop@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-causal-loop/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/knowledge-requirements@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-requirements/editor-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "adp/document-markdown@0.0.1"
           }
         }
@@ -570,6 +674,14 @@
             "adp/deployment-environment",
             "adp/quality-test-suite",
             "adp/quality-procedure",
+            "adp/knowledge-mind-map",
+            "adp/knowledge-timeline",
+            "adp/knowledge-dependency-graph",
+            "adp/knowledge-base",
+            "adp/knowledge-hype-cycle",
+            "adp/knowledge-wardley-map",
+            "adp/knowledge-causal-loop",
+            "adp/knowledge-requirements",
             "adp/document-markdown",
             "adp/analysis-query",
             "adp/structure-file",
@@ -972,6 +1084,14 @@
               "adp/deployment-environment",
               "adp/quality-test-suite",
               "adp/quality-procedure",
+              "adp/knowledge-mind-map",
+              "adp/knowledge-timeline",
+              "adp/knowledge-dependency-graph",
+              "adp/knowledge-base",
+              "adp/knowledge-hype-cycle",
+              "adp/knowledge-wardley-map",
+              "adp/knowledge-causal-loop",
+              "adp/knowledge-requirements",
               "adp/document-markdown",
               "adp/analysis-query",
               "adp/application-web",
@@ -1732,6 +1852,198 @@
           "type": "string",
           "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.procedure\\.ded$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-mind-map": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-mind-map/editor-settings-schema.json",
+      "title": "Mind map",
+      "description": "The settings of a mind map, as its .adp file keeps them. It is kept as one file, *.mm, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-mind-map@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .mm.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.mm$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-timeline": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-timeline/editor-settings-schema.json",
+      "title": "Timeline",
+      "description": "The settings of a timeline, as its .adp file keeps them. It is kept as one file, *.tml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-timeline@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .tml.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.tml$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-dependency-graph": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-dependency-graph/editor-settings-schema.json",
+      "title": "Dependency graph",
+      "description": "The settings of a dependency graph, as its .adp file keeps them. It is kept as one file, *.dgr, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-dependency-graph@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .dgr.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.dgr$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-base": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-base/editor-settings-schema.json",
+      "title": "Knowledge base",
+      "description": "The settings of a knowledge base, as its .adp file keeps them. It is kept as one file, *.knowledge.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-base@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .knowledge.yaml.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.knowledge\\.yaml$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-hype-cycle": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-hype-cycle/editor-settings-schema.json",
+      "title": "Gartner hype cycle",
+      "description": "The settings of a Gartner hype cycle, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-hype-cycle@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .ghg.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.ghg$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-wardley-map": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-wardley-map/editor-settings-schema.json",
+      "title": "Wardley map",
+      "description": "The settings of a Wardley map, as its .adp file keeps them. It is kept as one file, *.owm, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-wardley-map@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .owm.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.owm$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-causal-loop": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-causal-loop/editor-settings-schema.json",
+      "title": "Causal loop diagram",
+      "description": "The settings of a causal loop diagram, as its .adp file keeps them. It is kept as one file, *.cld, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-causal-loop@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .cld.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.cld$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-requirements": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/editors/adp/knowledge-requirements/editor-settings-schema.json",
+      "title": "Hierarchical requirements",
+      "description": "The settings of hierarchical requirements, as their .adp file keeps them. They are kept as one file, *.requirements.md, so they have no folder of their own. The experiment writes no .adp file for them; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../editor-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-requirements@0.0.1"
+        },
+        "file": {
+          "description": "The name of their file, where that is not made from their name. It ends in .requirements.md.",
+          "type": "string",
+          "$ref": "../editor-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.requirements\\.md$"
         }
       },
       "unevaluatedProperties": false

@@ -1,0 +1,437 @@
+/* What the tools of knowledge management draw inside the document area: the mind map, the timeline, the dependency
+   graph, the knowledge base, the hype cycle, the Wardley map, the causal loops and the requirements. */
+
+/* an element of one of these diagrams, with the button beside it that leads to what it names */
+.kx {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  background: var(--bg);
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+/* the colour of an element is that of its frame; what it says is as readable as anything */
+.kn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.kn:hover {
+  border-color: var(--muted);
+}
+.kn.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.kn .i {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.kl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--editor);
+  color: var(--link);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.kl.ic {
+  width: 22px;
+  padding: 0;
+  justify-content: center;
+}
+.kl:hover {
+  border-color: var(--link);
+}
+.kl .i {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.km-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid var(--editor);
+  box-sizing: content-box;
+}
+/* the names under a plane: the phases of a hype cycle, the stages of evolution */
+.km-phase {
+  position: absolute;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.dg line.ax {
+  stroke: var(--fg);
+}
+.dg line.ph {
+  stroke: var(--ctl);
+  stroke-dasharray: 3 4;
+}
+
+/* mind map */
+.km-mind path {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.km-mind .kn {
+  border-color: currentColor;
+  border-radius: 14px;
+}
+.km-mind .kn.on {
+  border-color: var(--accent);
+}
+.km-mind .root .kn {
+  justify-content: center;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  border-radius: 18px;
+}
+.km-mind .root .kn > span {
+  color: var(--on-accent);
+}
+.km-mind .root .kn.on {
+  box-shadow: 0 0 0 2px var(--sel);
+}
+
+/* timeline */
+.km-time line.m {
+  stroke: var(--line);
+}
+.km-time line.y {
+  stroke: var(--ctl);
+}
+.km-time line.l {
+  stroke: var(--line);
+}
+.km-time line.at {
+  stroke: var(--orange);
+  stroke-dasharray: 3 3;
+}
+.km-month {
+  position: absolute;
+  top: 0;
+  height: 26px;
+  padding-left: 6px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.km-lane {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+  font-weight: 500;
+  background: var(--editor);
+  border-right: 1px solid var(--line);
+}
+.km-period {
+  height: 22px;
+}
+.km-period .kn {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 16%, var(--editor));
+  border-radius: 4px;
+}
+.km-period .kn.on {
+  border-color: var(--accent);
+}
+.km-moment {
+  height: 20px;
+}
+.km-moment .kn {
+  padding: 0 7px 0 4px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+/* dependency graph */
+.km-dep {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+  overflow: hidden;
+}
+.km-dep small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.km-dep.blocked {
+  border-color: var(--red);
+}
+.km-dep.done > span {
+  color: var(--muted);
+}
+
+/* knowledge base and requirements */
+/* a title takes the room the other columns leave, on as many lines as it needs; what it leads to is beside it */
+.km-table,
+.km-reqs {
+  width: 100%;
+}
+.km-table td.ttl,
+.km-reqs td.ttl {
+  white-space: normal;
+  min-width: 220px;
+}
+.km-table td.ttl .kl,
+.km-reqs td.ttl .kl {
+  margin-left: 6px;
+  vertical-align: -5px;
+}
+.km-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.km-table td b,
+.km-reqs .goal td {
+  font-weight: 600;
+}
+.km-in {
+  display: inline-block;
+  padding-left: calc(var(--d) * 20px);
+}
+.km-reqs tr:not(.goal) .km-in::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-left: 1px solid var(--ctl);
+  border-bottom: 1px solid var(--ctl);
+  vertical-align: 3px;
+}
+
+/* hype cycle */
+.km-hype polyline.cv {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.km-trend,
+.km-comp {
+  height: 0;
+  width: 0;
+  overflow: visible;
+  gap: 5px;
+}
+.km-trend .km-dot,
+.km-comp .km-dot,
+.km-comp > .i {
+  position: absolute;
+  left: -7.5px;
+  top: -7.5px;
+}
+.km-trend .kn,
+.km-comp .kn {
+  position: absolute;
+  left: 12px;
+  top: -11px;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+}
+.km-trend .kn:hover,
+.km-comp .kn:hover {
+  border-color: var(--muted);
+}
+.km-trend .kn.on,
+.km-comp .kn.on {
+  border-color: var(--accent);
+}
+.km-trend .kl,
+.km-comp .kl {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+}
+.km-trend.right .kl {
+  top: -36px;
+  right: auto;
+  left: 14px;
+}
+.km-trend.left .kn {
+  left: auto;
+  right: 12px;
+}
+.km-trend.left .kl {
+  right: auto;
+  left: 12px;
+}
+.km-trend.low .kn {
+  left: 10px;
+  top: 8px;
+}
+.km-trend.low .kl {
+  top: 8px;
+  right: auto;
+  left: -34px;
+}
+.km-trend.over .kn {
+  left: 0;
+  top: -40px;
+  transform: translateX(-50%);
+}
+.km-trend.under .kn {
+  left: 0;
+  top: 16px;
+  transform: translateX(-50%);
+}
+.km-trend.over .kl,
+.km-trend.under .kl {
+  right: auto;
+  left: 12px;
+}
+.km-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.km-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.km-legend .km-dot {
+  width: 8px;
+  height: 8px;
+  border: 0;
+}
+
+/* Wardley map */
+.km-wardley line.ev {
+  stroke: var(--red);
+  stroke-dasharray: 5 4;
+}
+.km-comp .km-dot {
+  color: var(--fg);
+  background: var(--editor);
+  border: 2px solid var(--fg);
+  width: 9px;
+  height: 9px;
+  left: -6.5px;
+  top: -6.5px;
+}
+.km-comp > .i {
+  width: 16px;
+  height: 16px;
+  left: -8px;
+  top: -8px;
+  background: var(--editor);
+  border-radius: 50%;
+}
+.km-comp .kn {
+  top: -25px;
+  left: 6px;
+}
+.km-comp .kl {
+  top: -25px;
+  right: 2px;
+}
+.km-comp.left .kn {
+  left: auto;
+  right: 6px;
+}
+.km-comp.left .kl {
+  right: auto;
+  left: 4px;
+}
+
+/* causal loops */
+.km-loops .kn {
+  justify-content: center;
+  border-radius: 15px;
+}
+.km-loops path.late {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+}
+.km-loops text.plus,
+.km-loops text.minus {
+  font-size: 15px;
+  font-weight: 700;
+}
+.km-loops text.plus {
+  fill: var(--green);
+}
+.km-loops text.minus {
+  fill: var(--red);
+}
+/* the mark of a loop is placed by the middle of its letter */
+.km-loop {
+  position: absolute;
+  transform: translate(-50%, -16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.km-loop b {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  font-size: 12px;
+}
+.km-loop.R b {
+  color: var(--orange);
+}
+.km-loop.B b {
+  color: var(--teal);
+}
+.km-loop:hover {
+  border-color: var(--ctl);
+}
+.km-loop.on {
+  border-color: var(--accent);
+}

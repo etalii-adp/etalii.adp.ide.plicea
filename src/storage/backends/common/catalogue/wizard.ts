@@ -17,7 +17,7 @@ type Element = MessageInitShape<typeof RecipeElementSchema>;
 type Area = MessageInitShape<typeof RecipeAreaSchema>;
 
 /* changes when anything in this file does */
-export const WIZARD_VERSION = '2026.3-1';
+export const WIZARD_VERSION = '2026.3-2';
 
 /* from small to large */
 export const SIZES: Size[] = [
@@ -154,6 +154,17 @@ const AI = options(
   ['llm', 'Language models and agents', 'Agents, prompts and their evaluation'],
   ['ml', 'Machine learning models', 'Models that are trained and evaluated'],
 );
+/* knowledge management: one option for each of the ADP tools a team thinks with */
+const KNOWLEDGE = options(
+  ['km-mindmap', 'Mind map diagram', 'Ideas that branch out from one topic'],
+  ['km-timeline', 'Timeline diagram', 'Periods and moments, in lanes over time'],
+  ['km-dependencies', 'Dependency graph', 'What has to be there before what'],
+  ['km-knowledge', 'Knowledge designer', 'Decisions, insights and questions, kept as a table'],
+  ['km-hypecycle', 'Gartner hype cycle graph', 'How far along the hype each technology is'],
+  ['km-wardley', 'Wardley map', 'A value chain, by how evolved each part of it is'],
+  ['km-causalloop', 'Causal loop diagram', 'What drives what, and the loops that makes'],
+  ['km-requirements', 'Hierarchical requirement designer', 'Goals, and the requirements under them'],
+);
 const DELIVERY = options(
   ['tests', 'Automated tests', 'Suites of tests that run with every change'],
   ['cicd', 'Release pipeline', 'Building, verifying and deploying'],
@@ -213,6 +224,14 @@ export const QUESTIONS: Question[] = [
   },
   { id: 'ai', step: 'technology', title: 'AI', about: 'What it uses models for.', options: AI, sizes: all },
   {
+    id: 'knowledge',
+    step: 'technology',
+    title: 'Knowledge management',
+    about: 'What the team thinks, plans and decides with.',
+    options: KNOWLEDGE,
+    sizes: all,
+  },
+  {
     id: 'delivery',
     step: 'delivery',
     title: 'Delivery and quality',
@@ -235,6 +254,22 @@ export const AREAS: Area[] = [
   { name: 'Platform', icon: 'cloud', accepts: ['platformservice', 'group'] },
   { name: 'Delivery', icon: 'rocket', accepts: ['group'] },
   { name: 'Quality', icon: 'shield', accepts: ['group'] },
+  {
+    name: 'Knowledge management',
+    icon: 'bulb',
+    accepts: [
+      'mindmap',
+      'timeline',
+      'depgraph',
+      'knowledgebase',
+      'hypecycle',
+      'wardley',
+      'causalloop',
+      'requirements',
+      'doc',
+      'group',
+    ],
+  },
   { name: 'Documentation', icon: 'book', accepts: ['doc', 'group'] },
 ];
 
@@ -693,4 +728,34 @@ const other: Recipe[] = [
   },
 ];
 
-export const RECIPES: Recipe[] = [...perLanguage, ...perClient, ...perStore, ...perBroker, ...perHost, ...other];
+/* knowledge management: each tool that was chosen brings one item to think with */
+const knowledge = (
+  [
+    ['mindmap', 'km-mindmap', 'Mind map', 'mindmap', 'A mind map to collect ideas in, around one topic.'],
+    ['timeline', 'km-timeline', 'Timeline', 'timeline', 'A timeline of the periods and moments ahead.'],
+    ['dependencies', 'km-dependencies', 'Dependency graph', 'depgraph', 'A graph of what has to be there first.'],
+    ['knowledge', 'km-knowledge', 'Knowledge base', 'knowledgebase', 'A table of decisions, insights and questions.'],
+    ['hypecycle', 'km-hypecycle', 'Hype cycle', 'hypecycle', 'A hype cycle of the technologies that matter here.'],
+    ['wardley', 'km-wardley', 'Wardley map', 'wardley', 'A map of the value chain and how evolved its parts are.'],
+    ['causalloop', 'km-causalloop', 'Causal loops', 'causalloop', 'A diagram of what drives what.'],
+    ['requirements', 'km-requirements', 'Requirements', 'requirements', 'The goals, and the requirements under them.'],
+  ] as const
+).map(([id, needs, name, kind, about]): Recipe => ({
+  id: 'knowledge-' + id,
+  name,
+  area: 'Knowledge management',
+  sizes: all,
+  needs: [needs],
+  about,
+  elements: [item(name, kind)],
+}));
+
+export const RECIPES: Recipe[] = [
+  ...perLanguage,
+  ...perClient,
+  ...perStore,
+  ...perBroker,
+  ...perHost,
+  ...other,
+  ...knowledge,
+];

@@ -102,6 +102,22 @@ export const libraryIcons: Record<string, string> = {
     '<path d="M2 2v12h12"/>' + circle(6, 10, 1) + circle(8.5, 6.5, 1) + circle(11.5, 8.5, 1) + circle(12, 3.5, 1),
   kanban: '<path d="M2 2.500h3.500v11H2zM6.250 2.500h3.500v7h-3.500zM10.500 2.500H14v9h-3.500z"/>',
   timeline: '<path d="M1.500 8h13M4 6.500v-3h3M9.500 9.500v3H13"/>' + circle(4, 8, 1.5) + circle(9.5, 8, 1.5),
+  mindmap:
+    '<path d="M6.500 8H9.500M9.500 8c1.500 0 1-4 3-4M9.500 8c1.500 0 1 4 3 4M6.500 8c-1.500 0-1-4-3-4M6.500 8c-1.500 0-1 4-3 4"/>' +
+    circle(8, 8, 1.6),
+  depgraph:
+    '<path d="M1.500 2.500h4v3h-4zM1.500 10.500h4v3h-4zM10.500 6.500h4v3h-4zM5.500 4h2.500v8H5.500M8 8h2.500M9 6.500L10.500 8 9 9.500"/>',
+  hypecycle: '<path d="M1.500 13.500c2 0 2.500-11 4-11s1.500 8.500 3.500 8.500 2.500-3 5.500-3.500M1.500 14.500h13"/>',
+  wardley:
+    '<path d="M2 1.500v12.500h12.500M4.500 4l4 3.500 4 4M8.500 7.500l3.500-2"/>' +
+    circle(4.5, 4, 1.2) +
+    circle(8.5, 7.5, 1.2) +
+    circle(12.5, 11.5, 1.2) +
+    circle(12.5, 5.2, 1.2),
+  causalloop:
+    '<path d="M3 6.500a5.200 5.200 0 019.500-2M13 9.500a5.200 5.200 0 01-9.500 2M12.800 2v2.800H10M3.200 14v-2.800H6"/>' +
+    '<path d="M6.500 8h3M8 6.500v3"/>',
+  reqtree: '<path d="M2 2.500h5v3H2zM6 8h5v3H6zM9 12h5v2.500H9zM3.500 5.500v4H6M7.500 11v2.200H9"/>',
   map: '<path d="M1.500 4l4-1.500 5 2 4-1.500v9l-4 1.500-5-2-4 1.500zM5.500 2.500V12M10.500 4.500V14"/>',
   compass: circle(8, 8, 6.2) + '<path d="M10.500 5.500L9 9l-3.500 1.500L7 7z"/>',
   eyeoff:
@@ -195,7 +211,7 @@ const portfolio: [category: string, icons: string][] = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|hypecycle:Hype cycle;expectations maturity trends|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',

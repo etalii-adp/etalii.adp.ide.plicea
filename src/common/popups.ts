@@ -34,21 +34,41 @@ export function place(popup: HTMLElement, x: number, y: number): void {
   popup.style.top = clamp(y, 6, innerHeight - rect.height - 6) + 'px';
 }
 
+/* A menu inside a menu opens beside its line. Where it would run off the bottom of the window it opens higher, and one
+   that is higher than the window scrolls. */
+function fit(line: Element | null): void {
+  const inner = line && $maybe(':scope > .menu', line);
+  if (!inner || inner.dataset.fitted) return;
+  const rect = inner.getBoundingClientRect();
+  if (!rect.height) return;
+  inner.dataset.fitted = '1';
+  const room = innerHeight - 12;
+  if (rect.height > room) {
+    inner.style.maxHeight = room + 'px';
+    inner.style.overflowY = 'auto';
+  }
+  const over = rect.top + Math.min(rect.height, room) - (innerHeight - 6);
+  if (over > 0) inner.style.top = inner.offsetTop - over + 'px';
+}
+
 export function menu(items: MenuEntry[], x: number, y: number): void {
   closePopup();
-  place(
-    raise(
-      h(Menu, {
-        items,
-        choose: item => {
-          closePopup();
-          item.action?.();
-        },
-      }),
-    ),
-    x,
-    y,
+  const popup = raise(
+    h(Menu, {
+      items,
+      choose: item => {
+        closePopup();
+        item.action?.();
+      },
+    }),
   );
+  /* a menu inside it shows when the pointer is over its line, and when its line is chosen */
+  popup.addEventListener('pointerover', event => fit(hit(event, '.mi')));
+  popup.addEventListener('click', event => {
+    const line = hit(event, '.mi');
+    requestAnimationFrame(() => fit(line));
+  });
+  place(popup, x, y);
 }
 
 /* the menu of a button, under it; a second click on the button closes it */

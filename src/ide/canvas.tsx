@@ -44,6 +44,58 @@ const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
   form: () => <path d="M4 6h40M60 6h128M4 20h40M60 20h128M4 34h40M60 34h80" />,
   schema: () => <path d="M4 3h184v36H4zM4 15h184M4 27h184M70 3v36M130 3v36" />,
   check: () => <path d="M6 8l4 4 7-8M28 8h150M6 22l4 4 7-8M28 22h120M8 34h6M28 36h140" />,
+  mind: () => (
+    <>
+      <rect x="74" y="13" width="44" height="16" rx="8" />
+      <path d="M118 21c20 0 14-14 34-14h30M118 21c20 0 14 14 34 14h30M74 21c-20 0-14-14-34-14H10M74 21c-20 0-14 14-34 14H10" />
+    </>
+  ),
+  timeline: () => (
+    <>
+      <path d="M4 5h184" opacity=".5" />
+      <rect x="6" y="11" width="60" height="9" rx="2" />
+      <rect x="70" y="11" width="74" height="9" rx="2" />
+      <rect x="40" y="26" width="52" height="9" rx="2" />
+      <rect x="110" y="26" width="72" height="9" rx="2" />
+    </>
+  ),
+  deps: () => (
+    <>
+      <rect x="4" y="4" width="44" height="13" rx="3" />
+      <rect x="4" y="25" width="44" height="13" rx="3" />
+      <rect x="74" y="14" width="44" height="13" rx="3" />
+      <rect x="144" y="14" width="44" height="13" rx="3" />
+      <path d="M48 10c14 0 12 10 26 10M48 32c14 0 12-11 26-11M118 20h26" />
+    </>
+  ),
+  knowledge: () => <path d="M4 3h184v36H4zM4 12h184M4 21h184M4 30h184M64 3v36M112 3v36M150 3v36" />,
+  hype: () => (
+    <>
+      <path d="M6 38c20 0 22-34 34-34s14 28 38 28 36-12 108-13" />
+      <path d="M4 40h184" opacity=".5" />
+    </>
+  ),
+  wardley: () => (
+    <>
+      <path d="M6 2v37h182" opacity=".5" />
+      <path d="M60 7l36 12 28 10 44 6M96 19l50-6" />
+      <circle cx="60" cy="7" r="3" />
+      <circle cx="96" cy="19" r="3" />
+      <circle cx="124" cy="29" r="3" />
+      <circle cx="168" cy="35" r="3" />
+      <circle cx="146" cy="13" r="3" />
+    </>
+  ),
+  loops: () => (
+    <>
+      <rect x="10" y="14" width="40" height="13" rx="6" />
+      <rect x="76" y="2" width="40" height="13" rx="6" />
+      <rect x="76" y="27" width="40" height="13" rx="6" />
+      <rect x="142" y="14" width="40" height="13" rx="6" />
+      <path d="M40 14c8-8 20-8 36-6M76 34c-16 2-28 0-36-7M116 8c16-2 28 0 36 6M152 27c-8 8-20 8-36 6" />
+    </>
+  ),
+  reqs: () => <path d="M4 5h70M20 14h120M36 23h100M36 32h80M20 40h60" />,
   doc: () => <path d="M4 5h90M4 15h184M4 24h170M4 33h120" />,
   code: () => <path d="M4 5h60M20 14h120M20 23h90M4 32h40" />,
 };

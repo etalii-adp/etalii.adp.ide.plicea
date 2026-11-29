@@ -4,7 +4,25 @@
 
 export type KindName = string;
 /* the tools the document area has; every kind of item that opens in a tool names one */
-export type ToolName = 'flow' | 'onto' | 'entity' | 'schema' | 'form' | 'check' | 'dash' | 'page' | 'code' | 'doc';
+export type ToolName =
+  | 'flow'
+  | 'onto'
+  | 'entity'
+  | 'schema'
+  | 'form'
+  | 'check'
+  | 'dash'
+  | 'page'
+  | 'code'
+  | 'doc'
+  | 'mind'
+  | 'timeline'
+  | 'deps'
+  | 'knowledge'
+  | 'hype'
+  | 'wardley'
+  | 'loops'
+  | 'reqs';
 export type ToolWord = 'Diagram' | 'Designer' | 'Editor';
 
 export interface KindInfo {
@@ -220,7 +238,19 @@ export interface RecipeAreaInfo {
   readonly name: string;
   readonly icon: string;
 }
-/* the answers of the wizard, as a project is made of them */
+/* an example a new project can be made as a copy of: what it shows, the branch a copy is on, and what the list of
+   projects says of a copy */
+export interface ProjectExampleInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly about: string;
+  readonly icon: string;
+  readonly parts: readonly string[];
+  readonly branch: string;
+  readonly summary: string;
+}
+/* the answers of the wizard, as a project is made of them; with an example, the project is a copy of that and the
+   other answers say nothing */
 export interface ProjectAnswers {
   readonly name: string;
   readonly path?: string;
@@ -228,6 +258,7 @@ export interface ProjectAnswers {
   readonly sizeId: string;
   readonly optionIds: readonly string[];
   readonly recipeIds: readonly string[];
+  readonly exampleId?: string;
 }
 
 /* one thing said in a conversation with the agent: by the user or by the agent, about which items, and for the agent

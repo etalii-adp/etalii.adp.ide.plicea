@@ -14,7 +14,7 @@ import { DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
 import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
 
 /* changes when anything in this folder does */
-const VERSION = '2026.3-3';
+const VERSION = '2026.3-4';
 
 export const catalogue = (): CatalogueSnapshot =>
   create(CatalogueSnapshotSchema, {
