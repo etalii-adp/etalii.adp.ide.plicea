@@ -1,9 +1,7 @@
 /* Git: the branch and how far it is from its upstream, the log, the changes that are not committed, and what git says
    of each item. */
-import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { ChangeState, Git, GitSnapshotSchema, RefKind, type GitSnapshot } from '../gen/adp/storage/v1/git_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { Change, Commit, Done, GitRef, Item, Vcs, Writable } from '../views';
 import type { SolutionStore } from './solution';
 
@@ -34,20 +32,23 @@ export class GitStore {
   suggestedMessage = '';
   private ignored = new Map<string, boolean>();
 
+  private readonly call: ProjectCall;
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
   constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
+    link: Link,
+    projectId: string,
     private readonly solution: SolutionStore,
   ) {
-    link.listen(
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
       'Git',
       projectId,
-      event => this.apply(event),
-      () => this.load(),
+      GitSnapshotSchema,
+      () => this.call(Git.method.read),
+      snapshot => this.take(snapshot),
     );
-  }
-  async load(): Promise<void> {
-    this.take(await this.link.call(Git.method.read, { projectId: this.projectId }));
   }
 
   /* whether a person said that git ignores a file beside the items, or not; undefined where nobody said */
@@ -56,33 +57,28 @@ export class GitStore {
   }
 
   commit(message: string, files: readonly { item: Item; file: string }[], push: boolean): Promise<Done> {
-    return this.link.call(Git.method.commit, {
-      projectId: this.projectId,
+    return this.call(Git.method.commit, {
       message,
       files: files.map(file => ({ itemId: file.item.id, path: file.file })),
       push,
     });
   }
   push(): Promise<Done> {
-    return this.link.call(Git.method.push, { projectId: this.projectId });
+    return this.call(Git.method.push);
   }
   pull(): Promise<Done> {
-    return this.link.call(Git.method.pull, { projectId: this.projectId });
+    return this.call(Git.method.pull);
   }
   fetch(): Promise<Done> {
-    return this.link.call(Git.method.fetch, { projectId: this.projectId });
+    return this.call(Git.method.fetch);
   }
   rollback(item: Item): Promise<Done> {
-    return this.link.call(Git.method.rollback, { projectId: this.projectId, itemId: item.id });
+    return this.call(Git.method.rollback, { itemId: item.id });
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
-    return this.link.call(Git.method.setIgnored, { projectId: this.projectId, ownerId: owner.id, path, ignored });
+    return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });
   }
 
-  private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
-    this.take(fromBinary(GitSnapshotSchema, event.changes));
-  }
   private take(snapshot: GitSnapshot): void {
     const item = (id: string): Item | undefined => this.solution.byId(id);
     this.revision = snapshot.revision;

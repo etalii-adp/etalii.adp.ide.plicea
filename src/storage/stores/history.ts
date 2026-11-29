@@ -1,8 +1,6 @@
 /* History: the commands that changed the project, taking the last one back, and doing it again. */
-import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { History, HistorySnapshotSchema, type HistorySnapshot } from '../gen/adp/storage/v1/history_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
 
 export class HistoryStore {
@@ -11,33 +9,29 @@ export class HistoryStore {
   undoLabel = '';
   redoLabel = '';
 
-  constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
-  ) {
-    link.listen(
+  private readonly call: ProjectCall;
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
+  constructor(link: Link, projectId: string) {
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
       'History',
       projectId,
-      event => this.apply(event),
-      () => this.load(),
+      HistorySnapshotSchema,
+      () => this.call(History.method.read),
+      snapshot => this.take(snapshot),
     );
-  }
-  async load(): Promise<void> {
-    this.take(await this.link.call(History.method.read, { projectId: this.projectId }));
   }
 
   /* takes back the last change; with the name of a change, only when that one is the last */
   undo(change = ''): Promise<Done> {
-    return this.link.call(History.method.undo, { projectId: this.projectId, entryId: change });
+    return this.call(History.method.undo, { entryId: change });
   }
   redo(): Promise<Done> {
-    return this.link.call(History.method.redo, { projectId: this.projectId });
+    return this.call(History.method.redo);
   }
 
-  private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
-    this.take(fromBinary(HistorySnapshotSchema, event.changes));
-  }
   private take(h: HistorySnapshot): void {
     this.revision = h.revision;
     this.undoLabel = h.undoLabel;

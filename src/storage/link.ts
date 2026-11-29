@@ -1,19 +1,34 @@
 /* What the stores share: one way to a backend. It gives every call an id, knows which changes this page caused itself,
    hands each change to the store it belongs to, and says when the page is waiting and when the storage cannot be
    reached. */
-import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
+import {
+  fromBinary,
+  type DescMessage,
+  type DescMethodUnary,
+  type MessageInitShape,
+  type MessageShape,
+} from '@bufbuild/protobuf';
 import type { Backend, BackendState } from './backend';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
 import { newCallId } from './ids';
+import { Listeners } from './listeners';
 
 /* after this long without an answer the page says it is waiting */
 const WAITING_MS = 350;
 
+/* a request of a call on one project, without the project: the store that asks is of one project and names it once */
+type Rest<T> = T extends unknown ? Omit<T, 'projectId'> : never;
+export type ProjectCall = <I extends DescMessage, O extends DescMessage>(
+  method: DescMethodUnary<I, O>,
+  request?: Rest<MessageInitShape<I>>,
+  id?: string,
+) => Promise<MessageShape<O>>;
+
 export class Link {
   private readonly own = new Set<string>();
   private readonly stores = new Map<string, (event: Event) => void>();
-  private readonly foreign = new Set<() => void>();
-  private readonly waits = new Set<(waiting: boolean) => void>();
+  private readonly foreign = new Listeners();
+  private readonly waits = new Listeners<[waiting: boolean]>();
   private readonly resyncs = new Set<() => Promise<void>>();
   private readonly quiet = new Set<string>();
   private pending = 0;
@@ -51,6 +66,40 @@ export class Link {
     }
   }
 
+  /* the calls of one project: each is handed the project with what it asks */
+  of(projectId: string): ProjectCall {
+    return (method, request, id) => this.call(method, { ...request, projectId } as never, id);
+  }
+
+  /* A store that is told of as a whole. It reads its snapshot, and takes one the storage tells of when that is newer
+     than the one it has. What is handed back reads the snapshot again. */
+  snapshots<S extends DescMessage>(
+    store: string,
+    projectId: string,
+    schema: S,
+    read: () => Promise<MessageShape<S> & { revision: number }>,
+    take: (snapshot: MessageShape<S>, told: boolean) => void,
+    ownPart = false,
+  ): () => Promise<void> {
+    type Snapshot = MessageShape<S> & { revision: number };
+    let revision = 0;
+    /* told is whether the storage told of it, or it was read again after a break: not when the store asked itself */
+    const taken = (snapshot: Snapshot, told: boolean): void => {
+      revision = snapshot.revision;
+      take(snapshot, told);
+    };
+    this.listen(
+      store,
+      projectId,
+      event => {
+        if (event.revision > revision) taken(fromBinary(schema, event.changes) as Snapshot, true);
+      },
+      async () => taken(await read(), true),
+      ownPart,
+    );
+    return async () => taken(await read(), false);
+  }
+
   /* a store takes the changes of one store of the contract, of one project or of none; a store that tells the one part
      that shows it itself says so, and the page as a whole is not told of its changes */
   listen(
@@ -66,10 +115,7 @@ export class Link {
   }
   /* told once after changes this page did not cause: another window, another user, or a connection that was away */
   onForeign(listener: () => void): () => void {
-    this.foreign.add(listener);
-    return () => {
-      this.foreign.delete(listener);
-    };
+    return this.foreign.add(listener);
   }
   /* tells the page of a change it did not ask for and has to draw */
   tell(): void {
@@ -77,14 +123,11 @@ export class Link {
     this.told = true;
     queueMicrotask(() => {
       this.told = false;
-      for (const listener of [...this.foreign]) listener();
+      this.foreign.tell();
     });
   }
   onWaiting(listener: (waiting: boolean) => void): () => void {
-    this.waits.add(listener);
-    return () => {
-      this.waits.delete(listener);
-    };
+    return this.waits.add(listener);
   }
   get state(): BackendState {
     return this.backend.state;
@@ -115,6 +158,6 @@ export class Link {
   private setWaiting(on: boolean): void {
     if (on === this.waiting) return;
     this.waiting = on;
-    for (const listener of [...this.waits]) listener(on);
+    this.waits.tell(on);
   }
 }

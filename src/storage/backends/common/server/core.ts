@@ -18,6 +18,7 @@ import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1
 import { ProjectsSnapshotSchema, type Project, type ProjectsSnapshot } from '../../../gen/adp/storage/v1/projects_pb';
 import type { Document } from '../../../gen/adp/storage/v1/content_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import { Listeners } from '../../../listeners';
 import type { Seed } from './seed';
 
 /* one call: its id, and the user it is made for */
@@ -37,7 +38,7 @@ const REMEMBERED = 400;
 
 export class Server {
   private readonly handlers = new Map<string, Handler>();
-  private readonly listeners = new Set<(event: Event) => void>();
+  private readonly listeners = new Listeners<[event: Event]>();
   private readonly answered = new Map<string, Uint8Array | Refused>();
   /* told after a call changed something that is kept: the ids of the projects it changed, of those where only a
      window's own state changed, which nobody else needs to hear of, and of those where the conversations with the agent
@@ -118,13 +119,10 @@ export class Server {
       user: call.user,
       changes: toBinary(schema, create(schema, changes as MessageInitShape<D>)),
     });
-    for (const listener of [...this.listeners]) listener(event);
+    this.listeners.tell(event);
   }
   watch(listener: (event: Event) => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.add(listener);
   }
 }
 

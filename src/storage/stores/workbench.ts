@@ -2,7 +2,7 @@
    when the window opens and kept a moment after it changed; nobody else is told of it. */
 import { create } from '@bufbuild/protobuf';
 import { Workbench, WorkbenchSnapshotSchema } from '../gen/adp/storage/v1/workbench_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { WindowState } from '../views';
 
 /* how long after a change it is kept, so a run of changes is one write */
@@ -29,13 +29,14 @@ export class WorkbenchStore {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private next: (() => WindowState) | null = null;
 
-  constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
-  ) {}
+  private readonly call: ProjectCall;
+
+  constructor(link: Link, projectId: string) {
+    this.call = link.of(projectId);
+  }
 
   async load(): Promise<void> {
-    const snapshot = await this.link.call(Workbench.method.read, { projectId: this.projectId });
+    const snapshot = await this.call(Workbench.method.read);
     this.state = {
       selectedId: snapshot.selectedId,
       documentId: snapshot.documentId,
@@ -73,10 +74,8 @@ export class WorkbenchStore {
     if (text === this.kept) return;
     this.kept = text;
     /* a write that does not arrive is no loss: the next change writes the whole state again */
-    this.link
-      .call(Workbench.method.write, { projectId: this.projectId, workbench: create(WorkbenchSnapshotSchema, state) })
-      .catch(() => {
-        this.kept = '';
-      });
+    this.call(Workbench.method.write, { workbench: create(WorkbenchSnapshotSchema, state) }).catch(() => {
+      this.kept = '';
+    });
   }
 }

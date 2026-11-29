@@ -1,5 +1,4 @@
 /* The projects of the workspace, and opening one. */
-import { fromBinary } from '@bufbuild/protobuf';
 import {
   Projects,
   ProjectsSnapshotSchema,
@@ -7,6 +6,7 @@ import {
   type ProjectsSnapshot,
 } from '../gen/adp/storage/v1/projects_pb';
 import type { Link } from '../link';
+import { Listeners } from '../listeners';
 import type { ProjectAnswers, ProjectInfo } from '../views';
 
 const info = (project: Project): ProjectInfo => ({
@@ -26,37 +26,29 @@ export class ProjectsStore {
   revision = 0;
   list: readonly ProjectInfo[] = [];
   lastOpenedId = '';
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
+  /* reads the list again */
+  readonly load: () => Promise<void>;
 
   constructor(private readonly link: Link) {
     /* a project that was made in another window, or by somebody else, is listed here as well */
-    link.listen(
+    this.load = link.snapshots(
       'Projects',
       '',
-      event => {
-        if (event.revision > this.revision) {
-          this.take(fromBinary(ProjectsSnapshotSchema, event.changes));
-          this.tell();
-        }
+      ProjectsSnapshotSchema,
+      () => link.call(Projects.method.read, {}),
+      (snapshot, told) => {
+        this.take(snapshot);
+        if (told) this.listeners.tell();
       },
-      () => this.load().then(() => this.tell()),
       true,
     );
   }
   /* tells when the list changed from elsewhere; what a page does itself it knows already */
   onChange(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  }
-  private tell(): void {
-    for (const listener of [...this.listeners]) listener();
+    return this.listeners.add(listener);
   }
 
-  async load(): Promise<void> {
-    this.take(await this.link.call(Projects.method.read, {}));
-  }
   /* Makes a project of the answers of the New Project wizard, or is refused with the reason. The project is the first
      of the list, and the one a page opens next. */
   async create(answers: ProjectAnswers): Promise<ProjectInfo> {

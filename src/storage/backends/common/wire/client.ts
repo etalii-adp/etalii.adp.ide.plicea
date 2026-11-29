@@ -22,6 +22,7 @@ import {
 } from '../../../backend';
 import { EnvelopeSchema, type Event } from '../../../gen/adp/storage/v1/envelope_pb';
 import { newCallId } from '../../../ids';
+import { Listeners } from '../../../listeners';
 import type { Socket } from './socket';
 
 /* the version of the envelope both sides speak */
@@ -53,7 +54,7 @@ interface Waiting {
 
 export class Wire implements Backend {
   private readonly signal = new StateSignal('connecting');
-  private readonly listeners = new Set<(event: Event) => void>();
+  private readonly listeners = new Listeners<[event: Event]>();
   private readonly waiting = new Map<string, Waiting>();
   private readonly options: WireOptions;
   private socket: Socket | null = null;
@@ -99,10 +100,7 @@ export class Wire implements Backend {
     }).then(answer => fromBinary(method.output, answer));
   }
   watch(listener: (event: Event) => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.add(listener);
   }
   get state(): BackendState {
     return this.signal.state;
@@ -202,7 +200,7 @@ export class Wire implements Backend {
         );
       else pending.fail(new Error(outcome.case === 'fault' ? outcome.value.message : 'The storage gave no answer.'));
     } else if (kind.case === 'event') {
-      for (const listener of [...this.listeners]) listener(kind.value);
+      this.listeners.tell(kind.value);
     } else if (kind.case === 'ping') {
       this.socket?.send(this.envelope({ case: 'pong', value: { nonce: kind.value.nonce } }));
     } else if (kind.case === 'pong') {

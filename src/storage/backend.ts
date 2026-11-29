@@ -3,6 +3,7 @@
    messages, whether it is in this page or behind a WebSocket. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
+import { Listeners } from './listeners';
 
 /* a command that was understood and not carried out; the message is for the user */
 export class Refused extends Error {
@@ -54,7 +55,7 @@ export const methodName = (method: { parent: { typeName: string }; name: string 
 /* what backends share for their state */
 export class StateSignal {
   private current: BackendState;
-  private readonly listeners = new Set<(state: BackendState) => void>();
+  private readonly listeners = new Listeners<[state: BackendState]>();
   constructor(start: BackendState = 'ready') {
     this.current = start;
   }
@@ -64,12 +65,9 @@ export class StateSignal {
   set(state: BackendState): void {
     if (state === this.current) return;
     this.current = state;
-    for (const listener of [...this.listeners]) listener(state);
+    this.listeners.tell(state);
   }
   on(listener: (state: BackendState) => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.add(listener);
   }
 }

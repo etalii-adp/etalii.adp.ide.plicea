@@ -4,7 +4,7 @@ import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import { Solution, SolutionChangesSchema, type Item as Kept } from '../gen/adp/storage/v1/solution_pb';
 import { newCallId } from '../ids';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { Done, Item, Writable } from '../views';
 
 type Live = Writable<Item>;
@@ -32,11 +32,14 @@ export class SolutionStore {
   /* an item that is gone keeps its object, so it is the same one when it comes back */
   private readonly gone = new Map<string, Live>();
 
+  private readonly call: ProjectCall;
+
   constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
+    link: Link,
+    projectId: string,
     private readonly resync: () => void,
   ) {
+    this.call = link.of(projectId);
     link.listen(
       'Solution',
       projectId,
@@ -46,7 +49,7 @@ export class SolutionStore {
   }
 
   async load(): Promise<void> {
-    const snapshot = await this.link.call(Solution.method.read, { projectId: this.projectId });
+    const snapshot = await this.call(Solution.method.read);
     this.take(snapshot.items);
     this.drop([...this.live.keys()].filter(id => !snapshot.items.some(item => item.id === id)));
     this.root = this.must(snapshot.rootId);
@@ -73,24 +76,23 @@ export class SolutionStore {
   }
 
   async add(parent: Item, kind: string): Promise<Added> {
-    const added = await this.link.call(Solution.method.add, { projectId: this.projectId, parentId: parent.id, kind });
+    const added = await this.call(Solution.method.add, { parentId: parent.id, kind });
     return { item: this.must(added.itemId), message: added.message };
   }
   rename(item: Item, name: string): Promise<Done> {
-    return this.link.call(Solution.method.rename, { projectId: this.projectId, itemId: item.id, name });
+    return this.call(Solution.method.rename, { itemId: item.id, name });
   }
   async remove(item: Item): Promise<Removed> {
     const id = newCallId();
-    const done = await this.link.call(Solution.method.delete, { projectId: this.projectId, itemId: item.id }, id);
+    const done = await this.call(Solution.method.delete, { itemId: item.id }, id);
     return { message: done.message, undo: id };
   }
   /* an empty name gives the item the icon of its kind again */
   setIcon(item: Item, icon: string): Promise<Done> {
-    return this.link.call(Solution.method.setIcon, { projectId: this.projectId, itemId: item.id, icon });
+    return this.call(Solution.method.setIcon, { itemId: item.id, icon });
   }
   async linkRepository(parent: Item, repository: string, name: string, ref: string): Promise<Added> {
-    const added = await this.link.call(Solution.method.link, {
-      projectId: this.projectId,
+    const added = await this.call(Solution.method.link, {
       parentId: parent.id,
       repository,
       name,
@@ -99,10 +101,10 @@ export class SolutionStore {
     return { item: this.must(added.itemId), message: added.message };
   }
   setRef(item: Item, ref: string): Promise<Done> {
-    return this.link.call(Solution.method.setRef, { projectId: this.projectId, itemId: item.id, ref });
+    return this.call(Solution.method.setRef, { itemId: item.id, ref });
   }
   updateLink(item: Item): Promise<Done> {
-    return this.link.call(Solution.method.updateLink, { projectId: this.projectId, itemId: item.id });
+    return this.call(Solution.method.updateLink, { itemId: item.id });
   }
 
   private must(id: string): Item {

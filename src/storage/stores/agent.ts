@@ -10,7 +10,8 @@ import {
   type ConversationSummary,
 } from '../gen/adp/storage/v1/agent_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
+import { Listeners } from '../listeners';
 import type { AgentMessage, ConversationInfo, Done, Item } from '../views';
 import type { SolutionStore } from './solution';
 
@@ -31,13 +32,16 @@ export class AgentStore {
   /* what was said in the conversations that were asked for */
   private readonly said = new Map<string, readonly AgentMessage[]>();
   private readonly asked = new Set<string>();
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
+
+  private readonly call: ProjectCall;
 
   constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
+    link: Link,
+    projectId: string,
     private readonly solution: SolutionStore,
   ) {
+    this.call = link.of(projectId);
     /* only the Agent tool window shows a conversation, so the page as a whole is not told of a change in one */
     link.listen(
       'Agent',
@@ -48,12 +52,12 @@ export class AgentStore {
     );
   }
   async load(): Promise<void> {
-    const snapshot = await this.link.call(Agent.method.read, { projectId: this.projectId });
+    const snapshot = await this.call(Agent.method.read);
     this.revision = snapshot.revision;
     this.conversations = snapshot.conversations.map(info);
     /* what was held of a conversation may be behind after a break: it is asked for again when it is shown */
     this.said.clear();
-    this.tell();
+    this.listeners.tell();
   }
 
   conversation(id: string): ConversationInfo | undefined {
@@ -65,8 +69,7 @@ export class AgentStore {
     const known = this.said.get(id);
     if (known || this.asked.has(id) || !this.conversation(id)) return known;
     this.asked.add(id);
-    this.link
-      .call(Agent.method.readConversation, { projectId: this.projectId, conversationId: id })
+    this.call(Agent.method.readConversation, { conversationId: id })
       .then(
         conversation => {
           this.said.set(
@@ -80,7 +83,7 @@ export class AgentStore {
       )
       .finally(() => {
         this.asked.delete(id);
-        this.tell();
+        this.listeners.tell();
       });
     return undefined;
   }
@@ -89,8 +92,7 @@ export class AgentStore {
      the conversation; the answer follows as a change. */
   async ask(text: string, conversationId = '', about?: Item): Promise<string> {
     return (
-      await this.link.call(Agent.method.ask, {
-        projectId: this.projectId,
+      await this.call(Agent.method.ask, {
         conversationId,
         text,
         aboutItemId: about?.id ?? '',
@@ -98,18 +100,15 @@ export class AgentStore {
     ).conversationId;
   }
   rename(id: string, title: string): Promise<Done> {
-    return this.link.call(Agent.method.rename, { projectId: this.projectId, conversationId: id, title });
+    return this.call(Agent.method.rename, { conversationId: id, title });
   }
   remove(id: string): Promise<Done> {
-    return this.link.call(Agent.method.delete, { projectId: this.projectId, conversationId: id });
+    return this.call(Agent.method.delete, { conversationId: id });
   }
 
   /* told when the list or a conversation changed, and when what was said in one has arrived */
   onChange(listener: () => void): () => void {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return this.listeners.add(listener);
   }
 
   private apply(event: Event): void {
@@ -127,7 +126,7 @@ export class AgentStore {
       const now = this.conversation(id);
       if (!now || now.messages !== held.length) this.said.delete(id);
     }
-    this.tell();
+    this.listeners.tell();
   }
   private message(message: KeptMessage): AgentMessage {
     return {
@@ -138,8 +137,5 @@ export class AgentStore {
       items: message.itemIds.map(id => this.solution.byId(id)).filter((item): item is Item => !!item),
       steps: message.steps,
     };
-  }
-  private tell(): void {
-    for (const listener of [...this.listeners]) listener();
   }
 }

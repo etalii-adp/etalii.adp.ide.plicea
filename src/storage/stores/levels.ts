@@ -1,7 +1,5 @@
 /* The levels: how each level of the hierarchy shows, the layout its canvas shares, the places of the cards a person
    moved, and the notes on its canvas. */
-import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import {
   Levels,
   LevelsSnapshotSchema,
@@ -10,7 +8,7 @@ import {
   type Note as KeptNote,
   type Place,
 } from '../gen/adp/storage/v1/levels_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { Done, Item, Note, NoteBox, NoteChange, Point, ViewMode, Writable } from '../views';
 import { newCallId } from '../ids';
 import type { Removed, SolutionStore } from './solution';
@@ -39,48 +37,48 @@ export interface NoteAdded extends Done {
 
 export class LevelsStore {
   revision = 0;
+  private readonly call: ProjectCall;
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
   constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
+    link: Link,
+    projectId: string,
     private readonly solution: SolutionStore,
   ) {
-    link.listen(
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
       'Levels',
       projectId,
-      event => this.apply(event),
-      () => this.load(),
+      LevelsSnapshotSchema,
+      () => this.call(Levels.method.read),
+      snapshot => this.take(snapshot),
     );
-  }
-  async load(): Promise<void> {
-    this.take(await this.link.call(Levels.method.read, { projectId: this.projectId }));
   }
 
   setView(item: Item, mode: ViewMode): Promise<Done> {
-    return this.link.call(Levels.method.setView, {
-      projectId: this.projectId,
+    return this.call(Levels.method.setView, {
       itemId: item.id,
       view: mode === 'files' ? KeptView.FILES : KeptView.LOGICAL,
     });
   }
   setShowAll(item: Item, showAll: boolean): Promise<Done> {
-    return this.link.call(Levels.method.setShowAll, { projectId: this.projectId, itemId: item.id, showAll });
+    return this.call(Levels.method.setShowAll, { itemId: item.id, showAll });
   }
   /* keeps where a person put the cards of a level, by the id of each card's item */
   setLayout(level: Item, at: ReadonlyMap<string, Point>): Promise<Done> {
-    return this.link.call(Levels.method.setLayout, {
-      projectId: this.projectId,
+    return this.call(Levels.method.setLayout, {
       itemId: level.id,
       places: [...at].map(([itemId, point]) => ({ itemId, x: point.x, y: point.y })),
     });
   }
   resetLayout(level: Item): Promise<Done> {
-    return this.link.call(Levels.method.resetLayout, { projectId: this.projectId, itemId: level.id });
+    return this.call(Levels.method.resetLayout, { itemId: level.id });
   }
 
   /* puts a note on the canvas of a level; the backend says who added it and when */
   async addNote(level: Item, box: NoteBox, colour = '', text = ''): Promise<NoteAdded> {
-    const added = await this.link.call(Levels.method.addNote, {
-      projectId: this.projectId,
+    const added = await this.call(Levels.method.addNote, {
       itemId: level.id,
       box,
       colour,
@@ -91,23 +89,15 @@ export class LevelsStore {
     return { note, message: added.message };
   }
   changeNote(level: Item, noteId: string, change: NoteChange): Promise<Done> {
-    return this.link.call(Levels.method.changeNote, { projectId: this.projectId, itemId: level.id, noteId, ...change });
+    return this.call(Levels.method.changeNote, { itemId: level.id, noteId, ...change });
   }
   /* takes a note off the canvas of a level; undo names the change, to take it back */
   async removeNote(level: Item, noteId: string): Promise<Removed> {
     const id = newCallId();
-    const done = await this.link.call(
-      Levels.method.removeNote,
-      { projectId: this.projectId, itemId: level.id, noteId },
-      id,
-    );
+    const done = await this.call(Levels.method.removeNote, { itemId: level.id, noteId }, id);
     return { message: done.message, undo: id };
   }
 
-  private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
-    this.take(fromBinary(LevelsSnapshotSchema, event.changes));
-  }
   private take(snapshot: LevelsSnapshot): void {
     this.revision = snapshot.revision;
     for (const item of this.solution.all() as IterableIterator<Writable<Item>>) {

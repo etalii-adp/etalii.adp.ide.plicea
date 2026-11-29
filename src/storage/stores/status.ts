@@ -1,6 +1,4 @@
 /* Status: what validation found, the environments, and what was started. */
-import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import {
   RunScope,
   Severity as KeptSeverity,
@@ -8,7 +6,7 @@ import {
   StatusSnapshotSchema,
   type StatusSnapshot,
 } from '../gen/adp/storage/v1/status_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
 import type { Done, Item, Problem, Severity } from '../views';
 import type { SolutionStore } from './solution';
 
@@ -31,41 +29,39 @@ export class StatusStore {
   /* what the run button starts until a person picks something else */
   defaultRun: Item | null = null;
 
+  private readonly call: ProjectCall;
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
   constructor(
-    private readonly link: Link,
-    private readonly projectId: string,
+    link: Link,
+    projectId: string,
     private readonly solution: SolutionStore,
   ) {
-    link.listen(
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
       'Status',
       projectId,
-      event => this.apply(event),
-      () => this.load(),
+      StatusSnapshotSchema,
+      () => this.call(Status.method.read),
+      snapshot => this.take(snapshot),
     );
-  }
-  async load(): Promise<void> {
-    this.take(await this.link.call(Status.method.read, { projectId: this.projectId }));
   }
 
   validate(): Promise<Done> {
-    return this.link.call(Status.method.validate, { projectId: this.projectId });
+    return this.call(Status.method.validate);
   }
   /* starts one item; as the run button's target it is started as it is, without a word on where */
   run(item: Item, asTarget = false): Promise<Done> {
-    return this.link.call(Status.method.run, {
-      projectId: this.projectId,
+    return this.call(Status.method.run, {
       itemId: item.id,
       scope: asTarget ? RunScope.TARGET : RunScope.ITEM,
     });
   }
   runTestSuites(): Promise<Done> {
-    return this.link.call(Status.method.run, { projectId: this.projectId, scope: RunScope.TEST_SUITES });
+    return this.call(Status.method.run, { scope: RunScope.TEST_SUITES });
   }
 
-  private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
-    this.take(fromBinary(StatusSnapshotSchema, event.changes));
-  }
   private take(snapshot: StatusSnapshot): void {
     this.revision = snapshot.revision;
     this.problems = snapshot.problems.flatMap(problem => {

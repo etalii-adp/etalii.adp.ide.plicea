@@ -7,7 +7,8 @@ import { Refused } from '../backend';
 import type { EntityContent, OntologyDocument } from '../documents';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
-import type { Link } from '../link';
+import type { Link, ProjectCall } from '../link';
+import { Listeners } from '../listeners';
 import type { DeepReadonly, Done, FileText, Item, Relation, Writable } from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { SolutionStore } from './solution';
@@ -34,15 +35,18 @@ export class ContentStore {
   private readonly docs = new Map<string, Held>();
   private readonly files = new Map<string, FileText>();
   private readonly asked = new Set<string>();
-  private readonly arrivals = new Set<() => void>();
+  private readonly arrivals = new Listeners();
   private arrived = false;
+
+  private readonly call: ProjectCall;
 
   constructor(
     private readonly link: Link,
-    private readonly projectId: string,
+    projectId: string,
     private readonly solution: SolutionStore,
     private readonly catalogue: CatalogueStore,
   ) {
+    this.call = link.of(projectId);
     link.listen(
       'Content',
       projectId,
@@ -85,8 +89,7 @@ export class ContentStore {
     const held = this.files.get(key);
     if (held) return held;
     this.fetch(key, async () => {
-      const file = await this.link.call(Content.method.readFile, {
-        projectId: this.projectId,
+      const file = await this.call(Content.method.readFile, {
         ownerId: owner.id,
         path,
       });
@@ -96,10 +99,7 @@ export class ContentStore {
   }
   /* told when something that was asked for is there */
   onArrive(listener: () => void): () => void {
-    this.arrivals.add(listener);
-    return () => {
-      this.arrivals.delete(listener);
-    };
+    return this.arrivals.add(listener);
   }
 
   /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the
@@ -107,8 +107,7 @@ export class ContentStore {
      is read again. */
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
     try {
-      return await this.link.call(Content.method.write, {
-        projectId: this.projectId,
+      return await this.call(Content.method.write, {
         itemId: item.id,
         baseRevision: this.docs.get(item.id)?.revision ?? 0,
         text: typeof doc === 'string' ? doc : JSON.stringify(doc),
@@ -131,7 +130,7 @@ export class ContentStore {
   }
 
   private read(itemId: string): Promise<Document> {
-    return this.link.call(Content.method.read, { projectId: this.projectId, itemId });
+    return this.call(Content.method.read, { itemId });
   }
   private json(itemId: string): boolean {
     const item = this.solution.byId(itemId);
@@ -158,7 +157,7 @@ export class ContentStore {
         this.arrived = true;
         queueMicrotask(() => {
           this.arrived = false;
-          for (const listener of [...this.arrivals]) listener();
+          this.arrivals.tell();
         });
       });
   }
