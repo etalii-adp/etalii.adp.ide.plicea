@@ -2,7 +2,7 @@
    each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
 import { drag, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Leads, Nothing, Side } from '../../../ide/tools/shared.tsx';
 import type { HypeCycleDocument, Plateau } from './tools-document';
 
 /* the plane the curve is drawn on */
@@ -34,18 +34,8 @@ export const alongAt = (across: number): number =>
   Math.min(100, Math.max(0, Math.round(((across - PLANE.left) / (PLANE.right - PLANE.left)) * 100)));
 const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
-export const HypeCycle = ({
-  item,
-  doc,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-}: Shown<HypeCycleDocument>): VNode => {
-  if (!doc?.trends.length)
-    return <Nothing item={item} says="This technology radar has no trends yet. The Toolbox adds one." />;
+export const HypeCycle = ({ doc, picked, pick, named, open, locked, change }: Shown<HypeCycleDocument>): VNode => {
+  if (!doc?.trends.length) return <Nothing says="This technology radar has no trends yet. The Toolbox adds one." />;
   /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
   const flat = doc.trends
     .map((trend, i) => ({ trend, i }))
@@ -54,9 +44,7 @@ export const HypeCycle = ({
     .map(one => one.i);
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.trends.length} trends`}</span>
-        <span class="sp"></span>
+      <Side>
         <span class="km-legend hide-s">
           Plateau in
           {PLATEAUS.map(([plateau, colour]) => (
@@ -66,7 +54,7 @@ export const HypeCycle = ({
             </span>
           ))}
         </span>
-      </ToolBar>
+      </Side>
       <div class="tbody">
         <div class="surf" style="display:flex">
           <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px;flex:none`}>

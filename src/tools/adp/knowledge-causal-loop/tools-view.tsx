@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { drag, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, Nothing } from '../../../ide/tools/shared.tsx';
 import type { CausalLoopDocument } from './tools-document';
 
 /* how high a variable is, and the margin around the diagram */
@@ -135,18 +135,9 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
   return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
 };
 
-export const CausalLoops = ({
-  item,
-  doc,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-}: Shown<CausalLoopDocument>): VNode => {
+export const CausalLoops = ({ doc, picked, pick, named, open, locked, change }: Shown<CausalLoopDocument>): VNode => {
   if (!doc || !(doc.variables.length + doc.loops.length))
-    return <Nothing item={item} says="This causal loop diagram has no variables yet. The Toolbox adds one." />;
+    return <Nothing says="This causal loop diagram has no variables yet. The Toolbox adds one." />;
   const { boxes, arrows, moved, width, height } = laidOut(doc);
   /* a variable or the mark of a loop is dragged to another place */
   const moves =
@@ -160,17 +151,8 @@ export const CausalLoops = ({
         }, element);
       });
     };
-  const reinforcing = doc.loops.filter(loop => loop.type === 'R').length;
-  const balancing = doc.loops.length - reinforcing;
-  const loops = [reinforcing ? `${reinforcing} reinforcing` : '', balancing ? `${balancing} balancing` : '']
-    .filter(Boolean)
-    .join(' and ');
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.variables.length} variables, ${doc.links.length} links${loops ? ` · ${loops} ${doc.loops.length === 1 ? 'loop' : 'loops'}` : ''}`}</span>
-        <span class="hide-s">· Two strokes across an arrow mean the change comes late</span>
-      </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex">
           <div class="dg km-loops" style={`width:${width}px;height:${height}px;flex:none`}>

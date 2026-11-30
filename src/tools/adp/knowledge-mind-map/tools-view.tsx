@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import { curve, curveLeft, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Leads, Nothing } from '../../../ide/tools/shared.tsx';
 import type { MindMapDocument, MindNode } from './tools-document';
 
 /* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
@@ -130,14 +130,11 @@ const centred = (surface: HTMLElement | null): void => {
   surface.scrollLeft += (box.left + box.right) / 2 - (room.left + room.right) / 2;
 };
 
-export const MindMap = ({ item, doc, picked, pick, named, open }: Shown<MindMapDocument>): VNode => {
-  if (!doc?.root) return <Nothing item={item} says="This mind map has no central topic yet." />;
+export const MindMap = ({ doc, picked, pick, named, open }: Shown<MindMapDocument>): VNode => {
+  if (!doc?.root) return <Nothing says="This mind map has no central topic yet." />;
   const { nodes, width, height } = laidOut(doc);
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${nodes.length - 1} branches around ${doc.root.text}`}</span>
-      </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex" ref={centred}>
           <div class="dg km-mind" style={`width:${width}px;height:${height}px;flex:none`}>

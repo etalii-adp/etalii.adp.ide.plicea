@@ -12,5 +12,5 @@ export const view: Tool = (area, item) => {
     waiting(area, item);
     return;
   }
-  draw(area, h(Dashboard, { key: item.id, item, doc }));
+  draw(area, h(Dashboard, { key: item.id, doc }));
 };

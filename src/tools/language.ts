@@ -10,6 +10,4 @@ export interface Language {
   comment: RegExp;
   /* whether the keys of settings are marked in it, as they are in a text of no language */
   keys?: boolean;
-  /* what the bar of the editor calls a file by what its name ends with, where that is not that ending in capitals */
-  called?: Readonly<Record<string, string>>;
 }

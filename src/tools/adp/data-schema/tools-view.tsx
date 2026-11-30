@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import { KINDS } from '../../../ide/kinds';
 import type { DeepReadonly, Item } from '../../../ide/types';
-import { Add, Remove, Required, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Add, Remove, Required, Side } from '../../../ide/tools/shared.tsx';
 import type { SchemaField, SchemaSettings } from './tools-document';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
@@ -29,7 +29,6 @@ const offered = (list: readonly string[]): VNode[] => list.map(option => <option
 /* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types
    are what the lists offer; used are the items that use the schema */
 export const Schema = ({
-  item,
   fields,
   settings,
   json,
@@ -40,7 +39,6 @@ export const Schema = ({
   locked,
   on,
 }: {
-  item: Item;
   fields: DeepReadonly<SchemaField[]>;
   settings: DeepReadonly<SchemaSettings>;
   json: string | null;
@@ -52,9 +50,7 @@ export const Schema = ({
   on: SchemaActions;
 }): VNode => (
   <div class="tool">
-    <ToolBar item={item}>
-      <span>{`${fields.length} fields · version ${settings.version}`}</span>
-      <span class="sp"></span>
+    <Side>
       <div class="seg" id="s-view">
         <button data-v="designer" class={json === null ? 'on' : ''} onClick={() => on.view(false)}>
           Designer
@@ -63,7 +59,7 @@ export const Schema = ({
           JSON Schema
         </button>
       </div>
-    </ToolBar>
+    </Side>
     {json !== null ? (
       <div key="json" class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: json }} />
     ) : (

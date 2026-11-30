@@ -4,8 +4,7 @@ import { h } from 'preact';
 import { draw, escapeHtml } from '../../common/dom';
 import { LANGUAGES } from '../../tools/adp/tools-languages';
 import type { Language } from '../../tools/language';
-import { KINDS } from '../kinds';
-import { binary, disk, fileOf, ownerOf, suffixOf } from '../model';
+import { binary, disk, fileOf, ownerOf } from '../model';
 import { project } from '../storage';
 import { Code } from './code.tsx';
 import type { Tool } from './shared';
@@ -50,16 +49,6 @@ export function highlight(source: string, language?: Language): string {
     .join('');
 }
 
-/* what the bar of the editor calls a file, where that is not its extension in capitals: as the languages say, and of
-   the files that are of no language */
-const CALLED: Record<string, string> = {
-  md: 'Markdown',
-  csproj: 'MSBuild',
-  env: 'Text',
-  tag: 'Text',
-  'python-version': 'Text',
-  ...Object.assign({}, ...LANGUAGES.map(language => language.called ?? {})),
-};
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 const languageOf = (name: string, said = ''): Language | undefined =>
   LANGUAGES.find(language => language.endings.some(ending => name.endsWith(ending))) ??
@@ -70,12 +59,6 @@ const languageOf = (name: string, said = ''): Language | undefined =>
 export const codeTool =
   (of?: Language): Tool =>
   (area, item) => {
-    const extension = item.pseudo
-      ? item.name.split('.').pop() || 'adp'
-      : item.file?.includes('.')
-        ? (item.file.split('.').pop() ?? '')
-        : suffixOf(item).replace(/^\./, '');
-    const called = CALLED[extension.toLowerCase()] ?? extension.toUpperCase();
     const isBinary = binary(item);
     /* a binary file has no text to ask for; of anything else the text may still be on its way */
     const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
@@ -84,9 +67,6 @@ export const codeTool =
       area,
       h(Code, {
         key: item.id,
-        what: item.pseudo ? 'File' : KINDS[item.kind].label,
-        language: isBinary ? 'Binary' : called,
-        ignored: !!item.ignored,
         binary: isBinary ? item.name : null,
         lines:
           isBinary || text === undefined

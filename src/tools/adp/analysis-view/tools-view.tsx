@@ -1,14 +1,12 @@
 /* What the designer of analysis views looks like: three figures, a line chart over a day, and a bar chart. */
 import type { VNode } from 'preact';
-import type { DeepReadonly, Item } from '../../../ide/types';
-import { ToolBar } from '../../../ide/tools/shared.tsx';
+import type { DeepReadonly } from '../../../ide/types';
 import type { DashboardDocument } from './tools-document';
 
-export const Dashboard = ({ item, doc }: { item: Item; doc: DeepReadonly<DashboardDocument> | null }): VNode => {
+export const Dashboard = ({ doc }: { doc: DeepReadonly<DashboardDocument> | null }): VNode => {
   if (!doc)
     return (
       <div class="tool">
-        <ToolBar item={item} />
         <div class="hint">This view shows nothing yet. Add a figure or a chart to start.</div>
       </div>
     );
@@ -30,9 +28,6 @@ export const Dashboard = ({ item, doc }: { item: Item; doc: DeepReadonly<Dashboa
   const longestBar = Math.max(...doc.bars.map(bar => bar[1]));
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{doc.note}</span>
-      </ToolBar>
       <div class="scroll">
         <div class="dash">
           {doc.k.map(figure => (

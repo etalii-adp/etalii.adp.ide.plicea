@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import type { Item, Point, Relation } from '../../../ide/types';
-import { Arrow, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Arrow } from '../../../ide/tools/shared.tsx';
 
 /* how wide the box of an entity type is, and the margin around the diagram */
 export const BOX = { width: 170, margin: 24 } as const;
@@ -60,14 +60,6 @@ export const Ontology = ({
   const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${entities.length} entity types, ${relations.length} relations`}</span>
-        {entities.length ? (
-          <span class="hide-s">{`· Double-click an entity type to edit its attributes${entities.some(entity => entity.definedIn) ? '; dashed ones come from another model' : ''}`}</span>
-        ) : (
-          ''
-        )}
-      </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex">
           {entities.length ? (

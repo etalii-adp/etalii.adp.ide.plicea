@@ -3,13 +3,11 @@
 import { h } from 'preact';
 import { $$, draw } from '../../../common/dom';
 import { modelNamed, readOnlyBy } from '../../../ide/model';
-import { openDoc, pick } from '../../../ide/open';
 import { repaint } from '../../../ide/repaint';
 import { storage } from '../../../ide/storage';
 import { lockedBy, toolOffers } from '../../../ide/toolbox';
 import type { Item, OntologyDocument } from '../../../ide/types';
 import { Entity } from './tools-view.tsx';
-import { markEntity } from '../data-ontology/tools-view';
 import { edit, openNow, type Tool } from '../../../ide/tools/shared';
 
 /* an attribute is kept as "name: type" */
@@ -71,7 +69,6 @@ export const view: Tool = (area, entity) => {
     h(Entity, {
       key: entity.id,
       item: entity,
-      model,
       attributes: attributes.map((attr, i) => {
         const [name, type] = splitAttr(attr);
         return { name, type, required: !!required[i] };
@@ -107,11 +104,6 @@ export const view: Tool = (area, entity) => {
         },
         add: () => void add('text'),
         open: openNow,
-        diagram: () => {
-          openDoc(model, 'editor');
-          pick(entity);
-          markEntity(area, entity);
-        },
       },
     }),
   );

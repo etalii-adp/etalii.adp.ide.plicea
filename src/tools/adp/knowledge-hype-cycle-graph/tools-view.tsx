@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { drag, isMonth, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, Ruler, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, Nothing, Ruler, Side } from '../../../ide/tools/shared.tsx';
 import type { HypeGraphDocument } from './tools-document';
 
 type Trend = HypeGraphDocument['trends'][number];
@@ -87,21 +87,12 @@ export function moveTrigger(trigger: Trigger, months: number, rows: number): voi
 const bent = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
 
-export const HypeGraph = ({
-  item,
-  doc,
-  picked,
-  pick,
-  named,
-  open,
-  locked,
-  change,
-}: Shown<HypeGraphDocument>): VNode => {
+export const HypeGraph = ({ doc, picked, pick, named, open, locked, change }: Shown<HypeGraphDocument>): VNode => {
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
   if (!doc || !(doc.trends.length + doc.triggers.length))
-    return <Nothing item={item} says="This hype cycle graph has no trends yet. The Toolbox adds one." />;
+    return <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one." />;
   const { first, count, wide, rows } = laidOut(doc);
   const x = (month: number): number => GRID.names + (month - first) * wide;
   const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
@@ -130,9 +121,7 @@ export const HypeGraph = ({
     };
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.trends.length} trends, ${doc.triggers.length} triggers, ${doc.influences.length} influences · ${first / 12} to ${(first + count) / 12 - 1}`}</span>
-        <span class="sp"></span>
+      <Side>
         <span class="km-legend hide-s">
           {PHASES.map(([name, colour]) => (
             <span>
@@ -141,7 +130,7 @@ export const HypeGraph = ({
             </span>
           ))}
         </span>
-      </ToolBar>
+      </Side>
       {tags.length ? (
         <div class="tb km-tags">
           <span>Filter by tags</span>

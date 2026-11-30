@@ -187,7 +187,6 @@ export async function walk(page, base, { backend } = {}) {
   await step('entity: a relation', () => page.locator('#doc [data-ent]').first().click());
   await step('entity: a reference', () => open('Customer'));
   await step('entity: to its model', () => page.locator('#doc .lnk[data-ent]').first().click());
-  await step('entity: show in diagram', () => page.locator('#e-dia').click());
   await step('ide: tab of a page', () => page.locator('#tabs .tab', { hasText: 'Home' }).click());
   await step('page: a section', () => page.locator('#pg .bk').nth(1).click());
   await step('page: phone', () => page.locator('#pg-dev [data-w="360"]').click());

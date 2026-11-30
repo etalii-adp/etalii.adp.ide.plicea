@@ -1,8 +1,8 @@
 /* What the designer of portal pages looks like: the page as it will look, section by section. */
 import type { VNode } from 'preact';
 import { escapeHtml } from '../../../common/dom';
-import type { DeepReadonly, Item } from '../../../ide/types';
-import { ToolBar } from '../../../ide/tools/shared.tsx';
+import type { DeepReadonly } from '../../../ide/types';
+import { Side } from '../../../ide/tools/shared.tsx';
 import type { PageDocument } from './tools-document';
 
 type Section = DeepReadonly<PageDocument['sections'][number]>;
@@ -51,7 +51,6 @@ const SectionBox = ({
 /* width is the width the page was set to, and none before one was chosen; picked is the section that was clicked, by
    its place */
 export const Page = ({
-  item,
   sections,
   width,
   picked,
@@ -59,7 +58,6 @@ export const Page = ({
   pick,
   open,
 }: {
-  item: Item;
   sections: readonly Section[];
   width: number | null;
   picked: number;
@@ -68,9 +66,7 @@ export const Page = ({
   open: (section: number) => void;
 }): VNode => (
   <div class="tool">
-    <ToolBar item={item}>
-      <span>{`${sections.length} sections`}</span>
-      <span class="sp"></span>
+    <Side>
       <div class="seg" id="pg-dev">
         {DEVICES.map(([deviceWidth, name]) => (
           <button
@@ -82,7 +78,7 @@ export const Page = ({
           </button>
         ))}
       </div>
-    </ToolBar>
+    </Side>
     <div class="tbody">
       <div class="pgwrap">
         <div class="pg" id="pg" style={width ? `max-width:${width}px` : undefined}>

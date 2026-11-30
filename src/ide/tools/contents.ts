@@ -33,7 +33,6 @@ export const contentsTool: Tool = (area, item) => {
     area,
     h(Contents, {
       key: item.id,
-      name: item.name,
       rows: item.entries ?? item.children ?? [],
       selected: state.selected,
       open: openNow,

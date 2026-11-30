@@ -6,5 +6,4 @@ export const language: Language = {
   words:
     'import|from|def|class|return|if|elif|else|for|while|in|is|not|and|or|with|as|yield|assert|raise|try|except|pass|None|True|False',
   comment: /^(|.*?\s)(#.*)$/,
-  called: { py: 'Python' },
 };

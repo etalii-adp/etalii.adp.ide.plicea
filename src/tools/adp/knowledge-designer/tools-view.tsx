@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import type { DeepReadonly, Item } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Leads, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Leads } from '../../../ide/tools/shared.tsx';
 import type {
   KnowledgeTableDocument,
   TableProperty,
@@ -209,19 +209,16 @@ const Cell = ({
 };
 
 export const Table = (shown: TableShown): VNode => {
-  const { item, picked, pick, locked, add } = shown;
+  const { picked, pick, locked, add } = shown;
   const [search, find] = useState('');
   const doc = shown.doc;
-  if (!doc) return <ToolBar item={item} />;
+  if (!doc) return <div class="tool"></div>;
   const view = doc.views[shown.view] as DeepReadonly<TableView> | undefined;
   const properties = doc.properties.filter(property => !view?.hidden?.includes(property.id));
   const rows = rowsIn(doc, view, search);
   const by = (id: string): string => doc.properties.find(property => property.id === id)?.name ?? '';
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.rows.length} rows, ${doc.properties.length} properties, ${doc.views.length} views`}</span>
-      </ToolBar>
       <div class="tb km-views">
         {doc.views.map((one, i) => (
           <button

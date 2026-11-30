@@ -59,12 +59,13 @@
 .tabbar .seg {
   align-self: center;
 }
+/* the breadcrumbs, and at their right what the tool that shows adds to them */
 .crumbs {
   height: 26px;
   flex: none;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 12px;
   padding: 0 10px;
   color: var(--muted);
   font-size: 12px;
@@ -72,14 +73,22 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.crumbs button {
+.crumbs .path {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+}
+.crumbs .path button {
   padding: 1px 5px;
   border-radius: 4px;
   display: inline-flex;
   gap: 5px;
   align-items: center;
 }
-.crumbs button:hover {
+.crumbs .path button:hover {
   background: var(--hover);
   color: var(--fg);
 }
@@ -90,6 +99,41 @@
 .crumbs .cur {
   color: var(--fg);
 }
+/* What a tool adds is no higher than the breadcrumbs are: a button or a switch of 20 pixels in a row of 26, so the row
+   is as high with it as without. Where the row has no room for both, a legend gives way before the breadcrumbs do: it
+   shows as many of its entries as there is room for, each of them whole. A button or a switch gives way to nothing. */
+.crumbs .side {
+  flex: 0 1000 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  overflow: hidden;
+}
+.crumbs .side:has(.btn, .seg) {
+  flex-shrink: 0;
+}
+.crumbs .side .km-legend {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-height: 18px;
+  flex-wrap: wrap;
+  row-gap: 10px;
+  overflow: hidden;
+}
+.crumbs .side:empty {
+  display: none;
+}
+.crumbs .side .btn {
+  height: 20px;
+  padding: 0 8px;
+  gap: 5px;
+}
+.crumbs .side .seg button {
+  height: 18px;
+  padding: 0 8px;
+}
 .doc {
   flex: 1;
   min-height: 0;
@@ -98,6 +142,7 @@
   position: relative;
   overflow: hidden;
 }
+/* a bar of controls a tool has over what it shows: the views of a table, the tags a graph is filtered by */
 .tb {
   height: 32px;
   flex: none;
@@ -110,11 +155,6 @@
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
-}
-.tb .tk {
-  color: var(--fg);
-  font-weight: 500;
-  margin-right: 6px;
 }
 .tbody {
   flex: 1;

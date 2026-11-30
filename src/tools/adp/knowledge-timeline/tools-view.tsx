@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { curve, drag, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, Ruler, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, Nothing, Ruler } from '../../../ide/tools/shared.tsx';
 import type { TimelineDocument, TimelineElement } from './tools-document';
 
 /* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
@@ -39,9 +39,8 @@ export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month
   };
 };
 
-export const Timeline = ({ item, doc, picked, pick, named, open, locked, change }: Shown<TimelineDocument>): VNode => {
-  if (!doc?.elements.length)
-    return <Nothing item={item} says="This timeline has no elements yet. The Toolbox adds one." />;
+export const Timeline = ({ doc, picked, pick, named, open, locked, change }: Shown<TimelineDocument>): VNode => {
+  if (!doc?.elements.length) return <Nothing says="This timeline has no elements yet. The Toolbox adds one." />;
   const { first, count, wide, rows } = laidOut(doc);
   const years = Array.from({ length: count }, (_, i) => first + i).filter(month => month % 12 === 0);
   const x = (month: number): number => GRID.margin + (month - first) * wide;
@@ -54,12 +53,8 @@ export const Timeline = ({ item, doc, picked, pick, named, open, locked, change 
     width: element.end ? (endOf(element) - monthOf(element.begin) + 1) * wide - 4 : GRID.diamond,
     middle: y(element.row) + GRID.row / 2,
   }));
-  const moments = doc.elements.filter(element => !element.end).length;
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.elements.length - moments} elements, ${moments} moments, ${doc.relations.length} relations · ${monthName(first + 1)} to ${monthName(first + count - 2)}`}</span>
-      </ToolBar>
       <div class="tbody">
         <div class="surf km-ruled">
           <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>

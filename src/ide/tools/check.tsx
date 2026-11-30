@@ -1,32 +1,27 @@
 /* What the designer of test suites, evaluation sets and validation procedures looks like. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import type { CheckDocument, DeepReadonly, Item } from '../types';
-import { ToolBar } from './shared.tsx';
+import type { CheckDocument, DeepReadonly } from '../types';
+import { Side } from './shared.tsx';
 
 /* column is what a row is called for this kind of item; run starts every row */
 export const Check = ({
-  item,
   doc,
   column,
   run,
 }: {
-  item: Item;
   doc: DeepReadonly<CheckDocument> | null;
   column: string;
   run: () => void;
 }): VNode => {
   const rows = doc?.rows ?? [];
-  const passed = rows.filter(row => row[1] === 'Passed').length;
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${passed} of ${rows.length} passed${doc?.lastRun ? ' · ' + doc.lastRun : ''}`}</span>
-        <span class="sp"></span>
-        <button class="btn" style="height:24px" id="c-run" onClick={run}>
+      <Side>
+        <button class="btn" id="c-run" onClick={run}>
           {ico('play', 'c-green')}Run All
         </button>
-      </ToolBar>
+      </Side>
       <div class="scroll">
         {rows.length ? (
           <table class="grid">
