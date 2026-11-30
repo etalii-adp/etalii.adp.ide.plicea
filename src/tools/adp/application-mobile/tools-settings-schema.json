@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/application-mobile/tools-settings-schema.json",
+  "title": "Mobile app",
+  "description": "The settings of a mobile app, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/application-mobile@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "adp/structure-group",
+          "adp/web-page",
+          "adp/web-theme",
+          "adp/component-web",
+          "adp/component-tscript"
+        ]
+      }
+    },
+    "link": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/application-project-python/tools-settings-schema.json",
+  "title": "Python project",
+  "description": "The settings of a Python project, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/application-project-python@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "adp/structure-group",
+          "adp/source-python"
+        ]
+      }
+    },
+    "link": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

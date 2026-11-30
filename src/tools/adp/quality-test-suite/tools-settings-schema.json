@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/quality-test-suite/tools-settings-schema.json",
+  "title": "Test suite",
+  "description": "The settings of a test suite, as its .adp file keeps them. It is kept as a folder with suite.yaml and cases.jsonl, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/leaf"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/quality-test-suite@0.0.1"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

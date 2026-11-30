@@ -1,9 +1,0 @@
-# What a message channel can be placed in, and what can be placed in it.
-# A side names the only editors that are allowed, or the ones that are not; an empty list of allowed means none.
-editor: adp/platform-channel
-parents:
-  allowed:
-    - adp/structure-area
-    - adp/structure-group
-children:
-  allowed: []

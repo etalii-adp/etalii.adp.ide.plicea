@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/tools-settings-common-schema.json",
+  "title": "What the settings of every tool share",
+  "description": "The parts the settings schemas of the tools under src/tools/adp are made of: ids, names, the kinds, icons, places on a canvas, notes, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
+  "$defs": {
+    "id": {
+      "description": "The id of an element or of a note: a ShortGuid, which is a UUID written in lowercase base 36 and padded with 0 to 25 characters.",
+      "type": "string",
+      "pattern": "^[0-9a-z]{25}$"
+    },
+    "name": {
+      "description": "The name of an element as a person gave it. It is not empty, has no space at its start or end, and none of \\ / : * ? \" < > |.",
+      "type": "string",
+      "pattern": "^[^\\\\/:*?\"<>|\\s]([^\\\\/:*?\"<>|]*[^\\\\/:*?\"<>|\\s])?$"
+    },
+    "tool": {
+      "description": "A tool, named as the type of its kind without a version: the kind options.",
+      "enum": [
+        "adp/structure-solution",
+        "adp/structure-area",
+        "adp/structure-group",
+        "adp/data-source",
+        "adp/data-pipeline",
+        "adp/data-schema",
+        "adp/data-entity",
+        "adp/data-ontology",
+        "adp/data-vocabulary",
+        "adp/ai-model",
+        "adp/ai-prompt",
+        "adp/ai-agent",
+        "adp/ai-evaluation-set",
+        "adp/analysis-view",
+        "adp/analysis-notebook",
+        "adp/web-page",
+        "adp/web-theme",
+        "adp/component-web",
+        "adp/component-tscript",
+        "adp/source-tscript",
+        "adp/application-console-csharp",
+        "adp/source-csharp",
+        "adp/application-project-python",
+        "adp/source-python",
+        "adp/deployment-release",
+        "adp/deployment-environment",
+        "adp/quality-test-suite",
+        "adp/quality-procedure",
+        "adp/knowledge-mind-map",
+        "adp/knowledge-timeline",
+        "adp/knowledge-dependency-graph",
+        "adp/knowledge-base",
+        "adp/knowledge-designer",
+        "adp/knowledge-technology-radar",
+        "adp/knowledge-hype-cycle-graph",
+        "adp/knowledge-wardley-map",
+        "adp/knowledge-causal-loop",
+        "adp/knowledge-requirements",
+        "adp/document-markdown",
+        "adp/analysis-query",
+        "adp/structure-file",
+        "adp/application-web",
+        "adp/application-mobile",
+        "adp/application-service",
+        "adp/application-project",
+        "adp/source-file",
+        "adp/platform-data-store",
+        "adp/platform-channel",
+        "adp/platform-service"
+      ]
+    },
+    "kind": {
+      "description": "The kind of an element as its .adp file names it: a media type, adp/ and then the family of the kind and what it is, with a semantic version after an @.",
+      "type": "string",
+      "pattern": "^adp/[a-z]+(-[a-z]+)*@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "icon": {
+      "description": "The name of an icon of the icon library. Without one an element has the icon of its kind.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "fileName": {
+      "description": "The name of one file, without a folder before it.",
+      "type": "string",
+      "pattern": "^[^\\\\/:*?\"<>|]+$"
+    },
+    "filePath": {
+      "description": "The path of a file from the folder of the element it is in, with / between its parts.",
+      "type": "string",
+      "pattern": "^[^\\\\/:*?\"<>|]+(/[^\\\\/:*?\"<>|]+)*$"
+    },
+    "view": {
+      "description": "How a level shows in the Explorer: as its elements, or as the files of its folder.",
+      "enum": [
+        "logical",
+        "files"
+      ]
+    },
+    "point": {
+      "description": "A place on a canvas: the coordinates of the top left corner of what is placed there.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "box": {
+      "description": "The place and size of a note on a canvas, in whole numbers.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 1200
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 72,
+          "maximum": 1200
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "moment": {
+      "description": "A date and time as ISO 8601 writes it, with its offset or Z.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "noteColour": {
+      "description": "The colours a note can have.",
+      "enum": [
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple",
+        "red",
+        "orange"
+      ]
+    },
+    "note": {
+      "description": "A note on the canvas of a level: who added it and when, its colour, its box, and its text as Markdown.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "$ref": "#/$defs/moment"
+        },
+        "colour": {
+          "$ref": "#/$defs/noteColour"
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "id",
+        "by",
+        "at",
+        "colour",
+        "box",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "layout": {
+      "description": "Where the elements of a level are on its canvas: a place by the id of each element that has one.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/point"
+      }
+    },
+    "flow": {
+      "description": "An arrow on the canvas of a level, from one of its elements to another.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "child": {
+      "description": "An element of a level, by its id. What it is, its own settings say.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "link": {
+      "description": "The repository an element is linked in from, and the branch or tag of it that is followed. What is in a linked repository is read-only here.",
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "repository",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "element": {
+      "description": "What every element keeps: its id, its name, its kind, and its icon when that is not the icon of its kind.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ]
+    },
+    "folder": {
+      "description": "What an element that is kept as a folder keeps beside that: how it shows in the Explorer, and whether the files git ignores show too.",
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/view"
+        },
+        "showAllFiles": {
+          "type": "boolean"
+        }
+      }
+    },
+    "level": {
+      "description": "What an element that holds other elements keeps beside that: the kinds it takes, its elements in their order, and its canvas with the places of its elements, the arrows between them and its notes.",
+      "type": "object",
+      "properties": {
+        "accepts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          },
+          "uniqueItems": true
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/child"
+          }
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "$ref": "#/$defs/layout"
+            },
+            "flows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/flow"
+              }
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/note"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "leaf": {
+      "description": "What an element that is kept as a folder and holds no elements may still say of them: that it has none, and that nothing is placed on a canvas.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "userSettings": {
+      "description": "The .user.adp file beside the .adp file of a folder: how a person has it show for themselves. Git ignores it. What it says wins over the .adp file.",
+      "type": "object",
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/view"
+        },
+        "showAllFiles": {
+          "type": "boolean"
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "$ref": "#/$defs/layout"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

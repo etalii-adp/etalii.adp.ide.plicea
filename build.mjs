@@ -28,12 +28,14 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts */
+/* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts; and neither
+   have the tools, whose schemas and relations no page reads */
+const unloaded = [src + '/storage', src + '/tools'];
 await cp(src, out, {
   recursive: true,
   filter: file =>
     !/\.tsx?$/.test(file) &&
-    !file.replaceAll('\\', '/').startsWith(src + '/storage') &&
+    !unloaded.some(folder => file.replaceAll('\\', '/').startsWith(folder)) &&
     file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
 const text = file => readFile(`${src}/${file}`, 'utf8');
