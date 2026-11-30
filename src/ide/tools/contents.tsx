@@ -9,24 +9,18 @@ const icon = (item: Item): string =>
 const git = (item: Item): string =>
   item.vcs === 'M' ? 'Modified' : item.vcs === 'A' ? 'Added' : item.ignored ? 'Ignored' : '';
 
-/* name is what holds the rows; selected is the selected item, whose row is marked when it is among them; open gets the
+/* selected is the selected item, whose row is marked when it is among them; open gets the
    item of the row that was clicked */
 export const Contents = ({
-  name,
   rows,
   selected,
   open,
 }: {
-  name: string;
   rows: readonly Item[];
   selected: Item;
   open: (item: Item) => void;
 }): VNode => (
   <div class="tool">
-    <div class="tb">
-      <span class="tk">{`Contents · ${name}`}</span>
-      <span>{`${rows.length} items`}</span>
-    </div>
     <div class="scroll">
       <table class="grid">
         <thead>

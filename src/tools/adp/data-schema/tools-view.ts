@@ -106,7 +106,6 @@ export const view: Tool = (area, schemaItem) => {
     area,
     h(Schema, {
       key: schemaItem.id,
-      item: schemaItem,
       fields,
       settings,
       json: asJson.has(schemaItem.id) ? highlight(jsonSchema(schemaItem, fields)) : null,

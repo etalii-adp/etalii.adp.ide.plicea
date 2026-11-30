@@ -19,7 +19,6 @@ export const checkTool =
       area,
       h(Check, {
         key: item.id,
-        item,
         doc,
         column,
         run: () => {

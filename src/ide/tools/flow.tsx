@@ -5,7 +5,7 @@ import { ico } from '../../common/icons.tsx';
 import { KINDS } from '../kinds';
 import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
 import { curve } from './shared';
-import { Arrow, ToolBar } from './shared.tsx';
+import { Arrow, Side } from './shared.tsx';
 
 /* the colour of each type of step */
 export const TYPE_COLOURS: Record<StepType, string> = {
@@ -44,13 +44,11 @@ export const Flow = ({
   const height = margin * 2 + stepHeight + Math.max(0, ...flow.nodes.map(node => node.y)) * rowHeight;
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${flow.nodes.length} steps`}</span>
-        <span class="sp"></span>
-        <button class="btn" style="height:24px" id="f-run" onClick={run}>
+      <Side>
+        <button class="btn" id="f-run" onClick={run}>
           {ico('play', 'c-green')}Run
         </button>
-      </ToolBar>
+      </Side>
       <div class="tbody">
         <div class="surf" style="display:flex">
           {flow.nodes.length ? (

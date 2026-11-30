@@ -18,5 +18,5 @@ export const formTool: Tool = (area, item) => {
   const sections: DeepReadonly<FormDocument['sections']> = doc?.sections ?? [
     ['General', [['Name', 'text', item.name]]],
   ];
-  draw(area, h(Form, { key: item.id, item, sections, locked: !!readOnlyBy(item), itemOf: byId, open: openDoc }));
+  draw(area, h(Form, { key: item.id, sections, locked: !!readOnlyBy(item), itemOf: byId, open: openDoc }));
 };

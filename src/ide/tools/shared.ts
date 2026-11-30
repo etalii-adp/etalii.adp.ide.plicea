@@ -34,7 +34,7 @@ export const widthOf = (text: string, each = 7.3, around = 28, most = 280): numb
   Math.min(most, Math.round(text.length * each + around));
 
 /* what a tool shows while the document of its item is on its way */
-export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id, item }));
+export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
 
 /* opens an item as it is now; one that is gone meanwhile is not opened */
 export const openNow = (item: Item): void => {

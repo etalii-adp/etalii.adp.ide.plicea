@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import type { Item, Relation } from '../../../ide/types';
-import { Add, Remove, Required, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Add, Remove, Required } from '../../../ide/tools/shared.tsx';
 
 /* an attribute as the designer shows it */
 export interface Attribute {
@@ -19,14 +19,12 @@ export interface EntityActions {
   remove: (at: number) => void;
   add: () => void;
   open: (item: Item) => void;
-  diagram: () => void;
 }
 
-/* model is the model the entity type is in; types are the data types an attribute can have; locked says that nothing
-   can be changed, and original is the entity type a reference stands for */
+/* types are the data types an attribute can have; locked says that nothing can be changed, and original is the entity
+   type a reference stands for */
 export const Entity = ({
   item,
-  model,
   attributes,
   types,
   locked,
@@ -35,7 +33,6 @@ export const Entity = ({
   on,
 }: {
   item: Item;
-  model: Item;
   attributes: readonly Attribute[];
   types: readonly string[];
   locked: boolean;
@@ -44,21 +41,6 @@ export const Entity = ({
   on: EntityActions;
 }): VNode => (
   <div class="tool">
-    <ToolBar item={item}>
-      <span>{`${attributes.length} attributes · in ${model.name}`}</span>
-      {item.definedIn ? (
-        <span class="chip">
-          {ico('link')}
-          {`Reference to ${item.definedIn}`}
-        </span>
-      ) : (
-        ''
-      )}
-      <span class="sp"></span>
-      <button class="btn" style="height:24px" id="e-dia" onClick={on.diagram}>
-        {ico('graph', 'c-purple')}Show in Diagram
-      </button>
-    </ToolBar>
     <div class="scroll">
       <table class="grid">
         <thead>

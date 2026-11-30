@@ -99,11 +99,3 @@ export const view: Tool = (area, item) => {
   );
   paint(area, item);
 };
-
-/* marks an entity type in the diagram of its model, which the document area shows */
-export function markEntity(area: HTMLElement, entity: Item): void {
-  if (entity.parent) {
-    marked = entity.id;
-    paint(area, entity.parent);
-  }
-}

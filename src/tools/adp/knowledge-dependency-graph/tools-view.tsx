@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, Nothing } from '../../../ide/tools/shared.tsx';
 import type { DependencyDocument, DependencyState } from './tools-document';
 
 /* what each state is called, and its colour */
@@ -36,9 +36,8 @@ export function rowsOf(doc: DeepReadonly<DependencyDocument>): number[] {
 const down = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`;
 
-export const Dependencies = ({ item, doc, picked, pick, named, open }: Shown<DependencyDocument>): VNode => {
-  if (!doc?.nodes.length)
-    return <Nothing item={item} says="This dependency graph has no nodes yet. The Toolbox adds one." />;
+export const Dependencies = ({ doc, picked, pick, named, open }: Shown<DependencyDocument>): VNode => {
+  if (!doc?.nodes.length) return <Nothing says="This dependency graph has no nodes yet. The Toolbox adds one." />;
   /* what is needed first is at the top, and what needs it under it; the nodes of a row are in the middle */
   const rows = rowsOf(doc);
   const count = Math.max(...rows) + 1;
@@ -51,14 +50,8 @@ export const Dependencies = ({ item, doc, picked, pick, named, open }: Shown<Dep
     return GRID.margin + ((most - list.length) * GRID.column) / 2 + list.indexOf(node) * GRID.column;
   };
   const y = (node: number): number => GRID.margin + rows[node] * GRID.row;
-  const done = doc.nodes.filter(node => node.state === 'done').length;
-  const blocked = doc.nodes.filter(node => node.state === 'blocked').length;
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${doc.nodes.length} nodes, ${doc.edges.length} dependencies · ${done} done${blocked ? `, ${blocked} blocked` : ''}`}</span>
-        <span class="hide-s">· An arrow leads down from what is needed to what needs it</span>
-      </ToolBar>
       <div class="tbody">
         <div class="surf" style="display:flex">
           <div

@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing, ToolBar } from '../../../ide/tools/shared.tsx';
+import { Leads, Nothing } from '../../../ide/tools/shared.tsx';
 import type { Requirement, RequirementsDocument } from './tools-document';
 
 /* how a state and a priority show */
@@ -18,18 +18,12 @@ const rowsOf = (list: DeepReadonly<Requirement[]>, under = '', depth = 0): Row[]
     return [{ requirement, path, depth }, ...rowsOf(requirement.children ?? [], path, depth + 1)];
   });
 
-export const Requirements = ({ item, doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
+export const Requirements = ({ doc, picked, pick, named, open }: Shown<RequirementsDocument>): VNode => {
   const rows = rowsOf(doc?.requirements ?? []);
   if (!rows.length)
-    return (
-      <Nothing item={item} says="No requirements yet. A goal is the first one to write down: the Toolbox adds one." />
-    );
-  const verified = rows.filter(row => row.requirement.state === 'Verified').length;
+    return <Nothing says="No requirements yet. A goal is the first one to write down: the Toolbox adds one." />;
   return (
     <div class="tool">
-      <ToolBar item={item}>
-        <span>{`${rows.length} requirements under ${doc!.requirements.length} goals · ${verified} verified`}</span>
-      </ToolBar>
       <div class="scroll">
         <table class="grid km-reqs">
           <thead>

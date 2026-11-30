@@ -5,7 +5,6 @@ import { ico } from '../../common/icons.tsx';
 import { KINDS } from '../kinds';
 import { slug } from '../model';
 import type { DeepReadonly, FormDocument, FormField, Item } from '../types';
-import { ToolBar } from './shared.tsx';
 
 /* The control of one setting. id is what the control is called on the page; item gives the item a reference names, and
    open opens it. */
@@ -84,13 +83,11 @@ const Control = ({
 };
 
 export const Form = ({
-  item,
   sections,
   locked,
   itemOf,
   open,
 }: {
-  item: Item;
   sections: DeepReadonly<FormDocument['sections']>;
   locked: boolean;
   itemOf: (id: string) => Item | undefined;
@@ -100,7 +97,6 @@ export const Form = ({
   let at = 0;
   return (
     <div class="tool">
-      <ToolBar item={item} />
       <div class="scroll">
         <div class="form">
           {sections.map(([title, fields]) => (

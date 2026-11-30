@@ -36,7 +36,6 @@ function paint(area: HTMLElement, item: Item): void {
     area,
     h(Page, {
       key: item.id,
-      item,
       sections: doc?.sections ?? [EMPTY],
       width,
       picked,
