@@ -1,0 +1,13 @@
+/* A vocabulary, as the catalogue has it. */
+import type { ToolKind } from '../../kind';
+
+export const kind = {
+  name: 'vocabulary',
+  called: 'data-vocabulary',
+  label: 'Vocabulary',
+  icon: 'list',
+  colour: 'purple',
+  stored: '.skos.ttl',
+  tool: 'code',
+  word: 'Editor',
+} as const satisfies ToolKind;

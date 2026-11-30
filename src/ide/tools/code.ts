@@ -1,59 +1,35 @@
 /* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System
-   view. */
+   view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool). */
 import { h } from 'preact';
 import { draw, escapeHtml } from '../../common/dom';
+import { LANGUAGES } from '../../tools/adp/tools-languages';
+import type { Language } from '../../tools/language';
 import { KINDS } from '../kinds';
 import { binary, disk, fileOf, ownerOf, suffixOf } from '../model';
 import { project } from '../storage';
-import type { Item } from '../types';
 import { Code } from './code.tsx';
 import type { Tool } from './shared';
 
-/* what a text is highlighted as: a query, C#, Python, TypeScript, or a file of settings such as a project file; without
-   one, strings, numbers, keys and comments are marked as the .adp files need them */
-export type Syntax = 'query' | 'csharp' | 'python' | 'typescript' | 'settings';
+/* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
+const keywordsOf = (language: Language): RegExp =>
+  new RegExp(`(<span[^>]*>.*?</span>)|\\b(${language.words})\\b`, language.anyCase ? 'gi' : 'g');
+/* the comment a line ends with, in a text of no language */
+const COMMENT = /^(.*?)((?:--|#|\/\/) .*|#$)$/;
+/* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
+const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
 
-const words = (list: string, flags: string): RegExp => new RegExp(`(<span[^>]*>.*?</span>)|\\b(${list})\\b`, flags);
-const WORDS: Partial<Record<Syntax, RegExp>> = {
-  query: words(
-    'select|from|where|group by|order by|left join|join|on|as|and|or|not|null|is|sum|max|count|desc|with|having|interval|limit|import|def|return',
-    'gi',
-  ),
-  csharp: words(
-    'using|namespace|public|private|internal|sealed|static|readonly|class|record|interface|async|await|var|new|return|if|else|foreach|for|in|is|not|null|true|false|throw|get|set|string|int|decimal|bool|void',
-    'g',
-  ),
-  typescript: words(
-    'import|export|from|default|const|let|var|function|return|if|else|for|of|in|while|new|throw|try|catch|finally|async|await|type|interface|extends|implements|class|declare|satisfies|as|typeof|void|null|undefined|true|false|string|number|boolean',
-    'g',
-  ),
-  python: words(
-    'import|from|def|class|return|if|elif|else|for|while|in|is|not|and|or|with|as|yield|assert|raise|try|except|pass|None|True|False',
-    'g',
-  ),
-};
-/* the comment a line ends with */
-const COMMENT: Record<Syntax | 'plain', RegExp> = {
-  plain: /^(.*?)((?:--|#|\/\/) .*|#$)$/,
-  query: /^(.*?)((?:--|#|\/\/) .*|#$)$/,
-  csharp: /^(|.*?\s)(\/\/.*)$/,
-  typescript: /^(|.*?\s)(\/\/.*)$/,
-  python: /^(|.*?\s)(#.*)$/,
-  settings: /^(|.*?\s)(#.*)$/,
-};
-
-/* a text as highlighted lines: strings, numbers and comments, the keys of a .adp file, and the keywords of a query or a
-   language */
-export function highlight(source: string, syntax?: Syntax): string {
-  const plain = !syntax || syntax === 'query';
-  const keywords = syntax && WORDS[syntax];
+/* a text as highlighted lines: strings, numbers and comments, the keywords of its language, and without a language the
+   keys of a .adp file */
+export function highlight(source: string, language?: Language): string {
+  const plain = !language || !!language.keys;
+  const keywords = language?.words ? keywordsOf(language) : undefined;
   const marks = plain
     ? /(&quot;[^&]*?&quot;|'[^']*')|\b(\d+(?:\.\d+)?)\b|^(\s*-?\s*)([\w.@-]+)(:)(?=\s|$)/g
     : /(&quot;(?:(?!&quot;).)*&quot;|'[^']*')|(?<![\w.])(\d+(?:\.\d+)?)\b/g;
   return source
     .split('\n')
     .map(line => {
-      const match = line.match(COMMENT[syntax ?? 'plain']);
+      const match = line.match(language?.comment ?? COMMENT);
       const comment = match ? match[2] : '';
       let code = escapeHtml(match ? match[1] : line).replace(
         marks,
@@ -74,55 +50,51 @@ export function highlight(source: string, syntax?: Syntax): string {
     .join('');
 }
 
-/* what the bar of the editor calls a file, where that is not its extension in capitals */
-const LANGUAGE: Record<string, string> = {
-  cs: 'C#',
-  py: 'Python',
-  ts: 'TypeScript',
-  tsx: 'TypeScript JSX',
-  js: 'JavaScript',
+/* what the bar of the editor calls a file, where that is not its extension in capitals: as the languages say, and of
+   the files that are of no language */
+const CALLED: Record<string, string> = {
   md: 'Markdown',
   csproj: 'MSBuild',
   env: 'Text',
   tag: 'Text',
   'python-version': 'Text',
+  ...Object.assign({}, ...LANGUAGES.map(language => language.called ?? {})),
 };
-/* what a text is highlighted as: by the name it has on disk, or else as the storage says of the file */
-const syntaxOf = (item: Item, said = ''): Syntax | undefined => {
-  const name = item.pseudo ? item.name : item.kind === 'code' || item.kind === 'notebook' ? '.sql' : disk(item);
-  return name.endsWith('.sql')
-    ? 'query'
-    : name.endsWith('.cs')
-      ? 'csharp'
-      : name.endsWith('.py')
-        ? 'python'
-        : /\.(tsx?|js)$/.test(name)
-          ? 'typescript'
-          : said === 'settings'
-            ? 'settings'
-            : undefined;
-};
+/* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
+const languageOf = (name: string, said = ''): Language | undefined =>
+  LANGUAGES.find(language => language.endings.some(ending => name.endsWith(ending))) ??
+  (said === 'settings' ? SETTINGS : undefined);
 
-export const codeTool: Tool = (area, item) => {
-  const extension = item.pseudo
-    ? item.name.split('.').pop() || 'adp'
-    : item.file?.includes('.')
-      ? (item.file.split('.').pop() ?? '')
-      : suffixOf(item).replace(/^\./, '');
-  const language = LANGUAGE[extension.toLowerCase()] ?? extension.toUpperCase();
-  const isBinary = binary(item);
-  /* a binary file has no text to ask for; of anything else the text may still be on its way */
-  const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
-  const text = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
-  draw(
-    area,
-    h(Code, {
-      key: item.id,
-      what: item.pseudo ? 'File' : KINDS[item.kind].label,
-      language: isBinary ? 'Binary' : language,
-      ignored: !!item.ignored,
-      binary: isBinary ? item.name : null,
-      lines: isBinary || text === undefined ? undefined : highlight(text || ' ', syntaxOf(item, file?.syntax)),
-    }),
-  );
-};
+/* The editor of a kind. The text of an item is of the language of the kind, where its tool says one, and else of the
+   language the name it has on disk ends as; a file of the File System view is of the language of its own name. */
+export const codeTool =
+  (of?: Language): Tool =>
+  (area, item) => {
+    const extension = item.pseudo
+      ? item.name.split('.').pop() || 'adp'
+      : item.file?.includes('.')
+        ? (item.file.split('.').pop() ?? '')
+        : suffixOf(item).replace(/^\./, '');
+    const called = CALLED[extension.toLowerCase()] ?? extension.toUpperCase();
+    const isBinary = binary(item);
+    /* a binary file has no text to ask for; of anything else the text may still be on its way */
+    const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
+    const text = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
+    draw(
+      area,
+      h(Code, {
+        key: item.id,
+        what: item.pseudo ? 'File' : KINDS[item.kind].label,
+        language: isBinary ? 'Binary' : called,
+        ignored: !!item.ignored,
+        binary: isBinary ? item.name : null,
+        lines:
+          isBinary || text === undefined
+            ? undefined
+            : highlight(
+                text || ' ',
+                item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item))),
+              ),
+      }),
+    );
+  };

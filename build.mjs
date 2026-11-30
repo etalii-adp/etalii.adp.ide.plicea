@@ -2,7 +2,7 @@
    has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/ as it
    is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
 import { build } from 'esbuild';
-import { cp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
 import { framed, themed } from './frame.mjs';
 
@@ -20,6 +20,8 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
+/* the folder with a folder for every tool */
+const tools = 'tools/adp';
 
 const refused = await checkBoundary();
 if (refused.length) {
@@ -29,7 +31,7 @@ if (refused.length) {
 
 await rm(out, { recursive: true, force: true });
 /* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts; and neither
-   have the tools, whose schemas and relations no page reads */
+   have the tools, whose schemas and relations no page reads and whose style sheets are written as one below */
 const unloaded = [src + '/storage', src + '/tools'];
 await cp(src, out, {
   recursive: true,
@@ -42,6 +44,17 @@ const text = file => readFile(`${src}/${file}`, 'utf8');
 for (const [page, root] of Object.entries(roots))
   await writeFile(`${out}/${page}`, framed(await text(frame), await text(page), root));
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
+/* what each tool draws is styled in its own folder (tools-view.css); a page loads them as one sheet, folder by folder */
+const sheet = 'tools-view.css';
+const styled = (await readdir(`${src}/${tools}`, { recursive: true }))
+  .map(file => file.replaceAll('\\', '/'))
+  .filter(file => file.endsWith('/' + sheet))
+  .sort();
+await mkdir(`${out}/${tools}`, { recursive: true });
+await writeFile(
+  `${out}/${tools}/tools-views.css`,
+  (await Promise.all(styled.map(file => text(`${tools}/${file}`)))).join('\n'),
+);
 
 /* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module
    is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with

@@ -1,6 +1,7 @@
 /* The document area: tabs, breadcrumbs, and the open item in its tool or as a canvas. */
 import { h } from 'preact';
 import { $, $maybe, draw } from '../common/dom';
+import { viewOf } from '../tools/adp/tools-views';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
@@ -8,54 +9,14 @@ import { byId, crumbsOf, isBox, ROOT } from './model';
 import { documentMode, levelOf, openDoc } from './open';
 import { repaint } from './repaint';
 import { state } from './state';
-import { causalLoopsTool } from './tools/causal-loops';
-import { checkTool } from './tools/check';
 import { codeTool } from './tools/code';
 import { contentsTool } from './tools/contents';
-import { dashboardTool } from './tools/dashboard';
-import { dependenciesTool } from './tools/dependencies';
-import { documentTool } from './tools/document';
-import { entityTool } from './tools/entity';
-import { flowTool } from './tools/flow';
-import { formTool } from './tools/form';
-import { hypeCycleTool } from './tools/hype-cycle';
-import { hypeGraphTool } from './tools/hype-graph';
-import { knowledgeTool } from './tools/knowledge';
-import { mindMapTool } from './tools/mind-map';
-import { ontologyTool } from './tools/ontology';
-import { pageTool } from './tools/page';
-import { requirementsTool } from './tools/requirements';
-import { schemaTool } from './tools/schema';
-import { tableTool } from './tools/table';
-import { timelineTool } from './tools/timeline';
-import { wardleyTool } from './tools/wardley';
 import { offerFor, offers, renderToolbox } from './toolbox';
-import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
-import type { DocMode, Item, ToolName } from './types';
+import type { DocMode, Item } from './types';
 
-const tools: Record<ToolName, Tool> = {
-  flow: flowTool,
-  onto: ontologyTool,
-  entity: entityTool,
-  schema: schemaTool,
-  page: pageTool,
-  dash: dashboardTool,
-  form: formTool,
-  check: checkTool,
-  doc: documentTool,
-  code: codeTool,
-  mind: mindMapTool,
-  timeline: timelineTool,
-  deps: dependenciesTool,
-  knowledge: knowledgeTool,
-  hype: hypeCycleTool,
-  hypegraph: hypeGraphTool,
-  table: tableTool,
-  wardley: wardleyTool,
-  loops: causalLoopsTool,
-  reqs: requirementsTool,
-};
+/* the editor of a file of the File System view, which is of no kind */
+const fileTool = codeTool();
 
 /* a tab or a breadcrumb opens the item it stands for, as it is now */
 const show = (item: Item): void => {
@@ -98,6 +59,8 @@ export function renderEditor(): void {
   const item = state.document;
   const mode = documentMode(item);
   const kindTool = KINDS[item.kind].tool;
+  /* what draws it: the view of its tool, where its kind opens in one */
+  const view = kindTool ? viewOf(item.kind) : undefined;
   const word = item.entries
     ? 'Contents'
     : item.pseudo
@@ -134,9 +97,9 @@ export function renderEditor(): void {
      nothing */
   if (level) renderCanvas(area, level);
   else if (item.entries) contentsTool(area, item);
-  else if (item.pseudo) codeTool(area, item);
+  else if (item.pseudo) fileTool(area, item);
   else if (isBox(item)) contentsTool(area, item);
-  else if (kindTool) tools[kindTool](area, item);
+  else if (view) view(area, item);
   else draw(area, null);
   renderToolbox();
   if (motion) play(motion, area);

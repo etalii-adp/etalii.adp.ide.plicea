@@ -1,4 +1,5 @@
-/* Diagram: data pipelines and release pipelines. */
+/* Diagram: steps and the arrows between them, as a data pipeline and a release pipeline are. The tool of each says
+   which types of step it has. */
 import { h } from 'preact';
 import { $maybe, draw } from '../../common/dom';
 import { inspect } from '../open';
@@ -10,10 +11,6 @@ import { added, edit, waiting, type Tool } from './shared';
 
 /* the step that was clicked, by its place; a diagram that is drawn afresh starts with none */
 let picked = -1;
-
-/* the types of step a pipeline has: those of a release, or those of data */
-const typesOf = (item: Item): StepType[] =>
-  item.kind === 'release' ? ['Stage', 'Gate', 'Deploy', 'Test'] : ['Source', 'Transform', 'Validate', 'Map', 'Sink'];
 
 /* draws the diagram of an item, or that its document is on its way */
 function paint(area: HTMLElement, item: Item): void {
@@ -99,18 +96,21 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
   );
 }
 
-export const flowTool: Tool = (area, item) => {
-  picked = -1;
-  toolOffers(
-    item,
-    'the diagram',
-    [
-      {
-        title: 'Steps',
-        entries: typesOf(item).map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
-      },
-    ],
-    (entry, at) => add(area, item, entry as StepType, at),
-  );
-  paint(area, item);
-};
+/* the diagram of a tool whose steps are of these types */
+export const flowTool =
+  (types: readonly StepType[]): Tool =>
+  (area, item) => {
+    picked = -1;
+    toolOffers(
+      item,
+      'the diagram',
+      [
+        {
+          title: 'Steps',
+          entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
+        },
+      ],
+      (entry, at) => add(area, item, entry as StepType, at),
+    );
+    paint(area, item);
+  };

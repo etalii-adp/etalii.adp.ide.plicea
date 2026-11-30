@@ -1,0 +1,58 @@
+/* What a causal loop diagram draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-loops .kn {
+  justify-content: center;
+  border-radius: 15px;
+}
+.km-loops path.late {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+}
+.km-loops text.plus,
+.km-loops text.minus {
+  font-size: 15px;
+  font-weight: 700;
+}
+.km-loops text.plus {
+  fill: var(--green);
+}
+.km-loops text.minus {
+  fill: var(--red);
+}
+/* the mark of a loop is placed by the middle of its letter */
+.km-loop {
+  position: absolute;
+  transform: translate(-50%, -16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.km-loop b {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  font-size: 12px;
+}
+.km-loop.R b {
+  color: var(--orange);
+}
+.km-loop.B b {
+  color: var(--teal);
+}
+.km-loop:hover {
+  border-color: var(--ctl);
+}
+.km-loop.on {
+  border-color: var(--accent);
+}

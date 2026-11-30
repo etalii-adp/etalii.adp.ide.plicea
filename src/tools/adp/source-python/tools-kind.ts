@@ -1,0 +1,13 @@
+/* A Python file, as the catalogue has it. */
+import type { ToolKind } from '../../kind';
+
+export const kind = {
+  name: 'python',
+  called: 'source-python',
+  label: 'Python file',
+  icon: 'filecode',
+  colour: 'blue',
+  stored: '.py',
+  tool: 'code',
+  word: 'Editor',
+} as const satisfies ToolKind;

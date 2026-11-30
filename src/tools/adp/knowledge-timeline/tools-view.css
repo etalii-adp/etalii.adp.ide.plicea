@@ -1,0 +1,44 @@
+/* What a timeline draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-span .kn {
+  justify-content: center;
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 14%, var(--editor));
+  border-radius: 8px;
+}
+.km-span .kn.on,
+.km-moment .kn.on {
+  border-color: var(--accent);
+}
+.km-span .kl {
+  position: absolute;
+  right: 4px;
+}
+.km-span:has(.kl) .kn {
+  padding-right: 30px;
+}
+.km-moment .kn {
+  flex: none;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+}
+.km-moment .kn:hover {
+  border-color: var(--muted);
+}
+.km-diamond {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0 3.5px;
+  rotate: 45deg;
+  border: 1.5px solid var(--orange);
+  background: color-mix(in srgb, var(--orange) 30%, var(--editor));
+  border-radius: 2px;
+}
+.km-time text {
+  fill: var(--fg);
+}

@@ -1,0 +1,79 @@
+/* Diagram: technology radars, the trends on the curve of a hype cycle. */
+import { alongAt, HypeCycle, phaseOf, PLATEAUS } from './tools-view.tsx';
+import { choice, editor, leads, removes, typed } from '../../../ide/tools/shared';
+import type { HypeCycleDocument, Plateau } from './tools-document';
+
+/* how far along the curve a trend that is added by a double click starts: at the peak */
+const PEAK = 22;
+
+export const view = editor<HypeCycleDocument>({
+  View: HypeCycle,
+  empty: () => ({ trends: [] }),
+  offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
+  add: (doc, { at }) => {
+    const along = at ? alongAt(at.x) : PEAK;
+    return String(doc.trends.push({ name: 'New trend', at: along, plateau: '5 to 10 years' }) - 1);
+  },
+  sheet: (doc, element, sheets) => {
+    const at = Number(element);
+    const trend = doc.trends[at];
+    if (!trend) return null;
+    const { change, locked } = sheets;
+    return {
+      icon: 'hypecycle',
+      title: trend.name,
+      subtitle: phaseOf(trend.at),
+      groups: [
+        [
+          'Trend',
+          [
+            [
+              'Name',
+              typed(trend.name, name => void change(doc => void (doc.trends[at].name = name || 'Trend')), locked),
+            ],
+            ['Phase', phaseOf(trend.at)],
+            [
+              'Along the curve',
+              typed(
+                String(trend.at),
+                value => {
+                  const along = Number(value);
+                  void change(doc => {
+                    if (Number.isFinite(along)) doc.trends[at].at = Math.min(100, Math.max(0, Math.round(along)));
+                  });
+                },
+                locked,
+              ),
+            ],
+            [
+              'Plateau in',
+              choice(
+                trend.plateau,
+                PLATEAUS.map(([plateau]) => plateau),
+                plateau => void change(doc => void (doc.trends[at].plateau = plateau as Plateau)),
+                locked,
+              ),
+            ],
+            ['In', sheets.item.name],
+          ],
+        ],
+        [
+          'Note',
+          [
+            [
+              'Note',
+              typed(
+                trend.note ?? '',
+                note => void change(doc => void (doc.trends[at].note = note || undefined)),
+                locked,
+                true,
+              ),
+            ],
+          ],
+        ],
+        leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
+        removes('trend', () => void change(doc => void doc.trends.splice(at, 1), ''), locked),
+      ],
+    };
+  },
+});

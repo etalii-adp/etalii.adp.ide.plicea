@@ -1,0 +1,27 @@
+/* What a mind map draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-mind path {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.km-mind .kn {
+  border-color: currentColor;
+  border-radius: 14px;
+}
+.km-mind .kn.on {
+  border-color: var(--accent);
+}
+.km-mind .root .kn {
+  justify-content: center;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  border-radius: 18px;
+}
+.km-mind .root .kn > span {
+  color: var(--on-accent);
+}
+.km-mind .root .kn.on {
+  box-shadow: 0 0 0 2px var(--sel);
+}

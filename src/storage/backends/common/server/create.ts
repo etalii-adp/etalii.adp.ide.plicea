@@ -163,7 +163,7 @@ export function serveCreate(world: World): void {
         });
       if (same) item.accepts = [...new Set([...item.accepts, ...accepts])];
       /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
-      const starter = same ? undefined : starterOf(kind.tool, item.name);
+      const starter = same ? undefined : starterOf(kind.name, item.name);
       if (starter !== undefined) documents.push({ itemId: item.id, revision: 1, text: starter });
       for (const child of element.children) put(item, child);
     };

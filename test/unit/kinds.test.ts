@@ -43,7 +43,7 @@ function written(): string {
       DEFAULT_ACCEPTS.map(name => labelOf.get(name)).join(' and ') +
       '.',
     '',
-    `This file lists the ${KINDS.length} kinds of the catalogue (\`src/storage/backends/common/catalogue/kinds.ts\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
+    `This file lists the ${KINDS.length} kinds of the catalogue (the \`tools-kind.ts\` of each folder under \`src/tools/adp/\`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, \`WRITE_KINDS=1 node test/unit/run.mjs kinds\` writes it again.`,
   ];
   for (const family of families) {
     lines.push(

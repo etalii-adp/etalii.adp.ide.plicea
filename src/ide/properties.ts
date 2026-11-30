@@ -1,6 +1,7 @@
 /* The Properties tool window: a property grid for the selected item or the selected part of a tool. */
 import { h } from 'preact';
 import { draw } from '../common/dom';
+import { propertiesOf } from '../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
 import { KINDS } from './kinds';
@@ -14,7 +15,8 @@ import { capital } from '../storage/text';
 
 const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
 
-/* the sheet of an item: what it is, how it is stored, where it comes from, and what git and validation say of it */
+/* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
+   what git and validation say of it */
 function nodeProps(item: Item): PropSheet {
   if (item.pseudo) {
     const owner = ownerOf(item);
@@ -60,15 +62,6 @@ function nodeProps(item: Item): PropSheet {
       ['Icon', { icon: 1, lock: !!lockedBy }],
     ],
   ];
-  const entity: PropGroup | false = item.kind === 'entity' &&
-    !!item.parent && [
-      'Entity type',
-      present<PropRow>([
-        ['Model', item.parent.name],
-        ['Attributes', String(item.attributes?.length ?? 0)],
-        item.definedIn && ['Defined in', item.definedIn],
-      ]),
-    ];
   const storage: PropGroup = [
     'Storage',
     present<PropRow>([
@@ -114,7 +107,7 @@ function nodeProps(item: Item): PropSheet {
     colour: KINDS[item.kind].colour,
     title: item.name,
     subtitle: KINDS[item.kind].label,
-    groups: [general, entity, storage, linked, git, problems],
+    groups: [general, propertiesOf(item), storage, linked, git, problems],
   };
 }
 
