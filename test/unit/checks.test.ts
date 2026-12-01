@@ -119,6 +119,22 @@ test('the names of the example data are those of its projects, its people and th
   assert.ok(names.length > 120, 'fewer names are held to the example data than were');
 });
 
+test('no page imports from the program, wherever the page is and however it imports', () => {
+  for (const [file, named] of [
+    ['src/ide/part.ts', '../../workspace/accounts'],
+    ['src/login/login.ts', '../../workspace/stores/identity'],
+    ['src/storage/backends/workspace/index.ts', '../../../../workspace/service'],
+    ['src/storage/stores/identity.ts', '../../../workspace'],
+  ]) {
+    assert.equal(find(file, `import { a } from '${named}';`).length, 1, named);
+    assert.equal(find(file, `import type { A } from '${named}';`).length, 1, 'a type of ' + named);
+    assert.match(find(file, `const a = 1;\nconst b = await import('${named}');`)[0], /:2: a page imports /);
+  }
+  /* the backend of the same name is the page's own side of it */
+  assert.equal(find('src/storage/backends/index.ts', "import { workspace } from './workspace';").length, 0);
+  assert.equal(find('src/storage/index.ts', "import { a } from './backends/workspace/index';").length, 0);
+});
+
 test('a script draws through its template, and a template holds no state', () => {
   for (const use of ['d.innerHTML = text;', 'd.outerHTML = text;', "d.insertAdjacentHTML('beforeend', text);"]) {
     assert.equal(find('src/ide/part.ts', use).length, 1, use);

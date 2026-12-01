@@ -1,0 +1,138 @@
+/* What the program listens with: the pages, and the storage behind one WebSocket (research R15). It listens on the
+   computer itself and nowhere else, answers a request only when its Host is its own address, and lets a WebSocket in
+   only when its Origin is. So a page of another site, another computer, and a name that was pointed at this computer
+   are each refused before anything is read. */
+import { createServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
+import type { Duplex } from 'node:stream';
+import { WebSocket, WebSocketServer } from 'ws';
+import type { Socket } from '../src/storage/backends/common/wire/socket';
+
+/* a file of the built pages: what it is, and its bytes */
+export interface Page {
+  type: string;
+  body: Uint8Array;
+}
+export interface Listening {
+  port: number;
+  /* the address a browser opens, ending in / */
+  url: string;
+  close: () => Promise<void>;
+}
+
+/* the one address it listens on, and the names a browser on this computer can give it */
+export const ADDRESS = '127.0.0.1';
+const NAMES = [ADDRESS, 'localhost'];
+/* where the storage is, for a page the program serves */
+export const STORAGE_PATH = '/storage';
+export const DEFAULT_PORT = 4850;
+/* how many ports after the first are tried where none was asked for */
+const TRIED = 50;
+
+/* what every answer carries: no other site may frame a page, and nothing is taken for another type or kept */
+const HEADERS = {
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cache-Control': 'no-store',
+};
+
+const hostsOf = (port: number): string[] => NAMES.map(name => `${name}:${port}`);
+/* true where a request names the program's own address as the host it is for */
+export const ownHost = (host: string | undefined, port: number): boolean => !!host && hostsOf(port).includes(host);
+/* true where a WebSocket comes from a page the program served: of the same address the request is for */
+export const ownOrigin = (origin: string | undefined, host: string | undefined, port: number): boolean =>
+  ownHost(host, port) && origin === `http://${host}`;
+
+/* the file of the pages an address asks for; a folder is its index.html */
+export function fileOf(url: string): string | null {
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(url, 'http://x').pathname);
+  } catch {
+    return null;
+  }
+  if (path.endsWith('/')) path += 'index.html';
+  return path.slice(1);
+}
+
+function bind(server: HttpServer, port: number): Promise<boolean> {
+  return new Promise((done, failed) => {
+    const refused = (error: NodeJS.ErrnoException): void => {
+      if (error.code === 'EADDRINUSE') done(false);
+      else failed(error);
+    };
+    server.once('error', refused);
+    server.listen(port, ADDRESS, () => {
+      server.off('error', refused);
+      done(true);
+    });
+  });
+}
+
+/* Starts listening: on the port that is asked for, or on the first free one from the usual port on. pages gives the
+   file of a path, and attach serves a connection of a page. */
+export async function listen(given: {
+  port?: number;
+  pages: (path: string) => Page | undefined;
+  attach: (socket: Socket) => void;
+}): Promise<Listening> {
+  let port = 0;
+  const server = createServer((request, response) => {
+    const answer = (status: number, text: string): void => {
+      response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
+    };
+    if (!ownHost(request.headers.host, port)) return answer(403, 'This address is not served here.');
+    if (request.method !== 'GET' && request.method !== 'HEAD') return answer(405, 'Only pages are read here.');
+    const file = fileOf(request.url ?? '/');
+    const page = file === null ? undefined : given.pages(file);
+    if (!page) return answer(404, 'There is no such page.');
+    response.writeHead(200, { ...HEADERS, 'Content-Type': page.type, 'Content-Length': page.body.byteLength });
+    response.end(request.method === 'HEAD' ? undefined : page.body);
+  });
+  const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 * 1024 });
+  server.on('upgrade', (request: IncomingMessage, raw: Duplex, head: Buffer) => {
+    const refuse = (status: string): void => {
+      raw.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+    };
+    const { host, origin } = request.headers;
+    if (!ownOrigin(origin, host, port)) return refuse('403 Forbidden');
+    if (new URL(request.url ?? '/', 'http://x').pathname !== STORAGE_PATH) return refuse('404 Not Found');
+    sockets.handleUpgrade(request, raw, head, ws => {
+      const socket: Socket = {
+        send: data => {
+          if (ws.readyState === WebSocket.OPEN) ws.send(data);
+        },
+        close: () => ws.close(),
+        onopen: null,
+        onmessage: null,
+        onclose: null,
+      };
+      given.attach(socket);
+      ws.on('message', (data: Buffer) => socket.onmessage?.(new Uint8Array(data)));
+      ws.on('close', () => socket.onclose?.());
+      /* a connection that breaks is closed, and never takes the program down */
+      ws.on('error', () => ws.terminate());
+    });
+  });
+  if (given.port) {
+    if (!(await bind(server, given.port))) throw new Error(`Port ${given.port} is in use on this computer.`);
+  } else {
+    let at = DEFAULT_PORT;
+    while (!(await bind(server, at))) {
+      if (++at > DEFAULT_PORT + TRIED)
+        throw new Error(`No port from ${DEFAULT_PORT} to ${DEFAULT_PORT + TRIED} is free on this computer.`);
+    }
+  }
+  port = (server.address() as { port: number }).port;
+  return {
+    port,
+    url: `http://${ADDRESS}:${port}/`,
+    close: () =>
+      new Promise(done => {
+        for (const ws of sockets.clients) ws.terminate();
+        server.close(() => done());
+        server.closeAllConnections();
+      }),
+  };
+}

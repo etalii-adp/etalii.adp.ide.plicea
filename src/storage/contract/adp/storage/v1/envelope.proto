@@ -25,6 +25,9 @@ message Hello {
   uint32 protocol = 1;
   // What is speaking, for the logs: a page's name and build, or the service's.
   string peer = 2;
+  // From a page: the token of its sign-in, empty before one. A connection without a good one is answered only the
+  // calls of signing in, and every other call is refused with the code signed-out.
+  string session = 3;
 }
 
 message Request {

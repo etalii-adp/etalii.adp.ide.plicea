@@ -10,10 +10,12 @@ import { hosted } from './hosted';
 import { loopback } from './loopback';
 import { memory } from './memory';
 import { Slow } from './slow';
+import { workspace } from './workspace';
 
-/* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow or hosted. slow
-   takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. */
-export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted'] as const;
+/* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted or
+   workspace. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
+   what a page starts with that the program on a person's computer served. */
+export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted', 'workspace'] as const;
 export type BackendName = (typeof BACKENDS)[number];
 export const DEFAULT_BACKEND: BackendName = 'memory';
 
@@ -35,6 +37,8 @@ export async function backendFor(choice: string, service: string): Promise<Backe
       });
     case 'hosted':
       return hosted(service);
+    case 'workspace':
+      return workspace();
     default:
       return memory(example);
   }

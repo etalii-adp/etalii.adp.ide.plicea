@@ -26,6 +26,8 @@ export class ProjectsStore {
   revision = 0;
   list: readonly ProjectInfo[] = [];
   lastOpenedId = '';
+  /* true where the storage opens folders of the computer it runs on */
+  folders = false;
   private readonly listeners = new Listeners();
   /* reads the list again */
   readonly load: () => Promise<void>;
@@ -72,6 +74,19 @@ export class ProjectsStore {
     this.revision = snapshot.revision;
     this.list = snapshot.projects.map(info);
     this.lastOpenedId = snapshot.lastOpenedId;
+    this.folders = snapshot.folders;
+  }
+  /* Enters a folder of the computer in the person's list, as a project, or is refused with the reason: root is the
+     project's root folder in it, where that is not the folder itself. */
+  async add(folder: string, root = ''): Promise<ProjectInfo> {
+    const added = (await this.link.call(Projects.method.add, { folder, root })).project;
+    if (!added) throw new Error('The storage entered no project.');
+    await this.load();
+    return info(added);
+  }
+  /* takes a project off the person's list; its files stay as they are */
+  async forget(id: string): Promise<void> {
+    this.take(await this.link.call(Projects.method.forget, { projectId: id }));
   }
   /* opens a project, or is refused with the reason it cannot be opened here */
   async open(id: string): Promise<ProjectInfo> {

@@ -1,13 +1,14 @@
-/* The login page. An email with the password signs in. Single sign-on and a git provider are asked as well; the
-   identity store says what each of them answers. */
+/* The login page. An email with the password signs in. Single sign-on and a git provider are asked as well, where the
+   storage offers them; the identity store says what each of them answers. A workspace on a person's own computer has
+   its accounts made here, and a forgotten password set anew, each with the start code of the program. */
 import { h } from 'preact';
-import { $, $$, draw, hit } from '../common/dom';
+import { $, $$, draw, elementOf, hit } from '../common/dom';
 import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { connect } from '../storage';
-import { Providers } from './login.tsx';
+import { AccountLinks, CreateAccount, Providers, ResetPassword } from './login.tsx';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
 
@@ -27,6 +28,11 @@ async function start(): Promise<void> {
   field('#lg-ws').defaultValue = identity.workspace;
   field('#lg-email').defaultValue = identity.user.email;
   const workspace = (): string => field('#lg-ws').value.trim();
+  /* only the ways the storage offers show */
+  const offered = (way: (typeof identity.ways)[number]): boolean => identity.ways.includes(way);
+  $('#loginForm [data-step=ssoForm]').hidden = !offered('single-sign-on');
+  $('#loginForm [data-step=gitStep]').hidden = !offered('git-provider');
+  $('#loginForm .or').hidden = !offered('single-sign-on') && !offered('git-provider');
 
   /* the question that is out; an answer to an earlier one, or to a step that was left, is dropped */
   let asked = 0;
@@ -124,6 +130,53 @@ async function start(): Promise<void> {
     const to = hit(event, '[data-step]');
     if (to) show(to.dataset.step!);
   });
+
+  /* the workspace is the computer itself: its name stands, and its accounts are made here */
+  if (identity.fixedWorkspace) {
+    if (identity.signedIn) {
+      go('projects');
+      return;
+    }
+    field('#lg-ws').readOnly = true;
+    $('#loginForm').append(elementOf(h(AccountLinks, null)));
+    $('.lg').append(elementOf(h(CreateAccount, { first: !identity.accounts })), elementOf(h(ResetPassword, null)));
+    /* the program opened the browser with its start code after the #, which is taken from the address at once */
+    const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
+    if (code) history.replaceState(null, '', location.pathname + location.search);
+    field('#cr-code').defaultValue = field('#rs-code').defaultValue = code;
+
+    $('#createForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const target = $('#cr-msg');
+      identity
+        .createAccount(
+          field('#cr-name').value,
+          field('#cr-email').value,
+          field('#cr-pw').value,
+          field('#cr-code').value,
+          field('#cr-keep').checked,
+        )
+        .then(
+          () => go('projects'),
+          (error: unknown) => say(target, reason(error), 'bad'),
+        );
+    });
+    $('#resetForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const email = field('#rs-email').value.trim();
+      identity.resetPassword(email, field('#rs-code').value, field('#rs-pw').value).then(
+        () => {
+          field('#rs-pw').value = '';
+          show('loginForm');
+          field('#lg-email').value = email;
+          say(refused, 'Your new password is set. Sign in with it.');
+          password.focus();
+        },
+        (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
+      );
+    });
+    if (!identity.accounts) show('createForm');
+  }
   pageReady();
 }
 

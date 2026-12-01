@@ -1,0 +1,270 @@
+/* The program for the tests that run on it: started as a person starts it, from the built file, with the folders of
+   the system pointed at a folder the test owns, so that nothing of the person who runs the tests is read or written.
+   Beside it: a clone to open, what a person types on the sign-in page, and a connection that speaks to the program as
+   a page does. */
+import { build } from 'esbuild';
+import { execFileSync, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { WebSocket } from 'ws';
+import { errorsTo } from './page.mjs';
+
+export const PROGRAM = resolve('dist-workspace/adp-workspace.mjs');
+
+/* a password nobody knew before this run, with letters a keyboard has */
+export const newPassword = () => 'pw-' + randomBytes(12).toString('base64url');
+
+/* the folders of the system as the program finds them under a home of the test, on whatever system this is */
+function systemOf(home) {
+  const env = {
+    HOME: home,
+    USERPROFILE: home,
+    LOCALAPPDATA: join(home, 'local'),
+    APPDATA: join(home, 'roaming'),
+    XDG_DATA_HOME: join(home, 'data'),
+    XDG_CONFIG_HOME: join(home, 'config'),
+  };
+  if (process.platform === 'win32')
+    return { env, data: join(env.LOCALAPPDATA, 'EtAlii', 'ADP'), settings: join(env.APPDATA, 'EtAlii', 'ADP') };
+  if (process.platform === 'darwin')
+    return {
+      env,
+      data: join(home, 'Library', 'Application Support', 'EtAlii', 'ADP'),
+      settings: join(home, 'Library', 'Preferences', 'EtAlii', 'ADP'),
+    };
+  return { env, data: join(env.XDG_DATA_HOME, 'etalii-adp'), settings: join(env.XDG_CONFIG_HOME, 'etalii-adp') };
+}
+
+/* Starts the program and waits until it said where it is. home is given to start it again on what it kept. */
+export async function startProgram({ home, args = [] } = {}) {
+  if (!existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
+  home ??= await realpath(await mkdtemp(join(tmpdir(), 'adp-program-')));
+  const system = systemOf(home);
+  const child = spawn(process.execPath, [PROGRAM, '--no-open', ...args], {
+    cwd: home,
+    env: { ...process.env, ...system.env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  const ended = new Promise(done => child.once('exit', done));
+  const said = new Promise((done, failed) => {
+    const read = chunk => {
+      output += chunk;
+      if (/Stop with Ctrl\+C/.test(output)) done();
+    };
+    child.stdout.setEncoding('utf8').on('data', read);
+    child.stderr.setEncoding('utf8').on('data', read);
+    child.once('exit', code => failed(new Error(`The program stopped with ${code}: ${output}`)));
+    setTimeout(() => failed(new Error('The program did not start in time: ' + output)), 15000).unref();
+  });
+  await said;
+  const url = /Open\s+(http:\/\/\S+)/.exec(output)?.[1];
+  const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(output)?.[1];
+  if (!url || !startCode) throw new Error('The program did not say where it is: ' + output);
+  return {
+    url,
+    port: Number(new URL(url).port),
+    startCode,
+    home,
+    data: system.data,
+    settings: system.settings,
+    /* everything the program wrote to its output so far */
+    output: () => output,
+    stop: async () => {
+      child.kill();
+      await ended;
+    },
+  };
+}
+
+/* A clone with a project at its root and another in a folder of it, each committed, so that git says of anything
+   written into it afterwards that it changed. */
+export async function makeClone(home, name = 'clone') {
+  const folder = join(home, name);
+  const solution = title =>
+    `id: ${title.toLowerCase().replace(/\W+/g, '-')}\nname: "${title}"\nkind: adp/structure-solution@0.0.1\n`;
+  await mkdir(join(folder, 'examples', 'charging'), { recursive: true });
+  await writeFile(join(folder, '.adp'), solution('Web Shop'));
+  await writeFile(join(folder, 'examples', 'charging', '.adp'), solution('Charging Plan'));
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=A test', '-c', 'user.email=test@example.test', ...args], {
+      cwd: folder,
+      encoding: 'utf8',
+    });
+  git('init', '--quiet', '--initial-branch=main');
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'Two projects');
+  return { folder, inner: join(folder, 'examples', 'charging'), git };
+}
+
+/* every file under a folder, by its path */
+export async function filesUnder(folder) {
+  const found = [];
+  for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) found.push(...(await filesUnder(path)));
+    else found.push(path);
+  }
+  return found;
+}
+/* the files under a folder that hold one of the texts, as it is or in a form it is commonly written in */
+export async function filesHolding(folder, texts) {
+  const forms = texts.flatMap(text => [
+    Buffer.from(text),
+    Buffer.from(Buffer.from(text).toString('base64')),
+    Buffer.from(Buffer.from(text).toString('hex')),
+    Buffer.from(encodeURIComponent(text)),
+  ]);
+  const found = [];
+  for (const file of await filesUnder(folder)) {
+    const bytes = await readFile(file);
+    if (forms.some(form => bytes.includes(form))) found.push(file);
+  }
+  return found;
+}
+
+/* a page of a browser on the program, which fails its test when it throws or logs an error */
+export async function newPage(context, errors) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  /* a WebSocket the program closed on a sign-out is no error of the page */
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  return page;
+}
+export const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+export const onPage = async (page, name) => {
+  await page.waitForURL(new RegExp(`/${name}/(index\\.html)?([?#].*)?$`));
+  await ready(page);
+};
+export const open = async (page, program, path) => {
+  await page.goto(program.url + path);
+};
+
+/* what a person does on the sign-in page */
+export async function createAccount(page, { name, email, password, code, keep = false }) {
+  if (!(await page.locator('#createForm').isVisible())) await page.click('[data-step=createForm]');
+  await page.fill('#cr-name', name);
+  await page.fill('#cr-email', email);
+  await page.fill('#cr-pw', password);
+  if (code !== undefined) await page.fill('#cr-code', code);
+  await page.setChecked('#cr-keep', keep);
+  await page.click('#createForm [type=submit]');
+}
+export async function signIn(page, { email, password, keep = false }) {
+  await page.fill('#lg-email', email);
+  await page.fill('#lg-pw', password);
+  await page.setChecked('#lg-keep', keep);
+  await page.click('#loginForm [type=submit]');
+}
+/* opens a folder as a project, from the project overview */
+export async function openFolder(page, folder, root = '') {
+  await page.click('button:text-is("Open")');
+  await page.fill('#of-folder', folder);
+  await page.fill('#of-root', root);
+  await page.click('.dlg .btn.pri');
+}
+export const projectNames = page => page.locator('#pj-list .pj-row b').allTextContents();
+/* the token of the sign-in a page holds, and where it is kept */
+export const tokenOf = page =>
+  page.evaluate(() => ({
+    tab: sessionStorage.getItem('adp-hosted-session'),
+    browser: localStorage.getItem('adp-hosted-session'),
+  }));
+
+/* A connection to the program as a page of it makes one: a WebSocket from the program's own address, with the calls
+   of the contract. The token is that of a sign-in the test made. */
+let wire = null;
+export async function connection(program, token = '', origin = undefined) {
+  const out = 'test/out/e2e/program-wire.mjs';
+  if (!wire) {
+    await build({
+      stdin: {
+        contents: `export { Wire } from './src/storage/backends/common/wire/client';
+          export { Refused } from './src/storage/backend';
+          export { Identity } from './src/storage/gen/adp/storage/v1/identity_pb';
+          export { Projects } from './src/storage/gen/adp/storage/v1/projects_pb';`,
+        resolveDir: '.',
+        loader: 'ts',
+      },
+      outfile: out,
+      bundle: true,
+      packages: 'external',
+      platform: 'node',
+      format: 'esm',
+      target: 'node22',
+      logLevel: 'warning',
+    });
+    wire = await import(pathToFileURL(resolve(out)).href);
+  }
+  const { Wire, Refused, Identity, Projects } = wire;
+  const made = new Wire(
+    'test',
+    () => {
+      const ws = new WebSocket(`ws://127.0.0.1:${program.port}/storage`, {
+        origin: origin ?? `http://127.0.0.1:${program.port}`,
+      });
+      ws.binaryType = 'nodebuffer';
+      const socket = {
+        send: data => ws.send(data),
+        close: () => ws.close(),
+        onopen: null,
+        onmessage: null,
+        onclose: null,
+      };
+      ws.on('open', () => socket.onopen?.());
+      ws.on('message', data => socket.onmessage?.(new Uint8Array(data)));
+      ws.on('close', () => socket.onclose?.());
+      ws.on('error', () => socket.onclose?.());
+      return socket;
+    },
+    { limitMs: 5000, retryMs: [50], pingMs: 0, session: () => token },
+  );
+  return { wire: made, Refused, Identity, Projects };
+}
+
+/* runs the tests of one file, each on a browser of its own, and says how they went */
+export function runner(browser) {
+  let failed = 0;
+  let ran = 0;
+  const only = process.argv[2];
+  return {
+    async test(name, run) {
+      if (only && !name.includes(only)) return;
+      ran++;
+      const errors = [];
+      const started = Date.now();
+      /* a browser of its own: what one test keeps is not there for the next */
+      const contexts = [];
+      const another = async () => {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+        contexts.push(context);
+        return context;
+      };
+      try {
+        await run({ another, errors });
+        if (errors.length) throw new Error(errors.join('; '));
+        console.log(`ok    ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+      } catch (e) {
+        failed++;
+        console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 8).join('\n      ')}`);
+        if (process.env.TRACE) console.log(String(e.stack));
+      }
+      for (const context of contexts) await context.close();
+    },
+    done(what) {
+      console.log(failed ? `\n${failed} of ${ran} ${what} failed.` : `\nAll ${ran} ${what} passed.`);
+      return failed ? 1 : 0;
+    },
+  };
+}
+export const assert = (ok, what) => {
+  if (!ok) throw new Error(what);
+};
+export const equal = (actual, expected, what) => {
+  if (JSON.stringify(actual) !== JSON.stringify(expected))
+    throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
+};

@@ -1,4 +1,5 @@
-/* What the login page draws itself: the git providers that can confirm who you are. */
+/* What the login page draws itself: the git providers that can confirm who you are, and what a workspace on a person's
+   own computer adds: making an account, and setting a new password. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
@@ -12,4 +13,74 @@ export const Providers = ({ names, choose }: { names: readonly string[]; choose:
       </button>
     ))}
   </>
+);
+
+/* where the start code is, said under the field that asks for it */
+const CodeField = ({ id }: { id: string }): VNode => (
+  <>
+    <label for={id}>Start code</label>
+    <input class="in mono" id={id} autocomplete="off" placeholder="XXXX-XXXX" aria-describedby={id + '-hint'} />
+    <p class="lg-hint" id={id + '-hint'}>
+      The start code is in the output of the program you started on this computer.
+    </p>
+  </>
+);
+
+/* under the sign-in form: the ways to an account, and to a password that is known again */
+export const AccountLinks = (): VNode => (
+  <div class="lg-more">
+    <button class="btn" type="button" data-step="createForm">
+      Create your account
+    </button>
+    <button class="btn" type="button" data-step="resetForm">
+      Forgot your password?
+    </button>
+  </div>
+);
+
+/* first is true while the computer has no account: there is no sign-in to go back to then */
+export const CreateAccount = ({ first }: { first: boolean }): VNode => (
+  <form class="lg-step" id="createForm" novalidate hidden>
+    <h2>Create your account</h2>
+    {first ? <p class="lg-hint">This computer has no account yet. Your account is kept on this computer.</p> : ''}
+    <label for="cr-name">Name</label>
+    <input class="in" id="cr-name" autocomplete="name" />
+    <label for="cr-email">Email</label>
+    <input class="in" id="cr-email" type="email" autocomplete="email" />
+    <label for="cr-pw">Password</label>
+    <input class="in" id="cr-pw" type="password" autocomplete="new-password" />
+    <CodeField id="cr-code" />
+    <p class="lg-msg" id="cr-msg" role="alert" hidden></p>
+    <label class="ckl" for="cr-keep">
+      <input type="checkbox" id="cr-keep" checked /> Keep me signed in on this computer
+    </label>
+    <button class="btn pri" type="submit">
+      Create Account
+    </button>
+    {first ? (
+      ''
+    ) : (
+      <button class="btn" type="button" data-step="loginForm">
+        Back to Sign In
+      </button>
+    )}
+  </form>
+);
+
+export const ResetPassword = (): VNode => (
+  <form class="lg-step" id="resetForm" novalidate hidden>
+    <h2>Set a new password</h2>
+    <label for="rs-email">Email</label>
+    <input class="in" id="rs-email" type="email" autocomplete="email" />
+    <CodeField id="rs-code" />
+    <label for="rs-pw">New password</label>
+    <input class="in" id="rs-pw" type="password" autocomplete="new-password" />
+    <p class="lg-msg" id="rs-msg" role="alert" hidden></p>
+    <button class="btn pri" type="submit">
+      Set Password
+    </button>
+    <button class="btn" type="button" data-step="loginForm">
+      Back to Sign In
+    </button>
+  </form>
 );

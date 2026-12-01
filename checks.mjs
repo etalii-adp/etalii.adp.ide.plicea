@@ -1,7 +1,8 @@
-/* What the build refuses before it builds: a page that reaches past the storage boundary, a name of the example data
-   anywhere but in the examples and its YAML files, a script that draws without a template, a template that holds state, and a module
-   of the form of a project on disk that leans on where it runs. */
+/* What the build refuses before it builds: a page that reaches past the storage boundary, a page that imports from the
+   program, a name of the example data anywhere but in the examples and its YAML files, a script that draws without a
+   template, a template that holds state, and a module of the form of a project on disk that leans on where it runs. */
 import { readdir, readFile } from 'node:fs/promises';
+import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { exampleData } from './example.mjs';
 
@@ -74,10 +75,20 @@ const disk = storage + 'disk/';
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
+/* The program on a person's computer is built from workspace/, beside the pages. It imports what the pages are made
+   of; a page imports nothing of it, so that no page holds what reads a disk or keeps an account (research R15). */
+const program = 'workspace';
+
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
+  for (const m of text.matchAll(IMPORTED)) {
+    const named = m[1] ?? m[2];
+    const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
+    if (reached === program || reached.startsWith(program + '/'))
+      found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
+  }
   if (!file.startsWith(storage)) {
     for (const m of text.matchAll(KEPT))
       found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);

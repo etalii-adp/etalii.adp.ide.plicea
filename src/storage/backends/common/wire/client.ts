@@ -37,12 +37,15 @@ export interface WireOptions {
   /* how often an idle connection is checked, and how long the answer may take; 0 leaves it out */
   pingMs: number;
   pongMs: number;
+  /* the token of the sign-in, for a service that has accounts: sent with every hello, as it is at that moment */
+  session: () => string;
 }
 export const wireDefaults: WireOptions = {
   limitMs: 8000,
   retryMs: [150, 400, 1000, 2500],
   pingMs: 15000,
   pongMs: 5000,
+  session: () => '',
 };
 
 interface Waiting {
@@ -136,7 +139,10 @@ export class Wire implements Backend {
     }
     this.socket = socket;
     this.greeted = false;
-    socket.onopen = () => socket.send(this.envelope({ case: 'hello', value: { protocol: PROTOCOL, peer: 'page' } }));
+    socket.onopen = () =>
+      socket.send(
+        this.envelope({ case: 'hello', value: { protocol: PROTOCOL, peer: 'page', session: this.options.session() } }),
+      );
     socket.onmessage = data => {
       if (socket === this.socket) this.receive(data);
     };

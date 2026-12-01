@@ -8,10 +8,11 @@ import {
   type MessageInitShape,
   type MessageShape,
 } from '@bufbuild/protobuf';
-import type { Backend, BackendState } from './backend';
+import { Refused, type Backend, type BackendState } from './backend';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
 import { newCallId } from './ids';
 import { Listeners } from './listeners';
+import { session } from './local';
 
 /* after this long without an answer the page says it is waiting */
 const WAITING_MS = 350;
@@ -70,6 +71,10 @@ export class Link {
       const answer = await this.backend.call(method, request, { id });
       if (!reading) await this.idle();
       return answer;
+    } catch (error) {
+      /* the storage has accounts and nobody is signed in over this connection: the page shows the sign-in page */
+      if (error instanceof Refused && error.code === 'signed-out') session.end();
+      throw error;
     } finally {
       this.own.delete(id);
       this.count(-1);

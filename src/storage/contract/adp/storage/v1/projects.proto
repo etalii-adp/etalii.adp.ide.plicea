@@ -8,6 +8,11 @@ service Projects {
   rpc Open(OpenProjectRequest) returns (ProjectOpened);
   // Makes a project from the answers of the New Project wizard: the recipes that were chosen become its hierarchy.
   rpc Create(CreateProjectRequest) returns (ProjectOpened);
+  // Enters a project that is a folder on the computer in the person's list. Refused where the root folder holds no
+  // .adp of a solution, and by a backend that has no folders.
+  rpc Add(AddProjectRequest) returns (ProjectOpened);
+  // Takes a project off the person's list. It touches no file.
+  rpc Forget(ForgetProjectRequest) returns (ProjectsSnapshot);
 }
 
 message ReadProjectsRequest {}
@@ -27,6 +32,12 @@ message Project {
   bool asset = 9;
   // How many errors validation found in it.
   uint32 errors = 10;
+  // The folder of the clone it is in, or the address of its repository; path stays what the list shows.
+  string repository = 11;
+  // The branch or the tag that is checked out.
+  string ref = 12;
+  // Its root folder, from the root of the repository; empty where that is the root itself.
+  string root = 13;
 }
 
 message ProjectsSnapshot {
@@ -34,9 +45,22 @@ message ProjectsSnapshot {
   repeated Project projects = 2;
   // The project a page opens when none was chosen.
   string last_opened_id = 3;
+  // True where the backend opens folders of the computer it runs on.
+  bool folders = 4;
 }
 
 message OpenProjectRequest {
+  string project_id = 1;
+}
+
+message AddProjectRequest {
+  // A folder in a clone, as the person names it on their computer.
+  string folder = 1;
+  // The project's root folder, from the root of the repository; empty for the folder itself.
+  string root = 2;
+}
+
+message ForgetProjectRequest {
   string project_id = 1;
 }
 

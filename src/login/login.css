@@ -63,6 +63,20 @@
   height: 1px;
   background: var(--line);
 }
+/* what is said under a field or a heading, in fewer words than a message */
+.lg-hint {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* the ways to an account under the sign-in form, where a workspace has its accounts made on this page */
+.lg-more {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
 /* what a step answers: why a sign-in did not go through, or what it is waiting for */
 .lg-msg {
   margin: 6px 0 4px;

@@ -32,6 +32,8 @@ interface Handler {
   input: DescMessage;
   output: DescMessage;
   run: (request: never, call: Call) => unknown;
+  /* answered afresh every time it is sent, with nothing remembered of its answer */
+  afresh: boolean;
 }
 
 /* how many answers are remembered, so a command that is sent again is not carried out twice */
@@ -56,13 +58,21 @@ export class Server {
   on<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
     run: (request: MessageShape<I>, call: Call) => MessageInitShape<O> | Promise<MessageInitShape<O>>,
+    afresh = false,
   ): void {
-    this.handlers.set(methodName(method), { input: method.input, output: method.output, run: run as Handler['run'] });
+    this.handlers.set(methodName(method), {
+      input: method.input,
+      output: method.output,
+      run: run as Handler['run'],
+      afresh,
+    });
   }
 
   /* answers one call: the encoded response, or a Refused thrown */
   async handle(method: string, request: Uint8Array, id: string, connection?: Connection): Promise<Uint8Array> {
-    const before = this.answered.get(id);
+    /* an answer is remembered for who it was given to: another account that sends the same id is answered afresh */
+    const key = (connection?.account ?? '') + '/' + id;
+    const before = this.answered.get(key);
     if (before) {
       if (before instanceof Refused) throw before;
       return before;
@@ -76,10 +86,10 @@ export class Server {
         connection,
       });
       const bytes = toBinary(handler.output, create(handler.output, result as MessageInitShape<DescMessage>));
-      this.remember(id, bytes);
+      if (!handler.afresh) this.remember(key, bytes);
       return bytes;
     } catch (error) {
-      if (error instanceof Refused) this.remember(id, error);
+      if (error instanceof Refused && !handler.afresh) this.remember(key, error);
       throw error;
     } finally {
       this.settle();
@@ -102,19 +112,20 @@ export class Server {
     run();
     this.settle();
   };
-  private remember(id: string, answer: Uint8Array | Refused): void {
-    this.answered.set(id, answer);
+  private remember(key: string, answer: Uint8Array | Refused): void {
+    this.answered.set(key, answer);
     if (this.answered.size > REMEMBERED) this.answered.delete(this.answered.keys().next().value!);
   }
 
-  /* tells what changed in a store: every connection the same, or each what is for it */
+  /* tells what changed in a store: every connection the same, or each what is for it, and a connection nothing is
+     for is not told */
   emit<D extends DescMessage>(
     store: string,
     projectId: string,
     revision: number,
     call: Call,
     schema: D,
-    changes: MessageInitShape<D> | MessageShape<D> | ((connection: Connection) => MessageInitShape<D>),
+    changes: MessageInitShape<D> | MessageShape<D> | ((connection: Connection) => MessageInitShape<D> | null),
   ): void {
     const event = (told: MessageInitShape<D> | MessageShape<D>): Event =>
       create(EventSchema, {
@@ -126,8 +137,14 @@ export class Server {
         changes: toBinary(schema, create(schema, told as MessageInitShape<D>)),
       });
     const same = typeof changes === 'function' ? undefined : event(changes);
-    for (const watcher of [...this.watchers])
-      watcher.listener(same ?? event((changes as (connection: Connection) => MessageInitShape<D>)(watcher.connection)));
+    for (const watcher of [...this.watchers]) {
+      if (same) {
+        watcher.listener(same);
+        continue;
+      }
+      const told = (changes as (connection: Connection) => MessageInitShape<D> | null)(watcher.connection);
+      if (told) watcher.listener(event(told));
+    }
   }
   /* what changes is told to a listener, as it is for the connection the listener is of */
   watch(listener: (event: Event) => void, connection = new Connection()): () => void {

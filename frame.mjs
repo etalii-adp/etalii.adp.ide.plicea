@@ -37,3 +37,10 @@ export const themed = css => {
     `@media (prefers-color-scheme: light) {\n  :root:not([data-theme='dark']) {\n${again}  }\n}\n`,
   );
 };
+
+/* A page as the program that serves a real workspace has it: the same page, saying on its first element that its
+   storage is where it came from (storage/index.ts reads it). */
+export const workspacePage = html => {
+  if (!html.includes('<html lang="en" ')) throw new Error('A page starts with the html element of the frame.');
+  return html.replace('<html lang="en" ', '<html lang="en" data-storage="workspace" ');
+};

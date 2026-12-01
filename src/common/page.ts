@@ -2,9 +2,11 @@
 import { h } from 'preact';
 import { $$, draw, elementOf, hit } from './dom';
 import { Mark, MarkAsPageIcon } from './icons.tsx';
+import { personal, session } from '../storage/local';
 import { go, wireNav } from './nav';
-import type { PageName } from './pages';
+import { here, type PageName } from './pages';
 import { toast, wirePopups } from './popups';
+import { applyPrefs } from './prefs';
 
 /* every .logo-slot on the page gets the mark at its data-size, and the browser tab gets it too */
 function mountMark(): void {
@@ -18,6 +20,13 @@ export function startPage(): void {
   mountMark();
   wireNav();
   wirePopups();
+  /* a storage that has accounts says when nobody is signed in any more, here or because of another window: the page
+     that shows then is the sign-in page */
+  session.onEnded(() => {
+    if (here !== 'login') go('login');
+  });
+  /* the settings the storage keeps of a person are the ones the page shows, once they are here */
+  personal.onTaken(applyPrefs);
   /* a button with data-go goes to that page; one with data-nyi names something that is not there yet */
   document.addEventListener('click', event => {
     const to = hit(event, '[data-go]');

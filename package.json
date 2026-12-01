@@ -4,15 +4,17 @@
   "type": "module",
   "scripts": {
     "generate": "buf lint src/storage/contract && buf generate && node example.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p workspace",
     "build": "node build.mjs",
     "format": "prettier --write .",
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
     "test:e2e": "node test/e2e/run.mjs",
     "test:merge": "node test/merge/two-clones.mjs",
-    "test": "npm run test:unit && npm run test:merge && npm run test:e2e",
-    "start": "node test/e2e/serve.mjs dist 8080"
+    "test:workspace": "node test/safety/probe.mjs && node test/e2e/sign-in.mjs && node test/e2e/own.mjs && node test/safety/find-passwords.mjs",
+    "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
+    "start": "node test/e2e/serve.mjs dist 8080",
+    "workspace": "node workspace/run.mjs"
   },
   "devDependencies": {
     "@bufbuild/buf": "1.75.0",

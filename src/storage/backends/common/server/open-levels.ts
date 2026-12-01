@@ -14,6 +14,8 @@ import { childrenOf, linkOf, parentOf, pathOf, subtree } from './project';
 export class Connection {
   /* the ids of the levels that are open, by the id of their project */
   private readonly open = new Map<string, Set<string>>();
+  /* who is signed in over it, by the id of the account, where a backend has accounts; nobody before a sign-in */
+  account = '';
 
   holds(projectId: string, itemId: string): boolean {
     return this.open.get(projectId)?.has(itemId) ?? false;
