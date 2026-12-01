@@ -7,17 +7,25 @@
      same text. Several entries can take part in one field, in the order they are listed, and a field that is the same
      with them is meant.
 
+   A step only the second trace has is meant where an entry names its label as added, as a pattern the label matches as
+   a whole; a step only the first trace has is never meant.
+
    A difference no entry explains makes the comparison fail. */
 import { differences } from './walk.mjs';
 
 const MARK = '§';
-const about = (rule, field) => new RegExp('^(?:' + rule.field + ')$').test(field);
+const about = (rule, field) => !!rule.field && new RegExp('^(?:' + rule.field + ')$').test(field);
 
 /* Every field two traces differ in, as differences() gives them, each with the entries that explain it (meant) and
    both sides as those entries leave them (left). A difference no entry explains has no entries. */
 export function explained(rules, a, b) {
   return differences(a, b).map(found => {
-    if (!found.field) return { ...found, meant: [] };
+    if (!found.field) {
+      const added = rules.find(
+        rule => rule.added && found.side === 'b' && new RegExp('^(?:' + rule.added + ')$').test(found.label),
+      );
+      return { ...found, meant: added ? [added] : [] };
+    }
     const whole = rules.find(
       rule =>
         rule.both && about(rule, found.field) && [found.a, found.b].every(side => new RegExp(rule.both).test(side)),

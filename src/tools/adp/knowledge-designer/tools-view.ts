@@ -2,8 +2,7 @@
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
 import { h, type VNode } from 'preact';
-import { KINDS } from '../../../ide/kinds';
-import { byId } from '../../../ide/model';
+import { byId, everyItem, ofTool } from '../../../ide/model';
 import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
 import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
@@ -29,7 +28,7 @@ const viewOf = (item: Item, doc: Doc | null | undefined): number =>
   Math.min(showing.get(item.id) ?? 0, Math.max(0, (doc?.views.length ?? 1) - 1));
 
 /* the tables of the project: the items a relation can name rows of */
-const tables = (): Item[] => [...project.solution.all()].filter(item => KINDS[item.kind].tool === 'table');
+const tables = (): readonly Item[] => ofTool('table');
 /* the table a relation names rows of, with the item that holds it */
 const relatedTo = (
   item: Item,
@@ -117,8 +116,8 @@ function valueControl(
         textOf(value),
         [
           ['', 'Nothing'],
-          ...[...project.solution.all()]
-            .filter(other => other !== item && !!other.parent && !other.pseudo)
+          ...everyItem()
+            .filter(other => other !== item && !!other.parent)
             .map((other): Choice => [other.id, other.name]),
         ],
         set,

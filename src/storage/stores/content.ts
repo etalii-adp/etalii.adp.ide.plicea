@@ -11,7 +11,7 @@ import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
 import type { DeepReadonly, Done, FileText, Item, Relation, Writable } from '../views';
 import type { CatalogueStore } from './catalogue';
-import type { SolutionStore } from './solution';
+import type { Query, SolutionStore } from './solution';
 
 interface Held {
   revision: number;
@@ -37,8 +37,11 @@ export class ContentStore {
   private readonly asked = new Set<string>();
   private readonly arrivals = new Listeners();
   private arrived = false;
+  /* done when the documents of the models that were being read are here */
+  private reading: Promise<void> = Promise.resolve();
 
   private readonly call: ProjectCall;
+  private readonly ask: ProjectCall;
 
   constructor(
     private readonly link: Link,
@@ -47,21 +50,27 @@ export class ContentStore {
     private readonly catalogue: CatalogueStore,
   ) {
     this.call = link.of(projectId);
+    this.ask = link.of(projectId, true);
     link.listen(
       'Content',
       projectId,
       event => this.apply(event),
       () => this.reload(),
     );
+    /* a model that arrives is held like the others, and its entity types are shown what its document says of them */
+    solution.onArrived(() => {
+      this.hold();
+      this.show();
+      this.refresh();
+    });
   }
 
-  /* reads the documents the hierarchy shows */
+  /* reads the documents the hierarchy shows: those of the ontology models, wherever they are */
   async load(): Promise<void> {
-    await Promise.all(
-      this.models().map(async model => {
-        this.keep(await this.read(model.id));
-      }),
-    );
+    const models = await this.solution.find(this.query());
+    /* a model's level and its document are read side by side; a document that is on its way already is waited for */
+    this.refresh();
+    await Promise.all([...models.map(model => this.solution.expand(model, this)), this.reading]);
     this.show();
   }
 
@@ -130,7 +139,7 @@ export class ContentStore {
   }
 
   private read(itemId: string): Promise<Document> {
-    return this.call(Content.method.read, { itemId });
+    return this.ask(Content.method.read, { itemId });
   }
   private json(itemId: string): boolean {
     const item = this.solution.byId(itemId);
@@ -142,8 +151,17 @@ export class ContentStore {
     this.docs.set(doc.itemId, hold(doc, this.json(doc.itemId)));
     return !was || was.text !== doc.text;
   }
-  private models(): Item[] {
-    return [...this.solution.all()].filter(item => this.catalogue.kind(item.kind).tool === 'onto');
+  private query(): Query {
+    return { kinds: this.catalogue.kindsOf('onto') };
+  }
+  private models(): readonly Item[] {
+    return this.solution.found(this.query(), false);
+  }
+  /* The level of every model is held open: its entity types are its children, and what its document says of them is
+     shown on them. */
+  private hold(): void {
+    for (const model of this.models())
+      if (!this.solution.held(model, this)) this.link.busy(this.solution.expand(model, this));
   }
 
   private fetch(key: string, run: () => Promise<void>): void {
@@ -185,7 +203,7 @@ export class ContentStore {
     const missing = this.models().filter(model => !this.docs.has(model.id) && !this.asked.has(model.id));
     if (!missing.length) return;
     for (const model of missing) this.asked.add(model.id);
-    void Promise.all(
+    const read = Promise.all(
       missing.map(model =>
         this.read(model.id)
           .then(
@@ -199,6 +217,7 @@ export class ContentStore {
       this.show();
       if (changed.some(Boolean) && before !== this.shown()) this.link.tell();
     });
+    this.reading = Promise.all([this.reading, read]).then(() => undefined);
   }
 
   /* puts what the documents of the models hold onto the items: the relations on a model, and on each entity type its

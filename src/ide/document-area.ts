@@ -5,6 +5,7 @@ import { viewOf } from '../tools/adp/tools-views';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
+import { holdLevels } from './levels';
 import { byId, crumbsOf, isBox, ROOT } from './model';
 import { documentMode, levelOf, openDoc } from './open';
 import { repaint } from './repaint';
@@ -103,6 +104,7 @@ export function renderEditor(): void {
   else draw(area, null);
   renderToolbox();
   if (motion) play(motion, area);
+  holdLevels();
 }
 
 /* marks the selected item in what the document area shows, without drawing the open item again */

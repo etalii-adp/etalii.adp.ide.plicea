@@ -32,6 +32,8 @@ export class GitStore {
   suggestedMessage = '';
   private ignored = new Map<string, boolean>();
 
+  private last: GitSnapshot | undefined;
+
   private readonly call: ProjectCall;
   /* reads it again */
   readonly load: () => Promise<void>;
@@ -46,9 +48,11 @@ export class GitStore {
       'Git',
       projectId,
       GitSnapshotSchema,
-      () => this.call(Git.method.read),
+      () => link.of(projectId, true)(Git.method.read),
       snapshot => this.take(snapshot),
     );
+    /* what git says of an item is said of the items that arrive later as well */
+    solution.onArrived(() => this.last && this.take(this.last));
   }
 
   /* whether a person said that git ignores a file beside the items, or not; undefined where nobody said */
@@ -79,8 +83,11 @@ export class GitStore {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });
   }
 
+  /* A commit and a change name the item they are of, wherever it is in the hierarchy: such an item is asked for where
+     it is not here. What git says of every item is put on the ones that are here. */
   private take(snapshot: GitSnapshot): void {
-    const item = (id: string): Item | undefined => this.solution.byId(id);
+    const item = (id: string): Item | undefined => this.solution.seek(id);
+    this.last = snapshot;
     this.revision = snapshot.revision;
     this.branch = snapshot.branch;
     this.upstream = snapshot.upstream;
@@ -120,7 +127,7 @@ export class GitStore {
       live.lastChange = undefined;
     }
     for (const tracked of snapshot.items) {
-      const live = item(tracked.itemId) as Writable<Item> | undefined;
+      const live = this.solution.byId(tracked.itemId) as Writable<Item> | undefined;
       if (!live) continue;
       live.vcs = vcs(tracked.state);
       live.lastChange = tracked.lastDays

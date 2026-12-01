@@ -5,6 +5,7 @@ export const KEYS = {
   open: 'Enter',
   flip: 'Alt+C',
   rename: 'F2',
+  move: 'F6',
   remove: 'Del',
   properties: 'Alt+Enter',
   find: 'Ctrl+Shift+F',

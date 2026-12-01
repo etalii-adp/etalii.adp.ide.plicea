@@ -29,6 +29,8 @@ export class StatusStore {
   /* what the run button starts until a person picks something else */
   defaultRun: Item | null = null;
 
+  private last: StatusSnapshot | undefined;
+
   private readonly call: ProjectCall;
   /* reads it again */
   readonly load: () => Promise<void>;
@@ -43,9 +45,11 @@ export class StatusStore {
       'Status',
       projectId,
       StatusSnapshotSchema,
-      () => this.call(Status.method.read),
+      () => link.of(projectId, true)(Status.method.read),
       snapshot => this.take(snapshot),
     );
+    /* a problem names its item wherever it is: once the item arrived, the problem is there */
+    solution.onArrived(() => this.last && this.take(this.last));
   }
 
   validate(): Promise<Done> {
@@ -63,9 +67,10 @@ export class StatusStore {
   }
 
   private take(snapshot: StatusSnapshot): void {
+    this.last = snapshot;
     this.revision = snapshot.revision;
     this.problems = snapshot.problems.flatMap(problem => {
-      const item = this.solution.byId(problem.itemId);
+      const item = this.solution.seek(problem.itemId);
       return item ? [{ severity: severities[problem.severity] ?? 'info', message: problem.message, item }] : [];
     });
     this.environments = snapshot.environments.map(environment => ({
@@ -73,6 +78,6 @@ export class StatusStore {
       healthy: environment.healthy,
       note: environment.note,
     }));
-    this.defaultRun = this.solution.byId(snapshot.defaultRunId) ?? null;
+    this.defaultRun = this.solution.seek(snapshot.defaultRunId) ?? null;
   }
 }

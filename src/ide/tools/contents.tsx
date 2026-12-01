@@ -41,7 +41,9 @@ export const Contents = ({
               </td>
               <td class="wait">{row.entries ? 'Folder' : KINDS[row.kind].label}</td>
               <td class="mono wait">{row.id}</td>
-              <td class="wait">{(row.entries ?? row.children)?.length ?? ''}</td>
+              <td class="wait">
+                {row.entries ? row.entries.length : row.children ? (row.childCount ?? row.children.length) : ''}
+              </td>
               <td
                 class={row.vcs === 'A' ? 'ok' : row.ignored ? 'wait' : ''}
                 style={row.vcs === 'M' ? 'color:var(--blue)' : undefined}

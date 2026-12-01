@@ -25,7 +25,8 @@ export async function openStorage(): Promise<boolean> {
   ])) {
     if (!id) continue;
     try {
-      project = await storage.open(id);
+      /* the page reads the levels it shows beside the items the stores name, and waits for both (main.ts) */
+      project = await storage.open(id, false);
       visit.set('project', id);
       return true;
     } catch (error) {

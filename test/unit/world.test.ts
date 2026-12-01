@@ -16,7 +16,7 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { RunScope, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
-import { refused } from './support';
+import { hierarchy, refused } from './support';
 
 async function open(): Promise<{ backend: Backend; projectId: string; events: Event[] }> {
   const backend = new InPage('memory', makeWorld(example));
@@ -35,7 +35,7 @@ test('every store reads', async () => {
   assert.ok(icons.count > 500 && icons.groups.some(g => g.domain) && icons.groups.every(g => g.icons.length > 0));
   const identity = await backend.call(Identity.method.read, {});
   assert.equal(identity.providers.length, 4);
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   assert.equal(solution.items[0].id, solution.rootId);
   assert.ok(solution.items.every(x => /^[0-9a-z]{25}$/.test(x.id)));
   assert.ok((await backend.call(Levels.method.read, { projectId })).levels.length > 0);
@@ -78,7 +78,7 @@ test('signing in asks for the password, and the other ways answer that they are 
 
 test('adding, renaming and deleting tell every store, and can be taken back', async () => {
   const { backend, projectId, events } = await open();
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   const pipelines = solution.items.find(x => x.name === 'Pipelines')!;
   events.length = 0;
   const added = await backend.call(
@@ -91,7 +91,7 @@ test('adding, renaming and deleting tell every store, and can be taken back', as
     ['Solution', 'Git', 'History'],
   );
   assert.ok(events.every(e => e.cause === 'call-add'));
-  let now = await backend.call(Solution.method.read, { projectId });
+  let now = await hierarchy(backend, projectId);
   assert.equal(now.items.find(x => x.id === added.itemId)!.name, 'New data pipeline');
   assert.equal(
     (await backend.call(Git.method.read, { projectId })).items.find(g => g.itemId === added.itemId)!.state,
@@ -109,7 +109,7 @@ test('adding, renaming and deleting tell every store, and can be taken back', as
     ).itemId,
     added.itemId,
   );
-  assert.equal((await backend.call(Solution.method.read, { projectId })).items.length, now.items.length);
+  assert.equal((await hierarchy(backend, projectId)).items.length, now.items.length);
 
   assert.equal(
     (await refused(backend.call(Solution.method.rename, { projectId, itemId: added.itemId, name: 'Customer sync' })))
@@ -132,14 +132,14 @@ test('adding, renaming and deleting tell every store, and can be taken back', as
     { id: 'call-delete' },
   );
   assert.equal(deleted.message, 'Deleted Pipelines and its 5 items');
-  now = await backend.call(Solution.method.read, { projectId });
+  now = await hierarchy(backend, projectId);
   assert.ok(!now.items.some(x => x.id === added.itemId || x.id === pipelines.id));
   assert.equal(
     (await refused(backend.call(History.method.undo, { projectId, entryId: 'call-add' }))).code,
     'later-changes',
   );
   await backend.call(History.method.undo, { projectId, entryId: 'call-delete' });
-  now = await backend.call(Solution.method.read, { projectId });
+  now = await hierarchy(backend, projectId);
   assert.equal(now.items.find(x => x.id === added.itemId)!.name, 'Night batch');
   assert.equal(
     (await backend.call(History.method.undo, { projectId })).message,
@@ -157,7 +157,7 @@ test('adding, renaming and deleting tell every store, and can be taken back', as
 
 test('a linked repository is read-only inside, and follows a branch or a tag', async () => {
   const { backend, projectId } = await open();
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   const linked = solution.items.find(x => x.link)!;
   const inside = solution.items.find(x => x.parentId === linked.id)!;
   assert.match(
@@ -181,7 +181,7 @@ test('a linked repository is read-only inside, and follows a branch or a tag', a
 
 test('a level keeps how it shows and its own layout', async () => {
   const { backend, projectId } = await open();
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   const sources = solution.items.find(x => x.name === 'Sources')!;
   assert.equal(
     (await backend.call(Levels.method.setView, { projectId, itemId: sources.id, view: ViewMode.LOGICAL })).message,
@@ -204,7 +204,7 @@ test('a level keeps how it shows and its own layout', async () => {
 
 test('a note on a level says who added it and when, changes only in what is given, and can be taken back', async () => {
   const { backend, projectId, events } = await open();
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   const sources = solution.items.find(x => x.name === 'Sources')!;
   const notesOf = async (): Promise<Note[]> =>
     (await backend.call(Levels.method.read, { projectId })).levels.find(l => l.itemId === sources.id)?.notes ?? [];
@@ -317,7 +317,7 @@ test('a note on a level says who added it and when, changes only in what is give
 
 test('writing a document needs the revision it was read at', async () => {
   const { backend, projectId } = await open();
-  const solution = await backend.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(backend, projectId);
   const schema = solution.items.find(x => x.kind === 'schema')!;
   const doc = await backend.call(Content.method.read, { projectId, itemId: schema.id });
   await backend.call(Content.method.write, {

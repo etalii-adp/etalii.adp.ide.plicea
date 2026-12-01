@@ -12,7 +12,7 @@ import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import { loopback } from '../../src/storage/backends/loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
-import { pageOn, refused, soon } from './support';
+import { opened, pageOn, refused, soon } from './support';
 
 /* a page on a world, with the wizard read; told counts what the page as a whole was told, listed what the list of
    projects was */
@@ -173,7 +173,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   assert.equal(storage.projects.list[0].id, made.id, 'it is the first of the list');
   assert.equal(storage.projects.lastOpenedId, made.id);
 
-  const project = await storage.open(made.id);
+  const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Harbour Logistics');
   assert.equal(root.kind, 'solution');
@@ -252,7 +252,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
     optionIds: ['csharp'],
     recipeIds: ['console-csharp'],
   });
-  const project = await storage.open(made.id);
+  const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
   const app = child(root, 'Applications').children![0];
@@ -294,13 +294,13 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
     made.about,
     `Console application · ${storage.catalogue.recipesFor('console', ['python']).find(r => r.id === 'console-python')!.count} items from 1 recipe`,
   );
-  const project = await storage.open(made.id);
+  const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
   assert.equal(child(project.solution.root, 'Applications').children![0].kind, 'pyproject');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   assert.equal(bare.about, 'Backend service · 0 items from 0 recipes');
-  const none = await storage.open(bare.id);
+  const none = await opened(storage, bare.id);
   assert.deepEqual(names(none.solution.root), ['Project brief']);
   assert.match(
     (await read<TextDocument>(none, none.solution.root.children![0]))!.html,
@@ -347,8 +347,8 @@ test('another window hears of the project in its list, and is not told to draw e
   assert.equal(other.listed(), 1);
   assert.equal(other.told() + mine.told(), 0);
   /* and it opens there, with the same hierarchy */
-  const theirs = await other.storage.open(made.id);
-  const ours = await mine.storage.open(made.id);
+  const theirs = await opened(other.storage, made.id);
+  const ours = await opened(mine.storage, made.id);
   assert.deepEqual(
     [...theirs.solution.all()].map(x => x.id),
     [...ours.solution.all()].map(x => x.id),
@@ -370,13 +370,13 @@ test('what is kept of a made project brings it back in a world that starts again
     const kept = fromBinary(KeptProjectSchema, carried[0][1]);
     assert.equal(kept.made?.name, 'Carried');
     assert.equal(kept.seed, seed.version);
-    const hierarchy = [...(await storage.open(made.id)).solution.all()].map(x => `${x.id} ${x.name}`);
+    const hierarchy = [...(await opened(storage, made.id)).solution.all()].map(x => `${x.id} ${x.name}`);
 
     /* the next page: a world from the seed, and what was carried */
     const next = await page(makeWorld(seed, carried));
     assert.equal(next.storage.projects.list.length, count + 1);
     assert.deepEqual(next.storage.projects.list[0], { ...made });
-    const again = await next.storage.open(made.id);
+    const again = await opened(next.storage, made.id);
     assert.deepEqual(
       [...again.solution.all()].map(x => `${x.id} ${x.name}`),
       hierarchy,
@@ -417,7 +417,7 @@ test('the wizard and the project it makes cross the wire, and a second page at t
   await soon(20);
   assert.equal(listed, 1);
   assert.deepEqual(other.projects.list[0], made);
-  const project = await other.open(made.id);
+  const project = await opened(other, made.id);
   assert.deepEqual(names(project.solution.root), [
     'Services',
     'Web',

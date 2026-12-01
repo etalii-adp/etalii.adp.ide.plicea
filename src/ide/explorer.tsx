@@ -33,6 +33,10 @@ export interface ExplorerActions {
   click: (id: string, twisty: boolean) => void;
   menu: (id: string, x: number, y: number) => void;
   key: (event: KeyboardEvent) => void;
+  /* a row is taken hold of to be moved, is over another row, which says whether it can go there, and is let go */
+  drag: (id: string) => boolean;
+  over: (id: string) => boolean;
+  drop: (id: string) => void;
 }
 
 const Row = ({
@@ -70,6 +74,22 @@ const Row = ({
       onContextMenu={event => {
         event.preventDefault();
         on.menu(item.id, event.clientX, event.clientY);
+      }}
+      draggable={!item.pseudo && !!item.parent ? true : undefined}
+      onDragStart={event => {
+        if (!on.drag(item.id)) event.preventDefault();
+        else event.dataTransfer?.setData('text/plain', item.name);
+      }}
+      onDragOver={event => {
+        if (!on.over(item.id)) return;
+        event.preventDefault();
+        event.currentTarget.classList.add('drop');
+      }}
+      onDragLeave={event => event.currentTarget.classList.remove('drop')}
+      onDrop={event => {
+        event.preventDefault();
+        event.currentTarget.classList.remove('drop');
+        on.drop(item.id);
       }}
     >
       <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
@@ -283,6 +303,27 @@ export const IconPicker = ({
       {`Use the default for ${kind}`}
     </button>
   </div>
+);
+
+/* what the dialog that moves an item asks: the level it goes to, of those that take it, each by the names of the levels
+   above it */
+export const MoveItem = ({
+  levels,
+  from,
+}: {
+  levels: readonly (readonly [id: string, trail: string])[];
+  from: string;
+}): VNode => (
+  <>
+    <label for="mv-to">To</label>
+    <select class="in" id="mv-to">
+      {levels.map(([id, trail]) => (
+        <option value={id} selected={id === from}>
+          {trail}
+        </option>
+      ))}
+    </select>
+  </>
 );
 
 /* what the dialog that links a repository asks, filled in with what the storage suggests */

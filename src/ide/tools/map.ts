@@ -2,6 +2,7 @@
    the layers of a map as they are drawn: the features their data has and the ones their filters keep. How a map is
    drawn is in map.tsx, the earth in geo.ts, and the language of a filter in geo-filter.ts. */
 import { KINDS } from '../kinds';
+import { ofTool } from '../model';
 import { project } from '../storage';
 import type {
   DeepReadonly,
@@ -104,8 +105,7 @@ export function featureSheet(
 }
 
 /* the items of the project that hold GeoJSON data */
-export const geoItems = (): Item[] =>
-  [...project.solution.all()].filter(item => !item.pseudo && KINDS[item.kind].tool === 'geodata');
+export const geoItems = (): readonly Item[] => ofTool('geodata');
 
 /* A layer of a map as it is read: the layer and its place among the layers, the item that holds its data and that
    data, the features the data has and the ones the filter of the layer keeps, and what is wrong with the filter. */

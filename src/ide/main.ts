@@ -11,10 +11,11 @@ import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { renderGit } from './git';
-import { bindModel, ROOT } from './model';
+import { readLevels } from './levels';
+import { bindModel, readLinkedRepos, ROOT } from './model';
 import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
-import { paints, repaint, repaintEverything } from './repaint';
+import { paints, paintsArrived, repaint, repaintArrived, repaintEverything } from './repaint';
 import { bindState, keep, settle, state } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
@@ -29,7 +30,10 @@ async function start(): Promise<void> {
   }
   addIcons(storage.catalogue.icons.drawings);
   bindModel();
+  /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
+     the items the stores name */
   bindState();
+  await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
   mountDocks();
   mountExplorer();
   mountDocumentArea();
@@ -63,6 +67,12 @@ async function start(): Promise<void> {
     settle();
     repaintEverything();
   });
+  /* an item a part named, or what it searched for, is there: the parts are drawn with it */
+  paintsArrived(showArrivedInProps);
+  project.solution.onAsked(() => {
+    settle();
+    repaintArrived();
+  });
   /* a document or a file a part asked for is there: the parts that show it are drawn again */
   project.content.onArrive(() => {
     repaint('editor');
@@ -77,16 +87,9 @@ async function start(): Promise<void> {
   }
   if (!state.tabs.length) state.tabs = [ROOT];
 
-  renderTitle();
-  renderProblems();
-  renderCommit();
-  renderGit();
-  renderAgent();
+  repaint('title', 'problems', 'commit', 'git', 'agent');
   layout();
-  renderExplorer();
-  renderProps();
-  renderStatus();
-  renderEditor();
+  repaint('explorer', 'properties', 'status', 'editor');
   pageReady();
 }
 

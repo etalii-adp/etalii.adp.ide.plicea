@@ -64,7 +64,8 @@ const docks: readonly DockId[] = ['left', 'right', 'bottom'];
 
 export const state = {} as State;
 
-/* fills the state from what the workbench store kept; called once the project is open */
+/* fills the state from what the workbench store kept; called once the project is open, which read the items it names
+   wherever they are in the hierarchy */
 export function bindState(): void {
   const saved = project.workbench.state;
   const item = (id: string): Item | undefined => project.solution.byId(id);

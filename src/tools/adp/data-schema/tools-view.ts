@@ -1,7 +1,7 @@
 /* Designer: data schemas, with the generated JSON Schema beside it. */
 import { h } from 'preact';
 import { $$, draw } from '../../../common/dom';
-import { byId, readOnlyBy } from '../../../ide/model';
+import { byId, ofKind, readOnlyBy } from '../../../ide/model';
 import { repaint } from '../../../ide/repaint';
 import { project, storage } from '../../../ide/storage';
 import { toolOffers } from '../../../ide/toolbox';
@@ -27,13 +27,8 @@ const asJson = new Set<string>();
 function mappingExists(mapping: string): boolean {
   if (!mapping) return true;
   const [entityName, attribute] = mapping.split('.');
-  for (const item of project.solution.all())
-    if (
-      item.kind === 'entity' &&
-      !item.definedIn &&
-      item.name === entityName &&
-      item.attributes?.some(attr => attr.startsWith(attribute + ':'))
-    )
+  for (const item of ofKind('entity'))
+    if (!item.definedIn && item.name === entityName && item.attributes?.some(attr => attr.startsWith(attribute + ':')))
       return true;
   return false;
 }

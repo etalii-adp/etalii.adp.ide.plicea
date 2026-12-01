@@ -4,11 +4,12 @@ import { create } from '@bufbuild/protobuf';
 import { ContentChangesSchema, DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
 import { History } from '../../../gen/adp/storage/v1/history_pb';
 import type { Call, ProjectState, World } from './core';
-import { historyOf, picture, startText, tellGit, tellHistory, tellLevels, tellSolution, tellStatus } from './project';
+import { tellSolution } from './open-levels';
+import { historyOf, picture, startText, tellGit, tellHistory, tellLevels, tellStatus } from './project';
 
 /* puts a project back as a step holds it, and tells every store */
 export function putBack(world: World, state: ProjectState, bytes: Uint8Array, call: Call): ProjectState {
-  const before = new Set(state.items.keys());
+  const before = [...state.items.values()];
   const written = [...state.documents.keys()];
   const next = world.restore(state, bytes);
   tellSolution(
@@ -16,7 +17,7 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
     next,
     call,
     [...next.items.values()],
-    [...before].filter(id => !next.items.has(id)),
+    before.filter(item => !next.items.has(item.id)),
   );
   tellLevels(world, next, call);
   next.kept.contentRevision++;

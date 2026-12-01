@@ -18,13 +18,14 @@ import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1
 import { ProjectsSnapshotSchema, type Project, type ProjectsSnapshot } from '../../../gen/adp/storage/v1/projects_pb';
 import type { Document } from '../../../gen/adp/storage/v1/content_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
-import { Listeners } from '../../../listeners';
+import { Connection } from './open-levels';
 import type { Seed } from './seed';
 
-/* one call: its id, and the user it is made for */
+/* one call: its id, the user it is made for, and the connection it came over, where it came over one */
 export interface Call {
   id: string;
   user: string;
+  connection?: Connection;
 }
 
 interface Handler {
@@ -38,7 +39,7 @@ const REMEMBERED = 400;
 
 export class Server {
   private readonly handlers = new Map<string, Handler>();
-  private readonly listeners = new Listeners<[event: Event]>();
+  private readonly watchers = new Set<{ listener: (event: Event) => void; connection: Connection }>();
   private readonly answered = new Map<string, Uint8Array | Refused>();
   /* told after a call changed something that is kept: the ids of the projects it changed, of those where only a
      window's own state changed, which nobody else needs to hear of, and of those where the conversations with the agent
@@ -60,7 +61,7 @@ export class Server {
   }
 
   /* answers one call: the encoded response, or a Refused thrown */
-  async handle(method: string, request: Uint8Array, id: string): Promise<Uint8Array> {
+  async handle(method: string, request: Uint8Array, id: string, connection?: Connection): Promise<Uint8Array> {
     const before = this.answered.get(id);
     if (before) {
       if (before instanceof Refused) throw before;
@@ -69,7 +70,11 @@ export class Server {
     const handler = this.handlers.get(method);
     if (!handler) throw new Error(`No such call: ${method}`);
     try {
-      const result = await handler.run(fromBinary(handler.input, request) as never, { id, user: this.user });
+      const result = await handler.run(fromBinary(handler.input, request) as never, {
+        id,
+        user: this.user,
+        connection,
+      });
       const bytes = toBinary(handler.output, create(handler.output, result as MessageInitShape<DescMessage>));
       this.remember(id, bytes);
       return bytes;
@@ -102,27 +107,35 @@ export class Server {
     if (this.answered.size > REMEMBERED) this.answered.delete(this.answered.keys().next().value!);
   }
 
-  /* tells what changed in a store */
+  /* tells what changed in a store: every connection the same, or each what is for it */
   emit<D extends DescMessage>(
     store: string,
     projectId: string,
     revision: number,
     call: Call,
     schema: D,
-    changes: MessageInitShape<D> | MessageShape<D>,
+    changes: MessageInitShape<D> | MessageShape<D> | ((connection: Connection) => MessageInitShape<D>),
   ): void {
-    const event = create(EventSchema, {
-      store,
-      projectId,
-      revision,
-      cause: call.id,
-      user: call.user,
-      changes: toBinary(schema, create(schema, changes as MessageInitShape<D>)),
-    });
-    this.listeners.tell(event);
+    const event = (told: MessageInitShape<D> | MessageShape<D>): Event =>
+      create(EventSchema, {
+        store,
+        projectId,
+        revision,
+        cause: call.id,
+        user: call.user,
+        changes: toBinary(schema, create(schema, told as MessageInitShape<D>)),
+      });
+    const same = typeof changes === 'function' ? undefined : event(changes);
+    for (const watcher of [...this.watchers])
+      watcher.listener(same ?? event((changes as (connection: Connection) => MessageInitShape<D>)(watcher.connection)));
   }
-  watch(listener: (event: Event) => void): () => void {
-    return this.listeners.add(listener);
+  /* what changes is told to a listener, as it is for the connection the listener is of */
+  watch(listener: (event: Event) => void, connection = new Connection()): () => void {
+    const watcher = { listener, connection };
+    this.watchers.add(watcher);
+    return () => {
+      this.watchers.delete(watcher);
+    };
   }
 }
 

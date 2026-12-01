@@ -36,6 +36,9 @@ export class Link {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private told = false;
   private wasDown = false;
+  /* what a store still reads because of a change it was told of */
+  private readonly work = new Set<Promise<unknown>>();
+  private later = false;
 
   constructor(readonly backend: Backend) {
     backend.watch(event => this.route(event));
@@ -47,19 +50,26 @@ export class Link {
       }
       if (!this.wasDown) return;
       this.wasDown = false;
-      void Promise.all([...this.resyncs].map(read => read().catch(() => undefined))).then(() => this.tell());
+      void Promise.all([...this.resyncs].map(read => read().catch(() => undefined)))
+        .then(() => this.idle())
+        .then(() => this.tell());
     });
   }
 
+  /* A call is answered once the stores have read what its changes made them read, so whoever waited for it finds
+     every store as it is after it. A call a store makes for that reading itself does not wait for the others. */
   async call<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
     request: MessageInitShape<I>,
     id = newCallId(),
+    reading = false,
   ): Promise<MessageShape<O>> {
     this.own.add(id);
     this.count(1);
     try {
-      return await this.backend.call(method, request, { id });
+      const answer = await this.backend.call(method, request, { id });
+      if (!reading) await this.idle();
+      return answer;
     } finally {
       this.own.delete(id);
       this.count(-1);
@@ -67,8 +77,17 @@ export class Link {
   }
 
   /* the calls of one project: each is handed the project with what it asks */
-  of(projectId: string): ProjectCall {
-    return (method, request, id) => this.call(method, { ...request, projectId } as never, id);
+  of(projectId: string, reading = false): ProjectCall {
+    return (method, request, id) => this.call(method, { ...request, projectId } as never, id, reading);
+  }
+  /* something a store reads because of what it was told; a call that is under way is answered after it */
+  busy(work: Promise<unknown>): void {
+    const done: Promise<unknown> = work.catch(() => undefined).finally(() => this.work.delete(done));
+    this.work.add(done);
+  }
+  /* once no store reads anything any more */
+  async idle(): Promise<void> {
+    while (this.work.size) await Promise.all([...this.work]);
   }
 
   /* A store that is told of as a whole. It reads its snapshot, and takes one the storage tells of when that is newer
@@ -140,7 +159,16 @@ export class Link {
     const apply = this.stores.get(event.store + '/' + event.projectId);
     if (!apply) return;
     apply(event);
-    if (!this.own.has(event.cause) && !this.quiet.has(event.store)) this.tell();
+    if (this.own.has(event.cause) || this.quiet.has(event.store)) return;
+    /* the page is told once the stores have read what the change made them read */
+    if (!this.work.size) this.tell();
+    else if (!this.later) {
+      this.later = true;
+      void this.idle().then(() => {
+        this.later = false;
+        this.tell();
+      });
+    }
   }
   private count(by: number): void {
     this.pending += by;

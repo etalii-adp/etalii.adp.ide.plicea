@@ -98,7 +98,9 @@ export interface Item {
   readonly name: string;
   readonly kind: KindName;
   readonly parent: Item | null;
+  /* for an item that holds items: the children that were read, and how many there are, read or not */
   readonly children?: readonly Item[];
+  readonly childCount?: number;
   /* an icon chosen for this item, in place of the icon of its kind */
   readonly icon?: string;
   /* made and not yet given content */

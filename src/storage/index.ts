@@ -30,7 +30,7 @@ export { personal, visit } from './local';
 export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';
-export type { Added, Removed } from './stores/solution';
+export type { Added, Query, Removed } from './stores/solution';
 export type { NoteAdded } from './stores/levels';
 
 /* the stores of one open project */
@@ -61,18 +61,32 @@ export class ProjectStorage {
     this.agent = new AgentStore(link, id, this.solution);
   }
 
-  /* reads everything of the project: the hierarchy first, because the others say things about its items */
-  async load(): Promise<void> {
-    await this.solution.load();
+  /* Reads everything of the project: the hierarchy first, because the others say things about its items. The items
+     they name are read by the end, wherever they are in the hierarchy; a page that reads more beside them says that
+     it waits for them itself (settled). */
+  async load(settle = true): Promise<void> {
+    /* what the window kept is read beside the hierarchy: it names items wherever they are, and the levels it had open */
+    const kept = this.workbench.load();
+    kept.catch(() => undefined);
+    const hierarchy = this.solution.load();
+    /* the documents the hierarchy shows are those of items found in it: they are asked for beside it */
+    const content = this.content.load();
+    content.catch(() => undefined);
+    await hierarchy;
     await Promise.all([
       this.levels.load(),
       this.git.load(),
       this.status.load(),
-      this.content.load(),
-      this.workbench.load(),
+      content,
+      kept.then(() => this.solution.restore(this.workbench.named(), this.workbench.state.expandedIds, this.workbench)),
       this.history.load(),
       this.agent.load(),
     ]);
+    if (settle) await this.link.idle();
+  }
+  /* once the items the stores name are read */
+  settled(): Promise<void> {
+    return this.link.idle();
   }
 
   /* what a refusal offers to do instead, by the name of its call; null where the page has nothing for it */
@@ -121,9 +135,9 @@ export class Storage {
   }
 
   /* opens a project and reads all of it; refused with the reason when it cannot be opened */
-  async open(projectId: string): Promise<ProjectStorage> {
+  async open(projectId: string, settle = true): Promise<ProjectStorage> {
     const project = new ProjectStorage(this.link, await this.projects.open(projectId), this.catalogue);
-    await project.load();
+    await project.load(settle);
     return project;
   }
 

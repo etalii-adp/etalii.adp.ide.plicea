@@ -19,7 +19,7 @@ export class HistoryStore {
       'History',
       projectId,
       HistorySnapshotSchema,
-      () => this.call(History.method.read),
+      () => link.of(projectId, true)(History.method.read),
       snapshot => this.take(snapshot),
     );
   }
