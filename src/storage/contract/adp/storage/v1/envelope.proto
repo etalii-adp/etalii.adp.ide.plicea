@@ -55,7 +55,9 @@ message Cancel {
   string id = 1;
 }
 
-// What changed in one store of one project.
+// What changed in one store of one project. Of the solution store a connection is told the items of the levels it
+// holds open and no others; a change that is in none of them arrives without items, so the revisions it counts have no
+// gap.
 message Event {
   // The store, by the name of its service: "Solution", "Git".
   string store = 1;

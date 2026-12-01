@@ -129,7 +129,7 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
         {severity ? <span class={'dot ' + severity}></span> : ''}
       </div>
       <div class="ck">
-        {`${kind.label}${item.children ? ' · ' + item.children.length + ' items' : ''}`}
+        {`${kind.label}${item.children ? ' · ' + (item.childCount ?? item.children.length) + ' items' : ''}`}
         {item.link ? (
           <span class="ref">
             {ico('link')}
@@ -147,8 +147,8 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
               {child.name}
             </li>
           ))}
-          {item.children.length > 5 ? <li class="more">{`and ${item.children.length - 5} more`}</li> : ''}
-          {item.children.length ? '' : <li class="more">Empty</li>}
+          {(item.childCount ?? 0) > 5 ? <li class="more">{`and ${item.childCount! - 5} more`}</li> : ''}
+          {item.childCount ? '' : <li class="more">Empty</li>}
         </ul>
       ) : item.attributes ? (
         <ul>

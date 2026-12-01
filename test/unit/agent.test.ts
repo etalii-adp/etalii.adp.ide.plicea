@@ -8,7 +8,7 @@ import { example } from '../../src/storage/backends/_example';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import type { Seed } from '../../src/storage/backends/common/server/seed';
-import { named, pageOn, refused, wait } from './support';
+import { named, opened, pageOn, refused, wait } from './support';
 
 /* the agent answers at once in these tests, unless a test wants to catch it at work */
 const quick = (seed: Seed, answerMs = 0): Seed => ({ ...seed, answerMs });
@@ -19,7 +19,7 @@ async function page(
 ): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; changed: () => number; world: World }> {
   const { storage, told } = await pageOn(world);
   let changed = 0;
-  const project = await storage.open(storage.projects.lastOpenedId);
+  const project = await opened(storage, storage.projects.lastOpenedId);
   project.agent.onChange(() => {
     changed++;
   });

@@ -4,15 +4,17 @@ import { create, fromBinary, toBinary, type MessageInitShape } from '@bufbuild/p
 import { Refused } from '../../../backend';
 import { EnvelopeSchema, type Envelope } from '../../../gen/adp/storage/v1/envelope_pb';
 import type { World } from '../server/core';
+import { Connection } from '../server/open-levels';
 import { PROTOCOL } from './client';
 import type { Socket } from './socket';
 
 export function serve(world: World, socket: Socket): void {
   const send = (kind: MessageInitShape<typeof EnvelopeSchema>['kind']): void =>
     socket.send(toBinary(EnvelopeSchema, create(EnvelopeSchema, { kind })));
-  /* what changes is told to every connection, in the order it happened; a command's own changes leave before its answer
-     does */
-  const stop = world.server.watch(event => send({ case: 'event', value: event }));
+  /* what changes is told to every connection, in the order it happened, and of the hierarchy what is in the levels the
+     connection holds open; a command's own changes leave before its answer does */
+  const connection = new Connection();
+  const stop = world.server.watch(event => send({ case: 'event', value: event }), connection);
   socket.onclose = stop;
   socket.onmessage = data => {
     let envelope: Envelope;
@@ -27,7 +29,7 @@ export function serve(world: World, socket: Socket): void {
     else if (kind.case === 'ping') send({ case: 'pong', value: { nonce: kind.value.nonce } });
     else if (kind.case === 'request') {
       const { id, method, message } = kind.value;
-      world.server.handle(method, message, id).then(
+      world.server.handle(method, message, id, connection).then(
         result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),
         (error: unknown) =>
           send({

@@ -3,7 +3,7 @@
    or nothing; a lock over the tabs lets one of them write at a time, and a tab first takes in what another one
    wrote. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import type { CallOptions } from '../../backend';
+import { readsOnly, type CallOptions } from '../../backend';
 import { InPage } from '../common/in-page';
 import { adoptAgent } from '../common/server/agent';
 import type { World } from '../common/server/core';
@@ -54,8 +54,6 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 const table = (database: IDBDatabase, mode: IDBTransactionMode): IDBObjectStore =>
   database.transaction(TABLE, mode).objectStore(TABLE);
-/* a call that only reads, by the name the contract gives its method */
-const reads = (method: { name: string }): boolean => method.name.startsWith('Read');
 
 class Browser extends InPage {
   private readonly marks = new Map<string, Marks>();
@@ -103,7 +101,7 @@ class Browser extends InPage {
     request: MessageInitShape<I>,
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
-    if (reads(method)) return super.call(method, request, options);
+    if (readsOnly(method)) return super.call(method, request, options);
     return this.alone(async () => {
       await this.catchUp();
       try {

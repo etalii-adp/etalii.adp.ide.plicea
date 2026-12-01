@@ -605,6 +605,21 @@ export async function walk(page, base, { backend } = {}) {
     await page.keyboard.press('ArrowDown');
   });
   await step('navigate: up one level', () => top('Navigate', 'Up One Level'));
+  /* an item goes to another level and back; the steps are the last ones in the project, so the ones before them are
+     the steps the stable state has */
+  await step('explorer: move', async () => {
+    await expand('Atlas Platform');
+    await expand('Ingestion');
+    await expand('Pipelines');
+    await open('Meter readings to Bronze');
+    await page.keyboard.press('F6');
+    await page.locator('.dlg #mv-to').waitFor();
+  });
+  await step('explorer: move to a level', async () => {
+    await page.locator('.dlg #mv-to').selectOption({ label: 'Atlas Platform / Ingestion' });
+    await page.locator('.dlg .btn.pri').click();
+  });
+  await step('explorer: move back', () => page.keyboard.press('Control+z'));
   await step('leave: sign out', async () => {
     await top('File', 'Sign Out');
     await page.waitForURL(/login/);
@@ -650,7 +665,9 @@ export function normalise(trace) {
   );
 }
 
-/* every field of every step that two traces differ in, each with what both sides hold */
+/* Every field of every step that two traces differ in, each with what both sides hold. Steps are paired by their label,
+   in their order: a step only one trace has is a difference of its own, which says the side that has it, and the steps
+   after it are compared with their own. */
 export function differences(a, b) {
   const out = [];
   const flat = (o, at, into) => {
@@ -658,24 +675,28 @@ export function differences(a, b) {
     else into[at] = o;
     return into;
   };
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
     const x = a[i];
-    const y = b[i];
-    if (!x || !y) {
-      out.push({ step: i, label: (x ?? y).label });
+    const y = b[j];
+    if (!x || !y || x.label !== y.label) {
+      /* the step of b is new where a has none of its label any more; otherwise the step of a is gone */
+      if (y && !a.slice(i).some(later => later.label === y.label)) out.push({ step: j++, label: y.label, side: 'b' });
+      else out.push({ step: i++, label: x.label, side: 'a' });
       continue;
     }
+    i++;
+    j++;
     const fx = flat(x, '', {});
     const fy = flat(y, '', {});
     for (const k of new Set([...Object.keys(fx), ...Object.keys(fy)])) {
-      if (fx[k] !== fy[k]) out.push({ step: i, label: x.label, field: k, a: String(fx[k]), b: String(fy[k]) });
+      if (fx[k] !== fy[k]) out.push({ step: i - 1, label: x.label, field: k, a: String(fx[k]), b: String(fy[k]) });
     }
   }
   return out;
 }
 /* a difference in words: where it is, and both sides from a little before the first character that differs */
 export function inWords(found, limit = 400) {
-  if (!found.field) return `step ${found.step}: only one side has it (${found.label})`;
+  if (!found.field) return `step ${found.step}: only ${found.side} has it (${found.label})`;
   const { a: s, b: t } = found;
   let at = 0;
   while (at < s.length && s[at] === t[at]) at++;

@@ -33,5 +33,19 @@
     "field": "panels\\.\\w+\\.html|status",
     "either": "\\.\\./(shared|components)/",
     "why": "what a link of the example leads to is in the folder components beside the project, where it was drawn as a clone in a folder shared"
+  },
+  {
+    "field": "panels\\.explorer\\.html",
+    "either": "role=\"treeitem\"(?: draggable=\"true\")?",
+    "why": "a row of the Explorer can be dragged onto a level that takes its item, which is how an item is moved with the pointer (spec 096, FR-019)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Rename…</span>(?:<kbd>F2</kbd>|<span class=\"why\">[^<]*</span>)</button>(?:<button class=\"mi(?: dis)?\" role=\"menuitem\"(?: title=\"[^\"]*\")?><span class=\"lead\"></span><span>Move…</span>(?:<kbd>F6</kbd>|<span class=\"why\">[^<]*</span>)</button>)?",
+    "why": "the Edit menu and the menu of an item offer Move… after Rename…, which is how an item is moved with the keyboard (spec 096, FR-019)"
+  },
+  {
+    "added": "explorer: move( to a level| back)?",
+    "why": "the walk moves an item to another level and back, which is new with this feature (spec 096, FR-019); the steps are its last ones in the project"
   }
 ]

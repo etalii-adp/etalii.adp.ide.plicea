@@ -9,7 +9,7 @@ import { example } from '../../src/storage/backends/_example';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
-import { pageOn, refused, soon } from './support';
+import { opened, pageOn, refused, soon } from './support';
 
 type Json = Record<string, any>;
 
@@ -32,7 +32,8 @@ async function file(project: ProjectStorage, owner: Item, path: string): Promise
   }
   throw new Error(`The file ${path} of ${owner.name} did not arrive.`);
 }
-const items = (project: ProjectStorage): Item[] => [...project.solution.all()];
+/* every item of a project, in the order they were made */
+const items = (project: ProjectStorage): Item[] => [...project.solution.found({}, false)];
 const isItem = (value: unknown): value is Item =>
   !!value && typeof value === 'object' && 'kind' in value && 'parent' in value && 'id' in value;
 /* something a store holds, with every item in it as its id, so two projects can be held beside each other */
@@ -107,7 +108,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   const optionIds = TOOLS.map(tool => tool[0]);
   const recipeIds = storage.catalogue.recipesFor('console', optionIds).map(recipe => recipe.id);
   const made = await storage.projects.create({ name: 'Thinking', sizeId: 'console', optionIds, recipeIds });
-  const project = await storage.open(made.id);
+  const project = await opened(storage, made.id);
   const area = project.solution.root.children!.find(child => child.name === 'Knowledge management');
   assert.ok(area, 'the project has no area for knowledge management');
   assert.equal(area.kind, 'area');
@@ -193,7 +194,7 @@ test('a copy of the project that opens is that project under a name of its own: 
   assert.notEqual(made.id, opens.id);
   assert.equal(storage.projects.list[0].id, made.id);
 
-  const [first, second] = [await storage.open(opens.id), await storage.open(made.id)];
+  const [first, second] = [await opened(storage, opens.id), await opened(storage, made.id)];
   assert.equal(second.solution.root.name, 'Atlas Copy');
   const [theirs, mine] = [items(first), items(second)];
   assert.ok(theirs.length > 100);
@@ -232,7 +233,7 @@ test('a copy of the project that opens is that project under a name of its own: 
   const before = await read(first, theirs[model]);
   await second.content.write(mine[model], { ...before, settings: { ...before!.settings, version: '9.9.9' } });
   const other = await page(world);
-  const [untouched, written] = [await other.open(opens.id), await other.open(made.id)];
+  const [untouched, written] = [await opened(other, opens.id), await opened(other, made.id)];
   assert.equal((await read(written, items(written)[model]))!.settings.version, '9.9.9');
   assert.deepEqual(await read(untouched, items(untouched)[model]), before);
 });
@@ -243,7 +244,7 @@ test('a copy of the knowledge management example has its ten tools in four areas
   assert.equal(made.branch, 'main');
   assert.equal(made.about, storage.catalogue.examples[1].summary);
   assert.match(made.about, /^Knowledge management · 14 items in 4 areas$/);
-  const project = await storage.open(made.id);
+  const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Smart Charging Strategy');
   assert.deepEqual(
@@ -357,12 +358,12 @@ test('what is kept of a copy brings it back in a world that starts again, with i
   const kept = fromBinary(KeptProjectSchema, carried[0][1]);
   assert.equal(kept.example, 'knowledge');
   assert.equal(kept.made?.name, 'Charging, kept');
-  const hierarchy = items(await storage.open(made.id)).map(item => `${item.id} ${item.name} ${item.kind}`);
+  const hierarchy = items(await opened(storage, made.id)).map(item => `${item.id} ${item.name} ${item.kind}`);
 
   const next = await page(makeWorld(example, carried));
   assert.equal(next.projects.list.length, count + 1);
   assert.deepEqual(next.projects.list[0], { ...made });
-  const again = await next.open(made.id);
+  const again = await opened(next, made.id);
   assert.deepEqual(
     items(again).map(item => `${item.id} ${item.name} ${item.kind}`),
     hierarchy,

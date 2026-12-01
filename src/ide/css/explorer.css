@@ -36,6 +36,11 @@
 .row.sel {
   background: var(--sel);
 }
+/* the level a dragged item goes into when it is let go */
+.row.drop {
+  background: var(--sel);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
 .row.ign {
   opacity: 0.55;
 }

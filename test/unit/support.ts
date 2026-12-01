@@ -1,8 +1,10 @@
 /* What more than one file of unit tests uses: a page on a world, an item by its name, a refusal caught, and a wait. */
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
+import type { Backend } from '../../src/storage/backend';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import type { World } from '../../src/storage/backends/common/server/core';
 import type { Seed } from '../../src/storage/backends/common/server/seed';
+import { Solution, type SolutionSnapshot } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 
 /* a page on a world: its storage with what every page reads first, and how often it was told of a change it did not
    make. A test names what it reads beside that: the icon library, the New Project wizard */
@@ -23,6 +25,25 @@ export async function pageOn(
     storage.projects.load(),
   ]);
   return { storage, told: () => told, world };
+}
+/* A project that is open with every level of its hierarchy held open, as in a window where every row of the Explorer
+   is open, for a test that names items wherever they are. What a page is told of a level it does not hold open is
+   tested by the tests that say so. */
+const EVERY_ROW = { holds: 'every level' };
+export async function opened(storage: Storage, id: string): Promise<ProjectStorage> {
+  const project = await storage.open(id);
+  for (const item of await project.solution.find({})) if (item.children) await project.solution.expand(item, EVERY_ROW);
+  return project;
+}
+/* the whole hierarchy as one message, as a test reads it from a backend: the root, then every other item in the order
+   they were made */
+export async function hierarchy(backend: Backend, projectId: string): Promise<SolutionSnapshot> {
+  const read = await backend.call(Solution.method.read, { projectId });
+  const found = await backend.call(Solution.method.find, { projectId });
+  const items = new Map(read.items.map(item => [item.id, item]));
+  for (const level of found.levels) for (const item of level.items) items.set(item.id, item);
+  read.items = found.itemIds.map(id => items.get(id)!);
+  return read;
 }
 export const named = (project: ProjectStorage, name: string): Item => {
   for (const x of project.solution.all()) if (x.name === name) return x;

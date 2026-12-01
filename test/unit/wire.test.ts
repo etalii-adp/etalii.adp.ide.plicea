@@ -16,7 +16,7 @@ import { EnvelopeSchema, type Event } from '../../src/storage/gen/adp/storage/v1
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { wait } from './support';
+import { hierarchy, opened as whole, wait } from './support';
 
 /* short times, so a test waits milliseconds where a page would wait seconds */
 const quick: Partial<WireOptions> = { limitMs: 150, retryMs: [5, 5, 5], pingMs: 0 };
@@ -39,7 +39,7 @@ async function opened(
   wire.onState(s => states.push(s));
   const projects = await wire.call(Projects.method.read, {});
   await wire.call(Projects.method.open, { projectId: projects.lastOpenedId });
-  const solution = await wire.call(Solution.method.read, { projectId: projects.lastOpenedId });
+  const solution = await hierarchy(wire, projects.lastOpenedId);
   return {
     wire,
     projectId: projects.lastOpenedId,
@@ -123,7 +123,7 @@ test('a call made while the connection is away waits for it and is answered when
   states.length = 0;
   faults.cut();
   await until(() => wire.state === 'connecting');
-  const solution = await wire.call(Solution.method.read, { projectId });
+  const solution = await hierarchy(wire, projectId);
   assert.ok(solution.items.length > 100);
   assert.equal(wire.state, 'ready');
   wire.close();
@@ -191,8 +191,8 @@ test('a page that was cut off reads again what it missed, and is told once', asy
     told++;
   });
   for (const s of [mine, theirs]) await Promise.all([s.catalogue.load(), s.identity.load(), s.projects.load()]);
-  const project = await mine.open(mine.projects.lastOpenedId);
-  const other = await theirs.open(theirs.projects.lastOpenedId);
+  const project = await whole(mine, mine.projects.lastOpenedId);
+  const other = await whole(theirs, theirs.projects.lastOpenedId);
   const find = (name: string, from = other) => [...from.solution.all()].find(x => x.name === name)!;
 
   /* a connection that is cut hears nothing until it is back */

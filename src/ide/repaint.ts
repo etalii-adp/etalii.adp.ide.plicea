@@ -14,13 +14,46 @@ export function paints(by: Record<Part, () => void>, then: () => void): void {
   after = then;
 }
 export function repaint(...parts: Part[]): void {
-  for (const part of parts) painters[part]?.();
+  for (const part of parts) painted(part, () => painters[part]?.());
   after?.();
+}
+/* The part that is being drawn, and the parts that drew without something they asked the storage for: an item
+   somebody names, or what a search finds. Those are drawn again when it is here, and no other part is: drawing a part
+   again takes away what is only in it, such as the width a page is looked at in. */
+let drawing: Part | null = null;
+const waits = new Set<Part>();
+export function painted(part: Part, draw: () => void): void {
+  const outer = drawing;
+  drawing = part;
+  try {
+    draw();
+  } finally {
+    drawing = outer;
+  }
+}
+/* said by what looks something up for a part and does not have it yet */
+export function awaited(): void {
+  if (drawing) waits.add(drawing);
 }
 /* everything that shows the hierarchy, the selection or the open document; the Git tool window is among them for the
    linked repositories it lists */
 export function repaintAll(): void {
   repaint('explorer', 'editor', 'properties', 'status', 'git');
+}
+/* how the Properties are drawn for what arrived: not while somebody is in a field of them */
+let arrived: (() => void) | null = null;
+export function paintsArrived(by: () => void): void {
+  arrived = by;
+}
+/* What the page asked for is here now: the parts that drew without it are drawn again. Nothing changed, so a field
+   somebody is in stays. Where no part said that it waits, something outside a part asked, and every part is drawn. */
+export function repaintArrived(): void {
+  const parts: Part[] = waits.size
+    ? [...waits]
+    : ['title', 'problems', 'commit', 'git', 'explorer', 'properties', 'status', 'editor', 'agent'];
+  waits.clear();
+  repaint(...parts.filter(part => part !== 'properties'));
+  if (parts.includes('properties')) arrived?.();
 }
 /* every part, as after a change the page did not make itself */
 export function repaintEverything(): void {

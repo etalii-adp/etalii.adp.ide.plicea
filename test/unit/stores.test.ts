@@ -15,14 +15,14 @@ import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
-import { named, pageOn, refused, soon } from './support';
+import { named, opened, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */
 async function page(
   world: World = makeWorld(example),
 ): Promise<{ storage: Storage; project: ProjectStorage; told: () => number; world: World }> {
   const { storage, told } = await pageOn(world, 'icons');
-  return { storage, project: await storage.open(storage.projects.lastOpenedId), told, world };
+  return { storage, project: await opened(storage, storage.projects.lastOpenedId), told, world };
 }
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
@@ -286,7 +286,7 @@ test('a storage that holds nothing yet still gives a project to work in', async 
     storage.projects.load(),
   ]);
   assert.equal(storage.projects.list.length, 1);
-  const project = await storage.open(storage.projects.list[0].id);
+  const project = await opened(storage, storage.projects.list[0].id);
   const root = project.solution.root;
   assert.deepEqual(root.children, []);
   assert.equal(project.status.problems.length + project.git.changes.length, 0);

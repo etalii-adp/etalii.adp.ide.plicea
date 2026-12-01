@@ -6,8 +6,8 @@ import { test } from 'node:test';
 // @ts-expect-error a script of the tests, without types of its own
 import { explained } from '../e2e/allowed.mjs';
 
-type Rule = { field: string; why: string; both?: string; either?: string };
-type Found = { step: number; label: string; field?: string; a?: string; b?: string; meant: Rule[] };
+type Rule = { field?: string; why: string; both?: string; either?: string; added?: string };
+type Found = { step: number; label: string; field?: string; a?: string; b?: string; side?: string; meant: Rule[] };
 const step = (label: string, fields: Record<string, unknown>): Record<string, unknown> => ({ label, ...fields });
 const found = (rules: Rule[], a: object[], b: object[]): Found[] => explained(rules, a, b) as Found[];
 
@@ -21,7 +21,7 @@ test('two walks that are the same differ in nothing, and what no entry explains 
     [one.step, one.label, one.field, one.a, one.b, one.meant],
     [0, 'open', 'doc', '<p>a</p>', '<p>b</p>', []],
   );
-  /* a step or a field only one walk has is a difference no entry can explain */
+  /* a step or a field only one walk has is a difference no entry about fields can explain */
   const everything: Rule = { field: '.*', both: '^', why: 'anything' };
   assert.deepEqual(found([everything], walk, [...walk, step('more', {})])[0].meant, []);
   assert.equal(
@@ -48,6 +48,40 @@ test("texts an entry names as standing in each other's place are the same text, 
     [['doc', []]],
   );
   assert.deepEqual(found([{ ...refs, field: 'do' }], a, elsewhere)[0].meant, []);
+});
+
+test('steps are paired by their label, and a step only the second walk has is meant where an entry names it as added', () => {
+  const a = [step('open', { doc: 'a' }), step('leave', { doc: 'bye' })];
+  const b = [
+    step('open', { doc: 'a' }),
+    step('move', { doc: 'moved' }),
+    step('move back', {}),
+    step('leave', { doc: 'bye!' }),
+  ];
+  /* the step after the new ones is compared with its own, not with the one that took its place */
+  assert.deepEqual(
+    found([], a, b).map(one => [one.step, one.label, one.side ?? one.field, one.meant.length]),
+    [
+      [1, 'move', 'b', 0],
+      [2, 'move back', 'b', 0],
+      [1, 'leave', 'doc', 0],
+    ],
+  );
+  const moving: Rule = { added: 'move( back)?', why: 'an item can be moved' };
+  assert.deepEqual(
+    found([moving], a, b).map(one => one.meant),
+    [[moving], [moving], []],
+  );
+  /* the label is matched as a whole, and a step that is gone is never meant */
+  assert.deepEqual(found([{ added: 'mov', why: 'part of a label' }], a, b)[0].meant, []);
+  assert.deepEqual(
+    found([{ added: '.*', why: 'anything' }], b, a).map(one => [one.label, one.side, one.meant.length]),
+    [
+      ['move', 'a', 0],
+      ['move back', 'a', 0],
+      ['leave', undefined, 0],
+    ],
+  );
 });
 
 test('a field both sides of which start as an entry says may differ as a whole', () => {
@@ -80,11 +114,15 @@ test('the entries that are kept say what they are about, how, and why', () => {
   const rules = JSON.parse(readFileSync('test/golden/allowed.json', 'utf8')) as Rule[];
   assert.ok(rules.length > 0);
   for (const rule of rules) {
-    const ways = (['both', 'either'] as const).filter(way => rule[way] !== undefined);
+    const ways = (['both', 'either', 'added'] as const).filter(way => rule[way] !== undefined);
     assert.equal(ways.length, 1, `${rule.why}: an entry says what is meant in one way`);
-    assert.doesNotThrow(() => new RegExp(rule.field), rule.why);
+    /* an entry about a step that is new names the step, and one about fields the fields */
+    if (ways[0] !== 'added') assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
     assert.doesNotThrow(() => new RegExp(rule[ways[0]]!), rule.why);
     assert.ok(rule.why.length > 30, `an entry does not say why: ${JSON.stringify(rule)}`);
-    assert.deepEqual(Object.keys(rule).sort(), ['field', ways[0], 'why'].sort());
+    assert.deepEqual(
+      Object.keys(rule).sort(),
+      (ways[0] === 'added' ? ['added', 'why'] : ['field', ways[0], 'why']).sort(),
+    );
   }
 });

@@ -191,6 +191,91 @@ await test('browser storage: another tab shows a change without a reload, and ke
   );
 });
 
+await test('explorer: an item is moved to another level with Move…, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+  }
+  /* the first tab has the level the item leaves open as well, the other one only the level it goes to */
+  await expand(one, 'Pipelines');
+  const closed = row(two, 'Pipelines').locator('.tw');
+  if (await closed.evaluate(e => e.classList.contains('open'))) await closed.click();
+  await row(two, 'Telemetry stream').waitFor({ state: 'detached' });
+  const depth = (page, name) => row(page, name).evaluate(e => e.style.getPropertyValue('--d'));
+  const moved = async (page, to) => {
+    await page.locator('.toast', { hasText: 'Moved Customer sync to ' + to }).waitFor();
+    assert(
+      (await page.locator('#tree .row.sel .nm').textContent()) === 'Customer sync',
+      'the item that was moved is not selected where it is now',
+    );
+  };
+  /* F6 asks where it goes, of the levels that take it, with the one it is in chosen */
+  await row(one, 'Customer sync').click();
+  await one.keyboard.press('F6');
+  const to = one.locator('.dlg #mv-to');
+  await to.waitFor();
+  assert(
+    (await to.locator('option').allInnerTexts()).join('|') ===
+      'Atlas Platform / Ingestion|Atlas Platform / Ingestion / Pipelines' &&
+      (await to.locator('option:checked').innerText()) === 'Atlas Platform / Ingestion / Pipelines',
+    'Move does not offer the levels that take the item, or not the one it is in first',
+  );
+  await to.selectOption({ label: 'Atlas Platform / Ingestion' });
+  await one.locator('.dlg .btn.pri').click();
+  await moved(one, 'Ingestion');
+  assert(
+    (await depth(one, 'Customer sync')) === (await depth(one, 'Pipelines')),
+    'the item does not show in the level it was moved to',
+  );
+  /* the other tab never read the level it left: it shows it in the level it holds open */
+  await row(two, 'Customer sync').waitFor();
+  assert(
+    (await depth(two, 'Customer sync')) === (await depth(two, 'Pipelines')),
+    'the other tab shows the item somewhere else',
+  );
+  /* Undo puts it back, and the other tab, which has that level closed, no longer shows it */
+  await one.keyboard.press('Control+z');
+  await row(two, 'Customer sync').waitFor({ state: 'detached' });
+  await one.waitForFunction(() =>
+    [...document.querySelectorAll('#tree .row')]
+      .map(row => row.querySelector('.nm')?.textContent)
+      .join('|')
+      .includes('Weather enrichment|Customer sync'),
+  );
+  /* the menu of the row and the Edit menu offer the same */
+  await row(one, 'Customer sync').click({ button: 'right' });
+  await menuItem(one, 'Move…').click();
+  await one.locator('.dlg #mv-to').waitFor();
+  await one.locator('.dlg [data-x]').click();
+  await one.locator('.dlg').waitFor({ state: 'detached' });
+  /* dragged onto a level that takes it, it goes there; a level that does not take it leaves it where it is */
+  await row(one, 'Customer sync').dragTo(row(one, 'Schemas'));
+  await one.waitForTimeout(200);
+  assert(
+    (await depth(one, 'Customer sync')) === (await depth(one, 'Telemetry stream')) &&
+      (await one.locator('.toast', { hasText: 'Moved Customer sync' }).count()) === 0,
+    'an item was dropped into a level that does not take its kind',
+  );
+  await row(one, 'Customer sync').dragTo(row(one, 'Ingestion'));
+  await moved(one, 'Ingestion');
+  await row(two, 'Customer sync').waitFor();
+  /* a level that is opened after the move shows what it holds now */
+  await expand(two, 'Pipelines');
+  await row(two, 'Telemetry stream').waitFor();
+  assert(
+    (await depth(two, 'Customer sync')) === (await depth(two, 'Pipelines')),
+    'a level that was opened later shows the item a second time, or in the level it left',
+  );
+  assert(
+    (await row(two, 'Customer sync').count()) === 1 &&
+      (await two.locator('#tree .row .nm:text-is("Customer sync")').count()) === 1,
+    'the item shows twice',
+  );
+});
+
 await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'login/index.html?backend=empty');

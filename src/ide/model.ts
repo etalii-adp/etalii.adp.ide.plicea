@@ -1,10 +1,13 @@
 /* The hierarchy as the IDE reads it: lookup, paths on disk, and the logical and file-system views of a level. The items
-   come from the solution store; the files of the File System view that are no items are made here. */
+   come from the solution store, which reads a level when it is held open and an item when it is named; the files of
+   the File System view that are no items are made here. */
 import { shortGuidOf } from '../storage/ids';
 import * as rules from '../storage/rules';
+import type { Query } from '../storage';
 import { KINDS } from './kinds';
-import { project } from './storage';
-import type { Item, ViewMode } from './types';
+import { awaited } from './repaint';
+import { project, storage } from './storage';
+import type { Item, ToolName, ViewMode } from './types';
 
 /* the root of the project that is open */
 export let ROOT: Item;
@@ -17,8 +20,20 @@ export function bindModel(): void {
 const files = new Map<string, Item>();
 const filesById = new Map<string, Item>();
 
-/* an item, or a file of the File System view, by its id */
-export const byId = (id: string): Item | undefined => project.solution.byId(id) ?? filesById.get(id);
+/* An item, or a file of the File System view, by its id. An item that is not here yet, such as one a document names
+   in a level nobody opened, is asked for, and the page is drawn again when it is here. */
+export function byId(id: string): Item | undefined {
+  const item = filesById.get(id) ?? project.solution.seek(id, true);
+  if (!item && id) awaited();
+  return item;
+}
+/* The items a search finds, as far as they are here: it is asked when nobody asked it before, and the part that is
+   drawn with it is drawn again when its items are here. */
+function found(query: Query): readonly Item[] {
+  const items = project.solution.found(query);
+  if (!project.solution.settled(query)) awaited();
+  return items;
+}
 /* true while an item is part of the hierarchy; a file is as long as the item it belongs to is */
 export const alive = (item: Item): boolean => (item.pseudo ? alive(ownerOf(item)) : project.solution.has(item));
 /* the nearest item that is still there: the item itself, or what it was in */
@@ -26,22 +41,33 @@ export const nearest = (item: Item): Item => {
   for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) if (alive(ancestor)) return ancestor;
   return ROOT;
 };
+/* Every item of the project, wherever it is, in the order they were made; and the items a tool is for. The store
+   asks for them the first time, and the page is drawn again when they are here. */
+export const everyItem = (): readonly Item[] => found({});
+export const ofTool = (tool: ToolName): readonly Item[] => found({ kinds: storage.catalogue.kindsOf(tool) });
 /* an ontology model by its name, as a reference to an entity type names it */
-export const modelNamed = (name: string): Item | undefined =>
-  [...project.solution.all()].find(item => item.name === name && KINDS[item.kind].tool === 'onto');
-/* every item something holds for, in the order of the hierarchy */
-const every = (holds: (item: Item) => boolean): Item[] => {
-  const found: Item[] = [];
-  const look = (item: Item): void => {
-    if (holds(item)) found.push(item);
-    item.children?.forEach(look);
-  };
-  look(ROOT);
-  return found;
+export const modelNamed = (name: string): Item | undefined => ofTool('onto').find(item => item.name === name);
+/* where an item is in the hierarchy: its place among its siblings, under that of each level above it */
+const placeOf = (item: Item): number[] =>
+  item.parent ? [...placeOf(item.parent), item.parent.children?.indexOf(item) ?? 0] : [];
+/* items in the order of the hierarchy */
+export const inOrder = (items: readonly Item[]): Item[] => {
+  const places = new Map(items.map(item => [item, placeOf(item)]));
+  return [...items].sort((a, b) => {
+    const [at, bt] = [places.get(a)!, places.get(b)!];
+    for (let i = 0; i < at.length && i < bt.length; i++) if (at[i] !== bt[i]) return at[i] - bt[i];
+    return at.length - bt.length;
+  });
 };
-export const ofKind = (kind: string): Item[] => every(item => item.kind === kind);
+export const ofKind = (kind: string): Item[] => inOrder(found({ kinds: [kind] }));
+/* the items of some kinds, read before a menu lists them */
+export const readOfKind = (...kinds: string[]): Promise<unknown> =>
+  Promise.all(kinds.map(kind => project.solution.find({ kinds: [kind] })));
 /* the repositories linked into the project, at whatever level */
-export const linkedRepos = (): Item[] => every(item => !!item.link);
+const LINKS = { links: true };
+export const linkedRepos = (): Item[] => inOrder(found(LINKS));
+/* the Git tool window lists them from the first time it is drawn: they are read before that */
+export const readLinkedRepos = (): Promise<unknown> => project.solution.find(LINKS);
 
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
@@ -151,6 +177,11 @@ const pseudoFiles = (owner: Item, paths: readonly string[], ignored: boolean): I
   }
   return top;
 };
+
+/* true for an item that holds items which are not read yet */
+export const unread = (item: Item): boolean => !!item.children && (item.childCount ?? 0) > item.children.length;
+/* true for an item the Explorer shows something under, also while its children are not read yet */
+export const holdsShown = (item: Item): boolean => shownChildren(item).length > 0 || unread(item);
 
 /* what the Explorer shows under an item, in the view its level has */
 export function shownChildren(item: Item): Item[] {

@@ -48,6 +48,10 @@ export interface Backend {
   close(): void;
 }
 
+/* A call that only reads, by the name the contract gives its method. Opening and closing a level of the hierarchy read
+   as well: they change what a connection is told, and nothing that is kept. */
+export const readsOnly = (method: { name: string }): boolean => /^(Read|Expand|Collapse|Reveal|Find)/.test(method.name);
+
 /* the name a method travels by: "adp.storage.v1.Solution/Rename" */
 export const methodName = (method: { parent: { typeName: string }; name: string }): string =>
   `${method.parent.typeName}/${method.name}`;

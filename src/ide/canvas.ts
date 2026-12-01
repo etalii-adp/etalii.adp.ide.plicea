@@ -7,7 +7,7 @@ import { personal } from '../storage';
 import { Canvas, Picture, type CanvasActions } from './canvas.tsx';
 import { contextMenu } from './explorer';
 import { acceptsOf } from './kinds';
-import { byId, crumbsOf, inside } from './model';
+import { byId, crumbsOf, inside, unread } from './model';
 import {
   addNote,
   leaveNotes,
@@ -394,6 +394,9 @@ function apply(canvas: Live): void {
   paint();
 }
 function fit(canvas: Live): void {
+  /* a level whose items are on their way, or the items a card of it lists, is fitted when they are here: a view that
+     fits what is drawn without them would be kept as the view of the level */
+  if (unread(canvas.level) || canvas.items.some(unread)) return;
   const cards = $$('.card', canvas.area);
   const notes = noteBoxes(canvas.level);
   if (!cards.length && !notes.length) {

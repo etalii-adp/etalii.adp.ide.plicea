@@ -162,6 +162,10 @@ export class CatalogueStore {
     return (this.wizard?.recipes ?? []).filter(recipe => fits(recipe, sizeId, chosen));
   }
 
+  /* the names of the kinds a tool is for */
+  kindsOf(tool: ToolName): KindName[] {
+    return Object.keys(this.kinds).filter(name => this.kinds[name].tool === tool);
+  }
   /* a kind the catalogue does not know still shows, as a plain file */
   kind(name: KindName): KindInfo {
     return this.kinds[name] ?? { name, label: name, icon: 'file', colour: 'muted' };

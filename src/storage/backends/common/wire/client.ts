@@ -26,7 +26,7 @@ import { Listeners } from '../../../listeners';
 import type { Socket } from './socket';
 
 /* the version of the envelope both sides speak */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 export interface WireOptions {
   /* how long a call may take before it counts as not answered */

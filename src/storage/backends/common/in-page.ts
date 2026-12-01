@@ -13,9 +13,12 @@ import { methodName, StateSignal, type Backend, type BackendState, type CallOpti
 import type { Event } from '../../gen/adp/storage/v1/envelope_pb';
 import { newCallId } from '../../ids';
 import type { World } from './server/core';
+import { Connection } from './server/open-levels';
 
 export class InPage implements Backend {
   protected readonly signal = new StateSignal();
+  /* the page is one connection: it is told of the levels of the hierarchy it holds open */
+  private readonly connection = new Connection();
   constructor(
     readonly name: string,
     protected readonly world: World,
@@ -30,11 +33,12 @@ export class InPage implements Backend {
       methodName(method),
       toBinary(method.input, create(method.input, request)),
       options?.id ?? newCallId(),
+      this.connection,
     );
     return fromBinary(method.output, answer);
   }
   watch(listener: (event: Event) => void): () => void {
-    return this.world.server.watch(listener);
+    return this.world.server.watch(listener, this.connection);
   }
   get state(): BackendState {
     return this.signal.state;

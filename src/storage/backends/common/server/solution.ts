@@ -1,5 +1,5 @@
-/* The calls of the Solution store: reading the hierarchy, and adding, renaming, deleting, giving an icon, and linking a
-   repository in. */
+/* The calls of the Solution store: reading the hierarchy a level at a time, and adding, renaming, moving, deleting,
+   giving an icon, and linking a repository in. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
@@ -8,11 +8,14 @@ import { ItemSchema, Solution, type Item } from '../../../gen/adp/storage/v1/sol
 import type { EntityContent, OntologyDocument } from '../../../documents';
 import { gitHashOf, newShortGuid } from '../../../ids';
 import type { ProjectState, World } from './core';
+import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
 import {
   childrenOf,
   inSentence,
   itemOf,
   kindOf,
+  levelOf,
+  linkOf,
   mark,
   parentOf,
   pathOf,
@@ -21,7 +24,7 @@ import {
   subtree,
   tellContent,
   tellGit,
-  tellSolution,
+  tellLevels,
   tellStatus,
   unmark,
   writable,
@@ -59,7 +62,53 @@ function put(state: ProjectState, item: Item, parent: Item): void {
 }
 
 export function serveSolution(world: World): void {
-  world.on(Solution.method.read, state => state.kept.solution!);
+  /* the root and its children; the root's level is open for whoever read it */
+  world.on(Solution.method.read, (state, _request, call) => {
+    const kept = state.kept.solution!;
+    const root = itemOf(state, kept.rootId);
+    call.connection?.hold(state.id, root.id);
+    return {
+      revision: kept.revision,
+      rootId: kept.rootId,
+      items: [sent(world, state, root, call.connection), ...childrenSent(world, state, root, call.connection).items!],
+      path: kept.path,
+      suggestedLink: kept.suggestedLink,
+      suggestedLinkName: kept.suggestedLinkName,
+      suggestedLinkParentId: kept.suggestedLinkParentId,
+      root: kept.root,
+    };
+  });
+
+  world.on(Solution.method.expand, (state, request, call) => {
+    const item = itemOf(state, request.itemId);
+    if (!item.container) throw new Refused('invalid', `${item.name} does not hold items.`);
+    call.connection?.hold(state.id, item.id);
+    return childrenSent(world, state, item, call.connection);
+  });
+
+  world.on(Solution.method.collapse, (state, request, call) => {
+    const item = state.items.get(request.itemId);
+    /* the root's level stays open, and a level that is gone is closed already */
+    if (item?.parentId) collapse(state, call.connection, item);
+    return {};
+  });
+
+  world.on(Solution.method.reveal, (state, request, call) => {
+    const named = request.path
+      ? [...state.items.values()].filter(item => sent(world, state, item, undefined).path === request.path).slice(0, 1)
+      : request.itemIds.flatMap(id => state.items.get(id) ?? []);
+    return {
+      levels: levelsTo(world, state, named, call.connection),
+      itemId: request.path ? (named[0]?.id ?? '') : '',
+    };
+  });
+
+  world.on(Solution.method.find, (state, request, call) => {
+    const found = state.kept
+      .solution!.items.filter(item => !request.kinds.length || request.kinds.includes(item.kind))
+      .filter(item => !request.links || !!item.link);
+    return { itemIds: found.map(item => item.id), levels: levelsTo(world, state, found, call.connection) };
+  });
 
   world.on(Solution.method.add, (state, request, call) => {
     const parent = itemOf(state, request.parentId);
@@ -145,7 +194,7 @@ export function serveSolution(world: World): void {
       unmark(state, gone, true);
       const status = state.kept.status!;
       const problems = status.problems.filter(problem => !ids.has(problem.itemId));
-      tellSolution(world, state, call, [parent], [...ids]);
+      tellSolution(world, state, call, [parent], gone);
       /* an entity type leaves its model's document as well, with the relations it was in */
       if (kindOf(world, item).storedInside && kindOf(world, parent).tool === 'onto') {
         const doc = ontologyOf(world, state, parent);
@@ -159,6 +208,51 @@ export function serveSolution(world: World): void {
         tellStatus(world, state, call);
       }
       return { message };
+    });
+  });
+
+  world.on(Solution.method.move, (state, request, call) => {
+    const item = itemOf(state, request.itemId);
+    const from = parentOf(state, item);
+    const to = itemOf(state, request.parentId);
+    if (!from) throw new Refused('invalid', 'The project root stays where it is.');
+    if (!to.container) throw new Refused('invalid', `${to.name} does not hold items.`);
+    writable(state, item);
+    const link = linkOf(state, to);
+    if (link) throw new Refused('read-only', `Read-only, from ${link.name} @ ${link.link!.ref}`);
+    if (subtree(state, item).includes(to)) throw new Refused('invalid', `${item.name} cannot be moved into itself.`);
+    const kind = kindOf(world, item);
+    if (kind.storedInside && to !== from)
+      throw new Refused('invalid', `${item.name} is kept inside ${from.name} and stays there.`);
+    const accepts = to.accepts.length ? to.accepts : world.catalogue.defaultAccepts;
+    if (to !== from && !accepts.includes(item.kind))
+      throw new Refused('invalid', `${to.name} does not take ${inSentence(kind)}.`);
+    if (to !== from) nameable(state, create(ItemSchema, { id: item.id, parentId: to.id }), item.name);
+    const others = to.children.filter(id => id !== item.id);
+    const before = others.indexOf(request.beforeId);
+    const at = before < 0 ? others.length : before;
+    if (to === from && to.children[at] === item.id) return {};
+    return step(world, state, call, `Move ${item.name} to ${to.name}`, () => {
+      if (to !== from) {
+        /* it leaves the canvas of the level it was on: its place there, and the arrows it was at an end of */
+        from.children = from.children.filter(id => id !== item.id);
+        from.flows = from.flows.filter(flow => flow.fromId !== item.id && flow.toId !== item.id);
+        const level = levelOf(state, from.id);
+        if (level) {
+          const places = level.layout.length + level.ownLayout.length;
+          level.layout = level.layout.filter(place => place.itemId !== item.id);
+          level.ownLayout = level.ownLayout.filter(place => place.itemId !== item.id);
+          if (places !== level.layout.length + level.ownLayout.length) tellLevels(world, state, call);
+        }
+        item.parentId = to.id;
+      }
+      others.splice(at, 0, item.id);
+      to.children = others;
+      mark(world, state, item);
+      tellSolution(world, state, call, to === from ? [to] : [item, from, to]);
+      tellGit(world, state, call);
+      tellContent(world, state, call);
+      return { message: to === from ? '' : `Moved ${item.name} to ${to.name}` };
     });
   });
 

@@ -8,10 +8,10 @@ import { setTheme, setVar } from '../common/prefs';
 import { visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
-import { linkRepo, newItemMenu, rename } from './explorer';
+import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOnlyBy, ROOT } from './model';
+import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, readOnlyBy, ROOT } from './model';
 import { flip, levelOf, openDoc, pick } from './open';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
@@ -88,6 +88,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
       shortcut: KEYS.rename,
       action: () => {
         if (!state.selected.pseudo && !readOnlyBy(state.selected)) rename(state.selected);
+      },
+    },
+    {
+      label: 'Move…',
+      shortcut: KEYS.move,
+      action: () => {
+        if (movable(state.selected)) void move(state.selected);
       },
     },
     { label: 'Find in Items…', shortcut: KEYS.find, action: search },
@@ -309,7 +316,12 @@ export function mountTitlebar(): void {
       : [];
   };
   runButton();
-  $('#w-run').onclick = event => menuAt(at(event), [...runs('release'), ...runs('testsuite')]);
+  /* what can be started is anywhere in the project: it is read before the menu lists it */
+  $('#w-run').onclick = async event => {
+    const button = at(event);
+    await readOfKind('release', 'testsuite');
+    menuAt(button, [...runs('release'), ...runs('testsuite')]);
+  };
   draw($('#w-go'), ico('play'));
   $('#w-go').onclick = () => {
     const item = running();

@@ -30,13 +30,16 @@ export class WorkbenchStore {
   private next: (() => WindowState) | null = null;
 
   private readonly call: ProjectCall;
+  /* a call that reads: it waits for no other store */
+  private readonly ask: ProjectCall;
 
   constructor(link: Link, projectId: string) {
     this.call = link.of(projectId);
+    this.ask = link.of(projectId, true);
   }
 
   async load(): Promise<void> {
-    const snapshot = await this.call(Workbench.method.read);
+    const snapshot = await this.ask(Workbench.method.read);
     this.state = {
       selectedId: snapshot.selectedId,
       documentId: snapshot.documentId,
@@ -56,6 +59,12 @@ export class WorkbenchStore {
       agentConversationId: snapshot.agentConversationId,
     };
     this.kept = JSON.stringify(this.state);
+  }
+
+  /* the ids of the items the state names, wherever they are in the hierarchy */
+  named(): string[] {
+    const { selectedId, documentId, runTargetId, tabIds } = this.state;
+    return [selectedId, documentId, runTargetId, ...tabIds];
   }
 
   /* keeps the window's state a moment from now; read is asked for it then, so a run of changes is read once */

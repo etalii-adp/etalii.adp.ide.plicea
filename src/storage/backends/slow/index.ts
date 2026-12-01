@@ -1,7 +1,7 @@
 /* A backend around another one that answers late, or not at all. It is there to show what the pages do while they wait,
    and when the storage cannot be reached. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import { StateSignal, Unreachable, type Backend, type BackendState, type CallOptions } from '../../backend';
+import { readsOnly, StateSignal, Unreachable, type Backend, type BackendState, type CallOptions } from '../../backend';
 import type { Event } from '../../gen/adp/storage/v1/envelope_pb';
 import { wait } from '../common/wait';
 
@@ -14,9 +14,8 @@ export interface Slowness {
   refuseCommands?: boolean;
 }
 
-/* a call that changes nothing a person made, by the name the contract gives its method: one that reads, and opening a
-   project */
-const reads = (method: { name: string }): boolean => method.name.startsWith('Read') || method.name === 'Open';
+/* a call that changes nothing a person made: one that reads, and opening a project */
+const reads = (method: { name: string }): boolean => readsOnly(method) || method.name === 'Open';
 
 export class Slow implements Backend {
   readonly name: string;

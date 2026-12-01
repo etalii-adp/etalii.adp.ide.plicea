@@ -4,7 +4,7 @@
 import { h, type VNode } from 'preact';
 import { $maybe, draw } from '../../common/dom';
 import { still } from '../../common/drag';
-import { byId, readOnlyBy } from '../model';
+import { byId, everyItem, readOnlyBy } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
@@ -314,7 +314,7 @@ export function leads<T>(
   sheets: Sheets<T>,
   set: (doc: T, link: string | undefined) => void,
 ): PropGroup {
-  const items = [...project.solution.all()].filter(other => other !== sheets.item && !!other.parent && !other.pseudo);
+  const items = everyItem().filter(other => other !== sheets.item && !!other.parent);
   return [
     'Link',
     [

@@ -19,7 +19,7 @@ import {
 } from '../../../gen/adp/storage/v1/history_pb';
 import { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
 import { LevelSchema, LevelsSnapshotSchema, ViewMode, type Level } from '../../../gen/adp/storage/v1/levels_pb';
-import { SolutionChangesSchema, type Item } from '../../../gen/adp/storage/v1/solution_pb';
+import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../../gen/adp/storage/v1/status_pb';
 import * as rules from '../../../rules';
 import type { Call, ProjectState, World } from './core';
@@ -164,19 +164,8 @@ export function unmark(state: ProjectState, items: Item[], forget = false): void
   else for (const tracked of git.items) if (ids.has(tracked.itemId)) tracked.state = ChangeState.UNSPECIFIED;
 }
 
-/* telling what changed, store by store; each bumps the store's revision */
-export function tellSolution(
-  world: World,
-  state: ProjectState,
-  call: Call,
-  upserted: Item[],
-  removed: string[] = [],
-): void {
-  const solution = state.kept.solution!;
-  solution.revision++;
-  world.server.changed.add(state.id);
-  world.server.emit('Solution', state.id, solution.revision, call, SolutionChangesSchema, { upserted, removed });
-}
+/* telling what changed, store by store; each bumps the store's revision. What changed in the hierarchy is told in
+   open-levels.ts, to each connection what is in the levels it holds open. */
 /* a store that is told of as a whole: its revision goes up, and what is kept of it is what is told */
 function tellWhole<D extends DescMessage>(
   world: World,

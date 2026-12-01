@@ -11,15 +11,34 @@ import {
   ExplorerButtons,
   IconPicker,
   LinkRepository,
+  MoveItem,
   type ExplorerActions,
   type Naming,
   type TreeLine,
 } from './explorer.tsx';
 import { KEYS, pressed } from './keys';
 import { acceptsOf, inSentence, KINDS } from './kinds';
-import { byId, fileOf, inside, isBox, shownChildren, modeOf, ownerOf, path, readOnlyBy, ROOT, showAll } from './model';
+import { holdLevels } from './levels';
+import {
+  byId,
+  crumbsOf,
+  everyItem,
+  fileOf,
+  holdsShown,
+  inOrder,
+  inside,
+  isBox,
+  linkOf,
+  shownChildren,
+  modeOf,
+  ownerOf,
+  path,
+  readOnlyBy,
+  ROOT,
+  showAll,
+} from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
-import { repaint, repaintAll } from './repaint';
+import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 import type { Item, KindName, ViewMode } from './types';
@@ -48,12 +67,12 @@ const on: ExplorerActions = {
   },
   click: (id, twisty) => {
     const item = byId(id) ?? ROOT;
-    if (twisty && shownChildren(item).length) {
+    if (twisty && holdsShown(item)) {
       expand(item);
       renderExplorer();
       return;
     }
-    if (state.selected === item && shownChildren(item).length) expand(item);
+    if (state.selected === item && holdsShown(item)) expand(item);
     openDoc(item);
   },
   menu: (id, x, y) => {
@@ -79,17 +98,20 @@ const on: ExplorerActions = {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       moveTo(i - 1);
-    } else if (event.key === 'ArrowRight' && shownChildren(item).length) {
+    } else if (event.key === 'ArrowRight' && holdsShown(item)) {
       expand(item, true);
       renderExplorer();
     } else if (event.key === 'ArrowLeft') {
-      if (expanded(item) && shownChildren(item).length) {
+      if (expanded(item) && holdsShown(item)) {
         expand(item, false);
         renderExplorer();
       } else if (item.parent) openDoc(item.parent);
     } else if (pressed(event, KEYS.rename) && !item.pseudo && !readOnlyBy(item)) {
       event.preventDefault();
       rename(item);
+    } else if (pressed(event, KEYS.move) && movable(item)) {
+      event.preventDefault();
+      void move(item);
     } else if (pressed(event, KEYS.remove) && !item.pseudo && !readOnlyBy(item) && item !== ROOT) void remove(item);
     else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       event.preventDefault();
@@ -97,16 +119,37 @@ const on: ExplorerActions = {
       menu(contextMenu(item), rect.left + 60, rect.bottom);
     }
   },
+  drag: id => {
+    const item = byId(id);
+    dragged = item && movable(item) ? item : null;
+    return !!dragged;
+  },
+  over: id => {
+    const level = byId(id);
+    return !!dragged && !!level && level !== dragged.parent && takes(level, dragged);
+  },
+  drop: id => {
+    const [item, level] = [dragged, byId(id)];
+    dragged = null;
+    if (item && level && takes(level, item)) void moveTo(item, level);
+  },
 };
+/* the item that is being dragged to another level */
+let dragged: Item | null = null;
 
 /* draws the Explorer as it is now, with the name that is being typed as far as it was typed */
 function paint(): void {
+  painted('explorer', paintRows);
+}
+function paintRows(): void {
   const lines: TreeLine[] = [];
+  /* a search looks at every item of the project, also in the levels nobody opened: those are read for it */
+  if (state.search) everyItem();
   const rows = (item: Item, depth: number): void => {
     const children = shownChildren(item);
     const shown = state.search ? children.filter(match) : children;
     const open = state.search ? true : expanded(item);
-    lines.push({ item, depth, has: children.length > 0, open });
+    lines.push({ item, depth, has: holdsShown(item), open });
     if (open) shown.forEach(child => rows(child, depth + 1));
   };
   rows(ROOT, 0);
@@ -140,6 +183,7 @@ export function renderExplorer(): void {
     refusal = null;
   }
   paint();
+  holdLevels();
   const field = started ? $maybe<HTMLInputElement>('#rn') : null;
   if (field) {
     field.focus();
@@ -159,6 +203,42 @@ export function rename(item: Item): void {
   state.renaming = item;
   reveal(item);
   renderExplorer();
+}
+
+/* an item that can go to another level: not the root, not a file beside the items, not what a linked repository
+   brought */
+export const movable = (item: Item): boolean => !item.pseudo && !!item.parent && !readOnlyBy(item);
+/* a level an item can go to: one that takes its kind, outside what is linked in, and not the item or what is under
+   it */
+const takes = (level: Item, item: Item): boolean =>
+  !!level.children && !level.pseudo && !inside(level, item) && !linkOf(level) && acceptsOf(level).includes(item.kind);
+/* asks where an item goes, of every level of the project that takes it, and moves it there */
+export async function move(item: Item): Promise<void> {
+  const levels = inOrder((await project.solution.find({})).filter(level => takes(level, item)));
+  dialog(
+    'Move ' + item.name,
+    h(MoveItem, {
+      levels: levels.map((level): [string, string] => [
+        level.id,
+        crumbsOf(level)
+          .map(crumb => crumb.name)
+          .join(' / '),
+      ]),
+      from: item.parent?.id ?? '',
+    }),
+    'Move',
+    form => {
+      const to = byId($<HTMLSelectElement>('#mv-to', form).value);
+      if (to) void moveTo(item, to);
+    },
+  );
+}
+/* moves an item to another level, which opens in the Explorer with the item selected in it */
+async function moveTo(item: Item, to: Item): Promise<void> {
+  if (to === item.parent || !(await act(project.solution.move(item, to)))) return;
+  settle();
+  pick(item);
+  repaintAll();
 }
 /* true while a new name is on its way to the storage */
 let renaming = false;
@@ -370,6 +450,12 @@ export function contextMenu(item: Item): MenuEntry[] {
     },
     '-',
     { label: 'Rename…', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    {
+      label: 'Move…',
+      shortcut: KEYS.move,
+      disabled: item === ROOT ? 'The project root stays' : why,
+      action: () => void move(item),
+    },
     {
       label: 'Change Icon…',
       disabled: why,

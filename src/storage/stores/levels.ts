@@ -37,6 +37,7 @@ export interface NoteAdded extends Done {
 
 export class LevelsStore {
   revision = 0;
+  private last: LevelsSnapshot | undefined;
   private readonly call: ProjectCall;
   /* reads it again */
   readonly load: () => Promise<void>;
@@ -51,9 +52,11 @@ export class LevelsStore {
       'Levels',
       projectId,
       LevelsSnapshotSchema,
-      () => this.call(Levels.method.read),
+      () => link.of(projectId, true)(Levels.method.read),
       snapshot => this.take(snapshot),
     );
+    /* what a level keeps is put on the levels that arrive later as well */
+    solution.onArrived(() => this.last && this.take(this.last));
   }
 
   setView(item: Item, mode: ViewMode): Promise<Done> {
@@ -99,6 +102,7 @@ export class LevelsStore {
   }
 
   private take(snapshot: LevelsSnapshot): void {
+    this.last = snapshot;
     this.revision = snapshot.revision;
     for (const item of this.solution.all() as IterableIterator<Writable<Item>>) {
       item.mode = undefined;
