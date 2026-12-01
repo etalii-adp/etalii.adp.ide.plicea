@@ -48,9 +48,15 @@ const {
   documents,
   code,
   files,
+  dependencies,
+  hypegraphs,
+  loops,
 } = data;
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
+
+/* the graphs of the project, by the tool that reads them and then by the name an item started with */
+const GRAPHS: Record<string, { items: Record<string, unknown> }> = { deps: dependencies, hypegraph: hypegraphs, loops };
 
 const severityOf: Record<Severity, ProblemSeverity> = {
   error: ProblemSeverity.ERROR,
@@ -326,6 +332,12 @@ export const example: Seed = {
       } satisfies CheckDocument);
     if (tool === 'doc') return JSON.stringify(textDocument(state, item));
     if (tool === 'code') return codeText(item, world);
+    /* a graph, with every item it names given as that item's id; an item that is gone is no longer named */
+    const graph = !item.fresh && Object.hasOwn(GRAPHS, tool) ? at(GRAPHS[tool].items, was) : undefined;
+    if (graph !== undefined)
+      return JSON.stringify(graph, (key, value: unknown) =>
+        key === 'link' && typeof value === 'string' ? idOf(state, value) || undefined : value,
+      );
     return '';
   },
 
