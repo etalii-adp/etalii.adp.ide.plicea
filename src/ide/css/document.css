@@ -59,14 +59,15 @@
 .tabbar .seg {
   align-self: center;
 }
-/* the breadcrumbs, and at their right what the tool that shows adds to them */
+/* the breadcrumbs, and at their right what the tool that shows adds to them: a row as high as the row of the tabs over
+   it, that ends at the right where that one does */
 .crumbs {
-  height: 26px;
+  height: 36px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 10px;
+  padding: 0 8px 0 10px;
   color: var(--muted);
   font-size: 12px;
   border-bottom: 1px solid var(--line);
@@ -99,9 +100,10 @@
 .crumbs .cur {
   color: var(--fg);
 }
-/* What a tool adds is no higher than the breadcrumbs are: a button or a switch of 20 pixels in a row of 26, so the row
-   is as high with it as without. Where the row has no room for both, a legend gives way before the breadcrumbs do: it
-   shows as many of its entries as there is room for, each of them whole. A button or a switch gives way to nothing. */
+/* What a tool adds is as high as the switch at the right of the tabs is, and written as large: a switch is that switch
+   and a button is as high as it, so the row is as high with it as without. Where the row has no room for both, a legend
+   gives way before the breadcrumbs do: it shows as many of its entries as there is room for, each of them whole. A
+   button or a switch gives way to nothing. */
 .crumbs .side {
   flex: 0 1000 auto;
   min-width: 0;
@@ -110,6 +112,7 @@
   justify-content: flex-end;
   gap: 8px;
   overflow: hidden;
+  font-size: var(--fs);
 }
 .crumbs .side:has(.btn, .seg) {
   flex-shrink: 0;
@@ -121,18 +124,16 @@
   flex-wrap: wrap;
   row-gap: 10px;
   overflow: hidden;
+  font-size: 12px;
 }
 .crumbs .side:empty {
   display: none;
 }
 .crumbs .side .btn {
-  height: 20px;
-  padding: 0 8px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
   gap: 5px;
-}
-.crumbs .side .seg button {
-  height: 18px;
-  padding: 0 8px;
 }
 .doc {
   flex: 1;

@@ -3473,7 +3473,7 @@ await test('canvas: the button for the canvas is the first of those that say how
   assert((await modes()).map(mode => mode[0]).join() === 'canvas,editor', 'the buttons change places with what shows');
 });
 
-await test('breadcrumbs: what a tool adds is beside them and no higher than their row, and it is gone with the tool', async (context, errors) => {
+await test('breadcrumbs: their row is as high as the row of the tabs, what a tool adds is beside them and as high as the switch of the tabs, and it is gone with the tool', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
@@ -3484,6 +3484,7 @@ await test('breadcrumbs: what a tool adds is beside them and no higher than thei
       const inside = row.bottom - parseFloat(getComputedStyle(crumbs).borderBottomWidth);
       return {
         height: row.height,
+        tabs: document.querySelector('.tabbar').getBoundingClientRect().height,
         beside: document.querySelector('#crumb-side').children.length,
         out: [...document.querySelectorAll('#crumb-side > *')]
           .map(part => part.getBoundingClientRect())
@@ -3498,6 +3499,21 @@ await test('breadcrumbs: what a tool adds is beside them and no higher than thei
   const plain = await rowOf();
   assert(plain.beside === 0, 'a tool with nothing to add has something beside the breadcrumbs');
   assert(
+    plain.height === plain.tabs,
+    `the row of the breadcrumbs is not as high as the row of the tabs: ${JSON.stringify(plain)}`,
+  );
+  /* how high, how large written and how far to the right a control is: that of the tabs is the measure */
+  const controlOf = selector =>
+    page.locator(selector).evaluate(control => {
+      const box = control.getBoundingClientRect();
+      return {
+        height: box.height,
+        right: box.right,
+        font: getComputedStyle(control.querySelector('button') ?? control).fontSize,
+      };
+    });
+  const same = (one, other) => one.height === other.height && one.right === other.right && one.font === other.font;
+  assert(
     (await page.locator('#doc .tk').count()) === 0 && (await page.locator('#doc .tb').count()) === 0,
     'a tool has a bar over what it shows that says what it is',
   );
@@ -3510,6 +3526,12 @@ await test('breadcrumbs: what a tool adds is beside them and no higher than thei
   assert(
     switched.height === plain.height && switched.beside === 1 && switched.out === 0,
     `the switch of a schema does not fit the row of the breadcrumbs: ${JSON.stringify(switched)} against ${JSON.stringify(plain)}`,
+  );
+  const ofTabs = await controlOf('#dm');
+  const ofSchema = await controlOf('#crumb-side #s-view');
+  assert(
+    same(ofSchema, ofTabs),
+    `the switch of a schema is not as the switch of the tabs is: ${JSON.stringify(ofSchema)} against ${JSON.stringify(ofTabs)}`,
   );
   await page.locator('#crumb-side [data-v="json"]').click();
   await page.locator('#doc .code').waitFor();
@@ -3527,6 +3549,11 @@ await test('breadcrumbs: what a tool adds is beside them and no higher than thei
   assert(
     run.height === plain.height && run.beside === 1 && run.out === 0,
     `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
+  );
+  const ofRun = await controlOf('#crumb-side #f-run');
+  assert(
+    same(ofRun, await controlOf('#dm')),
+    `Run is not as high, as large or as far to the right as the switch of the tabs: ${JSON.stringify(ofRun)}`,
   );
   /* an entity type adds nothing: what led to the diagram of its model is gone */
   await expand(page, 'Ontology');
