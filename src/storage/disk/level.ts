@@ -1,0 +1,223 @@
+/* A folder's listing read as the elements of a level (project-format.md, section 4): what its .adp enters, what is on
+   disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
+   reads no disk and writes nothing. */
+import { shortGuidOf } from '../ids';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
+import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
+import { refusedName, sameOnDisk } from './names';
+import type { Read, Settings } from './settings';
+
+/* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
+   its folder, or inside the file of its parent */
+export interface KindOnDisk {
+  readonly name: string;
+  readonly type: string;
+  readonly storedSuffix: string;
+  readonly storedFiles: readonly string[];
+  readonly storedInside: boolean;
+}
+/* one name in a folder; for a subfolder, what its own .adp read as, when it has one */
+export interface Listed {
+  name: string;
+  folder: boolean;
+  own?: Read<Settings>;
+}
+/* an element of a level as its files give it */
+export interface Found {
+  id: string;
+  name: string;
+  /* its kind as its .adp names it, with its version; empty when nothing says it */
+  kind: string;
+  icon?: string;
+  /* its name on disk, in the level's folder */
+  disk: string;
+  folder: boolean;
+  /* false for what is on disk and no .adp enters: its id is made from its path and kept nowhere */
+  entered: boolean;
+  /* a folder element's own settings */
+  own?: Settings;
+}
+export interface Level {
+  /* the elements, in their order: the entered ones as the .adp lists them, then folders nobody listed, then files
+     nobody entered, each by name */
+  items: Found[];
+  /* the files beside the elements */
+  files: string[];
+  errors: DiskError[];
+  /* which id each element carries and where, for the errors that span a project */
+  carried: Carried[];
+}
+
+/* the files a folder has beside its elements that are never an element */
+const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignore', '.gitattributes']);
+const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
+const byName = (a: { disk: string }, b: { disk: string }): number => (a.disk < b.disk ? -1 : a.disk > b.disk ? 1 : 0);
+
+/* the kind a file nobody entered is of: the one kind the level takes whose ending the file has, where the longest
+   ending decides; none when no kind or more than one fits */
+export function kindByEnding(
+  file: string,
+  kinds: readonly KindOnDisk[],
+  takes?: readonly string[],
+): KindOnDisk | undefined {
+  const fits = kinds.filter(
+    kind =>
+      kind.storedSuffix &&
+      file.length > kind.storedSuffix.length &&
+      file.endsWith(kind.storedSuffix) &&
+      (!takes || takes.includes(typeOf(kind.type))),
+  );
+  const longest = Math.max(0, ...fits.map(kind => kind.storedSuffix.length));
+  const best = fits.filter(kind => kind.storedSuffix.length === longest);
+  return best.length === 1 ? best[0] : undefined;
+}
+
+/* The level of a folder. folder is its path from the project's root (empty for the root), settings what its .adp
+   holds, listing what the folder holds, kinds the catalogue, and takes the types the level takes when it says so. */
+export function readLevel(
+  folder: string,
+  settings: Settings,
+  listing: readonly Listed[],
+  kinds: readonly KindOnDisk[],
+  takes?: readonly string[],
+): Level {
+  const items: Found[] = [];
+  const errors: DiskError[] = [];
+  const carried: Carried[] = [];
+  const own = settingsPath(folder);
+  const used = new Set<string>();
+  const onDisk = (name: string): Listed | undefined => listing.find(listed => listed.name === name);
+
+  for (const entry of settings.children) {
+    const disk = entry.folder ?? entry.file ?? '';
+    const listed = onDisk(disk);
+    const path = join(folder, disk);
+    const shown = entry.name ?? disk;
+    if (!listed || listed.folder !== !!entry.folder) {
+      errors.push({
+        code: 'gone',
+        message: `"${shown}" is entered in ${own || SETTINGS_FILE} and its ${entry.folder ? 'folder' : 'file'}, ${path}, is not there.`,
+        paths: [own],
+        itemId: entry.id,
+      });
+      continue;
+    }
+    used.add(disk);
+    if (entry.file) {
+      items.push({
+        id: entry.id,
+        name: entry.name ?? disk,
+        kind: entry.kind ?? '',
+        icon: entry.icon,
+        disk,
+        folder: false,
+        entered: true,
+      });
+      carried.push({ id: entry.id, settings: own, path, name: shown });
+      continue;
+    }
+    const theirs = settingsPath(path);
+    if (!listed.own || 'error' in listed.own) {
+      errors.push({
+        code: 'unreadable-settings',
+        message: listed.own
+          ? `${theirs} cannot be read. ${listed.own.error}`
+          : `${path} is entered as an element and has no ${SETTINGS_FILE}.`,
+        paths: [theirs],
+        itemId: entry.id,
+      });
+      items.push({ id: entry.id, name: disk, kind: '', disk, folder: true, entered: true });
+      carried.push({ id: entry.id, settings: own, path, name: disk });
+      continue;
+    }
+    const child = listed.own.settings;
+    if (child.id !== entry.id)
+      errors.push({
+        code: 'id-mismatch',
+        message: `${own} enters ${path} with the id ${entry.id}, and ${theirs} gives it ${child.id}.`,
+        paths: [own, theirs],
+        itemId: entry.id,
+      });
+    items.push({
+      id: entry.id,
+      name: child.name,
+      kind: child.kind,
+      icon: child.icon,
+      disk,
+      folder: true,
+      entered: true,
+      own: child,
+    });
+    carried.push({ id: entry.id, settings: own, path, name: child.name });
+  }
+
+  /* a folder with an .adp that nobody listed is an element all the same */
+  const loose: Found[] = [];
+  const files: Found[] = [];
+  const beside: string[] = [];
+  for (const listed of listing) {
+    if (used.has(listed.name)) continue;
+    const path = join(folder, listed.name);
+    if (listed.folder) {
+      if (!listed.own) continue;
+      if ('error' in listed.own) {
+        errors.push({
+          code: 'unreadable-settings',
+          message: `${settingsPath(path)} cannot be read. ${listed.own.error}`,
+          paths: [settingsPath(path)],
+        });
+        continue;
+      }
+      const child = listed.own.settings;
+      loose.push({
+        id: child.id,
+        name: child.name,
+        kind: child.kind,
+        icon: child.icon,
+        disk: listed.name,
+        folder: true,
+        entered: true,
+        own: child,
+      });
+      carried.push({ id: child.id, settings: settingsPath(path), path, name: child.name });
+      continue;
+    }
+    const kind = OWN.has(listed.name) ? undefined : kindByEnding(listed.name, kinds, takes);
+    if (!kind) {
+      beside.push(listed.name);
+      continue;
+    }
+    files.push({
+      id: shortGuidOf(path),
+      name: listed.name.slice(0, -kind.storedSuffix.length),
+      kind: kind.type,
+      disk: listed.name,
+      folder: false,
+      entered: false,
+    });
+  }
+  items.push(...loose.sort(byName), ...files.sort(byName));
+
+  /* a name the form refuses, found on disk */
+  for (const listed of listing) {
+    const refused =
+      refusedName(listed.name) ??
+      (listing.some(other => other !== listed && other.name < listed.name && sameOnDisk(other.name, listed.name))
+        ? `"${listed.name}" differs from another name in the folder only in its capitals.`
+        : undefined);
+    if (refused)
+      errors.push({
+        code: 'name',
+        message: `${join(folder, listed.name)}: ${refused}`,
+        paths: [join(folder, listed.name)],
+        itemId: items.find(item => item.disk === listed.name)?.id,
+      });
+  }
+  /* a kind no tool here knows, or a newer version of one than the tool */
+  const known = kinds.map(kind => kind.type);
+  for (const item of items) {
+    const wrong = item.kind ? kindError(item.kind, known, join(folder, item.disk), item.id) : undefined;
+    if (wrong) errors.push(wrong);
+  }
+  return { items, files: beside.sort(), errors, carried };
+}

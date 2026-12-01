@@ -51,6 +51,37 @@ test('a page imports the stores, what is kept in this browser and the making of 
   assert.equal(find('src/storage/stores/git.ts', `import { a } from '../gen/adp/storage/v1/git_pb';`).length, 0);
 });
 
+test('the form of a project on disk imports its own modules, the rules, the ids and the reader of YAML, and nothing else', () => {
+  const file = 'src/storage/disk/level.ts';
+  for (const open of ['./errors', './root-files', '../rules', '../ids', 'yaml'])
+    assert.equal(find(file, `import { a } from '${open}';`).length, 0, open);
+  assert.equal(find(file, "import type { Read } from './settings';").length, 0);
+  for (const shut of [
+    'node:fs',
+    'node:path',
+    'fs',
+    '../backends/common/server/project',
+    '../gen/adp/storage/v1/solution_pb',
+    '../stores/solution',
+    '../../ide/model',
+    '../local',
+    'preact',
+    './deeper/module',
+  ])
+    assert.equal(find(file, `const a = 1;\nimport { a } from '${shut}';`).length, 1, shut);
+  assert.match(
+    find(file, "const a = 1;\nimport { readFileSync } from 'node:fs';")[0],
+    /^src\/storage\/disk\/level\.ts:2: .* imports node:fs/,
+  );
+  assert.equal(find(file, "const fs = await import('node:fs');").length, 1, 'an import that is made when it runs');
+  assert.equal(find(file, "import 'node:process';").length, 1, 'an import for what it does');
+  /* the rule is of that folder alone */
+  assert.equal(
+    find('src/storage/backends/common/server/files.ts', "import { a } from '../../../disk/settings';").length,
+    0,
+  );
+});
+
 test('a name of the example data is found outside its YAML files, as a whole name only', () => {
   const names = ['Atlas Platform', 'Card grid'];
   assert.equal(find('src/ide/part.ts', 'const a = "Atlas Platform";', names).length, 1);

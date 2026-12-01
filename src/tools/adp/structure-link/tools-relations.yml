@@ -1,0 +1,19 @@
+# What a link can be placed in, and what can be placed in it.
+# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+tool: adp/structure-link
+parents:
+  # wherever a group can be
+  allowed:
+    - adp/structure-solution
+    - adp/structure-area
+    - adp/structure-group
+    - adp/component-tscript
+    - adp/application-console-csharp
+    - adp/application-project-python
+    - adp/application-web
+    - adp/application-mobile
+    - adp/application-service
+    - adp/application-project
+children:
+  # what shows under a link is read from where it leads, and nothing is placed in it here
+  allowed: []

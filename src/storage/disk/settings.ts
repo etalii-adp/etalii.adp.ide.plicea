@@ -1,0 +1,370 @@
+/* The settings of a folder as its files hold them (project-format.md, sections 3 to 7): the shared `.adp` and a person's
+   own `.user.adp`, read from their text and written back. A file that is read and written with nothing changed is the
+   same text, and a change rewrites only the lines it is about.
+
+   Everything a level lists is one line: a child, a place on the canvas, an arrow, a note. Git merges an `.adp` by
+   keeping the lines of both sides, and a line that is whole by itself stays readable wherever such a merge puts it.
+   Nothing here reads a disk. */
+import { isMap, isScalar, isSeq, parseDocument, type Node, type YAMLMap } from 'yaml';
+import { shortGuidOf } from '../ids';
+
+export interface Place {
+  x: number;
+  y: number;
+}
+export interface Box extends Place {
+  width: number;
+  height: number;
+}
+/* an element of a level: a folder with an .adp of its own, or one file whose name, kind and icon are kept here */
+export interface Entry {
+  id: string;
+  folder?: string;
+  file?: string;
+  name?: string;
+  kind?: string;
+  icon?: string;
+}
+/* where an element of the level is on its canvas, by the element's id */
+export interface PlaceLine extends Place {
+  place: string;
+}
+/* an arrow on the canvas, from one element of the level to another */
+export interface FlowLine {
+  from: string;
+  to: string;
+}
+/* a note on the canvas, by its own id: who added it and when, its colour, its box, and its text as Markdown */
+export interface NoteLine {
+  note: string;
+  by: string;
+  at: string;
+  colour: string;
+  box: Box;
+  text: string;
+}
+export type CanvasLine = PlaceLine | FlowLine | NoteLine;
+export const isPlace = (line: CanvasLine): line is PlaceLine => 'place' in line;
+export const isFlow = (line: CanvasLine): line is FlowLine => 'from' in line;
+export const isNote = (line: CanvasLine): line is NoteLine => 'note' in line;
+
+/* where a link leads: a repository ("." for the one the project is in), a branch or tag, and a root folder in it */
+export interface KeptLink {
+  repository: string;
+  ref?: string;
+  root?: string;
+}
+export type View = 'logical' | 'files';
+
+export interface Settings {
+  /* the lines of comment before the first key, each with its # */
+  header: string[];
+  id: string;
+  name: string;
+  kind: string;
+  icon?: string;
+  view?: View;
+  showAllFiles?: boolean;
+  accepts?: string[];
+  link?: KeptLink;
+  children: Entry[];
+  /* what is on the canvas, in the order it was put there */
+  canvas: CanvasLine[];
+}
+export interface UserSettings {
+  header: string[];
+  view?: View;
+  showAllFiles?: boolean;
+  /* the places a person gave the elements for themselves */
+  canvas: PlaceLine[];
+}
+
+/* what a file read as: its settings, with the same as a plain value for the schema of its kind; or why it cannot be
+   read */
+export type Read<T> = { settings: T; plain: Record<string, unknown> } | { error: string };
+
+class Unreadable extends Error {}
+const fail = (why: string): never => {
+  throw new Unreadable(why);
+};
+
+/* ---- reading ------------------------------------------------------------------------------------------------- */
+
+const headerOf = (text: string): string[] => {
+  const lines: string[] = [];
+  for (const line of text.split('\n')) {
+    if (!line.startsWith('#')) break;
+    lines.push(line.replace(/\r$/, ''));
+  }
+  return lines;
+};
+
+/* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
+function pairsOf(node: unknown, what: string): [key: string, value: Node | null][] {
+  if (node == null) return [];
+  if (!isMap(node)) return fail(`${what} is not a set of keys.`);
+  return (node as YAMLMap).items.map(pair => {
+    if (!isScalar(pair.key) || typeof pair.key.value !== 'string') return fail(`${what} has a key that is not a word.`);
+    return [pair.key.value, pair.value as Node | null];
+  });
+}
+/* the keys of a map that may each be there once */
+function once(pairs: [string, Node | null][], what: string, known: readonly string[]): Map<string, Node | null> {
+  const found = new Map<string, Node | null>();
+  for (const [key, value] of pairs) {
+    if (!known.includes(key)) fail(`${what} has the key "${key}", which its form does not know.`);
+    if (found.has(key)) fail(`${what} has the key "${key}" twice.`);
+    found.set(key, value);
+  }
+  return found;
+}
+const scalar = (node: Node | null | undefined, what: string): unknown =>
+  node == null ? fail(`${what} is empty.`) : isScalar(node) ? node.value : fail(`${what} is not a single value.`);
+const text = (node: Node | null | undefined, what: string): string => {
+  const value = scalar(node, what);
+  return typeof value === 'string' ? value : fail(`${what} is not a text.`);
+};
+const number = (node: Node | null | undefined, what: string): number => {
+  const value = scalar(node, what);
+  return typeof value === 'number' && Number.isFinite(value) ? value : fail(`${what} is not a number.`);
+};
+const flag = (node: Node | null | undefined, what: string): boolean => {
+  const value = scalar(node, what);
+  return typeof value === 'boolean' ? value : fail(`${what} is not true or false.`);
+};
+const view = (node: Node | null | undefined, what: string): View => {
+  const value = text(node, what);
+  return value === 'logical' || value === 'files' ? value : fail(`${what} is neither logical nor files.`);
+};
+const list = (node: Node | null | undefined, what: string): Node[] =>
+  node == null ? [] : isSeq(node) ? (node.items as Node[]) : fail(`${what} is not a list.`);
+
+const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon'] as const;
+function entryOf(keys: [string, Node | null][], what: string): Entry {
+  const found = once(keys, what, ENTRY);
+  const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
+  for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
+    if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
+  if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
+  if (entry.folder && (entry.name || entry.kind || entry.icon))
+    fail(`${what} is a folder: its name, kind and icon are in the folder's own .adp.`);
+  if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
+  return entry;
+}
+function placeOf(keys: [string, Node | null][], what: string): PlaceLine {
+  const found = once(keys, what, ['place', 'x', 'y']);
+  return {
+    place: text(found.get('place'), `${what}, place`),
+    x: number(found.get('x'), `${what}, x`),
+    y: number(found.get('y'), `${what}, y`),
+  };
+}
+function flowOf(keys: [string, Node | null][], what: string): FlowLine {
+  const found = once(keys, what, ['from', 'to']);
+  return { from: text(found.get('from'), `${what}, from`), to: text(found.get('to'), `${what}, to`) };
+}
+function noteOf(keys: [string, Node | null][], what: string): NoteLine {
+  const found = once(keys, what, ['note', 'by', 'at', 'colour', 'box', 'text']);
+  const box = once(pairsOf(found.get('box'), `${what}, box`), `${what}, box`, ['x', 'y', 'width', 'height']);
+  return {
+    note: text(found.get('note'), `${what}, note`),
+    by: text(found.get('by'), `${what}, by`),
+    at: text(found.get('at'), `${what}, at`),
+    colour: text(found.get('colour'), `${what}, colour`),
+    box: {
+      x: number(box.get('x'), `${what}, box.x`),
+      y: number(box.get('y'), `${what}, box.y`),
+      width: number(box.get('width'), `${what}, box.width`),
+      height: number(box.get('height'), `${what}, box.height`),
+    },
+    text: text(found.get('text'), `${what}, text`),
+  };
+}
+const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/* What the lists of a file hold. A merge that keeps both sides can leave a list twice, a line under the other list, and
+   a line twice, so a line is read by what it holds and not by where it stands:
+   - the same line twice is one;
+   - a place of one element given twice is the last one, where the first was;
+   - a note given twice with another text or box is two notes, the later one under an id made from what it holds;
+   - two different entries of one element are an error: nothing here can tell which one is meant. */
+function linesOf(lists: [string, Node | null][], user: boolean): { children: Entry[]; canvas: CanvasLine[] } {
+  const children: Entry[] = [];
+  const canvas: CanvasLine[] = [];
+  let at = 0;
+  for (const [key, value] of lists)
+    for (const item of list(value, key)) {
+      const what = `Line ${++at} of what the file lists`;
+      const keys = pairsOf(item, what);
+      const has = (name: string): boolean => keys.some(([found]) => found === name);
+      if (has('place')) {
+        const line = placeOf(keys, what);
+        const earlier = canvas.findIndex(other => isPlace(other) && other.place === line.place);
+        if (earlier < 0) canvas.push(line);
+        else canvas[earlier] = line;
+      } else if (user) fail(`${what} is not the place of an element, and a .user.adp lists nothing else.`);
+      else if (has('folder') || has('file')) {
+        const entry = entryOf(keys, what);
+        const earlier = children.find(other => other.id === entry.id);
+        if (!earlier) children.push(entry);
+        else if (!same(earlier, entry))
+          fail(
+            `The element ${entry.id} is entered twice, as ${earlier.folder ?? earlier.file} and as ${entry.folder ?? entry.file}.`,
+          );
+      } else if (has('from')) {
+        const line = flowOf(keys, what);
+        if (!canvas.some(other => isFlow(other) && same(other, line))) canvas.push(line);
+      } else if (has('note')) {
+        const line = noteOf(keys, what);
+        const twins = canvas.filter(other => isNote(other) && other.note === line.note);
+        if (twins.some(other => same(other, line))) continue;
+        const kept = twins.length ? { ...line, note: shortGuidOf(JSON.stringify(line)) } : line;
+        if (!canvas.some(other => isNote(other) && other.note === kept.note)) canvas.push(kept);
+      } else fail(`${what} is neither an element nor something on the canvas.`);
+    }
+  return { children, canvas };
+}
+
+function linkOf(node: Node | null | undefined): KeptLink {
+  const keys = once(pairsOf(node, 'link'), 'link', ['repository', 'ref', 'root']);
+  const link: KeptLink = { repository: text(keys.get('repository'), 'link.repository') };
+  if (keys.has('ref')) link.ref = text(keys.get('ref'), 'link.ref');
+  if (keys.has('root')) link.root = text(keys.get('root'), 'link.root');
+  return link;
+}
+
+/* the root of a file's text, or why it is not YAML */
+function rootOf(source: string): Node | null {
+  const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
+  if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+  return document.contents as Node | null;
+}
+const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> }): Read<T> => {
+  try {
+    return read();
+  } catch (error) {
+    if (error instanceof Unreadable) return { error: error.message };
+    throw error;
+  }
+};
+
+/* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
+const LISTS = ['children', 'canvas'];
+const SHARED = ['id', 'name', 'kind', 'icon', 'view', 'showAllFiles', 'accepts', 'link'] as const;
+const split = (source: string): { keys: [string, Node | null][]; lists: [string, Node | null][] } => {
+  const pairs = pairsOf(rootOf(source), 'The file');
+  return { keys: pairs.filter(([key]) => !LISTS.includes(key)), lists: pairs.filter(([key]) => LISTS.includes(key)) };
+};
+
+/* what an .adp holds, from its text */
+export const readSettings = (source: string): Read<Settings> =>
+  reading(() => {
+    const { keys: pairs, lists } = split(source);
+    const keys = once(pairs, 'The file', SHARED);
+    const settings: Settings = {
+      header: headerOf(source),
+      id: text(keys.get('id'), 'id'),
+      name: text(keys.get('name'), 'name'),
+      kind: text(keys.get('kind'), 'kind'),
+      ...linesOf(lists, false),
+    };
+    if (keys.has('icon')) settings.icon = text(keys.get('icon'), 'icon');
+    if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
+    if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
+    if (keys.has('accepts'))
+      settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) => text(item, `accepts, ${at + 1}`));
+    if (keys.has('link')) settings.link = linkOf(keys.get('link'));
+    return { settings, plain: plainOf(settings) };
+  });
+
+/* what a .user.adp holds, from its text; a file with nothing in it holds nothing */
+export const readUserSettings = (source: string): Read<UserSettings> =>
+  reading(() => {
+    const { keys: pairs, lists } = split(source);
+    const keys = once(pairs, 'The file', ['view', 'showAllFiles']);
+    if (lists.some(([key]) => key !== 'canvas')) fail('A .user.adp lists no elements: they are in the .adp beside it.');
+    const settings: UserSettings = { header: headerOf(source), canvas: linesOf(lists, true).canvas as PlaceLine[] };
+    if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
+    if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
+    return { settings, plain: plainOfUser(settings) };
+  });
+
+/* ---- as a plain value, for the schema of a kind ---------------------------------------------------------------- */
+
+export function plainOf(settings: Settings): Record<string, unknown> {
+  const plain: Record<string, unknown> = { id: settings.id, name: settings.name, kind: settings.kind };
+  if (settings.icon !== undefined) plain.icon = settings.icon;
+  if (settings.view !== undefined) plain.view = settings.view;
+  if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
+  if (settings.accepts) plain.accepts = settings.accepts;
+  if (settings.link) plain.link = settings.link;
+  if (settings.children.length) plain.children = settings.children;
+  if (settings.canvas.length) plain.canvas = settings.canvas;
+  return plain;
+}
+export function plainOfUser(settings: UserSettings): Record<string, unknown> {
+  const plain: Record<string, unknown> = {};
+  if (settings.view !== undefined) plain.view = settings.view;
+  if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
+  if (settings.canvas.length) plain.canvas = settings.canvas;
+  return plain;
+}
+
+/* ---- writing --------------------------------------------------------------------------------------------------- */
+
+/* a word that YAML reads as a text when it stands by itself: an id, a kind, a name on disk. An id of digits alone, or
+   one that reads as a number in another notation, is not such a word and is written between quotes */
+const PLAIN = /^[A-Za-z0-9_][A-Za-z0-9._@/+-]*$/;
+const NOT_A_TEXT = /^(true|false|null|yes|no|on|off|y|n|nan|inf)$/i;
+const A_NUMBER = /^([0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?|0o[0-7]+|0x[0-9a-fA-F]+)$/;
+/* the characters some tools take for the end of a line, which a text between quotes may hold and a line may not */
+const BREAKS = new RegExp(`[${[0x85, 0x2028, 0x2029, 0xfeff].map(code => String.fromCharCode(code)).join('')}]`, 'g');
+/* a text between quotes, on one line whatever it holds */
+const quoted = (value: string): string =>
+  JSON.stringify(value).replace(BREAKS, found => '\\u' + found.charCodeAt(0).toString(16).padStart(4, '0'));
+const word = (value: string): string =>
+  PLAIN.test(value) && !NOT_A_TEXT.test(value) && !A_NUMBER.test(value) ? value : quoted(value);
+
+/* one child, on one line */
+const entryLine = (entry: Entry): string =>
+  entry.folder !== undefined
+    ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
+    : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''} }`;
+/* one thing on the canvas, on one line */
+const canvasLine = (line: CanvasLine): string =>
+  isPlace(line)
+    ? `  - { place: ${word(line.place)}, x: ${line.x}, y: ${line.y} }`
+    : isFlow(line)
+      ? `  - { from: ${word(line.from)}, to: ${word(line.to)} }`
+      : `  - { note: ${word(line.note)}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }, text: ${quoted(line.text)} }`;
+
+/* the text of an .adp */
+export function writeSettings(settings: Settings): string {
+  const lines = [
+    ...settings.header,
+    `id: ${word(settings.id)}`,
+    `name: ${quoted(settings.name)}`,
+    `kind: ${word(settings.kind)}`,
+  ];
+  if (settings.icon) lines.push(`icon: ${word(settings.icon)}`);
+  if (settings.view && settings.view !== 'logical') lines.push(`view: ${settings.view}`);
+  if (settings.showAllFiles) lines.push('showAllFiles: true');
+  if (settings.accepts) lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
+  if (settings.link) {
+    lines.push('link:', `  repository: ${word(settings.link.repository)}`);
+    if (settings.link.ref) lines.push(`  ref: ${word(settings.link.ref)}`);
+    if (settings.link.root) lines.push(`  root: ${word(settings.link.root)}`);
+  }
+  if (settings.children.length) lines.push('children:', ...settings.children.map(entryLine));
+  if (settings.canvas.length) lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  return lines.join('\n') + '\n';
+}
+
+/* the text of a .user.adp */
+export function writeUserSettings(settings: UserSettings): string {
+  const lines = [...settings.header];
+  if (settings.view) lines.push(`view: ${settings.view}`);
+  if (settings.showAllFiles !== undefined) lines.push(`showAllFiles: ${settings.showAllFiles}`);
+  if (settings.canvas.length) lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  return lines.length ? lines.join('\n') + '\n' : '';
+}

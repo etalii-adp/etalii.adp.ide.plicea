@@ -1,5 +1,6 @@
 /* What the build refuses before it builds: a page that reaches past the storage boundary, a name of the example data
-   anywhere but in its YAML files, a script that draws without a template, and a template that holds state. */
+   anywhere but in its YAML files, a script that draws without a template, a template that holds state, and a module
+   of the form of a project on disk that leans on where it runs. */
 import { readdir, readFile } from 'node:fs/promises';
 import { exampleData } from './example.mjs';
 
@@ -64,6 +65,13 @@ const DRAWN = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b/g;
    state and changes none: not the state of the page, not the storage, not what is open or drawn. */
 const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repaint|open)'/gm;
 
+/* The form of a project on disk is read and written by the storage in the page and by the program on a computer
+   alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
+   of YAML. Nothing of Node, of a browser's page or of a backend. */
+const disk = storage + 'disk/';
+const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
+const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
+
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
   const found = [];
@@ -75,6 +83,12 @@ export function findingsIn(file, source, names) {
       if (!OPEN.has(m[2]))
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }
+  if (file.startsWith(disk))
+    for (const m of text.matchAll(IMPORTED))
+      if (!FORM.test(m[1] ?? m[2]))
+        found.push(
+          `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
+        );
   if (file.endsWith('.ts') && !file.startsWith(storage))
     for (const m of text.matchAll(DRAWN))
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);

@@ -24,6 +24,7 @@
       "items": {
         "enum": [
           "adp/structure-group",
+          "adp/structure-link",
           "adp/data-source",
           "adp/data-pipeline",
           "adp/data-schema",

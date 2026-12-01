@@ -4,7 +4,7 @@ Every element of a solution is of one kind. The `.adp` file of an element names 
 
 Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Document.
 
-This file lists the 54 kinds of the catalogue (the `tools-kind.ts` of each folder under `src/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 55 kinds of the catalogue (the `tools-kind.ts` of each folder under `src/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
 
 ## Structure
 
@@ -13,6 +13,7 @@ This file lists the 54 kinds of the catalogue (the `tools-kind.ts` of each folde
 | Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
 | Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Document |
 | Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
+| Link | `adp/structure-link@0.0.1` | A folder | Canvas |  |
 | File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
 
 ## Data

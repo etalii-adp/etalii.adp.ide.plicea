@@ -1,0 +1,7 @@
+[
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"code\" tabindex=\"0\"><div><span class=\"cm\"># (Shared settings for|Your personal overrides for) ",
+    "why": "the text of an .adp and a .user.adp file in the editor is the real file, as a project on disk has it (project-format.md)"
+  }
+]

@@ -650,8 +650,8 @@ export function normalise(trace) {
   );
 }
 
-/* the differences between two traces, step by step and region by region */
-export function compare(a, b, limit = 400) {
+/* every field of every step that two traces differ in, each with what both sides hold */
+export function differences(a, b) {
   const out = [];
   const flat = (o, at, into) => {
     if (o && typeof o === 'object') for (const k of Object.keys(o)) flat(o[k], at ? at + '.' + k : k, into);
@@ -662,21 +662,23 @@ export function compare(a, b, limit = 400) {
     const x = a[i];
     const y = b[i];
     if (!x || !y) {
-      out.push(`step ${i}: only one side has it (${(x ?? y).label})`);
+      out.push({ step: i, label: (x ?? y).label });
       continue;
     }
     const fx = flat(x, '', {});
     const fy = flat(y, '', {});
     for (const k of new Set([...Object.keys(fx), ...Object.keys(fy)])) {
-      if (fx[k] === fy[k]) continue;
-      const s = String(fx[k]);
-      const t = String(fy[k]);
-      let at = 0;
-      while (at < s.length && s[at] === t[at]) at++;
-      out.push(
-        `step ${i} "${x.label}" ${k}:\n    a: …${s.slice(Math.max(0, at - 80), at + limit)}\n    b: …${t.slice(Math.max(0, at - 80), at + limit)}`,
-      );
+      if (fx[k] !== fy[k]) out.push({ step: i, label: x.label, field: k, a: String(fx[k]), b: String(fy[k]) });
     }
   }
   return out;
 }
+/* a difference in words: where it is, and both sides from a little before the first character that differs */
+export function inWords(found, limit = 400) {
+  if (!found.field) return `step ${found.step}: only one side has it (${found.label})`;
+  const { a: s, b: t } = found;
+  let at = 0;
+  while (at < s.length && s[at] === t[at]) at++;
+  return `step ${found.step} "${found.label}" ${found.field}:\n    a: …${s.slice(Math.max(0, at - 80), at + limit)}\n    b: …${t.slice(Math.max(0, at - 80), at + limit)}`;
+}
+export const compare = (a, b, limit = 400) => differences(a, b).map(found => inWords(found, limit));

@@ -1,0 +1,287 @@
+/* Measures, with git itself, what two people get who each change the same level and then merge:
+   node test/merge/two-clones.mjs [rounds] [--without-union] [--keep]
+
+   It makes a repository and two clones of it in a temporary folder. In every round each clone changes the .adp of the
+   same folder through the writer of src/storage/disk, commits, and one merges the other's commit with git. A round
+   is good when the merge ended without a conflict and the merged file reads as what both meant. The rounds go through
+   the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
+
+   --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
+   It exits with 0 when every round was good. */
+import { build } from 'esbuild';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+const rounds = Number(args.find(arg => /^\d+$/.test(arg)) ?? 10);
+const union = !args.includes('--without-union');
+const keep = args.includes('--keep');
+
+/* the writer and the reader, as the program and the storage in the page have them */
+const bundle = resolve('test/out/merge/disk.mjs');
+await build({
+  stdin: {
+    contents: [
+      "export * from './src/storage/disk/settings';",
+      "export * from './src/storage/disk/root-files';",
+      "export { readLevel } from './src/storage/disk/level';",
+      "export { hasConflictMarkers } from './src/storage/disk/errors';",
+      "export { newShortGuid } from './src/storage/ids';",
+    ].join('\n'),
+    resolveDir: process.cwd(),
+    loader: 'ts',
+  },
+  outfile: bundle,
+  bundle: true,
+  packages: 'external',
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  logLevel: 'warning',
+});
+const disk = await import(pathToFileURL(bundle).href);
+
+const QUERY = 'adp/analysis-query@0.0.1';
+const GROUP = 'adp/structure-group@0.0.1';
+const KINDS = [
+  { name: 'code', type: QUERY, storedSuffix: '.sql', storedFiles: [], storedInside: false },
+  { name: 'group', type: GROUP, storedSuffix: '', storedFiles: [], storedInside: false },
+];
+
+const home = mkdtempSync(join(tmpdir(), 'adp-merge-'));
+/* nothing of the computer's own git settings decides the outcome */
+const noSettings = join(home, 'no-settings');
+writeFileSync(noSettings, '');
+const env = { ...process.env, GIT_CONFIG_GLOBAL: noSettings, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' };
+function git(cwd, ...words) {
+  const run = spawnSync('git', words, { cwd, env, encoding: 'utf8' });
+  return { ok: run.status === 0, out: (run.stdout ?? '') + (run.stderr ?? '') };
+}
+function must(cwd, ...words) {
+  const run = git(cwd, ...words);
+  if (!run.ok) throw new Error(`git ${words.join(' ')} failed in ${cwd}:\n${run.out}`);
+  return run.out;
+}
+
+/* ---- a level's .adp in a clone, read and written as the program does ------------------------------------------ */
+
+const LEVEL = 'data';
+const read = (clone, folder = LEVEL) => {
+  const got = disk.readSettings(readFileSync(join(clone, folder, '.adp'), 'utf8'));
+  if ('error' in got) throw new Error(`${folder}/.adp of ${clone} cannot be read: ${got.error}`);
+  return got.settings;
+};
+const write = (clone, folder, settings) => {
+  mkdirSync(join(clone, folder), { recursive: true });
+  writeFileSync(join(clone, folder, '.adp'), disk.writeSettings(settings));
+};
+const group = (id, name) => ({ header: [], id, name, kind: GROUP, children: [], canvas: [] });
+
+/* what one person does in a round: each returns what the merged level must hold */
+const does = {
+  /* a file element, entered as the last line of the list */
+  element(clone, who, round) {
+    const id = disk.newShortGuid();
+    const file = `${who}-${round}.sql`;
+    writeFileSync(join(clone, LEVEL, file), `select '${who}', ${round};\n`);
+    const level = read(clone);
+    level.children.push({ id, file, name: `${who} ${round}`, kind: QUERY });
+    write(clone, LEVEL, level);
+    return merged =>
+      merged.children.some(entry => entry.id === id && entry.file === file) ? [] : [`no element ${file}`];
+  },
+  /* a folder element with its own .adp */
+  folder(clone, who, round) {
+    const id = disk.newShortGuid();
+    const folder = `${who}-${round}`;
+    write(clone, `${LEVEL}/${folder}`, group(id, `${who} ${round}`));
+    const level = read(clone);
+    level.children.push({ id, folder });
+    write(clone, LEVEL, level);
+    return merged =>
+      merged.children.some(entry => entry.id === id && entry.folder === folder) ? [] : [`no folder ${folder}`];
+  },
+  /* the place of the element that was last added, or of a new one in a level that has none */
+  place(clone, who, round) {
+    const level = read(clone);
+    const at = level.children.at(-1);
+    if (!at) return does.element(clone, who, round);
+    const line = { place: at.id, x: round * 10, y: who.length };
+    const earlier = level.canvas.findIndex(other => 'place' in other && other.place === at.id);
+    if (earlier < 0) level.canvas.push(line);
+    else level.canvas[earlier] = line;
+    write(clone, LEVEL, level);
+    /* two people who each move the same element: one of the two places holds, which a merge cannot decide */
+    return merged =>
+      merged.canvas.some(other => 'place' in other && other.place === at.id) ? [] : [`no place of ${at.id}`];
+  },
+  /* an arrow from the first element to the last */
+  arrow(clone) {
+    const level = read(clone);
+    if (level.children.length < 2) return () => [];
+    const line = { from: level.children[0].id, to: level.children.at(-1).id };
+    if (!level.canvas.some(other => 'from' in other && other.from === line.from && other.to === line.to))
+      level.canvas.push(line);
+    write(clone, LEVEL, level);
+    return merged =>
+      merged.canvas.some(other => 'from' in other && other.from === line.from && other.to === line.to)
+        ? []
+        : ['an arrow is gone'];
+  },
+  /* a note, with a text of several lines that starts as the other person's does */
+  note(clone, who, round) {
+    const level = read(clone);
+    const note = disk.newShortGuid();
+    const text = `# To do\n\n- [ ] ${who} in round ${round}\n- [ ] "quoted": yes\n`;
+    level.canvas.push({
+      note,
+      by: who,
+      at: `2026-12-01T20:${String(round).padStart(2, '0')}:00Z`,
+      colour: 'yellow',
+      box: { x: 0, y: 0, width: 240, height: 120 },
+      text,
+    });
+    write(clone, LEVEL, level);
+    return merged =>
+      merged.canvas.some(other => 'note' in other && other.note === note && other.text === text)
+        ? []
+        : [`no note of ${who}`];
+  },
+  /* another name for the level */
+  rename(clone, who, round) {
+    const level = read(clone);
+    level.name = `Data of round ${round}`;
+    write(clone, LEVEL, level);
+    return merged => (merged.name === level.name ? [] : [`the level is called ${merged.name}`]);
+  },
+};
+/* the pairs of changes: what the one does, and what the other does */
+const CASES = [
+  ['an element each', ['element'], ['element']],
+  ['an element and its place each', ['element', 'place'], ['element', 'place']],
+  ['a folder, an arrow and a note each', ['folder', 'arrow', 'note'], ['folder', 'arrow', 'note']],
+  ['an element, a place and a note each', ['element', 'place', 'note'], ['note', 'place', 'element']],
+  [
+    'one adds an element and a note, the other renames the level and adds a folder',
+    ['element', 'note'],
+    ['rename', 'folder'],
+  ],
+];
+
+/* ---- the repository and its two clones ------------------------------------------------------------------------ */
+
+const origin = join(home, 'origin.git');
+must(home, 'init', '--quiet', '--bare', '--initial-branch=main', origin);
+const clones = {};
+for (const [who, lineEnds] of [
+  ['one', 'true'],
+  ['two', 'false'],
+]) {
+  const clone = (clones[who] = join(home, who));
+  must(home, 'clone', '--quiet', origin, clone);
+  must(clone, 'config', 'user.name', who);
+  must(clone, 'config', 'user.email', `${who}@example.invalid`);
+  /* one clone as Git for Windows sets it up, one as the other systems do */
+  must(clone, 'config', 'core.autocrlf', lineEnds);
+}
+{
+  const clone = clones.one;
+  const root = {
+    header: [],
+    id: disk.newShortGuid(),
+    name: 'Merged',
+    kind: 'adp/structure-solution@0.0.1',
+    children: [],
+    canvas: [],
+  };
+  const level = group(disk.newShortGuid(), 'Data');
+  root.children.push({ id: level.id, folder: LEVEL });
+  write(clone, '.', root);
+  write(clone, LEVEL, level);
+  writeFileSync(join(clone, disk.IGNORE_FILE), disk.newIgnoreFile());
+  writeFileSync(join(clone, disk.ATTRIBUTES_FILE), union ? disk.newAttributesFile() : '.adp text eol=lf\n');
+  must(clone, 'checkout', '--quiet', '-B', 'main');
+  must(clone, 'add', '--all');
+  must(clone, 'commit', '--quiet', '-m', 'A project');
+  must(clone, 'push', '--quiet', '--set-upstream', origin, 'main');
+  must(clones.two, 'fetch', '--quiet', 'origin');
+  must(clones.two, 'checkout', '--quiet', '-B', 'main', 'origin/main');
+}
+
+/* what the folder of the level holds, as the reader of a level is handed it */
+const listing = clone =>
+  readdirSync(join(clone, LEVEL), { withFileTypes: true }).map(entry => {
+    const own = entry.isDirectory() && existsSync(join(clone, LEVEL, entry.name, '.adp'));
+    return {
+      name: entry.name,
+      folder: entry.isDirectory(),
+      ...(own ? { own: disk.readSettings(readFileSync(join(clone, LEVEL, entry.name, '.adp'), 'utf8')) } : {}),
+    };
+  });
+
+let good = 0;
+console.log(
+  `${rounds} rounds, ${union ? 'with' : 'WITHOUT'} merge=union for .adp, git ${must(home, '--version').trim().split(' ').pop()}`,
+);
+for (let round = 1; round <= rounds; round++) {
+  const [what, first, second] = CASES[(round - 1) % CASES.length];
+  /* who merges whom turns every round */
+  const [pushes, merges] = round % 2 ? ['one', 'two'] : ['two', 'one'];
+  const expected = [];
+  for (const [who, steps] of [
+    [pushes, first],
+    [merges, second],
+  ]) {
+    for (const step of steps) expected.push(does[step](clones[who], who, round));
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `Round ${round}: ${what}`);
+  }
+  must(clones[pushes], 'push', '--quiet', origin, 'main');
+  must(clones[merges], 'fetch', '--quiet', 'origin');
+  const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
+  const problems = [];
+  const text = readFileSync(join(clones[merges], LEVEL, '.adp'), 'utf8');
+  if (!merge.ok) problems.push('git ended the merge with a conflict');
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
+  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
+  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  const got = disk.readSettings(text);
+  if ('error' in got) problems.push(`the merged file cannot be read: ${got.error}`);
+  else {
+    for (const check of expected) problems.push(...check(got.settings));
+    const level = disk.readLevel(LEVEL, got.settings, listing(clones[merges]), KINDS);
+    problems.push(...level.errors.map(error => error.message));
+    if (level.items.some(item => !item.entered)) problems.push('a file or a folder of the level is not entered');
+    /* written by the program at its next change, the file is clean, and holds the same */
+    const clean = disk.readSettings(disk.writeSettings(got.settings));
+    if ('error' in clean || JSON.stringify(clean.settings) !== JSON.stringify(got.settings))
+      problems.push('written again, it reads as something else');
+  }
+  if (!merge.ok) must(clones[merges], 'merge', '--abort');
+  else {
+    must(clones[merges], 'push', '--quiet', origin, 'main');
+    must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
+  }
+  if (!problems.length) good++;
+  /* whether git left the file as the program writes it, or with a list twice or a line under the other list, which
+     the program reads all the same and writes clean at its next change */
+  const left =
+    'settings' in got && disk.writeSettings(got.settings) !== text ? ', to be written clean at the next change' : '';
+  const size =
+    'settings' in got
+      ? `${got.settings.children.length} elements, ${got.settings.canvas.length} on the canvas${left}`
+      : '';
+  console.log(`${problems.length ? 'NOT GOOD' : 'good'}  round ${round}: ${what}; ${merges} merged ${pushes}; ${size}`);
+  for (const problem of problems) console.log(`          ${problem}`);
+  /* a round that was not good leaves the two apart: the next one starts from what the one who pushed has */
+  if (!merge.ok) {
+    must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  }
+}
+console.log(`${good} of ${rounds} merges ended without a conflict and read as both people meant.`);
+if (keep) console.log(`Kept: ${home}`);
+else rmSync(home, { recursive: true, force: true });
+process.exit(good === rounds ? 0 : 1);

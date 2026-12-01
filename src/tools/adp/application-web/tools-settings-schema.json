@@ -24,6 +24,7 @@
       "items": {
         "enum": [
           "adp/structure-group",
+          "adp/structure-link",
           "adp/web-page",
           "adp/web-theme",
           "adp/component-web",

@@ -8,5 +8,6 @@ children:
   allowed:
     - adp/structure-area
     - adp/structure-group
+    - adp/structure-link
     - adp/document-markdown
     - adp/structure-file

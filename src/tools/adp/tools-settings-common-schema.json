@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://etalii.net/adp/tools/adp/tools-settings-common-schema.json",
   "title": "What the settings of every tool share",
-  "description": "The parts the settings schemas of the tools under src/tools/adp are made of: ids, names, the kinds, icons, places on a canvas, notes, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
+  "description": "The parts the settings schemas of the tools under src/tools/adp are made of: ids, names, the kinds, icons, what is on a canvas, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
   "$defs": {
     "id": {
       "description": "The id of an element or of a note: a ShortGuid, which is a UUID written in lowercase base 36 and padded with 0 to 25 characters.",
@@ -20,6 +20,7 @@
         "adp/structure-solution",
         "adp/structure-area",
         "adp/structure-group",
+        "adp/structure-link",
         "adp/data-source",
         "adp/data-pipeline",
         "adp/data-schema",
@@ -100,23 +101,6 @@
         "files"
       ]
     },
-    "point": {
-      "description": "A place on a canvas: the coordinates of the top left corner of what is placed there.",
-      "type": "object",
-      "properties": {
-        "x": {
-          "type": "number"
-        },
-        "y": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "x",
-        "y"
-      ],
-      "additionalProperties": false
-    },
     "box": {
       "description": "The place and size of a note on a canvas, in whole numbers.",
       "type": "object",
@@ -164,10 +148,10 @@
       ]
     },
     "note": {
-      "description": "A note on the canvas of a level: who added it and when, its colour, its box, and its text as Markdown.",
+      "description": "A note on the canvas of a level, by its own id: who added it and when, its colour, its box, and its text as Markdown.",
       "type": "object",
       "properties": {
-        "id": {
+        "note": {
           "$ref": "#/$defs/id"
         },
         "by": {
@@ -189,7 +173,7 @@
         }
       },
       "required": [
-        "id",
+        "note",
         "by",
         "at",
         "colour",
@@ -198,15 +182,26 @@
       ],
       "additionalProperties": false
     },
-    "layout": {
-      "description": "Where the elements of a level are on its canvas: a place by the id of each element that has one.",
+    "placed": {
+      "description": "Where an element of a level is on its canvas: the id of the element, and the coordinates of the top left corner of what is placed there.",
       "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/id"
+      "properties": {
+        "place": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
       },
-      "additionalProperties": {
-        "$ref": "#/$defs/point"
-      }
+      "required": [
+        "place",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
     },
     "flow": {
       "description": "An arrow on the canvas of a level, from one of its elements to another.",
@@ -225,36 +220,116 @@
       ],
       "additionalProperties": false
     },
+    "canvas": {
+      "description": "What is on the canvas of a level, each as one entry in the order it was put there: the place of an element, an arrow between two elements, or a note. An entry is whole by itself, so that a merge that keeps the lines of both sides leaves every entry readable.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/placed"
+          },
+          {
+            "$ref": "#/$defs/flow"
+          },
+          {
+            "$ref": "#/$defs/note"
+          }
+        ]
+      }
+    },
     "child": {
-      "description": "An element of a level, by its id. What it is, its own settings say.",
+      "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen.",
       "type": "object",
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
+        },
+        "folder": {
+          "$ref": "#/$defs/fileName"
+        },
+        "file": {
+          "$ref": "#/$defs/fileName"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
         }
       },
       "required": [
         "id"
       ],
-      "additionalProperties": false
+      "dependentRequired": {
+        "file": [
+          "name",
+          "kind"
+        ],
+        "name": [
+          "file"
+        ],
+        "kind": [
+          "file"
+        ],
+        "icon": [
+          "file"
+        ]
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "folder"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "file"
+          ]
+        }
+      ]
     },
     "link": {
-      "description": "The repository an element is linked in from, and the branch or tag of it that is followed. What is in a linked repository is read-only here.",
+      "description": "Where the content of an element comes from: a repository, a branch or a tag of it, and a folder in it. What comes from a link is read-only here.",
       "type": "object",
       "properties": {
         "repository": {
+          "description": "The address of a git repository, as git clone takes it, or . for the repository the project is in.",
           "type": "string",
           "minLength": 1
         },
         "ref": {
+          "description": "A branch or a tag of the repository. For the project's own repository it may be left out: the folder is then read as it is checked out.",
           "type": "string",
           "minLength": 1
+        },
+        "root": {
+          "description": "A folder in the repository, from its root, with / between its parts. Without one it is the repository's root.",
+          "$ref": "#/$defs/filePath"
         }
       },
       "required": [
-        "repository",
-        "ref"
+        "repository"
       ],
+      "if": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "const": "."
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "required": [
+          "ref"
+        ]
+      },
       "additionalProperties": false
     },
     "element": {
@@ -310,25 +385,7 @@
           }
         },
         "canvas": {
-          "type": "object",
-          "properties": {
-            "layout": {
-              "$ref": "#/$defs/layout"
-            },
-            "flows": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/flow"
-              }
-            },
-            "notes": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/note"
-              }
-            }
-          },
-          "additionalProperties": false
+          "$ref": "#/$defs/canvas"
         }
       }
     },
@@ -341,14 +398,8 @@
           "maxItems": 0
         },
         "canvas": {
-          "type": "object",
-          "properties": {
-            "layout": {
-              "type": "object",
-              "maxProperties": 0
-            }
-          },
-          "additionalProperties": false
+          "type": "array",
+          "maxItems": 0
         }
       }
     },
@@ -363,13 +414,11 @@
           "type": "boolean"
         },
         "canvas": {
-          "type": "object",
-          "properties": {
-            "layout": {
-              "$ref": "#/$defs/layout"
-            }
-          },
-          "additionalProperties": false
+          "description": "The places a person gave the elements of the level for themselves.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placed"
+          }
         }
       },
       "additionalProperties": false
