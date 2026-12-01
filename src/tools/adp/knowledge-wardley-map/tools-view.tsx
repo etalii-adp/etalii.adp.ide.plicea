@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import type { Point } from '../../../ide/types';
 import { drag, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, middle } from '../../../ide/tools/shared.tsx';
 import type { WardleyDocument } from './tools-document';
 
 /* the plane the map is drawn on */
@@ -24,14 +24,30 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
   evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
 });
 
-export const Wardley = ({ doc, picked, pick, named, open, locked, change }: Shown<WardleyDocument>): VNode => {
-  if (!doc?.components.length) return <Nothing says="This Wardley map has no components yet. The Toolbox adds one." />;
+export const Wardley = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<WardleyDocument>): VNode => {
+  if (!doc?.components.length)
+    return (
+      <Nothing says="This Wardley map has no components yet. The Toolbox adds one.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
   const { components } = doc;
   return (
     <div class="tool">
       <div class="tbody">
-        <div class="surf" style="display:flex">
-          <div class="dg km-wardley" style={`width:${PLANE.width}px;height:${PLANE.height}px;flex:none`}>
+        <LevelHead name={item.name} up={up} />
+        <div class="surf" ref={middle}>
+          <div class="dg km-wardley" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <Arrow />
               <line class="ax" x1={PLANE.left} x2={PLANE.left} y1={PLANE.top - 14} y2={PLANE.bottom + 12} />

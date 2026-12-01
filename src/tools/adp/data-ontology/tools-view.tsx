@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import type { Item, Point, Relation } from '../../../ide/types';
-import { Arrow } from '../../../ide/tools/shared.tsx';
+import { Arrow, LevelHead, middle } from '../../../ide/tools/shared.tsx';
 
 /* how wide the box of an entity type is, and the margin around the diagram */
 export const BOX = { width: 170, margin: 24 } as const;
@@ -47,6 +47,7 @@ export const Ontology = ({
   marked,
   pick,
   open,
+  up,
 }: {
   item: Item;
   entities: readonly Item[];
@@ -55,15 +56,17 @@ export const Ontology = ({
   marked: string | null;
   pick: (entity: Item) => void;
   open: (entity: Item) => void;
+  up: (() => void) | undefined;
 }): VNode => {
   const width = margin * 2 + boxWidth + Math.max(0, ...entities.map(entity => at(entity).x));
   const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
   return (
     <div class="tool">
       <div class="tbody">
-        <div class="surf" style="display:flex">
+        <LevelHead name={item.name} up={up} />
+        <div class="surf" ref={middle}>
           {entities.length ? (
-            <div class="dg" style={`width:${width}px;height:${h}px;flex:none`}>
+            <div class="dg" style={`width:${width}px;height:${h}px`}>
               <svg>
                 <Arrow />
                 {relations.map(relation => (

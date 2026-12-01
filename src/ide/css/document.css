@@ -101,9 +101,9 @@
   color: var(--fg);
 }
 /* What a tool adds is as high as the switch at the right of the tabs is, and written as large: a switch is that switch
-   and a button is as high as it, so the row is as high with it as without. Where the row has no room for both, a legend
-   gives way before the breadcrumbs do: it shows as many of its entries as there is room for, each of them whole. A
-   button or a switch gives way to nothing. */
+   and a button or a search is as high as it, so the row is as high with it as without. Where the row has no room for
+   both, a legend gives way before the breadcrumbs do: it shows as many of its entries as there is room for, each of
+   them whole. A button, a switch or a search gives way to nothing. */
 .crumbs .side {
   flex: 0 1000 auto;
   min-width: 0;
@@ -114,7 +114,7 @@
   overflow: hidden;
   font-size: var(--fs);
 }
-.crumbs .side:has(.btn, .seg) {
+.crumbs .side:has(.btn, .seg, .find) {
   flex-shrink: 0;
 }
 .crumbs .side .km-legend {
@@ -135,6 +135,24 @@
   border-radius: 5px;
   gap: 5px;
 }
+/* the field that searches what shows, with its icon before it */
+.find {
+  flex: none;
+  width: 200px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.find .i {
+  flex: none;
+}
+.find .in {
+  height: 26px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 5px;
+}
 .doc {
   flex: 1;
   min-height: 0;
@@ -143,9 +161,10 @@
   position: relative;
   overflow: hidden;
 }
-/* a bar of controls a tool has over what it shows: the views of a table, the tags a graph is filtered by */
+/* a bar of controls a tool has over what it shows: the views of a table, the tags a graph is filtered by. It is as high
+   as the rows of the tabs and of the breadcrumbs over it. */
 .tb {
-  height: 32px;
+  height: 36px;
   flex: none;
   display: flex;
   align-items: center;
@@ -157,11 +176,13 @@
   white-space: nowrap;
   overflow: hidden;
 }
+/* what a tool shows; the header of a diagram is at its top left */
 .tbody {
   flex: 1;
   min-height: 0;
   display: flex;
   overflow: hidden;
+  position: relative;
 }
 .sq {
   width: 9px;
@@ -170,16 +191,23 @@
   background: currentColor;
   flex: none;
 }
+/* The surface a diagram is drawn on. The diagram is in the middle of it: the middle of the surface is where the middle
+   of the diagram is, and not its top left. A diagram that is larger than the surface begins at the top left and is
+   scrolled. Over and under it is the room the header at the top left takes, so that nothing of it is under that
+   header and the middle stays the middle. */
 .surf {
   flex: 1;
   min-width: 0;
   overflow: auto;
+  display: flex;
+  padding: 48px 8px;
   background-image: radial-gradient(var(--grid) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 .dg {
   position: relative;
-  margin: 8px;
+  flex: none;
+  margin: auto;
 }
 .dg > svg {
   position: absolute;

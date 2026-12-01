@@ -5,7 +5,7 @@ import { ico } from '../common/icons.tsx';
 import { KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
-import { Arrow } from './tools/shared.tsx';
+import { Arrow, LevelHead } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
 
 /* the small picture on the card of an item, by its tool */
@@ -255,12 +255,7 @@ export const Canvas = ({
         >{`${level.name} is empty. Add an item or a note from the Toolbox, or right-click ${level.name} in the Explorer and choose New.`}</div>
       )}
     </div>
-    <div class="cv-tl">
-      <button class="ib" id="cv-up" title="Up one level" disabled={!level.parent} onClick={on.up}>
-        {ico('up')}
-      </button>
-      <span>{level.name}</span>
-    </div>
+    <LevelHead name={level.name} up={level.parent ? on.up : undefined} />
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
     <div class="cv-bl" id="cv-note" hidden={!level.own}>
       {level.own ? (

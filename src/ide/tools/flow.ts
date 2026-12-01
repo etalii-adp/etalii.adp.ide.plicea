@@ -7,7 +7,7 @@ import { act, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { FlowDocument, Item, Point, StepType } from '../types';
 import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
-import { added, edit, waiting, type Tool } from './shared';
+import { added, edit, higher, waiting, type Tool } from './shared';
 
 /* the step that was clicked, by its place; a diagram that is drawn afresh starts with none */
 let picked = -1;
@@ -30,6 +30,7 @@ function paint(area: HTMLElement, item: Item): void {
         void act(project.status.run(item));
       },
       pick: step => pick(area, item, step),
+      up: higher(item),
     }),
   );
 }

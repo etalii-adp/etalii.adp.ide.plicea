@@ -11,7 +11,7 @@ import { act, project } from '../../../ide/storage';
 import { kindEntries, kindOf, toolOffers } from '../../../ide/toolbox';
 import type { Item, Point } from '../../../ide/types';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
-import { edit, openNow, reveal, type Tool } from '../../../ide/tools/shared';
+import { edit, higher, openNow, reveal, type Tool } from '../../../ide/tools/shared';
 import type { OntologyDocument } from './tools-document';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
@@ -56,6 +56,7 @@ function paint(area: HTMLElement, item: Item): void {
         pick(current);
       },
       open: openNow,
+      up: higher(item),
     }),
   );
 }

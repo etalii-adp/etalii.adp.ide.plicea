@@ -1,5 +1,6 @@
-/* What the tools of the document area share in how they look: what a tool shows beside the breadcrumbs, the parts of a
-   table of rows, and the arrowhead of a diagram. */
+/* What the tools of the document area share in how they look: what a tool shows beside the breadcrumbs, the field that
+   searches what shows, the header of a level, where a diagram opens on its surface, the parts of a table of rows, and
+   the arrowhead of a diagram. */
 import { render, type ComponentChildren, type VNode } from 'preact';
 import { useLayoutEffect } from 'preact/hooks';
 import { ico } from '../../common/icons.tsx';
@@ -21,6 +22,49 @@ export const Side = ({ children }: { children: ComponentChildren }): null => {
     [],
   );
   return null;
+};
+
+/* The field that searches what shows, with its icon before it: find gets what is typed, as it is typed. It is as high
+   as the switch at the right of the tabs, so it fits the row of the breadcrumbs. */
+export const Search = ({
+  value,
+  find,
+  label,
+}: {
+  value: string;
+  find: (value: string) => void;
+  label: string;
+}): VNode => (
+  <label class="find">
+    {ico('search')}
+    <input
+      class="in"
+      placeholder="Search"
+      aria-label={label}
+      value={value}
+      onInput={event => find(event.currentTarget.value)}
+    />
+  </label>
+);
+
+/* The header at the top left of a canvas and of a diagram: the name of what shows, and before it the button that leads
+   a level higher. up is what that button does; without it there is nothing higher, and the button says so. */
+export const LevelHead = ({ name, up }: { name: string; up?: () => void }): VNode => (
+  <div class="cv-tl">
+    <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
+      {ico('up')}
+    </button>
+    <span>{name}</span>
+  </div>
+);
+
+/* What the surface of a diagram has as its ref: a diagram that is larger than its surface opens with its middle in the
+   middle of the surface, and stays where a person scrolls it to after that. */
+export const middle = (surface: HTMLElement | null): void => {
+  if (!surface || surface.dataset.middle) return;
+  surface.dataset.middle = '1';
+  surface.scrollLeft = (surface.scrollWidth - surface.clientWidth) / 2;
+  surface.scrollTop = (surface.scrollHeight - surface.clientHeight) / 2;
 };
 
 /* The parts of a designer that edits a table of rows, where a row is named by its place. mark is how the designer tells
@@ -112,9 +156,10 @@ export const Leads = ({
   ) : (
     ''
   );
-/* what a tool says when its item holds nothing yet */
-export const Nothing = ({ says }: { says: string }): VNode => (
+/* what a tool says when its item holds nothing yet; a diagram has its header over that as well */
+export const Nothing = ({ says, children }: { says: string; children?: ComponentChildren }): VNode => (
   <div class="tool">
+    {children}
     <div class="hint">{says}</div>
   </div>
 );

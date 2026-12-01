@@ -36,6 +36,15 @@ export const widthOf = (text: string, each = 7.3, around = 28, most = 280): numb
 /* what a tool shows while the document of its item is on its way */
 export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
 
+/* What leads a level higher from the tool of an item: the canvas of the level the item is in, as it is by then. The
+   root has nothing higher. */
+export const higher = (item: Item): (() => void) | undefined =>
+  item.parent
+    ? () => {
+        const parent = byId(item.id)?.parent;
+        if (parent) openDoc(parent, 'canvas');
+      }
+    : undefined;
 /* opens an item as it is now; one that is gone meanwhile is not opened */
 export const openNow = (item: Item): void => {
   const now = byId(item.id);
@@ -75,7 +84,7 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
 
 /* What a tool that shows a document is handed: the document, the element of it that is marked, by what the tool calls
    it, what a click on an element asks for, the item an element names, what opens such an item, whether nothing can be
-   changed, and how the document is changed. */
+   changed, how the document is changed, and what leads a level higher, where there is one. */
 export interface Shown<T> {
   item: Item;
   doc: DeepReadonly<T> | null;
@@ -85,6 +94,7 @@ export interface Shown<T> {
   open: (item: Item) => void;
   locked: boolean;
   change: Change<T>;
+  up: (() => void) | undefined;
 }
 /* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
    named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
@@ -168,6 +178,7 @@ export function editor<T>(tool: {
         open: openNow,
         locked: !!readOnlyBy(item),
         change: change(area, item),
+        up: higher(item),
         pick: element => {
           picked = element;
           inspectPicked(area, item);
