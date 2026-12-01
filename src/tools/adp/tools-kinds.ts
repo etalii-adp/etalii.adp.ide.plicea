@@ -17,6 +17,9 @@ import { kind as webapp } from './application-web/tools-kind';
 import { kind as tscomponent } from './component-tscript/tools-kind';
 import { kind as component } from './component-web/tools-kind';
 import { kind as entity } from './data-entity/tools-kind';
+import { kind as graphquery } from './data-graph-query/tools-kind';
+import { kind as graphview } from './data-graph-view/tools-kind';
+import { kind as kgraph } from './data-knowledge-graph/tools-kind';
 import { kind as ontology } from './data-ontology/tools-kind';
 import { kind as pipeline } from './data-pipeline/tools-kind';
 import { kind as schema } from './data-schema/tools-kind';
@@ -61,6 +64,9 @@ export const KINDS = [
   entity,
   ontology,
   vocabulary,
+  kgraph,
+  graphview,
+  graphquery,
   model,
   prompt,
   agent,

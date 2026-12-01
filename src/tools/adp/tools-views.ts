@@ -11,6 +11,9 @@ import { view as code } from './analysis-query/tools-view';
 import { view as dashboard } from './analysis-view/tools-view';
 import { view as component } from './component-web/tools-view';
 import { view as entity } from './data-entity/tools-view';
+import { view as graphquery } from './data-graph-query/tools-view';
+import { view as graphview } from './data-graph-view/tools-view';
+import { view as kgraph } from './data-knowledge-graph/tools-view';
 import { view as ontology } from './data-ontology/tools-view';
 import { view as pipeline } from './data-pipeline/tools-view';
 import { view as schema } from './data-schema/tools-view';
@@ -51,6 +54,9 @@ const VIEWS: Record<Opening, Tool> = {
   entity,
   ontology,
   vocabulary,
+  kgraph,
+  graphview,
+  graphquery,
   model,
   prompt,
   agent,

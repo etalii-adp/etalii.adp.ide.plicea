@@ -16,6 +16,9 @@
         "adp/data-entity@0.0.1",
         "adp/data-ontology@0.0.1",
         "adp/data-vocabulary@0.0.1",
+        "adp/data-knowledge-graph@0.0.1",
+        "adp/data-graph-view@0.0.1",
+        "adp/data-graph-query@0.0.1",
         "adp/ai-model@0.0.1",
         "adp/ai-prompt@0.0.1",
         "adp/ai-agent@0.0.1",
@@ -169,6 +172,42 @@
       },
       "then": {
         "$ref": "data-vocabulary/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/data-knowledge-graph@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "data-knowledge-graph/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/data-graph-view@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "data-graph-view/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/data-graph-query@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "data-graph-query/tools-settings-schema.json"
       }
     },
     {
@@ -681,6 +720,9 @@
             "adp/data-entity",
             "adp/data-ontology",
             "adp/data-vocabulary",
+            "adp/data-knowledge-graph",
+            "adp/data-graph-view",
+            "adp/data-graph-query",
             "adp/ai-model",
             "adp/ai-prompt",
             "adp/ai-agent",
@@ -1096,6 +1138,7 @@
               "adp/data-schema",
               "adp/data-ontology",
               "adp/data-vocabulary",
+              "adp/data-knowledge-graph",
               "adp/ai-model",
               "adp/ai-prompt",
               "adp/ai-agent",
@@ -1164,7 +1207,7 @@
           "const": "adp/structure-group@0.0.1"
         },
         "accepts": {
-          "description": "A group takes what the level it is in takes. It never takes a solution, an area or an entity type, and a file is in its folder without being taken.",
+          "description": "A group takes what the level it is in takes. It never takes a solution, an area, an entity type or a view or a query of a knowledge graph, and a file is in its folder without being taken.",
           "type": "array",
           "items": {
             "not": {
@@ -1172,6 +1215,8 @@
                 "adp/structure-solution",
                 "adp/structure-area",
                 "adp/data-entity",
+                "adp/data-graph-view",
+                "adp/data-graph-query",
                 "adp/structure-file"
               ]
             }
@@ -1340,6 +1385,92 @@
           "type": "string",
           "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.skos\\.ttl$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "data-knowledge-graph": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/data-knowledge-graph/tools-settings-schema.json",
+      "title": "Knowledge graph",
+      "description": "The settings of a knowledge graph, as its .adp file keeps them. It is kept as a folder with graph.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        },
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+        },
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/level"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/data-knowledge-graph@0.0.1"
+        },
+        "accepts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "adp/data-graph-view",
+              "adp/data-graph-query"
+            ]
+          }
+        }
+      },
+      "unevaluatedProperties": false,
+      "$defs": {
+        "userSettings": {
+          "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+        }
+      }
+    },
+    "data-graph-view": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/data-graph-view/tools-settings-schema.json",
+      "title": "Graph view",
+      "description": "The settings of a graph view, as its .adp file keeps them. It is kept as one file, *.gview, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/data-graph-view@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .gview.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.gview$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "data-graph-query": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/data-graph-query/tools-settings-schema.json",
+      "title": "Graph query",
+      "description": "The settings of a graph query, as its .adp file keeps them. It is kept as one file, *.gql, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/data-graph-query@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .gql.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.gql$"
         }
       },
       "unevaluatedProperties": false

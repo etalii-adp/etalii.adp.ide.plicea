@@ -4,14 +4,14 @@ Every element of a solution is of one kind. The `.adp` file of an element names 
 
 Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Document.
 
-This file lists the 49 kinds of the catalogue (the `tools-kind.ts` of each folder under `src/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 52 kinds of the catalogue (the `tools-kind.ts` of each folder under `src/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
 
 ## Structure
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
-| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Document |
+| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Document |
 | Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
 | File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
 
@@ -25,6 +25,9 @@ This file lists the 49 kinds of the catalogue (the `tools-kind.ts` of each folde
 | Entity type | `adp/data-entity@0.0.1` | Inside its parent's file | Designer |  |
 | Ontology model | `adp/data-ontology@0.0.1` | A folder with `model.did`, `shapes.ttl` | Diagram | Entity type |
 | Vocabulary | `adp/data-vocabulary@0.0.1` | One file, `*.skos.ttl` | Editor |  |
+| Knowledge graph | `adp/data-knowledge-graph@0.0.1` | A folder with `graph.yaml` | Designer | Graph view, Graph query |
+| Graph view | `adp/data-graph-view@0.0.1` | One file, `*.gview` | Diagram |  |
+| Graph query | `adp/data-graph-query@0.0.1` | One file, `*.gql` | Editor |  |
 
 ## AI
 

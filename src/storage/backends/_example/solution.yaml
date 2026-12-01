@@ -110,11 +110,27 @@ root:
     - name: Ontology
       kind: area
       icon: graph
-      accepts: [ ontology, group ]
+      accepts: [ ontology, kgraph, group ]
+      flows:
+        - { from: Asset model, to: Grid knowledge graph }
+        - { from: Customer model, to: Grid knowledge graph }
+        - { from: Grid topology, to: Grid knowledge graph }
       children:
         - { name: Asset model, kind: ontology }
         - { name: Customer model, kind: ontology }
         - { name: Grid topology, kind: ontology }
+        - name: Grid knowledge graph
+          kind: kgraph
+          accepts: [ graphview, graphquery ]
+          children:
+            - { name: Network of Lage Weide, kind: graphview }
+            - { name: Regions and feeders, kind: graphview }
+            - { name: Customers and their meters, kind: graphview }
+            - { name: Behind the open switch, kind: graphview }
+            - { name: Large transformers, kind: graphquery }
+            - { name: Service points per substation, kind: graphquery }
+            - { name: Customers behind an open switch, kind: graphquery }
+            - { name: Business contracts, kind: graphquery }
         - name: Vocabularies
           kind: group
           accepts: [ vocabulary, group ]

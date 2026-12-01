@@ -1,0 +1,31 @@
+/* Designer of a knowledge graph: the types its nodes are of, the relations it has between them, the nodes, and what
+   relates them */
+export type GraphValue = string | number | boolean;
+export interface GraphType {
+  name: string;
+  colour: string;
+  /* what a node of the type says of itself, beside its name */
+  properties: string[];
+  /* the item that defines the type, such as an ontology model */
+  link?: string;
+}
+export interface GraphRelationType {
+  name: string;
+  /* the types of node it leads from and to */
+  from: string;
+  to: string;
+}
+export interface GraphNode {
+  id: string;
+  type: string;
+  name: string;
+  values?: Record<string, GraphValue>;
+}
+/* a relation between two nodes, by their ids */
+export type GraphEdge = [from: string, relation: string, to: string];
+export interface KnowledgeGraphDocument {
+  types: GraphType[];
+  relations: GraphRelationType[];
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}

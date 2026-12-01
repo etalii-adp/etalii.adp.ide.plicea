@@ -6,10 +6,13 @@ import type {
   CheckRow,
   DashboardDocument,
   DependencyDocument,
+  GraphQueryDocument,
+  GraphViewDocument,
   FlowDocument,
   HypeCycleDocument,
   HypeGraphDocument,
   KnowledgeDocument,
+  KnowledgeGraphDocument,
   KnowledgeTableDocument,
   MindMapDocument,
   RequirementsDocument,
@@ -29,6 +32,9 @@ export type KindName =
   | 'entity'
   | 'ontology'
   | 'vocabulary'
+  | 'kgraph'
+  | 'graphview'
+  | 'graphquery'
   | 'model'
   | 'prompt'
   | 'agent'
@@ -304,6 +310,14 @@ export interface KnowledgeExampleData {
 }
 
 /* every file, by its name */
+/* graphs.yaml: the knowledge graphs, the views and the queries, each by the name of its item. link names an item of
+   solution.yaml */
+export interface GraphsData {
+  graphs: Record<string, KnowledgeGraphDocument>;
+  views: Record<string, GraphViewDocument>;
+  queries: Record<string, GraphQueryDocument>;
+}
+
 export interface Data {
   workspace: WorkspaceData;
   solution: SolutionData;
@@ -321,5 +335,6 @@ export interface Data {
   documents: DocumentsData;
   code: CodeData;
   files: FilesData;
+  graphs: GraphsData;
   knowledge: KnowledgeExampleData;
 }
