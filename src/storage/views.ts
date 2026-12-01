@@ -21,6 +21,8 @@ export type ToolName =
   | 'kgraph'
   | 'graphview'
   | 'graphquery'
+  | 'geodata'
+  | 'geomap'
   | 'knowledge'
   | 'hype'
   | 'hypegraph'

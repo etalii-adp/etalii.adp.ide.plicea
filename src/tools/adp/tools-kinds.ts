@@ -7,6 +7,7 @@ import { kind as model } from './ai-model/tools-kind';
 import { kind as prompt } from './ai-prompt/tools-kind';
 import { kind as notebook } from './analysis-notebook/tools-kind';
 import { kind as code } from './analysis-query/tools-kind';
+import { kind as geomap } from './analysis-map/tools-kind';
 import { kind as dashboard } from './analysis-view/tools-kind';
 import { kind as csapp } from './application-console-csharp/tools-kind';
 import { kind as mobileapp } from './application-mobile/tools-kind';
@@ -17,6 +18,7 @@ import { kind as webapp } from './application-web/tools-kind';
 import { kind as tscomponent } from './component-tscript/tools-kind';
 import { kind as component } from './component-web/tools-kind';
 import { kind as entity } from './data-entity/tools-kind';
+import { kind as geodata } from './data-geojson/tools-kind';
 import { kind as graphquery } from './data-graph-query/tools-kind';
 import { kind as graphview } from './data-graph-view/tools-kind';
 import { kind as kgraph } from './data-knowledge-graph/tools-kind';
@@ -67,6 +69,8 @@ export const KINDS = [
   kgraph,
   graphview,
   graphquery,
+  geodata,
+  geomap,
   model,
   prompt,
   agent,

@@ -49,6 +49,7 @@ const {
   code,
   files,
   graphs,
+  geo,
 } = data;
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
@@ -342,6 +343,18 @@ export const example: Seed = {
       return JSON.stringify(graph, (key, value: unknown) =>
         key === 'link' && typeof value === 'string' ? idOf(state, value) || undefined : value,
       );
+    /* GeoJSON data as it is, and a map view with the data of every layer given as the id of the item that holds it */
+    if (!item.fresh && tool === 'geodata') {
+      const set = at(geo.sets, was);
+      if (set !== undefined) return JSON.stringify(set);
+    }
+    if (!item.fresh && tool === 'geomap') {
+      const map = at(geo.maps, was);
+      if (map !== undefined)
+        return JSON.stringify(map, (key, value: unknown) =>
+          key === 'data' && typeof value === 'string' ? idOf(state, value) || undefined : value,
+        );
+    }
     return '';
   },
 

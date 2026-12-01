@@ -1,5 +1,7 @@
 /* The shape of what each tool keeps of an item, where no other tool keeps the same: each from the folder of its tool. */
+export type * from './analysis-map/tools-document';
 export type * from './analysis-view/tools-document';
+export type * from './data-geojson/tools-document';
 export type * from './data-graph-query/tools-document';
 export type * from './data-graph-view/tools-document';
 export type * from './data-knowledge-graph/tools-document';

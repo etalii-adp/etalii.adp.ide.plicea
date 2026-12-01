@@ -185,6 +185,23 @@ root:
           kind: group
           accepts: [ notebook, group ]
           children: [ { name: Forecast error analysis, kind: notebook } ]
+        - name: Maps
+          kind: group
+          accepts: [ geomap, group ]
+          children:
+            - { name: Grid map, kind: geomap }
+            - { name: Open outages, kind: geomap }
+            - { name: Loaded transformers, kind: geomap }
+            - { name: Around Lage Weide, kind: geomap }
+        - name: Map data
+          kind: group
+          accepts: [ geodata, group ]
+          children:
+            - { name: Regions, kind: geodata }
+            - { name: Substations, kind: geodata }
+            - { name: Feeders, kind: geodata }
+            - { name: Transformers, kind: geodata }
+            - { name: Outages, kind: geodata }
     - name: Portal
       kind: area
       icon: globe

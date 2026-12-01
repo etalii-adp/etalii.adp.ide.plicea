@@ -30,6 +30,7 @@
   --com: #7a7e85;
   --key: #c77dbb;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --map-tiles: invert(1) hue-rotate(180deg) grayscale(0.6) contrast(0.8) brightness(0.9);
   --page: #fff;
   --page-fg: #1b2430;
   --page-mut: #667085;
@@ -72,5 +73,6 @@
   --com: #8c8c8c;
   --key: #871094;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --map-tiles: grayscale(0.6) contrast(0.92) brightness(1.03);
   color-scheme: light;
 }

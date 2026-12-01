@@ -19,6 +19,8 @@
         "adp/data-knowledge-graph@0.0.1",
         "adp/data-graph-view@0.0.1",
         "adp/data-graph-query@0.0.1",
+        "adp/data-geojson@0.0.1",
+        "adp/analysis-map@0.0.1",
         "adp/ai-model@0.0.1",
         "adp/ai-prompt@0.0.1",
         "adp/ai-agent@0.0.1",
@@ -208,6 +210,30 @@
       },
       "then": {
         "$ref": "data-graph-query/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/data-geojson@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "data-geojson/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "adp/analysis-map@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "analysis-map/tools-settings-schema.json"
       }
     },
     {
@@ -723,6 +749,8 @@
             "adp/data-knowledge-graph",
             "adp/data-graph-view",
             "adp/data-graph-query",
+            "adp/data-geojson",
+            "adp/analysis-map",
             "adp/ai-model",
             "adp/ai-prompt",
             "adp/ai-agent",
@@ -1139,6 +1167,8 @@
               "adp/data-ontology",
               "adp/data-vocabulary",
               "adp/data-knowledge-graph",
+              "adp/data-geojson",
+              "adp/analysis-map",
               "adp/ai-model",
               "adp/ai-prompt",
               "adp/ai-agent",
@@ -1471,6 +1501,54 @@
           "type": "string",
           "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.gql$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "data-geojson": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/data-geojson/tools-settings-schema.json",
+      "title": "GeoJSON data",
+      "description": "The settings of GeoJSON data, as its .adp file keeps them. It is kept as one file, *.geojson, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/data-geojson@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .geojson.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.geojson$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "analysis-map": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/analysis-map/tools-settings-schema.json",
+      "title": "Map view",
+      "description": "The settings of a map view, as its .adp file keeps them. It is kept as one file, *.gmap, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/analysis-map@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .gmap.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.gmap$"
         }
       },
       "unevaluatedProperties": false
