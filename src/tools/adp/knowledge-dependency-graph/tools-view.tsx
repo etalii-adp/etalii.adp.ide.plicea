@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, middle } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../ide/tools/shared.tsx';
 import type { DependencyDocument, DependencyState } from './tools-document';
 
 /* what each state is called, and its colour */
@@ -59,7 +59,7 @@ export const Dependencies = ({ item, doc, picked, pick, named, open, up }: Shown
     <div class="tool">
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           <div
             class="dg km-deps"
             style={`width:${GRID.margin * 2 + (most - 1) * GRID.column + GRID.width}px;height:${GRID.margin * 2 + (count - 1) * GRID.row + GRID.height}px`}
@@ -103,7 +103,7 @@ export const Dependencies = ({ item, doc, picked, pick, named, open, up }: Shown
               );
             })}
           </div>
-        </div>
+        </Surface>
       </div>
     </div>
   );

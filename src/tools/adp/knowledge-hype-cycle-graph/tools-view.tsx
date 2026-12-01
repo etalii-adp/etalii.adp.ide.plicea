@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { drag, isMonth, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Ruler, Side, middle } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Ruler, Side, Surface } from '../../../ide/tools/shared.tsx';
 import type { HypeGraphDocument } from './tools-document';
 
 type Trend = HypeGraphDocument['trends'][number];
@@ -172,7 +172,7 @@ export const HypeGraph = ({
       )}
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf km-ruled" ref={middle}>
+        <Surface of={item.id} ruled>
           <div class="dg km-graph" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
@@ -254,7 +254,7 @@ export const HypeGraph = ({
             ))}
           </div>
           <Ruler first={first} count={count} at={x} width={width} />
-        </div>
+        </Surface>
       </div>
     </div>
   );

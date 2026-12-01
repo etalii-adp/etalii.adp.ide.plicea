@@ -7,7 +7,7 @@ import { act, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { FlowDocument, Item, Point, StepType } from '../types';
 import { Flow, GRID, TYPE_COLOURS } from './flow.tsx';
-import { added, edit, higher, waiting, type Tool } from './shared';
+import { added, edit, higher, onPlane, waiting, type Tool } from './shared';
 
 /* the step that was clicked, by its place; a diagram that is drawn afresh starts with none */
 let picked = -1;
@@ -83,9 +83,9 @@ function add(area: HTMLElement, item: Item, type: StepType, at?: Point): Promise
     let column = last < 0 ? 0 : Math.max(...doc.nodes.map(node => node.x)) + 1;
     let row = last < 0 ? 0 : doc.nodes[last].y;
     if (at && onto) {
-      const rect = onto.getBoundingClientRect();
-      column = Math.max(0, Math.round((at.x - rect.left - GRID.margin - GRID.stepWidth / 2) / GRID.columnWidth));
-      row = Math.max(0, Math.round((at.y - rect.top - GRID.margin - GRID.stepHeight / 2) / GRID.rowHeight));
+      const on = onPlane(onto, at);
+      column = Math.max(0, Math.round((on.x - GRID.margin - GRID.stepWidth / 2) / GRID.columnWidth));
+      row = Math.max(0, Math.round((on.y - GRID.margin - GRID.stepHeight / 2) / GRID.rowHeight));
     }
     while (taken(column, row)) row++;
     made = doc.nodes.push({ n: 'New ' + type.toLowerCase(), t: type, x: column, y: row, f: 'new' }) - 1;

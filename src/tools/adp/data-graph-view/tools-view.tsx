@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { LevelHead, Side, middle } from '../../../ide/tools/shared.tsx';
+import { LevelHead, Side, Surface } from '../../../ide/tools/shared.tsx';
 import type { KnowledgeGraphDocument } from '../data-knowledge-graph/tools-document';
 import { Legend, Plane, typesIn } from '../../../ide/tools/graph.tsx';
 import { partOf, type Found } from '../../../ide/tools/graph-query';
@@ -69,7 +69,7 @@ export const GraphView = ({ item, doc, graph, found, picked, pick, locked, chang
       </div>
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           {graph && part && !says ? (
             <Plane
               graph={part}
@@ -93,7 +93,7 @@ export const GraphView = ({ item, doc, graph, found, picked, pick, locked, chang
           ) : (
             <div class={'hint' + (found && 'error' in found ? ' kg-wrong' : '')}>{says}</div>
           )}
-        </div>
+        </Surface>
       </div>
     </div>
   );

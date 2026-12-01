@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import { curve, curveLeft, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, LevelHead, middle, Nothing } from '../../../ide/tools/shared.tsx';
+import { Leads, LevelHead, middle, Nothing, Surface } from '../../../ide/tools/shared.tsx';
 import type { MindMapDocument, MindNode } from './tools-document';
 
 /* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
@@ -142,7 +142,7 @@ export const MindMap = ({ item, doc, picked, pick, named, open, up }: Shown<Mind
     <div class="tool">
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={centred}>
+        <Surface of={item.id} opens={centred}>
           <div class="dg km-mind" style={`width:${width}px;height:${height}px`}>
             <svg>
               {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path }) =>
@@ -189,7 +189,7 @@ export const MindMap = ({ item, doc, picked, pick, named, open, up }: Shown<Mind
               </div>
             ))}
           </div>
-        </div>
+        </Surface>
       </div>
     </div>
   );

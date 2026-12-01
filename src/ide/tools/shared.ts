@@ -197,8 +197,8 @@ export function editor<T>(tool: {
     if (tool.offers && tool.add) {
       const add = tool.add;
       toolOffers(item, tool.onto ?? 'the diagram', tool.offers, (entry, dropped) => {
-        const plane = $maybe('.dg', area)?.getBoundingClientRect();
-        const at = dropped && plane ? { x: dropped.x - plane.left, y: dropped.y - plane.top } : undefined;
+        const plane = $maybe('.dg', area);
+        const at = dropped && plane ? onPlane(plane, dropped) : undefined;
         let made = '';
         return change(area, item)(
           doc => {
@@ -212,6 +212,16 @@ export function editor<T>(tool: {
   };
 }
 
+/* How far the diagram an element is in is zoomed: the pointer goes that many times as far across the page as across
+   the diagram. */
+export const zoomOf = (element: Element | null | undefined): number =>
+  Number(element?.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
+/* where a point of the page is on a diagram, from its top left, as far as the diagram is drawn and not as it is zoomed */
+export const onPlane = (plane: Element, at: Point): Point => {
+  const [rect, zoom] = [plane.getBoundingClientRect(), zoomOf(plane)];
+  return { x: (at.x - rect.left) / zoom, y: (at.y - rect.top) / zoom };
+};
+
 /* Lets an element of a diagram be dragged to another place. From a press on, once the pointer moved, the element
    follows it, as far as within allows; where it is let go, done is told how far it went. A press that does not move
    stays a click. */
@@ -224,11 +234,12 @@ export function drag(
   if (event.button) return;
   const startX = event.clientX;
   const startY = event.clientY;
+  const zoom = zoomOf(element);
   let moved: [number, number] | null = null;
   const move = (event: PointerEvent): void => {
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-    if (!moved && still(dx, dy)) return;
+    const dx = (event.clientX - startX) / zoom;
+    const dy = (event.clientY - startY) / zoom;
+    if (!moved && still(dx * zoom, dy * zoom)) return;
     moved = within(dx, dy);
     element.style.translate = `${moved[0]}px ${moved[1]}px`;
     element.classList.add('dragged');

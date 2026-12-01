@@ -2,7 +2,7 @@
    each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
 import { drag, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, LevelHead, Nothing, Side, middle } from '../../../ide/tools/shared.tsx';
+import { Leads, LevelHead, Nothing, Side, Surface } from '../../../ide/tools/shared.tsx';
 import type { HypeCycleDocument, Plateau } from './tools-document';
 
 /* the plane the curve is drawn on */
@@ -72,7 +72,7 @@ export const HypeCycle = ({
       </Side>
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <line class="ax" x1={PLANE.left} x2={PLANE.left} y1={PLANE.top - 14} y2={PLANE.bottom + 12} />
@@ -146,7 +146,7 @@ export const HypeCycle = ({
               );
             })}
           </div>
-        </div>
+        </Surface>
       </div>
     </div>
   );

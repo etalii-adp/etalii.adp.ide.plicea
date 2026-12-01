@@ -11,7 +11,7 @@ import { act, project } from '../../../ide/storage';
 import { kindEntries, kindOf, toolOffers } from '../../../ide/toolbox';
 import type { Item, Point } from '../../../ide/types';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
-import { edit, higher, openNow, reveal, type Tool } from '../../../ide/tools/shared';
+import { edit, higher, onPlane, openNow, reveal, type Tool } from '../../../ide/tools/shared';
 import type { OntologyDocument } from './tools-document';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
@@ -65,18 +65,18 @@ function paint(area: HTMLElement, item: Item): void {
    without a point it goes under the others, where a new one goes by itself. */
 async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
-  const rect = onto?.getBoundingClientRect();
+  const on = at && onto ? onPlane(onto, at) : undefined;
   const made = await act(project.solution.add(item, kindOf(entry)));
   if (!made) return;
   const entity = made.item;
-  if (at && rect)
+  if (on)
     await edit<OntologyDocument>(
       entity,
       { entities: {}, relations: [] },
       doc => {
         Object.assign((doc.entities[entity.id] ??= { attrs: [] }), {
-          x: Math.max(0, Math.round(at.x - rect.left - BOX.margin - BOX.width / 2)),
-          y: Math.max(0, Math.round(at.y - rect.top - BOX.margin - 19)),
+          x: Math.max(0, Math.round(on.x - BOX.margin - BOX.width / 2)),
+          y: Math.max(0, Math.round(on.y - BOX.margin - 19)),
         });
       },
       item,

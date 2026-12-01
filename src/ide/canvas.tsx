@@ -5,7 +5,7 @@ import { ico } from '../common/icons.tsx';
 import { KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
-import { Arrow, LevelHead } from './tools/shared.tsx';
+import { Arrow, LevelHead, ZoomBar } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
 
 /* the small picture on the card of an item, by its tool */
@@ -269,7 +269,13 @@ export const Canvas = ({
         ''
       )}
     </div>
-    <div class="cv-br">
+    <ZoomBar
+      id="cv"
+      out={() => on.zoom(1 / 1.2)}
+      into={() => on.zoom(1.2)}
+      fit={on.fit}
+      says={`${Math.round(view.k * 100)}%`}
+    >
       <button
         class={'ib' + (animated ? ' on' : '')}
         id="cv-an"
@@ -279,16 +285,6 @@ export const Canvas = ({
       >
         {ico('motion')}
       </button>
-      <button class="ib" id="cv-out" title="Zoom out" onClick={() => on.zoom(1 / 1.2)}>
-        {ico('minus')}
-      </button>
-      <span class="zl" id="cv-z">{`${Math.round(view.k * 100)}%`}</span>
-      <button class="ib" id="cv-in" title="Zoom in" onClick={() => on.zoom(1.2)}>
-        {ico('plus')}
-      </button>
-      <button class="tbtn" style="height:24px" id="cv-fit" onClick={on.fit}>
-        Fit
-      </button>
-    </div>
+    </ZoomBar>
   </>
 );
