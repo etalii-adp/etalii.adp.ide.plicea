@@ -52,6 +52,7 @@ import { kind as typescript } from './source-tscript/tools-kind';
 import { kind as area } from './structure-area/tools-kind';
 import { kind as file } from './structure-file/tools-kind';
 import { kind as group } from './structure-group/tools-kind';
+import { kind as link } from './structure-link/tools-kind';
 import { kind as solution } from './structure-solution/tools-kind';
 import { kind as page } from './web-page/tools-kind';
 import { kind as theme } from './web-theme/tools-kind';
@@ -60,6 +61,7 @@ export const KINDS = [
   solution,
   area,
   group,
+  link,
   source,
   pipeline,
   schema,

@@ -10,7 +10,8 @@
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
     "test:e2e": "node test/e2e/run.mjs",
-    "test": "npm run test:unit && npm run test:e2e",
+    "test:merge": "node test/merge/two-clones.mjs",
+    "test": "npm run test:unit && npm run test:merge && npm run test:e2e",
     "start": "node test/e2e/serve.mjs dist 8080"
   },
   "devDependencies": {

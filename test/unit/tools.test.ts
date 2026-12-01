@@ -17,6 +17,7 @@ import type { ProjectState, World } from '../../src/storage/backends/common/serv
 import { plainFile } from '../../src/storage/backends/common/server/files';
 import { kindOf } from '../../src/storage/backends/common/server/project';
 import { empty } from '../../src/storage/backends/empty/seed';
+import { readSettings, writeSettings, type Settings } from '../../src/storage/disk/settings';
 import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/tools-languages';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
@@ -89,6 +90,11 @@ function written(): string {
   };
   return JSON.stringify(all, null, 2) + '\n';
 }
+
+/* what a settings file has on its canvas, and the notes among it */
+const onCanvas = (file: Json): Json[] => (file.canvas ??= []);
+const notesOf = (file: Json): Json[] => ((file.canvas ?? []) as Json[]).filter(entry => 'note' in entry);
+const entered = (file: Json): Json[] => (file.children ??= []);
 
 /* whether a side of a relations file lets a tool in */
 const lets = (side: Side, tool: string): boolean =>
@@ -238,7 +244,8 @@ function exampleFiles(): { name: string; tool: string; shared: unknown; own: unk
       name: item.name,
       tool: toolNamed(item.kind),
       shared: parse(example.file(state, item, '.adp', world).text ?? ''),
-      own: parse(example.file(state, item, '.user.adp', world).text ?? ''),
+      /* a .user.adp with nothing set holds nothing */
+      own: parse(example.file(state, item, '.user.adp', world).text ?? '') ?? {},
     }));
 }
 
@@ -257,7 +264,7 @@ test('every .adp and .user.adp file of the example is what the schema of its too
     assert.ok(together(file.shared), `${file.name}, .adp by the file with all schemas: ${said(together)}`);
     const own = userSettingsOf(file.tool);
     assert.ok(own(file.own), `${file.name}, .user.adp: ${said(own)}`);
-    notes += (file.shared as Json).canvas?.notes?.length ?? 0;
+    notes += notesOf(file.shared as Json).length;
     linked += (file.shared as Json).link ? 1 : 0;
   }
   assert.ok(notes > 0, 'no file of the example has a note');
@@ -278,7 +285,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       );
       const own = userSettingsOf(tool);
       assert.ok(
-        own(parse(plainFile(world, state, item, '.user.adp').text ?? '')),
+        own(parse(plainFile(world, state, item, '.user.adp').text ?? '') ?? {}),
         `${item.name} of ${of}, .user.adp: ${said(own)}`,
       );
     }
@@ -316,6 +323,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     return structuredClone(found.shared) as Json;
   };
   const id = '0'.repeat(25);
+  const DOC = 'adp/document-markdown@0.0.1';
   const wrong: [what: string, of: string, change: (file: Json) => void, having?: (file: Json) => boolean][] = [
     ['no id', 'group', file => delete file.id],
     ['an id that is too short', 'group', file => (file.id = file.id.slice(1))],
@@ -333,27 +341,47 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ['a kind nobody knows', 'area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
     ['a property nobody knows', 'group', file => (file.colour = 'green')],
     ['a view nobody knows', 'group', file => (file.view = 'tiles')],
-    ['a place as text', 'group', file => (file.canvas.layout[id] = { x: '10', y: 20 })],
-    ['a place without y', 'group', file => (file.canvas.layout[id] = { x: 10 })],
-    ['a place by something that is no id', 'group', file => (file.canvas.layout.first = { x: 10, y: 20 })],
-    ['a child without an id', 'group', file => file.children.push({ name: 'Orders' })],
+    ['a place as text', 'group', file => onCanvas(file).push({ place: id, x: '10', y: 20 })],
+    ['a place without y', 'group', file => onCanvas(file).push({ place: id, x: 10 })],
+    ['a place by something that is no id', 'group', file => onCanvas(file).push({ place: 'first', x: 10, y: 20 })],
+    ['a place with a size', 'group', file => onCanvas(file).push({ place: id, x: 10, y: 20, width: 5 })],
+    ['something on the canvas that is none of the three', 'group', file => onCanvas(file).push({ id })],
+    ['a canvas that is no list', 'group', file => (file.canvas = { layout: {} })],
+    ['a child without an id', 'group', file => entered(file).push({ folder: 'orders' })],
+    ['a child by its id alone', 'group', file => entered(file).push({ id })],
+    [
+      'an entry that is a folder and a file',
+      'group',
+      file => entered(file).push({ id, folder: 'a', file: 'a.md', name: 'A', kind: DOC }),
+    ],
+    ['a file entry without a name', 'group', file => entered(file).push({ id, file: 'a.md', kind: DOC })],
+    ['a file entry without a kind', 'group', file => entered(file).push({ id, file: 'a.md', name: 'A' })],
+    ['a folder entry with a name', 'group', file => entered(file).push({ id, folder: 'a', name: 'A' })],
+    ['an entry with a path', 'group', file => entered(file).push({ id, folder: 'a/b' })],
+    [
+      'a link with a root that starts at the disk',
+      'group',
+      file => (file.link.root = '/components/a'),
+      file => file.link,
+    ],
     [
       'a note in a colour nobody knows',
       'area',
-      file => (file.canvas.notes[0].colour = 'pink'),
-      file => file.canvas.notes,
+      file => (notesOf(file)[0].colour = 'pink'),
+      file => notesOf(file).length > 0,
     ],
-    ['a note that is too narrow', 'area', file => (file.canvas.notes[0].box.width = 100), file => file.canvas.notes],
-    ['a note without a moment', 'area', file => delete file.canvas.notes[0].at, file => file.canvas.notes],
-    ['an arrow to nothing', 'group', file => (file.canvas.flows = [{ from: id }])],
+    ['a note that is too narrow', 'area', file => (notesOf(file)[0].box.width = 100), file => notesOf(file).length > 0],
+    ['a note without a moment', 'area', file => delete notesOf(file)[0].at, file => notesOf(file).length > 0],
+    ['a note without an id', 'area', file => delete notesOf(file)[0].note, file => notesOf(file).length > 0],
+    ['an arrow to nothing', 'group', file => onCanvas(file).push({ from: id })],
     ['a link in an area', 'area', file => (file.link = { repository: 'https://example.org/a.git', ref: 'main' })],
     ['a link without a ref', 'group', file => delete file.link.ref, file => file.link],
     ['a solution that takes a pipeline', 'solution', file => (file.accepts = ['adp/data-pipeline'])],
     ['a group that takes an area', 'group', file => (file.accepts = ['adp/structure-area'])],
     ['a tool nobody knows among what is taken', 'group', file => (file.accepts = ['adp/data-shelf'])],
-    ['elements in a pipeline', 'pipeline', file => (file.children = [{ id }])],
-    ['places in a pipeline', 'pipeline', file => (file.canvas = { layout: { [id]: { x: 0, y: 0 } } })],
-    ['notes in a pipeline', 'pipeline', file => (file.canvas = { notes: [] })],
+    ['elements in a pipeline', 'pipeline', file => (file.children = [{ id, folder: 'a' }])],
+    ['places in a pipeline', 'pipeline', file => (file.canvas = [{ place: id, x: 0, y: 0 }])],
+    ['an arrow in a pipeline', 'pipeline', file => (file.canvas = [{ from: id, to: id }])],
   ];
   for (const [what, of, change, having] of wrong) {
     const file = first(of, having);
@@ -385,6 +413,26 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       ],
     ],
     [
+      'link',
+      {
+        id,
+        name: 'Design system',
+        kind: 'adp/structure-link@0.0.1',
+        icon: 'palette',
+        link: { repository: '.', root: 'examples/components/design-system' },
+      },
+      [
+        ['no link', file => delete file.link],
+        ['another repository without a branch or a tag', file => (file.link.repository = 'https://example.org/a.git')],
+        ['no repository', file => delete file.link.repository],
+        ['a root with a backslash', file => (file.link.root = 'examples\\components')],
+        ['something nobody knows in its link', file => (file.link.depth = 1)],
+        ['elements', file => (file.children = [])],
+        ['a canvas', file => (file.canvas = [])],
+        ['what it takes', file => (file.accepts = ['adp/structure-group'])],
+      ],
+    ],
+    [
       'file',
       { kind: 'adp/structure-file@0.0.1', file: 'docs/readme.txt' },
       [
@@ -407,9 +455,66 @@ test('a file that is not what its tool allows is refused, by its own schema and 
   }
   /* a .user.adp says how a folder shows and where its elements are, and nothing else */
   const own = userSettingsOf(toolNamed('group'));
-  assert.ok(own({ view: 'files', showAllFiles: true, canvas: { layout: { [id]: { x: 1, y: 2 } } } }), said(own));
+  assert.ok(own({ view: 'files', showAllFiles: true, canvas: [{ place: id, x: 1, y: 2 }] }), said(own));
   assert.ok(!own({ view: 'files', name: 'Mine' }), 'a .user.adp with a name is allowed');
-  assert.ok(!own({ canvas: { notes: [] } }), 'a .user.adp with notes is allowed');
+  assert.ok(!own({ canvas: [{ from: id, to: id }] }), 'a .user.adp with an arrow is allowed');
+});
+
+test('what is written for a folder on disk is what the schema of its kind allows, in both forms of an entry', () => {
+  const ids = ['0c5f1d3e8a9b47d2a6e0f1b2c', '0b7e2a4c9d1f43e8b5a6c7d8e', '0a1b2c3d4e5f6a7b8c9d0e1f2'];
+  const base = { header: [], children: [], canvas: [] };
+  const plain = (settings: Settings): unknown => {
+    const read = readSettings(writeSettings(settings));
+    assert.ok('plain' in read, 'error' in read ? read.error : '');
+    return read.plain;
+  };
+  const group: Settings = {
+    ...base,
+    id: ids[0],
+    name: 'Data',
+    kind: 'adp/structure-group@0.0.1',
+    view: 'files',
+    showAllFiles: true,
+    accepts: ['adp/analysis-query', 'adp/structure-link'],
+    children: [
+      { id: ids[1], folder: 'meter-readings' },
+      { id: ids[2], file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1', icon: 'chart' },
+    ],
+    canvas: [
+      { place: ids[1], x: 10, y: 20.5 },
+      { from: ids[1], to: ids[2] },
+      {
+        note: ids[0],
+        by: 'A person',
+        at: '2026-12-01T20:00:00Z',
+        colour: 'yellow',
+        box: { x: 0, y: 0, width: 240, height: 120 },
+        text: '# A note',
+      },
+    ],
+  };
+  const check = settingsOf(toolNamed('group'));
+  assert.ok(check(plain(group)), said(check));
+  const link = settingsOf(toolNamed('link'));
+  const own: Settings = {
+    ...base,
+    id: ids[0],
+    name: 'Design system',
+    kind: 'adp/structure-link@0.0.1',
+    link: { repository: '.' },
+  };
+  assert.ok(link(plain(own)), said(link));
+  const other = {
+    ...own,
+    link: { repository: 'https://example.org/a.git', ref: 'v1.2.0', root: 'packages/design-system' },
+  };
+  assert.ok(link(plain(other)), said(link));
+  /* a link is of its kind alone: the same file under the kind of a level is refused, and a level's under a link's */
+  assert.ok(!link(plain(group)), 'the settings of a group are allowed as a link');
+  assert.ok(
+    !link({ ...(plain(own) as object), kind: 'adp/structure-group@0.0.1' }),
+    'a link of the kind of a group is allowed',
+  );
 });
 
 test('the relations name the tool of their folder, and what one allows as a child allows it as a parent', () => {

@@ -2,39 +2,68 @@
    themselves, and any other file that nothing was written of yet. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
-import { ViewMode } from '../../../gen/adp/storage/v1/levels_pb';
+import { ViewMode, type Place } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import {
+  writeSettings,
+  writeUserSettings,
+  type Entry,
+  type PlaceLine,
+  type Settings,
+  type UserSettings,
+} from '../../../disk/settings';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../rules';
 import type { ProjectState, World } from './core';
-import { childrenOf, exampleOf, kindOf, levelOf, showsAll, viewOf } from './project';
+import { childrenOf, disk, exampleOf, kindOf, levelOf } from './project';
 
-/* the text of a folder's .adp file, or of its .user.adp file */
-export function settingsText(world: World, state: ProjectState, owner: Item, user: boolean): string {
-  const children = childrenOf(state, owner);
-  return user
-    ? `# Your personal overrides for ${owner.name}. Ignored by git, so they stay on this computer.\nview: ${viewOf(state, owner) === ViewMode.FILES ? 'files' : 'logical'}\nshowAllFiles: ${showsAll(state, owner)}\ncanvas:\n  layout:\n${
-        children
-          .slice(0, 3)
-          .map((child, i) => `    ${child.id}: { x: ${i * 300 + 40}, y: ${(i % 2) * 120 + 20} }   # ${child.name}`)
-          .join('\n') || '    {}'
-      }`
-    : `# Shared settings for ${owner.name}. Committed with the project.\nid: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}\nicon: ${owner.icon || kindOf(world, owner).icon}\nview: logical            # logical or files\nshowAllFiles: false\n${owner.link ? `link:\n  repository: "${owner.link.repository}"\n  ref: "${owner.link.ref}"\n` : ''}children:\n${children.map(child => `  - id: ${child.id}            # ${child.name}`).join('\n') || '  []'}\ncanvas:\n  layout:\n${children.map((child, i) => `    ${child.id}: { x: ${(i % 3) * 300}, y: ${Math.floor(i / 3) * 210} }`).join('\n') || '    {}'}${notesText(state, owner)}`;
+/* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well. What is
+   kept inside the file of its parent is not entered */
+function entryOf(world: World, child: Item): Entry[] {
+  const kind = kindOf(world, child);
+  if (kind.storedInside) return [];
+  if (child.container || kind.storedFiles.length) return [{ id: child.id, folder: disk(world, child) }];
+  const entry: Entry = { id: child.id, file: disk(world, child), name: child.name, kind: kind.type };
+  if (child.icon) entry.icon = child.icon;
+  return [entry];
 }
-/* the notes of a level as its .adp file holds them: the text of each as the Markdown it is */
-function notesText(state: ProjectState, owner: Item): string {
-  const notes = levelOf(state, owner.id)?.notes ?? [];
-  return notes.length
-    ? '\n  notes:\n' +
-        notes
-          .map(
-            note =>
-              `    - id: ${note.id}\n      by: "${note.author}"\n      at: ${note.addedAt}\n      colour: ${note.colour}\n      box: { x: ${note.box?.x ?? 0}, y: ${note.box?.y ?? 0}, width: ${note.box?.width ?? 0}, height: ${note.box?.height ?? 0} }\n      text: |\n${note.text
-                .split('\n')
-                .map(line => '        ' + line)
-                .join('\n')}`,
-          )
-          .join('\n')
-    : '';
+const placed = (places: readonly Place[]): PlaceLine[] =>
+  places.map(place => ({ place: place.itemId, x: place.x, y: place.y }));
+
+/* The text of a folder's .adp file, or of its .user.adp file: what the level keeps, written as a project on disk has
+   it (project-format.md). */
+export function settingsText(world: World, state: ProjectState, owner: Item, user: boolean): string {
+  const level = levelOf(state, owner.id);
+  if (user) {
+    const own: UserSettings = {
+      header: [`# Your personal overrides for ${owner.name}. Ignored by git, so they stay on this computer.`],
+      canvas: placed(level?.ownLayout ?? []),
+    };
+    if (level?.view) own.view = level.view === ViewMode.FILES ? 'files' : 'logical';
+    if (level?.showAll !== undefined) own.showAllFiles = level.showAll;
+    return writeUserSettings(own);
+  }
+  const shared: Settings = {
+    header: [`# Shared settings for ${owner.name}. Committed with the project.`],
+    id: owner.id,
+    name: owner.name,
+    kind: kindOf(world, owner).type,
+    children: childrenOf(state, owner).flatMap(child => entryOf(world, child)),
+    canvas: [
+      ...placed(level?.layout ?? []),
+      ...owner.flows.map(flow => ({ from: flow.fromId, to: flow.toId })),
+      ...(level?.notes ?? []).map(note => ({
+        note: note.id,
+        by: note.author,
+        at: note.addedAt,
+        colour: note.colour,
+        box: { x: note.box?.x ?? 0, y: note.box?.y ?? 0, width: note.box?.width ?? 0, height: note.box?.height ?? 0 },
+        text: note.text,
+      })),
+    ],
+  };
+  if (owner.icon) shared.icon = owner.icon;
+  if (owner.link) shared.link = { repository: owner.link.repository, ref: owner.link.ref };
+  return writeSettings(shared);
 }
 
 /* a file of a project that nothing brought the files of: the settings of its folder, and of any other file only what

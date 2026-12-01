@@ -9,6 +9,7 @@ children:
   # a file is in the folder without being added as an element
   allowed:
     - adp/structure-group
+    - adp/structure-link
     - adp/data-schema
     - adp/application-project-python
     - adp/application-project
