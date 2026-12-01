@@ -15,6 +15,7 @@ export const kind = {
     'schema',
     'ontology',
     'vocabulary',
+    'kgraph',
     'model',
     'prompt',
     'agent',

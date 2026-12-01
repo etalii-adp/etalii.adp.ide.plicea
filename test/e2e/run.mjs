@@ -3589,6 +3589,208 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   assert((await rowOf()).beside === 0, 'the button of a tool is beside the breadcrumbs of a canvas');
 });
 
+await test('knowledge graph: its nodes, relations and types are managed as tables, a view draws what its query finds, and a query is typed, run and shows what it finds', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ontology');
+  const tabs = await page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  const rows = table => page.locator(`#doc ${table} tbody tr`).count();
+  const cells = (table, row = 0) => page.locator(`#doc ${table} tbody tr`).nth(row).locator('td').allInnerTexts();
+  const said = async () => (await page.locator('#doc .hint').allInnerTexts()).join(' ');
+  /* the graph is a level that opens in its designer: its nodes as a table, with what it is kept to over it */
+  await row(page, 'Grid knowledge graph').dblclick();
+  await page.locator('#dm [data-dm="editor"]').click();
+  await page.locator('#doc #kg-nodes').waitFor();
+  assert(
+    (await rows('#kg-nodes')) === 75,
+    `the table of nodes has ${await rows('#kg-nodes')} rows, and the graph 75 nodes`,
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === tabs, `the bar over the table is ${bar} high and the row of the tabs ${tabs}`);
+  assert(
+    (await page.locator('#crumb-side #kg-tabs button').allInnerTexts()).join() === 'Nodes,Relations,Types' &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    'the tables of a knowledge graph and its search are not beside the breadcrumbs',
+  );
+  /* kept to a type, the table has the properties of that type as columns; a search keeps it to what holds the text */
+  await page.locator('#doc [data-keep="Transformer"]').click();
+  assert(
+    (await rows('#kg-nodes')) === 12 &&
+      (await page.locator('#doc #kg-nodes th').allInnerTexts()).join() === 'Name,rating,phases,Leads to,Comes from',
+    'kept to a type, the table does not show the nodes of that type with their properties',
+  );
+  await page.locator('#crumb-side .find input').fill('630');
+  assert((await rows('#kg-nodes')) === 2, `a search for 630 leaves ${await rows('#kg-nodes')} transformers, not 2`);
+  await page.locator('#crumb-side .find input').fill('');
+  /* a node shows in the Properties, which change it and what it leads to */
+  await mark(page, 'n.t3').click();
+  const sheet = await properties(page);
+  await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
+  assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a node says of itself');
+  await typeIn(page, 'rating', '315');
+  await page.locator('#doc [data-el="n.t3"] td', { hasText: '315' }).waitFor();
+  await field(page, 'Leads to').locator('select').selectOption({ label: 'serves: Schoolstraat 9' });
+  await page.locator('#doc [data-el="n.t3"] td.num', { hasText: '2' }).first().waitFor();
+  /* a new node is of the type the table is kept to, and is marked */
+  await page.locator('#doc #kg-node').click();
+  await sheet.locator('.pg-head b', { hasText: 'New transformer' }).waitFor();
+  assert((await rows('#kg-nodes')) === 13, 'a new node is not in the table of its type');
+  await typeIn(page, 'Name', 'T-1004');
+  await page.locator('#doc #kg-nodes td', { hasText: 'T-1004' }).waitFor();
+  /* the Toolbox adds a node of the type of what is marked */
+  await mark(page, 'n.t1').click();
+  await toolbox(page);
+  await page.locator('[data-panel="toolbox"] [data-entry="node"]').dblclick();
+  await page.locator('#doc #kg-nodes tbody tr').nth(13).waitFor();
+  /* the relations, kept to one of them, and the types with what they count */
+  await page.locator('#crumb-side [data-tab="relations"]').click();
+  assert((await rows('#kg-edges')) === 87, `the table of relations has ${await rows('#kg-edges')} rows, not 87`);
+  await page.locator('#doc [data-keep="isolates"]').click();
+  assert(
+    (await rows('#kg-edges')) === 4 && (await cells('#kg-edges')).join() === 'SW-LW-01,isolates,LW-01',
+    `kept to a relation, the table shows ${await cells('#kg-edges')}`,
+  );
+  await page.locator('#crumb-side [data-tab="types"]').click();
+  assert(
+    (await rows('#kg-types')) === 9 && (await rows('#kg-relations')) === 9,
+    'the types of the nodes and of the relations are not each a table',
+  );
+  const type = await cells('#kg-types', 4);
+  assert(
+    type[0] === 'Transformer' && type[1].replace(/\s+/g, '') === 'ratingphases' && type[3] === '14',
+    `the type of the transformers shows as ${JSON.stringify(type)}`,
+  );
+  /* a type leads to the model that defines it */
+  assert(
+    (await page.locator('#doc #kg-types tbody tr').nth(4).locator('[data-link]').getAttribute('title')) ===
+      'Open Asset model',
+    'a type does not lead to the model that defines it',
+  );
+
+  /* a view draws what its query finds in the graph: here what is under one substation, in layers */
+  await expand(page, 'Grid knowledge graph');
+  await openTool(page, 'Network of Lage Weide');
+  await page.locator('#doc .kg-plane').waitFor();
+  const drawn = async () =>
+    `${await countOf(page, '.kg-node')} nodes, ${await countOf(page, '.kg-plane svg line')} relations`;
+  assert((await drawn()) === '11 nodes, 10 relations', `the view draws ${await drawn()}`);
+  assert(
+    (await page.locator('#crumb-side .km-legend').innerText()).replace(/\s+/g, ' ').trim() ===
+      'Substation Feeder Transformer ServicePoint',
+    'the types a view shows are not beside the breadcrumbs',
+  );
+  const ask = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(ask === tabs, `the bar with the query is ${ask} high and the row of the tabs ${tabs}`);
+  const head = await page.locator('#doc .cv-tl').innerText();
+  assert(head.trim() === 'Network of Lage Weide', `the view has ${head} as the header of its diagram`);
+  /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
+  const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
+  assert(
+    (await top('n.s1')) < (await top('n.f1')) && (await top('n.f1')) < (await top('n.t1')),
+    'in layers, a node is not under what leads to it',
+  );
+  const before = await mark(page, 'n.t1').boundingBox();
+  await page.locator('#doc [data-layout="web"]').click();
+  await page.locator('#doc [data-layout="web"].on').waitFor();
+  const after = await mark(page, 'n.t1').boundingBox();
+  assert(before.x !== after.x || before.y !== after.y, 'another layout leaves the nodes where they were');
+  /* a node shows in the Properties as the graph has it: with what was changed there, and nothing to change here */
+  await mark(page, 'n.t3').click();
+  await properties(page);
+  await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
+  assert(
+    (await field(page, 'rating').inputValue()) === '315' && (await field(page, 'rating').isDisabled()),
+    'a view does not show a node as the graph has it, as something to read',
+  );
+  /* a node is dragged to where it is to be */
+  await page.locator('#doc [data-layout="layers"]').click();
+  await page.locator('#doc [data-layout="layers"].on').waitFor();
+  const from = await mark(page, 'n.f2').boundingBox();
+  await dragBy(page, mark(page, 'n.f2'), 60, 30);
+  await page.waitForFunction(
+    left => Math.abs(document.querySelector('#doc [data-el="n.f2"]').getBoundingClientRect().left - left - 60) < 2,
+    from.x,
+  );
+  /* another query, another drawing; one that is wrong says what is wrong with it, and one that finds nothing says so */
+  const query = page.locator('#doc #kg-query');
+  await query.fill("MATCH (w:Switch {state: 'closed'})-[:isolates]->(f)");
+  await query.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .kg-node').length === 6);
+  await query.fill('MATCH (w:Switch');
+  await query.press('Enter');
+  await page.locator('#doc .hint.kg-wrong').waitFor();
+  assert((await said()) === 'The query ends before it is complete.', `a query that is wrong says: ${await said()}`);
+  await query.fill("MATCH (w:Switch {state: 'gone'})");
+  await query.press('Enter');
+  await page.locator('#doc .hint:not(.kg-wrong)').waitFor();
+  assert(
+    (await said()) === 'The query finds nothing in the knowledge graph.',
+    `a query that finds nothing says: ${await said()}`,
+  );
+
+  /* a query shows what it found when it was last run, as a table */
+  await openTool(page, 'Large transformers');
+  await page.locator('#doc #kg-rows').waitFor();
+  assert(
+    (await page.locator('#doc #kg-rows th').allInnerTexts()).join() === 'substation,feeder,transformer,kVA' &&
+      (await rows('#kg-rows')) === 7 &&
+      (await cells('#kg-rows')).join() === 'Nieuwegein,NG-01,T-4001,1000',
+    `the query shows ${await rows('#kg-rows')} rows, the first ${await cells('#kg-rows')}`,
+  );
+  assert(
+    (await page.locator('#crumb-side #kg-run').count()) === 1 &&
+      (await page.locator('#crumb-side #kg-shows button').count()) === 2,
+    'what runs a query and how it shows what it found are not beside the breadcrumbs',
+  );
+  /* what is typed is highlighted as it is typed, and is run with the button or with Ctrl+Enter */
+  const text = page.locator('#doc #kg-typed');
+  await text.fill(
+    "MATCH (c:Customer {segment: 'business'})-[:holds]->(p)\nRETURN c.name AS customer, count(p) AS points\nORDER BY points DESC, customer",
+  );
+  assert(
+    (await page.locator('#doc .kg-text .code .kw').allInnerTexts()).join(' ') ===
+      'MATCH RETURN AS count AS ORDER BY DESC',
+    `the words of a query are highlighted as ${await page.locator('#doc .kg-text .code .kw').allInnerTexts()}`,
+  );
+  assert((await rows('#kg-rows')) === 7, 'a query is run before it is asked to');
+  await page.locator('#crumb-side #kg-run').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc #kg-rows tbody tr').length === 4);
+  assert(
+    (await cells('#kg-rows')).join() === 'Koelhuis Noord,2',
+    `the query that was typed finds ${await cells('#kg-rows')} first`,
+  );
+  await text.fill('MATCH (c:Customer)-[:signs]->(k)-[:covers]->(p) WHERE');
+  await text.press('Control+Enter');
+  await page.locator('#doc .hint.kg-wrong').waitFor();
+  await text.fill('MATCH (c:Customer)-[:signs]->(k)-[:covers]->(p)');
+  await text.press('Control+Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc #kg-rows tbody tr').length === 9);
+  /* as a graph, what was found is drawn; a node of it shows in the Properties */
+  await page.locator('#crumb-side [data-shows="graph"]').click();
+  await page.locator('#doc .kg-found .kg-plane').waitFor();
+  assert(
+    (await countOf(page, '.kg-node')) === 21,
+    `as a graph, the query draws ${await countOf(page, '.kg-node')} nodes`,
+  );
+  await mark(page, 'n.c1').click();
+  await sheet.locator('.pg-head b', { hasText: 'Vermeer Metaal' }).waitFor();
+  /* it is all kept: the graph, the view and the query are after a reload as they were left */
+  await page.reload();
+  await ready(page);
+  await page.locator('#doc .kg-found .kg-plane').waitFor();
+  assert((await countOf(page, '.kg-node')) === 21, 'a query is not kept as it was run');
+  await row(page, 'Network of Lage Weide').dblclick();
+  await page.locator('#doc .hint').waitFor();
+  assert(
+    (await page.locator('#doc #kg-query').inputValue()) === "MATCH (w:Switch {state: 'gone'})",
+    'the query of a view is not kept',
+  );
+  await row(page, 'Grid knowledge graph').dblclick();
+  await page.locator('#doc #kg-nodes').waitFor();
+  assert((await rows('#kg-nodes')) === 77, `the graph is kept with ${await rows('#kg-nodes')} nodes, not 77`);
+});
+
 await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');

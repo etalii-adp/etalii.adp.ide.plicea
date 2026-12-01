@@ -29,6 +29,7 @@
           "adp/data-schema",
           "adp/data-ontology",
           "adp/data-vocabulary",
+          "adp/data-knowledge-graph",
           "adp/ai-model",
           "adp/ai-prompt",
           "adp/ai-agent",

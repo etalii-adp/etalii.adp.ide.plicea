@@ -48,6 +48,7 @@ const {
   documents,
   code,
   files,
+  graphs,
 } = data;
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
@@ -326,6 +327,21 @@ export const example: Seed = {
       } satisfies CheckDocument);
     if (tool === 'doc') return JSON.stringify(textDocument(state, item));
     if (tool === 'code') return codeText(item, world);
+    /* a knowledge graph and what is in it, with every item it names given as that item's id; an item that is gone is
+       no longer named */
+    const graph = item.fresh
+      ? undefined
+      : tool === 'kgraph'
+        ? at(graphs.graphs, was)
+        : tool === 'graphview'
+          ? at(graphs.views, was)
+          : tool === 'graphquery'
+            ? at(graphs.queries, was)
+            : undefined;
+    if (graph !== undefined)
+      return JSON.stringify(graph, (key, value: unknown) =>
+        key === 'link' && typeof value === 'string' ? idOf(state, value) || undefined : value,
+      );
     return '';
   },
 

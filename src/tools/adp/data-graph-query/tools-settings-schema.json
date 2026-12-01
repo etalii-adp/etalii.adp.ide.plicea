@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/data-graph-query/tools-settings-schema.json",
+  "title": "Graph query",
+  "description": "The settings of a graph query, as its .adp file keeps them. It is kept as one file, *.gql, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/data-graph-query@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .gql.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.gql$"
+    }
+  },
+  "unevaluatedProperties": false
+}

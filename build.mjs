@@ -85,10 +85,11 @@ const result = await build({
 });
 
 /* Modules may not import each other in a circle: a module in a circle can run before a module it reads from, and then
-   finds its names empty. */
+   finds its names empty. That holds for the modules of the experiment; a package answers for its own. */
 const imports = Object.fromEntries(
   [boot, result]
     .flatMap(r => Object.entries(r.metafile.inputs))
+    .filter(([file]) => !file.startsWith('node_modules/'))
     .map(([file, input]) => [file, input.imports.map(i => i.path)]),
 );
 const state = {};

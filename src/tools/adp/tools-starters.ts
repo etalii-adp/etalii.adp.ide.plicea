@@ -1,5 +1,8 @@
 /* What a new item starts with, by its kind: each from the folder of its tool. A kind that is not named here starts with
    nothing, and its tool says so itself. */
+import { starter as graphquery } from './data-graph-query/tools-starter';
+import { starter as graphview } from './data-graph-view/tools-starter';
+import { starter as kgraph } from './data-knowledge-graph/tools-starter';
 import { starter as ontology } from './data-ontology/tools-starter';
 import { starter as knowledgebase } from './knowledge-base/tools-starter';
 import { starter as causalloop } from './knowledge-causal-loop/tools-starter';
@@ -14,6 +17,9 @@ import { starter as wardley } from './knowledge-wardley-map/tools-starter';
 
 export const STARTERS: Record<string, (name: string) => unknown> = {
   ontology,
+  kgraph,
+  graphview,
+  graphquery,
   mindmap,
   timeline,
   depgraph,

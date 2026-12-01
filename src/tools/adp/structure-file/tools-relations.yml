@@ -8,6 +8,7 @@ parents:
     - adp/structure-group
     - adp/data-pipeline
     - adp/data-ontology
+    - adp/data-knowledge-graph
     - adp/ai-model
     - adp/ai-agent
     - adp/analysis-view

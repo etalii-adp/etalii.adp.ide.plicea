@@ -19,3 +19,5 @@ children:
     - adp/structure-solution
     - adp/structure-area
     - adp/data-entity
+    - adp/data-graph-view
+    - adp/data-graph-query

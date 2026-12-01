@@ -2,8 +2,9 @@
    language its name ends as. */
 import type { Language } from '../language';
 import { language as query } from './analysis-query/tools-language';
+import { language as graphquery } from './data-graph-query/tools-language';
 import { language as csharp } from './source-csharp/tools-language';
 import { language as python } from './source-python/tools-language';
 import { language as typescript } from './source-tscript/tools-language';
 
-export const LANGUAGES: readonly Language[] = [query, csharp, python, typescript];
+export const LANGUAGES: readonly Language[] = [query, graphquery, csharp, python, typescript];

@@ -1,0 +1,232 @@
+# The knowledge graph of the project, with the views and the queries that are in it, each by the name its item has in solution.yaml.
+# A type's link names the item that defines it. A node has an id, which the relations name it by: from, relation, to.
+
+graphs:
+  Grid knowledge graph:
+    types:
+      - { name: Region, colour: muted, properties: [], link: Grid topology }
+      - { name: Substation, colour: purple, properties: [ voltageLevel ], link: Asset model }
+      - { name: Feeder, colour: orange, properties: [ ratedCurrent ], link: Asset model }
+      - { name: Switch, colour: red, properties: [ state ], link: Grid topology }
+      - { name: Transformer, colour: yellow, properties: [ rating, phases ], link: Asset model }
+      - { name: ServicePoint, colour: teal, properties: [ connectionType ], link: Asset model }
+      - { name: Meter, colour: green, properties: [ installedOn, intervalMinutes ], link: Asset model }
+      - { name: Customer, colour: blue, properties: [ customerNumber, segment ], link: Customer model }
+      - { name: Contract, colour: muted, properties: [ startDate, tariff ], link: Customer model }
+    relations:
+      - { name: contains, from: Region, to: Substation }
+      - { name: feeds, from: Substation, to: Feeder }
+      - { name: isolates, from: Switch, to: Feeder }
+      - { name: supplies, from: Feeder, to: Transformer }
+      - { name: serves, from: Transformer, to: ServicePoint }
+      - { name: measuredBy, from: ServicePoint, to: Meter }
+      - { name: holds, from: Customer, to: ServicePoint }
+      - { name: signs, from: Customer, to: Contract }
+      - { name: covers, from: Contract, to: ServicePoint }
+    nodes:
+      - { id: r1, type: Region, name: North district }
+      - { id: r2, type: Region, name: South district }
+      - { id: s1, type: Substation, name: Lage Weide, values: { voltageLevel: 150 } }
+      - { id: s2, type: Substation, name: Overvecht, values: { voltageLevel: 50 } }
+      - { id: s3, type: Substation, name: Lunetten, values: { voltageLevel: 50 } }
+      - { id: s4, type: Substation, name: Nieuwegein, values: { voltageLevel: 150 } }
+      - { id: f1, type: Feeder, name: LW-01, values: { ratedCurrent: 400 } }
+      - { id: f2, type: Feeder, name: LW-02, values: { ratedCurrent: 630 } }
+      - { id: f3, type: Feeder, name: OV-01, values: { ratedCurrent: 400 } }
+      - { id: f4, type: Feeder, name: OV-02, values: { ratedCurrent: 250 } }
+      - { id: f5, type: Feeder, name: LU-01, values: { ratedCurrent: 400 } }
+      - { id: f6, type: Feeder, name: LU-02, values: { ratedCurrent: 250 } }
+      - { id: f7, type: Feeder, name: NG-01, values: { ratedCurrent: 630 } }
+      - { id: f8, type: Feeder, name: NG-02, values: { ratedCurrent: 400 } }
+      - { id: w1, type: Switch, name: SW-LW-01, values: { state: closed } }
+      - { id: w2, type: Switch, name: SW-OV-02, values: { state: open } }
+      - { id: w3, type: Switch, name: SW-LU-01, values: { state: closed } }
+      - { id: w4, type: Switch, name: SW-NG-02, values: { state: closed } }
+      - { id: t1, type: Transformer, name: T-1001, values: { rating: 630, phases: 3 } }
+      - { id: t2, type: Transformer, name: T-1002, values: { rating: 400, phases: 3 } }
+      - { id: t3, type: Transformer, name: T-1003, values: { rating: 250, phases: 3 } }
+      - { id: t4, type: Transformer, name: T-2001, values: { rating: 400, phases: 3 } }
+      - { id: t5, type: Transformer, name: T-2002, values: { rating: 250, phases: 3 } }
+      - { id: t6, type: Transformer, name: T-2003, values: { rating: 160, phases: 1 } }
+      - { id: t7, type: Transformer, name: T-3001, values: { rating: 400, phases: 3 } }
+      - { id: t8, type: Transformer, name: T-3002, values: { rating: 250, phases: 3 } }
+      - { id: t9, type: Transformer, name: T-3003, values: { rating: 630, phases: 3 } }
+      - { id: t10, type: Transformer, name: T-4001, values: { rating: 1000, phases: 3 } }
+      - { id: t11, type: Transformer, name: T-4002, values: { rating: 400, phases: 3 } }
+      - { id: t12, type: Transformer, name: T-4003, values: { rating: 250, phases: 1 } }
+      - { id: p1, type: ServicePoint, name: Industrieweg 12, values: { connectionType: business } }
+      - { id: p2, type: ServicePoint, name: Industrieweg 14, values: { connectionType: business } }
+      - { id: p3, type: ServicePoint, name: Kanaaldijk 40, values: { connectionType: business } }
+      - { id: p4, type: ServicePoint, name: Havenstraat 8, values: { connectionType: residential } }
+      - { id: p5, type: ServicePoint, name: Lindenlaan 21, values: { connectionType: residential } }
+      - { id: p6, type: ServicePoint, name: Lindenlaan 23, values: { connectionType: residential } }
+      - { id: p7, type: ServicePoint, name: Beukenlaan 90, values: { connectionType: residential } }
+      - { id: p8, type: ServicePoint, name: Wilgenpad 14, values: { connectionType: residential } }
+      - { id: p9, type: ServicePoint, name: Molenweg 2, values: { connectionType: residential } }
+      - { id: p10, type: ServicePoint, name: Molenweg 4, values: { connectionType: residential } }
+      - { id: p11, type: ServicePoint, name: Stationsweg 6, values: { connectionType: business } }
+      - { id: p12, type: ServicePoint, name: Marktplein 30, values: { connectionType: business } }
+      - { id: p13, type: ServicePoint, name: Parkweg 11, values: { connectionType: business } }
+      - { id: p14, type: ServicePoint, name: Meidoornlaan 4, values: { connectionType: residential } }
+      - { id: p15, type: ServicePoint, name: Schoolstraat 9, values: { connectionType: residential } }
+      - { id: m1, type: Meter, name: MTR-48201, values: { installedOn: "2021-03-14", intervalMinutes: 15 } }
+      - { id: m2, type: Meter, name: MTR-48202, values: { installedOn: "2021-03-14", intervalMinutes: 15 } }
+      - { id: m3, type: Meter, name: MTR-48317, values: { installedOn: "2022-06-02", intervalMinutes: 5 } }
+      - { id: m4, type: Meter, name: MTR-50114, values: { installedOn: "2020-11-23", intervalMinutes: 15 } }
+      - { id: m5, type: Meter, name: MTR-50233, values: { installedOn: "2019-09-05", intervalMinutes: 15 } }
+      - { id: m6, type: Meter, name: MTR-50234, values: { installedOn: "2019-09-05", intervalMinutes: 15 } }
+      - { id: m7, type: Meter, name: MTR-51870, values: { installedOn: "2023-01-18", intervalMinutes: 15 } }
+      - { id: m8, type: Meter, name: MTR-52046, values: { installedOn: "2018-04-30", intervalMinutes: 60 } }
+      - { id: m9, type: Meter, name: MTR-53102, values: { installedOn: "2022-10-11", intervalMinutes: 15 } }
+      - { id: m10, type: Meter, name: MTR-53103, values: { installedOn: "2022-10-11", intervalMinutes: 15 } }
+      - { id: m11, type: Meter, name: MTR-54478, values: { installedOn: "2024-02-27", intervalMinutes: 5 } }
+      - { id: m12, type: Meter, name: MTR-55019, values: { installedOn: "2023-07-06", intervalMinutes: 5 } }
+      - { id: m13, type: Meter, name: MTR-55620, values: { installedOn: "2024-08-19", intervalMinutes: 5 } }
+      - { id: m14, type: Meter, name: MTR-56231, values: { installedOn: "2020-05-12", intervalMinutes: 15 } }
+      - { id: m15, type: Meter, name: MTR-56977, values: { installedOn: "2017-12-01", intervalMinutes: 60 } }
+      - { id: c1, type: Customer, name: Vermeer Metaal, values: { customerNumber: "100231", segment: business } }
+      - { id: c2, type: Customer, name: Koelhuis Noord, values: { customerNumber: "100347", segment: business } }
+      - { id: c3, type: Customer, name: A. Bakker, values: { customerNumber: "204118", segment: residential } }
+      - { id: c4, type: Customer, name: S. Yilmaz, values: { customerNumber: "204733", segment: residential } }
+      - { id: c5, type: Customer, name: M. van Dam, values: { customerNumber: "205020", segment: residential } }
+      - { id: c6, type: Customer, name: L. Hendriks, values: { customerNumber: "206914", segment: residential } }
+      - { id: c7, type: Customer, name: Drukkerij Jansma, values: { customerNumber: "101882", segment: business } }
+      - { id: c8, type: Customer, name: Fietsenmaker Pol, values: { customerNumber: "102405", segment: business } }
+      - { id: c9, type: Customer, name: R. de Graaf, values: { customerNumber: "207356", segment: residential } }
+      - { id: k1, type: Contract, name: Contract 2021-0412, values: { startDate: "2021-04-01", tariff: Business } }
+      - { id: k2, type: Contract, name: Contract 2022-0077, values: { startDate: "2022-07-01", tariff: Business } }
+      - { id: k3, type: Contract, name: Contract 2020-1530, values: { startDate: "2020-12-01", tariff: Standard } }
+      - { id: k4, type: Contract, name: Contract 2019-0903, values: { startDate: "2019-10-01", tariff: Night saver } }
+      - { id: k5, type: Contract, name: Contract 2024-0218, values: { startDate: "2024-03-01", tariff: Business } }
+      - { id: k6, type: Contract, name: Contract 2023-0655, values: { startDate: "2023-08-01", tariff: Standard } }
+    edges:
+      - [ r1, contains, s1 ]
+      - [ r1, contains, s2 ]
+      - [ r2, contains, s3 ]
+      - [ r2, contains, s4 ]
+      - [ s1, feeds, f1 ]
+      - [ s1, feeds, f2 ]
+      - [ s2, feeds, f3 ]
+      - [ s2, feeds, f4 ]
+      - [ s3, feeds, f5 ]
+      - [ s3, feeds, f6 ]
+      - [ s4, feeds, f7 ]
+      - [ s4, feeds, f8 ]
+      - [ w1, isolates, f1 ]
+      - [ w2, isolates, f4 ]
+      - [ w3, isolates, f5 ]
+      - [ w4, isolates, f8 ]
+      - [ f1, supplies, t1 ]
+      - [ f1, supplies, t2 ]
+      - [ f2, supplies, t3 ]
+      - [ f3, supplies, t4 ]
+      - [ f3, supplies, t5 ]
+      - [ f4, supplies, t6 ]
+      - [ f5, supplies, t7 ]
+      - [ f6, supplies, t8 ]
+      - [ f6, supplies, t9 ]
+      - [ f7, supplies, t10 ]
+      - [ f8, supplies, t11 ]
+      - [ f8, supplies, t12 ]
+      - [ t1, serves, p1 ]
+      - [ t1, serves, p2 ]
+      - [ t2, serves, p3 ]
+      - [ t3, serves, p4 ]
+      - [ t4, serves, p5 ]
+      - [ t4, serves, p6 ]
+      - [ t5, serves, p7 ]
+      - [ t6, serves, p8 ]
+      - [ t6, serves, p9 ]
+      - [ t7, serves, p10 ]
+      - [ t8, serves, p11 ]
+      - [ t9, serves, p12 ]
+      - [ t10, serves, p13 ]
+      - [ t11, serves, p14 ]
+      - [ t12, serves, p15 ]
+      - [ p1, measuredBy, m1 ]
+      - [ p2, measuredBy, m2 ]
+      - [ p3, measuredBy, m3 ]
+      - [ p4, measuredBy, m4 ]
+      - [ p5, measuredBy, m5 ]
+      - [ p6, measuredBy, m6 ]
+      - [ p7, measuredBy, m7 ]
+      - [ p8, measuredBy, m8 ]
+      - [ p9, measuredBy, m9 ]
+      - [ p10, measuredBy, m10 ]
+      - [ p11, measuredBy, m11 ]
+      - [ p12, measuredBy, m12 ]
+      - [ p13, measuredBy, m13 ]
+      - [ p14, measuredBy, m14 ]
+      - [ p15, measuredBy, m15 ]
+      - [ c1, holds, p1 ]
+      - [ c1, holds, p2 ]
+      - [ c2, holds, p3 ]
+      - [ c3, holds, p4 ]
+      - [ c4, holds, p5 ]
+      - [ c5, holds, p6 ]
+      - [ c5, holds, p7 ]
+      - [ c6, holds, p8 ]
+      - [ c9, holds, p9 ]
+      - [ c7, holds, p11 ]
+      - [ c8, holds, p12 ]
+      - [ c2, holds, p13 ]
+      - [ c6, holds, p14 ]
+      - [ c1, signs, k1 ]
+      - [ c2, signs, k2 ]
+      - [ c3, signs, k3 ]
+      - [ c5, signs, k4 ]
+      - [ c7, signs, k5 ]
+      - [ c9, signs, k6 ]
+      - [ k1, covers, p1 ]
+      - [ k1, covers, p2 ]
+      - [ k2, covers, p3 ]
+      - [ k2, covers, p13 ]
+      - [ k3, covers, p4 ]
+      - [ k4, covers, p6 ]
+      - [ k4, covers, p7 ]
+      - [ k5, covers, p11 ]
+      - [ k6, covers, p9 ]
+
+views:
+  Network of Lage Weide:
+    layout: layers
+    query: "MATCH (s:Substation {name: 'Lage Weide'})-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)"
+  Regions and feeders:
+    layout: rings
+    query: "MATCH (r:Region)-[:contains]->(s:Substation)-[:feeds]->(f:Feeder)"
+  Customers and their meters:
+    layout: web
+    query: "MATCH (c:Customer)-[:holds]->(p:ServicePoint)-[:measuredBy]->(m:Meter)"
+  Behind the open switch:
+    layout: layers
+    query: "MATCH (w:Switch {state: 'open'})-[:isolates]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)<-[:holds]-(c:Customer)"
+
+queries:
+  Large transformers:
+    text: |-
+      // the transformers of 400 kVA and more, with where they are fed from
+      MATCH (s:Substation)-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)
+      WHERE t.rating >= 400
+      RETURN s.name AS substation, f.name AS feeder, t.name AS transformer, t.rating AS kVA
+      ORDER BY kVA DESC, transformer
+  Service points per substation:
+    text: |-
+      // how much hangs under each substation
+      MATCH (s:Substation)-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)
+      RETURN s.name AS substation, count(f) AS feeders, count(t) AS transformers, count(p) AS servicePoints
+      ORDER BY servicePoints DESC
+  Customers behind an open switch:
+    text: |-
+      // who is without power while a switch is open
+      MATCH (w:Switch)-[:isolates]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint),
+            (c:Customer)-[:holds]->(p)
+      WHERE w.state = 'open'
+      RETURN c.name AS customer, c.segment AS segment, p.name AS servicePoint, f.name AS feeder
+      ORDER BY customer
+  Business contracts:
+    shows: graph
+    text: |-
+      // the business customers, their contracts and what those cover
+      MATCH (c:Customer {segment: 'business'})-[:signs]->(k:Contract)-[:covers]->(p:ServicePoint)
+      RETURN c.name AS customer, k.name AS contract, k.tariff AS tariff, p.name AS servicePoint
+      ORDER BY customer
