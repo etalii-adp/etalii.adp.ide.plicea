@@ -1,5 +1,7 @@
 /* What a new item starts with, by its kind: each from the folder of its tool. A kind that is not named here starts with
    nothing, and its tool says so itself. */
+import { starter as geomap } from './analysis-map/tools-starter';
+import { starter as geodata } from './data-geojson/tools-starter';
 import { starter as graphquery } from './data-graph-query/tools-starter';
 import { starter as graphview } from './data-graph-view/tools-starter';
 import { starter as kgraph } from './data-knowledge-graph/tools-starter';
@@ -20,6 +22,8 @@ export const STARTERS: Record<string, (name: string) => unknown> = {
   kgraph,
   graphview,
   graphquery,
+  geodata,
+  geomap,
   mindmap,
   timeline,
   depgraph,

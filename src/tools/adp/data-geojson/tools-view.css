@@ -1,0 +1,5 @@
+/* What the designer of GeoJSON data draws inside the document area beside its table (the tables of a knowledge graph,
+   data-knowledge-graph/tools-view.css) and its map (analysis-map/tools-view.css): the GeoJSON as it is kept. */
+.gd-text {
+  user-select: text;
+}

@@ -3791,6 +3791,298 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   assert((await rows('#kg-nodes')) === 77, `the graph is kept with ${await rows('#kg-nodes')} nodes, not 77`);
 });
 
+await test('maps: GeoJSON data is managed as a table and shows on a map and as GeoJSON, and a map view draws its layers over the tiles of OpenStreetMap, with a filter per layer, a search, and a map that is moved and zoomed', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the tiles are not asked of OpenStreetMap in a test: each is answered here, and what was asked for is kept */
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const asked = [];
+  await page.route('https://tile.openstreetmap.org/**', route => {
+    asked.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ contentType: 'image/png', body: pixel });
+  });
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await expand(page, 'Map data');
+  const tabs = await page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  const rows = table => page.locator(`#doc ${table} tbody tr`).count();
+  const heads = async table => (await page.locator(`#doc ${table} th`).allInnerTexts()).join();
+  const sheet = await properties(page);
+  const titled = title => sheet.locator('.pg-head b', { hasText: title }).waitFor();
+  /* where something of the map is in the window: its middle */
+  const at = async element => {
+    const box = await mark(page, element).boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const apart = async (a, b) => {
+    const [from, to] = [await at(a), await at(b)];
+    return Math.hypot(to.x - from.x, to.y - from.y);
+  };
+
+  /* GeoJSON data opens as the table of its features, with their properties as columns; a search keeps it to what
+     holds the text */
+  await openTool(page, 'Transformers');
+  await page.locator('#doc #gd-features').waitFor();
+  assert((await rows('#gd-features')) === 12, `the table has ${await rows('#gd-features')} features, not 12`);
+  assert(
+    (await heads('#gd-features')) === 'Name,Geometry,feeder,rating,load,installed',
+    `the table of features has the columns ${await heads('#gd-features')}`,
+  );
+  assert(
+    (await page.locator('#crumb-side #gd-shows button').allInnerTexts()).join() === 'Table,Map,GeoJSON' &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    'how GeoJSON data shows and its search are not beside the breadcrumbs',
+  );
+  await page.locator('#crumb-side .find input').fill('630');
+  assert((await rows('#gd-features')) === 2, `a search for 630 leaves ${await rows('#gd-features')} features, not 2`);
+  await page.locator('#crumb-side .find input').fill('');
+  /* a feature shows in the Properties, which change what it says and where it is */
+  await mark(page, 'f.t-1003').click();
+  await titled('T-1003');
+  assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a feature says');
+  assert((await field(page, 'Longitude').inputValue()) === '5.045', 'the Properties do not show where a point is');
+  await typeIn(page, 'rating', '315');
+  await page.locator('#doc [data-el="f.t-1003"] td', { hasText: '315' }).waitFor();
+  await typeIn(page, 'Latitude', '52.12');
+  /* the button under the table adds a point, the Toolbox a point, a line or an area; what is added is marked */
+  await page.locator('#doc #gd-new').click();
+  await titled('New point');
+  await typeIn(page, 'Name', 'T-1004');
+  await page.locator('#doc #gd-features td', { hasText: 'T-1004' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'area').dblclick();
+  await page.locator('#doc #gd-features tbody tr').nth(13).waitFor();
+  assert(
+    (await page.locator('#doc #gd-features tbody tr').nth(13).locator('td').nth(1).innerText()) === 'Area',
+    'the Toolbox does not add an area',
+  );
+  /* on the map every feature is drawn: a point as a dot, an area as its outline; the tiles are those of
+     OpenStreetMap, which is named as whose they are */
+  await page.locator('#crumb-side [data-shows="map"]').click();
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  assert(
+    (await countOf(page, '.gm-point')) === 13 && (await countOf(page, '.gm-area')) === 1,
+    `the map draws ${await countOf(page, '.gm-point')} points and ${await countOf(page, '.gm-area')} areas`,
+  );
+  const moved = await at('f.t-1003');
+  const beside = await at('f.t-1001');
+  assert(moved.y < beside.y && moved.x < beside.x, 'a point is not drawn where its longitude and latitude now say');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .gm-tiles img').length > 0);
+  assert(
+    asked.length > 0 && asked.every(path => /^\/1\d\/\d+\/\d+\.png$/.test(path)),
+    `the map asks for the tiles ${asked.slice(0, 3)}`,
+  );
+  /* one of the tiles is the one Utrecht is in, at the level the map shows */
+  const level = Number(asked[0].split('/')[1]);
+  const utrecht = `/${level}/${Math.floor((2106.27 / 4096) * 2 ** level)}/${Math.floor((1351.4 / 4096) * 2 ** level)}.png`;
+  assert(asked.includes(utrecht), `the map asks for ${asked.slice(0, 4)} and not for ${utrecht}`);
+  const credit = page.locator('#doc .gm-credit');
+  assert(
+    (await credit.innerText()).includes('OpenStreetMap contributors') &&
+      (await credit.getAttribute('href')) === 'https://www.openstreetmap.org/copyright',
+    'the map does not say whose it is',
+  );
+  assert(
+    (await page.locator('#doc .gm-tiles').evaluate(tiles => getComputedStyle(tiles).filter)) !== 'none',
+    'the tiles are drawn in their own colours, not in those of the application',
+  );
+  /* and as GeoJSON it is what is kept */
+  await page.locator('#crumb-side [data-shows="text"]').click();
+  const text = await page.locator('#doc #gd-text').innerText();
+  assert(
+    text.includes('"type": "FeatureCollection"') && text.includes('"name": "T-1004"') && text.includes('"Polygon"'),
+    'the GeoJSON of the data is not what its table shows',
+  );
+
+  /* a map view draws its layers, the first over the others, each as far as its filter keeps it */
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  const drawn = async () =>
+    `${await countOf(page, '[data-el^="f.0."]')} loaded, ${await countOf(page, '[data-el^="f.1."]')} other, ${await countOf(page, '.gm-line')} feeders, ${await countOf(page, '[data-el^="f.3."]')} substations`;
+  assert((await drawn()) === '4 loaded, 8 other, 8 feeders, 4 substations', `the map draws ${await drawn()}`);
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join() ===
+      'Transformers at 80 % and more,Other transformers,Feeders,Substations',
+    'the box of the layers does not name them in their order',
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === tabs, `the bar with the filter is ${bar} high and the row of the tabs ${tabs}`);
+  const head = await page.locator('#doc .cv-tl').innerText();
+  assert(head.trim() === 'Loaded transformers', `the map has ${head} as the header of its diagram`);
+  assert(
+    (await page.locator('#crumb-side #gm-shows button').allInnerTexts()).join() === 'Map,Table' &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    'how a map view shows and its search are not beside the breadcrumbs',
+  );
+  /* north is up and east is right */
+  const [north, south, west] = [await at('f.3.sub-ov'), await at('f.3.sub-ng'), await at('f.3.sub-lw')];
+  assert(north.y < south.y && west.x < north.x, 'the map does not have north up and east to the right');
+  /* the filter over the map is that of the first layer; changed, the layer keeps something else */
+  const filter = page.locator('#doc #gm-filter');
+  assert((await filter.inputValue()) === 'load >= 80', `the filter over the map is ${await filter.inputValue()}`);
+  await filter.fill('load >= 90');
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.0."]').length === 2);
+  /* a filter that is wrong keeps nothing and says what is wrong with it, in the box of the layers */
+  await filter.fill('load >=');
+  await filter.press('Enter');
+  await page.locator('#doc #gm-layers .gm-wrong').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-wrong').innerText()) === 'The filter ends before it is complete.' &&
+      (await countOf(page, '[data-el^="f.0."]')) === 0,
+    'a filter that is wrong does not say so',
+  );
+  await filter.fill('load >= 90');
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.0."]').length === 2);
+  /* the layer the filter is of is chosen before it; a filter also says where a feature has to be */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await properties(page);
+  await titled('Other transformers');
+  await filter.fill("within('South district') AND load < 80");
+  await filter.press('Enter');
+  await page.locator('#doc #gm-layers .gm-wrong').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-wrong').innerText()) === 'Nothing on the map is called "South district".',
+    'a filter that names what is not on the map does not say so',
+  );
+  await filter.fill("near('Lunetten', 1.5) AND load < 80");
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.1."]').length === 2);
+  await sheet.locator('text=2 of 14 features').waitFor();
+  /* the Properties change the layer: its colour, and whether its features show their names */
+  await field(page, 'Colour').selectOption('green');
+  await page.locator('#doc .gm-point.c-green').nth(1).waitFor();
+  assert((await countOf(page, '.gm-point.c-green .gm-name')) === 0, 'a layer names its features unasked');
+  await field(page, 'Names').check();
+  await page.locator('#doc .gm-point.c-green .gm-name').nth(1).waitFor();
+  /* the eye of a layer hides and shows it */
+  await page.locator('#doc [data-eye="3"]').click();
+  await page.locator('#doc .gm-layer.off').waitFor();
+  assert((await countOf(page, '[data-el^="f.3."]')) === 0, 'a hidden layer still shows on the map');
+  await page.locator('#doc [data-eye="3"]').click();
+  await page.locator('#doc [data-el="f.3.sub-lu"]').waitFor();
+  /* a layer is put higher, and stays marked; the Toolbox adds a layer of data the map does not show yet, over the
+     others; the Properties remove one */
+  await sheet.locator('[data-act="Move up"]').click();
+  await page.locator('#doc [data-el="l.0"].on').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').first().innerText()) === 'Other transformers',
+    'a layer that is moved up is not over the others',
+  );
+  await toolbox(page);
+  await entry(page, 'layer').dblclick();
+  await page.locator('#doc #gm-layers .gm-layer').nth(4).waitFor();
+  await properties(page);
+  await titled('Regions');
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').first().innerText()) === 'Regions' &&
+      (await countOf(page, '.gm-area')) === 2,
+    'the Toolbox does not add a layer of data the map did not show',
+  );
+  await toolbox(page);
+  await entry(page, 'layer').dblclick();
+  await page.locator('#doc #gm-layers .gm-layer').nth(5).waitFor();
+  await properties(page);
+  await titled('Outages');
+  assert((await countOf(page, '[data-el^="f.0."]')) === 7, 'a second layer from the Toolbox does not show other data');
+  await sheet.locator('[data-act="Remove layer"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc #gm-layers .gm-layer').length === 5);
+  /* now that the regions are on the map, a filter can name one */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await filter.fill("within('South district') AND load < 80");
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.1."]').length === 4);
+
+  /* a search shows what holds the text and lets the rest fade */
+  await page.locator('#crumb-side .find input').fill('t-30');
+  await page.locator('#doc .gm-point.faded').first().waitFor();
+  assert(
+    (await countOf(page, '.gm-point:not(.faded)')) === 2 && (await countOf(page, '.gm-line:not(.faded)')) === 0,
+    `a search for t-30 leaves ${await countOf(page, '.gm-point:not(.faded)')} points and ${await countOf(page, '.gm-line:not(.faded)')} lines unfaded`,
+  );
+  await page.locator('#crumb-side .find input').fill('');
+  /* a feature shows in the Properties as its data has it, with what was changed there and nothing to change here */
+  await mark(page, 'f.1.t-3003').click();
+  await properties(page);
+  await titled('T-3003');
+  assert(
+    (await field(page, 'rating').inputValue()) === '630' && (await field(page, 'rating').isDisabled()),
+    'a feature on a map view does not show as its data has it, to read only',
+  );
+  /* a line is clicked on the line itself: here in its middle, where the transformer it goes through is not shown */
+  const on = await mark(page, 'f.3.feeder-lu-02').evaluate(path => {
+    const point = path.getPointAtLength(path.getTotalLength() / 2);
+    const box = path.ownerSVGElement.getBoundingClientRect();
+    return { x: box.left + point.x, y: box.top + point.y };
+  });
+  await page.mouse.click(on.x, on.y);
+  await titled('LU-02');
+
+  /* the map zooms with its buttons and with the wheel, around the pointer, and is dragged; Fit shows everything */
+  const far = await apart('f.4.sub-ov', 'f.4.sub-ng');
+  const was = await at('f.4.sub-ov');
+  await page.locator('#doc #gm-in').click();
+  const near = await apart('f.4.sub-ov', 'f.4.sub-ng');
+  assert(Math.abs(near / far - 2) < 0.02, `a step closer shows the map ${near / far} times as large, not twice`);
+  await page.locator('#doc #gm-out').click();
+  const under = await at('f.4.sub-lu');
+  await page.mouse.move(under.x, under.y);
+  await page.mouse.wheel(0, -120);
+  await page.waitForFunction(far => {
+    const [a, b] = ['sub-ov', 'sub-ng'].map(id =>
+      document.querySelector(`#doc [data-el="f.4.${id}"]`).getBoundingClientRect(),
+    );
+    return Math.hypot(a.x - b.x, a.y - b.y) > far * 1.3;
+  }, far);
+  const wheeled = await at('f.4.sub-lu');
+  assert(
+    Math.abs(wheeled.x - under.x) < 1.5 && Math.abs(wheeled.y - under.y) < 1.5,
+    'the wheel does not zoom around the pointer',
+  );
+  const before = await at('f.4.sub-lu');
+  await dragBy(page, page.locator('#doc .gm-move'), 90, -50);
+  const after = await at('f.4.sub-lu');
+  assert(
+    Math.abs(after.x - before.x - 90) < 1.5 && Math.abs(after.y - before.y + 50) < 1.5,
+    `dragged by 90 and -50, the map went ${after.x - before.x} and ${after.y - before.y}`,
+  );
+  await page.locator('#doc #gm-fit').click();
+  const fitted = await at('f.4.sub-ov');
+  assert(Math.abs(fitted.x - was.x) < 1.5 && Math.abs(fitted.y - was.y) < 1.5, 'Fit does not show everything again');
+
+  /* as a table the map shows what the layer of the filter keeps */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await page.locator('#crumb-side [data-shows="table"]').click();
+  await page.locator('#doc #gm-rows').waitFor();
+  assert(
+    (await rows('#gm-rows')) === 4 && (await heads('#gm-rows')) === 'Name,Geometry,feeder,rating,load,installed',
+    `as a table the layer shows ${await rows('#gm-rows')} rows under ${await heads('#gm-rows')}`,
+  );
+  /* it is all kept: the map view and the data are after a reload as they were left */
+  await page.reload();
+  await ready(page);
+  await page.locator('#doc #gm-rows').waitFor();
+  assert(
+    (await rows('#gm-rows')) === 2 && (await heads('#gm-rows')) === 'Name,Geometry,code,homes,crew',
+    'a map view is not kept as a table, of its first layer',
+  );
+  await page.locator('#crumb-side [data-shows="map"]').click();
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join() ===
+      'Regions,Other transformers,Transformers at 80 % and more,Feeders,Substations',
+    'the layers of a map view are not kept in their order',
+  );
+  await row(page, 'Transformers').dblclick();
+  await page.locator('#doc #gd-features').waitFor();
+  assert((await rows('#gd-features')) === 14, `the data is kept with ${await rows('#gd-features')} features, not 14`);
+});
+
 await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page, '?backend=browser');

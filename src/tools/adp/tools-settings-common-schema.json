@@ -29,6 +29,8 @@
         "adp/data-knowledge-graph",
         "adp/data-graph-view",
         "adp/data-graph-query",
+        "adp/data-geojson",
+        "adp/analysis-map",
         "adp/ai-model",
         "adp/ai-prompt",
         "adp/ai-agent",

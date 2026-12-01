@@ -16,6 +16,8 @@ export const kind = {
     'ontology',
     'vocabulary',
     'kgraph',
+    'geodata',
+    'geomap',
     'model',
     'prompt',
     'agent',

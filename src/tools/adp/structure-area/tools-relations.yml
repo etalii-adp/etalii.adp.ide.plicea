@@ -14,6 +14,8 @@ children:
     - adp/data-ontology
     - adp/data-vocabulary
     - adp/data-knowledge-graph
+    - adp/data-geojson
+    - adp/analysis-map
     - adp/ai-model
     - adp/ai-prompt
     - adp/ai-agent

@@ -1,0 +1,205 @@
+/* What a map view looks like: beside the breadcrumbs the search of its features and whether it shows as a map or as
+   a table, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
+   right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
+import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import { ico } from '../../../common/icons.tsx';
+import { nameOf, propertiesOf } from '../../../ide/tools/geo';
+import { GEOMETRY, type ReadLayer } from '../../../ide/tools/map';
+import { MapPlane, type MapAt } from '../../../ide/tools/map.tsx';
+import type { Shown } from '../../../ide/tools/shared';
+import { Leads, LevelHead, Nothing, Search, Side } from '../../../ide/tools/shared.tsx';
+import { says } from '../data-geojson/tools-view.tsx';
+import type { MapDocument } from './tools-document';
+
+/* the colours a layer can have; the layers of a map get them by turns */
+export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
+/* how wide the box of the layers is on the map, with the room at its sides */
+const LAYERS_WIDE = 284;
+const MODES: readonly (readonly ['map' | 'table', string])[] = [
+  ['map', 'Map'],
+  ['table', 'Table'],
+];
+
+/* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
+   everything it has, and remember is told where it is taken */
+export interface MapShown extends Shown<MapDocument> {
+  layers: readonly ReadLayer[];
+  where: MapAt | null;
+  remember: (where: MapAt | null) => void;
+}
+
+export const MapView = ({
+  item,
+  doc,
+  layers,
+  picked,
+  pick,
+  open,
+  locked,
+  change,
+  up,
+  where,
+  remember,
+}: MapShown): VNode => {
+  const [at, take] = useState<MapAt | null>(where);
+  const [search, find] = useState('');
+  if (!doc || !layers.length)
+    return (
+      <Nothing says="This map view has no layers yet. The Toolbox adds one.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
+  const move = (to: MapAt | null): void => {
+    remember(to);
+    take(to);
+  };
+  /* the layer the filter and the table are of: the one that is marked, the one of the feature that is marked, or the
+     first */
+  const marked = /^[lf]\.(\d+)/.exec(picked);
+  const of = layers[marked ? Number(marked[1]) : 0] ?? layers[0];
+  const mode = doc.shows ?? 'map';
+  const looked = search.trim().toLowerCase();
+  const properties = propertiesOf(of.all).filter(property => property !== 'name');
+  return (
+    <div class="tool">
+      <Side>
+        <Search value={search} find={find} label="Search the features of this map" />
+        <span class="seg" id="gm-shows">
+          {MODES.map(([name, label]) => (
+            <button
+              key={name}
+              class={mode === name ? 'on' : ''}
+              data-shows={name}
+              disabled={locked}
+              onClick={() => void change(doc => void (doc.shows = name))}
+            >
+              {label}
+            </button>
+          ))}
+        </span>
+      </Side>
+      <div class="tb gm-ask">
+        <select
+          class="in"
+          id="gm-layer"
+          aria-label="The layer the filter is of"
+          value={String(of.at)}
+          onChange={event => pick(`l.${event.currentTarget.value}`)}
+        >
+          {layers.map(one => (
+            <option key={one.at} value={String(one.at)}>
+              {one.layer.name}
+            </option>
+          ))}
+        </select>
+        <input
+          key={of.at}
+          class={'in mono' + (of.wrong ? ' gm-bad' : '')}
+          id="gm-filter"
+          aria-label="The filter of this layer"
+          placeholder="Keep its features to, as: name CONTAINS 'north' AND near('A place', 2)"
+          spellcheck={false}
+          disabled={locked}
+          value={of.layer.filter ?? ''}
+          onChange={event => {
+            const filter = event.currentTarget.value.trim();
+            void change(doc => void (doc.layers[of.at].filter = filter || undefined));
+          }}
+        />
+      </div>
+      {mode === 'map' ? (
+        <div class="tbody">
+          <MapPlane
+            layers={layers
+              .filter(one => !one.layer.hidden)
+              .map(one => ({
+                key: `f.${one.at}`,
+                colour: one.layer.colour,
+                labels: !!one.layer.labels,
+                features: one.kept,
+                faded: looked
+                  ? new Set(one.kept.filter(feature => !says(feature, looked)).map(feature => feature.id))
+                  : undefined,
+              }))}
+            where={at}
+            move={move}
+            picked={picked}
+            pick={pick}
+            clear={LAYERS_WIDE}
+          >
+            <LevelHead name={item.name} up={up} />
+            <div class="gm-layers" id="gm-layers">
+              {layers.map(one => (
+                <div
+                  key={one.at}
+                  class={'gm-layer' + (picked === `l.${one.at}` ? ' on' : '') + (one.layer.hidden ? ' off' : '')}
+                  data-el={`l.${one.at}`}
+                  onClick={() => pick(`l.${one.at}`)}
+                >
+                  <button
+                    class="ib"
+                    data-eye={one.at}
+                    title={one.layer.hidden ? 'Show this layer' : 'Hide this layer'}
+                    aria-pressed={!one.layer.hidden}
+                    disabled={locked}
+                    onClick={event => {
+                      event.stopPropagation();
+                      void change(doc => void (doc.layers[one.at].hidden = one.layer.hidden ? undefined : true));
+                    }}
+                  >
+                    {ico(one.layer.hidden ? 'eyeoff' : 'eye')}
+                  </button>
+                  <span class={'sq c-' + one.layer.colour}></span>
+                  <span class="gm-called">{one.layer.name}</span>
+                  {one.layer.filter ? <span title={one.layer.filter}>{ico('filter')}</span> : ''}
+                  <Leads to={one.item} open={open} short />
+                  {one.wrong ? <div class="gm-wrong">{one.wrong}</div> : ''}
+                </div>
+              ))}
+            </div>
+          </MapPlane>
+        </div>
+      ) : of.wrong ? (
+        <div class="hint gm-wrong">{of.wrong}</div>
+      ) : (
+        <div class="scroll">
+          <table class="grid kg-sheet" id="gm-rows">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Geometry</th>
+                {properties.map(property => (
+                  <th key={property}>{property}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {of.kept
+                .filter(feature => says(feature, looked))
+                .map(feature => (
+                  <tr
+                    key={feature.id}
+                    class={'clk' + (picked === `f.${of.at}.${feature.id}` ? ' on' : '')}
+                    data-el={`f.${of.at}.${feature.id}`}
+                    onClick={() => pick(`f.${of.at}.${feature.id}`)}
+                  >
+                    <td class="ttl">
+                      <span class={'sq c-' + of.layer.colour}></span>
+                      {nameOf(feature)}
+                    </td>
+                    <td>{GEOMETRY[feature.geometry.type]}</td>
+                    {properties.map(property => (
+                      <td key={property} class={typeof feature.properties[property] === 'number' ? 'num' : ''}>
+                        {String(feature.properties[property] ?? '')}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};

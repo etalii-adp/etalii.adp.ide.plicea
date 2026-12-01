@@ -9,11 +9,13 @@ import type {
   GraphQueryDocument,
   GraphViewDocument,
   FlowDocument,
+  GeoDocument,
   HypeCycleDocument,
   HypeGraphDocument,
   KnowledgeDocument,
   KnowledgeGraphDocument,
   KnowledgeTableDocument,
+  MapDocument,
   MindMapDocument,
   RequirementsDocument,
   SchemaField,
@@ -35,6 +37,8 @@ export type KindName =
   | 'kgraph'
   | 'graphview'
   | 'graphquery'
+  | 'geodata'
+  | 'geomap'
   | 'model'
   | 'prompt'
   | 'agent'
@@ -318,6 +322,13 @@ export interface GraphsData {
   queries: Record<string, GraphQueryDocument>;
 }
 
+/* geo.yaml: the GeoJSON data and the map views, each by the name of its item. data of a layer names an item of the
+   project, which the storage gives as that item's id. */
+export interface GeoData {
+  sets: Record<string, GeoDocument>;
+  maps: Record<string, MapDocument>;
+}
+
 export interface Data {
   workspace: WorkspaceData;
   solution: SolutionData;
@@ -336,5 +347,6 @@ export interface Data {
   code: CodeData;
   files: FilesData;
   graphs: GraphsData;
+  geo: GeoData;
   knowledge: KnowledgeExampleData;
 }

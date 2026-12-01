@@ -8,9 +8,11 @@ import { view as model } from './ai-model/tools-view';
 import { view as prompt } from './ai-prompt/tools-view';
 import { view as notebook } from './analysis-notebook/tools-view';
 import { view as code } from './analysis-query/tools-view';
+import { view as geomap } from './analysis-map/tools-view';
 import { view as dashboard } from './analysis-view/tools-view';
 import { view as component } from './component-web/tools-view';
 import { view as entity } from './data-entity/tools-view';
+import { view as geodata } from './data-geojson/tools-view';
 import { view as graphquery } from './data-graph-query/tools-view';
 import { view as graphview } from './data-graph-view/tools-view';
 import { view as kgraph } from './data-knowledge-graph/tools-view';
@@ -57,6 +59,8 @@ const VIEWS: Record<Opening, Tool> = {
   kgraph,
   graphview,
   graphquery,
+  geodata,
+  geomap,
   model,
   prompt,
   agent,

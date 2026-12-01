@@ -2,7 +2,7 @@
 # version changes when the example data does, so what a browser kept of an older one is left behind.
 # opens names the one project that opens; closed is what the others say. A text between {{ and }} is filled in when it is read.
 
-version: atlas-6
+version: atlas-7
 workspace: atlas.example.com
 user: { name: Sam Rivera, email: sam.rivera@example.com, initials: SR }
 password: 42!

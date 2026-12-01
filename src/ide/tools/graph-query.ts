@@ -9,8 +9,11 @@
 
    Its grammar is written for Lark and read by @etalii/lark, as LALR(1). The parser is loaded when a tool first needs
    it, so a page that shows no graph does not carry it. */
-import type { Lark, Node, Tree } from '@etalii/lark';
+import type { Tree } from '@etalii/lark';
 import type { GraphEdge, GraphNode, GraphValue } from '../types';
+import { QueryError, reader, trees, word, isTree } from './lark';
+
+export { QueryError } from './lark';
 
 export const GRAMMAR = String.raw`
 start: match where? returns? order? limit?
@@ -109,21 +112,10 @@ export interface Query {
   order: { by: Shown; descending: boolean }[];
   limit?: number;
 }
-/* what is wrong with a query, in words for the person who wrote it */
-export class QueryError extends Error {}
-
-let parser: Lark | undefined;
-let loading: Promise<void> | undefined;
+const language = reader(GRAMMAR, 'The query', 'A query starts with MATCH.');
 /* loads the parser; ready() says whether it is there */
-export const loaded = (): Promise<void> =>
-  (loading ??= import('@etalii/lark').then(({ Lark }) => {
-    parser = new Lark(GRAMMAR, { parser: 'lalr', maybePlaceholders: true });
-  }));
-export const ready = (): boolean => !!parser;
-
-const isTree = (node: Node | undefined): node is Tree => !!node && 'data' in node;
-const word = (node: Node | undefined): string | undefined => (node && !isTree(node) ? node.value : undefined);
-const trees = (tree: Tree): Tree[] => tree.children.filter(isTree);
+export const loaded = language.loaded;
+export const ready = language.ready;
 
 const valueIn = (tree: Tree): GraphValue => {
   const text = word(tree.children[0]) ?? '';
@@ -182,23 +174,7 @@ const shownOf = (tree: Tree, as?: string): Shown => {
 
 /* Reads a query. What is wrong with its text is thrown as a QueryError that says where. */
 export function parse(text: string): Query {
-  if (!parser) throw new QueryError('The language of queries is still on its way.');
-  let tree: Tree;
-  try {
-    tree = parser.parse(text);
-  } catch (error) {
-    const at = error as { line?: number; column?: number; token?: { type: string; value: string } };
-    if (at.line === undefined) throw error;
-    const where = `Line ${at.line}, column ${at.column}`;
-    if (!at.token) throw new QueryError(`${where}: this is not a sign of the language.`);
-    throw new QueryError(
-      at.token.type === '$END'
-        ? text.trim()
-          ? 'The query ends before it is complete.'
-          : 'A query starts with MATCH.'
-        : `${where}: ${JSON.stringify(at.token.value)} is not expected here.`,
-    );
-  }
+  const tree = language.read(text);
   const query: Query = { paths: [], distinct: false, order: [] };
   for (const part of trees(tree)) {
     if (part.data === 'match') query.paths = trees(part).map(pathOf);
@@ -337,7 +313,7 @@ const holds = (condition: Condition, match: Match): boolean => {
   }[condition.sign as '=']!;
 };
 /* numbers by their size, everything else as texts */
-const compare = (a: GraphValue | '', b: GraphValue | ''): number =>
+export const compare = (a: GraphValue | '', b: GraphValue | ''): number =>
   typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b));
 
 /* Answers a query from a graph. */
