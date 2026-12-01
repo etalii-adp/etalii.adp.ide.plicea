@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { curve, drag, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Ruler, middle } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Ruler, Surface } from '../../../ide/tools/shared.tsx';
 import type { TimelineDocument, TimelineElement } from './tools-document';
 
 /* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
@@ -71,7 +71,7 @@ export const Timeline = ({
     <div class="tool">
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf km-ruled" ref={middle}>
+        <Surface of={item.id} ruled>
           <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
@@ -144,7 +144,7 @@ export const Timeline = ({
             ))}
           </div>
           <Ruler first={first} count={count} months={wide >= GRID.month} at={x} width={width} />
-        </div>
+        </Surface>
       </div>
     </div>
   );

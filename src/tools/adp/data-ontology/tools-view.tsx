@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import type { Item, Point, Relation } from '../../../ide/types';
-import { Arrow, LevelHead, middle } from '../../../ide/tools/shared.tsx';
+import { Arrow, LevelHead, Surface } from '../../../ide/tools/shared.tsx';
 
 /* how wide the box of an entity type is, and the margin around the diagram */
 export const BOX = { width: 170, margin: 24 } as const;
@@ -64,7 +64,7 @@ export const Ontology = ({
     <div class="tool">
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           {entities.length ? (
             <div class="dg" style={`width:${width}px;height:${h}px`}>
               <svg>
@@ -95,7 +95,7 @@ export const Ontology = ({
           ) : (
             <div class="hint">{`No entity types yet. Right-click ${item.name} in the Explorer and choose New, or drag one from the Toolbox.`}</div>
           )}
-        </div>
+        </Surface>
       </div>
     </div>
   );

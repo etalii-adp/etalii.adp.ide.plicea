@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { drag, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, middle } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../ide/tools/shared.tsx';
 import type { CausalLoopDocument } from './tools-document';
 
 /* how high a variable is, and the margin around the diagram */
@@ -169,7 +169,7 @@ export const CausalLoops = ({
     <div class="tool">
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           <div class="dg km-loops" style={`width:${width}px;height:${height}px`}>
             <svg>
               <Arrow />
@@ -226,7 +226,7 @@ export const CausalLoops = ({
               </button>
             ))}
           </div>
-        </div>
+        </Surface>
       </div>
     </div>
   );

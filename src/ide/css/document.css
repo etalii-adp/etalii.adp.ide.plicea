@@ -209,6 +209,10 @@
   flex: none;
   margin: auto;
 }
+/* a diagram is as large as its surface zooms it */
+.surf .dg {
+  zoom: var(--zoom, 1);
+}
 .dg > svg {
   position: absolute;
   inset: 0;

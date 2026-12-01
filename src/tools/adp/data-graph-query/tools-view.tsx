@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import type { DeepReadonly } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Side, middle } from '../../../ide/tools/shared.tsx';
+import { Side, Surface } from '../../../ide/tools/shared.tsx';
 import type { KnowledgeGraphDocument } from '../data-knowledge-graph/tools-document';
 import { Plane } from '../../../ide/tools/graph.tsx';
 import { partOf, type Found } from '../../../ide/tools/graph-query';
@@ -20,7 +20,7 @@ export interface QueryShown extends Shown<GraphQueryDocument> {
   lines: (text: string) => string;
 }
 
-export const GraphQuery = ({ doc, graph, found, lines, picked, pick, locked, change }: QueryShown): VNode => {
+export const GraphQuery = ({ item, doc, graph, found, lines, picked, pick, locked, change }: QueryShown): VNode => {
   const ran = doc?.text ?? '';
   /* what is typed and not run yet; nothing of that kind when it is what was run */
   const [typed, type] = useState<string | null>(null);
@@ -83,13 +83,13 @@ export const GraphQuery = ({ doc, graph, found, lines, picked, pick, locked, cha
         </div>
       ) : shows === 'graph' && graph && part ? (
         <div class="tbody kg-found">
-          <div class="surf" ref={middle}>
+          <Surface of={item.id}>
             {part.nodes.length ? (
               <Plane graph={part} types={graph.types} layout="web" picked={marked} pick={id => pick(`n.${id}`)} />
             ) : (
               <div class="hint">The query finds nothing in the knowledge graph.</div>
             )}
-          </div>
+          </Surface>
         </div>
       ) : found && 'rows' in found ? (
         <div class="scroll kg-found">

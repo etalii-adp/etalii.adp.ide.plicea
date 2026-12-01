@@ -4,10 +4,10 @@
    The map view draws its layers with it, and GeoJSON data its features. */
 import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico } from '../../common/icons.tsx';
 import type { DeepReadonly, GeoFeature, Position } from '../types';
 import { boxOf, fit, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM } from './geo';
 import { drag } from './shared';
+import { ZoomBar } from './shared.tsx';
 
 type Feature = DeepReadonly<GeoFeature>;
 
@@ -218,29 +218,13 @@ export const MapPlane = ({
       )}
       <div class="gm-over">
         {children}
-        <div class="cv-br">
-          <button
-            class="ib"
-            id="gm-out"
-            title="Zoom out"
-            disabled={shown?.zoom === ZOOM.least}
-            onClick={() => zoom(-1)}
-          >
-            {ico('minus')}
-          </button>
-          <button class="ib" id="gm-in" title="Zoom in" disabled={shown?.zoom === ZOOM.most} onClick={() => zoom(1)}>
-            {ico('plus')}
-          </button>
-          <button
-            class="tbtn"
-            style="height:24px"
-            id="gm-fit"
-            title="Show everything on the map"
-            onClick={() => move(null)}
-          >
-            Fit
-          </button>
-        </div>
+        <ZoomBar
+          id="gm"
+          out={shown?.zoom === ZOOM.least ? undefined : () => zoom(-1)}
+          into={shown?.zoom === ZOOM.most ? undefined : () => zoom(1)}
+          fit={() => move(null)}
+          fits="Show everything on the map"
+        />
         <a class="gm-credit" href={CREDIT} target="_blank" rel="noreferrer">
           © OpenStreetMap contributors
         </a>

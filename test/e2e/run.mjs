@@ -4173,6 +4173,266 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   );
 });
 
+await test('diagrams: every diagram has the bar that zooms and fits it at the bottom right, clear of the ruler of a diagram over time, and what is dragged or dropped on a zoomed diagram lands under the pointer', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  /* the bar of the diagram a page shows: what it has and says, how far it is from the right and the bottom of the
+     room the diagram is scrolled in, how far over the ruler, and where the diagram, its ruler and its room are */
+  const zoomBar = page =>
+    page.locator('#doc').evaluate(doc => {
+      const [bar, surface, plane, ruler] = ['.cv-br', '.surf', '.surf .dg', '.surf .km-ruler'].map(selector =>
+        doc.querySelector(selector),
+      );
+      if (!bar || !surface || !plane) return null;
+      const [box, room, on] = [bar, surface, plane].map(element => element.getBoundingClientRect());
+      const under = ruler?.getBoundingClientRect();
+      return {
+        has: ['dg-out', 'dg-z', 'dg-in', 'dg-fit'].filter(id => bar.querySelector('#' + id)).length,
+        says: bar.querySelector('#dg-z')?.textContent,
+        right: room.left + surface.clientWidth - box.right,
+        bottom: room.top + surface.clientHeight - box.bottom,
+        overRuler: under ? under.top - box.bottom : null,
+        ruler: under ? { left: under.left, right: under.right, height: under.height } : null,
+        plane: { left: on.left, top: on.top, right: on.right, bottom: on.bottom, width: on.width },
+        room: { left: room.left, top: room.top, right: room.right, bottom: room.bottom },
+        scrolls: [surface.scrollWidth - surface.clientWidth, surface.scrollHeight - surface.clientHeight],
+      };
+    });
+  const zoomTo = async (page, button, says) => {
+    await page.locator(`#doc #dg-${button}`).click();
+    if (says) await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent === z, says);
+  };
+  /* every diagram of knowledge management: the bar is 10 from the right and the bottom of its room, and over the
+     ruler where there is one, so nothing of the ruler is under it */
+  for (const [name, ruled] of [
+    ['Rollout roadmap', true],
+    ['Technology hype cycle', true],
+    ['Charging options', false],
+    ['Congestion dynamics', false],
+    ['Global technology radar', false],
+    ['Charging value chain', false],
+    ['Rollout dependencies', false],
+  ]) {
+    await openTool(page, name);
+    await page.locator('#doc .surf .dg').waitFor();
+    await page.locator('#doc .cv-br').waitFor();
+    const bar = await zoomBar(page);
+    assert(
+      bar.has === 4 && bar.says === '100%' && bar.right === 10,
+      `${name} does not have the bar that zooms at its bottom right, at 100%: ${JSON.stringify(bar)}`,
+    );
+    assert(
+      ruled ? bar.overRuler === 10 && bar.ruler.height === 28 : bar.bottom === 10 && bar.ruler === null,
+      `the bar of ${name} is not 10 over ${ruled ? 'its ruler' : 'the bottom of its room'}: ${JSON.stringify(bar)}`,
+    );
+  }
+  /* a table is no diagram, and has no such bar */
+  await openTool(page, 'Technologies');
+  assert((await page.locator('#doc .cv-br').count()) === 0, 'a table has the bar that zooms a diagram');
+
+  /* a hype cycle graph is larger than its room. The wheel with Ctrl zooms it around the pointer: what was under the
+     pointer still is. */
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  const natural = (await zoomBar(page)).plane.width;
+  const middleOf = el =>
+    page.locator(`#doc [data-el="${el}"]`).evaluate(element => {
+      const box = element.getBoundingClientRect();
+      return [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+    });
+  /* the trend that is nearest to the middle of the room, so that there is room to scroll to every side of it */
+  const trend = await page.locator('#doc .surf').evaluate(surface => {
+    const room = surface.getBoundingClientRect();
+    const far = element => {
+      const box = element.getBoundingClientRect();
+      return Math.hypot(
+        (box.left + box.right) / 2 - (room.left + room.right) / 2,
+        (box.top + box.bottom) / 2 - (room.top + room.bottom) / 2,
+      );
+    };
+    return [...surface.querySelectorAll('[data-el^="t."]')].sort((a, b) => far(a) - far(b))[0].dataset.el;
+  });
+  const under = await middleOf(trend);
+  await page.mouse.move(under[0], under[1]);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -240);
+  await page.keyboard.up('Control');
+  await page.waitForFunction(() => document.querySelector('#dg-z')?.textContent !== '100%');
+  const wheeled = await zoomBar(page);
+  const still = await middleOf(trend);
+  assert(
+    parseInt(wheeled.says) > 100 && Math.abs(wheeled.plane.width / natural - parseInt(wheeled.says) / 100) < 0.01,
+    `the wheel with Ctrl does not zoom a diagram in: ${wheeled.says}, ${wheeled.plane.width} for ${natural}`,
+  );
+  assert(
+    near(still, under, 2),
+    `a diagram is not zoomed around the pointer: what was under it at ${under} is at ${still}`,
+  );
+  /* the ruler is as wide as the diagram is zoomed, and as high as it always is; the bar stays over it */
+  assert(
+    Math.abs(wheeled.ruler.right - wheeled.ruler.left - wheeled.plane.width) < 1.5 &&
+      wheeled.ruler.height === 28 &&
+      wheeled.overRuler === 10,
+    `the ruler of a zoomed diagram is not as wide as the diagram, or the bar is not over it: ${JSON.stringify(wheeled)}`,
+  );
+  /* without Ctrl the wheel scrolls, as it did */
+  await page.mouse.wheel(0, 60);
+  await page.waitForTimeout(150);
+  assert((await zoomBar(page)).says === wheeled.says, 'the wheel without Ctrl zooms a diagram');
+  /* Fit shows the whole diagram, in the middle of its room, and is no closer than 100% */
+  await zoomTo(page, 'fit');
+  await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
+  const fitted = await zoomBar(page);
+  assert(
+    parseInt(fitted.says) <= 100 &&
+      fitted.plane.left >= fitted.room.left &&
+      fitted.plane.right <= fitted.room.right &&
+      fitted.plane.top >= fitted.room.top &&
+      fitted.plane.bottom <= fitted.room.bottom - 28,
+    `Fit does not show the whole diagram: ${JSON.stringify(fitted)}`,
+  );
+  assert(
+    Math.abs(fitted.plane.left + fitted.plane.right - fitted.room.left - fitted.room.right) < 3,
+    `a diagram that was fitted is not in the middle of its room: ${JSON.stringify(fitted)}`,
+  );
+  /* the buttons zoom a step out and in, and stop where there is no further to go */
+  await zoomTo(page, 'in');
+  await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, fitted.says);
+  assert(
+    parseInt((await zoomBar(page)).says) > parseInt(fitted.says),
+    'the button that zooms in does not zoom a diagram in',
+  );
+  for (let i = 0; i < 12 && !(await page.locator('#doc #dg-out').isDisabled()); i++) await zoomTo(page, 'out');
+  assert(
+    (await zoomBar(page)).says === '25%' && (await page.locator('#doc #dg-out').isDisabled()),
+    `a diagram is zoomed out further than there is to go: ${(await zoomBar(page)).says}`,
+  );
+  /* a diagram that is too high for its room is fitted to how high the room is: nothing of it has to be scrolled to */
+  await openTool(page, 'Charging value chain');
+  await page.locator('#doc .km-wardley').waitFor();
+  const high = await zoomBar(page);
+  assert(
+    high.scrolls[1] > 0,
+    `a Wardley map is not too high for its room, so Fit is not asked much: ${JSON.stringify(high)}`,
+  );
+  await zoomTo(page, 'fit');
+  await page.waitForFunction(() => document.querySelector('#dg-z')?.textContent !== '100%');
+  const lower = await zoomBar(page);
+  assert(
+    lower.scrolls[0] <= 0 &&
+      lower.scrolls[1] <= 0 &&
+      Math.abs(lower.plane.top + lower.plane.bottom - lower.room.top - lower.room.bottom) < 3,
+    `Fit does not show the whole of a diagram that is too high for its room, in the middle: ${JSON.stringify(lower)}`,
+  );
+  /* how far a diagram is zoomed is its own: another diagram is as it was, and this one is as it was left */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert((await zoomBar(page)).says === '100%', 'a diagram is zoomed as another one was');
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  assert((await zoomBar(page)).says === '25%', 'a diagram is not zoomed as it was left');
+
+  /* A timeline that is zoomed out: an element that is dragged goes as far over the diagram as the pointer goes over
+     the page, which is more months than at 100%. */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  const whole = (await zoomBar(page)).plane.width;
+  await zoomTo(page, 'fit');
+  await zoomTo(page, 'out');
+  await page.waitForFunction(() => parseInt(document.querySelector('#dg-z')?.textContent) < 100);
+  const small = await zoomBar(page);
+  const k = small.plane.width / whole;
+  assert(k < 0.9, `a timeline is not zoomed out: ${k}`);
+  const dragged = page.locator('#doc .kx:has(.kn:has-text("Dynamic tariff in the app"))');
+  const from = await dragged.boundingBox();
+  const was = await dragged.locator('.kn').getAttribute('title');
+  await dragBy(page, dragged, 2 * 56 * k, 0);
+  await page.waitForFunction(
+    was => document.querySelector('#doc .kn[title^="Dynamic tariff in the app"]').title !== was,
+    was,
+  );
+  const went = ((await dragged.boundingBox()).x - (await zoomBar(page)).plane.left - (from.x - small.plane.left)) / k;
+  assert(
+    Math.abs(went - 2 * 56) < 3,
+    `an element of a zoomed timeline that was dragged ${2 * 56 * k} went ${went} over the diagram, not two months`,
+  );
+  /* and an element that is dropped is at the month and the row that were under the pointer */
+  await toolbox(page);
+  const elements = await countOf(page, '.kx');
+  const onto = (await zoomBar(page)).plane;
+  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  await dragEntry(page, 'element', onto.left + on[0] * k, onto.top + on[1] * k);
+  await page.locator(`#doc .km-span:has([data-el="${elements}"].on)`).waitFor();
+  const grown = (await zoomBar(page)).plane;
+  const box = await page.locator(`#doc .kx:has([data-el="${elements}"])`).boundingBox();
+  const dropped = { x: (box.x - grown.left) / k, y: (box.y + box.height / 2 - grown.top) / k };
+  assert(
+    dropped.x <= on[0] + 1 && on[0] < dropped.x + 56 + 1 && Math.abs(dropped.y - on[1]) <= 24,
+    `an element that was dropped on a zoomed timeline is not where the pointer was: ${JSON.stringify(dropped)} for ${on}`,
+  );
+
+  /* the diagrams of the project that opens: a pipeline, a release pipeline, a model of an ontology, a graph view and
+     what a graph query finds, as a graph */
+  const atlas = await newPage(context, errors);
+  await atlas.goto(site.url + 'ide/index.html');
+  await ready(atlas);
+  await toolbox(atlas);
+  const diagram = async name => {
+    await row(atlas, name).dblclick();
+    await atlas.locator('#tabs .on', { hasText: name }).waitFor();
+    const editor = atlas.locator('#dm [data-dm="editor"]:not(.on)');
+    if (await editor.count()) await editor.click();
+    await atlas.locator('#doc .surf .dg').waitFor();
+    await atlas.locator('#doc .cv-br').waitFor();
+    const bar = await zoomBar(atlas);
+    assert(
+      bar.has === 4 && bar.says === '100%' && bar.right === 10 && bar.bottom === 10,
+      `${name} does not have the bar that zooms at its bottom right: ${JSON.stringify(bar)}`,
+    );
+    return bar;
+  };
+  for (const area of ['Ingestion', 'Pipelines', 'Delivery', 'Release pipelines', 'Ontology', 'Grid knowledge graph'])
+    await expand(atlas, area);
+  await diagram('Build and verify');
+  await diagram('Network of Lage Weide');
+  await row(atlas, 'Large transformers').dblclick();
+  await atlas.locator('#crumb-side [data-shows="graph"]').click();
+  await atlas.locator('#doc .kg-found .kg-plane').waitFor();
+  await atlas.locator('#doc .cv-br').waitFor();
+  assert((await zoomBar(atlas)).has === 4, 'what a graph query finds, as a graph, has no bar that zooms it');
+  await atlas.locator('#crumb-side [data-shows="table"]').click();
+  await atlas.locator('#doc #kg-rows').waitFor();
+  assert((await atlas.locator('#doc .cv-br').count()) === 0, 'what a graph query finds, as a table, has the bar');
+  /* a step that is dropped on a zoomed pipeline is at the place of the grid under the pointer */
+  const flow = (await diagram('Telemetry stream')).plane;
+  await zoomTo(atlas, 'out');
+  await zoomTo(atlas, 'out', '69%');
+  const smaller = (await zoomBar(atlas)).plane;
+  const by = smaller.width / flow.width;
+  await dragEntry(atlas, 'Sink', smaller.left + (24 + 3 * 200 + 80) * by, smaller.top + (24 + 3 * 80 + 24) * by);
+  await atlas.locator('#doc .dn.on:has-text("New sink")').waitFor();
+  const sink = await atlas.locator('#doc .dn.on').boundingBox();
+  const flowNow = (await zoomBar(atlas)).plane;
+  assert(
+    near([(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by], [24 + 3 * 200, 24 + 3 * 80], 3),
+    `a step that was dropped on a zoomed pipeline is not under the pointer: ${[(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by]}`,
+  );
+  /* and so is an entity type that is dropped on a zoomed model */
+  const model = (await diagram('Asset model')).plane;
+  await zoomTo(atlas, 'out');
+  await zoomTo(atlas, 'out', '69%');
+  const lesser = (await zoomBar(atlas)).plane;
+  const to = lesser.width / model.width;
+  await dragEntry(atlas, 'kind:entity', lesser.left + (24 + 500 + 85) * to, lesser.top + (24 + 330 + 19) * to);
+  await atlas.locator('#doc .en.on:has-text("New entity type")').waitFor();
+  const entity = await atlas.locator('#doc .en.on').boundingBox();
+  const modelNow = (await zoomBar(atlas)).plane;
+  assert(
+    near([(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to], [24 + 500, 24 + 330], 3),
+    `an entity type that was dropped on a zoomed model is not under the pointer: ${[(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to]}`,
+  );
+});
+
 await test('wizard: it is a page of its own between the projects and the IDE, and one step turns into the next with both to see', async (_context, errors) => {
   const context = await moving();
   try {

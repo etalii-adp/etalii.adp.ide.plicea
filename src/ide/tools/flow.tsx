@@ -5,7 +5,7 @@ import { ico } from '../../common/icons.tsx';
 import { KINDS } from '../kinds';
 import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
 import { curve } from './shared';
-import { Arrow, LevelHead, Side, middle } from './shared.tsx';
+import { Arrow, LevelHead, Side, Surface } from './shared.tsx';
 
 /* the colour of each type of step */
 export const TYPE_COLOURS: Record<StepType, string> = {
@@ -53,7 +53,7 @@ export const Flow = ({
       </Side>
       <div class="tbody">
         <LevelHead name={item.name} up={up} />
-        <div class="surf" ref={middle}>
+        <Surface of={item.id}>
           {flow.nodes.length ? (
             <div class="dg" style={`width:${width}px;height:${height}px`}>
               <svg>
@@ -89,7 +89,7 @@ export const Flow = ({
           ) : (
             <div class="hint">{`This ${KINDS[item.kind].label.toLowerCase()} has no steps yet. Drag a step from the Toolbox to start.`}</div>
           )}
-        </div>
+        </Surface>
       </div>
     </div>
   );
