@@ -372,16 +372,6 @@ root:
       children:
         - { name: Architecture overview, kind: doc }
         - { name: Onboarding guide, kind: doc }
-        - name: Planning
-          kind: group
-          accepts: [ depgraph, hypegraph, causalloop, timeline, mindmap, wardley, doc, group ]
-          flows:
-            - { from: Technology outlook, to: Release 0.9 dependencies }
-            - { from: Forecast error dynamics, to: Release 0.9 dependencies }
-          children:
-            - { name: Release 0.9 dependencies, kind: depgraph }
-            - { name: Technology outlook, kind: hypegraph }
-            - { name: Forecast error dynamics, kind: causalloop }
         - name: Runbooks
           kind: group
           accepts: [ doc, group ]

@@ -321,10 +321,5 @@ export interface Data {
   documents: DocumentsData;
   code: CodeData;
   files: FilesData;
-  /* the graphs of the project that opens, as the knowledge management example has them: link names an item of
-     solution.yaml */
-  dependencies: Items<DependencyDocument>;
-  hypegraphs: Items<HypeGraphDocument>;
-  loops: Items<CausalLoopDocument>;
   knowledge: KnowledgeExampleData;
 }
