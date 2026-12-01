@@ -222,5 +222,5 @@ The cloud turns by itself until it is turned by hand (the four buttons, a click,
 - Not a service: the storage contract and the wire are here, and no service that implements them is hosted.
 - Not an agent: the Agent tool window answers from what the storage knows of the project. No language model is asked.
 - Not a generator: the New Project wizard makes the hierarchy of a project, and writes none of its code.
-- Not specified: there is no feature under `specs/` for it. A specification comes first if this is to become one.
+- Not specified as it is: no feature under `specs/` describes what is here. Its next step is: [specs/096-hosted-real-files-git](../../../specs/096-hosted-real-files-git/hosted-real-files-git.spec.md) specifies real files and real git repositories for it, and is a draft of which nothing is built.
 - Not self-contained offline: the fonts (Inter and JetBrains Mono) come from Google Fonts, and the pages fall back to system fonts without a connection.
