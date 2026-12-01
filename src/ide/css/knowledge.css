@@ -95,23 +95,18 @@
   stroke-dasharray: 3 4;
 }
 
-/* a diagram over time: its plane takes the room there is, and its ruler stays at the bottom of that room */
+/* a diagram over time: its plane is in the middle of the room, over its ruler, which stays at the bottom of that room
+   and is as wide as the plane; over the plane is as much room as the ruler takes under it */
 .surf.km-ruled {
-  display: flex;
   flex-direction: column;
-}
-.km-ruled .dg {
-  flex: 1 0 auto;
-  margin: 0;
-}
-.km-ruled line.y {
-  stroke: var(--line);
+  padding: 28px 0 0;
 }
 .km-ruler {
   position: sticky;
   bottom: 0;
   z-index: 2;
   flex: none;
+  margin: 0 auto;
   height: 28px;
   background: var(--editor);
   border-top: 1px solid var(--ctl);

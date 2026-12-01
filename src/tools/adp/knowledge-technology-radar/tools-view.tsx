@@ -2,7 +2,7 @@
    each trend where it is on the curve, in the colour of how long it has to go to the plateau. */
 import type { VNode } from 'preact';
 import { drag, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing, Side } from '../../../ide/tools/shared.tsx';
+import { Leads, LevelHead, Nothing, Side, middle } from '../../../ide/tools/shared.tsx';
 import type { HypeCycleDocument, Plateau } from './tools-document';
 
 /* the plane the curve is drawn on */
@@ -34,8 +34,23 @@ export const alongAt = (across: number): number =>
   Math.min(100, Math.max(0, Math.round(((across - PLANE.left) / (PLANE.right - PLANE.left)) * 100)));
 const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
-export const HypeCycle = ({ doc, picked, pick, named, open, locked, change }: Shown<HypeCycleDocument>): VNode => {
-  if (!doc?.trends.length) return <Nothing says="This technology radar has no trends yet. The Toolbox adds one." />;
+export const HypeCycle = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<HypeCycleDocument>): VNode => {
+  if (!doc?.trends.length)
+    return (
+      <Nothing says="This technology radar has no trends yet. The Toolbox adds one.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
   /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
   const flat = doc.trends
     .map((trend, i) => ({ trend, i }))
@@ -56,8 +71,9 @@ export const HypeCycle = ({ doc, picked, pick, named, open, locked, change }: Sh
         </span>
       </Side>
       <div class="tbody">
-        <div class="surf" style="display:flex">
-          <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px;flex:none`}>
+        <LevelHead name={item.name} up={up} />
+        <div class="surf" ref={middle}>
+          <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>
               <line class="ax" x1={PLANE.left} x2={PLANE.left} y1={PLANE.top - 14} y2={PLANE.bottom + 12} />
               <line class="ax" x1={PLANE.left} x2={PLANE.right + 20} y1={PLANE.bottom + 12} y2={PLANE.bottom + 12} />

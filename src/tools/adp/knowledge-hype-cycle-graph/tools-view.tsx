@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { drag, isMonth, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, Ruler, Side } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Ruler, Side, middle } from '../../../ide/tools/shared.tsx';
 import type { HypeGraphDocument } from './tools-document';
 
 type Trend = HypeGraphDocument['trends'][number];
@@ -87,18 +87,31 @@ export function moveTrigger(trigger: Trigger, months: number, rows: number): voi
 const bent = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
 
-export const HypeGraph = ({ doc, picked, pick, named, open, locked, change }: Shown<HypeGraphDocument>): VNode => {
+export const HypeGraph = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<HypeGraphDocument>): VNode => {
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
   if (!doc || !(doc.trends.length + doc.triggers.length))
-    return <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one." />;
+    return (
+      <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
   const { first, count, wide, rows } = laidOut(doc);
   const x = (month: number): number => GRID.names + (month - first) * wide;
   const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
   const width = GRID.names + count * wide + GRID.margin;
   const height = GRID.margin * 2 + rows * GRID.row;
-  const years = Array.from({ length: count / 12 }, (_, i) => first + i * 12);
   const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort();
   const picks = chosen.filter(tag => tags.includes(tag));
   const shows = (trend: DeepReadonly<Trend>): boolean =>
@@ -158,13 +171,11 @@ export const HypeGraph = ({ doc, picked, pick, named, open, locked, change }: Sh
         ''
       )}
       <div class="tbody">
-        <div class="surf km-ruled">
+        <LevelHead name={item.name} up={up} />
+        <div class="surf km-ruled" ref={middle}>
           <div class="dg km-graph" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
-              {years.map(year => (
-                <line key={year} class="y" x1={x(year)} x2={x(year)} y1={0} y2="100%" />
-              ))}
               {doc.influences.map((influence, i) => {
                 const to = doc.trends[influence.to];
                 const from = influence.trend === undefined ? undefined : doc.trends[influence.trend];

@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import type { DeepReadonly, Item } from '../../../ide/types';
 import type { Shown } from '../../../ide/tools/shared';
-import { Leads } from '../../../ide/tools/shared.tsx';
+import { Leads, Search, Side } from '../../../ide/tools/shared.tsx';
 import type {
   KnowledgeTableDocument,
   TableProperty,
@@ -219,6 +219,9 @@ export const Table = (shown: TableShown): VNode => {
   const by = (id: string): string => doc.properties.find(property => property.id === id)?.name ?? '';
   return (
     <div class="tool">
+      <Side>
+        <Search value={search} find={find} label="Search this table" />
+      </Side>
       <div class="tb km-views">
         {doc.views.map((one, i) => (
           <button
@@ -255,16 +258,6 @@ export const Table = (shown: TableShown): VNode => {
         ) : (
           ''
         )}
-        <label class="km-find">
-          {ico('search')}
-          <input
-            class="in"
-            placeholder="Search"
-            aria-label="Search this table"
-            value={search}
-            onInput={event => find(event.currentTarget.value)}
-          />
-        </label>
       </div>
       <div class="scroll">
         <table class="grid km-sheet">

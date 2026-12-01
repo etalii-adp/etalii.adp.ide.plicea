@@ -5,7 +5,7 @@ import { ico } from '../../common/icons.tsx';
 import { KINDS } from '../kinds';
 import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
 import { curve } from './shared';
-import { Arrow, Side } from './shared.tsx';
+import { Arrow, LevelHead, Side, middle } from './shared.tsx';
 
 /* the colour of each type of step */
 export const TYPE_COLOURS: Record<StepType, string> = {
@@ -30,12 +30,14 @@ export const Flow = ({
   picked,
   run,
   pick,
+  up,
 }: {
   item: Item;
   doc: DeepReadonly<FlowDocument> | null;
   picked: number;
   run: () => void;
   pick: (step: number) => void;
+  up: (() => void) | undefined;
 }): VNode => {
   const flow = doc ?? { nodes: [], edges: [] };
   const placeX = (node: { x: number }) => margin + node.x * columnWidth;
@@ -50,9 +52,10 @@ export const Flow = ({
         </button>
       </Side>
       <div class="tbody">
-        <div class="surf" style="display:flex">
+        <LevelHead name={item.name} up={up} />
+        <div class="surf" ref={middle}>
           {flow.nodes.length ? (
-            <div class="dg" style={`width:${width}px;height:${height}px;flex:none`}>
+            <div class="dg" style={`width:${width}px;height:${height}px`}>
               <svg>
                 <Arrow />
                 {flow.edges.map(([from, to]) => (

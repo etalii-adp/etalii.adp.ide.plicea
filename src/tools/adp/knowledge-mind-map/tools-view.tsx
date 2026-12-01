@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly } from '../../../ide/types';
 import { curve, curveLeft, widthOf, type Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing } from '../../../ide/tools/shared.tsx';
+import { Leads, LevelHead, middle, Nothing } from '../../../ide/tools/shared.tsx';
 import type { MindMapDocument, MindNode } from './tools-document';
 
 /* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
@@ -120,24 +120,30 @@ export function laidOut(doc: DeepReadonly<MindMapDocument>): { nodes: Placed[]; 
   };
 }
 
-/* A mind map that is wider than its room opens with its central topic in the middle, and stays where a person
-   scrolls it to after that. */
+/* A mind map that is larger than its room opens with its middle in the middle, as every diagram does, and from side
+   to side with its central topic there. It stays where a person scrolls it to after that. */
 const centred = (surface: HTMLElement | null): void => {
   const topic = surface?.querySelector('[data-el="r"]');
-  if (!surface || !topic || surface.dataset.centred) return;
-  surface.dataset.centred = '1';
+  if (!surface || !topic || surface.dataset.middle) return;
+  middle(surface);
   const [box, room] = [topic.getBoundingClientRect(), surface.getBoundingClientRect()];
   surface.scrollLeft += (box.left + box.right) / 2 - (room.left + room.right) / 2;
 };
 
-export const MindMap = ({ doc, picked, pick, named, open }: Shown<MindMapDocument>): VNode => {
-  if (!doc?.root) return <Nothing says="This mind map has no central topic yet." />;
+export const MindMap = ({ item, doc, picked, pick, named, open, up }: Shown<MindMapDocument>): VNode => {
+  if (!doc?.root)
+    return (
+      <Nothing says="This mind map has no central topic yet.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
   const { nodes, width, height } = laidOut(doc);
   return (
     <div class="tool">
       <div class="tbody">
-        <div class="surf" style="display:flex" ref={centred}>
-          <div class="dg km-mind" style={`width:${width}px;height:${height}px;flex:none`}>
+        <LevelHead name={item.name} up={up} />
+        <div class="surf" ref={centred}>
+          <div class="dg km-mind" style={`width:${width}px;height:${height}px`}>
             <svg>
               {nodes.map(({ from, side, x, y, width: nodeWidth, colour, path }) =>
                 from ? (

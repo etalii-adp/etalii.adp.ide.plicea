@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { DeepReadonly, Point } from '../../../ide/types';
 import { curve, drag, monthName, monthOf, monthText, type Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, Nothing, Ruler } from '../../../ide/tools/shared.tsx';
+import { Arrow, Leads, LevelHead, Nothing, Ruler, middle } from '../../../ide/tools/shared.tsx';
 import type { TimelineDocument, TimelineElement } from './tools-document';
 
 /* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
@@ -39,10 +39,24 @@ export const placeAt = (doc: DeepReadonly<TimelineDocument>, at: Point): { month
   };
 };
 
-export const Timeline = ({ doc, picked, pick, named, open, locked, change }: Shown<TimelineDocument>): VNode => {
-  if (!doc?.elements.length) return <Nothing says="This timeline has no elements yet. The Toolbox adds one." />;
+export const Timeline = ({
+  item,
+  doc,
+  picked,
+  pick,
+  named,
+  open,
+  locked,
+  change,
+  up,
+}: Shown<TimelineDocument>): VNode => {
+  if (!doc?.elements.length)
+    return (
+      <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
+        <LevelHead name={item.name} up={up} />
+      </Nothing>
+    );
   const { first, count, wide, rows } = laidOut(doc);
-  const years = Array.from({ length: count }, (_, i) => first + i).filter(month => month % 12 === 0);
   const x = (month: number): number => GRID.margin + (month - first) * wide;
   const y = (row: number): number => GRID.margin + row * GRID.row;
   const width = GRID.margin * 2 + count * wide;
@@ -56,13 +70,11 @@ export const Timeline = ({ doc, picked, pick, named, open, locked, change }: Sho
   return (
     <div class="tool">
       <div class="tbody">
-        <div class="surf km-ruled">
+        <LevelHead name={item.name} up={up} />
+        <div class="surf km-ruled" ref={middle}>
           <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
             <svg>
               <Arrow />
-              {years.map(month => (
-                <line key={month} class="y" x1={x(month)} x2={x(month)} y1={0} y2="100%" />
-              ))}
               {doc.relations.map((relation, i) => {
                 const [from, to] = [boxes[relation.from], boxes[relation.to]];
                 if (!from || !to) return '';

@@ -2874,18 +2874,30 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
     Math.abs(made.y + made.height / 2 - (after.y + after.height / 2)) < 2 && made.x >= after.x + after.width - 1,
     'a moment that was added is not after the marked element, in its row',
   );
-  /* an element that is dropped is at the month and the row under the pointer, related to nothing */
+  /* An element that is dropped is at the month and the row of the plane that were under the pointer, related to
+     nothing. The rows it adds make the plane higher, and the plane stays in the middle of its surface: so the place is
+     taken on the plane, before and after. */
   const plane = await page.locator('#doc .dg').boundingBox();
-  const drop = [plane.x + 20 + 9 * 56 + 30, plane.y + 20 + 6 * 46 + 20];
-  await dragEntry(page, 'element', drop[0], drop[1]);
+  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  await dragEntry(page, 'element', plane.x + on[0], plane.y + on[1]);
   await page.locator('#doc .km-span:has([data-el="10"].on)').waitFor();
-  const dropped = await page.locator('#doc .kx:has([data-el="10"])').boundingBox();
+  const grown = await page.locator('#doc .dg').boundingBox();
+  const box = await page.locator('#doc .kx:has([data-el="10"])').boundingBox();
+  const dropped = { x: box.x - grown.x, y: box.y - grown.y, height: box.height };
   assert(
-    dropped.x <= drop[0] &&
-      drop[0] < dropped.x + 56 &&
-      Math.abs(dropped.y + dropped.height / 2 - drop[1]) <= 23 &&
+    dropped.x <= on[0] &&
+      on[0] < dropped.x + 56 &&
+      Math.abs(dropped.y + dropped.height / 2 - on[1]) <= 23 &&
       (await timelineOf(page)) === '7 elements, 4 moments, 10 relations',
-    `an element that was dropped is not under the pointer: ${JSON.stringify(dropped)} for ${drop}`,
+    `an element that was dropped is not where the pointer was on the plane: ${JSON.stringify(dropped)} for ${on}`,
+  );
+  const [room, middle] = await page.locator('#doc .surf').evaluate(surface => {
+    const [room, plane] = [surface.getBoundingClientRect(), surface.querySelector('.dg').getBoundingClientRect()];
+    return [(room.top + room.bottom) / 2, (plane.top + plane.bottom) / 2];
+  });
+  assert(
+    grown.height > plane.height && Math.abs(room - middle) < 1.5,
+    `a timeline that got a row is not in the middle of its surface: ${middle} for ${room}`,
   );
   /* taken away, with the relations that named it */
   await mark(page, 9).click();
@@ -3130,9 +3142,9 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     `a row that left a view is no longer a row of the table: ${await page.locator('.pg-head').innerText()}`,
   );
   /* the search keeps the rows to those that hold what is typed */
-  await page.locator('#doc .km-find input').fill('meter');
+  await page.locator('#crumb-side .find input').fill('meter');
   assert((await shownRows()).join() === 'Smart meters', `a search for meter shows: ${await shownRows()}`);
-  await page.locator('#doc .km-find input').fill('');
+  await page.locator('#crumb-side .find input').fill('');
   /* in the Properties a row gets several of what a property offers, and a relation to a row of another table */
   await markRow(page, 'r.smart-meters');
   await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption('market');
@@ -3498,6 +3510,7 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   await page.locator('#doc .form').waitFor();
   const plain = await rowOf();
   assert(plain.beside === 0, 'a tool with nothing to add has something beside the breadcrumbs');
+  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a form has the header of a diagram');
   assert(
     plain.height === plain.tabs,
     `the row of the breadcrumbs is not as high as the row of the tabs: ${JSON.stringify(plain)}`,
@@ -3550,6 +3563,10 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     run.height === plain.height && run.beside === 1 && run.out === 0,
     `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
   );
+  assert(
+    (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === 'Telemetry stream',
+    'the diagram of a pipeline does not have the header of a canvas',
+  );
   const ofRun = await controlOf('#crumb-side #f-run');
   assert(
     same(ofRun, await controlOf('#dm')),
@@ -3570,6 +3587,96 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   await page.locator('#dm [data-dm="canvas"]').click();
   await page.locator('#doc .card').first().waitFor();
   assert((await rowOf()).beside === 0, 'the button of a tool is beside the breadcrumbs of a canvas');
+});
+
+await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  const tabs = () => page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  /* what the header at the top left says, and whether its button leads anywhere */
+  const head = () =>
+    page.locator('#doc .cv-tl').evaluate(head => ({
+      says: head.textContent.trim(),
+      leads: !head.querySelector('#cv-up').disabled,
+      under: head.getBoundingClientRect().top - head.closest('.tbody, #doc').getBoundingClientRect().top,
+    }));
+  /* how far the middle of the diagram is from the middle of its surface */
+  const off = () =>
+    page.locator('#doc .surf').evaluate(surface => {
+      const [room, plane] = [surface.getBoundingClientRect(), surface.querySelector('.dg').getBoundingClientRect()];
+      return [
+        (plane.left + plane.right) / 2 - (room.left + room.right) / 2,
+        (plane.top + plane.bottom) / 2 - (room.top + room.bottom) / 2,
+      ];
+    });
+  const middle = async what => {
+    const [dx, dy] = await off();
+    assert(
+      Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5,
+      `${what} is not in the middle of its surface: off by ${dx}, ${dy}`,
+    );
+  };
+  /* a hype cycle graph: the header is under its bar of tags, which is as high as the rows over it */
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  const graph = await head();
+  assert(
+    graph.says === 'Technology hype cycle' && graph.leads && graph.under === 10,
+    `a hype cycle graph does not have the header of a canvas at the top left of its diagram: ${JSON.stringify(graph)}`,
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === (await tabs()), `the bar of tags is ${bar} high and the row of the tabs ${await tabs()}`);
+  assert((await page.locator('#doc .dg svg line').count()) === 0, 'a hype cycle graph draws lines for its years');
+  await middle('a hype cycle graph');
+  /* a timeline, and a diagram that needs no ruler */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert((await page.locator('#doc .dg svg line').count()) === 0, 'a timeline draws lines for its years');
+  await middle('a timeline');
+  await openTool(page, 'Global technology radar');
+  await page.locator('#doc .km-hype').waitFor();
+  await middle('a technology radar');
+  /* the button of the header leads to the canvas of the level the diagram is in */
+  await openTool(page, 'Rollout roadmap');
+  assert((await head()).says === 'Rollout roadmap', 'the header of a diagram does not say which diagram shows');
+  await page.locator('#cv-up').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await head()).says === 'Plan' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
+    `Up of a diagram does not lead to the canvas of its level: ${JSON.stringify(await head())}`,
+  );
+  /* a table is no diagram: it has no such header, its search is beside the breadcrumbs and as high as the switch of
+     the tabs, and its bar of views is as high as the rows over it */
+  await openTool(page, 'Technologies');
+  await page.locator('#crumb-side .find input').waitFor();
+  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a table has the header of a diagram');
+  const [search, of] = await Promise.all(
+    ['#crumb-side .find', '#dm'].map(selector =>
+      page.locator(selector).evaluate(control => {
+        const box = control.getBoundingClientRect();
+        return { height: box.height, right: box.right };
+      }),
+    ),
+  );
+  assert(
+    search.height === of.height && search.right === of.right,
+    `the search of a table is not as high or as far to the right as the switch of the tabs: ${JSON.stringify(search)} against ${JSON.stringify(of)}`,
+  );
+  const views = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(
+    views === (await tabs()) &&
+      (await page.locator('.crumbs').evaluate(row => row.getBoundingClientRect().height)) === views,
+    `the bar of views is ${views} high and the row of the tabs ${await tabs()}`,
+  );
+  await page.locator('#crumb-side .find input').fill('tariff');
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 1);
+  /* and the search is gone with the table */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert(
+    (await page.locator('#crumb-side .find').count()) === 0,
+    'the search of a table is still beside the breadcrumbs',
+  );
 });
 
 await test('wizard: it is a page of its own between the projects and the IDE, and one step turns into the next with both to see', async (_context, errors) => {
