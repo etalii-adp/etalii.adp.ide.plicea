@@ -84,18 +84,20 @@ canvas:
 
 ## 4. `children`: the elements of a level
 
-A YAML list in block style, each entry one line in flow style. There are two forms of entry:
+A YAML list in block style, each entry one line in flow style. There are two forms of entry, and the second has two uses:
 
 ```yaml
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
   - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0a1b2c3d4e5f6a7b8c9d0e1f2, file: setup.sql, name: "setup.sql", kind: adp/structure-file@0.0.1 }
 ```
 
 | Form | For | Keys |
 | --- | --- | --- |
 | A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind and icon are in its own `.adp` |
 | A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, and `icon` when chosen |
+| A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
 
 Rules:
 
@@ -104,12 +106,16 @@ Rules:
 - `folder` and `file` are names in the folder itself, never a path. A name **MUST NOT** hold `\ / : * ? " < > |` or a control character, end in a space or a dot, be a name Windows reserves (`CON`, `NUL`, `COM1` and the like), or differ from another name in the folder only in case.
 - A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its kind for a file element.
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
+- A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
+- A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
 
 What is on disk and not in the list:
 
 - A subfolder with an `.adp` that no entry names is an element of the level all the same, after the entered ones, in the order of their names.
 - A file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
-- A file or folder nobody entered is entered, with a new id, the next time a program writes this `.adp` for any change. A program **MUST NOT** write an `.adp` only to enter it.
+- A level takes the kinds its `accepts` names, or else the kinds its own kind names, or else the kinds any folder takes.
+- A kind that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the kinds its kind names.
+- An element nobody entered is entered, with a new id, the next time a program writes this `.adp` for any change. A program **MUST NOT** write an `.adp` only to enter it.
 
 An element kept inside the file of another, as an entity type in the file of its model, has no entry. It is addressed as `<file>#<name>` and is read from that file by its tool.
 
@@ -166,7 +172,7 @@ link:
 | `ref` | A branch or a tag of it. For `.` it **MAY** be left out: the folder is then read as it is checked out |
 | `root` | A folder in that repository, from its root, with `/` between its parts; left out for the repository's root |
 
-What shows under a link is what the `.adp` in that root folder holds, as a project is read. It is read-only. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
+What shows under a link is what the `.adp` in that root folder holds, as a project is read. It is read-only. In the hierarchy a link shows as the element that `.adp` is: of its kind, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
 
 ## 9. Errors
 

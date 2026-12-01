@@ -1,0 +1,56 @@
+{
+  "sections": [
+    [
+      "Connection",
+      [
+        [
+          "Type",
+          "sel",
+          "SFTP batch"
+        ],
+        [
+          "Endpoint",
+          "mono",
+          "sftp://drop.atlas.example/crm-export"
+        ],
+        [
+          "Schedule",
+          "text",
+          "Every 15 minutes"
+        ],
+        [
+          "Credentials",
+          "secret",
+          "vault://atlas/ingestion/crm-export"
+        ]
+      ]
+    ],
+    [
+      "Data",
+      [
+        [
+          "Format",
+          "sel",
+          "CSV"
+        ],
+        [
+          "Schema",
+          "ref",
+          "Meter reading",
+          "ac9sv9s2nx2mj497yfhnojvfh"
+        ],
+        [
+          "Feeds pipeline",
+          "ref",
+          "Meter readings to Bronze",
+          "31a3mmswt1b8g3f3xq2736j8m"
+        ],
+        [
+          "Owner",
+          "text",
+          "Grid data team"
+        ]
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "nodes": [
+    {
+      "n": "Kafka · scada.events",
+      "t": "Source",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Parse frames",
+      "t": "Transform",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "n": "Window 1 min",
+      "t": "Transform",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "n": "Map to ontology",
+      "t": "Map",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "n": "Bronze · telemetry",
+      "t": "Sink",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

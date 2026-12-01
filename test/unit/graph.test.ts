@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { place } from '../../src/ide/tools/graph-layout';
 import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/ide/tools/graph-query';
-import { data } from '../../src/storage/backends/_example/gen/data';
+import { example as seed } from '../../src/storage/backends/_example';
+import { makeWorld } from '../../src/storage/backends/common/server';
+import { documentsOf } from './support';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
 const graph: ReadGraph = {
@@ -214,8 +216,17 @@ test('the nodes of a drawing each have a place of their own, the same every time
 
 test('the graph of the example is whole, and each of its views and queries finds something in it', async () => {
   await loaded();
-  const { graphs, views, queries } = data.graphs;
+  /* the graph, its views and its queries as the files of the example hold them */
+  type Graph = ReadGraph & {
+    types: { name: string; properties: string[] }[];
+    relations: { name: string; from: string; to: string }[];
+  };
+  const world = makeWorld(seed);
+  const graphs = documentsOf<Graph>(seed, world, 'kgraph').byName;
+  const views = documentsOf<{ query: string }>(seed, world, 'graphview').byName;
+  const queries = documentsOf<{ text: string }>(seed, world, 'graphquery').byName;
   const [name] = Object.keys(graphs);
+  assert.ok(name, 'the example has no knowledge graph');
   const example = graphs[name];
   const types = new Map(example.types.map(type => [type.name, type]));
   const nodes = new Map(example.nodes.map(node => [node.id, node]));
@@ -234,19 +245,11 @@ test('the graph of the example is whole, and each of its views and queries finds
     assert.equal(nodes.get(from)?.type, type.from, `${from} ${relation} ${to} leads from another type`);
     assert.equal(nodes.get(to)?.type, type.to, `${from} ${relation} ${to} leads to another type`);
   }
-  /* the items of the project are the views and the queries the file has, and each finds something */
-  const items = (kind: string): string[] => {
-    const found: string[] = [];
-    const walk = (item: { name: string; kind: string; children?: readonly unknown[] }): void => {
-      if (item.kind === kind) found.push(item.name);
-      for (const child of item.children ?? []) walk(child as typeof item);
-    };
-    walk(data.solution.root);
-    return found.sort();
-  };
-  assert.deepEqual(items('kgraph'), Object.keys(graphs).sort());
-  assert.deepEqual(items('graphview'), Object.keys(views).sort());
-  assert.deepEqual(items('graphquery'), Object.keys(queries).sort());
+  /* the graph has views and queries, and each finds something */
+  assert.ok(
+    Object.keys(views).length >= 4 && Object.keys(queries).length >= 4,
+    'the graph has fewer views than it had',
+  );
   for (const [view, { query }] of Object.entries(views)) {
     const found = ask(example, query);
     assert.ok('nodes' in found && found.nodes.length > 2, `${view} shows nothing: ${JSON.stringify(found)}`);

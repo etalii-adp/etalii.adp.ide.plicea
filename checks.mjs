@@ -1,7 +1,8 @@
 /* What the build refuses before it builds: a page that reaches past the storage boundary, a name of the example data
-   anywhere but in its YAML files, a script that draws without a template, a template that holds state, and a module
+   anywhere but in the examples and its YAML files, a script that draws without a template, a template that holds state, and a module
    of the form of a project on disk that leans on where it runs. */
 import { readdir, readFile } from 'node:fs/promises';
+import { parse } from 'yaml';
 import { exampleData } from './example.mjs';
 
 const src = 'src';
@@ -33,16 +34,17 @@ const KEPT =
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
 const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids', 'storage/rules', 'storage/text']);
 
-/* the names the example data gives its projects, its people and its items, read from its YAML files */
-async function exampleNames() {
-  const { workspace, git, solution, knowledge } = await exampleData();
+/* the names the example data gives its projects, its people and its items, read from the examples and its YAML
+   files */
+export async function exampleNames() {
+  const { workspace, git, knowledge, examples } = await exampleData();
   const names = new Set([...workspace.projects.map(p => p.name), ...git.people, ...knowledge.project.git.people]);
-  const walk = x => {
-    names.add(x.name);
-    x.children?.forEach(walk);
-  };
-  walk(solution.root);
-  walk(knowledge.solution.root);
+  /* an item is named by the .adp of its folder, or by the entry of its file in the .adp of the folder it is in */
+  for (const [path, text] of Object.entries(examples)) {
+    if (path !== '.adp' && !path.endsWith('/.adp')) continue;
+    const settings = parse(text, { uniqueKeys: false }) ?? {};
+    for (const named of [settings, ...(settings.children ?? [])]) if (named.name) names.add(named.name);
+  }
   /* a name of one common word says nothing about where it came from */
   return [...names].filter(n => /\s/.test(n));
 }
@@ -100,7 +102,7 @@ export function findingsIn(file, source, names) {
   if (names.length && !written.some(dir => file.startsWith(dir)))
     for (const m of text.matchAll(pattern(names)))
       found.push(
-        `${file}:${lineOf(text, m.index)}: "${m[0]}" is a name of the example data, outside the YAML files of ${example}`,
+        `${file}:${lineOf(text, m.index)}: "${m[0]}" is a name of the example data, outside examples/ and the YAML files of ${example}`,
       );
   return found;
 }

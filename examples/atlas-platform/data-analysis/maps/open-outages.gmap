@@ -1,0 +1,27 @@
+{
+  "layers": [
+    {
+      "name": "Open outages",
+      "data": "bk392i6wv1c0yp4c15q6vwsni",
+      "colour": "red",
+      "labels": true,
+      "filter": "status = 'open'"
+    },
+    {
+      "name": "Feeders",
+      "data": "1q9mexdqsd7bgxj568vi6ahzw",
+      "colour": "orange"
+    },
+    {
+      "name": "Substations",
+      "data": "d79k5hzbg3mep0wfm0wfib2hm",
+      "colour": "purple"
+    },
+    {
+      "name": "Regions",
+      "data": "dkc8bpudxx4vwh9h9qbbo91ws",
+      "colour": "blue",
+      "labels": true
+    }
+  ]
+}

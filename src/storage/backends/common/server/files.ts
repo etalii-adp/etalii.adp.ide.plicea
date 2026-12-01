@@ -4,6 +4,8 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
 import { ViewMode, type Place } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import { PLAIN_FILE } from '../../../disk/level';
+import { plainFiles } from '../../../disk/project';
 import {
   writeSettings,
   writeUserSettings,
@@ -11,7 +13,9 @@ import {
   type PlaceLine,
   type Settings,
   type UserSettings,
+  type View,
 } from '../../../disk/settings';
+import { shortGuidOf } from '../../../ids';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../rules';
 import type { ProjectState, World } from './core';
 import { childrenOf, disk, exampleOf, kindOf, levelOf } from './project';
@@ -28,43 +32,92 @@ function entryOf(world: World, child: Item): Entry[] {
 }
 const placed = (places: readonly Place[]): PlaceLine[] =>
   places.map(place => ({ place: place.itemId, x: place.x, y: place.y }));
+const typeOf = (type: string): string => type.replace(/@.*$/, '');
+/* the kind the .adp of a link is of */
+const LINK = 'adp/structure-link';
+const wordOf = (view: ViewMode): View => (view === ViewMode.FILES ? 'files' : 'logical');
+/* how a level shows for everybody: what the files it started from say, where it started from files */
+const sharedView = (world: World, state: ProjectState, owner: Item): ViewMode =>
+  (state.kept.made ? exampleOf(world, state)?.view?.(owner) : world.seed.view?.(owner)) ?? ViewMode.UNSPECIFIED;
+/* the id a file beside the elements has when it is entered as a plain file */
+export const plainFileId = (owner: Item, name: string): string => shortGuidOf(owner.id + '/' + name);
 
-/* The text of a folder's .adp file, or of its .user.adp file: what the level keeps, written as a project on disk has
-   it (project-format.md). */
-export function settingsText(world: World, state: ProjectState, owner: Item, user: boolean): string {
-  const level = levelOf(state, owner.id);
-  if (user) {
-    const own: UserSettings = {
-      header: [`# Your personal overrides for ${owner.name}. Ignored by git, so they stay on this computer.`],
-      canvas: placed(level?.ownLayout ?? []),
-    };
-    if (level?.view) own.view = level.view === ViewMode.FILES ? 'files' : 'logical';
-    if (level?.showAll !== undefined) own.showAllFiles = level.showAll;
-    return writeUserSettings(own);
-  }
-  const shared: Settings = {
-    header: [`# Shared settings for ${owner.name}. Committed with the project.`],
+/* The files beside the elements that the .adp enters as plain files. Entered files show first, in the order they are
+   entered, and the others after them in the order of their names. So the ones that must be entered (needed: a file
+   that would read as an element) are, and where that does not give the order the files have, all of them are. */
+export function enteredFiles(files: readonly string[], needed: readonly string[]): string[] {
+  const must = files.filter(name => needed.includes(name));
+  const read = [...must, ...files.filter(name => !needed.includes(name)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))];
+  return read.every((name, i) => name === files[i]) ? must : [...files];
+}
+
+/* What the .adp of a folder holds (project-format.md): the element itself, its children in their order, and what is on
+   its canvas. A link holds where it leads, and nothing of what shows under it. */
+export function settingsOf(world: World, state: ProjectState, owner: Item): Settings {
+  const kinds = [...world.kinds.values()];
+  const settings: Settings = {
+    header: ['# Shared settings of this folder. Committed with the project.'],
     id: owner.id,
     name: owner.name,
     kind: kindOf(world, owner).type,
-    children: childrenOf(state, owner).flatMap(child => entryOf(world, child)),
-    canvas: [
-      ...placed(level?.layout ?? []),
-      ...owner.flows.map(flow => ({ from: flow.fromId, to: flow.toId })),
-      ...(level?.notes ?? []).map(note => ({
-        note: note.id,
-        by: note.author,
-        at: note.addedAt,
-        colour: note.colour,
-        box: { x: note.box?.x ?? 0, y: note.box?.y ?? 0, width: note.box?.width ?? 0, height: note.box?.height ?? 0 },
-        text: note.text,
-      })),
-    ],
+    children: [],
+    canvas: [],
   };
-  if (owner.icon) shared.icon = owner.icon;
-  if (owner.link) shared.link = { repository: owner.link.repository, ref: owner.link.ref };
-  return writeSettings(shared);
+  if (owner.icon) settings.icon = owner.icon;
+  if (owner.link?.root) {
+    /* in the hierarchy it is of the kind the linked project's root is; its own file says that it is a link */
+    settings.kind = kinds.find(kind => typeOf(kind.type) === LINK)?.type ?? LINK;
+    settings.link = { repository: owner.link.repository, root: owner.link.root };
+    if (owner.link.ref) settings.link.ref = owner.link.ref;
+    return settings;
+  }
+  const level = levelOf(state, owner.id);
+  const view = sharedView(world, state, owner);
+  if (view) settings.view = wordOf(view);
+  if (owner.accepts.length) settings.accepts = owner.accepts.map(name => typeOf(world.kinds.get(name)?.type ?? name));
+  if (owner.link) settings.link = { repository: owner.link.repository, ref: owner.link.ref };
+  const defaults = world.catalogue.defaultAccepts.map(name => typeOf(world.kinds.get(name)?.type ?? name));
+  const plain = kinds.find(kind => typeOf(kind.type) === PLAIN_FILE)?.type ?? PLAIN_FILE;
+  settings.children = [
+    ...childrenOf(state, owner).flatMap(child => entryOf(world, child)),
+    ...enteredFiles(owner.files, plainFiles(owner.files, settings, kinds, defaults)).map((name): Entry => ({
+      id: plainFileId(owner, name),
+      file: name,
+      name,
+      kind: plain,
+    })),
+  ];
+  settings.canvas = [
+    ...placed(level?.layout ?? []),
+    ...owner.flows.map(flow => ({ from: flow.fromId, to: flow.toId })),
+    ...(level?.notes ?? []).map(note => ({
+      note: note.id,
+      by: note.author,
+      at: note.addedAt,
+      colour: note.colour,
+      box: { x: note.box?.x ?? 0, y: note.box?.y ?? 0, width: note.box?.width ?? 0, height: note.box?.height ?? 0 },
+      text: note.text,
+    })),
+  ];
+  return settings;
 }
+/* What the .user.adp of a folder holds: how one person has the level show where that is not how it shows for
+   everybody, and the places that person gave its elements. */
+export function userSettingsOf(world: World, state: ProjectState, owner: Item): UserSettings {
+  const level = levelOf(state, owner.id);
+  const own: UserSettings = {
+    header: ['# Your personal overrides for this folder. Ignored by git, so they stay on this computer.'],
+    canvas: placed(level?.ownLayout ?? []),
+  };
+  if (level?.view && level.view !== sharedView(world, state, owner)) own.view = wordOf(level.view);
+  if (level?.showAll !== undefined) own.showAllFiles = level.showAll;
+  return own;
+}
+
+/* The text of a folder's .adp file, or of its .user.adp file: what the level keeps, written as a project on disk has
+   it (project-format.md). */
+export const settingsText = (world: World, state: ProjectState, owner: Item, user: boolean): string =>
+  user ? writeUserSettings(userSettingsOf(world, state, owner)) : writeSettings(settingsOf(world, state, owner));
 
 /* a file of a project that nothing brought the files of: the settings of its folder, and of any other file only what
    it is of */

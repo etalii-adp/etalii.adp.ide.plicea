@@ -1,0 +1,14 @@
+# Tariff classes, a SKOS vocabulary used by the ontology
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix atlas: <https://atlas.example.com/vocab/> .
+
+atlas:tariff-classes a skos:ConceptScheme ;
+  skos:prefLabel "Tariff classes" .
+
+atlas:residential a skos:Concept ;
+  skos:inScheme atlas:tariff-classes ;
+  skos:prefLabel "Residential" .
+
+atlas:commercial a skos:Concept ;
+  skos:inScheme atlas:tariff-classes ;
+  skos:prefLabel "Commercial" .

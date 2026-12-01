@@ -1,0 +1,5 @@
+# stages.yaml
+# Stored form of Build and verify. Edit it through its tool in Logical Structure view.
+item: 7vqw2cgafd0cx7dvkm7n1lpsm
+name: "Build and verify"
+kind: adp/deployment-release@0.0.1

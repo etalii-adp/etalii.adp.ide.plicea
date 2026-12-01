@@ -1,0 +1,5 @@
+# mapping.yaml
+# Stored form of Customer sync. Edit it through its tool in Logical Structure view.
+item: 692j2wo8mzpyjxtlyrk5ptza4
+name: "Customer sync"
+kind: adp/data-pipeline@0.0.1

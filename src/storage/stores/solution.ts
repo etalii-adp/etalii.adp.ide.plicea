@@ -20,6 +20,8 @@ export class SolutionStore {
   root!: Item;
   /* the folder the project is in */
   path = '';
+  /* the project's root folder in its repository, where that is known */
+  folder = '';
   /* a repository to offer when one is linked in, the name to show it by, and the level it usually goes into */
   suggestedLink: { repo: string; name: string; refs: readonly string[]; parent: Item | null } = {
     repo: '',
@@ -54,6 +56,7 @@ export class SolutionStore {
     this.drop([...this.live.keys()].filter(id => !snapshot.items.some(item => item.id === id)));
     this.root = this.must(snapshot.rootId);
     this.path = snapshot.path;
+    this.folder = snapshot.root;
     this.suggestedLink = {
       repo: snapshot.suggestedLink?.repository ?? '',
       name: snapshot.suggestedLinkName,
@@ -139,7 +142,13 @@ export class SolutionStore {
       live.fresh = item.fresh || undefined;
       live.accepts = item.accepts.length ? item.accepts : undefined;
       live.link = item.link
-        ? { repo: item.link.repository, ref: item.link.ref, refs: item.link.refs, resolved: item.link.resolved }
+        ? {
+            repo: item.link.repository,
+            ref: item.link.ref,
+            refs: item.link.refs,
+            resolved: item.link.resolved,
+            root: item.link.root || undefined,
+          }
         : undefined;
       live.file = item.file || undefined;
       live.files = item.files.length ? item.files : undefined;

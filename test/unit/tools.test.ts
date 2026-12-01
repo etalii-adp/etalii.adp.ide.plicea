@@ -43,6 +43,10 @@ const toolOf = (kind: Kind): string => kind.type!.slice(0, kind.type!.indexOf('@
 const folderOf = (kind: Kind): string => toolOf(kind).slice('adp/'.length);
 const byName = new Map(KINDS.map(kind => [kind.name!, kind]));
 const toolNamed = (name: string): string => toolOf(byName.get(name)!);
+/* the tool an .adp file is of is the one of the kind it names: a link shows as what it leads to, and its file is a
+   link's */
+const toolSaid = (file: unknown, otherwise: string): string =>
+  String((file as Json | undefined)?.kind ?? '').replace(/@.*$/, '') || toolNamed(otherwise);
 const TOOLS = KINDS.map(toolOf);
 
 const common = json(COMMON);
@@ -240,13 +244,16 @@ function exampleFiles(): { name: string; tool: string; shared: unknown; own: unk
   const state = world.project(example.lastOpenedId);
   return [...state.items.values()]
     .filter(item => item.container || kindOf(world, item).storedFiles.length)
-    .map(item => ({
-      name: item.name,
-      tool: toolNamed(item.kind),
-      shared: parse(example.file(state, item, '.adp', world).text ?? ''),
-      /* a .user.adp with nothing set holds nothing */
-      own: parse(example.file(state, item, '.user.adp', world).text ?? '') ?? {},
-    }));
+    .map(item => {
+      const shared = parse(example.file(state, item, '.adp', world).text ?? '');
+      return {
+        name: item.name,
+        tool: toolSaid(shared, item.kind),
+        shared,
+        /* a .user.adp with nothing set holds nothing */
+        own: parse(example.file(state, item, '.user.adp', world).text ?? '') ?? {},
+      };
+    });
 }
 
 test('every .adp and .user.adp file of the example is what the schema of its tool allows', () => {
@@ -254,7 +261,7 @@ test('every .adp and .user.adp file of the example is what the schema of its too
   const files = exampleFiles();
   assert.ok(files.length > 40, 'the example keeps fewer folders than it did');
   const tools = new Set(files.map(file => file.tool));
-  for (const needed of ['solution', 'area', 'group', 'pipeline', 'ontology', 'model', 'page', 'csapp', 'tscomponent'])
+  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'csapp'])
     assert.ok(tools.has(toolNamed(needed)), `the example has no ${needed}`);
   let notes = 0;
   let linked = 0;
@@ -276,13 +283,11 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
     const tools = new Set<string>();
     for (const item of state.items.values()) {
       if (!item.container && !kindOf(world, item).storedFiles.length) continue;
-      const tool = toolNamed(item.kind);
+      const file = parse(plainFile(world, state, item, '.adp').text ?? '');
+      const tool = toolSaid(file, item.kind);
       tools.add(tool);
       const shared = settingsOf(tool);
-      assert.ok(
-        shared(parse(plainFile(world, state, item, '.adp').text ?? '')),
-        `${item.name} of ${of}, .adp: ${said(shared)}`,
-      );
+      assert.ok(shared(file), `${item.name} of ${of}, .adp: ${said(shared)}`);
       const own = userSettingsOf(tool);
       assert.ok(
         own(parse(plainFile(world, state, item, '.user.adp').text ?? '') ?? {}),
@@ -358,11 +363,11 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ['a file entry without a kind', 'group', file => entered(file).push({ id, file: 'a.md', name: 'A' })],
     ['a folder entry with a name', 'group', file => entered(file).push({ id, folder: 'a', name: 'A' })],
     ['an entry with a path', 'group', file => entered(file).push({ id, folder: 'a/b' })],
+    ['a link with a root that starts at the disk', 'link', file => (file.link.root = '/components/a')],
     [
-      'a link with a root that starts at the disk',
+      'a group of a repository with a root that starts at the disk',
       'group',
-      file => (file.link.root = '/components/a'),
-      file => file.link,
+      file => (file.link = { repository: 'https://example.org/a.git', ref: 'main', root: '/components/a' }),
     ],
     [
       'a note in a colour nobody knows',
@@ -375,7 +380,18 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ['a note without an id', 'area', file => delete notesOf(file)[0].note, file => notesOf(file).length > 0],
     ['an arrow to nothing', 'group', file => onCanvas(file).push({ from: id })],
     ['a link in an area', 'area', file => (file.link = { repository: 'https://example.org/a.git', ref: 'main' })],
-    ['a link without a ref', 'group', file => delete file.link.ref, file => file.link],
+    [
+      'a link into another repository without a ref',
+      'link',
+      file => (file.link = { repository: 'https://example.org/a.git' }),
+    ],
+    ['a link without where it leads', 'link', file => delete file.link],
+    ['a link with elements', 'link', file => (file.children = [{ id, folder: 'a' }])],
+    [
+      'a group of a repository without a ref',
+      'group',
+      file => (file.link = { repository: 'https://example.org/a.git' }),
+    ],
     ['a solution that takes a pipeline', 'solution', file => (file.accepts = ['adp/data-pipeline'])],
     ['a group that takes an area', 'group', file => (file.accepts = ['adp/structure-area'])],
     ['a tool nobody knows among what is taken', 'group', file => (file.accepts = ['adp/data-shelf'])],

@@ -1,28 +1,7 @@
-/* The shapes of the YAML files the example data is written in, one per file. The build reads the files into one module
-   (gen/data.ts) that is checked against these shapes, so a field that is missing or misspelt in a file fails the
-   build. */
-import type {
-  CausalLoopDocument,
-  CheckRow,
-  DashboardDocument,
-  DependencyDocument,
-  GraphQueryDocument,
-  GraphViewDocument,
-  FlowDocument,
-  GeoDocument,
-  HypeCycleDocument,
-  HypeGraphDocument,
-  KnowledgeDocument,
-  KnowledgeGraphDocument,
-  KnowledgeTableDocument,
-  MapDocument,
-  MindMapDocument,
-  RequirementsDocument,
-  SchemaField,
-  SectionType,
-  TimelineDocument,
-  WardleyDocument,
-} from '../../documents';
+/* The shapes of the YAML files of what the showcase draws around a project, one per file, and of the examples as the
+   build reads them. The build reads all of it into one module (gen/data.ts) that is checked against these shapes, so a
+   field that is missing or misspelt in a file fails the build. */
+import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../documents';
 
 export type KindName =
   | 'solution'
@@ -74,14 +53,6 @@ export type KindName =
 /* modified, or added and not committed */
 export type Change = 'modified' | 'added';
 export type Severity = 'error' | 'warning' | 'info';
-/* a value that is the same for every item, or one for some items, by the name they have in solution.yaml, and another
-   for the rest */
-export type Choice<T> = T | { items: Record<string, T>; otherwise: T };
-/* what an item holds by its name, and what every other item of a kind holds */
-interface Held<T> {
-  items: Record<string, T>;
-  kinds: Partial<Record<KindName, T>>;
-}
 
 /* workspace.yaml */
 export interface ProjectData {
@@ -112,43 +83,17 @@ export interface WorkspaceData {
   environment: string;
   /* what the New Project wizard says of the project that opens, where it offers it as an example */
   example: { id: string; about: string; icon: string; parts: string[] };
-}
-
-/* solution.yaml */
-export interface ItemData {
-  name: string;
-  kind: KindName;
-  icon?: string;
-  /* the name it has on disk where that is not made from its name */
-  file?: string;
-  accepts?: KindName[];
-  view?: 'logical' | 'files';
-  link?: { repository: string; ref: string; refs: string[] };
-  /* the files its folder holds beside its items, and the ones git ignores */
-  files?: string[];
-  ignoredFiles?: string[];
-  /* the flows between its children and the shared layout of its canvas, by the names of the children */
-  flows?: { from: string; to: string }[];
-  layout?: { item: string; x: number; y: number }[];
-  /* the notes on its canvas: where and how large, the colour, who added it, how many days ago and at what time of day,
-     and the text as Markdown */
-  notes?: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    colour: string;
-    author: string;
-    days: number;
-    time: string;
-    text: string;
-  }[];
-  children?: ItemData[];
-}
-export interface SolutionData {
-  key: string;
-  path: string;
-  root: ItemData;
+  /* the examples the showcase is built from */
+  examples: {
+    /* their folder in the repository they are in, which a link into that repository names its root from */
+    inRepository: string;
+    /* the folder of the project that opens, under it */
+    opens: string;
+    /* the day the moments in the files are of */
+    asOf: string;
+    /* what is on a computer beside an item and git ignores, by the name of the item */
+    ignored: Record<string, string[]>;
+  };
 }
 
 /* git.yaml */
@@ -197,30 +142,26 @@ export interface AgentData {
   }[];
 }
 
-/* flows.yaml, checks.yaml, code.yaml */
-export type FlowsData = Held<FlowDocument>;
-export interface ChecksData extends Held<CheckRow[]> {
-  lastRun: string;
-}
-export interface CodeData extends Held<string> {
-  otherwise: string;
-}
+/* What an item that nobody wrote yet starts with, in the files per tool: by its kind, and for the rest. An item of an
+   example starts with what its file in the example holds, and none of these. */
 
-/* ontology.yaml */
-export interface ModelData {
-  entities: { name: string; x: number; y: number; attrs: string[]; definedIn?: string }[];
-  relations: { from: string; to: string; label: string }[];
+/* flows.yaml, checks.yaml, code.yaml */
+export interface FlowsData {
+  kinds: Partial<Record<KindName, FlowDocument>>;
 }
-export interface OntologyData {
-  models: Record<string, ModelData>;
+export interface ChecksData {
+  lastRun: string;
+  kinds: Partial<Record<KindName, CheckRow[]>>;
+}
+export interface CodeData {
+  kinds: Partial<Record<KindName, string>>;
+  otherwise: string;
 }
 
 /* schemas.yaml */
 export interface SchemasData {
-  items: Record<string, SchemaField[]>;
   otherwise: SchemaField[];
-  usedBy: Record<string, string[]>;
-  settings: { format: Choice<string>; version: string; compat: string };
+  settings: { format: string; version: string; compat: string };
 }
 
 /* pages.yaml */
@@ -231,28 +172,26 @@ export interface SectionData {
   binding: string;
   refresh: string;
   html: string;
-  parts?: Record<string, Choice<string>>;
+  parts?: Record<string, string>;
 }
 export interface PagesData {
-  items: Record<string, SectionType[]>;
   otherwise: SectionType[];
   sections: Record<SectionType, SectionData>;
-  unbound: { binding: string; sections: Record<string, SectionType[]> };
+  unbound: { binding: string };
   library: { item: string; kind: KindName; more: string[]; from: string; own: { item: string; kind: KindName } };
 }
 
 /* dashboards.yaml */
 export interface DashboardsData {
   note: string;
-  items: Record<string, Omit<DashboardDocument, 'note'>>;
-  otherwise: string;
+  otherwise: Omit<DashboardDocument, 'note'>;
 }
 
 /* forms.yaml */
 export type FieldData = [
   label: string,
   type: 'sel' | 'text' | 'mono' | 'num' | 'area' | 'secret' | 'ref' | 'tog' | 'chips',
-  value: Choice<string | boolean | string[]>,
+  value: string | boolean | string[],
 ];
 export interface FormSectionData {
   title: string;
@@ -265,7 +204,6 @@ export interface FormsData {
 
 /* documents.yaml */
 export interface DocumentsData {
-  items: Record<string, string>;
   folders: Record<string, string>;
   otherwise: string;
   fresh: string;
@@ -276,15 +214,17 @@ export interface FilesData {
   holds: Record<string, string>;
   sql: string;
   otherwise: string;
+  /* what is on a computer beside an item and git ignores, which no example holds */
   texts: Record<string, string>;
 }
 
-/* The knowledge management example, in the files of knowledge/: a second project, which is only ever made as a copy.
-   In each of its documents link names the item an element leads to, by the name the item has in its solution.yaml;
-   in a knowledge table the target of a relation and the value of a link name an item so too. */
+/* The knowledge management example, examples/smart-charging-strategy: a second project, which is only ever made as a
+   copy. The files of knowledge/ hold what is around it. */
 export interface KnowledgeProjectData {
   id: string;
   name: string;
+  /* its folder under examples/ */
+  folder: string;
   about: string;
   icon: string;
   parts: string[];
@@ -293,51 +233,18 @@ export interface KnowledgeProjectData {
   git: GitData;
   workbench: WorkbenchData;
 }
-/* what the items of one tool hold, by their names */
-interface Items<T> {
-  items: Record<string, T>;
-}
 export interface KnowledgeExampleData {
   project: KnowledgeProjectData;
-  solution: SolutionData;
-  mindmaps: Items<MindMapDocument>;
-  timelines: Items<TimelineDocument>;
-  dependencies: Items<DependencyDocument>;
-  bases: Items<KnowledgeDocument>;
-  tables: Items<KnowledgeTableDocument>;
-  hypecycles: Items<HypeCycleDocument>;
-  hypegraphs: Items<HypeGraphDocument>;
-  wardley: Items<WardleyDocument>;
-  loops: Items<CausalLoopDocument>;
-  requirements: Items<RequirementsDocument>;
-  documents: Items<string> & { otherwise: string };
-}
-
-/* every file, by its name */
-/* graphs.yaml: the knowledge graphs, the views and the queries, each by the name of its item. link names an item of
-   solution.yaml */
-export interface GraphsData {
-  graphs: Record<string, KnowledgeGraphDocument>;
-  views: Record<string, GraphViewDocument>;
-  queries: Record<string, GraphQueryDocument>;
-}
-
-/* geo.yaml: the GeoJSON data and the map views, each by the name of its item. data of a layer names an item of the
-   project, which the storage gives as that item's id. */
-export interface GeoData {
-  sets: Record<string, GeoDocument>;
-  maps: Record<string, MapDocument>;
+  documents: { otherwise: string };
 }
 
 export interface Data {
   workspace: WorkspaceData;
-  solution: SolutionData;
   git: GitData;
   status: StatusData;
   workbench: WorkbenchData;
   agent: AgentData;
   flows: FlowsData;
-  ontology: OntologyData;
   schemas: SchemasData;
   pages: PagesData;
   dashboards: DashboardsData;
@@ -346,7 +253,7 @@ export interface Data {
   documents: DocumentsData;
   code: CodeData;
   files: FilesData;
-  graphs: GraphsData;
-  geo: GeoData;
   knowledge: KnowledgeExampleData;
+  /* the text of every file under examples/, by its path from there */
+  examples: Record<string, string>;
 }

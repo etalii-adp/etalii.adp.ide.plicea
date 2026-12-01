@@ -1,0 +1,56 @@
+{
+  "trends": [
+    {
+      "name": "Digital twin of the grid",
+      "at": 7,
+      "plateau": "over 10 years"
+    },
+    {
+      "name": "AI load forecasting",
+      "at": 16,
+      "plateau": "5 to 10 years"
+    },
+    {
+      "name": "Vehicle-to-grid",
+      "at": 24,
+      "plateau": "5 to 10 years",
+      "note": "Works in pilots. Few cars and few charge points support it.",
+      "link": "6zpwr0v5jl80kf2y0nms439sz"
+    },
+    {
+      "name": "Neighbourhood batteries",
+      "at": 30,
+      "plateau": "5 to 10 years",
+      "link": "4b45yc0pbvy1clhrchswqvaky"
+    },
+    {
+      "name": "Flexibility markets",
+      "at": 36,
+      "plateau": "2 to 5 years",
+      "link": "e1fx07128nf05ikycjfls0elp"
+    },
+    {
+      "name": "Hydrogen for home heating",
+      "at": 44,
+      "plateau": "obsolete before",
+      "note": "Kept here because it is still asked about."
+    },
+    {
+      "name": "Dynamic tariffs",
+      "at": 58,
+      "plateau": "2 to 5 years",
+      "link": "8vdb0e4m7x1wc95d6ic54funu"
+    },
+    {
+      "name": "Smart charging",
+      "at": 72,
+      "plateau": "2 to 5 years",
+      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+    },
+    {
+      "name": "Smart meters",
+      "at": 94,
+      "plateau": "under 2 years"
+    }
+  ]
+}

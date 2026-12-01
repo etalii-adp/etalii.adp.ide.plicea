@@ -65,10 +65,14 @@ const elementOf = (item: Item): rules.Element => ({
   folder: !!item.children,
   kept: { suffix: embedded(item) ? '' : suffixOf(item), files: filesOf(item), inside: embedded(item) },
   repository: item.link?.repo,
+  root: item.link?.root,
 });
 const parentOf = (item: Item): Item | null => item.parent;
 /* the name an item has on disk: the one it was given, or one made from its name */
 export const disk = (item: Item): string => rules.diskOf(elementOf(item));
+/* the repository of a link in words, and where in it the linked project is */
+export const repositoryOf = (link: NonNullable<Item['link']>): string =>
+  link.repo === rules.OWN_REPOSITORY ? 'This repository' : link.repo;
 /* the linked repository an item is, or is in */
 export const linkOf = (item: Item | null): Item | null => rules.linkOf(item, parentOf, one => !!one.link) ?? null;
 /* the linked repository that makes an item read-only: one it is in, not one it is itself */
@@ -77,7 +81,12 @@ export const readOnlyBy = (item: Item): Item | null => linkOf(item.parent);
 export const path = (item: Item): string =>
   item.pseudo
     ? path(item.parent!) + '/' + item.name
-    : rules.pathOf(item, { parentOf, read: elementOf, root: () => project.solution.path });
+    : rules.pathOf(item, {
+        parentOf,
+        read: elementOf,
+        root: () => project.solution.path,
+        rootIn: () => project.solution.folder,
+      });
 export const modeOf = (item: Item): ViewMode =>
   rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);

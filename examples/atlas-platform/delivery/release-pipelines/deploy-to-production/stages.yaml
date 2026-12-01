@@ -1,0 +1,5 @@
+# stages.yaml
+# Stored form of Deploy to production. Edit it through its tool in Logical Structure view.
+item: 8cbhy6xl3l7pgfymg6tqmq2gj
+name: "Deploy to production"
+kind: adp/deployment-release@0.0.1

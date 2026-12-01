@@ -1,0 +1,3 @@
+{
+  "text": "// how much hangs under each substation\nMATCH (s:Substation)-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)\nRETURN s.name AS substation, count(f) AS feeders, count(t) AS transformers, count(p) AS servicePoints\nORDER BY servicePoints DESC"
+}

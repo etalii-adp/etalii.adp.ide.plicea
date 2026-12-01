@@ -44,7 +44,7 @@ conversations:
         text: |-
           Three things stand between this branch and production:
           • Deploy to production has an approval gate with no approver group, so the gate can never be passed. That is an error.
-          • Identity and access is pinned to the branch release/2.x. A release that follows a branch is not repeatable; v2.4.1 is its newest tag.
+          • Identity and access is pinned to the branch develop. A release that follows a branch is not repeatable; v0.8.0 is its newest tag.
           • Release readiness, the validation procedure, fails two of its four checks for exactly these reasons: open errors in Problems, and a linked repository that is not pinned to a tag.
 
           Its check that all test suites are green on staging passes.
@@ -130,8 +130,8 @@ conversations:
       - author: agent
         time: 10:22
         text: |-
-          Each linked repository follows one branch or tag, which is set in the Properties of the item it is linked in at. Design system follows the tag v3.2.0 and Audit logging v1.8.2, so they change only when somebody picks another tag. Identity and access follows the branch release/2.x and moves with every fetch.
+          Each linked repository follows one branch or tag, which is set in the Properties of the item it is linked in at. Design system, Audit logging and Identity and access follow the branch develop and move with every fetch. A link that follows a tag changes only when somebody picks another tag.
 
-          Audit logging has a newer tag, v1.9.0. What is inside a linked repository is read-only here: a change is made in its own project and arrives with the next tag.
+          The newest tag is v0.8.0. What is inside a linked repository is read-only here: a change is made in its own project and arrives with the next tag.
         items: [ Design system, Audit logging, Identity and access ]
         steps: [ Read the linked repositories and what they follow ]

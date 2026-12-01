@@ -1,0 +1,232 @@
+{
+  "properties": [
+    {
+      "id": "name",
+      "name": "Name",
+      "type": "title"
+    },
+    {
+      "id": "maturity",
+      "name": "Maturity",
+      "type": "selection",
+      "options": [
+        {
+          "name": "Emerging",
+          "colour": "purple"
+        },
+        {
+          "name": "At the peak",
+          "colour": "yellow"
+        },
+        {
+          "name": "In the trough",
+          "colour": "muted"
+        },
+        {
+          "name": "On the slope",
+          "colour": "orange"
+        },
+        {
+          "name": "Proven",
+          "colour": "green"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "name": "Tags",
+      "type": "multipleSelection",
+      "options": [
+        {
+          "name": "vehicle",
+          "colour": "blue"
+        },
+        {
+          "name": "grid",
+          "colour": "teal"
+        },
+        {
+          "name": "market",
+          "colour": "orange"
+        },
+        {
+          "name": "data",
+          "colour": "purple"
+        }
+      ]
+    },
+    {
+      "id": "since",
+      "name": "Since",
+      "type": "number"
+    },
+    {
+      "id": "chosen",
+      "name": "In the strategy",
+      "type": "checkbox"
+    },
+    {
+      "id": "owner",
+      "name": "Owner",
+      "type": "relation",
+      "target": "8cgx17v7s58v12vv0tdqyv5fv"
+    },
+    {
+      "id": "shown",
+      "name": "Shown in",
+      "type": "link"
+    }
+  ],
+  "rows": [
+    {
+      "id": "smart-charging",
+      "values": {
+        "name": "Smart charging",
+        "maturity": "On the slope",
+        "tags": [
+          "vehicle",
+          "grid"
+        ],
+        "since": 2018,
+        "chosen": true,
+        "owner": [
+          "operator"
+        ],
+        "shown": "4b45yc0pbvy1clhrchswqvaky"
+      }
+    },
+    {
+      "id": "dynamic-tariffs",
+      "values": {
+        "name": "Dynamic tariffs",
+        "maturity": "On the slope",
+        "tags": [
+          "market"
+        ],
+        "since": 2019,
+        "chosen": true,
+        "owner": [
+          "supplier"
+        ],
+        "shown": "4b45yc0pbvy1clhrchswqvaky"
+      }
+    },
+    {
+      "id": "smart-meters",
+      "values": {
+        "name": "Smart meters",
+        "maturity": "Proven",
+        "tags": [
+          "grid",
+          "data"
+        ],
+        "since": 2012,
+        "chosen": true,
+        "owner": [
+          "operator"
+        ],
+        "shown": "4b45yc0pbvy1clhrchswqvaky"
+      }
+    },
+    {
+      "id": "flexibility-markets",
+      "values": {
+        "name": "Flexibility markets",
+        "maturity": "In the trough",
+        "tags": [
+          "market",
+          "grid"
+        ],
+        "since": 2021,
+        "chosen": true,
+        "owner": [
+          "operator"
+        ],
+        "shown": "e1fx07128nf05ikycjfls0elp"
+      }
+    },
+    {
+      "id": "vehicle-to-grid",
+      "values": {
+        "name": "Vehicle-to-grid",
+        "maturity": "At the peak",
+        "tags": [
+          "vehicle",
+          "grid"
+        ],
+        "since": 2022,
+        "owner": [
+          "charge-points"
+        ],
+        "shown": "8f9inpyzzp7zkb8kfb305phvn"
+      }
+    },
+    {
+      "id": "batteries",
+      "values": {
+        "name": "Neighbourhood batteries",
+        "maturity": "At the peak",
+        "tags": [
+          "grid"
+        ],
+        "since": 2023,
+        "owner": [
+          "operator"
+        ],
+        "shown": "4b45yc0pbvy1clhrchswqvaky"
+      }
+    },
+    {
+      "id": "forecasting",
+      "values": {
+        "name": "AI load forecasting",
+        "maturity": "Emerging",
+        "tags": [
+          "data",
+          "grid"
+        ],
+        "since": 2024,
+        "owner": [
+          "operator"
+        ],
+        "shown": "8f9inpyzzp7zkb8kfb305phvn"
+      }
+    },
+    {
+      "id": "hydrogen",
+      "values": {
+        "name": "Hydrogen for home heating",
+        "maturity": "In the trough",
+        "tags": [
+          "grid"
+        ],
+        "since": 2019,
+        "shown": "8f9inpyzzp7zkb8kfb305phvn"
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "All technologies"
+    },
+    {
+      "name": "In the strategy",
+      "filter": {
+        "property": "chosen",
+        "is": "true"
+      },
+      "sort": {
+        "property": "since"
+      }
+    },
+    {
+      "name": "By maturity",
+      "sort": {
+        "property": "maturity"
+      },
+      "hidden": [
+        "owner"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "fields": [
+    [
+      "meterId",
+      "string",
+      true,
+      "pattern ^M[0-9]{8}$",
+      "Meter.serialNumber"
+    ],
+    [
+      "readAt",
+      "datetime",
+      true,
+      "not in the future",
+      ""
+    ],
+    [
+      "value",
+      "decimal",
+      true,
+      "minimum 0",
+      ""
+    ],
+    [
+      "unit",
+      "enum",
+      true,
+      "kWh | kW | V",
+      ""
+    ],
+    [
+      "intervalMinutes",
+      "int",
+      false,
+      "15, 30 or 60",
+      "Meter.intervalMinutes"
+    ],
+    [
+      "quality",
+      "enum",
+      false,
+      "ok | estimated | missing",
+      ""
+    ],
+    [
+      "tariffClass",
+      "string",
+      false,
+      "",
+      "Meter.tariffClass"
+    ]
+  ],
+  "settings": {
+    "format": "JSON",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": [
+    "66wvfehlkou3negd9mpbx3obm",
+    "31a3mmswt1b8g3f3xq2736j8m"
+  ]
+}

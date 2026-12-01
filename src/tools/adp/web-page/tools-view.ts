@@ -56,11 +56,11 @@ function paint(area: HTMLElement, item: Item): void {
 const ownOf = (section: Section | undefined): Item | undefined =>
   section?.component ? byId(section.component) : undefined;
 
-/* where a component of the project is from: its own repository at the branch or version it follows, when it is linked
-   in, or else the level it is in */
+/* where a component of the project is from: the folder or the repository it is linked in from, at the branch or
+   version it follows, or else the level it is in */
 const fromOf = (own: Item): string =>
   own.link
-    ? `${own.link.repo.split('/').pop()!.replace('.git', '')} @ ${own.link.ref}`
+    ? `${(own.link.root || own.link.repo).split('/').pop()!.replace('.git', '')} @ ${own.link.ref}`
     : own.parent
       ? own.parent.name + ', in this project'
       : 'This project';

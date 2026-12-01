@@ -5,7 +5,7 @@ import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { IconChoice, IconGroup } from '../storage';
 import { KINDS } from './kinds';
-import { asFile, disk, storedAsFiles } from './model';
+import { asFile, disk, repositoryOf, storedAsFiles } from './model';
 import { worstSeverity } from './severity';
 import type { Item } from './types';
 
@@ -95,7 +95,7 @@ const Row = ({
         </span>
       )}
       {item.link ? (
-        <span class="ref" title={'Linked repository ' + item.link.repo}>
+        <span class="ref" title={'Linked repository ' + repositoryOf(item.link)}>
           {ico('link')}
           {item.link.ref}
         </span>

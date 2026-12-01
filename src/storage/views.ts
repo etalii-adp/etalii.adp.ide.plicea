@@ -51,12 +51,14 @@ export interface Point {
   readonly y: number;
 }
 
-/* a repository from outside the project, linked in at an item and following a branch or a tag */
+/* a repository linked in at an item and following a branch or a tag: one from outside the project, or the project's
+   own, named by a dot, with the folder in it whose project is linked */
 export interface RepoLink {
   readonly repo: string;
   readonly ref: string;
   readonly refs: readonly string[];
   readonly resolved: string;
+  readonly root?: string;
 }
 
 export type Relation = readonly [from: Item, to: Item, label: string];

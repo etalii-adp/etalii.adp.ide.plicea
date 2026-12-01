@@ -2,6 +2,7 @@
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import type { World } from '../../src/storage/backends/common/server/core';
+import type { Seed } from '../../src/storage/backends/common/server/seed';
 
 /* a page on a world: its storage with what every page reads first, and how often it was told of a change it did not
    make. A test names what it reads beside that: the icon library, the New Project wizard */
@@ -40,3 +41,28 @@ export const refused = async (run: Promise<unknown>): Promise<Refused> => {
 export const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
 /* long enough for what a store tells in a microtask to have been told */
 export const soon = (ms = 5): Promise<void> => wait(ms);
+
+/* the documents of the items of one kind in the project the showcase opens, by the name of the item and by its id: a
+   document as its tool reads it, which is JSON for most tools and the text itself for the rest */
+export function documentsOf<T>(
+  seed: Seed,
+  world: World,
+  kind: string,
+): { byName: Record<string, T>; byId: Map<string, T> } {
+  const state = world.project(seed.lastOpenedId);
+  const byName: Record<string, T> = {};
+  const byId = new Map<string, T>();
+  for (const item of state.items.values()) {
+    if (item.kind !== kind) continue;
+    const text = seed.document(state, item, world);
+    let read: unknown = text;
+    try {
+      read = JSON.parse(text);
+    } catch {
+      /* the text itself is the document */
+    }
+    byName[item.name] = read as T;
+    byId.set(item.id, read as T);
+  }
+  return { byName, byId };
+}

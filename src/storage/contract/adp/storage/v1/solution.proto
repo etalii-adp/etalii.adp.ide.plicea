@@ -23,6 +23,9 @@ message Link {
   repeated string refs = 3;
   // The commit the ref stands at.
   string resolved = 4;
+  // The folder in that repository whose project is linked, from the repository's root; empty for the root itself.
+  // A repository of "." is the repository the project is in.
+  string root = 5;
 }
 
 // A flow between two children of a level, drawn as an arrow on its canvas.
@@ -67,6 +70,8 @@ message SolutionSnapshot {
   string suggested_link_name = 6;
   // The level File > Link Repository links into.
   string suggested_link_parent_id = 7;
+  // The project's root folder in its repository, from the repository's root; empty where that is not known.
+  string root = 8;
 }
 
 message SolutionChanges {

@@ -1,0 +1,97 @@
+{
+  "properties": [
+    {
+      "id": "name",
+      "name": "Name",
+      "type": "title"
+    },
+    {
+      "id": "role",
+      "name": "Role",
+      "type": "selection",
+      "options": [
+        {
+          "name": "Decides",
+          "colour": "red"
+        },
+        {
+          "name": "Builds",
+          "colour": "blue"
+        },
+        {
+          "name": "Is asked",
+          "colour": "muted"
+        }
+      ]
+    },
+    {
+      "id": "wants",
+      "name": "Wants",
+      "type": "text"
+    },
+    {
+      "id": "where",
+      "name": "Their part in",
+      "type": "link"
+    }
+  ],
+  "rows": [
+    {
+      "id": "operator",
+      "values": {
+        "name": "The grid operator",
+        "role": "Decides",
+        "wants": "No street over its capacity, without digging up every street",
+        "where": "e1fx07128nf05ikycjfls0elp"
+      }
+    },
+    {
+      "id": "regulator",
+      "values": {
+        "name": "The regulator",
+        "role": "Decides",
+        "wants": "Tariffs every household can follow",
+        "where": "dgzx32t3uemb8gyxi0q513wcg"
+      }
+    },
+    {
+      "id": "supplier",
+      "values": {
+        "name": "Energy suppliers",
+        "role": "Builds",
+        "wants": "A tariff that sells",
+        "where": "e1fx07128nf05ikycjfls0elp"
+      }
+    },
+    {
+      "id": "charge-points",
+      "values": {
+        "name": "Charge point operators",
+        "role": "Builds",
+        "wants": "One signal to follow for every street",
+        "where": "dgzx32t3uemb8gyxi0q513wcg"
+      }
+    },
+    {
+      "id": "drivers",
+      "values": {
+        "name": "Drivers",
+        "role": "Is asked",
+        "wants": "A full battery in the morning",
+        "where": "32j9m7wcwxkj930yi065jviin"
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "Everyone"
+    },
+    {
+      "name": "Who decides",
+      "filter": {
+        "property": "role",
+        "is": "Decides"
+      }
+    }
+  ]
+}

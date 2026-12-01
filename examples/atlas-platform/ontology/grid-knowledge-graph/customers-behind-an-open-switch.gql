@@ -1,0 +1,3 @@
+{
+  "text": "// who is without power while a switch is open\nMATCH (w:Switch)-[:isolates]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint),\n      (c:Customer)-[:holds]->(p)\nWHERE w.state = 'open'\nRETURN c.name AS customer, c.segment AS segment, p.name AS servicePoint, f.name AS feeder\nORDER BY customer"
+}

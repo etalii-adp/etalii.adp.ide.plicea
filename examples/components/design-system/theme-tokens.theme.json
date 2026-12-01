@@ -1,0 +1,59 @@
+{
+  "sections": [
+    [
+      "Colours",
+      [
+        [
+          "Brand",
+          "mono",
+          "#0F6E5B"
+        ],
+        [
+          "Surface",
+          "mono",
+          "#FFFFFF"
+        ],
+        [
+          "Text",
+          "mono",
+          "#1B2430"
+        ]
+      ]
+    ],
+    [
+      "Type",
+      [
+        [
+          "Heading font",
+          "sel",
+          "Source Sans 3"
+        ],
+        [
+          "Body font",
+          "sel",
+          "Source Sans 3"
+        ],
+        [
+          "Base size",
+          "num",
+          "16"
+        ]
+      ]
+    ],
+    [
+      "Shape",
+      [
+        [
+          "Corner radius",
+          "num",
+          "6"
+        ],
+        [
+          "Density",
+          "sel",
+          "Comfortable"
+        ]
+      ]
+    ]
+  ]
+}

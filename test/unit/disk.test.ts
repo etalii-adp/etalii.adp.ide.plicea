@@ -1,5 +1,5 @@
-/* The form of a project on disk (project-format.md): the settings files of a folder read and written, and the names a
-   folder can hold. */
+/* The form of a project on disk (project-format.md): the settings files of a folder read and written, the names a
+   folder can hold, a folder's listing as a level, and a whole project as its files. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
@@ -24,7 +24,8 @@ import {
   type UserSettings,
 } from '../../src/storage/disk/settings';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/storage/disk/root-files';
-import { pathOf } from '../../src/storage/rules';
+import { plainFiles, readProject, takenBy, writeProject } from '../../src/storage/disk/project';
+import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 
 /* the kinds as the catalogue serves them */
 const CATALOGUE = KINDS as unknown as KindOnDisk[];
@@ -658,4 +659,216 @@ test('a new project ignores what one person set for themselves and merges its se
     rootWarnings(newIgnoreFile(), '*.adp text eol=lf merge=union\n.adp text\n')[0],
     /does not give \.adp files eol=lf and merge=union/,
   );
+});
+
+/* ---- a whole project as its files ------------------------------------------------------------------------------- */
+
+const FLOW = '0f6a7b8c9d0e1f2a3b4c5d6e7';
+const settingsFor = (id: string, name: string, kind: string, children: Settings['children'] = []): Settings => ({
+  header: [],
+  id,
+  name,
+  kind,
+  children,
+  canvas: [],
+});
+/* what any folder takes here when neither its .adp nor its kind says */
+const TAKEN = ['adp/structure-group', 'adp/data-pipeline', 'adp/analysis-query', 'adp/document-markdown'];
+/* a small project: a group with a query, a file entered as a plain file, a document nobody entered, files that are
+   of no kind, a folder that is no element, and a pipeline, which is kept as the files of its folder */
+const projectFiles = (): Map<string, string> =>
+  new Map([
+    ['.adp', writeSettings(settingsFor(C, 'Project', 'adp/structure-solution@0.0.1', [{ id: A, folder: 'data' }]))],
+    ['.gitattributes', newAttributesFile()],
+    ['.gitignore', newIgnoreFile()],
+    [
+      'data/.adp',
+      writeSettings({
+        ...group(A, 'Data', [
+          { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1', icon: 'chart' },
+          { id: D, file: 'setup.sql', name: 'setup.sql', kind: 'adp/structure-file@0.0.1' },
+          { id: FLOW, folder: 'flow' },
+        ]),
+        canvas: [{ place: B, x: 10, y: 20 }, { from: B, to: FLOW }, NOTE_ONE],
+      }),
+    ],
+    ['data/.user.adp', writeUserSettings({ header: [], view: 'files', canvas: [{ place: B, x: 1, y: 2 }] })],
+    ['data/assets/logo.svg', '<svg/>\n'],
+    ['data/assets/print/logo.pdf', 'pdf'],
+    ['data/flow/.adp', writeSettings(settingsFor(FLOW, 'Flow', 'adp/data-pipeline@0.0.1'))],
+    ['data/flow/extra.sql', 'select 3\n'],
+    ['data/flow/pipeline.did', '{}\n'],
+    ['data/flow/transform.sql', 'select 2\n'],
+    ['data/outage-report.sql', 'select 1\n'],
+    ['data/picture.png', 'png'],
+    ['data/plan.md', '# Plan\n'],
+    ['data/setup.sql', '-- before anything\n'],
+  ]);
+const sorted = (files: ReadonlyMap<string, string>): [string, string][] =>
+  [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+
+test('a whole project is read from the text of its files: its folders, its files, what is beside them, and what one person set', () => {
+  const read = readProject(projectFiles(), CATALOGUE, TAKEN);
+  assert.deepEqual(read.errors, []);
+  const root = read.root!;
+  assert.deepEqual(
+    [root.id, root.name, root.kind, root.disk, root.entered],
+    [C, 'Project', 'adp/structure-solution@0.0.1', '', true],
+  );
+  assert.deepEqual(
+    [...root.folder!.beside],
+    [
+      ['.gitattributes', newAttributesFile()],
+      ['.gitignore', newIgnoreFile()],
+    ],
+  );
+  const data = root.folder!.parts[0];
+  assert.deepEqual(root.folder!.parts.length, 1);
+  assert.deepEqual(
+    data.folder!.parts.map(part => [
+      part.name,
+      part.kind,
+      part.disk,
+      part.entered,
+      part.icon,
+      part.text,
+      !!part.folder,
+    ]),
+    [
+      ['Outage report', 'adp/analysis-query@0.0.1', 'outage-report.sql', true, 'chart', 'select 1\n', false],
+      /* a file with the ending of a kind the level takes that is entered as a plain file is no query */
+      ['setup.sql', 'adp/structure-file@0.0.1', 'setup.sql', true, undefined, '-- before anything\n', false],
+      ['Flow', 'adp/data-pipeline@0.0.1', 'flow', true, undefined, undefined, true],
+      /* a file nobody entered is of the kind its ending names */
+      ['plan', kindNamed('doc').type, 'plan.md', false, undefined, '# Plan\n', false],
+    ],
+  );
+  /* a file of no kind is beside the elements, and so is every file of a folder that is no element, by its path */
+  assert.deepEqual(
+    [...data.folder!.beside],
+    [
+      ['picture.png', 'png'],
+      ['assets/logo.svg', '<svg/>\n'],
+      ['assets/print/logo.pdf', 'pdf'],
+    ],
+  );
+  assert.deepEqual(data.folder!.user, { header: [], view: 'files', canvas: [{ place: B, x: 1, y: 2 }] });
+  assert.equal(data.folder!.settings.canvas.length, 3);
+  /* a kind that is kept as the files of a folder has them for itself, and takes no file it does not name */
+  const flow = data.folder!.parts[2].folder!;
+  assert.deepEqual(flow.parts, []);
+  assert.deepEqual([...flow.beside.keys()], ['extra.sql', 'pipeline.did', 'transform.sql']);
+});
+
+test('a project that was read is written as the same files, byte for byte', () => {
+  const files = projectFiles();
+  const read = readProject(files, CATALOGUE, TAKEN);
+  assert.deepEqual(sorted(writeProject(read.root!)), sorted(files));
+  /* the children an .adp lists are written from the parts: a part that is taken out is no longer entered, and a file
+     nobody entered is written and stays unentered */
+  const data = read.root!.folder!.parts[0];
+  data.folder!.parts = data.folder!.parts.filter(part => part.disk !== 'setup.sql');
+  const written = writeProject(read.root!);
+  assert.ok(!written.has('data/setup.sql'));
+  assert.doesNotMatch(written.get('data/.adp')!, /setup\.sql/);
+  assert.equal(written.get('data/plan.md'), '# Plan\n');
+  assert.doesNotMatch(written.get('data/.adp')!, /plan\.md/);
+});
+
+test('a project whose files are wrong is read as far as it goes, with what is wrong as errors', () => {
+  const none = readProject(new Map([['data/.adp', 'id: x\n']]), CATALOGUE);
+  assert.equal(none.root, undefined);
+  assert.deepEqual(
+    none.errors.map(error => [error.code, error.message, error.paths]),
+    [['unreadable-settings', 'The folder has no .adp.', ['.adp']]],
+  );
+  const broken = readProject(new Map([['.adp', 'id: [\n']]), CATALOGUE);
+  assert.equal(broken.root, undefined);
+  assert.match(broken.errors[0].message, /^\.adp cannot be read\. /);
+
+  const files = projectFiles();
+  files.set('data/.user.adp', 'view: [\n');
+  /* a folder elsewhere carries the id the query has */
+  files.set('other/.adp', writeSettings(group(B, 'Other')));
+  const read = readProject(files, CATALOGUE, TAKEN);
+  assert.ok(read.root, 'a project with errors is still read');
+  assert.equal(read.root.folder!.parts[0].folder!.user, undefined);
+  const codes = read.errors.map(error => error.code);
+  assert.ok(codes.includes('unreadable-settings') && codes.includes('duplicate-id'), codes.join(' '));
+  assert.deepEqual(read.errors.find(error => error.code === 'unreadable-settings')!.paths, ['data/.user.adp']);
+});
+
+test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
+  const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/analysis-query@0.0.1'] };
+  assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/analysis-query']);
+  assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('tscomponent').type), CATALOGUE, TAKEN), [
+    'adp/structure-group',
+    'adp/source-tscript',
+  ]);
+  /* a kind that is kept as the files of a folder and names nothing takes nothing */
+  assert.deepEqual(takenBy(settingsFor(A, 'Flow', 'adp/data-pipeline@0.0.1'), CATALOGUE, TAKEN), []);
+  assert.deepEqual(takenBy(group(A, 'Data'), CATALOGUE, TAKEN), TAKEN);
+  assert.equal(takenBy(group(A, 'Data'), CATALOGUE), undefined);
+
+  /* the files beside the elements that would read as an element, and are therefore entered as plain files */
+  const component = settingsFor(A, 'Map', kindNamed('tscomponent').type);
+  assert.deepEqual(
+    plainFiles(['README.md', 'setup.ts', 'picture.png', 'vite.config.ts'], component, CATALOGUE, TAKEN),
+    ['setup.ts', 'vite.config.ts'],
+  );
+  assert.deepEqual(plainFiles(['README.md', 'setup.ts'], group(A, 'Data'), CATALOGUE, TAKEN), ['README.md']);
+});
+
+test('a kind kept as the files of a folder has those files for itself, and of the rest takes only the kinds it names', () => {
+  const files = (...names: string[]): Listed[] => names.map(name => ({ name, folder: false }));
+  const unentered = (settings: Settings, listing: Listed[], takes?: string[]): string[] =>
+    readLevel('', settings, listing, CATALOGUE, takes).items.map(item => item.disk);
+  const pipeline = settingsFor(A, 'Flow', 'adp/data-pipeline@0.0.1');
+  const inFlow = files('.adp', 'pipeline.did', 'mapping.yaml', 'transform.sql', 'other.sql');
+  assert.deepEqual(unentered(pipeline, inFlow), []);
+  /* its own files stay its own whatever the level is said to take */
+  assert.deepEqual(unentered(pipeline, inFlow, ['adp/analysis-query']), ['other.sql']);
+  const graph = settingsFor(A, 'Graph', kindNamed('kgraph').type);
+  const inGraph = files('.adp', 'graph.yaml', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
+  assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('graphview').storedSuffix}`]);
+  assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.yaml']);
+  /* a group takes any kind when nobody says what it takes */
+  assert.deepEqual(unentered(group(A, 'Data'), files('.adp', 'c.sql', 'd.md')), ['c.sql', 'd.md']);
+});
+
+test('the way from one folder of a repository to another, and where what is linked from the same repository is', () => {
+  assert.equal(wayTo('examples/atlas-platform', 'examples/components/outage-map'), '../components/outage-map');
+  assert.equal(wayTo('a/b', 'a/b/c'), 'c');
+  assert.equal(wayTo('a/b', 'a/b'), '.');
+  assert.equal(wayTo('', 'x/y'), 'x/y');
+  assert.equal(wayTo('a/b', ''), '../..');
+  type T = { name: string; parent?: T; repository?: string; root?: string };
+  const top: T = { name: 'Atlas' };
+  const form = {
+    parentOf: (item: T) => item.parent,
+    read: (item: T) => ({
+      name: item.name,
+      folder: true,
+      kept: { suffix: '', files: [], inside: false },
+      repository: item.repository,
+      root: item.root,
+    }),
+    root: () => '~/git/atlas-platform',
+    rootIn: () => 'examples/atlas-platform',
+  };
+  const own: T = {
+    name: 'Outage map',
+    parent: top,
+    repository: OWN_REPOSITORY,
+    root: 'examples/components/outage-map',
+  };
+  assert.equal(pathOf(own, form), '../components/outage-map');
+  /* a folder of the project itself that is linked in is where it is in the project */
+  const within: T = { name: 'Part', parent: top, repository: OWN_REPOSITORY, root: 'examples/atlas-platform/parts/a' };
+  assert.equal(pathOf(within, form), '~/git/atlas-platform/parts/a');
+  assert.equal(pathOf({ name: 'Inside', parent: own }, form), '../components/outage-map/inside');
+  /* another repository is a clone beside the project, whatever folder of it is linked */
+  const other: T = { name: 'Design', parent: top, repository: 'https://example.org/shared/design.git', root: 'lib' };
+  assert.equal(pathOf(other, form), '../shared/design');
+  assert.equal(pathOf({ name: 'Plain folder', parent: top }, form), '~/git/atlas-platform/plain-folder');
 });

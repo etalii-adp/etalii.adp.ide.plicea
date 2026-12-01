@@ -1,8 +1,9 @@
 # The knowledge management example: what the New Project wizard says of it, and what git and the window know of a project that is made as a copy of it.
-# An item is named by the name it has in solution.yaml. A text between {{ and }} is filled in when it is read.
+# folder is its folder under examples/. An item is named by the name it has there. A text between {{ and }} is filled in when it is read.
 
 id: knowledge
 name: Smart Charging Strategy
+folder: smart-charging-strategy
 about: A grid operator thinks through smart charging, in ten linked tools.
 icon: bulb
 parts: [ Knowledge tables, Mind map, Hype cycle graph, Global technology radar, Causal loops, Wardley map, Knowledge base, Requirements, Timeline, Dependency graph ]

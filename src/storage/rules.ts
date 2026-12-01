@@ -24,25 +24,37 @@ export interface Kept {
   readonly inside: boolean;
 }
 /* an element as these rules read it: its name, the name it was given on disk, whether it holds elements, how its kind
-   is kept, and the repository it is linked in from */
+   is kept, and the repository it is linked in from, with the folder in that repository where it names one */
 export interface Element {
   readonly name: string;
   readonly file?: string;
   readonly folder: boolean;
   readonly kept: Kept;
   readonly repository?: string;
+  readonly root?: string;
+}
+/* what a link names the repository its project is in by */
+export const OWN_REPOSITORY = '.';
+/* the way from one folder of a repository to another, each given from the repository's root */
+export function wayTo(from: string, to: string): string {
+  const a = from.split('/').filter(Boolean);
+  const b = to.split('/').filter(Boolean);
+  let same = 0;
+  while (same < a.length && same < b.length && a[same] === b[same]) same++;
+  return [...a.slice(same).map(() => '..'), ...b.slice(same)].join('/') || '.';
 }
 /* the name an element has on disk: the one it was given, or one made from its name */
 export const diskOf = (element: Element): string =>
   element.file ||
   (element.folder || element.kept.files.length ? slug(element.name) : slug(element.name) + element.kept.suffix);
 
-/* one form of an item, as a rule needs it: how its parent is found, how it reads as an element, and where its root
-   is */
+/* one form of an item, as a rule needs it: how its parent is found, how it reads as an element, where its root is,
+   and where that root is in its repository, when that is known */
 export interface Form<T> {
   parentOf(item: T): T | null | undefined;
   read(item: T): Element;
   root(): string;
+  rootIn?(): string;
 }
 /* where an item is on disk; a linked repository is beside the project, and what is kept inside a file is named after
    it */
@@ -52,6 +64,12 @@ export const pathOf = <T>(item: T, form: Form<T>): string => {
   const element = form.read(item);
   if (element.kept.inside)
     return pathOf(parent, form) + '/' + (form.read(parent).kept.files[0] ?? '') + '#' + element.name;
+  /* what is linked from the project's own repository is where its root folder is, as seen from the project's folder;
+     another repository is drawn as a clone beside the project */
+  if (element.repository === OWN_REPOSITORY) {
+    const way = wayTo(form.rootIn?.() ?? '', element.root ?? '');
+    return way.startsWith('..') ? way : way === '.' ? form.root() : form.root() + '/' + way;
+  }
   if (element.repository) return '../shared/' + element.repository.split('/').pop()!.replace('.git', '');
   return pathOf(parent, form) + '/' + diskOf(element);
 };

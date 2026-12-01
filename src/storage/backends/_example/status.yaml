@@ -8,14 +8,14 @@ problems:
     message: Approval gate has no approver group
     item: Deploy to production
   - severity: warning
-    message: Pinned to branch release/2.x. A tag gives repeatable releases
+    message: Pinned to branch develop. A tag gives repeatable releases
     item: Identity and access
   - { severity: warning, message: Component "Live outage map" has no data binding, item: Outage map }
   - { severity: warning, message: 2 rules have no owner, item: Data quality rules }
   - severity: info
     message: Evaluation set is 43 days older than the model
     item: Load forecast
-  - { severity: info, message: "v1.9.0 is available, pinned to v1.8.2", item: Audit logging }
+  - { severity: info, message: "v0.8.0 is available, pinned to develop", item: Audit logging }
   - severity: info
     message: Not used by any page, pipeline or model yet
     item: Tariff classes

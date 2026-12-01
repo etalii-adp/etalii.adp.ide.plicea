@@ -304,12 +304,14 @@ test('a component of the project is made of TypeScript files that each have thei
   const { storage, project } = await page();
   const component = named(project, 'Live outage map');
   assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
-  /* it is a repository of its own, linked in at a version, and one of the assets */
+  /* it is a project of its own in a folder of the repository the project is in, linked in at a branch, and one of
+     the assets */
   assert.ok(
-    component.link!.repo.endsWith('/outage-map.git') &&
-      component.link!.ref === 'v0.3.0' &&
-      component.link!.refs.includes('main') &&
-      component.link!.refs.includes('v0.3.0'),
+    component.link!.repo === '.' &&
+      component.link!.root!.endsWith('/examples/components/outage-map') &&
+      component.link!.ref === 'develop' &&
+      component.link!.refs.includes('develop') &&
+      component.link!.refs.includes('v0.8.0'),
   );
   assert.ok(
     storage.projects.list.some(p => p.asset && p.name === 'Outage map'),

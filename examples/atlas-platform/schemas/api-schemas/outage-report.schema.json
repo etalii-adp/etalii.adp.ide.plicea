@@ -1,0 +1,41 @@
+{
+  "fields": [
+    [
+      "postcode",
+      "string",
+      true,
+      "pattern ^[0-9]{4} ?[A-Z]{2}$",
+      ""
+    ],
+    [
+      "houseNumber",
+      "int",
+      true,
+      "minimum 1",
+      ""
+    ],
+    [
+      "observation",
+      "enum",
+      true,
+      "street | house | flicker | cable",
+      ""
+    ],
+    [
+      "contactNumber",
+      "string",
+      false,
+      "",
+      ""
+    ]
+  ],
+  "settings": {
+    "format": "JSON",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": [
+    "4mtp71z2p1fiu94h7d2nmu7kl",
+    "6hul541fqudj0ng550ye96zxz"
+  ]
+}

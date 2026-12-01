@@ -457,7 +457,7 @@ export async function walk(page, base, { backend } = {}) {
 
   /* the properties */
   await step('properties: of a linked repository', () => open('Design system'));
-  await step('properties: follow another tag', () => page.locator('#p-ref').selectOption('v3.1.4'));
+  await step('properties: follow another tag', () => page.locator('#p-ref').selectOption('v0.8.0'));
   await step('properties: rename', async () => {
     await open('Customer sync');
     await page.fill('#p-name', 'Customer synchronisation');

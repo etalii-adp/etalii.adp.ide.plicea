@@ -2,7 +2,7 @@
 # version changes when the example data does, so what a browser kept of an older one is left behind.
 # opens names the one project that opens; closed is what the others say. A text between {{ and }} is filled in when it is read.
 
-version: atlas-7
+version: atlas-8
 workspace: atlas.example.com
 user: { name: Sam Rivera, email: sam.rivera@example.com, initials: SR }
 password: 42!
@@ -87,3 +87,14 @@ example:
   about: A whole solution on a platform as an energy utility builds it, from data to delivery.
   icon: cloud
   parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality ]
+# The examples the showcase is built from, in examples/: inRepository is that folder in the repository it is in, which a link into the repository names its root from, and opens the folder of the project that opens.
+# asOf is the day the moments in their files are of: a note that was added the day before it shows as added yesterday, whenever the showcase is opened.
+# ignored is what is on a computer beside an item and git ignores, by the name of the item: it is in no repository, so no example holds it.
+examples:
+  inRepository: hosts/_experiments/hosted/examples
+  opens: atlas-platform
+  asOf: "2026-12-01"
+  ignored:
+    Console client: [ bin/Debug/net10.0/atlas.dll, bin/Debug/net10.0/atlas.pdb, obj/project.assets.json ]
+    Reading collector: [ .env, .venv/pyvenv.cfg, .pytest_cache/CACHEDIR.TAG ]
+    Live outage map: [ dist/index.js, dist/index.d.ts, dist/outage-map.css, node_modules/.package-lock.json ]

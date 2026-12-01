@@ -1,0 +1,47 @@
+{
+  "sections": [
+    {
+      "type": "nav",
+      "name": "Header",
+      "html": "<div class=\"b-nav\" style=\"display:flex\"><b>Atlas Energy</b><span>Home</span><span>Outage map</span><span>My usage</span><span>Report an outage</span><span class=\"fake\">Sign in</span></div>",
+      "unbound": false,
+      "binding": "Static",
+      "refresh": "On load"
+    },
+    {
+      "type": "hero",
+      "name": "Hero",
+      "html": "<div class=\"b-hero\" style=\"margin:-14px -20px\"><h2>Is the power on in your street?</h2><p>Check live outages, follow repairs and see when power is expected back.</p><div class=\"rowf\"><span class=\"fin\">Postcode</span><span class=\"fake\">Check</span></div></div>",
+      "unbound": false,
+      "binding": "Static",
+      "refresh": "On load"
+    },
+    {
+      "type": "cards",
+      "name": "Card grid",
+      "html": "<div class=\"b-cards\"><div><b>3 active outages</b><p>Affecting 412 homes in the North region</p></div><div><b>My usage</b><p>7.4 kWh today, 12% below last week</p></div><div><b>Report a problem</b><p>Tell us about an outage or a damaged cable</p></div></div>",
+      "unbound": false,
+      "binding": "Data analysis / Outage heatmap",
+      "refresh": "On load"
+    },
+    {
+      "type": "footer",
+      "name": "Footer",
+      "html": "<div>Atlas Energy · Privacy · Accessibility · Contact</div>",
+      "unbound": false,
+      "binding": "Static",
+      "refresh": "On load"
+    }
+  ],
+  "components": [
+    "Header",
+    "Card grid",
+    "Map",
+    "Chart",
+    "Form",
+    "Table",
+    "Footer",
+    "Live outage map"
+  ],
+  "from": "Design system @ develop"
+}

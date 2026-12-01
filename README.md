@@ -144,30 +144,38 @@ A backend is chosen by the address of a page, and the choice holds for the visit
 
 A hosted service is reached with Protocol Buffers messages over one WebSocket, in an envelope of this contract's own (hello, request, response, cancel, event, ping, pong). A command carries an id; when its answer is lost it is sent again under the same id and is carried out once. What changes is told to every page as events, and the events a command caused arrive before its answer. A page that was cut off reads again what it missed when the connection is back.
 
-`checks.mjs` holds the boundary, and the build runs it first and builds nothing when it finds something: a page that uses what a browser keeps or a way to a network itself (`localStorage`, `indexedDB`, `fetch`, `WebSocket` and the like), a page that imports past the five modules above, and a name of the example data anywhere but in its YAML files, the TypeScript beside them included.
+`checks.mjs` holds the boundary, and the build runs it first and builds nothing when it finds something: a page that uses what a browser keeps or a way to a network itself (`localStorage`, `indexedDB`, `fetch`, `WebSocket` and the like), a page that imports past the five modules above, and a name of the example data anywhere but in the examples and its YAML files, the TypeScript beside them included.
 
 ### The example data
 
-The example data is written in YAML, one file per subject, in `src/storage/backends/_example/`. Each file starts with a comment that says what is in it.
+The examples are projects on disk, in the form every project has ([project-format.md](project-format.md)), under `examples/`:
+
+| Folder | Holds |
+| --- | --- |
+| `examples/atlas-platform/` | The project that opens: every level a folder with its `.adp`, every document the file its kind names, and the files beside them, such as the sources of the two applications |
+| `examples/smart-charging-strategy/` | A second project, about knowledge management, which the New Project wizard offers as an example beside the one that opens |
+| `examples/components/<name>/` | A project per component the first one links: its four links name this repository, the branch `develop` and one of these folders |
+
+A document's file holds what its tool reads in the showcase today: what is read as JSON is written over several lines, a text document is its HTML, and the file of an ontology model also names its entity types, which are items kept inside it (`backends/_example/kept.ts`). A kind that is kept as the files of a folder keeps its document in the first of them. A change to an example is a change to its files, by hand or by a program that writes the form; `examples/.gitattributes` keeps them the same bytes in every clone.
+
+What the showcase draws around a project is in no project, and is written in YAML, one file per subject, in `src/storage/backends/_example/`. Each file starts with a comment that says what is in it.
 
 | File | Holds |
 | --- | --- |
-| `workspace.yaml` | The workspace and its user, the projects on this computer and which of them opens, what a linked repository brings, and what the New Project wizard says of the project that opens when it offers it as an example |
-| `solution.yaml` | The hierarchy of the project that opens, from its root down, in the fields an item has in the contract |
+| `workspace.yaml` | The workspace and its user, the projects on this computer and which of them opens, what a linked repository brings, what the New Project wizard says of the project that opens when it offers it as an example, and of the examples: their folder in the repository, the day their moments are of, and what git ignores beside an item |
 | `git.yaml`, `status.yaml`, `workbench.yaml`, `agent.yaml` | What those stores start with: the log, the branches and what is not committed; what validation found; the window as it first opens; the conversations that are over |
-| `flows.yaml`, `ontology.yaml`, `schemas.yaml`, `pages.yaml`, `dashboards.yaml`, `forms.yaml`, `checks.yaml`, `documents.yaml`, `code.yaml` | What the items hold, per tool, in the shape that tool reads (`storage/documents.ts`) |
-| `graphs.yaml` | The knowledge graph of the grid, with its types, its nodes and what relates them, and the views and the queries that are in it. A unit test holds that the graph is whole (every relation between nodes of the types it is of) and that each view and query finds something in it |
-| `geo.yaml` | The grid around Utrecht as GeoJSON: `sets`, each a feature collection (the regions as areas, the feeders as lines, the substations, the transformers and the outages as points, with the properties the filters ask for), and `maps`, the map views with their layers, which name a set and a filter. A unit test holds that every layer names a set, that every filter is read and that each keeps something |
-| `files.yaml` | The text of the files beside the items, such as the sources of the two applications, and what each file is for |
-| `knowledge/` | A second project, Smart Charging Strategy, which the New Project wizard offers as an example beside the one that opens: `project.yaml` (what the wizard says of it, its git and its window), `solution.yaml` (its hierarchy), and what its items hold per tool in `tables.yaml`, `mindmaps.yaml`, `timelines.yaml`, `dependencies.yaml`, `bases.yaml`, `hypegraphs.yaml`, `hypecycles.yaml`, `wardley.yaml`, `loops.yaml`, `requirements.yaml` and `documents.yaml`. An element of a tool names the item it leads to by that item's name in `solution.yaml`, and so does a relation of a table the table its rows are of |
+| `flows.yaml`, `schemas.yaml`, `pages.yaml`, `dashboards.yaml`, `forms.yaml`, `checks.yaml`, `documents.yaml`, `code.yaml` | What an item that nobody wrote yet starts with, per tool, in the shape that tool reads (`storage/documents.ts`): an item that was just made, and one a linked repository brings. An item of an example starts with its file |
+| `files.yaml` | What each file beside the items is for, what a file nobody wrote yet starts as, and the text of what git ignores |
+| `knowledge/` | What is around the second example: `project.yaml` (what the wizard says of it, its folder under `examples/`, its git and its window) and `documents.yaml` |
 
-Three rules make the files something to write by hand:
+Two rules make the YAML files something to write by hand:
 
-- An item is named by the name it has in `solution.yaml`, never by an id. Its id is made from its place in the hierarchy, so it is the same on every load.
-- What an item holds is given by its name (`items`), for every other item of a kind (`kinds`), or for the rest (`otherwise`). A single value can be a choice as well: one for some items by name, another for the rest. It goes by the name the item started with, so renaming an item does not change what it holds.
+- An item is named by the name it has in the example, never by an id. Its id is the one in its `.adp`.
 - A text can have parts between `{{` and `}}` that are filled in when it is read, such as `{{name}}` for the item's name and `{{slug}}` for its name on disk. The comment at the top of a file says which.
 
-`example.mjs`, which `npm run generate` runs, reads the files into one module (`backends/_example/gen/data.ts`, not committed), and the type check holds that module against the shapes in `backends/_example/shape.ts`: a field that is missing, misspelt or of the wrong type in a YAML file fails the type check, which names the field and the shape it is held against. `backends/_example/index.ts` turns the data into the messages of the contract and has no example name of its own; `start.ts` has what every example of the folder is made with, and `knowledge.ts` makes the second one. The unit tests check what types cannot: that every name a file uses is the name of exactly one item.
+`example.mjs`, which `npm run generate` runs, reads the YAML files and the text of every file under `examples/` into one module (`backends/_example/gen/data.ts`, not committed), and writes nothing into `examples/`. The type check holds that module against the shapes in `backends/_example/shape.ts`: a field that is missing, misspelt or of the wrong type in a YAML file fails the type check. `backends/_example/project.ts` reads an example with the reader every program uses (`storage/disk/project.ts`) and turns it into the items and levels of the contract; a link is followed to the example its root folder is, and shows as that element. `reading.ts` gives the text of a document and of a file as the project has them at that moment, `index.ts` makes the seed and has no example name of its own, and `knowledge.ts` makes the second example. A moment in a file is of the day `workspace.yaml` names; the showcase shows it as many days before today.
+
+The unit tests hold the examples (`test/unit/examples-files.test.ts`): each reads without an error and is written again as the same bytes, every `.adp` is what the schema of its kind allows, and the project the showcase opens, written as files (`test/unit/project-of.ts`), is the files of its example. `test/unit/example.test.ts` checks what types cannot: that every name a YAML file uses is the name of exactly one item.
 
 ## The tools
 
@@ -212,7 +220,7 @@ node test/e2e/record.mjs dist test/out/after.json
 node test/e2e/diff.mjs test/golden/stable.json.br test/out/after.json
 ```
 
-`diff.mjs` fails on any difference but the ones `test/golden/allowed.json` names, each with why it is meant; it counts those and shows the others. It is never recorded again: a difference is either a mistake or a line of `allowed.json`.
+`diff.mjs` fails on any difference but the ones `test/golden/allowed.json` names, each with why it is meant; it counts those and shows the others. An entry names the fields of a step it is about and either what both sides start with, when the whole field may differ, or the texts that stand in each other's place, which then count as the same text (`test/e2e/allowed.mjs`). The walk itself follows a tag that is there, where it followed one of a linked repository. The recording is never made again: a difference is either a mistake or an entry of `allowed.json`.
 
 ### Merging
 

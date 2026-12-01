@@ -2242,8 +2242,8 @@ await test('components: a component of the project shows the TypeScript files it
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
   const rows = () => page.locator('#tree .row .nm').allInnerTexts();
-  /* the component is among the components, at the version of its repository it follows as the others are, and what is
-     under it are the folders and files of a TypeScript package */
+  /* the component is among the components, at the branch it follows as the others are, and what is under it are the
+     folders and files of a TypeScript package */
   await row(page, 'Live outage map').waitFor();
   const chips = await page
     .locator('#tree .row:has(.ref)')
@@ -2251,7 +2251,7 @@ await test('components: a component of the project shows the TypeScript files it
       list.map(r => `${r.querySelector('.nm').textContent} ${r.querySelector('.ref').textContent.trim()}`),
     );
   assert(
-    chips[0] === 'Live outage map v0.3.0' && chips.length === 4 && chips[1].startsWith('Design system v'),
+    chips[0] === 'Live outage map develop' && chips.length === 4 && chips[1].startsWith('Design system '),
     `the linked repositories show as: ${chips.join(', ')}`,
   );
   /* the icon picker names the kind of an item as it reads inside a sentence: without its capital, unless it starts
@@ -2314,15 +2314,15 @@ await test('components: a component of the project shows the TypeScript files it
     await row(page, file).click();
     await page.waitForFunction(has => document.querySelector('#doc .code')?.textContent.includes(has), has);
   }
-  /* its .adp file says what kind of item it is by what the kind is called: a media type with a version */
+  /* its .adp file is the one of the project: it says that the component is linked in, by what that kind is called (a
+     media type with a version), and where it leads */
   const listed = await rows();
   const settings = listed.indexOf('.adp', listed.indexOf('README.md'));
   await page.locator('#tree .row').nth(settings).click();
-  await page.waitForFunction(() =>
-    document.querySelector('#doc .code')?.textContent.includes('Shared settings for Live outage map'),
-  );
+  await page.waitForFunction(() => document.querySelector('#doc .code')?.textContent.includes('Shared settings of '));
   assert(
-    /^kind: adp\/component-tscript@0\.0\.1$/m.test(await text()),
+    /^kind: adp\/structure-link@0\.0\.1$/m.test(await text()) &&
+      /^ {2}root: .*\/examples\/components\/outage-map$/m.test(await text()),
     `the .adp file of the component says: ${(await text()).split('\n').find(l => l.startsWith('kind'))}`,
   );
   /* as a canvas, the component shows its folders */
@@ -2344,7 +2344,7 @@ await test('components: a component of the project shows the TypeScript files it
   await section.click();
   await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Live outage map' }).waitFor();
   assert(
-    (await page.locator('[data-panel="properties"]').innerText()).includes('outage-map @ v0.3.0'),
+    (await page.locator('[data-panel="properties"]').innerText()).includes('outage-map @ develop'),
     'the Properties of the section do not say which repository and version its component is from',
   );
   const other = page.locator('#doc .bk:has(.bl:text-is("Table"))');
@@ -2372,7 +2372,7 @@ await test('components: a component of the project shows the TypeScript files it
     (await cardOf(page, 'Live outage map')
       .locator('.ref')
       .innerText()
-      .then(t => t.trim())) === 'v0.3.0',
+      .then(t => t.trim())) === 'develop',
     'the card of the component does not show its version',
   );
   await row(page, 'Live outage map').click();
@@ -2381,12 +2381,12 @@ await test('components: a component of the project shows the TypeScript files it
     (await page
       .locator('#p-ref option')
       .allInnerTexts()
-      .then(o => o.join(' '))) === 'v0.3.0 v0.2.1 main next' &&
-      (await page.locator('#p-ref').inputValue()) === 'v0.3.0',
+      .then(o => o.join(' '))) === 'develop features/load-forecast v0.8.0' &&
+      (await page.locator('#p-ref').inputValue()) === 'develop',
     'the Properties of the component do not offer its branches and versions',
   );
-  await page.locator('#p-ref').selectOption('main');
-  await page.waitForFunction(() => document.querySelector('#tree .row.sel .ref')?.textContent.trim() === 'main');
+  await page.locator('#p-ref').selectOption('v0.8.0');
+  await page.waitForFunction(() => document.querySelector('#tree .row.sel .ref')?.textContent.trim() === 'v0.8.0');
   /* and a page can use it: the Toolbox of a page offers it after the components of the design system */
   await row(page, 'Home').click();
   await toolbox(page);

@@ -1,5 +1,5 @@
 # What git knows of the project: the branch, the log, where the branches and tags are, and what is not committed yet.
-# An item is named by the name it has in solution.yaml.
+# An item is named by the name it has in the example (examples/).
 
 branch: develop
 upstream: origin/develop
@@ -37,7 +37,7 @@ commits:
   - hash: 5c0e8aa
     lane: 0
     parents: [ 19ac5b0 ]
-    message: Pin Identity and access to release/2.x for the access review
+    message: Pin Identity and access to develop for the access review
     author: Jonas Weber
     when: Yesterday 17:20
     days: 1
@@ -100,7 +100,7 @@ commits:
   - hash: 9d1b7e5
     lane: 0
     parents: [ b7730c8 ]
-    message: Switch Design system to v3.2.0
+    message: Switch Design system to develop
     author: Sam Rivera
     when: 22 Nov
     days: 5

@@ -1,0 +1,5 @@
+# mapping.yaml
+# Stored form of Audit trail pipeline. Edit it through its tool in Logical Structure view.
+item: f1yfizfemv6wwg03crr593jg0
+name: "Audit trail pipeline"
+kind: adp/data-pipeline@0.0.1

@@ -1,0 +1,25 @@
+{
+  "rows": [
+    [
+      "All test suites green on staging",
+      "Passed",
+      "Release manager"
+    ],
+    [
+      "No open errors in Problems",
+      "Failed",
+      "Release manager"
+    ],
+    [
+      "Linked repositories pinned to tags",
+      "Failed",
+      "Release manager"
+    ],
+    [
+      "Runbooks reviewed this quarter",
+      "Passed",
+      "Operations"
+    ]
+  ],
+  "lastRun": "last run today 09:15 on Staging"
+}

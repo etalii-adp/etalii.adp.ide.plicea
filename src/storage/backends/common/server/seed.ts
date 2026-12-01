@@ -4,6 +4,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
 import type { UserSchema } from '../../../gen/adp/storage/v1/identity_pb';
 import type { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
+import type { ViewMode } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Project, ProjectSchema } from '../../../gen/adp/storage/v1/projects_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
@@ -30,6 +31,8 @@ export interface Example {
   opened(): MessageInitShape<typeof KeptProjectSchema>;
   document(state: ProjectState, item: Item, world: World): string;
   file(state: ProjectState, owner: Item, path: string, world: World): MessageInitShape<typeof FileTextSchema>;
+  /* how a level shows for everybody, where the files a copy starts from say so */
+  view?(owner: Item): ViewMode;
 }
 
 export interface Seed {
@@ -51,6 +54,8 @@ export interface Seed {
   /* the text of an item's stored form that was never written, and of a file beside the items */
   document(state: ProjectState, item: Item, world: World): string;
   file(state: ProjectState, owner: Item, path: string, world: World): MessageInitShape<typeof FileTextSchema>;
+  /* how a level shows for everybody, where the files the projects start from say so */
+  view?(owner: Item): ViewMode;
   /* a repository to offer when one is linked in, and what a repository holds */
   suggestedLink: { repository: string; name: string; refs: string[] };
   repository(url: string): Repository;

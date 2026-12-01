@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../src/ide/tools/geo';
 import { keep, loaded, parse } from '../../src/ide/tools/geo-filter';
-import { data } from '../../src/storage/backends/_example/gen/data';
+import { example } from '../../src/storage/backends/_example';
+import { makeWorld } from '../../src/storage/backends/common/server';
 import type { GeoFeature, Position } from '../../src/storage';
+import { documentsOf } from './support';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',
@@ -221,7 +223,14 @@ test('a filter keeps the features it holds for, by their properties and by where
 
 test('the maps of the example are whole: every layer has its data, and every filter keeps some of it', async () => {
   await loaded();
-  const { sets, maps } = data.geo;
+  /* the GeoJSON data and the map views as the files of the example hold them; a layer names its data by its id */
+  type Layer = { name: string; data?: string; filter?: string };
+  type Graph = { nodes: { id: string; name: string }[]; edges: [string, string, string][] };
+  const world = makeWorld(example);
+  const held = documentsOf<{ type: string; features: GeoFeature[] }>(example, world, 'geodata');
+  const sets = held.byName;
+  const maps = documentsOf<{ layers: Layer[] }>(example, world, 'geomap').byName;
+  assert.ok(Object.keys(sets).length >= 5 && Object.keys(maps).length >= 4, 'the example has fewer maps than it had');
   const all = Object.values(sets).flatMap(set => set.features);
   const called = (name: string): GeoFeature | undefined =>
     all.find(feature => String(feature.properties.name).toLowerCase() === name.toLowerCase());
@@ -251,9 +260,9 @@ test('the maps of the example are whole: every layer has its data, and every fil
   for (const [name, map] of Object.entries(maps)) {
     assert.ok(map.layers.length > 0, name);
     for (const layer of map.layers) {
-      const set = sets[layer.data ?? ''];
+      const set = held.byId.get(layer.data ?? '');
       assert.ok(set, `${name}: ${layer.name} shows data that is not there`);
-      const found = keep(layer.filter, set.features, called);
+      const found = keep(layer.filter ?? '', set.features, called);
       assert.ok(!('error' in found), `${name}: ${layer.name}: ${'error' in found ? found.error : ''}`);
       if ('error' in found) continue;
       assert.ok(found.features.length > 0, `${name}: ${layer.name} keeps nothing`);
@@ -262,7 +271,7 @@ test('the maps of the example are whole: every layer has its data, and every fil
   }
   /* the data says what the knowledge graph says: a substation is in the region that contains it, a feeder starts at
      the substation that feeds it and goes through the transformers it supplies */
-  const graph = Object.values(data.graphs.graphs)[0];
+  const graph = Object.values(documentsOf<Graph>(example, world, 'kgraph').byName)[0];
   const nameOf = (id: string): string => graph.nodes.find(node => node.id === id)!.name;
   for (const [from, relation, to] of graph.edges) {
     const [a, b] = [called(nameOf(from)), called(nameOf(to))];

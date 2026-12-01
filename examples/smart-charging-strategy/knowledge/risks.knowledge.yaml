@@ -1,0 +1,140 @@
+{
+  "properties": [
+    {
+      "id": "name",
+      "name": "Name",
+      "type": "title"
+    },
+    {
+      "id": "severity",
+      "name": "Severity",
+      "type": "selection",
+      "options": [
+        {
+          "name": "High",
+          "colour": "red"
+        },
+        {
+          "name": "Medium",
+          "colour": "orange"
+        },
+        {
+          "name": "Low",
+          "colour": "muted"
+        }
+      ]
+    },
+    {
+      "id": "chance",
+      "name": "Chance in 5",
+      "type": "number"
+    },
+    {
+      "id": "threatens",
+      "name": "Threatens",
+      "type": "relation",
+      "target": "6ya0hsyna514n8p8mr5y4ljwy"
+    },
+    {
+      "id": "about",
+      "name": "About",
+      "type": "relation",
+      "target": "8vdb0e4m7x1wc95d6ic54funu"
+    },
+    {
+      "id": "handled",
+      "name": "Handled",
+      "type": "checkbox"
+    },
+    {
+      "id": "seen",
+      "name": "Seen in",
+      "type": "link"
+    }
+  ],
+  "rows": [
+    {
+      "id": "no-tariff",
+      "values": {
+        "name": "The regulator does not approve a tariff by the hour",
+        "severity": "High",
+        "chance": 2,
+        "threatens": [
+          "tariff",
+          "default"
+        ],
+        "about": [
+          "dynamic-tariffs"
+        ],
+        "seen": "dgzx32t3uemb8gyxi0q513wcg"
+      }
+    },
+    {
+      "id": "rebound",
+      "values": {
+        "name": "Every car starts charging at midnight",
+        "severity": "High",
+        "chance": 3,
+        "threatens": [
+          "default"
+        ],
+        "about": [
+          "smart-charging"
+        ],
+        "handled": true,
+        "seen": "1wmsgfsbbhtks529ck3iaylv3"
+      }
+    },
+    {
+      "id": "too-few",
+      "values": {
+        "name": "Too few drivers join the pilot",
+        "severity": "Medium",
+        "chance": 3,
+        "threatens": [
+          "pilot"
+        ],
+        "about": [
+          "smart-charging"
+        ],
+        "seen": "83vpel7ngqzz6hu3r20qyb4ya"
+      }
+    },
+    {
+      "id": "hype",
+      "values": {
+        "name": "Vehicle-to-grid is promised before it works",
+        "severity": "Low",
+        "chance": 4,
+        "about": [
+          "vehicle-to-grid"
+        ],
+        "handled": true,
+        "seen": "8f9inpyzzp7zkb8kfb305phvn"
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "All risks",
+      "sort": {
+        "property": "chance",
+        "descending": true
+      }
+    },
+    {
+      "name": "Open",
+      "filter": {
+        "property": "handled",
+        "is": ""
+      }
+    },
+    {
+      "name": "High",
+      "filter": {
+        "property": "severity",
+        "is": "High"
+      }
+    }
+  ]
+}

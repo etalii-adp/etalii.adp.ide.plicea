@@ -1,7 +1,37 @@
 [
   {
     "field": "doc",
-    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"code\" tabindex=\"0\"><div><span class=\"cm\"># (Shared settings for|Your personal overrides for) ",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"code\" tabindex=\"0\"><div><span class=\"cm\"># (Shared settings (for|of)|Your personal overrides for) ",
     "why": "the text of an .adp and a .user.adp file in the editor is the real file, as a project on disk has it (project-format.md)"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "<span class=\"v(?: mono)?\" title=\"(?:git@git\\.example\\.com:(?:portal|shared)/[\\w-]+\\.git|This repository)\">[^<]*</span></span></div>(?:<div class=\"pr\"><span><span class=\"v\">Folder</span></span><span><span class=\"v mono\" title=\"[^\"]*\">[^<]*</span></span></div>)?",
+    "why": "the Properties of a link of the example say that it leads into this repository, and to which folder of it"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "<select class=\"in mono\" id=\"p-ref\" aria-label=\"Branch or tag\">(?:<option>[^<]*</option>)+</select>",
+    "why": "a link of the example can follow the branches and the tags of the repository the project is in"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "Resolved commit</span></span><span><span class=\"v mono\" title=\"[0-9a-f]{7}\">[0-9a-f]{7}",
+    "why": "the commit a link of the example is resolved to is another one, as the branch it follows is"
+  },
+  {
+    "field": "panels\\.\\w+\\.html|doc|popups\\.\\d+|controls\\.\\d+",
+    "either": "v0\\.3\\.0|v3\\.2\\.0|v3\\.1\\.4|release/2\\.x|v1\\.8\\.2|v1\\.9\\.0|v2\\.4\\.1|develop|v0\\.8\\.0",
+    "why": "a link of the example follows a branch of the repository the examples are in, where it followed a tag or a branch of a repository of its own, and what the example says of its links names that branch and the tag of the project"
+  },
+  {
+    "field": "panels\\.\\w+\\.html",
+    "either": "Linked repository (git@git\\.example\\.com:(portal|shared)/[\\w-]+\\.git|This repository)",
+    "why": "a link of the example leads into the repository the examples are in"
+  },
+  {
+    "field": "panels\\.\\w+\\.html|status",
+    "either": "\\.\\./(shared|components)/",
+    "why": "what a link of the example leads to is in the folder components beside the project, where it was drawn as a clone in a folder shared"
   }
 ]

@@ -70,6 +70,7 @@ const elementOf = (world: World, item: Item): rules.Element => {
     folder: item.container,
     kept: { suffix: kind.storedSuffix, files: kind.storedFiles, inside: kind.storedInside },
     repository: item.link?.repository,
+    root: item.link?.root,
   };
 };
 /* the name an item has on disk, and where it is */
@@ -79,6 +80,7 @@ export const pathOf = (world: World, state: ProjectState, item: Item): string =>
     parentOf: one => parentOf(state, one),
     read: one => elementOf(world, one),
     root: () => state.kept.solution!.path,
+    rootIn: () => state.kept.solution!.root,
   });
 /* the files an item is stored in, as they show among the changes */
 export const filesOf = (world: World, state: ProjectState, item: Item): string[] => {

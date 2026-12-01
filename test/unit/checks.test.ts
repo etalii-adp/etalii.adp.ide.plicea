@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
-import { checkBoundary, findingsIn } from '../../checks.mjs';
+import { checkBoundary, exampleNames, findingsIn } from '../../checks.mjs';
 import { BACKENDS } from '../../src/storage/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
@@ -97,6 +97,26 @@ test('a name of the example data is found outside its YAML files, as a whole nam
     0,
     'what the build writes from the YAML files',
   );
+});
+
+test('the names of the example data are those of its projects, its people and the items of its examples', async () => {
+  const names = (await exampleNames()) as string[];
+  for (const name of [
+    /* a project and a person of the YAML files */
+    'Atlas Platform',
+    'Field Service App',
+    'Priya Nair',
+    /* an item that is a folder, by the .adp of that folder, in the example that opens, in the other one and in one
+       that is linked */
+    'Meter readings to Bronze',
+    'Smart Charging Strategy',
+    /* an item that is a file, by its entry in the .adp of the folder it is in */
+    'Peak load by feeder',
+  ])
+    assert.ok(names.includes(name), `${name} is not held to the example data`);
+  /* a name of one word says nothing about where it came from, and a file that is entered as a file is no name */
+  assert.ok(names.every(name => /\s/.test(name)));
+  assert.ok(names.length > 120, 'fewer names are held to the example data than were');
 });
 
 test('a script draws through its template, and a template holds no state', () => {

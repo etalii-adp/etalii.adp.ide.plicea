@@ -15,6 +15,8 @@ export interface KindOnDisk {
   readonly storedSuffix: string;
   readonly storedFiles: readonly string[];
   readonly storedInside: boolean;
+  /* the names of the kinds an element of it can hold, where the kind decides that */
+  readonly takes?: readonly string[];
 }
 /* one name in a folder; for a subfolder, what its own .adp read as, when it has one */
 export interface Listed {
@@ -48,9 +50,15 @@ export interface Level {
   carried: Carried[];
 }
 
+const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
+
+/* The kind of a file that is entered and is no element: it is a file beside the elements, and shows where the files
+   of the folder show. That is how a file with the ending of a kind the level takes stays a plain file. */
+export const PLAIN_FILE = 'adp/structure-file';
+export const isPlainFile = (found: { kind: string }): boolean => typeOf(found.kind) === PLAIN_FILE;
+
 /* the files a folder has beside its elements that are never an element */
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignore', '.gitattributes']);
-const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 const byName = (a: { disk: string }, b: { disk: string }): number => (a.disk < b.disk ? -1 : a.disk > b.disk ? 1 : 0);
 
 /* the kind a file nobody entered is of: the one kind the level takes whose ending the file has, where the longest
@@ -73,7 +81,9 @@ export function kindByEnding(
 }
 
 /* The level of a folder. folder is its path from the project's root (empty for the root), settings what its .adp
-   holds, listing what the folder holds, kinds the catalogue, and takes the types the level takes when it says so. */
+   holds, listing what the folder holds, kinds the catalogue, and takes the types the level takes when it says so.
+   A kind that is kept as the files of a folder has those files for itself: they are never elements of it, and of
+   the files nobody entered it takes only the kinds it names. */
 export function readLevel(
   folder: string,
   settings: Settings,
@@ -87,6 +97,13 @@ export function readLevel(
   const own = settingsPath(folder);
   const used = new Set<string>();
   const onDisk = (name: string): Listed | undefined => listing.find(listed => listed.name === name);
+  const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
+  const kept = new Set(self?.storedFiles ?? []);
+  const taken =
+    takes ??
+    (self?.storedFiles.length
+      ? kinds.filter(kind => self.takes?.includes(kind.name)).map(kind => typeOf(kind.type))
+      : undefined);
 
   for (const entry of settings.children) {
     const disk = entry.folder ?? entry.file ?? '';
@@ -182,7 +199,7 @@ export function readLevel(
       carried.push({ id: child.id, settings: settingsPath(path), path, name: child.name });
       continue;
     }
-    const kind = OWN.has(listed.name) ? undefined : kindByEnding(listed.name, kinds, takes);
+    const kind = OWN.has(listed.name) || kept.has(listed.name) ? undefined : kindByEnding(listed.name, kinds, taken);
     if (!kind) {
       beside.push(listed.name);
       continue;

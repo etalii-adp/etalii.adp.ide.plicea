@@ -1,0 +1,4 @@
+{
+  "layout": "layers",
+  "query": "MATCH (s:Substation {name: 'Lage Weide'})-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)"
+}
