@@ -2,7 +2,7 @@
    a time with its graph, a commit by itself, cherry-pick, revert and reset, and a file's difference, history and
    the commit of each of its lines. Each test makes a repository, and git in a terminal says what happened to it. */
 import assert from 'node:assert/strict';
-import { readFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, Git, Operation, ResetMode } from '../../src/storage/gen/adp/storage/v1/git_pb';
@@ -564,6 +564,28 @@ test('a file is compared between commits and with what is on disk, has the commi
   assert.equal((await refused(diff({ path: '../outside.txt' }))).code, 'invalid');
   assert.equal((await refused(diff({ path: '.git/config' }))).code, 'invalid');
   assert.equal((await refused(diff({}))).code, 'invalid');
+  /* a folder that is a link in the file system: what is behind it is read where the link leads into the project, and
+     refused where it leads out of it, as a file there that is not there yet is; the link itself is the path it leads
+     to, as git keeps it */
+  const away = join(repository, '..', 'git-file-away');
+  await mkdir(away, { recursive: true });
+  await writeFile(join(away, 'secret.md'), 'What no page is to read.\n');
+  await symlink(away, join(repository, 'docs', 'out'), 'junction');
+  await symlink(join(repository, 'docs', 'plain'), join(repository, 'docs', 'same'), 'junction');
+  const behind = await refused(diff({ path: 'docs/out/secret.md' }));
+  assert.deepEqual(
+    [behind.code, behind.message],
+    [
+      'outside',
+      'That file is behind a link in the file system that leads out of the project: nothing there is read or written.',
+    ],
+  );
+  assert.equal((await refused(diff({ path: 'docs/out/new/none.md' }))).code, 'outside');
+  assert.equal((await refused(diff({ path: 'docs/out/secret.md' }, first))).code, 'outside');
+  assert.deepEqual(await diff({ path: 'docs/same/free.txt' }), [null, 'loose\n']);
+  assert.deepEqual(await diff({ path: 'docs/none/new.md' }), [null, null]);
+  assert.deepEqual(await diff({ path: 'docs/out/secret.md' }, first, second), [null, null]);
+  assert.equal((await diff({ path: 'docs/out' }))[0], null);
 
   /* the history of a file: the commits of what is checked out that changed it, and none of another branch, the newest
      first, a part at a time */
@@ -616,5 +638,10 @@ test('a file is compared between commits and with what is on disk, has the commi
   assert.deepEqual([beside.before, beside.after], ['# Notes\n', '# Notes\n\nIn.\n']);
   assert.equal((await within.call(Git.method.fileHistory, ask)).commits.length, 1);
   assert.equal((await within.call(Git.method.annotate, ask)).lines.length, 1);
+  /* a link that leads out of the project's root folder leads out, also where it stays in the repository */
+  await writeFile(join(inFolder.repository, 'above.md'), 'Above the project.\n');
+  await symlink(inFolder.repository, join(inFolder.folder, 'up'), 'junction');
+  const above = { projectId: within.projectId, file: { path: 'up/above.md' } };
+  assert.equal((await refused(within.call(Git.method.diff, above))).code, 'outside');
   within.close();
 });

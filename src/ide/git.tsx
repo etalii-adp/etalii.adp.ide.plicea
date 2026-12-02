@@ -74,6 +74,8 @@ export interface GitActions {
   users: (button: HTMLElement) => void;
   dates: (button: HTMLElement) => void;
   fetch: () => void;
+  /* the repositories whose log can show are offered, where the project has linked ones */
+  repositories: (button: HTMLElement) => void;
   keepTo: (ref: string) => void;
   /* a commit is selected, and asked for what can be done with it, by its hash */
   select: (commit: string) => void;
@@ -129,7 +131,7 @@ export const Git = ({
   remote: readonly RefRow[];
   tags: readonly RefRow[];
   linked: readonly Item[];
-  filters: { branch: string; user: string; date: string };
+  filters: { repository?: string; branch: string; user: string; date: string };
   rows: readonly LogRow[];
   graph: Graph;
   more: boolean;
@@ -170,6 +172,13 @@ export const Git = ({
           aria-label="Search commits"
           onInput={event => on.search(event.currentTarget.value)}
         />
+        {filters.repository === undefined ? (
+          ''
+        ) : (
+          <button class="tbtn" id="g-fr" onClick={event => on.repositories(event.currentTarget)}>
+            Repository: <b>{filters.repository}</b>
+          </button>
+        )}
         <button class="tbtn" id="g-fb" onClick={event => on.branches(event.currentTarget)}>
           Branch: <b>{filters.branch}</b>
         </button>

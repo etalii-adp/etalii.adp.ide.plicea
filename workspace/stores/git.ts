@@ -51,7 +51,7 @@ import {
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
 import { accept, conflictOf, going, resolve, sidesIn } from '../git/conflicts';
-import { annotate, diffOf, historyOf, type Side } from '../git/file';
+import { annotate, diffOf, historyOf, type DiffRead, type Side } from '../git/file';
 import { cherryPick, logPart, modeOf, readCommit, reset, revert } from '../git/log';
 import { GitRefused } from '../git/run';
 import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
@@ -67,7 +67,7 @@ import {
   type FileRead,
   type Taking,
 } from '../git/update';
-import type { DiskProject, Node } from '../project';
+import { readOnly, type DiskProject, type Node } from '../project';
 import { inTurn } from './history';
 import type { Opened } from './opened';
 import { accountOf, type Workspace } from './shared';
@@ -158,6 +158,19 @@ const commitOf = (commit: CommitRead, files: CommitFileInit[] = []): CommitInit 
   files,
 });
 const NOBODY: Call = { id: '', user: '' };
+/* a repository a link reads from a clone the program keeps: the link, and where it leads */
+type LinkedRoot = ReturnType<DiskProject['linkedRoots']>[number];
+/* what the branches of the remote of such a clone start with */
+const CLONED_FROM = 'origin/';
+/* sentences one after the other, as one message that ends as the others do: with no full stop */
+const sentences = (said: readonly string[]): string =>
+  said
+    .filter(Boolean)
+    .map(one => one.replace(/\.$/, ''))
+    .join('. ');
+/* names in a sentence: one, two with "and", and more with commas before it */
+const listed = (names: readonly string[]): string =>
+  names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? '');
 
 /* the element a path is, or the nearest one it is in, as far as the levels were read */
 function ownerOf(disk: DiskProject, path: string): Node {
@@ -275,13 +288,49 @@ export function serveGit(workspace: Workspace): void {
             .sort(([a], [b]) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
             .map(([owner, files]) => ({ itemId: owner.id, files })),
         },
+        /* each repository a link reads from a clone the program keeps is a root of its own, at the branch or the tag
+           the link follows, and read-only (FR-041) */
+        ...disk.linkedRoots().map(({ link, followed }) => ({
+          id: link.id,
+          name: link.found.name,
+          branch: followed.tag ? '' : followed.ref,
+          detached: followed.tag ? followed.ref : '',
+          readOnly: true,
+          refs: followed.heads.map(head => ({
+            name: head.name,
+            label: head.name,
+            kind: head.tag ? RefKind.TAG : RefKind.LOCAL,
+            hash: head.hash,
+          })),
+        })),
       ],
     };
+  };
+  /* The levels know the files git names. git says of a file a terminal made or deleted a moment ago before the
+     watcher of the folder says so: such a file would be told under the folder it is in and then, a moment later,
+     under the item it is, and a page that was asked something of it in between would name a file that is of another
+     item by then. So the folders of the changed files that are no item, and of the deleted ones that still are one,
+     are read again before anything is said, and the windows are told of the items first. Once for a file while it
+     stays changed: a file of an element that is kept as a folder is no item at any time. One at a time for a
+     project: whoever asks while a folder is read again for a file waits for that, and does not take the file, which
+     is asked for already, for one the levels know. */
+  const known = (opened: Opened): Promise<void> =>
+    (opened.knowing = opened.knowing.catch(() => undefined).then(() => learnt(opened)));
+  const learnt = async (opened: Opened): Promise<void> => {
+    const { disk } = opened;
+    await disk.levelsRead();
+    const state = await opened.git.state();
+    const before = opened.asked;
+    const unknown = state.changed
+      .filter(change => (change.state === ChangeState.DELETED) === !!disk.at(change.path) && !before.has(change.path))
+      .map(change => change.path);
+    opened.asked = new Set([...state.changed.map(change => change.path).filter(path => before.has(path)), ...unknown]);
+    if (unknown.length) await workspace.opened.changed(disk.id, unknown, NOBODY, true);
   };
   /* The state is taken last, after everything else that is waited for: a state that was read while the levels were,
      and is another by now, would otherwise be told as the newest. */
   const snapshot = async (opened: Opened, account: Account): Promise<Snapshot> => {
-    const [kept] = await Promise.all([listsOf(opened.disk.id).of(account.id), opened.disk.levelsRead()]);
+    const [kept] = await Promise.all([listsOf(opened.disk.id).of(account.id), known(opened)]);
     return built(opened, account, kept, await opened.git.state());
   };
   /* Tells every window that has the project open what git says now, each as its account is told it. Two that tell at
@@ -296,7 +345,7 @@ export function serveGit(workspace: Workspace): void {
     const accounts = [...ids].flatMap(id => workspace.accounts.byId(id) ?? []);
     const kept = new Map<string, Lists>();
     for (const account of accounts) kept.set(account.id, await listsOf(disk.id).of(account.id));
-    await disk.levelsRead();
+    await known(opened);
     const state = await opened.git.state();
     opened.revisions.git++;
     const told = new Map(accounts.map(account => [account.id, built(opened, account, kept.get(account.id)!, state)]));
@@ -314,9 +363,34 @@ export function serveGit(workspace: Workspace): void {
 
   const project = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);
-  /* the one repository a project has until a linked one is a root of its own */
-  const own = (root: string): void => {
-    if (root) throw new Refused('unknown', 'That repository is not one of this project.');
+  /* the repository a link reads from the clone the program keeps, by the id of the link */
+  const linkedRoot = async (opened: Opened, root: string): Promise<LinkedRoot> => {
+    await opened.disk.levelsRead();
+    const found = opened.disk.linkedRoots().find(one => one.link.id === root);
+    if (!found) throw new Refused('unknown', 'That repository is not one of this project.');
+    return found;
+  };
+  /* the linked repository a call names, and none where it names the project's own */
+  const linkedBy = (opened: Opened, root: string): Promise<LinkedRoot | undefined> =>
+    root ? linkedRoot(opened, root) : Promise.resolve(undefined);
+  /* A call that changes a repository names the project's own: a linked one is read, and nothing in it is changed
+     from here (FR-040, FR-041). */
+  const own = async (opened: Opened, root: string): Promise<void> => {
+    if (root) throw readOnly((await linkedRoot(opened, root)).link);
+  };
+  /* a file of a linked repository as a page is told it: under the link, with the item it is of */
+  const fileUnder = (disk: DiskProject, link: Node, file: FileRead): CommitFileInit =>
+    fileOf(disk, {
+      ...file,
+      path: `${link.path}/${file.path}`,
+      previous: file.previous ? `${link.path}/${file.previous}` : undefined,
+    });
+  /* the path in a linked repository of a file a page names under the link, or of the link's folder for none */
+  const inLinked = (linked: LinkedRoot, named: string): string => {
+    const { link, followed } = linked;
+    if (named && named !== link.path && !named.startsWith(link.path + '/'))
+      throw new Refused('invalid', `That file is not of ${link.found.name}.`);
+    return [followed.root, named.slice(link.path.length + 1)].filter(Boolean).join('/');
   };
   /* The state as it is now, of a repository git can be asked of. What is another since it was read last is something
      git did in a terminal, and is told: a watcher that says so a moment later finds nothing new to tell. */
@@ -346,6 +420,15 @@ export function serveGit(workspace: Workspace): void {
       throw error;
     }
   };
+  /* the path from the project's root folder a page names: an item by its file, or by its folder where it is one */
+  const namedBy = (disk: DiskProject, file: FileRef | undefined): string =>
+    file?.itemId ? pathOf(disk, file).replace(/\/$/, '') : (file?.path ?? '');
+  /* the file of a linked repository a page names, which is one: by its path from the repository's folder */
+  const fileOfLinked = (opened: Opened, linked: LinkedRoot, file: FileRef | undefined): string => {
+    const named = namedBy(opened.disk, file);
+    if (!named || named === linked.link.path) throw new Refused('invalid', 'No file was named.');
+    return inLinked(linked, named);
+  };
   const tracked = (state: RootRead): string[] =>
     state.changed.filter(change => change.state !== ChangeState.UNVERSIONED).map(change => change.path);
 
@@ -367,17 +450,21 @@ export function serveGit(workspace: Workspace): void {
     Git.method.log,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
       const { disk, git } = opened;
-      const state = await git.state();
-      if (state.unavailable || !state.head) return {};
-      await disk.levelsRead();
+      const linked = await linkedBy(opened, request.root);
+      if (!linked) {
+        const state = await git.state();
+        if (state.unavailable || !state.head) return {};
+        await disk.levelsRead();
+      }
       /* an item is its file, or its folder where it is one */
-      const file = request.file?.itemId ? pathOf(disk, request.file).replace(/\/$/, '') : (request.file?.path ?? '');
+      const file = namedBy(disk, request.file);
+      /* the log of a linked repository is that of the project the link leads to, as the branch or the tag it follows
+         has it: what the work tree the program keeps of it is at */
       const part = await byGit(() =>
-        logPart(git.repository, {
-          from: request.branch.trim(),
-          within: [git.root, file].filter(Boolean).join('/'),
+        logPart(linked ? linked.followed.tree : git.repository, {
+          from: linked ? 'HEAD' : request.branch.trim(),
+          within: linked ? inLinked(linked, file) : [git.root, file].filter(Boolean).join('/'),
           author: request.author,
           text: request.text,
           since: request.since,
@@ -410,7 +497,21 @@ export function serveGit(workspace: Workspace): void {
     Git.method.readCommit,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
+      const linked = await linkedBy(opened, request.root);
+      if (linked) {
+        const { link, followed } = linked;
+        const found = await byGit(() => readCommit(followed.tree, request.hash.trim(), followed.root));
+        if (!found) throw new Refused('unknown', `There is no commit ${request.hash} here.`);
+        return {
+          commit: commitOf(found.commit),
+          fullMessage: found.commit.message,
+          files: found.files.map(file => fileUnder(opened.disk, link, file)),
+          /* the clone has the branches of where it was cloned from as those of its remote */
+          branches: found.branches.flatMap(name =>
+            name.startsWith(CLONED_FROM) ? [name.slice(CLONED_FROM.length)] : [],
+          ),
+        };
+      }
       await now(opened);
       const found = await commitAt(opened, request.hash);
       await opened.disk.levelsRead();
@@ -438,14 +539,26 @@ export function serveGit(workspace: Workspace): void {
     Git.method.diff,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
-      const state = await now(opened);
+      const linked = await linkedBy(opened, request.root);
       const { git } = opened;
-      const file = await fileIn(opened, request.file);
-      const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
-      const { before, after } = await byGit(() =>
-        diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head),
-      );
+      const sides = async (): Promise<DiffRead> => {
+        if (linked) {
+          /* what is on disk there is the work tree the program keeps, which is at the commit of the link */
+          const { tree, commit } = linked.followed;
+          const file = fileOfLinked(opened, linked, request.file);
+          const previous = request.previousPath ? inLinked(linked, request.previousPath) : '';
+          return byGit(() =>
+            diffOf(tree, file, request.from.trim(), request.to.trim(), previous, commit, linked.followed.root),
+          );
+        }
+        const state = await now(opened);
+        const file = await fileIn(opened, request.file);
+        const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
+        return byGit(() =>
+          diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head, git.root),
+        );
+      };
+      const { before, after } = await sides();
       /* where one side is not shown as text, neither is */
       const notText = before.notText || after.notText;
       return {
@@ -462,11 +575,13 @@ export function serveGit(workspace: Workspace): void {
     Git.method.fileHistory,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
-      const state = await now(opened);
-      const file = await fileIn(opened, request.file);
-      if (!state.head) return {};
-      const part = await byGit(() => historyOf(opened.git.repository, file, request.after, request.limit));
+      const linked = await linkedBy(opened, request.root);
+      const state = linked ? undefined : await now(opened);
+      const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
+      if (state && !state.head) return {};
+      const part = await byGit(() =>
+        historyOf(linked ? linked.followed.tree : opened.git.repository, file, request.after, request.limit),
+      );
       if (!part) throw new Refused('invalid', 'That is not where a part of this history ends.');
       return {
         commits: part.commits.map(commit => ({
@@ -483,10 +598,10 @@ export function serveGit(workspace: Workspace): void {
     Git.method.annotate,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
-      await now(opened);
-      const file = await fileIn(opened, request.file);
-      const lines = await byGit(() => annotate(opened.git.repository, file));
+      const linked = await linkedBy(opened, request.root);
+      if (!linked) await now(opened);
+      const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
+      const lines = await byGit(() => annotate(linked ? linked.followed.tree : opened.git.repository, file));
       return { lines: lines.map(line => ({ ...line, hash: line.hash.slice(0, SHORT) })) };
     },
     true,
@@ -538,7 +653,7 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.commit, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const message = request.message.trim();
     if (!message) throw new Refused('invalid', 'Write a commit message first.');
     return inTurn(opened, async () => {
@@ -570,7 +685,7 @@ export function serveGit(workspace: Workspace): void {
   });
   server.on(Git.method.rollback, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const state = await now(opened);
@@ -695,7 +810,7 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.shelve, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const state = await now(opened);
@@ -759,7 +874,7 @@ export function serveGit(workspace: Workspace): void {
   /* "Fetch": the remotes are asked, and nothing is taken in */
   server.on(Git.method.fetch, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     await now(opened);
     await byGit(() => fetch(opened.git.repository));
     const state = await opened.git.refresh(false);
@@ -828,6 +943,51 @@ export function serveGit(workspace: Workspace): void {
     return { names: aside.map(one => one.shelved.name), touched, back, told };
   }
 
+  const upToDate = ({ link, followed }: LinkedRoot): string => `${link.found.name} is up to date with ${followed.ref}`;
+  /* Updates linked repositories: the remote of each is asked once, and the work tree of the branch its link follows
+     is brought to where that branch stands now. Answers in words what is another, with the commits that came in and
+     the files of each link they changed, and the refusals of those whose remote could not be asked. */
+  async function updateLinked(
+    opened: Opened,
+    roots: readonly LinkedRoot[],
+    call: Call,
+  ): Promise<{ words: string[]; files: CommitFileInit[]; commits: CommitInit[]; refused: Refused[] }> {
+    const { disk } = opened;
+    const words: string[] = [];
+    const files: CommitFileInit[] = [];
+    const commits: CommitInit[] = [];
+    const refused: Refused[] = [];
+    const changed = new Set<string>();
+    const moved: { tree: string; before: string; after: string; links: LinkedRoot[] }[] = [];
+    /* links that follow the same branch of the same repository read one work tree, which is updated once */
+    const trees = new Map<string, LinkedRoot[]>();
+    for (const root of roots) trees.set(root.followed.tree, [...(trees.get(root.followed.tree) ?? []), root]);
+    for (const [tree, links] of trees) {
+      const names = listed(links.map(one => one.link.found.name));
+      try {
+        const { before, after, ref, paths } = await disk.update(links[0].link);
+        for (const path of paths) changed.add(path);
+        if (before === after) continue;
+        words.push(`${names} ${links.length === 1 ? 'is' : 'are'} updated to ${after.slice(0, SHORT)} of ${ref}`);
+        if (before) moved.push({ tree, before, after, links });
+      } catch (error) {
+        if (!(error instanceof Refused)) throw error;
+        refused.push(new Refused(error.code, `${names} could not be updated: ${error.message}`));
+      }
+    }
+    /* what git says of them is told with the links that are read anew; a file that came in is of the item it is of
+       once they were */
+    if (changed.size) await workspace.opened.changed(disk.id, changed, call);
+    await disk.levelsRead();
+    for (const { tree, before, after, links } of moved) {
+      commits.push(...(await byGit(() => commitsOf(tree, before, after))).map(commit => commitOf(commit)));
+      for (const { link, followed } of links)
+        for (const file of await byGit(() => filesBetween(tree, before, after, followed.root)))
+          files.push(fileUnder(disk, link, file));
+    }
+    return { words, files, commits, refused };
+  }
+
   /* "Update Project": a fetch, and then what the branch that is followed has is taken in as asked. The changes of the
      project that are not committed are set aside on the shelf first, a shelved change for each changelist, and put
      back into their changelists afterwards; where the update stops at a conflict they stay on the shelf until it is
@@ -835,95 +995,126 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.update, async (request, call): Promise<UpdateInfo> => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    const linked = await linkedBy(opened, request.root);
+    /* a linked repository is updated as its link is: the remote is asked, and what is read is where its branch
+       stands now. Nothing is merged or rebased there, as nothing is committed there. */
+    if (linked)
+      return inTurn(opened, async () => {
+        const brought = await updateLinked(opened, [linked], call);
+        if (brought.refused.length) throw brought.refused[0];
+        return {
+          message: sentences(brought.words) || upToDate(linked),
+          files: brought.files,
+          commits: brought.commits,
+        };
+      });
     const how = TAKING[request.how];
     if (!how) throw new Refused('invalid', 'Choose whether to merge or to rebase.');
     return inTurn(opened, async () => {
-      const { disk, git } = opened;
-      const first = await now(opened);
-      const middle = MIDDLE[first.operation];
-      if (middle)
-        throw new Refused(
-          'invalid',
-          `The repository is in the middle of ${middle}: conclude or abort it before the project is updated.`,
-        );
-      if (!first.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
-      await byGit(() => fetch(git.repository));
-      const before = await now(opened);
-      const { branch, upstream } = before;
-      const theirs = before.refs.find(ref => ref.kind === RefKind.REMOTE && ref.name === upstream);
-      if (!theirs) {
-        await tell(opened, call);
-        if (upstream)
-          throw new Refused(NO_UPSTREAM, `${upstream}, which ${branch} follows, is not on the remote any more.`);
-        if (!hasRemote(before))
-          throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to update from.');
-        throw new Refused(
-          NO_UPSTREAM,
-          `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
-          'Push…',
-          methodName(Git.method.push),
-        );
-      }
-      const gone = how === 'reset' ? before.ahead : 0;
-      if (!before.behind && !gone) {
-        await tell(opened, call);
-        return { message: 'All files are up to date' };
-      }
-      const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
-      if (conflicted)
-        throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before the project is updated.`);
-      const commits = await byGit(() => commitsOf(git.repository, branch, upstream));
-
-      const { names, touched, back, told } = await changesAside(opened, account, call, before, 'Update');
-
+      /* "Update Project" updates every repository of the project: the linked ones first, which nothing stops, and
+         then its own. Where its own has nothing to update from, what the linked ones brought is the answer. */
+      await opened.disk.levelsRead();
+      const brought = await updateLinked(opened, opened.disk.linkedRoots(), call);
+      const said = [...brought.words, ...brought.refused.map(refusal => refusal.message)];
       try {
-        if (how === 'reset') {
-          const lost = await byGit(() => lostByReset(git.repository, before.head, theirs.full));
-          if (lost.length)
-            throw new Refused(
-              'invalid',
-              `A reset would lose ${lost.length === 1 ? 'a file' : 'files'} of the repository that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
-            );
-        }
-        await byGit(() => take(git.repository, how, upstream, theirs.full));
-      } catch (error) {
-        if (!(error instanceof Refused)) throw error;
-        /* what may be another in the files by now is everything between the two branches */
-        for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
-          for (const path of pathsOf(file)) touched.add(path);
-        const state = await git.refresh(false);
-        if (!MIDDLE[state.operation]) {
-          /* git refused: everything is as it was, and its own words say why */
-          await back();
-          await told();
-          throw error;
-        }
-        await told();
+        const done = await updateOwn(opened, account, how, call);
         return {
-          message: stoppedAt(how === 'merge' ? 'merge' : 'rebase', branch, upstream, state, names),
-          commits: commits.map(commit => commitOf(commit)),
+          message: sentences([done.message ?? '', ...said]),
+          files: [...(done.files ?? []), ...brought.files],
+          commits: [...(done.commits ?? []), ...brought.commits],
         };
+      } catch (error) {
+        const nothing = error instanceof Refused && (error.code === NO_REMOTE || error.code === NO_UPSTREAM);
+        if (!nothing || !brought.words.length) throw error;
+        return { message: sentences([...said, error.message]), files: brought.files, commits: brought.commits };
       }
-
-      const after = await git.refresh(false);
-      const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
-      for (const file of files) for (const path of pathsOf(file)) touched.add(path);
-      const cameBackAs = await back();
-      await told();
-      await disk.levelsRead();
-      return {
-        message:
-          (gone
-            ? `${branch} is as ${upstream} has it: ${plural(gone, 'commit')} that ${gone === 1 ? 'was' : 'were'} not pushed ${gone === 1 ? 'is' : 'are'} gone`
-            : files.length
-              ? `${plural(files.length, 'file')} updated in ${plural(commits.length, 'commit')}`
-              : `No file of this project is another in ${plural(commits.length, 'commit')}`) + cameBackAs,
-        files: files.map(file => fileOf(disk, file)),
-        commits: commits.map(commit => commitOf(commit)),
-      };
     });
   });
+  const updateOwn = async (opened: Opened, account: Account, how: Taking, call: Call): Promise<UpdateInfo> => {
+    const { disk, git } = opened;
+    const first = await now(opened);
+    const middle = MIDDLE[first.operation];
+    if (middle)
+      throw new Refused(
+        'invalid',
+        `The repository is in the middle of ${middle}: conclude or abort it before the project is updated.`,
+      );
+    if (!first.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
+    await byGit(() => fetch(git.repository));
+    const before = await now(opened);
+    const { branch, upstream } = before;
+    const theirs = before.refs.find(ref => ref.kind === RefKind.REMOTE && ref.name === upstream);
+    if (!theirs) {
+      await tell(opened, call);
+      if (upstream)
+        throw new Refused(NO_UPSTREAM, `${upstream}, which ${branch} follows, is not on the remote any more.`);
+      if (!hasRemote(before))
+        throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to update from.');
+      throw new Refused(
+        NO_UPSTREAM,
+        `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
+        'Push…',
+        methodName(Git.method.push),
+      );
+    }
+    const gone = how === 'reset' ? before.ahead : 0;
+    if (!before.behind && !gone) {
+      await tell(opened, call);
+      return { message: 'All files are up to date' };
+    }
+    const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
+    if (conflicted)
+      throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before the project is updated.`);
+    const commits = await byGit(() => commitsOf(git.repository, branch, upstream));
+
+    const { names, touched, back, told } = await changesAside(opened, account, call, before, 'Update');
+
+    try {
+      if (how === 'reset') {
+        const lost = await byGit(() => lostByReset(git.repository, before.head, theirs.full));
+        if (lost.length)
+          throw new Refused(
+            'invalid',
+            `A reset would lose ${lost.length === 1 ? 'a file' : 'files'} of the repository that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
+          );
+      }
+      await byGit(() => take(git.repository, how, upstream, theirs.full));
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+      /* what may be another in the files by now is everything between the two branches */
+      for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
+        for (const path of pathsOf(file)) touched.add(path);
+      const state = await git.refresh(false);
+      if (!MIDDLE[state.operation]) {
+        /* git refused: everything is as it was, and its own words say why */
+        await back();
+        await told();
+        throw error;
+      }
+      await told();
+      return {
+        message: stoppedAt(how === 'merge' ? 'merge' : 'rebase', branch, upstream, state, names),
+        commits: commits.map(commit => commitOf(commit)),
+      };
+    }
+
+    const after = await git.refresh(false);
+    const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
+    for (const file of files) for (const path of pathsOf(file)) touched.add(path);
+    const cameBackAs = await back();
+    await told();
+    await disk.levelsRead();
+    return {
+      message:
+        (gone
+          ? `${branch} is as ${upstream} has it: ${plural(gone, 'commit')} that ${gone === 1 ? 'was' : 'were'} not pushed ${gone === 1 ? 'is' : 'are'} gone`
+          : files.length
+            ? `${plural(files.length, 'file')} updated in ${plural(commits.length, 'commit')}`
+            : `No file of this project is another in ${plural(commits.length, 'commit')}`) + cameBackAs,
+      files: files.map(file => fileOf(disk, file)),
+      commits: commits.map(commit => commitOf(commit)),
+    };
+  };
 
   /* ---- push ---- */
   /* where a push of the branch that is checked out goes */
@@ -934,7 +1125,7 @@ export function serveGit(workspace: Workspace): void {
   /* "Push Commits": what a push would send, commit by commit with the files of the project each changed */
   server.on(Git.method.outgoing, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const { disk, git } = opened;
     const state = await now(opened);
     const target = pushing(state);
@@ -1005,7 +1196,7 @@ export function serveGit(workspace: Workspace): void {
   }
   server.on(Git.method.push, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     return inTurn(opened, async () => ({ message: (await send(opened, call, request.forceWithLease)).message }));
   });
 
@@ -1045,7 +1236,7 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.createBranch, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const name = request.name.trim();
     if (!name) throw new Refused('invalid', 'A branch needs a name.');
     return inTurn(opened, async () => {
@@ -1071,7 +1262,7 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.checkout, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const asked = request.ref.trim();
     if (!asked) throw new Refused('invalid', 'Say which branch, tag or commit to check out.');
     return inTurn(opened, async () => {
@@ -1121,7 +1312,7 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.renameBranch, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const [name, to] = [request.name.trim(), request.to.trim()];
     if (!to) throw new Refused('invalid', 'A branch needs a name.');
     return inTurn(opened, async () => {
@@ -1139,7 +1330,7 @@ export function serveGit(workspace: Workspace): void {
      restore it there, as a JetBrains IDE does. The branch that is checked out is not deleted. */
   server.on(Git.method.deleteBranch, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const name = request.name.trim();
     return inTurn(opened, async () => {
       const { git } = opened;
@@ -1167,7 +1358,7 @@ export function serveGit(workspace: Workspace): void {
     async (request: { projectId: string; root: string; ref: string }, call: Call): Promise<{ message: string }> => {
       const account = accountOf(workspace, call);
       const opened = await project(request, call);
-      own(request.root);
+      await own(opened, request.root);
       const other = request.ref.trim();
       return inTurn(opened, async () => {
         const { git } = opened;
@@ -1226,7 +1417,7 @@ export function serveGit(workspace: Workspace): void {
      files of the project that are another there */
   server.on(Git.method.compare, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const { disk, git } = opened;
     const state = await now(opened);
     const found = await byGit(() => compare(git.repository, state, request.ref.trim(), git.root));
@@ -1247,7 +1438,7 @@ export function serveGit(workspace: Workspace): void {
     async (request: { projectId: string; root: string; hash: string }, call: Call): Promise<{ message: string }> => {
       const account = accountOf(workspace, call);
       const opened = await project(request, call);
-      own(request.root);
+      await own(opened, request.root);
       return inTurn(opened, async () => {
         const { git } = opened;
         const before = await now(opened);
@@ -1293,7 +1484,7 @@ export function serveGit(workspace: Workspace): void {
      and is refused where it would lose a change of the repository outside the project's root folder. */
   server.on(Git.method.reset, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     const mode = modeOf(request.mode);
     if (!mode) throw new Refused('invalid', 'Choose how the branch is reset: soft, mixed or hard.');
     return inTurn(opened, async () => {
@@ -1351,7 +1542,7 @@ export function serveGit(workspace: Workspace): void {
     Git.method.conflict,
     async (request, call) => {
       const opened = await project(request, call);
-      own(request.root);
+      await own(opened, request.root);
       const state = await now(opened);
       const [path] = await inConflict(opened, state, [request.file]);
       const read = await byGit(() => conflictOf(opened.git.repository, inRepository(opened, path), state.operation));
@@ -1379,7 +1570,7 @@ export function serveGit(workspace: Workspace): void {
   };
   server.on(Git.method.resolve, async (request, call) => {
     const opened = await project(request, call);
-    own(request.root);
+    await own(opened, request.root);
     return inTurn(opened, async () => {
       const state = await now(opened);
       const [path] = await inConflict(opened, state, [request.file]);
@@ -1395,7 +1586,7 @@ export function serveGit(workspace: Workspace): void {
       call: Call,
     ): Promise<{ message: string }> => {
       const opened = await project(request, call);
-      own(request.root);
+      await own(opened, request.root);
       return inTurn(opened, async () => {
         const state = await now(opened);
         const paths = await inConflict(opened, state, request.files);
@@ -1421,7 +1612,7 @@ export function serveGit(workspace: Workspace): void {
     (how: 'continue' | 'abort') =>
     async (request: { projectId: string; root: string }, call: Call): Promise<{ message: string }> => {
       const opened = await project(request, call);
-      own(request.root);
+      await own(opened, request.root);
       return inTurn(opened, async () => {
         const { disk, git } = opened;
         const before = await now(opened);

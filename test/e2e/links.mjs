@@ -2,9 +2,10 @@
    node test/e2e/links.mjs [name]. The example is in a repository as it is in this one, beside the components its four
    links lead to, on the branch they name. Each link shows what it leads to as the showcase has it, read-only and with
    where it comes from; nothing is written into the repository and nothing is cloned beside the project; a link is made
-   with "Link Repository…" and taken away again; and a root that is changed by hand to a folder that is not there is an
-   error with nothing under the link, which leaves when the file is put right. */
-import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
+   with "Link Repository…" and taken away again; a root that is changed by hand to a folder that is not there is an
+   error with nothing under the link, which leaves when the file is put right; and each linked repository is a root of
+   its own in the git views (FR-041): in the Branches popup, in the log and in "Update Project". */
+import { appendFile, cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
@@ -86,6 +87,12 @@ await test('the four links of the example show what they lead to, as the showcas
       `The project lacks ${JSON.stringify(missing)} and has ${JSON.stringify(more)} beside the showcase.`,
     );
     equal(found, expected, 'the order of the items');
+    /* the showcase has one repository, and its git views say nothing of another */
+    equal(
+      [await showcase.locator('#g-fb').count(), await showcase.locator('#g-fr').count()],
+      [1, 0],
+      'the filters of the log of the showcase: of the branch, and of the repository',
+    );
 
     /* nothing is wrong, nothing in the repository was touched, and what was cloned is in the data folder alone */
     await page.locator('[data-tw="problems"]').first().click();
@@ -249,6 +256,172 @@ await test('a root that is changed by hand to a folder that is not there is an e
     await row(page, 'Theme tokens').waitFor();
     equal(await problems(page).count(), 0, 'how many problems are left');
     assert(await page.evaluate(() => window.neverReloaded === true), 'The page was loaded again.');
+  } finally {
+    await program.stop();
+  }
+});
+
+/* the linked repositories of the Branches popup, each with the branch its link follows */
+const popup = async page => {
+  if (!(await page.locator('.menu.branches').count())) await page.click('#w-branch');
+  await page.locator('.menu.branches').waitFor();
+};
+const linkedIn = page =>
+  page
+    .locator('.menu.branches > .mi[data-k^="linked/"]')
+    .evaluateAll(lines =>
+      lines.map(
+        one =>
+          `${one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent} ${one.querySelector(':scope > .mi-hint')?.textContent}`,
+      ),
+    );
+const linkedLine = (page, name) =>
+  page.locator('.menu.branches > .mi[data-k^="linked/"]', { has: page.locator(`:scope > span:text-is("${name}")`) });
+const logged = page => page.locator('#g-rows .g-row .msg').allTextContents();
+/* waits until the log shows these commits, by the first line of their message */
+const logs = async (page, expected, what) => {
+  const deadline = Date.now() + 4 * SOON;
+  for (;;) {
+    const now = await logged(page);
+    if (JSON.stringify(now) === JSON.stringify(expected)) return;
+    if (Date.now() > deadline) return equal(now, expected, what);
+    await page.waitForTimeout(50);
+  }
+};
+/* keeps the log to a repository, with the filter of the log */
+const keptTo = async (page, name) => {
+  await page.click('#g-fr');
+  await menuItem(page, name).click();
+  await page.locator('#g-fr b', { hasText: name }).waitFor();
+};
+const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+
+await test('each linked repository is a root of its own in the git views: it is listed, its log shows, and it is updated', async ({
+  another,
+  errors,
+}) => {
+  const { program, repository, git, page } = await atlas(another, errors);
+  try {
+    /* in the order the links are in the project's folder */
+    const NAMES = ['Audit logging', 'Design system', 'Identity and access', 'Live outage map'];
+    const COMPONENT = join(repository, EXAMPLES, 'components', 'design-system');
+    /* the branch of the links goes on in the repository: a commit, and the branch brought to it */
+    const goesOn = async (words, message) => {
+      await appendFile(join(COMPONENT, 'theme-tokens.theme.json'), `\n${words}\n`);
+      git('commit', '--quiet', '-am', message);
+      git('branch', '-f', BRANCH, 'main');
+      return git('rev-parse', '--short=7', 'HEAD').trim();
+    };
+
+    /* the Branches popup: under the branches of the project's own repository, each linked one with its branch */
+    await popup(page);
+    equal(
+      await page.locator('.menu.branches > .mhead').allTextContents(),
+      ['Local', 'Linked repositories'],
+      'the headings of the Branches popup',
+    );
+    equal(
+      await linkedIn(page),
+      NAMES.map(one => `${one} ${BRANCH}`),
+      'the linked repositories of the Branches popup',
+    );
+    /* it is read: it is updated and looked at, and nothing else is offered */
+    await linkedLine(page, 'Design system').hover();
+    equal(
+      await linkedLine(page, 'Design system').locator(':scope > .menu > .mi > span:nth-child(2)').allTextContents(),
+      ['Update', 'Show in Log'],
+      'what a linked repository offers',
+    );
+
+    /* its log: the commits of the folder the link leads to, on the branch it follows, with the branches there */
+    await linkedLine(page, 'Design system').locator(':scope > .menu > .mi', { hasText: 'Show in Log' }).click();
+    await logs(page, ['As it was written'], 'the log of a linked repository');
+    equal(
+      [await page.locator('#g-fr b').textContent(), await page.locator('#g-fb b').textContent()],
+      ['Design system', BRANCH],
+      'what the filters of the log say of a linked repository',
+    );
+    equal(
+      await page.locator('#g-rows .g-row .lbl').allTextContents(),
+      [`HEAD → ${BRANCH}`, 'main'],
+      'the branches on the commit of a linked repository',
+    );
+    /* its commit shows the files of that folder, under the link; nothing of it is taken into what is checked out */
+    await page.locator('#g-det .g-file .nm', { hasText: 'theme-tokens.theme.json' }).first().waitFor();
+    await page.locator('#g-rows .g-row').first().click({ button: 'right' });
+    equal(
+      await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+      ['Copy Revision Number'],
+      'what a commit of a linked repository offers',
+    );
+    await page.keyboard.press('Escape');
+
+    /* the branch goes on: the link reads where it was, until its repository is updated */
+    const second = await goesOn('  ', 'Tokens with room at their end');
+    /* the project's own repository has that commit at once, and its branches left the commit its own log shows */
+    await keptTo(page, 'This project');
+    await page.waitForFunction(
+      () => document.querySelector('#g-rows .g-row') && !document.querySelector('#g-rows .g-row .lbl'),
+    );
+    await keptTo(page, 'Design system');
+    await page.locator('#g-rows .g-row .lbl').first().waitFor();
+    equal(await logged(page), ['As it was written'], 'the log of a linked repository before it is updated');
+    equal(
+      await page.locator('#g-rows .g-row .lbl').allTextContents(),
+      [`HEAD → ${BRANCH}`, 'main'],
+      'the branches of a linked repository before it is updated',
+    );
+    await popup(page);
+    await linkedLine(page, 'Design system').hover();
+    await linkedLine(page, 'Design system').locator(':scope > .menu > .mi', { hasText: 'Update' }).click();
+    await said(page, `Design system is updated to ${second} of ${BRANCH}`);
+    /* what came in shows as an update of the project's own does, and the log has it */
+    await page.locator('#g-up-rows .g-row', { hasText: 'Tokens with room at their end' }).waitFor();
+    await page.click('#g-tab-log');
+    await logs(
+      page,
+      ['Tokens with room at their end', 'As it was written'],
+      'the log of a linked repository after it was updated',
+    );
+    equal(await page.locator('#g-fr b').textContent(), 'Design system', 'the repository whose log shows');
+    /* what that commit did to a file of the linked repository, read there */
+    const file = page.locator('#g-det .g-file', { has: page.locator('.nm:text-is("theme-tokens.theme.json")') });
+    await file.first().dblclick();
+    await page.locator('#tabs .on', { hasText: 'Diff: theme-tokens.theme.json' }).waitFor();
+    await page.locator('#doc .diff #df-count', { hasText: /^1 difference$/ }).waitFor();
+    await file.first().click({ button: 'right' });
+    equal(
+      await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+      ['Show Diff'],
+      'what a file of a commit of a linked repository offers',
+    );
+    await page.keyboard.press('Escape');
+
+    /* the filter of the repository offers the project's own and each linked one, and leads back */
+    await page.click('#g-fr');
+    equal(
+      await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+      ['This project', ...NAMES],
+      'the repositories whose log can show',
+    );
+    await menuItem(page, 'This project').click();
+    await page.locator('#g-fr b', { hasText: 'This project' }).waitFor();
+    await page.locator('#g-fb b', { hasText: 'All' }).waitFor();
+
+    /* "Update Project" updates the linked repositories with the project's own, and says which came in */
+    const third = await goesOn(' ', 'Tokens with more room');
+    await page.click('#w-pull');
+    await page.locator('.dlg h2', { hasText: 'Update Project' }).waitFor();
+    await page.click('.dlg .btn.pri');
+    await said(
+      page,
+      `Audit logging, Design system, Identity and access and Live outage map are updated to ${third} of ${BRANCH}. This repository has no remote: there is nothing to update from`,
+    );
+
+    /* nothing of it was written into the repository, and nothing was cloned beside the project */
+    equal(git('status', '--porcelain', '--ignored'), '', 'what git says changed after the git views were used');
+    equal(git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1, 'the work trees of the repository');
+    equal((await readdir(repository)).sort(), ['.git', 'hosts'], 'what the repository holds');
   } finally {
     await program.stop();
   }

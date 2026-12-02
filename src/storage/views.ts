@@ -206,6 +206,8 @@ export interface Commit {
    a text or whose hash starts with it, and the ones of the last days, today being the first. Nothing and 0 keep it to
    nothing. */
 export interface LogFilter {
+  /* the repository whose log it is: nothing for the project's own, and a linked one by the id of its link */
+  readonly root?: string;
   readonly branch: string;
   readonly author: string;
   readonly text: string;
@@ -252,6 +254,8 @@ export interface Between {
   readonly from?: string;
   readonly to?: string;
   readonly was?: string;
+  /* the linked repository the commits are of, by the id of its link; none for the project's own */
+  readonly root?: string;
 }
 /* the commit that last changed a line of a file: its hash, who made it when, and the first line of its message */
 export interface LineBy {
@@ -273,6 +277,17 @@ export interface GitRef {
   readonly upstream: string;
   readonly ahead: number;
   readonly behind: number;
+}
+/* A linked repository as git has it beside the project's own: by the id of its link and the name the link shows by,
+   with the branch or the tag the link follows, which is all that is read of it, and the branches and tags it has. It
+   is read-only here. */
+export interface LinkedRepository {
+  readonly id: string;
+  readonly name: string;
+  readonly at: string;
+  /* true where what the link follows is a tag */
+  readonly tag: boolean;
+  readonly refs: readonly GitRef[];
 }
 /* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
    it was renamed */

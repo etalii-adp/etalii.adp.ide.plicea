@@ -1,7 +1,9 @@
 /* A link in a real workspace (FR-026, FR-038 to FR-040; research R12): it shows as the element the .adp in its root
    folder is, with what that holds under it; every item under it says the link it is read through, and every write
    there is refused with read-only; a link that cannot be followed is an error with nothing under it, which leaves
-   when it is repaired; and Link, a new branch or tag, and Update. */
+   when it is repaired; and Link, a new branch or tag, and Update. In what git says a repository a link reads from a
+   clone the program keeps is a root of its own (FR-041): with its branch, its log, its commits and their differences,
+   and Update, and with nothing else. */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -9,6 +11,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { ChangeState, Git, GitSnapshotSchema, RefKind, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
@@ -686,4 +689,229 @@ test('what changes in a folder a link leads to as it is checked out shows under 
   await call(Solution.method.delete, { projectId, itemId: 'lwid0000' });
   await until(() => !watched.has(part), 'The folder of a link that is gone is still watched.');
   assert.equal(await stat(part).then(about => about.isDirectory()), true);
+});
+
+test('a linked repository is a root of its own in what git says: its branch, its log, its commits, and Update', async () => {
+  const { repository, git, call, projectId, problems, head, page } = await shop();
+  const root = 'lgad0000';
+  const first = head();
+  const roots = async () =>
+    (await call(Git.method.read, { projectId })).roots.map(one => ({
+      id: one.id,
+      name: one.name,
+      at: one.branch || `(${one.detached})`,
+      readOnly: one.readOnly,
+      refs: one.refs.map(ref => `${ref.kind === RefKind.TAG ? 'tag ' : ''}${ref.label} ${ref.hash}`),
+    }));
+  const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
+    for (let tries = 0; tries < 400; tries++) {
+      if (await met()) return;
+      await wait(5);
+    }
+    throw new Error(what);
+  };
+
+  /* the project's own repository is the first, and the link that follows a branch is one beside it; a link that is
+     read as it is checked out is of the project's own repository, and no root */
+  const [own, ...beside] = await roots();
+  assert.deepEqual([own.id, own.at, own.readOnly], ['', 'main', false]);
+  assert.deepEqual(beside, [
+    { id: root, name: 'Gadget', at: 'main', readOnly: true, refs: [`main ${first.slice(0, 7)}`] },
+  ]);
+
+  /* the repository goes on: a tag where it was, and a commit that gives the gadget another document */
+  git('tag', 'v1');
+  await write(repository, {
+    'parts/gadget/.adp': adp('pgad0000', 'Gadget part', 'structure-group', [
+      `id: gman0000, file: manual.md, name: "Manual", ${MD}`,
+      `id: gmor0000, file: more.md, name: "More", ${MD}`,
+    ]),
+    'parts/gadget/more.md': '# More\n',
+    'parts/widget/notes.md': '# Not of the gadget\n',
+  });
+  git('add', 'parts');
+  git('commit', '--quiet', '-m', 'More of the gadget\n\nAnd a line of the widget.');
+  const second = head();
+
+  /* its log is that of the branch the link follows, as the link reads it: until it is updated, where it was */
+  const log = async (more: object = {}): Promise<string[]> =>
+    (await call(Git.method.log, { projectId, root, ...more })).commits.map(one => `${one.hash} ${one.message}`);
+  assert.deepEqual(await log(), [`${first.slice(0, 7)} As it was written`]);
+  /* the log of the project's own repository is its own, as it was */
+  assert.deepEqual(
+    (await call(Git.method.log, { projectId })).commits.map(one => one.message),
+    ['As it was written'],
+  );
+
+  /* Update asks its remote and reads where the branch is now: the commits that came in, and the files of the link
+     they changed, each under the link and of its item */
+  const from = page.events.length;
+  const updated = await call(Git.method.update, { projectId, root });
+  assert.equal(updated.message, `Gadget is updated to ${second.slice(0, 7)} of main`);
+  assert.deepEqual(
+    updated.commits.map(one => `${one.hash} ${one.message}`),
+    [`${second.slice(0, 7)} More of the gadget`],
+  );
+  const added = [
+    { path: 'gadget/.adp', state: ChangeState.MODIFIED, itemId: root },
+    { path: 'gadget/more.md', state: ChangeState.ADDED, itemId: 'gmor0000' },
+  ];
+  const filesOf = (files: { path: string; state: ChangeState; itemId: string }[]) =>
+    files.map(({ path, state, itemId }) => ({ path, state, itemId }));
+  assert.deepEqual(filesOf(updated.files), added);
+  await until(() => told(page.events.slice(from), 'Git').length > 0, 'No window was told that the root is another.');
+  assert.deepEqual((await roots())[1].refs, [`main ${second.slice(0, 7)}`, `tag v1 ${first.slice(0, 7)}`]);
+  assert.deepEqual(await log(), [`${second.slice(0, 7)} More of the gadget`, `${first.slice(0, 7)} As it was written`]);
+  /* kept to an item under the link, and to a text */
+  assert.deepEqual(await log({ file: { itemId: 'gmor0000' } }), [`${second.slice(0, 7)} More of the gadget`]);
+  assert.deepEqual(await log({ text: 'written' }), [`${first.slice(0, 7)} As it was written`]);
+  assert.equal((await call(Git.method.update, { projectId, root })).message, 'Gadget is up to date with main');
+
+  /* a commit of it: its whole message, the files of the link's folder it changed and nothing beside them, and the
+     branches that have it */
+  const commit = await call(Git.method.readCommit, { projectId, root, hash: second.slice(0, 7) });
+  assert.equal(commit.fullMessage.trim(), 'More of the gadget\n\nAnd a line of the widget.');
+  assert.deepEqual(filesOf(commit.files), added);
+  assert.deepEqual(commit.branches, ['main']);
+  assert.equal((await refused(call(Git.method.readCommit, { projectId, root, hash: 'abcdef1' }))).code, 'git');
+
+  /* a file of it between two commits, and as the link reads it now */
+  const more = { path: 'gadget/more.md' };
+  const between = await call(Git.method.diff, { projectId, root, file: more, from: first, to: second });
+  assert.deepEqual([between.beforeMissing, between.before, between.after], [true, '', '# More\n']);
+  const now = await call(Git.method.diff, { projectId, root, file: { itemId: 'gmor0000' } });
+  assert.deepEqual([now.beforeMissing, now.before, now.after], [false, '# More\n', '# More\n']);
+  /* a file that is not under the link is none of this repository, and neither is the link itself a file */
+  const outside = await refused(call(Git.method.diff, { projectId, root, file: { path: 'docs/guide.md' } }));
+  assert.deepEqual([outside.code, outside.message], ['invalid', 'That file is not of Gadget.']);
+  const itself = await refused(call(Git.method.diff, { projectId, root, file: { itemId: root } }));
+  assert.deepEqual([itself.code, itself.message], ['invalid', 'No file was named.']);
+  /* its history, and who wrote each line */
+  assert.deepEqual(
+    (await call(Git.method.fileHistory, { projectId, root, file: more })).commits.map(one => one.message),
+    ['More of the gadget'],
+  );
+  assert.deepEqual(
+    (await call(Git.method.annotate, { projectId, root, file: more })).lines.map(line => line.hash),
+    [second.slice(0, 7)],
+  );
+
+  /* nothing in it is changed from here, and a repository that is none of the project is not known */
+  const no = async (run: Promise<unknown>): Promise<string> => {
+    const answer = await refused(run);
+    return `${answer.code}: ${answer.message}`;
+  };
+  const readOnly = 'read-only: Read-only, from Gadget @ main';
+  assert.equal(await no(call(Git.method.fetch, { projectId, root })), readOnly);
+  assert.equal(await no(call(Git.method.commit, { projectId, root, message: 'x', files: [more] })), readOnly);
+  assert.equal(await no(call(Git.method.checkout, { projectId, root, ref: 'v1' })), readOnly);
+  assert.equal(await no(call(Git.method.createBranch, { projectId, root, name: 'mine' })), readOnly);
+  assert.equal(await no(call(Git.method.push, { projectId, root })), readOnly);
+  assert.equal(await no(call(Git.method.reset, { projectId, root, hash: first })), readOnly);
+  for (const none of ['lwid0000', 'docs0000', 'nothing'])
+    assert.equal(
+      await no(call(Git.method.log, { projectId, root: none })),
+      'unknown: That repository is not one of this project.',
+    );
+
+  /* "Update Project" updates the linked repositories with the project's own, and says which came in; where the
+     project's own has nothing to update from and no linked one is another, that is what is said, as before */
+  const nothing = 'no-remote: This repository has no remote: there is nothing to update from.';
+  assert.equal(await no(call(Git.method.update, { projectId, how: UpdateHow.MERGE })), nothing);
+  await write(repository, { 'parts/gadget/manual.md': '# Manual\n\nRead it.\n' });
+  git('commit', '--quiet', '-am', 'A manual that says something');
+  const third = head();
+  const whole = await call(Git.method.update, { projectId, how: UpdateHow.MERGE });
+  assert.equal(
+    whole.message,
+    `Gadget is updated to ${third.slice(0, 7)} of main. This repository has no remote: there is nothing to update from`,
+  );
+  assert.deepEqual(filesOf(whole.files), [
+    { path: 'gadget/manual.md', state: ChangeState.MODIFIED, itemId: 'gman0000' },
+  ]);
+  assert.deepEqual(
+    whole.commits.map(one => one.message),
+    ['A manual that says something'],
+  );
+  assert.equal((await call(Content.method.read, { projectId, itemId: 'gman0000' })).text, '# Manual\n\nRead it.\n');
+
+  /* a link that follows a tag is at that tag and on no branch; the files of the project are as they were but for
+     what the link's own file says */
+  await call(Solution.method.setRef, { projectId, itemId: root, ref: 'v1' });
+  await until(async () => (await roots())[1].at === '(v1)', 'The root does not say the tag its link follows now.');
+  assert.deepEqual(await log(), [`${first.slice(0, 7)} As it was written`]);
+  assert.equal(git('status', '--porcelain'), ' M shop/gadget/.adp\n');
+
+  /* a link that is made is a root from then on, and one that is taken away is none */
+  const made = await call(Solution.method.link, {
+    projectId,
+    parentId: 'docs0000',
+    repository: '.',
+    name: 'Manuals',
+    ref: 'main',
+    root: 'parts/gadget',
+  });
+  await until(
+    async () => (await roots()).map(one => one.name).join() === ',Manuals,Gadget',
+    'A link that was made is no root in what git says.',
+  );
+  const before = page.events.length;
+  await call(Solution.method.delete, { projectId, itemId: made.itemId });
+  await until(() => told(page.events.slice(before), 'Git').length > 0, 'No window was told that a root is gone.');
+  assert.deepEqual(
+    (await roots()).map(one => one.name),
+    ['', 'Gadget'],
+  );
+
+  /* another repository is a root as well, and every window is told where it is once it was updated: also where
+     nothing of the project's own repository is another by it */
+  const address = join(repository, '..', 'other.git');
+  execFileSync('git', ['clone', '--quiet', '--bare', repository, address]);
+  const other = await call(Solution.method.link, {
+    projectId,
+    parentId: 'root0000',
+    repository: address,
+    name: '',
+    ref: 'main',
+    root: 'parts/widget',
+  });
+  await until(async () => (await roots()).length === 3, 'A link to another repository is no root.');
+  const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
+  assert.deepEqual(
+    [(await theirs()).name, (await theirs()).at, (await theirs()).refs],
+    ['Widget part', 'main', [`main ${third.slice(0, 7)}`, `tag v1 ${first.slice(0, 7)}`]],
+  );
+  await write(repository, { 'parts/widget/notes.md': '# Notes that went on\n' });
+  git('commit', '--quiet', '-am', 'Notes that went on');
+  git('push', '--quiet', address, 'main');
+  const fourth = head();
+  const toldOf = (since: number): string[][] =>
+    told(page.events.slice(since), 'Git').map(
+      event =>
+        fromBinary(GitSnapshotSchema, event.changes)
+          .roots.find(one => one.id === other.itemId)
+          ?.refs.map(ref => `${ref.label} ${ref.hash}`) ?? [],
+    );
+  await wait(50);
+  let since = page.events.length;
+  assert.equal(
+    (await call(Git.method.update, { projectId, root: other.itemId })).message,
+    `Widget part is updated to ${fourth.slice(0, 7)} of main`,
+  );
+  await until(
+    () => toldOf(since).some(refs => refs.includes(`main ${fourth.slice(0, 7)}`)),
+    'No window was told where another repository is after its update.',
+  );
+  /* a tag that is new there shows after an update that brought no commit */
+  execFileSync('git', ['-C', address, 'tag', 'v9', first]);
+  since = page.events.length;
+  assert.equal(
+    (await call(Git.method.update, { projectId, root: other.itemId })).message,
+    'Widget part is up to date with main',
+  );
+  await until(
+    () => toldOf(since).some(refs => refs.includes(`v9 ${first.slice(0, 7)}`)),
+    'No window was told of a tag that is new in another repository.',
+  );
+  assert.deepEqual(await problems(), []);
 });

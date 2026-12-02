@@ -13,7 +13,7 @@ import {
   type BranchGroup,
   type BranchLine,
 } from './branches.tsx';
-import { askPush, showCompared, updateProject } from './git';
+import { askPush, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
 import { repaint } from './repaint';
 import { act, project, refused } from './storage';
@@ -162,6 +162,24 @@ function groupsOf(query: string): BranchGroup[] {
     { heading: 'Local', lines: tree('local', of('local')) },
     { heading: 'Remote', lines: tree('remote', of('remote')) },
     { heading: 'Tags', lines: tree('tags', of('tag')) },
+    /* each repository a link reads is one of its own, at the branch or the tag its link follows; it is read, so it is
+       updated and looked at, and nothing else */
+    {
+      heading: 'Linked repositories',
+      lines: git.linked
+        .filter(one => one.name.toLowerCase().includes(query))
+        .map(one => ({
+          key: `linked/${one.id}`,
+          label: one.name,
+          depth: 0,
+          icon: 'link',
+          hint: one.at,
+          actions: [
+            { label: 'Update', action: () => void updateLinked(one.id).then(moved) },
+            { label: 'Show in Log', action: () => showLogOf(one.id) },
+          ],
+        })),
+    },
   ];
 }
 

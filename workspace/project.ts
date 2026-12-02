@@ -324,6 +324,16 @@ export class DiskProject {
       return followed && !followed.commit ? [{ path, folder: followed.folder }] : [];
     });
   }
+  /* The links that are read from a clone the program keeps, each a repository of its own beside the project's: the
+     link, and where it leads. A link that reads the project's own folder as it is checked out is none. */
+  linkedRoots(): { link: Node; followed: Followed }[] {
+    return [...this.mounts.values()]
+      .flatMap(link => {
+        const followed = link.linked?.followed;
+        return followed?.commit ? [{ link, followed }] : [];
+      })
+      .sort((a, b) => (a.link.path < b.link.path ? -1 : a.link.path > b.link.path ? 1 : 0));
+  }
   /* the link a path is read through, where it is under one */
   linkAt(path: string): Node | undefined {
     return this.placed(path).link;
@@ -397,7 +407,9 @@ export class DiskProject {
       const paths: string[] = [];
       for (const other of this.byId.values()) {
         if (!other.linked || (other !== node && other.linked.followed?.tree !== tree)) continue;
-        if (other.linked.followed?.commit === commit && !other.linked.error) continue;
+        /* one that reads the same commit is read anew all the same where the repository has other branches now */
+        const same = JSON.stringify(other.linked.followed?.heads) === JSON.stringify(led.followed.heads);
+        if (other.linked.followed?.commit === commit && same && !other.linked.error) continue;
         other.linked.stale = true;
         paths.push(settingsPath(other.path));
       }

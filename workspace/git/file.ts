@@ -1,8 +1,9 @@
 /* A file of a repository: both of its texts between two commits, or between a commit and what is on disk; the commits
    that changed it; and for each of its lines the commit that last changed it. Every path is from the repository's
-   folder, and git is asked by the rows of the table alone. */
-import { lstat, readFile, readlink } from 'node:fs/promises';
-import { join } from 'node:path';
+   folder, and git is asked by the rows of the table alone. A file on disk is read where it is, and never behind a
+   link in the file system that leads out of the folder that is read (FR-047). */
+import { lstat, readFile, readlink, realpath } from 'node:fs/promises';
+import { dirname, join, sep } from 'node:path';
 import { Refused } from '../../src/storage/backend';
 import { logPart, type LogRead } from './log';
 import { GitRefused, path as inRepository, runGit } from './run';
@@ -40,9 +41,29 @@ async function atCommit(repository: string, at: string, file: string): Promise<S
     throw error;
   }
 }
-/* a file as it is on disk; a link is the path it leads to, as git keeps it */
-export async function onDisk(repository: string, file: string): Promise<Side> {
+/* Where a file of a repository is on disk. `within` is the folder of the repository that is read: the root folder of
+   a project, or the folder a link leads to. Refused where a folder on the way to the file is a link in the file
+   system that leads out of it: nothing behind such a link is read or written, as git itself keeps the link and
+   nothing behind it. A folder that is not there is one of the folder it would be in. */
+export async function placed(repository: string, file: string, within = ''): Promise<string> {
   const whole = join(repository, ...inRepository(file).split('/'));
+  const given = await realpath(join(repository, ...within.split('/').filter(Boolean)));
+  let real = '';
+  for (let folder = dirname(whole); !real; folder = dirname(folder))
+    real = await realpath(folder).catch(error => {
+      if (dirname(folder) === folder) throw error;
+      return '';
+    });
+  if (real !== given && !real.startsWith(given.endsWith(sep) ? given : given + sep))
+    throw new Refused(
+      'outside',
+      'That file is behind a link in the file system that leads out of the project: nothing there is read or written.',
+    );
+  return whole;
+}
+/* a file as it is on disk; a link is the path it leads to, as git keeps it */
+export async function onDisk(repository: string, file: string, within = ''): Promise<Side> {
+  const whole = await placed(repository, file, within);
   const found = await lstat(whole).catch(() => null);
   if (!found) return NONE;
   if (found.isSymbolicLink()) return { text: await readlink(whole), missing: false, notText: '' };
@@ -57,7 +78,8 @@ export interface DiffRead {
 }
 /* Both texts of a file: before as the commit `from` has it, which is the commit that is checked out where none is
    named, and after as the commit `to` has it, or as it is on disk where none is named. `previous` is the path the
-   file had before, where it had another. A repository with no commit yet has nothing before. */
+   file had before, where it had another. A repository with no commit yet has nothing before. `within` is the folder
+   of the repository that is read on disk. */
 export async function diffOf(
   repository: string,
   file: string,
@@ -65,9 +87,10 @@ export async function diffOf(
   to: string,
   previous: string,
   head: string,
+  within = '',
 ): Promise<DiffRead> {
   const before = from || head ? await atCommit(repository, from || head, previous || file) : NONE;
-  const after = to ? await atCommit(repository, to, file) : await onDisk(repository, file);
+  const after = to ? await atCommit(repository, to, file) : await onDisk(repository, file, within);
   return { before, after };
 }
 
