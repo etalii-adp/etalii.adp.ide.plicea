@@ -127,7 +127,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
         '  Customer sync',
         '    [ ] transform.sql M',
         'Unversioned Files (1 file)',
-        '  Documentation',
+        '  release-notes',
         '    [ ] release-notes.md U',
       ],
       'the changes somebody made beside the IDE, of which none is ticked',
@@ -152,7 +152,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
         '  Customer sync',
         '    [x] transform.sql M',
         'Unversioned Files (1 file)',
-        '  Documentation',
+        '  release-notes',
         '    [ ] release-notes.md U',
       ],
       'what "Commit…" ticks',
@@ -2357,20 +2357,28 @@ await test('a file of a commit shows what the commit did to it and is compared w
       'History: release-notes.md',
       'a history from the Explorer',
     );
-    /* "Compare with Branch…": the file as a branch has it beside the file as it is on disk; the branch is made in a
-       terminal, so the menu has it once the page was told */
+    /* "Compare with Branch or Tag…": the file as a branch or a tag has it beside the file as it is on disk; both are
+       made in a terminal, so the menu has them once the page was told */
     clone.git('branch', 'earlier-notes', 'HEAD~1');
-    for (let tries = 0; ; tries++) {
-      await row(page, 'release-notes').click({ button: 'right' });
-      await menuItem(page, 'Git').hover();
-      await menuItem(page, 'Compare with Branch…').hover();
-      if (await menuItem(page, 'earlier-notes').count()) break;
-      assert(tries < 40, 'the branch that was made in a terminal is not offered');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(250);
-    }
-    await menuItem(page, 'earlier-notes').click();
+    clone.git('tag', 'first-notes', 'HEAD~3');
+    const besides = async name => {
+      for (let tries = 0; ; tries++) {
+        await row(page, 'release-notes').click({ button: 'right' });
+        await menuItem(page, 'Git').hover();
+        await menuItem(page, 'Compare with Branch or Tag…').hover();
+        if (await menuItem(page, name).count()) break;
+        assert(tries < 40, `${name}, which was made in a terminal, is not offered`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
+      await menuItem(page, name).click();
+    };
+    await besides('first-notes');
+    await page.locator('#doc .diff thead th:text-is("first-notes")').waitFor();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a file beside a tag');
+    await besides('earlier-notes');
     equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a file beside a branch');
+    await page.locator('#doc .diff thead th:text-is("earlier-notes")').waitFor();
     await page.locator('#doc .diff #df-count:text-is("1 difference")').waitFor();
     equal((await difference(page)).sides, ['earlier-notes', 'Current version'], 'the sides of a file beside a branch');
   } finally {

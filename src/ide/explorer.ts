@@ -480,11 +480,17 @@ const newEntries = (level: Item): MenuEntry[] =>
   }));
 
 /* What git shows of an item or a file: its difference where it is one file, beside what is checked out and beside a
-   branch, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
+   branch or a tag, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
    folder of files, has the history of its folder. */
 function gitOfFile(item: Item): MenuEntry[] {
   const [file, name] = [gitFile(item), item.pseudo ? item.name : disk(item)];
   const one = item.pseudo ? !item.entries : !item.children && !storedAsFiles(item);
+  /* a branch or a tag the file is compared with: the file as that one has it, beside the file as it is on disk */
+  const beside = (tag: boolean): MenuEntry[] =>
+    project.git.refs
+      .filter(ref => (ref.kind === 'tag') === tag)
+      .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) }));
+  const [branches, tags] = [beside(false), beside(true)];
   return [
     one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
     { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
@@ -497,10 +503,8 @@ function gitOfFile(item: Item): MenuEntry[] {
       },
     },
     one && {
-      label: 'Compare with Branch…',
-      submenu: project.git.refs
-        .filter(ref => ref.kind !== 'tag')
-        .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) })),
+      label: 'Compare with Branch or Tag…',
+      submenu: [branches, tags.length && branches.length ? ('-' as const) : null, tags].flat(),
     },
   ];
 }
