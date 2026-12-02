@@ -25,6 +25,17 @@ test('a page is put in the frame with what is its own, and what it shows is left
   assert.throws(() => put(FRAME, '<!--\npage: one\ntitle: One\n-->\n', ''), /its script/);
 });
 
+test('a clone whose lines end as Windows ends them builds the pages a clone on another system builds', () => {
+  /* git checks a text file out with the line endings of the system: \r\n on Windows */
+  const windows = (text: string): string => text.replaceAll('\n', '\r\n');
+  const page =
+    '<!--\npage: one\ntitle: One · ADP\nstyles: ../a.css one.css\nscript: one.js\n-->\n  <p>{title} {x}</p>\n';
+  assert.equal(put(windows(FRAME), windows(page), '../'), put(FRAME, page, '../'));
+  const css =
+    ":root {\n  --bg: #000;\n}\n/* light-theme-again: here */\n:root[data-theme='light'] {\n  --bg: #fff;\n}\n";
+  assert.equal(light(windows(css)), light(css));
+});
+
 test('a page the program serves says that its storage is the program, and is the same page otherwise', async () => {
   const frame = await readFile('src/common/page.html', 'utf8');
   const page = put(frame, await readFile('src/login/index.html', 'utf8'), '../');

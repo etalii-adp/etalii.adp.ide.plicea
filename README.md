@@ -195,7 +195,7 @@ A clone is opened from the project overview: "Open" asks for the folder of the c
 npm run workspace -- [folder] [--root <folder in the repository>] [--port <number>] [--no-open]
 ```
 
-That builds the pages and the program where they are not built, and starts `dist-workspace/adp-workspace.mjs`, one file with the pages inside it that needs Node.js 22 or newer and nothing else. The program says where it is and what its start code is, and opens the browser on the sign-in page:
+That builds the pages and the program where they are not built, and starts `dist-workspace/adp-workspace.mjs`, one file with the pages inside it that needs Node.js 22 or newer and nothing else. The build reads the pages whatever their lines end with (`frame.mjs`), so a clone on Windows, where git checks text out with the line endings of that system, builds what a clone on another system builds. The program says where it is and what its start code is, and opens the browser on the sign-in page:
 
 ```text
 ADP workspace
