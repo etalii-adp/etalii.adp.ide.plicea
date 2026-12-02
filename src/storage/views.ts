@@ -189,13 +189,43 @@ export interface ProjectInfo {
 export interface Commit {
   /* its hash as git abbreviates it, the lane it is drawn in, and its parents by their hashes */
   readonly hash: string;
+  /* its whole hash, where the storage has one */
+  readonly full: string;
   readonly lane: number;
   readonly parents: readonly string[];
+  /* the lane the line to each parent runs in; none where the storage leaves that to whoever draws */
+  readonly parentLanes: readonly number[];
   readonly message: string;
   readonly author: string;
+  /* who committed it, where that is somebody else than its author */
+  readonly committer: string;
   readonly at: Date;
   readonly touched: readonly { readonly item: Item; readonly vcs: Vcs }[];
 }
+/* What a log is kept to: what a branch or a tag has behind it, the commits of an author, the ones whose message holds
+   a text or whose hash starts with it, and the ones of the last days, today being the first. Nothing and 0 keep it to
+   nothing. */
+export interface LogFilter {
+  readonly branch: string;
+  readonly author: string;
+  readonly text: string;
+  readonly days: number;
+}
+/* A commit as it is read by itself: with its whole message, the files of the project it changed, each with the item
+   it is of where that is here, and the branches that have it behind them. */
+export interface CommitDetails {
+  readonly hash: string;
+  readonly message: string;
+  readonly author: string;
+  readonly email: string;
+  readonly committer: string;
+  readonly at: Date;
+  readonly files: readonly (ShelvedFile & { readonly item?: Item })[];
+  readonly branches: readonly string[];
+}
+/* how a branch is reset to a commit: soft leaves the files and what is to be committed, mixed leaves the files, and
+   hard leaves neither */
+export type ResetWay = 'soft' | 'mixed' | 'hard';
 /* A branch or a tag. A branch says which one it follows, where it follows one, and how many commits it has that that
    one has not, and the other way round. */
 export interface GitRef {

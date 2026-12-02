@@ -1598,6 +1598,9 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
         ends,
       };
     });
+  /* the storage keeps the log to what is asked, and the log shows once it answered */
+  const rowsAre = count =>
+    page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
   const whole = await graph();
   assert(
     whole.rows === 13 && whole.dots === 13 && whole.ends.length === 14 && whole.lanes === 3,
@@ -1605,6 +1608,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   );
   /* a branch in the list: the commits it has behind it, each with a line to every parent, which all show */
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(5);
   const one = await graph();
   assert(
     one.rows === 5 && one.dots === 5 && one.lanes === 2,
@@ -1617,6 +1621,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* a branch from the filter, with a merge behind it: a line starts and ends at a dot, below the one it starts at */
   await page.locator('#g-fb').click();
   await menuItem(page, 'develop').click();
+  await rowsAre(10);
   const merged = await graph();
   assert(
     merged.rows === 10 && merged.ends.length === 10 && merged.ends.every(([from, to]) => from >= 0 && to > from),
@@ -1625,10 +1630,223 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* kept to a user as well, a commit shows without its parents: dots in one lane, and no lines */
   await page.locator('#g-fu').click();
   await menuItem(page, 'Me').click();
+  await rowsAre(3);
   const mine = await graph();
   assert(
     mine.dots > 0 && mine.dots < 10 && mine.lanes === 1 && !mine.ends.length,
     `the log of one user on develop shows ${JSON.stringify(mine)}`,
+  );
+  /* and so do the commits of somebody else on every branch, of which one is the parent of another and two are
+     in a lane further out where the log is whole */
+  await page.locator('#g-fb').click();
+  await menuItem(page, 'All branches').click();
+  await page.locator('#g-fu').click();
+  await menuItem(page, 'Priya Nair').click();
+  await page
+    .waitForFunction(() => {
+      const who = [...document.querySelectorAll('#g-rows .g-row .who')].map(one => one.textContent);
+      return who.length === 3 && who.every(name => name === 'Priya Nair');
+    })
+    .catch(() => undefined);
+  const theirs = await graph();
+  assert(
+    theirs.rows === 3 && theirs.dots === 3 && theirs.lanes === 1 && !theirs.ends.length,
+    `the log of another user shows ${JSON.stringify(theirs)}`,
+  );
+});
+
+await test('git: a commit of the log is selected by itself and shows its message, its branches and its files, and is cherry-picked, reverted and reset to', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('[data-tw="git"]').click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const commit = hash => page.locator(`#g-rows .g-row[data-h="${hash}"]`);
+  const rowsAre = count =>
+    page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
+  /* the commit that is selected, and what its details say: the first line of its message, the start of the line
+     under it, the branches that have it, the items it changed and their files */
+  const shown = () =>
+    page.evaluate(() => ({
+      on: [...document.querySelectorAll('#g-rows .g-row.on')].map(row => row.dataset.h),
+      subject: document.querySelector('#g-det h6')?.textContent,
+      line: document.querySelector('#g-det p:not(.g-in)')?.textContent.replace(/(.* · .* · ).*/, '$1'),
+      branches: document.querySelector('#g-det .g-in')?.textContent,
+      items: [...document.querySelectorAll('#g-det > div:not(.g-file) .nm')].map(name => name.textContent),
+      files: [...document.querySelectorAll('#g-det .g-file')].map(
+        file => `${file.querySelector('small').textContent}/${file.querySelector('.nm').textContent}`,
+      ),
+    }));
+  const shows = async (expected, what) => {
+    const until = Date.now() + 2000;
+    for (;;) {
+      const now = await shown();
+      if (JSON.stringify(now) === JSON.stringify(expected)) return;
+      if (Date.now() > until) equal(now, expected, what);
+      await page.waitForTimeout(25);
+    }
+  };
+  const said = words => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+  const from = async (hash, name) => {
+    await commit(hash).click({ button: 'right' });
+    await menuItem(page, name).click();
+  };
+  const first = () =>
+    page
+      .locator('#g-rows .g-row')
+      .first()
+      .evaluate(row => [
+        [...row.querySelectorAll('.lbl')].map(label => label.textContent),
+        row.querySelector('.msg').textContent,
+        row.querySelector('.who').textContent,
+        row.querySelector('.who').title,
+      ]);
+  const develop = () => page.locator('#g-br [data-b="develop"] .ref').textContent();
+  const ITEMS = ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'];
+  const FILES = [
+    'ingestion/pipelines/meter-readings-to-bronze/pipeline.did',
+    'ingestion/pipelines/.adp',
+    'quality/validation-procedures/data-quality-rules.procedure.ded',
+  ];
+  const bound = {
+    on: ['d3371f9'],
+    subject: 'Bind outage table to the Grid topology ontology',
+    line: 'd3371f9 · Priya Nair · ',
+    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
+    items: ITEMS,
+    files: FILES,
+  };
+
+  /* the newest commit shows until one is selected, and a commit that is selected is so by itself */
+  await shows(
+    {
+      on: ['a91f3c2'],
+      subject: 'Add dedupe step to the meter readings pipeline',
+      line: 'a91f3c2 · Sam Rivera · ',
+      branches: 'In 1 branch: develop',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details of the newest commit',
+  );
+  await commit('d3371f9').click();
+  await shows(bound, 'the details of a commit that was selected');
+  /* kept to a branch that has it not, it stays the commit whose details show, and no row is the selected one */
+  await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(5);
+  await shows({ ...bound, on: [] }, 'the details where the log is kept to a branch that does not have the commit');
+  await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(13);
+  await shows(bound, 'the details where the log is whole again');
+
+  /* what a commit offers, in a JetBrains IDE's words */
+  await commit('d3371f9').click({ button: 'right' });
+  equal(
+    await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+    [
+      'Copy Revision Number',
+      'Cherry-Pick',
+      "Checkout Revision 'd3371f9'",
+      'Compare with Local',
+      'Reset Current Branch to Here…',
+      'Revert Commit',
+      'New Branch…',
+    ],
+    'what a commit offers',
+  );
+  /* "Cherry-Pick": a commit more on what is checked out, by who made the other one; the other one stays selected */
+  await menuItem(page, 'Cherry-Pick').click();
+  await said('Cherry-pick successful: d3371f9 Bind outage table to the Grid topology ontology');
+  await rowsAre(14);
+  equal(
+    [await first(), await develop(), (await shown()).on],
+    [
+      [['HEAD → develop'], 'Bind outage table to the Grid topology ontology', 'Priya Nair*', 'Committed by Sam Rivera'],
+      '↓3 ↑2',
+      ['d3371f9'],
+    ],
+    'the log after a cherry-pick',
+  );
+  /* a commit that is behind what is checked out has nothing to apply, and one that is not has nothing to take back */
+  await from('5c0e8aa', 'Cherry-Pick');
+  await said('5c0e8aa is behind what is checked out already: there is nothing to apply.');
+  await from('d3371f9', 'Revert Commit');
+  await said('d3371f9 is not behind what is checked out: there is nothing to take back.');
+  equal(await page.locator('#g-rows .g-row').count(), 14, 'the commits after two that were refused');
+  /* "Revert Commit": a commit that takes the change back */
+  await from('a91f3c2', 'Revert Commit');
+  await said('Revert successful: a91f3c2 Add dedupe step to the meter readings pipeline');
+  await rowsAre(15);
+  equal(
+    [await first(), await develop()],
+    [[['HEAD → develop'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑3'],
+    'the log after a revert',
+  );
+  /* a branch at the commit the revert made, which is not checked out */
+  await page.locator('#g-rows .g-row').first().click({ button: 'right' });
+  await menuItem(page, 'New Branch…').click();
+  await page.fill('#nb-n', 'spike');
+  await page.locator('#nb-co').uncheck();
+  await page.locator('.dlg .btn.pri').click();
+  await said('Branch spike was created');
+  /* "Reset Current Branch to Here…" asks how, with mixed chosen; the branch is at the commit then, and the commits
+     after it stay in the log as long as another branch has them */
+  await from('a91f3c2', 'Reset Current Branch to Here…');
+  equal(
+    [
+      await page.locator('.dlg h2').textContent(),
+      await page.locator('.dlg p').first().textContent(),
+      await page.locator('.dlg input[name="rs-how"]:checked').getAttribute('id'),
+    ],
+    [
+      'Git Reset',
+      'develop will be at a91f3c2 Add dedupe step to the meter readings pipeline. What becomes of the files and of what is to be committed is as chosen here:',
+      'rs-mixed',
+    ],
+    'what "Reset Current Branch to Here…" asks',
+  );
+  await page.locator('.dlg .btn.pri').click();
+  await said('Reset develop to a91f3c2');
+  await page.locator('#g-rows .g-row[data-h="a91f3c2"] .lbl', { hasText: 'HEAD → develop' }).waitFor();
+  equal(
+    [await page.locator('#g-rows .g-row').count(), await first(), await develop()],
+    [15, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
+    'the log after a reset',
+  );
+  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows */
+  const gone = await page.locator('#g-rows .g-row').first().getAttribute('data-h');
+  await page.locator('#g-rows .g-row').first().click();
+  await shows(
+    {
+      on: [gone],
+      subject: 'Revert "Add dedupe step to the meter readings pipeline"',
+      line: `${gone} · Sam Rivera · `,
+      branches: 'In 1 branch: spike',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details of the commit a revert made',
+  );
+  const spike = page.locator('.menu.branches > .mi[data-k="local/spike"]');
+  await page.click('#w-branch');
+  await spike.hover();
+  await spike.locator(':scope > .menu > .mi', { has: page.locator(':scope > span:text-is("Delete")') }).click();
+  await said('Deleted branch spike, with 2 commits that were not merged');
+  await rowsAre(13);
+  await shows(
+    {
+      on: ['a91f3c2'],
+      subject: 'Add dedupe step to the meter readings pipeline',
+      line: 'a91f3c2 · Sam Rivera · ',
+      branches: 'In 1 branch: develop',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details once the selected commit is gone',
   );
 });
 

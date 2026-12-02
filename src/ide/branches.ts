@@ -14,6 +14,7 @@ import {
   type BranchLine,
 } from './branches.tsx';
 import { askPush, showCompared, updateProject } from './git';
+import { inFolders, sync } from './refs';
 import { repaint } from './repaint';
 import { act, project, refused } from './storage';
 
@@ -86,7 +87,7 @@ async function remove(ref: GitRef): Promise<void> {
   }
   moved();
 }
-async function compare(ref: string): Promise<void> {
+export async function compare(ref: string): Promise<void> {
   try {
     showCompared(ref, await project.git.compare(ref));
   } catch (error) {
@@ -94,9 +95,6 @@ async function compare(ref: string): Promise<void> {
   }
 }
 
-/* how many commits a branch has to take in and to push, as the title bar's arrows say it */
-const sync = (ref: GitRef): string =>
-  [ref.behind ? '↓' + ref.behind : '', ref.ahead ? '↑' + ref.ahead : ''].filter(Boolean).join(' ');
 /* What can be done with a branch or a tag, in a JetBrains IDE's words. The branch that is checked out is not checked
    out, merged or deleted; another one is updated and pushed once it is checked out; and a tag is checked out and
    nothing else. */
@@ -148,26 +146,15 @@ function groupsOf(query: string): BranchGroup[] {
   const shown = (refs: readonly GitRef[]): GitRef[] => refs.filter(ref => ref.name.toLowerCase().includes(query));
   const flat = (group: string, refs: readonly GitRef[]): BranchLine[] =>
     shown(refs).map(ref => lineOf(group, ref, 0, ref.name));
-  /* in the order of their names, so that what is in a folder is together; the folder of the branch that is checked
-     out comes first */
-  const tree = (group: string, refs: readonly GitRef[]): BranchLine[] => {
-    if (query) return flat(group, refs);
-    const top = (name: string): string => name.split('/')[0];
-    const leads = (ref: GitRef): number => Number(ref.kind !== 'local' || top(ref.name) !== top(git.branch));
-    const lines: BranchLine[] = [];
-    const folders = new Set<string>();
-    for (const ref of [...refs].sort((a, b) => leads(a) - leads(b) || (a.name < b.name ? -1 : 1))) {
-      const parts = ref.name.split('/');
-      for (let depth = 0; depth < parts.length - 1; depth++) {
-        const key = `${group}/${parts.slice(0, depth + 1).join('/')}`;
-        if (folders.has(key)) continue;
-        folders.add(key);
-        lines.push({ key, label: parts[depth], depth, folder: true });
-      }
-      lines.push(lineOf(group, ref, parts.length - 1, parts[parts.length - 1]));
-    }
-    return lines;
-  };
+  const tree = (group: string, refs: readonly GitRef[]): BranchLine[] =>
+    query
+      ? flat(group, refs)
+      : inFolders(
+          group,
+          refs,
+          (ref, depth, label) => lineOf(group, ref, depth, label),
+          (key, label, depth) => ({ key, label, depth, folder: true }),
+        );
   const of = (kind: GitRef['kind']): GitRef[] => git.refs.filter(ref => ref.kind === kind);
   const recent = git.recent.flatMap(name => of('local').filter(ref => ref.name === name));
   return [

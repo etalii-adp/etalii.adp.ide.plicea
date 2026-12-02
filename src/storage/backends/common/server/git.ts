@@ -15,6 +15,7 @@ import {
   GitRefSchema,
   IgnoredFileSchema,
   RefKind,
+  ResetMode,
   UpdateHow,
   type ChangeGroup,
   type GitCommit,
@@ -153,10 +154,13 @@ export function serveGit(world: World): void {
     const root = ownRoot(state);
     const text = request.text.trim().toLowerCase();
     const author = request.author.trim().toLowerCase();
-    const within = request.branch ? behind(state.kept.log, refOf(root, request.branch)?.hash ?? '') : null;
+    /* of a branch or a tag, or of a commit, as what is checked out with no branch is named by */
+    const within = request.branch ? behind(state.kept.log, commitAt(state, root, request.branch)) : null;
+    const since = Date.parse(request.since);
     const found = state.kept.log.filter(
       commit =>
         (!within || within.has(commit.hash)) &&
+        (Number.isNaN(since) || Date.parse(commit.at) >= since) &&
         (!author || commit.author.toLowerCase().includes(author)) &&
         (!text || commit.message.toLowerCase().includes(text) || commit.hash.startsWith(text)) &&
         (!request.file?.itemId || commit.touched.some(touched => touched.itemId === request.file!.itemId)),
@@ -745,18 +749,122 @@ export function serveGit(world: World): void {
     };
   });
 
+  /* ---- A commit of the log: what it changed, and what is done from it. ---- */
+  const commitOf = (state: ProjectState, hash: string): GitCommit => {
+    const asked = hash.trim();
+    const found = asked ? state.kept.log.find(commit => commit.hash.startsWith(asked)) : undefined;
+    if (!found) throw new Refused('unknown', `There is no commit ${asked} here.`);
+    return found;
+  };
+  /* a commit with the files of the items it touched, and the branches that have it behind them */
+  world.on(Git.method.readCommit, (state, request) => {
+    const root = own(state, request.root);
+    const commit = commitOf(state, request.hash);
+    return {
+      commit: clone(GitCommitSchema, commit),
+      fullMessage: commit.message,
+      files: touchedFiles(state, commit).map(file => create(CommitFileSchema, file)),
+      branches: root.refs
+        .filter(ref => ref.kind !== RefKind.TAG && behind(state.kept.log, ref.hash).has(commit.hash))
+        .map(ref => ref.name),
+    };
+  });
+  /* what a commit that takes another back does to an item: one that was added is deleted, and the other way round */
+  const takenBack = (was: ChangeState): ChangeState =>
+    was === ChangeState.ADDED ? ChangeState.DELETED : was === ChangeState.DELETED ? ChangeState.ADDED : was;
+  /* Applies the change of a commit on top of what is checked out, as a commit of its own by the one who made the
+     first, or takes it back in a commit of the person's own. Nothing is ever in conflict here, as there is no file
+     behind a commit; a commit whose change is here already, and one that is not here to take back, are refused. */
+  const applying =
+    (how: 'cherry-pick' | 'revert') =>
+    (state: ProjectState, request: { root: string; hash: string }, call: Parameters<typeof tellGit>[2]) => {
+      const root = own(state, request.root);
+      const commit = commitOf(state, request.hash);
+      if (commit.parents.length > 1)
+        throw new Refused(BY_GIT, `error: commit ${commit.hash} is a merge but no -m option was given.`);
+      const at = headOf(state, root);
+      const here = behind(state.kept.log, at).has(commit.hash);
+      if (how === 'cherry-pick' && here)
+        throw new Refused(
+          'invalid',
+          `${commit.hash} is behind what is checked out already: there is nothing to apply.`,
+        );
+      if (how === 'revert' && !here)
+        throw new Refused(
+          'invalid',
+          `${commit.hash} is not behind what is checked out: there is nothing to take back.`,
+        );
+      if (how === 'cherry-pick') {
+        const me = state.kept.git!.people[0] ?? '';
+        const made = commitOnTop(state, commit.message, [at].filter(Boolean), clone(GitCommitSchema, commit).touched);
+        Object.assign(made, { author: commit.author, at: commit.at, committer: me === commit.author ? '' : me });
+      } else
+        commitOnTop(
+          state,
+          `Revert "${commit.message}"`,
+          [at],
+          commit.touched.map(touched => ({ itemId: touched.itemId, state: takenBack(touched.state) })),
+        );
+      if (root.branch && root.upstream) root.ahead++;
+      sealHistory(world, state, call);
+      tellGit(world, state, call);
+      return {
+        message: `${how === 'cherry-pick' ? 'Cherry-pick' : 'Revert'} successful: ${commit.hash} ${commit.message}`,
+      };
+    };
+  world.on(Git.method.cherryPick, applying('cherry-pick'));
+  world.on(Git.method.revert, applying('revert'));
+  /* "Reset Current Branch to Here…": the branch is at the commit, and the commits it had on top of it are gone from
+     the log as far as no other branch or tag has them. Soft and mixed leave what they changed as changes that are not
+     committed, which are one and the same here, as nothing is staged; hard leaves no change at all. */
+  world.on(Git.method.reset, (state, request, call) => {
+    const git = state.kept.git!;
+    const root = own(state, request.root);
+    if (![ResetMode.SOFT, ResetMode.MIXED, ResetMode.HARD].includes(request.mode))
+      throw new Refused('invalid', 'Choose how the branch is reset: soft, mixed or hard.');
+    const head = refOf(root, root.branch);
+    if (!head) throw new Refused('invalid', 'No branch is checked out: there is nothing to reset.');
+    const commit = commitOf(state, request.hash);
+    const mine = without(state.kept.log, head.hash, commit.hash);
+    head.hash = commit.hash;
+    forget(state, mine);
+    if (request.mode === ResetMode.HARD) {
+      for (const group of root.changes) {
+        const tracked = git.items.find(item => item.itemId === group.itemId);
+        if (tracked) tracked.state = ChangeState.UNSPECIFIED;
+      }
+      root.changes = [];
+    } else {
+      /* the oldest of the commits says what an item is now: added where that one added it, changed otherwise */
+      const list = activeChangelist(state);
+      for (const touched of [...mine].reverse().flatMap(gone => gone.touched)) {
+        const item = state.items.get(touched.itemId);
+        const [path] = item ? filesOf(world, state, item) : [];
+        if (!item || !path || root.changes.some(change => change.itemId === item.id)) continue;
+        root.changes.push(
+          create(ChangeGroupSchema, {
+            itemId: item.id,
+            files: [create(ChangedFileSchema, { path, state: touched.state, changelist: list })],
+          }),
+        );
+        const tracked = gitOf(state, item);
+        if (tracked.state === ChangeState.UNSPECIFIED) tracked.state = touched.state;
+      }
+    }
+    counted(state, root);
+    sealHistory(world, state, call);
+    tellGit(world, state, call);
+    return { message: `Reset ${root.branch} to ${commit.hash}` };
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused('not-yet', 'This is not offered here yet.');
   };
   for (const method of [
-    Git.method.readCommit,
     Git.method.diff,
     Git.method.fileHistory,
     Git.method.annotate,
-    Git.method.cherryPick,
-    Git.method.revert,
-    Git.method.reset,
     Git.method.conflict,
     Git.method.resolve,
     Git.method.acceptYours,

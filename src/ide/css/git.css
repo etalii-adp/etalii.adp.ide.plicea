@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 10px 0 64px;
+  padding: 0 10px 0 var(--gw, 64px);
   white-space: nowrap;
   width: 100%;
   text-align: left;
@@ -133,6 +133,29 @@
   height: 22px;
   white-space: nowrap;
   overflow: hidden;
+}
+/* the rest of a commit's message, the branches that have it, and a file under the item it is of */
+.g-det .g-body {
+  margin: 0 0 8px;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.g-det .g-in {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-det .g-file {
+  padding-left: 22px;
+}
+.g-det .g-file small {
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-fold {
+  cursor: default;
 }
 @container (max-width:900px) {
   .g-det {

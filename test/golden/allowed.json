@@ -153,5 +153,20 @@
     "field": "controls\\.\\d+",
     "both": "^(?:undefined|br-q=)$",
     "why": "the field the Branches popup is searched with is a field more while the popup is open (spec 096, FR-033)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"g-br\" id=\"g-br\">.*?<h5>Tags</h5>",
+    "why": "beside the log the branches are under \"HEAD (Current Branch)\", \"Local\" and \"Remote\", each under the folders its name has, as a JetBrains IDE lists them (spec 096, FR-034); the tags and the linked repositories are compared as they were"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"g-rows\" id=\"g-rows\"(?: style=\"--gw: ?\\d+px;?\")?>|data-c=\"\\d+\"(?: data-h=\"[0-9A-Za-z]+\")?",
+    "why": "the graph of the log is as wide as its lanes, which a real repository may have more of than three, and a commit of the list is found by its hash (spec 096, FR-034)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<button class=\"g-row(?: on)?\"|<div class=\"g-det\" id=\"g-det\">.*",
+    "why": "the commit that is selected is that commit for as long as it is there, as in a JetBrains IDE, where it was whichever commit stood at its place in the list, so a commit that comes on top no longer changes which one is selected; and its details say which branches have it and list its files under the item each is of (spec 096, FR-027, FR-034). The browser test of the log looks at the selected commit and its details"
   }
 ]

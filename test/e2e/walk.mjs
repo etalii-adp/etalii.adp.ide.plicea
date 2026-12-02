@@ -764,7 +764,9 @@ export function normalise(trace) {
       .replace(going, '$1')
       .replace(/ id=\\"pj-(ver|me)\\"/g, '')
       .replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v))
-      .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b),
+      .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b)
+      /* a commit of the log is found by its hash, which for a commit that was made during the visit is the visit's */
+      .replace(/( data-h=\\")([0-9a-f]{7})(\\")/g, (_a, a, v, b) => a + name('HASH', v) + b),
   );
 }
 

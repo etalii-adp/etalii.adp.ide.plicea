@@ -7,6 +7,7 @@ import { startPage } from '../common/page';
 import { agentFollowsSelection, mountAgent, renderAgent } from './agent';
 import { ownTheBrowser } from './browser';
 import { renderCommit } from './commit';
+import { mountCommits } from './commits';
 import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
@@ -41,6 +42,7 @@ async function start(): Promise<void> {
   mountProps();
   mountAgent();
   mountTitlebar();
+  mountCommits();
   paints(
     {
       explorer: renderExplorer,

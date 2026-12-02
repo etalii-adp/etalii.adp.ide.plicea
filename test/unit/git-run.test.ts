@@ -181,6 +181,10 @@ test('what a page sends is a file or a name to git, and never an option', async 
   await refusal(runGit(folder, 'revert', 'main'));
   await refusal(runGit(folder, 'log', 10, 0, '--all', ''));
   await refusal(runGit(folder, 'log', -1, 0, '', ''));
+  await refusal(runGit(folder, 'logAll', 10, -1, ''));
+  await refusal(runGit(folder, 'logAll', 10, 0, '../elsewhere'));
+  await refusal(runGit(folder, 'containing', '--all'));
+  await refusal(runGit(folder, 'containing', 'main'));
   await refusal(runGit(folder, 'outgoing', 'origin/main', '--all'));
   await refusal(runGit(folder, 'fetch', '--upload-pack=touch x'));
   await refusal(runGit(folder, 'fetch', '../elsewhere'));
@@ -227,6 +231,12 @@ test('a row that reads runs nothing of the repository and takes no lock; one tha
   assert.match(status.out, /^# branch\.oid [0-9a-f]{40}\0# branch\.head main\0/);
   await runGit(folder, 'refs');
   await runGit(folder, 'log', 10, 0, '', 'docs');
+  await runGit(folder, 'logAll', 10, 0, '');
+  assert.equal(
+    (await runGit(folder, 'containing', git('rev-parse', 'HEAD').trim())).out.trim(),
+    'refs/heads/main',
+    'the branches that have a commit',
+  );
   await runGit(folder, 'diff', 'HEAD', 'HEAD', '');
   assert.equal(await ran(), false, 'a row that reads ran what the repository names');
   assert.ok(before.equals(await index()), 'a row that reads wrote the index');

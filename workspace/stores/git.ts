@@ -50,6 +50,7 @@ import {
   type Lists,
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
+import { cherryPick, logPart, modeOf, readCommit, reset, revert } from '../git/log';
 import { GitRefused } from '../git/run';
 import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
 import { KeptShelf, shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../git/shelf';
@@ -100,14 +101,33 @@ const MIDDLE: Partial<Record<Operation, string>> = {
 function stoppedAt(how: 'merge' | 'rebase', branch: string, other: string, state: RootRead, shelved: string[]): string {
   const stopped = state.changed.filter(change => change.state === ChangeState.CONFLICTED).length;
   const where = stopped ? `a conflict in ${plural(stopped, 'file')}` : 'a conflict';
-  const kept = shelved.length
-    ? ` Your uncommitted changes are on the shelf as "${shelved.join('", "')}", and come back with "Unshelve…".`
-    : '';
   return (
     (how === 'merge'
       ? `${other} was merged with ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and conclude the merge.`
       : `Rebasing ${branch} on ${other} stopped at ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the rebase.`) +
-    kept
+    onShelf(shelved)
+  );
+}
+/* where the changes that were set aside are, while what they were set aside for is not concluded */
+const onShelf = (shelved: string[]): string =>
+  shelved.length
+    ? ` Your uncommitted changes are on the shelf as "${shelved.join('", "')}", and come back with "Unshelve…".`
+    : '';
+/* what a cherry-pick or a revert that did not conclude says: at a conflict where it stopped, and otherwise in git's
+   own words, as for a commit whose change is here already */
+function stoppedIn(
+  how: 'cherry-pick' | 'revert',
+  short: string,
+  state: RootRead,
+  shelved: string[],
+  words: string,
+): string {
+  const stopped = state.changed.filter(change => change.state === ChangeState.CONFLICTED).length;
+  const doing = how === 'cherry-pick' ? 'Cherry-picking' : 'Reverting';
+  return (
+    (stopped
+      ? `${doing} ${short} stopped at a conflict in ${plural(stopped, 'file')}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the ${how}.`
+      : `${doing} ${short} stopped: ${words}`) + onShelf(shelved)
   );
 }
 const pathsOf = (file: { path: string; previous?: string }): string[] => [
@@ -122,6 +142,7 @@ const commitOf = (commit: CommitRead, files: CommitFileInit[] = []): CommitInit 
   message: commit.message.split('\n', 1)[0],
   author: commit.author,
   authorEmail: commit.email,
+  committer: commit.committer && commit.committer !== commit.author ? commit.committer : '',
   at: commit.at,
   files,
 });
@@ -321,12 +342,66 @@ export function serveGit(workspace: Workspace): void {
     },
     true,
   );
-  /* the log is read with the views of the log */
+  /* A part of the log, the newest first: of every branch and tag, or of the one that is named, and kept to the
+     commits of a file or an item's folder, of an author, with a text, or since a moment. A repository git cannot be
+     asked of, or with no commit yet, has none. */
   server.on(
     Git.method.log,
     async (request, call) => {
-      await project(request, call);
-      return {};
+      const opened = await project(request, call);
+      own(request.root);
+      const { disk, git } = opened;
+      const state = await git.state();
+      if (state.unavailable || !state.head) return {};
+      await disk.levelsRead();
+      /* an item is its file, or its folder where it is one */
+      const file = request.file?.itemId ? pathOf(disk, request.file).replace(/\/$/, '') : (request.file?.path ?? '');
+      const part = await byGit(() =>
+        logPart(git.repository, {
+          from: request.branch.trim(),
+          within: [git.root, file].filter(Boolean).join('/'),
+          author: request.author,
+          text: request.text,
+          since: request.since,
+          after: request.after,
+          limit: request.limit,
+        }),
+      );
+      if (!part) throw new Refused('invalid', 'That is not where a part of this log ends.');
+      return {
+        commits: part.commits.map(commit => ({
+          ...commitOf(commit),
+          lane: commit.lane,
+          parentLanes: commit.parentLanes,
+        })),
+        next: part.next,
+      };
+    },
+    true,
+  );
+  /* a commit with its whole message, the files of the project it changed and the branches that have it */
+  const commitAt = async (
+    opened: Opened,
+    hash: string,
+  ): Promise<NonNullable<Awaited<ReturnType<typeof readCommit>>>> => {
+    const found = await byGit(() => readCommit(opened.git.repository, hash.trim(), opened.git.root));
+    if (!found) throw new Refused('unknown', `There is no commit ${hash} here.`);
+    return found;
+  };
+  server.on(
+    Git.method.readCommit,
+    async (request, call) => {
+      const opened = await project(request, call);
+      own(request.root);
+      await now(opened);
+      const found = await commitAt(opened, request.hash);
+      await opened.disk.levelsRead();
+      return {
+        commit: commitOf(found.commit),
+        fullMessage: found.commit.message,
+        files: found.files.map(file => fileOf(opened.disk, file)),
+        branches: found.branches,
+      };
     },
     true,
   );
@@ -1077,6 +1152,94 @@ export function serveGit(workspace: Workspace): void {
     };
   });
 
+  /* ---- from a commit ---- */
+  /* Applies the change of a commit on top of what is checked out, or takes it back, as a commit of its own. The
+     changes of the project that are not committed are set aside and put back as an update does; where it stops at a
+     conflict they stay on the shelf until it is concluded, and where git refuses everything is as it was. */
+  const applying =
+    (how: 'cherry-pick' | 'revert') =>
+    async (request: { projectId: string; root: string; hash: string }, call: Call): Promise<{ message: string }> => {
+      const account = accountOf(workspace, call);
+      const opened = await project(request, call);
+      own(request.root);
+      return inTurn(opened, async () => {
+        const { git } = opened;
+        const before = await now(opened);
+        notInTheMiddle(before, how === 'cherry-pick' ? 'a commit is cherry-picked' : 'a commit is reverted');
+        const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
+        if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        const { commit, files } = await commitAt(opened, request.hash);
+        const subject = commit.message.split('\n', 1)[0];
+        const { names, touched, back, told } = await changesAside(
+          opened,
+          account,
+          call,
+          before,
+          how === 'cherry-pick' ? 'Cherry-Pick' : 'Revert',
+        );
+        for (const file of files) for (const path of pathsOf(file)) touched.add(path);
+        try {
+          await byGit(() => (how === 'cherry-pick' ? cherryPick : revert)(git.repository, commit.hash));
+        } catch (error) {
+          if (!(error instanceof Refused)) throw error;
+          const state = await git.refresh(false);
+          if (!MIDDLE[state.operation]) {
+            /* git refused: everything is as it was, and its own words say why */
+            await back();
+            await told();
+            throw error;
+          }
+          await told();
+          return { message: stoppedIn(how, commit.short, state, names, error.message) };
+        }
+        const cameBackAs = await back();
+        await told();
+        return {
+          message:
+            `${how === 'cherry-pick' ? 'Cherry-pick' : 'Revert'} successful: ${commit.short} ${subject}` + cameBackAs,
+        };
+      });
+    };
+  server.on(Git.method.cherryPick, applying('cherry-pick'));
+  server.on(Git.method.revert, applying('revert'));
+  /* "Reset Current Branch to Here…": soft leaves the files and what is to be committed, mixed leaves the files, and
+     hard leaves neither, which the page says before it asks for it. A hard reset gives up the changes of the project,
+     and is refused where it would lose a change of the repository outside the project's root folder. */
+  server.on(Git.method.reset, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    const mode = modeOf(request.mode);
+    if (!mode) throw new Refused('invalid', 'Choose how the branch is reset: soft, mixed or hard.');
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      const before = await now(opened);
+      notInTheMiddle(before, 'the branch is reset');
+      const { branch } = before;
+      if (!branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to reset.');
+      const { commit } = await commitAt(opened, request.hash);
+      const touched = new Set<string>();
+      if (mode === 'hard') {
+        const inside = git.root ? git.root + '/' : '';
+        const lost = (await byGit(() => lostByReset(git.repository, before.head, commit.hash))).filter(
+          path => !path.startsWith(inside),
+        );
+        if (lost.length)
+          throw new Refused(
+            'invalid',
+            `A hard reset would lose ${lost.length === 1 ? 'a file' : 'files'} outside this project that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
+          );
+        for (const change of before.changed) for (const path of pathsOf(change)) touched.add(path);
+        for (const file of await byGit(() => filesBetween(git.repository, before.head, commit.hash, git.root)))
+          for (const path of pathsOf(file)) touched.add(path);
+      }
+      await byGit(() => reset(git.repository, commit.hash, mode));
+      await workspace.opened.changed(disk.id, touched, call);
+      await git.refresh(false);
+      await tell(opened, call);
+      return { message: `Reset ${branch} to ${commit.short}` };
+    });
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused(NOT_YET, 'This is not offered here yet.');
@@ -1084,6 +1247,10 @@ export function serveGit(workspace: Workspace): void {
   const answered = new Set<unknown>([
     Git.method.read,
     Git.method.log,
+    Git.method.readCommit,
+    Git.method.cherryPick,
+    Git.method.revert,
+    Git.method.reset,
     Git.method.addChangelist,
     Git.method.renameChangelist,
     Git.method.removeChangelist,
