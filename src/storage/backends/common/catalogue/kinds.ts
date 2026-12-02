@@ -19,7 +19,7 @@ const typeOf = (called: string): string => `adp/${called}@${VERSION}`;
 
 /* A kind as the contract has it, of what a tool says of itself. stored says how an item is kept: a file suffix, the
    files of its folder, or '@' for inside its parent's file. */
-const kindOf = ({ name, called, label, icon, colour, stored, tool = '', takes = [] }: ToolKind): KindInit => ({
+const kindOf = ({ name, called, label, icon, colour, stored, tool = '', takes = [], files }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
   label,
@@ -30,6 +30,7 @@ const kindOf = ({ name, called, label, icon, colour, stored, tool = '', takes = 
   storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '',
   storedFiles: typeof stored === 'object' ? [...stored] : [],
   storedInside: stored === '@',
+  files: !!files,
 });
 
 export const KINDS: KindInit[] = TOOLS.map(kindOf);

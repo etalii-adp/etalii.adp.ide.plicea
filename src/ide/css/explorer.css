@@ -44,6 +44,12 @@
 .row.ign {
   opacity: 0.55;
 }
+/* an item an error of the project's files disables: it stays where it is, and is not changed */
+.row.dis .nm {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
 .tw {
   width: 16px;
   height: 16px;

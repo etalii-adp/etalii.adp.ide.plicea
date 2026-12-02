@@ -19,8 +19,8 @@ export function refusedName(name: string): string | undefined {
 }
 
 /* how two names are compared where a disk does not tell capitals apart */
-export const sameOnDisk = (a: string, b: string): boolean =>
-  a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
+export const foldedName = (name: string): string => name.normalize('NFC').toLowerCase();
+export const sameOnDisk = (a: string, b: string): boolean => foldedName(a) === foldedName(b);
 
 /* why a name cannot be added to a folder that holds these names already, or nothing when it can */
 export function refusedIn(name: string, taken: Iterable<string>): string | undefined {

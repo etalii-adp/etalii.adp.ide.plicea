@@ -10,4 +10,5 @@ export const kind = {
   stored: '.skos.ttl',
   tool: 'code',
   word: 'Editor',
+  files: true,
 } as const satisfies ToolKind;

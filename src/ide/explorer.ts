@@ -33,7 +33,7 @@ import {
   modeOf,
   ownerOf,
   path,
-  readOnlyBy,
+  lockedWhy,
   ROOT,
   showAll,
 } from './model';
@@ -52,6 +52,39 @@ const expand = (item: Item, on = !expanded(item)): void => {
 };
 const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
 const tree = (): HTMLElement => $('#tree');
+
+/* A tree of more rows than this is drawn as the rows that are in view and some beyond them, and the others as it is
+   scrolled to them (SC-013): ten thousand rows take seconds to draw, and nobody sees more than a screen of them. A
+   smaller tree is drawn whole, as it always was. */
+const DRAWN_WHOLE = 500;
+const BEYOND = 40;
+const STEP = 20;
+/* the rows the tree has, as they were last worked out, and which of them are drawn where it is not all of them */
+let shown: TreeLine[] = [];
+let drawn: { first: number; last: number } | null = null;
+const rowHeight = (): number => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
+/* the rows to draw of a tree of so many: those in view, and some before and after them */
+function partOf(count: number): { first: number; last: number } | null {
+  if (count <= DRAWN_WHOLE) return null;
+  const element = $maybe('#tree');
+  const [height, top, tall] = [rowHeight(), element?.scrollTop ?? 0, element?.clientHeight || innerHeight];
+  return {
+    first: Math.max(0, Math.floor((top / height - BEYOND) / STEP) * STEP),
+    last: Math.min(count, Math.ceil(((top + tall) / height + BEYOND) / STEP) * STEP),
+  };
+}
+/* brings the selected row into view; in a tree that is not drawn whole it may not be drawn yet */
+function showSelected(): void {
+  const at = drawn ? shown.findIndex(line => line.item === state.selected) : -1;
+  if (at >= 0) {
+    const [element, height] = [tree(), rowHeight()];
+    if (at * height < element.scrollTop) element.scrollTop = at * height;
+    else if ((at + 1) * height > element.scrollTop + element.clientHeight)
+      element.scrollTop = (at + 1) * height - element.clientHeight;
+    paint();
+  }
+  $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+}
 
 /* the item whose name is being typed in the tree, the name as far as it was typed, and why the storage refused it when
    it did */
@@ -84,12 +117,16 @@ const on: ExplorerActions = {
     if ((event.target as Element).id === 'rn') return;
     const treeElement = tree();
     const rows = $$('.row', treeElement);
-    const i = rows.findIndex(row => row.classList.contains('sel'));
+    /* where the tree is not drawn whole, the row before or after is the one of the tree, drawn or not */
+    const i = drawn
+      ? shown.findIndex(line => line.item === state.selected)
+      : rows.findIndex(row => row.classList.contains('sel'));
     const item = state.selected;
     const moveTo = (j: number) => {
-      const row = rows[clamp(j, 0, rows.length - 1)];
-      if (row) openDoc(itemOf(row));
-      $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+      const row = drawn ? undefined : rows[clamp(j, 0, rows.length - 1)];
+      const to = drawn ? shown[clamp(j, 0, shown.length - 1)]?.item : row && itemOf(row);
+      if (to) openDoc(to);
+      showSelected();
       treeElement.focus();
     };
     if (event.key === 'ArrowDown') {
@@ -106,17 +143,17 @@ const on: ExplorerActions = {
         expand(item, false);
         renderExplorer();
       } else if (item.parent) openDoc(item.parent);
-    } else if (pressed(event, KEYS.rename) && !item.pseudo && !readOnlyBy(item)) {
+    } else if (pressed(event, KEYS.rename) && !item.pseudo && !lockedWhy(item)) {
       event.preventDefault();
       rename(item);
     } else if (pressed(event, KEYS.move) && movable(item)) {
       event.preventDefault();
       void move(item);
-    } else if (pressed(event, KEYS.remove) && !item.pseudo && !readOnlyBy(item) && item !== ROOT) void remove(item);
+    } else if (pressed(event, KEYS.remove) && !item.pseudo && !lockedWhy(item) && item !== ROOT) void remove(item);
     else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       event.preventDefault();
-      const rect = rows[i].getBoundingClientRect();
-      menu(contextMenu(item), rect.left + 60, rect.bottom);
+      const rect = (drawn ? $maybe('#tree .sel') : rows[i])?.getBoundingClientRect();
+      if (rect) menu(contextMenu(item), rect.left + 60, rect.bottom);
     }
   },
   drag: id => {
@@ -132,6 +169,10 @@ const on: ExplorerActions = {
     const [item, level] = [dragged, byId(id)];
     dragged = null;
     if (item && level && takes(level, item)) void moveTo(item, level);
+  },
+  scroll: () => {
+    const part = drawn && partOf(shown.length);
+    if (part && drawn && (part.first !== drawn.first || part.last !== drawn.last)) paint();
   },
 };
 /* the item that is being dragged to another level */
@@ -170,7 +211,20 @@ function paintRows(): void {
       if (state.renaming) void endRename(true, true);
     },
   };
-  draw(body('explorer'), h(Explorer, { lines, selected: state.selected, naming, on }));
+  shown = lines;
+  drawn = partOf(lines.length);
+  const height = drawn ? rowHeight() : 0;
+  draw(
+    body('explorer'),
+    h(Explorer, {
+      lines: drawn ? lines.slice(drawn.first, drawn.last) : lines,
+      above: drawn ? drawn.first * height : 0,
+      below: drawn ? (lines.length - drawn.last) * height : 0,
+      selected: state.selected,
+      naming,
+      on,
+    }),
+  );
 }
 
 /* Draws the Explorer afresh. A name that is started shows the name the item has, with all of it selected; a name that
@@ -207,7 +261,7 @@ export function rename(item: Item): void {
 
 /* an item that can go to another level: not the root, not a file beside the items, not what a linked repository
    brought */
-export const movable = (item: Item): boolean => !item.pseudo && !!item.parent && !readOnlyBy(item);
+export const movable = (item: Item): boolean => !item.pseudo && !!item.parent && !lockedWhy(item);
 /* a level an item can go to: one that takes its kind, outside what is linked in, and not the item or what is under
    it */
 const takes = (level: Item, item: Item): boolean =>
@@ -430,8 +484,7 @@ export function contextMenu(item: Item): MenuEntry[] {
     ];
   const box = !!item.children;
   const pure = isBox(item);
-  const lockedBy = readOnlyBy(item);
-  const why = lockedBy ? `Read-only, from ${lockedBy.name} @ ${lockedBy.link!.ref}` : null;
+  const why = lockedWhy(item);
   const mode = box ? modeOf(item) : null;
   const link = item.link;
   return [
@@ -573,7 +626,7 @@ export function mountExplorer(): void {
     h(ExplorerButtons, {
       locate: () => {
         pick(state.document);
-        $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+        showSelected();
       },
       collapse: () => {
         state.expanded = new Set([ROOT.id]);

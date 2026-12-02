@@ -5,7 +5,7 @@ import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { IconChoice, IconGroup } from '../storage';
 import { KINDS } from './kinds';
-import { asFile, disk, repositoryOf, storedAsFiles } from './model';
+import { asFile, disabledBy, disk, repositoryOf, storedAsFiles } from './model';
 import { worstSeverity } from './severity';
 import type { Item } from './types';
 
@@ -37,6 +37,8 @@ export interface ExplorerActions {
   drag: (id: string) => boolean;
   over: (id: string) => boolean;
   drop: (id: string) => void;
+  /* the tree was scrolled */
+  scroll: () => void;
 }
 
 const Row = ({
@@ -62,9 +64,11 @@ const Row = ({
         : 'file'
       : item.icon || KINDS[item.kind].icon;
   const severity = item.pseudo ? null : worstSeverity(item);
+  const disabled = disabledBy(item);
   return (
     <div
-      class={'row' + (selected ? ' sel' : '') + (item.ignored ? ' ign' : '')}
+      class={'row' + (selected ? ' sel' : '') + (item.ignored ? ' ign' : '') + (disabled ? ' dis' : '')}
+      title={disabled ? `Disabled until this is repaired: ${disabled.message}` : undefined}
       data-id={item.id}
       style={`--d:${depth}`}
       role="treeitem"
@@ -135,14 +139,19 @@ const Row = ({
 };
 
 /* the search field, and the tree as the rows that show, with the selected item and the name that is being typed; why a
-   name was refused shows under its row */
+   name was refused shows under its row. Of a tree that is too large to draw whole, lines are the rows that are drawn,
+   and above and below say how high the rows before and after them are. */
 export const Explorer = ({
   lines,
+  above,
+  below,
   selected,
   naming,
   on,
 }: {
   lines: readonly TreeLine[];
+  above: number;
+  below: number;
   selected: Item;
   naming: Naming | null;
   on: ExplorerActions;
@@ -157,7 +166,8 @@ export const Explorer = ({
         onInput={event => on.search(event.currentTarget.value)}
       />
     </div>
-    <div class="tree" id="tree" tabindex={0} role="tree" aria-label="Explorer" onKeyDown={on.key}>
+    <div class="tree" id="tree" tabindex={0} role="tree" aria-label="Explorer" onKeyDown={on.key} onScroll={on.scroll}>
+      {above ? <div key="above" style={'height:' + above + 'px'} /> : null}
       {lines.flatMap(line => {
         const named = naming?.item === line.item ? naming : null;
         return [
@@ -169,6 +179,7 @@ export const Explorer = ({
           ) : null,
         ];
       })}
+      {below ? <div key="below" style={'height:' + below + 'px'} /> : null}
     </div>
   </>
 );

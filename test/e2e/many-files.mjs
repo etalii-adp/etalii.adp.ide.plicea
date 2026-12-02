@@ -1,0 +1,121 @@
+/* A folder with ten thousand files in a browser on the program (SC-013): node test/e2e/many-files.mjs. The project opens
+   and the folder opens with the first screen of the Explorer there within two seconds, the rows are drawn as they are
+   scrolled to, and what is wrong in one of the files is in the Problems once the files were looked at. */
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { FILES, fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
+import { expand, row } from './page.mjs';
+import {
+  assert,
+  createAccount,
+  newPage,
+  newPassword,
+  onPage,
+  open,
+  openFolder,
+  runner,
+  startProgram,
+} from './program.mjs';
+
+const browser = await chromium.launch();
+const { test, done } = runner(browser);
+/* within how long a first screen shows (SC-013) */
+const SOON = 2000;
+/* the file that holds a conflict */
+const CONFLICT = FILES - 1;
+
+await test(`a folder with ${FILES} files opens, and stays usable`, async ({ another, errors }) => {
+  const program = await startProgram();
+  try {
+    const { folder } = await makeLarge(join(program.home, 'large'), FILES, CONFLICT);
+    const page = await newPage(await another(), errors);
+    const took = {};
+    const within = async (what, run) => {
+      const started = Date.now();
+      await run();
+      took[what] = Date.now() - started;
+      assert(took[what] <= SOON, `${what} took ${took[what]} ms, longer than ${SOON} ms.`);
+    };
+    await open(page, program, 'login/');
+    await onPage(page, 'login');
+    await createAccount(page, {
+      name: 'Dana Lee',
+      email: 'dana@example.test',
+      password: newPassword(),
+      code: program.startCode,
+    });
+    await onPage(page, 'projects');
+    await openFolder(page, folder);
+    await page.locator('.pj-row').first().waitFor();
+
+    /* the project opens: the Explorer shows its first screen */
+    await within('opening the project', async () => {
+      await page.locator('.pj-row').first().dblclick();
+      await row(page, 'Large').waitFor();
+    });
+    await expand(page, 'Large');
+    await row(page, LEVEL).waitFor();
+    /* the folder opens: its first files show, and of ten thousand rows only the ones near the screen are drawn */
+    await within('opening the folder', async () => {
+      await row(page, LEVEL).locator('.tw').click();
+      await row(page, nameOf(1)).waitFor();
+    });
+    const rows = await page.locator('#tree .row').count();
+    assert(rows < 500, `${rows} rows are drawn at once.`);
+    const high = await page.locator('#tree').evaluate(tree => tree.scrollHeight / tree.clientHeight);
+    assert(high > 100, 'The tree is not as high as its rows are, so its scroll bar does not say how many there are.');
+
+    /* scrolled to the end, the last rows are drawn, and to the middle, the ones there */
+    await within('scrolling to the end', async () => {
+      await page.locator('#tree').evaluate(tree => (tree.scrollTop = tree.scrollHeight));
+      await row(page, nameOf(FILES)).waitFor();
+    });
+    await within('scrolling to the middle', async () => {
+      await page.locator('#tree').evaluate(tree => (tree.scrollTop = tree.scrollHeight / 2));
+      await row(page, nameOf(FILES / 2)).waitFor();
+    });
+    assert((await row(page, nameOf(1)).count()) === 0, 'The rows that were scrolled away from are still drawn.');
+
+    /* a file opens as text, and the keys go from row to row, also to rows that are not drawn yet */
+    await within('opening a file', async () => {
+      await row(page, nameOf(FILES / 2)).click();
+      await page.locator('#doc .code', { hasText: nameOf(FILES / 2) }).waitFor();
+    });
+    await within('going down a row', async () => {
+      await page.locator('#tree').press('ArrowDown');
+      await page.locator('#doc .code', { hasText: nameOf(FILES / 2 + 1) }).waitFor();
+    });
+    await within('going to the last row', async () => {
+      await page.locator('#tree').evaluate(tree => (tree.scrollTop = tree.scrollHeight));
+      await row(page, nameOf(FILES)).click();
+      await page.locator('#tree').evaluate(tree => (tree.scrollTop = 0));
+      await row(page, nameOf(1)).waitFor();
+      /* the selected row is not drawn now: the key goes up from it all the same, and brings it into view */
+      await page.locator('#tree').press('ArrowUp');
+      await page.locator('#doc .code', { hasText: nameOf(FILES - 1) }).waitFor();
+      await row(page, nameOf(FILES - 1)).waitFor();
+    });
+    assert(
+      await row(page, nameOf(FILES - 1)).evaluate(one => one.classList.contains('sel')),
+      'The row the key went to is not the selected one.',
+    );
+
+    /* what is wrong in one of the ten thousand files is in the Problems, although nobody waited for all of them */
+    await page.locator('[data-tw="problems"]').first().click();
+    await page
+      .locator('[data-panel="problems"] .prb > button', { hasText: `many/${fileOf(CONFLICT)} holds a conflict` })
+      .waitFor({ timeout: 20000 });
+    await page.locator('#doc-disabled', { hasText: 'holds a conflict' }).waitFor();
+    console.log(
+      '      ' +
+        Object.entries(took)
+          .map(([what, ms]) => `${what} ${ms} ms`)
+          .join(', '),
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await browser.close();
+process.exit(done('tests of a large folder in a browser'));

@@ -8,80 +8,18 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Storage } from '../../src/storage';
-import { Wire } from '../../src/storage/backends/common/wire/client';
-import { noFaults, pair } from '../../src/storage/backends/loopback/pair';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Identity, IdentityChangesSchema, Way } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects, ProjectsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { personal } from '../../src/storage/local';
-import { StartCode, type Clock } from '../../workspace/accounts';
-import { attach, makeWorkspace } from '../../workspace/service';
-import type { Workspace } from '../../workspace/stores/shared';
+import { account, CODE, page, PASSWORD, program, told } from './program';
+
+const OTHER = 'another pass phrase';
 import { refused, soon } from './support';
 
-/* a clock on which waiting takes no time, and is written down */
-const clock = (): Clock & { waited: number[] } => {
-  const made = {
-    at: 1_000_000,
-    waited: [] as number[],
-    now: () => made.at,
-    wait: async (ms: number) => {
-      made.waited.push(ms);
-      made.at += ms;
-    },
-  };
-  return made;
-};
-const CODE = new StartCode(Buffer.from('a code of the test'));
-const PASSWORD = 'a pass phrase of the test';
-const OTHER = 'another pass phrase';
-
-async function program(): Promise<{ workspace: Workspace; home: string; waited: number[] }> {
-  const home = await mkdtemp(join(tmpdir(), 'adp-workspace-'));
-  const ticking = clock();
-  const workspace = await makeWorkspace({
-    folders: { data: join(home, 'data'), settings: join(home, 'settings') },
-    name: 'the computer',
-    startCode: CODE,
-    clock: ticking,
-  });
-  return { workspace, home, waited: ticking.waited };
-}
-/* a window of a browser on the program: its connection, the token it holds, and what it was told */
-interface Page {
-  wire: Wire;
-  events: Event[];
-  token: string;
-}
-function page(workspace: Workspace, token = ''): Page {
-  const made: Page = { wire: undefined as never, events: [], token };
-  made.wire = new Wire(
-    'test',
-    () => {
-      const [near, far] = pair(noFaults(), () => false);
-      attach(workspace, far);
-      return near;
-    },
-    { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => made.token },
-  );
-  made.wire.watch(event => made.events.push(event));
-  return made;
-}
-/* a page somebody made an account on, or signed in on */
-async function account(workspace: Workspace, name: string, email: string, keep = false): Promise<Page> {
-  const made = page(workspace);
-  const signed = await made.wire.call(Identity.method.createAccount, {
-    name,
-    email,
-    password: PASSWORD,
-    startCode: CODE.text,
-    keep,
-  });
-  made.token = signed.session;
-  return made;
-}
-const told = (events: Event[], store: string): Event[] => events.filter(event => event.store === store);
 const signedOutOn = (events: Event[]): boolean =>
   told(events, 'Identity').some(event => fromBinary(IdentityChangesSchema, event.changes).signedOut);
 
@@ -409,8 +347,18 @@ test('each account has its own list of projects: a folder in a clone, with its r
   assert.deepEqual((await readdir(folder)).sort(), ['.adp', '.git', 'area', 'empty', 'examples']);
   assert.deepEqual(await readdir(join(folder, '.git')), ['HEAD']);
 
-  /* what is in a project is not read yet */
-  assert.equal((await refused(here.wire.call(Projects.method.open, { projectId: shop.id }))).code, 'not-yet');
+  /* a project of the list opens, for the account whose list it is in and for nobody else, and opening writes nothing */
+  const opened = (await here.wire.call(Projects.method.open, { projectId: shop.id })).project!;
+  assert.deepEqual([opened.name, opened.ref, opened.errors], ['Shop', 'main', 0]);
+  assert.equal((await here.wire.call(Solution.method.read, { projectId: shop.id })).items[0].name, 'Shop');
+  for (const call of [
+    lee.wire.call(Projects.method.open, { projectId: shop.id }),
+    lee.wire.call(Solution.method.read, { projectId: shop.id }),
+    lee.wire.call(Content.method.readFile, { projectId: shop.id, ownerId: 'shop', path: '.adp' }),
+    here.wire.call(Solution.method.read, { projectId: charging.id }),
+  ])
+    assert.equal((await refused(call)).code, 'unknown');
+  assert.deepEqual((await readdir(folder)).sort(), ['.adp', '.git', 'area', 'empty', 'examples']);
   for (const { wire } of [here, there, lee]) wire.close();
 });
 
@@ -434,7 +382,7 @@ test('a folder that is not a project is refused with what is wrong with it', asy
 });
 
 test('the branch of a clone is read from what git keeps of it, also in a worktree and where no branch is checked out', async () => {
-  const { refOf } = await import('../../workspace/stores/projects');
+  const { refOf } = await import('../../workspace/project');
   const home = await mkdtemp(join(tmpdir(), 'adp-ref-'));
   await mkdir(join(home, 'main', '.git', 'worktrees', 'side'), { recursive: true });
   await writeFile(join(home, 'main', '.git', 'HEAD'), 'ref: refs/heads/features/096-real-files\n');

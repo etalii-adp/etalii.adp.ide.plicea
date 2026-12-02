@@ -185,10 +185,12 @@ Each of these is an error of the files it names. A program shows it in the error
 | An entry whose file or folder is gone | The `.adp` that holds it |
 | An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
-| A file that holds git's conflict markers, or that git lists as unmerged | That file |
+| A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
 | A file its tool cannot read | That file |
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
+
+What the root folder lacks for git, a `.gitignore` or a `.gitattributes` without the lines of section 7, is a warning: it is in the error panel and disables nothing.
 
 A text file's error is repaired in the text itself: the error panel opens such a file as text, which is how a settings file is repaired too, or resolves it as a conflict where it is one. Nothing else writes it.
 

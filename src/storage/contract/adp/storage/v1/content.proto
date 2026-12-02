@@ -22,6 +22,12 @@ message Document {
   uint32 revision = 2;
   // The stored form as text. What it reads as depends on the item's kind.
   string text = 3;
+  // A text that is another whenever the content is; empty where a backend counts revisions only.
+  string version = 4;
+  // Why it is not opened, for a document that is not text or is too large; its text is empty then.
+  string not_text = 5;
+  // True where it cannot be written now: an error of the project's files touches it.
+  bool read_only = 6;
 }
 
 message ReadFileRequest {
@@ -37,6 +43,12 @@ message FileText {
   string holds = 2;
   // A name for how to mark its text: "settings" for a project or language file.
   string syntax = 3;
+  // A text that is another whenever the content is; empty where a backend has none.
+  string version = 4;
+  // Why it is not opened, for a file that is not text or is too large; its text is empty then.
+  string not_text = 5;
+  // True where it cannot be written now: an error of the project's files touches it.
+  bool read_only = 6;
 }
 
 message WriteContentRequest {

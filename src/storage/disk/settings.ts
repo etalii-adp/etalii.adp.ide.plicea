@@ -190,6 +190,8 @@ const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.strin
    - two different entries of one element are an error: nothing here can tell which one is meant. */
 function linesOf(lists: [string, Node | null][], user: boolean): { children: Entry[]; canvas: CanvasLine[] } {
   const children: Entry[] = [];
+  /* the elements by their ids: a level may hold thousands, and each is looked up once */
+  const entered = new Map<string, Entry>();
   const canvas: CanvasLine[] = [];
   let at = 0;
   for (const [key, value] of lists)
@@ -205,9 +207,11 @@ function linesOf(lists: [string, Node | null][], user: boolean): { children: Ent
       } else if (user) fail(`${what} is not the place of an element, and a .user.adp lists nothing else.`);
       else if (has('folder') || has('file')) {
         const entry = entryOf(keys, what);
-        const earlier = children.find(other => other.id === entry.id);
-        if (!earlier) children.push(entry);
-        else if (!same(earlier, entry))
+        const earlier = entered.get(entry.id);
+        if (!earlier) {
+          entered.set(entry.id, entry);
+          children.push(entry);
+        } else if (!same(earlier, entry))
           fail(
             `The element ${entry.id} is entered twice, as ${earlier.folder ?? earlier.file} and as ${entry.folder ?? entry.file}.`,
           );

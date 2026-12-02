@@ -129,130 +129,22 @@ const names = (level: Item): string[] => (level.children ?? []).map(item => item
 const sentNames = (level: Children): string[] => level.items.map(item => item.name);
 const depth = (item: Item): number => (item.parent ? depth(item.parent) + 1 : 0);
 
-test('Read answers the root and its children, and says of every level how many items it holds', async () => {
-  const { backend, projectId, world } = await connection();
-  const read = await backend.call(Solution.method.read, { projectId });
-  const everything = world.project(projectId).items;
-  const [root, ...children] = read.items;
-  assert.equal(root.id, read.rootId);
-  assert.ok(children.length > 5 && children.length < everything.size / 4, 'more than the first level was sent');
-  assert.deepEqual(
-    root.children,
-    children.map(item => item.id),
-  );
-  assert.ok(children.every(item => item.parentId === root.id && item.entered));
-  assert.equal(root.childCount, children.length);
-  assert.equal(root.path, '');
-  const ingestion = children.find(item => item.name === 'Ingestion')!;
-  assert.deepEqual(
-    [ingestion.container, ingestion.children, ingestion.childCount, ingestion.path],
-    [true, [], 2, 'ingestion'],
-  );
-  /* a level that holds nothing says so, and an item that holds none is no level */
-  for (const item of children) assert.equal(item.childCount, everything.get(item.id)!.children.length);
-});
-
-test('a level that is held open is sent, and told of from then on; one that is let go is not, nor what is below it', async () => {
+/* Read, Expand, Collapse, Reveal and Find are held as every backend has to answer them in contract/solution.ts; here is
+   what only the storage in the page has */
+test('an item that is kept inside a model’s file is revealed under its model, and a change in a level that is not open arrives without its items', async () => {
   const { backend, projectId, told, id } = await connection();
   const read = await backend.call(Solution.method.read, { projectId });
-  const rename = (name: string): Promise<unknown> =>
-    backend.call(Solution.method.rename, { projectId, itemId: id('Customer sync'), name });
-  /* a change in a level that is not open arrives without its items, and the revision has no gap */
-  await rename('Customer feed');
+  const revealed = await backend.call(Solution.method.reveal, { projectId, itemIds: [id('Meter')] });
+  assert.deepEqual(
+    revealed.levels.map(level => level.itemId),
+    [id('Atlas Platform'), id('Ontology'), id('Asset model')],
+  );
+  assert.ok(sentNames(revealed.levels[2]).includes('Meter'));
+  /* revealing holds no level open, and the revision has no gap */
+  await backend.call(Solution.method.rename, { projectId, itemId: id('Meter'), name: 'Gauge' });
   assert.deepEqual(told(), [
     { $typeName: 'adp.storage.v1.SolutionChanges', upserted: [], removed: [], revision: read.revision + 1 },
   ]);
-
-  const ingestion = await backend.call(Solution.method.expand, { projectId, itemId: id('Ingestion') });
-  assert.deepEqual([ingestion.itemId, sentNames(ingestion)], [id('Ingestion'), ['Sources', 'Pipelines']]);
-  const pipelines = await backend.call(Solution.method.expand, { projectId, itemId: id('Pipelines') });
-  assert.equal(pipelines.items.length, 4);
-  assert.ok(
-    pipelines.items.every(item => item.parentId === id('Pipelines') && item.path.startsWith('ingestion/pipelines/')),
-  );
-  assert.equal(sentNames(pipelines).at(-1), 'Customer feed');
-  await rename('Customer sync');
-  const [change] = told();
-  assert.deepEqual([change.upserted.map(item => item.name), change.revision], [['Customer sync'], read.revision + 2]);
-
-  /* letting go of a level lets go of the levels below it */
-  await backend.call(Solution.method.collapse, { projectId, itemId: id('Ingestion') });
-  await rename('Customer feed');
-  await backend.call(Solution.method.rename, { projectId, itemId: id('Pipelines'), name: 'Flows' });
-  assert.deepEqual(
-    told().map(one => [one.upserted.length, one.revision]),
-    [
-      [0, read.revision + 3],
-      [0, read.revision + 4],
-    ],
-  );
-  /* and the root stays open: what changes among its children is told */
-  await backend.call(Solution.method.rename, { projectId, itemId: id('Ingestion'), name: 'Intake' });
-  assert.deepEqual(
-    told().map(one => one.upserted.map(item => [item.name, item.children, item.childCount])),
-    [[['Intake', [], 2]]],
-  );
-});
-
-test('Reveal answers the levels down to what is named, by its id or by its place on disk, and holds none of them open', async () => {
-  const { backend, projectId, told, id } = await connection();
-  await backend.call(Solution.method.read, { projectId });
-  const revealed = await backend.call(Solution.method.reveal, {
-    projectId,
-    itemIds: [id('Customer sync'), id('Telemetry stream'), id('Meter')],
-  });
-  /* each level once, and a level after the ones above it */
-  assert.deepEqual(
-    revealed.levels.map(level => level.itemId),
-    [id('Atlas Platform'), id('Ingestion'), id('Pipelines'), id('Ontology'), id('Asset model')],
-  );
-  assert.ok(sentNames(revealed.levels[2]).includes('Customer sync') && sentNames(revealed.levels[4]).includes('Meter'));
-  await backend.call(Solution.method.rename, { projectId, itemId: id('Customer sync'), name: 'Customer feed' });
-  assert.deepEqual(
-    told().map(one => one.upserted.length),
-    [0],
-  );
-
-  const place = revealed.levels[2].items.find(item => item.name === 'Telemetry stream')!.path;
-  assert.match(place, /^ingestion\/pipelines\/telemetry-stream/);
-  const byPlace = await backend.call(Solution.method.reveal, { projectId, path: place });
-  assert.equal(byPlace.itemId, id('Telemetry stream'));
-  assert.deepEqual(
-    byPlace.levels.map(level => level.itemId),
-    [id('Atlas Platform'), id('Ingestion'), id('Pipelines')],
-  );
-  assert.equal((await backend.call(Solution.method.reveal, { projectId, path: 'no/such/place' })).itemId, '');
-});
-
-test('Find answers the items of some kinds, or the linked repositories, in the order they were made, with the levels down to them', async () => {
-  const { backend, projectId, world } = await connection();
-  const everything = [...world.project(projectId).items.values()];
-  const kind = everything.find(item => item.name === 'Customer sync')!.kind;
-  const found = await backend.call(Solution.method.find, { projectId, kinds: [kind] });
-  assert.deepEqual(
-    found.itemIds,
-    everything.filter(item => item.kind === kind).map(item => item.id),
-  );
-  assert.ok(found.itemIds.length >= 4);
-  const sent = new Map<string, Sent>(
-    found.levels.flatMap(level => level.items.map((item): [string, Sent] => [item.id, item])),
-  );
-  assert.ok(found.itemIds.every(itemId => sent.has(itemId)));
-  /* a level comes after the level its item is in */
-  const seen = new Set([found.levels[0].itemId]);
-  for (const level of found.levels) {
-    assert.ok(seen.has(level.itemId), 'a level was sent before the level its item is in');
-    for (const item of level.items) seen.add(item.id);
-  }
-
-  const links = await backend.call(Solution.method.find, { projectId, links: true });
-  assert.deepEqual(
-    links.itemIds,
-    everything.filter(item => item.link).map(item => item.id),
-  );
-  assert.equal(links.itemIds.length, 4);
-  /* and with nothing asked, every item */
-  assert.equal((await backend.call(Solution.method.find, { projectId })).itemIds.length, everything.length);
 });
 
 test('Move takes an item to another level, tells both levels, and says in words why it does not', async () => {

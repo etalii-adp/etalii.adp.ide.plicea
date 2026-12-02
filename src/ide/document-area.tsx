@@ -75,6 +75,27 @@ export const Modes = ({
   </>
 );
 
+/* the error that disables what shows, in its own words, and what repairs it */
+export const Disabled = ({
+  message,
+  action,
+}: {
+  message: string;
+  action: { label: string; run: () => void } | null;
+}): VNode => (
+  <>
+    {ico('error', 'c-red')}
+    <span>{`Disabled until this is repaired: ${message}`}</span>
+    {action ? (
+      <button class="btn" onClick={action.run}>
+        {action.label}
+      </button>
+    ) : (
+      ''
+    )}
+  </>
+);
+
 /* the way from the root to the item that shows; show gets the item that was clicked */
 export const Crumbs = ({ path, show }: { path: readonly Item[]; show: (item: Item) => void }): VNode => (
   <>

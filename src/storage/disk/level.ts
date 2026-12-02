@@ -4,7 +4,7 @@
 import { shortGuidOf } from '../ids';
 import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
-import { refusedName, sameOnDisk } from './names';
+import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
@@ -96,7 +96,10 @@ export function readLevel(
   const carried: Carried[] = [];
   const own = settingsPath(folder);
   const used = new Set<string>();
-  const onDisk = (name: string): Listed | undefined => listing.find(listed => listed.name === name);
+  /* by name, so that a folder of ten thousand files is read in one pass (SC-013); the first of a name is the one */
+  const named = new Map<string, Listed>();
+  for (const listed of listing) if (!named.has(listed.name)) named.set(listed.name, listed);
+  const onDisk = (name: string): Listed | undefined => named.get(name);
   const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
   const kept = new Set(self?.storedFiles ?? []);
   const taken =
@@ -215,11 +218,18 @@ export function readLevel(
   }
   items.push(...loose.sort(byName), ...files.sort(byName));
 
-  /* a name the form refuses, found on disk */
+  /* a name the form refuses, found on disk; of the names that differ only in their capitals, the first by name is
+     the one that stays */
+  const first = new Map<string, string>();
+  for (const { name } of listing) {
+    const folded = foldedName(name);
+    const other = first.get(folded);
+    if (other === undefined || name < other) first.set(folded, name);
+  }
   for (const listed of listing) {
     const refused =
       refusedName(listed.name) ??
-      (listing.some(other => other !== listed && other.name < listed.name && sameOnDisk(other.name, listed.name))
+      (first.get(foldedName(listed.name)) !== listed.name
         ? `"${listed.name}" differs from another name in the folder only in its capitals.`
         : undefined);
     if (refused)

@@ -3,11 +3,11 @@ import { h } from 'preact';
 import { $, $maybe, draw } from '../common/dom';
 import { viewOf } from '../tools/adp/tools-views';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
-import { Crumbs, Modes, Tabs } from './document-area.tsx';
+import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
-import { byId, crumbsOf, isBox, ROOT } from './model';
-import { documentMode, levelOf, openDoc } from './open';
+import { byId, crumbsOf, disabledBy, isBox, ROOT, storedAsFiles } from './model';
+import { documentMode, levelOf, openAsText, openDoc } from './open';
 import { repaint } from './repaint';
 import { state } from './state';
 import { codeTool } from './tools/code';
@@ -53,6 +53,31 @@ export function mountDocumentArea(): void {
   });
 }
 
+/* Says above what shows that an error of the project's files disables it, with what repairs the error. The line is
+   there only while something is disabled. */
+function renderDisabled(item: Item): void {
+  const problem = disabledBy(item);
+  let line = $maybe('#doc-disabled');
+  if (!problem) {
+    line?.remove();
+    return;
+  }
+  if (!line) {
+    line = document.createElement('div');
+    line.id = 'doc-disabled';
+    line.className = 'disabled-by';
+    $('#doc').before(line);
+  }
+  const action = problem.action;
+  draw(
+    line,
+    h(Disabled, {
+      message: problem.message,
+      action: action ? { label: action.label, run: () => void openAsText(action.path) } : null,
+    }),
+  );
+}
+
 /* the item the document area shows in its tool, when it shows no level: going higher from it zooms out of its card */
 let inTool: Item | null = null;
 
@@ -60,23 +85,27 @@ export function renderEditor(): void {
   const item = state.document;
   const mode = documentMode(item);
   const kindTool = KINDS[item.kind].tool;
-  /* what draws it: the view of its tool, where its kind opens in one */
-  const view = kindTool ? viewOf(item.kind) : undefined;
+  /* What draws it: the view of its tool, where its kind opens in one. A kind that opens as text and whose own tool
+     does not read real files is shown by the editor of a file, as the text it is. */
+  const view = !kindTool ? undefined : kindTool === 'code' && !KINDS[item.kind].files ? fileTool : viewOf(item.kind);
+  /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */
+  const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
   const word = item.entries
     ? 'Contents'
     : item.pseudo
       ? 'Editor'
-      : isBox(item)
+      : isBox(item) || asFolder
         ? 'Contents'
         : kindTool
           ? WORD[kindTool]
           : '';
   visited(item, mode);
   draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close }));
-  draw($('#dm'), h(Modes, { mode, word, list: isBox(item) || !!item.entries, choose }));
+  draw($('#dm'), h(Modes, { mode, word, list: isBox(item) || !!item.entries || asFolder, choose }));
   $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const crumbs = crumbsOf(mode === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
+  renderDisabled(mode === 'canvas' ? levelOf(item) : item);
   /* a model with child items shows that level in its own diagram, so it takes part in the level tweens just as a canvas
      does; an item that shows in its tool is zoomed into from the level it is in, out of to a level above it, and
      panned to from what is beside it */
@@ -99,7 +128,7 @@ export function renderEditor(): void {
   if (level) renderCanvas(area, level);
   else if (item.entries) contentsTool(area, item);
   else if (item.pseudo) fileTool(area, item);
-  else if (isBox(item)) contentsTool(area, item);
+  else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item);
   else draw(area, null);
   renderToolbox();

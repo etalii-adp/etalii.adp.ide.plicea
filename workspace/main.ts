@@ -94,6 +94,7 @@ export async function start(
     folders: with_.folders ?? foldersOf({ platform: process.platform, home: homedir(), env: process.env }),
     name: hostname(),
     startCode,
+    says,
   });
   let listening: Listening;
   try {
@@ -114,5 +115,13 @@ export async function start(
         .unref();
     }
   }
-  return { ...listening, startCode: startCode.text };
+  return {
+    ...listening,
+    startCode: startCode.text,
+    /* stopping lets go of the folders that are watched, too */
+    close: async () => {
+      workspace.opened.close();
+      await listening.close();
+    },
+  };
 }

@@ -5,7 +5,7 @@ import { propertiesOf } from '../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
 import { KINDS } from './kinds';
-import { embedded, fileOf, filesOf, linkOf, storedAsFiles, ownerOf, path, readOnlyBy, repositoryOf } from './model';
+import { embedded, fileOf, filesOf, linkOf, storedAsFiles, ownerOf, path, lockedWhy, repositoryOf } from './model';
 import { Properties } from './properties.tsx';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
@@ -51,7 +51,7 @@ function nodeProps(item: Item): PropSheet {
   }
   const level = linkOf(item);
   const box = !!item.children;
-  const lockedBy = readOnlyBy(item);
+  const lockedBy = lockedWhy(item);
   const mine = project.status.problems.filter(problem => problem.item === item);
   const general: PropGroup = [
     'General',

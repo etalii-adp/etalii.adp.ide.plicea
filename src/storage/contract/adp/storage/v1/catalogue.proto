@@ -32,6 +32,9 @@ message Kind {
   repeated string takes = 9;
   // What the kind is called in the files of a project: a media type with a semantic version, as "adp/structure-group@0.0.1".
   string type = 10;
+  // True where its tool reads and writes real files. A real workspace opens a kind that keeps a document and is not
+  // enabled as text.
+  bool files = 11;
 }
 
 message OptionList {

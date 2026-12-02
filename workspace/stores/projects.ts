@@ -2,7 +2,7 @@
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
 import { readFile, realpath, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
@@ -12,25 +12,14 @@ import { shortGuidOf } from '../../src/storage/ids';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
+import { refOf, repositoryOf, SOLUTION } from '../project';
 import { readKept, writeKept } from '../system';
-import { accountOf, type Workspace } from './shared';
+import { accountOf, type Listed, type Workspace } from './shared';
 
-/* a project as an account's list keeps it */
-interface Listed {
-  id: string;
-  name: string;
-  colour: string;
-  /* the folder of the clone, and the project's root folder in it, with / between its folders */
-  repository: string;
-  root: string;
-}
 interface Kept {
   projects: Listed[];
   lastOpenedId: string;
 }
-/* the kind the .adp of a project's root folder says, before its version */
-const SOLUTION = 'adp/structure-solution';
-
 const text = async (file: string): Promise<string | null> => {
   try {
     return await readFile(file, 'utf8');
@@ -40,34 +29,27 @@ const text = async (file: string): Promise<string | null> => {
 };
 const isFolder = async (path: string): Promise<boolean> => (await stat(path).catch(() => null))?.isDirectory() ?? false;
 
-/* the folder of the clone a folder is in: the nearest folder above it, or itself, that holds git's own */
-async function repositoryOf(folder: string): Promise<string | null> {
-  for (let at = folder; ; at = dirname(at)) {
-    if (await stat(join(at, '.git')).catch(() => null)) return at;
-    if (dirname(at) === at) return null;
-  }
-}
-/* The branch that is checked out in a clone, or the first seven digits of the commit where none is, read from what git
-   keeps of it; git itself is not run to list a project. */
-export async function refOf(repository: string): Promise<string> {
-  let git = join(repository, '.git');
-  /* a worktree has a file that says where its own is */
-  const pointer = (await stat(git).catch(() => null))?.isFile() ? await text(git) : null;
-  const elsewhere = pointer?.match(/^gitdir: (.+)$/m)?.[1].trim();
-  if (elsewhere) git = resolve(repository, elsewhere);
-  const head = (await text(join(git, 'HEAD')))?.trim() ?? '';
-  return head.startsWith('ref: ') ? head.slice(5).replace(/^refs\/heads\//, '') : head.slice(0, 7);
-}
-
 export function serveProjects(workspace: Workspace): void {
   const { server } = workspace;
   let revision = 0;
   const file = (account: Account): string => join(workspace.folders.data, 'accounts', account.id, 'projects.yaml');
+  /* the lists as they were last read or written, so that a call on a project does not read a file for it */
+  const lists = new Map<string, Kept>();
   const listOf = async (account: Account): Promise<Kept> => {
-    const kept = await readKept(file(account));
-    const read = (kept ? parse(kept) : null) as Partial<Kept> | null;
-    return { projects: read?.projects ?? [], lastOpenedId: read?.lastOpenedId ?? '' };
+    let list = lists.get(account.id);
+    if (!list) {
+      const kept = await readKept(file(account));
+      const read = (kept ? parse(kept) : null) as Partial<Kept> | null;
+      lists.set(account.id, (list = { projects: read?.projects ?? [], lastOpenedId: read?.lastOpenedId ?? '' }));
+    }
+    return list;
   };
+  const keep = async (account: Account, kept: Kept): Promise<void> => {
+    lists.set(account.id, kept);
+    await writeKept(file(account), stringify(kept));
+  };
+  workspace.listed = async (account, projectId) =>
+    (await listOf(account)).projects.find(project => project.id === projectId);
   const projectOf = async (listed: Listed) => ({
     id: listed.id,
     name: listed.name,
@@ -136,7 +118,7 @@ export function serveProjects(workspace: Workspace): void {
     /* the project that was opened last is the first of the list */
     kept.projects = [listed, ...kept.projects.filter(project => project.id !== id)];
     kept.lastOpenedId = id;
-    await writeKept(file(account), stringify(kept));
+    await keep(account, kept);
     await tell(account, call);
     return { project: await projectOf(listed) };
   });
@@ -145,14 +127,28 @@ export function serveProjects(workspace: Workspace): void {
     const kept = await listOf(account);
     kept.projects = kept.projects.filter(project => project.id !== request.projectId);
     if (kept.lastOpenedId === request.projectId) kept.lastOpenedId = kept.projects[0]?.id ?? '';
-    await writeKept(file(account), stringify(kept));
+    await keep(account, kept);
     await tell(account, call);
     return snapshot(account);
   });
-  /* what is in a project is read by the step that follows this one */
-  const notYet = (): never => {
-    throw new Refused('not-yet', 'This version of the program lists your projects and does not open them yet.');
-  };
-  server.on(Projects.method.open, notYet);
-  server.on(Projects.method.create, notYet);
+  /* Opens a project of the account's list: its root folder is read, and from then on what changes in it is told. A
+     folder that holds no project any more is refused in words, and stays in the list. */
+  server.on(Projects.method.open, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const kept = await listOf(account);
+    const listed = kept.projects.find(project => project.id === request.projectId);
+    if (!listed) throw new Refused('unknown', 'That project is not in your list.');
+    const opened = await workspace.opened.of(call, listed.id);
+    if (kept.lastOpenedId !== listed.id) {
+      kept.lastOpenedId = listed.id;
+      await keep(account, kept);
+    }
+    /* the errors that are known when it opens: all of them, unless the project is large */
+    await opened.disk.ready();
+    return { project: { ...(await projectOf(listed)), errors: opened.disk.errors().length } };
+  });
+  /* a project is made by the step that writes files */
+  server.on(Projects.method.create, () => {
+    throw new Refused('not-yet', 'This version of the program opens the projects that are there and makes none yet.');
+  });
 }

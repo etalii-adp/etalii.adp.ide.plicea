@@ -11,7 +11,7 @@ import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, readOnlyBy, ROOT } from './model';
+import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
 import { flip, levelOf, openDoc, pick } from './open';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
@@ -87,7 +87,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Rename…',
       shortcut: KEYS.rename,
       action: () => {
-        if (!state.selected.pseudo && !readOnlyBy(state.selected)) rename(state.selected);
+        if (!state.selected.pseudo && !lockedWhy(state.selected)) rename(state.selected);
       },
     },
     {

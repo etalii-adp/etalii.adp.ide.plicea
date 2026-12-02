@@ -10,4 +10,5 @@ export const kind = {
   colour: 'blue',
   tool: 'code',
   word: 'Editor',
+  files: true,
 } as const satisfies ToolKind;

@@ -1,13 +1,19 @@
 /* The program's storage: one object that answers the calls of the contract for every page it serves, and what a
    connection is let do. Before somebody signed in over a connection it is answered only the calls of signing in
-   (FR-050). This version answers who is signed in, a person's settings and list of projects, and the catalogue; what is
-   in a project is not read yet. */
+   (FR-050). It answers who is signed in, a person's settings and list of projects, the catalogue of a real workspace,
+   and what is in a project's folder, read a level at a time. This version changes no file of a project. */
 import { Server } from '../src/storage/backends/common/server/core';
-import { catalogue, icons } from '../src/storage/backends/common/catalogue';
+import { icons } from '../src/storage/backends/common/catalogue';
 import { serveOn } from '../src/storage/backends/common/wire/service';
 import type { Socket } from '../src/storage/backends/common/wire/socket';
 import { methodName } from '../src/storage/backend';
 import { Catalogue } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { realCatalogue } from './stores/catalogue';
+import { serveContent } from './stores/content';
+import { OpenProjects } from './stores/opened';
+import { serveOthers } from './stores/others';
+import { serveSolution } from './stores/solution';
+import { serveStatus } from './stores/status';
 import { Identity } from '../src/storage/gen/adp/storage/v1/identity_pb';
 import { Accounts, StartCode, type Clock } from './accounts';
 import { serveIdentity } from './stores/identity';
@@ -31,6 +37,8 @@ export async function makeWorkspace(given: {
   name: string;
   startCode?: StartCode;
   clock?: Clock;
+  says?: (text: string) => void;
+  watching?: Workspace['watching'];
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -40,13 +48,26 @@ export async function makeWorkspace(given: {
     folders: given.folders,
     name: given.name,
     clock,
+    catalogue: realCatalogue(),
+    opened: undefined as never,
+    listed: () => Promise.resolve(undefined),
+    watching: given.watching,
+    says:
+      given.says ??
+      (() => {
+        /* nobody reads it */
+      }),
   };
-  const kinds = catalogue();
+  workspace.opened = new OpenProjects(workspace);
   const drawn = icons();
-  workspace.server.on(Catalogue.method.read, () => kinds);
+  workspace.server.on(Catalogue.method.read, () => workspace.catalogue);
   workspace.server.on(Catalogue.method.readIcons, () => drawn);
   serveIdentity(workspace);
   serveProjects(workspace);
+  serveSolution(workspace);
+  serveContent(workspace);
+  serveStatus(workspace);
+  serveOthers(workspace);
   return workspace;
 }
 
