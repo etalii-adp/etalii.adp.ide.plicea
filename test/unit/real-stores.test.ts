@@ -355,7 +355,7 @@ test('what a real workspace does not have is refused in the words an IDE has for
     [read.roots.map(root => root.branch), read.people, read.roots[0].changes, read.changelists.map(list => list.name)],
     [['feature/one'], ['Dana Lee'], [], ['Changes']],
   );
-  const checked = await refused(call(Git.method.conflict, { projectId, file: { path: 'notes.md' } }));
+  const checked = await refused(call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }));
   assert.deepEqual([checked.code, checked.message], ['not-yet', 'This is not offered here yet.']);
 
   const history = await call(History.method.read, { projectId });

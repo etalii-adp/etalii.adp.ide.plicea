@@ -14,13 +14,13 @@ export const NOT_TEXT = 'This file is not text.';
 export const TOO_LARGE = 'This file is too large to be shown.';
 
 /* one side of a difference: the text, or that there is no such file, or why its text is not shown */
-interface Side {
+export interface Side {
   text: string;
   missing: boolean;
   notText: string;
 }
-const NONE: Side = { text: '', missing: true, notText: '' };
-function sideOf(bytes: Buffer): Side {
+export const NONE: Side = { text: '', missing: true, notText: '' };
+export function sideOf(bytes: Buffer): Side {
   if (bytes.length > MOST) return { text: '', missing: false, notText: TOO_LARGE };
   if (bytes.subarray(0, LOOKED_AT).includes(0)) return { text: '', missing: false, notText: NOT_TEXT };
   return { text: bytes.toString('utf8'), missing: false, notText: '' };
@@ -41,7 +41,7 @@ async function atCommit(repository: string, at: string, file: string): Promise<S
   }
 }
 /* a file as it is on disk; a link is the path it leads to, as git keeps it */
-async function onDisk(repository: string, file: string): Promise<Side> {
+export async function onDisk(repository: string, file: string): Promise<Side> {
   const whole = join(repository, ...inRepository(file).split('/'));
   const found = await lstat(whole).catch(() => null);
   if (!found) return NONE;

@@ -5,7 +5,9 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import type { DiskError, ErrorCode } from '../../src/storage/disk/errors';
+import { ChangeState } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import type { RootRead } from '../git/status';
 import type { DiskProject } from '../project';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
@@ -41,9 +43,29 @@ const problemOf = (disk: DiskProject, error: DiskError): ProblemInit => ({
   code: error.code,
   ...(AS_TEXT.has(error.code) && error.paths[0] ? { action: { label: OPEN_AS_TEXT, path: error.paths[0] } } : {}),
 });
-/* what is wrong in a project's files, and what its root folder lacks; whole() has to be over for all of it */
-export const problemsOf = (disk: DiskProject): ProblemInit[] => [
+/* the files git says are in conflict, each from the project's root folder */
+export const conflictedIn = (state: RootRead): string[] =>
+  state.changed
+    .filter(change => change.state === ChangeState.CONFLICTED)
+    .map(change => change.path)
+    .sort();
+/* A file git has in conflict is an error until git has it as resolved (FR-026). One that holds git's markers is said
+   as that already; one that holds none, as a file one side deleted or one that is no text, is said here. */
+const inConflict = (disk: DiskProject, path: string): ProblemInit => ({
+  severity: Severity.ERROR,
+  message: `${path} is in a conflict that is not resolved.`,
+  itemId: elementAt(disk, path),
+  paths: [path],
+  disables: true,
+  code: 'conflict',
+});
+/* what is wrong in a project's files, the files git has in conflict, and what its root folder lacks; whole() has to be
+   over for all of it */
+export const problemsOf = (disk: DiskProject, conflicted: readonly string[] = []): ProblemInit[] => [
   ...disk.errors().map(error => problemOf(disk, error)),
+  ...conflicted
+    .filter(path => !disk.errors().some(error => error.code === 'conflict' && error.paths.includes(path)))
+    .map(path => inConflict(disk, path)),
   ...disk.warnings().map((warning): ProblemInit => ({
     severity: Severity.WARNING,
     message: warning.message,
@@ -61,10 +83,12 @@ export function serveStatus(workspace: Workspace): void {
   server.on(
     Status.method.read,
     async (request, call) => {
-      const { disk, revisions } = await opened(request, call);
+      const project = await opened(request, call);
+      const { disk, revisions } = project;
       /* of a large project this is what its levels say; what its files say follows when they were looked at */
       await disk.ready();
-      return { revision: revisions.status, problems: problemsOf(disk) };
+      project.conflicted = await project.git.state().then(conflictedIn, () => []);
+      return { revision: revisions.status, problems: problemsOf(disk, project.conflicted) };
     },
     true,
   );
@@ -73,14 +97,15 @@ export function serveStatus(workspace: Workspace): void {
   server.on(
     Status.method.validate,
     async (request, call) => {
-      const { disk } = await opened(request, call);
+      const project = await opened(request, call);
+      const { disk } = project;
       await disk.whole();
       const levels = disk.all().filter(node => node.held);
       await workspace.opened.changed(
         disk.id,
         levels.map(node => (node.path ? node.path + '/.' : '.')),
       );
-      const found = problemsOf(disk);
+      const found = problemsOf(disk, project.conflicted);
       const count = (severity: Severity): number => found.filter(problem => problem.severity === severity).length;
       return {
         message: `Read ${disk.all().length - 1} items again: ${count(Severity.ERROR)} errors, ${count(Severity.WARNING)} warnings`,

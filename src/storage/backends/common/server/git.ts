@@ -21,6 +21,7 @@ import {
   type GitCommit,
   type GitRef,
   type GitRoot,
+  type FileRef,
 } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptShelvedSchema, type KeptShelved } from '../../../gen/adp/storage/v1/kept_pb';
 import { newGitHash, newShortGuid } from '../../../ids';
@@ -860,17 +861,21 @@ export function serveGit(world: World): void {
 
   serveGitFiles(world, fromRoot);
 
-  /* what the views that are not built yet will ask */
-  const notYet = (): never => {
-    throw new Refused('not-yet', 'This is not offered here yet.');
+  /* Conflicts: there is no file behind a commit here, so nothing is ever in conflict and the repository is never in the
+     middle of anything. What is asked of a conflict is answered as a real workspace answers it of a file that is in
+     none. */
+  const inNone = (files: readonly (FileRef | undefined)[]): never => {
+    if (!files.length || files.some(file => !file?.itemId && !file?.path))
+      throw new Refused('invalid', 'No file was named.');
+    throw new Refused('gone', 'That file is not in conflict.');
   };
-  for (const method of [
-    Git.method.conflict,
-    Git.method.resolve,
-    Git.method.acceptYours,
-    Git.method.acceptTheirs,
-    Git.method.continue,
-    Git.method.abort,
-  ])
-    world.server.on(method as typeof Git.method.abort, notYet);
+  world.on(Git.method.conflict, (_state, request) => inNone([request.file]));
+  world.on(Git.method.resolve, (_state, request) => inNone([request.file]));
+  world.on(Git.method.acceptYours, (_state, request) => inNone(request.files));
+  world.on(Git.method.acceptTheirs, (_state, request) => inNone(request.files));
+  const inTheMiddleOfNothing = (how: string) => (): never => {
+    throw new Refused('invalid', `The repository is in the middle of nothing: there is nothing to ${how}.`);
+  };
+  world.on(Git.method.continue, inTheMiddleOfNothing('continue'));
+  world.on(Git.method.abort, inTheMiddleOfNothing('abort'));
 }
