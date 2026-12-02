@@ -1,7 +1,7 @@
 /* What the Git tool window looks like: the branches, the log with its filters and its graph, and the commit that is
    selected; beside the log, once an update brought something in, "Update Info". With them, what "Update Project"
    asks. */
-import type { VNode } from 'preact';
+import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
 import type { Commit, Vcs } from '../storage';
@@ -186,17 +186,22 @@ export const Git = ({
 
 /* the tabs of the tool window, which are there once an update brought something in: the log, and what came in, with
    when that was; close takes "Update Info" away */
-export type GitTab = 'log' | 'update';
+export type GitTab = 'log' | 'update' | 'compare';
+/* a tab beside the log: what it says, what closing it is called, and what closes it */
+export interface MoreTab {
+  id: Exclude<GitTab, 'log'>;
+  label: ComponentChild;
+  closes: string;
+  close: () => void;
+}
 export const GitTabs = ({
   tab,
-  when,
+  more,
   pick,
-  close,
 }: {
   tab: GitTab;
-  when: string;
+  more: readonly MoreTab[];
   pick: (tab: GitTab) => void;
-  close: () => void;
 }): VNode => (
   <div class="cm-tabs" role="tablist">
     <button
@@ -208,19 +213,35 @@ export const GitTabs = ({
     >
       Log
     </button>
-    <button
-      role="tab"
-      id="g-tab-update"
-      class={tab === 'update' ? 'on' : ''}
-      aria-selected={tab === 'update'}
-      onClick={() => pick('update')}
-    >
-      Update Info: <time>{when}</time>
-    </button>
-    <button class="ib" id="g-tab-close" title="Close Update Info" aria-label="Close Update Info" onClick={close}>
-      {ico('x')}
-    </button>
+    {more.map(one => (
+      <>
+        <button
+          role="tab"
+          id={'g-tab-' + one.id}
+          class={tab === one.id ? 'on' : ''}
+          aria-selected={tab === one.id}
+          onClick={() => pick(one.id)}
+        >
+          {one.label}
+        </button>
+        <button
+          class="ib g-tab-x"
+          id={one.id === 'update' ? 'g-tab-close' : 'g-tab-close-' + one.id}
+          title={one.closes}
+          aria-label={one.closes}
+          onClick={one.close}
+        >
+          {ico('x')}
+        </button>
+      </>
+    ))}
   </div>
+);
+/* what the tab of an update says: when it was */
+export const UpdateTab = ({ when }: { when: string }): VNode => (
+  <>
+    Update Info: <time>{when}</time>
+  </>
 );
 
 /* a commit that came in with an update, with when it was made in a few words and in full */
@@ -268,6 +289,61 @@ export const UpdateInfo = ({
     </div>
   </div>
 );
+
+/* A branch, a tag or a commit beside what is checked out: the commits only it has, the commits only what is checked
+   out has, and the files that are another there. */
+export const Compared = ({
+  theirs,
+  ours,
+  onlyTheirs,
+  onlyOurs,
+  summary,
+  files,
+}: {
+  theirs: readonly IncomingRow[];
+  ours: readonly IncomingRow[];
+  /* what is said over each list */
+  onlyTheirs: string;
+  onlyOurs: string;
+  summary: string;
+  files: readonly { name: string; folder: string; vcs: Vcs }[];
+}): VNode => {
+  const list = (id: string, heading: string, rows: readonly IncomingRow[]): VNode => (
+    <>
+      <h6>{heading}</h6>
+      <div class="g-rows" id={id} role="list" aria-label={heading}>
+        {rows.map(row => (
+          <div class="g-row" role="listitem" title={row.hash}>
+            <span class="msg">{row.message}</span>
+            <span class="who">{row.author}</span>
+            <time class="when" title={row.inFull}>
+              {row.when}
+            </time>
+          </div>
+        ))}
+        {rows.length ? '' : <div class="g-none">No commits</div>}
+      </div>
+    </>
+  );
+  return (
+    <div class="git g-up g-cmp">
+      <div class="g-log">
+        {list('g-cmp-theirs', onlyTheirs, theirs)}
+        {list('g-cmp-ours', onlyOurs, ours)}
+      </div>
+      <div class="g-uf" id="g-cmp-files">
+        <h6>{summary}</h6>
+        {files.map(file => (
+          <div class="sf-f">
+            {ico('file', 'c-muted')}
+            <span class={'mono nm v' + file.vcs}>{file.name}</span>
+            <small>{file.folder}</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 /* What "Update Project" asks: whether what the remote has is merged into the branch or the branch is rebased on top
    of it, and whether it is asked again. how is the one that is chosen when it opens. */

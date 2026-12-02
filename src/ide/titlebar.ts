@@ -9,6 +9,7 @@ import { personal, visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
+import { askNewBranch, openBranches } from './branches';
 import { askCommit, rollbackSelected } from './commit';
 import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
@@ -190,7 +191,8 @@ const menus = (): Record<string, MenuEntry[]> => ({
       ],
     },
     '-',
-    { label: 'New Branch…' },
+    { label: 'Branches…', action: () => $('#w-branch').click() },
+    { label: 'New Branch…', action: () => askNewBranch() },
     { label: 'Show Git Log', action: () => show('git') },
   ],
   Window: [
@@ -313,24 +315,12 @@ export function mountTitlebar(): void {
       { label: 'All Projects…', action: () => go('projects') },
       { label: 'Close Project', action: () => go('projects') },
     ]);
-  const refs = (kind: string): MenuEntry[] =>
-    project.git.refs
-      .filter(ref => ref.kind === kind)
-      .map(ref => ({ label: ref.name, checked: ref.name === project.git.branch }));
   $('#w-branch').onclick = event =>
-    menuAt(at(event), [
+    openBranches(at(event), [
       { ...GIT.update, icon: 'down' },
       { ...GIT.commit, icon: 'commit' },
       { ...GIT.push, icon: 'up' },
       { ...GIT.fetch, icon: 'fetch' },
-      '-',
-      { label: 'New Branch…', icon: 'plus' },
-      { label: 'Checkout Tag or Revision…' },
-      '-',
-      { heading: 'Local' },
-      ...refs('local'),
-      { heading: 'Remote' },
-      ...refs('remote'),
     ]);
   $('#w-pull').onclick = updateProject;
   $('#w-push').onclick = askPush;

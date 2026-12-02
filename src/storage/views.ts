@@ -196,11 +196,16 @@ export interface Commit {
   readonly at: Date;
   readonly touched: readonly { readonly item: Item; readonly vcs: Vcs }[];
 }
+/* A branch or a tag. A branch says which one it follows, where it follows one, and how many commits it has that that
+   one has not, and the other way round. */
 export interface GitRef {
   readonly name: string;
   readonly label: string;
   readonly kind: 'local' | 'remote' | 'tag';
   readonly hash: string;
+  readonly upstream: string;
+  readonly ahead: number;
+  readonly behind: number;
 }
 /* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
    it was renamed */
@@ -271,6 +276,16 @@ export interface Outgoing {
     readonly files: readonly ShelvedFile[];
   }[];
 }
+
+/* A branch, a tag or a commit beside what is checked out: the commits only it has, the commits only what is checked
+   out has, both the newest first, and the files of the project that are another there. */
+export interface Compared {
+  readonly theirs: Outgoing['commits'];
+  readonly ours: Outgoing['commits'];
+  readonly files: readonly ShelvedFile[];
+}
+/* how a checkout goes on where local changes are in its way: it sets them aside and puts them back, or gives them up */
+export type CheckoutWay = '' | 'smart' | 'force';
 
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
 export interface FileText extends FileState {

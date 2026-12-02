@@ -536,6 +536,7 @@ test('lists that were changed by hand hold together: one list at least, one acti
     changelists: [{ id: 'changes', name: 'Changes', active: true }],
     files: {},
     messages: [],
+    branches: [],
   });
   for (const broken of ['', '- a\n- b\n', 'changelists: 7\n', '{ not yaml', 'changelists: []\nfiles: 3\nmessages: x\n'])
     assert.deepEqual(listsOf(broken).changelists, [{ id: 'changes', name: 'Changes', active: true }], broken);
@@ -551,6 +552,7 @@ test('lists that were changed by hand hold together: one list at least, one acti
       '  - 7',
       'files: { x.md: a, y.md: b, z.md: gone, w.md: c }',
       'messages: [ "First", "", 7, "Second" ]',
+      'branches: [ "main", 7, "", "a", "b", "c", "d", "e", "f" ]',
       '',
     ].join('\n'),
   );
@@ -561,6 +563,8 @@ test('lists that were changed by hand hold together: one list at least, one acti
   /* a file in the active list is in none by name, as every file is that was put in none */
   assert.deepEqual(read.files, { 'x.md': 'a', 'w.md': 'c' });
   assert.deepEqual(read.messages, ['First', 'Second']);
+  /* the branches that were checked out lately: one more than is shown, as the one that is checked out is not shown */
+  assert.deepEqual(read.branches, ['main', 'a', 'b', 'c', 'd', 'e']);
 });
 
 test('a commit takes the files that are named and no other, with the message as it was typed; Amend replaces the last one', async () => {
@@ -1340,11 +1344,255 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
   close();
 });
 
+/* a file with lines enough that a change at its start and one at its end are two changes */
+const LINES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const lines = (first = 'one', last = 'nine'): string => [first, ...LINES.slice(1, -1), last].join('\n') + '\n';
+
+test('a branch is made, checked out, renamed, deleted and restored, and a tag or a commit is checked out with no branch', async () => {
+  const { repository, folder, git } = await shop('git-branches');
+  const { call, projectId, read, close } = await opened(folder);
+  const root = async () => (await read()).roots[0];
+  const branches = async () => (await root()).refs.filter(ref => ref.kind === RefKind.LOCAL).map(ref => ref.name);
+
+  assert.equal(
+    (await call(Git.method.createBranch, { projectId, name: 'features/one', checkout: true })).message,
+    'Branch features/one was created',
+  );
+  assert.equal(git('branch', '--show-current').trim(), 'features/one');
+  assert.deepEqual([(await root()).branch, (await root()).recent], ['features/one', ['main']]);
+  /* a name git does not take, and one that is taken */
+  assert.equal((await refused(call(Git.method.createBranch, { projectId, name: 'a..b' }))).code, 'invalid');
+  assert.equal((await refused(call(Git.method.createBranch, { projectId, name: ' ' }))).code, 'invalid');
+  const twice = await refused(call(Git.method.createBranch, { projectId, name: 'features/one' }));
+  assert.equal(twice.code, 'git');
+  assert.match(twice.message, /already exists/);
+
+  /* a commit on it; the other branch is checked out again, and the files are as that one has them */
+  await write(repository, { 'notes.md': '# Notes\n\nOne.\n' });
+  git('commit', '--quiet', '-am', 'One');
+  assert.equal((await call(Git.method.checkout, { projectId, ref: 'main' })).message, 'Checked out main');
+  assert.equal(await readFile(join(folder, 'notes.md'), 'utf8'), '# Notes\n');
+  assert.deepEqual([(await root()).branch, (await root()).recent], ['main', ['features/one']]);
+  assert.equal((await call(Git.method.checkout, { projectId, ref: 'main' })).message, 'main is checked out already');
+  /* a branch from another, which stays where it is */
+  await call(Git.method.createBranch, { projectId, name: 'features/two', at: 'features/one' });
+  assert.equal(git('rev-parse', 'features/two'), git('rev-parse', 'features/one'));
+  assert.equal(git('branch', '--show-current').trim(), 'main');
+
+  assert.equal(
+    (await call(Git.method.renameBranch, { projectId, name: 'features/two', to: 'features/second' })).message,
+    'Renamed features/two to features/second',
+  );
+  assert.deepEqual(await branches(), ['features/one', 'features/second', 'main']);
+  assert.equal(
+    (await refused(call(Git.method.renameBranch, { projectId, name: 'features/second', to: 'main' }))).code,
+    'git',
+  );
+
+  /* a branch with a commit that is not merged: git keeps it unless it is said, and what is said then is how many */
+  assert.equal((await refused(call(Git.method.deleteBranch, { projectId, name: 'features/second' }))).code, 'git');
+  const was = git('rev-parse', 'features/second').trim();
+  const deleted = await call(Git.method.deleteBranch, { projectId, name: 'features/second', unmerged: true });
+  assert.deepEqual(
+    [deleted.message, deleted.hash],
+    ['Deleted branch features/second, with 1 commit that was not merged', was],
+  );
+  assert.deepEqual(await branches(), ['features/one', 'main']);
+  /* restored: made again at the commit it was at */
+  await call(Git.method.createBranch, { projectId, name: 'features/second', at: deleted.hash });
+  assert.equal(git('rev-parse', 'features/second').trim(), was);
+  /* the branches that were checked out lately, the last first, and under the name a branch has now */
+  await call(Git.method.checkout, { projectId, ref: 'features/second' });
+  assert.deepEqual((await root()).recent, ['main', 'features/one']);
+  await call(Git.method.checkout, { projectId, ref: 'main' });
+  assert.deepEqual((await root()).recent, ['features/second', 'features/one']);
+  await call(Git.method.renameBranch, { projectId, name: 'features/second', to: 'features/2nd' });
+  assert.deepEqual((await root()).recent, ['features/2nd', 'features/one']);
+  /* a branch that is merged says nothing of commits, the one that is checked out stays, and one that is not there */
+  git('branch', 'merged', 'main');
+  assert.equal((await call(Git.method.deleteBranch, { projectId, name: 'merged' })).message, 'Deleted branch merged');
+  const current = await refused(call(Git.method.deleteBranch, { projectId, name: 'main', unmerged: true }));
+  assert.deepEqual(
+    [current.code, current.message],
+    ['invalid', 'main is checked out: check out another branch before it is deleted.'],
+  );
+  assert.equal(git('branch', '--show-current').trim(), 'main');
+  assert.equal((await refused(call(Git.method.deleteBranch, { projectId, name: 'nowhere' }))).code, 'unknown');
+
+  /* a tag, and a commit: checked out with no branch */
+  git('tag', 'v1', 'features/one');
+  assert.equal((await call(Git.method.checkout, { projectId, ref: 'v1' })).message, 'Checked out v1');
+  assert.deepEqual([(await root()).branch, (await root()).detached], ['', 'v1']);
+  assert.equal(await readFile(join(folder, 'notes.md'), 'utf8'), '# Notes\n\nOne.\n');
+  const first = git('rev-parse', '--short', 'main').trim();
+  await call(Git.method.checkout, { projectId, ref: first });
+  assert.deepEqual([(await root()).branch, (await root()).detached], ['', first]);
+  assert.equal(git('rev-parse', 'HEAD'), git('rev-parse', 'main'));
+  /* what a branch follows, and by how many commits each differs, is told with it */
+  const remote = join(repository, '..', 'remote.git');
+  git('init', '--quiet', '--bare', '--initial-branch=main', remote);
+  git('remote', 'add', 'origin', remote);
+  git('-c', 'push.negotiate=false', 'push', '--quiet', '--set-upstream', 'origin', 'main');
+  git('switch', '--quiet', 'main');
+  await write(repository, { 'notes.md': '# Notes\n\nMain.\n' });
+  git('commit', '--quiet', '-am', 'Main');
+  const main = (await root()).refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === 'main')!;
+  assert.deepEqual([main.upstream, main.ahead, main.behind], ['origin/main', 1, 0]);
+  /* a branch of the remote is checked out as the branch of its name here, which follows it */
+  gitIn(remote)('branch', 'theirs', 'main');
+  git('fetch', '--quiet');
+  assert.equal((await call(Git.method.checkout, { projectId, ref: 'origin/theirs' })).message, 'Checked out theirs');
+  assert.equal(git('rev-parse', '--abbrev-ref', 'theirs@{upstream}').trim(), 'origin/theirs');
+  /* a branch whose commits the branch it follows has is merged, though what is checked out then has them not */
+  await write(repository, { 'docs/guide.md': '# Guide\n\nTheirs.\n' });
+  git('commit', '--quiet', '-am', 'Theirs');
+  git('-c', 'push.negotiate=false', 'push', '--quiet');
+  await call(Git.method.checkout, { projectId, ref: 'main' });
+  assert.equal((await call(Git.method.deleteBranch, { projectId, name: 'theirs' })).message, 'Deleted branch theirs');
+  close();
+});
+
+test('a checkout keeps the changes it writes over none of, names those that are in the way, and is smart or forced', async () => {
+  const { repository, folder, git } = await shop('git-checkout');
+  await write(repository, { 'notes.md': lines() });
+  git('commit', '--quiet', '-am', 'Lines');
+  git('switch', '--quiet', '-c', 'features/one');
+  await write(repository, { 'notes.md': lines('one', 'nine of one'), 'docs/new.md': '# New\n' });
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'One');
+  git('switch', '--quiet', 'main');
+  const { call, projectId, changes, close } = await opened(folder);
+  const file = (path: string) => readFile(join(folder, path), 'utf8');
+
+  /* a change the checkout writes over nothing of stays, there and back */
+  await write(repository, { 'docs/guide.md': '# Guide\n\nMine.\n' });
+  await call(Git.method.checkout, { projectId, ref: 'features/one' });
+  assert.deepEqual(await changes(), ['Guide: guide.md MODIFIED in Changes']);
+  await call(Git.method.checkout, { projectId, ref: 'main' });
+  assert.equal(await file('docs/guide.md'), '# Guide\n\nMine.\n');
+
+  /* a changed file the other branch has another of, and a file git does not track where it has one, are in the way */
+  await write(repository, { 'notes.md': lines('one of mine'), 'docs/new.md': '# Mine\n' });
+  const way = await refused(call(Git.method.checkout, { projectId, ref: 'features/one' }));
+  assert.deepEqual(
+    [way.code, way.message],
+    [
+      'in-the-way',
+      'Your local changes to the following files would be overwritten by checkout:\ndocs/new.md\nnotes.md',
+    ],
+  );
+  assert.equal(git('branch', '--show-current').trim(), 'main');
+  assert.equal(await file('notes.md'), lines('one of mine'));
+
+  /* smart: the changes are set aside and put back on the other branch, where both changes of the file are in it */
+  await rm(join(folder, 'docs', 'new.md'));
+  assert.equal(
+    (await call(Git.method.checkout, { projectId, ref: 'features/one', smart: true })).message,
+    'Checked out features/one',
+  );
+  assert.equal(git('branch', '--show-current').trim(), 'features/one');
+  assert.equal(await file('notes.md'), lines('one of mine', 'nine of one'));
+  assert.deepEqual((await changes()).sort(), [
+    'Guide: guide.md MODIFIED in Changes',
+    'Notes: notes.md MODIFIED in Changes',
+  ]);
+  assert.match(
+    (await call(Git.method.readShelf, { projectId })).shelved.map(one => `${one.name} ${one.deleted}`).join(),
+    /^Uncommitted changes before Checkout at .* \[Changes\] true$/,
+  );
+
+  /* forced: the changes are given up, as git's forced checkout does, also the one that is not in the way */
+  const forced = await refused(call(Git.method.checkout, { projectId, ref: 'main' }));
+  assert.equal(forced.message, 'Your local changes to the following file would be overwritten by checkout:\nnotes.md');
+  assert.equal((await call(Git.method.checkout, { projectId, ref: 'main', force: true })).message, 'Checked out main');
+  assert.equal(await file('notes.md'), lines());
+  assert.deepEqual([await changes(), git('status', '--porcelain').trim()], [[], '']);
+  /* a file git does not track that is in the way is given up too: the file is as the other branch has it */
+  await write(repository, { 'docs/new.md': '# Mine\n' });
+  await call(Git.method.checkout, { projectId, ref: 'features/one', force: true });
+  assert.deepEqual([git('branch', '--show-current').trim(), await file('docs/new.md')], ['features/one', '# New\n']);
+  close();
+});
+
+test('a branch is merged and rebased with the changes set aside, stops at a conflict, and is compared with what is checked out', async () => {
+  const { repository, folder, git } = await shop('git-merge');
+  await write(repository, { 'notes.md': lines() });
+  git('commit', '--quiet', '-am', 'Lines');
+  git('switch', '--quiet', '-c', 'features/one');
+  await write(repository, { 'docs/guide.md': '# Guide\n\nOne.\n' });
+  git('commit', '--quiet', '-am', 'One');
+  git('switch', '--quiet', 'main');
+  await write(repository, { 'notes.md': lines('one of main') });
+  git('commit', '--quiet', '-am', 'Main');
+  const { call, projectId, read, changes, close } = await opened(folder);
+  const file = (path: string) => readFile(join(folder, path), 'utf8');
+
+  /* beside each other: what each has that the other has not, and the files that are another there */
+  const beside = await call(Git.method.compare, { projectId, ref: 'features/one' });
+  assert.deepEqual(
+    [beside.theirs.map(commit => commit.message), beside.ours.map(commit => commit.message)],
+    [['One'], ['Main']],
+  );
+  assert.deepEqual(beside.files.map(one => `${one.path} ${ChangeState[one.state]}`).sort(), [
+    'docs/guide.md MODIFIED',
+    'notes.md MODIFIED',
+  ]);
+  assert.ok(beside.files.every(one => one.itemId));
+
+  /* merged, with a change that is not committed set aside and back */
+  await write(repository, { 'docs/plain/loose.txt': 'mine\n' });
+  assert.equal(
+    (await call(Git.method.merge, { projectId, ref: 'features/one' })).message,
+    'Merged features/one into main',
+  );
+  assert.equal(git('log', '-1', '--format=%P').trim().split(' ').length, 2);
+  assert.equal(await file('docs/guide.md'), '# Guide\n\nOne.\n');
+  assert.equal(await file('docs/plain/loose.txt'), 'mine\n');
+  assert.equal((await changes()).length, 1);
+  assert.equal((await call(Git.method.merge, { projectId, ref: 'features/one' })).message, 'Already up to date');
+  assert.equal((await refused(call(Git.method.merge, { projectId, ref: 'main' }))).code, 'invalid');
+  assert.equal((await refused(call(Git.method.merge, { projectId, ref: 'nowhere' }))).code, 'unknown');
+
+  /* rebased: the commit of the branch is on top of the other branch, with no merge commit */
+  git('switch', '--quiet', 'features/one');
+  await write(repository, { 'docs/guide.md': '# Guide\n\nOne.\n\nTwo.\n' });
+  git('commit', '--quiet', '-m', 'Two', '--', 'docs/guide.md');
+  assert.equal((await call(Git.method.rebase, { projectId, ref: 'main' })).message, 'Rebased features/one on main');
+  assert.equal(git('rev-parse', 'HEAD~1'), git('rev-parse', 'main'));
+  assert.equal(await file('docs/plain/loose.txt'), 'mine\n');
+  assert.equal(
+    (await call(Git.method.rebase, { projectId, ref: 'main' })).message,
+    'features/one is up to date with main',
+  );
+
+  /* both changed the same line: the merge stops, says where, and the repository is in the middle of it */
+  await write(repository, { 'notes.md': lines('one of one') });
+  git('commit', '--quiet', '-m', 'Of one', '--', 'notes.md');
+  git('switch', '--quiet', 'main');
+  await write(repository, { 'notes.md': lines('one of main again') });
+  git('commit', '--quiet', '-m', 'Of main', '--', 'notes.md');
+  const stopped = await call(Git.method.merge, { projectId, ref: 'features/one' });
+  assert.match(
+    stopped.message,
+    /^features\/one was merged with a conflict in 1 file\. Resolve it and conclude the merge\. Your uncommitted changes are on the shelf as "Uncommitted changes before Merge at .* \[Changes\]", and come back with "Unshelve…"\.$/,
+  );
+  assert.equal((await read()).roots[0].operation, Operation.MERGE);
+  /* in the middle of it nothing else moves the branch */
+  for (const asked of [
+    call(Git.method.checkout, { projectId, ref: 'features/one' }),
+    call(Git.method.rebase, { projectId, ref: 'features/one' }),
+    call(Git.method.merge, { projectId, ref: 'features/one' }),
+  ])
+    assert.match((await refused(asked)).message, /^The repository is in the middle of a merge: /);
+  git('merge', '--abort');
+  close();
+});
+
 test('what the views that are not built yet ask of the program is refused as not offered yet', async () => {
   const { folder } = await shop('git-not-yet');
   const { call, projectId, close } = await opened(folder);
   for (const asked of [
-    call(Git.method.checkout, { projectId, ref: 'main' }),
+    call(Git.method.cherryPick, { projectId, hash: 'abc1234' }),
     call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }),
   ]) {
     const no = await refused(asked);

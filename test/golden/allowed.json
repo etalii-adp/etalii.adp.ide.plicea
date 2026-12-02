@@ -133,5 +133,25 @@
     "field": "popups\\.0",
     "both": "^<div class=\"toast\" role=\"status\"><span>(?:Committed \\d+ files? to \\S+ and pushed to origin<|Pushed \\d+ commits? to origin/)",
     "why": "\"Commit and Push…\" commits and then shows what goes out before it pushes, as a JetBrains IDE does, so the last thing said is what was pushed (spec 096, FR-027, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "either": "(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Branches…</span></button>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>New Branch…</span></button>",
+    "why": "the Git menu offers \"Branches…\", which opens the popup of the branch in the title bar (spec 096, FR-033)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"M8 2\\.500v10M4 9l4 4 4-4\"></path></svg></span><span>Update Project…</span>",
+    "why": "the branch in the title bar opens the Branches popup as a JetBrains IDE has it: a field to search with, the commands, and the branches and tags under Recent, Local, Remote and Tags, each with what can be done with it, where it listed the commands and the branches in one menu (spec 096, FR-027, FR-033)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-branch\\.tbtn open|input#br-q\\.)$",
+    "why": "the Branches popup has a field to search with, which has the keys once the popup is open, as in a JetBrains IDE (spec 096, FR-033)"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined|br-q=)$",
+    "why": "the field the Branches popup is searched with is a field more while the popup is open (spec 096, FR-033)"
   }
 ]

@@ -4,10 +4,14 @@ import { $$, $maybe, clamp, drop, hit, raise } from './dom';
 import { Dialog, Menu, Toast } from './popups.tsx';
 
 /* One line of a menu: its label, and optionally a shortcut, an icon, a check mark, a submenu and what choosing it
-   does. disabled takes the line out of use; when it is a text, the text says why. */
+   does. disabled takes the line out of use; when it is a text, the text says why. hint is a few words at its end,
+   depth how far in it is, where the lines are a tree, and id what it is known by among them. */
 export interface MenuItem {
   label: string;
   shortcut?: string;
+  hint?: string;
+  depth?: number;
+  id?: string;
   icon?: string;
   checked?: boolean;
   disabled?: string | boolean | null;
@@ -38,7 +42,17 @@ export function place(popup: HTMLElement, x: number, y: number): void {
    that is higher than the window scrolls. */
 function fit(line: Element | null): void {
   const inner = line && $maybe(':scope > .menu', line);
-  if (!inner || inner.dataset.fitted) return;
+  if (!inner) return;
+  /* in a popup that scrolls the menu is placed in the window, beside its line where that is now */
+  if (getComputedStyle(inner).position === 'fixed') {
+    const [beside, size] = [line.getBoundingClientRect(), inner.getBoundingClientRect()];
+    if (!size.height) return;
+    const left = beside.right - 2 + size.width > innerWidth ? beside.left + 2 - size.width : beside.right - 2;
+    inner.style.left = clamp(left, 6, innerWidth - size.width - 6) + 'px';
+    inner.style.top = clamp(beside.top - 7, 6, Math.max(innerHeight - size.height - 6, 6)) + 'px';
+    return;
+  }
+  if (inner.dataset.fitted) return;
   const rect = inner.getBoundingClientRect();
   if (!rect.height) return;
   inner.dataset.fitted = '1';
@@ -51,34 +65,45 @@ function fit(line: Element | null): void {
   if (over > 0) inner.style.top = inner.offsetTop - over + 'px';
 }
 
-export function menu(items: MenuEntry[], x: number, y: number): void {
+/* Raises a popup that is built of a menu's lines at a point: what is drawn is given what choosing a line does, which
+   closes the popup first. */
+export function popup(what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number): HTMLElement {
   closePopup();
-  const popup = raise(
-    h(Menu, {
-      items,
-      choose: item => {
-        closePopup();
-        item.action?.();
-      },
+  const raised = raise(
+    what(item => {
+      closePopup();
+      item.action?.();
     }),
   );
   /* a menu inside it shows when the pointer is over its line, and when its line is chosen */
-  popup.addEventListener('pointerover', event => fit(hit(event, '.mi')));
-  popup.addEventListener('click', event => {
+  raised.addEventListener('pointerover', event => fit(hit(event, '.mi')));
+  raised.addEventListener('click', event => {
     const line = hit(event, '.mi');
     requestAnimationFrame(() => fit(line));
   });
-  place(popup, x, y);
+  place(raised, x, y);
+  return raised;
+}
+export function menu(items: MenuEntry[], x: number, y: number): void {
+  popup(choose => h(Menu, { items, choose }), x, y);
 }
 
-/* the menu of a button, under it; a second click on the button closes it */
-export function menuAt(button: HTMLElement, items: MenuEntry[]): void {
+/* the popup of a button, under it; a second click on the button closes it */
+export function popupAt(
+  button: HTMLElement,
+  what: (choose: (item: MenuItem) => void) => ComponentChild,
+): HTMLElement | null {
   const was = button.classList.contains('open');
   closePopup();
-  if (was) return;
+  if (was) return null;
   const rect = button.getBoundingClientRect();
-  menu(items, rect.left, rect.bottom + 3);
+  const raised = popup(what, rect.left, rect.bottom + 3);
   button.classList.add('open');
+  return raised;
+}
+/* the menu of a button */
+export function menuAt(button: HTMLElement, items: MenuEntry[]): void {
+  popupAt(button, choose => h(Menu, { items, choose }));
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;

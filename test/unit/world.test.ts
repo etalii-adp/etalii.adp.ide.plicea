@@ -493,6 +493,18 @@ test('a project that was just made pushes its branch to a new one on the remote,
     return [out.branch, out.remote, out.remoteBranch, out.newBranch, out.protectedBranch, out.commits.length];
   };
   assert.deepEqual(await going(), ['main', 'origin', 'main', true, true, 1]);
+  /* a branch that is left and come back to follows what it followed, also where the remote has no such branch yet */
+  const follows = async () => {
+    const now = (await backend.call(Git.method.read, { projectId })).roots[0];
+    return [now.branch, now.upstream, now.ahead, now.behind];
+  };
+  const followed = await follows();
+  assert.deepEqual(followed.slice(0, 2), ['main', 'origin/main']);
+  await backend.call(Git.method.createBranch, { projectId, name: 'work', checkout: true });
+  assert.deepEqual(await follows(), ['work', '', 0, 0]);
+  await backend.call(Git.method.checkout, { projectId, ref: 'main' });
+  assert.deepEqual(await follows(), followed);
+  await backend.call(Git.method.deleteBranch, { projectId, name: 'work' });
   const protectedOne = await refused(backend.call(Git.method.push, { projectId, forceWithLease: true }));
   assert.deepEqual(
     [protectedOne.code, protectedOne.message],
@@ -724,11 +736,280 @@ test('the shelf takes the named changes out and brings them back, whole or file 
   assert.equal((await refused(backend.call(Git.method.restoreShelved, { projectId, id: one.id }))).code, 'unknown');
 });
 
+test('a branch is made, checked out, renamed, deleted and restored, and a tag or a commit is checked out with no branch', async () => {
+  const { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const refOf = async (name: string) => (await root()).refs.find(ref => ref.name === name);
+  const where = async () => {
+    const now = await root();
+    return [now.branch, now.detached, now.upstream, now.ahead, now.behind, now.recent.join(' ')];
+  };
+  const develop = (await refOf('develop'))!.hash;
+  assert.deepEqual(await where(), ['develop', '', 'origin/develop', 1, 3, '']);
+  /* every branch says what it follows and how far it is from it */
+  assert.deepEqual(
+    (await root()).refs.filter(ref => ref.upstream).map(ref => [ref.name, ref.upstream, ref.ahead, ref.behind]),
+    [['develop', 'origin/develop', 1, 3]],
+  );
+
+  /* made where the branch is, and checked out: it follows nothing, and the branch that was left is a recent one */
+  assert.equal(
+    (await backend.call(Git.method.createBranch, { projectId, name: ' features/tariffs ', checkout: true })).message,
+    'Branch features/tariffs was created',
+  );
+  assert.deepEqual(await where(), ['features/tariffs', '', '', 0, 0, 'develop']);
+  assert.equal((await refOf('features/tariffs'))!.hash, develop);
+  const twice = await refused(backend.call(Git.method.createBranch, { projectId, name: 'features/tariffs' }));
+  assert.deepEqual([twice.code, twice.message], ['git', "fatal: a branch named 'features/tariffs' already exists"]);
+  const unnamed = await refused(backend.call(Git.method.createBranch, { projectId, name: '  ' }));
+  assert.deepEqual([unnamed.code, unnamed.message], ['invalid', 'A branch needs a name.']);
+  const spaced = await refused(backend.call(Git.method.createBranch, { projectId, name: 'my branch' }));
+  assert.deepEqual([spaced.code, spaced.message], ['git', "fatal: 'my branch' is not a valid branch name"]);
+  const nowhere = await refused(backend.call(Git.method.createBranch, { projectId, name: 'x', at: 'nope' }));
+  assert.deepEqual([nowhere.code, nowhere.message], ['git', "fatal: not a valid object name: 'nope'"]);
+
+  /* one that starts at a branch of a remote follows it, as git has it */
+  await backend.call(Git.method.createBranch, { projectId, name: 'review', at: 'origin/develop' });
+  assert.deepEqual(
+    (await root()).refs.filter(ref => ref.upstream).map(ref => [ref.name, ref.upstream, ref.ahead, ref.behind]),
+    [
+      ['develop', 'origin/develop', 1, 3],
+      ['review', 'origin/develop', 0, 0],
+    ],
+  );
+  await backend.call(Git.method.deleteBranch, { projectId, name: 'review' });
+
+  /* a commit on it moves it alone */
+  const [change] = (await root()).changes;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'Tariff classes',
+    files: [{ itemId: change.itemId, path: change.files[0].path }],
+  });
+  const made = (await refOf('features/tariffs'))!.hash;
+  assert.ok(made !== develop && (await refOf('develop'))!.hash === develop);
+  /* it follows no branch, so it is ahead of none */
+  assert.equal((await root()).ahead, 0);
+  assert.equal((await root()).lastMessage, 'Tariff classes');
+
+  /* back on the branch that was left, which follows what it followed */
+  assert.equal((await backend.call(Git.method.checkout, { projectId, ref: 'develop' })).message, 'Checked out develop');
+  assert.deepEqual(await where(), ['develop', '', 'origin/develop', 1, 3, 'features/tariffs']);
+  assert.equal(
+    (await backend.call(Git.method.checkout, { projectId, ref: 'develop' })).message,
+    'develop is checked out already',
+  );
+
+  assert.equal(
+    (
+      await backend.call(Git.method.renameBranch, {
+        projectId,
+        name: 'features/tariffs',
+        to: 'features/tariff-classes',
+      })
+    ).message,
+    'Renamed features/tariffs to features/tariff-classes',
+  );
+  assert.deepEqual(await where(), ['develop', '', 'origin/develop', 1, 3, 'features/tariff-classes']);
+  assert.deepEqual(
+    [await refOf('features/tariffs'), (await refOf('features/tariff-classes'))!.hash],
+    [undefined, made],
+  );
+  const taken = await refused(
+    backend.call(Git.method.renameBranch, { projectId, name: 'features/tariff-classes', to: 'develop' }),
+  );
+  assert.deepEqual([taken.code, taken.message], ['git', "fatal: a branch named 'develop' already exists"]);
+
+  /* the branch that is checked out is not deleted, and one that is not there is not either */
+  const checkedOut = await refused(backend.call(Git.method.deleteBranch, { projectId, name: 'develop' }));
+  assert.deepEqual(
+    [checkedOut.code, checkedOut.message],
+    ['invalid', 'develop is checked out: check out another branch before it is deleted.'],
+  );
+  const none = await refused(backend.call(Git.method.deleteBranch, { projectId, name: 'nope' }));
+  assert.deepEqual([none.code, none.message], ['unknown', 'There is no branch nope here.']);
+  /* one with a commit no other has is deleted only where that is said, and its commit is gone from the log */
+  const kept = await refused(backend.call(Git.method.deleteBranch, { projectId, name: 'features/tariff-classes' }));
+  assert.deepEqual(
+    [kept.code, kept.message],
+    ['git', "error: the branch 'features/tariff-classes' is not fully merged"],
+  );
+  const before = await log();
+  const deleted = await backend.call(Git.method.deleteBranch, {
+    projectId,
+    name: 'features/tariff-classes',
+    unmerged: true,
+  });
+  assert.deepEqual(
+    [deleted.message, deleted.hash],
+    ['Deleted branch features/tariff-classes, with 1 commit that was not merged', made],
+  );
+  assert.deepEqual(await where(), ['develop', '', 'origin/develop', 1, 3, '']);
+  assert.ok(before.some(commit => commit.hash === made) && !(await log()).some(commit => commit.hash === made));
+  /* "Restore": the branch is made again at the commit it was at, and the log has that commit where it was */
+  await backend.call(Git.method.createBranch, { projectId, name: 'features/tariff-classes', at: deleted.hash });
+  assert.equal((await refOf('features/tariff-classes'))!.hash, made);
+  assert.deepEqual(
+    (await log()).map(commit => commit.hash),
+    before.map(commit => commit.hash),
+  );
+  /* a branch that is merged goes without that being said */
+  assert.equal(
+    (await backend.call(Git.method.deleteBranch, { projectId, name: 'features/load-forecast' })).message,
+    'Deleted branch features/load-forecast',
+  );
+  assert.deepEqual([await refOf('features/load-forecast'), (await log()).length], [undefined, before.length]);
+
+  /* a tag and a commit are checked out with no branch, and the last message is that commit's */
+  assert.equal((await backend.call(Git.method.checkout, { projectId, ref: 'v0.8.0' })).message, 'Checked out v0.8.0');
+  assert.deepEqual(await where(), ['', 'v0.8.0', '', 0, 0, 'develop']);
+  const tagged = (await log()).find(commit => commit.hash === '2f8c9d6')!;
+  assert.equal((await root()).lastMessage, tagged.message);
+  assert.equal((await backend.call(Git.method.checkout, { projectId, ref: '40f6a3d' })).message, 'Checked out 40f6a3d');
+  assert.deepEqual(await where(), ['', '40f6a3d', '', 0, 0, 'develop']);
+  const gone = await refused(backend.call(Git.method.checkout, { projectId, ref: 'nope' }));
+  assert.deepEqual([gone.code, gone.message], ['git', 'fatal: invalid reference: nope']);
+  /* a commit with no branch moves what is checked out, and is told of as that */
+  const [another] = (await root()).changes;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'On no branch',
+    files: [{ itemId: another.itemId, path: another.files[0].path }],
+  });
+  const loose = (await log())[0];
+  assert.deepEqual([loose.message, loose.parents, (await root()).detached], ['On no branch', ['40f6a3d'], loose.hash]);
+  const noBranch = await refused(backend.call(Git.method.update, { projectId }));
+  assert.deepEqual(
+    [noBranch.code, noBranch.message],
+    ['invalid', 'No branch is checked out: there is nothing to update.'],
+  );
+
+  /* a branch of a remote is checked out as a branch of its name here, which follows it */
+  assert.equal(
+    (await backend.call(Git.method.checkout, { projectId, ref: 'origin/features/outage-map' })).message,
+    'Checked out features/outage-map',
+  );
+  assert.deepEqual(await where(), ['features/outage-map', '', 'origin/features/outage-map', 0, 0, 'develop']);
+  assert.equal((await refOf('features/outage-map'))!.hash, (await refOf('origin/features/outage-map'))!.hash);
+  /* what was committed on no branch is in no log any more */
+  assert.ok(!(await log()).some(commit => commit.hash === loose.hash));
+  /* and a second time as the one that is there */
+  await backend.call(Git.method.checkout, { projectId, ref: 'develop' });
+  await backend.call(Git.method.checkout, { projectId, ref: 'origin/features/outage-map' });
+  assert.deepEqual(
+    [(await root()).branch, (await root()).refs.filter(ref => ref.name === 'features/outage-map').length],
+    ['features/outage-map', 1],
+  );
+  assert.deepEqual((await root()).recent, ['develop']);
+
+  /* the branch that is checked out is renamed as any other, and follows what it followed */
+  await backend.call(Git.method.renameBranch, { projectId, name: 'features/outage-map', to: 'features/map' });
+  assert.deepEqual(await where(), ['features/map', '', 'origin/features/outage-map', 0, 0, 'develop']);
+  /* its commits are not what is checked out then, and the branch it follows has them: it is merged, and goes */
+  await backend.call(Git.method.checkout, { projectId, ref: 'develop' });
+  const all = (await log()).length;
+  assert.equal(
+    (await backend.call(Git.method.deleteBranch, { projectId, name: 'features/map' })).message,
+    'Deleted branch features/map',
+  );
+  assert.equal((await log()).length, all);
+});
+
+test('a branch is merged and rebased, and is compared with what is checked out', async () => {
+  let { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const hashOf = async (name: string) => (await root()).refs.find(ref => ref.name === name)!.hash;
+  const counts = async () => [(await root()).ahead, (await root()).behind];
+  const before = await log();
+  const [develop, theirs, map] = [
+    await hashOf('develop'),
+    await hashOf('origin/develop'),
+    await hashOf('origin/features/outage-map'),
+  ];
+
+  /* beside the branch it follows: what each has that the other has not, and the files that are another there */
+  const beside = await backend.call(Git.method.compare, { projectId, ref: 'origin/develop' });
+  assert.deepEqual(
+    [beside.theirs.map(commit => commit.hash), beside.ours.map(commit => commit.hash)],
+    [[theirs, map, 'e84b112'], [develop]],
+  );
+  assert.ok(beside.files.length > 0 && beside.files.every(file => file.path && file.itemId));
+  assert.equal(new Set(beside.files.map(file => file.itemId)).size, beside.files.length);
+  const same = await backend.call(Git.method.compare, { projectId, ref: 'features/load-forecast' });
+  /* a branch that is merged has nothing of its own, and its files are others all the same: the branch went on */
+  assert.ok(same.theirs.length === 0 && same.ours.length > 0 && same.files.length > 0);
+
+  /* nothing to merge, a merge that is refused, and one that makes a merge commit */
+  assert.equal(
+    (await backend.call(Git.method.merge, { projectId, ref: 'features/load-forecast' })).message,
+    'Already up to date',
+  );
+  const itself = await refused(backend.call(Git.method.merge, { projectId, ref: 'develop' }));
+  assert.deepEqual([itself.code, itself.message], ['invalid', 'develop is the branch that is checked out.']);
+  const none = await refused(backend.call(Git.method.rebase, { projectId, ref: 'nope' }));
+  assert.deepEqual([none.code, none.message], ['unknown', 'There is no branch or tag nope here.']);
+  assert.equal(
+    (await backend.call(Git.method.merge, { projectId, ref: 'origin/features/outage-map' })).message,
+    'Merged origin/features/outage-map into develop',
+  );
+  let now = await log();
+  assert.equal(now.length, before.length + 1);
+  assert.deepEqual(
+    [now[0].message, now[0].parents, await hashOf('develop')],
+    ["Merge remote-tracking branch 'origin/features/outage-map' into develop", [develop, map], now[0].hash],
+  );
+  /* the merge commit and its own commit are not pushed, and of what the remote has only its merge is not here */
+  assert.deepEqual(await counts(), [2, 1]);
+
+  /* a branch with nothing of its own is moved forward, with no commit made */
+  await backend.call(Git.method.checkout, { projectId, ref: 'features/load-forecast' });
+  assert.equal(
+    (await backend.call(Git.method.merge, { projectId, ref: 'develop' })).message,
+    'Merged develop into features/load-forecast',
+  );
+  assert.deepEqual([await hashOf('features/load-forecast'), (await log()).length], [now[0].hash, now.length]);
+
+  /* with no branch checked out there is nothing to merge into */
+  await backend.call(Git.method.checkout, { projectId, ref: 'v0.8.0' });
+  const loose = await refused(backend.call(Git.method.merge, { projectId, ref: 'develop' }));
+  assert.deepEqual(
+    [loose.code, loose.message],
+    ['invalid', 'No branch is checked out: there is nothing to merge into.'],
+  );
+
+  /* rebased: the branch's own commit is made again on top of the other, and the log is as long as it was */
+  ({ backend, projectId } = await open());
+  assert.equal(
+    (await backend.call(Git.method.rebase, { projectId, ref: 'origin/develop' })).message,
+    'Rebased develop on origin/develop',
+  );
+  now = await log();
+  assert.equal(now.length, before.length);
+  assert.deepEqual(
+    [now[0].message, now[0].parents, now[0].hash === develop, await hashOf('develop')],
+    [before.find(commit => commit.hash === develop)!.message, [theirs], false, now[0].hash],
+  );
+  assert.deepEqual(await counts(), [1, 0]);
+  assert.equal(
+    (await backend.call(Git.method.rebase, { projectId, ref: 'origin/develop' })).message,
+    'develop is up to date with origin/develop',
+  );
+
+  /* a branch that is not checked out is counted against the one it follows as that one moves */
+  ({ backend, projectId } = await open());
+  await backend.call(Git.method.createBranch, { projectId, name: 'review', at: 'origin/develop' });
+  await backend.call(Git.method.push, { projectId, forceWithLease: true });
+  const review = (await root()).refs.find(ref => ref.name === 'review')!;
+  assert.deepEqual([review.upstream, review.ahead, review.behind], ['origin/develop', 3, 1]);
+});
+
 test('what the views that are not built yet ask is refused as not offered yet', async () => {
   const { backend, projectId } = await open();
   for (const asked of [
     backend.call(Git.method.abort, { projectId }),
-    backend.call(Git.method.checkout, { projectId, ref: 'main' }),
+    backend.call(Git.method.cherryPick, { projectId, hash: 'abc1234' }),
   ]) {
     const no = await refused(asked);
     assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);

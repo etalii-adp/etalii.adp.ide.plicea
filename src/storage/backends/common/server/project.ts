@@ -10,6 +10,7 @@ import {
   ChangeState,
   GitSnapshotSchema,
   ItemGitSchema,
+  RefKind,
   type GitRoot,
   type GitSnapshot,
   type ItemGit,
@@ -25,6 +26,7 @@ import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../../gen/adp/storage/v1/status_pb';
 import * as rules from '../../../rules';
 import type { Call, ProjectState, World } from './core';
+import { headOf, refOf, without } from './graph';
 import type { Example } from './seed';
 
 /* how many steps can be taken back */
@@ -194,13 +196,27 @@ function tellWhole<D extends DescMessage>(
   world.server.changed.add(state.id);
   world.server.emit(store, state.id, kept.revision, call, schema, kept);
 }
-/* what is said of git as it is now: every item has a last change, made the first time it is asked for, and the
-   repository has the message of the commit its branch is at */
+/* what is said of git as it is now: every item has a last change, made the first time it is asked for, the
+   repository has the message of the commit that is checked out, and every branch says what it follows and how far it
+   is from it: the one that is checked out as the repository says it, any other counted where the repository has the
+   branch it follows */
 export function gitNow(state: ProjectState): GitSnapshot {
   for (const item of state.items.values()) gitOf(state, item);
   const root = ownRoot(state);
-  const at = root.refs.find(ref => ref.name === root.branch)?.hash;
-  root.lastMessage = (state.kept.log.find(commit => commit.hash === at) ?? state.kept.log[0])?.message ?? '';
+  const at = headOf(state, root);
+  const log = state.kept.log;
+  root.lastMessage = (log.find(commit => commit.hash === at) ?? log[0])?.message ?? '';
+  for (const branch of root.refs.filter(ref => ref.kind === RefKind.LOCAL)) {
+    const up = refOf(root, branch.upstream);
+    if (branch.name === root.branch)
+      Object.assign(branch, { upstream: root.upstream, ahead: root.ahead, behind: root.behind });
+    else if (up)
+      Object.assign(branch, {
+        upstream: up.name,
+        ahead: without(log, branch.hash, up.hash).length,
+        behind: without(log, up.hash, branch.hash).length,
+      });
+  }
   return state.kept.git!;
 }
 export function tellGit(world: World, state: ProjectState, call: Call): void {

@@ -238,8 +238,27 @@
 .g-uf .sf-f {
   padding-left: 10px;
 }
-#g-tab-close {
+.g-tab-x {
   align-self: center;
+}
+/* a branch beside what is checked out: two lists of commits, each under what it is */
+.g-cmp .g-log h6 {
+  margin: 0;
+  padding: 8px 10px 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.g-cmp .g-log {
+  overflow: auto;
+}
+.g-cmp .g-rows {
+  flex: none;
+  overflow: visible;
+  padding-bottom: 6px;
+}
+.g-cmp .g-none {
+  padding: 2px 10px;
+  color: var(--dim);
 }
 @container (max-width:560px) {
   .g-uf {
@@ -249,4 +268,46 @@
     border-left: 0;
     border-top: 1px solid var(--line);
   }
+}
+
+/* The Branches popup: a field to search in over lines that scroll where they are many. What can be done with a branch
+   opens beside its line, placed in the window, so that the scrolling does not cut it off. */
+.menu.branches {
+  width: 330px;
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.menu.branches > .mi > .menu {
+  position: fixed;
+  right: auto;
+}
+.br-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.br-find input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.br-folder.unfolded .br-turn {
+  transform: rotate(90deg);
+}
+/* the files that are in the way of a checkout */
+.br-way {
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 0;
 }

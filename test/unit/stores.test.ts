@@ -285,6 +285,54 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
   assert.equal(project.action(PUSH_ACTION), null);
 });
 
+test('a branch is made, checked out, renamed, compared, merged, deleted and restored, and a second page sees it', async () => {
+  const world = makeWorld(example);
+  const [one, two] = [await page(world), await page(world)];
+  const git = one.project.git;
+  const of = (name: string) => git.refs.find(ref => ref.name === name);
+  assert.deepEqual([git.branch, git.detached, git.recent], ['develop', false, []]);
+  assert.deepEqual(
+    [of('develop')!.upstream, of('develop')!.ahead, of('develop')!.behind],
+    ['origin/develop', git.ahead, git.behind],
+  );
+  /* made where what is checked out is, and checked out where that is asked */
+  assert.equal((await git.createBranch('features/spike', '', true)).message, 'Branch features/spike was created');
+  assert.deepEqual([git.branch, git.recent, git.upstream], ['features/spike', ['develop'], '']);
+  assert.equal(of('features/spike')!.hash, of('develop')!.hash);
+  await soon();
+  assert.deepEqual([two.project.git.branch, two.project.git.recent], ['features/spike', ['develop']]);
+  /* made at another branch, and not checked out */
+  assert.equal((await git.createBranch('trial', 'origin/develop')).message, 'Branch trial was created');
+  assert.deepEqual(
+    [git.branch, of('trial')!.hash, of('trial')!.upstream],
+    ['features/spike', of('origin/develop')!.hash, 'origin/develop'],
+  );
+  assert.match((await refused(git.createBranch('trial'))).message, /a branch named 'trial' already exists/);
+  assert.equal((await git.renameBranch('trial', 'attempt')).message, 'Renamed trial to attempt');
+  assert.deepEqual([of('trial'), of('attempt')!.kind], [undefined, 'local']);
+  /* a tag is checked out with no branch, and shows as itself */
+  assert.equal((await git.checkout('v0.8.0')).message, 'Checked out v0.8.0');
+  assert.deepEqual([git.branch, git.detached, git.recent], ['v0.8.0', true, ['features/spike', 'develop']]);
+  assert.equal((await git.checkout('develop')).message, 'Checked out develop');
+  assert.deepEqual([git.branch, git.detached, git.upstream], ['develop', false, 'origin/develop']);
+  /* beside what is checked out: what each has that the other has not, and nothing of the other's after a merge */
+  const other = 'origin/features/outage-map';
+  const beside = await git.compare(other);
+  assert.deepEqual([beside.theirs.length, beside.ours.length], [2, 3]);
+  assert.ok(beside.theirs.every(commit => commit.hash && commit.message && !Number.isNaN(commit.at.getTime())));
+  assert.equal((await git.merge(other)).message, `Merged ${other} into develop`);
+  assert.deepEqual((await git.compare(other)).theirs, []);
+  assert.equal((await git.merge(other)).message, 'Already up to date');
+  assert.equal((await git.rebase(other)).message, `develop is up to date with ${other}`);
+  /* deleted with the commit it was at, which is where it is restored */
+  const was = of('attempt')!.hash;
+  const deleted = await git.deleteBranch('attempt');
+  assert.deepEqual([deleted.hash, of('attempt')], [was, undefined]);
+  await git.createBranch('attempt', deleted.hash);
+  assert.equal(of('attempt')!.hash, was);
+  assert.equal((await refused(git.deleteBranch('develop'))).code, 'invalid');
+});
+
 test('validation and runs answer in words, and the window keeps its state', async () => {
   const one = await page();
   assert.match((await one.project.status.validate()).message, /^Validated \d+ items: 2 errors, 3 warnings, 3 notes$/);

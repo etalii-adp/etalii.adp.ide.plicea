@@ -3,7 +3,7 @@
    example draws: there is no repository behind it. */
 import { clone, create } from '@bufbuild/protobuf';
 import { Refused, methodName } from '../../../backend';
-import { PROTECTED_BRANCHES, RECENT_MESSAGES, REJECTED } from '../../../changes';
+import { PROTECTED_BRANCHES, RECENT_BRANCHES, RECENT_MESSAGES, REJECTED } from '../../../changes';
 import {
   ChangedFileSchema,
   ChangeGroupSchema,
@@ -18,12 +18,14 @@ import {
   UpdateHow,
   type ChangeGroup,
   type GitCommit,
+  type GitRef,
   type GitRoot,
 } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptShelvedSchema, type KeptShelved } from '../../../gen/adp/storage/v1/kept_pb';
 import { newGitHash, newShortGuid } from '../../../ids';
 import { plural } from '../../../text';
 import type { ProjectState, World } from './core';
+import { behind, commitAt, headOf, refOf, without } from './graph';
 import {
   activeChangelist,
   filesOf,
@@ -40,8 +42,12 @@ import {
 /* how many commits a part of the log holds where nobody says */
 const PART = 200;
 
-const refOf = (root: GitRoot, name: string) => root.refs.find(ref => ref.name === name);
-/* a new commit on top of the log, with the branch moved to it */
+/* the code of what git itself refuses, as the program on a real repository has it, and git's own words there */
+const BY_GIT = 'git';
+/* the commits that are in no log any more, each with the commit it was above: a branch that is made again at one of
+   them, as "Restore" asks after a delete, has them back where they were */
+const aside = new WeakMap<ProjectState, { commit: GitCommit; below: string }[]>();
+/* a new commit on top of the log, with the branch moved to it, or what is checked out where there is no branch */
 function commitOnTop(
   state: ProjectState,
   message: string,
@@ -61,25 +67,62 @@ function commitOnTop(
   state.kept.log.unshift(commit);
   const head = refOf(root, root.branch);
   if (head) head.hash = commit.hash;
+  else root.detached = commit.hash;
   return commit;
 }
-/* the commits a commit has behind it, itself included */
-function behind(log: readonly GitCommit[], hash: string): Set<string> {
-  const byHash = new Map(log.map(commit => [commit.hash, commit]));
-  const reached = new Set<string>();
-  const follow = (one: string): void => {
-    const commit = byHash.get(one);
-    if (!commit || reached.has(one)) return;
-    reached.add(one);
-    commit.parents.forEach(follow);
-  };
-  follow(hash);
-  return reached;
+/* Takes out of the log those of some commits that no branch or tag has behind it any more, nor what is checked out,
+   and keeps them aside. */
+function forget(state: ProjectState, mine: readonly GitCommit[]): void {
+  const root = ownRoot(state);
+  const log = state.kept.log;
+  const reached = new Set([...root.refs.map(ref => ref.hash), headOf(state, root)].flatMap(at => [...behind(log, at)]));
+  const gone = log.filter(commit => mine.includes(commit) && !reached.has(commit.hash));
+  if (!gone.length) return;
+  const kept = aside.get(state) ?? [];
+  for (const commit of gone) kept.push({ commit, below: log[log.indexOf(commit) + 1]?.hash ?? '' });
+  aside.set(state, kept);
+  state.kept.log = log.filter(commit => !gone.includes(commit));
 }
-/* the commits one commit has behind it and another has not, the newest first, as the log has them */
-function without(log: readonly GitCommit[], has: string, hasNot: string): GitCommit[] {
-  const [within, out] = [behind(log, has), behind(log, hasNot)];
-  return log.filter(commit => within.has(commit.hash) && !out.has(commit.hash));
+/* Brings the commit of a hash back into the log with what it has behind it, where it was set aside; says whether it
+   is there. */
+function recall(state: ProjectState, hash: string): boolean {
+  const kept = aside.get(state) ?? [];
+  if (!kept.some(one => one.commit.hash === hash)) return false;
+  const wanted = behind(
+    kept.map(one => one.commit),
+    hash,
+  );
+  /* the oldest first, so that each finds the commit it was above */
+  for (const one of kept.filter(one => wanted.has(one.commit.hash)).reverse()) {
+    const at = state.kept.log.findIndex(commit => commit.hash === one.below);
+    state.kept.log.splice(at < 0 ? state.kept.log.length : at, 0, one.commit);
+  }
+  aside.set(
+    state,
+    kept.filter(one => !wanted.has(one.commit.hash)),
+  );
+  return true;
+}
+/* Makes commits again on top of where a branch is, the oldest first, as a rebase does; a merge commit among them is
+   left out, as what it merged is behind them now. Says how many it made. */
+function replay(state: ProjectState, head: GitRef, mine: readonly GitCommit[]): number {
+  const again = mine.filter(commit => commit.parents.length < 2).reverse();
+  for (const commit of again) {
+    const made = clone(GitCommitSchema, commit);
+    made.hash = newGitHash();
+    made.parents = [head.hash];
+    made.lane = 0;
+    state.kept.log.unshift(made);
+    head.hash = made.hash;
+  }
+  return again.length;
+}
+/* how far the branch that is checked out is from the one it follows, counted again where the repository has that one */
+function counted(state: ProjectState, root: GitRoot): void {
+  const [head, up] = [refOf(root, root.branch), refOf(root, root.upstream)];
+  if (!head || !up) return;
+  root.ahead = without(state.kept.log, head.hash, up.hash).length;
+  root.behind = without(state.kept.log, up.hash, head.hash).length;
 }
 const named = (given: string): string => {
   const name = given.trim();
@@ -195,7 +238,7 @@ export function serveGit(world: World): void {
       }
     }
     /* a commit that is amended may change the message alone */
-    const last = state.kept.log.find(commit => commit.hash === refOf(root, root.branch)?.hash);
+    const last = state.kept.log.find(commit => commit.hash === headOf(state, root));
     if (!count && !(request.amend && last)) throw new Refused('invalid', 'Select at least one file to commit.');
     root.changes = root.changes.filter(change => change.files.length);
     if (request.amend && last) {
@@ -204,8 +247,9 @@ export function serveGit(world: World): void {
       const before = last.touched.filter(was => !touched.some(now => now.itemId === was.itemId));
       commitOnTop(state, message, last.parents, [...before, ...touched]);
     } else {
-      commitOnTop(state, message, [refOf(root, root.branch)?.hash ?? ''].filter(Boolean), touched);
-      root.ahead++;
+      commitOnTop(state, message, [headOf(state, root)].filter(Boolean), touched);
+      /* a branch that follows none, and a commit on no branch, are ahead of nothing */
+      if (root.branch && root.upstream) root.ahead++;
     }
     git.recentMessages = [message, ...git.recentMessages.filter(recent => recent !== message)].slice(
       0,
@@ -219,9 +263,8 @@ export function serveGit(world: World): void {
     sealHistory(world, state, call);
     tellGit(world, state, call);
     const what = request.amend && last ? 'Amended the last commit' : `Committed ${count} files`;
-    return {
-      message: `${what}${request.amend && last ? ' on' : ' to'} ${root.branch}${request.push ? ' and pushed to origin' : ''}`,
-    };
+    const where = root.branch ? `${request.amend && last ? ' on' : ' to'} ${root.branch}` : '';
+    return { message: `${what}${where}${request.push ? ' and pushed to origin' : ''}` };
   });
 
   /* Takes the commits of the upstream branch in, as "Update Project" asks: merged, with a merge commit on top of the
@@ -230,6 +273,7 @@ export function serveGit(world: World): void {
      there is no file here it would have to be taken out of. */
   world.on(Git.method.update, (state, request, call) => {
     const root = own(state, request.root);
+    if (!root.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
     const [head, theirs] = [refOf(root, root.branch), refOf(root, root.upstream)];
     if (!head || !theirs)
       throw new Refused(
@@ -249,8 +293,7 @@ export function serveGit(world: World): void {
        branch or a tag has them */
     const moved = (to: string): void => {
       head.hash = to;
-      const reached = new Set(root.refs.flatMap(ref => [...behind(state.kept.log, ref.hash)]));
-      state.kept.log = state.kept.log.filter(commit => !mine.includes(commit) || reached.has(commit.hash));
+      forget(state, mine);
       /* what came in is the branch's own line from now on */
       for (const commit of incoming) commit.lane = 0;
     };
@@ -258,18 +301,8 @@ export function serveGit(world: World): void {
       moved(theirs.hash);
       root.ahead = 0;
     } else if (request.how === UpdateHow.REBASE || !mine.length) {
-      /* the oldest first; a merge commit among them is left out, as what it merged is behind them now */
-      const again = mine.filter(commit => commit.parents.length < 2).reverse();
       moved(theirs.hash);
-      for (const commit of again) {
-        const made = clone(GitCommitSchema, commit);
-        made.hash = newGitHash();
-        made.parents = [head.hash];
-        made.lane = 0;
-        state.kept.log.unshift(made);
-        head.hash = made.hash;
-      }
-      root.ahead = again.length;
+      root.ahead = replay(state, head, mine);
     } else {
       commitOnTop(state, `Merge remote-tracking branch '${root.upstream}' into ${root.branch}`, [
         head.hash,
@@ -546,6 +579,172 @@ export function serveGit(world: World): void {
     return {};
   });
 
+  /* ---- Branches. There is no file here that a checkout would write over, so no change is ever in the way of one:
+     what moves is the branch the log and the title bar name. ---- */
+  /* a name as git takes it for a branch, as far as a person runs into what it refuses */
+  const branchName = (given: string): string => {
+    const name = given.trim();
+    if (!name) throw new Refused('invalid', 'A branch needs a name.');
+    if (/[\s~^:?*[\\]|\.\.|@\{|\/\/|^[-/.]|[/.]$|\.lock$/.test(name))
+      throw new Refused(BY_GIT, `fatal: '${name}' is not a valid branch name`);
+    return name;
+  };
+  const local = (root: GitRoot, name: string): GitRef | undefined =>
+    root.refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === name);
+  const branchFree = (root: GitRoot, name: string): void => {
+    if (local(root, name)) throw new Refused(BY_GIT, `fatal: a branch named '${name}' already exists`);
+  };
+  /* Checks a branch out, or a tag or a commit with no branch. The branch that is left is among the recent ones, and
+     says what it follows as every branch does; what was committed on no branch is no longer in the log. */
+  const goTo = (state: ProjectState, root: GitRoot, branch: GitRef | undefined, detached = ''): void => {
+    const left = refOf(root, root.branch);
+    const loose = left
+      ? []
+      : state.kept.log.filter(commit => behind(state.kept.log, headOf(state, root)).has(commit.hash));
+    root.branch = branch?.name ?? '';
+    root.detached = branch ? '' : detached;
+    root.upstream = branch?.upstream ?? '';
+    root.ahead = branch?.ahead ?? 0;
+    root.behind = 0;
+    counted(state, root);
+    root.recent = [left?.name ?? '', ...root.recent]
+      .filter((name, at, all) => name && name !== root.branch && all.indexOf(name) === at && local(root, name))
+      .slice(0, RECENT_BRANCHES);
+    forget(state, loose);
+  };
+  world.on(Git.method.createBranch, (state, request, call) => {
+    const root = own(state, request.root);
+    const name = branchName(request.name);
+    branchFree(root, name);
+    const from = request.at.trim();
+    if (from && !commitAt(state, root, from)) recall(state, from);
+    const hash = from ? commitAt(state, root, from) : headOf(state, root);
+    if (!hash) throw new Refused(BY_GIT, `fatal: not a valid object name: '${from}'`);
+    /* a branch that starts at a branch of a remote follows it, as git has it */
+    const upstream = root.refs.find(ref => ref.kind === RefKind.REMOTE && ref.name === from)?.name ?? '';
+    const branch = create(GitRefSchema, { name, label: name, kind: RefKind.LOCAL, hash, upstream });
+    root.refs.push(branch);
+    if (request.checkout) goTo(state, root, branch);
+    tellGit(world, state, call);
+    return { message: `Branch ${name} was created` };
+  });
+  world.on(Git.method.checkout, (state, request, call) => {
+    const root = own(state, request.root);
+    const asked = request.ref.trim();
+    if (!asked) throw new Refused('invalid', 'Say which branch, tag or commit to check out.');
+    const named = refOf(root, asked);
+    /* a branch of a remote is checked out as the branch of its name here, which is made where there is none */
+    const name = named?.kind === RefKind.LOCAL ? asked : named?.kind === RefKind.REMOTE ? named.label : '';
+    if (name && name === root.branch) return { message: `${name} is checked out already` };
+    if (name) {
+      let branch = local(root, name);
+      if (!branch) {
+        branch = create(GitRefSchema, { name, label: name, kind: RefKind.LOCAL, hash: named!.hash, upstream: asked });
+        root.refs.push(branch);
+      }
+      goTo(state, root, branch);
+    } else {
+      if (!commitAt(state, root, asked)) throw new Refused(BY_GIT, `fatal: invalid reference: ${asked}`);
+      goTo(state, root, undefined, asked);
+    }
+    sealHistory(world, state, call);
+    tellGit(world, state, call);
+    return { message: `Checked out ${name || asked}` };
+  });
+  world.on(Git.method.renameBranch, (state, request, call) => {
+    const root = own(state, request.root);
+    const from = request.name.trim();
+    const to = branchName(request.to);
+    const branch = local(root, from);
+    if (!branch) throw new Refused('unknown', `There is no branch ${from} here.`);
+    branchFree(root, to);
+    Object.assign(branch, { name: to, label: to });
+    if (root.branch === from) root.branch = to;
+    root.recent = root.recent.map(name => (name === from ? to : name));
+    tellGit(world, state, call);
+    return { message: `Renamed ${from} to ${to}` };
+  });
+  /* Deletes a branch, and says how many of its commits were not merged: those that neither what is checked out has,
+     nor the branch it follows. They are gone from the log, until the branch is made again where it was. */
+  world.on(Git.method.deleteBranch, (state, request, call) => {
+    const root = own(state, request.root);
+    const name = request.name.trim();
+    if (name === root.branch)
+      throw new Refused('invalid', `${name} is checked out: check out another branch before it is deleted.`);
+    const branch = local(root, name);
+    if (!branch) throw new Refused('unknown', `There is no branch ${name} here.`);
+    const beside = [headOf(state, root), refOf(root, branch.upstream)?.hash ?? ''].filter(Boolean);
+    const lost = Math.min(...beside.map(other => without(state.kept.log, branch.hash, other).length));
+    if (lost && !request.unmerged) throw new Refused(BY_GIT, `error: the branch '${name}' is not fully merged`);
+    const whole = state.kept.log.filter(commit => behind(state.kept.log, branch.hash).has(commit.hash));
+    root.refs = root.refs.filter(ref => ref !== branch);
+    root.recent = root.recent.filter(recent => recent !== name);
+    forget(state, whole);
+    tellGit(world, state, call);
+    return {
+      message:
+        `Deleted branch ${name}` +
+        (lost ? `, with ${plural(lost, 'commit')} that ${lost === 1 ? 'was' : 'were'} not merged` : ''),
+      hash: branch.hash,
+    };
+  });
+  /* Merges a branch into the one that is checked out: that one is moved forward where it has nothing of its own, and
+     has a merge commit on top otherwise. Or rebases it: its own commits are made again on top of the other. Nothing
+     is ever in conflict here, as there is no file behind a commit. */
+  const integrate =
+    (how: 'merge' | 'rebase') =>
+    (state: ProjectState, request: { root: string; ref: string }, call: Parameters<typeof tellGit>[2]) => {
+      const root = own(state, request.root);
+      const other = request.ref.trim();
+      const head = refOf(root, root.branch);
+      if (!head)
+        throw new Refused(
+          'invalid',
+          `No branch is checked out: there is nothing to ${how === 'merge' ? 'merge into' : 'rebase'}.`,
+        );
+      const theirs = refOf(root, other);
+      if (!theirs) throw new Refused('unknown', `There is no branch or tag ${other} here.`);
+      if (theirs === head) throw new Refused('invalid', `${head.name} is the branch that is checked out.`);
+      const coming = without(state.kept.log, theirs.hash, head.hash);
+      if (!coming.length)
+        return { message: how === 'merge' ? 'Already up to date' : `${head.name} is up to date with ${other}` };
+      const mine = without(state.kept.log, head.hash, theirs.hash);
+      if (how === 'rebase') {
+        head.hash = theirs.hash;
+        forget(state, mine);
+        replay(state, head, mine);
+      } else if (!mine.length) head.hash = theirs.hash;
+      else {
+        const what =
+          theirs.kind === RefKind.REMOTE ? 'remote-tracking branch' : theirs.kind === RefKind.TAG ? 'tag' : 'branch';
+        commitOnTop(state, `Merge ${what} '${other}' into ${head.name}`, [head.hash, theirs.hash]);
+      }
+      /* what came in is not pushed either, where the branch follows one the repository has not yet */
+      if (root.upstream) root.ahead += coming.length + (how === 'merge' && mine.length ? 1 : 0);
+      counted(state, root);
+      sealHistory(world, state, call);
+      tellGit(world, state, call);
+      return { message: how === 'merge' ? `Merged ${other} into ${head.name}` : `Rebased ${head.name} on ${other}` };
+    };
+  world.on(Git.method.merge, integrate('merge'));
+  world.on(Git.method.rebase, integrate('rebase'));
+  /* a branch, a tag or a commit beside what is checked out: the commits each has that the other has not, and the
+     files of the items those commits touched */
+  world.on(Git.method.compare, (state, request) => {
+    const root = own(state, request.root);
+    const [here, there] = [headOf(state, root), commitAt(state, root, request.ref.trim())];
+    if (!there) throw new Refused('unknown', `There is no branch, tag or commit ${request.ref.trim()} here.`);
+    const [theirs, ours] = [without(state.kept.log, there, here), without(state.kept.log, here, there)];
+    const files = new Map<string, { path: string; state: ChangeState; itemId: string }>();
+    for (const commit of [...theirs, ...ours])
+      for (const file of touchedFiles(state, commit)) if (!files.has(file.itemId)) files.set(file.itemId, file);
+    return {
+      theirs: theirs.map(commit => clone(GitCommitSchema, commit)),
+      ours: ours.map(commit => clone(GitCommitSchema, commit)),
+      files: [...files.values()].map(file => create(CommitFileSchema, file)),
+    };
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused('not-yet', 'This is not offered here yet.');
@@ -555,13 +754,6 @@ export function serveGit(world: World): void {
     Git.method.diff,
     Git.method.fileHistory,
     Git.method.annotate,
-    Git.method.createBranch,
-    Git.method.checkout,
-    Git.method.renameBranch,
-    Git.method.deleteBranch,
-    Git.method.merge,
-    Git.method.rebase,
-    Git.method.compare,
     Git.method.cherryPick,
     Git.method.revert,
     Git.method.reset,
