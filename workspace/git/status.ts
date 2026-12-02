@@ -28,6 +28,10 @@ export interface RefRead {
   /* the commit it points at, abbreviated and whole */
   hash: string;
   full: string;
+  /* for a branch: the branch it follows, and how many commits each has that the other has not */
+  upstream: string;
+  ahead: number;
+  behind: number;
 }
 export interface RootRead {
   /* the branch that is checked out, or the tag or the commit where none is */
@@ -129,7 +133,7 @@ const KINDS: [prefix: string, kind: RefKind][] = [
 export function parseRefs(out: string): RefRead[] {
   const refs: RefRead[] = [];
   for (const line of out.split('\n')) {
-    const [name, object, short, peeled] = line.split('\0');
+    const [name, object, short, peeled, upstream = '', track = ''] = line.split('\0');
     const found = KINDS.find(([prefix]) => name?.startsWith(prefix));
     if (!found || !object) continue;
     const named = name.slice(found[0].length);
@@ -143,6 +147,9 @@ export function parseRefs(out: string): RefRead[] {
       kind: found[1],
       hash: full.slice(0, short.length),
       full,
+      upstream: found[1] === RefKind.LOCAL ? upstream : '',
+      ahead: Number(/ahead (\d+)/.exec(track)?.[1] ?? 0),
+      behind: Number(/behind (\d+)/.exec(track)?.[1] ?? 0),
     });
   }
   return refs;

@@ -22,11 +22,23 @@ import {
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { SETTINGS_FILE } from '../../src/storage/rules';
-import { REJECTED } from '../../src/storage/changes';
+import { IN_THE_WAY, RECENT_BRANCHES, REJECTED } from '../../src/storage/changes';
 import { inFull, plural } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import {
+  checkout,
+  compare,
+  createBranch,
+  deleteBranch,
+  destinationOf,
+  giveUp,
+  inTheWay,
+  notMerged,
+  renameBranch,
+} from '../git/branches';
+import {
   add,
+  checkedOut,
   committedWith,
   KeptLists,
   listOf,
@@ -83,6 +95,21 @@ const MIDDLE: Partial<Record<Operation, string>> = {
   [Operation.REVERT]: 'a revert',
 };
 /* the paths a change is of: where the file is, and where it was where it has another name */
+/* what a merge or a rebase that stopped at a conflict says: where it stopped, what concludes it, and where the changes
+   that were set aside are */
+function stoppedAt(how: 'merge' | 'rebase', branch: string, other: string, state: RootRead, shelved: string[]): string {
+  const stopped = state.changed.filter(change => change.state === ChangeState.CONFLICTED).length;
+  const where = stopped ? `a conflict in ${plural(stopped, 'file')}` : 'a conflict';
+  const kept = shelved.length
+    ? ` Your uncommitted changes are on the shelf as "${shelved.join('", "')}", and come back with "Unshelve…".`
+    : '';
+  return (
+    (how === 'merge'
+      ? `${other} was merged with ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and conclude the merge.`
+      : `Rebasing ${branch} on ${other} stopped at ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the rebase.`) +
+    kept
+  );
+}
 const pathsOf = (file: { path: string; previous?: string }): string[] => [
   file.path,
   ...(file.previous ? [file.previous] : []),
@@ -197,7 +224,21 @@ export function serveGit(workspace: Workspace): void {
           fetched: state.fetched,
           unavailable: state.unavailable,
           lastMessage: state.lastMessage,
-          refs: state.refs.map(ref => ({ name: ref.name, label: ref.label, kind: ref.kind, hash: ref.hash })),
+          refs: state.refs.map(ref => ({
+            name: ref.name,
+            label: ref.label,
+            kind: ref.kind,
+            hash: ref.hash,
+            upstream: ref.upstream,
+            ahead: ref.ahead,
+            behind: ref.behind,
+          })),
+          recent: kept.branches
+            .filter(
+              branch =>
+                branch !== state.branch && state.refs.some(ref => ref.kind === RefKind.LOCAL && ref.name === branch),
+            )
+            .slice(0, RECENT_BRANCHES),
           changes: [...groups]
             .sort(([a], [b]) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
             .map(([owner, files]) => ({ itemId: owner.id, files })),
@@ -571,6 +612,61 @@ export function serveGit(workspace: Workspace): void {
           : 'Fetch successful',
     };
   });
+  /* The changes of the project that are not committed, set aside on the shelf before something moves the files of the
+     repository: a shelved change for each changelist they are in, under a name that says before what. What it
+     answers puts them back into their changelists, and tells every window what is another now. */
+  async function changesAside(
+    opened: Opened,
+    account: Account,
+    call: Call,
+    before: RootRead,
+    what: string,
+  ): Promise<{
+    /* the names of the shelved changes */
+    names: string[];
+    /* the paths that are another by now; what the caller moves is added to them */
+    touched: Set<string>;
+    /* puts what was set aside back, and says in words what did not come back as it was */
+    back: () => Promise<string>;
+    /* tells every window what is another now: in the files, and in what git says */
+    told: () => Promise<RootRead>;
+  }> {
+    const { disk, git } = opened;
+    const lists = await listsOf(disk.id).of(account.id);
+    const perList = new Map<string, Changed[]>();
+    for (const change of before.changed)
+      if (change.state !== ChangeState.UNVERSIONED) {
+        const list = listOf(lists, change.path);
+        perList.set(list, [...(perList.get(list) ?? []), change]);
+      }
+    const at = inFull(new Date(workspace.clock.now()));
+    const aside: { shelved: Shelved; list: string }[] = [];
+    const touched = new Set<string>();
+    for (const [list, changes] of perList) {
+      const name = lists.changelists.find(one => one.id === list)?.name ?? 'Changes';
+      const shelved = await setAside(opened, account, changes, `Uncommitted changes before ${what} at ${at} [${name}]`);
+      if (shelved) aside.push({ shelved, list });
+      for (const path of shelved?.files.flatMap(pathsOf) ?? []) touched.add(path);
+    }
+    const back = async (): Promise<string> => {
+      const words: string[] = [];
+      for (const { shelved, list } of aside) {
+        const stillThere = lists.changelists.some(one => one.id === list);
+        const done = await bringBack(opened, account, shelved.id, [], stillThere ? list : '', true);
+        const said = cameBack(done);
+        if (said) words.push(`Your uncommitted changes came back${said}`);
+      }
+      return words.length ? '. ' + words.join('. ') : '';
+    };
+    const told = async (): Promise<RootRead> => {
+      await workspace.opened.changed(disk.id, touched, call);
+      const state = await git.refresh(false);
+      await tell(opened, call);
+      return state;
+    };
+    return { names: aside.map(one => one.shelved.name), touched, back, told };
+  }
+
   /* "Update Project": a fetch, and then what the branch that is followed has is taken in as asked. The changes of the
      project that are not committed are set aside on the shelf first, a shelved change for each changelist, and put
      back into their changelists afterwards; where the update stops at a conflict they stay on the shelf until it is
@@ -618,46 +714,7 @@ export function serveGit(workspace: Workspace): void {
         throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before the project is updated.`);
       const commits = await byGit(() => commitsOf(git.repository, branch, upstream));
 
-      /* the changes that are not committed, set aside: a shelved change for each changelist they are in */
-      const lists = await listsOf(disk.id).of(account.id);
-      const perList = new Map<string, Changed[]>();
-      for (const change of before.changed)
-        if (change.state !== ChangeState.UNVERSIONED) {
-          const list = listOf(lists, change.path);
-          perList.set(list, [...(perList.get(list) ?? []), change]);
-        }
-      const at = inFull(new Date(workspace.clock.now()));
-      const aside: { shelved: Shelved; list: string }[] = [];
-      const touched = new Set<string>();
-      for (const [list, changes] of perList) {
-        const name = lists.changelists.find(one => one.id === list)?.name ?? 'Changes';
-        const shelved = await setAside(
-          opened,
-          account,
-          changes,
-          `Uncommitted changes before Update at ${at} [${name}]`,
-        );
-        if (shelved) aside.push({ shelved, list });
-        for (const path of shelved?.files.flatMap(pathsOf) ?? []) touched.add(path);
-      }
-      /* puts what was set aside back, and says in words what did not come back as it was */
-      const back = async (): Promise<string> => {
-        const words: string[] = [];
-        for (const { shelved, list } of aside) {
-          const stillThere = lists.changelists.some(one => one.id === list);
-          const done = await bringBack(opened, account, shelved.id, [], stillThere ? list : '', true);
-          const said = cameBack(done);
-          if (said) words.push(`Your uncommitted changes came back${said}`);
-        }
-        return words.length ? '. ' + words.join('. ') : '';
-      };
-      /* tells every window what is another now: in the files, and in what git says */
-      const told = async (): Promise<RootRead> => {
-        await workspace.opened.changed(disk.id, touched, call);
-        const state = await git.refresh(false);
-        await tell(opened, call);
-        return state;
-      };
+      const { names, touched, back, told } = await changesAside(opened, account, call, before, 'Update');
 
       try {
         if (how === 'reset') {
@@ -681,18 +738,9 @@ export function serveGit(workspace: Workspace): void {
           await told();
           throw error;
         }
-        const stopped = state.changed.filter(change => change.state === ChangeState.CONFLICTED).length;
         await told();
-        const where = stopped ? `a conflict in ${plural(stopped, 'file')}` : 'a conflict';
-        const kept = aside.length
-          ? ` Your uncommitted changes are on the shelf as "${aside.map(one => one.shelved.name).join('", "')}", and come back with "Unshelve…".`
-          : '';
         return {
-          message:
-            (how === 'merge'
-              ? `${upstream} was merged with ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and conclude the merge.`
-              : `Rebasing ${branch} on ${upstream} stopped at ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the rebase.`) +
-            kept,
+          message: stoppedAt(how === 'merge' ? 'merge' : 'rebase', branch, upstream, state, names),
           commits: commits.map(commit => commitOf(commit)),
         };
       }
@@ -800,6 +848,235 @@ export function serveGit(workspace: Workspace): void {
     return inTurn(opened, async () => ({ message: (await send(opened, call, request.forceWithLease)).message }));
   });
 
+  /* ---- branches ---- */
+  /* nothing moves the branch while the repository is in the middle of something */
+  const notInTheMiddle = (state: RootRead, before: string): void => {
+    const middle = MIDDLE[state.operation];
+    if (middle)
+      throw new Refused(
+        'invalid',
+        `The repository is in the middle of ${middle}: conclude or abort it before ${before}.`,
+      );
+  };
+  /* a branch that was checked out is among the person's recent ones */
+  const recent = (opened: Opened, account: Account, ...branches: string[]): Promise<void> =>
+    listsOf(opened.disk.id).change(account.id, kept => {
+      for (const branch of branches) if (branch) checkedOut(kept, branch);
+    });
+  /* Tells every window what is another after the commit that is checked out became another: the files between the
+     two commits, with those somebody names beside them, and what git says now. */
+  const movedFrom = async (
+    opened: Opened,
+    call: Call,
+    from: string,
+    beside: Iterable<string> = [],
+  ): Promise<RootRead> => {
+    const { disk, git } = opened;
+    const state = await git.refresh(false);
+    const touched = new Set(beside);
+    if (from && state.head && from !== state.head)
+      for (const file of await filesBetween(git.repository, from, state.head, git.root).catch(() => []))
+        for (const path of pathsOf(file)) touched.add(path);
+    if (touched.size) await workspace.opened.changed(disk.id, touched, call);
+    await tell(opened, call);
+    return state;
+  };
+  server.on(Git.method.createBranch, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    own(request.root);
+    const name = request.name.trim();
+    if (!name) throw new Refused('invalid', 'A branch needs a name.');
+    return inTurn(opened, async () => {
+      const { git } = opened;
+      const before = await now(opened);
+      if (request.checkout) notInTheMiddle(before, 'another branch is checked out');
+      const refusal = await byGit(() => createBranch(git.repository, name, request.at.trim(), request.checkout)).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      /* a branch that was made and could not be checked out is there all the same */
+      const after = await git.refresh(false);
+      if (request.checkout && after.branch === name) await recent(opened, account, before.branch, name);
+      await movedFrom(opened, call, before.head);
+      if (refusal) throw refusal;
+      return { message: `Branch ${name} was created` };
+    });
+  });
+  /* Checks out a branch, or a tag or a commit with no branch. Changes that are not committed stay where the checkout
+     writes over none of them. Where it would, it is refused with their names, until it is asked for as "Smart
+     Checkout", which sets the changes of the project aside on the shelf and puts them back, or as "Force Checkout",
+     which gives the changes up as git's forced checkout does. */
+  server.on(Git.method.checkout, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    own(request.root);
+    const asked = request.ref.trim();
+    if (!asked) throw new Refused('invalid', 'Say which branch, tag or commit to check out.');
+    return inTurn(opened, async () => {
+      const { git } = opened;
+      const before = await now(opened);
+      notInTheMiddle(before, 'another branch is checked out');
+      const to = destinationOf(before, asked);
+      if (to.branch && to.branch === before.branch) return { message: `${to.label} is checked out already` };
+      const way = await byGit(() => inTheWay(git.repository, before, to.at, git.root));
+      if (way.length && !request.smart && !request.force)
+        throw new Refused(
+          IN_THE_WAY,
+          `Your local changes to the following ${way.length === 1 ? 'file' : 'files'} would be overwritten by checkout:\n${way
+            .map(change => change.path)
+            .sort()
+            .join('\n')}`,
+        );
+      let back = (): Promise<string> => Promise.resolve('');
+      let touched = new Set<string>();
+      if (way.length && request.smart)
+        ({ back, touched } = await changesAside(opened, account, call, before, 'Checkout'));
+      else if (way.length) {
+        /* as a forced checkout of git: every change to a file git tracks, and the files it does not track that are in
+           the way */
+        const given = [
+          ...before.changed.filter(change => change.state !== ChangeState.UNVERSIONED),
+          ...way.filter(change => change.state === ChangeState.UNVERSIONED),
+        ];
+        await byGit(() => giveUp(git.repository, git.root, given));
+        for (const change of given) for (const path of pathsOf(change)) touched.add(path);
+      }
+      try {
+        await byGit(() => checkout(git.repository, to));
+      } catch (error) {
+        /* git refused: the changes that were set aside are back, and its own words say why */
+        await back();
+        await movedFrom(opened, call, before.head, touched);
+        throw error;
+      }
+      const cameBackAs = await back();
+      const after = await git.refresh(false);
+      await recent(opened, account, before.branch, after.branch);
+      await movedFrom(opened, call, before.head, touched);
+      return { message: `Checked out ${to.label}${cameBackAs}` };
+    });
+  });
+  server.on(Git.method.renameBranch, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    own(request.root);
+    const [name, to] = [request.name.trim(), request.to.trim()];
+    if (!to) throw new Refused('invalid', 'A branch needs a name.');
+    return inTurn(opened, async () => {
+      await now(opened);
+      await byGit(() => renameBranch(opened.git.repository, name, to));
+      await listsOf(opened.disk.id).change(account.id, kept => {
+        kept.branches = kept.branches.map(branch => (branch === name ? to : branch));
+      });
+      await opened.git.refresh(false);
+      await tell(opened, call);
+      return { message: `Renamed ${name} to ${to}` };
+    });
+  });
+  /* Deletes a branch, and says how many of its commits were not merged and the commit it was at: the page offers to
+     restore it there, as a JetBrains IDE does. The branch that is checked out is not deleted. */
+  server.on(Git.method.deleteBranch, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    const name = request.name.trim();
+    return inTurn(opened, async () => {
+      const { git } = opened;
+      const before = await now(opened);
+      if (name === before.branch)
+        throw new Refused('invalid', `${name} is checked out: check out another branch before it is deleted.`);
+      const branch = before.refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === name);
+      if (!branch) throw new Refused('unknown', `There is no branch ${name} here.`);
+      const lost = await byGit(() => notMerged(git.repository, before, name));
+      await byGit(() => deleteBranch(git.repository, name, request.unmerged));
+      await git.refresh(false);
+      await tell(opened, call);
+      return {
+        message:
+          `Deleted branch ${name}` +
+          (lost ? `, with ${plural(lost, 'commit')} that ${lost === 1 ? 'was' : 'were'} not merged` : ''),
+        hash: branch.full,
+      };
+    });
+  });
+  /* Merges a branch into the one that is checked out, or rebases that one on it, with the changes of the project that
+     are not committed set aside and put back as an update does. */
+  const integrate =
+    (how: 'merge' | 'rebase') =>
+    async (request: { projectId: string; root: string; ref: string }, call: Call): Promise<{ message: string }> => {
+      const account = accountOf(workspace, call);
+      const opened = await project(request, call);
+      own(request.root);
+      const other = request.ref.trim();
+      return inTurn(opened, async () => {
+        const { git } = opened;
+        const before = await now(opened);
+        notInTheMiddle(before, how === 'merge' ? 'a branch is merged' : 'the branch is rebased');
+        const { branch } = before;
+        if (!branch)
+          throw new Refused(
+            'invalid',
+            `No branch is checked out: there is nothing to ${how === 'merge' ? 'merge into' : 'rebase'}.`,
+          );
+        const theirs = before.refs.find(ref => ref.name === other);
+        if (!theirs) throw new Refused('unknown', `There is no branch or tag ${other} here.`);
+        if (other === branch) throw new Refused('invalid', `${branch} is the branch that is checked out.`);
+        const coming = await byGit(() => commitsOf(git.repository, branch, other));
+        if (!coming.length)
+          return { message: how === 'merge' ? 'Already up to date' : `${branch} is up to date with ${other}` };
+        const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
+        if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        const { names, touched, back, told } = await changesAside(
+          opened,
+          account,
+          call,
+          before,
+          how === 'merge' ? 'Merge' : 'Rebase',
+        );
+        try {
+          await byGit(() => take(git.repository, how, other, theirs.full));
+        } catch (error) {
+          if (!(error instanceof Refused)) throw error;
+          for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
+            for (const path of pathsOf(file)) touched.add(path);
+          const state = await git.refresh(false);
+          if (!MIDDLE[state.operation]) {
+            /* git refused: everything is as it was, and its own words say why */
+            await back();
+            await told();
+            throw error;
+          }
+          await told();
+          return { message: stoppedAt(how, branch, other, state, names) };
+        }
+        const after = await git.refresh(false);
+        for (const file of await filesBetween(git.repository, before.head, after.head, git.root).catch(() => []))
+          for (const path of pathsOf(file)) touched.add(path);
+        const cameBackAs = await back();
+        await told();
+        return {
+          message: (how === 'merge' ? `Merged ${other} into ${branch}` : `Rebased ${branch} on ${other}`) + cameBackAs,
+        };
+      });
+    };
+  server.on(Git.method.merge, integrate('merge'));
+  server.on(Git.method.rebase, integrate('rebase'));
+  /* a branch, a tag or a commit beside what is checked out: the commits each has that the other has not, and the
+     files of the project that are another there */
+  server.on(Git.method.compare, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    const { disk, git } = opened;
+    const state = await now(opened);
+    const found = await byGit(() => compare(git.repository, state, request.ref.trim(), git.root));
+    await disk.levelsRead();
+    return {
+      theirs: found.theirs.map(commit => commitOf(commit)),
+      ours: found.ours.map(commit => commitOf(commit)),
+      files: found.files.map(file => fileOf(disk, file)),
+    };
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused(NOT_YET, 'This is not offered here yet.');
@@ -823,6 +1100,13 @@ export function serveGit(workspace: Workspace): void {
     Git.method.update,
     Git.method.outgoing,
     Git.method.push,
+    Git.method.createBranch,
+    Git.method.checkout,
+    Git.method.renameBranch,
+    Git.method.deleteBranch,
+    Git.method.merge,
+    Git.method.rebase,
+    Git.method.compare,
   ]);
   for (const method of Object.values(Git.method))
     if (!answered.has(method)) server.on(method as typeof Git.method.abort, notYet);

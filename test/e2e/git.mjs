@@ -922,5 +922,443 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
   }
 });
 
+/* Opens the Branches popup from the title bar, where it is not open. */
+const popup = async page => {
+  if (!(await page.locator('.menu.branches').count())) await page.click('#w-branch');
+  await page.locator('.menu.branches').waitFor();
+};
+/* What the popup lists under its commands: a heading, a folder with a slash behind its name, and a branch or a tag,
+   each as far in as its folders are, with a star before the branch that is checked out and, behind a branch, how many
+   commits it has to take in and to push. */
+const listed = page =>
+  page.locator('.menu.branches').evaluate(menu =>
+    [...menu.children].flatMap(one => {
+      if (one.matches('.mhead')) return [one.textContent];
+      if (!one.matches('.mi[data-k]')) return [];
+      const in_ = '  '.repeat(1 + (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
+      const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
+      if (one.matches('.br-folder')) return [`${in_}${name}/`];
+      const hint = one.querySelector(':scope > .mi-hint')?.textContent;
+      const ticked = one.querySelector(':scope > .lead path')?.getAttribute('d')?.startsWith('M2.500 8.500L6 12');
+      return [`${in_}${ticked ? '*' : ''}${name}${hint ? ' ' + hint : ''}`];
+    }),
+  );
+const lists = async (page, expected, what) => {
+  await popup(page);
+  const deadline = Date.now() + SOON;
+  for (;;) {
+    const now = await listed(page);
+    if (JSON.stringify(now) === JSON.stringify(expected)) return;
+    if (Date.now() > deadline) return equal(now, expected, what);
+    await page.waitForTimeout(50);
+    /* the popup is drawn when it opens: it is opened again to see what is there now */
+    await page.keyboard.press('Escape');
+    await popup(page);
+  }
+};
+/* the commands of the popup, above the branches */
+const command = (page, name) =>
+  page.locator('.menu.branches > .mi:not([data-k])', { has: page.locator(`:scope > span:text-is("${name}")`) });
+/* a branch or a tag of the popup by the heading it is under and its whole name, and what can be done with it */
+const line = (page, key) => page.locator(`.menu.branches > .mi[data-k="${key}"]`);
+const offered = async (page, key) => {
+  await popup(page);
+  await line(page, key).hover();
+  return line(page, key).locator(':scope > .menu > .mi > span:nth-child(2)').allTextContents();
+};
+const entry = (page, key, name) =>
+  line(page, key).locator(':scope > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) });
+const on = async (page, key, name) => {
+  await popup(page);
+  await line(page, key).hover();
+  await entry(page, key, name).click();
+};
+
+await test('the Branches popup lists the branches and the tags under their folders, and a branch is made, renamed, deleted and restored, and a tag, a commit and a branch of the remote are checked out', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    const { there } = followed(program, clone);
+    const current = () => clone.git('branch', '--show-current').trim();
+    const at = name => clone.git('rev-parse', name).trim();
+    const branch = name => page.locator('#w-branch', { hasText: name }).waitFor();
+    clone.git('branch', 'features/load', 'main');
+    clone.git('tag', 'v1', 'main');
+    there('branch', 'features/theirs', 'main');
+    clone.git('fetch', '--quiet');
+    await add(clone, SQL, '\n-- one\n');
+    clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
+    await page.locator('#w-push', { hasText: '1' }).waitFor();
+
+    /* what the popup holds: the search field, the commands, and the branches and tags under their folders */
+    const remote = ['Remote', '  origin/', '    features/', '      theirs', '    main'];
+    await lists(
+      page,
+      ['Local', '  *main ↑1', '  features/', '    load', ...remote, 'Tags', '  v1'],
+      'the popup of a clone with a branch, a tag and a remote',
+    );
+    assert(
+      await page.locator('#br-q').evaluate(field => field === document.activeElement),
+      'The search field of the popup does not have the keys.',
+    );
+    equal(
+      await page.locator('.menu.branches > .mi:not([data-k]) > span:nth-child(2)').allTextContents(),
+      ['Update Project…', 'Commit…', 'Push…', 'Fetch', 'New Branch…', 'Checkout Tag or Revision…'],
+      'the commands of the popup',
+    );
+    /* a folder closes and opens, and what is searched for shows by its whole name, whatever folder it is in */
+    await line(page, 'local/features').click();
+    equal(
+      (await listed(page)).slice(0, 4),
+      ['Local', '  *main ↑1', '  features/', 'Remote'],
+      'the popup with a folder closed',
+    );
+    await page.fill('#br-q', 'LOAD');
+    equal(await listed(page), ['Local', '  features/load'], 'the popup kept to a text');
+    await page.fill('#br-q', '');
+    equal((await listed(page))[3], 'Remote', 'the folder that was closed, after a search');
+    await line(page, 'local/features').click();
+    equal((await listed(page)).slice(0, 4), ['Local', '  *main ↑1', '  features/', '    load'], 'the folder opened');
+    /* a command is searched for as a branch is */
+    await page.fill('#br-q', 'LOAD');
+    equal(await page.locator('.menu.branches > .mi:not([data-k])').count(), 0, 'the commands kept to that text');
+    await page.fill('#br-q', 'tag or');
+    equal(await listed(page), [], 'the branches kept to the words of a command');
+    equal(await command(page, 'Checkout Tag or Revision…').count(), 1, 'the command that was searched for');
+    await page.fill('#br-q', 'nowhere');
+    equal(await page.locator('.menu.branches > .mhead').allTextContents(), ['Nothing found'], 'a text nothing holds');
+    await page.fill('#br-q', '');
+
+    /* "New Branch…": made where the branch is, and checked out */
+    await command(page, 'New Branch…').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Create New Branch', 'what "New Branch…" asks under');
+    assert(await page.locator('#nb-co').isChecked(), '"Checkout branch" is not ticked.');
+    equal(await buttons(page), ['Cancel', 'Create'], 'the buttons of "New Branch…"');
+    await page.fill('#nb-n', 'features/one');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Branch features/one was created' }).waitFor();
+    await branch('features/one');
+    equal([current(), at('features/one')], ['features/one', at('main')], 'the branch that was made');
+    await lists(
+      page,
+      ['Recent', '  main ↑1', 'Local', '  features/', '    load', '    *one', '  main ↑1', ...remote, 'Tags', '  v1'],
+      'the popup on the new branch',
+    );
+
+    /* what can be done with a branch, in a JetBrains IDE's words: the one that is checked out, another, one of the
+       remote, and a tag */
+    equal(
+      await offered(page, 'local/main'),
+      [
+        'Checkout',
+        "New Branch from 'main'…",
+        "Compare with 'features/one'",
+        "Rebase 'features/one' onto 'main'",
+        "Merge 'main' into 'features/one'",
+        'Update',
+        'Push…',
+        'Rename…',
+        'Delete',
+      ],
+      'what a branch offers',
+    );
+    equal(
+      await entry(page, 'local/main', 'Push…').getAttribute('title'),
+      'Check it out first',
+      'why a branch that is not checked out is not pushed',
+    );
+    equal(
+      await offered(page, 'local/features/one'),
+      ["New Branch from 'features/one'…", 'Update', 'Push…', 'Rename…'],
+      'what the branch that is checked out offers',
+    );
+    equal(await entry(page, 'local/features/one', 'Push…').getAttribute('title'), null, 'why it would not be pushed');
+    equal(
+      await offered(page, 'remote/origin/main'),
+      [
+        'Checkout',
+        "New Branch from 'origin/main'…",
+        "Compare with 'features/one'",
+        "Rebase 'features/one' onto 'origin/main'",
+        "Merge 'origin/main' into 'features/one'",
+      ],
+      'what a branch of the remote offers',
+    );
+    equal(await offered(page, 'tags/v1'), ['Checkout'], 'what a tag offers');
+
+    /* a branch from another one, at the commit that one is at, which is not checked out where that is not asked */
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    equal(
+      await page.locator('.dlg h2').textContent(),
+      'Create Branch from origin/main',
+      'what a branch from another asks under',
+    );
+    await page.fill('#nb-n', 'spike');
+    await page.locator('#nb-co').uncheck();
+    await confirm(page);
+    await said(page).filter({ hasText: 'Branch spike was created' }).waitFor();
+    assert(at('origin/main') !== at('main'), 'The branch of the remote is where what is checked out is.');
+    equal([current(), at('spike')], ['features/one', at('origin/main')], 'the branch that was made from another');
+
+    /* "Rename…" starts from the name it has */
+    await on(page, 'local/spike', 'Rename…');
+    equal(
+      [await page.locator('.dlg h2').textContent(), await page.locator('#rb-n').inputValue()],
+      ['Rename Branch spike', 'spike'],
+      'what "Rename…" asks',
+    );
+    /* the name it has is no new name: git is asked nothing */
+    await confirm(page);
+    await page.waitForTimeout(400);
+    equal(
+      await page.locator('body > .toast', { hasText: 'Renamed' }).count(),
+      0,
+      'what a rename to the same name says',
+    );
+    await on(page, 'local/spike', 'Rename…');
+    await page.fill('#rb-n', 'trial');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Renamed spike to trial' }).waitFor();
+    equal(clone.git('branch', '--list', 'spike', 'trial').trim(), 'trial', 'the branch under its new name');
+
+    /* "Delete" deletes at once, says how many commits no other branch has, and offers "Restore" */
+    clone.git('switch', '--quiet', 'trial');
+    await add(clone, DOCUMENT, '\nTrial.\n');
+    clone.git('commit', '--quiet', '-m', 'Trial', '--', DOCUMENT);
+    clone.git('switch', '--quiet', 'features/one');
+    const was = at('trial');
+    await lists(
+      page,
+      [
+        'Recent',
+        '  main ↑1',
+        'Local',
+        '  features/',
+        '    load',
+        '    *one',
+        '  main ↑1',
+        '  trial ↑1',
+        ...remote,
+        'Tags',
+        '  v1',
+      ],
+      'the popup after git in a terminal checked two branches out',
+    );
+    await on(page, 'local/trial', 'Delete');
+    await said(page).filter({ hasText: 'Deleted branch trial, with 1 commit that was not merged' }).waitFor();
+    equal(clone.git('branch', '--list', 'trial').trim(), '', 'the branch that was deleted');
+    await page.locator('body > .toast button', { hasText: 'Restore' }).click();
+    await said(page).filter({ hasText: 'Branch trial was created' }).waitFor();
+    equal(at('trial'), was, 'the branch that was restored');
+    /* a branch whose commits another has says nothing of commits */
+    await on(page, 'local/features/load', 'Delete');
+    await said(page)
+      .filter({ hasText: /^Deleted branch features\/load$/ })
+      .waitFor();
+
+    /* "Checkout Tag or Revision…": a tag, with no branch then, and what needs a branch says so */
+    await popup(page);
+    await command(page, 'Checkout Tag or Revision…').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Checkout', 'what "Checkout Tag or Revision…" asks under');
+    equal(
+      await page.locator('#rv-names option').evaluateAll(options => options.map(option => option.value)),
+      ['v1', 'origin/features/theirs', 'origin/main'],
+      'what it offers to choose from',
+    );
+    await page.fill('#rv-n', 'v1');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Checked out v1' }).waitFor();
+    await branch('v1');
+    equal([current(), at('HEAD')], ['', at('v1')], 'what is checked out with no branch');
+    await popup(page);
+    assert(!(await listed(page)).some(one => one.includes('*')), 'A branch is ticked where none is checked out.');
+    await line(page, 'local/main').hover();
+    equal(
+      await entry(page, 'local/main', "Merge 'main' into 'v1'").getAttribute('title'),
+      'No branch is checked out',
+      'why nothing is merged with no branch checked out',
+    );
+    /* a commit by its hash */
+    const hash = clone.git('rev-parse', '--short', 'main').trim();
+    await command(page, 'Checkout Tag or Revision…').click();
+    await page.fill('#rv-n', hash);
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: `Checked out ${hash}` })
+      .waitFor();
+    await branch(hash);
+    equal([current(), at('HEAD')], ['', at('main')], 'the commit that is checked out');
+
+    /* a branch of the remote is checked out as the branch of its name here, which follows it */
+    await on(page, 'remote/origin/features/theirs', 'Checkout');
+    await said(page).filter({ hasText: 'Checked out features/theirs' }).waitFor();
+    await branch('features/theirs');
+    equal(
+      [current(), clone.git('rev-parse', '--abbrev-ref', 'features/theirs@{upstream}').trim()],
+      ['features/theirs', 'origin/features/theirs'],
+      'the branch of the remote, checked out',
+    );
+    await lists(
+      page,
+      [
+        'Recent',
+        '  features/one',
+        '  main ↑1',
+        'Local',
+        '  features/',
+        '    one',
+        '    *theirs',
+        '  main ↑1',
+        '  trial',
+        ...remote,
+        'Tags',
+        '  v1',
+      ],
+      'the popup on the branch of the remote',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a checkout with changes in its way asks whether it is smart or forced, and a branch is compared, merged and rebased from the popup', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    const current = () => clone.git('branch', '--show-current').trim();
+    const branch = name => page.locator('#w-branch', { hasText: name }).waitFor();
+    const sql = await text(clone, SQL);
+    const document = await text(clone, DOCUMENT);
+    clone.git('switch', '--quiet', '-c', 'features/one');
+    await add(clone, SQL, '\n-- one\n');
+    clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
+    clone.git('switch', '--quiet', 'main');
+    await lists(page, ['Local', '  *main', '  features/', '    one'], 'the popup of a clone with a second branch');
+
+    /* a change the checkout writes over nothing of stays, there and back */
+    await add(clone, DOCUMENT, '\nMine.\n');
+    await on(page, 'local/features/one', 'Checkout');
+    await said(page).filter({ hasText: 'Checked out features/one' }).waitFor();
+    await branch('features/one');
+    equal([current(), await text(clone, DOCUMENT)], ['features/one', document + '\nMine.\n'], 'the change that stays');
+    await on(page, 'local/main', 'Checkout');
+    await said(page).filter({ hasText: 'Checked out main' }).waitFor();
+    await branch('main');
+
+    /* a change to a file the other branch has another of is in the way: the checkout names it and asks */
+    await writeFile(join(clone.folder, SQL), '-- mine\n' + sql);
+    await shows(
+      page,
+      [
+        '*Changes (2 files)',
+        '  Architecture overview',
+        '    [ ] architecture-overview.md M',
+        '  Customer sync',
+        '    [ ] transform.sql M',
+      ],
+      'the two changes that are not committed',
+    );
+    await on(page, 'local/features/one', 'Checkout');
+    equal(await page.locator('.dlg h2').textContent(), 'Git Checkout Problem', 'what a checkout asks under');
+    equal(
+      [await page.locator('.dlg p').first().textContent(), await page.locator('#br-way .nm').allTextContents()],
+      ['Your local changes to the following file would be overwritten by checkout:', [SQL]],
+      'the file that is in the way',
+    );
+    equal(await buttons(page), ['Force Checkout', "Don't Checkout", 'Smart Checkout'], 'what the checkout offers');
+    await page.locator('.dlg [data-x]').click();
+    equal([current(), await text(clone, SQL)], ['main', '-- mine\n' + sql], 'a checkout that was not made');
+
+    /* "Smart Checkout": the changes are set aside and put back on the other branch, where both changes are in the file */
+    await on(page, 'local/features/one', 'Checkout');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Checked out features/one' }).waitFor();
+    await branch('features/one');
+    equal(
+      [current(), await text(clone, SQL), await text(clone, DOCUMENT)],
+      ['features/one', '-- mine\n' + sql + '\n-- one\n', document + '\nMine.\n'],
+      'the files after a smart checkout',
+    );
+
+    /* "Force Checkout": the local changes are given up */
+    await on(page, 'local/main', 'Checkout');
+    await page.locator('.dlg h2', { hasText: 'Git Checkout Problem' }).waitFor();
+    await page.locator('.dlg .btn.oth').click();
+    await said(page).filter({ hasText: 'Checked out main' }).waitFor();
+    await branch('main');
+    equal(
+      [current(), await text(clone, SQL), await text(clone, DOCUMENT), status(clone)],
+      ['main', sql, document, []],
+      'the files after a forced checkout',
+    );
+    await shows(page, ['*Changes (0 files)'], 'the changes after a forced checkout');
+
+    /* "Compare with": a tab of the Git tool window with what each has and the files that differ */
+    await on(page, 'local/features/one', "Compare with 'main'");
+    await page.locator('#g-tab-compare.on').waitFor();
+    equal(
+      [
+        await page.locator('#g-tab-compare').textContent(),
+        await page.locator('.g-cmp h6').allTextContents(),
+        await page.locator('#g-cmp-theirs .msg').allTextContents(),
+        await page.locator('#g-cmp-ours').textContent(),
+        await page.locator('#g-cmp-files .nm').allTextContents(),
+      ],
+      [
+        'Compare features/one with main',
+        ['Commits that exist only in features/one', 'Commits that exist only in main', '1 file differ'],
+        ['One'],
+        'No commits',
+        ['transform.sql'],
+      ],
+      'a branch beside the one that is checked out',
+    );
+    await page.click('#g-tab-close-compare');
+    equal(await page.locator('#g-tab-compare').count(), 0, 'the tabs after the comparison was closed');
+
+    /* "Merge": with a commit of its own on each side there is a merge commit */
+    await add(clone, DOCUMENT, '\nMain.\n');
+    clone.git('commit', '--quiet', '-m', 'Main', '--', DOCUMENT);
+    await on(page, 'local/features/one', "Merge 'features/one' into 'main'");
+    await said(page).filter({ hasText: 'Merged features/one into main' }).waitFor();
+    equal(
+      [clone.git('log', '-1', '--format=%s').trim(), clone.git('log', '-1', '--format=%p').trim().split(' ').length],
+      ["Merge branch 'features/one'", 2],
+      'the merge commit',
+    );
+    equal(await text(clone, SQL), sql + '\n-- one\n', 'the file the merge brought in');
+
+    /* "Rebase": the branch's own commit is made again on top of the other */
+    clone.git('switch', '--quiet', '-c', 'features/two');
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nTwo.\n');
+    clone.git('add', '--', NOTE);
+    clone.git('commit', '--quiet', '-m', 'Two', '--', NOTE);
+    clone.git('switch', '--quiet', 'main');
+    await add(clone, DOCUMENT, '\nThree.\n');
+    clone.git('commit', '--quiet', '-m', 'Three', '--', DOCUMENT);
+    await lists(
+      page,
+      ['Recent', '  features/one', 'Local', '  *main', '  features/', '    one', '    two'],
+      'the popup with a third branch',
+    );
+    await on(page, 'local/features/two', "Rebase 'main' onto 'features/two'");
+    await said(page).filter({ hasText: 'Rebased main on features/two' }).waitFor();
+    equal(
+      [
+        clone.git('log', '-2', '--format=%s').trim().split('\n'),
+        clone.git('merge-base', 'main', 'features/two').trim(),
+      ],
+      [['Three', 'Two'], clone.git('rev-parse', 'features/two').trim()],
+      'the branch after the rebase',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
-process.exit(done('tests of the changes, the commit, the shelf, the update and the push'));
+process.exit(done('tests of the changes, the commit, the shelf, the update, the push and the branches'));

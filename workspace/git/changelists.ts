@@ -1,10 +1,10 @@
 /* Changelists (FR-029, FR-042; research R14): named groups of changes, as a JetBrains IDE has them. They are the IDE's
    own and nothing of git's: a person's, of one project, kept in the data folder of the system and in no repository.
    There is always one, exactly one is active, and a changed file that was put in none is in the active one. Beside
-   them: the messages the person committed with, the last one first. */
+   them: the messages the person committed with, and the branches the person checked out, the last one first. */
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
-import { CHANGES, RECENT_MESSAGES } from '../../src/storage/changes';
+import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../src/storage/changes';
 import { newShortGuid } from '../../src/storage/ids';
 import { readKept, writeKept } from '../system';
 
@@ -19,9 +19,10 @@ export interface Lists {
      not here is in the active one */
   files: Record<string, string>;
   messages: string[];
+  branches: string[];
 }
 
-const start = (): Lists => ({ changelists: [{ ...CHANGES, active: true }], files: {}, messages: [] });
+const start = (): Lists => ({ changelists: [{ ...CHANGES, active: true }], files: {}, messages: [], branches: [] });
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 
 /* What a file holds, as lists that hold together whatever was written into the file by hand: at least one list,
@@ -48,7 +49,8 @@ export function listsOf(kept: string | null): Lists {
   for (const [path, id] of Object.entries(read.files && typeof read.files === 'object' ? read.files : {}))
     if (changelists.some(list => list.id === id && !list.active)) files[path] = id;
   const messages = (Array.isArray(read.messages) ? read.messages : []).filter(text).slice(0, RECENT_MESSAGES);
-  return { changelists, files, messages };
+  const branches = (Array.isArray(read.branches) ? read.branches : []).filter(text).slice(0, RECENT_BRANCHES + 1);
+  return { changelists, files, messages, branches };
 }
 
 const activeOf = (lists: Lists): Changelist => lists.changelists.find(list => list.active)!;
@@ -113,6 +115,10 @@ export function prune(lists: Lists, changed: ReadonlySet<string>): boolean {
       pruned = true;
     }
   return pruned;
+}
+/* a branch that was checked out is the first of the recent ones */
+export function checkedOut(lists: Lists, branch: string): void {
+  lists.branches = [branch, ...lists.branches.filter(recent => recent !== branch)].slice(0, RECENT_BRANCHES + 1);
 }
 export function committedWith(lists: Lists, message: string): void {
   lists.messages = [message, ...lists.messages.filter(recent => recent !== message)].slice(0, RECENT_MESSAGES);

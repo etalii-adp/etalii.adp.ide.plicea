@@ -6,7 +6,7 @@ import { ico } from './icons.tsx';
 import type { MenuEntry, MenuItem } from './popups';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
-const MenuLine = ({
+export const MenuLine = ({
   item,
   open,
   toggle,
@@ -25,6 +25,8 @@ const MenuLine = ({
       class={'mi' + (disabled ? ' dis' : '') + (open ? ' open' : '')}
       role="menuitem"
       title={why ?? undefined}
+      data-k={item.id}
+      style={item.depth ? { paddingLeft: 8 + item.depth * 16 + 'px' } : undefined}
       onClick={event => {
         /* a click in the submenu is not a click on the line that holds it */
         if (submenu && hit(event, '.menu') !== event.currentTarget.parentElement) return;
@@ -35,7 +37,15 @@ const MenuLine = ({
     >
       <span class="lead">{item.checked ? ico('check') : item.icon ? ico(item.icon) : ''}</span>
       <span>{item.label}</span>
-      {why ? <span class="why">{why}</span> : item.shortcut ? <kbd>{item.shortcut}</kbd> : ''}
+      {why ? (
+        <span class="why">{why}</span>
+      ) : item.shortcut ? (
+        <kbd>{item.shortcut}</kbd>
+      ) : item.hint ? (
+        <span class="mi-hint">{item.hint}</span>
+      ) : (
+        ''
+      )}
       {submenu ? ico('chev', 'more') : ''}
       {submenu ? <Menu items={submenu} choose={choose} /> : ''}
     </button>

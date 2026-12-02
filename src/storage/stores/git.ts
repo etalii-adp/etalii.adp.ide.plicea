@@ -8,6 +8,7 @@ import {
   Operation,
   RefKind,
   UpdateHow,
+  type CommitFile,
   type GitCommit,
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
@@ -15,7 +16,9 @@ import type { Link, ProjectCall } from '../link';
 import type {
   Change,
   Changelist,
+  CheckoutWay,
   Commit,
+  Compared,
   Done,
   FileOf,
   GitRef,
@@ -72,6 +75,8 @@ export class GitStore {
   /* why git cannot be asked, where it cannot */
   unavailable = '';
   refs: readonly GitRef[] = [];
+  /* the branches the person checked out lately, the last first, without the one that is checked out */
+  recent: readonly string[] = [];
   /* the newest part of the log, newest first, and whether the log has more */
   commits: readonly Commit[] = [];
   more = false;
@@ -142,14 +147,38 @@ export class GitStore {
       remoteBranch: out.remoteBranch,
       newBranch: out.newBranch,
       protectedBranch: out.protectedBranch,
-      commits: out.commits.map(commit => ({
-        hash: commit.hash,
-        message: commit.message,
-        author: commit.author,
-        at: new Date(commit.at),
-        files: commit.files.map(file => ({ path: file.path, vcs: vcs(file.state) ?? 'M' })),
-      })),
+      commits: out.commits.map(sent),
     };
+  }
+  /* Makes a branch at a branch, a tag or a commit, or at what is checked out where none is named, and checks it out
+     where that is asked. A branch that was deleted is restored so, at the commit it was at. */
+  createBranch(name: string, at = '', checkout = false): Promise<Done> {
+    return this.call(Git.method.createBranch, { name, at, checkout });
+  }
+  /* Checks out a branch, or a tag or a commit with no branch. Where local changes are in the way it is refused as
+     IN_THE_WAY with their names, until it is asked for as smart or as forced. A smart one uses the shelf. */
+  checkout(ref: string, how: CheckoutWay = ''): Promise<Done> {
+    return this.shelved(this.call(Git.method.checkout, { ref, smart: how === 'smart', force: how === 'force' }));
+  }
+  renameBranch(name: string, to: string): Promise<Done> {
+    return this.call(Git.method.renameBranch, { name, to });
+  }
+  /* deletes a branch, with the commits that only it has: the answer says how many those were, and the commit the
+     branch was at, where createBranch makes it again */
+  deleteBranch(name: string): Promise<Done & { hash: string }> {
+    return this.call(Git.method.deleteBranch, { name, unmerged: true });
+  }
+  /* merges a branch or a tag into the branch that is checked out, or rebases that one on it; the local changes are set
+     aside on the shelf meanwhile */
+  merge(ref: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.merge, { ref }));
+  }
+  rebase(ref: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.rebase, { ref }));
+  }
+  async compare(ref: string): Promise<Compared> {
+    const found = await this.reading(Git.method.compare, { ref });
+    return { theirs: found.theirs.map(sent), ours: found.ours.map(sent), files: found.files.map(changed) };
   }
   /* Sends the branch that is checked out to the one it follows. force writes over what the remote has, unless
      somebody pushed there since the last fetch. */
@@ -271,7 +300,11 @@ export class GitStore {
       label: ref.label,
       kind: kinds[ref.kind] ?? 'local',
       hash: ref.hash,
+      upstream: ref.upstream,
+      ahead: ref.ahead,
+      behind: ref.behind,
     }));
+    this.recent = root?.recent ?? [];
     const groups = (unversioned: boolean): Change[] =>
       (root?.changes ?? []).flatMap(group => {
         const found = item(group.itemId);
@@ -332,3 +365,12 @@ export class GitStore {
   }
 }
 const named = (file: FileOf): { itemId: string; path: string } => ({ itemId: file.item.id, path: file.file });
+const changed = (file: CommitFile): { path: string; vcs: Vcs } => ({ path: file.path, vcs: vcs(file.state) ?? 'M' });
+/* a commit with the files of the project it changed, as a list of what goes out or of what a branch has shows it */
+const sent = (commit: GitCommit): Outgoing['commits'][number] => ({
+  hash: commit.hash,
+  message: commit.message,
+  author: commit.author,
+  at: new Date(commit.at),
+  files: commit.files.map(changed),
+});

@@ -3,10 +3,20 @@
 import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
 import { dialog, menuAt, toast } from '../common/popups';
-import { personal, PUSH_ACTION, Refused, REJECTED, type Outgoing, type UpdateWay, type Vcs } from '../storage';
+import {
+  personal,
+  PUSH_ACTION,
+  Refused,
+  REJECTED,
+  type Compared as ComparedWith,
+  type Outgoing,
+  type UpdateWay,
+  type Vcs,
+} from '../storage';
 import type { UpdateMethod } from '../storage/local';
 import { body, show } from './docks';
 import {
+  Compared,
   ForceAsk,
   Git,
   GitTabs,
@@ -15,9 +25,11 @@ import {
   ResetAsk,
   UpdateForm,
   UpdateInfo,
+  UpdateTab,
   type GitTab,
   type Graph,
   type IncomingRow,
+  type MoreTab,
   type OutgoingFolder,
   type RefRow,
 } from './git.tsx';
@@ -37,8 +49,18 @@ const DAYS: readonly (readonly [days: number | null, label: string])[] = [
   [7, 'Last 7 days'],
 ];
 
-/* which tab of the tool window shows; "Update Info" is there once an update brought something in */
+/* which tab of the tool window shows; "Update Info" is there once an update brought something in, and a comparison
+   once a branch was put beside what is checked out */
 let tab: GitTab = 'log';
+/* what was compared last, until its tab is closed: the other, what was checked out then, and what each has */
+let compared: { ref: string; here: string; found: ComparedWith } | null = null;
+/* shows a branch, a tag or a commit beside what is checked out, in a tab of its own */
+export function showCompared(ref: string, found: ComparedWith): void {
+  compared = { ref, here: project.git.branch, found };
+  tab = 'compare';
+  show('git');
+  repaint('git');
+}
 /* what "Update Project" has chosen when it opens: what was chosen the last time */
 let method: UpdateMethod = 'merge';
 
@@ -195,29 +217,69 @@ function updateInfo(now: Date): ComponentChild {
   });
 }
 
+/* what was compared, as its tab shows it */
+function comparison(now: Date): ComponentChild {
+  if (!compared) return null;
+  const { ref, here, found } = compared;
+  const rows = (commits: Outgoing['commits']): IncomingRow[] =>
+    commits.map(commit => ({
+      hash: commit.hash,
+      message: commit.message,
+      author: commit.author,
+      when: whenOf(commit.at, now),
+      inFull: inFull(commit.at),
+    }));
+  return h(Compared, {
+    theirs: rows(found.theirs),
+    ours: rows(found.ours),
+    onlyTheirs: `Commits that exist only in ${ref}`,
+    onlyOurs: `Commits that exist only in ${here}`,
+    summary: `${plural(found.files.length, 'file')} differ`,
+    files: found.files.map(file => ({ name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs })),
+  });
+}
+
 export function renderGit(): void {
   const log = state.git;
   const git = project.git;
   const commits = git.commits;
   const now = new Date();
-  /* the tabs are there while there is something an update brought in */
+  /* the tabs are there while there is something an update brought in, or something that was compared */
   const info = git.updateInfo;
-  if (!info) tab = 'log';
-  const tabs = info
+  const more: MoreTab[] = [];
+  if (info)
+    more.push({
+      id: 'update',
+      label: h(UpdateTab, { when: inFull(info.at) }),
+      closes: 'Close Update Info',
+      close: () => {
+        git.forgetUpdate();
+        renderGit();
+      },
+    });
+  if (compared)
+    more.push({
+      id: 'compare',
+      label: `Compare ${compared.ref} with ${compared.here}`,
+      closes: 'Close the comparison',
+      close: () => {
+        compared = null;
+        renderGit();
+      },
+    });
+  if (!more.some(one => one.id === tab)) tab = 'log';
+  const tabs = more.length
     ? h(GitTabs, {
         tab,
-        when: inFull(info.at),
+        more,
         pick: picked => {
           tab = picked;
           renderGit();
         },
-        close: () => {
-          git.forgetUpdate();
-          renderGit();
-        },
       })
     : null;
-  if (info && tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
+  if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
+  if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
   const at = new Map(commits.map((commit, i) => [commit.hash, i]));
   /* the commits a commit has behind it, itself included, by their place in the log */
   const reach = (i: number | undefined): Set<number> => {
