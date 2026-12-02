@@ -24,6 +24,7 @@ import type {
   Commit,
   CommitDetails,
   Compared,
+  Conflict,
   Done,
   FileDifference,
   FileNamed,
@@ -366,6 +367,42 @@ export class GitStore {
   }
   restoreShelved(id: string): Promise<Done> {
     return this.shelved(this.call(Git.method.restoreShelved, { id }));
+  }
+  /* the files git has in conflict, each by the item it is of */
+  get conflicts(): readonly FileOf[] {
+    return this.changes.flatMap(change =>
+      change.files.filter(file => file.vcs === 'C').map(file => ({ item: change.item, file: file.file })),
+    );
+  }
+  /* the sides of a file in conflict */
+  async conflict(file: FileNamed): Promise<Conflict> {
+    const found = await this.reading(Git.method.conflict, { file: fileRef(file) });
+    return {
+      yours: found.yoursMissing ? null : found.yours,
+      base: found.baseMissing ? null : found.base,
+      theirs: found.theirsMissing ? null : found.theirs,
+      result: found.result,
+      notText: found.notText,
+    };
+  }
+  /* writes the text a file in conflict is resolved to, and has git know it as resolved */
+  resolve(file: FileNamed, text: string): Promise<Done> {
+    return this.call(Git.method.resolve, { file: fileRef(file), text });
+  }
+  /* resolves files in conflict as one side has them: the person's own, or the other */
+  acceptYours(files: readonly FileOf[]): Promise<Done> {
+    return this.call(Git.method.acceptYours, { files: files.map(named) });
+  }
+  acceptTheirs(files: readonly FileOf[]): Promise<Done> {
+    return this.call(Git.method.acceptTheirs, { files: files.map(named) });
+  }
+  /* What the repository is in the middle of goes on, or is given up. Either can bring the changes back that were set
+     aside on the shelf for it. */
+  continueOperation(): Promise<Done> {
+    return this.shelved(this.call(Git.method.continue, {}));
+  }
+  abortOperation(): Promise<Done> {
+    return this.shelved(this.call(Git.method.abort, {}));
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });

@@ -63,6 +63,8 @@ export interface CommitActions {
   rollback: () => void;
   /* shows the difference of the file that is selected */
   diff: () => void;
+  /* asks what becomes of the files in conflict */
+  resolve: () => void;
   /* sets the changes of the selected row aside, without asking */
   shelve: () => void;
   refresh: () => void;
@@ -159,11 +161,12 @@ const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: ChangedF
   line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '');
 
 /* lines are the rows that show and selected the key of the one that is selected; picked is how many files go into
-   the commit. unavailable says why git cannot be asked, where it cannot, and operation what the repository is in the
-   middle of. */
+   the commit. unavailable says why git cannot be asked, where it cannot, operation what the repository is in the
+   middle of, and conflicts how many files are in conflict. */
 export const Commit = ({
   branch,
   operation,
+  conflicts,
   unavailable,
   lines,
   selected,
@@ -175,6 +178,7 @@ export const Commit = ({
 }: {
   branch: string;
   operation: string;
+  conflicts: number;
   unavailable: string;
   lines: readonly CommitLine[];
   selected: string;
@@ -199,6 +203,16 @@ export const Commit = ({
         </span>
         {operation && !unavailable ? <span class="cm-op">{operation}</span> : ''}
       </div>
+      {conflicts && !unavailable ? (
+        <div class="cm-cf" id="cm-conflicts">
+          <span>{`Merge Conflicts: ${files(conflicts)}`}</span>
+          <button class="lnk" onClick={on.resolve}>
+            Resolve
+          </button>
+        </div>
+      ) : (
+        ''
+      )}
       <div class="cm-list" role="tree" aria-label="Changes" tabindex={0} onKeyDown={on.key}>
         {unavailable ? (
           <div class="hint">{unavailable}</div>

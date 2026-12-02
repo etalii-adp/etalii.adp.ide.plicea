@@ -235,6 +235,16 @@ export interface FileDifference {
   readonly after: string | null;
   readonly notText: string;
 }
+/* A file in conflict: the person's side, what both sides started from and the other side, each nothing where it has
+   no such file, and the result so far, which is the file as it is on disk. notText says why the texts are not shown,
+   where they are not. */
+export interface Conflict {
+  readonly yours: string | null;
+  readonly base: string | null;
+  readonly theirs: string | null;
+  readonly result: string;
+  readonly notText: string;
+}
 /* what a difference is between: the commit before, which is the one that is checked out where none is named; the
    commit after, which is the file as it is on disk where none is named; and the path the file had before, from the
    project's root folder, where it had another */

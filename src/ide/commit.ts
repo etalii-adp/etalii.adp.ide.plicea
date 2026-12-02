@@ -26,6 +26,7 @@ import { repaint, repaintAll } from './repaint';
 import { askShelve, shelfView, shelveSilently } from './shelf';
 import { annotate } from './tools/code';
 import { diffLocal } from './tools/diff';
+import { askConflicts } from './tools/merge';
 import { keep, state } from './state';
 import { act, project } from './storage';
 
@@ -208,10 +209,12 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
     },
   );
 }
-/* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area */
+/* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area. A file
+   in conflict has no such difference: what becomes of it is asked. */
 function showDiff(line: CommitLine | undefined): void {
   const of = line && fileIn(line);
-  if (of) diffLocal(of.file, of.name, line.file!.was);
+  if (of && line.file!.vcs === 'C') askConflicts();
+  else if (of) diffLocal(of.file, of.name, line.file!.was);
 }
 /* the file of a row as git is asked for it, and what it is called */
 const fileIn = (line: CommitLine): { file: FileOf; name: string } | undefined =>
@@ -416,6 +419,7 @@ export function renderCommit(): void {
       h(Commit, {
         branch: git.branch,
         operation: git.operation,
+        conflicts: git.conflicts.length,
         unavailable: git.unavailable,
         lines,
         selected,
@@ -482,6 +486,7 @@ export function renderCommit(): void {
           commit: push => void commit(push),
           rollback: rollbackSelected,
           diff: () => showDiff(lines.find(line => line.key === selected)),
+          resolve: askConflicts,
           shelve,
           refresh,
           unfold: open => {
