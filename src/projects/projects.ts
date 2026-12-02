@@ -5,9 +5,9 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { toast } from '../common/popups';
+import { dialog, menu, toast } from '../common/popups';
 import { connect, visit } from '../storage';
-import { ProjectRows, SignedIn } from './projects.tsx';
+import { OpenFolder, ProjectRows, SignedIn } from './projects.tsx';
 
 async function start(): Promise<void> {
   startPage();
@@ -42,7 +42,37 @@ async function start(): Promise<void> {
     $('#pj-n1').textContent = String(projects.list.length);
     $('#pj-n2').textContent = String(projects.list.filter(project => project.asset).length);
     $$('[data-pf]').forEach(button => button.classList.toggle('on', button.dataset.pf === list));
-    draw($('#pj-list'), h(ProjectRows, { rows, any: projects.list.length > 0, open }));
+    draw($('#pj-list'), h(ProjectRows, { rows, any: projects.list.length > 0, open, asked }));
+  }
+  /* A storage that opens folders of the computer it runs on: "Open" asks for one, and a project can be taken off the
+     list again, which touches none of its files. */
+  const asked = projects.folders
+    ? (project: { id: string; name: string }, event: MouseEvent): void => {
+        event.preventDefault();
+        menu(
+          [
+            {
+              label: 'Remove from List',
+              action: () => {
+                projects.forget(project.id).then(renderProjects, (error: unknown) => toast(reason(error)));
+              },
+            },
+          ],
+          event.clientX,
+          event.clientY,
+        );
+      }
+    : undefined;
+  if (projects.folders) {
+    const opens = $<HTMLButtonElement>('[data-nyi=Open]');
+    delete opens.dataset.nyi;
+    opens.onclick = () =>
+      dialog('Open Folder', h(OpenFolder, null), 'Open', form => {
+        const value = (id: string): string => $<HTMLInputElement>(id, form).value.trim();
+        projects
+          .add(value('#of-folder'), value('#of-root'))
+          .then(renderProjects, (error: unknown) => toast(reason(error)));
+      });
   }
 
   search.oninput = renderProjects;

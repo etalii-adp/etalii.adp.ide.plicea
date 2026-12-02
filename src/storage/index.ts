@@ -171,5 +171,8 @@ export async function connect(): Promise<Storage> {
   if (backend !== null)
     visit.set('backend', (BACKENDS as readonly string[]).includes(backend.split(':')[0]) ? backend : '');
   if (service !== null) visit.set('service', service);
-  return new Storage(await backendFor(visit.get('backend') || DEFAULT_BACKEND, visit.get('service')));
+  /* a page says on its first element which storage it starts with, where that is not the one in the page: the program
+     that serves a real workspace built its pages so */
+  const own = typeof document === 'undefined' ? '' : (document.documentElement.dataset.storage ?? '');
+  return new Storage(await backendFor(visit.get('backend') || own || DEFAULT_BACKEND, visit.get('service')));
 }

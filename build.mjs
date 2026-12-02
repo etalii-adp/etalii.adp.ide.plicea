@@ -4,7 +4,7 @@
 import { build } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
-import { framed, themed } from './frame.mjs';
+import { framed, themed, workspacePage } from './frame.mjs';
 
 const src = 'src';
 const out = 'dist';
@@ -126,3 +126,57 @@ if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);
 }
+
+/* The program that serves a real workspace, as one file: node dist-workspace/adp-workspace.mjs. The pages are built
+   into it as they were written above, without their source maps, each saying that its storage is the program it came
+   from; so a page of the program and a page of the site are the same page, and which storage a visit starts with
+   follows from where the page was opened. */
+const program = 'dist-workspace';
+const types = {
+  html: 'text/html; charset=utf-8',
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  json: 'application/json; charset=utf-8',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  ico: 'image/x-icon',
+  woff2: 'font/woff2',
+  txt: 'text/plain; charset=utf-8',
+};
+const served = {};
+for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
+  const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
+  const ending = path.slice(path.lastIndexOf('.') + 1);
+  if (ending === 'map') continue;
+  let body = await readFile(`${out}/${path}`);
+  if (ending === 'html') body = Buffer.from(workspacePage(body.toString('utf8')));
+  served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
+}
+await rm(program, { recursive: true, force: true });
+await build({
+  entryPoints: ['workspace/adp-workspace.ts'],
+  outfile: `${program}/adp-workspace.mjs`,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
+  jsx: 'automatic',
+  jsxImportSource: 'preact',
+  /* what a package asks Node for by require is there in a module as well; the two packages ws can do without are not */
+  banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
+  external: ['bufferutil', 'utf-8-validate'],
+  plugins: [
+    {
+      name: 'adp-pages',
+      setup(plugin) {
+        plugin.onResolve({ filter: /^adp-pages$/ }, () => ({ path: 'adp-pages', namespace: 'adp-pages' }));
+        plugin.onLoad({ filter: /.*/, namespace: 'adp-pages' }, () => ({
+          contents: JSON.stringify(served),
+          loader: 'json',
+        }));
+      },
+    },
+  ],
+  logLevel: 'info',
+});

@@ -21,16 +21,7 @@ import type { Call, World } from './core';
 import type { Example } from './seed';
 import { starterOf } from './starters';
 import { answersOf, fits, slug } from '../../../rules';
-import { escapeHtml } from '../../../text';
-
-/* the colours a new project's badge gets, by turns */
-const COLOURS = ['teal', 'orange', 'purple', 'green', 'blue', 'red'];
-
-/* two letters for a badge: the first letters of the first two words, or of the one word */
-const initialsOf = (name: string): string => {
-  const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return ((words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2)) ?? 'P').toUpperCase();
-};
+import { BADGE_COLOURS, escapeHtml, initialsOf } from '../../../text';
 
 /* tells every page that the list of projects changed */
 export function tellProjects(world: World, call: Call): void {
@@ -66,7 +57,7 @@ export function serveCreate(world: World): void {
       id: newShortGuid(),
       name,
       initials: initialsOf(name),
-      colour: COLOURS[world.projects.projects.length % COLOURS.length],
+      colour: BADGE_COLOURS[world.projects.projects.length % BADGE_COLOURS.length],
       path: path.trim() || '~/git/' + slug(name),
       branch,
       opened: 'Just now',

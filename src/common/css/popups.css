@@ -132,6 +132,12 @@
   font-size: 12px;
   margin-top: 4px;
 }
+/* what is said under a field of a dialog */
+.dlg .dlg-hint {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .dlg .acts {
   display: flex;
   justify-content: flex-end;

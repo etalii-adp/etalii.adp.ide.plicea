@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the frame is a script of the build, without types of its own
-import { framed, themed } from '../../frame.mjs';
+import { framed, themed, workspacePage } from '../../frame.mjs';
 
 const put = (frame: string, page: string, root: string): string => framed(frame, page, root) as string;
 const light = (css: string): string => themed(css) as string;
@@ -23,6 +23,16 @@ test('a page is put in the frame with what is its own, and what it shows is left
   );
   assert.throws(() => put(FRAME, '  <p>no comment</p>\n', ''), /starts with a comment/);
   assert.throws(() => put(FRAME, '<!--\npage: one\ntitle: One\n-->\n', ''), /its script/);
+});
+
+test('a page the program serves says that its storage is the program, and is the same page otherwise', async () => {
+  const frame = await readFile('src/common/page.html', 'utf8');
+  const page = put(frame, await readFile('src/login/index.html', 'utf8'), '../');
+  const served = workspacePage(page) as string;
+  assert.match(served, /<html lang="en" data-storage="workspace" /);
+  assert.equal(served.replace(' data-storage="workspace"', ''), page);
+  /* a page that is not in the frame is not served as if it were */
+  assert.throws(() => workspacePage('<html><body></body></html>'), /html element of the frame/);
 });
 
 test('every page of the experiment says what the frame asks of it', async () => {

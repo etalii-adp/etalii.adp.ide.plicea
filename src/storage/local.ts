@@ -1,6 +1,6 @@
 /* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
-   left, which backend the visit uses, which project is open, which projects were made in it) and a person's own
-   settings (theme, sizes, animation). Both answer at once, so the script in the head of every page can use them;
+   left, which backend the visit uses, which project is open, which projects were made in it), a person's own
+   settings (theme, sizes, animation), and the token of a sign-in. Both answer at once, so the script in the head of every page can use them;
    everything else of the storage is asked from a backend. */
 
 export type Theme = 'dark' | 'light';
@@ -66,16 +66,80 @@ function read(): Personal {
   return found;
 }
 
+const keep = (): void => {
+  try {
+    area('localStorage')?.setItem(PERSONAL, JSON.stringify(known));
+  } catch {
+    /* storage is off: the choice lasts as long as the page */
+  }
+};
+/* who is told of a setting the person changed here, and who of settings that arrived from the storage */
+const changed = new Set<(settings: Personal) => void>();
+const arrived = new Set<() => void>();
+
+/* A person's settings as this browser has them. Where the storage keeps them as well, its copy wins: this one is what
+   a page is painted with before the storage has answered. */
 export const personal = {
   get(): Personal {
     return (known ??= read());
   },
   set(change: Personal): void {
     known = { ...personal.get(), ...change };
+    keep();
+    for (const listener of changed) listener(known);
+  },
+  /* the settings as the storage keeps them take the place of the ones here */
+  take(settings: Personal): void {
+    const before = JSON.stringify(personal.get());
+    known = settings;
+    keep();
+    if (JSON.stringify(known) !== before) for (const listener of arrived) listener();
+  },
+  /* told when the person changed a setting in this page */
+  onSet(listener: (settings: Personal) => void): void {
+    changed.add(listener);
+  },
+  /* told when the settings were replaced by the storage's own */
+  onTaken(listener: () => void): void {
+    arrived.add(listener);
+  },
+};
+
+const SESSION = 'adp-hosted-session';
+const ended = new Set<() => void>();
+/* The sign-in of a storage that has accounts: the token it gave, which the page sends with its hello from then on. It
+   is kept for the tab, or for this browser where the person asked to stay signed in on this computer. The password is
+   never kept. */
+export const session = {
+  get(): string {
     try {
-      area('localStorage')?.setItem(PERSONAL, JSON.stringify(known));
+      return area('sessionStorage')?.getItem(SESSION) ?? area('localStorage')?.getItem(SESSION) ?? '';
     } catch {
-      /* storage is off: the choice lasts as long as the page */
+      return '';
     }
+  },
+  set(token: string, stay: boolean): void {
+    session.clear();
+    try {
+      area(stay ? 'localStorage' : 'sessionStorage')?.setItem(SESSION, token);
+    } catch {
+      /* nothing to keep it in: the sign-in lasts as long as the page */
+    }
+  },
+  clear(): void {
+    for (const name of ['sessionStorage', 'localStorage'] as const)
+      try {
+        area(name)?.removeItem(SESSION);
+      } catch {
+        /* nothing was kept */
+      }
+  },
+  /* the storage says nobody is signed in any more: the token is dropped, and the page is told */
+  end(): void {
+    session.clear();
+    for (const listener of ended) listener();
+  },
+  onEnded(listener: () => void): void {
+    ended.add(listener);
   },
 };

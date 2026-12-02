@@ -11,6 +11,13 @@ service Identity {
   rpc SingleSignOn(SingleSignOnRequest) returns (SignedIn);
   rpc ProviderSignIn(ProviderSignInRequest) returns (SignedIn);
   rpc SignOut(SignOutRequest) returns (Done);
+  // Makes an account and signs it in. Refused with the code start-code without the code the backend showed where only
+  // the person at the computer reads it.
+  rpc CreateAccount(CreateAccountRequest) returns (SignedIn);
+  // Sets a new password and ends every sign-in of the account. It needs the start code as making an account does.
+  rpc ResetPassword(ResetPasswordRequest) returns (Done);
+  // Keeps the signed-in person's settings that belong to no project, and tells every connection of that person.
+  rpc SetSettings(SetSettingsRequest) returns (Done);
 }
 
 message ReadIdentityRequest {}
@@ -22,6 +29,25 @@ message User {
   string initials = 4;
 }
 
+// A way to sign in that a backend offers.
+enum Way {
+  WAY_UNSPECIFIED = 0;
+  WAY_PASSWORD = 1;
+  WAY_SINGLE_SIGN_ON = 2;
+  WAY_GIT_PROVIDER = 3;
+}
+
+// A person's settings that belong to no project. A setting that is not there follows the system or the style sheet.
+message Settings {
+  // "dark" or "light"; empty follows the system.
+  string theme = 1;
+  // The size of the text and the height of a row, each as the page's style has it; empty for the default.
+  string font_size = 2;
+  string density = 3;
+  // Whether what moves is animated.
+  optional bool animation = 4;
+}
+
 message IdentitySnapshot {
   // The workspace this backend serves, and the user it knows at this computer.
   string workspace = 1;
@@ -29,6 +55,14 @@ message IdentitySnapshot {
   bool signed_in = 3;
   // The git providers a user can sign in with.
   repeated string providers = 4;
+  // The ways to sign in this backend offers.
+  repeated Way ways = 5;
+  // Whether an account was made here yet; where none was, the page starts with making one.
+  bool accounts = 6;
+  // True where the workspace is the computer itself and cannot be changed.
+  bool fixed_workspace = 7;
+  // The signed-in person's settings, where the backend keeps them; without it the page's own copy stands.
+  Settings settings = 8;
 }
 
 message SignInRequest {
@@ -51,4 +85,33 @@ message SignOutRequest {}
 
 message SignedIn {
   User user = 1;
+  // The sign-in, as a token the page sends in its hello from then on; empty where the backend needs none.
+  string session = 2;
+  Settings settings = 3;
+}
+
+message CreateAccountRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+  string start_code = 4;
+  bool keep = 5;
+}
+
+message ResetPasswordRequest {
+  string email = 1;
+  string start_code = 2;
+  string password = 3;
+}
+
+message SetSettingsRequest {
+  Settings settings = 1;
+}
+
+// What changed for the people who are signed in: told as an event of the store "Identity", of no project.
+message IdentityChanges {
+  // The sign-in of this connection ended: the person signed out in another window, or set a new password.
+  bool signed_out = 1;
+  // The person's settings, where they changed.
+  Settings settings = 2;
 }
