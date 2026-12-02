@@ -254,6 +254,24 @@ export interface UpdateInfo {
   readonly files: readonly ShelvedFile[];
 }
 
+/* What a push would send: the branch that is checked out, the remote and the branch there it goes to, and the commits
+   that go, the newest first, each with the files of the project it changed. newBranch says that the remote has no such branch yet and the push
+   makes it; protectedBranch that nobody writes over it, so that "Force Push" is not offered. */
+export interface Outgoing {
+  readonly branch: string;
+  readonly remote: string;
+  readonly remoteBranch: string;
+  readonly newBranch: boolean;
+  readonly protectedBranch: boolean;
+  readonly commits: readonly {
+    readonly hash: string;
+    readonly message: string;
+    readonly author: string;
+    readonly at: Date;
+    readonly files: readonly ShelvedFile[];
+  }[];
+}
+
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
 export interface FileText extends FileState {
   readonly text: string;

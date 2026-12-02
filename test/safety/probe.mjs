@@ -263,7 +263,9 @@ await probe(
       /* a branch made to read as an option: the branches are not offered yet, and nothing is done with one */
       for (const ref of ['--orphan', '-f', '--detach', 'main --force', '-'])
         await refused(`a checkout of "${ref}"`, Git.method.checkout, { ref });
-      await refused('a push', Git.method.push, {});
+      /* a push goes to the remote of the project's own repository and nowhere a page names */
+      for (const root of ['--mirror', '--force', '../..', 'origin'])
+        await refused(`a push to "${root}"`, Git.method.push, { root });
 
       /* a file whose name reads as an option is a file: the commit takes it, and is no other commit for it */
       await writeFile(join(clone.inner, '--amend'), 'A file with the name of an option.\n');

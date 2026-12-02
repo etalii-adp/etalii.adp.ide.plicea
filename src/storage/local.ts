@@ -15,6 +15,8 @@ export interface Personal {
   anim?: boolean;
   /* not there where "Update Project" asks every time */
   update?: UpdateMethod;
+  /* how a push that was rejected updates before it pushes again; not there where "Push Rejected" asks every time */
+  pushRejected?: UpdateMethod;
 }
 
 /* what a visit remembers from one page to the next */

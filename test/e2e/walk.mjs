@@ -574,16 +574,32 @@ export async function walk(page, base, { backend } = {}) {
     await page.locator('#g-fetch').click();
   });
   await step('git: a linked repository', () => panel('git').locator('[data-open]').nth(1).click());
-  await step('title: push with commits to take in', () => page.locator('#w-push').click());
-  /* the toast offers the update, which asks how; what came in shows in "Update Info", which is closed again */
-  await step('title: update project', () => page.locator('.toast button').click());
+  /* the push shows what goes out before it goes; the remote has more, so the push is rejected, which "Push Rejected"
+     says */
+  await step('title: push with commits to take in', async () => {
+    await page.locator('#w-push').click();
+    await page.locator('.dlg .btn.pri.split').click();
+    await page.locator('.dlg h2', { hasText: 'Push Rejected' }).waitFor();
+  });
+  /* that is left, and the update asked for by its arrow, which asks how; what came in shows in "Update Info", which is
+     closed again */
+  await step('title: update project', async () => {
+    await page.locator('.dlg [data-x]').click();
+    await page.locator('#w-pull').click();
+  });
   await step('git: update info', async () => {
     await page.locator('.dlg .btn.pri').click();
     await page.locator('#g-tab-update.on').waitFor();
   });
   await step('title: update from the toast', () => page.locator('#g-tab-close').click());
-  await step('title: push', () => page.locator('#w-push').click());
-  await step('title: nothing to push', () => page.locator('#w-push').click());
+  /* "Push Commits" lists what goes out, and then has nothing to list */
+  await step('push: what goes out', () => page.locator('#w-push').click());
+  await step('title: push', async () => {
+    await page.locator('.dlg .btn.pri.split').click();
+    await page.locator('.toast', { hasText: 'Pushed' }).waitFor();
+  });
+  await step('push: nothing goes out', () => page.locator('#w-push').click());
+  await step('title: nothing to push', () => page.locator('.dlg [data-x]').click());
   await step('title: nothing to pull', async () => {
     await page.locator('#w-pull').click();
     await page.locator('.dlg .btn.pri').click();
@@ -592,9 +608,12 @@ export async function walk(page, base, { backend } = {}) {
     const left = panel('commit').locator('.cm-g input:not(:checked)');
     while (await left.count()) await left.first().click();
   });
+  /* the commit is made, and what goes out shows before it goes */
   await step('commit: commit and push', async () => {
     await page.fill('#cm-msg', 'The rest');
     await page.locator('#cm-push').click();
+    await page.locator('.dlg .btn.pri.split').click();
+    await page.locator('.toast', { hasText: 'Pushed' }).waitFor();
   });
   await step('commit: nothing left', () => stripe('explorer'));
 
@@ -733,12 +752,16 @@ export function normalise(trace) {
   const added = /(Added<\/span><\/span><span><span class=\\"v\\" title=\\")[^"\\]*(\\">)[^<]*(<)/g;
   /* a project is found by its id, where it once was by its name; neither says anything about how the page behaves */
   const project = /data-p=\\"[^"\\]*\\"/g;
+  /* a commit that goes out says its hash and its moment where the pointer rests on it, and those of a commit that was
+     made during the visit are the visit's */
+  const going = /(class=\\"push-r[^>]*? title=\\")[^"\\]*/g;
   return JSON.parse(
     JSON.stringify(trace)
       .replace(last, '$1$2$3')
       .replace(moment, '$1>$2')
       .replace(added, '$1$2$3')
       .replace(project, 'data-p')
+      .replace(going, '$1')
       .replace(/ id=\\"pj-(ver|me)\\"/g, '')
       .replace(/(?<![0-9a-z])[0-9a-z]{25}(?![0-9a-z])/g, v => name('ID', v))
       .replace(/(<span class=\\"mono\\">)([0-9a-f]{7})(<\/span>)/g, (_a, a, v, b) => a + name('HASH', v) + b),

@@ -19,6 +19,7 @@ import {
 } from './commit.tsx';
 import { body, show } from './docks';
 import { KEYS, pressed } from './keys';
+import { askPush } from './git';
 import { byId } from './model';
 import { openDoc } from './open';
 import { repaint, repaintAll } from './repaint';
@@ -317,11 +318,13 @@ export function renderCommit(): void {
   const commit = async (push: boolean): Promise<void> => {
     const field = message();
     if (!field.value.trim()) field.focus();
-    if (!(await act(project.git.commit(field.value, picked, push, amend)))) return;
+    if (!(await act(project.git.commit(field.value, picked, false, amend)))) return;
     state.commitMessage = '';
     amend = false;
     typed = '';
     shown();
+    /* "Commit and Push…": the commit is made, and what goes out shows before it goes */
+    if (push) askPush();
   };
   /* ticks files in or out of the commit, and shows what that leaves */
   const tick = (row: CommitRow, on: boolean): void => {

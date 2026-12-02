@@ -97,7 +97,41 @@
   },
   {
     "field": "popups\\.\\d+",
-    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With…</span></button></div></button>)?",
-    "why": "the Git menu says how \"Update Project\" updates and lets it ask again, which a JetBrains IDE has in its settings (spec 096, FR-031)"
+    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With…</span></button></div></button>)?(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>On a Rejected Push</span>.*?<span>Rebase and Push Again</span></button></div></button>)?",
+    "why": "the Git menu says how \"Update Project\" updates and lets it ask again, and what is done on a rejected push, which a JetBrains IDE has in its settings (spec 096, FR-031, FR-032)"
+  },
+  {
+    "field": "titlebar",
+    "either": "title=\"Push(?: commits to origin|… \\(Ctrl\\+Shift\\+K\\))\"",
+    "why": "the arrow of the push is called what it is called in a JetBrains IDE, with its key: it shows what goes out before it pushes (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Update the project first: origin/|<div class=\"veil\"><form class=\"dlg\"><h2>Push Rejected</h2>)",
+    "why": "a push the remote rejects asks in \"Push Rejected\" whether to merge or to rebase and push again, as a JetBrains IDE does, where it said to update first (spec 096, FR-027, FR-032)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-push\\.sync|input#pr-remember\\.)?$",
+    "why": "the push shows what goes out in a dialog, and the arrow that was pressed does not have the focus any more once a dialog is open or closed (spec 096, FR-032)"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined|pr-remember=false)$",
+    "why": "\"Push Rejected\" has a tick that remembers the choice, as a JetBrains IDE has (spec 096, FR-027, FR-032)"
+  },
+  {
+    "added": "push: what goes out|push: nothing goes out",
+    "why": "the walk looks at \"Push Commits\" with commits that go out and with none, which is new with this feature (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Nothing to push</span></div>|undefined)$",
+    "why": "where nothing goes out, \"Push Commits\" says so and its Push cannot be pressed, where a toast said so (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^<div class=\"toast\" role=\"status\"><span>(?:Committed \\d+ files? to \\S+ and pushed to origin<|Pushed \\d+ commits? to origin/)",
+    "why": "\"Commit and Push…\" commits and then shows what goes out before it pushes, as a JetBrains IDE does, so the last thing said is what was pushed (spec 096, FR-027, FR-032)"
   }
 ]

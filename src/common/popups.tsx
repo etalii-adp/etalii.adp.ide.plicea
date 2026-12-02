@@ -79,6 +79,9 @@ export const Dialog = ({
   cancel,
   confirm,
   other,
+  more,
+  disabled,
+  wide,
 }: {
   title: string;
   body: ComponentChild;
@@ -89,30 +92,80 @@ export const Dialog = ({
   confirm: () => void;
   /* another way out of it, where it has one: a button apart from the two */
   other?: { label: string; act: () => void };
-}): VNode => (
-  <div class="veil">
-    <form
-      class="dlg"
-      onSubmit={event => {
-        event.preventDefault();
-        confirm();
-      }}
-    >
-      <h2>{title}</h2>
-      {body}
-      <div class="acts">
-        {other ? (
-          <button type="button" class="btn oth" data-o="" onClick={other.act}>
-            {other.label}
+  /* what is under the arrow beside the button that confirms, where it has more than one way to */
+  more?: readonly { label: string; why?: string; act: () => void }[];
+  /* there is nothing to confirm */
+  disabled?: boolean;
+  /* a dialog with two parts beside each other */
+  wide?: boolean;
+}): VNode => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div class="veil">
+      <form
+        class={'dlg' + (wide ? ' wide' : '')}
+        onSubmit={event => {
+          event.preventDefault();
+          if (!disabled) confirm();
+        }}
+      >
+        <h2>{title}</h2>
+        {body}
+        <div class="acts">
+          {other ? (
+            <button type="button" class="btn oth" data-o="" onClick={other.act}>
+              {other.label}
+            </button>
+          ) : (
+            ''
+          )}
+          <button type="button" class="btn" data-x="" onClick={cancel}>
+            {leave}
           </button>
-        ) : (
-          ''
-        )}
-        <button type="button" class="btn" data-x="" onClick={cancel}>
-          {leave}
-        </button>
-        <button class="btn pri">{ok}</button>
-      </div>
-    </form>
-  </div>
-);
+          <button class={'btn pri' + (more ? ' split' : '')} disabled={disabled}>
+            {ok}
+          </button>
+          {more ? (
+            <span class="more">
+              <button
+                type="button"
+                class="btn pri arrow"
+                data-m=""
+                aria-label={`More ways to ${ok.toLowerCase()}`}
+                aria-expanded={open}
+                disabled={disabled}
+                onClick={() => setOpen(!open)}
+              >
+                {ico('chev')}
+              </button>
+              {open ? (
+                <div class="menu" role="menu">
+                  {more.map(one => (
+                    <button
+                      type="button"
+                      class={'mi' + (one.why ? ' dis' : '')}
+                      role="menuitem"
+                      title={one.why}
+                      onClick={() => {
+                        setOpen(false);
+                        if (!one.why) one.act();
+                      }}
+                    >
+                      <span class="lead"></span>
+                      <span>{one.label}</span>
+                      {one.why ? <span class="why">{one.why}</span> : ''}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                ''
+              )}
+            </span>
+          ) : (
+            ''
+          )}
+        </div>
+      </form>
+    </div>
+  );
+};

@@ -361,7 +361,15 @@ test('committing, updating and pushing move the log and the counters', async () 
     (await backend.call(Git.method.commit, { projectId, message: 'Work', files })).message,
     'Committed 10 files to develop',
   );
-  assert.equal((await refused(backend.call(Git.method.push, { projectId }))).actionLabel, 'Update');
+  /* the remote has commits that are not here: a push is rejected, and nothing but a force push writes over them */
+  const rejected = await refused(backend.call(Git.method.push, { projectId }));
+  assert.deepEqual(
+    [rejected.code, rejected.message],
+    [
+      'rejected',
+      'Push of develop was rejected: origin/develop has 3 commits that are not here. Remote changes need to be merged before pushing.',
+    ],
+  );
   /* merged: what came in is told, the newest first, with the files of the items it touched */
   const before = (await backend.call(Git.method.log, { projectId })).commits;
   const merged = await backend.call(Git.method.update, { projectId, how: UpdateHow.MERGE });
@@ -378,8 +386,21 @@ test('committing, updating and pushing move the log and the counters', async () 
     (await backend.call(Git.method.update, { projectId, how: UpdateHow.MERGE })).message,
     'All files are up to date',
   );
+  /* what a push would send: the commits the branch has and the remote has not, each with its files */
+  const going = await backend.call(Git.method.outgoing, { projectId });
+  assert.deepEqual(
+    [going.branch, going.remote, going.remoteBranch, going.newBranch, going.protectedBranch, going.commits.length],
+    ['develop', 'origin', 'develop', false, false, 3],
+  );
+  assert.deepEqual(
+    going.commits.slice(0, 2).map(commit => commit.message),
+    ["Merge remote-tracking branch 'origin/develop' into develop", 'Work'],
+  );
+  assert.ok(going.commits[1].files.length > 0);
+  assert.ok(going.commits[1].files.every(file => file.path && file.itemId && file.state));
   assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Pushed 3 commits to origin/develop');
-  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Nothing to push');
+  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Everything is up to date');
+  assert.deepEqual((await backend.call(Git.method.outgoing, { projectId })).commits, []);
   git = await backend.call(Git.method.read, { projectId });
   assert.equal((await backend.call(Git.method.log, { projectId })).commits.length, 15);
   assert.equal(git.roots[0].changes.length, 0);
@@ -433,7 +454,57 @@ test('an update rebases the commits that were not pushed on top of what came in,
     [(await root()).ahead, (await root()).behind, (await root()).changes.length],
     [0, 0, changes.length],
   );
-  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Nothing to push');
+  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Everything is up to date');
+});
+
+test('a force push writes over what the remote has, and leaves nothing to push', async () => {
+  const { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const hashOf = async (name: string) => (await root()).refs.find(ref => ref.name === name)!.hash;
+  const { ahead, behind } = await root();
+  assert.ok(ahead > 0 && behind === 3, `${ahead} ahead, ${behind} behind`);
+  const before = await log();
+  const theirs = await hashOf('origin/develop');
+  assert.equal(
+    (await backend.call(Git.method.push, { projectId, forceWithLease: true })).message,
+    'Force pushed develop to origin/develop',
+  );
+  /* the remote's branch is where the branch is, and what only it had is gone from the log */
+  assert.deepEqual(
+    [await hashOf('origin/develop'), (await root()).ahead, (await root()).behind],
+    [await hashOf('develop'), 0, 0],
+  );
+  const now = await log();
+  assert.ok(!now.some(commit => commit.hash === theirs) && now.length < before.length);
+  assert.equal(
+    (await backend.call(Git.method.push, { projectId, forceWithLease: true })).message,
+    'Everything is up to date',
+  );
+});
+
+test('a project that was just made pushes its branch to a new one on the remote, and a protected branch is not force pushed', async () => {
+  const { backend } = await open();
+  const { project } = await backend.call(Projects.method.create, { name: 'Web Shop', sizeId: 'console' });
+  const projectId = project!.id;
+  await backend.call(Projects.method.open, { projectId });
+  const going = async () => {
+    const out = await backend.call(Git.method.outgoing, { projectId });
+    return [out.branch, out.remote, out.remoteBranch, out.newBranch, out.protectedBranch, out.commits.length];
+  };
+  assert.deepEqual(await going(), ['main', 'origin', 'main', true, true, 1]);
+  const protectedOne = await refused(backend.call(Git.method.push, { projectId, forceWithLease: true }));
+  assert.deepEqual(
+    [protectedOne.code, protectedOne.message],
+    ['invalid', 'main is a protected branch: it is not force pushed.'],
+  );
+  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Pushed main to new branch origin/main');
+  const root = (await backend.call(Git.method.read, { projectId })).roots[0];
+  const hashOf = (name: string) => root.refs.find(ref => ref.name === name)?.hash;
+  assert.ok(hashOf('main'));
+  assert.deepEqual([hashOf('origin/main'), root.upstream, root.ahead], [hashOf('main'), 'origin/main', 0]);
+  assert.deepEqual(await going(), ['main', 'origin', 'main', false, true, 0]);
+  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Everything is up to date');
 });
 
 test('the log is read a part at a time, of a branch, an author, a text and an item, with the moment of every commit', async () => {
@@ -656,7 +727,6 @@ test('the shelf takes the named changes out and brings them back, whole or file 
 test('what the views that are not built yet ask is refused as not offered yet', async () => {
   const { backend, projectId } = await open();
   for (const asked of [
-    backend.call(Git.method.outgoing, { projectId }),
     backend.call(Git.method.abort, { projectId }),
     backend.call(Git.method.checkout, { projectId, ref: 'main' }),
   ]) {

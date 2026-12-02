@@ -128,6 +128,8 @@ message GitCommit {
   string full_hash = 11;
   // The root it is of, where a log holds the commits of several.
   string root = 12;
+  // The files of the project it changed, where a call answers them with it: what a push would send does.
+  repeated CommitFile files = 13;
 }
 
 message GitRef {
@@ -440,7 +442,10 @@ message OutgoingCommits {
   string remote_branch = 3;
   // The remote has no such branch yet: the push makes it, and the branch follows it from then on.
   bool new_branch = 4;
+  // The commits that go out, the newest first, each with its files.
   repeated GitCommit commits = 5;
+  // The branch is one nobody writes over: "Force Push" is not offered for it, and is refused.
+  bool protected_branch = 6;
 }
 
 message PushRequest {
