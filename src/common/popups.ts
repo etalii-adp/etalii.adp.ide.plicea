@@ -106,12 +106,14 @@ export function dialog(
   body: ComponentChild,
   okLabel: string,
   accept: (dialogElement: HTMLElement) => void,
+  leaveLabel = 'Cancel',
 ): void {
   const element: HTMLElement = raise(
     h(Dialog, {
       title,
       body,
       ok: okLabel,
+      leave: leaveLabel,
       cancel: () => drop(element),
       confirm: () => {
         accept(element);

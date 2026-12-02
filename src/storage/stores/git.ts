@@ -118,8 +118,10 @@ export class GitStore {
   fetch(): Promise<Done> {
     return this.call(Git.method.fetch, {});
   }
-  rollback(files: readonly FileOf[]): Promise<Done> {
-    return this.call(Git.method.rollback, { files: files.map(named) });
+  /* takes the changes of the named files back; deleteAdded says that a file that was added and never committed is
+     deleted, where it otherwise stays as a file git does not track */
+  rollback(files: readonly FileOf[], deleteAdded = false): Promise<Done> {
+    return this.call(Git.method.rollback, { files: files.map(named), deleteAdded });
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });

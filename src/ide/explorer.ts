@@ -16,7 +16,7 @@ import {
   type Naming,
   type TreeLine,
 } from './explorer.tsx';
-import { rollback } from './commit';
+import { askCommit, rollback } from './commit';
 import type { Rolled } from './commit.tsx';
 import { KEYS, pressed } from './keys';
 import { acceptsOf, inSentence, KINDS } from './kinds';
@@ -456,10 +456,11 @@ export function linkRepo(parent: Item): void {
 }
 
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
-/* the changed files of an item and of everything under it that git tracks, as a rollback is told of them */
-function changedFiles(item: Item): Rolled[] {
+/* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
+   other changes that are handed in, the files git does not track */
+function changedFiles(item: Item, changes = project.git.changes): Rolled[] {
   const within = (one: Item | null): boolean => !!one && (one === item || within(one.parent));
-  return project.git.changes.flatMap(change =>
+  return changes.flatMap(change =>
     within(change.item) ? change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })) : [],
   );
 }
@@ -579,8 +580,8 @@ export function contextMenu(item: Item): MenuEntry[] {
         {
           label: 'Commit…',
           shortcut: KEYS.commit,
-          disabled: changed(item) ? null : 'No local changes',
-          action: () => show('commit'),
+          disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
+          action: () => askCommit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
         },
         { label: 'Show History', action: () => show('git') },
         {

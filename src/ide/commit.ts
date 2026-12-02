@@ -1,22 +1,33 @@
-/* The Commit tool window, and "Rollback…" wherever it is asked for. */
+/* The Commit tool window, and "Commit…" and "Rollback…" wherever they are asked for. */
 import { h } from 'preact';
-import { $, $$, draw } from '../common/dom';
+import { $, $$, $maybe, draw } from '../common/dom';
 import { dialog, menu, toast, type MenuEntry } from '../common/popups';
 import { CHANGES, type Changelist, type Done, type FileOf } from '../storage';
-import { ChangelistForm, Commit, RollbackForm, type CommitList, type CommitRow, type Rolled } from './commit.tsx';
-import { body } from './docks';
-import { KEYS } from './keys';
+import {
+  ChangelistForm,
+  Commit,
+  fileKey,
+  MoveForm,
+  RollbackForm,
+  type CommitLine,
+  type CommitList,
+  type CommitRow,
+  type Rolled,
+} from './commit.tsx';
+import { body, show } from './docks';
+import { KEYS, pressed } from './keys';
 import { byId } from './model';
 import { openDoc } from './open';
 import { repaint, repaintAll } from './repaint';
 import { keep, state } from './state';
 import { act, project } from './storage';
 
-/* What a person ticked in or out of the next commit, by item and file. A file nobody ticked is in where it is a change
-   of the active changelist, and out where it is of another one or is not tracked by git; what was ticked stays so
-   until it is ticked again or the file is no longer changed. */
+/* What a person ticked in or out of the next commit, by item and file. Nothing is in until it is ticked, by its box or
+   by asking for "Commit…"; what was ticked stays so until it is ticked again or the file is no longer changed. */
 const chosen = new Map<string, boolean>();
-const key = (itemId: string, file: string): string => itemId + '/' + file;
+/* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
+const closed = new Set<string>();
+let selected = '';
 /* whether the next commit replaces the last one, and the message that was typed before it was asked to */
 let amend = false;
 let typed = '';
@@ -43,8 +54,37 @@ function listed(): CommitList[] {
     lists.push({ id: '', name: 'Unversioned Files', active: false, unversioned: true, groups: git.unversioned });
   return lists;
 }
-const ticked = (list: CommitList, itemId: string, file: string): boolean =>
-  chosen.get(key(itemId, file)) ?? (list.active && !list.unversioned);
+const ticked = (itemId: string, file: string): boolean => chosen.get(fileKey(itemId, file)) ?? false;
+/* the rows that show: a changelist, the items under it where it is open, and the files of an item that is */
+function shownOf(lists: readonly CommitList[]): CommitLine[] {
+  const lines: CommitLine[] = [];
+  lists.forEach((list, l) => {
+    const key = 'l:' + list.id;
+    const open = !closed.has(key);
+    const ticks = list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file)));
+    lines.push({ key, row: { list: l }, list, open, ticks });
+    if (!open) return;
+    list.groups.forEach((group, g) => {
+      const of = `g:${list.id}:${group.item.id}`;
+      const shows = !closed.has(of);
+      const inGroup = group.files.map(file => ticked(group.item.id, file.file));
+      lines.push({ key: of, row: { list: l, group: g }, list, group, open: shows, ticks: inGroup });
+      if (shows)
+        group.files.forEach((file, f) =>
+          lines.push({
+            key: `f:${list.id}:${fileKey(group.item.id, file.file)}`,
+            row: { list: l, group: g, file: f },
+            list,
+            group,
+            file,
+            open: false,
+            ticks: [inGroup[f]],
+          }),
+        );
+    });
+  });
+  return lines;
+}
 /* the files of a row: of a changelist, of an item in it, or the one file */
 function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
   const list = lists[row.list];
@@ -70,76 +110,131 @@ const then = (command: Promise<Done>): void => {
     if (done) shown();
   });
 };
+/* asks git again what is changed */
+const refresh = (): void => void project.git.load().then(shown);
 
-/* "Rollback…": a dialog that lists the files and takes the changes of the ticked ones back */
-export function rollback(rolled: readonly Rolled[]): void {
-  if (!rolled.length) {
+/* "Commit…": the tool window with the files that were asked for ticked, or those of the active changelist where none
+   was, and the message ready to be typed */
+export function askCommit(asked?: readonly FileOf[]): void {
+  const lists = listed();
+  const files = asked ?? lists.flatMap((list, l) => (list.active ? filesOf(lists, { list: l }) : []));
+  for (const file of files) chosen.set(fileKey(file.item.id, file.file), true);
+  show('commit');
+  renderCommit();
+  $maybe<HTMLTextAreaElement>('#cm-msg', body('commit'))?.focus();
+}
+
+/* "Rollback…": a dialog with every change, of which the ones that were asked for are ticked, that takes the changes
+   of the ticked ones back */
+export function rollback(asked: readonly FileOf[]): void {
+  const lists = listed().filter(list => !list.unversioned && list.groups.length);
+  if (!lists.length) {
     toast('There are no local changes to roll back.');
     return;
   }
-  dialog('Rollback Changes', h(RollbackForm, { rolled }), 'Rollback', form => {
-    const picked = $$<HTMLInputElement>('input[data-i]:checked', form).map(box => rolled[Number(box.dataset.i)]);
-    if (picked.length) then(project.git.rollback(picked));
-  });
+  const every = lists.flatMap((_, l) => filesOf(lists, { list: l }));
+  dialog(
+    'Rollback Changes',
+    h(RollbackForm, { lists, asked: new Set(asked.map(one => fileKey(one.item.id, one.file))) }),
+    'Rollback',
+    form => {
+      const keys = new Set($$<HTMLInputElement>('input[data-k]:checked', form).map(box => box.dataset.k));
+      const picked = every.filter(one => keys.has(fileKey(one.item.id, one.file)));
+      if (picked.length) then(project.git.rollback(picked, $<HTMLInputElement>('#rb-del', form).checked));
+    },
+    'Close',
+  );
 }
-/* every changed file git tracks, for a rollback that names none */
-export const everyChange = (): Rolled[] =>
+/* every changed file git tracks */
+const everyChange = (): Rolled[] =>
   project.git.changes.flatMap(change =>
     change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })),
   );
-
-function newChangelist(move: readonly FileOf[] = []): void {
-  dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'Create', form => {
-    const name = $<HTMLInputElement>('#cl-n', form).value;
-    const active = $<HTMLInputElement>('#cl-a', form).checked;
-    void act(project.git.addChangelist(name, active)).then(async done => {
-      if (!done) return;
-      const made = project.git.changelists.find(list => list.name.toLowerCase() === name.trim().toLowerCase());
-      if (made && !made.active && move.length) await act(project.git.moveToChangelist(move, made.id));
-      shown();
-    });
-  });
+/* "Rollback…" by its key or from the toolbar: of the row that is selected while the tool window has the keyboard, and
+   of every change otherwise */
+export function rollbackSelected(): void {
+  const lists = listed();
+  const line = body('commit').contains(document.activeElement)
+    ? shownOf(lists).find(one => one.key === selected && !one.list.unversioned)
+    : undefined;
+  rollback(line ? filesOf(lists, line.row) : everyChange());
 }
 
-/* the menu of a row: what is done with its files, and for a changelist with the changelist itself */
-function rowMenu(lists: readonly CommitList[], row: CommitRow, x: number, y: number): void {
-  const list = lists[row.list];
-  if (list.unversioned) return;
+/* the changelist of a name, as it is listed */
+const named = (name: string): CommitList | undefined =>
+  listed().find(list => !list.unversioned && list.name.toLowerCase() === name.trim().toLowerCase());
+function newChangelist(): void {
+  dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'OK', form =>
+    then(
+      project.git.addChangelist($<HTMLInputElement>('#cl-n', form).value, $<HTMLInputElement>('#cl-a', form).checked),
+    ),
+  );
+}
+function editChangelist(list: CommitList): void {
+  dialog('Edit Changelist', h(ChangelistForm, { name: list.name, asksActive: false }), 'OK', form =>
+    then(project.git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value)),
+  );
+}
+/* "Move to Another Changelist…": to one that is there, or to a new one of the name that is typed */
+function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
+  const lists = listed().filter(list => !list.unversioned);
+  const first = lists.find(list => list.id !== from.id);
+  dialog(
+    'Move to Another Changelist',
+    h(MoveForm, { names: lists.map(list => list.name), name: first?.name ?? '' }),
+    'OK',
+    form => {
+      const name = $<HTMLInputElement>('#mv-n', form).value;
+      const active = $<HTMLInputElement>('#mv-a', form).checked;
+      const git = project.git;
+      void (async () => {
+        const there = named(name);
+        if (!there && !(await act(git.addChangelist(name, active)))) return;
+        if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) return;
+        const to = named(name);
+        if (to) await act(git.moveToChangelist(files, to.id));
+        shown();
+      })();
+    },
+  );
+}
+/* "Jump to Source": the item a row is of, in the document area */
+function jump(line: CommitLine): void {
+  const item = line.group && byId(line.group.item.id);
+  if (item) openDoc(item);
+}
+
+/* the menu of a row: what is done with its files, and with the changelist it is in */
+function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: number): void {
+  const { list, row } = line;
   const files = filesOf(lists, row);
   const git = project.git;
-  const others = lists.filter(other => !other.unversioned && other !== list);
+  const none = files.length ? null : 'No local changes';
   const entries: MenuEntry[] = [
-    {
+    line.file && { label: 'Commit File…', icon: 'commit', action: () => askCommit(files) },
+    !list.unversioned && {
       label: 'Rollback…',
       shortcut: KEYS.rollback,
       icon: 'rollback',
-      disabled: files.length ? null : 'No local changes',
+      disabled: none,
       action: () => rollback(files),
     },
-    {
-      label: 'Move to Another Changelist',
-      disabled: files.length ? null : 'No local changes',
-      submenu: [
-        ...others.map(other => ({
-          label: other.name,
-          action: () => then(git.moveToChangelist(files, other.id)),
-        })),
-        others.length ? '-' : null,
-        { label: 'New Changelist…', icon: 'plus', action: () => newChangelist(files) },
-      ],
+    !list.unversioned && {
+      label: 'Move to Another Changelist…',
+      shortcut: KEYS.moveToChangelist,
+      disabled: none,
+      action: () => moveToAnother(list, files),
     },
+    line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
   ];
-  if (row.group === undefined)
+  if (!list.unversioned)
     entries.push(
       '-',
-      { label: 'New Changelist…', icon: 'plus', action: () => newChangelist() },
-      {
-        label: 'Rename…',
-        action: () =>
-          dialog('Rename Changelist', h(ChangelistForm, { name: list.name, asksActive: false }), 'Rename', form =>
-            then(git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value)),
-          ),
-      },
+      { label: 'New Changelist…', icon: 'plus', action: newChangelist },
+      { label: 'Edit Changelist…', shortcut: KEYS.rename, action: () => editChangelist(list) },
+    );
+  if (!list.unversioned && !line.group)
+    entries.push(
       {
         label: 'Set Active Changelist',
         disabled: list.active ? 'This is the active changelist' : null,
@@ -151,6 +246,7 @@ function rowMenu(lists: readonly CommitList[], row: CommitRow, x: number, y: num
         action: () => then(git.removeChangelist(list.id)),
       },
     );
+  entries.push(line.group || !list.unversioned ? '-' : null, { label: 'Refresh', icon: 'fetch', action: refresh });
   menu(entries, x, y);
 }
 
@@ -166,16 +262,19 @@ export function renderCommit(): void {
   const lists = listed();
   /* what was ticked of a file that is no longer changed is forgotten */
   const here = new Set(
-    lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => key(group.item.id, file.file)))),
+    lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)))),
   );
   for (const one of [...chosen.keys()]) if (!here.has(one)) chosen.delete(one);
   const picked = lists.flatMap(list =>
     list.groups.flatMap(group =>
       group.files
-        .filter(file => ticked(list, group.item.id, file.file))
-        .map(file => ({ item: group.item, file: file.file, vcs: file.vcs, tracked: !list.unversioned })),
+        .filter(file => ticked(group.item.id, file.file))
+        .map(file => ({ item: group.item, file: file.file, vcs: file.vcs })),
     ),
   );
+  const lines = shownOf(lists);
+  const lineOf = (row: CommitRow): CommitLine =>
+    lines.find(line => line.row.list === row.list && line.row.group === row.group && line.row.file === row.file)!;
   const message = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('#cm-msg', panel);
   const says = (text: string): void => {
     state.commitMessage = text;
@@ -191,30 +290,69 @@ export function renderCommit(): void {
     typed = '';
     shown();
   };
+  /* ticks files in or out of the commit, and shows what that leaves */
+  const tick = (row: CommitRow, on: boolean): void => {
+    for (const file of filesOf(lists, row)) chosen.set(fileKey(file.item.id, file.file), on);
+    state.commitMessage = message().value;
+    renderCommit();
+    keep();
+  };
+  /* what is typed stays as it is over a row that is selected, opened or closed */
+  const again = (): void => {
+    state.commitMessage = message().value;
+    renderCommit();
+  };
+  const select = (line: CommitLine | undefined): void => {
+    if (!line) return;
+    selected = line.key;
+    again();
+    $maybe('.sel', panel)?.scrollIntoView({ block: 'nearest' });
+  };
+  const toggle = (line: CommitLine): void => {
+    if (line.file) return;
+    if (!closed.delete(line.key)) closed.add(line.key);
+    again();
+  };
   draw(
     panel,
     h(Commit, {
       branch: git.branch,
       operation: git.operation,
       unavailable: git.unavailable,
-      lists,
-      ticked,
+      lines,
+      selected,
       picked: picked.length,
       message: state.commitMessage ?? git.suggestedMessage,
       amend,
       recent: git.recentMessages.length,
       on: {
-        /* ticks files in or out of the commit, and shows what that leaves */
-        tick: (row, on) => {
-          for (const file of filesOf(lists, row)) chosen.set(key(file.item.id, file.file), on);
-          state.commitMessage = message().value;
-          renderCommit();
-          keep();
+        select: row => select(lineOf(row)),
+        toggle: row => toggle(lineOf(row)),
+        tick,
+        menu: (row, x, y) => {
+          select(lineOf(row));
+          rowMenu(lists, lineOf(row), x, y);
         },
-        menu: (row, x, y) => rowMenu(lists, row, x, y),
-        open: itemId => {
-          const item = byId(itemId);
-          if (item) openDoc(item);
+        /* a double click opens or closes a changelist, and jumps to the source of an item or a file */
+        act: row => (row.group === undefined ? toggle(lineOf(row)) : jump(lineOf(row))),
+        /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
+           its menu do what the menu does. A key that is pressed in a tick box is that box's own. */
+        key: event => {
+          const at = lines.findIndex(line => line.key === selected);
+          const line: CommitLine | undefined = lines[at];
+          const versioned = line && !line.list.unversioned;
+          if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
+          else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
+          else if (!line) return;
+          else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
+          else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
+            tick(line.row, !line.ticks.every(Boolean));
+          else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
+          else if (pressed(event, KEYS.source) && line.group) jump(line);
+          else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
+            moveToAnother(line.list, filesOf(lists, line.row));
+          else return;
+          event.preventDefault();
         },
         message: text => {
           state.commitMessage = text;
@@ -236,12 +374,13 @@ export function renderCommit(): void {
           says(on ? git.lastMessage || typed : typed);
         },
         commit: push => void commit(push),
-        /* the ticked files git tracks, or every changed file where none is ticked */
-        rollback: () => {
-          const tracked = picked.filter(file => file.tracked);
-          rollback(tracked.length ? tracked : everyChange());
+        rollback: rollbackSelected,
+        refresh,
+        unfold: open => {
+          closed.clear();
+          if (!open) for (const line of shownOf(lists)) if (!line.file) closed.add(line.key);
+          again();
         },
-        newList: () => newChangelist(),
       },
     }),
   );

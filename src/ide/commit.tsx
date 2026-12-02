@@ -1,20 +1,27 @@
-/* What the Commit tool window looks like, as a JetBrains IDE has it: the changelists with their changed files grouped
-   by item and the files git does not track below them, each with a tick for whether it goes into the commit, and the
-   message with its buttons. Beside it, what its dialogs ask. */
+/* What the Commit tool window looks like, as a JetBrains IDE has it: a toolbar, the changelists with their changed files
+   under the item each is of and the files git does not track below them, as a tree whose rows open and close, are
+   selected by a click and have a tick each for whether they go into the commit, and the message with its buttons.
+   Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
 import type { ChangedFile, Item, Vcs } from '../storage';
 import { KEYS } from './keys';
 import { KINDS } from './kinds';
 import { crumbsOf } from './model';
 
+/* the files of an item that are changed in one changelist */
+export interface CommitGroup {
+  readonly item: Item;
+  readonly files: readonly ChangedFile[];
+}
 /* a changelist as the tool window lists it, or the files git does not track */
 export interface CommitList {
   readonly id: string;
   readonly name: string;
   readonly active: boolean;
   readonly unversioned: boolean;
-  readonly groups: readonly { readonly item: Item; readonly files: readonly ChangedFile[] }[];
+  readonly groups: readonly CommitGroup[];
 }
 /* a row of the list: a changelist, an item in it, or a file of that item, each by its place */
 export interface CommitRow {
@@ -22,32 +29,108 @@ export interface CommitRow {
   group?: number;
   file?: number;
 }
+/* A row as it shows: what it is of, whether a changelist or an item shows what is under it, and the ticks of its
+   files. key names the row for as long as it is there. */
+export interface CommitLine {
+  readonly key: string;
+  readonly row: CommitRow;
+  readonly list: CommitList;
+  readonly group?: CommitGroup;
+  readonly file?: ChangedFile;
+  readonly open: boolean;
+  readonly ticks: readonly boolean[];
+}
+/* a file of an item, in a word that is the same wherever the file is listed */
+export const fileKey = (itemId: string, file: string): string => itemId + '/' + file;
 
 /* what the Commit tool window asks for */
 export interface CommitActions {
+  select: (row: CommitRow) => void;
+  /* opens a changelist or an item, or closes it */
+  toggle: (row: CommitRow) => void;
   tick: (row: CommitRow, on: boolean) => void;
   /* the menu of a row, at a point */
   menu: (row: CommitRow, x: number, y: number) => void;
-  open: (itemId: string) => void;
+  /* a double click on a row */
+  act: (row: CommitRow) => void;
+  /* a key that is pressed while the list has the keyboard */
+  key: (event: KeyboardEvent) => void;
   message: (text: string) => void;
   /* the messages committed with before, under a button */
   recent: (button: HTMLElement) => void;
   amend: (on: boolean) => void;
   commit: (push: boolean) => void;
   rollback: () => void;
-  newList: () => void;
+  refresh: () => void;
+  /* every row opened, or every row closed */
+  unfold: (open: boolean) => void;
 }
 
 const files = (count: number): string => (count === 1 ? '1 file' : `${count} files`);
+/* a tick over several files: on where each is in, and neither on nor off where some are */
+const Tick = ({
+  of,
+  label,
+  change,
+  at,
+}: {
+  of: readonly boolean[];
+  label: string;
+  change: (on: boolean) => void;
+  at?: CommitRow;
+}): VNode => (
+  <input
+    type="checkbox"
+    data-l={at?.list}
+    data-g={at?.group}
+    data-f={at?.file}
+    checked={of.length > 0 && of.every(Boolean)}
+    indeterminate={of.some(Boolean) && !of.every(Boolean)}
+    disabled={!of.length}
+    aria-label={label}
+    onChange={event => change(event.currentTarget.checked)}
+  />
+);
+/* where an item is, as the levels over it */
+const whereOf = (item: Item): string =>
+  crumbsOf(item)
+    .slice(1, -1)
+    .map(crumb => crumb.name)
+    .join(' › ');
+/* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
+   holds, and a file its name in the colour of what git says of it */
+const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): VNode =>
+  file ? (
+    <>
+      {ico('file', 'c-muted')}
+      <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
+        {file.file}
+      </span>
+    </>
+  ) : group ? (
+    <>
+      {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + KINDS[group.item.kind].colour)}
+      <span title={whereOf(group.item) || undefined}>{group.item.name}</span>
+      <small>{files(group.files.length)}</small>
+    </>
+  ) : (
+    <>
+      <span>{list.name}</span>
+      <small>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</small>
+    </>
+  );
+const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): string =>
+  line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '');
 
-/* ticked says whether a file goes into the commit; picked is how many do. unavailable says why git cannot be asked,
-   where it cannot, and operation what the repository is in the middle of. */
+/* lines are the rows that show and selected the key of the one that is selected; picked is how many files go into
+   the commit. unavailable says why git cannot be asked, where it cannot, and operation what the repository is in the
+   middle of. */
 export const Commit = ({
   branch,
   operation,
   unavailable,
-  lists,
-  ticked,
+  lines,
+  selected,
   picked,
   message,
   amend,
@@ -57,131 +140,73 @@ export const Commit = ({
   branch: string;
   operation: string;
   unavailable: string;
-  lists: readonly CommitList[];
-  ticked: (list: CommitList, itemId: string, file: string) => boolean;
+  lines: readonly CommitLine[];
+  selected: string;
   picked: number;
   message: string;
   amend: boolean;
   recent: number;
   on: CommitActions;
 }): VNode => {
-  const all = lists.flatMap(list => list.groups.flatMap(group => group.files));
-  const tracked = lists.some(list => !list.unversioned && list.groups.length);
-  /* a tick over several files: on where each is in, and neither on nor off where some are */
-  const box = (row: CommitRow, of: readonly boolean[], label: string): VNode => (
-    <input
-      type="checkbox"
-      data-l={row.list}
-      data-g={row.group}
-      checked={of.length > 0 && of.every(Boolean)}
-      indeterminate={of.some(Boolean) && !of.every(Boolean)}
-      disabled={!of.length}
-      aria-label={label}
-      onChange={event => on.tick(row, event.currentTarget.checked)}
-    />
+  const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
+  const tool = (id: string, icon: string, label: string, action: () => void, disabled = false): VNode => (
+    <button class="ib" id={id} title={label} aria-label={label} disabled={disabled} onClick={action}>
+      {ico(icon)}
+    </button>
   );
-  const menu = (row: CommitRow) => (event: MouseEvent) => {
-    event.preventDefault();
-    on.menu(row, event.clientX, event.clientY);
-  };
+  /* a click on the tick or on the arrow of a row is not one on the row */
+  const onRow = (event: MouseEvent): boolean =>
+    !(event.target instanceof Element && event.target.closest('input, .tw'));
   return (
     <>
       <div class="cm-h">
-        <span>
-          {unavailable
-            ? 'Changes'
-            : `${operation ? operation + ' · ' : ''}Changes on ${branch} · ${picked} of ${all.length} files selected · grouped by item`}
-        </span>
         <span class="cm-tools">
-          <button
-            class="ib"
-            id="cm-rollback"
-            title={`Rollback… (${KEYS.rollback})`}
-            aria-label="Rollback…"
-            disabled={!tracked}
-            onClick={on.rollback}
-          >
-            {ico('rollback')}
-          </button>
-          <button
-            class="ib"
-            id="cm-newlist"
-            title="New Changelist…"
-            aria-label="New Changelist…"
-            disabled={!!unavailable}
-            onClick={on.newList}
-          >
-            {ico('plus')}
-          </button>
+          {tool('cm-refresh', 'fetch', 'Refresh', on.refresh)}
+          {tool('cm-rollback', 'rollback', `Rollback… (${KEYS.rollback})`, on.rollback, !tracked)}
+          {tool('cm-expand', 'unfold', 'Expand All', () => on.unfold(true), !lines.length)}
+          {tool('cm-collapse', 'fold', 'Collapse All', () => on.unfold(false), !lines.length)}
         </span>
+        {operation && !unavailable ? <span class="cm-op">{operation}</span> : ''}
       </div>
-      <div class="cm-list">
+      <div class="cm-list" role="tree" aria-label="Changes" tabindex={0} onKeyDown={on.key}>
         {unavailable ? (
           <div class="hint">{unavailable}</div>
         ) : (
           <>
-            {lists.map((list, l) => (
-              <>
-                <label
-                  class={'cm-l' + (list.active ? ' on' : '')}
-
-                  onContextMenu={menu({ list: l })}
-                >
-                  {box(
-                    { list: l },
-                    list.groups.flatMap(group => group.files.map(file => ticked(list, group.item.id, file.file))),
-                    list.name,
-                  )}
-                  <span>{list.name}</span>
-                  <small>{files(list.groups.reduce((sum, group) => sum + group.files.length, 0))}</small>
-                </label>
-                {list.groups.map((group, g) => (
-                  <>
-                    <label class="cm-g" onContextMenu={menu({ list: l, group: g })}>
-                      {box(
-                        { list: l, group: g },
-                        group.files.map(file => ticked(list, group.item.id, file.file)),
-                        group.item.name,
-                      )}
-                      {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + KINDS[group.item.kind].colour)}
-                      {/* the name opens the item, and does not tick the group it is the label of */}
-                      <span
-                        data-open={group.item.id}
-                        onClick={event => {
-                          event.preventDefault();
-                          on.open(group.item.id);
-                        }}
-                      >
-                        {group.item.name}
-                      </span>
-                      <small>
-                        {crumbsOf(group.item)
-                          .slice(1, -1)
-                          .map(crumb => crumb.name)
-                          .join(' › ')}
-                      </small>
-                    </label>
-                    {group.files.map((file, f) => (
-                      <label class="cm-f" onContextMenu={menu({ list: l, group: g, file: f })}>
-                        <input
-                          type="checkbox"
-                          data-l={l}
-                          data-g={g}
-                          data-f={f}
-                          checked={ticked(list, group.item.id, file.file)}
-                          onChange={event => on.tick({ list: l, group: g, file: f }, event.currentTarget.checked)}
-                        />
-                        {ico('file', 'c-muted')}
-                        <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
-                          {file.file}
-                        </span>
-                      </label>
-                    ))}
-                  </>
-                ))}
-              </>
+            {lines.map(line => (
+              <div
+                class={rowClass(line) + (line.key === selected ? ' sel' : '')}
+                role="treeitem"
+                aria-selected={line.key === selected}
+                aria-expanded={line.file ? undefined : line.open}
+                onClick={event => {
+                  if (onRow(event)) on.select(line.row);
+                }}
+                onDblClick={event => {
+                  if (onRow(event)) on.act(line.row);
+                }}
+                onContextMenu={event => {
+                  event.preventDefault();
+                  on.menu(line.row, event.clientX, event.clientY);
+                }}
+              >
+                {line.file ? (
+                  ''
+                ) : (
+                  <span class={'tw' + (line.open ? ' open' : '')} onClick={() => on.toggle(line.row)}>
+                    {ico('chev')}
+                  </span>
+                )}
+                <Tick
+                  of={line.ticks}
+                  label={line.file?.file ?? line.group?.item.name ?? line.list.name}
+                  change={ticked => on.tick(line.row, ticked)}
+                  at={line.row}
+                />
+                <Said list={line.list} group={line.group} file={line.file} />
+              </div>
             ))}
-            {all.length ? '' : <div class="hint">{`Nothing to commit. Your working tree matches ${branch}.`}</div>}
+            {lines.length ? '' : <div class="hint">{`Nothing to commit. Your working tree matches ${branch}.`}</div>}
           </>
         )}
       </div>
@@ -211,8 +236,8 @@ export const Commit = ({
         <textarea
           class="in"
           id="cm-msg"
-          placeholder="Commit message"
-          aria-label="Commit message"
+          placeholder="Commit Message"
+          aria-label="Commit Message"
           value={message}
           onInput={event => on.message(event.currentTarget.value)}
         />
@@ -245,6 +270,23 @@ export const ChangelistForm = ({ name, asksActive }: { name: string; asksActive:
     )}
   </>
 );
+/* what "Move to Another Changelist…" asks: a changelist that is there, chosen or typed, or the name of a new one, and
+   whether it is the active one from then on */
+export const MoveForm = ({ names, name }: { names: readonly string[]; name: string }): VNode => (
+  <>
+    <label for="mv-n">Name</label>
+    <input class="in" id="mv-n" list="mv-lists" value={name} autocomplete="off" />
+    <datalist id="mv-lists">
+      {names.map(one => (
+        <option value={one} />
+      ))}
+    </datalist>
+    <label class="cm-opt">
+      <input type="checkbox" id="mv-a" />
+      Set active
+    </label>
+  </>
+);
 
 /* a file whose changes can be taken back: the item it is of, its path in that item's folder, and what git says of it */
 export interface Rolled {
@@ -252,23 +294,84 @@ export interface Rolled {
   readonly file: string;
   readonly vcs: Vcs;
 }
-/* what "Rollback…" asks: the files, each with a tick for whether its changes are taken back */
-export const RollbackForm = ({ rolled }: { rolled: readonly Rolled[] }): VNode => (
-  <>
-    <p class="cm-ask">
-      {rolled.length === 1
-        ? 'The changes of this file are taken back: it is as the last commit has it.'
-        : `The changes of these ${rolled.length} files are taken back: each is as the last commit has it.`}
-    </p>
-    <div class="cm-rb">
-      {rolled.map((one, i) => (
-        <label class="cm-f">
-          <input type="checkbox" data-i={i} checked />
-          {ico('file', 'c-muted')}
-          <span class={'mono nm v' + one.vcs}>{one.file}</span>
-          <small>{one.item.name}</small>
-        </label>
-      ))}
-    </div>
-  </>
-);
+/* how a count of files reads by what git says of them; one that got another name counts as modified */
+const COUNTED: readonly (readonly [string, readonly Vcs[]])[] = [
+  ['added', ['A']],
+  ['modified', ['M', 'R', 'C']],
+  ['deleted', ['D']],
+];
+/* What "Rollback…" asks: every change, as the tree the Commit tool window has, with a tick for whether it is taken
+   back, of which the ones that were asked for are ticked; how many that are; and whether a file that was added and
+   never committed is deleted, where it otherwise stays as a file git does not track. */
+export const RollbackForm = ({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }): VNode => {
+  const [ticked, setTicked] = useState(asked);
+  const [deletes, setDeletes] = useState(false);
+  const keysOf = (groups: readonly CommitGroup[]): string[] =>
+    groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)));
+  const tick = (keys: readonly string[], on: boolean): void =>
+    setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])]));
+  const every = lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => ({ group, file }))));
+  const counts = COUNTED.map(
+    ([word, states]) =>
+      [
+        every.filter(one => states.includes(one.file.vcs) && ticked.has(fileKey(one.group.item.id, one.file.file)))
+          .length,
+        word,
+      ] as const,
+  ).filter(([count]) => count);
+  const added = counts.some(([, word]) => word === 'added');
+  return (
+    <>
+      <div class="cm-rb">
+        {lists.map(list => (
+          <>
+            <label class={rowClass({ list })}>
+              <Tick
+                of={keysOf(list.groups).map(key => ticked.has(key))}
+                label={list.name}
+                change={on => tick(keysOf(list.groups), on)}
+              />
+              <Said list={list} />
+            </label>
+            {list.groups.map(group => (
+              <>
+                <label class="cm-g">
+                  <Tick
+                    of={keysOf([group]).map(key => ticked.has(key))}
+                    label={group.item.name}
+                    change={on => tick(keysOf([group]), on)}
+                  />
+                  <Said list={list} group={group} />
+                </label>
+                {group.files.map(file => (
+                  <label class="cm-f">
+                    <input
+                      type="checkbox"
+                      data-k={fileKey(group.item.id, file.file)}
+                      checked={ticked.has(fileKey(group.item.id, file.file))}
+                      onChange={event => tick([fileKey(group.item.id, file.file)], event.currentTarget.checked)}
+                    />
+                    <Said list={list} group={group} file={file} />
+                  </label>
+                ))}
+              </>
+            ))}
+          </>
+        ))}
+      </div>
+      <p class="cm-count">
+        {counts.length ? counts.map(([count, word]) => <span>{`${count} ${word}`}</span>) : 'No files selected'}
+      </p>
+      <label class="cm-opt">
+        <input
+          type="checkbox"
+          id="rb-del"
+          disabled={!added}
+          checked={added && deletes}
+          onChange={event => setDeletes(event.currentTarget.checked)}
+        />
+        Delete local copies of added files
+      </label>
+    </>
+  );
+};

@@ -45,9 +45,15 @@ export async function commit(
 }
 
 /* Takes the changes of the files that are named back: each is as the last commit has it. A file that was added and
-   never committed is one git does not track again, and stays as a file, as in a JetBrains IDE; one that got another
-   name has the name it had. A file git does not track has nothing to take back, and whoever calls this names none. */
-export async function rollback(repository: string, root: string, files: readonly Changed[]): Promise<void> {
+   never committed is one git does not track again, and stays as a file, as in a JetBrains IDE; where deleteAdded is
+   asked for, which is that IDE's "Delete local copies of added files", it is deleted. One that got another name has
+   the name it had. A file git does not track has nothing to take back, and whoever calls this names none. */
+export async function rollback(
+  repository: string,
+  root: string,
+  files: readonly Changed[],
+  deleteAdded = false,
+): Promise<void> {
   const named = inRepository(root);
   const added = files.filter(file => file.state === ChangeState.ADDED).map(file => named(file.path));
   const others = files
@@ -57,5 +63,6 @@ export async function rollback(repository: string, root: string, files: readonly
   await changing(repository, async () => {
     if (others.length) await runGit(repository, 'restore', others);
     if (added.length) await runGit(repository, 'forget', added);
+    if (added.length && deleteAdded) await runGit(repository, 'clean', added);
   });
 }
