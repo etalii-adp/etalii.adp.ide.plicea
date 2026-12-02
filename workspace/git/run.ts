@@ -95,7 +95,7 @@ const several = (values: readonly string[]): string[] => {
 /* ---- the table --------------------------------------------------------------------------------------------------- */
 
 /* the fields of a commit, with the unit separator between them; git ends a commit with a NUL (-z) */
-export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%cn', '%B'].join('%x1f');
+export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%cn', '%cI', '%B'].join('%x1f');
 /* the fields of a branch or a tag, with a NUL between them and a line for each */
 export const REF_FORMAT = [
   '%(refname)',

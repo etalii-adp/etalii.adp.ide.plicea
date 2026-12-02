@@ -6,7 +6,7 @@ import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, Git, Operation, ResetMode } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { draw, placeOf } from '../../workspace/git/log';
+import { draw, partOfRoots, placeOf, placesOf, type Reader } from '../../workspace/git/log';
 import type { CommitRead } from '../../workspace/git/update';
 import { commit, write } from './on-disk';
 import { refused } from './support';
@@ -22,6 +22,7 @@ test('the commits of a log are drawn in lanes, each line clear of the commits it
     email: '',
     at: '',
     committer: '',
+    committed: '',
     message: hash,
   });
   const drawn = (commits: CommitRead[], lanes: string[] = []): string[] =>
@@ -77,6 +78,162 @@ test('the commits of a log are drawn in lanes, each line clear of the commits it
   assert.deepEqual(placeOf('3;abcd,,0123456789abcdef'), { skip: 3, lanes: ['abcd', '', '0123456789abcdef'] });
   for (const not of ['x', '-1', '1;', '1;--all', '1;abc', '3;abcd,HEAD', '1e3', ' 1'])
     assert.equal(placeOf(not), null, not);
+});
+
+test('the log of several repositories is one list, the newest commit first whichever root it is of, a part at a time with the lines of each root among its own commits', async () => {
+  /* a commit by its hash and the minute it was committed in */
+  const one = (hash: string, minute: number, parents: string[] = [], author = 'Ann'): CommitRead => {
+    const moment = new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString();
+    return {
+      hash,
+      short: hash,
+      parents,
+      author,
+      email: `${author.toLowerCase()}@example.test`,
+      at: moment,
+      committer: '',
+      committed: moment,
+      message: `Of ${hash}`,
+    };
+  };
+  /* a root that is read from what it has, and says what it was asked */
+  const asked: string[] = [];
+  const root =
+    (name: string, commits: readonly CommitRead[]): Reader =>
+    (count, skip) => {
+      asked.push(`${name} ${count} after ${skip}`);
+      return Promise.resolve(commits.slice(skip, skip + count));
+    };
+  const ask = { author: '', text: '', since: '', after: '', limit: 0 };
+  const part = async (readers: Reader[], with_: Partial<typeof ask> = {}): Promise<[string[], string]> => {
+    const read = await partOfRoots(readers, { ...ask, ...with_ });
+    assert.ok(read);
+    return [
+      read.commits.map(commit => `${commit.root}.${commit.hash} ${commit.lane} [${commit.parentLanes.join(',')}]`),
+      read.next,
+    ];
+  };
+
+  const first = [one('a900', 9, ['a700']), one('a700', 7, ['a300']), one('a300', 3)];
+  const second = [one('b800', 8, ['b500']), one('b500', 5, ['b400']), one('b400', 4)];
+  const both = (): Reader[] => [root('first', first), root('second', second)];
+  /* by when each was committed, each root in a lane of its own, and nothing after the last */
+  const whole = ['0.a900 0 [0]', '1.b800 1 [1]', '0.a700 0 [0]', '1.b500 1 [1]', '1.b400 1 []', '0.a300 0 []'];
+  assert.deepEqual(await part(both()), [whole, '']);
+  /* each root was asked once, for as many as a part takes and one more */
+  assert.deepEqual(asked, ['first 101 after 0', 'second 101 after 0']);
+
+  /* a part at a time: where each root is read on, and the lines as the part before left them */
+  const [newest, then] = await part(both(), { limit: 2 });
+  assert.deepEqual([newest, then], [whole.slice(0, 2), 'r1,1;0.a700,1.b500']);
+  const [next, last] = await part(both(), { limit: 2, after: then });
+  assert.deepEqual([next, last], [whole.slice(2, 4), 'r2,2;0.a300,1.b400']);
+  assert.deepEqual(await part(both(), { limit: 2, after: last }), [whole.slice(4), '']);
+  /* a root of which nothing was taken is read from where it was */
+  assert.deepEqual(await part([root('first', first), root('second', [one('b100', 1)])], { limit: 2 }), [
+    ['0.a900 0 [0]', '0.a700 0 [0]'],
+    'r2,0;0.a300',
+  ]);
+  /* a part that takes all there is has no next one */
+  assert.deepEqual((await part(both(), { limit: 6 }))[1], '');
+  assert.deepEqual((await part([root('first', first)], { limit: 3 }))[1], '');
+  assert.deepEqual((await part([root('first', first)], { limit: 2 }))[1], 'r2;0.a300');
+  /* The order is that of when a commit was committed, which is the order git has the log of one repository in, and
+     not that of when it was written: a commit that was rebased is as new as its rebase. */
+  const rebased = [{ ...one('c900', 9), at: one('c100', 1).at }, one('c200', 2)];
+  assert.deepEqual(
+    (await part([root('second', second), root('rebased', rebased)]))[0].map(commit => commit.split(' ')[0]),
+    ['1.c900', '0.b800', '0.b500', '0.b400', '1.c200'],
+  );
+  assert.deepEqual((await part(both(), { limit: 5 }))[1], 'r2,3;0.a300');
+
+  /* two roots may have a commit by one hash, as two clones of one repository do: each is its root's own, and no line
+     of one root goes to a commit of the other */
+  const twin = [one('c0de', 6, ['beef']), one('beef', 2)];
+  assert.deepEqual(await part([root('one', twin), root('other', twin)]), [
+    ['0.c0de 0 [0]', '1.c0de 1 [1]', '0.beef 0 []', '1.beef 1 []'],
+    '',
+  ]);
+  /* a merge in one root runs clear of the lane of the other */
+  assert.deepEqual(
+    (
+      await part([
+        root('merged', [
+          one('aa09', 9, ['aa05', 'aa06']),
+          one('aa06', 6, ['aa01']),
+          one('aa05', 5, ['aa01']),
+          one('aa01', 1),
+        ]),
+        root('plain', [one('bb08', 8, ['bb02']), one('bb02', 2)]),
+      ])
+    )[0],
+    ['0.aa09 0 [0,1]', '1.bb08 2 [2]', '0.aa06 1 [1]', '0.aa05 0 [0]', '1.bb02 2 []', '0.aa01 0 []'],
+  );
+  /* a root that has nothing for the log keeps its place among the roots */
+  assert.deepEqual(await part([root('none', []), root('second', second)], { limit: 2 }), [
+    ['1.b800 0 [0]', '1.b500 0 [0]'],
+    'r0,2;1.b400',
+  ]);
+  assert.deepEqual(await part([root('none', []), root('nothing', [])]), [[], '']);
+
+  /* kept to an author or a text, a commit shows without lines, and each root is read through for its own */
+  const mixed = [one('d900', 9, [], 'Robin'), one('d600', 6), one('d200', 2, [], 'Robin')];
+  assert.deepEqual(await part([root('first', first), root('mixed', mixed)], { author: 'ROBIN', limit: 2 }), [
+    ['1.d900 0 []', '1.d200 0 []'],
+    '',
+  ]);
+  assert.deepEqual(await part([root('first', first), root('mixed', mixed)], { text: 'of a', limit: 2 }), [
+    ['0.a900 0 [0]', '0.a700 0 [0]'],
+    'r2,3',
+  ]);
+  assert.deepEqual(await part(both(), { since: '2026-01-01T00:05:00Z' }), [
+    ['0.a900 0 [0]', '1.b800 0 [0]', '0.a700 0 [0]', '1.b500 0 [0]'],
+    '',
+  ]);
+
+  /* A root that was read through for long without its end may have, further on, a commit that is newer than the next
+     one of another root: the part ends before that one, also with no commit, and says where to go on. */
+  const long = Array.from({ length: 6000 }, (_, nth) =>
+    one('e' + String(nth).padStart(7, '0'), 10_000 - nth, [], 'Robin'),
+  );
+  long[5500] = { ...long[5500], author: 'Ann' };
+  const short = [one('f900', 9000), one('f600', 6000), one('f200', 200, [], 'Robin'), one('f100', 100)];
+  const far = (): Reader[] => [root('long', long), root('short', short)];
+  asked.length = 0;
+  const [before, on] = await part(far(), { author: 'ann', limit: 10 });
+  assert.deepEqual([before, on], [['1.f900 0 []', '1.f600 0 []'], 'r5000,3']);
+  assert.equal(asked.filter(what => what.startsWith('long')).length, 10);
+  assert.deepEqual(await part(far(), { author: 'ann', limit: 10, after: on }), [
+    [`0.${long[5500].hash} 0 []`, '1.f100 0 []'],
+    '',
+  ]);
+  assert.deepEqual(await part([root('long', long), root('short', short.slice(2))], { author: 'ann', limit: 10 }), [
+    [],
+    'r5000,1',
+  ]);
+
+  /* where a part starts, as a page hands it back: for as many roots as are asked */
+  assert.deepEqual(placesOf('', 3), { skips: [0, 0, 0], lanes: [] });
+  assert.deepEqual(placesOf('r4,0,12', 3), { skips: [4, 0, 12], lanes: [] });
+  assert.deepEqual(placesOf('r1,2;0.abcd,,1.0123456789abcdef', 2), {
+    skips: [1, 2],
+    lanes: ['0.abcd', '', '1.0123456789abcdef'],
+  });
+  for (const not of [
+    '3',
+    'r',
+    'r1',
+    'r1,2,3',
+    'r1,x',
+    'r1,2;',
+    'r1,2;abcd',
+    'r1,2;0.HEAD',
+    'r1,2;0.abc',
+    'r-1,2',
+    ' r1,2',
+  ])
+    assert.equal(placesOf(not, 2), null, not);
+  assert.equal(await partOfRoots(both(), { ...ask, after: '100' }), null);
 });
 
 test('the log is read a part at a time with its graph, and is kept to a branch, a file, an author, a text and a moment', async () => {

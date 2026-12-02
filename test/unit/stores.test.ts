@@ -385,6 +385,14 @@ test('the log is kept to what is asked and read a part at a time, and a commit i
   await git.deleteBranch('spike');
   await git.keepLogTo({ branch: '', author: '', text: '', days: 0 });
   assert.deepEqual(said(), whole);
+  /* The log of every repository is another one than that of the project's own, and is read as such. A storage with
+     one repository answers the commits of that one, each the project's own. */
+  await git.keepLogTo({ every: true, branch: '', author: '', text: '', days: 0 });
+  assert.deepEqual([said(), git.commits.map(commit => commit.root).join()], [whole, whole.map(() => '').join()]);
+  assert.equal(git.keepLogTo({ every: true, branch: '', author: '', text: '', days: 0 }), null);
+  const back = git.keepLogTo({ branch: '', author: '', text: '', days: 0 });
+  assert.ok(back);
+  await back;
 
   /* a commit by itself: its files with the items they are of, and the branches that have it */
   const read = await git.readCommit('d3371f9');
