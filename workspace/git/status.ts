@@ -12,6 +12,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { ChangeState, Operation, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../src/storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../watch';
+import { parseIgnored } from './ignore';
 import { changesOf, gitMissing, GitRefused, runGit } from './run';
 
 /* a file that is changed, by its path from the project's root folder */
@@ -48,6 +49,9 @@ export interface RootRead {
   fetched: string;
   refs: RefRead[];
   changed: Changed[];
+  /* what git ignores of the project's root folder, each from there: a file, or a folder as a whole with a / at its
+     end */
+  ignored: string[];
   /* why git cannot be asked, where it cannot */
   unavailable: string;
 }
@@ -71,6 +75,7 @@ const unavailable = (why: string): RootRead => ({
   fetched: '',
   refs: [],
   changed: [],
+  ignored: [],
   unavailable: why,
 });
 
@@ -200,8 +205,9 @@ export async function readRoot(repository: string, root: string, now = new Date(
   try {
     const folders = await foldersOf(repository);
     if (!folders) return unavailable(NO_REPOSITORY);
-    const [status, refs, operation, fetched] = await Promise.all([
+    const [status, ignored, refs, operation, fetched] = await Promise.all([
       runGit(repository, 'status', root).then(ran => parseStatus(ran.out)),
+      runGit(repository, 'ignored', root).then(ran => parseIgnored(ran.out)),
       runGit(repository, 'refs').then(ran => parseRefs(ran.out)),
       operationOf(folders.own),
       fetchedOf(folders.common, now),
@@ -233,6 +239,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
       fetched,
       refs,
       changed,
+      ignored: ignored.flatMap(path => within(path) || []),
       unavailable: '',
     };
   } catch (error) {

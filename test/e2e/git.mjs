@@ -3,7 +3,7 @@
    test/e2e/git.mjs [name]. What git in a terminal did shows in the IDE, and what the IDE did is what git in a terminal
    says. */
 import { execFileSync } from 'node:child_process';
-import { chmod, readFile, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { GUIDE, makeConflicting, makeWithRemote, NOTES, PLAN } from '../git/make.mjs';
@@ -3203,6 +3203,81 @@ await test('in a repository whose branches conflict, git in a terminal says what
       [false, [], "Merge branch 'features/theirs'"],
       'what both say once the merge is concluded',
     );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a file beside the items is added to .gitignore from the Explorer and removed from it again, and what git ignores shows as ignored, also when a terminal said so', async ({
+  another,
+  errors,
+}) => {
+  const SCRATCH = 'documentation/scratch.txt';
+  const { program, page, clone } = await atlas(another, errors, async clone => {
+    await mkdir(join(clone.folder, 'documentation', 'out'));
+    await writeFile(join(clone.folder, SCRATCH), 'scratch\n');
+    await writeFile(join(clone.folder, 'documentation', 'out', 'built.txt'), 'built\n');
+    await writeFile(join(clone.folder, '.gitignore'), (await text(clone, '.gitignore')) + 'out/\n');
+    clone.git('commit', '--quiet', '-m', 'What is built is ignored', '--', '.gitignore');
+  });
+  try {
+    const kept = await text(clone, '.gitignore');
+    const ignored = name => row(page, name).evaluate(one => one.classList.contains('ign'));
+    /* waits until a row shows as ignored, or as not */
+    const showsAs = async (name, so, what) => {
+      const until = Date.now() + SOON;
+      while ((await ignored(name)) !== so) {
+        assert(Date.now() < until, `${what}, within ${SOON} ms`);
+        await page.waitForTimeout(25);
+      }
+    };
+    const fromGit = async (name, action) => {
+      await row(page, name).click({ button: 'right' });
+      await menuItem(page, 'Git').click();
+      await menuItem(page, 'Git')
+        .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${action}")`) })
+        .first()
+        .click();
+    };
+    await part(page, 'explorer');
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Documentation');
+    await row(page, 'Documentation').click({ button: 'right' });
+    await menuItem(page, 'View As').click();
+    await menuItem(page, 'View As')
+      .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
+      .first()
+      .click();
+    await row(page, 'scratch.txt').waitFor();
+
+    /* what git ignores as it was opened: the folder a line of .gitignore names, and what it holds */
+    await showsAs('out', true, 'A folder git ignores shows as ignored');
+    await expand(page, 'out');
+    await showsAs('built.txt', true, 'A file in a folder git ignores shows as ignored');
+    equal(await ignored('scratch.txt'), false, 'whether a file git does not track shows as ignored');
+    assert(status(clone).includes(`?? ${SCRATCH}`), 'git in a terminal does not say that the file is not tracked.');
+
+    /* "Add to .gitignore": one line for the file, and git in a terminal ignores it */
+    await fromGit('scratch.txt', 'Add to .gitignore');
+    await showsAs('scratch.txt', true, 'A file that was added to .gitignore shows as ignored');
+    equal(await text(clone, '.gitignore'), kept + `/${SCRATCH}\n`, 'the .gitignore after "Add to .gitignore"');
+    equal(clone.git('check-ignore', SCRATCH).trim(), SCRATCH, 'what git in a terminal ignores');
+    equal(status(clone), [' M .gitignore'], 'what git in a terminal says changed');
+
+    /* a line that names more than the file is not taken out from here, and the page says so */
+    await fromGit('built.txt', 'Remove from .gitignore');
+    await said(page).filter({ hasText: 'No line of .gitignore names documentation/out/built.txt alone.' }).waitFor();
+    equal(await text(clone, '.gitignore'), kept + `/${SCRATCH}\n`, 'the .gitignore after what was refused');
+
+    /* "Remove from .gitignore" takes the line out again */
+    await fromGit('scratch.txt', 'Remove from .gitignore');
+    await showsAs('scratch.txt', false, 'A file that was removed from .gitignore shows as not ignored');
+    equal(await text(clone, '.gitignore'), kept, 'the .gitignore after "Remove from .gitignore"');
+    equal(status(clone), [`?? ${SCRATCH}`], 'what git in a terminal says changed after both');
+
+    /* a line somebody wrote in a terminal shows by itself */
+    await writeFile(join(clone.folder, '.gitignore'), kept + 'scratch.*\n');
+    await showsAs('scratch.txt', true, 'A file a line written in a terminal ignores shows as ignored');
   } finally {
     await program.stop();
   }

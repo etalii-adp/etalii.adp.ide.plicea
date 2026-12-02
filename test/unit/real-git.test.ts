@@ -1597,11 +1597,3 @@ test('a branch is merged and rebased with the changes set aside, stops at a conf
   git('merge', '--abort');
   close();
 });
-
-test('what the views that are not built yet ask of the program is refused as not offered yet', async () => {
-  const { folder } = await shop('git-not-yet');
-  const { call, projectId, close } = await opened(folder);
-  const no = await refused(call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }));
-  assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);
-  close();
-});

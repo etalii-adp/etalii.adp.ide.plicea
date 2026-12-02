@@ -3,6 +3,7 @@
    committing and rolling back the files that are named. What a terminal's git did shows by itself: git's own folder
    is watched. A file is named by the element it is of and its path there, as the page lists it; here it is a path of
    the project's root folder, and nothing outside that folder can be named. */
+import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/storage/backend';
@@ -18,10 +19,12 @@ import {
   type FileRef,
   type CommitFileSchema,
   type GitCommitSchema,
+  type IgnoredFileSchema,
   type UpdateInfoSchema,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { SETTINGS_FILE } from '../../src/storage/rules';
+import { IGNORE_FILE } from '../../src/storage/disk/root-files';
+import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
 import { IN_THE_WAY, RECENT_BRANCHES, REJECTED } from '../../src/storage/changes';
 import { inFull, plural } from '../../src/storage/text';
 import type { Account } from '../accounts';
@@ -52,8 +55,9 @@ import {
 import { commit, rollback } from '../git/commit';
 import { accept, conflictOf, going, resolve, sidesIn } from '../git/conflicts';
 import { annotate, diffOf, historyOf, type DiffRead, type Side } from '../git/file';
+import { added, ignoredIn, lineOf, removed } from '../git/ignore';
 import { cherryPick, logPart, modeOf, readCommit, reset, revert } from '../git/log';
-import { GitRefused } from '../git/run';
+import { GitRefused, path as inside } from '../git/run';
 import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
 import { KeptShelf, shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../git/shelf';
 import type { Changed, RootRead } from '../git/status';
@@ -68,7 +72,8 @@ import {
   type Taking,
 } from '../git/update';
 import { readOnly, type DiskProject, type Node } from '../project';
-import { inTurn } from './history';
+import { versionOf } from '../text';
+import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import { accountOf, type Workspace } from './shared';
 import { conflictedIn } from './status';
@@ -78,8 +83,8 @@ type FileInit = MessageInitShape<typeof ChangedFileSchema>;
 type UpdateInfo = MessageInitShape<typeof UpdateInfoSchema>;
 type CommitInit = MessageInitShape<typeof GitCommitSchema>;
 type CommitFileInit = MessageInitShape<typeof CommitFileSchema>;
+type IgnoredInit = MessageInitShape<typeof IgnoredFileSchema>;
 
-export const NOT_YET = 'not-yet';
 /* git refused: the message is git's own words */
 export const BY_GIT = 'git';
 /* how many characters of its hash a commit is named by beside a line */
@@ -192,6 +197,22 @@ const fileOf = (disk: DiskProject, file: FileRead): CommitFileInit => ({
    element that is a folder by its path from there */
 const inOwner = (owner: Node, path: string): string =>
   owner.path === path ? nameOf(path) : owner.path ? path.slice(owner.path.length + 1) : path;
+/* What git ignores, as a page is told it: each under the element it is beside, by its path from there. A folder git
+   ignores as a whole is said once, and a page takes what is in it as ignored too. What one person set for themselves
+   is not said: a page knows that of every level. Neither is an element that is ignored itself, nor what a link
+   brought, which is of another repository. */
+function ignoredOf(disk: DiskProject, state: RootRead): IgnoredInit[] {
+  const said: IgnoredInit[] = [];
+  for (const entry of state.ignored) {
+    const path = entry.replace(/\/$/, '');
+    const name = nameOf(path);
+    if (name === USER_SETTINGS_FILE || name === PREVIEW_FILE) continue;
+    const owner = ownerOf(disk, path);
+    if (owner.path === path || owner.linked || owner.via) continue;
+    said.push({ ownerId: owner.id, path: inOwner(owner, path), ignored: true });
+  }
+  return said;
+}
 /* the path of the project's root folder a page names by an element and a path there */
 function pathOf(disk: DiskProject, file: FileRef): string {
   const owner = disk.node(file.itemId);
@@ -258,6 +279,7 @@ export function serveGit(workspace: Workspace): void {
       changelists: kept.changelists,
       recentMessages: kept.messages,
       items: [...items].map(([itemId, itemState]) => ({ itemId, state: itemState })),
+      ignored: ignoredOf(disk, state),
       roots: [
         {
           branch: state.branch,
@@ -1654,50 +1676,69 @@ export function serveGit(workspace: Workspace): void {
   server.on(Git.method.continue, conclude('continue'));
   server.on(Git.method.abort, conclude('abort'));
 
-  /* what the views that are not built yet will ask */
-  const notYet = (): never => {
-    throw new Refused(NOT_YET, 'This is not offered here yet.');
-  };
-  const answered = new Set<unknown>([
-    Git.method.read,
-    Git.method.log,
-    Git.method.readCommit,
-    Git.method.diff,
-    Git.method.fileHistory,
-    Git.method.annotate,
-    Git.method.cherryPick,
-    Git.method.revert,
-    Git.method.reset,
-    Git.method.addChangelist,
-    Git.method.renameChangelist,
-    Git.method.removeChangelist,
-    Git.method.setActiveChangelist,
-    Git.method.moveToChangelist,
-    Git.method.commit,
-    Git.method.rollback,
-    Git.method.shelve,
-    Git.method.readShelf,
-    Git.method.unshelve,
-    Git.method.dropShelved,
-    Git.method.restoreShelved,
-    Git.method.fetch,
-    Git.method.update,
-    Git.method.outgoing,
-    Git.method.push,
-    Git.method.createBranch,
-    Git.method.checkout,
-    Git.method.renameBranch,
-    Git.method.deleteBranch,
-    Git.method.merge,
-    Git.method.rebase,
-    Git.method.compare,
-    Git.method.conflict,
-    Git.method.resolve,
-    Git.method.acceptYours,
-    Git.method.acceptTheirs,
-    Git.method.continue,
-    Git.method.abort,
-  ]);
-  for (const method of Object.values(Git.method))
-    if (!answered.has(method)) server.on(method as typeof Git.method.abort, notYet);
+  /* ---- what git ignores: a line of the project's own .gitignore for one file or one folder beside the elements ---- */
+  /* "Add to .gitignore" and "Remove from .gitignore" of a file beside the elements. What is written is the .gitignore
+     of the project's root folder, as a command that Undo takes back; git is asked nothing but what it ignores now.
+     A file git tracks is refused: a line in .gitignore does not make git ignore it. */
+  server.on(Git.method.setIgnored, async (request, call) => {
+    const opened = await project(request, call);
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      const state = await now(opened);
+      const owner = disk.node(request.ownerId);
+      if (!owner) throw new Refused('gone', 'That file is of an item that is no longer there.');
+      const link = owner.linked ? owner : owner.via;
+      if (link) throw readOnly(link);
+      if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} holds no files beside it.`);
+      if (!request.path) throw new Refused('invalid', 'No file was named.');
+      const path = inside([owner.path, request.path].filter(Boolean).join('/'));
+      /* an element is committed with the project: what is ignored here is a file beside the elements */
+      if (disk.at(path))
+        throw new Refused('invalid', `${path} is an item of the project, and is not ignored from here.`);
+      const name = nameOf(path);
+      /* what git keeps for itself is no file of the project, in whatever folder it is */
+      if (path.split('/').some(part => part.toLowerCase() === '.git'))
+        throw new Refused('invalid', `${path} is git's own, and no file of the project.`);
+      if (name === SETTINGS_FILE) throw new Refused('invalid', '.adp files are always committed.');
+      const about = await stat(await disk.absolute(path)).catch(() => null);
+      if (!about) throw new Refused('gone', `${path} is not there any more.`);
+      const ignored = ignoredIn(state.ignored, path);
+      const kept = await readFile(await disk.absolute(IGNORE_FILE)).catch(() => null);
+      const text = kept?.toString('utf8') ?? '';
+      let next: string;
+      if (request.ignored) {
+        if (ignored) throw new Refused('invalid', `git ignores ${path} already.`);
+        const untracked = state.changed.some(
+          change => change.path === path && change.state === ChangeState.UNVERSIONED,
+        );
+        if (!about.isDirectory() && !untracked)
+          throw new Refused(
+            'invalid',
+            `git tracks ${path}. A line in .gitignore does not make git ignore a file it tracks.`,
+          );
+        next = added(text, lineOf(path, about.isDirectory()));
+      } else {
+        if (!ignored) throw new Refused('invalid', `git does not ignore ${path}.`);
+        if (name === USER_SETTINGS_FILE || name === PREVIEW_FILE)
+          throw new Refused('invalid', `${name} is one person's own, and is never committed.`);
+        const without = removed(text, path);
+        if (without === null)
+          throw new Refused(
+            'invalid',
+            `No line of .gitignore names ${path} alone. A line that names more than it ignores it, and is changed by hand.`,
+          );
+        next = without;
+      }
+      await carryOut(
+        workspace,
+        opened,
+        call,
+        request.ignored ? `Add ${name} to .gitignore` : `Remove ${name} from .gitignore`,
+        [{ do: 'write', path: IGNORE_FILE, bytes: Buffer.from(next, 'utf8'), base: kept ? versionOf(kept) : null }],
+      );
+      await git.refresh(false);
+      await tell(opened, call);
+      return {};
+    });
+  });
 }

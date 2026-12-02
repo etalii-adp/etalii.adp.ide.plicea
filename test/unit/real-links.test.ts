@@ -242,6 +242,11 @@ test("every write under a link is refused as read-only, and the link itself is t
     await no(call(Solution.method.move, { projectId, itemId: child, parentId: link, beforeId: '' }), from, 'ordering');
     await no(call(Solution.method.setIcon, { projectId, itemId: child, icon: 'lock' }), from, 'an icon');
     await no(
+      call(Git.method.setIgnored, { projectId, ownerId: link, path: 'readme.txt', ignored: true }),
+      from,
+      'ignoring a file beside the elements',
+    );
+    await no(
       call(Content.method.write, { projectId, itemId: child, baseVersion: await version(child), text: '# Other\n' }),
       from,
       'saving a document',
