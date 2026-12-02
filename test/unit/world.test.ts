@@ -1217,11 +1217,134 @@ test('the branch is reset to a commit soft, mixed and hard', async () => {
   assert.deepEqual([none.code, none.message], ['invalid', 'No branch is checked out: there is nothing to reset.']);
 });
 
+test('a file has both of its texts between commits and beside what it is now, the commits that touched it as its history, and a commit for each of its lines', async () => {
+  const { backend, projectId } = await open();
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  type Named = { itemId?: string; path?: string };
+  const diff = (file: Named, from = '', to = '') => backend.call(Git.method.diff, { projectId, file, from, to });
+  const history = async (file: Named) => (await backend.call(Git.method.fileHistory, { projectId, file })).commits;
+  const annotate = (file: Named) => backend.call(Git.method.annotate, { projectId, file });
+
+  /* a file of a commit, named by its path as the details of a commit name it: its history is the commits of the
+     branch that touched its item, the newest first, each with the one before it as its parent */
+  const read = await backend.call(Git.method.readCommit, { projectId, hash: 'd3371f9' });
+  const of = read.files.at(-1)!;
+  const file = { path: of.path };
+  const commits = await history(file);
+  const logged = (
+    await backend.call(Git.method.log, { projectId, branch: (await root()).branch, file: { itemId: of.itemId } })
+  ).commits;
+  assert.deepEqual(
+    commits.map(commit => commit.hash),
+    logged.map(commit => commit.hash),
+  );
+  /* a commit that is not behind what is checked out is none of them, as the one it was found by */
+  assert.ok(commits.length > 2 && !commits.some(commit => commit.hash === 'd3371f9'));
+  commits.slice(0, -1).forEach((commit, at) => assert.deepEqual(commit.parents, [commits[at + 1].hash]));
+  /* by its item it is the same file */
+  assert.deepEqual(
+    (await history({ itemId: of.itemId })).map(commit => commit.hash),
+    commits.map(commit => commit.hash),
+  );
+  assert.deepEqual(await diff({ itemId: of.itemId }), await diff(file));
+  /* a part of it at a time */
+  const part = await backend.call(Git.method.fileHistory, { projectId, file, limit: 2 });
+  assert.deepEqual([part.commits.map(commit => commit.hash), part.next], [commits.slice(0, 2).map(c => c.hash), '2']);
+  const rest = await backend.call(Git.method.fileHistory, { projectId, file, after: part.next });
+  assert.deepEqual([rest.commits.map(commit => commit.hash), rest.next], [commits.slice(2).map(c => c.hash), '']);
+
+  /* what a commit did to it: the text before it is how the text after it starts, and the newest commit left it as it
+     is checked out; a file with nothing changed is what is checked out */
+  const now = await diff(file);
+  for (const commit of commits) {
+    const did = await diff(file, commit.parents[0] ?? '', commit.hash);
+    /* before a commit with no parent there is nothing, and with no commit named what is checked out is answered */
+    const grew = commit.parents.length ? did.after.startsWith(did.before) : did.before === now.before;
+    assert.ok(!did.afterMissing && !did.notText && grew, `what ${commit.hash} did`);
+  }
+  assert.deepEqual([now.beforeMissing, now.afterMissing, now.before === now.after], [false, false, true]);
+  assert.equal((await diff(file, '', commits[0].hash)).after, now.before);
+  const newest = await diff(file, commits[1].hash, commits[0].hash);
+  assert.ok(newest.after.length > newest.before.length, 'the newest commit wrote a line');
+  assert.equal(newest.after, now.before);
+  /* a commit that is not there, and a file that is not */
+  assert.equal((await refused(diff(file, 'nope'))).code, 'unknown');
+  assert.equal((await refused(diff({ path: 'no/such.file' }))).code, 'gone');
+  assert.equal((await refused(diff({}))).code, 'invalid');
+
+  /* each line of it has the commit that wrote it: one of its history, or the oldest there is for what was there
+     before, the older ones first */
+  const lines = (await annotate(file)).lines;
+  assert.equal(lines.length, now.before.split('\n').length - 1);
+  const all = (await backend.call(Git.method.log, { projectId })).commits;
+  const ages = [all.at(-1)!.hash, ...commits.map(commit => commit.hash).reverse()];
+  const order = lines.map(line => ages.lastIndexOf(line.hash));
+  assert.ok(
+    order.every((age, at) => age >= 0 && (!at || age >= order[at - 1])),
+    `the commits of its lines: ${order}`,
+  );
+  assert.equal(lines.at(-1)!.hash, commits[0].hash);
+  assert.deepEqual(
+    [lines.at(-1)!.author, lines.at(-1)!.at, lines.at(-1)!.message],
+    [commits[0].author, commits[0].at, commits[0].message],
+  );
+
+  /* a change that is not committed is the last of the file: what is checked out is how the file starts */
+  const changes = (await root()).changes.flatMap(group =>
+    group.files.map(one => ({ file: { itemId: group.itemId, path: one.path }, state: one.state })),
+  );
+  const changed = changes.filter(change => change.state === ChangeState.MODIFIED);
+  const added = changes.filter(change => change.state === ChangeState.ADDED);
+  assert.ok(changed.length && added.length);
+  for (const change of changed) {
+    const both = await diff(change.file);
+    if (!both.after) continue;
+    assert.ok(
+      !both.beforeMissing && both.after.startsWith(both.before) && both.after !== both.before,
+      change.file.path,
+    );
+  }
+  /* a file that was added has nothing before, no history, and no line a commit wrote */
+  for (const change of added) {
+    const both = await diff(change.file);
+    assert.deepEqual([both.beforeMissing, both.before, both.afterMissing], [true, '', false], change.file.path);
+    assert.deepEqual(await history(change.file), []);
+    assert.equal((await refused(annotate(change.file))).code, 'git');
+  }
+
+  /* a text that is written here is beside the whole of what was checked out, and once it is committed it is what is
+     checked out: the commit is in its history, and wrote its last line */
+  const before = await backend.call(Content.method.read, { projectId, itemId: of.itemId });
+  const typed = before.text + '\nA line more.\n';
+  await backend.call(Content.method.write, {
+    projectId,
+    itemId: of.itemId,
+    text: typed,
+    baseRevision: before.revision,
+  });
+  const written = await diff(file);
+  assert.deepEqual([written.before, written.after], [now.after, typed]);
+  const mine = (await root()).changes.find(group => group.itemId === of.itemId)!;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'A line more',
+    files: [{ itemId: of.itemId, path: mine.files[0].path }],
+  });
+  const committed = await diff(file);
+  assert.deepEqual([committed.before, committed.after], [typed, typed]);
+  const after = await history(file);
+  assert.deepEqual(
+    [after.length, after[0].message, after[0].parents],
+    [commits.length + 1, 'A line more', [commits[0].hash]],
+  );
+  assert.equal((await annotate(file)).lines.at(-1)!.hash, after[0].hash);
+});
+
 test('what the views that are not built yet ask is refused as not offered yet', async () => {
   const { backend, projectId } = await open();
   for (const asked of [
     backend.call(Git.method.abort, { projectId }),
-    backend.call(Git.method.annotate, { projectId }),
+    backend.call(Git.method.conflict, { projectId }),
   ]) {
     const no = await refused(asked);
     assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);

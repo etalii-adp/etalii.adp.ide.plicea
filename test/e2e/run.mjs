@@ -1882,6 +1882,96 @@ const fieldOf = page =>
     return a instanceof HTMLTextAreaElement && a.closest('.note') ? a.value : null;
   });
 
+await test('git: the difference of a file is a tab of the editor, its history a tab of the Git tool window, and the editor says of each line which commit wrote it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+  const tab = () => page.locator('#tabs .on').first().innerText();
+  /* what the viewer says: its sides, how many differences, and of each line what it is */
+  const viewer = () =>
+    page.locator('#doc .diff').evaluate(shown => ({
+      sides: [...shown.querySelectorAll('thead th')].map(one => one.textContent),
+      count: shown.querySelector('#df-count').textContent,
+      kinds: [...shown.querySelectorAll('tbody tr')].map(row =>
+        row.lastElementChild.className.replace('tx', '').trim(),
+      ),
+    }));
+  const views = async (expected, what) => {
+    const until = Date.now() + 2000;
+    for (;;) {
+      const now = await viewer().catch(() => null);
+      if (JSON.stringify(now) === JSON.stringify(expected)) return;
+      if (Date.now() > until) equal(now, expected, what);
+      await page.waitForTimeout(25);
+    }
+  };
+  const fromGit = async (name, entry) => {
+    await file(name).click({ button: 'right' });
+    await menuItem(page, 'Git').hover();
+    await page
+      .locator('.menu .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) })
+      .first()
+      .click();
+  };
+
+  /* a file that is changed: what is checked out is how it starts, and its last line is the change */
+  await file('transform.sql').dblclick();
+  equal(await tab(), 'Diff: transform.sql', 'the tab of a difference');
+  await views(
+    { sides: ['a91f3c2', 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    'the difference of a file that is changed',
+  );
+  await page.selectOption('#df-view', 'unified');
+  await views(
+    { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    'the same difference as one text',
+  );
+  /* a file that was added has nothing before */
+  await file('tariff-classes.skos.ttl').dblclick();
+  await page.locator('#doc .diff thead th', { hasText: 'a91f3c2 (no such file)' }).waitFor();
+  assert(
+    (await viewer()).kinds.every(kind => kind === 'added'),
+    'every line of a file that was added is added',
+  );
+
+  /* its history: the commits of the branch that touched its item, and what the newest of them did to it */
+  await fromGit('transform.sql', 'Show History');
+  await page.locator('#g-tab-history.on').waitFor();
+  equal(await page.locator('#g-tab-history').textContent(), 'History: transform.sql', 'the tab of a history');
+  await page.locator('#g-hist-rows .g-row').first().waitFor();
+  const hashes = await page.locator('#g-hist-rows .g-row').evaluateAll(rows => rows.map(row => row.dataset.h));
+  assert(hashes.length > 2 && hashes[0] === 'a91f3c2', `the commits of a history: ${hashes}`);
+  await page.locator('#g-hist-rows .g-row').first().dblclick();
+  await views(
+    { sides: [hashes[1], hashes[0]], count: '1 difference', kinds: ['', '', 'added'] },
+    'what the newest commit of a history did',
+  );
+  await page.click('#g-tab-close-history');
+
+  /* the commits of its lines: none beside the line that is not committed, and the newest commit beside the one
+     before it; a click shows that commit in the log */
+  await fromGit('transform.sql', 'Annotate with Git Blame');
+  equal(await tab(), 'transform.sql', 'the tab of a file that is annotated');
+  await page.locator('#doc .code .blame button').first().waitFor();
+  const beside = await page
+    .locator('#doc .code .blame > *')
+    .evaluateAll(lines => lines.map(one => one.dataset.h ?? ''));
+  equal(beside.slice(2), ['a91f3c2', ''], 'the commits of the last lines');
+  assert(beside.slice(0, 2).every(Boolean), `every line that is committed has its commit: ${beside}`);
+  await page.locator('#doc .code .blame button').last().click();
+  await page.locator('#g-rows .g-row.on[data-h="a91f3c2"]').waitFor();
+  await page.locator('#doc .code .blame button').first().click({ button: 'right' });
+  await menuItem(page, 'Close Annotations').click();
+  await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
+});
+
 await test('toolbox: the canvas offers a note and the items its level takes, added by a double click or by dragging, and what was added is selected', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
