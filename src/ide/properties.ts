@@ -1,7 +1,7 @@
 /* The Properties tool window: a property grid for the selected item or the selected part of a tool. */
 import { h } from 'preact';
 import { draw } from '../common/dom';
-import { propertiesOf } from '../tools/adp/tools-properties';
+import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
 import { KINDS } from './kinds';
@@ -9,6 +9,7 @@ import {
   embedded,
   fileOf,
   filesOf,
+  AS_CHECKED_OUT,
   linkOf,
   storedAsFiles,
   ownerOf,
@@ -112,21 +113,25 @@ function nodeProps(item: Item): PropSheet {
       ['Settings from', item.mode || item.own ? '.adp, overridden by .user.adp' : '.adp'],
     ]),
   ];
-  const linked: PropGroup | false = !!level?.link && [
-    'Linked repository',
-    [
-      ['Repository', repositoryOf(level.link)],
-      ...(level.link.root ? [['Folder', level.link.root] satisfies PropRow] : []),
-      ['Branch or tag', level === item ? { ref: 1 } : level.link.ref],
-      ['Resolved commit', level.link.resolved],
-      ['Access', level === item ? 'Items inside are read-only' : 'Read-only, from ' + level.name],
-    ],
-  ];
+  /* a link says it of itself, and what is under one says where it comes from */
+  const linked: PropGroup | false =
+    level === item
+      ? linkedOf(item)
+      : !!level?.link && [
+          'Linked repository',
+          [
+            ['Repository', repositoryOf(level.link)],
+            ...(level.link.root ? [['Folder', level.link.root] satisfies PropRow] : []),
+            ['Branch or tag', level.link.ref || AS_CHECKED_OUT],
+            ...(level.link.resolved ? [['Resolved commit', level.link.resolved] satisfies PropRow] : []),
+            ['Access', 'Read-only, from ' + level.name],
+          ],
+        ];
   const git: PropGroup = [
     'Git',
     [
       ['Status', item.vcs ? STATUS[item.vcs] : 'Unchanged'],
-      ['Branch', level?.link ? level.link.ref : project.git.branch],
+      ['Branch', level?.link ? level.link.ref || project.git.branch : project.git.branch],
       ['Last change', item.lastChange ?? ''],
     ],
   ];

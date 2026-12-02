@@ -3,7 +3,11 @@
    whole project is read in the background for what spans it, the ids two elements carry and the errors of its files,
    and none of that is sent to a page. When a folder changed it is read again, and what differs is handed back to be
    told. Nothing here writes: opening and browsing a project leave every file as it was (FR-012), and what changes a
-   file is a command (write.ts). */
+   file is a command (write.ts).
+
+   A link is followed when its level is asked for (links.ts): what shows under it is the project in the folder it
+   leads to, read as the project itself is and never written (FR-039, FR-040). A path under a link is a path from the
+   project's root all the same, and is read from the folder the link leads to. */
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
 import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
@@ -29,6 +33,7 @@ import {
   isPlace,
   readSettings,
   readUserSettings,
+  type KeptLink,
   type Read,
   type Settings,
   type UserSettings,
@@ -38,6 +43,7 @@ import { ViewMode, type LevelSchema } from '../src/storage/gen/adp/storage/v1/le
 import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../src/storage/ids';
 import { diskOf, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
+import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
 import * as text from './text';
 
@@ -45,6 +51,8 @@ export type ItemInit = MessageInitShape<typeof ItemSchema>;
 export type LevelInit = MessageInitShape<typeof LevelSchema>;
 
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
+/* how many characters of its hash a commit is named by */
+const SHORT = 7;
 /* how many files of a level are looked at at the same time when the whole project is read */
 const SIDE_BY_SIDE = 32;
 /* a project of more elements than this is shown before all of its files were looked at */
@@ -52,6 +60,8 @@ const LOOKED_AT_ONCE = 2000;
 /* the kind the .adp of a link is of, and of a project's root folder */
 export const LINK = 'adp/structure-link';
 export const SOLUTION = 'adp/structure-solution';
+/* what is under a link is read, and never written */
+export const READ_ONLY = 'read-only';
 
 /* ---- where a project is ---------------------------------------------------------------------------------------- */
 
@@ -156,6 +166,19 @@ export interface Held {
   /* the size and the moment of the files beside the elements, where a folder was read again as a whole */
   beside?: string;
 }
+/* what was made of a link when it was followed */
+export interface Linked {
+  /* the link as its own file named it then */
+  named: string;
+  /* where it leads, and the .adp of that folder: the element the link shows as */
+  followed?: Followed;
+  settings?: Settings;
+  /* why it cannot be followed, and the branches and tags of its repository where they were read all the same */
+  error?: DiskError;
+  refs?: string[];
+  /* true where what it leads to is another by now, and it is to be followed anew */
+  stale?: boolean;
+}
 /* an element of the project */
 export interface Node {
   id: string;
@@ -173,6 +196,10 @@ export interface Node {
   seen?: string;
   /* the item as it was last made of this, to tell what changed */
   made?: string;
+  /* of a link: where it leads, once it was followed */
+  linked?: Linked;
+  /* the link an element is read through, for one that is in a linked project */
+  via?: Node;
 }
 /* what differs after folders were read again */
 export interface Differences {
@@ -193,8 +220,17 @@ const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/* the refusal of a change to what is read through a link, in the words the Properties have for it */
+export const readOnly = (link: Node): Refused => {
+  const ref = link.found.own?.link?.ref;
+  return new Refused(READ_ONLY, `Read-only, from ${link.found.name}${ref ? ` @ ${ref}` : ''}`);
+};
+
 export class DiskProject {
-  readonly roots: Roots;
+  private roots: Roots;
+  /* the links that were followed, by where each is from the project's root folder */
+  private readonly mounts = new Map<string, Node>();
+  private rootedAt = '';
   private readonly kinds: readonly KindOnDisk[];
   private readonly byType: Map<string, Kind>;
   private readonly byName: Map<string, Kind>;
@@ -220,6 +256,8 @@ export class DiskProject {
     readonly where: Where,
     catalogue: CatalogueSnapshot,
     roots: Roots,
+    /* what follows a link; a project that was given none shows a link as itself, with nothing under it */
+    private readonly links?: Links,
   ) {
     this.roots = roots;
     this.kinds = catalogue.kinds;
@@ -232,10 +270,10 @@ export class DiskProject {
   }
 
   /* Opens the project a folder is. Refused where the folder has no .adp of a solution that can be read. */
-  static async open(id: string, folder: string, catalogue: CatalogueSnapshot): Promise<DiskProject> {
+  static async open(id: string, folder: string, catalogue: CatalogueSnapshot, links?: Links): Promise<DiskProject> {
     const roots = await Roots.of(folder);
     const real = await roots.resolve(folder, '');
-    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots);
+    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots, links);
     const own = await project.settingsAt('');
     if (!own || 'error' in own || typeOf(own.settings.kind) !== SOLUTION)
       throw new Refused(
@@ -255,9 +293,150 @@ export class DiskProject {
     this.queue = next.catch(() => undefined);
     return next;
   }
-  /* where a path from the project's root is on the computer; refused where it leads out of the project */
+  /* The folder a path from the project's root is read from, and the path from there: the folder a link leads to for
+     what is under the link, and the project's root folder for everything else. A link's own settings files are where
+     the link is. */
+  private placed(path: string): { folder: string; rest: string; link?: Node } {
+    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1)) {
+      const link = this.mounts.get(path.slice(0, cut));
+      const rest = path.slice(cut + 1);
+      if (link?.linked?.followed && rest !== SETTINGS_FILE && rest !== USER_SETTINGS_FILE)
+        return { folder: link.linked.followed.folder, rest, link };
+    }
+    return { folder: this.folder, rest: path };
+  }
+  /* where a path from the project's root is on the computer; refused where it leads out of the project and of what
+     its links lead to */
   absolute(path: string): Promise<string> {
-    return this.roots.resolve(this.folder, path);
+    const { folder, rest } = this.placed(path);
+    return this.roots.resolve(folder, rest);
+  }
+  /* refused for a path under a link: what a link brings is read, and never written (FR-040) */
+  writable(path: string): void {
+    const { link } = this.placed(path);
+    if (link) throw readOnly(link);
+  }
+  /* The links that lead to a folder as it is checked out, each by where the link is and the folder it leads to: what
+     changes in that folder shows under the link. A work tree the program keeps changes only when a link is updated. */
+  checkedOut(): { path: string; folder: string }[] {
+    return [...this.mounts].flatMap(([path, link]) => {
+      const followed = link.linked?.followed;
+      return followed && !followed.commit ? [{ path, folder: followed.folder }] : [];
+    });
+  }
+  /* the link a path is read through, where it is under one */
+  linkAt(path: string): Node | undefined {
+    return this.placed(path).link;
+  }
+  /* where what a folder of the project holds is: for a link, the folder it leads to */
+  private holding(path: string): Promise<string> {
+    const followed = this.mounts.get(path)?.linked?.followed;
+    return followed ? Promise.resolve(followed.folder) : this.absolute(path);
+  }
+  /* the folders the project is read from: its own, and the one each link leads to */
+  private async rooted(): Promise<void> {
+    const folders = [...this.mounts.values()].flatMap(link => link.linked?.followed?.folder ?? []);
+    const at = folders.join('\n');
+    if (at === this.rootedAt) return;
+    this.roots = await Roots.of(this.folder, ...folders);
+    this.rootedAt = at;
+  }
+  /* the places a link is read through, by the link its own file is read through: the project, then every link above
+     it */
+  private through(via: Node | undefined): Place[] {
+    const above: Place[] = [];
+    for (let link = via; link; link = link.via) if (link.linked?.followed) above.unshift(link.linked.followed);
+    const { repository, root } = this.where;
+    return [{ repository, commit: '', root, tree: repository }, ...above];
+  }
+  /* Where a link leads, and the .adp of that folder, which is the element the link shows as. Refused in words where
+     it cannot be followed, or leads to no project. */
+  private async led(
+    link: KeptLink | undefined,
+    via: Node | undefined,
+    update = false,
+  ): Promise<{ followed: Followed & { before: string }; settings: Settings }> {
+    if (!this.links) throw new NotFollowed('Nothing here follows a link.');
+    if (!link) throw new NotFollowed('It names no repository.');
+    const followed = await this.links.follow(link, this.through(via), update);
+    const to = followed.root || 'the root of the repository';
+    const kept = await textOf(onDisk(followed.folder, SETTINGS_FILE));
+    if (kept === null) throw new NotFollowed(`${to} holds no project: it has no ${SETTINGS_FILE} file.`);
+    const read = readSettings(kept);
+    if ('error' in read) throw new NotFollowed(`The ${SETTINGS_FILE} file of ${to} cannot be read. ${read.error}`);
+    if (typeOf(read.settings.kind) === LINK)
+      throw new NotFollowed(`${to} is a link itself, and a link leads to a project.`);
+    return { followed, settings: read.settings };
+  }
+  /* where a link of the project's own would lead, and what the project there is called, before anything is written
+     of it: refused in the words of a link that cannot be followed */
+  async leads(link: KeptLink): Promise<Followed & { name: string }> {
+    try {
+      const { followed, settings } = await this.led(link, undefined);
+      return { ...followed, name: settings.name };
+    } catch (error) {
+      if (error instanceof NotFollowed) throw new Refused('invalid', error.message);
+      throw error;
+    }
+  }
+  /* Asks the remote of a link's repository, and brings the work tree of its branch to where the branch stands now.
+     Answers where it was and where it is, and the own files of the links that read that work tree: each is read anew
+     when `refresh` is handed it. Refused in git's words where the remote cannot be asked. */
+  update(node: Node): Promise<{ before: string; after: string; ref: string; paths: string[] }> {
+    return this.alone(async () => {
+      const link = this.isLink(node) ? node.found.own?.link : undefined;
+      if (!link) throw new Refused('invalid', `${node.found.name} is not a linked repository.`);
+      let led: Awaited<ReturnType<DiskProject['led']>>;
+      try {
+        led = await this.led(link, node.via, true);
+      } catch (error) {
+        if (error instanceof NotFollowed) throw new Refused('git', error.message);
+        throw error;
+      }
+      const { before, commit, tree, ref } = led.followed;
+      const paths: string[] = [];
+      for (const other of this.byId.values()) {
+        if (!other.linked || (other !== node && other.linked.followed?.tree !== tree)) continue;
+        if (other.linked.followed?.commit === commit && !other.linked.error) continue;
+        other.linked.stale = true;
+        paths.push(settingsPath(other.path));
+      }
+      return { before, after: commit, ref, paths };
+    });
+  }
+  private unlinked(node: Node): void {
+    if (this.mounts.get(node.path) === node) this.mounts.delete(node.path);
+    node.linked = undefined;
+  }
+  /* Follows a link: where it leads, and the .adp of that folder, which is the element the link shows as. One that
+     cannot be followed is an error of its own file, with nothing under it (FR-026). */
+  private async follow(node: Node): Promise<void> {
+    const link = node.found.own?.link;
+    const path = settingsPath(node.path);
+    const named = JSON.stringify(link ?? null);
+    this.unlinked(node);
+    if (!this.links) return;
+    const fail = (why: string, refs: string[] = []): void => {
+      node.linked = {
+        named,
+        refs,
+        error: {
+          code: 'link',
+          message: `${path} is a link that cannot be followed. ${why}`,
+          paths: [path],
+          itemId: node.id,
+        },
+      };
+    };
+    try {
+      node.linked = { named, ...(await this.led(link, node.via)) };
+      this.mounts.set(node.path, node);
+    } catch (error) {
+      if (!(error instanceof NotFollowed)) throw error;
+      fail(error.message, error.refs);
+    } finally {
+      await this.rooted();
+    }
   }
   private rootOf(settings: Settings): Node {
     const found: Found = {
@@ -290,7 +469,8 @@ export class DiskProject {
   /* the level of a folder element, read from disk; was is the level as it was read before, whose elements stay the
      ones they were where they are still there */
   private async read(node: Node, was?: Held): Promise<Held> {
-    const settings = node.found.own!;
+    /* a link holds what the folder it leads to holds, as the .adp of that folder says */
+    const settings = node.linked?.settings ?? node.found.own!;
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
@@ -313,9 +493,11 @@ export class DiskProject {
 
     let user: UserSettings | undefined;
     const userPath = userSettingsPath(node.path);
-    const kept = entries.some(entry => entry.name === USER_SETTINGS_FILE && !entry.folder && !entry.leadsOut)
-      ? await textOf(await this.absolute(userPath))
-      : null;
+    /* what a person set for themselves on a link is beside the link's own file, in the project */
+    const kept =
+      node.linked || entries.some(entry => entry.name === USER_SETTINGS_FILE && !entry.folder && !entry.leadsOut)
+        ? await textOf(await this.absolute(userPath))
+        : null;
     if (kept !== null) {
       const read = readUserSettings(kept);
       if (hasConflictMarkers(kept)) errors.push(conflictError(userPath));
@@ -345,6 +527,7 @@ export class DiskProject {
       const child: Node = same?.id === id ? same : { id, path, found };
       child.parent = node;
       child.found = found;
+      child.via = node.linked ? node : node.via;
       child.out = out.has(found.disk);
       if (child.out)
         child.wrong = {
@@ -381,7 +564,7 @@ export class DiskProject {
   /* what a folder holds; nothing where it is gone, or is no path of a project */
   private async listed(path: string): Promise<Entry[]> {
     try {
-      return await this.roots.list(await this.absolute(path));
+      return await this.roots.list(await this.holding(path));
     } catch {
       return [];
     }
@@ -403,11 +586,18 @@ export class DiskProject {
     }
     return seen.join('\n');
   }
-  /* whether an element holds a level that is read from its own folder: a link holds what another folder has */
+  /* true for an element whose own file is that of a link */
+  isLink(node: Node): boolean {
+    return !!node.found.own && typeOf(node.found.own.kind) === LINK;
+  }
+  /* whether an element holds a level: a folder with an .adp of its own, and a link once it was followed, which holds
+     what the folder it leads to has */
   private levelled(node: Node): boolean {
-    return node.found.folder && !!node.found.own && typeOf(node.found.own.kind) !== LINK;
+    if (!node.found.folder || !node.found.own) return false;
+    return !this.isLink(node) || !!node.linked?.settings;
   }
   private async heldOf(node: Node): Promise<Held | undefined> {
+    if (this.isLink(node) && !node.linked) await this.follow(node);
     if (!this.levelled(node)) return undefined;
     return (node.held ??= await this.read(node));
   }
@@ -455,7 +645,7 @@ export class DiskProject {
     await this.alone(() => this.check(node));
     const children = node.held?.children ?? [];
     const files = children.filter(child => !child.found.folder);
-    const folder = files.length ? await this.absolute(node.path).catch(() => undefined) : undefined;
+    const folder = files.length ? await this.holding(node.path).catch(() => undefined) : undefined;
     for (let from = 0; from < files.length; from += SIDE_BY_SIDE)
       await this.alone(() => Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.check(file, folder))));
     for (const child of children) if (child.found.folder) await this.deepFiles(child);
@@ -537,12 +727,9 @@ export class DiskProject {
     const under = (node: Node): Node[] => [node, ...(node.held?.children ?? []).flatMap(under)];
     return under(this.root);
   }
-  private kindOf(found: Found): Kind | undefined {
-    return this.byType.get(typeOf(found.kind));
-  }
-  /* the kind of an element, where a tool here knows it */
+  /* the kind of an element, where a tool here knows it; a link that was followed is of the kind of what it leads to */
   kind(node: Node): Kind | undefined {
-    return this.kindOf(node.found);
+    return this.byType.get(typeOf(node.linked?.settings?.kind ?? node.found.kind));
   }
   /* a kind by the name the pages call it by */
   kindNamed(name: string): Kind | undefined {
@@ -555,7 +742,8 @@ export class DiskProject {
   /* the types of the kinds a level takes: what its .adp says, or else what its kind names, or else what any folder
      takes */
   takes(node: Node): readonly string[] {
-    return (node.found.own && takenBy(node.found.own, this.kinds, this.defaults)) ?? this.defaults;
+    const own = node.linked?.settings ?? node.found.own;
+    return (own && takenBy(own, this.kinds, this.defaults)) ?? this.defaults;
   }
   /* the names a folder of the project holds, of its files and its folders alike */
   async names(path: string): Promise<string[]> {
@@ -568,8 +756,11 @@ export class DiskProject {
   private async make(node: Node): Promise<ItemInit> {
     const { found } = node;
     const held = await this.heldOf(node);
-    const link = found.own && typeOf(found.own.kind) === LINK ? found.own.link : undefined;
-    const kind = this.kindOf(found);
+    const link = this.isLink(node) ? found.own?.link : undefined;
+    /* A link shows as the element it leads to: of its kind, taking what it takes. Its id and its name are its own,
+       and its icon where one was chosen for it. */
+    const led = node.linked?.settings;
+    const kind = this.kind(node);
     /* a kind no tool here knows shows as a file or as a group, and is an error of the element */
     const shown = kind ?? this.byType.get(found.folder ? 'adp/structure-group' : 'adp/structure-file');
     const element = {
@@ -585,8 +776,8 @@ export class DiskProject {
       container: !!held && (!kind?.storedFiles.length || held.children.length > 0),
       children: (held?.children ?? []).map(child => child.id),
       childCount: held?.children.length ?? 0,
-      icon: found.icon ?? '',
-      accepts: (found.own?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
+      icon: found.icon ?? led?.icon ?? '',
+      accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
         name => !kind?.storedFiles.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
@@ -595,7 +786,17 @@ export class DiskProject {
       path: node.path,
       entered: found.entered,
     };
-    if (link) item.link = { repository: link.repository, ref: link.ref ?? '', root: link.root ?? '' };
+    if (link) {
+      const followed = node.linked?.followed;
+      item.link = {
+        repository: link.repository,
+        ref: link.ref ?? '',
+        root: link.root ?? '',
+        refs: followed?.refs ?? node.linked?.refs ?? [],
+        resolved: followed?.commit.slice(0, SHORT) ?? '',
+      };
+    }
+    if (node.via) item.fromLink = node.via.id;
     node.made = JSON.stringify(item);
     return item;
   }
@@ -639,6 +840,19 @@ export class DiskProject {
     return levels;
   }
 
+  /* the ids that more than one element carries: an id is carried once in the project, and once in each project a link
+     leads to, which has ids of its own */
+  private twice(nodes: readonly Node[]): DiskError[] {
+    const own: Carried = { id: this.root.found.id, settings: SETTINGS_FILE, path: '', name: this.root.found.name };
+    const carried = new Map<Node | undefined, Carried[]>([[undefined, [own]]]);
+    for (const node of nodes) {
+      if (!node.held) continue;
+      const within = node.linked ? node : node.via;
+      carried.set(within, [...(carried.get(within) ?? []), ...node.held.carried]);
+    }
+    return [...carried.values()].flatMap(each => duplicateIds(each));
+  }
+
   /* What is wrong in the project's files (project-format.md, section 9), as far as they were read; whole() has to be
      over for all of it. A settings file that holds the markers of a conflict is a conflict, not a file that cannot be
      read. */
@@ -648,10 +862,8 @@ export class DiskProject {
       ...this.rootErrors,
       ...nodes.flatMap(node => node.held?.errors ?? []),
       ...nodes.flatMap(node => node.wrong ?? []),
-      ...duplicateIds([
-        { id: this.root.found.id, settings: SETTINGS_FILE, path: '', name: this.root.found.name },
-        ...nodes.flatMap(node => node.held?.carried ?? []),
-      ]),
+      ...nodes.flatMap(node => node.linked?.error ?? []),
+      ...this.twice(nodes),
     ];
     return found.map(error =>
       error.code === 'unreadable-settings' && this.conflicted.has(error.paths[0])
@@ -676,6 +888,7 @@ export class DiskProject {
   }
   private forget(node: Node): void {
     if (this.byId.get(node.id) === node) this.byId.delete(node.id);
+    if (this.mounts.get(node.path) === node) this.mounts.delete(node.path);
     for (const child of node.held?.children ?? []) this.forget(child);
   }
   /* Reads again the folders that hold the paths that are named, each from the project's root folder, and says what
@@ -740,7 +953,34 @@ export class DiskProject {
       for (let at = 0; at < queue.length; at++) {
         const node = queue[at];
         candidates.add(node);
-        if (this.byId.get(node.id) !== node || !node.held) continue;
+        if (this.byId.get(node.id) !== node) continue;
+        if (node.linked) {
+          /* A link that still leads where it led shows as the .adp there reads now. One that names another place, that
+             could not be followed, or whose folder is another by now is followed anew: what was under it is gone, and
+             what is under it now is new. */
+          const { followed, named, stale } = node.linked;
+          const same = this.isLink(node) && named === JSON.stringify(node.found.own?.link ?? null) && !stale;
+          const kept = same && followed ? await textOf(onDisk(followed.folder, SETTINGS_FILE)) : null;
+          const read = kept === null ? undefined : readSettings(kept);
+          if (read && !('error' in read) && typeOf(read.settings.kind) !== LINK) node.linked.settings = read.settings;
+          else {
+            for (const child of node.held?.children ?? []) {
+              differences.removed.push(child);
+              this.forget(child);
+            }
+            node.held = undefined;
+            if (this.isLink(node)) {
+              await this.follow(node);
+              const now = await this.heldOf(node);
+              for (const child of now?.children ?? []) {
+                candidates.add(child);
+                fresh.push(child);
+              }
+            } else this.unlinked(node);
+            continue;
+          }
+        }
+        if (!node.held) continue;
         if (!this.levelled(node)) {
           /* it holds no level any more: its own .adp is gone, cannot be read, or is a link's now */
           for (const child of node.held.children) {
@@ -764,7 +1004,17 @@ export class DiskProject {
         for (const child of now.children) {
           candidates.add(child);
           if (!settings.has(child)) fresh.push(child);
-          else if (child.held && settings.get(child) !== JSON.stringify(child.found.own ?? null) && !again.has(child))
+          else if (again.has(child)) continue;
+          else if (child.held && settings.get(child) !== JSON.stringify(child.found.own ?? null)) queue.push(child);
+          /* a link that could not be followed is tried again when its own file is another, when it was said to be
+             followed anew, and when its folder is read again as a whole */
+          else if (
+            child.linked &&
+            !child.held &&
+            (child.linked.stale ||
+              settings.get(child) !== JSON.stringify(child.found.own ?? null) ||
+              folders.has(node.path))
+          )
             queue.push(child);
         }
       }
@@ -787,8 +1037,7 @@ export class DiskProject {
           /* a kind that is kept as the files of a folder has its document in one of them */
           const cut = path.lastIndexOf('/');
           const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (owner && this.kindOf(owner.found)?.storedFiles.includes(path.slice(cut + 1)))
-            differences.stale.push(owner);
+          if (owner && this.kind(owner)?.storedFiles.includes(path.slice(cut + 1))) differences.stale.push(owner);
         }
       }
       /* of a folder that was read again as a whole, the files are looked at one by one */
@@ -826,6 +1075,7 @@ export class DiskProject {
         if (node.made !== before) differences.upserted.push(node);
       }
       differences.levels = true;
+      await this.rooted();
       if (this.scanned && again.has(this.root)) await this.lacks();
       const wrong = this.wrong();
       differences.errors = wrong !== this.known;

@@ -345,14 +345,20 @@ export const LinkRepository = ({
 }): VNode => (
   <>
     <label for="lr-u">Repository</label>
-    <input class="in mono" id="lr-u" value={offer.repo} />
+    <input class="in mono" id="lr-u" value={offer.repo} placeholder=". for the repository this project is in" />
+    <label for="lr-f">Root folder</label>
+    <input class="in mono" id="lr-f" placeholder="The folder of the project in it, as docs/handbook" />
     <label for="lr-n">Show as</label>
     <input class="in" id="lr-n" value={offer.name} />
     <label for="lr-r">Branch or tag</label>
-    <select class="in" id="lr-r">
-      {offer.refs.map(ref => (
-        <option>{ref}</option>
-      ))}
-    </select>
+    {offer.refs.length ? (
+      <select class="in" id="lr-r">
+        {offer.refs.map(ref => (
+          <option>{ref}</option>
+        ))}
+      </select>
+    ) : (
+      <input class="in mono" id="lr-r" />
+    )}
   </>
 );

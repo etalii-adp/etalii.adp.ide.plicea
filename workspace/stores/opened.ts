@@ -35,6 +35,8 @@ export interface Opened {
   conflicted: string[];
   /* ends the watching of its folder */
   stop: () => void;
+  /* what ends the watching of a folder a link leads to, by the link's place and that folder */
+  linked: Map<string, () => void>;
 }
 
 /* what is told that no call caused: a change somebody made in the folder */
@@ -67,8 +69,14 @@ export class OpenProjects {
     return opened;
   }
   private async start(projectId: string, folder: string): Promise<Opened> {
-    const disk = await DiskProject.open(projectId, folder, this.workspace.catalogue);
-    const changes = new Changes(join(this.workspace.folders.data, 'journal', projectId), path => disk.absolute(path));
+    const disk = await DiskProject.open(projectId, folder, this.workspace.catalogue, this.workspace.links);
+    const changes = new Changes(
+      join(this.workspace.folders.data, 'journal', projectId),
+      path => disk.absolute(path),
+      undefined,
+      undefined,
+      path => disk.writable(path),
+    );
     /* a command an earlier run of the program stopped in the middle of is taken back before anything is read */
     for (const label of await changes.recover())
       disk.notices.push(
@@ -90,12 +98,14 @@ export class OpenProjects {
       levels: '',
       conflicted: [],
       stop: () => undefined,
+      linked: new Map(),
     };
     /* The whole of it is read beside what is asked for; what goes wrong in it is found by whoever waits for it. A
        large project is shown before its files were looked at: what is wrong in them is told when they were. */
     disk
       .levelsRead()
       .then(async () => {
+        this.watchLinks(opened);
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
@@ -116,9 +126,45 @@ export class OpenProjects {
     );
     opened.stop = () => {
       unwatch();
+      for (const stop of opened.linked.values()) stop();
+      opened.linked.clear();
       opened.git.stop();
     };
     return opened;
+  }
+  /* Watches the folders the project's links lead to, where such a folder is read as it is checked out: what changes
+     there is a change under the link (research R11). A folder no link leads to any more is let go. */
+  private watchLinks(opened: Opened): void {
+    const { disk } = opened;
+    const wanted = new Map(disk.checkedOut().map(link => [`${link.path}\n${link.folder}`, link]));
+    for (const [key, stop] of opened.linked)
+      if (!wanted.has(key)) {
+        stop();
+        opened.linked.delete(key);
+      }
+    for (const [key, link] of wanted)
+      if (!opened.linked.has(key))
+        opened.linked.set(
+          key,
+          watch(
+            link.folder,
+            {
+              changed: paths =>
+                this.changed(
+                  disk.id,
+                  paths.map(path => `${link.path}/${path}`),
+                ),
+              /* where the system cannot watch it: the levels under the link that somebody holds open */
+              held: () =>
+                this.held(disk.id, disk).flatMap(path =>
+                  path.startsWith(`${link.path}/`) ? [path.slice(link.path.length + 1)] : [],
+                ),
+              says: this.workspace.says,
+            },
+            this.workspace.watching?.timing,
+            this.workspace.watching?.watcher,
+          ),
+        );
   }
   /* the folders of the levels a connection holds open */
   private held(projectId: string, disk: DiskProject): string[] {
@@ -167,6 +213,7 @@ export class OpenProjects {
     /* a file that changed is a change git may say something else of */
     void opened.git.refresh().catch(() => undefined);
     const differs = await disk.refresh(paths);
+    this.watchLinks(opened);
     if (differs.upserted.length || differs.removed.length) {
       const items = await disk.items(differs.upserted);
       const parentOf = (node: Node): string => node.parent?.id ?? '';

@@ -23,6 +23,7 @@ import { KEYS, pressed } from './keys';
 import { acceptsOf, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import {
+  AS_CHECKED_OUT,
   asText,
   byId,
   crumbsOf,
@@ -39,6 +40,7 @@ import {
   ownerOf,
   path,
   lockedWhy,
+  refsOf,
   ROOT,
   showAll,
   storedAsFiles,
@@ -450,14 +452,19 @@ export function linkRepo(parent: Item): void {
   const offer = project.solution.suggestedLink;
   dialog('Link Repository into ' + parent.name, h(LinkRepository, { offer }), 'Link', form => {
     const value = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id, form).value;
-    void act(project.solution.linkRepository(parent, value('#lr-u'), value('#lr-n').trim(), value('#lr-r'))).then(
-      made => {
-        if (!made) return;
-        state.expanded.add(parent.id);
-        state.expanded.add(made.item.id);
-        openDoc(made.item);
-      },
-    );
+    void act(
+      project.solution.linkRepository(parent, {
+        repository: value('#lr-u').trim(),
+        root: value('#lr-f').trim(),
+        name: value('#lr-n').trim(),
+        ref: value('#lr-r').trim(),
+      }),
+    ).then(made => {
+      if (!made) return;
+      state.expanded.add(parent.id);
+      state.expanded.add(made.item.id);
+      openDoc(made.item);
+    });
   });
 }
 
@@ -594,8 +601,8 @@ export function contextMenu(item: Item): MenuEntry[] {
     link && {
       label: 'Switch Branch or Tag',
       icon: 'branch',
-      submenu: link.refs.map(ref => ({
-        label: ref,
+      submenu: refsOf(item).map(ref => ({
+        label: ref || AS_CHECKED_OUT,
         checked: ref === link.ref,
         action: () => {
           void act(project.solution.setRef(item, ref)).then(done => {

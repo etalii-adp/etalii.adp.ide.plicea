@@ -290,6 +290,7 @@ export function serveSolution(world: World): void {
           ref: request.ref || repo.refs[0],
           refs: repo.refs,
           resolved: gitHashOf((request.ref || repo.refs[0]) + name),
+          root: request.root,
         },
       });
       put(state, item, parent);

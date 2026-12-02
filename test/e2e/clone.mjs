@@ -36,8 +36,9 @@ const { test, done } = runner(browser);
 const site = await serve(resolve('dist'));
 
 /* What a real workspace does not show of the showcase: an element that is kept inside the file of its model is none
-   of the files', and what a link brings is read from where it leads with step 8. Until then a link is an item of its
-   own kind, under its own name and with the branch or tag it follows. */
+   of the files'. And this clone is of the project's folder alone, without the components its links lead to, so each
+   link shows as a link, under its own name and with the branch it follows, with nothing under it (links.mjs has the
+   example with its components). */
 const INSIDE = ['Entity type'];
 const LINK = 'Link';
 /* within how long a change in a terminal shows (SC-006) */

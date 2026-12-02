@@ -1,0 +1,689 @@
+/* A link in a real workspace (FR-026, FR-038 to FR-040; research R12): it shows as the element the .adp in its root
+   folder is, with what that holds under it; every item under it says the link it is read through, and every write
+   there is refused with read-only; a link that cannot be followed is an error with nothing under it, which leaves
+   when it is repaired; and Link, a new branch or tag, and Update. */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fromBinary } from '@bufbuild/protobuf';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
+import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Solution, SolutionChangesSchema, type Item } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { shortGuidOf } from '../../src/storage/ids';
+import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { Refused } from '../../src/storage/backend';
+import { DiskProject } from '../../workspace/project';
+import type { Watcher } from '../../workspace/watch';
+import { adp, commit, moments, tempFolder, write } from './on-disk';
+import { account, program, SILENT, told } from './program';
+import { hierarchy, refused, wait } from './support';
+
+const MD = 'kind: adp/document-markdown@0.0.1';
+const HEADER = '# Shared settings of this folder. Committed with the project.\n';
+/* a link as its own file has it: the repository, then the branch or tag and the root folder where it names them */
+const linked = (id: string, name: string, to: { ref?: string; root?: string }, more: string[] = []): string =>
+  adp(
+    id,
+    name,
+    'structure-link',
+    [],
+    [
+      ...more,
+      'link:',
+      '  repository: "."',
+      ...(to.ref ? [`  ref: ${to.ref}`] : []),
+      ...(to.root ? [`  root: ${to.root}`] : []),
+    ],
+  );
+const WIDGET = linked('lwid0000', 'Widget', { root: 'parts/widget' });
+const GADGET = linked('lgad0000', 'Gadget', { ref: 'main', root: 'parts/gadget' }, ['icon: lock']);
+const SHOP = adp('root0000', 'Shop', 'structure-solution', [
+  'id: docs0000, folder: docs',
+  'id: lwid0000, folder: widget',
+  'id: lgad0000, folder: gadget',
+]);
+const PART = adp(
+  'pwid0000',
+  'Widget part',
+  'structure-area',
+  [`id: wnot0000, file: notes.md, name: "Notes", ${MD}`, 'id: winn0000, folder: inner'],
+  ['icon: puzzle', 'accepts: [adp/document-markdown, adp/structure-group]'],
+  [
+    'place: wnot0000, x: 10, y: 20',
+    'from: wnot0000, to: winn0000',
+    'note: n1, by: "Priya Nair", at: "2026-11-30T09:00:00.000Z", colour: yellow, box: { x: 1, y: 2, width: 30, height: 40 }, text: "Of the part"',
+  ],
+);
+const FILES: Record<string, string> = {
+  'shop/.adp': SHOP,
+  'shop/.gitignore': '.user.adp\npreview.cache\n',
+  'shop/.gitattributes': '.adp text eol=lf merge=union\n',
+  'shop/docs/.adp': adp(
+    'docs0000',
+    'Docs',
+    'structure-group',
+    [`id: guid0000, file: guide.md, name: "Guide", ${MD}`],
+    ['accepts: [adp/document-markdown, adp/structure-area]'],
+  ),
+  'shop/docs/guide.md': '# Guide\n',
+  'shop/widget/.adp': WIDGET,
+  'shop/gadget/.adp': GADGET,
+  'parts/widget/.adp': PART,
+  'parts/widget/notes.md': '# Notes of the widget\n',
+  'parts/widget/readme.txt': 'Beside the elements.\n',
+  'parts/widget/inner/.adp': adp('winn0000', 'Inner', 'structure-group', [
+    `id: wdee0000, file: deep.md, name: "Deep", ${MD}`,
+  ]),
+  'parts/widget/inner/deep.md': '# Deep\n',
+  'parts/gadget/.adp': adp('pgad0000', 'Gadget part', 'structure-group', [
+    `id: gman0000, file: manual.md, name: "Manual", ${MD}`,
+  ]),
+  'parts/gadget/manual.md': '# Manual\n',
+  'parts/alias/.adp': linked('alia0000', 'Alias', { root: 'parts/widget' }),
+};
+
+async function shop(files: Record<string, string> = FILES, watcher: Watcher = SILENT) {
+  const repository = join(await tempFolder('linked'), 'clone');
+  await write(repository, files);
+  const git = commit(repository);
+  const folder = join(repository, 'shop');
+  const { workspace, home } = await program({
+    watching: { watcher, timing: { settleMs: 1, longestMs: 5, againMs: 50 } },
+  });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const call = page.wire.call.bind(page.wire);
+  const read = async (): Promise<Item[]> => (await hierarchy(page.wire, projectId)).items;
+  await read();
+  const item = async (path: string): Promise<Item> => {
+    const found = (await read()).find(one => one.path === path);
+    if (!found) throw new Error(`No item is at ${path}.`);
+    return found;
+  };
+  /* every item but the root as "path | name | kind | id | the link it is read through" */
+  const items = async (): Promise<string[]> =>
+    (await read()).slice(1).map(one => [one.path, one.name, one.kind, one.id, one.fromLink].join(' | '));
+  const problems = async (): Promise<string[]> =>
+    (await call(Status.method.read, { projectId })).problems.map(problem => `${problem.code}: ${problem.message}`);
+  /* a file of the repository changed by somebody else, and the program told so */
+  const changed = async (path: string, text: string): Promise<void> => {
+    await writeFile(join(repository, 'shop', path), text);
+    await workspace.opened.changed(projectId, [path]);
+  };
+  const head = (at = 'HEAD'): string => git('rev-parse', at).trim();
+  return {
+    repository,
+    folder,
+    home,
+    git,
+    workspace,
+    page,
+    projectId,
+    call,
+    read,
+    item,
+    items,
+    problems,
+    changed,
+    head,
+  };
+}
+const upserted = (events: ReturnType<typeof told>): string[][] =>
+  events.map(event =>
+    fromBinary(SolutionChangesSchema, event.changes)
+      .upserted.map(one => one.name)
+      .sort(),
+  );
+
+test('a link shows as the element it leads to, with what that holds under it, and nothing is written', async () => {
+  const { home, git, call, projectId, item, items, problems, head } = await shop();
+  assert.deepEqual(await items(), [
+    'docs | Docs | group | docs0000 | ',
+    'docs/guide.md | Guide | doc | guid0000 | ',
+    /* the link's own id and name, the kind of what it leads to, and its items each say the link they come through */
+    'widget | Widget | area | lwid0000 | ',
+    'widget/notes.md | Notes | doc | wnot0000 | lwid0000',
+    'widget/inner | Inner | group | winn0000 | lwid0000',
+    'widget/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
+    'gadget | Gadget | group | lgad0000 | ',
+    'gadget/manual.md | Manual | doc | gman0000 | lgad0000',
+  ]);
+  assert.deepEqual(await problems(), []);
+
+  /* what a link says of itself: where it leads, what it can follow, and the commit it reads */
+  const widget = await item('widget');
+  assert.deepEqual(
+    [widget.link?.repository, widget.link?.ref, widget.link?.root, widget.link?.resolved, widget.link?.refs],
+    ['.', '', 'parts/widget', '', ['main']],
+  );
+  /* the icon and what it takes are those of what it leads to, where the link has none of its own */
+  assert.deepEqual(
+    [widget.icon, widget.accepts, widget.container, widget.childCount],
+    ['puzzle', ['doc', 'group'], true, 2],
+  );
+  assert.deepEqual(widget.files, ['readme.txt']);
+  assert.deepEqual(
+    widget.flows.map(flow => [flow.fromId, flow.toId]),
+    [['wnot0000', 'winn0000']],
+  );
+  const gadget = await item('gadget');
+  assert.deepEqual(
+    [gadget.link?.repository, gadget.link?.ref, gadget.link?.root, gadget.link?.resolved, gadget.link?.refs],
+    ['.', 'main', 'parts/gadget', head().slice(0, 7), ['main']],
+  );
+  assert.equal(gadget.icon, 'lock');
+  /* an item under a link has no link of its own */
+  assert.equal((await item('widget/inner')).link, undefined);
+
+  /* its canvas is that of the folder it leads to */
+  const levels = (await call(Levels.method.read, { projectId })).levels;
+  const level = levels.find(one => one.itemId === 'lwid0000')!;
+  assert.deepEqual(
+    [
+      level.layout.map(place => [place.itemId, place.x, place.y]),
+      level.notes.map(note => [note.id, note.text, note.author]),
+    ],
+    [[['wnot0000', 10, 20]], [['n1', 'Of the part', 'Priya Nair']]],
+  );
+
+  /* a document under a link is read from where the link leads, and is not edited */
+  const notes = await call(Content.method.read, { projectId, itemId: 'wnot0000' });
+  assert.deepEqual([notes.text, notes.readOnly, notes.editable], ['# Notes of the widget\n', true, false]);
+  const manual = await call(Content.method.read, { projectId, itemId: 'gman0000' });
+  assert.deepEqual([manual.text, manual.readOnly, manual.editable], ['# Manual\n', true, false]);
+  const beside = await call(Content.method.readFile, { projectId, ownerId: 'lwid0000', path: 'readme.txt' });
+  assert.deepEqual([beside.text, beside.readOnly, beside.editable], ['Beside the elements.\n', true, false]);
+  /* the link's own file is the project's: it says that it is a link, and is edited as any settings file */
+  const own = await call(Content.method.readFile, { projectId, ownerId: 'lwid0000', path: '.adp' });
+  assert.deepEqual([own.text, own.readOnly, own.editable, own.syntax], [WIDGET, false, true, 'settings']);
+
+  /* the branch is read from a clone in the data folder; the project's own repository has nothing of it */
+  const kept = await readdir(join(home, 'data', 'links'));
+  assert.equal(kept.length, 1);
+  assert.deepEqual(await readdir(join(home, 'data', 'links', kept[0], 'trees')), ['main']);
+  assert.equal(git('status', '--porcelain'), '');
+  assert.equal(git('worktree', 'list').trim().split('\n').length, 1);
+});
+
+test("every write under a link is refused as read-only, and the link itself is the project's own", async () => {
+  const { repository, folder, git, call, projectId, items, page } = await shop();
+  const before = await moments(join(repository, 'parts'));
+  const no = async (run: Promise<unknown>, from: string, what: string): Promise<void> => {
+    const answer = await refused(run);
+    assert.deepEqual([answer.code, answer.message], ['read-only', `Read-only, from ${from}`], what);
+  };
+  const version = async (itemId: string): Promise<string> =>
+    (await call(Content.method.read, { projectId, itemId })).version;
+  for (const [link, child, level, from] of [
+    ['lwid0000', 'wnot0000', 'winn0000', 'Widget'],
+    ['lgad0000', 'gman0000', '', 'Gadget @ main'],
+  ]) {
+    await no(call(Solution.method.add, { projectId, parentId: link, kind: 'doc' }), from, 'adding to the link');
+    await no(call(Solution.method.rename, { projectId, itemId: child, name: 'Other' }), from, 'renaming');
+    await no(call(Solution.method.delete, { projectId, itemId: child }), from, 'deleting');
+    await no(
+      call(Solution.method.move, { projectId, itemId: child, parentId: 'docs0000', beforeId: '' }),
+      from,
+      'moving out',
+    );
+    await no(
+      call(Solution.method.move, { projectId, itemId: 'guid0000', parentId: link, beforeId: '' }),
+      from,
+      'moving in',
+    );
+    await no(call(Solution.method.move, { projectId, itemId: child, parentId: link, beforeId: '' }), from, 'ordering');
+    await no(call(Solution.method.setIcon, { projectId, itemId: child, icon: 'lock' }), from, 'an icon');
+    await no(
+      call(Content.method.write, { projectId, itemId: child, baseVersion: await version(child), text: '# Other\n' }),
+      from,
+      'saving a document',
+    );
+    await no(
+      call(Levels.method.addNote, { projectId, itemId: link, text: 'A note', colour: 'yellow' }),
+      from,
+      'a note',
+    );
+    await no(
+      call(Solution.method.link, {
+        projectId,
+        parentId: child,
+        repository: '.',
+        name: 'In',
+        ref: '',
+        root: 'parts/gadget',
+      }),
+      from,
+      'linking under it',
+    );
+    await no(
+      call(Solution.method.setRef, { projectId, itemId: child, ref: 'main' }),
+      from,
+      'a ref of an item under it',
+    );
+    if (!level) continue;
+    await no(
+      call(Solution.method.add, { projectId, parentId: level, kind: 'doc' }),
+      from,
+      'adding to a level under it',
+    );
+    await no(
+      call(Levels.method.setLayout, { projectId, itemId: level, places: [{ itemId: 'wdee0000', x: 1, y: 2 }] }),
+      from,
+      'a layout under it',
+    );
+    await no(call(Levels.method.setView, { projectId, itemId: level, view: ViewMode.FILES }), from, 'a view under it');
+    await no(
+      call(Content.method.writeFile, {
+        projectId,
+        ownerId: link,
+        path: 'readme.txt',
+        baseVersion: '',
+        text: 'Other\n',
+      }),
+      from,
+      'saving a file beside',
+    );
+  }
+  const into = await refused(
+    call(Solution.method.link, {
+      projectId,
+      parentId: 'lwid0000',
+      repository: '.',
+      name: 'In',
+      ref: '',
+      root: 'parts/gadget',
+    }),
+  );
+  assert.deepEqual([into.code, into.message], ['invalid', 'A repository cannot be linked into Widget.']);
+  /* nothing where a link leads was touched, in the folder as in the clone the program keeps */
+  assert.deepEqual(await moments(join(repository, 'parts')), before);
+  assert.equal(git('status', '--porcelain'), '');
+
+  /* The link is an element of the project: where a person puts it on the canvas is kept beside its own file, and it
+     is renamed, given an icon, moved and deleted as any other. */
+  await call(Levels.method.setLayout, { projectId, itemId: 'lwid0000', places: [{ itemId: 'wnot0000', x: 5, y: 6 }] });
+  assert.equal(
+    await readFile(join(folder, 'widget', '.user.adp'), 'utf8').then(text => /place: wnot0000, x: 5, y: 6/.test(text)),
+    true,
+  );
+  const level = (await call(Levels.method.read, { projectId })).levels.find(one => one.itemId === 'lwid0000')!;
+  assert.deepEqual(
+    level.ownLayout.map(place => [place.itemId, place.x, place.y]),
+    [['wnot0000', 5, 6]],
+  );
+
+  await call(Solution.method.rename, { projectId, itemId: 'lwid0000', name: 'Widget of ours' });
+  await call(Solution.method.setIcon, { projectId, itemId: 'lwid0000', icon: 'star' });
+  assert.equal(
+    await readFile(join(folder, 'widget-of-ours', '.adp'), 'utf8'),
+    linked('lwid0000', 'Widget of ours', { root: 'parts/widget' }, ['icon: star']),
+  );
+  /* it goes where the element it shows as may go */
+  const misplaced = await refused(
+    call(Solution.method.move, { projectId, itemId: 'lgad0000', parentId: 'docs0000', beforeId: '' }),
+  );
+  assert.deepEqual([misplaced.code, misplaced.message], ['invalid', 'Docs does not take group.']);
+  await call(Solution.method.move, { projectId, itemId: 'lwid0000', parentId: 'docs0000', beforeId: '' });
+  assert.deepEqual(
+    (await items()).filter(one => one.includes('widget')),
+    [
+      'docs/widget-of-ours | Widget of ours | area | lwid0000 | ',
+      'docs/widget-of-ours/notes.md | Notes | doc | wnot0000 | lwid0000',
+      'docs/widget-of-ours/inner | Inner | group | winn0000 | lwid0000',
+      'docs/widget-of-ours/inner/deep.md | Deep | doc | wdee0000 | lwid0000',
+    ],
+  );
+  const from = page.events.length;
+  const gone = await call(Solution.method.delete, { projectId, itemId: 'lwid0000' });
+  assert.equal(gone.message, 'Deleted Widget of ours');
+  assert.deepEqual(
+    (await items()).filter(one => one.includes('widget')),
+    [],
+  );
+  assert.ok(told(page.events.slice(from), 'Solution').length > 0);
+  /* what it led to is as it was, and Undo brings the link back with what is under it */
+  assert.deepEqual(await moments(join(repository, 'parts')), before);
+  await call(History.method.undo, { projectId });
+  assert.equal((await items()).filter(one => one.includes('widget')).length, 4);
+});
+
+test('a path under a link is none the project writes, whoever asks, and the files of the link itself are', async () => {
+  const { folder, workspace } = await shop();
+  const disk = await DiskProject.open('p', folder, workspace.catalogue, workspace.links);
+  await disk.ready();
+  for (const path of ['widget/notes.md', 'widget/inner', 'widget/inner/.adp', 'widget/new.md', 'gadget/manual.md']) {
+    assert.throws(
+      () => disk.writable(path),
+      (error: unknown) => error instanceof Refused && error.code === 'read-only',
+      path,
+    );
+  }
+  for (const path of ['widget', 'widget/.adp', 'widget/.user.adp', 'docs/guide.md', '.adp']) disk.writable(path);
+  /* where a path under a link is read from: the folder the link leads to, and the link's own files where it is */
+  assert.equal(await disk.absolute('widget/notes.md'), join(folder, '..', 'parts', 'widget', 'notes.md'));
+  assert.equal(await disk.absolute('widget/.adp'), join(folder, 'widget', '.adp'));
+});
+
+test('a link that cannot be followed is an error with nothing under it, and leaves when it is repaired', async () => {
+  const { call, projectId, items, problems, changed, page, item } = await shop();
+  const under = async (): Promise<string[]> => (await items()).filter(one => one.startsWith('widget'));
+  assert.equal((await under()).length, 4);
+  assert.deepEqual(await problems(), []);
+  await call(Solution.method.expand, { projectId, itemId: 'lwid0000' });
+
+  /* its root is changed by hand to a folder that is not there */
+  let from = page.events.length;
+  await changed('widget/.adp', WIDGET.replace('parts/widget', 'parts/nowhere'));
+  assert.deepEqual(await problems(), [
+    'link: widget/.adp is a link that cannot be followed. This repository has no folder parts/nowhere.',
+  ]);
+  /* it shows as a link, and nothing is under it */
+  assert.deepEqual(await under(), ['widget | Widget | link | lwid0000 | ']);
+  const broken = await item('widget');
+  assert.deepEqual(
+    [broken.container, broken.childCount, broken.files, broken.link?.root],
+    [false, 0, [], 'parts/nowhere'],
+  );
+  const first = told(page.events.slice(from), 'Solution').map(event =>
+    fromBinary(SolutionChangesSchema, event.changes),
+  );
+  assert.deepEqual(
+    [first.flatMap(change => change.upserted.map(one => one.name)), first.flatMap(change => change.removed).sort()],
+    [['Widget'], ['winn0000', 'wnot0000']],
+  );
+  assert.equal(told(page.events.slice(from), 'Status').length, 1);
+  /* the error is about the link, names its own file, and that file opens as text to be put right */
+  const [problem] = (await call(Status.method.read, { projectId })).problems;
+  assert.deepEqual(
+    [problem.itemId, problem.paths, problem.disables, problem.action?.label, problem.action?.path],
+    ['lwid0000', ['widget/.adp'], true, 'Open as Text', 'widget/.adp'],
+  );
+  /* the link is not changed by a tool while it is wrong: only its text is */
+  assert.equal(
+    (await refused(call(Solution.method.rename, { projectId, itemId: 'lwid0000', name: 'Other' }))).code,
+    'disabled',
+  );
+  const own = await call(Content.method.readFile, { projectId, ownerId: 'lwid0000', path: '.adp' });
+  assert.equal(own.editable, true);
+
+  /* repaired in its text, the error is gone and what it leads to is there again, without the project being opened
+     again */
+  from = page.events.length;
+  await call(Content.method.writeFile, {
+    projectId,
+    ownerId: 'lwid0000',
+    path: '.adp',
+    baseVersion: own.version,
+    text: WIDGET,
+  });
+  assert.deepEqual(await problems(), []);
+  assert.equal((await under()).length, 4);
+  assert.deepEqual(
+    upserted(told(page.events.slice(from), 'Solution'))
+      .flat()
+      .includes('Notes'),
+    true,
+  );
+  assert.equal(told(page.events.slice(from), 'Status').length, 1);
+
+  /* every way a link leads nowhere is said in words */
+  for (const [to, why] of [
+    [{ root: 'shop' }, "It leads back to its own project: shop holds the project's folder."],
+    [{ ref: 'gone', root: 'parts/widget' }, 'This repository has no branch or tag called gone.'],
+    [{ root: 'parts' }, 'parts holds no project: it has no .adp file.'],
+    [{ root: 'parts/alias' }, 'parts/alias is a link itself, and a link leads to a project.'],
+    [
+      { root: 'shop/../parts/widget' },
+      '"shop/../parts/widget" is not a folder of a repository: a root is written as docs/handbook.',
+    ],
+  ] as const) {
+    await changed('widget/.adp', linked('lwid0000', 'Widget', to));
+    assert.deepEqual(await problems(), [`link: widget/.adp is a link that cannot be followed. ${why}`]);
+    assert.deepEqual(await under(), ['widget | Widget | link | lwid0000 | ']);
+    /* where its repository was read, the link still says what it could follow */
+    if ('ref' in to) assert.deepEqual((await item('widget')).link?.refs, ['main']);
+  }
+  /* a link with no place named */
+  await changed('widget/.adp', adp('lwid0000', 'Widget', 'structure-link'));
+  assert.ok((await problems()).length > 0);
+  assert.equal((await under()).length, 1);
+  await changed('widget/.adp', WIDGET);
+  assert.deepEqual(await problems(), []);
+  assert.equal((await under()).length, 4);
+});
+
+test('Link makes a link that is followed, a link follows another branch or tag, and Update reads where its branch is now', async () => {
+  const { repository, folder, git, call, projectId, item, items, problems, head, page } = await shop();
+  const linkIn = (parentId: string, from: string, name: string, ref: string, root: string) =>
+    call(Solution.method.link, { projectId, parentId, repository: from, name, ref, root });
+  const under = async (path: string): Promise<string[]> => (await items()).filter(one => one.startsWith(path));
+  const first = head();
+
+  /* Link: a folder with an .adp of the kind of a link, entered as the last line of its level */
+  const made = await linkIn('docs0000', '.', 'Manuals', 'main', 'parts/gadget');
+  assert.match(made.itemId, /^[0-9a-z]{25}$/);
+  assert.equal(made.message, 'Manuals is linked. Its items continue the hierarchy here.');
+  assert.equal(
+    await readFile(join(folder, 'docs', 'manuals', '.adp'), 'utf8'),
+    `${HEADER}id: ${made.itemId}\nname: "Manuals"\nkind: adp/structure-link@0.0.1\nlink:\n  repository: "."\n  ref: main\n  root: parts/gadget\n`,
+  );
+  assert.deepEqual(
+    git('diff', '--', 'shop/docs/.adp')
+      .split('\n')
+      .filter(line => /^[-+] /.test(line)),
+    [`+  - { id: ${made.itemId}, folder: manuals }`],
+  );
+  /* it is followed at once; an id the project has already, as of a folder that is linked twice, is not carried twice,
+     and is no error */
+  assert.deepEqual(await under('docs/manuals'), [
+    `docs/manuals | Manuals | group | ${made.itemId} | `,
+    `docs/manuals/manual.md | Manual | doc | ${shortGuidOf('twice\ndocs/manuals/manual.md')} | ${made.itemId}`,
+  ]);
+  assert.deepEqual(await problems(), []);
+  /* it is a command: Undo takes it back, and Redo makes it again */
+  await call(History.method.undo, { projectId });
+  assert.equal(git('status', '--porcelain'), '');
+  assert.deepEqual(await under('docs/manuals'), []);
+  await call(History.method.redo, { projectId });
+  assert.equal((await under('docs/manuals')).length, 2);
+
+  /* a link that would lead nowhere is refused in the words that say why, and nothing is made of it */
+  const invalid = async (run: Promise<unknown>, message: string): Promise<void> => {
+    const answer = await refused(run);
+    assert.deepEqual([answer.code, answer.message], ['invalid', message]);
+  };
+  await invalid(
+    linkIn('docs0000', '.', 'Nowhere', '', 'parts/nowhere'),
+    'This repository has no folder parts/nowhere.',
+  );
+  await invalid(
+    linkIn('docs0000', '.', 'Back', '', 'shop/docs'),
+    "It leads back to its own project: shop/docs is in the project's folder.",
+  );
+  await invalid(
+    linkIn('docs0000', '.', 'Gone', 'gone', 'parts/gadget'),
+    'This repository has no branch or tag called gone.',
+  );
+  await invalid(
+    linkIn('docs0000', ' ', 'None', 'main', ''),
+    'Name the repository, or . for the one this project is in.',
+  );
+  await invalid(
+    linkIn('docs0000', join(repository, '..', 'elsewhere.git'), 'Else', '', ''),
+    'It names a repository and no branch or tag of it.',
+  );
+  await invalid(
+    linkIn('docs0000', '.', 'Up', '', '../clone/parts/widget'),
+    '"../clone/parts/widget" is not a folder of a repository: a root is written as docs/handbook.',
+  );
+  await invalid(linkIn('docs0000', '.', 'A/name', '', 'parts/widget'), 'A name cannot contain \\ / : * ? " < > |');
+  await invalid(linkIn('guid0000', '.', 'In a file', '', 'parts/widget'), 'Guide does not hold items.');
+  assert.equal((await refused(linkIn('docs0000', '.', 'Manuals', '', 'parts/widget'))).code, 'taken');
+  assert.deepEqual((await readdir(join(folder, 'docs'))).sort(), ['.adp', 'guide.md', 'manuals']);
+
+  /* another repository, by its address; with no name it is called as the project it leads to is */
+  const address = join(repository, '..', 'other.git');
+  execFileSync('git', ['clone', '--quiet', '--bare', repository, address]);
+  const other = await linkIn('root0000', address, '', 'main', 'parts/widget');
+  const theirs = await item('widget-part');
+  assert.deepEqual(
+    [
+      theirs.id,
+      theirs.name,
+      theirs.kind,
+      theirs.link?.repository,
+      theirs.link?.ref,
+      theirs.link?.root,
+      theirs.link?.resolved,
+    ],
+    [other.itemId, 'Widget part', 'area', address, 'main', 'parts/widget', first.slice(0, 7)],
+  );
+  assert.equal((await under('widget-part')).length, 4);
+  assert.equal(
+    (
+      await refused(
+        call(Solution.method.rename, { projectId, itemId: (await item('widget-part/inner')).id, name: 'X' }),
+      )
+    ).code,
+    'read-only',
+  );
+
+  /* the repository goes on: a tag where it was, and a commit that gives the gadget another document */
+  git('tag', 'v1');
+  await write(repository, {
+    'parts/gadget/.adp': adp('pgad0000', 'Gadget part', 'structure-group', [
+      `id: gman0000, file: manual.md, name: "Manual", ${MD}`,
+      `id: gmor0000, file: more.md, name: "More", ${MD}`,
+    ]),
+    'parts/gadget/more.md': '# More\n',
+  });
+  git('add', 'parts');
+  git('commit', '--quiet', '-m', 'More of the gadget');
+  const second = head();
+  /* what follows the branch is where it was until it is updated */
+  assert.equal((await under('gadget')).length, 2);
+
+  /* another branch or tag to follow is written in the link's own file */
+  const to = await call(Solution.method.setRef, { projectId, itemId: 'lgad0000', ref: 'v1' });
+  assert.equal(to.message, 'Gadget now follows v1');
+  assert.equal(await readFile(join(folder, 'gadget', '.adp'), 'utf8'), GADGET.replace('ref: main', 'ref: v1'));
+  const tagged = await item('gadget');
+  assert.deepEqual(
+    [tagged.link?.ref, tagged.link?.resolved, tagged.link?.refs],
+    ['v1', first.slice(0, 7), ['main', 'v1']],
+  );
+  assert.equal((await call(Solution.method.setRef, { projectId, itemId: 'lgad0000', ref: 'v1' })).message, '');
+  await invalid(
+    call(Solution.method.setRef, { projectId, itemId: 'lgad0000', ref: 'gone' }),
+    'This repository has no branch or tag called gone.',
+  );
+  await invalid(
+    call(Solution.method.setRef, { projectId, itemId: 'docs0000', ref: 'main' }),
+    'Docs is not a linked repository.',
+  );
+  assert.equal(await readFile(join(folder, 'gadget', '.adp'), 'utf8'), GADGET.replace('ref: main', 'ref: v1'));
+  await call(History.method.undo, { projectId });
+  assert.equal(await readFile(join(folder, 'gadget', '.adp'), 'utf8'), GADGET);
+  assert.equal((await item('gadget')).link?.resolved, first.slice(0, 7));
+
+  /* Update asks the repository and reads where the branch is now: under this link, and under every link that reads
+     the same branch */
+  const from = page.events.length;
+  const updated = await call(Solution.method.updateLink, { projectId, itemId: 'lgad0000' });
+  assert.equal(updated.message, `Gadget is updated to ${second.slice(0, 7)} of main`);
+  assert.deepEqual(await under('gadget'), [
+    'gadget | Gadget | group | lgad0000 | ',
+    'gadget/manual.md | Manual | doc | gman0000 | lgad0000',
+    'gadget/more.md | More | doc | gmor0000 | lgad0000',
+  ]);
+  assert.equal((await item('gadget')).link?.resolved, second.slice(0, 7));
+  assert.equal((await under('docs/manuals')).length, 3);
+  assert.equal((await item('docs/manuals')).link?.resolved, second.slice(0, 7));
+  assert.ok(told(page.events.slice(from), 'Solution').length > 0, 'No window was told what the update brought.');
+  assert.deepEqual(await problems(), []);
+  assert.equal(
+    (await call(Solution.method.updateLink, { projectId, itemId: 'lgad0000' })).message,
+    'Gadget is up to date with main',
+  );
+  /* a folder that is read as it is checked out has nothing to update, and an item that is no link is refused */
+  assert.equal(
+    (await call(Solution.method.updateLink, { projectId, itemId: 'lwid0000' })).message,
+    'Widget is read as it is checked out',
+  );
+  await invalid(
+    call(Solution.method.updateLink, { projectId, itemId: 'docs0000' }),
+    'Docs is not a linked repository.',
+  );
+  /* a remote that cannot be asked is said in git's words, and the link stays as it is */
+  execFileSync('git', ['-C', address, 'update-ref', '-d', 'refs/heads/main']);
+  const asked = await refused(call(Solution.method.updateLink, { projectId, itemId: other.itemId }));
+  assert.deepEqual([asked.code, asked.message], ['git', `${address} has no branch or tag called main.`]);
+  assert.equal((await under('widget-part')).length, 4);
+});
+
+test('what changes in a folder a link leads to as it is checked out shows under the link', async () => {
+  const watched = new Map<string, (path: string | null) => void>();
+  const watcher: Watcher = (folder, hint) => {
+    watched.set(folder, hint);
+    return () => watched.delete(folder);
+  };
+  const { repository, home, call, projectId, items, problems, page } = await shop(FILES, watcher);
+  const part = join(repository, 'parts', 'widget');
+  const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
+    for (let tries = 0; tries < 400; tries++) {
+      if (await met()) return;
+      await wait(5);
+    }
+    throw new Error(what);
+  };
+  assert.deepEqual(await problems(), []);
+  await until(() => watched.has(part), 'The folder the link leads to is not watched.');
+  /* a work tree the program keeps changes only when its link is updated, and is not watched */
+  assert.deepEqual(
+    [...watched.keys()].filter(folder => folder.startsWith(join(home, 'data'))),
+    [],
+  );
+
+  await call(Solution.method.expand, { projectId, itemId: 'lwid0000' });
+  const from = page.events.length;
+  await writeFile(join(part, 'notes.md'), '# Changed where it is checked out\n');
+  await writeFile(join(part, 'fresh.md'), '# Fresh\n');
+  await mkdir(join(part, 'inner', 'deeper'));
+  await writeFile(join(part, 'inner', 'deeper', '.adp'), adp('wdpr0000', 'Deeper', 'structure-group'));
+  for (const path of ['notes.md', 'fresh.md', join('inner', 'deeper'), join('inner', 'deeper', '.adp')])
+    watched.get(part)!(path);
+  await until(
+    async () => (await items()).some(one => one.startsWith('widget/fresh.md')),
+    'A new file under the link does not show.',
+  );
+  const now = await items();
+  assert.ok(
+    now.includes(`widget/fresh.md | fresh | doc | ${shortGuidOf('widget/fresh.md')} | lwid0000`),
+    now.join('\n'),
+  );
+  assert.ok(now.includes('widget/inner/deeper | Deeper | group | wdpr0000 | lwid0000'), now.join('\n'));
+  assert.equal(
+    (await call(Content.method.read, { projectId, itemId: 'wnot0000' })).text,
+    '# Changed where it is checked out\n',
+  );
+  assert.deepEqual(
+    upserted(told(page.events.slice(from), 'Solution'))
+      .flat()
+      .includes('fresh'),
+    true,
+  );
+  assert.ok(
+    told(page.events.slice(from), 'Content').length > 0,
+    'No window was told that a document under the link is another.',
+  );
+
+  /* a link that is gone is no longer watched */
+  await call(Solution.method.delete, { projectId, itemId: 'lwid0000' });
+  await until(() => !watched.has(part), 'The folder of a link that is gone is still watched.');
+  assert.equal(await stat(part).then(about => about.isDirectory()), true);
+});

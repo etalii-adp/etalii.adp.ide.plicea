@@ -206,8 +206,9 @@ export async function openFolder(page, folder, root = '') {
   await page.fill('#of-root', root);
   await page.click('.dlg .btn.pri');
 }
-/* A person who made an account on the program, with a folder open as a project in the IDE. */
-export async function inIde(page, program, folder, person = {}) {
+/* A person who made an account on the program, with a folder open as a project in the IDE: the folder itself, or
+   the root folder that is named in it. */
+export async function inIde(page, program, folder, person = {}, root = '') {
   await open(page, program, 'login/');
   await onPage(page, 'login');
   await createAccount(page, {
@@ -218,7 +219,7 @@ export async function inIde(page, program, folder, person = {}) {
     ...person,
   });
   await onPage(page, 'projects');
-  await openFolder(page, folder);
+  await openFolder(page, folder, root);
   await page.locator('.pj-row').first().dblclick();
   await onPage(page, 'ide');
 }

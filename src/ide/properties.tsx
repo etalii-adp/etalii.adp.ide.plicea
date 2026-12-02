@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { KINDS } from './kinds';
-import { modeOf, showAll } from './model';
+import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
 import type { Item, PropAction, PropControl, PropField, PropGroup, PropMany, PropSheet, ViewMode } from './types';
 
 /* what the controls of a sheet ask for; the name and the icon get their element, for what was typed and for where the
@@ -186,9 +186,7 @@ const Control = ({
         value={item.link?.ref}
         onChange={event => on.ref(event.currentTarget.value)}
       >
-        {(item.link?.refs ?? []).map(ref => (
-          <option>{ref}</option>
-        ))}
+        {refsOf(item).map(ref => (ref ? <option>{ref}</option> : <option value="">{AS_CHECKED_OUT}</option>))}
       </select>
     </span>
   );

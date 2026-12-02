@@ -6,7 +6,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { Solution, type ChildrenSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { add, move, remove, rename, setIcon, type Worked } from '../hierarchy';
+import { add, link, move, remove, rename, setIcon, setRef, type Worked } from '../hierarchy';
 import type { DiskProject, Node } from '../project';
 import { carryOut, inTurn } from './history';
 import { sent, type Opened } from './opened';
@@ -177,11 +177,35 @@ export function serveSolution(workspace: Workspace): void {
     Solution.method.setIcon,
     change(async (disk, request) => setIcon(disk, await nodeOf(disk, request.itemId), request.icon), { message: '' }),
   );
-  /* a link is followed, and made, by the step that reads what it leads to */
-  const notYet = (): never => {
-    throw new Refused('not-yet', 'This version of the program does not link a repository in yet.');
-  };
-  server.on(Solution.method.link, notYet);
-  server.on(Solution.method.setRef, notYet);
-  server.on(Solution.method.updateLink, notYet);
+  server.on(
+    Solution.method.link,
+    change(async (disk, request) => link(disk, await nodeOf(disk, request.parentId), request), {
+      itemId: '',
+      message: '',
+    }),
+  );
+  server.on(
+    Solution.method.setRef,
+    change(async (disk, request) => setRef(disk, await nodeOf(disk, request.itemId), request.ref), { message: '' }),
+  );
+  /* Updating a link changes no file of the project: its remote is asked, the work tree the program keeps of its
+     branch is brought to where the branch stands now, and what is under the link is read again. */
+  server.on(Solution.method.updateLink, async (request, call) => {
+    const project = await opened(request, call);
+    return inTurn(project, async () => {
+      const { disk } = project;
+      await disk.ready();
+      const node = await nodeOf(disk, request.itemId);
+      const { before, after, ref, paths } = await disk.update(node);
+      if (paths.length) await workspace.opened.changed(disk.id, paths, call);
+      const { name } = node.found;
+      if (!ref) return { message: `${name} is read as it is checked out` };
+      return {
+        message:
+          before === after
+            ? `${name} is up to date with ${ref}`
+            : `${name} is updated to ${after.slice(0, 7)} of ${ref}`,
+      };
+    });
+  });
 }

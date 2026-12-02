@@ -21,7 +21,7 @@ import {
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';
-import type { DiskProject, Node } from '../project';
+import { readOnly, type DiskProject, type Node } from '../project';
 import * as text from '../text';
 import type { Step } from '../write';
 import { carryOut, inTurn } from './history';
@@ -101,6 +101,9 @@ export function serveLevels(workspace: Workspace): void {
         const { disk } = project;
         await disk.ready();
         const node = withSettings(await nodeOf(disk, request.itemId));
+        /* a level a link brings keeps what a person set for it where it is read from; the link itself keeps it
+           beside its own file, in the project */
+        if (node.via) throw readOnly(node.via);
         const kept = await ownOf(disk, node);
         const message = await set(kept.settings, request, node, disk);
         const steps = ownWritten(kept);
@@ -121,7 +124,8 @@ export function serveLevels(workspace: Workspace): void {
       if (request.view !== ViewMode.LOGICAL && request.view !== ViewMode.FILES)
         throw new Refused('invalid', 'A level shows as Logical Structure or as File System.');
       const view: View = request.view === ViewMode.FILES ? 'files' : 'logical';
-      const shared = (await sheetOf(disk, node)).settings.view;
+      /* a link shows as the folder it leads to says */
+      const shared = disk.isLink(node) ? node.held?.settings.view : (await sheetOf(disk, node)).settings.view;
       if (view === shownWithoutOwn(shared, node)) delete settings.view;
       else settings.view = view;
       return `${node.found.name} now shows as ${view === 'files' ? 'File System' : 'Logical Structure'}. Saved in its .user.adp`;
@@ -168,6 +172,8 @@ export function serveLevels(workspace: Workspace): void {
         const node = await nodeOf(disk, request.itemId);
         if (node.found.folder) untouched(disk, settingsPath(node.path));
         if (!disk.isLevel(node)) throw new Refused('invalid', `${node.found.name} has no canvas.`);
+        /* the canvas of what a link brings is in the files it is read from */
+        if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
         const sheet = await sheetOf(disk, node);
         const { label, answer } = change(sheet, request, call);
         const steps = written(sheet);

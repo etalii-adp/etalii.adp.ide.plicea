@@ -316,13 +316,12 @@ export class SolutionStore {
   setIcon(item: Item, icon: string): Promise<Done> {
     return this.call(Solution.method.setIcon, { itemId: item.id, icon });
   }
-  async linkRepository(parent: Item, repository: string, name: string, ref: string): Promise<Added> {
-    const added = await this.call(Solution.method.link, {
-      parentId: parent.id,
-      repository,
-      name,
-      ref,
-    });
+  /* a link to the project in a folder of a repository, at a branch or a tag of it */
+  async linkRepository(
+    parent: Item,
+    to: { repository: string; root: string; name: string; ref: string },
+  ): Promise<Added> {
+    const added = await this.call(Solution.method.link, { parentId: parent.id, ...to });
     return { item: await this.need(added.itemId), message: added.message };
   }
   setRef(item: Item, ref: string): Promise<Done> {
