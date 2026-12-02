@@ -186,6 +186,8 @@ message LinkRepositoryRequest {
   string repository = 3;
   string name = 4;
   string ref = 5;
+  // The folder in that repository whose project is linked, from the repository's root; empty for the root itself.
+  string root = 6;
 }
 
 message SetRefRequest {

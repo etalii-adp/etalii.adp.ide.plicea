@@ -367,13 +367,16 @@ test('what a real workspace does not have is refused in the words an IDE has for
   const asked = await refused(call(Agent.method.ask, { projectId, text: 'What is this?' }));
   assert.deepEqual([asked.code, asked.message], ['not-connected', 'No agent is connected to this workspace.']);
 
-  /* a link is made by the step that reads what it leads to */
+  /* a link is made of a repository that can be followed (real-links.test.ts), and of nothing else */
   const linked = await refused(
     call(Solution.method.link, { projectId, parentId: 'root0000', repository: 'x', name: 'X', ref: 'main' }),
   );
   assert.deepEqual(
     [linked.code, linked.message],
-    ['not-yet', 'This version of the program does not link a repository in yet.'],
+    [
+      'invalid',
+      '"x" is not the address of a repository: it is written as git clones it in a terminal, or as "." for the repository the link is in.',
+    ],
   );
   /* none of these words says of the page that it is a mockup or shows example data */
   for (const said of [checked, asked, linked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);

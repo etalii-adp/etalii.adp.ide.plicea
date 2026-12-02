@@ -10,7 +10,7 @@ import { disables, join, type DiskError } from '../../src/storage/disk/errors';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
 import { OUTSIDE, partsOf } from '../paths';
-import type { DiskProject, Node } from '../project';
+import { readOnly as fromLink, type DiskProject, type Node } from '../project';
 import * as text from '../text';
 import { CONFLICT } from '../write';
 import { carryOut, inTurn } from './history';
@@ -46,7 +46,9 @@ export const lockedBy = (disk: DiskProject, path: string): DiskError | undefined
 
 /* the file at a path from the project's root folder */
 async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
-  const readOnly = !!disables(disk.errors(), path);
+  /* what a link brings is read, and never written */
+  const linked = !!disk.linkAt(path);
+  const readOnly = linked || !!disables(disk.errors(), path);
   let file: string;
   try {
     file = await disk.absolute(path);
@@ -71,7 +73,7 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   const version = text.versionOf(bytes);
   return 'notText' in read
     ? { text: '', version, notText: read.notText, readOnly, editable: false }
-    : { text: read.text, version, notText: '', readOnly, editable: !lockedBy(disk, path) };
+    : { text: read.text, version, notText: '', readOnly, editable: !linked && !lockedBy(disk, path) };
 }
 
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
@@ -95,6 +97,8 @@ async function save(
 ): Promise<{ version: string }> {
   const { disk } = opened;
   await disk.ready();
+  const linked = disk.linkAt(path);
+  if (linked) throw fromLink(linked);
   const locked = lockedBy(disk, path);
   if (locked) throw new Refused('disabled', locked.message);
   if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');

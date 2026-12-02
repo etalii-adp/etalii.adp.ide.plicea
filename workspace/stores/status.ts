@@ -22,6 +22,8 @@ export const AS_TEXT: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
   'gone',
   'unreadable-settings',
   'conflict',
+  /* a link that cannot be followed is put right in its own file, where it names what it follows */
+  'link',
 ]);
 export const OPEN_AS_TEXT = 'Open as Text';
 

@@ -173,5 +173,15 @@
     "field": "popups\\.\\d+",
     "either": "<span class=\"lead\">(?:<svg[^>]*>(?:<circle[^>]*></circle>)?<path[^>]*></path></svg>)?</span><span>Show History</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Compare with Branch…</span></button>)?",
     "why": "\"Show History\" of the Explorer's \"Git\" submenu shows the history of a file where it showed the Git tool window, so it has the history's icon, and \"Compare with Branch…\" is \"Compare with Branch or Tag…\", as a JetBrains IDE calls it, on a single file, where it names the branches and the tags, and no longer on a level, where it said that it was not there yet (spec 096, FR-027, FR-035). The browser tests of a file's history and of a file beside a branch look at both"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<input class=\"in mono\" id=\"lr-u\"(?: placeholder=\"[^\"]*\"><label for=\"lr-f\">Root folder</label><input class=\"in mono\" id=\"lr-f\" placeholder=\"[^\"]*\")?>",
+    "why": "\"Link Repository\" asks for the root folder beside the repository and the branch or tag, as a link names all three (spec 096, FR-038), and says in the empty field how the project's own repository is written. The unit tests of a link in a real workspace make one with a root folder"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined$|lr-[fnr]=)",
+    "why": "the root folder is a field more in \"Link Repository\", so the fields after it are each one further (spec 096, FR-038)"
   }
 ]

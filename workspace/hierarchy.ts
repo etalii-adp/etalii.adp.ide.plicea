@@ -31,7 +31,8 @@ import {
 import { newShortGuid } from '../src/storage/ids';
 import { inSentence, slug } from '../src/storage/rules';
 import { asFolder, keptAs } from './create';
-import { LINK, SOLUTION, type DiskProject, type Node } from './project';
+import { rootOf, NotFollowed, OWN } from './links';
+import { LINK, readOnly, SOLUTION, type DiskProject, type Node } from './project';
 import * as text from './text';
 import type { Step } from './write';
 
@@ -102,8 +103,10 @@ export async function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Pr
   const read = readSettings(Buffer.from(bytes).toString('utf8'));
   if ('error' in read) throw new Refused('disabled', `${path} cannot be read. ${read.error}`);
   const sheet: Sheet = { node, path, bytes, before: '', settings: read.settings };
-  for (const child of await disk.children(node))
-    if (child !== leaving && !entryOf(sheet, child)) sheet.settings.children.push(entryFor(child));
+  /* a link enters nothing: what is under it is entered where it leads */
+  if (!disk.isLink(node))
+    for (const child of await disk.children(node))
+      if (child !== leaving && !entryOf(sheet, child)) sheet.settings.children.push(entryFor(child));
   sheet.before = writeSettings(sheet.settings);
   return sheet;
 }
@@ -141,9 +144,16 @@ async function ownPlaceLeft(disk: DiskProject, level: Node, node: Node): Promise
     },
   ];
 }
-/* the level an element is, refused where it holds no items */
+/* an element of the project's own, refused for one that is read through a link (FR-040) */
+function own(node: Node): Node {
+  if (node.via) throw readOnly(node.via);
+  return node;
+}
+/* the level an element is, refused where it holds no items, and where what it holds is read through a link */
 function levelOf(disk: DiskProject, node: Node): Node {
+  own(node);
   if (!disk.isLevel(node)) throw invalid(`${node.found.name} does not hold items.`);
+  if (disk.isLink(node)) throw readOnly(node);
   return node;
 }
 /* refused where a level holds an element of a name already, whatever its capitals */
@@ -199,6 +209,14 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   return { label: `Add ${name}`, steps, answer: { itemId: id } };
 }
 
+/* a name as it was typed, refused where it is none an element has */
+function named(given: string): string {
+  const name = given.trim();
+  if (!name) throw invalid('A name is required.');
+  if (/[\\/:*?"<>|]/.test(name)) throw invalid('A name cannot contain \\ / : * ? " < > |');
+  return name;
+}
+
 /* Another name for an element. Its file or folder follows where its name on disk was made from its name; one that was
    given a name on disk of its own keeps it. Nothing where the name is the one it has. */
 export async function rename(
@@ -206,10 +224,8 @@ export async function rename(
   node: Node,
   given: string,
 ): Promise<Worked<Record<string, never>> | undefined> {
-  const name = given.trim();
-  const { found, parent } = node;
-  if (!name) throw invalid('A name is required.');
-  if (/[\\/:*?"<>|]/.test(name)) throw invalid('A name cannot contain \\ / : * ? " < > |');
+  const name = named(given);
+  const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
   if (parent) await nameFree(disk, parent, name, node);
   if (name === found.name) return undefined;
@@ -248,11 +264,12 @@ export async function rename(
 /* An element is deleted with everything under it: its file or folder, its entry, and what the canvas of its level
    has of it. */
 export async function remove(disk: DiskProject, node: Node): Promise<Worked<{ message: string }>> {
-  const { found, parent } = node;
+  const { found, parent } = own(node);
   if (!parent) throw invalid('The project root stays');
   untouched(disk, ...filesOf(node));
-  const under = await disk.children(node);
-  const holds = disk.isLevel(node) && (under.length > 0 || !disk.kind(node)?.storedFiles.length);
+  /* a link is deleted, and nothing of what it leads to */
+  const under = disk.isLink(node) ? [] : await disk.children(node);
+  const holds = !disk.isLink(node) && disk.isLevel(node) && (under.length > 0 || !disk.kind(node)?.storedFiles.length);
   const sheet = await sheetOf(disk, parent, node);
   leaves(sheet, node);
   return {
@@ -270,7 +287,7 @@ export async function move(
   to: Node,
   beforeId: string,
 ): Promise<Worked<{ message: string }> | undefined> {
-  const { found, parent: from } = node;
+  const { found, parent: from } = own(node);
   if (!from) throw invalid('The project root stays where it is.');
   levelOf(disk, to);
   for (let at: Node | undefined = to; at; at = at.parent)
@@ -297,8 +314,9 @@ export async function move(
     return { label, steps: written(sheet), answer: { message: '' } };
   }
 
+  /* a link is of the kind of what it leads to */
   const kind = disk.kind(node);
-  if (!disk.takes(to).includes(typeOf(found.kind)))
+  if (!disk.takes(to).includes(typeOf(kind?.type ?? found.kind)))
     throw invalid(`${to.found.name} does not take ${kind ? inSentence(kind.label) : 'an item of this kind'}.`);
   await nameFree(disk, to, found.name);
   const names = await disk.names(to.path);
@@ -322,7 +340,7 @@ export async function move(
 /* The icon of an element: a folder's in its own .adp, a file's in its entry. Without one it has the icon of its kind
    again. */
 export async function setIcon(disk: DiskProject, node: Node, icon: string): Promise<Worked<{ message: string }>> {
-  const { found, parent } = node;
+  const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
   const label = `Change the icon of ${found.name}`;
   if (found.own || !parent) {
@@ -336,4 +354,72 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
   if (icon) entry.icon = icon;
   else delete entry.icon;
   return { label, steps: written(sheet), answer: { message: `Icon saved in ${sheet.path}` } };
+}
+
+/* A link as the last of a level (project-format.md, section 8): a folder with an .adp of the kind of a link, which
+   names the repository, the branch or the tag it follows, and the root folder in it. It is followed before anything
+   is written, so a link that leads nowhere is refused in the words that say why, and is never made. */
+export async function link(
+  disk: DiskProject,
+  parent: Node,
+  given: { repository: string; ref: string; root: string; name: string },
+): Promise<Worked<{ itemId: string; message: string }>> {
+  if (disk.isLink(parent)) throw invalid(`A repository cannot be linked into ${parent.found.name}.`);
+  levelOf(disk, parent);
+  const kind = disk.kindNamed('link');
+  if (!kind) throw new Refused('unknown-kind', 'There is no kind of item called link.');
+  const repository = given.repository.trim();
+  if (!repository) throw invalid(`Name the repository, or ${OWN} for the one this project is in.`);
+  const to: Settings['link'] = { repository };
+  if (given.ref.trim()) to.ref = given.ref.trim();
+  try {
+    if (rootOf(given.root.trim())) to.root = given.root.trim();
+  } catch (error) {
+    throw error instanceof NotFollowed ? invalid(error.message) : error;
+  }
+  /* it is made of what can be followed; with no name of its own it is called as the project it leads to is */
+  const led = await disk.leads(to);
+  const name = named(given.name || led.name);
+  await nameFree(disk, parent, name);
+
+  const sheet = await sheetOf(disk, parent);
+  const disked = newDiskName(name, '', await disk.names(parent.path));
+  const path = join(parent.path, disked);
+  const id = newShortGuid();
+  const made: Settings = { header: [SHARED_HEADER], id, name, kind: kind.type, link: to, children: [], canvas: [] };
+  sheet.settings.children.push({ id, folder: disked });
+  return {
+    label: `Link ${name}`,
+    steps: [
+      { do: 'folder', path },
+      { do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(made)), base: null },
+      ...written(sheet),
+    ],
+    answer: { itemId: id, message: `${name} is linked. Its items continue the hierarchy here.` },
+  };
+}
+
+/* Another branch or tag for a link to follow: written in the link's own file, once the link was followed there. */
+export async function setRef(
+  disk: DiskProject,
+  node: Node,
+  given: string,
+): Promise<Worked<{ message: string }> | undefined> {
+  const { found } = own(node);
+  const ref = given.trim();
+  const now = disk.isLink(node) ? found.own?.link : undefined;
+  if (!now) throw invalid(`${found.name} is not a linked repository.`);
+  if ((now.ref ?? '') === ref) return undefined;
+  untouched(disk, ...filesOf(node));
+  const to = { ...now };
+  if (ref) to.ref = ref;
+  else delete to.ref;
+  await disk.leads(to);
+  const sheet = await sheetOf(disk, node);
+  sheet.settings.link = to;
+  return {
+    label: ref ? `Let ${found.name} follow ${ref}` : `Read ${found.name} as it is checked out`,
+    steps: written(sheet),
+    answer: { message: ref ? `${found.name} now follows ${ref}` : `${found.name} is now read as it is checked out` },
+  };
 }

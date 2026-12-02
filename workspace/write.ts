@@ -138,6 +138,8 @@ export class Changes {
     private readonly fault?: (step: number) => void,
     /* the run of the program this is, where a test is another run than the one before it */
     private readonly run: string = RUN,
+    /* throws for a path that is never written, whatever its folder is: one that is read through a link */
+    private readonly refuse?: (path: string) => void,
   ) {}
 
   /* where an entry of a folder is: the folder as it really is, and the entry itself, which is not followed where it is
@@ -150,6 +152,8 @@ export class Changes {
   /* Checks every step against the disk as it is, before anything is changed. Refused with `conflict` where a file is
      not the version the step was worked out from, and with `invalid` where a step cannot be carried out. */
   private async check(steps: readonly Step[]): Promise<void> {
+    for (const step of steps)
+      for (const path of step.do === 'rename' ? [step.from, step.to] : [step.path]) this.refuse?.(path);
     const made = new Set<string>();
     const renames = steps.filter(step => step.do === 'rename');
     /* a path as it was before the renames */

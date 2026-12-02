@@ -3,6 +3,7 @@
 import { Refused } from '../../src/storage/backend';
 import type { Call, Server } from '../../src/storage/backends/common/server/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
+import type { Links } from '../links';
 import type { Folders } from '../system';
 import type { CatalogueSnapshot } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import type { Timing, Watcher } from '../watch';
@@ -28,6 +29,8 @@ export interface Workspace {
   clock: Clock;
   /* the kinds of item as a real workspace has them (research R8) */
   catalogue: CatalogueSnapshot;
+  /* what follows a link of a project, with the clones it keeps in the data folder */
+  links: Links;
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenProjects;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;

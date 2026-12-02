@@ -6,7 +6,7 @@ import { $, draw, drop, raise, redraw } from '../common/dom';
 import { follow, still } from '../common/drag';
 import { body } from './docks';
 import { KINDS, WORD } from './kinds';
-import { linkOf } from './model';
+import { fromLink, linkOf } from './model';
 import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
 import type { Item, KindName, Point } from './types';
 
@@ -36,7 +36,7 @@ export function offers(what: Offer | null): void {
 /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one */
 export const lockedBy = (item: Item): string => {
   const from = linkOf(item);
-  return from?.link ? `Read-only, from ${from.name} @ ${from.link.ref}` : '';
+  return from?.link ? `Read-only, from ${fromLink(from)}` : '';
 };
 /* What an item offers, as it shows in a way (what) with something entries are dragged onto. Without groups it offers
    nothing, and the Toolbox says so. */

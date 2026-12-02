@@ -9,6 +9,7 @@ import { Roots } from '../../workspace/paths';
 import { versionOf } from '../../workspace/text';
 import { Changes, Stopped, type Step } from '../../workspace/write';
 import { tempFolder, write } from './on-disk';
+import { Refused } from '../../src/storage/backend';
 import { refused } from './support';
 
 const bytes = (text: string): Uint8Array => Buffer.from(text, 'utf8');
@@ -265,4 +266,38 @@ test('a file is written whole, with the rights it had, and a link in the file sy
     sorted({ ...before(), 'link.md': '-> keep.md', 'other-link.md': '-> keep.md' }),
   );
   assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, 0o755);
+});
+
+test('a command with a step on a path that is not to be written is refused before anything is changed', async () => {
+  const { folder, journals } = await project();
+  const roots = await Roots.of(folder);
+  /* what is under part is somebody else's, as what a link brings is */
+  const changes = new Changes(
+    journals,
+    path => roots.resolve(folder, path),
+    undefined,
+    undefined,
+    path => {
+      if (path === 'part' || path.startsWith('part/')) throw new Refused('read-only', 'Read-only, from Part');
+    },
+  );
+  const commands: Step[][] = [
+    [
+      { do: 'write', path: 'new.md', bytes: bytes('# New\n'), base: null },
+      { do: 'write', path: 'part/new.md', bytes: bytes('# New\n'), base: null },
+    ],
+    [{ do: 'remove', path: 'part/inner.md' }],
+    [{ do: 'rename', from: 'a.md', to: 'part/a.md' }],
+    [{ do: 'rename', from: 'part/inner.md', to: 'inner.md' }],
+    [{ do: 'folder', path: 'part/more' }],
+  ];
+  for (const steps of commands) {
+    const answer = await refused(changes.carryOut('Change it', steps));
+    assert.deepEqual([answer.code, answer.message], ['read-only', 'Read-only, from Part']);
+  }
+  assert.deepEqual(sorted(await held(folder)), sorted(before()));
+  assert.deepEqual(await journalsIn(journals), []);
+  /* and what is beside it is written as ever */
+  await changes.carryOut('Change it', [{ do: 'write', path: 'new.md', bytes: bytes('# New\n'), base: null }]);
+  assert.equal(await readFile(join(folder, 'new.md'), 'utf8'), '# New\n');
 });

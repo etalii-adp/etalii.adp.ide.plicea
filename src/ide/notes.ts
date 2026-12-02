@@ -5,7 +5,7 @@ import { $maybe, clamp, hit } from '../common/dom';
 import { Clicks, follow, still } from '../common/drag';
 import { toast } from '../common/popups';
 import { read, tick } from './markdown';
-import { linkOf } from './model';
+import { fromLink, linkOf } from './model';
 import { enter, indent, list, wrap, type Typed } from './note-text';
 import type { Format, NoteActions, NoteView } from './notes.tsx';
 import { repaint, repaintEverything } from './repaint';
@@ -84,7 +84,7 @@ function sheetOf(note: Note, level: Item): PropSheet {
           ['Size', `${Math.round(note.width)} × ${Math.round(note.height)}`],
         ],
       ],
-      !!from?.link && ['Access', [['Read-only', `From ${from.name} @ ${from.link.ref}`]]],
+      !!from?.link && ['Access', [['Read-only', `From ${fromLink(from)}`]]],
     ],
   };
 }
