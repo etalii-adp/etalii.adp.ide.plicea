@@ -118,6 +118,48 @@ await test('walk: the same against a service behind a real WebSocket', async con
   }
 });
 
+await test('projects: a project that is double-clicked is gone to once', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  /* every time the page sets off for another one, as the page itself is told */
+  const asked = [];
+  page.on('console', said => {
+    if (said.text().startsWith('sets off for ')) asked.push(said.text().slice(13).replace(site.url, ''));
+  });
+  await page.evaluate(() =>
+    navigation.addEventListener('navigate', event => console.log('sets off for ' + event.destination.url)),
+  );
+  await page.locator('.pj-row').first().dblclick();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(asked.length === 1, 'the page asked for where it goes more than once: ' + asked.join(', '));
+});
+
+await test('a page that is sent elsewhere while it is on its way to the next one has no error', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  /* it is sent elsewhere at the moment the browser swaps the pages, which is when a transition is cut off */
+  const swapped = await page.evaluate(
+    () =>
+      new Promise(done => {
+        addEventListener(
+          'pageswap',
+          event => {
+            done(!!event.viewTransition);
+            location.href = '../login/index.html';
+          },
+          { once: true },
+        );
+        document.querySelector('.pj-row').click();
+      }),
+  );
+  assert(swapped, 'the browser ran no transition between the two pages, so nothing was cut off');
+  await page.waitForURL(/login/);
+  await ready(page);
+});
+
 await test('start page: comes up without loading the storage', async (context, errors) => {
   const page = await newPage(context, errors);
   const loaded = [];
@@ -324,11 +366,16 @@ await test('empty storage: every page draws, and every kind of item opens in its
         .catch(() => {
           throw new Error(`${kind} opens as an empty page`);
         });
-      /* a text nobody wrote yet opens as an editor with its first line, and anything else says something */
-      assert(
-        await page.locator('#doc').evaluate(d => d.textContent.trim().length > 0 || !!d.querySelector('.code > div')),
-        `${kind} opens without a word, and not as an editor with a first line`,
-      );
+      /* a text nobody wrote yet opens as an editor with its first line, and anything else says something: at once,
+         or as soon as what its tool waits for is there, as the language of a query is */
+      await page
+        .waitForFunction(() => {
+          const doc = document.querySelector('#doc');
+          return doc.textContent.trim().length > 0 || !!doc.querySelector('.code > div');
+        })
+        .catch(() => {
+          throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
+        });
       levels.push(name);
     }
   }
