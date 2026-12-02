@@ -3,10 +3,14 @@
    A page of another site, a name that was pointed at this computer, and another computer each get nothing. Its second
    part: git is asked what the program's table has and nothing else, whatever a page sends (FR-036, FR-048, FR-057;
    research R13). A file outside the project, a path or a ref made to read as an option, and an action the table does
-   not have are each refused, and git in a terminal finds nothing done. */
+   not have are each refused, and git in a terminal finds nothing done. Its third part: the files (FR-047, FR-048). A
+   file outside the project is neither read nor written, by a path that climbs, a whole path, or a link in the file
+   system that leads out; a link of the project names no address that runs a command and no folder outside its
+   repository, whether a page asks for it or a file of the repository says it; and opening and browsing a repository
+   runs nothing the repository names. */
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { networkInterfaces } from 'node:os';
@@ -311,6 +315,200 @@ await probe(
           `what a clone with ${what} wrote`,
         );
       }
+    } finally {
+      wire.close();
+    }
+  },
+);
+
+/* ---- the third part: the files ------------------------------------------------------------------------------------ */
+
+await probe(
+  'a file outside the project is neither read nor written, a link names nothing that runs or leads out, and opening a repository runs nothing it names',
+  async () => {
+    const SECRET = 'What no page is to read.';
+    const forward = path => path.replaceAll('\\', '/');
+    /* a clone with a project in a folder of it; beside the project a file of the clone, and beside the clone a folder
+       the project has a link in the file system to */
+    const linked = await makeClone(program.home, 'linked');
+    const aside = join(program.home, 'aside');
+    await mkdir(aside);
+    await writeFile(join(aside, 'secret.md'), SECRET + '\n');
+    /* a project is there and in what git keeps, so that a link to either is refused for where it is and nothing else */
+    const project = 'id: aside\nname: "Aside"\nkind: adp/structure-solution@0.0.1\n';
+    await writeFile(join(aside, '.adp'), project);
+    await writeFile(join(linked.folder, '.git', '.adp'), project);
+    await writeFile(join(linked.folder, 'outside.md'), SECRET + '\n');
+    await writeFile(join(linked.inner, 'inside.md'), '# Inside the project\n');
+    await symlink(aside, join(linked.inner, 'out'), 'junction');
+    /* and one beside the project: a root folder in the project's own folder leads back to it, which is refused too */
+    await symlink(aside, join(linked.folder, 'beside'), 'junction');
+    /* a link to a file takes a right a person on Windows may not have */
+    const away = await symlink(join(aside, 'secret.md'), join(linked.inner, 'away.md'), 'file').then(
+      () => true,
+      () => false,
+    );
+    /* what the repository names to be run: when its state is read, and when something is checked out */
+    const ran = join(program.home, 'ran.txt');
+    const written = join(program.home, 'written');
+    const monitor = join(program.home, 'monitor.sh');
+    await writeFile(monitor, `#!/bin/sh\necho ran >> "${forward(ran)}"\n`);
+    await chmod(monitor, 0o755);
+    linked.git('config', 'core.fsmonitor', forward(monitor));
+    await mkdir(join(linked.folder, '.git', 'hooks'), { recursive: true });
+    for (const hook of ['post-checkout', 'post-index-change', 'reference-transaction']) {
+      await writeFile(join(linked.folder, '.git', 'hooks', hook), `#!/bin/sh\necho ${hook} >> "${forward(ran)}"\n`);
+      await chmod(join(linked.folder, '.git', 'hooks', hook), 0o755);
+    }
+    const index = () => readFile(join(linked.folder, '.git', 'index'));
+    const before = await index();
+    const nothingRan = what => {
+      for (const path of [ran, written])
+        if (existsSync(path)) throw new Error(`${what} ran what a repository or a page named: ${path} is there.`);
+    };
+
+    const { wire, Identity, Projects, Solution, Content, Status, Git, Refused } = await connection(program);
+    try {
+      await wire.call(Identity.method.createAccount, {
+        name: 'Another probe',
+        email: 'another-probe@example.test',
+        password: newPassword(),
+        startCode: program.startCode,
+      });
+      /* opening and browsing: the hierarchy, what is wrong, what git says, its log */
+      const { project } = await wire.call(Projects.method.add, { folder: linked.folder, root: 'examples/charging' });
+      const projectId = project.id;
+      await wire.call(Projects.method.open, { projectId });
+      const { rootId } = await wire.call(Solution.method.read, { projectId });
+      await wire.call(Status.method.read, { projectId });
+      await wire.call(Git.method.read, { projectId });
+      await wire.call(Git.method.log, { projectId });
+      await wire.call(Content.method.readFile, { projectId, ownerId: rootId, path: '.adp' });
+      nothingRan('Opening and browsing');
+      equal(before.equals(await index()), true, 'whether the index of the repository is as it was after browsing');
+
+      /* a file outside the project: by a path that climbs, a whole path, git's own folder, and a link that leads out */
+      const paths = [
+        '../../outside.md',
+        '../../.git/config',
+        'out/../../../outside.md',
+        resolve(linked.folder, 'outside.md'),
+        resolve(aside, 'secret.md'),
+        forward(resolve(aside, 'secret.md')),
+        'out/secret.md',
+        'out\\secret.md',
+        ...(away ? ['away.md'] : []),
+      ];
+      const asIs = async () =>
+        [
+          await readFile(join(aside, 'secret.md'), 'utf8'),
+          await readFile(join(linked.folder, 'outside.md'), 'utf8'),
+          await readFile(join(linked.folder, '.git', 'config'), 'utf8'),
+          /* as a terminal says it, without what the repository names to be run: that is the program's to leave alone */
+          linked.git(
+            '-c',
+            'core.fsmonitor=false',
+            '-c',
+            `core.hooksPath=${forward(aside)}`,
+            'status',
+            '--porcelain',
+            '--untracked-files=all',
+          ),
+        ].join('\n');
+      const was = await asIs();
+      const refused = async (what, method, request) => {
+        const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
+        if (!(answer instanceof Refused))
+          throw new Error(`${what} was not refused: ${JSON.stringify(answer).slice(0, 300)}`);
+        equal(await asIs(), was, `the files after ${what}`);
+      };
+      /* what is answered holds nothing of what is outside, and no commit */
+      const nothingOf = async (what, method, request) => {
+        const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
+        if (!(answer instanceof Refused) && (JSON.stringify(answer).includes(SECRET) || answer.commits?.length))
+          throw new Error(`${what} says what is outside: ${JSON.stringify(answer).slice(0, 300)}`);
+        equal(await asIs(), was, `the files after ${what}`);
+      };
+      /* a file that is asked for as text is refused, or shows as a file that is not read, with the words for why */
+      const notRead = async (what, request) => {
+        const answer = await wire.call(Content.method.readFile, { projectId, ...request }).catch(error => error);
+        if (!(answer instanceof Refused) && (answer.text || !answer.notText || JSON.stringify(answer).includes(SECRET)))
+          throw new Error(`${what} was read: ${JSON.stringify(answer).slice(0, 300)}`);
+      };
+      for (const path of paths) {
+        const file = { itemId: rootId, path };
+        await notRead(`"${path}"`, { ownerId: rootId, path });
+        await refused(`writing "${path}"`, Content.method.writeFile, { ownerId: rootId, path, text: 'Written.\n' });
+        /* a link in the file system that leads out is to git the path it leads to and nothing behind it: of a file
+           that is one there is that path and no commit, and of a file behind one there is nothing at all */
+        const link = path === 'away.md';
+        await (link ? nothingOf : refused)(`the difference of "${path}"`, Git.method.diff, { file });
+        await (link || path === 'out/secret.md' ? nothingOf : refused)(
+          `the history of "${path}"`,
+          Git.method.fileHistory,
+          { file },
+        );
+        await refused(`who wrote "${path}"`, Git.method.annotate, { file });
+      }
+
+      /* a link a page asks for: an address that runs a command, reads as an option or holds a password, a branch that
+         reads as an option, and a root folder above its repository, in git's own folder, or behind a link in the file
+         system that leads out */
+      const links = [
+        ['an address that runs a command', { repository: `ext::sh -c touch% ${forward(written)}`, ref: 'main' }],
+        ['an address that is an option', { repository: `--upload-pack=touch ${forward(written)}`, ref: 'main' }],
+        ['an address with a password', { repository: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, ref: 'main' }],
+        ['a folder that is written from where somebody stands', { repository: '../probed', ref: 'main' }],
+        ['a branch that is an option', { repository: '.', ref: `--upload-pack=touch ${forward(written)}` }],
+        ['a branch that names a file to write', { repository: '.', ref: `--output=${forward(written)}` }],
+        ['a root folder above the repository', { repository: '.', root: '../aside' }],
+        ['a root folder that is a whole path', { repository: '.', root: forward(aside) }],
+        ['a root folder in what git keeps', { repository: '.', root: '.git' }],
+        ['a root folder behind a link that leads out', { repository: '.', root: 'beside' }],
+      ];
+      for (const [what, to] of links) {
+        await refused(`a link with ${what}`, Solution.method.link, { parentId: rootId, name: 'Probe', ...to });
+        nothingRan(`A link with ${what}`);
+      }
+
+      /* a link a file of the repository says, as somebody else's clone may hold one: it is an error, and nothing
+         runs */
+      const said = [
+        ['runs', `ext::sh -c touch% ${forward(written)}`],
+        ['option', `--upload-pack=touch ${forward(written)}`],
+        ['above', '.', '../aside'],
+        ['behind', '.', 'beside'],
+      ];
+      const children = said.map(([folder]) => `  - { id: ${folder}0000, folder: ${folder} }`).join('\n');
+      for (const [folder, repository, root] of said) {
+        await mkdir(join(linked.inner, folder));
+        await writeFile(
+          join(linked.inner, folder, '.adp'),
+          `id: ${folder}0000\nname: "${folder}"\nkind: adp/structure-link@0.0.1\nlink:\n  repository: "${repository}"\n` +
+            (root ? `  root: ${root}\n` : '  ref: main\n'),
+        );
+      }
+      await writeFile(
+        join(linked.inner, '.adp'),
+        (await readFile(join(linked.inner, '.adp'), 'utf8')) + `children:\n${children}\n`,
+      );
+      const deadline = Date.now() + 8000;
+      let wrong = [];
+      while (Date.now() < deadline) {
+        wrong = (await wire.call(Status.method.read, { projectId })).problems.filter(one => one.code === 'link');
+        if (wrong.length === said.length) break;
+        await new Promise(done => setTimeout(done, 100));
+      }
+      equal(wrong.length, said.length, 'how many links a file of the repository says that are errors');
+      for (const one of wrong)
+        if (!one.message.includes('is a link that cannot be followed.'))
+          throw new Error(`A link that cannot be followed says: ${one.message}`);
+      const items = (await wire.call(Solution.method.read, { projectId })).items;
+      equal(items.filter(item => item.fromLink).length, 0, 'how many items show under links that lead nowhere');
+      nothingRan('A link a file of the repository says');
+      console.log(
+        `      tried ${paths.length * 5} calls on files, ${links.length} links and ${said.length} links of a file`,
+      );
     } finally {
       wire.close();
     }

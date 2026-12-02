@@ -43,6 +43,8 @@ export interface Opened {
   conflicted: string[];
   /* the repositories its links read, as git was last told of them */
   linkedRoots: string;
+  /* the changed files git named that the levels were read again for, each once while it stays changed */
+  asked: Set<string>;
   /* ends the watching of its folder */
   stop: () => void;
   /* what ends the watching of a folder a link leads to, by the link's place and that folder */
@@ -108,6 +110,7 @@ export class OpenProjects {
       levels: '',
       conflicted: [],
       linkedRoots: linkedOf(disk),
+      asked: new Set(),
       stop: () => undefined,
       linked: new Map(),
     };
@@ -216,8 +219,10 @@ export class OpenProjects {
   }
 
   /* Paths of a project's folder changed, each from its root folder: the folders they are in are read again, and what
-     differs is told. call is the call that changed them, where it was one. */
-  async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY): Promise<void> {
+     differs is told. call is the call that changed them, where it was one. What git says is told too where the items
+     are other ones. forGit is for the one who tells what git says, who asks before it does: git named the paths, which
+     is not to say that a file changed just now, and what git says is the asker's own to tell. */
+  async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY, forGit = false): Promise<void> {
     const opened = await this.open.get(projectId)?.catch(() => undefined);
     if (!opened) return;
     const { disk } = opened;
@@ -255,13 +260,13 @@ export class OpenProjects {
       /* What git says of a file is told under the item the file is of, and that is another once an item is new or
          gone: a file that was deleted is of the folder it was in. What git itself says may have been told before the
          folders were read again, so it is told once more as it is under the items there are now. */
-      if (call === NOBODY) {
+      if (call === NOBODY && !forGit) {
         toldGit = true;
         this.gitChanged(opened);
       }
     }
-    if (relinked && !toldGit) this.gitChanged(opened);
-    if (differs.stale.length || differs.files)
+    if (relinked && !toldGit && !forGit) this.gitChanged(opened);
+    if (differs.stale.length || (differs.files && !forGit))
       this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);
     /* what spans the project is told once the whole of it was read */
     await disk.whole();

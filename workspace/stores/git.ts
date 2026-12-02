@@ -306,10 +306,27 @@ export function serveGit(workspace: Workspace): void {
       ],
     };
   };
+  /* The levels know the files git names. git says of a file a terminal made or deleted a moment ago before the
+     watcher of the folder says so: such a file would be told under the folder it is in and then, a moment later,
+     under the item it is, and a page that was asked something of it in between would name a file that is of another
+     item by then. So the folders of the changed files that are no item, and of the deleted ones that still are one,
+     are read again before anything is said, and the windows are told of the items first. Once for a file while it
+     stays changed: a file of an element that is kept as a folder is no item at any time. */
+  const known = async (opened: Opened): Promise<void> => {
+    const { disk } = opened;
+    await disk.levelsRead();
+    const state = await opened.git.state();
+    const before = opened.asked;
+    const unknown = state.changed
+      .filter(change => (change.state === ChangeState.DELETED) === !!disk.at(change.path) && !before.has(change.path))
+      .map(change => change.path);
+    opened.asked = new Set([...state.changed.map(change => change.path).filter(path => before.has(path)), ...unknown]);
+    if (unknown.length) await workspace.opened.changed(disk.id, unknown, NOBODY, true);
+  };
   /* The state is taken last, after everything else that is waited for: a state that was read while the levels were,
      and is another by now, would otherwise be told as the newest. */
   const snapshot = async (opened: Opened, account: Account): Promise<Snapshot> => {
-    const [kept] = await Promise.all([listsOf(opened.disk.id).of(account.id), opened.disk.levelsRead()]);
+    const [kept] = await Promise.all([listsOf(opened.disk.id).of(account.id), known(opened)]);
     return built(opened, account, kept, await opened.git.state());
   };
   /* Tells every window that has the project open what git says now, each as its account is told it. Two that tell at
@@ -324,7 +341,7 @@ export function serveGit(workspace: Workspace): void {
     const accounts = [...ids].flatMap(id => workspace.accounts.byId(id) ?? []);
     const kept = new Map<string, Lists>();
     for (const account of accounts) kept.set(account.id, await listsOf(disk.id).of(account.id));
-    await disk.levelsRead();
+    await known(opened);
     const state = await opened.git.state();
     opened.revisions.git++;
     const told = new Map(accounts.map(account => [account.id, built(opened, account, kept.get(account.id)!, state)]));
@@ -526,12 +543,16 @@ export function serveGit(workspace: Workspace): void {
           const { tree, commit } = linked.followed;
           const file = fileOfLinked(opened, linked, request.file);
           const previous = request.previousPath ? inLinked(linked, request.previousPath) : '';
-          return byGit(() => diffOf(tree, file, request.from.trim(), request.to.trim(), previous, commit));
+          return byGit(() =>
+            diffOf(tree, file, request.from.trim(), request.to.trim(), previous, commit, linked.followed.root),
+          );
         }
         const state = await now(opened);
         const file = await fileIn(opened, request.file);
         const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
-        return byGit(() => diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head));
+        return byGit(() =>
+          diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head, git.root),
+        );
       };
       const { before, after } = await sides();
       /* where one side is not shown as text, neither is */

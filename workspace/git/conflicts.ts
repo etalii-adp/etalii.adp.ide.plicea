@@ -2,11 +2,11 @@
    by one of its sides, and what the repository is in the middle of continued or aborted. Every path is from the
    repository's folder and is one git itself names as in conflict; git is asked by the rows of the table alone. */
 import { lstat, mkdir, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { Refused } from '../../src/storage/backend';
 import { Operation } from '../../src/storage/gen/adp/storage/v1/git_pb';
-import { NONE, onDisk, sideOf, type Side } from './file';
-import { changing, GitRefused, path as inRepository, runGit } from './run';
+import { NONE, onDisk, placed, sideOf, type Side } from './file';
+import { changing, GitRefused, runGit } from './run';
 
 /* a side as git names it: what both started from, what is checked out, and what is brought in */
 type Stage = 'base' | 'ours' | 'theirs';
@@ -45,12 +45,10 @@ export async function conflictOf(repository: string, file: string, operation: Op
   return { yours, base, theirs, result };
 }
 
-const whole = (repository: string, file: string): string => join(repository, ...inRepository(file).split('/'));
-
 /* A file in conflict is the text that is given, and git has it as resolved. Where a link or a folder is in its place
    nothing is written. */
 export async function resolve(repository: string, file: string, text: string): Promise<void> {
-  const at = whole(repository, file);
+  const at = await placed(repository, file);
   const found = await lstat(at).catch(() => null);
   if (found && !found.isFile()) throw new Refused('invalid', 'That is no file.');
   await changing(repository, async () => {
@@ -65,7 +63,7 @@ export async function resolve(repository: string, file: string, text: string): P
 export async function accept(repository: string, files: readonly string[], side: 'ours' | 'theirs'): Promise<void> {
   await changing(repository, async () => {
     for (const file of files) {
-      if ((await staged(repository, side, file)).missing) await rm(whole(repository, file), { force: true });
+      if ((await staged(repository, side, file)).missing) await rm(await placed(repository, file), { force: true });
       else await runGit(repository, 'resolveWith', side, file);
       await runGit(repository, 'add', [file]);
     }

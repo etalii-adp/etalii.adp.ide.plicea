@@ -748,6 +748,43 @@ test('the state that is read is asked of git at that moment: "Refresh" shows wha
   close();
 });
 
+test('a file a terminal made or deleted is told under the item it is of at once: its folder is read again before git says anything of it', async () => {
+  const { folder, git } = await shop('git-new-file');
+  const { read, told, items, id, page, close } = await opened(folder);
+  await read();
+  const ownerOf = (snapshot: GitSnapshot, path: string): string | undefined =>
+    snapshot.roots[0].changes.find(group => group.files.some(file => file.path === path))?.itemId;
+  /* nobody watches here, as in the moment before a watcher says what changed: the state is asked for, and what is
+     answered and what every window is told has the new file under an item of its own, which the windows were told of
+     first, and at no time under the folder it is in */
+  let from = page.events.length;
+  await write(folder, { 'release-notes.md': '# Release notes\n' });
+  git('add', 'release-notes.md');
+  const made = ownerOf(await read(), 'release-notes.md');
+  assert.ok(made);
+  assert.equal(
+    items.some(item => item.id === made),
+    false,
+  );
+  await until('the window is told of the file', () => told(from).length > 0);
+  assert.deepEqual(
+    told(from).map(snapshot => ownerOf(snapshot, 'release-notes.md')),
+    told(from).map(() => made),
+  );
+  const stores = page.events.slice(from).map(event => event.store);
+  assert.ok(stores.includes('Solution') && stores.indexOf('Solution') < stores.indexOf('Git'));
+  /* a file that is gone is of the folder it was in, and the item it was is gone before git says so */
+  from = page.events.length;
+  await rm(join(folder, 'notes.md'));
+  assert.equal(ownerOf(await read(), 'notes.md'), items.find(item => !item.parentId)!.id);
+  await until('the window is told of the file that is gone', () => told(from).length > 0);
+  assert.deepEqual(
+    told(from).map(snapshot => ownerOf(snapshot, 'notes.md') === id('Notes')),
+    told(from).map(() => false),
+  );
+  close();
+});
+
 test('what git did in a terminal is told although a call that only reads found it first', async () => {
   const { folder, git } = await shop('git-read-first');
   const { read, told, call, projectId, page, close } = await opened(folder);

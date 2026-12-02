@@ -3,7 +3,7 @@
    what the repository is in the middle of continued and aborted. Each test makes a repository, and git in a terminal
    says what happened to it. */
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, rename, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, Git, Operation } from '../../src/storage/gen/adp/storage/v1/git_pb';
@@ -152,6 +152,26 @@ test('a merge that stopped at a conflict has the sides of each file, which is re
   assert.equal(await text('docs/plain/loose.txt'), 'loose, of main\n');
   assert.equal(await operation(), Operation.UNSPECIFIED);
   assert.deepEqual(await inConflict(), []);
+
+  /* a folder that became a link in the file system leading out of the repository while its files are in conflict:
+     nothing behind it is read, written or deleted */
+  assert.match((await call(Git.method.merge, { projectId, ref: 'side' })).message, /a conflict in 3 files/);
+  const away = join(repository, '..', 'git-conflicts-away');
+  await rename(join(repository, 'docs'), away);
+  await symlink(away, join(repository, 'docs'), 'junction');
+  const out = (path: string): Promise<string> => readFile(join(away, path), 'utf8');
+  const [both, loose] = [await out('both.md'), await out('plain/loose.txt')];
+  for (const tried of [
+    () => call(Git.method.conflict, { projectId, file: BOTH }),
+    () => call(Git.method.resolve, { projectId, file: BOTH, text: 'Written through the link.\n' }),
+    () => call(Git.method.acceptTheirs, { projectId, files: [LOOSE] }),
+  ])
+    assert.equal((await refused(tried())).code, 'outside');
+  assert.deepEqual([await out('both.md'), await out('plain/loose.txt')], [both, loose]);
+  await rm(join(repository, 'docs'));
+  await rename(away, join(repository, 'docs'));
+  assert.equal((await call(Git.method.abort, { projectId })).message, 'The merge is aborted.');
+  assert.deepEqual([git('rev-parse', 'HEAD').trim(), status()], [head, []]);
   close();
 });
 
