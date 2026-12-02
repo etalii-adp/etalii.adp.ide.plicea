@@ -7,7 +7,7 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { GUIDE, makeConflicting, makeWithRemote, NOTES, PLAN } from '../git/make.mjs';
-import { expand, row } from './page.mjs';
+import { expand, KEYS, row } from './page.mjs';
 import { assert, cloneOfExample, equal, filesUnder, gitIn, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -2348,7 +2348,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
     );
     /* typing a line moves the annotations with the lines they are of */
     await page.locator('#doc .code .typed').focus();
-    await page.keyboard.press('Control+Home');
+    await page.keyboard.press(KEYS.textStart);
     await page.keyboard.type('-- typed\n');
     await shows(page, ['', '', ...committed, ''], 'the annotations after a line was typed', 4 * SOON, annotations);
     /* a click on an annotation shows its commit in the log */
@@ -2574,7 +2574,7 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
 
     /* a file more is selected with Ctrl, and "Merge…" is for one file */
     equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge…" is out of use for one file');
-    await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click({ modifiers: ['Control'] });
+    await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click({ modifiers: [KEYS.mod] });
     equal(
       (await conflicts(page)).files.map(one => one[0]),
       ['*', ' ', '*'],

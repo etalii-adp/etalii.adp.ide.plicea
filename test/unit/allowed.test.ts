@@ -4,9 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 // @ts-expect-error a script of the tests, without types of its own
-import { explained } from '../e2e/allowed.mjs';
+import { explained, forSystem } from '../e2e/allowed.mjs';
 
-type Rule = { field?: string; why: string; both?: string; either?: string; added?: string };
+type Rule = {
+  field?: string;
+  why: string;
+  both?: string;
+  either?: string;
+  added?: string;
+  near?: string;
+  by?: number;
+  recorded?: string;
+};
 type Found = { step: number; label: string; field?: string; a?: string; b?: string; side?: string; meant: Rule[] };
 const step = (label: string, fields: Record<string, unknown>): Record<string, unknown> => ({ label, ...fields });
 const found = (rules: Rule[], a: object[], b: object[]): Found[] => explained(rules, a, b) as Found[];
@@ -110,19 +119,66 @@ test('several entries take part in one field, in the order they are listed', () 
   assert.deepEqual(found([idle, row, refs], a, b)[0].meant, [row, refs]);
 });
 
+test('a number an entry names may differ a little, and no more than the entry says', () => {
+  const place: Rule = {
+    field: 'popups\\.\\d+',
+    near: '(?<=^<div class="menu(?: flip)?" style=")left: ([\\d.]+)px',
+    by: 5,
+    why: 'a menu opens under its title, and where a title is follows the fonts of the system',
+  };
+  const menu = (left: number, more = '', flip = ''): object[] => [
+    step('menu', {
+      popups: [`<div class="menu${flip}" style="left: ${left}px; top: 36.5px;"><i>Undo</i>${more}</div>`],
+    }),
+  ];
+  assert.deepEqual(found([place], menu(77.5625), menu(80.1))[0].meant, [place]);
+  assert.deepEqual(found([place], menu(77.5625), menu(72.5625))[0].meant, [place]);
+  /* further off than the entry says is a difference, to either side */
+  assert.deepEqual(found([place], menu(77.5625), menu(82.6))[0].meant, []);
+  assert.deepEqual(found([place], menu(77.5625), menu(72.5))[0].meant, []);
+  assert.deepEqual(found([], menu(77.5625), menu(80.1))[0].meant, []);
+  /* what stands beside the number is still compared: another menu at a place that is near is a difference, and so is
+     what the entry's pattern does not find on one side */
+  assert.deepEqual(found([place], menu(77.5625), menu(80.1, '<i>Redo</i>'))[0].meant, []);
+  assert.deepEqual(found([place], menu(77.5625), menu(80.1, '', ' wide'))[0].meant, []);
+  assert.deepEqual(found([place], menu(77.5625, '', ' flip'), menu(80.1))[0].meant, []);
+  /* every number of a field has to be near the one in its place, and a field the entry is not about is not touched */
+  const two: Rule = { field: 'doc', near: 'x="(\\d+)"', by: 2, why: 'two places' };
+  const places = (a: number, b: number): object[] => [step('open', { doc: `<i x="${a}"></i><i x="${b}"></i>` })];
+  assert.deepEqual(found([two], places(10, 20), places(11, 22))[0].meant, [two]);
+  assert.deepEqual(found([two], places(10, 20), places(11, 23))[0].meant, []);
+  assert.deepEqual(found([{ ...two, field: 'popups\\.0' }], places(10, 20), places(11, 22))[0].meant, []);
+});
+
+test('an entry that names the system the first walk was recorded on counts on every other system', () => {
+  const fonts: Rule = { field: 'doc', near: '(\\d+)px', by: 2, recorded: 'linux', why: 'the fonts of a system' };
+  const always: Rule = { field: 'doc', either: 'a|b', why: 'the branch' };
+  assert.deepEqual(forSystem([fonts, always], 'linux'), [always]);
+  assert.deepEqual(forSystem([fonts, always], 'darwin'), [fonts, always]);
+  assert.deepEqual(forSystem([fonts, always], 'win32'), [fonts, always]);
+});
+
 test('the entries that are kept say what they are about, how, and why', () => {
   const rules = JSON.parse(readFileSync('test/golden/allowed.json', 'utf8')) as Rule[];
   assert.ok(rules.length > 0);
   for (const rule of rules) {
-    const ways = (['both', 'either', 'added'] as const).filter(way => rule[way] !== undefined);
+    const ways = (['both', 'either', 'added', 'near'] as const).filter(way => rule[way] !== undefined);
     assert.equal(ways.length, 1, `${rule.why}: an entry says what is meant in one way`);
     /* an entry about a step that is new names the step, and one about fields the fields */
     if (ways[0] !== 'added') assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
     assert.doesNotThrow(() => new RegExp(rule[ways[0]]!), rule.why);
     assert.ok(rule.why.length > 30, `an entry does not say why: ${JSON.stringify(rule)}`);
+    /* a number that may differ a little says by how much, and on which system the first walk was recorded: on that
+       system the number is compared as it is */
+    if (ways[0] === 'near') assert.ok(rule.by! > 0 && rule.by! < 10 && rule.recorded === 'linux', rule.why);
     assert.deepEqual(
       Object.keys(rule).sort(),
-      (ways[0] === 'added' ? ['added', 'why'] : ['field', ways[0], 'why']).sort(),
+      (ways[0] === 'added'
+        ? ['added', 'why']
+        : ways[0] === 'near'
+          ? ['field', 'near', 'by', 'recorded', 'why']
+          : ['field', ways[0], 'why']
+      ).sort(),
     );
   }
 });

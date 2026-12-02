@@ -1,5 +1,20 @@
 /* What the walk and the tests in a browser both do with a page: hear of its errors, find a row of the Explorer and open
-   it, and type into the field that has the focus. */
+   it, type into the field that has the focus, and press the keys that move a caret on the system the test runs on. */
+
+/* The keys a person presses in a text on this system. The pages take Ctrl and Command alike for their own shortcuts,
+   but where the caret goes is the system's: on a Mac Home and End scroll and leave the caret where it is, Ctrl+A is the
+   start of the paragraph and Ctrl+B a character back, and a click with Ctrl is a click with the right button. */
+const MAC = process.platform === 'darwin';
+export const KEYS = {
+  /* the modifier of a shortcut and of a click that selects one more */
+  mod: 'ControlOrMeta',
+  all: 'ControlOrMeta+a',
+  lineStart: MAC ? 'Meta+ArrowLeft' : 'Home',
+  lineEnd: MAC ? 'Meta+ArrowRight' : 'End',
+  toLineStart: MAC ? 'Shift+Meta+ArrowLeft' : 'Shift+Home',
+  textStart: MAC ? 'Meta+ArrowUp' : 'Control+Home',
+  textEnd: MAC ? 'Meta+ArrowDown' : 'Control+End',
+};
 
 /* puts what a page throws or logs as an error on a list. What a browser says of a file it did not get is no error of
    the page; a test names what else is not */

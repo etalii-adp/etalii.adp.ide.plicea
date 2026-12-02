@@ -3,7 +3,7 @@
    WebSocket. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { compare, normalise, walk } from './walk.mjs';
@@ -2399,13 +2399,13 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab
      out */
   await page.keyboard.type('plan');
-  await page.keyboard.press('Control+a');
-  await page.keyboard.press('Control+b');
+  await page.keyboard.press(KEYS.all);
+  await page.keyboard.press(`${KEYS.mod}+b`);
   assert((await fieldOf(page)) === '**plan**', `Ctrl+B on what is selected gives: ${await fieldOf(page)}`);
-  await page.keyboard.press('Control+b');
+  await page.keyboard.press(`${KEYS.mod}+b`);
   assert((await fieldOf(page)) === 'plan', `Ctrl+B again gives: ${await fieldOf(page)}`);
-  await page.keyboard.press('Control+b');
-  await page.keyboard.press('End');
+  await page.keyboard.press(`${KEYS.mod}+b`);
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.press('Enter');
   await page.keyboard.type('- [ ] one');
   await page.keyboard.press('Enter');
@@ -2413,7 +2413,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await page.keyboard.type('deep ');
-  await page.keyboard.press('Control+i');
+  await page.keyboard.press(`${KEYS.mod}+i`);
   await page.keyboard.type('it');
   assert(
     (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*',
@@ -2427,7 +2427,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Tab');
   /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page
      stays where it is */
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.type('x');
   await page.keyboard.press('Backspace');
   assert(
@@ -2438,9 +2438,9 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('under');
-  await page.keyboard.press('Shift+Home');
+  await page.keyboard.press(KEYS.toLineStart);
   await mine.locator('[data-format="underline"]').click();
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.press('Enter');
   await page.keyboard.type('a');
   await page.keyboard.press('Enter');
@@ -2463,7 +2463,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.type(' ');
   await mine.locator('[data-format="bold"]').click();
   await page.keyboard.type('B');
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.type(' ');
   await mine.locator('[data-format="italic"]').click();
   await page.keyboard.type('I');
@@ -2635,7 +2635,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     ((await fieldOf(page)) ?? '').startsWith('**Before the 0.9 release**\n- [x] '),
     `two clicks on a note do not type in its Markdown: ${JSON.stringify(await fieldOf(page))}`,
   );
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press(KEYS.textEnd);
   await page.keyboard.type('\nlast line');
   await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
   await page.waitForFunction(
@@ -2916,7 +2916,7 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   const attribute = one.locator('#doc input[data-f="n"]').first();
   const was = await attribute.inputValue();
   await attribute.click();
-  await one.keyboard.press('End');
+  await one.keyboard.press(KEYS.lineEnd);
   await one.keyboard.type('Of');
   await elsewhere();
   assert(
