@@ -17,6 +17,8 @@ import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
+import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { named, opened, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */
@@ -331,6 +333,121 @@ test('a branch is made, checked out, renamed, compared, merged, deleted and rest
   await git.createBranch('attempt', deleted.hash);
   assert.equal(of('attempt')!.hash, was);
   assert.equal((await refused(git.deleteBranch('develop'))).code, 'invalid');
+});
+
+test('the log is kept to what is asked and read a part at a time, and a commit is read, cherry-picked, reverted and reset to, which a second page sees', async () => {
+  const world = makeWorld(example);
+  const [one, two] = [await page(world), await page(world)];
+  const git = one.project.git;
+  const said = (): string[] => git.commits.map(commit => commit.hash);
+  const whole = said();
+  assert.deepEqual([whole.length, git.more, whole[0]], [13, false, 'a91f3c2']);
+  assert.ok(git.commits.every(commit => commit.full === commit.hash && !commit.committer));
+
+  /* kept to a branch, an author, a text and the last days; asked for what it is kept to already, nothing is read */
+  await git.keepLogTo({ branch: 'features/load-forecast', author: '', text: '', days: 0 });
+  assert.deepEqual(said(), ['40f6a3d', 'b7730c8', '6a4e2f1', '2f8c9d6', 'f05a1b3']);
+  assert.equal(git.keepLogTo({ branch: 'features/load-forecast', author: '', text: '', days: 0 }), null);
+  await git.keepLogTo({ branch: 'features/load-forecast', author: 'mei', text: '', days: 0 });
+  assert.deepEqual(said(), ['40f6a3d', '6a4e2f1']);
+  await git.keepLogTo({ branch: '', author: '', text: 'ONTOLOGY', days: 0 });
+  assert.deepEqual(said(), ['d3371f9', '19ac5b0', '6a4e2f1']);
+  await git.keepLogTo({ branch: '', author: '', text: 'outage', days: 0 });
+  assert.deepEqual(said(), ['7be20d4', 'd3371f9', 'e84b112']);
+  await git.keepLogTo({ branch: '', author: '', text: '', days: 1 });
+  assert.deepEqual(said(), ['a91f3c2', '7be20d4']);
+  await git.keepLogTo({ branch: '', author: '', text: '', days: 2 });
+  assert.deepEqual(said(), ['a91f3c2', '7be20d4', '5c0e8aa', 'd3371f9', '19ac5b0']);
+  /* a branch that is not there has an empty log */
+  await git.keepLogTo({ branch: 'gone', author: '', text: '', days: 0 });
+  assert.deepEqual([said(), git.more], [[], false]);
+  /* asked twice in a row, the log is what was asked for last, whichever answer comes first */
+  const first = git.keepLogTo({ branch: '', author: 'priya', text: '', days: 0 });
+  const second = git.keepLogTo({ branch: '', author: 'mei', text: '', days: 0 });
+  await Promise.all([first, second]);
+  assert.ok(git.commits.length > 0 && git.commits.every(commit => commit.author === 'Mei Tanaka'));
+  /* a branch that moves leaves the log kept to what it was kept to */
+  await git.createBranch('spike', '', true);
+  assert.ok(git.commits.length > 0 && git.commits.every(commit => commit.author === 'Mei Tanaka'));
+  await git.checkout('develop');
+  await git.deleteBranch('spike');
+  await git.keepLogTo({ branch: '', author: '', text: '', days: 0 });
+  assert.deepEqual(said(), whole);
+
+  /* a commit by itself: its files with the items they are of, and the branches that have it */
+  const read = await git.readCommit('d3371f9');
+  assert.deepEqual(
+    [read.hash, read.message, read.author, read.branches],
+    [
+      'd3371f9',
+      'Bind outage table to the Grid topology ontology',
+      'Priya Nair',
+      ['origin/develop', 'origin/features/outage-map'],
+    ],
+  );
+  assert.deepEqual(
+    read.files.map(file => [file.item?.name, file.vcs, Boolean(file.path)]),
+    ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'].map(name => [name, 'M', true]),
+  );
+  /* of a commit with many files the first ones are read, and it says how many it has: the item of each file is
+     looked up, and a commit can have every file of a large project */
+  const few = await git.readCommit('d3371f9', 2);
+  assert.deepEqual(
+    [few.files.map(file => file.item?.name), few.fileCount, read.fileCount],
+    [['Meter readings to Bronze', 'Pipelines'], 3, 3],
+  );
+  assert.equal((await refused(git.readCommit('nope'))).code, 'unknown');
+
+  /* cherry-picked, by who made it, committed by the person; and taken back */
+  assert.match((await git.cherryPick('d3371f9')).message, /^Cherry-pick successful: d3371f9 /);
+  assert.deepEqual(
+    [git.commits.length, git.commits[0].author, git.commits[0].committer, git.commits[0].parents, git.ahead],
+    [14, 'Priya Nair', one.storage.identity.user.name, ['a91f3c2'], 2],
+  );
+  await soon();
+  assert.equal(two.project.git.commits[0].hash, git.commits[0].hash);
+  const picked = git.commits[0].hash;
+  assert.deepEqual(
+    [(await git.readCommit(picked)).committer, (await git.readCommit('d3371f9')).committer],
+    [one.storage.identity.user.name, ''],
+  );
+  assert.match((await git.revert(picked)).message, /^Revert successful: /);
+  assert.deepEqual([git.commits.length, git.commits[0].message.startsWith('Revert "'), git.ahead], [15, true, 3]);
+  /* reset: the branch is at the commit, and what was on top of it is gone from the log */
+  const changed = git.changes.length;
+  assert.equal((await git.reset('5c0e8aa', 'mixed')).message, 'Reset develop to 5c0e8aa');
+  assert.deepEqual([said().includes(picked), said().includes('a91f3c2'), git.ahead, git.behind], [false, false, 0, 3]);
+  assert.ok(git.changes.length > changed);
+  await git.reset('5c0e8aa', 'hard');
+  assert.equal(git.changes.length, 0);
+  await git.reset('7be20d4', 'soft');
+  assert.deepEqual([git.ahead, git.behind, said()[0]], [0, 0, '7be20d4']);
+  await soon();
+  assert.deepEqual([two.project.git.commits[0].hash, two.project.git.changes.length], ['7be20d4', 0]);
+
+  /* a log that is longer than a part: the next part is read when it is asked for, once however often that is */
+  const raw = new InPage('memory', world);
+  const projectId = one.storage.projects.lastOpenedId;
+  await raw.call(Projects.method.open, { projectId });
+  /* the branch is at a merge, which is not taken back: the first takes back a commit under it */
+  for (let made = 0; made < 195; made++) {
+    const top = (await raw.call(Git.method.log, { projectId, branch: 'develop', limit: 1 })).commits[0];
+    await raw.call(Git.method.revert, { projectId, hash: made ? top.hash : '5c0e8aa' });
+  }
+  for (let tries = 0; tries < 200 && !git.more; tries++) await soon();
+  assert.deepEqual([git.commits.length, git.more], [200, true]);
+  await Promise.all([git.moreLog(), git.moreLog()]);
+  assert.deepEqual([git.commits.length, git.more, said().at(-1)], [207, false, 'f05a1b3']);
+  assert.equal(new Set(said()).size, 207);
+  await git.moreLog();
+  assert.equal(git.commits.length, 207);
+  /* kept to something else while the next part is on its way, the log is what it is kept to */
+  await git.keepLogTo({ branch: 'develop', author: '', text: '', days: 0 });
+  assert.deepEqual([git.commits.length, git.more], [200, true]);
+  const further = git.moreLog();
+  await git.keepLogTo({ branch: 'v0.8.0', author: '', text: '', days: 0 });
+  await further;
+  assert.deepEqual(said(), ['2f8c9d6', 'f05a1b3']);
 });
 
 test('validation and runs answer in words, and the window keeps its state', async () => {

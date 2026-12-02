@@ -8,7 +8,7 @@ import { makeWorld } from '../../src/storage/backends/common/server';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { ChangeState, Git, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { ChangeState, Git, ResetMode, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Levels, ViewMode, type Note } from '../../src/storage/gen/adp/storage/v1/levels_pb';
@@ -1005,11 +1005,223 @@ test('a branch is merged and rebased, and is compared with what is checked out',
   assert.deepEqual([review.upstream, review.ahead, review.behind], ['origin/develop', 3, 1]);
 });
 
+test('a commit is read with its files and the branches that have it, and is cherry-picked and reverted', async () => {
+  const { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const all = await log();
+  /* the log from a moment on */
+  const since = (await backend.call(Git.method.log, { projectId, since: all[4].at })).commits;
+  assert.ok(since.length >= 5 && since.length < all.length);
+  assert.ok(since.every(commit => Date.parse(commit.at) >= Date.parse(all[4].at)));
+
+  const read = await backend.call(Git.method.readCommit, { projectId, hash: 'd3371f9' });
+  assert.deepEqual(
+    [read.commit!.hash, read.fullMessage, read.branches],
+    ['d3371f9', 'Bind outage table to the Grid topology ontology', ['origin/develop', 'origin/features/outage-map']],
+  );
+  assert.deepEqual(
+    read.files.map(file => [file.itemId, file.state]),
+    read.commit!.touched.map(touched => [touched.itemId, ChangeState.MODIFIED]),
+  );
+  assert.ok(read.files.length === 3 && read.files.every(file => file.path));
+  const oldest = await backend.call(Git.method.readCommit, { projectId, hash: 'f05a1b3' });
+  assert.deepEqual(
+    [oldest.files.length, oldest.branches],
+    [3, ['develop', 'origin/develop', 'origin/features/outage-map', 'features/load-forecast']],
+  );
+  /* by the start of its hash as well */
+  assert.equal((await backend.call(Git.method.readCommit, { projectId, hash: 'd337' })).commit!.hash, 'd3371f9');
+  for (const hash of ['nope', ' ']) {
+    const no = await refused(backend.call(Git.method.readCommit, { projectId, hash }));
+    assert.deepEqual([no.code, no.message], ['unknown', `There is no commit ${hash.trim()} here.`]);
+  }
+  assert.equal(
+    (await refused(backend.call(Git.method.readCommit, { projectId, root: 'x', hash: 'd3371f9' }))).code,
+    'unknown',
+  );
+
+  /* cherry-picked: a commit of its own on top, by who made the first one, committed by the person */
+  assert.equal(
+    (await backend.call(Git.method.cherryPick, { projectId, hash: 'd3371f9' })).message,
+    'Cherry-pick successful: d3371f9 Bind outage table to the Grid topology ontology',
+  );
+  const [picked] = await log();
+  assert.deepEqual(
+    [picked.message, picked.author, picked.committer, picked.parents, picked.at, picked.touched.length],
+    ['Bind outage table to the Grid topology ontology', 'Priya Nair', 'Sam Rivera', ['a91f3c2'], read.commit!.at, 3],
+  );
+  assert.ok(picked.hash !== 'd3371f9' && (await log()).length === all.length + 1);
+  const now = await root();
+  assert.deepEqual([now.ahead, now.refs.find(ref => ref.name === 'develop')!.hash], [2, picked.hash]);
+  /* what is behind the branch already is not applied again, and a merge is refused in git's words */
+  const here = await refused(backend.call(Git.method.cherryPick, { projectId, hash: '5c0e8aa' }));
+  assert.deepEqual(
+    [here.code, here.message],
+    ['invalid', '5c0e8aa is behind what is checked out already: there is nothing to apply.'],
+  );
+  const merge = await refused(backend.call(Git.method.cherryPick, { projectId, hash: '7be20d4' }));
+  assert.deepEqual(
+    [merge.code, merge.message],
+    ['git', 'error: commit 7be20d4 is a merge but no -m option was given.'],
+  );
+  assert.equal((await refused(backend.call(Git.method.cherryPick, { projectId, hash: 'nope' }))).code, 'unknown');
+
+  /* reverted: a commit of the person's own that takes it back */
+  assert.equal(
+    (await backend.call(Git.method.revert, { projectId, hash: picked.hash })).message,
+    `Revert successful: ${picked.hash} Bind outage table to the Grid topology ontology`,
+  );
+  const [reverted] = await log();
+  assert.deepEqual(
+    [reverted.message, reverted.author, reverted.committer, reverted.parents, reverted.touched.length],
+    ['Revert "Bind outage table to the Grid topology ontology"', 'Sam Rivera', '', [picked.hash], 3],
+  );
+  assert.equal((await root()).ahead, 3);
+  const elsewhere = await refused(backend.call(Git.method.revert, { projectId, hash: 'd3371f9' }));
+  assert.deepEqual(
+    [elsewhere.code, elsewhere.message],
+    ['invalid', 'd3371f9 is not behind what is checked out: there is nothing to take back.'],
+  );
+  assert.equal((await refused(backend.call(Git.method.revert, { projectId, hash: 'c2d9e07' }))).code, 'git');
+
+  /* a commit that added an item is taken back by one that deletes it, and the other way round */
+  const added = (await root()).changes.find(change => change.files[0].state === ChangeState.ADDED)!;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'One more',
+    files: [{ itemId: added.itemId, path: added.files[0].path }],
+  });
+  const [more] = await log();
+  await backend.call(Git.method.revert, { projectId, hash: more.hash });
+  const [gone] = await log();
+  assert.deepEqual([more.touched[0].state, gone.touched[0].state], [ChangeState.ADDED, ChangeState.DELETED]);
+  await backend.call(Git.method.revert, { projectId, hash: gone.hash });
+  assert.equal((await log())[0].touched[0].state, ChangeState.ADDED);
+
+  /* a commit of the person's own that is cherry-picked names nobody else, and one on no branch is picked as well */
+  await backend.call(Git.method.createBranch, { projectId, name: 'side', at: '5c0e8aa', checkout: true });
+  const [change] = (await root()).changes;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'Of the side',
+    files: [{ itemId: change.itemId, path: change.files[0].path }],
+  });
+  const [side] = await log();
+  /* a branch that follows none is ahead of nothing, whatever is picked onto it */
+  await backend.call(Git.method.cherryPick, { projectId, hash: 'd3371f9' });
+  assert.deepEqual([(await root()).branch, (await root()).upstream, (await root()).ahead], ['side', '', 0]);
+  await backend.call(Git.method.checkout, { projectId, ref: 'v0.8.0' });
+  await backend.call(Git.method.cherryPick, { projectId, hash: side.hash });
+  const [loose] = await log();
+  assert.deepEqual(
+    [loose.message, loose.author, loose.committer, loose.parents, (await root()).detached === loose.hash],
+    ['Of the side', 'Sam Rivera', '', ['2f8c9d6'], true],
+  );
+});
+
+test('the branch is reset to a commit soft, mixed and hard', async () => {
+  let { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits.map(commit => commit.hash);
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const develop = async () => {
+    const now = await root();
+    return [now.refs.find(ref => ref.name === 'develop')!.hash, now.ahead, now.behind];
+  };
+  const changed = async () => (await root()).changes.map(change => change.itemId);
+  const top = (await backend.call(Git.method.readCommit, { projectId, hash: 'a91f3c2' })).commit!;
+  const before = await changed();
+  /* of the items the commit touched, one is not changed yet */
+  const fresh = top.touched.map(touched => touched.itemId).filter(itemId => !before.includes(itemId));
+  assert.equal(fresh.length, 1);
+
+  const unsaid = await refused(backend.call(Git.method.reset, { projectId, hash: '5c0e8aa' }));
+  assert.deepEqual([unsaid.code, unsaid.message], ['invalid', 'Choose how the branch is reset: soft, mixed or hard.']);
+  assert.equal(
+    (await refused(backend.call(Git.method.reset, { projectId, hash: 'nope', mode: ResetMode.SOFT }))).code,
+    'unknown',
+  );
+  assert.equal(
+    (await refused(backend.call(Git.method.reset, { projectId, root: 'x', hash: '5c0e8aa', mode: ResetMode.SOFT })))
+      .code,
+    'unknown',
+  );
+
+  /* soft and mixed: the commit is gone from the log, and what it changed is changed and not committed */
+  for (const mode of [ResetMode.SOFT, ResetMode.MIXED]) {
+    ({ backend, projectId } = await open());
+    assert.equal(
+      (await backend.call(Git.method.reset, { projectId, hash: '5c0e8aa', mode })).message,
+      'Reset develop to 5c0e8aa',
+    );
+    assert.deepEqual(await develop(), ['5c0e8aa', 0, 3]);
+    assert.ok(!(await log()).includes('a91f3c2'));
+    assert.deepEqual(await changed(), [...before, ...fresh]);
+    const now = await root();
+    const again = now.changes.find(change => change.itemId === fresh[0])!;
+    assert.deepEqual(
+      again.files.map(file => [file.state, file.changelist, Boolean(file.path)]),
+      [
+        [
+          ChangeState.MODIFIED,
+          (await backend.call(Git.method.read, { projectId })).changelists.find(list => list.active)!.id,
+          true,
+        ],
+      ],
+    );
+    assert.equal(
+      (await backend.call(Git.method.read, { projectId })).items.find(item => item.itemId === fresh[0])!.state,
+      ChangeState.MODIFIED,
+    );
+  }
+
+  /* hard: nothing is changed any more */
+  ({ backend, projectId } = await open());
+  await backend.call(Git.method.reset, { projectId, hash: '5c0e8aa', mode: ResetMode.HARD });
+  assert.deepEqual([await develop(), await changed()], [['5c0e8aa', 0, 3], []]);
+  assert.ok(
+    (await backend.call(Git.method.read, { projectId })).items.every(item => item.state === ChangeState.UNSPECIFIED),
+  );
+
+  /* to a commit the branch has not behind it: the branch is where that one is, with nothing to push or to take in */
+  ({ backend, projectId } = await open());
+  await backend.call(Git.method.reset, { projectId, hash: '7be20d4', mode: ResetMode.HARD });
+  assert.deepEqual(await develop(), ['7be20d4', 0, 0]);
+  assert.ok(!(await log()).includes('a91f3c2') && (await log()).includes('d3371f9'));
+  /* a commit that another branch has stays in the log */
+  await backend.call(Git.method.reset, { projectId, hash: 'b7730c8', mode: ResetMode.HARD });
+  assert.deepEqual(await develop(), ['b7730c8', 0, 8]);
+  assert.ok((await log()).includes('40f6a3d') && (await log()).includes('7be20d4'));
+
+  /* of two commits that are gone, the older one says what became of an item: one that was added and then deleted
+     is added and not committed, as it was before the two */
+  ({ backend, projectId } = await open());
+  const added = (await root()).changes.find(change => change.files[0].state === ChangeState.ADDED)!;
+  await backend.call(Git.method.commit, {
+    projectId,
+    message: 'One more',
+    files: [{ itemId: added.itemId, path: added.files[0].path }],
+  });
+  await backend.call(Git.method.revert, { projectId, hash: (await log())[0] });
+  assert.deepEqual(await develop(), [(await log())[0], 3, 3]);
+  await backend.call(Git.method.reset, { projectId, hash: 'a91f3c2', mode: ResetMode.MIXED });
+  assert.deepEqual(await develop(), ['a91f3c2', 1, 3]);
+  assert.deepEqual(
+    (await root()).changes.find(change => change.itemId === added.itemId)!.files.map(file => file.state),
+    [ChangeState.ADDED],
+  );
+
+  /* with no branch checked out there is nothing to reset */
+  await backend.call(Git.method.checkout, { projectId, ref: 'v0.8.0' });
+  const none = await refused(backend.call(Git.method.reset, { projectId, hash: 'f05a1b3', mode: ResetMode.HARD }));
+  assert.deepEqual([none.code, none.message], ['invalid', 'No branch is checked out: there is nothing to reset.']);
+});
+
 test('what the views that are not built yet ask is refused as not offered yet', async () => {
   const { backend, projectId } = await open();
   for (const asked of [
     backend.call(Git.method.abort, { projectId }),
-    backend.call(Git.method.cherryPick, { projectId, hash: 'abc1234' }),
+    backend.call(Git.method.annotate, { projectId }),
   ]) {
     const no = await refused(asked);
     assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);

@@ -1,7 +1,8 @@
-/* The changes of a clone, committing them, the shelf, "Update Project" and "Push Commits", in a browser on the program
-   with git in a terminal beside it (user story 5; FR-027 to FR-032, FR-035, FR-036, SC-005): node test/e2e/git.mjs
-   [name]. What git in a terminal did shows in the Commit part, and what the Commit part did is what git in a terminal
+/* The changes of a clone, committing them, the shelf, "Update Project", "Push Commits", the branches and the log, in a
+   browser on the program with git in a terminal beside it (user story 5; FR-027 to FR-036, SC-005, SC-008): node
+   test/e2e/git.mjs [name]. What git in a terminal did shows in the IDE, and what the IDE did is what git in a terminal
    says. */
+import { execFileSync } from 'node:child_process';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -19,12 +20,13 @@ const SQL = 'ingestion/pipelines/customer-sync/transform.sql';
 const NOTE = 'documentation/release-notes.md';
 
 /* a program of its own with a clone of the example open in the IDE and the Commit part showing; the clone says who
-   commits, as the git of a person does */
-async function atlas(another, errors) {
+   commits, as the git of a person does. before is what was done in the clone before the IDE opened it. */
+async function atlas(another, errors, before = async () => undefined) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'atlas-platform');
   clone.git('config', 'user.name', 'Dana Lee');
   clone.git('config', 'user.email', 'dana@example.test');
+  await before(clone);
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
   await part(page, 'commit');
@@ -1360,5 +1362,686 @@ await test('a checkout with changes in its way asks whether it is smart or force
   }
 });
 
+/* ---- the log ---- */
+const APART = 'documentation/apart.md';
+const LATER = ['documentation/later-one.md', 'documentation/later-two.md'];
+const MINUTE = 60_000;
+const DAY = 24 * 60;
+const started = Date.now();
+/* git in a clone as a person, so many minutes before the test started: the order of a history does not depend on how
+   fast it was made */
+const as =
+  (clone, name, minutes) =>
+  (...args) => {
+    const date = new Date(started - minutes * MINUTE).toISOString();
+    return execFileSync(
+      'git',
+      [
+        '-c',
+        `user.name=${name}`,
+        '-c',
+        `user.email=${name.split(' ')[0].toLowerCase()}@example.test`,
+        '-c',
+        'core.autocrlf=false',
+        ...args,
+      ],
+      { cwd: clone.folder, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } },
+    );
+  };
+/* A history of 110 commits by three people: a hundred of a month ago with a tag at the last of them, and from there
+   the branch that is checked out, a branch that is merged into it, and three that are not: one from before the merge,
+   one from the branch that is merged, and one from the tag. The merge has a commit of its own branch between it and
+   the commit it brought in, so that its line has a commit to keep clear of. */
+async function history(clone) {
+  as(clone, 'A test', 40 * DAY)(
+    'commit',
+    '--amend',
+    '--quiet',
+    '--no-edit',
+    '--date',
+    new Date(started - 40 * DAY * MINUTE).toISOString(),
+  );
+  for (let step = 1; step <= 100; step++)
+    as(clone, 'A test', 30 * DAY - step)('commit', '--quiet', '--allow-empty', '-m', `Step ${step}`);
+  clone.git('tag', 'v1');
+  const priya = minutes => as(clone, 'Priya Nair', minutes);
+  const dana = minutes => as(clone, 'Dana Lee', minutes);
+  clone.git('switch', '--quiet', '-c', 'features/side');
+  await add(clone, SQL, '\n-- side\n');
+  priya(50)('commit', '--quiet', '-m', 'Side one', '--', SQL);
+  await add(clone, DOCUMENT, '\nSide.\n');
+  priya(40)('commit', '--quiet', '-m', 'Side two', '-m', 'Explains the lanes.\nIn two lines.', '--', DOCUMENT);
+  clone.git('switch', '--quiet', '-c', 'features/later');
+  for (const name of LATER) await writeFile(join(clone.folder, name), '# Later\n');
+  clone.git('add', '--', ...LATER);
+  priya(6)('commit', '--quiet', '-m', 'Later', '--', ...LATER);
+  clone.git('switch', '--quiet', 'main');
+  await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+  clone.git('add', '--', NOTE);
+  dana(47)('commit', '--quiet', '-m', 'Main zero', '--', NOTE);
+  clone.git('switch', '--quiet', '-c', 'features/apart');
+  await writeFile(join(clone.folder, APART), '# Apart\n');
+  clone.git('add', '--', APART);
+  priya(10)('commit', '--quiet', '-m', 'Apart', '--', APART);
+  clone.git('switch', '--quiet', 'main');
+  await add(clone, NOTE, '\nOne.\n');
+  dana(35)('commit', '--quiet', '-m', 'Main one', '--', NOTE);
+  dana(30)('merge', '--quiet', '--no-ff', '-m', "Merge branch 'features/side'", 'features/side');
+  await add(clone, NOTE, '\nTwo.\n');
+  dana(20)('commit', '--quiet', '-m', 'Main two', '--', NOTE);
+  clone.git('switch', '--quiet', '-c', 'features/latest', 'v1');
+  as(clone, 'A test', 5)('commit', '--quiet', '--allow-empty', '-m', 'Latest');
+  clone.git('switch', '--quiet', 'main');
+}
+/* what git in a terminal says of its log, a line to a commit */
+const told = (clone, ...args) =>
+  clone
+    .git('log', ...args)
+    .split('\n')
+    .filter(Boolean);
+const two = number => String(number).padStart(2, '0');
+/* a moment as the details of a commit say it in full */
+const inFull = at =>
+  `${at.getDate()} ${at.toLocaleString('en-US', { month: 'short' })} ${at.getFullYear()}, ${two(at.getHours())}:${two(at.getMinutes())}`;
+/* a moment of today or yesterday as a row of the log says it */
+const lately = at =>
+  `${at.toDateString() === new Date().toDateString() ? 'Today' : 'Yesterday'} ${two(at.getHours())}:${two(at.getMinutes())}`;
+/* the commits the log shows, by the first line of their message */
+const logged = page => page.locator('#g-rows .g-row .msg').allTextContents();
+const logs = (page, expected, what) => shows(page, expected, what, 4 * SOON, logged);
+const logRow = (page, subject) =>
+  page.locator('#g-rows .g-row', { has: page.locator(`.msg:text-is("${subject}")`) }).first();
+/* the labels of a commit of the log */
+const labelsOf = (page, subject) => logRow(page, subject).locator('.lbl').allTextContents();
+/* what can be done from a commit, as its menu offers it */
+const fromCommit = async (page, subject, name) => {
+  await logRow(page, subject).click({ button: 'right' });
+  await menuItem(page, name).click();
+};
+/* The branches beside the log, as far as "Linked repositories": a heading, a folder with a slash behind its name, and
+   a branch or a tag as far in as its folders are, with an arrow before the one the log is kept to and behind it what
+   is said of it in grey. */
+const beside = page =>
+  page.locator('#g-br').evaluate(list => {
+    const rows = [];
+    for (const one of list.children) {
+      if (one.matches('h5')) {
+        if (one.textContent === 'Linked repositories') break;
+        rows.push(one.textContent);
+      } else {
+        const note = one.querySelector('.ref')?.textContent;
+        rows.push(
+          '  '.repeat(1 + Number(one.style.getPropertyValue('--d'))) +
+            (one.matches('.sel') ? '>' : '') +
+            one.querySelector('.nm').textContent +
+            (one.matches('.g-fold') ? '/' : '') +
+            (note ? ' ' + note : ''),
+        );
+      }
+    }
+    return rows;
+  });
+/* The graph as it shows: how many dots it has in how many lanes, how many lines, how many of those end at no dot or
+   at a dot that is not below the one they start at, how many times the straight part of a line goes through a dot
+   that is not one of its ends, and whether all of it is inside the room the rows leave for it. */
+const graph = page =>
+  page.locator('#g-rows').evaluate(rows => {
+    const svg = rows.querySelector('svg');
+    if (!svg) return { dots: 0, lanes: 0, lines: 0, open: 0, through: 0, inside: true };
+    const dots = [...svg.querySelectorAll('circle')].map(c => [
+      Number(c.getAttribute('cx')),
+      Number(c.getAttribute('cy')),
+    ]);
+    const at = (x, y) => dots.findIndex(dot => dot[0] === x && dot[1] === y);
+    let [open, through, right] = [0, 0, Math.max(...dots.map(dot => dot[0] + 4))];
+    const paths = [...svg.querySelectorAll('path')];
+    for (const path of paths) {
+      const steps = [...path.getAttribute('d').matchAll(/([MLC])([^MLC]*)/g)].map(([, step, numbers]) => [
+        step,
+        ...numbers.trim().split(/[ ,]+/).map(Number),
+      ]);
+      const [from, to] = [at(steps[0][1], steps[0][2]), at(steps.at(-1).at(-2), steps.at(-1).at(-1))];
+      if (from < 0 || to <= from) open++;
+      let [x, y] = [steps[0][1], steps[0][2]];
+      for (const step of steps.slice(1)) {
+        const [toX, toY] = step.slice(-2);
+        right = Math.max(right, ...step.slice(1).filter((_, nth) => nth % 2 === 0));
+        if (step[0] === 'L')
+          through += dots.filter(
+            (dot, nth) => nth !== from && nth !== to && dot[0] === toX && dot[1] >= Math.min(y, toY) && dot[1] <= toY,
+          ).length;
+        [x, y] = [toX, toY];
+      }
+    }
+    const width = Number(svg.getAttribute('width'));
+    return {
+      dots: dots.length,
+      lanes: new Set(dots.map(dot => dot[0])).size,
+      lines: paths.length,
+      open,
+      through,
+      inside: right <= width && parseFloat(getComputedStyle(rows.querySelector('.g-row')).paddingLeft) >= width,
+    };
+  });
+/* the commit whose details show: the first line of its message, the rest of it, what is said of it in a line, when it
+   was made in full, the branches that have it, and its files, each under the item it is of */
+const details = page =>
+  page.locator('#g-det').evaluate(pane => ({
+    subject: pane.querySelector('h6')?.textContent ?? '',
+    body: pane.querySelector('.g-body')?.textContent ?? '',
+    line: pane.querySelector('p:not(.g-in)')?.textContent ?? '',
+    at: pane.querySelector('p time')?.title ?? '',
+    branches: pane.querySelector('.g-in')?.textContent ?? '',
+    files: [...pane.querySelectorAll(':scope > div')].map(one =>
+      one.matches('.g-file')
+        ? `  ${one.querySelector('.nm').textContent} ${one.querySelector('.nm').className.replace(/.* v/, '')} ${one.querySelector('small').textContent}`
+        : one.querySelector('.nm').textContent,
+    ),
+  }));
+const detailsAre = async (page, expected, what) => {
+  const until = Date.now() + 4 * SOON;
+  for (;;) {
+    const now = await details(page);
+    if (JSON.stringify(now) === JSON.stringify(expected)) return;
+    if (Date.now() > until) equal(now, expected, what);
+    await page.waitForTimeout(25);
+  }
+};
+
+await test('the log shows the commits of the repository a part at a time with their graph, is kept to a branch, a person, a time and a text, and a commit is read, cherry-picked, reverted, reset to and checked out', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors, history);
+  try {
+    const at = name => clone.git('rev-parse', name).trim();
+    const short = name => clone.git('rev-parse', '--short', name).trim();
+    const current = () => clone.git('branch', '--show-current').trim();
+    const madeAt = hash => new Date(clone.git('log', '-1', '--format=%aI', hash).trim());
+    const sql = await text(clone, SQL);
+    const everything = told(clone, '--all', '--date-order', '--format=%s');
+    equal(everything.length, 110, 'the commits of the history');
+    const [apart, sideTwo, sideOne, mainOne, mainTwo, merge, latest] = [
+      'features/apart',
+      'features/side',
+      'features/side~1',
+      'main~2',
+      'main',
+      'main~1',
+      'features/latest',
+    ].map(at);
+    await part(page, 'git');
+
+    /* the first part of the log: the newest hundred commits as git in a terminal orders them, each with who made it
+       when, and the lines of the graph: one to every parent, clear of the commits it passes, of which one goes on to
+       what is not read yet */
+    await logs(page, everything.slice(0, 100), 'the first part of the log');
+    equal(
+      await page.locator('#g-rows .g-row .who').allTextContents(),
+      told(clone, '--all', '--date-order', '--format=%an').slice(0, 100),
+      'who made the commits of the first part',
+    );
+    equal(
+      await logRow(page, 'Side two').locator('.when').textContent(),
+      lately(madeAt(sideTwo)),
+      'when a commit of the first part was made',
+    );
+    equal(
+      await graph(page),
+      { dots: 100, lanes: 4, lines: 101, open: 1, through: 0, inside: true },
+      'the graph of the first part',
+    );
+    equal(
+      [await labelsOf(page, 'Main two'), await labelsOf(page, 'Apart'), await labelsOf(page, 'Step 100')],
+      [['HEAD → main'], ['features/apart'], ['v1']],
+      'the branches and the tag on their commits',
+    );
+    equal(
+      await beside(page),
+      [
+        '  HEAD (Current Branch)',
+        'Local',
+        '  main in sync',
+        '  features/',
+        '    apart',
+        '    later',
+        '    latest',
+        '    side',
+        'Remote',
+        'Tags',
+        '  v1',
+      ],
+      'the branches beside the log',
+    );
+
+    /* scrolled to its end, the log reads the commits that follow, and every line ends at a commit */
+    await page.locator('#g-rows').evaluate(rows => rows.scrollTo(0, rows.scrollHeight));
+    await logs(page, everything, 'the whole log, once it was scrolled to the end of its first part');
+    equal(
+      await graph(page),
+      { dots: 110, lanes: 4, lines: 110, open: 0, through: 0, inside: true },
+      'the graph of the whole log',
+    );
+    await page.locator('#g-rows').evaluate(rows => rows.scrollTo(0, 0));
+
+    /* the details are of the newest commit until one is selected: its whole message, who made it when, the branches
+       that have it, and its files under the item each is of */
+    const line = (hash, name) => ({
+      line: `${short(hash)} · ${name} · ${lately(madeAt(hash))}`,
+      at: inFull(madeAt(hash)),
+    });
+    await detailsAre(
+      page,
+      { subject: 'Latest', body: '', ...line(latest, 'A test'), branches: 'In 1 branch: features/latest', files: [] },
+      'the details of the newest commit',
+    );
+    equal(await page.locator('#g-rows .g-row.on .msg').allTextContents(), ['Latest'], 'the commit that is selected');
+    await logRow(page, 'Side two').click();
+    await detailsAre(
+      page,
+      {
+        subject: 'Side two',
+        body: 'Explains the lanes.\nIn two lines.',
+        ...line(sideTwo, 'Priya Nair'),
+        branches: 'In 3 branches: features/later, features/side, main',
+        files: ['Architecture overview', '  architecture-overview.md M documentation'],
+      },
+      'the details of a commit that was selected',
+    );
+    /* the files of a branch that is not checked out are under the folder they are in, the two of them together */
+    await logRow(page, 'Later').click();
+    await detailsAre(
+      page,
+      {
+        subject: 'Later',
+        body: '',
+        ...line(at('features/later'), 'Priya Nair'),
+        branches: 'In 1 branch: features/later',
+        files: ['Documentation', '  later-one.md A documentation', '  later-two.md A documentation'],
+      },
+      'the details of a commit with two files of one item',
+    );
+    /* a merge shows what it brought in */
+    await logRow(page, "Merge branch 'features/side'").click();
+    await detailsAre(
+      page,
+      {
+        subject: "Merge branch 'features/side'",
+        body: '',
+        ...line(merge, 'Dana Lee'),
+        branches: 'In 1 branch: main',
+        files: [
+          'Architecture overview',
+          '  architecture-overview.md M documentation',
+          'Customer sync',
+          '  transform.sql M ingestion/pipelines/customer-sync',
+        ],
+      },
+      'the details of a merge',
+    );
+
+    /* kept to a branch beside the log: the commits it has behind it, and the commit that is selected stays so with
+       its details, although it is not one of them */
+    await page.locator('#g-br [data-b="features/side"]').click();
+    await logs(
+      page,
+      told(clone, '--date-order', '--format=%s', 'features/side').slice(0, 100),
+      'the log kept to a branch',
+    );
+    equal(
+      [
+        (await beside(page)).filter(row => row.includes('>')),
+        await page.locator('#g-fb b').textContent(),
+        await page.locator('#g-rows .g-row.on').count(),
+        (await details(page)).subject,
+        (await graph(page)).lanes,
+      ],
+      [['    >side'], 'features/side', 0, "Merge branch 'features/side'", 1],
+      'what shows of a log that is kept to a branch',
+    );
+    await page.locator('#g-br [data-b="features/side"]').click();
+    await logs(page, everything.slice(0, 100), 'the log of every branch again');
+    equal(await page.locator('#g-fb b').textContent(), 'All', 'what the filter of the branch says of every branch');
+    /* "HEAD (Current Branch)" keeps it to what is checked out */
+    await page.locator('#g-br [data-b="HEAD"]').click();
+    await logs(
+      page,
+      told(clone, '--date-order', '--format=%s', 'main').slice(0, 100),
+      'the log kept to what is checked out',
+    );
+    equal(
+      [(await beside(page)).filter(row => row.includes('>')), await page.locator('#g-fb b').textContent()],
+      [['  >HEAD (Current Branch)', '  >main in sync'], 'main'],
+      'what shows of a log that is kept to what is checked out',
+    );
+    await page.click('#g-fb');
+    await menuItem(page, 'All branches').click();
+    await logs(page, everything.slice(0, 100), 'the log of every branch, from the filter');
+
+    /* kept to a text: in any line of a message, in any case, and the start of a hash; nothing connects such commits */
+    await page.fill('#g-q', 'TWO LINES');
+    await logs(page, ['Side two'], 'the log kept to a text of the second line of a message');
+    equal(
+      await graph(page),
+      { dots: 1, lanes: 1, lines: 0, open: 0, through: 0, inside: true },
+      'the graph of a log that is kept to a text',
+    );
+    await page.fill('#g-q', 'main ');
+    await logs(page, told(clone, '--all', '-i', '--grep=main ', '--format=%s'), 'the log kept to a text');
+    await page.fill('#g-q', short(mainOne));
+    await logs(page, ['Main one'], 'the log kept to a hash');
+    await page.fill('#g-q', 'nowhere');
+    await page.locator('#g-rows .hint', { hasText: 'No commits match these filters.' }).waitFor();
+    await page.fill('#g-q', '');
+    await logs(page, everything.slice(0, 100), 'the log with no text to keep it to');
+
+    /* kept to a person, and to a time */
+    await page.click('#g-fu');
+    equal(
+      await page.locator('.menu > .mi:visible > span:nth-child(2)').allTextContents(),
+      ['Everyone', 'Me'],
+      'the people the log is kept to',
+    );
+    await menuItem(page, 'Me').click();
+    await logs(page, told(clone, '--all', '--author=Dana Lee', '--format=%s'), 'the log kept to the person');
+    equal(await page.locator('#g-fu b').textContent(), 'Dana Lee', 'what the filter of the person says');
+    await page.click('#g-fu');
+    await menuItem(page, 'Everyone').click();
+    await page.click('#g-fd');
+    await menuItem(page, 'Last 24 hours').click();
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    await logs(
+      page,
+      told(clone, '--all', '--date-order', `--since=${midnight.toISOString()}`, '--format=%s'),
+      'the log kept to today',
+    );
+    equal(await page.locator('#g-fd b').textContent(), 'Last 24 hours', 'what the filter of the time says of a day');
+    await page.click('#g-fd');
+    await menuItem(page, 'Last 7 days').click();
+    await logs(page, everything.slice(0, 9), 'the log kept to seven days');
+    equal(await page.locator('#g-fd b').textContent(), 'Last 7 days', 'what the filter of the time says of a week');
+    await page.click('#g-fd');
+    await menuItem(page, 'Any time').click();
+    await logs(page, everything.slice(0, 100), 'the log of any time');
+    equal(await page.locator('#g-fd b').textContent(), 'All', 'what the filter of the time says of any time');
+
+    /* what a commit offers, in a JetBrains IDE's words */
+    await logRow(page, 'Apart').click({ button: 'right' });
+    equal(
+      await page.locator('.menu > .mi:visible > span:nth-child(2)').allTextContents(),
+      [
+        'Copy Revision Number',
+        'Cherry-Pick',
+        `Checkout Revision '${short(apart)}'`,
+        'Compare with Local',
+        'Reset Current Branch to Here…',
+        'Revert Commit',
+        'New Branch…',
+      ],
+      'what a commit offers',
+    );
+    equal(await page.locator('#g-rows .g-row.on .msg').allTextContents(), ['Apart'], 'the commit that was asked about');
+    await menuItem(page, 'Copy Revision Number').click();
+    await said(page)
+      .filter({ hasText: `Copied ${apart}` })
+      .waitFor();
+
+    /* "Cherry-Pick": the change of the commit on top of what is checked out, by who made it, with the change that
+       is not committed set aside and put back, as an unshelved change is */
+    await add(clone, SQL, '\n-- mine\n');
+    await fromCommit(page, 'Apart', 'Cherry-Pick');
+    await said(page)
+      .filter({ hasText: `Cherry-pick successful: ${short(apart)} Apart` })
+      .waitFor();
+    equal(
+      [clone.git('log', '-1', '--format=%s|%an|%cn|%p').trim(), status(clone), await text(clone, SQL)],
+      [`Apart|Priya Nair|Dana Lee|${short(mainTwo)}`, [`M  ${SQL}`], sql + '\n-- mine\n'],
+      'the commit a cherry-pick made, and the change that was not committed',
+    );
+    await logs(page, ['Apart', ...everything].slice(0, 100), 'the log after a cherry-pick');
+    equal(
+      [
+        await labelsOf(page, 'Apart'),
+        await logRow(page, 'Apart').locator('.who').textContent(),
+        await logRow(page, 'Apart').locator('.who').getAttribute('title'),
+        await page.locator('#g-rows .g-row.on').getAttribute('data-h'),
+      ],
+      [['HEAD → main'], 'Priya Nair*', 'Committed by Dana Lee', short(apart)],
+      'the commit of the cherry-pick in the log, and the commit that stays selected',
+    );
+    /* its details say who committed it */
+    await logRow(page, 'Apart').click();
+    await detailsAre(
+      page,
+      {
+        subject: 'Apart',
+        body: '',
+        line: `${short('main')} · Priya Nair · ${lately(madeAt(apart))} · committed by Dana Lee`,
+        at: inFull(madeAt(apart)),
+        branches: 'In 1 branch: main',
+        /* the file is there now, and an item of its own */
+        files: ['apart', '  apart.md A documentation'],
+      },
+      'the details of the commit of the cherry-pick',
+    );
+
+    /* "Revert Commit": a commit that takes the change back */
+    await fromCommit(page, 'Main two', 'Revert Commit');
+    await said(page)
+      .filter({ hasText: `Revert successful: ${short(mainTwo)} Main two` })
+      .waitFor();
+    equal(
+      [clone.git('log', '-1', '--format=%s|%an').trim(), await text(clone, NOTE), status(clone), commits(clone)],
+      ['Revert "Main two"|Dana Lee', '# Release notes\n\nOne.\n', [`M  ${SQL}`], 109],
+      'the commit a revert made',
+    );
+    await logs(page, ['Revert "Main two"', 'Apart', ...everything].slice(0, 100), 'the log after a revert');
+
+    /* "Reset Current Branch to Here…" asks how, with mixed chosen. Soft: the branch is at the commit, and what the
+       commits after it changed is to be committed */
+    await fromCommit(page, 'Main two', 'Reset Current Branch to Here…');
+    equal(
+      [
+        await page.locator('.dlg h2').textContent(),
+        await page.locator('.dlg p').first().textContent(),
+        await page.locator('.dlg .cm-opt b').allTextContents(),
+        await page.locator('.dlg input[name="rs-how"]:checked').getAttribute('id'),
+        await buttons(page),
+      ],
+      [
+        'Git Reset',
+        `main will be at ${short(mainTwo)} Main two. What becomes of the files and of what is to be committed is as chosen here:`,
+        ['Soft', 'Mixed', 'Hard'],
+        'rs-mixed',
+        ['Cancel', 'Reset'],
+      ],
+      'what "Reset Current Branch to Here…" asks',
+    );
+    await page.check('#rs-soft');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: `Reset main to ${short(mainTwo)}` })
+      .waitFor();
+    equal(
+      [at('main'), status(clone)],
+      [mainTwo, [`A  ${APART}`, `M  ${NOTE}`, `M  ${SQL}`]],
+      'the branch and the changes after a soft reset',
+    );
+    await logs(page, everything.slice(0, 100), 'the log after a soft reset');
+    /* mixed, as the dialog opens: the files stay, and nothing is to be committed */
+    await fromCommit(page, "Merge branch 'features/side'", 'Reset Current Branch to Here…');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: `Reset main to ${short(merge)}` })
+      .waitFor();
+    equal(
+      [at('main'), status(clone), await text(clone, SQL)],
+      [merge, [` M ${SQL}`, `?? ${APART}`], sql + '\n-- mine\n'],
+      'the branch and the changes after a mixed reset',
+    );
+    /* hard: the files are as the commit has them */
+    await fromCommit(page, 'Main one', 'Reset Current Branch to Here…');
+    await page.check('#rs-hard');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: `Reset main to ${short(mainOne)}` })
+      .waitFor();
+    equal(
+      [at('main'), status(clone), await text(clone, SQL), await text(clone, NOTE)],
+      [mainOne, [`?? ${APART}`], sql.replace('\n-- side\n', ''), '# Release notes\n\nOne.\n'],
+      'the branch and the files after a hard reset',
+    );
+    const after = told(clone, '--all', '--date-order', '--format=%s');
+    equal(after.length, 108, 'the commits a branch or a tag still has');
+    await logs(page, after.slice(0, 100), 'the log after a hard reset');
+    equal(await labelsOf(page, 'Main one'), ['HEAD → main'], 'where the branch is in the log');
+
+    /* "New Branch…" from a commit; the details of the commit name the branch it is in now */
+    await logRow(page, 'Side one').click();
+    await page.locator('#g-det .g-in', { hasText: /^In 2 branches: features\/later, features\/side$/ }).waitFor();
+    await fromCommit(page, 'Side one', 'New Branch…');
+    equal(
+      await page.locator('.dlg h2').textContent(),
+      `Create Branch from ${short(sideOne)}`,
+      'what a branch from a commit asks under',
+    );
+    await page.fill('#nb-n', 'features/from');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Branch features/from was created' }).waitFor();
+    equal([current(), at('features/from')], ['features/from', sideOne], 'the branch that was made at a commit');
+    await page
+      .locator('#g-det .g-in', { hasText: /^In 3 branches: features\/from, features\/later, features\/side$/ })
+      .waitFor();
+    /* a commit many branches have names four of them, and all of them where it is pointed at */
+    clone.git('branch', 'features/more', 'v1');
+    await logRow(page, 'Step 100').click();
+    const many = page.locator('#g-det .g-in', {
+      hasText: /^In 7 branches: features\/apart, features\/from, features\/later, features\/latest and 3 more$/,
+    });
+    await many.waitFor();
+    equal(
+      await many.getAttribute('title'),
+      'features/apart, features/from, features/later, features/latest, features/more, features/side, main',
+      'the branches a commit is in, all of them',
+    );
+
+    /* "Compare with Local" */
+    await fromCommit(page, 'Side two', 'Compare with Local');
+    await page.locator('#g-tab-compare.on').waitFor();
+    equal(
+      [
+        await page.locator('#g-tab-compare').textContent(),
+        await page.locator('#g-cmp-theirs .msg').allTextContents(),
+        await page.locator('#g-cmp-ours').textContent(),
+        await page.locator('#g-cmp-files .nm').allTextContents(),
+      ],
+      [`Compare ${short(sideTwo)} with features/from`, ['Side two'], 'No commits', ['architecture-overview.md']],
+      'a commit beside what is checked out',
+    );
+    await page.click('#g-tab-close-compare');
+
+    /* "Checkout Revision": the commit with no branch, where there is no branch to reset */
+    const step = short('v1~1');
+    await fromCommit(page, 'Step 99', `Checkout Revision '${step}'`);
+    await said(page)
+      .filter({ hasText: `Checked out ${step}` })
+      .waitFor();
+    await page.locator('#w-branch', { hasText: step }).waitFor();
+    equal([current(), at('HEAD')], ['', at('v1~1')], 'the commit that is checked out');
+    await logRow(page, 'Side one').click({ button: 'right' });
+    equal(
+      await menuItem(page, 'Reset Current Branch to Here…').getAttribute('title'),
+      'No branch is checked out',
+      'why nothing is reset with no branch checked out',
+    );
+    await page.keyboard.press('Escape');
+
+    /* a commit made in a terminal shows in the log */
+    as(clone, 'Priya Nair', 0)('commit', '--quiet', '--allow-empty', '-m', 'From a terminal');
+    await logs(page, ['From a terminal', ...after].slice(0, 100), 'the log after a commit in a terminal');
+    equal(
+      await logRow(page, 'From a terminal').locator('.who').textContent(),
+      'Priya Nair',
+      'who made the commit in a terminal',
+    );
+
+    /* a log that is kept to a branch git in a terminal deletes has no commits, and says so */
+    await page.locator('#g-br [data-b="features/more"]').click();
+    await logs(
+      page,
+      told(clone, '--date-order', '--format=%s', 'features/more').slice(0, 100),
+      'the log kept to a branch that is deleted next',
+    );
+    clone.git('branch', '-D', 'features/more');
+    await page.locator('#g-rows .hint', { hasText: 'No commits match these filters.' }).waitFor();
+    await page.click('#g-fb');
+    await menuItem(page, 'All branches').click();
+    await logs(page, ['From a terminal', ...after].slice(0, 100), 'the log of every branch after one was deleted');
+  } finally {
+    await program.stop();
+  }
+});
+
+/* so many commits on top of what a clone has, made at once, a second apart */
+function manyCommits(clone, count) {
+  const first = Math.floor(Date.now() / 1000) - count;
+  let stream = '';
+  for (let step = 1; step <= count; step++) {
+    const who = `A test <test@example.test> ${first + step} +0000`;
+    const message = `Step ${step}`;
+    stream +=
+      `commit refs/heads/main\nauthor ${who}\ncommitter ${who}\ndata ${Buffer.byteLength(message)}\n${message}\n` +
+      (step === 1 ? `from ${clone.git('rev-parse', 'HEAD').trim()}\n` : '') +
+      '\n';
+  }
+  execFileSync('git', ['fast-import', '--quiet'], { cwd: clone.folder, input: stream });
+}
+
+await test('a long log that is kept to a text is read on, through thousands of commits, until what has the text shows', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors, clone => manyCommits(clone, 5200));
+  try {
+    equal(commits(clone), 5201, 'the commits of the long history');
+    await part(page, 'git');
+    await logs(page, told(clone, '-n', '100', '--format=%s'), 'the first part of a long log');
+    /* a log that does not show is not read on: a commit and a change of a terminal reach the page while the Git part
+       is closed, and the log has its first part and no more once it shows again */
+    await part(page, 'commit');
+    await page.locator('[data-tw="git"]').first().click();
+    await page.locator('[data-panel="git"]').waitFor({ state: 'hidden' });
+    as(clone, 'Priya Nair', 0)('commit', '--quiet', '--allow-empty', '-m', 'While it did not show');
+    await add(clone, SQL, '\n-- checked\n');
+    await file(page, 'transform.sql').waitFor();
+    await new Promise(next => setTimeout(next, 10 * 25));
+    await part(page, 'git');
+    await logs(page, told(clone, '-n', '100', '--format=%s'), 'the log that did not show while a commit was made');
+    /* the first commit of them all is the only one with these words: more commits are before it than are read
+       through at a time, and the list has nothing to be scrolled by */
+    await page.evaluate(() => {
+      window.saidNone = false;
+      new MutationObserver(() => {
+        if (document.querySelector('#g-rows .hint')) window.saidNone = true;
+      }).observe(document.querySelector('[data-panel="git"]'), { childList: true, subtree: true });
+    });
+    await page.fill('#g-q', 'as it was');
+    await logs(page, ['As it was written'], 'the oldest commit of a long log, kept to a text of its message');
+    equal(
+      await page.evaluate(() => window.saidNone),
+      false,
+      'whether it said that no commit matches while commits were still read',
+    );
+    /* a text no commit has says so, once all of them were read */
+    await page.fill('#g-q', 'nowhere');
+    await page.locator('#g-rows .hint', { hasText: 'No commits match these filters.' }).waitFor();
+    await page.fill('#g-q', '');
+    await logs(page, told(clone, '-n', '100', '--format=%s'), 'the first part of a long log again');
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
-process.exit(done('tests of the changes, the commit, the shelf, the update, the push and the branches'));
+process.exit(done('tests of the changes, the commit, the shelf, the update, the push, the branches and the log'));

@@ -130,6 +130,11 @@ message GitCommit {
   string root = 12;
   // The files of the project it changed, where a call answers them with it: what a push would send does.
   repeated CommitFile files = 13;
+  // Who committed it, where that is somebody else than its author.
+  string committer = 14;
+  // The lane the line to each of its parents runs in, in their order. Where there are none, a line runs in the lane
+  // that is furthest from the first of the two it connects.
+  repeated uint32 parent_lanes = 15;
 }
 
 message GitRef {
@@ -257,6 +262,8 @@ message LogRequest {
   // What the part before this one said to ask the next with; nothing for the newest commits.
   string after = 7;
   uint32 limit = 8;
+  // Kept to the commits made at this moment or after it, as RFC 3339.
+  string since = 9;
 }
 
 // A part of a log, newest first.

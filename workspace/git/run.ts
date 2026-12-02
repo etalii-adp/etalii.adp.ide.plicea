@@ -77,6 +77,9 @@ function own(value: string): string {
     throw new Error(`Not a whole path of this computer: ${value}`);
   return value;
 }
+/* What keeps a log or a commit to a folder or a file. The repository's own folder is no path: git leaves a merge that
+   changed nothing out of the log of a path, and the log of the repository has every commit. */
+const inside = (value: string): string[] => (value === '' || value === '.' ? [] : ['--', path(value)]);
 const several = (values: readonly string[]): string[] => {
   if (!values.length) throw invalid('No file was named.');
   return values.map(path);
@@ -85,7 +88,7 @@ const several = (values: readonly string[]): string[] => {
 /* ---- the table --------------------------------------------------------------------------------------------------- */
 
 /* the fields of a commit, with the unit separator between them; git ends a commit with a NUL (-z) */
-export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%D', '%B'].join('%x1f');
+export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%cn', '%B'].join('%x1f');
 /* the fields of a branch or a tag, with a NUL between them and a line for each */
 export const REF_FORMAT = [
   '%(refname)',
@@ -139,33 +142,42 @@ const TABLE = {
   }),
   /* branches and tags */
   refs: () => reads('for-each-ref', `--format=${REF_FORMAT}`, 'refs/heads', 'refs/remotes', 'refs/tags'),
-  /* log */
+  /* log: of what is checked out or of a branch, a tag or a commit, and of every branch and tag; a commit comes
+     before its parents */
   log: (limit: number, skip: number, from: string, within: string) =>
     reads(
       'log',
       '-z',
       `--format=${COMMIT_FORMAT}`,
       '--parents',
+      '--date-order',
       '-n',
       count(limit),
       '--skip',
       count(skip),
       ...(from ? [rev(from)] : []),
-      '--',
-      folder(within),
+      ...inside(within),
     ),
-  /* a commit */
-  show: (commit: string, root: string) =>
+  logAll: (limit: number, skip: number, within: string) =>
     reads(
-      'show',
+      'log',
       '-z',
       `--format=${COMMIT_FORMAT}`,
-      '--name-status',
-      '--no-ext-diff',
-      hash(commit),
-      '--',
-      folder(root),
+      '--parents',
+      '--date-order',
+      '--all',
+      '-n',
+      count(limit),
+      '--skip',
+      count(skip),
+      ...inside(within),
     ),
+  /* the branches that have a commit behind them */
+  containing: (commit: string) =>
+    reads('for-each-ref', '--format=%(refname)', '--contains', hash(commit), 'refs/heads', 'refs/remotes'),
+  /* a commit */
+  show: (commit: string, root: string) =>
+    reads('show', '-z', `--format=${COMMIT_FORMAT}`, '--name-status', '--no-ext-diff', hash(commit), ...inside(root)),
   /* a file at a commit */
   fileAt: (at: string, file: string) => reads('cat-file', '-p', `${rev(at)}:${path(file)}`),
   /* difference */

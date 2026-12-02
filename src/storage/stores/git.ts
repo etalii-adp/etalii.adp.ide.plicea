@@ -1,29 +1,35 @@
 /* Git: the branch of the project's repository and how far it is from its upstream, what is not committed, the
-   changelists, the shelf, the log, and what git says of each item. The log is read in parts: the newest part whenever
-   a branch moved. The shelf is read with the state, and again after whatever changes it here. */
+   changelists, the shelf, the log, and what git says of each item. The log is read in parts, kept to what the page
+   asks for: the newest part whenever a branch moved or it is kept to something else, and the next one when that is
+   asked for. The shelf is read with the state, and again after whatever changes it here. */
 import {
   ChangeState,
   Git,
   GitSnapshotSchema,
   Operation,
   RefKind,
+  ResetMode,
   UpdateHow,
   type CommitFile,
   type GitCommit,
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
+import { FILES_AT_ONCE } from '../changes';
 import type { Link, ProjectCall } from '../link';
 import type {
   Change,
   Changelist,
   CheckoutWay,
   Commit,
+  CommitDetails,
   Compared,
   Done,
   FileOf,
   GitRef,
   Item,
+  LogFilter,
   Outgoing,
+  ResetWay,
   Shelved,
   UpdateInfo,
   UpdateWay,
@@ -51,6 +57,11 @@ const HOW: Record<UpdateWay, UpdateHow> = {
   rebase: UpdateHow.REBASE,
   reset: UpdateHow.RESET,
 };
+const MODES: Record<ResetWay, ResetMode> = {
+  soft: ResetMode.SOFT,
+  mixed: ResetMode.MIXED,
+  hard: ResetMode.HARD,
+};
 const OPERATIONS: Partial<Record<Operation, string>> = {
   [Operation.MERGE]: 'Merging',
   [Operation.REBASE]: 'Rebasing',
@@ -77,7 +88,7 @@ export class GitStore {
   refs: readonly GitRef[] = [];
   /* the branches the person checked out lately, the last first, without the one that is checked out */
   recent: readonly string[] = [];
-  /* the newest part of the log, newest first, and whether the log has more */
+  /* the log as far as it is read, newest first, kept to what keepLogTo said, and whether it has more */
   commits: readonly Commit[] = [];
   more = false;
   /* the people who commit to the project */
@@ -101,6 +112,12 @@ export class GitStore {
   private log: readonly GitCommit[] = [];
   /* what the log that is here was read for: where every branch and tag is */
   private logOf = '';
+  /* what the log is kept to, what its next part is asked with, and how often it was read from its start: a part that
+     arrives for a log that was read anew since is not this log's */
+  private kept: LogFilter = { branch: '', author: '', text: '', days: 0 };
+  private next = '';
+  private asked = 0;
+  private further: Promise<void> | null = null;
 
   private readonly call: ProjectCall;
   private readonly reading: ProjectCall;
@@ -175,6 +192,61 @@ export class GitStore {
   }
   rebase(ref: string): Promise<Done> {
     return this.shelved(this.call(Git.method.rebase, { ref }));
+  }
+  /* Keeps the log to a branch, an author, a text and the last days, and reads its newest part. Gives nothing where
+     the log is kept to that already. */
+  keepLogTo(filter: LogFilter): Promise<void> | null {
+    const { kept } = this;
+    if (
+      filter.branch === kept.branch &&
+      filter.author === kept.author &&
+      filter.text === kept.text &&
+      filter.days === kept.days
+    )
+      return null;
+    this.kept = { ...filter };
+    const read = this.readLog();
+    this.link.busy(read);
+    return read;
+  }
+  /* reads the next part of the log, where it has one; asked again meanwhile, it is the one reading */
+  moreLog(): Promise<void> {
+    if (!this.next) return Promise.resolve();
+    this.further ??= this.readOn().finally(() => (this.further = null));
+    return this.further;
+  }
+  /* a commit by itself, with the items its files are of, as far as they are here or can be asked for */
+  async readCommit(hash: string, most = FILES_AT_ONCE): Promise<CommitDetails> {
+    const found = await this.reading(Git.method.readCommit, { hash });
+    /* the items of the first files only: a commit can have every file of a large project, whose items nobody asked
+       for yet */
+    const files = found.files.slice(0, most);
+    for (const file of files) this.solution.seek(file.itemId);
+    await this.link.idle();
+    const commit = found.commit!;
+    return {
+      hash: commit.hash,
+      message: found.fullMessage,
+      author: commit.author,
+      email: commit.authorEmail,
+      committer: commit.committer,
+      at: new Date(commit.at),
+      files: files.map(file => ({ ...changed(file), item: this.solution.byId(file.itemId) })),
+      fileCount: found.files.length,
+      branches: found.branches,
+    };
+  }
+  /* applies the change of a commit on top of what is checked out, or takes it back, as a commit of its own; the local
+     changes are set aside on the shelf meanwhile */
+  cherryPick(hash: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.cherryPick, { hash }));
+  }
+  revert(hash: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.revert, { hash }));
+  }
+  /* has the branch that is checked out be at a commit; hard gives up every change that is not committed */
+  reset(hash: string, how: ResetWay): Promise<Done> {
+    return this.call(Git.method.reset, { hash, mode: MODES[how] });
   }
   async compare(ref: string): Promise<Compared> {
     const found = await this.reading(Git.method.compare, { ref });
@@ -342,9 +414,29 @@ export class GitStore {
       this.link.busy(this.readLog());
     } else this.show();
   }
+  /* what the storage is asked a part of the log with: the last days start at midnight, so many days ago */
+  private part(after = ''): { branch: string; author: string; text: string; since: string; after: string } {
+    const { branch, author, text, days } = this.kept;
+    const now = new Date();
+    const since = days ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).toISOString() : '';
+    return { branch, author, text, since, after };
+  }
+  /* reads the log from its start; a log that cannot be read, as of a branch that is no longer there, is empty */
   private async readLog(): Promise<void> {
-    const part = await this.reading(Git.method.log, {});
+    const asked = ++this.asked;
+    const part = await this.reading(Git.method.log, this.part()).catch(() => ({ commits: [], next: '' }));
+    if (asked !== this.asked) return;
     this.log = part.commits;
+    this.next = part.next;
+    this.more = !!part.next;
+    this.show();
+  }
+  private async readOn(): Promise<void> {
+    const asked = this.asked;
+    const part = await this.reading(Git.method.log, this.part(this.next));
+    if (asked !== this.asked) return;
+    this.log = [...this.log, ...part.commits];
+    this.next = part.next;
     this.more = !!part.next;
     this.show();
   }
@@ -352,10 +444,13 @@ export class GitStore {
   private show(): void {
     this.commits = this.log.map(commit => ({
       hash: commit.hash,
+      full: commit.fullHash || commit.hash,
       lane: commit.lane,
       parents: commit.parents,
+      parentLanes: commit.parentLanes,
       message: commit.message,
       author: commit.author,
+      committer: commit.committer,
       at: new Date(commit.at),
       touched: commit.touched.flatMap(touched => {
         const found = this.solution.seek(touched.itemId);

@@ -1,6 +1,6 @@
 /* What the Git tool window looks like: the branches, the log with its filters and its graph, and the commit that is
    selected; beside the log, once an update brought something in, "Update Info". With them, what "Update Project"
-   asks. */
+   and "Git Reset" ask. */
 import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
@@ -10,7 +10,8 @@ import { KINDS } from './kinds';
 import type { Item } from './types';
 
 /* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
-   whether the log is kept to it; note is what stands behind it */
+   whether the log is kept to it; note is what stands behind it. depth is how many folders it is in, and a folder of
+   branches is a row that is only there to be read. as is what the row is found by where that is not its name. */
 export interface RefRow {
   name: string;
   label: string;
@@ -18,6 +19,9 @@ export interface RefRow {
   current: boolean;
   selected: boolean;
   note?: string;
+  depth?: number;
+  folder?: boolean;
+  as?: string;
 }
 /* a label on a commit: a branch or a tag that is at it */
 export interface RefLabel {
@@ -38,7 +42,28 @@ export interface LogRow {
 export interface Graph {
   lines: readonly { d: string; colour: string }[];
   dots: readonly { x: number; y: number; colour: string }[];
+  width: number;
   height: number;
+}
+/* The commit whose details show: the first line of its message and the rest of it, who made it when, in a few words
+   and in full, who committed it where that is somebody else, the branches that have it, in a line and all of them,
+   and its files under the item they are of. */
+export interface CommitShown {
+  subject: string;
+  body: string;
+  hash: string;
+  author: string;
+  committer: string;
+  when: { words: string; inFull: string };
+  branches: string;
+  allBranches: string;
+  groups: readonly {
+    item?: Item;
+    vcs: Vcs;
+    files: readonly { name: string; folder: string; vcs: Vcs }[];
+  }[];
+  /* how many files more the commit has than are listed, in words, where it has more */
+  moreFiles: string;
 }
 
 /* what the Git tool window asks for; a filter gets its button, for the menu that goes under it */
@@ -49,22 +74,41 @@ export interface GitActions {
   dates: (button: HTMLElement) => void;
   fetch: () => void;
   keepTo: (ref: string) => void;
-  select: (commit: number) => void;
+  /* a commit is selected, and asked for what can be done with it, by its hash */
+  select: (commit: string) => void;
+  /* more of the files of the commit whose details show are listed */
+  moreFiles: () => void;
+  menu: (commit: Commit, x: number, y: number) => void;
+  /* the list of commits was scrolled */
+  scrolled: (rows: HTMLElement) => void;
   open: (itemId: string) => void;
 }
 
-const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): VNode => (
-  <div class={'row' + (row.selected ? ' sel' : '')} data-b={row.name} style="--d:0" onClick={() => keepTo(row.name)}>
-    <span class="tw"></span>
-    {ico(row.icon, row.current ? 'c-green' : 'c-muted')}
-    <span class="nm">{row.label}</span>
-    {row.note === undefined ? '' : <span class="ref">{row.note}</span>}
-  </div>
-);
+const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): VNode =>
+  row.folder ? (
+    <div class="row g-fold" style={`--d:${row.depth ?? 0}`}>
+      <span class="tw"></span>
+      {ico('folder', 'c-muted')}
+      <span class="nm">{row.label}</span>
+    </div>
+  ) : (
+    <div
+      class={'row' + (row.selected ? ' sel' : '')}
+      data-b={row.as ?? row.name}
+      style={`--d:${row.depth ?? 0}`}
+      onClick={() => keepTo(row.name)}
+    >
+      <span class="tw"></span>
+      {ico(row.icon, row.current ? 'c-green' : 'c-muted')}
+      <span class="nm">{row.label}</span>
+      {row.note === undefined ? '' : <span class="ref">{row.note}</span>}
+    </div>
+  );
 
-/* filters are what the three filter buttons say; shown is the commit whose details show, and shownWhen when it was
-   made, in a few words and in full */
+/* filters are what the three filter buttons say; head is the row of what is checked out, more says that the log goes
+   on after what is read of it, and shown the commit whose details show */
 export const Git = ({
+  head,
   local,
   remote,
   tags,
@@ -72,10 +116,11 @@ export const Git = ({
   filters,
   rows,
   graph,
+  more,
   shown,
-  shownWhen,
   on,
 }: {
+  head: RefRow | null;
   local: readonly RefRow[];
   remote: readonly RefRow[];
   tags: readonly RefRow[];
@@ -83,17 +128,18 @@ export const Git = ({
   filters: { branch: string; user: string; date: string };
   rows: readonly LogRow[];
   graph: Graph;
-  shown: Commit | undefined;
-  shownWhen: { words: string; inFull: string } | null;
+  more: boolean;
+  shown: CommitShown | null;
   on: GitActions;
 }): VNode => (
   <div class="git">
     <div class="g-br" id="g-br">
+      {head ? <Ref row={head} keepTo={on.keepTo} /> : ''}
       <h5>Local</h5>
       {local.map(row => (
         <Ref row={row} keepTo={on.keepTo} />
       ))}
-      <h5>Remote · origin</h5>
+      <h5>Remote</h5>
       {remote.map(row => (
         <Ref row={row} keepTo={on.keepTo} />
       ))}
@@ -134,10 +180,15 @@ export const Git = ({
           {ico('fetch')}
         </button>
       </div>
-      <div class="g-rows" id="g-rows">
+      <div
+        class="g-rows"
+        id="g-rows"
+        style={`--gw:${graph.width}px`}
+        onScroll={event => on.scrolled(event.currentTarget)}
+      >
         {rows.length ? (
           <>
-            <svg width="64" height={graph.height}>
+            <svg width={graph.width} height={graph.height}>
               {graph.lines.map(line => (
                 <path d={line.d} style={`fill:none;stroke:${line.colour};stroke-width:1.6`} />
               ))}
@@ -146,16 +197,31 @@ export const Git = ({
               ))}
             </svg>
             {rows.map(({ at, commit, when, labels, selected }) => (
-              <button class={'g-row' + (selected ? ' on' : '')} data-c={at} onClick={() => on.select(at)}>
+              <button
+                class={'g-row' + (selected ? ' on' : '')}
+                data-c={at}
+                data-h={commit.hash}
+                onClick={() => on.select(commit.hash)}
+                onContextMenu={event => {
+                  event.preventDefault();
+                  on.menu(commit, event.clientX, event.clientY);
+                }}
+              >
                 {labels.map(label => (
                   <span class={'lbl c-' + label.colour}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
                 ))}
                 <span class="msg">{commit.message}</span>
-                <span class="who">{commit.author}</span>
+                {/* a star says that somebody else committed it */}
+                <span class="who" title={commit.committer ? `Committed by ${commit.committer}` : undefined}>
+                  {commit.author + (commit.committer ? '*' : '')}
+                </span>
                 <time class="when">{when}</time>
               </button>
             ))}
           </>
+        ) : more ? (
+          /* nothing was found so far, and the commits that follow are being read */
+          ''
         ) : (
           <div class="hint">No commits match these filters.</div>
         )}
@@ -164,18 +230,47 @@ export const Git = ({
     <div class="g-det" id="g-det">
       {shown ? (
         <>
-          <h6>{shown.message}</h6>
+          <h6>{shown.subject}</h6>
+          {shown.body ? <pre class="g-body">{shown.body}</pre> : ''}
           <p>
             <span class="mono">{shown.hash}</span>
             {` · ${shown.author} · `}
-            <time title={shownWhen?.inFull}>{shownWhen?.words}</time>
+            <time title={shown.when.inFull}>{shown.when.words}</time>
+            {shown.committer ? ` · committed by ${shown.committer}` : ''}
           </p>
-          {shown.touched.map(({ item: node, vcs }) => (
-            <div>
-              {ico(node.icon || KINDS[node.kind].icon, 'c-' + KINDS[node.kind].colour)}
-              <span class={'nm v' + vcs}>{node.name}</span>
-            </div>
+          {shown.branches ? (
+            <p class="g-in" title={shown.allBranches}>
+              {shown.branches}
+            </p>
+          ) : (
+            ''
+          )}
+          {shown.groups.map(({ item: node, vcs, files }) => (
+            <>
+              {node ? (
+                <div>
+                  {ico(node.icon || KINDS[node.kind].icon, 'c-' + KINDS[node.kind].colour)}
+                  <span class={'nm v' + vcs}>{node.name}</span>
+                </div>
+              ) : (
+                ''
+              )}
+              {files.map(file => (
+                <div class="sf-f g-file">
+                  {ico('file', 'c-muted')}
+                  <span class={'mono nm v' + file.vcs}>{file.name}</span>
+                  <small>{file.folder}</small>
+                </div>
+              ))}
+            </>
           ))}
+          {shown.moreFiles ? (
+            <button class="g-more" id="g-more" onClick={on.moreFiles}>
+              {shown.moreFiles}
+            </button>
+          ) : (
+            ''
+          )}
         </>
       ) : (
         ''
@@ -360,6 +455,31 @@ export const UpdateForm = ({ how }: { how: UpdateMethod }): VNode => (
     <label class="cm-opt up-dont">
       <input type="checkbox" id="up-dont" />
       Don't show again
+    </label>
+  </>
+);
+/* What "Git Reset" asks before the branch is at a commit: what becomes of the files and of what is to be committed.
+   Mixed is the one that is chosen when it opens. */
+export const ResetModes = ({ branch, to }: { branch: string; to: string }): VNode => (
+  <>
+    <p>{`${branch} will be at ${to}. What becomes of the files and of what is to be committed is as chosen here:`}</p>
+    <label class="cm-opt">
+      <input type="radio" name="rs-how" id="rs-soft" />
+      <span>
+        <b>Soft</b> Files won't change, differences will be staged for commit.
+      </span>
+    </label>
+    <label class="cm-opt">
+      <input type="radio" name="rs-how" id="rs-mixed" checked />
+      <span>
+        <b>Mixed</b> Files won't change, differences won't be staged.
+      </span>
+    </label>
+    <label class="cm-opt">
+      <input type="radio" name="rs-how" id="rs-hard" />
+      <span>
+        <b>Hard</b> Files will be reverted to the state of the selected commit. Warning: any local changes will be lost.
+      </span>
     </label>
   </>
 );

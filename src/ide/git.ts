@@ -4,10 +4,13 @@ import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
 import { dialog, menuAt, toast } from '../common/popups';
 import {
+  FILES_AT_ONCE,
   personal,
   PUSH_ACTION,
   Refused,
   REJECTED,
+  type Commit,
+  type CommitDetails,
   type Compared as ComparedWith,
   type Outgoing,
   type UpdateWay,
@@ -26,19 +29,22 @@ import {
   UpdateForm,
   UpdateInfo,
   UpdateTab,
+  type CommitShown,
   type GitTab,
   type Graph,
   type IncomingRow,
   type MoreTab,
   type OutgoingFolder,
+  type RefLabel,
   type RefRow,
 } from './git.tsx';
 import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
+import { inFolders, sync as syncOf } from './refs';
 import { repaint } from './repaint';
 import { keep, state } from './state';
 import { act, onAction, project, refused, storage } from './storage';
-import { daysBetween, inFull, plural, whenOf } from '../storage/text';
+import { inFull, plural, whenOf } from '../storage/text';
 
 /* the colour of each lane of the graph */
 const LANE_COLOURS = ['blue', 'green', 'orange'];
@@ -239,6 +245,83 @@ function comparison(now: Date): ComponentChild {
   });
 }
 
+/* how many branches the details of a commit name before they say how many more there are */
+const BRANCHES_SAID = 4;
+/* how near the end of the commits that are read the list is scrolled before the next ones are read, in pixels */
+const NEAR_THE_END = 400;
+/* The commit whose details show, as it was read by itself, and what was asked for last: a commit as the repository was
+   then, so that it is read again once something moved, and not again where it was refused. A commit that is selected
+   and is no longer there is not selected any more. */
+let details: CommitDetails | null = null;
+let detailsOf = '';
+/* how many files of that commit are asked for: the first ones, and more once somebody asks for more */
+let filesOf = '';
+let filesAsked = FILES_AT_ONCE;
+function readDetails(hash: string): void {
+  if (filesOf !== hash) {
+    filesOf = hash;
+    filesAsked = FILES_AT_ONCE;
+  }
+  const asked = `${hash}@${project.git.revision}@${filesAsked}`;
+  if (asked === detailsOf) return;
+  detailsOf = asked;
+  void project.git.readCommit(hash, filesAsked).then(
+    found => {
+      if (detailsOf !== asked) return;
+      details = found;
+      repaint('git');
+    },
+    () => {
+      if (detailsOf !== asked || state.git.selected !== hash) return;
+      state.git.selected = '';
+      repaint('git');
+    },
+  );
+}
+/* what the details of a commit show before it is read by itself: what the log has of it */
+type Listed = Pick<Commit, 'hash' | 'message' | 'author' | 'committer' | 'at'> & Partial<Pick<Commit, 'touched'>>;
+/* a commit as its details show it: as it was read by itself, and until then as the log has it */
+function shownOf(commit: Listed, now: Date): CommitShown {
+  const read = details?.hash === commit.hash ? details : null;
+  const [subject, ...rest] = (read?.message ?? commit.message).split('\n');
+  const groups: {
+    item?: Commit['touched'][number]['item'];
+    vcs: Vcs;
+    files: CommitShown['groups'][number]['files'][number][];
+  }[] = [];
+  for (const file of read?.files ?? []) {
+    let group = groups.find(one => one.item === file.item);
+    if (!group) groups.push((group = { item: file.item, vcs: file.vcs, files: [] }));
+    group.files.push({ name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs });
+  }
+  const branches = read?.branches ?? [];
+  const more = branches.length - BRANCHES_SAID;
+  const unlisted = read ? read.fileCount - read.files.length : 0;
+  return {
+    subject,
+    body: rest.join('\n').trim(),
+    hash: commit.hash,
+    author: commit.author,
+    committer: commit.committer,
+    when: { words: whenOf(commit.at, now), inFull: inFull(commit.at) },
+    branches: branches.length
+      ? `In ${plural(branches.length, 'branch', 'branches')}: ` +
+        branches.slice(0, BRANCHES_SAID).join(', ') +
+        (more > 0 ? ` and ${more} more` : '')
+      : '',
+    allBranches: branches.join(', '),
+    groups: read ? groups : (commit.touched ?? []).map(touched => ({ ...touched, files: [] })),
+    moreFiles: unlisted > 0 ? `${unlisted.toLocaleString('en-US')} more ${unlisted === 1 ? 'file' : 'files'}…` : '',
+  };
+}
+
+/* What a commit of the log offers is written where the commands of a branch are known (commits.ts), which reads this
+   file: it says here what the log is to open on a commit. */
+let offered: (commit: Commit, x: number, y: number) => void = () => undefined;
+export const offerOnCommit = (menu: typeof offered): void => {
+  offered = menu;
+};
+
 export function renderGit(): void {
   const log = state.git;
   const git = project.git;
@@ -280,89 +363,125 @@ export function renderGit(): void {
     : null;
   if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
   if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
+  /* the storage keeps the log to what the filters say, and the log shows again once it is read so */
+  const kept = git.keepLogTo({
+    branch: log.branch ?? '',
+    author: log.user ?? '',
+    text: log.search,
+    days: log.days ?? 0,
+  });
+  if (kept) void kept.then(() => repaint('git'));
   const at = new Map(commits.map((commit, i) => [commit.hash, i]));
-  /* the commits a commit has behind it, itself included, by their place in the log */
-  const reach = (i: number | undefined): Set<number> => {
-    const reached = new Set<number>();
-    const follow = (j: number | undefined): void => {
-      if (j === undefined || reached.has(j) || !commits[j]) return;
-      reached.add(j);
-      commits[j].parents.forEach(parent => follow(at.get(parent)));
-    };
-    follow(i);
-    return reached;
+  /* where a parent is in the log, as far as it is read: git may abbreviate a parent shorter or longer than its own
+     commit says its hash */
+  const rowOf = (parent: string): number | undefined => {
+    const exact = at.get(parent);
+    if (exact !== undefined) return exact;
+    const found = commits.findIndex(commit => commit.hash.startsWith(parent) || parent.startsWith(commit.hash));
+    return found < 0 ? undefined : found;
   };
   const again = (): void => {
     renderGit();
     keep();
   };
   const sync = `${git.behind ? '↓' + git.behind : ''}${git.ahead ? ' ↑' + git.ahead : ''}${!git.behind && !git.ahead ? 'in sync' : ''}`;
-  /* the branch that is checked out leads its list, and says how far it is from its remote */
+  /* The branches and the tags under the folders their names have. The branch that is checked out says how far it is
+     from the one it follows, and another one does where it is not where that one is. */
   const of = (kind: string, icon = 'branch'): RefRow[] =>
-    git.refs
-      .filter(ref => ref.kind === kind)
-      .sort((a, b) => Number(b.name === git.branch) - Number(a.name === git.branch))
-      .map(ref => ({
+    inFolders<RefRow>(
+      kind,
+      git.refs.filter(ref => ref.kind === kind),
+      (ref, depth, label) => ({
         name: ref.name,
-        label: ref.label,
+        label,
         icon,
+        depth,
         current: ref.name === git.branch,
         selected: log.branch === ref.name,
-        note: kind === 'local' && ref.name === git.branch ? sync : undefined,
-      }));
-  const head = (name: string): number | undefined => at.get(git.refs.find(ref => ref.name === name)?.hash ?? '');
+        note: kind !== 'local' ? undefined : ref.name === git.branch ? sync : syncOf(ref) || undefined,
+      }),
+      (key, label, depth) => ({
+        name: key,
+        label,
+        icon: 'folder',
+        depth,
+        folder: true,
+        current: false,
+        selected: false,
+      }),
+    );
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
-  const inBranch = log.branch ? reach(head(log.branch)) : null;
   const whole = !(log.search || log.user || log.days);
-  const shown = commits
-    .map((_, i) => i)
-    .filter(i => {
-      const commit = commits[i];
-      return (
-        (!inBranch || inBranch.has(i)) &&
-        (!log.user || commit.author === log.user) &&
-        (!log.days || daysBetween(commit.at, now) < log.days) &&
-        (!log.search || commit.message.toLowerCase().includes(log.search) || commit.hash.includes(log.search))
-      );
-    });
   const ROW_HEIGHT = 26;
   const laneX = (lane: number) => 14 + lane * 14;
   const rowY = (row: number) => row * ROW_HEIGHT + 13;
-  /* the row each commit that shows has in the log */
-  const rowOf = new Map(shown.map((i, row) => [i, row]));
-  const graph: Graph = {
-    lines: [],
-    dots: shown.map((i, row) => ({
-      x: laneX(whole ? commits[i].lane : 0),
-      y: rowY(row),
-      colour: `var(--${LANE_COLOURS[whole ? commits[i].lane : 0]})`,
-    })),
-    height: shown.length * ROW_HEIGHT,
-  };
+  const colourOf = (lane: number): string => `var(--${LANE_COLOURS[lane % LANE_COLOURS.length]})`;
+  const height = commits.length * ROW_HEIGHT;
   const lines: Graph['lines'][number][] = [];
-  /* A line goes from a commit to each of its parents, in the lanes they have in the whole log, between the rows they
-     have now. They are drawn while the log is whole: kept to a user, a time or a text, a commit shows without its
-     parents, and there is nothing to connect. */
+  let lanes = 1;
+  /* A line goes from a commit to each of its parents. It leaves the commit into the lane the storage says it runs
+     in, which is the one further out of the two where the storage says none, and comes into the lane of the parent
+     just above it; a parent that is not read yet has its line run on to the end of what is read. They are drawn while
+     the log is whole: kept to a user, a time or a text, a commit shows without its parents, and there is nothing to
+     connect. */
   if (whole)
-    shown.forEach((i, row) => {
-      const commit = commits[i];
-      commit.parents.forEach(parent => {
-        const j = at.get(parent);
-        const parentRow = j === undefined ? undefined : rowOf.get(j);
-        if (j === undefined || parentRow === undefined) return;
-        const lane = commit.lane;
-        const parentLane = commits[j].lane;
-        lines.push({
-          colour: `var(--${LANE_COLOURS[Math.max(lane, parentLane)]})`,
-          d:
-            lane === parentLane
-              ? `M${laneX(lane)} ${rowY(row)}L${laneX(lane)} ${rowY(parentRow)}`
-              : lane < parentLane
-                ? `M${laneX(lane)} ${rowY(row)}C${laneX(lane)} ${rowY(row) + 13} ${laneX(parentLane)} ${rowY(row) + 13} ${laneX(parentLane)} ${rowY(row) + ROW_HEIGHT}L${laneX(parentLane)} ${rowY(parentRow)}`
-                : `M${laneX(lane)} ${rowY(row)}L${laneX(lane)} ${rowY(parentRow) - ROW_HEIGHT}C${laneX(lane)} ${rowY(parentRow) - 13} ${laneX(parentLane)} ${rowY(parentRow) - 13} ${laneX(parentLane)} ${rowY(parentRow)}`,
-        });
+    commits.forEach((commit, row) => {
+      const lane = commit.lane;
+      lanes = Math.max(lanes, lane + 1);
+      commit.parents.forEach((parent, nth) => {
+        const parentRow = rowOf(parent);
+        if (parentRow === undefined && !git.more) return;
+        const parentLane = parentRow === undefined ? lane : commits[parentRow].lane;
+        const via = commit.parentLanes[nth] ?? Math.max(lane, parentLane);
+        lanes = Math.max(lanes, via + 1);
+        const [x, y, viaX] = [laneX(lane), rowY(row), laneX(via)];
+        const out = via === lane ? '' : `C${x} ${y + 13} ${viaX} ${y + 13} ${viaX} ${y + ROW_HEIGHT}`;
+        let d: string;
+        if (parentRow === undefined) d = `M${x} ${y}${out}L${viaX} ${height}`;
+        else {
+          const [toX, toY] = [laneX(parentLane), rowY(parentRow)];
+          if (via === parentLane) d = `M${x} ${y}${out}L${viaX} ${toY}`;
+          else if (via !== lane && parentRow === row + 1)
+            /* no row between them for the lane it runs in: straight from the one into the other */
+            d = `M${x} ${y}C${x} ${y + 13} ${toX} ${y + 13} ${toX} ${toY}`;
+          else d = `M${x} ${y}${out}L${viaX} ${toY - ROW_HEIGHT}C${viaX} ${toY - 13} ${toX} ${toY - 13} ${toX} ${toY}`;
+        }
+        lines.push({ colour: colourOf(via), d });
       });
     });
+  const graph: Graph = {
+    lines,
+    dots: commits.map((commit, row) => ({
+      x: laneX(whole ? commit.lane : 0),
+      y: rowY(row),
+      colour: colourOf(whole ? commit.lane : 0),
+    })),
+    width: Math.max(64, laneX(lanes - 1) + 22),
+    height,
+  };
+  /* the branches and tags that are at a commit, by its hash */
+  const labels = new Map<string, RefLabel[]>();
+  for (const ref of git.refs)
+    labels.set(ref.hash, [
+      ...(labels.get(ref.hash) ?? []),
+      {
+        name: ref.name,
+        head: ref.name === git.branch,
+        colour:
+          ref.name === git.branch ? 'green' : ref.kind === 'tag' ? 'yellow' : ref.kind === 'remote' ? 'purple' : 'blue',
+      },
+    ]);
+  /* Near the end of what is read, the next commits are read: as the list is scrolled, and where what is read does not
+     fill it, as of a log that is kept to a text few commits have. A list that does not show reads nothing. */
+  const readOn = (rows: HTMLElement): void => {
+    if (git.more && rows.clientHeight && rows.scrollTop + rows.clientHeight > rows.scrollHeight - NEAR_THE_END)
+      void git.moreLog().then(() => repaint('git'), refused);
+  };
+  /* The commit whose details show: the one that is selected, and the newest one where none is. A commit that is
+     selected stays so where the log is kept to something it is not part of: its details are what was read of it. */
+  const listed = commits.find(commit => commit.hash === log.selected) ?? (log.selected ? undefined : commits[0]);
+  const chosen: Listed | undefined = listed ?? (details?.hash === log.selected ? details : undefined);
+  if (listed || log.selected) readDetails(listed?.hash ?? log.selected);
   draw(
     body('git'),
     h(
@@ -370,6 +489,16 @@ export function renderGit(): void {
       null,
       tabs,
       h(Git, {
+        head: git.branch
+          ? {
+              name: git.branch,
+              as: 'HEAD',
+              label: 'HEAD (Current Branch)',
+              icon: 'branch',
+              current: true,
+              selected: log.branch === git.branch,
+            }
+          : null,
         local: of('local'),
         remote: of('remote'),
         tags: of('tag', 'tagi'),
@@ -379,31 +508,16 @@ export function renderGit(): void {
           user: log.user || 'All',
           date: log.days ? 'Last ' + (log.days === 1 ? '24 hours' : '7 days') : 'All',
         },
-        rows: shown.map(i => ({
+        rows: commits.map((commit, i) => ({
           at: i,
-          commit: commits[i],
-          when: whenOf(commits[i].at, now),
-          selected: log.selected === i,
-          labels: git.refs
-            .filter(ref => ref.hash === commits[i].hash)
-            .map(ref => ({
-              name: ref.name,
-              head: ref.name === git.branch,
-              colour:
-                ref.name === git.branch
-                  ? 'green'
-                  : ref.kind === 'tag'
-                    ? 'yellow'
-                    : ref.kind === 'remote'
-                      ? 'purple'
-                      : 'blue',
-            })),
+          commit,
+          when: whenOf(commit.at, now),
+          selected: commit === listed,
+          labels: labels.get(commit.hash) ?? [],
         })),
-        graph: { ...graph, lines },
-        shown: commits[log.selected] || commits[0],
-        shownWhen: (at => (at ? { words: whenOf(at, now), inFull: inFull(at) } : null))(
-          (commits[log.selected] || commits[0])?.at,
-        ),
+        graph,
+        more: git.more,
+        shown: chosen ? shownOf(chosen, now) : null,
         on: {
           search: text => {
             log.search = text.toLowerCase();
@@ -482,6 +596,16 @@ export function renderGit(): void {
             log.selected = commit;
             renderGit();
           },
+          moreFiles: () => {
+            filesAsked += FILES_AT_ONCE;
+            renderGit();
+          },
+          menu: (commit, x, y) => {
+            log.selected = commit.hash;
+            renderGit();
+            offered(commit, x, y);
+          },
+          scrolled: readOn,
           /* a linked repository in the branch tree opens that item */
           open: itemId => {
             const item = byId(itemId);
@@ -491,4 +615,5 @@ export function renderGit(): void {
       }),
     ),
   );
+  readOn($('#g-rows', body('git')));
 }

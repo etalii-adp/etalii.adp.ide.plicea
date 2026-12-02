@@ -20,6 +20,8 @@ export interface CommitRead {
   email: string;
   /* when it was made, as RFC 3339 */
   at: string;
+  /* who committed it */
+  committer: string;
   /* its message, whole */
   message: string;
 }
@@ -28,7 +30,7 @@ export interface CommitRead {
 export function parseCommits(out: string): CommitRead[] {
   const commits: CommitRead[] = [];
   for (const record of out.split('\0')) {
-    const [hash, short, parents, author, email, at, , ...message] = record.replace(/^\n+/, '').split('\x1f');
+    const [hash, short, parents, author, email, at, committer, ...message] = record.replace(/^\n+/, '').split('\x1f');
     if (!hash || short === undefined) continue;
     commits.push({
       hash,
@@ -37,6 +39,7 @@ export function parseCommits(out: string): CommitRead[] {
       author,
       email,
       at,
+      committer: committer ?? '',
       message: message.join('\x1f').replace(/\n+$/, ''),
     });
   }
