@@ -39,8 +39,10 @@ export const isDiff = (item: Item): boolean => open.has(item);
 /* opens the difference of a file in a tab of its own; asked for again, it is the tab that is there */
 export function openDiff(of: DiffOf): void {
   const where = 'item' in of.file ? `${of.file.item.id}/${of.file.file}` : of.file.path;
+  /* a file of a linked repository is another than the one the project's own has at the same path */
+  const root = of.between.root ? of.between.root + ':' : '';
   const item = tabItem(
-    `diff/${where}/${of.between.from ?? ''}/${of.between.to ?? ''}`,
+    `diff/${root}${where}/${of.between.from ?? ''}/${of.between.to ?? ''}`,
     'Diff: ' + of.name,
     'Difference',
   );
@@ -63,12 +65,13 @@ export function diffOfCommit(
   name: string,
   commit: { readonly hash: string; readonly parents: readonly string[] },
   was = '',
+  root = '',
 ): void {
   const from = commit.parents[0];
   openDiff({
     file,
     name,
-    between: { from, to: commit.hash, ...(was ? { was } : {}) },
+    between: { from, to: commit.hash, ...(was ? { was } : {}), ...(root ? { root } : {}) },
     before: from ? short(from) : '',
     after: short(commit.hash),
     first: !from,

@@ -2,7 +2,7 @@
    brought something in. With it, "Update Project" and "Push Commits", wherever they are asked for. */
 import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
-import { dialog, menu, menuAt, toast } from '../common/popups';
+import { copy, dialog, menu, menuAt, toast } from '../common/popups';
 import {
   FILES_AT_ONCE,
   personal,
@@ -81,6 +81,8 @@ export function showHistory(file: FileNamed, name: string): void {
 /* shows a commit in the log, by its hash or the start of it, with its details */
 export function showCommit(hash: string): void {
   const listed = project.git.commits.find(commit => commit.hash.startsWith(hash) || hash.startsWith(commit.hash));
+  /* a commit that is asked for by its hash is one of the project's own repository */
+  if (state.git.root) state.git.root = '';
   state.git.selected = listed?.hash ?? hash;
   tab = 'log';
   show('git');
@@ -89,11 +91,24 @@ export function showCommit(hash: string): void {
 /* what "Update Project" has chosen when it opens: what was chosen the last time */
 let method: UpdateMethod = 'merge';
 
+/* what the log calls the project's own repository where it has linked ones beside it */
+const OWN = 'This project';
+/* shows the log of a linked repository, by the id of its link */
+export function showLogOf(root: string): void {
+  state.git.root = root;
+  state.git.selected = '';
+  tab = 'log';
+  show('git');
+  repaint('git');
+}
+/* "Update" of a linked repository: its remote is asked, and it is read where its branch stands now */
+export const updateLinked = (root: string): Promise<boolean> => update('merge', root);
+
 /* Takes in what the remote has, and says what came of it. What came in shows in "Update Info". Says whether it
-   updated. */
-async function update(how: UpdateWay): Promise<boolean> {
+   updated. root names a linked repository that is updated alone. */
+async function update(how: UpdateWay, root = ''): Promise<boolean> {
   const before = project.git.updateInfo;
-  const done = await act(project.git.update(how));
+  const done = await act(project.git.update(how, root));
   if (project.git.updateInfo && project.git.updateInfo !== before) {
     tab = 'update';
     show('git');
@@ -282,14 +297,17 @@ let detailsOf = '';
 let filesOf = '';
 let filesAsked = FILES_AT_ONCE;
 function readDetails(hash: string): void {
-  if (filesOf !== hash) {
-    filesOf = hash;
+  /* a commit of a linked repository is another than the one the project's own has by the same hash */
+  const { root } = state.git;
+  if (filesOf !== root + hash) {
+    filesOf = root + hash;
     filesAsked = FILES_AT_ONCE;
   }
-  const asked = `${hash}@${project.git.revision}@${filesAsked}`;
+  const asked = `${root}${hash}@${project.git.revision}@${filesAsked}`;
   if (asked === detailsOf) return;
   detailsOf = asked;
-  void project.git.readCommit(hash, filesAsked).then(
+  if (details?.hash === hash) details = null;
+  void project.git.readCommit(hash, filesAsked, root).then(
     found => {
       if (detailsOf !== asked) return;
       details = found;
@@ -342,19 +360,21 @@ function shownOf(commit: Listed, now: Date): CommitShown {
 /* "Show Diff" of a file of the commit whose details show: what the commit did to it */
 function fileDiff(at: number): void {
   const file = details?.files[at];
-  if (details && file) diffOfCommit({ path: file.path }, nameOf(file.path), details, file.was);
+  if (details && file) diffOfCommit({ path: file.path }, nameOf(file.path), details, file.was, state.git.root);
 }
 /* what a file of that commit offers */
 function fileMenu(at: number, x: number, y: number): void {
   const [commit, file] = [details, details?.files[at]];
   if (!commit || !file) return;
   const [named, name] = [{ path: file.path }, nameOf(file.path)];
+  /* a file of a linked repository is read, and is not one of the files that are checked out here */
+  const own = !state.git.root;
   menu(
     [
       { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => fileDiff(at) },
-      { label: 'Compare with Local', action: () => diffWithLocal(named, name, commit.hash) },
-      '-',
-      { label: 'Show History', icon: 'clock', action: () => showHistory(named, name) },
+      own && { label: 'Compare with Local', action: () => diffWithLocal(named, name, commit.hash) },
+      own && '-',
+      own && { label: 'Show History', icon: 'clock', action: () => showHistory(named, name) },
     ],
     x,
     y,
@@ -421,9 +441,14 @@ export function renderGit(): void {
   if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
   if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
   if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
-  /* the storage keeps the log to what the filters say, and the log shows again once it is read so */
+  /* a linked repository whose link is gone has no log any more: the project's own shows */
+  const linked = git.linked.find(one => one.id === log.root);
+  if (log.root && !linked) log.root = '';
+  /* the storage keeps the log to what the filters say, and the log shows again once it is read so; of a linked
+     repository it is the log of what its link follows */
   const kept = git.keepLogTo({
-    branch: log.branch ?? '',
+    root: log.root,
+    branch: linked ? '' : (log.branch ?? ''),
     author: log.user ?? '',
     text: log.search,
     days: log.days ?? 0,
@@ -519,14 +544,14 @@ export function renderGit(): void {
   };
   /* the branches and tags that are at a commit, by its hash */
   const labels = new Map<string, RefLabel[]>();
-  for (const ref of git.refs)
+  const head = linked ? linked.at : git.branch;
+  for (const ref of linked ? linked.refs : git.refs)
     labels.set(ref.hash, [
       ...(labels.get(ref.hash) ?? []),
       {
         name: ref.name,
-        head: ref.name === git.branch,
-        colour:
-          ref.name === git.branch ? 'green' : ref.kind === 'tag' ? 'yellow' : ref.kind === 'remote' ? 'purple' : 'blue',
+        head: ref.name === head,
+        colour: ref.name === head ? 'green' : ref.kind === 'tag' ? 'yellow' : ref.kind === 'remote' ? 'purple' : 'blue',
       },
     ]);
   /* Near the end of what is read, the next commits are read: as the list is scrolled, and where what is read does not
@@ -562,7 +587,8 @@ export function renderGit(): void {
         tags: of('tag', 'tagi'),
         linked: linkedRepos(),
         filters: {
-          branch: log.branch || 'All',
+          ...(git.linked.length ? { repository: linked ? linked.name : OWN } : {}),
+          branch: linked ? linked.at : log.branch || 'All',
           user: log.user || 'All',
           date: log.days ? 'Last ' + (log.days === 1 ? '24 hours' : '7 days') : 'All',
         },
@@ -581,12 +607,38 @@ export function renderGit(): void {
             log.search = text.toLowerCase();
             renderGit();
           },
+          /* the log of the project's own repository, or of one a link reads: of what that link follows */
+          repositories: button =>
+            menuAt(button, [
+              {
+                label: OWN,
+                checked: !linked,
+                action: () => {
+                  log.root = '';
+                  log.selected = '';
+                  again();
+                },
+              },
+              '-',
+              ...git.linked.map(one => ({
+                label: one.name,
+                hint: one.at,
+                checked: one === linked,
+                action: () => {
+                  log.root = one.id;
+                  log.selected = '';
+                  again();
+                },
+              })),
+            ]),
+          /* a branch that is chosen is one of the project's own repository, whose log shows then */
           branches: button =>
             menuAt(button, [
               {
                 label: 'All branches',
-                checked: !log.branch,
+                checked: !linked && !log.branch,
                 action: () => {
+                  log.root = '';
                   log.branch = null;
                   again();
                 },
@@ -594,8 +646,9 @@ export function renderGit(): void {
               '-',
               ...project.git.refs.map(ref => ({
                 label: ref.name,
-                checked: log.branch === ref.name,
+                checked: !linked && log.branch === ref.name,
                 action: () => {
+                  log.root = '';
                   log.branch = ref.name;
                   again();
                 },
@@ -647,7 +700,8 @@ export function renderGit(): void {
             ),
           fetch: () => void act(project.git.fetch()),
           keepTo: ref => {
-            log.branch = log.branch === ref ? null : ref;
+            log.branch = !linked && log.branch === ref ? null : ref;
+            log.root = '';
             again();
           },
           select: commit => {
@@ -663,7 +717,9 @@ export function renderGit(): void {
           menu: (commit, x, y) => {
             log.selected = commit.hash;
             renderGit();
-            offered(commit, x, y);
+            /* a commit of a linked repository is read: nothing of it is taken into what is checked out here */
+            if (linked) menu([{ label: 'Copy Revision Number', action: () => copy(commit.full) }], x, y);
+            else offered(commit, x, y);
           },
           scrolled: readOn,
           /* a linked repository in the branch tree opens that item */

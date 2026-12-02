@@ -36,8 +36,16 @@ export interface State {
   /* where each tool window is docked, and which one each dock shows */
   docks: Record<PanelId, DockId>;
   active: Record<DockId, PanelId | null>;
-  /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is */
-  git: { branch: string | null; user: string | null; days: number | null; search: string; selected: string };
+  /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
+     root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
+  git: {
+    root: string;
+    branch: string | null;
+    user: string | null;
+    days: number | null;
+    search: string;
+    selected: string;
+  };
   /* what the run button starts */
   runTarget: Item | null;
   /* the conversation the Agent tool window shows, by its id and empty for a new one; and whether it shows the list of
@@ -95,6 +103,7 @@ export function bindState(): void {
     docks: dock,
     active: act,
     git: {
+      root: '',
       branch: saved.git.branch || null,
       user: saved.git.user || null,
       days: saved.git.days || null,

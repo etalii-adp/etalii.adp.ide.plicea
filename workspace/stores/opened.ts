@@ -18,6 +18,14 @@ import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
 import { problemsOf } from './status';
 
+/* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
+const linkedOf = (disk: DiskProject): string =>
+  JSON.stringify(
+    disk
+      .linkedRoots()
+      .map(({ link, followed }) => [link.id, link.found.name, followed.ref, followed.commit, followed.heads]),
+  );
+
 export interface Opened {
   disk: DiskProject;
   /* how often each store told of a change; a number only ever goes up */
@@ -33,6 +41,8 @@ export interface Opened {
   levels: string;
   /* the files git said are in conflict when it was last told, each from the project's root folder */
   conflicted: string[];
+  /* the repositories its links read, as git was last told of them */
+  linkedRoots: string;
   /* ends the watching of its folder */
   stop: () => void;
   /* what ends the watching of a folder a link leads to, by the link's place and that folder */
@@ -97,6 +107,7 @@ export class OpenProjects {
       ),
       levels: '',
       conflicted: [],
+      linkedRoots: linkedOf(disk),
       stop: () => undefined,
       linked: new Map(),
     };
@@ -214,6 +225,11 @@ export class OpenProjects {
     void opened.git.refresh().catch(() => undefined);
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);
+    /* a link that is new or gone, or that reads another commit, is another repository in what git says (FR-041) */
+    const linkedRoots = linkedOf(disk);
+    const relinked = linkedRoots !== opened.linkedRoots;
+    let toldGit = false;
+    opened.linkedRoots = linkedRoots;
     if (differs.upserted.length || differs.removed.length) {
       const items = await disk.items(differs.upserted);
       const parentOf = (node: Node): string => node.parent?.id ?? '';
@@ -239,8 +255,12 @@ export class OpenProjects {
       /* What git says of a file is told under the item the file is of, and that is another once an item is new or
          gone: a file that was deleted is of the folder it was in. What git itself says may have been told before the
          folders were read again, so it is told once more as it is under the items there are now. */
-      if (call === NOBODY) this.gitChanged(opened);
+      if (call === NOBODY) {
+        toldGit = true;
+        this.gitChanged(opened);
+      }
     }
+    if (relinked && !toldGit) this.gitChanged(opened);
     if (differs.stale.length || differs.files)
       this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);
     /* what spans the project is told once the whole of it was read */

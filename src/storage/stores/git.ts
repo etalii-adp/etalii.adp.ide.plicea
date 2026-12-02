@@ -33,6 +33,7 @@ import type {
   GitRef,
   Item,
   LineBy,
+  LinkedRepository,
   LogFilter,
   Outgoing,
   ResetWay,
@@ -92,6 +93,8 @@ export class GitStore {
   /* why git cannot be asked, where it cannot */
   unavailable = '';
   refs: readonly GitRef[] = [];
+  /* the repositories the links of the project read beside its own, each a root of its own (FR-041) */
+  linked: readonly LinkedRepository[] = [];
   /* the branches the person checked out lately, the last first, without the one that is checked out */
   recent: readonly string[] = [];
   /* the log as far as it is read, newest first, kept to what keepLogTo said, and whether it has more */
@@ -120,7 +123,7 @@ export class GitStore {
   private logOf = '';
   /* what the log is kept to, what its next part is asked with, and how often it was read from its start: a part that
      arrives for a log that was read anew since is not this log's */
-  private kept: LogFilter = { branch: '', author: '', text: '', days: 0 };
+  private kept: LogFilter & { root: string } = { root: '', branch: '', author: '', text: '', days: 0 };
   private next = '';
   private asked = 0;
   private further: Promise<void> | null = null;
@@ -207,13 +210,14 @@ export class GitStore {
   keepLogTo(filter: LogFilter): Promise<void> | null {
     const { kept } = this;
     if (
+      (filter.root ?? '') === kept.root &&
       filter.branch === kept.branch &&
       filter.author === kept.author &&
       filter.text === kept.text &&
       filter.days === kept.days
     )
       return null;
-    this.kept = { ...filter };
+    this.kept = { ...filter, root: filter.root ?? '' };
     const read = this.readLog();
     this.link.busy(read);
     return read;
@@ -224,9 +228,10 @@ export class GitStore {
     this.further ??= this.readOn().finally(() => (this.further = null));
     return this.further;
   }
-  /* a commit by itself, with the items its files are of, as far as they are here or can be asked for */
-  async readCommit(hash: string, most = FILES_AT_ONCE): Promise<CommitDetails> {
-    const found = await this.reading(Git.method.readCommit, { hash });
+  /* a commit by itself, with the items its files are of, as far as they are here or can be asked for; root names the
+     linked repository it is of, where it is of one */
+  async readCommit(hash: string, most = FILES_AT_ONCE, root = ''): Promise<CommitDetails> {
+    const found = await this.reading(Git.method.readCommit, { hash, root });
     /* the items of the first files only: a commit can have every file of a large project, whose items nobody asked
        for yet */
     const files = found.files.slice(0, most);
@@ -253,6 +258,7 @@ export class GitStore {
   /* both texts of a file, between two commits or between a commit and the file as it is on disk */
   async diff(file: FileNamed, between: Between = {}): Promise<FileDifference> {
     const found = await this.reading(Git.method.diff, {
+      root: between.root ?? '',
       file: fileRef(file),
       from: between.from ?? '',
       to: between.to ?? '',
@@ -302,10 +308,12 @@ export class GitStore {
     return this.remote(Git.method.push, { forceWithLease: force });
   }
   /* Takes in what the upstream branch has, after asking the remote: merged, rebased, or with the branch reset to it.
-     What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it. */
-  async update(how: UpdateWay): Promise<Done> {
+     What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it.
+     With the project's own repository its linked ones are updated; root names a linked one that is updated alone,
+     which is read where its branch stands now, with nothing merged or rebased. */
+  async update(how: UpdateWay, root = ''): Promise<Done> {
     try {
-      const done = await this.remote(Git.method.update, { how: HOW[how] });
+      const done = await this.remote(Git.method.update, { how: HOW[how], root });
       if (done.commits.length)
         this.updateInfo = {
           at: new Date(),
@@ -457,6 +465,21 @@ export class GitStore {
       behind: ref.behind,
     }));
     this.recent = root?.recent ?? [];
+    this.linked = snapshot.roots.slice(1).map(one => ({
+      id: one.id,
+      name: one.name,
+      at: one.branch || one.detached,
+      tag: !one.branch,
+      refs: one.refs.map(ref => ({
+        name: ref.name,
+        label: ref.label,
+        kind: kinds[ref.kind] ?? 'local',
+        hash: ref.hash,
+        upstream: '',
+        ahead: 0,
+        behind: 0,
+      })),
+    }));
     const groups = (unversioned: boolean): Change[] =>
       (root?.changes ?? []).flatMap(group => {
         const found = item(group.itemId);
@@ -488,18 +511,27 @@ export class GitStore {
           : `${tracked.lastAuthor}, today`;
     }
     /* the log is another where a branch or a tag is somewhere else than when it was read */
-    const now = JSON.stringify([root?.branch, root?.detached, root?.refs.map(ref => [ref.name, ref.hash])]);
+    const now = JSON.stringify(
+      snapshot.roots.map(one => [one.id, one.branch, one.detached, one.refs.map(ref => [ref.name, ref.hash])]),
+    );
     if (now !== this.logOf) {
       this.logOf = now;
       this.link.busy(this.readLog());
     } else this.show();
   }
   /* what the storage is asked a part of the log with: the last days start at midnight, so many days ago */
-  private part(after = ''): { branch: string; author: string; text: string; since: string; after: string } {
-    const { branch, author, text, days } = this.kept;
+  private part(after = ''): {
+    root: string;
+    branch: string;
+    author: string;
+    text: string;
+    since: string;
+    after: string;
+  } {
+    const { root, branch, author, text, days } = this.kept;
     const now = new Date();
     const since = days ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).toISOString() : '';
-    return { branch, author, text, since, after };
+    return { root, branch, author, text, since, after };
   }
   /* reads the log from its start; a log that cannot be read, as of a branch that is no longer there, is empty */
   private async readLog(): Promise<void> {

@@ -58,6 +58,28 @@ export interface Followed extends Place {
   ref: string;
   /* the branches and the tags of the repository, which a link to it can follow */
   refs: string[];
+  /* true where what it follows is a tag */
+  tag: boolean;
+  /* the branches and then the tags of a repository the program keeps a clone of, each with the commit it stands at */
+  heads: Head[];
+}
+/* a branch or a tag of a linked repository */
+export interface Head {
+  name: string;
+  tag: boolean;
+  /* the commit it stands at, as git abbreviates it */
+  hash: string;
+}
+
+/* what was read of a repository for a link: the folder its files are in, the commit there and the one before it was
+   brought up to date, and its branches and tags */
+interface Read {
+  tree: string;
+  commit: string;
+  before: string;
+  refs: string[];
+  tag: boolean;
+  heads: Head[];
 }
 
 const exists = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null));
@@ -139,12 +161,7 @@ export class Links {
 
   /* The clone of an address and the work tree of a branch or a tag of it, each made where it is not there yet. With
      `update` the remote is asked first, and the work tree is brought to where the branch stands now. */
-  private async treeOf(
-    address: string,
-    ref: string,
-    own: boolean,
-    update = false,
-  ): Promise<{ tree: string; commit: string; before: string; refs: string[] }> {
+  private async treeOf(address: string, ref: string, own: boolean, update = false): Promise<Read> {
     const home = this.home(address);
     const clone = join(home, 'repository');
     const who = called(address, own);
@@ -192,6 +209,13 @@ export class Links {
         commit: (await headAt(tree)) || found.full,
         before,
         refs: followable(refs, RefKind.REMOTE),
+        tag: found.kind === RefKind.TAG,
+        heads: [
+          ...refs
+            .filter(one => one.kind === RefKind.REMOTE)
+            .map(one => ({ name: one.label, tag: false, hash: one.hash })),
+          ...refs.filter(one => one.kind === RefKind.TAG).map(one => ({ name: one.name, tag: true, hash: one.hash })),
+        ],
       };
     });
   }
@@ -207,7 +231,7 @@ export class Links {
     const repository = own ? from.repository : link.repository;
     /* the project's own repository, which is told in words as that, wherever the link is read from */
     const ours = repository === through[0].repository;
-    let at: { tree: string; commit: string; before: string; refs: string[] };
+    let at: Read;
     if (own && !ref) {
       const refs = await runGit(from.tree, 'refs').then(
         ran => parseRefs(ran.out),
@@ -218,6 +242,8 @@ export class Links {
         commit: from.commit,
         before: from.commit,
         refs: followable(refs, from.commit ? RefKind.REMOTE : RefKind.LOCAL),
+        tag: false,
+        heads: [],
       };
     } else {
       /* a folder that is written from where somebody happens to stand names nothing in a file others read */
@@ -249,6 +275,17 @@ export class Links {
             : `It leads back to a link it is read through: ${root || 'the root of the repository'}.`,
         );
     }
-    return { repository, commit: at.commit, root, tree: at.tree, folder: real, ref, refs: at.refs, before: at.before };
+    return {
+      repository,
+      commit: at.commit,
+      root,
+      tree: at.tree,
+      folder: real,
+      ref,
+      refs: at.refs,
+      tag: at.tag,
+      heads: at.heads,
+      before: at.before,
+    };
   }
 }
