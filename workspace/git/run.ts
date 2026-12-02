@@ -1,0 +1,370 @@
+/* Running git (research R13; contracts/workspace-service.md, "Git: the table"). The program runs the git that is on
+   the computer, and it runs it here and nowhere else: every action is one row of TABLE, which is the table of the
+   contract, and what is not a row cannot be run.
+
+   - git is started with execFile and its arguments as a list. There is no shell, so nothing a page sends is ever read
+     as a command.
+   - What a page sends reaches git only as a path after `--`, or as a ref, a hash or a count that was checked here
+     first, so none of it is ever read as an option. Paths are literal (GIT_LITERAL_PATHSPECS): `*` and `:(…)` are
+     the names of files.
+   - git never asks on a terminal (GIT_TERMINAL_PROMPT=0), and the program has no prompt of its own and no call that
+     takes an account or its password: the credentials are the person's own, held by git's credential helper and the
+     SSH agent as in a terminal (FR-037).
+   - A row that only reads runs nothing of the repository (core.fsmonitor=false) and takes no lock
+     (GIT_OPTIONAL_LOCKS=0), so that opening and browsing change nothing.
+   - What git says when it refuses is what the page shows, with an address that holds a name and a password cut to its
+     host. */
+import { execFile } from 'node:child_process';
+import { Refused } from '../../src/storage/backend';
+
+/* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
+
+const invalid = (words: string): Refused => new Refused('invalid', words);
+
+/* A name of a branch, a tag or a remote branch. Not all of git's rules, which git applies itself: what is refused here
+   is what could be read as something else than a name, as an option, a range or a path. */
+const REF = /^(?![-/.])(?!.*(?:\.\.|\/\/|\/\.|@\{|\.lock(?:\/|$)))[^\0-\x20\x7f~^:?*[\\]+(?<![/.])$/;
+export function ref(value: string): string {
+  if (value.length > 250 || !REF.test(value) || value === '@')
+    throw invalid(`"${value}" is not a name of a branch or a tag.`);
+  return value;
+}
+/* a commit by its hash, whole or as git abbreviates it */
+export function hash(value: string): string {
+  if (!/^[0-9a-f]{4,64}$/.test(value)) throw invalid(`"${value}" is not a commit.`);
+  return value;
+}
+/* a branch, a tag or a commit */
+export const rev = (value: string): string => (/^[0-9a-f]{4,64}$/.test(value) ? value : ref(value));
+/* how many, or how many to skip */
+export function count(value: number): string {
+  if (!Number.isInteger(value) || value < 0 || value > 1_000_000_000) throw invalid(`${value} is not a count.`);
+  return String(value);
+}
+/* A file or a folder by its path from the repository's folder, with / between its folders. It stays inside the
+   repository: no folder above it, and nothing of git's own. */
+export function path(value: string): string {
+  const names = value.split('/');
+  if (
+    !value ||
+    value.includes('\0') ||
+    value.includes('\\') ||
+    /^[A-Za-z]:/.test(value) ||
+    names.some(name => !name || name === '.' || name === '..') ||
+    names[0].toLowerCase() === '.git'
+  )
+    throw invalid(`"${value}" is not a file of this repository.`);
+  return value;
+}
+/* the repository's own folder, or a folder in it */
+const folder = (value: string): string => (value === '' || value === '.' ? '.' : path(value));
+/* a remote by the name the repository has for it */
+function remote(value: string): string {
+  if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/.test(value) || value.includes('..'))
+    throw invalid(`"${value}" is not a remote of this repository.`);
+  return value;
+}
+/* Where a repository is cloned from: an address as git takes one in a terminal, or a folder of this computer. A
+   transport that runs a command (ext::, fd::) is none. */
+export function address(value: string): string {
+  if (!value || value.startsWith('-') || /[\0-\x1f\x7f]/.test(value) || /^[A-Za-z0-9+.-]+::/.test(value))
+    throw invalid('That is not an address a repository is cloned from.');
+  return value;
+}
+/* a folder or a file of this computer that the program itself named: whole, and never a page's text */
+function own(value: string): string {
+  if (!/^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(value) || value.includes('\0'))
+    throw new Error(`Not a whole path of this computer: ${value}`);
+  return value;
+}
+const several = (values: readonly string[]): string[] => {
+  if (!values.length) throw invalid('No file was named.');
+  return values.map(path);
+};
+
+/* ---- the table --------------------------------------------------------------------------------------------------- */
+
+/* the fields of a commit, with the unit separator between them; git ends a commit with a NUL (-z) */
+export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%D', '%B'].join('%x1f');
+/* the fields of a branch or a tag, with a NUL between them and a line for each */
+export const REF_FORMAT = [
+  '%(refname)',
+  '%(objectname)',
+  '%(objectname:short)',
+  '%(*objectname)',
+  '%(upstream:short)',
+  '%(upstream:track,nobracket)',
+  '%(HEAD)',
+].join('%00');
+
+interface Row {
+  args: string[];
+  /* only reads: runs nothing of the repository and takes no lock */
+  reads?: true;
+  /* what git is given to read */
+  input?: string;
+  /* the exit codes that are an answer as well as 0, where git answers with one */
+  answers?: number[];
+  /* git writes a message of its own where it would open an editor for one */
+  noEditor?: true;
+}
+const reads = (...args: string[]): Row => ({ args, reads: true });
+const does = (...args: string[]): Row => ({ args });
+const RESET = { soft: '--soft', mixed: '--mixed', hard: '--hard' } as const;
+const SIDE = { ours: '--ours', theirs: '--theirs' } as const;
+const GOING = { abort: '--abort', continue: '--continue' } as const;
+const STAGE = { base: 1, ours: 2, theirs: 3 } as const;
+/* one of the few words a row takes */
+function word<W extends object>(words: W, given: keyof W): W[keyof W] {
+  if (!Object.hasOwn(words, given)) throw invalid('git is not asked that here.');
+  return words[given];
+}
+
+/* Every action the program has git carry out: the subcommand, its fixed options, and where a value goes. */
+const TABLE = {
+  /* which git this is */
+  version: () => reads('--version'),
+  /* finding the repository: its folder, where git keeps its own of this clone, and of every clone of it */
+  where: () => reads('rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'),
+  /* changes */
+  status: (root: string) =>
+    reads('status', '--porcelain=v2', '-z', '--branch', '--untracked-files=all', '--', folder(root)),
+  /* ignored files */
+  ignored: (within: string) => reads('status', '--porcelain=v2', '-z', '--ignored=matching', '--', folder(within)),
+  checkIgnore: (paths: readonly string[]): Row => ({
+    args: ['check-ignore', '-z', '--stdin'],
+    reads: true,
+    input: several(paths).join('\0') + '\0',
+    answers: [1],
+  }),
+  /* branches and tags */
+  refs: () => reads('for-each-ref', `--format=${REF_FORMAT}`, 'refs/heads', 'refs/remotes', 'refs/tags'),
+  /* log */
+  log: (limit: number, skip: number, from: string, within: string) =>
+    reads(
+      'log',
+      '-z',
+      `--format=${COMMIT_FORMAT}`,
+      '--parents',
+      '-n',
+      count(limit),
+      '--skip',
+      count(skip),
+      ...(from ? [rev(from)] : []),
+      '--',
+      folder(within),
+    ),
+  /* a commit */
+  show: (commit: string, root: string) =>
+    reads(
+      'show',
+      '-z',
+      `--format=${COMMIT_FORMAT}`,
+      '--name-status',
+      '--no-ext-diff',
+      hash(commit),
+      '--',
+      folder(root),
+    ),
+  /* a file at a commit */
+  fileAt: (at: string, file: string) => reads('cat-file', '-p', `${rev(at)}:${path(file)}`),
+  /* difference */
+  diff: (from: string, to: string, within: string) =>
+    reads('diff', '--no-ext-diff', '--no-textconv', '-z', '--name-status', rev(from), rev(to), '--', folder(within)),
+  /* annotate */
+  blame: (at: string, file: string) => reads('blame', '--porcelain', rev(at), '--', path(file)),
+  /* what a push would send */
+  outgoing: (upstream: string, branch: string) =>
+    reads('log', '-z', `--format=${COMMIT_FORMAT}`, `${ref(upstream)}..${ref(branch)}`),
+  /* a merge before it is made */
+  mergePreview: (ours: string, theirs: string): Row => ({
+    args: ['merge-tree', '--write-tree', '--name-only', rev(ours), rev(theirs)],
+    reads: true,
+    answers: [1],
+  }),
+  /* checking a name */
+  checkName: (name: string) => reads('check-ref-format', '--branch', ref(name)),
+
+  /* commit: the message is in a file the program wrote */
+  add: (paths: readonly string[]) => does('add', '--', ...several(paths)),
+  commit: (messageFile: string, amend: boolean, paths: readonly string[]) =>
+    does('commit', '-F', own(messageFile), ...(amend ? ['--amend'] : []), '--only', '--', ...paths.map(path)),
+  /* rollback */
+  restore: (paths: readonly string[]) =>
+    does('restore', '--source=HEAD', '--staged', '--worktree', '--', ...several(paths)),
+  clean: (paths: readonly string[]) => does('clean', '-f', '--', ...several(paths)),
+  /* a file that was added and never committed is one git does not track again; the file stays */
+  forget: (paths: readonly string[]) => does('rm', '--cached', '--quiet', '--', ...several(paths)),
+  /* fetch */
+  fetch: (from: string) => does('fetch', '--prune', ...(from ? [remote(from)] : [])),
+  /* update */
+  merge: (theirs: string): Row => ({ args: ['merge', '--no-edit', rev(theirs)], noEditor: true }),
+  rebase: (onto: string): Row => ({ args: ['rebase', rev(onto)], noEditor: true }),
+  mergeGoing: (how: keyof typeof GOING): Row => ({ args: ['merge', word(GOING, how)], noEditor: true }),
+  rebaseGoing: (how: keyof typeof GOING): Row => ({ args: ['rebase', word(GOING, how)], noEditor: true }),
+  /* push */
+  push: (to: string, branch: string, as: string, force: boolean) =>
+    does(
+      'push',
+      ...(force ? ['--force-with-lease'] : []),
+      remote(to),
+      as && as !== branch ? `${ref(branch)}:${ref(as)}` : ref(branch),
+    ),
+  pushNew: (to: string, branch: string) => does('push', '--set-upstream', remote(to), ref(branch)),
+  /* branches */
+  branch: (name: string, at: string) => does('branch', ref(name), ...(at ? [rev(at)] : [])),
+  switch: (name: string) => does('switch', ref(name)),
+  switchDetached: (at: string) => does('switch', '--detach', rev(at)),
+  branchRename: (from: string, to: string) => does('branch', '-m', ref(from), ref(to)),
+  branchDelete: (name: string, unmerged: boolean) => does('branch', unmerged ? '-D' : '-d', ref(name)),
+  /* from a commit */
+  cherryPick: (commit: string): Row => ({ args: ['cherry-pick', hash(commit)], noEditor: true }),
+  revert: (commit: string): Row => ({ args: ['revert', '--no-edit', hash(commit)], noEditor: true }),
+  reset: (mode: keyof typeof RESET, commit: string) => does('reset', word(RESET, mode), hash(commit)),
+  cherryPickGoing: (how: keyof typeof GOING): Row => ({
+    args: ['cherry-pick', word(GOING, how)],
+    noEditor: true,
+  }),
+  revertGoing: (how: keyof typeof GOING): Row => ({ args: ['revert', word(GOING, how)], noEditor: true }),
+  /* shelving: a patch of the changes, and the patch brought back */
+  patch: (paths: readonly string[]) => reads('diff', '--binary', 'HEAD', '--', ...several(paths)),
+  apply: (patchFile: string) => does('apply', '--3way', own(patchFile)),
+  /* conflicts */
+  conflictSide: (side: keyof typeof STAGE, file: string) => reads('show', `:${word(STAGE, side)}:${path(file)}`),
+  resolveWith: (side: keyof typeof SIDE, file: string) => does('checkout', word(SIDE, side), '--', path(file)),
+  /* a linked repository, in the system's data folder */
+  cloneBare: (from: string, into: string) => does('clone', '--no-checkout', '--', address(from), own(into)),
+  worktree: (into: string, at: string) => does('worktree', 'add', own(into), rev(at)),
+  /* a new project */
+  init: (branch: string) => does('init', '--quiet', `--initial-branch=${ref(branch)}`),
+  /* a project from an address */
+  clone: (from: string, into: string) => does('clone', '--', address(from), own(into)),
+} satisfies Record<string, (...values: never[]) => Row>;
+
+export type GitRow = keyof typeof TABLE;
+
+/* ---- running a row ----------------------------------------------------------------------------------------------- */
+
+/* what git answered: what it wrote, as text and as the bytes of a file, what it said beside it, and its exit code */
+export interface Ran {
+  out: string;
+  bytes: Buffer;
+  said: string;
+  code: number;
+}
+/* git refused, or is not there: its own words */
+export class GitRefused extends Error {
+  constructor(
+    readonly words: string,
+    readonly code: number | null,
+    /* true where there is no git to run */
+    readonly missing = false,
+  ) {
+    super(words);
+  }
+}
+export const NO_GIT = 'git is not installed on this computer, or not where the program finds it.';
+
+/* What git said, as a page shows it: an address that holds a name and a password, or a name alone on the web, where
+   the name is often a token, is cut to its host. */
+export const withoutSecrets = (words: string): string =>
+  words
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@:'"]*:[^\s/@'"]*@([^\s/:'"]+)[^\s'"]*/gi, '$1$2')
+    .replace(/\b(https?:\/\/)[^\s/@:'"]+@([^\s/:'"]+)[^\s'"]*/gi, '$1$2');
+
+/* what of the program's own surroundings would point git somewhere else than the folder it is run in */
+const ELSEWHERE = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_PREFIX'];
+
+/* how much git may write before it is stopped: a file at a commit can be large */
+const MOST = 512 * 1024 * 1024;
+
+/* Runs one row of the table in a folder: the repository's root, or the folder a repository is made in. A row that is
+   not in the table is refused, as is a value that is not what its row takes. */
+export function runGit<N extends GitRow>(
+  within: string,
+  name: N,
+  ...values: Parameters<(typeof TABLE)[N]>
+): Promise<Ran> {
+  if (!Object.hasOwn(TABLE, name)) return Promise.reject(invalid('git is not asked that here.'));
+  let row: Row;
+  try {
+    row = (TABLE[name] as (...given: unknown[]) => Row)(...values);
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LITERAL_PATHSPECS: '1' };
+  for (const key of ELSEWHERE) delete env[key];
+  if (row.reads) env.GIT_OPTIONAL_LOCKS = '0';
+  const args = [
+    '-c',
+    'core.quotepath=false',
+    ...(row.reads ? ['-c', 'core.fsmonitor=false'] : []),
+    ...(row.noEditor ? ['-c', 'core.editor=true'] : []),
+    ...row.args,
+  ];
+  return new Promise((done, refused) => {
+    const child = execFile(
+      'git',
+      args,
+      { cwd: within, env, encoding: 'buffer', maxBuffer: MOST, windowsHide: true },
+      (error, out, err) => {
+        const said = withoutSecrets(err.toString('utf8').trim());
+        const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
+        if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') refused(new GitRefused(NO_GIT, null, true));
+        else if (code === 0 || (code !== null && row.answers?.includes(code)))
+          done({ out: out.toString('utf8'), bytes: out, said, code });
+        else
+          refused(
+            new GitRefused(said || withoutSecrets(out.toString('utf8').trim()) || 'git stopped without a word.', code),
+          );
+      },
+    );
+    /* git reads what it is given, and nothing where it is given nothing: it can never wait for a person. A git that
+       ended before it read what it was handed has answered already, and that its input is closed is said there: no
+       error of the program's, which would stop it. */
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end(row.input ?? '');
+  });
+}
+
+/* ---- one change of a repository at a time ------------------------------------------------------------------------ */
+
+const turns = new Map<string, Promise<unknown>>();
+/* What changes a repository is carried out after what changed it before: git keeps one index, and two changes at once
+   would find it locked. */
+export function changing<T>(repository: string, change: () => Promise<T>): Promise<T> {
+  const before = turns.get(repository) ?? Promise.resolve();
+  const turn = before.then(change, change);
+  const settled = turn.catch(() => undefined);
+  turns.set(repository, settled);
+  void settled.then(() => {
+    if (turns.get(repository) === settled) turns.delete(repository);
+  });
+  return turn;
+}
+
+/* ---- which git --------------------------------------------------------------------------------------------------- */
+
+/* the oldest git the program works with: merge-tree --write-tree is of 2.38 */
+const OLDEST = [2, 38];
+/* why a git that says this of its version cannot be asked; empty where it can */
+export function tooOld(version: string): string {
+  const [, major, minor] = /(\d+)\.(\d+)/.exec(version) ?? [];
+  if (major === undefined) return 'The git on this computer does not say which version it is.';
+  const old = Number(major) < OLDEST[0] || (Number(major) === OLDEST[0] && Number(minor) < OLDEST[1]);
+  return old
+    ? `The git on this computer is ${major}.${minor}. The program needs git ${OLDEST.join('.')} or newer.`
+    : '';
+}
+let asked: { at: number; why: Promise<string> } | undefined;
+/* Why git cannot be asked, in words for the git views; empty where it can. It is looked at again after a minute, so
+   that a git that was installed meanwhile is found without starting the program again. */
+export function gitMissing(now = Date.now()): Promise<string> {
+  if (asked && now - asked.at < 60_000) return asked.why;
+  const why = runGit(process.cwd(), 'version').then(
+    ran => tooOld(ran.out),
+    (error: unknown) => (error instanceof GitRefused ? error.words : String(error)),
+  );
+  asked = { at: now, why };
+  return why;
+}

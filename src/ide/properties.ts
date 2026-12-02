@@ -12,6 +12,17 @@ import { state } from './state';
 import { act, project, refused } from './storage';
 import type { Falsy, Item, PropGroup, PropRow, PropSheet } from './types';
 import { capital } from '../storage/text';
+import type { Vcs } from '../storage';
+
+/* what git says of an item, in words */
+const STATUS: Record<Vcs, string> = {
+  M: 'Modified',
+  A: 'Added, not committed',
+  D: 'Deleted',
+  R: 'Renamed',
+  U: 'Not tracked by git',
+  C: 'In conflict',
+};
 
 const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
 
@@ -94,7 +105,7 @@ function nodeProps(item: Item): PropSheet {
   const git: PropGroup = [
     'Git',
     [
-      ['Status', item.vcs === 'M' ? 'Modified' : item.vcs === 'A' ? 'Added, not committed' : 'Unchanged'],
+      ['Status', item.vcs ? STATUS[item.vcs] : 'Unchanged'],
       ['Branch', level?.link ? level.link.ref : project.git.branch],
       ['Last change', item.lastChange ?? ''],
     ],

@@ -18,6 +18,7 @@ export const KEYS = {
   commit: 'Ctrl+K',
   push: 'Ctrl+Shift+K',
   update: 'Ctrl+T',
+  rollback: 'Ctrl+Alt+Z',
 } as const;
 
 /* the keys a menu names otherwise than the keyboard does */

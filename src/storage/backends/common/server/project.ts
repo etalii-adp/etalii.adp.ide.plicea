@@ -10,6 +10,8 @@ import {
   ChangeState,
   GitSnapshotSchema,
   ItemGitSchema,
+  type GitRoot,
+  type GitSnapshot,
   type ItemGit,
 } from '../../../gen/adp/storage/v1/git_pb';
 import {
@@ -119,6 +121,10 @@ export const showsAll = (state: ProjectState, item: Item | undefined): boolean =
     false,
   );
 
+/* the project's own repository, which is the first of its roots, and the changelist a new change is in */
+export const ownRoot = (state: ProjectState): GitRoot => state.kept.git!.roots[0];
+export const activeChangelist = (state: ProjectState): string =>
+  state.kept.git!.changelists.find(list => list.active)?.id ?? '';
 /* what git says of an item, made when it is first needed */
 export const gitOf = (state: ProjectState, item: Item): ItemGit => {
   const git = state.kept.git!;
@@ -142,24 +148,33 @@ export const gitOf = (state: ProjectState, item: Item): ItemGit => {
 /* marks an item as changed, with the file that holds the change; an item that was added stays added */
 export function mark(world: World, state: ProjectState, item: Item, as: ChangeState = ChangeState.MODIFIED): void {
   const tracked = gitOf(state, item);
-  const git = state.kept.git!;
+  const root = ownRoot(state);
   if (tracked.state === ChangeState.UNSPECIFIED || as === ChangeState.ADDED) tracked.state = as;
   const files = as === ChangeState.ADDED ? filesOf(world, state, item) : filesOf(world, state, item).slice(0, 1);
-  let group = git.changes.find(change => change.itemId === item.id);
+  let group = root.changes.find(change => change.itemId === item.id);
   if (!group) {
     group = create(ChangeGroupSchema, { itemId: item.id });
-    git.changes.push(group);
+    root.changes.push(group);
   }
+  /* a file that was changed before stays in the changelist it was put in; a new change is in the active one */
+  const listed = new Map(group.files.map(file => [file.path, file.changelist]));
   if (as === ChangeState.ADDED) group.files = [];
   for (const path of files)
     if (!group.files.some(file => file.path === path))
-      group.files.push(create(ChangedFileSchema, { path, state: tracked.state }));
+      group.files.push(
+        create(ChangedFileSchema, {
+          path,
+          state: tracked.state,
+          changelist: listed.get(path) ?? activeChangelist(state),
+        }),
+      );
 }
 /* forgets what is not committed of an item and everything under it */
 export function unmark(state: ProjectState, items: Item[], forget = false): void {
   const git = state.kept.git!;
+  const root = ownRoot(state);
   const ids = new Set(items.map(item => item.id));
-  git.changes = git.changes.filter(change => !ids.has(change.itemId));
+  root.changes = root.changes.filter(change => !ids.has(change.itemId));
   if (forget) git.items = git.items.filter(item => !ids.has(item.itemId));
   else for (const tracked of git.items) if (ids.has(tracked.itemId)) tracked.state = ChangeState.UNSPECIFIED;
 }
@@ -179,9 +194,17 @@ function tellWhole<D extends DescMessage>(
   world.server.changed.add(state.id);
   world.server.emit(store, state.id, kept.revision, call, schema, kept);
 }
-export function tellGit(world: World, state: ProjectState, call: Call): void {
-  /* every item has a last change, made the first time it is asked for */
+/* what is said of git as it is now: every item has a last change, made the first time it is asked for, and the
+   repository has the message of the commit its branch is at */
+export function gitNow(state: ProjectState): GitSnapshot {
   for (const item of state.items.values()) gitOf(state, item);
+  const root = ownRoot(state);
+  const at = root.refs.find(ref => ref.name === root.branch)?.hash;
+  root.lastMessage = (state.kept.log.find(commit => commit.hash === at) ?? state.kept.log[0])?.message ?? '';
+  return state.kept.git!;
+}
+export function tellGit(world: World, state: ProjectState, call: Call): void {
+  gitNow(state);
   tellWhole(world, state, call, 'Git', GitSnapshotSchema, state.kept.git!);
 }
 export const tellLevels = (world: World, state: ProjectState, call: Call): void =>

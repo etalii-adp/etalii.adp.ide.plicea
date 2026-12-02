@@ -32,4 +32,6 @@ message KeptProject {
   Project made = 11;
   // For a project that was made here as a copy of an example: the id of that example, which gives every text of it that was not written here.
   string example = 12;
+  // The log of the project's own repository, newest first. The snapshot of git does not hold it: it is read in parts.
+  repeated GitCommit log = 13;
 }

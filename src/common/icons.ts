@@ -5,6 +5,7 @@ import { circle } from '../storage/text';
 /* a page that needs more icons adds them with addIcons */
 export const ICONS: Record<string, string> = {
   folder: '<path d="M1.5 3.5h4.5l1.5 2h7v7.5h-13z"/>',
+  rollback: '<path d="M2.5 6h7.5a3.5 3.5 0 010 7H6M2.5 6l3-3M2.5 6l3 3"/>',
   file: '<path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3"/>',
   cube: '<path d="M8 1.5l5.5 3v7L8 14.5l-5.5-3v-7zM2.5 4.5L8 7.5l5.5-3M8 7.5v7"/>',
   inbox: '<path d="M2 9l2-6h8l2 6v4H2zM2 9h3.5l1 2h3l1-2H14"/>',

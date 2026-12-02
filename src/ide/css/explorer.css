@@ -76,6 +76,17 @@
 .nm.vA {
   color: var(--green);
 }
+.nm.vR {
+  color: var(--blue);
+}
+.nm.vD {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.nm.vU,
+.nm.vC {
+  color: var(--red);
+}
 .ref {
   display: inline-flex;
   align-items: center;

@@ -243,7 +243,7 @@ test('a window opens with the items it kept the ids of and the levels it had ope
 
   /* what the git and the status store say is said of items that are here, wherever they are */
   const git = await backend.call(Git.method.read, { projectId });
-  assert.equal(project.git.changes.length, git.changes.length);
+  assert.equal(project.git.changes.length, git.roots[0].changes.length);
   assert.ok(project.git.changes.every(change => project.solution.has(change.item)));
   assert.ok(project.git.changes.filter(change => change.item.vcs).length >= 6);
   assert.equal(project.status.problems.length, 8);

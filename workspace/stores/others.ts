@@ -1,19 +1,17 @@
 /* The other stores of a real workspace (research R16, R19): the window's state kept per account and project in the
-   data folder of the system, and what a real workspace does not have yet or does not have at all, each refused in
-   the words an IDE has for something that is not set up. */
+   data folder of the system, and what a real workspace does not have, refused in the words an IDE has for something
+   that is not set up. */
 import { join } from 'node:path';
 import { create, fromJson, toJson, type JsonValue } from '@bufbuild/protobuf';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { Agent } from '../../src/storage/gen/adp/storage/v1/agent_pb';
-import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Workbench, WorkbenchSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
 import { readKept, writeKept } from '../system';
 import type { Opened } from './opened';
 import { accountOf, type Workspace } from './shared';
 
-export const NOT_YET = 'not-yet';
 export const NOT_CONNECTED = 'not-connected';
 
 export function serveOthers(workspace: Workspace): void {
@@ -50,23 +48,6 @@ export function serveOthers(workspace: Workspace): void {
     await writeKept(windowFile(account.id, request.projectId), stringify(toJson(WorkbenchSnapshotSchema, state)));
     return {};
   });
-
-  /* ---- git: read as nothing yet ---- */
-  server.on(
-    Git.method.read,
-    async (request, call) => {
-      const { disk } = await opened(request, call);
-      return { revision: 1, branch: disk.where.ref, people: [accountOf(workspace, call).name] };
-    },
-    true,
-  );
-  const gitNotYet = refuse(NOT_YET, 'This version of the program does not run git yet. Use git in a terminal.');
-  server.on(Git.method.commit, gitNotYet);
-  server.on(Git.method.push, gitNotYet);
-  server.on(Git.method.pull, gitNotYet);
-  server.on(Git.method.fetch, gitNotYet);
-  server.on(Git.method.rollback, gitNotYet);
-  server.on(Git.method.setIgnored, gitNotYet);
 
   /* ---- the agent: none is connected ---- */
   server.on(

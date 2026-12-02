@@ -45,7 +45,8 @@ export interface KindInfo {
 }
 
 /* modified, or added and not committed */
-export type Vcs = 'M' | 'A';
+/* what git says of a file: modified, added, deleted, renamed, unversioned, or in conflict */
+export type Vcs = 'M' | 'A' | 'D' | 'R' | 'U' | 'C';
 export type ViewMode = 'logical' | 'files';
 export type Severity = 'error' | 'warning' | 'info';
 export interface Point {
@@ -192,9 +193,7 @@ export interface Commit {
   readonly parents: readonly string[];
   readonly message: string;
   readonly author: string;
-  readonly when: string;
-  /* how many days ago */
-  readonly daysAgo: number;
+  readonly at: Date;
   readonly touched: readonly { readonly item: Item; readonly vcs: Vcs }[];
 }
 export interface GitRef {
@@ -203,9 +202,27 @@ export interface GitRef {
   readonly kind: 'local' | 'remote' | 'tag';
   readonly hash: string;
 }
+/* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
+   it was renamed */
+export interface ChangedFile {
+  readonly file: string;
+  readonly vcs: Vcs;
+  readonly changelist: string;
+  readonly was: string;
+}
 export interface Change {
   readonly item: Item;
-  readonly files: readonly { readonly file: string; readonly vcs: Vcs }[];
+  readonly files: readonly ChangedFile[];
+}
+/* a file of a commit or of a rollback, as the page names one: the item it is of, and its path there */
+export interface FileOf {
+  readonly item: Item;
+  readonly file: string;
+}
+export interface Changelist {
+  readonly id: string;
+  readonly name: string;
+  readonly active: boolean;
 }
 
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */

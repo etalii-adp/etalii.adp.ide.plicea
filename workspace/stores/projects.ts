@@ -1,7 +1,6 @@
 /* Projects, as the program answers it: each account's own list of the folders it opened as projects, kept in the data
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
-import { execFile } from 'node:child_process';
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
@@ -18,6 +17,7 @@ import { SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import { newProject } from '../create';
+import { GitRefused, runGit } from '../git/run';
 import { refOf, repositoryOf, SOLUTION } from '../project';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
@@ -35,13 +35,12 @@ const text = async (file: string): Promise<string | null> => {
   }
 };
 const isFolder = async (path: string): Promise<boolean> => (await stat(path).catch(() => null))?.isDirectory() ?? false;
-/* Runs git for a new project: done, refused by git, or missing where git cannot be started. Nothing a person typed is
-   read by a shell. */
-const git = (args: string[], cwd?: string): Promise<'done' | 'refused' | 'missing'> =>
-  new Promise(done =>
-    execFile('git', args, { cwd, windowsHide: true }, error =>
-      done(!error ? 'done' : typeof error.code === 'number' ? 'refused' : 'missing'),
-    ),
+/* Whether a branch can have a name, as git says; where there is no git to ask, the name is taken, and the project is
+   made in no repository. */
+const branchNamed = (name: string): Promise<boolean> =>
+  runGit(homedir(), 'checkName', name).then(
+    ran => ran.code === 0,
+    error => error instanceof GitRefused && error.missing,
   );
 
 export function serveProjects(workspace: Workspace): void {
@@ -205,10 +204,10 @@ export function serveProjects(workspace: Workspace): void {
     /* a folder in a repository is of that repository, on the branch that is checked out there */
     const inRepository = !!(await repositoryOf(folder));
     const branch = request.branch.trim() || 'main';
-    if (!inRepository && (await git(['check-ref-format', '--branch', branch])) === 'refused')
+    if (!inRepository && !(await branchNamed(branch)))
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
     await writeNew(folder, files);
-    if (!inRepository && (await git(['init', '--quiet', `--initial-branch=${branch}`], folder)) !== 'done')
+    if (!inRepository && !(await runGit(folder, 'init', branch).then(Boolean, () => false)))
       workspace.says(`git made no repository in ${folder}: the new project is in none.`);
     return enter(account, folder, '', call);
   });

@@ -191,22 +191,51 @@
 }
 
 /* commit */
+.cm-h {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 4px 10px;
+  min-width: 0;
+}
+.cm-h > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-tools {
+  display: flex;
+  flex: none;
+}
 .cm-list {
   flex: 1;
   overflow: auto;
   border-top: 1px solid var(--line);
   padding: 4px 0;
 }
+/* a changelist, an item with changes in it, and a file of that item */
+.cm-l,
 .cm-g {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 24px;
   padding: 0 10px;
-  font-weight: 500;
   white-space: nowrap;
 }
-.cm-g small {
+/* the active changelist is the bold one */
+.cm-l.on > span {
+  font-weight: 600;
+}
+.cm-g {
+  padding-left: 30px;
+  font-weight: 500;
+}
+.cm-l small,
+.cm-g small,
+.cm-f small {
   color: var(--muted);
   font-weight: 400;
 }
@@ -215,12 +244,48 @@
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 10px 0 32px;
+  padding: 0 10px 0 52px;
   white-space: nowrap;
 }
 .cm-f:hover,
-.cm-g:hover {
+.cm-g:hover,
+.cm-l:hover {
   background: var(--hover);
+}
+.cm-list .hint {
+  margin: 0 auto;
+}
+/* over the message: whether the commit replaces the last one, and the messages committed with before */
+.cm-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cm-opts label,
+.dlg .cm-opt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+/* the files a rollback takes back */
+.dlg .cm-ask {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.cm-rb {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 0;
+}
+.dlg .cm-rb .cm-f {
+  padding: 0 10px;
+  margin: 0;
+  color: var(--fg);
+  font-size: inherit;
 }
 .cm-f span {
   overflow: hidden;

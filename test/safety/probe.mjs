@@ -1,11 +1,18 @@
 /* The probe: what somebody who is not a page of the program tries on it, and that each try is refused (FR-046, SC-010):
-   node test/safety/probe.mjs. This is its first part: the program is reached only from its own pages on the computer
-   itself. A page of another site, a name that was pointed at this computer, and another computer each get nothing. */
+   node test/safety/probe.mjs. Its first part: the program is reached only from its own pages on the computer itself.
+   A page of another site, a name that was pointed at this computer, and another computer each get nothing. Its second
+   part: git is asked what the program's table has and nothing else, whatever a page sends (FR-036, FR-048, FR-057;
+   research R13). A file outside the project, a path or a ref made to read as an option, and an action the table does
+   not have are each refused, and git in a terminal finds nothing done. */
+import { build } from 'esbuild';
+import { readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { networkInterfaces } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
-import { connection, startProgram } from '../e2e/program.mjs';
+import { connection, makeClone, newPassword, startProgram } from '../e2e/program.mjs';
 
 const program = await startProgram();
 const { port } = program;
@@ -178,6 +185,164 @@ await probe(
     } finally {
       wire.close();
     }
+  },
+);
+
+/* ---- the second part: git ---------------------------------------------------------------------------------------- */
+
+/* a clone with a project in a folder of it, and beside the project a file that is changed and one git does not track */
+const clone = await makeClone(program.home, 'probed');
+clone.git('config', 'user.name', 'A probe');
+clone.git('config', 'user.email', 'probe@example.test');
+await writeFile(join(clone.folder, '.adp'), (await readFile(join(clone.folder, '.adp'), 'utf8')) + '# changed\n');
+await writeFile(join(clone.folder, 'outside.md'), '# Outside the project\n');
+await writeFile(join(clone.inner, 'inside.md'), '# Inside the project\n');
+/* what git in a terminal says of the clone: where it is, what is changed, and how it is set up */
+const told = async () =>
+  [
+    clone.git('rev-parse', 'HEAD'),
+    clone.git('status', '--porcelain', '--untracked-files=all'),
+    clone.git('for-each-ref'),
+    await readFile(join(clone.folder, '.git', 'config'), 'utf8'),
+  ].join('\n');
+
+await probe(
+  'a commit or a rollback of a file outside the project, or of a path made to read as an option, is refused',
+  async () => {
+    const { wire, Identity, Projects, Solution, Git, Refused } = await connection(program);
+    try {
+      await wire.call(Identity.method.createAccount, {
+        name: 'A probe',
+        email: 'probe@example.test',
+        password: newPassword(),
+        startCode: program.startCode,
+      });
+      const { project } = await wire.call(Projects.method.add, { folder: clone.folder, root: 'examples/charging' });
+      const projectId = project.id;
+      const { rootId } = await wire.call(Solution.method.read, { projectId });
+      const read = await wire.call(Git.method.read, { projectId });
+      equal(
+        JSON.stringify(read.roots[0].changes.flatMap(group => group.files.map(file => file.path))),
+        '["inside.md"]',
+        'the changes of the project, which has a changed file and a new one beside it',
+      );
+      const before = await told();
+      const refused = async (what, method, request) => {
+        const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
+        if (!(answer instanceof Refused)) throw new Error(`${what} was not refused.`);
+        equal(await told(), before, `what git says after ${what}`);
+      };
+      const paths = [
+        '../../.adp',
+        '../../outside.md',
+        '../.adp',
+        resolve(clone.folder, 'outside.md'),
+        '.git/config',
+        '--amend',
+        '--all',
+        '-a',
+        '--pathspec-from-file=/etc/hostname',
+        ':(top).adp',
+        ':/',
+        '.',
+        '',
+      ];
+      for (const path of paths) {
+        const files = [{ itemId: rootId, path }];
+        await refused(`a commit of "${path}"`, Git.method.commit, { message: 'A probe', files });
+        await refused(`a commit of "${path}" beside a file of the project`, Git.method.commit, {
+          message: 'A probe',
+          files: [{ itemId: rootId, path: 'inside.md' }, ...files],
+        });
+        await refused(`a rollback of "${path}"`, Git.method.rollback, { files });
+      }
+      await refused('a commit for an item that is not there', Git.method.commit, {
+        message: 'A probe',
+        files: [{ itemId: 'nothing', path: 'inside.md' }],
+      });
+      /* a branch made to read as an option: the branches are not offered yet, and nothing is done with one */
+      for (const ref of ['--orphan', '-f', '--detach', 'main --force', '-'])
+        await refused(`a checkout of "${ref}"`, Git.method.checkout, { ref });
+      await refused('a push', Git.method.push, {});
+
+      /* a file whose name reads as an option is a file: the commit takes it, and is no other commit for it */
+      await writeFile(join(clone.inner, '--amend'), 'A file with the name of an option.\n');
+      const head = clone.git('rev-parse', 'HEAD').trim();
+      await wire.call(Git.method.commit, {
+        projectId,
+        message: 'A file with a name',
+        files: [{ itemId: rootId, path: '--amend' }],
+      });
+      equal(clone.git('rev-parse', 'HEAD~1').trim(), head, 'the commit before the new one');
+      equal(
+        clone.git('show', '--name-status', '--format=%s', 'HEAD').trim(),
+        'A file with a name\n\nA\texamples/charging/--amend',
+        'the commit of a file whose name reads as an option',
+      );
+      equal(
+        clone.git('status', '--porcelain', '--untracked-files=all'),
+        ' M .adp\n?? examples/charging/inside.md\n?? outside.md\n',
+        'what is left: the changes beside the project, and the file that was not named',
+      );
+    } finally {
+      wire.close();
+    }
+  },
+);
+
+await probe(
+  'the one place that runs git runs what its table has: an option in the place of a value, and another action, are refused',
+  async () => {
+    const out = 'test/out/e2e/probe-git.mjs';
+    await build({
+      stdin: {
+        contents: `export { runGit, GitRefused } from './workspace/git/run';
+          export { Refused } from './src/storage/backend';`,
+        resolveDir: '.',
+        loader: 'ts',
+      },
+      outfile: out,
+      bundle: true,
+      packages: 'external',
+      platform: 'node',
+      format: 'esm',
+      target: 'node22',
+      logLevel: 'warning',
+    });
+    const { runGit, GitRefused, Refused } = await import(pathToFileURL(resolve(out)).href);
+    const before = await told();
+    /* the table answers a row it has, so what follows is refused for what it asks */
+    equal((await runGit(clone.folder, 'version')).out.startsWith('git version'), true, 'git answers its version');
+    const tries = [
+      ['a ref that is an option', 'switch', '--orphan'],
+      ['a ref with an option after it', 'switch', 'main --force'],
+      ['a ref that is a flag', 'branch', '-D', 'main'],
+      ['a ref that names a file to write', 'log', 1, 0, '--output=' + join(clone.folder, 'written'), ''],
+      ['a commit that is an option', 'show', '--all', ''],
+      ['a commit that is an option to reset', 'reset', 'hard', '--recurse-submodules'],
+      ['a way to reset the table does not have', 'reset', '--hard', 'HEAD'],
+      /* a path stands after the --, where git reads no option: it is a file of that name, and there is none */
+      ['a path that is an option', 'add', ['--all']],
+      ['a path above the repository', 'add', ['../outside']],
+      ['a path into what git keeps', 'restore', ['.git/config']],
+      ['a path that is a pattern of git', 'restore', [':(top)']],
+      ['a count that is an option', 'log', '--all', 0, '', ''],
+      ['a remote that is an option', 'fetch', '--upload-pack=touch written'],
+      ['an address that runs a command', 'clone', 'ext::sh -c touch% written', join(program.home, 'cloned')],
+      ['an address that is an option', 'clone', '--upload-pack=touch written', join(program.home, 'cloned')],
+      ['an action the table does not have', 'config', 'core.sshCommand', 'touch written'],
+      ['another action the table does not have', 'gc'],
+      ['an action with options of its own', 'status --ignored', ''],
+      ['an action that is no row', 'constructor'],
+      ['no action', ''],
+    ];
+    for (const [what, ...asked] of tries) {
+      const answer = await runGit(clone.folder, ...asked).catch(error => error);
+      if (!(answer instanceof Refused || answer instanceof GitRefused))
+        throw new Error(`${what} was not refused: ${JSON.stringify(asked)}`);
+      equal(await told(), before, `what git says after ${what}`);
+    }
+    console.log(`      tried ${tries.length} calls of git`);
   },
 );
 
