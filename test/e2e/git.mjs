@@ -1998,6 +1998,156 @@ function manyCommits(clone, count) {
   execFileSync('git', ['fast-import', '--quiet'], { cwd: clone.folder, input: stream });
 }
 
+/* the tab of the document area that shows, and what a difference viewer shows: what both sides are called, how many
+   differences it says there are, and its lines, each with its number on both sides, its text, and what it is */
+const tabShown = page => page.locator('#tabs .on').first().innerText();
+const difference = page =>
+  page.locator('#doc .diff').evaluate(viewer => ({
+    sides: [...viewer.querySelectorAll('thead th')].map(one => one.textContent),
+    count: viewer.querySelector('#df-count').textContent,
+    lines: [...viewer.querySelectorAll('tbody tr')].map(row => {
+      const cells = [...row.children];
+      const kind = cell => (cell.className.split(' ')[1] ?? '').replace('none', '');
+      const at = row.matches('.at') ? ' <' : '';
+      if (cells.length === 3) {
+        const [before, after, words] = cells;
+        return `${before.textContent || '-'} ${after.textContent || '-'} ${words.textContent}${kind(words) ? ` [${kind(words)}]` : ''}${at}`;
+      }
+      const [was, before, after, is] = cells;
+      const what = kind(was) || kind(is);
+      return `${before.textContent || '-'} ${was.textContent} | ${after.textContent || '-'} ${is.textContent}${what ? ` [${what}]` : ''}${at}`;
+    }),
+  }));
+const differs = (page, expected, what) => shows(page, expected, what, 4 * SOON, difference);
+
+await test('the difference of a file is a tab of the editor, side by side and unified, with its differences counted and gone through, and it follows the file', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors, async clone => {
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\nFour.\n');
+    clone.git('add', '--', NOTE);
+    as(clone, 'Dana Lee', 30)('commit', '--quiet', '-m', 'Notes', '--', NOTE);
+  });
+  try {
+    const head = clone.git('rev-parse', '--short=7', 'HEAD').trim();
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nFirst.\nTwo!\nFour.\nFive.\n');
+    await file(page, 'release-notes.md').waitFor();
+    /* "Show Diff" of a file that is not committed: what is checked out beside the file as it is on disk */
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Show Diff').click();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a difference');
+    const side = [
+      '1 # Release notes | 1 # Release notes',
+      '2  | 2 ',
+      '3 One. | 3 First. [changed]',
+      '4 Two! | 4 Two!',
+      '5 Three. | -  [deleted]',
+      '6 Four. | 5 Four.',
+      '-  | 6 Five. [added]',
+    ];
+    await differs(
+      page,
+      { sides: [head, 'Current version'], count: '3 differences', lines: side },
+      'a difference side by side',
+    );
+    /* a changed line is blue, an added one green and a deleted one grey */
+    const colourOf = (kind, token) =>
+      page.evaluate(
+        ([kind, token]) => {
+          const probe = document.body.appendChild(document.createElement('i'));
+          probe.style.background = `color-mix(in srgb, var(--${token}) 18%, transparent)`;
+          const expected = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return getComputedStyle(document.querySelector(`#doc .diff td.tx.${kind}`)).backgroundColor === expected;
+        },
+        [kind, token],
+      );
+    for (const [kind, token] of [
+      ['changed', 'blue'],
+      ['added', 'green'],
+    ])
+      assert(await colourOf(kind, token), `a line that is ${kind} is ${token}`);
+    /* the arrows go to the next difference and to the one before it, round and round */
+    const at = async () => (await difference(page)).lines.filter(line => line.endsWith(' <'));
+    await page.click('#df-next');
+    equal(await at(), ['3 One. | 3 First. [changed] <'], 'the first difference');
+    await page.click('#df-next');
+    equal(await at(), ['5 Three. | -  [deleted] <'], 'the next difference');
+    await page.click('#df-prev');
+    await page.click('#df-prev');
+    equal(await at(), ['-  | 6 Five. [added] <'], 'the difference before the first is the last');
+    /* the same as one text */
+    await page.selectOption('#df-view', 'unified');
+    await differs(
+      page,
+      {
+        sides: [`${head} → Current version`],
+        count: '3 differences',
+        lines: [
+          '1 1 # Release notes',
+          '2 2 ',
+          '3 - One. [deleted]',
+          '- 3 First. [added]',
+          '4 4 Two!',
+          '5 - Three. [deleted]',
+          '6 5 Four.',
+          '- 6 Five. [added] <',
+        ],
+      },
+      'a difference as one text',
+    );
+    await page.selectOption('#df-view', 'side');
+    /* the file is written again in a terminal: the difference is that of the file as it is now */
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\nFour.\nFive.\n');
+    await differs(
+      page,
+      {
+        sides: [head, 'Current version'],
+        count: '1 difference',
+        lines: [
+          '1 # Release notes | 1 # Release notes',
+          '2  | 2 ',
+          '3 One. | 3 One.',
+          '4 Two! | 4 Two!',
+          '5 Three. | 5 Three.',
+          '6 Four. | 6 Four.',
+          '-  | 7 Five. [added]',
+        ],
+      },
+      'the difference after the file was written again',
+    );
+    /* a double click on the file is "Show Diff" too, and shows the tab that is there */
+    await page.locator('#tabs .tab').first().click();
+    await file(page, 'release-notes.md').dblclick();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab after a double click');
+    equal(await page.locator('#tabs .tab', { hasText: 'Diff: release-notes.md' }).count(), 1, 'the tabs of it');
+    /* a file git does not track has nothing before, and a file that is deleted nothing after */
+    await writeFile(join(clone.folder, APART), '# Apart\n');
+    await file(page, 'apart.md').dblclick();
+    await differs(
+      page,
+      {
+        sides: [`${head} (no such file)`, 'Current version'],
+        count: '1 difference',
+        lines: ['-  | 1 # Apart [added]'],
+      },
+      'the difference of a file that is new',
+    );
+    clone.git('rm', '--quiet', '--', DOCUMENT);
+    await file(page, 'architecture-overview.md').dblclick();
+    await page.locator('#doc .diff thead th', { hasText: 'Current version (no such file)' }).waitFor();
+    const gone = await difference(page);
+    equal(gone.count, '1 difference', 'the differences of a file that is deleted');
+    assert(
+      gone.lines.length > 0 && gone.lines.every(line => line.endsWith(' | -  [deleted]')),
+      `every line of a file that is deleted is deleted: ${gone.lines.slice(0, 3).join('; ')}`,
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('a long log that is kept to a text is read on, through thousands of commits, until what has the text shows', async ({
   another,
   errors,

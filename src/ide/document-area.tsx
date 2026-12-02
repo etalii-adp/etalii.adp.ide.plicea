@@ -6,7 +6,7 @@ import { KINDS } from './kinds';
 import type { DocMode, Item } from './types';
 
 const tabIcon = (item: Item): string =>
-  item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon;
+  item.pseudo ? (item.entries ? 'folder' : item.icon || 'file') : item.icon || KINDS[item.kind].icon;
 const tabColour = (item: Item): string => 'c-' + (item.pseudo ? 'muted' : KINDS[item.kind].colour);
 
 /* the tabs; show gets the item of the tab that was clicked, close the one whose cross was */

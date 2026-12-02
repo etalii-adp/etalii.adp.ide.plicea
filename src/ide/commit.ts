@@ -24,6 +24,7 @@ import { byId } from './model';
 import { openDoc } from './open';
 import { repaint, repaintAll } from './repaint';
 import { askShelve, shelfView, shelveSilently } from './shelf';
+import { diffLocal } from './tools/diff';
 import { keep, state } from './state';
 import { act, project } from './storage';
 
@@ -206,6 +207,12 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
     },
   );
 }
+/* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area */
+function showDiff(line: CommitLine): void {
+  if (!line.group || !line.file) return;
+  const { file, was } = line.file;
+  diffLocal({ item: line.group.item, file }, file.slice(file.lastIndexOf('/') + 1), was);
+}
 /* "Jump to Source": the item a row is of, in the document area */
 function jump(line: CommitLine): void {
   const item = line.group && byId(line.group.item.id);
@@ -244,6 +251,7 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
           list.unversioned ? (lists.find(one => one.active)?.name ?? '') : list.name,
         ),
     },
+    line.file && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => showDiff(line) },
     line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
   ];
   if (!list.unversioned)
@@ -381,8 +389,14 @@ export function renderCommit(): void {
             select(lineOf(row));
             rowMenu(lists, lineOf(row), x, y);
           },
-          /* a double click opens or closes a changelist, and jumps to the source of an item or a file */
-          act: row => (row.group === undefined ? toggle(lineOf(row)) : jump(lineOf(row))),
+          /* a double click opens or closes a changelist, jumps to the source of an item, and shows the difference of
+             a file */
+          act: row =>
+            row.group === undefined
+              ? toggle(lineOf(row))
+              : row.file === undefined
+                ? jump(lineOf(row))
+                : showDiff(lineOf(row)),
           /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
            its menu do what the menu does. A key that is pressed in a tick box is that box's own. */
           key: event => {
@@ -397,6 +411,7 @@ export function renderCommit(): void {
               tick(line.row, !line.ticks.every(Boolean));
             else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
             else if (pressed(event, KEYS.source) && line.group) jump(line);
+            else if (pressed(event, KEYS.diff) && line.file) showDiff(line);
             else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
               moveToAnother(line.list, filesOf(lists, line.row));
             else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();

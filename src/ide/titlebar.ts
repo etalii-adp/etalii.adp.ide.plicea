@@ -14,7 +14,7 @@ import { askCommit, rollbackSelected } from './commit';
 import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
+import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { flip, levelOf, openDoc, pick } from './open';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
@@ -239,24 +239,27 @@ export function renderStatus(): void {
   const count = (severity: string) => project.status.problems.filter(problem => problem.severity === severity).length;
   const { branch, behind, ahead, fetched: when } = project.git;
   const note = storageNote();
-  const code = item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
+  const tab = tabOf(item);
+  const code = tab ? false : item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
   draw(
     $('#status'),
     h(Status, {
       trail: crumbsOf(item)
         .map(crumb => crumb.name)
         .join(' › '),
-      path: path(item),
+      path: tab ? '' : path(item),
       id: item.id,
       errors: count('error'),
       warnings: count('warning'),
       view: item.entries
         ? 'Folder'
-        : item.pseudo
-          ? 'File'
-          : modeOf(levelOf(item)) === 'files'
-            ? 'File System'
-            : 'Logical Structure',
+        : tab
+          ? tab
+          : item.pseudo
+            ? 'File'
+            : modeOf(levelOf(item)) === 'files'
+              ? 'File System'
+              : 'Logical Structure',
       code,
       linked: linkedRepos().length,
       environments: project.status.environments.map(environment => environment.note),

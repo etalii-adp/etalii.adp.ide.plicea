@@ -230,6 +230,7 @@ export class GitStore {
     const commit = found.commit!;
     return {
       hash: commit.hash,
+      parents: commit.parents,
       message: found.fullMessage,
       author: commit.author,
       email: commit.authorEmail,

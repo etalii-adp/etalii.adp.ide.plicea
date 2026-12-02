@@ -90,6 +90,7 @@ export const ICONS: Record<string, string> = {
   toolbox: '<path d="M1.500 5.500h13v8h-13zM5.500 5.500v-3h5v3M1.500 9h13M8 8v2"/>',
   checkbox: '<path d="M2.500 2.500h11v11h-11zM5 8l2.200 2.200L11 5.800"/>',
   indent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M2 6.300l2.500 1.700L2 9.700"/>',
+  diff: '<path d="M2.500 5.500h9M9 3l2.500 2.500L9 8M13.500 10.500h-9M7 8l-2.500 2.500L7 13"/>',
   outdent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M4.500 6.300L2 8l2.500 1.700"/>',
 };
 

@@ -198,6 +198,92 @@
 .code.difference .left-out {
   color: var(--dim);
 }
+/* the difference viewer: a bar, and both texts as a table whose rows are the lines; a changed line is blue, an added one
+   green and a deleted one grey, and the difference that was gone to has a line beside it */
+.diff-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.diff-bar select {
+  height: 22px;
+  margin-left: 6px;
+}
+.diff-bar .grow {
+  flex: 1;
+}
+.diff-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font: 12.5px/20px var(--mono);
+  tab-size: 2;
+}
+.diff-body table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.diff-body table.side {
+  table-layout: fixed;
+  width: 100%;
+}
+.diff-body th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 24px;
+  padding: 0 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 12px var(--ui);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diff-body table.side th + th {
+  border-left: 1px solid var(--line);
+}
+.diff-body td {
+  height: 20px;
+  padding: 0;
+}
+.diff-body td.no {
+  width: 44px;
+  padding: 0 8px;
+  background: var(--bg);
+  color: var(--dim);
+  text-align: right;
+  user-select: none;
+}
+.diff-body td.tx {
+  padding: 0 12px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diff-body table.unified td.tx {
+  overflow: visible;
+}
+.diff-body td.changed {
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.diff-body td.added {
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+}
+.diff-body td.deleted {
+  background: color-mix(in srgb, var(--dim) 22%, transparent);
+}
+.diff-body tr.at td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
 .kw {
   color: var(--kw);
 }

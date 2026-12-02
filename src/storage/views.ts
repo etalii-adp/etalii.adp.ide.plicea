@@ -215,6 +215,7 @@ export interface LogFilter {
    with the item it is of where that is here, how many files it changed, and the branches that have it behind them. */
 export interface CommitDetails {
   readonly hash: string;
+  readonly parents: readonly string[];
   readonly message: string;
   readonly author: string;
   readonly email: string;
