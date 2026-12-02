@@ -278,7 +278,12 @@ test("a setting a person changes in a page is kept by the program once somebody 
   assert.equal(storage.identity.user.name, 'Dana Lee');
   assert.equal(personal.get().theme, null);
   personal.set({ theme: 'light', '--fs': '14px' });
-  for (let tries = 0; !(await kept()).length; tries++) {
+  /* kept once the file of the account is there: its folder is made a moment before the file is written into it */
+  const written = async (): Promise<boolean> => {
+    const [account] = await kept();
+    return !!account && (await readdir(join(home, 'settings', 'accounts', account))).includes('settings.yaml');
+  };
+  for (let tries = 0; !(await written()); tries++) {
     assert.ok(tries < 100, 'The setting was not kept.');
     await soon();
   }
