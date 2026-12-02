@@ -396,6 +396,7 @@ await test('a repository is cloned from the project overview: what is refused is
       { directory: '~/git/…', off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone (off)'] },
       'the dialog as it opens',
     );
+    equal(await page.locator('.toast').count(), 0, 'messages beside the dialog');
     await page.fill('#cl-url', 'https://git.example.com/team/web-shop.git');
     equal(
       await asked(page),
@@ -503,6 +504,13 @@ await test('while git clones the dialog says so and can be closed: the clone goe
   });
   try {
     const from = await makeClone(join(program.home, 'remote'), 'web-shop');
+    /* a clone git refuses after the dialog was closed is said in a message, with git's words */
+    await clone(page, { url: join(program.home, 'remote', 'nowhere') });
+    await page.locator('#cl-busy:not([hidden])').waitFor();
+    await page.click('#cl-cancel');
+    await page.locator('.toast', { hasText: "nowhere' does not exist" }).waitFor();
+    equal(await projectNames(page), [], 'the list after a clone git refused');
+
     await clone(page, { url: from.folder });
     await page.locator('#cl-busy:not([hidden])').waitFor();
     equal(

@@ -17,7 +17,7 @@ import { cloneFolderName, SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import { newProject } from '../create';
-import { address, GitRefused, ref, runGit } from '../git/run';
+import { GitRefused, runGit } from '../git/run';
 import { refOf, repositoryOf, SOLUTION } from '../project';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
@@ -235,15 +235,14 @@ export function serveProjects(workspace: Workspace): void {
   /* A project from an address (FR-006): the repository is cloned into the folder the person names, or one of the
      repository's name, with the branch or the tag that was asked checked out, and the project in its root folder is
      entered. What is the person's own is with git's credential helper and the SSH agent, as in a terminal (FR-037).
-     Everything a page sent is checked before a folder is looked at, and where git refuses it leaves no folder itself.
+     The root folder is checked before anything is cloned, the address and the name of the branch or the tag by the
+     table before git is started, and where git refuses it leaves no folder itself.
      A clone whose root folder holds no project stays where it is, which is said: "Open" enters a project of it. */
   server.on(Projects.method.clone, async (request, call) => {
     const account = accountOf(workspace, call);
     const from = fromHome(request.address.trim());
     if (!from) throw new Refused('incomplete', 'Enter the address of the repository.');
     const at = request.ref.trim();
-    address(from);
-    if (at) ref(at);
     rootAsked(request.root, 'the repository');
     const folder = await folderFor(request.folder, cloneFolderName(from), CLONE);
     try {

@@ -89,13 +89,12 @@ export class ProjectsStore {
      refused with the reason, which is git's own where git refused. A folder that is not named is one of the
      repository's name, ref is the branch or the tag to check out where it is not the one the repository has checked
      out itself, and root the project's root folder where that is not the repository's own. It takes as long as git
-     does. */
+     does. The list is told with the project in it before this is answered. */
   async clone(address: string, folder = '', ref = '', root = ''): Promise<ProjectInfo> {
     const cloned = (
       await this.link.call(Projects.method.clone, { address, folder, ref, root }, undefined, false, REMOTE_LIMIT_MS)
     ).project;
     if (!cloned) throw new Error('The storage cloned no repository.');
-    await this.load();
     return info(cloned);
   }
   /* takes a project off the person's list; its files stay as they are */

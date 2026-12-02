@@ -97,7 +97,6 @@ async function start(): Promise<void> {
             again();
             projects.clone(address.trim(), value('#cl-folder'), value('#cl-ref'), value('#cl-root')).then(
               project => {
-                renderProjects();
                 if (asked.isConnected) {
                   drop(asked);
                   open(project.id);

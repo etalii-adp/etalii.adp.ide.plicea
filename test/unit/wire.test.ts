@@ -172,6 +172,16 @@ test('a command that is sent again while it is still carried out, after a connec
   const again = await wire.call(Projects.method.clone, {}, { id: 'clone-once' }).catch((e: unknown) => e);
   assert.ok(again instanceof Refused && again.message === 'Cloned 1 times.', String(again));
   assert.equal(clone.started(), 1);
+  /* a command the storage failed at has no answer, and is carried out anew when it is asked again */
+  let tried = 0;
+  world.server.on(Projects.method.add, async () => {
+    if (!tried++) throw new Error('The storage broke.');
+    return {};
+  });
+  const broke = await wire.call(Projects.method.add, {}, { id: 'add-again' }).catch((e: unknown) => e);
+  assert.ok(broke instanceof Error && !(broke instanceof Refused), String(broke));
+  await wire.call(Projects.method.add, {}, { id: 'add-again' });
+  assert.equal(tried, 2);
   wire.close();
 });
 

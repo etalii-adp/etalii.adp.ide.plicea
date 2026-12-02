@@ -23,7 +23,6 @@ export function cloneFolderName(address: string): string {
   const last =
     address
       .trim()
-      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
       .split(/[\\/:]+/)
       .filter(Boolean)
       .at(-1) ?? '';
