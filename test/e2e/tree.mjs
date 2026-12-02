@@ -26,8 +26,10 @@ export const settled = page =>
       }),
   );
 
-/* opens every row that holds rows, until none is closed */
+/* Opens every row that holds rows, until none is closed. A page says that it is ready a moment after it loaded, also
+   where its project is still being read, so the Explorer is waited for first: with no row yet, no row is closed. */
 export async function openEveryRow(page) {
+  await page.locator('#tree .row').first().waitFor();
   const closed = page.locator('#tree .row .tw:not(.open):has(svg)');
   for (let opened = 0; opened < 2000; opened++) {
     if (!(await closed.count())) return;
