@@ -356,7 +356,7 @@ test('what a real workspace does not have is refused in the words an IDE has for
     [['feature/one'], ['Dana Lee'], [], ['Changes']],
   );
   const checked = await refused(call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }));
-  assert.deepEqual([checked.code, checked.message], ['not-yet', 'This is not offered here yet.']);
+  assert.deepEqual([checked.code, checked.message], ['gone', 'That file is of an item that is no longer there.']);
 
   const history = await call(History.method.read, { projectId });
   assert.deepEqual([history.entries, history.undoLabel, history.redoLabel], [[], '', '']);

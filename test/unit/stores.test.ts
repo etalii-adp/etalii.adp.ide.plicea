@@ -185,6 +185,18 @@ test('a level keeps how it shows and where its cards are, for this person', asyn
   await project.git.setIgnored(level, 'notes.txt', true);
   assert.equal(project.git.ignores(level, 'notes.txt'), true);
   assert.equal(project.git.ignores(level, 'other.txt'), undefined);
+  /* a file in a folder that is ignored is ignored with it, unless something else was said of the file itself */
+  await project.git.setIgnored(level, 'out', true);
+  await project.git.setIgnored(level, 'out/kept/readme.txt', false);
+  assert.deepEqual(
+    ['out/app.dll', 'out/kept/app.dll', 'out/kept/readme.txt', 'outside/app.dll', 'other/out/app.dll'].map(path =>
+      project.git.ignores(level, path),
+    ),
+    [true, true, false, undefined, undefined],
+  );
+  /* a folder that is said not to be ignored says nothing of what it holds */
+  await project.git.setIgnored(level, 'out', false);
+  assert.equal(project.git.ignores(level, 'out/app.dll'), undefined);
 });
 
 test('the notes of a level show on its item, for the page that changed them and for a second page', async () => {

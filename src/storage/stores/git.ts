@@ -159,9 +159,14 @@ export class GitStore {
     solution.onArrived(() => this.last && this.take(this.last));
   }
 
-  /* whether a person said that git ignores a file beside the items, or not; undefined where nobody said */
+  /* Whether it was said that git ignores a file beside the items, or not; undefined where nothing was said. A file in
+     a folder that is ignored is ignored with it, where nothing was said of the file itself. */
   ignores(owner: Item, path: string): boolean | undefined {
-    return this.ignored.get(owner.id + '/' + path);
+    const said = this.ignored.get(owner.id + '/' + path);
+    if (said !== undefined) return said;
+    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1))
+      if (this.ignored.get(owner.id + '/' + path.slice(0, cut))) return true;
+    return undefined;
   }
 
   commit(message: string, files: readonly FileOf[], push: boolean, amend = false): Promise<Done> {
