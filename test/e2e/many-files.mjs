@@ -27,7 +27,7 @@ const CONFLICT = FILES - 1;
 await test(`a folder with ${FILES} files opens, and stays usable`, async ({ another, errors }) => {
   const program = await startProgram();
   try {
-    const { folder } = await makeLarge(join(program.home, 'large'), FILES, CONFLICT);
+    const { folder, git } = await makeLarge(join(program.home, 'large'), FILES, CONFLICT);
     const page = await newPage(await another(), errors);
     const took = {};
     const within = async (what, run) => {
@@ -106,6 +106,23 @@ await test(`a folder with ${FILES} files opens, and stays usable`, async ({ anot
       .locator('[data-panel="problems"] .prb > button', { hasText: `many/${fileOf(CONFLICT)} holds a conflict` })
       .waitFor({ timeout: 20000 });
     await page.locator('#doc-disabled', { hasText: 'holds a conflict' }).waitFor();
+
+    /* the commit that has every file lists the first of them and says how many more it has: the items of ten
+       thousand files are not all asked for because the log shows that commit */
+    if (!(await page.locator('[data-panel="git"]').isVisible())) await page.locator('[data-tw="git"]').first().click();
+    const listed = async (files, more) => {
+      await page.locator('#g-more', { hasText: more }).waitFor();
+      const count = await page.locator('#g-det .g-file').count();
+      assert(count === files, `${count} files of the commit are listed where ${files} were expected.`);
+    };
+    await listed(200, `${(FILES + 2 - 200).toLocaleString('en-US')} more files…`);
+    await page.click('#g-more');
+    await listed(400, `${(FILES + 2 - 400).toLocaleString('en-US')} more files…`);
+    /* looked at again after another commit, it lists its first files as before */
+    git('commit', '--quiet', '--allow-empty', '-m', 'Next');
+    await page.locator('#g-det h6', { hasText: 'Next' }).waitFor();
+    await page.locator('#g-rows .g-row', { hasText: `${FILES} files in one folder` }).click();
+    await listed(200, `${(FILES + 2 - 200).toLocaleString('en-US')} more files…`);
     console.log(
       '      ' +
         Object.entries(took)

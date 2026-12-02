@@ -4,6 +4,7 @@ import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
 import { dialog, menuAt, toast } from '../common/popups';
 import {
+  FILES_AT_ONCE,
   personal,
   PUSH_ACTION,
   Refused,
@@ -253,11 +254,18 @@ const NEAR_THE_END = 400;
    and is no longer there is not selected any more. */
 let details: CommitDetails | null = null;
 let detailsOf = '';
+/* how many files of that commit are asked for: the first ones, and more once somebody asks for more */
+let filesOf = '';
+let filesAsked = FILES_AT_ONCE;
 function readDetails(hash: string): void {
-  const asked = `${hash}@${project.git.revision}`;
+  if (filesOf !== hash) {
+    filesOf = hash;
+    filesAsked = FILES_AT_ONCE;
+  }
+  const asked = `${hash}@${project.git.revision}@${filesAsked}`;
   if (asked === detailsOf) return;
   detailsOf = asked;
-  void project.git.readCommit(hash).then(
+  void project.git.readCommit(hash, filesAsked).then(
     found => {
       if (detailsOf !== asked) return;
       details = found;
@@ -288,6 +296,7 @@ function shownOf(commit: Listed, now: Date): CommitShown {
   }
   const branches = read?.branches ?? [];
   const more = branches.length - BRANCHES_SAID;
+  const unlisted = read ? read.fileCount - read.files.length : 0;
   return {
     subject,
     body: rest.join('\n').trim(),
@@ -302,6 +311,7 @@ function shownOf(commit: Listed, now: Date): CommitShown {
       : '',
     allBranches: branches.join(', '),
     groups: read ? groups : (commit.touched ?? []).map(touched => ({ ...touched, files: [] })),
+    moreFiles: unlisted > 0 ? `${unlisted.toLocaleString('en-US')} more ${unlisted === 1 ? 'file' : 'files'}…` : '',
   };
 }
 
@@ -584,6 +594,10 @@ export function renderGit(): void {
           },
           select: commit => {
             log.selected = commit;
+            renderGit();
+          },
+          moreFiles: () => {
+            filesAsked += FILES_AT_ONCE;
             renderGit();
           },
           menu: (commit, x, y) => {

@@ -62,6 +62,8 @@ export interface CommitShown {
     vcs: Vcs;
     files: readonly { name: string; folder: string; vcs: Vcs }[];
   }[];
+  /* how many files more the commit has than are listed, in words, where it has more */
+  moreFiles: string;
 }
 
 /* what the Git tool window asks for; a filter gets its button, for the menu that goes under it */
@@ -74,6 +76,8 @@ export interface GitActions {
   keepTo: (ref: string) => void;
   /* a commit is selected, and asked for what can be done with it, by its hash */
   select: (commit: string) => void;
+  /* more of the files of the commit whose details show are listed */
+  moreFiles: () => void;
   menu: (commit: Commit, x: number, y: number) => void;
   /* the list of commits was scrolled */
   scrolled: (rows: HTMLElement) => void;
@@ -260,6 +264,13 @@ export const Git = ({
               ))}
             </>
           ))}
+          {shown.moreFiles ? (
+            <button class="g-more" id="g-more" onClick={on.moreFiles}>
+              {shown.moreFiles}
+            </button>
+          ) : (
+            ''
+          )}
         </>
       ) : (
         ''

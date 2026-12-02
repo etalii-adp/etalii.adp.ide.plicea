@@ -154,6 +154,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a commit with more files than are listed says how many more, and lists more of them */
+.g-det .g-more {
+  margin: 4px 0 0 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
 .g-fold {
   cursor: default;
 }

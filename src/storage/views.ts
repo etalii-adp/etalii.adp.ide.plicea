@@ -211,8 +211,8 @@ export interface LogFilter {
   readonly text: string;
   readonly days: number;
 }
-/* A commit as it is read by itself: with its whole message, the files of the project it changed, each with the item
-   it is of where that is here, and the branches that have it behind them. */
+/* A commit as it is read by itself: with its whole message, the first of the files of the project it changed, each
+   with the item it is of where that is here, how many files it changed, and the branches that have it behind them. */
 export interface CommitDetails {
   readonly hash: string;
   readonly message: string;
@@ -221,6 +221,7 @@ export interface CommitDetails {
   readonly committer: string;
   readonly at: Date;
   readonly files: readonly (ShelvedFile & { readonly item?: Item })[];
+  readonly fileCount: number;
   readonly branches: readonly string[];
 }
 /* how a branch is reset to a commit: soft leaves the files and what is to be committed, mixed leaves the files, and

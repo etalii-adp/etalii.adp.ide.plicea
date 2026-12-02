@@ -389,6 +389,13 @@ test('the log is kept to what is asked and read a part at a time, and a commit i
     read.files.map(file => [file.item?.name, file.vcs, Boolean(file.path)]),
     ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'].map(name => [name, 'M', true]),
   );
+  /* of a commit with many files the first ones are read, and it says how many it has: the item of each file is
+     looked up, and a commit can have every file of a large project */
+  const few = await git.readCommit('d3371f9', 2);
+  assert.deepEqual(
+    [few.files.map(file => file.item?.name), few.fileCount, read.fileCount],
+    [['Meter readings to Bronze', 'Pipelines'], 3, 3],
+  );
   assert.equal((await refused(git.readCommit('nope'))).code, 'unknown');
 
   /* cherry-picked, by who made it, committed by the person; and taken back */

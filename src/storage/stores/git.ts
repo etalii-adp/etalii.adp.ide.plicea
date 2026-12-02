@@ -14,6 +14,7 @@ import {
   type GitCommit,
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
+import { FILES_AT_ONCE } from '../changes';
 import type { Link, ProjectCall } from '../link';
 import type {
   Change,
@@ -215,9 +216,12 @@ export class GitStore {
     return this.further;
   }
   /* a commit by itself, with the items its files are of, as far as they are here or can be asked for */
-  async readCommit(hash: string): Promise<CommitDetails> {
+  async readCommit(hash: string, most = FILES_AT_ONCE): Promise<CommitDetails> {
     const found = await this.reading(Git.method.readCommit, { hash });
-    for (const file of found.files) this.solution.seek(file.itemId);
+    /* the items of the first files only: a commit can have every file of a large project, whose items nobody asked
+       for yet */
+    const files = found.files.slice(0, most);
+    for (const file of files) this.solution.seek(file.itemId);
     await this.link.idle();
     const commit = found.commit!;
     return {
@@ -227,7 +231,8 @@ export class GitStore {
       email: commit.authorEmail,
       committer: commit.committer,
       at: new Date(commit.at),
-      files: found.files.map(file => ({ ...changed(file), item: this.solution.byId(file.itemId) })),
+      files: files.map(file => ({ ...changed(file), item: this.solution.byId(file.itemId) })),
+      fileCount: found.files.length,
       branches: found.branches,
     };
   }
