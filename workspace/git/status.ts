@@ -12,7 +12,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { ChangeState, Operation, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../src/storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../watch';
-import { gitMissing, GitRefused, runGit } from './run';
+import { changesOf, gitMissing, GitRefused, runGit } from './run';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -252,6 +252,8 @@ export class WatchedRoot {
   private stopped = false;
   private settle?: ReturnType<typeof setTimeout>;
   private readonly stops: (() => void)[] = [];
+  /* how many changes the program had made of the repository when a state began to be read */
+  private readonly readAt = new WeakMap<RootRead, number>();
 
   constructor(
     readonly repository: string,
@@ -274,12 +276,22 @@ export class WatchedRoot {
     this.telling ||= tell;
     return (this.running ??= this.read());
   }
+  /* Whether a state is of this moment as far as the program knows: it is in the middle of no change of its own, and
+     began or ended none since the state began to be read. Only such a state says that a file is no longer changed;
+     one that was read before the program brought a change back would say it of a file that is changed again by
+     now. */
+  isNow(state: RootRead): boolean {
+    const now = changesOf(this.repository);
+    return now % 2 === 0 && this.readAt.get(state) === now;
+  }
   private async read(): Promise<RootRead> {
     try {
       let read: RootRead;
       do {
         this.stale = false;
+        const at = changesOf(this.repository);
         read = await readRoot(this.repository, this.root);
+        this.readAt.set(read, at);
       } while (this.stale);
       const now = JSON.stringify(read);
       const differs = this.last !== undefined && now !== this.last;

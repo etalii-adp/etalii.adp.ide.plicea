@@ -36,8 +36,14 @@ export async function openStorage(): Promise<boolean> {
   return false;
 }
 
+/* what the page does itself where a refusal offers a step that asks something first, by the name of its call */
+const asking = new Map<string, () => void>();
+export const onAction = (method: string, ask: () => void): void => void asking.set(method, ask);
+
 /* shows why something was not done; a refusal that offers another step gets a button for it */
 export function refused(error: unknown): void {
+  const ask = error instanceof Refused ? asking.get(error.actionMethod) : undefined;
+  if (ask && error instanceof Refused) return toast(error.message, error.actionLabel, ask);
   const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
   if (again && error instanceof Refused)
     toast(error.message, error.actionLabel, () => {

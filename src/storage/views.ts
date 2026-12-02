@@ -239,6 +239,21 @@ export interface Shelved {
   readonly files: readonly ShelvedFile[];
 }
 
+/* how an update takes in what the remote has: merged, rebased, or with the branch reset to it */
+export type UpdateWay = 'merge' | 'rebase' | 'reset';
+/* What an update brought in: when it was, the commits that came in, the newest first, and the files of the project
+   that are another now, each by its path from the project's root folder. */
+export interface UpdateInfo {
+  readonly at: Date;
+  readonly commits: readonly {
+    readonly hash: string;
+    readonly message: string;
+    readonly author: string;
+    readonly at: Date;
+  }[];
+  readonly files: readonly ShelvedFile[];
+}
+
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
 export interface FileText extends FileState {
   readonly text: string;

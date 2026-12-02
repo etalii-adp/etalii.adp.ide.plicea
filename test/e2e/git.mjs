@@ -1,11 +1,11 @@
-/* The changes of a clone, committing them and the shelf, in a browser on the program with git in a terminal beside it
-   (user story 5; FR-027 to FR-030, FR-035, FR-036, SC-005): node test/e2e/git.mjs [name]. What git in a terminal did
-   shows in the Commit part, and what the Commit part did is what git in a terminal says. */
+/* The changes of a clone, committing them, the shelf and "Update Project", in a browser on the program with git in a
+   terminal beside it (user story 5; FR-027 to FR-031, FR-035, FR-036, SC-005): node test/e2e/git.mjs [name]. What git
+   in a terminal did shows in the Commit part, and what the Commit part did is what git in a terminal says. */
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
-import { assert, cloneOfExample, equal, filesUnder, inIde, newPage, runner, startProgram } from './program.mjs';
+import { assert, cloneOfExample, equal, filesUnder, gitIn, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -545,5 +545,179 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
   }
 });
 
+/* the commits "Update Info" lists, and the files beside them: each by its name, the colour of its state and its
+   folder */
+const cameIn = page =>
+  page.locator('#g-up-rows .g-row').evaluateAll(rows => rows.map(one => one.querySelector('.msg').textContent));
+const updated = page =>
+  page.locator('#g-up-files .sf-f').evaluateAll(rows =>
+    rows.map(one => {
+      const name = one.querySelector('.nm');
+      return `${name.textContent} ${name.className.replace(/.* v/, '')} ${one.querySelector('small').textContent}`;
+    }),
+  );
+/* the buttons of the dialog that is open, in their order */
+const buttons = page => page.locator('.dlg .acts .btn').allTextContents();
+
+await test('"Update Project" asks how, takes in what the remote has with the local changes kept, and shows what came in', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    /* a remote the clone follows, and a clone of it somebody else works in */
+    const remote = join(program.home, 'remote.git');
+    clone.git('init', '--quiet', '--bare', '--initial-branch=main', remote);
+    clone.git('remote', 'add', 'origin', remote);
+    clone.git('-c', 'push.negotiate=false', 'push', '--quiet', '--set-upstream', 'origin', 'main');
+    const other = join(program.home, 'other');
+    clone.git('clone', '--quiet', remote, other);
+    const theirs = gitIn(other);
+    const pushed = async (path, content, message) => {
+      await writeFile(join(other, path), content);
+      theirs('add', '--', path);
+      theirs('commit', '--quiet', '-m', message);
+      theirs('push', '--quiet');
+    };
+    const head = () => clone.git('rev-parse', 'HEAD').trim();
+    const sql = await text(clone, SQL);
+
+    /* they push a change and a new file; here a file is changed and not committed */
+    await pushed(DOCUMENT, (await text(clone, DOCUMENT)) + '\nTheirs.\n', 'A line of theirs');
+    await pushed('documentation/theirs.md', '# Theirs\n', 'A page of theirs');
+    await add(clone, SQL, '\n-- checked\n');
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the change that is not committed',
+    );
+
+    /* "Fetch" asks the remote and takes nothing in: the arrow says how many commits there are to take in */
+    await page.click('#w-fetch');
+    await said(page).filter({ hasText: 'Fetched. origin/main has 2 commits to take in.' }).waitFor();
+    equal((await page.locator('#w-pull').textContent()).trim(), '2', 'what the arrow of the update says');
+
+    /* the arrow asks how: merge is chosen, nothing is remembered, and a reset is offered apart from the two */
+    const was = head();
+    await page.click('#w-pull');
+    equal(await page.locator('.dlg h2').textContent(), 'Update Project', 'what is asked');
+    equal(await buttons(page), ['Reset to the Remote Branch', 'Cancel', 'OK'], 'the buttons of "Update Project"');
+    equal(
+      [await page.isChecked('#up-merge'), await page.isChecked('#up-rebase'), await page.isChecked('#up-dont')],
+      [true, false, false],
+      'what "Update Project" has chosen when it opens',
+    );
+    await page.check('#up-rebase');
+    await confirm(page);
+    await said(page).filter({ hasText: '2 files updated in 2 commits' }).waitFor();
+    assert(head() !== was, 'The branch is where it was.');
+    equal(clone.git('rev-parse', 'main'), clone.git('rev-parse', 'origin/main'), 'the branch after the update');
+    assert((await text(clone, DOCUMENT)).endsWith('\nTheirs.\n'), 'The file they changed is as it was.');
+    equal(await text(clone, 'documentation/theirs.md'), '# Theirs\n', 'the file they added');
+    /* the change that was not committed is back, and the shelf it was on meanwhile is listed as deleted */
+    equal(await text(clone, SQL), sql + '\n-- checked\n', 'the change that was not committed');
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the change that was not committed, back in its changelist',
+    );
+    await page.click('#cm-tab-shelf');
+    await commit(page).locator('.sf-d .tw').click();
+    const aside = await shelf(page);
+    assert(
+      aside.length === 2 &&
+        aside[0] === 'Recently Deleted' &&
+        /^ {2}Uncommitted changes before Update at \d+ \w+ \d{4}, \d\d:\d\d \[Changes\] \(1 file, moments ago\)$/.test(
+          aside[1],
+        ),
+      'The shelf the update left is not listed as deleted: ' + JSON.stringify(aside),
+    );
+    await page.click('#cm-tab-commit');
+
+    /* "Update Info" shows what came in, the newest first, and the files that are another now */
+    await page.locator('#g-tab-update.on').waitFor();
+    assert(
+      /^Update Info: \d+ \w+ \d{4}, \d\d:\d\d$/.test(await page.locator('#g-tab-update').textContent()),
+      'The tab does not say when the update was.',
+    );
+    equal(await cameIn(page), ['A page of theirs', 'A line of theirs'], 'the commits that came in');
+    equal(
+      await updated(page),
+      ['architecture-overview.md M documentation', 'theirs.md A documentation'],
+      'the files that are another now',
+    );
+    equal(
+      await page.locator('#g-up-files h6').textContent(),
+      '2 files updated in 2 commits',
+      'what "Update Info" says of it',
+    );
+    /* the log is beside it, and "Update Info" goes when it is closed */
+    await page.click('#g-tab-log');
+    await page.locator('#g-br').waitFor();
+    await page.click('#g-tab-close');
+    await page.locator('#g-br').waitFor();
+    equal(await page.locator('#g-tab-update').count(), 0, 'the tabs after "Update Info" was closed');
+
+    /* a commit of one's own, and one more of theirs: merged this time, and not asked again from then on */
+    clone.git('commit', '--quiet', '-m', 'Checked', '--', SQL);
+    await pushed('documentation/theirs.md', '# Theirs\n\nMore.\n', 'More of theirs');
+    await page.keyboard.press('Control+t');
+    equal(await page.locator('.dlg h2').textContent(), 'Update Project', 'what the key asks');
+    assert(await page.isChecked('#up-rebase'), 'What was chosen the last time is not chosen.');
+    await page.check('#up-merge');
+    await page.check('#up-dont');
+    await confirm(page);
+    await said(page).filter({ hasText: '1 file updated in 1 commit' }).waitFor();
+    equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 2, 'the parents of the merge commit');
+    const settings = (await filesUnder(program.settings)).filter(path => path.endsWith('settings.yaml'));
+    equal(settings.length, 1, 'the files that hold the settings of the person');
+    assert(/^update: merge$/m.test(await readFile(settings[0], 'utf8')), 'The settings do not say how to update.');
+    await page.click('#g-tab-close');
+
+    await pushed('documentation/theirs.md', '# Theirs\n\nMore, and\n', 'Still more of theirs');
+    await pushed('documentation/theirs.md', '# Theirs\n\nMore, and more.\n', 'And still more');
+    await page.click('#w-pull');
+    await said(page).filter({ hasText: '1 file updated in 2 commits' }).waitFor();
+    equal(await page.locator('.dlg').count(), 0, 'the dialogs of an update that is not asked about');
+    equal(await text(clone, 'documentation/theirs.md'), '# Theirs\n\nMore, and more.\n', 'what came in');
+
+    /* the Git menu says how it updates, and asks again from there; "Reset to the Remote Branch" asks once more, with
+       how many commits that are */
+    await page.locator('#menus button', { hasText: 'Git' }).click();
+    await menuItem(page, 'Update Method').click();
+    assert(await menuItem(page, 'Merge').locator('.lead svg').count(), 'The Git menu does not say that it merges.');
+    await menuItem(page, 'Ask Every Time').click();
+    await page.click('#w-pull');
+    await page.locator('.dlg .btn.oth').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Reset to the Remote Branch', 'what a reset asks');
+    const ahead = Number(clone.git('rev-list', '--count', 'origin/main..main').trim());
+    assert(ahead === 3, `The branch has ${ahead} commits of its own, where it has a commit and two merges.`);
+    assert(
+      (await page.locator('.dlg p').textContent()).startsWith(
+        'main will be as origin/main has it. 3 commits that were not pushed will be gone',
+      ),
+      'The reset does not say what will be gone: ' + (await page.locator('.dlg p').textContent()),
+    );
+    equal(await buttons(page), ['Cancel', 'Reset'], 'the buttons of the reset');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: 'main is as origin/main has it: 3 commits that were not pushed are gone' })
+      .waitFor();
+    equal(clone.git('rev-parse', 'main'), clone.git('rev-parse', 'origin/main'), 'the branch after the reset');
+    equal(await text(clone, SQL), sql, 'the file of the commit that is gone');
+
+    /* a branch that follows none says what is missing */
+    clone.git('switch', '--quiet', '-c', 'solo');
+    await page.locator('#w-branch', { hasText: 'solo' }).waitFor();
+    await page.click('#w-pull');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: 'solo follows no branch of a remote, so there is nothing to update it from.' })
+      .waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
-process.exit(done('tests of the changes, the commit and the shelf'));
+process.exit(done('tests of the changes, the commit, the shelf and the update'));

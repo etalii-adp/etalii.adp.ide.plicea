@@ -70,5 +70,34 @@
   {
     "added": "commit: (?:a changelist|move a file to it|delete the changelist|amend|not after all|tick the changes)",
     "why": "the walk makes a changelist, moves a file to it and deletes it again, and asks for an amended commit and not after all, which are new with this feature (spec 096, FR-029), and leave the changes as they were; and it ticks the changes of the active changelist before it leaves one out, as nothing is ticked until a person ticks it (FR-027)"
+  },
+  {
+    "field": "titlebar",
+    "either": "title=\"Update (?:project \\(fetch and merge origin/develop\\)|Project… \\(Ctrl\\+T\\))\"",
+    "why": "the arrow of the update is called what it is called in a JetBrains IDE, with its key, where it said that it merges: \"Update Project\" merges or rebases, as the person chooses (spec 096, FR-031)"
+  },
+  {
+    "added": "title: update project|git: update info",
+    "why": "the update asks whether to merge or to rebase before it updates, and shows what came in as \"Update Info\" in the Git part, which are new with this feature (spec 096, FR-031); the step after them closes \"Update Info\" again"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Merged 3 incoming commits into |undefined$)",
+    "why": "what an update says is said when it updated, which is a step earlier now: it asks how first (spec 096, FR-031)"
+  },
+  {
+    "field": "popups\\.0",
+    "either": "§ is up to date with origin/§|All files are up to date",
+    "why": "an update that brought nothing in says so in the words a JetBrains IDE has for it (spec 096, FR-027, FR-031)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-pull\\.sync)?$",
+    "why": "the update asks how in a dialog, and the arrow that was pressed does not have the focus any more once the dialog is closed (spec 096, FR-031)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With…</span></button></div></button>)?",
+    "why": "the Git menu says how \"Update Project\" updates and lets it ask again, which a JetBrains IDE has in its settings (spec 096, FR-031)"
   }
 ]

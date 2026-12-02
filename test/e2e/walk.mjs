@@ -575,10 +575,19 @@ export async function walk(page, base, { backend } = {}) {
   });
   await step('git: a linked repository', () => panel('git').locator('[data-open]').nth(1).click());
   await step('title: push with commits to take in', () => page.locator('#w-push').click());
-  await step('title: update from the toast', () => page.locator('.toast button').click());
+  /* the toast offers the update, which asks how; what came in shows in "Update Info", which is closed again */
+  await step('title: update project', () => page.locator('.toast button').click());
+  await step('git: update info', async () => {
+    await page.locator('.dlg .btn.pri').click();
+    await page.locator('#g-tab-update.on').waitFor();
+  });
+  await step('title: update from the toast', () => page.locator('#g-tab-close').click());
   await step('title: push', () => page.locator('#w-push').click());
   await step('title: nothing to push', () => page.locator('#w-push').click());
-  await step('title: nothing to pull', () => page.locator('#w-pull').click());
+  await step('title: nothing to pull', async () => {
+    await page.locator('#w-pull').click();
+    await page.locator('.dlg .btn.pri').click();
+  });
   await step('commit: take the rest', async () => {
     const left = panel('commit').locator('.cm-g input:not(:checked)');
     while (await left.count()) await left.first().click();

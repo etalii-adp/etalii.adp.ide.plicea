@@ -42,6 +42,7 @@ export function serveIdentity(workspace: Workspace): void {
       fontSize: typeof kept?.fontSize === 'string' ? kept.fontSize : '',
       density: typeof kept?.density === 'string' ? kept.density : '',
       animation: typeof kept?.animation === 'boolean' ? kept.animation : undefined,
+      update: kept?.update === 'merge' || kept?.update === 'rebase' ? kept.update : '',
     };
   };
 
@@ -134,8 +135,15 @@ export function serveIdentity(workspace: Workspace): void {
   });
   server.on(Identity.method.setSettings, async (request, call) => {
     const account = accountOf(workspace, call);
-    const { theme = '', fontSize = '', density = '', animation } = request.settings ?? {};
-    const kept = { theme, fontSize, density, ...(animation === undefined ? {} : { animation }) };
+    const { theme = '', fontSize = '', density = '', animation, update = '' } = request.settings ?? {};
+    const kept = {
+      theme,
+      fontSize,
+      density,
+      ...(animation === undefined ? {} : { animation }),
+      /* how "Update Project" updates without asking; left out where it asks */
+      ...(update === 'merge' || update === 'rebase' ? { update } : {}),
+    };
     await writeKept(file(account), stringify(kept));
     server.emit('Identity', '', ++revision, call, IdentityChangesSchema, connection =>
       connection.account === account.id ? { settings: kept } : null,

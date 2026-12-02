@@ -330,11 +330,25 @@ export function runGit<N extends GitRow>(
 /* ---- one change of a repository at a time ------------------------------------------------------------------------ */
 
 const turns = new Map<string, Promise<unknown>>();
+const changes = new Map<string, number>();
+/* How many times the program began or ended a change of a repository: an odd number while it is in the middle of
+   one. What was read of the repository is of this moment only where the number is even and what it was when the
+   reading began: read before a change, across one or in the middle of one, it may say what the change makes
+   untrue. */
+export const changesOf = (repository: string): number => changes.get(repository) ?? 0;
 /* What changes a repository is carried out after what changed it before: git keeps one index, and two changes at once
    would find it locked. */
 export function changing<T>(repository: string, change: () => Promise<T>): Promise<T> {
   const before = turns.get(repository) ?? Promise.resolve();
-  const turn = before.then(change, change);
+  const counted = async (): Promise<T> => {
+    changes.set(repository, changesOf(repository) + 1);
+    try {
+      return await change();
+    } finally {
+      changes.set(repository, changesOf(repository) + 1);
+    }
+  };
+  const turn = before.then(counted, counted);
   const settled = turn.catch(() => undefined);
   turns.set(repository, settled);
   void settled.then(() => {

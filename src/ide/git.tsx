@@ -1,8 +1,10 @@
 /* What the Git tool window looks like: the branches, the log with its filters and its graph, and the commit that is
-   selected. */
+   selected; beside the log, once an update brought something in, "Update Info". With them, what "Update Project"
+   asks. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import type { Commit } from '../storage';
+import type { Commit, Vcs } from '../storage';
+import type { UpdateMethod } from '../storage/local';
 import { KINDS } from './kinds';
 import type { Item } from './types';
 
@@ -179,4 +181,118 @@ export const Git = ({
       )}
     </div>
   </div>
+);
+
+/* the tabs of the tool window, which are there once an update brought something in: the log, and what came in, with
+   when that was; close takes "Update Info" away */
+export type GitTab = 'log' | 'update';
+export const GitTabs = ({
+  tab,
+  when,
+  pick,
+  close,
+}: {
+  tab: GitTab;
+  when: string;
+  pick: (tab: GitTab) => void;
+  close: () => void;
+}): VNode => (
+  <div class="cm-tabs" role="tablist">
+    <button
+      role="tab"
+      id="g-tab-log"
+      class={tab === 'log' ? 'on' : ''}
+      aria-selected={tab === 'log'}
+      onClick={() => pick('log')}
+    >
+      Log
+    </button>
+    <button
+      role="tab"
+      id="g-tab-update"
+      class={tab === 'update' ? 'on' : ''}
+      aria-selected={tab === 'update'}
+      onClick={() => pick('update')}
+    >
+      Update Info: <time>{when}</time>
+    </button>
+    <button class="ib" id="g-tab-close" title="Close Update Info" aria-label="Close Update Info" onClick={close}>
+      {ico('x')}
+    </button>
+  </div>
+);
+
+/* a commit that came in with an update, with when it was made in a few words and in full */
+export interface IncomingRow {
+  hash: string;
+  message: string;
+  author: string;
+  when: string;
+  inFull: string;
+}
+/* "Update Info": the commits that came in, the newest first, and the files that are another now, each as its coloured
+   name followed in grey by its folder; summary says how many of each */
+export const UpdateInfo = ({
+  summary,
+  rows,
+  files,
+}: {
+  summary: string;
+  rows: readonly IncomingRow[];
+  files: readonly { name: string; folder: string; vcs: Vcs }[];
+}): VNode => (
+  <div class="git g-up">
+    <div class="g-log">
+      <div class="g-rows" id="g-up-rows" role="list" aria-label="Commits that came in">
+        {rows.map(row => (
+          <div class="g-row" role="listitem" title={row.hash}>
+            <span class="msg">{row.message}</span>
+            <span class="who">{row.author}</span>
+            <time class="when" title={row.inFull}>
+              {row.when}
+            </time>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="g-uf" id="g-up-files">
+      <h6>{summary}</h6>
+      {files.map(file => (
+        <div class="sf-f">
+          {ico('file', 'c-muted')}
+          <span class={'mono nm v' + file.vcs}>{file.name}</span>
+          <small>{file.folder}</small>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/* What "Update Project" asks: whether what the remote has is merged into the branch or the branch is rebased on top
+   of it, and whether it is asked again. how is the one that is chosen when it opens. */
+export const UpdateForm = ({ how }: { how: UpdateMethod }): VNode => (
+  <>
+    <label class="cm-opt">
+      <input type="radio" name="up-how" id="up-merge" checked={how === 'merge'} />
+      Merge incoming changes into the current branch
+    </label>
+    <label class="cm-opt">
+      <input type="radio" name="up-how" id="up-rebase" checked={how === 'rebase'} />
+      Rebase the current branch on top of incoming changes
+    </label>
+    <label class="cm-opt up-dont">
+      <input type="checkbox" id="up-dont" />
+      Don't show again
+    </label>
+  </>
+);
+/* what "Reset to the Remote Branch" asks before it is done: ahead is how many commits were not pushed */
+export const ResetAsk = ({ branch, upstream, ahead }: { branch: string; upstream: string; ahead: number }): VNode => (
+  <p>
+    {`${branch} will be as ${upstream} has it. ` +
+      (ahead
+        ? `${ahead} ${ahead === 1 ? 'commit that was' : 'commits that were'} not pushed will be gone, and cannot be brought back here. `
+        : '') +
+      'What is changed and not committed stays.'}
+  </p>
 );

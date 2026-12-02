@@ -1,7 +1,7 @@
 /* The calls of the Git store: the state of the project's repository, its log a part at a time, the changelists,
    committing, rolling back, the shelf, pushing, updating, fetching, and what git ignores. What it answers is what the
    example draws: there is no repository behind it. */
-import { create } from '@bufbuild/protobuf';
+import { clone, create } from '@bufbuild/protobuf';
 import { Refused, methodName } from '../../../backend';
 import { RECENT_MESSAGES } from '../../../changes';
 import {
@@ -12,6 +12,7 @@ import {
   Git,
   GitCommitSchema,
   IgnoredFileSchema,
+  UpdateHow,
   type ChangeGroup,
   type GitCommit,
   type GitRoot,
@@ -20,7 +21,18 @@ import { KeptShelvedSchema, type KeptShelved } from '../../../gen/adp/storage/v1
 import { newGitHash, newShortGuid } from '../../../ids';
 import { plural } from '../../../text';
 import type { ProjectState, World } from './core';
-import { activeChangelist, gitNow, gitOf, itemOf, kindOf, ownRoot, pathOf, sealHistory, tellGit } from './project';
+import {
+  activeChangelist,
+  filesOf,
+  gitNow,
+  gitOf,
+  itemOf,
+  kindOf,
+  ownRoot,
+  pathOf,
+  sealHistory,
+  tellGit,
+} from './project';
 
 /* how many commits a part of the log holds where nobody says */
 const PART = 200;
@@ -60,6 +72,11 @@ function behind(log: readonly GitCommit[], hash: string): Set<string> {
   };
   follow(hash);
   return reached;
+}
+/* the commits one commit has behind it and another has not, the newest first, as the log has them */
+function without(log: readonly GitCommit[], has: string, hasNot: string): GitCommit[] {
+  const [within, out] = [behind(log, has), behind(log, hasNot)];
+  return log.filter(commit => within.has(commit.hash) && !out.has(commit.hash));
 }
 const named = (given: string): string => {
   const name = given.trim();
@@ -204,21 +221,78 @@ export function serveGit(world: World): void {
     };
   });
 
-  /* takes the commits of the upstream branch in, with a merge commit on top of the log */
+  /* Takes the commits of the upstream branch in, as "Update Project" asks: merged, with a merge commit on top of the
+     log where the branch has commits of its own; with those commits made again on top of what came in; or, as "Reset
+     to the Remote Branch", with the branch as the remote has it. What is changed and not committed stays as it is:
+     there is no file here it would have to be taken out of. */
   world.on(Git.method.update, (state, request, call) => {
     const root = own(state, request.root);
-    if (!root.behind) return { message: `${root.branch} is up to date with ${root.upstream}` };
-    const incoming = root.behind;
-    commitOnTop(
-      state,
-      `Merge remote-tracking branch '${root.upstream}' into ${root.branch}`,
-      [refOf(root, root.branch)?.hash ?? '', refOf(root, root.upstream)?.hash ?? ''].filter(Boolean),
-    );
+    const [head, theirs] = [refOf(root, root.branch), refOf(root, root.upstream)];
+    if (!head || !theirs)
+      throw new Refused(
+        'no-upstream',
+        `${root.branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
+      );
+    const incoming = without(state.kept.log, theirs.hash, head.hash);
+    const mine = without(state.kept.log, head.hash, theirs.hash);
+    const gone = request.how === UpdateHow.RESET ? mine.length : 0;
+    if (!incoming.length && !gone) {
+      root.behind = 0;
+      return { message: 'All files are up to date' };
+    }
+    /* the commits that are the branch's own and are no longer behind it are no longer in the log, unless another
+       branch or a tag has them */
+    const moved = (to: string): void => {
+      head.hash = to;
+      const reached = new Set(root.refs.flatMap(ref => [...behind(state.kept.log, ref.hash)]));
+      state.kept.log = state.kept.log.filter(commit => !mine.includes(commit) || reached.has(commit.hash));
+      /* what came in is the branch's own line from now on */
+      for (const commit of incoming) commit.lane = 0;
+    };
+    if (request.how === UpdateHow.RESET) {
+      moved(theirs.hash);
+      root.ahead = 0;
+    } else if (request.how === UpdateHow.REBASE || !mine.length) {
+      /* the oldest first; a merge commit among them is left out, as what it merged is behind them now */
+      const again = mine.filter(commit => commit.parents.length < 2).reverse();
+      moved(theirs.hash);
+      for (const commit of again) {
+        const made = clone(GitCommitSchema, commit);
+        made.hash = newGitHash();
+        made.parents = [head.hash];
+        made.lane = 0;
+        state.kept.log.unshift(made);
+        head.hash = made.hash;
+      }
+      root.ahead = again.length;
+    } else {
+      commitOnTop(state, `Merge remote-tracking branch '${root.upstream}' into ${root.branch}`, [
+        head.hash,
+        theirs.hash,
+      ]);
+      root.ahead++;
+    }
     root.behind = 0;
-    root.ahead++;
+    /* the files that are another now: those of the items the commits that came in touched */
+    const files = new Map<string, { path: string; state: ChangeState; itemId: string }>();
+    for (const commit of incoming)
+      for (const touched of commit.touched) {
+        const item = state.items.get(touched.itemId);
+        const [file] = item ? filesOf(world, state, item) : [];
+        if (!item || !file || files.has(item.id)) continue;
+        files.set(item.id, { path: fromRoot(state, item.id, file), state: touched.state, itemId: item.id });
+      }
     sealHistory(world, state, call);
     tellGit(world, state, call);
-    return { message: `Merged ${incoming} incoming commits into ${root.branch}` };
+    return {
+      message: gone
+        ? `${root.branch} is as ${root.upstream} has it: ${plural(gone, 'commit')} that ${gone === 1 ? 'was' : 'were'} not pushed ${gone === 1 ? 'is' : 'are'} gone`
+        : files.size
+          ? `${plural(files.size, 'file')} updated in ${plural(incoming.length, 'commit')}`
+          : `No file of this project is another in ${plural(incoming.length, 'commit')}`,
+      files: [...files.values()],
+      commits: incoming.map(commit => clone(GitCommitSchema, commit)),
+    };
   });
 
   world.on(Git.method.push, (state, request, call) => {
