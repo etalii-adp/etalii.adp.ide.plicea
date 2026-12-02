@@ -1,19 +1,26 @@
 /* Projects, as the program answers it: each account's own list of the folders it opened as projects, kept in the data
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
+import { projectWizard } from '../../src/storage/backends/common/catalogue';
 import type { Call } from '../../src/storage/backends/common/server/core';
+import { projectName } from '../../src/storage/backends/common/server/wizard-plan';
 import { readSettings } from '../../src/storage/disk/settings';
+import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Projects, ProjectsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../src/storage/ids';
-import { SETTINGS_FILE } from '../../src/storage/rules';
+import { SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
+import { newProject } from '../create';
 import { refOf, repositoryOf, SOLUTION } from '../project';
 import { readKept, writeKept } from '../system';
+import { writeNew } from '../write';
 import { accountOf, type Listed, type Workspace } from './shared';
 
 interface Kept {
@@ -28,6 +35,14 @@ const text = async (file: string): Promise<string | null> => {
   }
 };
 const isFolder = async (path: string): Promise<boolean> => (await stat(path).catch(() => null))?.isDirectory() ?? false;
+/* Runs git for a new project: done, refused by git, or missing where git cannot be started. Nothing a person typed is
+   read by a shell. */
+const git = (args: string[], cwd?: string): Promise<'done' | 'refused' | 'missing'> =>
+  new Promise(done =>
+    execFile('git', args, { cwd, windowsHide: true }, error =>
+      done(!error ? 'done' : typeof error.code === 'number' ? 'refused' : 'missing'),
+    ),
+  );
 
 export function serveProjects(workspace: Workspace): void {
   const { server } = workspace;
@@ -80,9 +95,9 @@ export function serveProjects(workspace: Workspace): void {
   };
 
   server.on(Projects.method.read, (_request, call) => snapshot(accountOf(workspace, call)));
-  server.on(Projects.method.add, async (request, call) => {
-    const account = accountOf(workspace, call);
-    const named = request.folder.trim();
+  /* enters a folder that holds a project in an account's list, as the first of it, and tells its windows */
+  const enter = async (account: Account, given: string, givenRoot: string, call: Call) => {
+    const named = given.trim();
     if (!named) throw new Refused('incomplete', 'Enter the folder of the project.');
     if (!isAbsolute(named))
       throw new Refused('not-a-folder', `${named} is not a whole path. Enter the folder as your computer names it.`);
@@ -90,12 +105,12 @@ export function serveProjects(workspace: Workspace): void {
     const folder = await realpath(named);
     const repository = (await repositoryOf(folder)) ?? folder;
     /* the root folder: the one that was named, from the root of the repository, or the one that is asked for below it */
-    const asked = request.root
+    const asked = givenRoot
       .trim()
       .replace(/\\/g, '/')
       .replace(/^\/+|\/+$/g, '');
     if (asked.split('/').includes('..') || isAbsolute(asked))
-      throw new Refused('outside', `${request.root} is not a folder in ${folder}.`);
+      throw new Refused('outside', `${givenRoot} is not a folder in ${folder}.`);
     const dir = asked ? join(folder, ...asked.split('/')) : folder;
     const root = relative(repository, dir).split(sep).join('/');
     const settings = await text(join(dir, SETTINGS_FILE));
@@ -121,7 +136,10 @@ export function serveProjects(workspace: Workspace): void {
     await keep(account, kept);
     await tell(account, call);
     return { project: await projectOf(listed) };
-  });
+  };
+  server.on(Projects.method.add, (request, call) =>
+    enter(accountOf(workspace, call), request.folder, request.root, call),
+  );
   server.on(Projects.method.forget, async (request, call) => {
     const account = accountOf(workspace, call);
     const kept = await listOf(account);
@@ -147,8 +165,51 @@ export function serveProjects(workspace: Workspace): void {
     await opened.disk.ready();
     return { project: { ...(await projectOf(listed)), errors: opened.disk.errors().length } };
   });
-  /* a project is made by the step that writes files */
-  server.on(Projects.method.create, () => {
-    throw new Refused('not-yet', 'This version of the program opens the projects that are there and makes none yet.');
+
+  /* ---- the New Project wizard: what it asks is the product's, and what it makes is written as files ---- */
+  const wizard = projectWizard();
+  server.on(Catalogue.method.readProjectWizard, () => wizard);
+  /* The folder a new project is made in: the one that was named, with ~ for the person's own folder, or one made of
+     the project's name where none was, as the wizard shows it. It is empty or not there; what git keeps of a clone
+     that holds nothing yet does not count. */
+  const folderFor = async (given: string, name: string): Promise<string> => {
+    const asked = given.trim();
+    const path = !asked
+      ? join(homedir(), 'git', slug(name))
+      : asked === '~'
+        ? homedir()
+        : /^~[\\/]/.test(asked)
+          ? join(homedir(), asked.slice(2))
+          : asked;
+    if (!isAbsolute(path))
+      throw new Refused('not-a-folder', `${asked} is not a whole path. Enter the folder as your computer names it.`);
+    const entry = await stat(path).catch(() => null);
+    if (entry && !entry.isDirectory())
+      throw new Refused('not-a-folder', `${path} is a file. A project is made in a folder.`);
+    if (entry && (await readdir(path)).some(held => held !== '.git'))
+      throw new Refused('not-empty', `${path} is not empty. A new project is made in an empty folder.`);
+    return path;
+  };
+  /* Makes a project of what the wizard was told (FR-017, FR-023): its hierarchy as folders and files in an empty
+     folder, with the .gitignore and .gitattributes of its root, and a repository of its own where the folder is in
+     none. Nothing is committed: the files are the person's first change, as in a JetBrains IDE. */
+  server.on(Projects.method.create, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const name = projectName(request.name);
+    if ((await listOf(account)).projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
+      throw new Refused('taken', `There is already a project called "${name}".`);
+    /* a copy of an example is of the storage in the page, which has the examples */
+    if (request.exampleId) throw new Refused('invalid', 'That example is not here.');
+    const { files } = newProject(wizard, workspace.catalogue, name, request);
+    const folder = await folderFor(request.path, name);
+    /* a folder in a repository is of that repository, on the branch that is checked out there */
+    const inRepository = !!(await repositoryOf(folder));
+    const branch = request.branch.trim() || 'main';
+    if (!inRepository && (await git(['check-ref-format', '--branch', branch])) === 'refused')
+      throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
+    await writeNew(folder, files);
+    if (!inRepository && (await git(['init', '--quiet', `--initial-branch=${branch}`], folder)) !== 'done')
+      workspace.says(`git made no repository in ${folder}: the new project is in none.`);
+    return enter(account, folder, '', call);
   });
 }

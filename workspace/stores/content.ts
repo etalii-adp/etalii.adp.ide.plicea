@@ -1,19 +1,23 @@
 /* Content, as the program answers it (research R8, R9): the text of an item's file and of the files beside the items,
    each with its version. A file that is not text, or is larger than what is opened, is answered with why it is not
-   opened, and nothing of it is sent. Writing is the step after this one; a file an error touches is refused in the
-   error's words already (FR-025). */
+   opened, and nothing of it is sent. A text is saved over the version it was read as, and changes only what was
+   edited (FR-018, FR-020); a file an error disables is refused in the error's words (FR-025), unless the error is
+   repaired in that file's own text. */
 import { readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
-import { disables, join } from '../../src/storage/disk/errors';
+import { disables, join, type DiskError } from '../../src/storage/disk/errors';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
 import { OUTSIDE, partsOf } from '../paths';
 import type { DiskProject, Node } from '../project';
 import * as text from '../text';
+import { CONFLICT } from '../write';
+import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
 import { nodeOf } from './solution';
+import { AS_TEXT } from './status';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
 interface Answered {
@@ -21,8 +25,24 @@ interface Answered {
   version: string;
   notText: string;
   readOnly: boolean;
+  /* whether its text can be saved: it is text, and no error keeps it from being written as text */
+  editable: boolean;
 }
 const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
+
+const isSettings = (path: string): boolean => {
+  const name = path.split('/').pop();
+  return name === SETTINGS_FILE || name === USER_SETTINGS_FILE;
+};
+/* The error that keeps a file from being written as text. An error that is repaired in a file's own text does not: a
+   conflict is resolved in the file that holds it, and what is wrong in a settings file is put right in it. */
+export const lockedBy = (disk: DiskProject, path: string): DiskError | undefined =>
+  disk
+    .errors()
+    .find(
+      error =>
+        error.paths.includes(path) && error.code !== 'conflict' && !(AS_TEXT.has(error.code) && isSettings(path)),
+    );
 
 /* the file at a path from the project's root folder */
 async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
@@ -39,19 +59,19 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
     } catch {
       throw error;
     }
-    return { text: '', version: '', notText: LEADS_OUT, readOnly: true };
+    return { text: '', version: '', notText: LEADS_OUT, readOnly: true, editable: false };
   }
   const about = await stat(file).catch(() => null);
   if (!about) throw new Refused('gone', `${path} is no longer there.`);
   if (about.isDirectory()) throw new Refused('invalid', `${path} is a folder.`);
   /* a file that is too large is not read to say so */
-  if (text.tooLarge(about.size)) return { text: '', version: '', notText: text.TOO_LARGE, readOnly };
+  if (text.tooLarge(about.size)) return { text: '', version: '', notText: text.TOO_LARGE, readOnly, editable: false };
   const bytes = await readFile(file);
   const read = text.read(bytes);
   const version = text.versionOf(bytes);
   return 'notText' in read
-    ? { text: '', version, notText: read.notText, readOnly }
-    : { text: read.text, version, notText: '', readOnly };
+    ? { text: '', version, notText: read.notText, readOnly, editable: false }
+    : { text: read.text, version, notText: '', readOnly, editable: !lockedBy(disk, path) };
 }
 
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
@@ -60,6 +80,48 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
   if (!node.found.folder) return node.path;
   const first = disk.kind(node)?.storedFiles[0];
   return first ? join(node.path, first) : undefined;
+}
+
+/* Saves the text of a file at a path from the project's root folder, over the version it was read as. Refused with
+   `conflict` where the file is another version by now, and nothing is written then. A text that is the file as it
+   is writes nothing. */
+async function save(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  path: string,
+  base: string,
+  written: string,
+): Promise<{ version: string }> {
+  const { disk } = opened;
+  await disk.ready();
+  const locked = lockedBy(disk, path);
+  if (locked) throw new Refused('disabled', locked.message);
+  if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');
+  let bytes: Uint8Array;
+  try {
+    bytes = await readFile(await disk.absolute(path));
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused('gone', `${path} is no longer there.`);
+  }
+  const version = text.versionOf(bytes);
+  if (version !== base)
+    throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);
+  const read = text.read(bytes);
+  if ('notText' in read) throw new Refused('invalid', `${path} is not saved as text. ${read.notText}`);
+  const now = text.saved(bytes, written);
+  if (text.tooLarge(now.length)) throw new Refused('invalid', `${path} is not saved. ${text.TOO_LARGE}`);
+  if (Buffer.compare(now, bytes) === 0) return { version };
+  await carryOut(
+    workspace,
+    opened,
+    call,
+    `Edit ${path.split('/').pop()}`,
+    [{ do: 'write', path, bytes: now, base: version }],
+    true,
+  );
+  return { version: text.versionOf(now) };
 }
 
 export function serveContent(workspace: Workspace): void {
@@ -94,13 +156,22 @@ export function serveContent(workspace: Workspace): void {
     true,
   );
 
-  /* nothing is written yet; a file an error touches says so in the error's own words */
+  /* the document of an item, as text */
   server.on(Content.method.write, async (request, call) => {
-    const { disk } = await opened(request, call);
-    const node = await nodeOf(disk, request.itemId);
-    await disk.whole();
-    const wrong = disables(disk.errors(), documentOf(disk, node) ?? join(node.path, SETTINGS_FILE));
-    if (wrong) throw new Refused('disabled', wrong.message);
-    throw new Refused('not-yet', 'This version of the program shows a project and does not change its files yet.');
+    const project = await opened(request, call);
+    const node = await nodeOf(project.disk, request.itemId);
+    const path = documentOf(project.disk, node);
+    if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+    return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text));
+  });
+
+  /* a file beside the items, a settings file among them */
+  server.on(Content.method.writeFile, async (request, call) => {
+    const project = await opened(request, call);
+    const owner = await nodeOf(project.disk, request.ownerId);
+    if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+    return inTurn(project, () =>
+      save(workspace, project, call, join(owner.path, request.path), request.baseVersion, request.text),
+    );
   });
 }

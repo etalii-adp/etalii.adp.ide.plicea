@@ -168,6 +168,10 @@
   flex: 1;
   min-width: 0;
 }
+.disabled-by.on-disk {
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
 .disabled-by .btn {
   flex: none;
   height: 22px;

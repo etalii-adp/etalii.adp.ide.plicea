@@ -12,13 +12,20 @@ import { SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solu
 import { StatusSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { DiskProject, type ItemInit, type Node } from '../project';
 import { watch } from '../watch';
+import { Changes } from '../write';
+import { Commands } from './history';
 import { accountOf, type Workspace } from './shared';
 import { problemsOf } from './status';
 
 export interface Opened {
   disk: DiskProject;
   /* how often each store told of a change; a number only ever goes up */
-  revisions: { solution: number; content: number; levels: number; status: number };
+  revisions: { solution: number; content: number; levels: number; status: number; history: number };
+  /* what changes its files, and the commands that did so in this session */
+  changes: Changes;
+  commands: Commands;
+  /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
+  turn: Promise<unknown>;
   /* the settings of the levels as they were last told */
   levels: string;
   /* ends the watching of its folder */
@@ -54,9 +61,18 @@ export class OpenProjects {
   }
   private async start(projectId: string, folder: string): Promise<Opened> {
     const disk = await DiskProject.open(projectId, folder, this.workspace.catalogue);
+    const changes = new Changes(join(this.workspace.folders.data, 'journal', projectId), path => disk.absolute(path));
+    /* a command an earlier run of the program stopped in the middle of is taken back before anything is read */
+    for (const label of await changes.recover())
+      disk.notices.push(
+        `The program stopped in the middle of a change the last time: ${label}. The change was taken back, and the files are as they were before it.`,
+      );
     const opened: Opened = {
       disk,
-      revisions: { solution: 1, content: 1, levels: 1, status: 1 },
+      changes,
+      commands: new Commands(),
+      turn: Promise.resolve(),
+      revisions: { solution: 1, content: 1, levels: 1, status: 1, history: 1 },
       levels: '',
       stop: () => undefined,
     };
@@ -109,17 +125,18 @@ export class OpenProjects {
     store: 'Solution' | 'Content' | 'Levels' | 'Status',
     schema: D,
     changes: (connection: Connection) => MessageInitShape<D>,
+    call: Call = NOBODY,
   ): void {
     const { disk } = opened;
     const key = store.toLowerCase() as keyof Opened['revisions'];
-    this.workspace.server.emit(store, disk.id, ++opened.revisions[key], NOBODY, schema, connection =>
+    this.workspace.server.emit(store, disk.id, ++opened.revisions[key], call, schema, connection =>
       connection.holds(disk.id, disk.root.id) ? changes(connection) : null,
     );
   }
 
   /* Paths of a project's folder changed, each from its root folder: the folders they are in are read again, and what
-     differs is told. */
-  async changed(projectId: string, paths: Iterable<string>): Promise<void> {
+     differs is told. call is the call that changed them, where it was one. */
+  async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY): Promise<void> {
     const opened = await this.open.get(projectId)?.catch(() => undefined);
     if (!opened) return;
     const { disk } = opened;
@@ -127,33 +144,39 @@ export class OpenProjects {
     if (differs.upserted.length || differs.removed.length) {
       const items = await disk.items(differs.upserted);
       const parentOf = (node: Node): string => node.parent?.id ?? '';
-      this.emit(opened, 'Solution', SolutionChangesSchema, connection => {
-        /* a level that is gone is no longer held open */
-        connection.let(
-          disk.id,
-          connection.held(disk.id).filter(id => !disk.node(id)),
-        );
-        return {
-          upserted: items
-            .filter(item => !item.parentId || connection.holds(disk.id, item.parentId))
-            .map(item => sent(disk.id, item, connection)),
-          removed: differs.removed.filter(node => connection.holds(disk.id, parentOf(node))).map(node => node.id),
-        };
-      });
+      this.emit(
+        opened,
+        'Solution',
+        SolutionChangesSchema,
+        connection => {
+          /* a level that is gone is no longer held open */
+          connection.let(
+            disk.id,
+            connection.held(disk.id).filter(id => !disk.node(id)),
+          );
+          return {
+            upserted: items
+              .filter(item => !item.parentId || connection.holds(disk.id, item.parentId))
+              .map(item => sent(disk.id, item, connection)),
+            removed: differs.removed.filter(node => connection.holds(disk.id, parentOf(node))).map(node => node.id),
+          };
+        },
+        call,
+      );
     }
     if (differs.stale.length || differs.files)
-      this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }));
+      this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);
     /* what spans the project is told once the whole of it was read */
     await disk.whole();
     const levels = JSON.stringify(disk.levels());
     if (levels !== opened.levels) {
       opened.levels = levels;
       const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
-      this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told);
+      this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
     if (differs.errors) {
       const told = { revision: opened.revisions.status + 1, problems: problemsOf(disk) };
-      this.emit(opened, 'Status', StatusSnapshotSchema, () => told);
+      this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
     }
   }
 }

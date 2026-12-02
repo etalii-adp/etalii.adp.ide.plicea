@@ -8,6 +8,8 @@ import { PLAIN_FILE } from '../../../disk/level';
 import { plainFiles } from '../../../disk/project';
 import {
   writeSettings,
+  SHARED_HEADER,
+  USER_HEADER,
   writeUserSettings,
   type Entry,
   type PlaceLine,
@@ -56,7 +58,7 @@ export function enteredFiles(files: readonly string[], needed: readonly string[]
 export function settingsOf(world: World, state: ProjectState, owner: Item): Settings {
   const kinds = [...world.kinds.values()];
   const settings: Settings = {
-    header: ['# Shared settings of this folder. Committed with the project.'],
+    header: [SHARED_HEADER],
     id: owner.id,
     name: owner.name,
     kind: kindOf(world, owner).type,
@@ -106,7 +108,7 @@ export function settingsOf(world: World, state: ProjectState, owner: Item): Sett
 export function userSettingsOf(world: World, state: ProjectState, owner: Item): UserSettings {
   const level = levelOf(state, owner.id);
   const own: UserSettings = {
-    header: ['# Your personal overrides for this folder. Ignored by git, so they stay on this computer.'],
+    header: [USER_HEADER],
     canvas: placed(level?.ownLayout ?? []),
   };
   if (level?.view && level.view !== sharedView(world, state, owner)) own.view = wordOf(level.view);

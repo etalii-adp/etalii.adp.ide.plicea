@@ -2,7 +2,8 @@
    a time with the reader every program uses (src/storage/disk/). A level is read when it is asked for and kept; the
    whole project is read in the background for what spans it, the ids two elements carry and the errors of its files,
    and none of that is sent to a page. When a folder changed it is read again, and what differs is handed back to be
-   told. Nothing here writes: opening and browsing a project leave every file as it was (FR-012). */
+   told. Nothing here writes: opening and browsing a project leave every file as it was (FR-012), and what changes a
+   file is a command (write.ts). */
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
 import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
@@ -196,6 +197,7 @@ export class DiskProject {
   readonly roots: Roots;
   private readonly kinds: readonly KindOnDisk[];
   private readonly byType: Map<string, Kind>;
+  private readonly byName: Map<string, Kind>;
   private readonly defaults: string[];
   private readonly byId = new Map<string, Node>();
   /* the settings files that hold the markers of a conflict */
@@ -203,6 +205,8 @@ export class DiskProject {
   private rootErrors: DiskError[] = [];
   /* what the root folder's own files lack, in words */
   private lacking: string[] = [];
+  /* what happened to the project's files that the person did not do, in words: a change that was taken back */
+  readonly notices: string[] = [];
   private queue: Promise<unknown> = Promise.resolve();
   private scanned?: Promise<void>;
   private levelsOnce?: Promise<void>;
@@ -220,9 +224,9 @@ export class DiskProject {
     this.roots = roots;
     this.kinds = catalogue.kinds;
     this.byType = new Map(catalogue.kinds.map(kind => [typeOf(kind.type), kind]));
-    const byName = new Map(catalogue.kinds.map(kind => [kind.name, kind]));
+    this.byName = new Map(catalogue.kinds.map(kind => [kind.name, kind]));
     this.defaults = catalogue.defaultAccepts.flatMap(name => {
-      const kind = byName.get(name);
+      const kind = this.byName.get(name);
       return kind ? [typeOf(kind.type)] : [];
     });
   }
@@ -540,6 +544,23 @@ export class DiskProject {
   kind(node: Node): Kind | undefined {
     return this.kindOf(node.found);
   }
+  /* a kind by the name the pages call it by */
+  kindNamed(name: string): Kind | undefined {
+    return this.byName.get(name);
+  }
+  /* whether an element holds a level that is read from its own folder */
+  isLevel(node: Node): boolean {
+    return this.levelled(node);
+  }
+  /* the types of the kinds a level takes: what its .adp says, or else what its kind names, or else what any folder
+     takes */
+  takes(node: Node): readonly string[] {
+    return (node.found.own && takenBy(node.found.own, this.kinds, this.defaults)) ?? this.defaults;
+  }
+  /* the names a folder of the project holds, of its files and its folders alike */
+  async names(path: string): Promise<string[]> {
+    return (await this.listed(path)).map(entry => entry.name);
+  }
 
   /* An element as the contract has an item, with the ids of its children; what a connection is sent of it is up to who
      sends it. Its level is read for it, since an item says how many children it has and which files are beside
@@ -756,9 +777,11 @@ export class DiskProject {
       for (const path of touched) {
         const node = this.at(path);
         if (node && !node.found.folder) {
-          /* a file that was not there before is told as an item, and nobody has it open */
-          if (!fresh.includes(node)) differences.stale.push(node);
+          const seen = node.seen;
           if (this.scanned) await this.check(node);
+          /* a file that was not there before is told as an item, and nobody has it open; one that is as it was
+             when it was last looked at holds the text it held */
+          if (!fresh.includes(node) && (seen === undefined || node.seen !== seen)) differences.stale.push(node);
         } else if (!node && !gone(path)) {
           differences.files = true;
           /* a kind that is kept as the files of a folder has its document in one of them */

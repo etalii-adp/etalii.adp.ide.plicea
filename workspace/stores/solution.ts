@@ -1,11 +1,14 @@
 /* Solution, as the program answers it: the hierarchy of a project read from its folder a level at a time (FR-013 to
    FR-015). Read answers the root and its children, Expand the children of one item, and a connection is told what
-   changes in the levels it holds open. Changing the hierarchy is the step after this one. */
+   changes in the levels it holds open. A command that changes the hierarchy is worked out as the steps of one change
+   to the files (hierarchy.ts), carried out as a whole or not at all, and kept for Undo (FR-017, FR-019, FR-022). */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { Solution, type ChildrenSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { add, move, remove, rename, setIcon, type Worked } from '../hierarchy';
 import type { DiskProject, Node } from '../project';
+import { carryOut, inTurn } from './history';
 import { sent, type Opened } from './opened';
 import type { Workspace } from './shared';
 
@@ -133,15 +136,51 @@ export function serveSolution(workspace: Workspace): void {
     true,
   );
 
-  /* the hierarchy is changed by the step that writes files */
+  /* A command on the hierarchy: worked out from the files as they are, carried out as a whole, and answered once
+     every window was told what changed. Nothing is carried out where it changes nothing. */
+  const change =
+    <Request extends { projectId: string }, Answer>(
+      work: (disk: DiskProject, request: Request) => Promise<Worked<Answer> | undefined>,
+      unchanged: Answer,
+    ) =>
+    async (request: Request, call: Call): Promise<Answer> => {
+      const project = await opened(request, call);
+      return inTurn(project, async () => {
+        await project.disk.ready();
+        const worked = await work(project.disk, request);
+        if (!worked) return unchanged;
+        if (worked.steps.length) await carryOut(workspace, project, call, worked.label, worked.steps);
+        return worked.answer;
+      });
+    };
+  server.on(
+    Solution.method.add,
+    change(async (disk, request) => add(disk, await nodeOf(disk, request.parentId), request.kind), { itemId: '' }),
+  );
+  server.on(
+    Solution.method.rename,
+    change(async (disk, request) => rename(disk, await nodeOf(disk, request.itemId), request.name), {}),
+  );
+  server.on(
+    Solution.method.delete,
+    change(async (disk, request) => remove(disk, await nodeOf(disk, request.itemId)), { message: '' }),
+  );
+  server.on(
+    Solution.method.move,
+    change(
+      async (disk, request) =>
+        move(disk, await nodeOf(disk, request.itemId), await nodeOf(disk, request.parentId), request.beforeId),
+      { message: '' },
+    ),
+  );
+  server.on(
+    Solution.method.setIcon,
+    change(async (disk, request) => setIcon(disk, await nodeOf(disk, request.itemId), request.icon), { message: '' }),
+  );
+  /* a link is followed, and made, by the step that reads what it leads to */
   const notYet = (): never => {
-    throw new Refused('not-yet', 'This version of the program shows a project and does not change its files yet.');
+    throw new Refused('not-yet', 'This version of the program does not link a repository in yet.');
   };
-  server.on(Solution.method.add, notYet);
-  server.on(Solution.method.rename, notYet);
-  server.on(Solution.method.delete, notYet);
-  server.on(Solution.method.move, notYet);
-  server.on(Solution.method.setIcon, notYet);
   server.on(Solution.method.link, notYet);
   server.on(Solution.method.setRef, notYet);
   server.on(Solution.method.updateLink, notYet);

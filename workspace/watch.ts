@@ -1,9 +1,10 @@
-/* Watching a project's folder (research R11): Node's own recursive watching of the root folder. What it says is only a
-   hint: a moment after the last one, the paths that were named are handed on to be read again. Where the system
-   cannot watch a folder, as on some network drives, the levels somebody holds open are read again every two seconds,
-   and the program says so once in its own output. */
+/* Watching a project's folder (research R11): Node's own recursive watching of the root folder, and on Linux every
+   folder by itself. What it says is only a hint: a moment after the last one, the paths that were named are handed on
+   to be read again. Where the system cannot watch a folder, as on some network drives, the levels somebody holds open
+   are read again every two seconds, and the program says so once in its own output. */
 import { watch as watchFolder, type FSWatcher } from 'node:fs';
-import { sep } from 'node:path';
+import { lstat, readdir } from 'node:fs/promises';
+import { join, sep } from 'node:path';
 
 export interface Watched {
   /* paths that changed, each from the folder with / between its folders; one that ends in /. is a folder to read
@@ -46,8 +47,72 @@ const recursive: Watcher = (folder, hint, failed) => {
 /* true for git's own, which is no part of a project: what changes there is the git store's to read */
 const gits = (path: string): boolean => path === '.git' || path.startsWith('.git/');
 
+/* Every folder watched by itself. Node's recursive watching on Linux watches each file by itself and holds on to the
+   file it first saw under a name, so a file that was replaced by another, as git, many editors and this program write
+   one, is not watched any more (seen with Node 22). A folder that is watched names whatever changes in it, whichever
+   file is under the name. Paths are from the root with / between their folders, and the root is ''. */
+export const byFolder: Watcher = (root, hint, failed) => {
+  const watched = new Map<string, { watcher: FSWatcher; file: number }>();
+  let stopped = false;
+  const under = (path: string, name: string): string => (path ? `${path}/${name}` : name);
+  /* lets a folder go, with the folders in it */
+  const drop = (path: string): void => {
+    for (const [at, { watcher }] of watched)
+      if (!path || at === path || at.startsWith(path + '/')) {
+        watcher.close();
+        watched.delete(at);
+      }
+  };
+  /* Watches a folder and the folders in it. Of one that was made while its folder was watched already, what is in it
+     is hinted: it may have been made before this watched it. */
+  const add = async (path: string, fresh: boolean): Promise<void> => {
+    if (stopped || gits(path)) return;
+    const folder = path ? join(root, path) : root;
+    const about = await lstat(folder).catch(() => null);
+    const was = watched.get(path);
+    /* a folder that is gone, or is another than the one that was there, is no longer the one that is watched */
+    if (was && was.file !== about?.ino) drop(path);
+    else if (was) return;
+    if (stopped || !about?.isDirectory()) return;
+    let watcher: FSWatcher;
+    try {
+      watcher = watchFolder(folder, { persistent: false }, (event, name) => {
+        if (name === null) return hint(null);
+        const child = under(path, String(name));
+        hint(child);
+        /* something was made, is gone or has another name: a folder that is new is watched, one that is gone is let
+           go, and so is this folder where it is the one that is gone */
+        if (event === 'rename') void add(child, true).then(() => add(path, true));
+      });
+    } catch (error) {
+      /* a folder that is gone by now is not watched; anything else is the system refusing */
+      if (path && (error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      if (!stopped) failed(error);
+      return;
+    }
+    watcher.on('error', error => {
+      if (path) drop(path);
+      else if (!stopped) failed(error);
+    });
+    watched.set(path, { watcher, file: about.ino });
+    const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
+    if (fresh) for (const entry of entries) hint(under(path, entry.name));
+    await Promise.all(entries.filter(entry => entry.isDirectory()).map(entry => add(under(path, entry.name), fresh)));
+  };
+  void add('', false);
+  return () => {
+    stopped = true;
+    drop('');
+  };
+};
+
 /* Watches a folder until what it gives back is called. */
-export function watch(folder: string, to: Watched, timing: Timing = TIMING, watcher: Watcher = recursive): () => void {
+export function watch(
+  folder: string,
+  to: Watched,
+  timing: Timing = TIMING,
+  watcher: Watcher = process.platform === 'linux' ? byFolder : recursive,
+): () => void {
   let hints = new Set<string>();
   let settle: ReturnType<typeof setTimeout> | undefined;
   let first = 0;

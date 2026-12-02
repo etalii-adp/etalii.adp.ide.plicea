@@ -1,0 +1,337 @@
+/* The New Project wizard in a real workspace (FR-017, FR-023; research R19): what it makes of its answers is written
+   as the folders and files of a project into an empty folder, with the .gitignore and .gitattributes of its root and
+   a repository of its own where the folder is in none. Nothing is written where it is refused. */
+import assert from 'node:assert/strict';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { create } from '@bufbuild/protobuf';
+import { projectWizard } from '../../src/storage/backends/common/catalogue';
+import { ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { fits } from '../../src/storage/rules';
+import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Severity, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { newProject } from '../../workspace/create';
+import { realCatalogue } from '../../workspace/stores/catalogue';
+import { writeNew } from '../../workspace/write';
+import { gitIn, tempFolder } from './on-disk';
+import { account, program, SILENT, type Page } from './program';
+import { hierarchy, refused } from './support';
+
+const wizard = projectWizard();
+/* every option of every question a size is asked, and every recipe that is offered for them */
+function everything(sizeId: string): { sizeId: string; optionIds: string[]; recipeIds: string[] } {
+  const optionIds = wizard.questions
+    .filter(question => !question.sizes.length || question.sizes.includes(sizeId))
+    .flatMap(question => question.options.map(option => option.id));
+  const recipeIds = wizard.recipes.filter(recipe => fits(recipe, sizeId, new Set(optionIds))).map(recipe => recipe.id);
+  return { sizeId, optionIds, recipeIds };
+}
+async function workspaceOf(): Promise<{ page: Page; says: string[]; create: Page['wire']['call'] }> {
+  const says: string[] = [];
+  const { workspace } = await program({ watching: { watcher: SILENT }, says: text => says.push(text) });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  return { page, says, create: page.wire.call.bind(page.wire) };
+}
+const there = (path: string): Promise<boolean> =>
+  stat(path).then(
+    () => true,
+    () => false,
+  );
+/* every file under a folder but git's own, by its path from it */
+async function filesIn(folder: string, under = ''): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
+    if (entry.name === '.git') continue;
+    const path = under ? `${under}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...(await filesIn(folder, path)));
+    else found.push(path);
+  }
+  return found.sort();
+}
+
+test('a new project is written into a folder that is not there yet, in a repository of its own on the branch that was asked, and opens without an error', async () => {
+  const { page, says } = await workspaceOf();
+  const folder = join(await tempFolder('create'), 'made', 'web shop');
+  const { project } = await page.wire.call(Projects.method.create, {
+    name: '  Web   Shop ',
+    path: folder,
+    branch: 'trunk',
+    sizeId: 'web',
+    optionIds: ['csharp'],
+    recipeIds: ['docs', 'service-csharp'],
+  });
+  assert.deepEqual(
+    [project!.name, project!.path, project!.repository, project!.root, project!.branch],
+    ['Web Shop', folder, folder, '', 'trunk'],
+  );
+  assert.deepEqual(says, []);
+
+  /* the root: its .adp, and what git needs of it */
+  const root = await readFile(join(folder, '.adp'), 'utf8');
+  assert.match(
+    root,
+    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/document-markdown\]\nchildren:\n/,
+  );
+  assert.equal(await readFile(join(folder, '.gitignore'), 'utf8'), '.user.adp\npreview.cache\n');
+  assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '.adp text eol=lf merge=union\n');
+  /* the brief says what the wizard was told, as the file of a text document holds it */
+  const brief = await readFile(join(folder, 'project-brief.md'), 'utf8');
+  assert.match(brief, /^<h1>Web Shop<\/h1><p>Web Shop was started as a /);
+  assert.ok(brief.endsWith('</ul>\n'), brief.slice(-40));
+  assert.match(
+    root,
+    /\n {2}- \{ id: [0-9a-z]{25}, file: project-brief\.md, name: "Project brief", kind: adp\/document-markdown@[\d.]+ \}\n$/,
+  );
+
+  /* a repository of its own: nothing is committed, every file is the person's to add, and none is one person's own */
+  const git = gitIn(folder);
+  assert.equal(git('symbolic-ref', '--short', 'HEAD').trim(), 'trunk');
+  assert.equal(git('rev-list', '--all').trim(), '');
+  const offered = git('status', '--porcelain', '--untracked-files=all')
+    .split('\n')
+    .filter(Boolean)
+    .map(line => line.slice(3).replace(/^"|"$/g, ''))
+    .sort();
+  assert.deepEqual(offered, await filesIn(folder));
+  assert.ok(offered.length > 5, offered.join('\n'));
+
+  /* it is the first of the list, and opens as what was planned: every element, and nothing wrong with any file */
+  const list = await page.wire.call(Projects.method.read, {});
+  assert.deepEqual([list.projects.map(one => one.name), list.lastOpenedId], [['Web Shop'], project!.id]);
+  const opened = await page.wire.call(Projects.method.open, { projectId: project!.id });
+  assert.equal(opened.project!.errors, 0);
+  const items = (await hierarchy(page.wire, project!.id)).items;
+  assert.equal(items[0].name, 'Web Shop');
+  const top = items.filter(item => item.parentId === items[0].id).map(item => item.name);
+  assert.deepEqual(top.at(-1), 'Project brief');
+  assert.ok(top.length > 1, top.join(', '));
+  assert.deepEqual((await page.wire.call(Status.method.read, { projectId: project!.id })).problems, []);
+  /* and what a person sets for themselves there is not offered to git */
+  await page.wire.call(Levels.method.setView, { projectId: project!.id, itemId: items[0].id, view: ViewMode.FILES });
+  assert.ok(await there(join(folder, '.user.adp')));
+  assert.doesNotMatch(git('status', '--porcelain', '--untracked-files=all'), /\.user\.adp/);
+});
+
+test('every kind of solution with every recipe it is offered is written whole: each element it plans is in the hierarchy, and no file has an error', async () => {
+  const { page } = await workspaceOf();
+  const base = await tempFolder('create-all');
+  for (const size of wizard.sizes) {
+    const asked = everything(size.id);
+    const folder = join(base, size.id);
+    const { project } = await page.wire.call(Projects.method.create, {
+      name: `All of ${size.id}`,
+      path: folder,
+      ...asked,
+    });
+    await page.wire.call(Projects.method.open, { projectId: project!.id });
+    const items = (await hierarchy(page.wire, project!.id)).items;
+    const problems = (await page.wire.call(Status.method.read, { projectId: project!.id })).problems;
+    assert.deepEqual(
+      problems.filter(problem => problem.severity === Severity.ERROR).map(problem => problem.message),
+      [],
+      size.id,
+    );
+    /* what the recipes name, in the levels they name it in: nothing of it is left out because of what it is kept as */
+    const planned = new Set<string>();
+    const walk = (path: string, elements: (typeof wizard.recipes)[number]['elements']): void => {
+      for (const element of elements) {
+        planned.add(`${path}/${element.name}`);
+        walk(`${path}/${element.name}`, element.children);
+      }
+    };
+    for (const recipe of wizard.recipes.filter(recipe => asked.recipeIds.includes(recipe.id)))
+      walk(recipe.area, recipe.elements);
+    const byId = new Map(items.map(item => [item.id, item]));
+    const pathOf = (id: string): string => {
+      const item = byId.get(id)!;
+      return item.parentId && byId.get(item.parentId)!.parentId ? `${pathOf(item.parentId)}/${item.name}` : item.name;
+    };
+    const made = new Set(items.slice(1).map(item => pathOf(item.id)));
+    const missing = [...planned].filter(path => !made.has(path));
+    assert.deepEqual(missing, [], `${size.id} lacks what a recipe names`);
+    assert.ok(asked.recipeIds.length > 3 && items.length > 10, size.id);
+  }
+});
+
+test('a new project in a folder of a repository is of that repository, and one in an empty clone is of the clone', async () => {
+  const { page } = await workspaceOf();
+  const repository = join(await tempFolder('create-in'), 'clone');
+  await mkdir(join(repository, 'apps', 'empty'), { recursive: true });
+  const git = gitIn(repository);
+  git('init', '--quiet', '--initial-branch=develop');
+  const inside = await page.wire.call(Projects.method.create, {
+    name: 'Inside',
+    path: join(repository, 'apps', 'empty'),
+    branch: 'ignored',
+    sizeId: 'console',
+  });
+  assert.deepEqual(
+    [inside.project!.repository, inside.project!.root, inside.project!.branch],
+    [repository, 'apps/empty', 'develop'],
+  );
+  assert.equal(await there(join(repository, 'apps', 'empty', '.git')), false);
+  assert.ok(await there(join(repository, 'apps', 'empty', '.adp')));
+
+  /* a folder that holds nothing but what git keeps of it is empty */
+  const clone = join(await tempFolder('create-in'), 'fresh');
+  await mkdir(clone);
+  gitIn(clone)('init', '--quiet', '--initial-branch=main');
+  const fresh = await page.wire.call(Projects.method.create, { name: 'Fresh', path: clone, sizeId: 'console' });
+  assert.deepEqual([fresh.project!.repository, fresh.project!.root, fresh.project!.branch], [clone, '', 'main']);
+});
+
+test('a location that is not given is made of the name in the person’s own folder, and ~ is that folder', async () => {
+  const home = await tempFolder('create-home');
+  const before = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  process.env.HOME = process.env.USERPROFILE = home;
+  try {
+    const { page } = await workspaceOf();
+    const made = await page.wire.call(Projects.method.create, { name: 'Web Shop', sizeId: 'console' });
+    assert.equal(made.project!.path, join(home, 'git', 'web-shop'));
+    assert.equal(made.project!.branch, 'main');
+    const named = await page.wire.call(Projects.method.create, {
+      name: 'Other',
+      path: '~/work/other',
+      sizeId: 'console',
+    });
+    assert.equal(named.project!.path, join(home, 'work', 'other'));
+    assert.ok(await there(join(home, 'work', 'other', '.adp')));
+  } finally {
+    process.env.HOME = before.HOME;
+    if (before.USERPROFILE === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = before.USERPROFILE;
+  }
+});
+
+test('a new project is refused without a name or a kind of solution, under a name that is taken, and where its folder is none it can be made in; nothing is written then', async () => {
+  const { page } = await workspaceOf();
+  const base = await tempFolder('create-refused');
+  const create = (request: Record<string, unknown>) =>
+    page.wire.call(Projects.method.create, { name: 'Shop', path: join(base, 'new'), sizeId: 'console', ...request });
+  const code = async (request: Record<string, unknown>): Promise<[string, string]> => {
+    const answer = await refused(create(request));
+    return [answer.code, answer.message];
+  };
+  await writeFile(join(base, 'a-file'), 'x');
+  await mkdir(join(base, 'held'));
+  await writeFile(join(base, 'held', 'readme.md'), '# Held\n');
+
+  assert.deepEqual(await code({ name: '  ' }), ['invalid', 'A project needs a name.']);
+  assert.deepEqual(await code({ name: 'a/b' }), ['invalid', 'A name cannot contain \\ / : * ? " < > |']);
+  assert.deepEqual(await code({ sizeId: '' }), ['invalid', 'Choose what kind of solution it is.']);
+  assert.deepEqual(await code({ exampleId: 'atlas' }), ['invalid', 'That example is not here.']);
+  assert.deepEqual(await code({ path: 'relative/folder' }), [
+    'not-a-folder',
+    'relative/folder is not a whole path. Enter the folder as your computer names it.',
+  ]);
+  assert.deepEqual(await code({ path: join(base, 'a-file') }), [
+    'not-a-folder',
+    `${join(base, 'a-file')} is a file. A project is made in a folder.`,
+  ]);
+  assert.deepEqual(await code({ path: join(base, 'held') }), [
+    'not-empty',
+    `${join(base, 'held')} is not empty. A new project is made in an empty folder.`,
+  ]);
+  assert.deepEqual(await code({ branch: 'not..a branch' }), [
+    'invalid',
+    '"not..a branch" is not a name a branch can have.',
+  ]);
+  assert.equal(await there(join(base, 'new')), false);
+  assert.equal(await there(join('relative', 'folder')), false, 'A project was made where the program runs.');
+  assert.deepEqual(await readdir(join(base, 'held')), ['readme.md']);
+  assert.deepEqual((await page.wire.call(Projects.method.read, {})).projects, []);
+
+  await create({});
+  assert.deepEqual(await code({ name: 'SHOP', path: join(base, 'second') }), [
+    'taken',
+    'There is already a project called "SHOP".',
+  ]);
+  assert.equal(await there(join(base, 'second')), false);
+  /* somebody else has a list of their own */
+  assert.equal((await refused(page.wire.call(Projects.method.create, {}))).code, 'invalid');
+});
+
+test('files that cannot all be written leave nothing behind: neither a file, nor a folder that was made for them', async () => {
+  const base = await tempFolder('create-failed');
+  /* a folder that was there stays, empty as it was */
+  await mkdir(join(base, 'there'));
+  const clash = new Map([
+    ['one.md', '1'],
+    ['deep/two.md', '2'],
+    /* a file where a folder has to be */
+    ['one.md/three.md', '3'],
+  ]);
+  for (const folder of [join(base, 'there'), join(base, 'not', 'there', 'yet')]) {
+    const answer = await refused(writeNew(folder, clash));
+    assert.equal(answer.code, 'failed');
+    assert.match(answer.message, /^It could not be written, and nothing was left behind\. /);
+  }
+  assert.deepEqual(await readdir(base), ['there']);
+  assert.deepEqual(await readdir(join(base, 'there')), []);
+  /* and a file that is there is not written over */
+  await writeFile(join(base, 'there', 'one.md'), 'kept');
+  await refused(writeNew(join(base, 'there'), new Map([['one.md', '1']])));
+  assert.equal(await readFile(join(base, 'there', 'one.md'), 'utf8'), 'kept');
+});
+
+test('what a recipe names is written as its kind is kept: a folder with the files of its kind, a file under the name it was given, and two names that are one on disk under two', () => {
+  const made = create(ProjectWizardSchema, {
+    sizes: [{ id: 'small', label: 'Small thing', about: 'A thing.' }],
+    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile'] }],
+    brief: 'Project brief',
+    recipes: [
+      {
+        id: 'all',
+        name: 'All',
+        area: 'Data',
+        elements: [
+          { name: 'Flow', kind: 'pipeline' },
+          { name: 'A b', kind: 'doc' },
+          { name: 'a-b', kind: 'doc' },
+          { name: 'Main', kind: 'srcfile', file: 'Program.cs' },
+          { name: 'Shared', kind: 'group', children: [{ name: 'Inner', kind: 'mindmap' }] },
+          { name: 'Nothing a workspace has', kind: 'no-such-kind' },
+        ],
+      },
+    ],
+  });
+  const { files } = newProject(made, realCatalogue(), 'Thing', { sizeId: 'small', optionIds: [], recipeIds: ['all'] });
+  assert.deepEqual([...files.keys()].sort(), [
+    '.adp',
+    '.gitattributes',
+    '.gitignore',
+    'data/.adp',
+    'data/Program.cs',
+    'data/a-b-2.md',
+    'data/a-b.md',
+    'data/flow/.adp',
+    'data/flow/mapping.yaml',
+    'data/flow/pipeline.did',
+    'data/flow/transform.sql',
+    'data/shared/.adp',
+    'data/shared/inner.mm',
+    'project-brief.md',
+  ]);
+  const data = files.get('data/.adp')!;
+  assert.match(data, /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+\]\n/);
+  assert.deepEqual(
+    data
+      .split('\n')
+      .filter(line => line.startsWith('  - '))
+      .map(line => line.replace(/id: [0-9a-z]{25}, /, '').replace(/@[\d.]+/, '')),
+    [
+      '  - { folder: flow }',
+      '  - { file: a-b.md, name: "A b", kind: adp/document-markdown }',
+      '  - { file: a-b-2.md, name: "a-b", kind: adp/document-markdown }',
+      `  - { file: Program.cs, name: "Main", kind: ${realCatalogue()
+        .kinds.find(kind => kind.name === 'srcfile')!
+        .type.replace(/@.*/, '')} }`,
+      '  - { folder: shared }',
+    ],
+  );
+  /* a new item starts with what its tool starts one with, as its file keeps it */
+  assert.match(files.get('data/shared/inner.mm')!, /^\{\n {2}"root": \{\n {4}"text": "Inner",[^]*\n\}\n$/);
+  assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
+});

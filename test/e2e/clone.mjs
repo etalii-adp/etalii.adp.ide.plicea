@@ -5,7 +5,7 @@
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -119,11 +119,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await row(page, 'Onboarding guide').click();
     await page.locator('#doc .code').waitFor();
     const written = await text(clone, 'documentation/onboarding-guide.md');
-    equal(
-      (await page.locator('#doc .code > div').allTextContents()).join('\n'),
-      written.replace(/\n$/, '\n').split('\n').join('\n'),
-      'the text of the document',
-    );
+    equal(await shownText(page), written.replace(/\n$/, '\n').split('\n').join('\n'), 'the text of the document');
 
     /* a level opens as its canvas, with what it holds */
     await row(page, 'Documentation').click();
@@ -146,7 +142,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await page.locator('#doc table.grid tr', { hasText: 'transform.sql' }).click();
     await page.locator('#doc .code').waitFor();
     equal(
-      (await page.locator('#doc .code > div').allTextContents()).join('\n'),
+      await shownText(page),
       await text(clone, 'ingestion/pipelines/customer-sync/transform.sql'),
       'the text of a file of a pipeline',
     );

@@ -3,6 +3,7 @@
    level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
    again every two seconds. */
 import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { mock, test } from 'node:test';
@@ -10,7 +11,7 @@ import { fromBinary } from '@bufbuild/protobuf';
 import { ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { watch, type Timing, type Watcher } from '../../workspace/watch';
+import { byFolder, watch, type Timing, type Watcher } from '../../workspace/watch';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program, type Page } from './program';
 import { wait } from './support';
@@ -163,6 +164,77 @@ test('where the system cannot watch a folder, the program says so once and the l
   end();
 });
 
+test('every folder is watched by itself: a file that was replaced, a folder that was made and one that was replaced are still watched', async () => {
+  const folder = join(await tempFolder('watch'), 'by-folder');
+  await write(folder, { 'docs/a.md': '1', 'docs/deep/b.md': '1', 'notes.md': '1' });
+  const hints: (string | null)[] = [];
+  const failures: unknown[] = [];
+  const stop = byFolder(
+    folder,
+    path => hints.push(path),
+    error => failures.push(error),
+  );
+  /* what was hinted a moment after something was done */
+  const after = async (change: () => Promise<unknown> | void): Promise<(string | null)[]> => {
+    await wait(150);
+    hints.length = 0;
+    await change();
+    await wait(150);
+    return [...new Set(hints)].sort();
+  };
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'a.md'), '2')), ['docs/a.md']);
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'deep', 'b.md'), '2')), ['docs/deep/b.md']);
+  assert.deepEqual(await after(() => writeFile(join(folder, 'notes.md'), '2')), ['notes.md']);
+
+  /* a file is replaced by another under its name, as git and the program write one, and is changed after that */
+  assert.deepEqual(
+    await after(async () => {
+      await writeFile(join(folder, 'docs', 'a.md.new'), '3');
+      await rename(join(folder, 'docs', 'a.md.new'), join(folder, 'docs', 'a.md'));
+    }),
+    ['docs/a.md', 'docs/a.md.new'],
+  );
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'a.md'), '4')), ['docs/a.md']);
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'a.md'), '5')), ['docs/a.md']);
+
+  /* a folder is made with a file in it before anybody can watch it: both are hinted, and what changes in it later */
+  assert.deepEqual(
+    await after(() => {
+      mkdirSync(join(folder, 'docs', 'made', 'under'), { recursive: true });
+      writeFileSync(join(folder, 'docs', 'made', 'c.md'), '1');
+      writeFileSync(join(folder, 'docs', 'made', 'under', 'd.md'), '1');
+    }),
+    ['docs/made', 'docs/made/c.md', 'docs/made/under', 'docs/made/under/d.md'],
+  );
+  assert.deepEqual(await after(() => writeFile(join(folder, 'docs', 'made', 'under', 'd.md'), '2')), [
+    'docs/made/under/d.md',
+  ]);
+
+  /* a folder gets another name: what changes in it is hinted under the name it has now */
+  assert.deepEqual(
+    (await after(() => rename(join(folder, 'docs'), join(folder, 'texts')))).filter(path => !path?.includes('/')),
+    ['docs', 'texts'],
+  );
+  assert.deepEqual(await after(() => writeFile(join(folder, 'texts', 'deep', 'b.md'), '3')), ['texts/deep/b.md']);
+
+  /* a folder is replaced by another under its name */
+  await after(async () => {
+    await rename(join(folder, 'texts', 'deep'), join(folder, 'texts', 'was-deep'));
+    mkdirSync(join(folder, 'texts', 'deep'));
+    writeFileSync(join(folder, 'texts', 'deep', 'e.md'), '1');
+  });
+  assert.deepEqual(await after(() => writeFile(join(folder, 'texts', 'deep', 'e.md'), '2')), ['texts/deep/e.md']);
+  assert.deepEqual(await after(() => writeFile(join(folder, 'texts', 'was-deep', 'b.md'), '4')), [
+    'texts/was-deep/b.md',
+  ]);
+
+  /* a folder that is gone is let go, and nothing is hinted once it is stopped */
+  assert.ok((await after(() => rm(join(folder, 'texts', 'made'), { recursive: true }))).includes('texts/made'));
+  stop();
+  assert.deepEqual(await after(() => writeFile(join(folder, 'notes.md'), '3')), []);
+  assert.deepEqual(failures, []);
+});
+
 const MD = 'kind: adp/document-markdown@0.0.1';
 const SHOP = {
   '.adp': adp('root0000', 'Shop', 'structure-solution', [
@@ -299,6 +371,10 @@ test('a change somebody makes in a terminal is told once and within two seconds,
     'A checkout was not told as one change of the hierarchy and one of the documents.',
   );
   assert.deepEqual([back[0].upserted, back[0].removed.length, back[1].stale], [['Docs', 'Side'], 1, ['guid0000']]);
+  /* git wrote another file under the name of each: what somebody changes in one after that is told all the same */
+  assert.deepEqual(await told(() => writeFile(join(folder, 'docs', 'guide.md'), '# Guide\n\nAfter git.\n')), [
+    { store: 'Content', upserted: [], removed: [], stale: ['guid0000'] },
+  ]);
 
   assert.ok(Math.max(...longest) < 2000);
   /* how long it took on this system, for research R11 */
