@@ -9,6 +9,7 @@ import { visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
+import { everyChange, rollback } from './commit';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
@@ -32,7 +33,7 @@ const git = (command: Promise<{ message: string }>): void => {
 };
 const fetched = (): void => git(project.git.fetch());
 /* takes the commits of the upstream branch in */
-const pull = (): void => git(project.git.pull());
+const pull = (): void => git(project.git.update());
 const push = (): void => git(project.git.push());
 /* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
    text that was typed in and not saved yet is saved first, so that it is the last change. */
@@ -404,6 +405,9 @@ export function mountTitlebar(): void {
     if (pressed(event, KEYS.flip)) {
       event.preventDefault();
       flip();
+    } else if (pressed(event, KEYS.rollback)) {
+      event.preventDefault();
+      rollback(everyChange());
     } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
       event.preventDefault();
       undo(redo || event.shiftKey);

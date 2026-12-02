@@ -1,57 +1,163 @@
-/* The calls of the Git store: the log and the branches, committing, pushing, updating, fetching, rolling back, and what
-   git ignores. */
+/* The calls of the Git store: the state of the project's repository, its log a part at a time, the changelists,
+   committing, rolling back, pushing, updating, fetching, and what git ignores. What it answers is what the example
+   draws: there is no repository behind it. */
 import { create } from '@bufbuild/protobuf';
 import { Refused, methodName } from '../../../backend';
+import { RECENT_MESSAGES } from '../../../changes';
 import {
+  ChangelistSchema,
   ChangeState,
   Git,
   GitCommitSchema,
   IgnoredFileSchema,
-  type GitSnapshot,
+  type GitCommit,
+  type GitRoot,
 } from '../../../gen/adp/storage/v1/git_pb';
-import { newGitHash } from '../../../ids';
-import type { World } from './core';
-import { gitOf, itemOf, sealHistory, subtree, tellGit, unmark } from './project';
+import { newGitHash, newShortGuid } from '../../../ids';
+import type { ProjectState, World } from './core';
+import { activeChangelist, gitNow, itemOf, ownRoot, sealHistory, tellGit } from './project';
 
-const refOf = (git: GitSnapshot, name: string) => git.refs.find(ref => ref.name === name);
+/* how many commits a part of the log holds where nobody says */
+const PART = 200;
+
+const refOf = (root: GitRoot, name: string) => root.refs.find(ref => ref.name === name);
 /* a new commit on top of the log, with the branch moved to it */
 function commitOnTop(
-  git: GitSnapshot,
+  state: ProjectState,
   message: string,
   parents: string[],
   touched: { itemId: string; state: ChangeState }[] = [],
-): void {
+): GitCommit {
+  const root = ownRoot(state);
   const commit = create(GitCommitSchema, {
     hash: newGitHash(),
     lane: 0,
     parents,
     message,
-    author: git.people[0] ?? '',
-    when: 'Just now',
-    days: 0,
+    author: state.kept.git!.people[0] ?? '',
+    at: new Date().toISOString(),
     touched,
   });
-  git.commits.unshift(commit);
-  const head = refOf(git, git.branch);
+  state.kept.log.unshift(commit);
+  const head = refOf(root, root.branch);
   if (head) head.hash = commit.hash;
+  return commit;
 }
+/* the commits a commit has behind it, itself included */
+function behind(log: readonly GitCommit[], hash: string): Set<string> {
+  const byHash = new Map(log.map(commit => [commit.hash, commit]));
+  const reached = new Set<string>();
+  const follow = (one: string): void => {
+    const commit = byHash.get(one);
+    if (!commit || reached.has(one)) return;
+    reached.add(one);
+    commit.parents.forEach(follow);
+  };
+  follow(hash);
+  return reached;
+}
+const named = (given: string): string => {
+  const name = given.trim();
+  if (!name) throw new Refused('invalid', 'A changelist needs a name.');
+  return name;
+};
 
 export function serveGit(world: World): void {
-  world.on(Git.method.read, state => {
-    /* every item has a last change, made the first time it is asked for */
-    for (const item of state.items.values()) gitOf(state, item);
-    return state.kept.git!;
+  /* the one repository an example has */
+  const own = (state: ProjectState, root: string): GitRoot => {
+    if (root) throw new Refused('unknown', 'That repository is not one of this project.');
+    return ownRoot(state);
+  };
+  const listOf = (state: ProjectState, id: string) => {
+    const list = state.kept.git!.changelists.find(one => one.id === id);
+    if (!list) throw new Refused('gone', 'That changelist is no longer there.');
+    return list;
+  };
+  const nameFree = (state: ProjectState, name: string, but = ''): void => {
+    if (state.kept.git!.changelists.some(list => list.id !== but && list.name.toLowerCase() === name.toLowerCase()))
+      throw new Refused('taken', `There is a changelist called ${name} already.`);
+  };
+
+  world.on(Git.method.read, state => gitNow(state));
+
+  world.on(Git.method.log, (state, request) => {
+    own(state, request.root);
+    const root = ownRoot(state);
+    const text = request.text.trim().toLowerCase();
+    const author = request.author.trim().toLowerCase();
+    const within = request.branch ? behind(state.kept.log, refOf(root, request.branch)?.hash ?? '') : null;
+    const found = state.kept.log.filter(
+      commit =>
+        (!within || within.has(commit.hash)) &&
+        (!author || commit.author.toLowerCase().includes(author)) &&
+        (!text || commit.message.toLowerCase().includes(text) || commit.hash.startsWith(text)) &&
+        (!request.file?.itemId || commit.touched.some(touched => touched.itemId === request.file!.itemId)),
+    );
+    const from = Number(request.after) || 0;
+    const to = from + (request.limit || PART);
+    return { commits: found.slice(from, to), next: to < found.length ? String(to) : '' };
+  });
+
+  world.on(Git.method.addChangelist, (state, request, call) => {
+    const git = state.kept.git!;
+    const name = named(request.name);
+    nameFree(state, name);
+    if (request.active) for (const list of git.changelists) list.active = false;
+    git.changelists.push(create(ChangelistSchema, { id: newShortGuid(), name, active: request.active }));
+    tellGit(world, state, call);
+    return {};
+  });
+  world.on(Git.method.renameChangelist, (state, request, call) => {
+    const list = listOf(state, request.id);
+    const name = named(request.name);
+    nameFree(state, name, list.id);
+    list.name = name;
+    tellGit(world, state, call);
+    return {};
+  });
+  /* the active changelist stays, as every change has to be in one; the files of one that goes are in the active one */
+  world.on(Git.method.removeChangelist, (state, request, call) => {
+    const git = state.kept.git!;
+    const list = listOf(state, request.id);
+    if (list.active)
+      throw new Refused('invalid', `${list.name} is the active changelist. Set another one active first.`);
+    const active = activeChangelist(state);
+    for (const root of git.roots)
+      for (const group of root.changes)
+        for (const file of group.files) if (file.changelist === list.id) file.changelist = active;
+    git.changelists = git.changelists.filter(one => one !== list);
+    tellGit(world, state, call);
+    return {};
+  });
+  world.on(Git.method.setActiveChangelist, (state, request, call) => {
+    const list = listOf(state, request.id);
+    for (const one of state.kept.git!.changelists) one.active = one === list;
+    tellGit(world, state, call);
+    return {};
+  });
+  world.on(Git.method.moveToChangelist, (state, request, call) => {
+    const list = listOf(state, request.changelist);
+    for (const group of ownRoot(state).changes)
+      for (const file of group.files)
+        if (
+          file.state !== ChangeState.UNVERSIONED &&
+          request.files.some(named => named.itemId === group.itemId && named.path === file.path)
+        )
+          file.changelist = list.id;
+    tellGit(world, state, call);
+    return {};
   });
 
   world.on(Git.method.commit, (state, request, call) => {
     const git = state.kept.git!;
+    const root = own(state, request.root);
     const message = request.message.trim();
     if (!message) throw new Refused('invalid', 'Write a commit message first.');
     const chosen = (itemId: string, path: string): boolean =>
       request.files.some(file => file.itemId === itemId && file.path === path);
     const touched: { itemId: string; state: ChangeState }[] = [];
     let count = 0;
-    for (const group of git.changes) {
+    for (const group of root.changes) {
       const taken = group.files.filter(file => chosen(group.itemId, file.path));
       if (!taken.length) continue;
       count += taken.length;
@@ -63,62 +169,105 @@ export function serveGit(world: World): void {
         if (tracked) tracked.state = ChangeState.UNSPECIFIED;
       }
     }
-    if (!count) throw new Refused('invalid', 'Select at least one file to commit.');
-    git.changes = git.changes.filter(change => change.files.length);
-    commitOnTop(git, message, [refOf(git, git.branch)?.hash ?? ''].filter(Boolean), touched);
-    git.ahead++;
+    /* a commit that is amended may change the message alone */
+    const last = state.kept.log.find(commit => commit.hash === refOf(root, root.branch)?.hash);
+    if (!count && !(request.amend && last)) throw new Refused('invalid', 'Select at least one file to commit.');
+    root.changes = root.changes.filter(change => change.files.length);
+    if (request.amend && last) {
+      /* the last commit is another one from now on, with what it had and what is taken now */
+      state.kept.log = state.kept.log.filter(commit => commit !== last);
+      const before = last.touched.filter(was => !touched.some(now => now.itemId === was.itemId));
+      commitOnTop(state, message, last.parents, [...before, ...touched]);
+    } else {
+      commitOnTop(state, message, [refOf(root, root.branch)?.hash ?? ''].filter(Boolean), touched);
+      root.ahead++;
+    }
+    git.recentMessages = [message, ...git.recentMessages.filter(recent => recent !== message)].slice(
+      0,
+      RECENT_MESSAGES,
+    );
     if (request.push) {
-      const up = refOf(git, git.upstream);
-      if (up) up.hash = refOf(git, git.branch)!.hash;
-      git.ahead = 0;
+      const up = refOf(root, root.upstream);
+      if (up) up.hash = refOf(root, root.branch)!.hash;
+      root.ahead = 0;
     }
     sealHistory(world, state, call);
     tellGit(world, state, call);
-    return { message: `Committed ${count} files to ${git.branch}${request.push ? ' and pushed to origin' : ''}` };
+    const what = request.amend && last ? 'Amended the last commit' : `Committed ${count} files`;
+    return {
+      message: `${what}${request.amend && last ? ' on' : ' to'} ${root.branch}${request.push ? ' and pushed to origin' : ''}`,
+    };
   });
 
   /* takes the commits of the upstream branch in, with a merge commit on top of the log */
-  world.on(Git.method.pull, (state, _request, call) => {
-    const git = state.kept.git!;
-    if (!git.behind) return { message: `${git.branch} is up to date with ${git.upstream}` };
-    const incoming = git.behind;
+  world.on(Git.method.update, (state, request, call) => {
+    const root = own(state, request.root);
+    if (!root.behind) return { message: `${root.branch} is up to date with ${root.upstream}` };
+    const incoming = root.behind;
     commitOnTop(
-      git,
-      `Merge remote-tracking branch '${git.upstream}' into ${git.branch}`,
-      [refOf(git, git.branch)?.hash ?? '', refOf(git, git.upstream)?.hash ?? ''].filter(Boolean),
+      state,
+      `Merge remote-tracking branch '${root.upstream}' into ${root.branch}`,
+      [refOf(root, root.branch)?.hash ?? '', refOf(root, root.upstream)?.hash ?? ''].filter(Boolean),
     );
-    git.behind = 0;
-    git.ahead++;
+    root.behind = 0;
+    root.ahead++;
     sealHistory(world, state, call);
     tellGit(world, state, call);
-    return { message: `Merged ${incoming} incoming commits into ${git.branch}` };
+    return { message: `Merged ${incoming} incoming commits into ${root.branch}` };
   });
 
-  world.on(Git.method.push, (state, _request, call) => {
-    const git = state.kept.git!;
-    if (!git.ahead) return { message: 'Nothing to push' };
-    if (git.behind)
+  world.on(Git.method.push, (state, request, call) => {
+    const root = own(state, request.root);
+    if (!root.ahead) return { message: 'Nothing to push' };
+    if (root.behind)
       throw new Refused(
         'behind',
-        `Update the project first: ${git.upstream} has ${git.behind} commits you do not have.`,
+        `Update the project first: ${root.upstream} has ${root.behind} commits you do not have.`,
         'Update',
-        methodName(Git.method.pull),
+        methodName(Git.method.update),
       );
-    const outgoing = git.ahead;
-    const up = refOf(git, git.upstream);
-    if (up) up.hash = refOf(git, git.branch)?.hash ?? up.hash;
-    git.ahead = 0;
+    const outgoing = root.ahead;
+    const up = refOf(root, root.upstream);
+    if (up) up.hash = refOf(root, root.branch)?.hash ?? up.hash;
+    root.ahead = 0;
     tellGit(world, state, call);
-    return { message: `Pushed ${outgoing} commits to ${git.upstream}` };
+    return { message: `Pushed ${outgoing} commits to ${root.upstream}` };
   });
 
-  world.on(Git.method.fetch, () => ({ message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` }));
+  world.on(Git.method.fetch, (state, request) => {
+    own(state, request.root);
+    return { message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` };
+  });
 
+  /* the files that are named are unchanged again; an item none of whose files is changed any more is so too */
   world.on(Git.method.rollback, (state, request, call) => {
-    const item = itemOf(state, request.itemId);
-    unmark(state, subtree(state, item));
+    const git = state.kept.git!;
+    const root = own(state, request.root);
+    const named = (itemId: string, path: string): boolean =>
+      request.files.some(file => file.itemId === itemId && file.path === path);
+    const items = new Set<string>();
+    let count = 0;
+    for (const group of root.changes) {
+      const before = group.files.length;
+      group.files = group.files.filter(file => !named(group.itemId, file.path));
+      if (group.files.length === before) continue;
+      count += before - group.files.length;
+      items.add(group.itemId);
+      if (!group.files.length) {
+        const tracked = git.items.find(item => item.itemId === group.itemId);
+        if (tracked) tracked.state = ChangeState.UNSPECIFIED;
+      }
+    }
+    if (!count) throw new Refused('invalid', 'Select at least one file to roll back.');
+    root.changes = root.changes.filter(change => change.files.length);
     tellGit(world, state, call);
-    return { message: 'Rolled back local changes in ' + item.name };
+    const [only] = items;
+    return {
+      message:
+        items.size === 1
+          ? 'Rolled back local changes in ' + itemOf(state, only).name
+          : `Rolled back local changes in ${count} files`,
+    };
   });
 
   world.on(Git.method.setIgnored, (state, request, call) => {
@@ -131,4 +280,37 @@ export function serveGit(world: World): void {
     tellGit(world, state, call);
     return {};
   });
+
+  /* what the views that are not built yet will ask */
+  const notYet = (): never => {
+    throw new Refused('not-yet', 'This is not offered here yet.');
+  };
+  for (const method of [
+    Git.method.readCommit,
+    Git.method.diff,
+    Git.method.fileHistory,
+    Git.method.annotate,
+    Git.method.shelve,
+    Git.method.readShelf,
+    Git.method.unshelve,
+    Git.method.dropShelved,
+    Git.method.outgoing,
+    Git.method.createBranch,
+    Git.method.checkout,
+    Git.method.renameBranch,
+    Git.method.deleteBranch,
+    Git.method.merge,
+    Git.method.rebase,
+    Git.method.compare,
+    Git.method.cherryPick,
+    Git.method.revert,
+    Git.method.reset,
+    Git.method.conflict,
+    Git.method.resolve,
+    Git.method.acceptYours,
+    Git.method.acceptTheirs,
+    Git.method.continue,
+    Git.method.abort,
+  ])
+    world.server.on(method as typeof Git.method.abort, notYet);
 }

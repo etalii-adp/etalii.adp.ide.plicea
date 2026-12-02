@@ -7,6 +7,7 @@ export type {
   CheckDocument,
   DeepReadonly,
   DocMode,
+  FileOf,
   FlowDocument,
   FormDocument,
   FormField,

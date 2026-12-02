@@ -22,10 +22,12 @@ export interface RefLabel {
   colour: string;
   head: boolean;
 }
-/* a row of the log: a commit by its place in the log, the labels on it, and whether it is the selected one */
+/* a row of the log: a commit by its place in the log, when it was made in a few words, the labels on it, and whether
+   it is the selected one */
 export interface LogRow {
   at: number;
   commit: Commit;
+  when: string;
   labels: readonly RefLabel[];
   selected: boolean;
 }
@@ -57,7 +59,8 @@ const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): V
   </div>
 );
 
-/* filters are what the three filter buttons say; shown is the commit whose details show */
+/* filters are what the three filter buttons say; shown is the commit whose details show, and shownWhen when it was
+   made, in a few words and in full */
 export const Git = ({
   local,
   remote,
@@ -67,6 +70,7 @@ export const Git = ({
   rows,
   graph,
   shown,
+  shownWhen,
   on,
 }: {
   local: readonly RefRow[];
@@ -77,6 +81,7 @@ export const Git = ({
   rows: readonly LogRow[];
   graph: Graph;
   shown: Commit | undefined;
+  shownWhen: { words: string; inFull: string } | null;
   on: GitActions;
 }): VNode => (
   <div class="git">
@@ -137,14 +142,14 @@ export const Git = ({
                 <circle cx={dot.x} cy={dot.y} r="4" style={`fill:${dot.colour};stroke:var(--bg);stroke-width:1.5`} />
               ))}
             </svg>
-            {rows.map(({ at, commit, labels, selected }) => (
+            {rows.map(({ at, commit, when, labels, selected }) => (
               <button class={'g-row' + (selected ? ' on' : '')} data-c={at} onClick={() => on.select(at)}>
                 {labels.map(label => (
                   <span class={'lbl c-' + label.colour}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
                 ))}
                 <span class="msg">{commit.message}</span>
                 <span class="who">{commit.author}</span>
-                <span class="when">{commit.when}</span>
+                <time class="when">{when}</time>
               </button>
             ))}
           </>
@@ -159,7 +164,8 @@ export const Git = ({
           <h6>{shown.message}</h6>
           <p>
             <span class="mono">{shown.hash}</span>
-            {` · ${shown.author} · ${shown.when}`}
+            {` · ${shown.author} · `}
+            <time title={shownWhen?.inFull}>{shownWhen?.words}</time>
           </p>
           {shown.touched.map(({ item: node, vcs }) => (
             <div>

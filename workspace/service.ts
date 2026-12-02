@@ -11,6 +11,7 @@ import { methodName } from '../src/storage/backend';
 import { Catalogue } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
 import { serveContent } from './stores/content';
+import { serveGit } from './stores/git';
 import { serveHistory } from './stores/history';
 import { OpenProjects } from './stores/opened';
 import { serveLevels } from './stores/levels';
@@ -72,6 +73,7 @@ export async function makeWorkspace(given: {
   serveStatus(workspace);
   serveHistory(workspace);
   serveLevels(workspace);
+  serveGit(workspace);
   serveOthers(workspace);
   return workspace;
 }

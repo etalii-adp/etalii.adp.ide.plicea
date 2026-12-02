@@ -1,5 +1,6 @@
 /* A seed with nothing in it but one project that holds only its root. A page that draws with it shows that it has no
    name or number of the example data in its own code. */
+import { CHANGES } from '../../changes';
 import { RefKind } from '../../gen/adp/storage/v1/git_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
 import { plainFile } from '../common/server/files';
@@ -10,7 +11,7 @@ const ROOT = shortGuidOf('empty');
 const FIRST = gitHashOf('empty/first');
 
 export const empty: Seed = {
-  version: 'empty-1',
+  version: 'empty-2',
   workspace: '',
   user: { id: shortGuidOf('user/empty'), name: 'You', email: '', initials: 'Y' },
   password: '',
@@ -40,13 +41,18 @@ export const empty: Seed = {
     levels: { revision: 1 },
     git: {
       revision: 1,
-      branch: 'main',
-      upstream: 'origin/main',
-      fetched: 'Never fetched',
       people: ['You'],
-      refs: [{ name: 'main', label: 'main', kind: RefKind.LOCAL, hash: FIRST }],
-      commits: [{ hash: FIRST, message: 'Start the project', author: 'You', when: 'Just now' }],
+      changelists: [{ ...CHANGES, active: true }],
+      roots: [
+        {
+          branch: 'main',
+          upstream: 'origin/main',
+          fetched: 'Never fetched',
+          refs: [{ name: 'main', label: 'main', kind: RefKind.LOCAL, hash: FIRST }],
+        },
+      ],
     },
+    log: [{ hash: FIRST, message: 'Start the project', author: 'You', at: new Date().toISOString() }],
     status: { revision: 1 },
     workbench: { selectedId: ROOT, documentId: ROOT, tabIds: [ROOT], expandedIds: [ROOT] },
     contentRevision: 1,

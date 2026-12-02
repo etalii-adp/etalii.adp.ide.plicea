@@ -36,9 +36,9 @@ export function awaited(): void {
   if (drawing) waits.add(drawing);
 }
 /* everything that shows the hierarchy, the selection or the open document; the Git tool window is among them for the
-   linked repositories it lists */
+   linked repositories it lists, and the Commit tool window for the files that are changed */
 export function repaintAll(): void {
-  repaint('explorer', 'editor', 'properties', 'status', 'git');
+  repaint('explorer', 'editor', 'properties', 'status', 'git', 'commit');
 }
 /* how the Properties are drawn for what arrived: not while somebody is in a field of them */
 let arrived: (() => void) | null = null;

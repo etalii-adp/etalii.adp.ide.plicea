@@ -40,9 +40,12 @@ test('every store reads', async () => {
   assert.ok(solution.items.every(x => /^[0-9a-z]{25}$/.test(x.id)));
   assert.ok((await backend.call(Levels.method.read, { projectId })).levels.length > 0);
   const git = await backend.call(Git.method.read, { projectId });
-  assert.equal(git.ahead, 1);
-  assert.equal(git.behind, 3);
-  assert.equal(git.commits.length, 13);
+  assert.deepEqual([git.roots.length, git.roots[0].ahead, git.roots[0].behind], [1, 1, 3]);
+  assert.deepEqual(
+    git.changelists.map(list => [list.name, list.active]),
+    [['Changes', true]],
+  );
+  assert.equal((await backend.call(Git.method.log, { projectId })).commits.length, 13);
   assert.equal((await backend.call(Status.method.read, { projectId })).problems.length, 8);
   assert.equal((await backend.call(Workbench.method.read, { projectId })).tabIds.length, 4);
   assert.equal((await backend.call(History.method.read, { projectId })).entries.length, 0);
@@ -348,7 +351,7 @@ test('writing a document needs the revision it was read at', async () => {
 test('committing, updating and pushing move the log and the counters', async () => {
   const { backend, projectId } = await open();
   let git = await backend.call(Git.method.read, { projectId });
-  const files = git.changes.flatMap(g => g.files.map(f => ({ itemId: g.itemId, path: f.path })));
+  const files = git.roots[0].changes.flatMap(g => g.files.map(f => ({ itemId: g.itemId, path: f.path })));
   assert.equal(files.length, 10);
   assert.equal(
     (await refused(backend.call(Git.method.commit, { projectId, message: ' ', files }))).message,
@@ -359,18 +362,174 @@ test('committing, updating and pushing move the log and the counters', async () 
     'Committed 10 files to develop',
   );
   assert.equal((await refused(backend.call(Git.method.push, { projectId }))).actionLabel, 'Update');
-  assert.equal((await backend.call(Git.method.pull, { projectId })).message, 'Merged 3 incoming commits into develop');
+  assert.equal(
+    (await backend.call(Git.method.update, { projectId })).message,
+    'Merged 3 incoming commits into develop',
+  );
   assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Pushed 3 commits to origin/develop');
   assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Nothing to push');
   git = await backend.call(Git.method.read, { projectId });
-  assert.equal(git.commits.length, 15);
-  assert.equal(git.changes.length, 0);
-  assert.equal(git.ahead + git.behind, 0);
+  assert.equal((await backend.call(Git.method.log, { projectId })).commits.length, 15);
+  assert.equal(git.roots[0].changes.length, 0);
+  assert.equal(git.roots[0].ahead + git.roots[0].behind, 0);
+  assert.deepEqual(git.recentMessages, ['Work']);
   assert.ok(git.items.every(g => g.state === ChangeState.UNSPECIFIED));
   assert.equal(
     (await backend.call(Git.method.fetch, { projectId })).message,
     'Fetched origin. Nothing new since 4 minutes ago.',
   );
+});
+
+test('the log is read a part at a time, of a branch, an author, a text and an item, with the moment of every commit', async () => {
+  const { backend, projectId } = await open();
+  const all = (await backend.call(Git.method.log, { projectId })).commits;
+  const first = await backend.call(Git.method.log, { projectId, limit: 5 });
+  assert.deepEqual([first.commits.length, first.next], [5, '5']);
+  const second = await backend.call(Git.method.log, { projectId, limit: 5, after: first.next });
+  assert.deepEqual(
+    second.commits.map(commit => commit.hash),
+    all.slice(5, 10).map(commit => commit.hash),
+  );
+  const last = await backend.call(Git.method.log, { projectId, limit: 5, after: '10' });
+  assert.deepEqual([last.commits.length, last.next], [3, '']);
+  /* newest first, each at a moment a date reads */
+  const moments = all.map(commit => new Date(commit.at).getTime());
+  assert.ok(moments.every(moment => Number.isFinite(moment)));
+  assert.deepEqual(
+    moments,
+    [...moments].sort((a, b) => b - a),
+  );
+  const author = all[0].author;
+  const theirs = (await backend.call(Git.method.log, { projectId, author: author.toUpperCase() })).commits;
+  assert.ok(theirs.length > 0 && theirs.length < all.length && theirs.every(commit => commit.author === author));
+  const word = all[3].message.split(' ')[1];
+  const worded = (await backend.call(Git.method.log, { projectId, text: word })).commits;
+  assert.ok(worded.length > 0 && worded.every(commit => commit.message.toLowerCase().includes(word.toLowerCase())));
+  const git = await backend.call(Git.method.read, { projectId });
+  const upstream = (await backend.call(Git.method.log, { projectId, branch: git.roots[0].upstream })).commits;
+  assert.ok(upstream.length > 0 && upstream.length < all.length, 'the upstream branch has what is not merged yet');
+  const itemId = all.find(commit => commit.touched.length)!.touched[0].itemId;
+  const ofItem = (await backend.call(Git.method.log, { projectId, file: { itemId } })).commits;
+  assert.ok(ofItem.length > 0 && ofItem.every(commit => commit.touched.some(touched => touched.itemId === itemId)));
+  assert.equal((await refused(backend.call(Git.method.log, { projectId, root: 'another' }))).code, 'unknown');
+});
+
+test('a changelist is added, renamed, set active and removed, and a changed file is in one of them', async () => {
+  const { backend, projectId, events } = await open();
+  const read = async () => backend.call(Git.method.read, { projectId });
+  const lists = async () => (await read()).changelists.map(list => `${list.name}${list.active ? '*' : ''}`);
+  const filesIn = async (id: string) =>
+    (await read()).roots[0].changes.flatMap(group => group.files.filter(file => file.changelist === id)).length;
+  const [changes] = (await read()).changelists;
+  assert.equal(await filesIn(changes.id), 10);
+
+  await backend.call(Git.method.addChangelist, { projectId, name: ' Billing ', active: false });
+  assert.deepEqual(await lists(), ['Changes*', 'Billing']);
+  assert.equal(events.at(-1)!.store, 'Git');
+  assert.equal(
+    (await refused(backend.call(Git.method.addChangelist, { projectId, name: 'billing' }))).message,
+    'There is a changelist called billing already.',
+  );
+  assert.equal(
+    (await refused(backend.call(Git.method.addChangelist, { projectId, name: '  ' }))).message,
+    'A changelist needs a name.',
+  );
+  const billing = (await read()).changelists[1];
+  await backend.call(Git.method.renameChangelist, { projectId, id: billing.id, name: 'Billing export' });
+  assert.deepEqual(await lists(), ['Changes*', 'Billing export']);
+
+  /* two files go to it; a file of another item that is changed later is in the active one */
+  const [group] = (await read()).roots[0].changes;
+  const files = group.files.slice(0, 1).map(file => ({ itemId: group.itemId, path: file.path }));
+  await backend.call(Git.method.moveToChangelist, { projectId, files, changelist: billing.id });
+  assert.deepEqual([await filesIn(changes.id), await filesIn(billing.id)], [9, 1]);
+  await backend.call(Git.method.setActiveChangelist, { projectId, id: billing.id });
+  assert.deepEqual(await lists(), ['Changes', 'Billing export*']);
+  const solution = await hierarchy(backend, projectId);
+  const pipelines = solution.items.find(item => item.name === 'Pipelines')!.id;
+  await backend.call(Solution.method.add, { projectId, parentId: pipelines, kind: 'pipeline' });
+  assert.ok((await filesIn(billing.id)) > 1, 'a new change is in the active changelist');
+  assert.equal(await filesIn(changes.id), 9);
+
+  /* the active one stays; one that goes leaves its files to the active one */
+  assert.equal(
+    (await refused(backend.call(Git.method.removeChangelist, { projectId, id: billing.id }))).message,
+    'Billing export is the active changelist. Set another one active first.',
+  );
+  await backend.call(Git.method.removeChangelist, { projectId, id: changes.id });
+  assert.deepEqual(await lists(), ['Billing export*']);
+  assert.equal(await filesIn(changes.id), 0);
+  assert.ok((await filesIn(billing.id)) >= 11);
+  assert.equal(
+    (await refused(backend.call(Git.method.setActiveChangelist, { projectId, id: changes.id }))).code,
+    'gone',
+  );
+});
+
+test('a commit takes the files that are named, an amended one replaces the last, and a rollback leaves the named files unchanged', async () => {
+  const { backend, projectId } = await open();
+  const read = async () => backend.call(Git.method.read, { projectId });
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const named = async () =>
+    (await read()).roots[0].changes.flatMap(group =>
+      group.files.map(file => ({ itemId: group.itemId, path: file.path })),
+    );
+  const before = await log();
+  const files = await named();
+  /* the message of the commit the branch is at is told with the state: an amended commit starts from it */
+  assert.equal((await read()).roots[0].lastMessage, before[0].message);
+
+  await backend.call(Git.method.commit, { projectId, message: 'First part', files: files.slice(0, 3) });
+  assert.equal((await read()).roots[0].lastMessage, 'First part');
+  assert.equal((await named()).length, 7);
+  assert.deepEqual([(await log()).length, (await read()).roots[0].ahead], [before.length + 1, 2]);
+  /* amending takes more in and may change the message alone; the log is as long as it was */
+  const first = (await log())[0];
+  assert.equal(
+    (await backend.call(Git.method.commit, { projectId, message: 'Both parts', files: files.slice(3, 5), amend: true }))
+      .message,
+    'Amended the last commit on develop',
+  );
+  const amended = (await log())[0];
+  assert.deepEqual([(await log()).length, (await read()).roots[0].ahead], [before.length + 1, 2]);
+  assert.notEqual(amended.hash, first.hash);
+  assert.deepEqual([amended.message, amended.parents], ['Both parts', first.parents]);
+  assert.ok(first.touched.every(was => amended.touched.some(now => now.itemId === was.itemId)));
+  await backend.call(Git.method.commit, { projectId, message: 'Both parts, said better', amend: true });
+  assert.deepEqual([(await log())[0].message, (await named()).length], ['Both parts, said better', 5]);
+  assert.deepEqual((await read()).recentMessages, ['Both parts, said better', 'Both parts', 'First part']);
+  assert.equal(
+    (await refused(backend.call(Git.method.commit, { projectId, message: 'Nothing' }))).message,
+    'Select at least one file to commit.',
+  );
+
+  /* a rollback of one file of an item, then of the rest */
+  const left = await named();
+  assert.equal(
+    (await refused(backend.call(Git.method.rollback, { projectId }))).message,
+    'Select at least one file to roll back.',
+  );
+  await backend.call(Git.method.rollback, { projectId, files: left.slice(0, 1) });
+  assert.equal((await named()).length, 4);
+  assert.equal(
+    (await backend.call(Git.method.rollback, { projectId, files: left.slice(1) })).message,
+    'Rolled back local changes in 4 files',
+  );
+  const git = await read();
+  assert.deepEqual([git.roots[0].changes.length, git.items.filter(item => item.state).length], [0, 0]);
+});
+
+test('what the views that are not built yet ask is refused as not offered yet', async () => {
+  const { backend, projectId } = await open();
+  for (const asked of [
+    backend.call(Git.method.readShelf, { projectId }),
+    backend.call(Git.method.outgoing, { projectId }),
+    backend.call(Git.method.abort, { projectId }),
+    backend.call(Git.method.checkout, { projectId, ref: 'main' }),
+  ]) {
+    const no = await refused(asked);
+    assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);
+  }
 });
 
 test('a project that is not on this computer says so', async () => {

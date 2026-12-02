@@ -10,6 +10,7 @@ import { ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/conte
 import { LevelsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { WatchedRoot } from '../git/status';
 import { DiskProject, type ItemInit, type Node } from '../project';
 import { watch } from '../watch';
 import { Changes } from '../write';
@@ -20,7 +21,9 @@ import { problemsOf } from './status';
 export interface Opened {
   disk: DiskProject;
   /* how often each store told of a change; a number only ever goes up */
-  revisions: { solution: number; content: number; levels: number; status: number; history: number };
+  revisions: { solution: number; content: number; levels: number; status: number; history: number; git: number };
+  /* what git says of the repository its root folder is in */
+  git: WatchedRoot;
   /* what changes its files, and the commands that did so in this session */
   changes: Changes;
   commands: Commands;
@@ -41,6 +44,8 @@ export const sent = (projectId: string, item: ItemInit, connection: Connection |
 
 export class OpenProjects {
   private readonly open = new Map<string, Promise<Opened>>();
+  /* told when what git says of a project is another, and no call of the program made it so */
+  gitChanged: (opened: Opened) => void = () => undefined;
 
   constructor(private readonly workspace: Workspace) {}
 
@@ -72,7 +77,14 @@ export class OpenProjects {
       changes,
       commands: new Commands(),
       turn: Promise.resolve(),
-      revisions: { solution: 1, content: 1, levels: 1, status: 1, history: 1 },
+      revisions: { solution: 1, content: 1, levels: 1, status: 1, history: 1, git: 1 },
+      git: new WatchedRoot(
+        disk.where.repository,
+        disk.where.root,
+        () => this.gitChanged(opened),
+        this.workspace.watching?.timing,
+        this.workspace.watching?.watcher,
+      ),
       levels: '',
       stop: () => undefined,
     };
@@ -89,7 +101,7 @@ export class OpenProjects {
         this.emit(opened, 'Status', StatusSnapshotSchema, () => told);
       })
       .catch(() => undefined);
-    opened.stop = watch(
+    const unwatch = watch(
       disk.folder,
       {
         changed: paths => this.changed(projectId, paths),
@@ -100,6 +112,10 @@ export class OpenProjects {
       this.workspace.watching?.timing,
       this.workspace.watching?.watcher,
     );
+    opened.stop = () => {
+      unwatch();
+      opened.git.stop();
+    };
     return opened;
   }
   /* the folders of the levels a connection holds open */
@@ -140,6 +156,8 @@ export class OpenProjects {
     const opened = await this.open.get(projectId)?.catch(() => undefined);
     if (!opened) return;
     const { disk } = opened;
+    /* a file that changed is a change git may say something else of */
+    void opened.git.refresh().catch(() => undefined);
     const differs = await disk.refresh(paths);
     if (differs.upserted.length || differs.removed.length) {
       const items = await disk.items(differs.upserted);

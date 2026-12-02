@@ -47,5 +47,24 @@
   {
     "added": "explorer: move( to a level| back)?",
     "why": "the walk moves an item to another level and back, which is new with this feature (spec 096, FR-019); the steps are its last ones in the project"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": " · (?:<time></time>|(?:Just now|Today|Yesterday|\\d+ [A-Z][a-z]{2})[^<·]*)</p>|<span class=\"when\">[^<]*</span>|<time></time>",
+    "why": "a commit of the log has the moment it was made, which the page words as a JetBrains IDE does: the time of today and yesterday, and the day before that (spec 096, FR-027, FR-034); the walk leaves the words out, as they are other words on another day"
+  },
+  {
+    "field": "panels\\.commit\\.(?:html|controls\\.\\d+)",
+    "both": "^(?:<|[^=<]*=|undefined$)",
+    "why": "the Commit part is as a JetBrains IDE has it: the changelists with a tick each, the files git does not track, the recent messages, Amend and Rollback… (spec 096, FR-027, FR-029, FR-035), and it lists the files that are changed at the moment it shows, where it listed those of the last time it was drawn"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Rollback…</span>(?:<kbd>Ctrl\\+Alt\\+Z</kbd>)?",
+    "why": "Rollback… has the key it has in a JetBrains IDE, and asks which files in a dialog before it takes their changes back (spec 096, FR-035)"
+  },
+  {
+    "added": "commit: (?:a changelist|move a file to it|delete the changelist|amend|not after all)",
+    "why": "the walk makes a changelist, moves a file to it and deletes it again, and asks for an amended commit and not after all, which are new with this feature (spec 096, FR-029); they leave the changes as they were"
   }
 ]

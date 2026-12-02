@@ -237,7 +237,9 @@ export async function connection(program, token = '', origin = undefined) {
         contents: `export { Wire } from './src/storage/backends/common/wire/client';
           export { Refused } from './src/storage/backend';
           export { Identity } from './src/storage/gen/adp/storage/v1/identity_pb';
-          export { Projects } from './src/storage/gen/adp/storage/v1/projects_pb';`,
+          export { Projects } from './src/storage/gen/adp/storage/v1/projects_pb';
+          export { Solution } from './src/storage/gen/adp/storage/v1/solution_pb';
+          export { Git } from './src/storage/gen/adp/storage/v1/git_pb';`,
         resolveDir: '.',
         loader: 'ts',
       },
@@ -251,7 +253,7 @@ export async function connection(program, token = '', origin = undefined) {
     });
     wire = await import(pathToFileURL(resolve(out)).href);
   }
-  const { Wire, Refused, Identity, Projects } = wire;
+  const { Wire, Refused, Identity, Projects, Solution, Git } = wire;
   const made = new Wire(
     'test',
     () => {
@@ -274,7 +276,7 @@ export async function connection(program, token = '', origin = undefined) {
     },
     { limitMs: 5000, retryMs: [50], pingMs: 0, session: () => token },
   );
-  return { wire: made, Refused, Identity, Projects };
+  return { wire: made, Refused, Identity, Projects, Solution, Git };
 }
 
 /* runs the tests of one file, each on a browser of its own, and says how they went */

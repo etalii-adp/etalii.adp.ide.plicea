@@ -30,7 +30,7 @@ import { knowledge } from './knowledge';
 import { started } from './project';
 import { aroundOf, library, reading } from './reading';
 import type { Severity } from './shape';
-import { at, fill, gitOf, workbenchOf } from './start';
+import { at, fill, gitOf, logOf, workbenchOf } from './start';
 
 const { workspace, git, status, workbench, agent, flows, schemas, pages, dashboards, forms, checks, documents, code } =
   data;
@@ -78,6 +78,7 @@ function opened(): MessageInitShape<typeof KeptProjectSchema> {
     },
     levels: { revision: 1, levels },
     git: gitOf(git, id),
+    log: logOf(git, id),
     status: {
       revision: 1,
       problems: status.problems.map(problem => ({

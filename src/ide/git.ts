@@ -8,6 +8,7 @@ import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
 import { keep, state } from './state';
 import { act, project, storage } from './storage';
+import { daysBetween, inFull, whenOf } from '../storage/text';
 
 /* the colour of each lane of the graph */
 const LANE_COLOURS = ['blue', 'green', 'orange'];
@@ -22,6 +23,7 @@ export function renderGit(): void {
   const log = state.git;
   const git = project.git;
   const commits = git.commits;
+  const now = new Date();
   const at = new Map(commits.map((commit, i) => [commit.hash, i]));
   /* the commits a commit has behind it, itself included, by their place in the log */
   const reach = (i: number | undefined): Set<number> => {
@@ -63,7 +65,7 @@ export function renderGit(): void {
       return (
         (!inBranch || inBranch.has(i)) &&
         (!log.user || commit.author === log.user) &&
-        (!log.days || commit.daysAgo < log.days) &&
+        (!log.days || daysBetween(commit.at, now) < log.days) &&
         (!log.search || commit.message.toLowerCase().includes(log.search) || commit.hash.includes(log.search))
       );
     });
@@ -120,6 +122,7 @@ export function renderGit(): void {
       rows: shown.map(i => ({
         at: i,
         commit: commits[i],
+        when: whenOf(commits[i].at, now),
         selected: log.selected === i,
         labels: git.refs
           .filter(ref => ref.hash === commits[i].hash)
@@ -138,6 +141,9 @@ export function renderGit(): void {
       })),
       graph: { ...graph, lines },
       shown: commits[log.selected] || commits[0],
+      shownWhen: (at => (at ? { words: whenOf(at, now), inFull: inFull(at) } : null))(
+        (commits[log.selected] || commits[0])?.at,
+      ),
       on: {
         search: text => {
           log.search = text.toLowerCase();

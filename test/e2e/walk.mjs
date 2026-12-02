@@ -7,9 +7,13 @@ const read = () => {
   const q = s => document.querySelector(s);
   const html = e => (e ? e.outerHTML : null);
   const name = document.documentElement.dataset.page;
-  const controls = [...document.querySelectorAll('input,select,textarea')].map(
-    e => `${e.id || e.getAttribute('aria-label') || e.className}=${e.type === 'checkbox' ? e.checked : e.value}`,
-  );
+  const named = e =>
+    `${e.id || e.getAttribute('aria-label') || e.className}=${e.type === 'checkbox' ? e.checked : e.value}`;
+  const fields = [...document.querySelectorAll('input,select,textarea')];
+  /* the fields of the Commit part are read with it: what it lists is what git says, which may differ between two
+     builds where nothing else does */
+  const ofCommit = e => !!e.closest('[data-panel="commit"]');
+  const controls = fields.filter(e => !ofCommit(e)).map(named);
   const popups = [...document.querySelectorAll('body > .menu, body > .toast, body > .veil')].map(e => e.outerHTML);
   const a = document.activeElement;
   const focus = a && a !== document.body ? `${a.tagName.toLowerCase()}#${a.id}.${a.className}` : '';
@@ -21,7 +25,12 @@ const read = () => {
   const panels = Object.fromEntries(
     [...document.querySelectorAll('[data-panel]')].map(p => [
       p.dataset.panel,
-      { dock: p.parentElement?.id, hidden: p.hidden, html: p.hidden ? null : p.outerHTML },
+      {
+        dock: p.parentElement?.id,
+        hidden: p.hidden,
+        html: p.hidden ? null : p.outerHTML,
+        ...(p.dataset.panel === 'commit' ? { controls: fields.filter(ofCommit).map(named) } : {}),
+      },
     ]),
   );
   return {
@@ -452,7 +461,11 @@ export async function walk(page, base, { backend } = {}) {
     await page.keyboard.press('Escape');
     await context('Notification service', 'Unlink Repository');
   });
-  await step('git: rollback', () => context('Telemetry feed', 'Git', 'Rollback…'));
+  /* "Rollback…" asks which files in a dialog; the step is over when their changes are taken back */
+  await step('git: rollback', async () => {
+    await context('Telemetry feed', 'Git', 'Rollback…');
+    await page.locator('.dlg .btn.pri').click();
+  });
   await step('copy: id', () => context('Pipelines', 'Copy', 'ID'));
 
   /* the properties */
@@ -484,6 +497,22 @@ export async function walk(page, base, { backend } = {}) {
   await step('problems: no notes', () => panel('problems').locator('[data-s="info"]').click());
   await step('problems: go to one', () => panel('problems').locator('.prb button').nth(1).click());
   await step('commit: show', () => stripe('commit'));
+  await step('commit: a changelist', async () => {
+    await page.locator('#cm-newlist').click();
+    await page.fill('#cl-n', 'Later');
+    await page.locator('.dlg .btn.pri').click();
+  });
+  await step('commit: move a file to it', async () => {
+    await panel('commit').locator('.cm-f').first().click({ button: 'right' });
+    await item('Move to Another Changelist').click();
+    await sub('Move to Another Changelist', 'Later').click();
+  });
+  await step('commit: delete the changelist', async () => {
+    await panel('commit').locator('.cm-l', { hasText: 'Later' }).click({ button: 'right' });
+    await item('Delete Changelist').click();
+  });
+  await step('commit: amend', () => page.locator('#cm-amend').click());
+  await step('commit: not after all', () => page.locator('#cm-amend').click());
   await step('commit: leave a file out', () => panel('commit').locator('.cm-f input').nth(1).click());
   await step('commit: leave an item out', () => panel('commit').locator('.cm-g input').nth(3).click());
   await step('commit: no message', async () => {
@@ -641,6 +670,23 @@ export function normalise(trace) {
         }
       : step,
   );
+  /* A trace that was recorded before the fields of the Commit part were read with it has them among the others: the
+     ticks of its list, which the field before them is none of, then its message and whether it amends. */
+  trace = trace.map(step => {
+    const commit = step.panels?.commit;
+    if (!commit || commit.controls) return step;
+    const at = prefix => step.controls.findIndex(field => field.startsWith(prefix));
+    const [message, amends] = [at('cm-msg='), at('cm-amend=')];
+    if (message < 0 || amends < 0) return step;
+    const end = Math.max(message, amends) + 1;
+    let start = Math.min(message, amends);
+    while (start > 0 && /^[^=]*=(true|false)$/.test(step.controls[start - 1])) start--;
+    return {
+      ...step,
+      controls: [...step.controls.slice(0, start), ...step.controls.slice(end)],
+      panels: { ...step.panels, commit: { ...commit, controls: step.controls.slice(start, end) } },
+    };
+  });
   const seen = new Map();
   const name = (kind, v) => {
     if (!seen.has(v)) seen.set(v, `${kind}${seen.size}`);

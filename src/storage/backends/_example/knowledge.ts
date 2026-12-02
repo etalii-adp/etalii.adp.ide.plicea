@@ -9,7 +9,7 @@ import type { Example } from '../common/server/seed';
 import { data } from './gen/data';
 import { started } from './project';
 import { aroundOf, naming, reading } from './reading';
-import { fill, gitOf, workbenchOf } from './start';
+import { fill, gitOf, logOf, workbenchOf } from './start';
 
 const { project, documents } = data.knowledge;
 
@@ -64,6 +64,7 @@ export const knowledge: Example = {
     },
     levels: { revision: 1, levels: STARTED.levels },
     git: gitOf(project.git, id),
+    log: logOf(project.git, id),
     status: { revision: 1 },
     workbench: workbenchOf(project.workbench, id),
     contentRevision: 1,

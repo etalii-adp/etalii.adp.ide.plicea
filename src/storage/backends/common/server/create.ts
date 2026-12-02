@@ -2,6 +2,7 @@
    the page keeps a project. A project can be made as a copy of an example instead: then it is all the example is. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
+import { CHANGES } from '../../../changes';
 import { Catalogue, ProjectExampleSchema, type ProjectWizard } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { RefKind } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1/kept_pb';
@@ -36,7 +37,7 @@ export function serveCreate(world: World): void {
             about: example.about,
             icon: example.icon,
             parts: example.parts,
-            branch: example.opened().git?.branch ?? '',
+            branch: example.opened().git?.roots?.[0]?.branch ?? '',
             summary: example.summary,
           }),
         );
@@ -68,7 +69,7 @@ export function serveCreate(world: World): void {
      items keep the ids they have in the example, so what the example says of an item it says of the copy's as well. */
   const copyOf = (example: Example, name: string, path: string, call: Call): { project: Project } => {
     const kept = create(KeptProjectSchema, example.opened());
-    const about = listed(name, path, kept.git?.branch ?? 'main', example.summary);
+    const about = listed(name, path, kept.git?.roots[0]?.branch ?? 'main', example.summary);
     const root = kept.solution!.items.find(item => item.id === kept.solution!.rootId);
     if (root) root.name = name;
     kept.solution!.path = about.path.split('/').pop() || slug(name);
@@ -133,20 +134,25 @@ export function serveCreate(world: World): void {
         levels: { revision: 1 },
         git: {
           revision: 1,
-          branch: about.branch,
-          upstream: 'origin/' + about.branch,
-          fetched: 'Never fetched',
           people: [user],
-          refs: [{ name: about.branch, label: about.branch, kind: RefKind.LOCAL, hash: first }],
-          commits: [
+          changelists: [{ ...CHANGES, active: true }],
+          roots: [
             {
-              hash: first,
-              message: `Start ${name} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
-              author: user,
-              when: 'Just now',
+              branch: about.branch,
+              upstream: 'origin/' + about.branch,
+              fetched: 'Never fetched',
+              refs: [{ name: about.branch, label: about.branch, kind: RefKind.LOCAL, hash: first }],
             },
           ],
         },
+        log: [
+          {
+            hash: first,
+            message: `Start ${name} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
+            author: user,
+            at: new Date().toISOString(),
+          },
+        ],
         status: { revision: 1 },
         workbench: {
           selectedId: root.id,

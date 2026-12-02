@@ -16,6 +16,8 @@ import {
   type Naming,
   type TreeLine,
 } from './explorer.tsx';
+import { rollback } from './commit';
+import type { Rolled } from './commit.tsx';
 import { KEYS, pressed } from './keys';
 import { acceptsOf, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
@@ -454,6 +456,13 @@ export function linkRepo(parent: Item): void {
 }
 
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
+/* the changed files of an item and of everything under it that git tracks, as a rollback is told of them */
+function changedFiles(item: Item): Rolled[] {
+  const within = (one: Item | null): boolean => !!one && (one === item || within(one.parent));
+  return project.git.changes.flatMap(change =>
+    within(change.item) ? change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })) : [],
+  );
+}
 
 /* the kinds of item a level takes, as the entries of a menu, each of which adds one to it */
 const newEntries = (level: Item): MenuEntry[] =>
@@ -580,12 +589,9 @@ export function contextMenu(item: Item): MenuEntry[] {
         },
         {
           label: 'Rollback…',
-          disabled: changed(item) ? null : 'No local changes',
-          action: () => {
-            void act(project.git.rollback(item)).then(done => {
-              if (done) repaintAll();
-            });
-          },
+          shortcut: KEYS.rollback,
+          disabled: changedFiles(item).length ? null : 'No local changes',
+          action: () => rollback(changedFiles(item)),
         },
       ],
     },

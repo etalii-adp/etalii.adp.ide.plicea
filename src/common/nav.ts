@@ -11,7 +11,17 @@ const pageUrl = (page: PageName): string => base + (page === 'start' ? '' : page
 const smooth = 'CSSViewTransitionRule' in window && visit.get('transition') !== 'no';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Where the page is on its way to. Asked for the same page again, as by the second click of a double click, it
+   goes on as it is: a second navigation would cut the first one off in the middle of its transition, which the
+   browser reports as an error of the page. A page that is shown again, as after Back, is on its way nowhere. */
+let leavingFor = '';
+addEventListener('pageshow', () => {
+  leavingFor = '';
+});
+
 function leave(url: string): void {
+  if (url === leavingFor) return;
+  leavingFor = url;
   visit.set('from', here);
   if (smooth || still) {
     location.href = url;

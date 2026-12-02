@@ -20,8 +20,8 @@ import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { RunState, Severity } from '../../../gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../../ids';
 import type { Call, ProjectState, World } from './core';
-import { childrenOf, gitOf, inSentence, kindOf, parentOf, subtree } from './project';
-import { plural } from '../../../text';
+import { childrenOf, gitOf, inSentence, kindOf, ownRoot, parentOf, subtree } from './project';
+import { plural, whenOf } from '../../../text';
 
 /* how much of a question is its conversation's title, and how much of a message a list shows */
 const TITLE = 56;
@@ -156,7 +156,8 @@ function compose(world: World, state: ProjectState, asked: string, aboutId: stri
   const question = asked.toLowerCase();
   const root = state.items.get(state.kept.solution!.rootId)!;
   const about = state.items.get(aboutId);
-  const git = state.kept.git!;
+  const git = ownRoot(state);
+  const log = state.kept.log;
   const status = state.kept.status!;
   const items = [...state.items.values()].filter(item => item.parentId && !kindOf(world, item).storedInside);
   const problems = status.problems
@@ -210,10 +211,10 @@ function compose(world: World, state: ProjectState, asked: string, aboutId: stri
 
   if (lately || has(question, 'commit')) {
     steps.push(`Read the log of ${git.branch}`);
-    const last = git.commits.slice(0, 5);
+    const last = log.slice(0, 5);
     if (!last.length) return { text: `There are no commits on ${git.branch} yet.`, itemIds: [], steps };
     return {
-      text: `The last ${plural(last.length, 'commit')} on ${git.branch}:\n${last.map(commit => `• ${commit.message} (${commit.author}, ${commit.when})`).join('\n')}`,
+      text: `The last ${plural(last.length, 'commit')} on ${git.branch}:\n${last.map(commit => `• ${commit.message} (${commit.author}, ${whenOf(new Date(commit.at))})`).join('\n')}`,
       itemIds: [
         ...new Set(
           last.flatMap(commit => commit.touched.map(touched => touched.itemId)).filter(id => state.items.has(id)),
