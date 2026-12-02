@@ -16,6 +16,25 @@ export const slug = (text: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/* What the folder of a clone is called where the person names none: the last name of the address, without the ".git"
+   a repository on a server ends with and without what no folder's name can hold, or the host where the address names
+   nothing after it. */
+export function cloneFolderName(address: string): string {
+  const last =
+    address
+      .trim()
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      .split(/[\\/:]+/)
+      .filter(Boolean)
+      .at(-1) ?? '';
+  const name = last
+    .replace(/\.git$/i, '')
+    .replace(/[<>"|?*\0-\x1f]+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/, '');
+  return name || 'repository';
+}
+
 /* how a kind keeps its elements: with an ending when it is one file, as the files of a folder, or inside the file of
    its parent */
 export interface Kept {
