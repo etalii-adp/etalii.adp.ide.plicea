@@ -11,6 +11,10 @@ service Projects {
   // Enters a project that is a folder on the computer in the person's list. Refused where the root folder holds no
   // .adp of a solution, and by a backend that has no folders.
   rpc Add(AddProjectRequest) returns (ProjectOpened);
+  // Clones a repository into a folder of the computer and enters the project in it in the person's list. Refused
+  // where git refuses, in git's words, where the folder is not empty, where the address holds a password, and by a
+  // backend that has no folders.
+  rpc Clone(CloneProjectRequest) returns (ProjectOpened);
   // Takes a project off the person's list. It touches no file.
   rpc Forget(ForgetProjectRequest) returns (ProjectsSnapshot);
 }
@@ -58,6 +62,17 @@ message AddProjectRequest {
   string folder = 1;
   // The project's root folder, from the root of the repository; empty for the folder itself.
   string root = 2;
+}
+
+message CloneProjectRequest {
+  // Where the repository is cloned from: an address as git takes one in a terminal, or a folder of the computer.
+  string address = 1;
+  // The folder it is cloned into, empty or not there yet; empty for one the backend makes of the repository's name.
+  string folder = 2;
+  // The branch or the tag to check out; empty for the branch the repository itself has checked out.
+  string ref = 3;
+  // The project's root folder, from the root of the repository; empty for the root itself.
+  string root = 4;
 }
 
 message ForgetProjectRequest {

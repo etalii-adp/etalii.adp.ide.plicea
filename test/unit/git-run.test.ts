@@ -121,9 +121,23 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     'git@git.example.com:team/shop.git',
     '/home/x/shop',
     'C:\\git\\shop',
+    'ssh://git@git.example.com:22/team/shop.git',
+    'https://git.example.com/team/a@b.git',
   ])
     assert.equal(address(one), one);
-  for (const one of ['', '--upload-pack=x', '-u', 'ext::sh -c touch% /tmp/x', 'fd::17', 'https://a\nb'])
+  for (const one of [
+    '',
+    '--upload-pack=x',
+    '-u',
+    'ext::sh -c touch% /tmp/x',
+    'fd::17',
+    'https://a\nb',
+    /* what holds a password or a token is the person's own, and is no part of an address here (FR-037) */
+    'https://dana:a-pass-phrase@git.example.com/shop.git',
+    'ssh://dana:a-pass-phrase@git.example.com/shop.git',
+    'https://a-token-of-somebody@git.example.com/shop.git',
+    'HTTP://:a-pass-phrase@git.example.com/shop.git',
+  ])
     throws(() => address(one), `the address ${JSON.stringify(one)}`);
 });
 
@@ -196,6 +210,8 @@ test('what a page sends is a file or a name to git, and never an option', async 
   await refusal(runGit(folder, 'init', '--bare'));
   await refusal(runGit(folder, 'clone', '--upload-pack=touch x', join(folder, 'made')));
   await refusal(runGit(folder, 'clone', 'ext::sh -c "touch x"', join(folder, 'made')));
+  await refusal(runGit(folder, 'clone', folder, join(folder, 'made'), '--upload-pack=touch x'));
+  await refusal(runGit(folder, 'clone', folder, join(folder, 'made'), 'main..other'));
   await refusal(runGit(folder, 'reset', '--hard' as 'hard', git('rev-parse', 'HEAD').trim()));
   await refusal(runGit(folder, 'mergeGoing', '--quit' as 'abort'));
   await refusal(runGit(folder, 'conflictSide', 'constructor' as 'ours', 'a.txt'));

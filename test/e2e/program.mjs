@@ -39,14 +39,18 @@ function systemOf(home) {
   return { env, data: join(env.XDG_DATA_HOME, 'etalii-adp'), settings: join(env.XDG_CONFIG_HOME, 'etalii-adp') };
 }
 
-/* Starts the program and waits until it said where it is. home is given to start it again on what it kept. */
-export async function startProgram({ home, args = [] } = {}) {
+/* a folder of the test that the program takes for the person's own */
+export const newHome = async () => realpath(await mkdtemp(join(tmpdir(), 'adp-program-')));
+
+/* Starts the program and waits until it said where it is. home is given to start it again on what it kept, and env
+   what it finds around it beside what a test's home is. */
+export async function startProgram({ home, args = [], env = {} } = {}) {
   if (!existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
-  home ??= await realpath(await mkdtemp(join(tmpdir(), 'adp-program-')));
+  home ??= await newHome();
   const system = systemOf(home);
   const child = spawn(process.execPath, [PROGRAM, '--no-open', ...args], {
     cwd: home,
-    env: { ...process.env, ...system.env },
+    env: { ...process.env, ...system.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';

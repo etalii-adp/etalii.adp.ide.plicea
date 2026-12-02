@@ -5,6 +5,7 @@ import {
   type Project,
   type ProjectsSnapshot,
 } from '../gen/adp/storage/v1/projects_pb';
+import { REMOTE_LIMIT_MS } from '../backend';
 import type { Link } from '../link';
 import { Listeners } from '../listeners';
 import type { ProjectAnswers, ProjectInfo } from '../views';
@@ -83,6 +84,18 @@ export class ProjectsStore {
     if (!added) throw new Error('The storage entered no project.');
     await this.load();
     return info(added);
+  }
+  /* Clones a repository into a folder of the computer and enters the project in it in the person's list, or is
+     refused with the reason, which is git's own where git refused. A folder that is not named is one of the
+     repository's name, ref is the branch or the tag to check out where it is not the one the repository has checked
+     out itself, and root the project's root folder where that is not the repository's own. It takes as long as git
+     does. The list is told with the project in it before this is answered. */
+  async clone(address: string, folder = '', ref = '', root = ''): Promise<ProjectInfo> {
+    const cloned = (
+      await this.link.call(Projects.method.clone, { address, folder, ref, root }, undefined, false, REMOTE_LIMIT_MS)
+    ).project;
+    if (!cloned) throw new Error('The storage cloned no repository.');
+    return info(cloned);
   }
   /* takes a project off the person's list; its files stay as they are */
   async forget(id: string): Promise<void> {

@@ -5,6 +5,7 @@
    research R13). A file outside the project, a path or a ref made to read as an option, and an action the table does
    not have are each refused, and git in a terminal finds nothing done. */
 import { build } from 'esbuild';
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { connect } from 'node:net';
@@ -207,7 +208,7 @@ const told = async () =>
   ].join('\n');
 
 await probe(
-  'a commit or a rollback of a file outside the project, or of a path made to read as an option, is refused',
+  'a commit or a rollback of a file outside the project, or of a path made to read as an option, is refused, and so is a clone of what is no address into what is no empty folder',
   async () => {
     const { wire, Identity, Projects, Solution, Git, Refused } = await connection(program);
     try {
@@ -286,6 +287,30 @@ await probe(
         ' M .adp\n?? examples/charging/inside.md\n?? outside.md\n',
         'what is left: the changes beside the project, and the file that was not named',
       );
+
+      /* a clone: an address that runs a command, reads as an option or holds a password, a branch and a root folder
+         that read as something else, and a folder that holds something are refused, and nothing is written */
+      const into = join(program.home, 'cloned');
+      const asIs = await told();
+      const clones = [
+        ['an address that runs a command', { address: 'ext::sh -c touch% written', folder: into }],
+        ['an address that is an option', { address: '--upload-pack=touch written', folder: into }],
+        ['an address with a password', { address: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, folder: into }],
+        ['a branch that is an option', { address: clone.folder, folder: into, ref: '--upload-pack=touch written' }],
+        ['a root folder above the clone', { address: clone.folder, folder: into, root: '../..' }],
+        ['a folder that holds a repository', { address: clone.folder, folder: clone.folder }],
+        ['a folder that is no whole path', { address: clone.folder, folder: 'cloned' }],
+      ];
+      for (const [what, request] of clones) {
+        const answer = await wire.call(Projects.method.clone, request).catch(error => error);
+        if (!(answer instanceof Refused)) throw new Error(`A clone with ${what} was not refused.`);
+        equal(await told(), asIs, `what git says after a clone with ${what}`);
+        equal(
+          [into, join(program.home, 'written')].filter(path => existsSync(path)).join(', '),
+          '',
+          `what a clone with ${what} wrote`,
+        );
+      }
     } finally {
       wire.close();
     }
@@ -332,6 +357,8 @@ await probe(
       ['a remote that is an option', 'fetch', '--upload-pack=touch written'],
       ['an address that runs a command', 'clone', 'ext::sh -c touch% written', join(program.home, 'cloned')],
       ['an address that is an option', 'clone', '--upload-pack=touch written', join(program.home, 'cloned')],
+      ['an address with a password', 'clone', 'https://a:b@127.0.0.1:9/x.git', join(program.home, 'cloned')],
+      ['a branch of a clone that is an option', 'clone', clone.folder, join(program.home, 'cloned'), '--mirror'],
       ['an action the table does not have', 'config', 'core.sshCommand', 'touch written'],
       ['another action the table does not have', 'gc'],
       ['an action with options of its own', 'status --ignored', ''],

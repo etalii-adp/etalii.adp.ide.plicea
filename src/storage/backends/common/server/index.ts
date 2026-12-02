@@ -75,6 +75,9 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   server.on(Projects.method.add, () => {
     throw new Refused('not-here', 'A folder on a computer is opened with the ADP workspace program.');
   });
+  server.on(Projects.method.clone, () => {
+    throw new Refused('not-here', 'A repository is cloned to a computer with the ADP workspace program.');
+  });
   server.on(Projects.method.forget, () => {
     throw new Refused('not-here', 'The projects of this workspace are its own, and stay in the list.');
   });

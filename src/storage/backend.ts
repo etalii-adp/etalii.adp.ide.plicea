@@ -31,7 +31,12 @@ export type BackendState = 'ready' | 'connecting' | 'offline';
 export interface CallOptions {
   /* the id of the call; a command keeps it when it is sent again */
   id?: string;
+  /* how long the call may take, where that is longer than a call takes otherwise */
+  limitMs?: number;
 }
+/* How long a call may take that has git talk to another computer: a clone, a fetch, an update, a push. git itself
+   gives up where nothing answers; this is for a storage that went away meanwhile. */
+export const REMOTE_LIMIT_MS = 30 * 60_000;
 
 export interface Backend {
   /* what it is, for a page that says where its data is kept */

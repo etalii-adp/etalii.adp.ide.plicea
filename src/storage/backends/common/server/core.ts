@@ -43,6 +43,8 @@ export class Server {
   private readonly handlers = new Map<string, Handler>();
   private readonly watchers = new Set<{ listener: (event: Event) => void; connection: Connection }>();
   private readonly answered = new Map<string, Uint8Array | Refused>();
+  /* the commands that are carried out at this moment, by who sent them under which id */
+  private readonly underWay = new Map<string, Promise<Uint8Array>>();
   /* told after a call changed something that is kept: the ids of the projects it changed, of those where only a
      window's own state changed, which nobody else needs to hear of, and of those where the conversations with the agent
      changed */
@@ -79,6 +81,23 @@ export class Server {
     }
     const handler = this.handlers.get(method);
     if (!handler) throw new Error(`No such call: ${method}`);
+    if (handler.afresh) return this.carryOut(handler, key, request, id, connection);
+    /* A command that is sent again while it is still carried out, as after a connection that was lost, is carried out
+       once: both are answered with the one answer. */
+    let going = this.underWay.get(key);
+    if (!going) {
+      going = this.carryOut(handler, key, request, id, connection).finally(() => this.underWay.delete(key));
+      this.underWay.set(key, going);
+    }
+    return going;
+  }
+  private async carryOut(
+    handler: Handler,
+    key: string,
+    request: Uint8Array,
+    id: string,
+    connection?: Connection,
+  ): Promise<Uint8Array> {
     try {
       const result = await handler.run(fromBinary(handler.input, request) as never, {
         id,

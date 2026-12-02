@@ -1,13 +1,14 @@
 /* The project overview: search, the two lists, and opening a project. */
-import { h } from 'preact';
-import { $, $$, draw, hit } from '../common/dom';
+import { h, type ComponentChild } from 'preact';
+import { $, $$, draw, drop, hit, raise, redraw } from '../common/dom';
 import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { dialog, menu, toast } from '../common/popups';
 import { connect, visit } from '../storage';
-import { OpenFolder, ProjectRows, SignedIn } from './projects.tsx';
+import { cloneFolderName } from '../storage/rules';
+import { CloneRepository, OpenFolder, ProjectRows, SignedIn } from './projects.tsx';
 
 async function start(): Promise<void> {
   startPage();
@@ -73,6 +74,49 @@ async function start(): Promise<void> {
           .add(value('#of-folder'), value('#of-root'))
           .then(renderProjects, (error: unknown) => toast(reason(error)));
       });
+    /* "Clone Repository" asks what names the project and has the storage clone it. The dialog stays while git clones,
+       and says why where that is refused; the project that is cloned opens. Closed meanwhile, the clone goes on, and a
+       message says how it ended. */
+    const clones = $<HTMLButtonElement>('[data-nyi="Clone Repository"]');
+    delete clones.dataset.nyi;
+    clones.onclick = () => {
+      let [address, busy, refused] = ['', false, ''];
+      const view = (): ComponentChild =>
+        h(CloneRepository, {
+          folder: '~/git/' + (address.trim() ? cloneFolderName(address) : '…'),
+          ready: !!address.trim(),
+          busy,
+          refused,
+          typed: now => {
+            address = now;
+            again();
+          },
+          clone: () => {
+            const value = (id: string): string => $<HTMLInputElement>(id, asked).value.trim();
+            [busy, refused] = [true, ''];
+            again();
+            projects.clone(address.trim(), value('#cl-folder'), value('#cl-ref'), value('#cl-root')).then(
+              project => {
+                if (asked.isConnected) {
+                  drop(asked);
+                  open(project.id);
+                } else toast(`${project.name} is cloned.`, 'Open', () => open(project.id));
+              },
+              (error: unknown) => {
+                if (!asked.isConnected) return toast(reason(error));
+                [busy, refused] = [false, reason(error)];
+                again();
+              },
+            );
+          },
+          cancel: () => drop(asked),
+        });
+      const asked: HTMLElement = raise(view());
+      const again = (): void => {
+        if (asked.isConnected) redraw(asked, view());
+      };
+      $<HTMLInputElement>('#cl-url', asked).focus();
+    };
   }
 
   search.oninput = renderProjects;

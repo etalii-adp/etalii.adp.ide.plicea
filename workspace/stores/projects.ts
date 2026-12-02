@@ -13,7 +13,7 @@ import { readSettings } from '../../src/storage/disk/settings';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Projects, ProjectsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../src/storage/ids';
-import { SETTINGS_FILE, slug } from '../../src/storage/rules';
+import { cloneFolderName, SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import { newProject } from '../create';
@@ -35,6 +35,38 @@ const text = async (file: string): Promise<string | null> => {
   }
 };
 const isFolder = async (path: string): Promise<boolean> => (await stat(path).catch(() => null))?.isDirectory() ?? false;
+/* a path as the person typed it, with ~ for their own folder */
+const fromHome = (asked: string): string =>
+  asked === '~' ? homedir() : /^~[\\/]/.test(asked) ? join(homedir(), asked.slice(2)) : asked;
+/* The root folder that is asked for below a folder, with / between its folders and nothing where it is the folder
+   itself. It is refused where it would be outside. */
+function rootAsked(given: string, within: string): string {
+  const asked = given
+    .trim()
+    .replace(/\\/g, '/')
+    .replace(/^\/+|\/+$/g, '');
+  if (asked.split('/').includes('..') || isAbsolute(asked))
+    throw new Refused('outside', `${given} is not a folder in ${within}.`);
+  return asked;
+}
+/* what a folder is for that something is made in: how that is said, and whether what git keeps of a repository that
+   holds nothing yet counts as something in it */
+interface MadeIn {
+  into: string;
+  empty: string;
+  gitCounts: boolean;
+}
+const NEW_PROJECT: MadeIn = {
+  into: 'A project is made in a folder.',
+  empty: 'A new project is made in an empty folder.',
+  gitCounts: false,
+};
+/* git clones into no folder that holds anything, a repository of its own included */
+const CLONE: MadeIn = {
+  into: 'A repository is cloned into a folder.',
+  empty: 'A repository is cloned into an empty folder.',
+  gitCounts: true,
+};
 /* Whether a branch can have a name, as git says; where there is no git to ask, the name is taken, and the project is
    made in no repository. */
 const branchNamed = (name: string): Promise<boolean> =>
@@ -104,12 +136,7 @@ export function serveProjects(workspace: Workspace): void {
     const folder = await realpath(named);
     const repository = (await repositoryOf(folder)) ?? folder;
     /* the root folder: the one that was named, from the root of the repository, or the one that is asked for below it */
-    const asked = givenRoot
-      .trim()
-      .replace(/\\/g, '/')
-      .replace(/^\/+|\/+$/g, '');
-    if (asked.split('/').includes('..') || isAbsolute(asked))
-      throw new Refused('outside', `${givenRoot} is not a folder in ${folder}.`);
+    const asked = rootAsked(givenRoot, folder);
     const dir = asked ? join(folder, ...asked.split('/')) : folder;
     const root = relative(repository, dir).split(sep).join('/');
     const settings = await text(join(dir, SETTINGS_FILE));
@@ -168,25 +195,18 @@ export function serveProjects(workspace: Workspace): void {
   /* ---- the New Project wizard: what it asks is the product's, and what it makes is written as files ---- */
   const wizard = projectWizard();
   server.on(Catalogue.method.readProjectWizard, () => wizard);
-  /* The folder a new project is made in: the one that was named, with ~ for the person's own folder, or one made of
-     the project's name where none was, as the wizard shows it. It is empty or not there; what git keeps of a clone
-     that holds nothing yet does not count. */
-  const folderFor = async (given: string, name: string): Promise<string> => {
+  /* The folder a new project is made in, or a repository is cloned into: the one that was named, with ~ for the
+     person's own folder, or one of the name that is given where none was, as the page shows it. It is empty or not
+     there; for a new project what git keeps of a clone that holds nothing yet does not count. */
+  const folderFor = async (given: string, name: string, made: MadeIn): Promise<string> => {
     const asked = given.trim();
-    const path = !asked
-      ? join(homedir(), 'git', slug(name))
-      : asked === '~'
-        ? homedir()
-        : /^~[\\/]/.test(asked)
-          ? join(homedir(), asked.slice(2))
-          : asked;
+    const path = asked ? fromHome(asked) : join(homedir(), 'git', name);
     if (!isAbsolute(path))
       throw new Refused('not-a-folder', `${asked} is not a whole path. Enter the folder as your computer names it.`);
     const entry = await stat(path).catch(() => null);
-    if (entry && !entry.isDirectory())
-      throw new Refused('not-a-folder', `${path} is a file. A project is made in a folder.`);
-    if (entry && (await readdir(path)).some(held => held !== '.git'))
-      throw new Refused('not-empty', `${path} is not empty. A new project is made in an empty folder.`);
+    if (entry && !entry.isDirectory()) throw new Refused('not-a-folder', `${path} is a file. ${made.into}`);
+    if (entry && (await readdir(path)).some(held => made.gitCounts || held !== '.git'))
+      throw new Refused('not-empty', `${path} is not empty. ${made.empty}`);
     return path;
   };
   /* Makes a project of what the wizard was told (FR-017, FR-023): its hierarchy as folders and files in an empty
@@ -200,7 +220,7 @@ export function serveProjects(workspace: Workspace): void {
     /* a copy of an example is of the storage in the page, which has the examples */
     if (request.exampleId) throw new Refused('invalid', 'That example is not here.');
     const { files } = newProject(wizard, workspace.catalogue, name, request);
-    const folder = await folderFor(request.path, name);
+    const folder = await folderFor(request.path, slug(name), NEW_PROJECT);
     /* a folder in a repository is of that repository, on the branch that is checked out there */
     const inRepository = !!(await repositoryOf(folder));
     const branch = request.branch.trim() || 'main';
@@ -210,5 +230,36 @@ export function serveProjects(workspace: Workspace): void {
     if (!inRepository && !(await runGit(folder, 'init', branch).then(Boolean, () => false)))
       workspace.says(`git made no repository in ${folder}: the new project is in none.`);
     return enter(account, folder, '', call);
+  });
+
+  /* A project from an address (FR-006): the repository is cloned into the folder the person names, or one of the
+     repository's name, with the branch or the tag that was asked checked out, and the project in its root folder is
+     entered. What is the person's own is with git's credential helper and the SSH agent, as in a terminal (FR-037).
+     The root folder is checked before anything is cloned, the address and the name of the branch or the tag by the
+     table before git is started, and where git refuses it leaves no folder itself.
+     A clone whose root folder holds no project stays where it is, which is said: "Open" enters a project of it. */
+  server.on(Projects.method.clone, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const from = fromHome(request.address.trim());
+    if (!from) throw new Refused('incomplete', 'Enter the address of the repository.');
+    const at = request.ref.trim();
+    rootAsked(request.root, 'the repository');
+    const folder = await folderFor(request.folder, cloneFolderName(from), CLONE);
+    try {
+      await runGit(homedir(), 'clone', from, folder, at);
+    } catch (error) {
+      if (error instanceof GitRefused) throw new Refused(error.missing ? 'unavailable' : 'git', error.words);
+      throw error;
+    }
+    try {
+      return await enter(account, folder, request.root, call);
+    } catch (error) {
+      if (error instanceof Refused && error.code === 'no-project')
+        throw new Refused(
+          'no-project',
+          `The repository is cloned into ${folder}, and ${error.message} "Open" enters a project of that folder by its root folder.`,
+        );
+      throw error;
+    }
   });
 }

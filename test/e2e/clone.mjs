@@ -1,19 +1,29 @@
-/* A clone of the Atlas example in a browser on the program (user stories 2 and 3; FR-003, FR-012, FR-014 to FR-016,
-   SC-003, SC-006): node test/e2e/clone.mjs [name]. Every item of the showcase is there under its name, kind and icon,
-   a document opens as text and a level as its canvas, nothing in the clone is touched by looking at it, and what is
-   changed in a terminal shows without a reload, also after the program was stopped and started again. */
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+/* A clone of the Atlas example in a browser on the program (user stories 2 and 3; FR-003, FR-006, FR-012, FR-014 to
+   FR-016, SC-003, SC-006): node test/e2e/clone.mjs [name]. Every item of the showcase is there under its name, kind
+   and icon, a document opens as text and a level as its canvas, nothing in the clone is touched by looking at it, and
+   what is changed in a terminal shows without a reload, also after the program was stopped and started again. And a
+   repository is cloned from the project overview, with a branch, a tag and a root folder, as git in a terminal then
+   says it is. */
+import { execFileSync } from 'node:child_process';
+import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
+  createAccount,
   equal,
+  gitIn,
   inIde,
+  makeClone,
   moments,
+  newHome,
   newPage,
+  newPassword,
   onPage,
+  open,
+  projectNames,
   ready,
   runner,
   startProgram,
@@ -298,6 +308,230 @@ await test('no page on the program says of itself that it is a mockup', async ({
         `${what} holds "${found?.[0]}": …${body.slice(Math.max(0, (found?.index ?? 0) - 60), (found?.index ?? 0) + 60)}…`,
       );
     }
+  } finally {
+    await program.stop();
+  }
+});
+
+/* ---- a repository cloned from the project overview (FR-006) ----------------------------------------------------- */
+
+/* somebody who made an account on a program of their own, on the project overview */
+async function overview(another, errors, start = {}) {
+  const program = await startProgram(start);
+  const page = await newPage(await another(), errors);
+  await open(page, program, 'login/');
+  await onPage(page, 'login');
+  await createAccount(page, {
+    name: 'Dana Lee',
+    email: 'dana@example.test',
+    password: newPassword(),
+    code: program.startCode,
+  });
+  await onPage(page, 'projects');
+  return { program, page };
+}
+/* what "Clone Repository" shows: its fields, what it says, and its buttons */
+const asked = page =>
+  page.evaluate(() => {
+    const dialog = document.querySelector('#cl');
+    if (!dialog) return null;
+    const field = id => dialog.querySelector(id);
+    const shown = id => (field(id).hidden ? '' : field(id).textContent.trim());
+    return {
+      directory: field('#cl-folder').placeholder,
+      off: ['#cl-url', '#cl-folder', '#cl-ref', '#cl-root'].filter(id => field(id).disabled).length,
+      no: shown('#cl-no'),
+      busy: !!shown('#cl-busy'),
+      buttons: [...dialog.querySelectorAll('.acts .btn')].map(
+        one => one.textContent.trim() + (one.disabled ? ' (off)' : ''),
+      ),
+    };
+  });
+/* fills what is given of the dialog and asks for the clone */
+async function clone(page, { url, directory = '', ref = '', root = '' }) {
+  if (!(await page.locator('#cl').count())) await page.click('button:text-is("Clone Repository")');
+  await page.fill('#cl-url', url);
+  await page.fill('#cl-folder', directory);
+  await page.fill('#cl-ref', ref);
+  await page.fill('#cl-root', root);
+  await page.click('#cl-ok');
+}
+const refusal = async page => {
+  await page.locator('#cl-no:not([hidden])').waitFor();
+  return (await asked(page)).no;
+};
+/* the rows of the project overview: the name, where it is, and the branch or tag */
+const listed = page =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('#pj-list .pj-row')].map(row =>
+      [row.querySelector('b'), row.querySelector('small.mono'), [...row.querySelectorAll('.pj-m .chip')].at(-1)]
+        .map(one => one?.textContent.trim() ?? '')
+        .join(' | '),
+    ),
+  );
+
+await test('a repository is cloned from the project overview: what is refused is said in the dialog, a branch is checked out and its project opens, and a tag with a root folder names a project in a repository that holds more', async ({
+  another,
+  errors,
+}) => {
+  const { program, page } = await overview(another, errors);
+  try {
+    /* what somebody else has: the Atlas example with a branch that has a commit more, and a repository with a project
+       in a folder of it, with a tag at its first commit */
+    const atlas = await cloneOfExample(join(program.home, 'remote'), 'atlas-platform');
+    atlas.git('switch', '--quiet', '-c', 'features/guide');
+    await writeFile(join(atlas.folder, 'documentation', 'onboarding-guide.md'), '# Onboarding\n\nOn a branch.\n');
+    atlas.git('commit', '--quiet', '-am', 'The guide on a branch');
+    atlas.git('switch', '--quiet', 'main');
+    const two = await makeClone(join(program.home, 'remote'), 'two');
+    two.git('tag', 'v1.0');
+    await writeFile(join(two.inner, 'later.md'), '# Later\n');
+    two.git('add', '.');
+    two.git('commit', '--quiet', '-m', 'After the tag');
+
+    /* the dialog: nothing to clone until an address is typed, and the folder it would be cloned into */
+    await page.click('button:text-is("Clone Repository")');
+    equal(
+      await asked(page),
+      { directory: '~/git/…', off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone (off)'] },
+      'the dialog as it opens',
+    );
+    equal(await page.locator('.toast').count(), 0, 'messages beside the dialog');
+    await page.fill('#cl-url', 'https://git.example.com/team/web-shop.git');
+    equal(
+      await asked(page),
+      { directory: '~/git/web-shop', off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone'] },
+      'the dialog with an address',
+    );
+
+    /* what is refused is said in the dialog, which stays: an address that is none, one with a password in it, and
+       what git says of a repository that is not there */
+    await clone(page, { url: 'ext::sh -c "touch made"' });
+    equal(
+      await refusal(page),
+      'That is not an address a repository is cloned from.',
+      'a transport that runs a command',
+    );
+    await clone(page, { url: `https://dana:${newPassword()}@127.0.0.1:9/shop.git` });
+    equal(
+      await refusal(page),
+      'An address with a password or a token in it is not taken here. Leave it out: git asks its credential helper, as in a terminal.',
+      'an address with a password',
+    );
+    await clone(page, { url: join(program.home, 'remote', 'nowhere') });
+    const nowhere = await refusal(page);
+    assert(/nowhere' does not exist/.test(nowhere), `Of a repository that is not there the dialog says: ${nowhere}`);
+    equal((await asked(page)).buttons, ['Cancel', 'Clone'], 'the buttons after a refusal');
+    equal(await projectNames(page), [], 'the list after three refusals');
+
+    /* a branch of the repository, into the folder the dialog names: its project opens in the IDE */
+    await clone(page, { url: atlas.folder, ref: 'features/guide' });
+    await onPage(page, 'ide');
+    await page.locator('#w-branch', { hasText: 'features/guide' }).waitFor();
+    await row(page, 'Atlas Platform').waitFor();
+    const cloned = join(program.home, 'git', 'atlas-platform');
+    const terminal = gitIn(cloned);
+    equal(terminal('remote', 'get-url', 'origin').trim(), atlas.folder, 'where the clone says it is from');
+    equal(terminal('rev-parse', 'HEAD'), atlas.git('rev-parse', 'features/guide'), 'the commit that is checked out');
+    equal(
+      terminal('status', '--porcelain=v2', '--branch')
+        .split('\n')
+        .filter(line => /branch\.(head|upstream)/.test(line)),
+      ['# branch.head features/guide', '# branch.upstream origin/features/guide'],
+      'what git status says of the clone',
+    );
+    equal(terminal('status', '--porcelain', '--untracked-files=all'), '', 'what is changed in the clone');
+
+    /* it is in the list; a second clone into its folder is refused, and Cancel leaves the dialog */
+    await page.goto(program.url + 'projects/');
+    await onPage(page, 'projects');
+    equal(await listed(page), [`Atlas Platform | ${cloned} | features/guide`], 'the list after a clone');
+    await clone(page, { url: atlas.folder, directory: '~/git/atlas-platform' });
+    equal(
+      await refusal(page),
+      `${cloned} is not empty. A repository is cloned into an empty folder.`,
+      'a clone into a folder that holds one',
+    );
+
+    /* a tag, and a root folder that holds no project: the clone stays, which is said */
+    const shop = join(program.home, 'work', 'shop');
+    await clone(page, { url: two.folder, directory: '~/work/shop', ref: 'v1.0', root: 'examples' });
+    equal(
+      await refusal(page),
+      `The repository is cloned into ${shop}, and ${join(shop, 'examples')} holds no project: it has no .adp file. "Open" enters a project of that folder by its root folder.`,
+      'a root folder that holds no project',
+    );
+    await page.click('#cl-cancel');
+    await page.locator('#cl').waitFor({ state: 'detached' });
+    equal(await projectNames(page), ['Atlas Platform'], 'the list after a clone with no project');
+
+    /* a tag and the root folder of a project in a repository that holds another: that project opens, at the tag */
+    const second = join(program.home, 'work', 'second');
+    await clone(page, { url: two.folder, directory: second, ref: 'v1.0', root: 'examples/charging' });
+    await onPage(page, 'ide');
+    await page.locator('#w-branch', { hasText: 'v1.0' }).waitFor();
+    await row(page, 'Charging Plan').waitFor();
+    equal(gitIn(second)('rev-parse', 'HEAD'), two.git('rev-parse', 'v1.0'), 'the commit of the tag');
+    equal(gitIn(second)('rev-parse', '--abbrev-ref', 'HEAD').trim(), 'HEAD', 'no branch is checked out at a tag');
+    await page.goto(program.url + 'projects/');
+    await onPage(page, 'projects');
+    equal(
+      await listed(page),
+      [`Charging Plan | ${join(second, 'examples', 'charging')} | v1.0`, `Atlas Platform | ${cloned} | features/guide`],
+      'the list after two clones',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('while git clones the dialog says so and can be closed: the clone goes on, and a message offers to open the project', async ({
+  another,
+  errors,
+}) => {
+  /* a git that takes its time over a clone, as one over a network does: the program finds it before the real one */
+  if (process.platform === 'win32')
+    return console.log('      (not on Windows: the slow git of this test is a shell script)');
+  const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+  const home = await newHome();
+  const slow = join(home, 'slow');
+  await mkdir(slow);
+  await writeFile(join(slow, 'git'), `#!/bin/sh\ncase " $* " in *" clone "*) sleep 2;; esac\nexec "${real}" "$@"\n`);
+  await chmod(join(slow, 'git'), 0o755);
+  const { program, page } = await overview(another, errors, {
+    home,
+    env: { PATH: slow + delimiter + process.env.PATH },
+  });
+  try {
+    const from = await makeClone(join(program.home, 'remote'), 'web-shop');
+    /* a clone git refuses after the dialog was closed is said in a message, with git's words */
+    await clone(page, { url: join(program.home, 'remote', 'nowhere') });
+    await page.locator('#cl-busy:not([hidden])').waitFor();
+    await page.click('#cl-cancel');
+    await page.locator('.toast', { hasText: "nowhere' does not exist" }).waitFor();
+    equal(await projectNames(page), [], 'the list after a clone git refused');
+
+    await clone(page, { url: from.folder });
+    await page.locator('#cl-busy:not([hidden])').waitFor();
+    equal(
+      await asked(page),
+      { directory: '~/git/web-shop', off: 4, no: '', busy: true, buttons: ['Close', 'Cloning… (off)'] },
+      'the dialog while git clones',
+    );
+    equal(await projectNames(page), [], 'the list while git clones');
+    await page.click('#cl-cancel');
+    await page.locator('#cl').waitFor({ state: 'detached' });
+    /* the clone went on: it is listed, and the message opens it */
+    await page.locator('.toast', { hasText: 'Web Shop is cloned.' }).waitFor();
+    equal(await projectNames(page), ['Web Shop'], 'the list when git is done');
+    await page.click('.toast button:text-is("Open")');
+    await onPage(page, 'ide');
+    await row(page, 'Web Shop').waitFor();
+    equal(
+      gitIn(join(program.home, 'git', 'web-shop'))('rev-parse', 'HEAD'),
+      from.git('rev-parse', 'HEAD'),
+      'the commit of the clone',
+    );
   } finally {
     await program.stop();
   }

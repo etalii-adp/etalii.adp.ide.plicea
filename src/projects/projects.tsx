@@ -77,6 +77,95 @@ export const ProjectRows = ({
     <div class="hint">{any ? 'No project matches that search.' : 'There are no projects yet.'}</div>
   );
 
+/* What "Clone Repository" asks, as "Get from Version Control" of a JetBrains IDE does, with the branch or the tag and
+   the root folder that name a project beside its repository. folder is where it is cloned when none is named, ready
+   that an address is typed, busy that git is cloning, and refused why it was not cloned, which is git's own words
+   where git refused. */
+export const CloneRepository = ({
+  folder,
+  ready,
+  busy,
+  refused,
+  typed,
+  clone,
+  cancel,
+}: {
+  folder: string;
+  ready: boolean;
+  busy: boolean;
+  refused: string;
+  typed: (address: string) => void;
+  clone: () => void;
+  cancel: () => void;
+}): VNode => (
+  <div class="veil">
+    <form
+      class="dlg"
+      id="cl"
+      aria-label="Clone Repository"
+      onSubmit={event => {
+        event.preventDefault();
+        if (ready && !busy) clone();
+      }}
+    >
+      <h2>Clone Repository</h2>
+      <label for="cl-url">URL</label>
+      <input
+        class="in mono"
+        id="cl-url"
+        autocomplete="off"
+        spellcheck={false}
+        disabled={busy}
+        onInput={event => typed(event.currentTarget.value)}
+      />
+      <small class="dlg-hint">The address of the repository, as git takes one in a terminal.</small>
+      <label for="cl-folder">Directory</label>
+      <input
+        class="in mono"
+        id="cl-folder"
+        autocomplete="off"
+        spellcheck={false}
+        disabled={busy}
+        placeholder={folder}
+      />
+      <small class="dlg-hint">A folder of this computer that is empty or not there yet.</small>
+      <label for="cl-ref">Branch or tag</label>
+      <input
+        class="in mono"
+        id="cl-ref"
+        autocomplete="off"
+        spellcheck={false}
+        disabled={busy}
+        placeholder="The branch the repository has checked out"
+      />
+      <label for="cl-root">Root folder of the project</label>
+      <input
+        class="in mono"
+        id="cl-root"
+        autocomplete="off"
+        spellcheck={false}
+        disabled={busy}
+        placeholder="The repository itself"
+      />
+      <small class="dlg-hint">Where the project is in the repository, when it is not the repository itself.</small>
+      <p class="dlg-no" id="cl-no" role="alert" hidden={!refused}>
+        {refused}
+      </p>
+      <small class="dlg-hint" id="cl-busy" hidden={!busy}>
+        git is cloning the repository. This can be closed: the project is listed when git is done.
+      </small>
+      <div class="acts">
+        <button type="button" class="btn" id="cl-cancel" data-x="" onClick={cancel}>
+          {busy ? 'Close' : 'Cancel'}
+        </button>
+        <button type="submit" class="btn pri" id="cl-ok" disabled={!ready || busy}>
+          {busy ? 'Cloning…' : 'Clone'}
+        </button>
+      </div>
+    </form>
+  </div>
+);
+
 /* what "Open" asks where the storage opens folders of the computer it runs on */
 export const OpenFolder = (): VNode => (
   <>

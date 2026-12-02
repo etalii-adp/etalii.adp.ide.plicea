@@ -146,6 +146,15 @@
   font-size: 12px;
   line-height: 1.45;
 }
+/* why what a dialog asked for was refused: the words of whoever refused it, with their lines */
+.dlg .dlg-no {
+  margin: 6px 0 0;
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .dlg .acts {
   display: flex;
   justify-content: flex-end;

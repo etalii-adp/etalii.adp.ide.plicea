@@ -83,13 +83,14 @@ export class Wire implements Backend {
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
     const id = options?.id ?? newCallId();
+    const limitMs = options?.limitMs ?? this.options.limitMs;
     const bytes = this.envelope({
       case: 'request',
       value: {
         id,
         method: methodName(method),
         message: toBinary(method.input, create(method.input, request)),
-        limitMs: this.options.limitMs,
+        limitMs,
       },
     });
     return new Promise<Uint8Array>((done, fail) => {
@@ -97,7 +98,7 @@ export class Wire implements Backend {
         this.waiting.delete(id);
         if (this.greeted) this.socket?.send(this.envelope({ case: 'cancel', value: { id } }));
         fail(new Unreachable());
-      }, this.options.limitMs);
+      }, limitMs);
       this.waiting.set(id, { bytes, done, fail, timer });
       if (this.greeted) this.socket?.send(bytes);
     }).then(answer => fromBinary(method.output, answer));

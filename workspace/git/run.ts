@@ -9,7 +9,7 @@
      the names of files.
    - git never asks on a terminal (GIT_TERMINAL_PROMPT=0), and the program has no prompt of its own and no call that
      takes an account or its password: the credentials are the person's own, held by git's credential helper and the
-     SSH agent as in a terminal (FR-037).
+     SSH agent as in a terminal (FR-037). An address a repository is cloned from is taken with no password in it.
    - A row that only reads runs nothing of the repository (core.fsmonitor=false) and takes no lock
      (GIT_OPTIONAL_LOCKS=0), so that opening and browsing change nothing.
    - What git says when it refuses is what the page shows, with an address that holds a name and a password cut to its
@@ -64,11 +64,18 @@ function remote(value: string): string {
     throw invalid(`"${value}" is not a remote of this repository.`);
   return value;
 }
+/* an address that holds a name and a password, or on the web a name alone, which is often a token */
+const HOLDS_SECRET = /^[a-z][a-z0-9+.-]*:\/\/[^\s/@:]*:[^\s/@]*@|^https?:\/\/[^\s/@:]+@/i;
 /* Where a repository is cloned from: an address as git takes one in a terminal, or a folder of this computer. A
-   transport that runs a command (ext::, fd::) is none. */
+   transport that runs a command (ext::, fd::) is none, and neither is an address with a password in it: git would
+   keep it in the clone, and what is the person's own is with git's credential helper (FR-037). */
 export function address(value: string): string {
   if (!value || value.startsWith('-') || /[\0-\x1f\x7f]/.test(value) || /^[A-Za-z0-9+.-]+::/.test(value))
     throw invalid('That is not an address a repository is cloned from.');
+  if (HOLDS_SECRET.test(value))
+    throw invalid(
+      'An address with a password or a token in it is not taken here. Leave it out: git asks its credential helper, as in a terminal.',
+    );
   return value;
 }
 /* a folder or a file of this computer that the program itself named: whole, and never a page's text */
@@ -249,8 +256,9 @@ const TABLE = {
   worktree: (into: string, at: string) => does('worktree', 'add', own(into), rev(at)),
   /* a new project */
   init: (branch: string) => does('init', '--quiet', `--initial-branch=${ref(branch)}`),
-  /* a project from an address */
-  clone: (from: string, into: string) => does('clone', '--', address(from), own(into)),
+  /* a project from an address, with a branch or a tag of it checked out where one is named */
+  clone: (from: string, into: string, at = '') =>
+    does('clone', ...(at ? ['--branch', ref(at)] : []), '--', address(from), own(into)),
 } satisfies Record<string, (...values: never[]) => Row>;
 
 export type GitRow = keyof typeof TABLE;
