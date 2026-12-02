@@ -2,43 +2,12 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
-import {
-  Levels,
-  NoteBoxSchema,
-  NoteSchema,
-  PlaceSchema,
-  ViewMode,
-  type Note,
-  type NoteBox,
-} from '../../../gen/adp/storage/v1/levels_pb';
+import { Levels, NoteSchema, PlaceSchema, ViewMode, type Note } from '../../../gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../ids';
-import { OPTIONS } from '../catalogue/kinds';
 import type { Call, ProjectState, World } from './core';
+import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from './notes';
 import { itemOf, levelOf, linkOf, mark, parentOf, step, tellContent, tellGit, tellLevels, viewOf } from './project';
 
-/* how small and how large a note can be, and how long its text */
-const SMALLEST = { width: 120, height: 72 };
-const LARGEST = { width: 1200, height: 1200 };
-const LONGEST = 20000;
-const within = (value: number, least: number, most: number): number =>
-  Math.min(most, Math.max(least, Number.isFinite(value) ? value : least));
-/* a note's place and size as they are kept: whole numbers, and a size a note can have */
-const boxOf = (box: NoteBox | undefined, otherwise?: NoteBox): NoteBox =>
-  create(NoteBoxSchema, {
-    x: Math.round(box?.x ?? otherwise?.x ?? 0),
-    y: Math.round(box?.y ?? otherwise?.y ?? 0),
-    width: Math.round(within(box?.width || otherwise?.width || 220, SMALLEST.width, LARGEST.width)),
-    height: Math.round(within(box?.height || otherwise?.height || 150, SMALLEST.height, LARGEST.height)),
-  });
-const colours = OPTIONS['note-colours'];
-function colourOf(colour: string): string {
-  if (!colours.includes(colour)) throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
-  return colour;
-}
-function textOf(text: string): string {
-  if (text.length > LONGEST) throw new Refused('invalid', 'That is more than a note holds.');
-  return text.replace(/\r\n?/g, '\n');
-}
 /* the level a note is on: one that holds items, and is not read from another repository */
 function noteLevel(state: ProjectState, id: string): Item {
   const item = itemOf(state, id);
@@ -117,7 +86,7 @@ export function serveLevels(world: World): void {
     const note = create(NoteSchema, {
       id: newShortGuid(),
       box: boxOf(request.box),
-      colour: colourOf(request.colour || colours[0]),
+      colour: colourOf(request.colour || FIRST_COLOUR),
       text: textOf(request.text),
       author: call.user,
       addedAt: new Date().toISOString(),
@@ -134,20 +103,7 @@ export function serveLevels(world: World): void {
     const box = request.box ? boxOf(request.box, note.box) : undefined;
     const colour = request.colour === undefined ? undefined : colourOf(request.colour);
     const text = request.text === undefined ? undefined : textOf(request.text);
-    const moved =
-      !!box &&
-      !!note.box &&
-      (box.x !== note.box.x || box.y !== note.box.y || box.width !== note.box.width || box.height !== note.box.height);
-    const what =
-      text !== undefined && text !== note.text
-        ? 'Edit'
-        : colour !== undefined && colour !== note.colour
-          ? 'Recolour'
-          : moved
-            ? box.width !== note.box!.width || box.height !== note.box!.height
-              ? 'Resize'
-              : 'Move'
-            : '';
+    const what = changeOf(note, box, colour, text);
     if (!what) return {};
     return noted(state, item, call, `${what} a note on ${item.name}`, () => {
       if (box) note.box = box;

@@ -111,8 +111,17 @@ test('every error of a project’s files is a problem with the files it touches,
     const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);
     assert.equal(document === NAMED || document.readOnly, touched.has(item.path), item.path);
     const answer = await refused(write_(item.id));
-    assert.equal(answer.code, touched.has(item.path) ? 'disabled' : 'not-yet', item.path);
-    if (touched.has(item.path))
+    /* a conflict is resolved in the text of the file that holds it, so that file is written as text all the same;
+       this writer names no version, and is refused for that */
+    const locked =
+      touched.has(item.path) && !FAULTS.some(fault => fault.code === 'conflict' && fault.touches.includes(item.path));
+    assert.equal(answer.code, locked ? 'disabled' : 'conflict', item.path);
+    assert.equal(
+      document !== NAMED && document.editable,
+      !locked && document !== NAMED && !document.notText,
+      item.path,
+    );
+    if (locked)
       assert.ok(
         FAULTS.some(fault => fault.touches.includes(item.path) && answer.message.includes(fault.says)),
         `${item.path} is refused with: ${answer.message}`,
@@ -243,7 +252,7 @@ test('what is wrong in a file of a large project is told when its files were loo
   workspace.opened.close();
 });
 
-test('the settings of the levels are read from .adp and a person’s own from .user.adp, and nothing changes them yet', async () => {
+test('the settings of the levels are read from .adp and a person’s own from .user.adp', async () => {
   const folder = join(await tempFolder('levels'), 'shop');
   await write(folder, SHOP);
   commit(folder);
@@ -267,14 +276,6 @@ test('the settings of the levels are read from .adp and a person’s own from .u
     [['guid0000', 5, 6]],
   );
   assert.equal(read.levels.length, 2);
-  const answer = await refused(
-    page.wire.call(Levels.method.setView, { projectId, itemId: 'docs0000', view: ViewMode.LOGICAL }),
-  );
-  assert.equal(answer.code, 'not-yet');
-  assert.equal(
-    (await refused(page.wire.call(Solution.method.rename, { projectId, itemId: 'docs0000', name: 'x' }))).code,
-    'not-yet',
-  );
   close();
 });
 
@@ -367,15 +368,16 @@ test('what a real workspace does not have is refused in the words an IDE has for
   const asked = await refused(call(Agent.method.ask, { projectId, text: 'What is this?' }));
   assert.deepEqual([asked.code, asked.message], ['not-connected', 'No agent is connected to this workspace.']);
 
-  for (const answer of [
-    await refused(call(Solution.method.add, { projectId, parentId: 'root0000', kind: 'doc' })),
-    await refused(call(Solution.method.delete, { projectId, itemId: 'note0000' })),
-    await refused(call(Solution.method.move, { projectId, itemId: 'note0000', parentId: 'docs0000' })),
-    await refused(call(Projects.method.create, {})),
-  ])
-    assert.equal(answer.code, 'not-yet');
+  /* a link is made by the step that reads what it leads to */
+  const linked = await refused(
+    call(Solution.method.link, { projectId, parentId: 'root0000', repository: 'x', name: 'X', ref: 'main' }),
+  );
+  assert.deepEqual(
+    [linked.code, linked.message],
+    ['not-yet', 'This version of the program does not link a repository in yet.'],
+  );
   /* none of these words says of the page that it is a mockup or shows example data */
-  for (const said of [committed, asked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
+  for (const said of [committed, asked, linked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
 
   /* the New Project wizard asks what the product asks */
   assert.ok((await call(Catalogue.method.readProjectWizard, {})).questions.length > 0);

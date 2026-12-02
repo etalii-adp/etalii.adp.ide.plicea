@@ -14,7 +14,7 @@ type ProblemInit = MessageInitShape<typeof ProblemSchema>;
 
 /* The errors that are repaired in the text of a file, which the error panel opens as text: a settings file, and a file
    that holds a conflict. What is wrong with a file that is not text, a kind or a name is not repaired by typing. */
-const AS_TEXT: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+export const AS_TEXT: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
   'duplicate-id',
   'id-mismatch',
   'gone',
@@ -50,6 +50,7 @@ export const problemsOf = (disk: DiskProject): ProblemInit[] => [
     itemId: disk.root.id,
     paths: [warning.path],
   })),
+  ...disk.notices.map((message): ProblemInit => ({ severity: Severity.WARNING, message, itemId: disk.root.id })),
 ];
 
 export function serveStatus(workspace: Workspace): void {

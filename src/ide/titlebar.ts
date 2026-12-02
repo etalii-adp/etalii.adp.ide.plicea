@@ -18,6 +18,7 @@ import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status
 import type { Item } from './types';
 import { keep, settle, state } from './state';
 import { act, project, refused, storage } from './storage';
+import { saveTyped } from './tools/code';
 
 const search = (): void => {
   show('explorer');
@@ -33,14 +34,17 @@ const fetched = (): void => git(project.git.fetch());
 /* takes the commits of the upstream branch in */
 const pull = (): void => git(project.git.pull());
 const push = (): void => git(project.git.push());
-/* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there */
+/* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
+   text that was typed in and not saved yet is saved first, so that it is the last change. */
 const undo = (again = false): void => {
-  void act(again ? project.history.redo() : project.history.undo()).then(done => {
-    if (done) {
-      settle();
-      repaintEverything();
-    }
-  });
+  void saveTyped()
+    .then(() => act(again ? project.history.redo() : project.history.undo()))
+    .then(done => {
+      if (done) {
+        settle();
+        repaintEverything();
+      }
+    });
 };
 const signOut = (): void => {
   void storage.identity.signOut().catch(() => undefined);

@@ -137,6 +137,67 @@
   color: var(--dim);
   user-select: none;
 }
+/* a text that is typed in: the field lies over the highlighted lines, as large as they are and with the same letters,
+   and shows only its caret and what is selected */
+.code.editing {
+  scroll-padding: 20px 16px 20px 74px;
+}
+.code.editing .typing {
+  display: block;
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+.code.editing .lines {
+  display: block;
+}
+.code.editing .typed {
+  position: absolute;
+  inset: 0 0 0 58px;
+  width: calc(100% - 58px);
+  height: 100%;
+  margin: 0;
+  padding: 0 16px 0 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--fg);
+  font: inherit;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre;
+}
+.code.editing .typed::selection {
+  background: var(--sel);
+  color: transparent;
+}
+/* the difference between a file on disk and the text here */
+.code.difference div::before {
+  content: none;
+}
+.code.difference div {
+  padding-left: 12px;
+}
+.code.difference b {
+  display: inline-block;
+  width: 20px;
+  font-weight: 400;
+  color: var(--dim);
+  user-select: none;
+}
+.code.difference .theirs {
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+}
+.code.difference .mine {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+.code.difference .left-out {
+  color: var(--dim);
+}
 .kw {
   color: var(--kw);
 }

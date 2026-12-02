@@ -23,6 +23,7 @@ const unread = (error: unknown): FileState => ({
   notText: error instanceof Error ? error.message : String(error),
   readOnly: true,
   version: '',
+  editable: false,
 });
 
 const hold = (doc: { revision: number; text: string } & Partial<FileState>, json: boolean): Held => {
@@ -40,6 +41,7 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, json
     notText: doc.notText ?? '',
     readOnly: doc.readOnly ?? false,
     version: doc.version ?? '',
+    editable: doc.editable ?? false,
   };
 };
 
@@ -138,6 +140,7 @@ export class ContentStore {
           notText: file.notText,
           readOnly: file.readOnly,
           version: file.version,
+          editable: file.editable,
         });
       } catch (error) {
         if (!(error instanceof Refused)) throw error;
@@ -176,6 +179,26 @@ export class ContentStore {
       }
       throw error;
     }
+  }
+
+  /* Saves the text of an item's document, or of a file beside the items, over the version it was read as, and
+     answers the version that is there now. Refused with `conflict` where the file is another version by now: nothing
+     is written then, and what is there is read with again(). */
+  async save(item: Item, text: string, base: string, file?: { owner: Item; path: string }): Promise<string> {
+    const { version } = file
+      ? await this.call(Content.method.writeFile, { ownerId: file.owner.id, path: file.path, baseVersion: base, text })
+      : await this.call(Content.method.write, { itemId: item.id, baseVersion: base, text });
+    /* what was written is what is held, so nobody is shown the text from before it in between */
+    const held = file ? this.files.get(file.owner.id + '/' + file.path) : this.docs.get(item.id);
+    if (file && held) this.files.set(file.owner.id + '/' + file.path, { ...(held as FileText), text, version });
+    else if (held) this.docs.set(item.id, { ...(held as Held), text, version });
+    return version;
+  }
+  /* the text of an item's document, or of a file beside the items, as it is now, with its version */
+  async again(item: Item, file?: { owner: Item; path: string }): Promise<{ text: string; version: string }> {
+    if (file) return this.ask(Content.method.readFile, { ownerId: file.owner.id, path: file.path });
+    const doc = await this.read(item.id);
+    return { text: doc.text, version: doc.version };
   }
 
   private read(itemId: string): Promise<Document> {

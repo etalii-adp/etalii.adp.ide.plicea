@@ -55,6 +55,9 @@ export interface KeptLink {
   root?: string;
 }
 export type View = 'logical' | 'files';
+/* the line of comment a settings file starts with when a program makes it */
+export const SHARED_HEADER = '# Shared settings of this folder. Committed with the project.';
+export const USER_HEADER = '# Your personal overrides for this folder. Ignored by git, so they stay on this computer.';
 
 export interface Settings {
   /* the lines of comment before the first key, each with its # */

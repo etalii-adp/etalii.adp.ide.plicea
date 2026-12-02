@@ -1,16 +1,8 @@
-/* The New Project wizard: what it asks, and making a project of the answers. The recipes a person kept become the
-   hierarchy of the project: each puts its elements in an area, and a group two recipes share is made once. Nothing in
-   such a project is written yet, but a brief of what the wizard was told and what a tool starts a new item with. A
-   project can be made as a copy of an example instead: then it is all the example is. */
+/* The New Project wizard: what it asks, and making a project of the answers (wizard-plan.ts), kept as the storage in
+   the page keeps a project. A project can be made as a copy of an example instead: then it is all the example is. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
-import type { TextDocument } from '../../../documents';
-import {
-  Catalogue,
-  ProjectExampleSchema,
-  type ProjectWizard,
-  type RecipeElement,
-} from '../../../gen/adp/storage/v1/catalogue_pb';
+import { Catalogue, ProjectExampleSchema, type ProjectWizard } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { RefKind } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1/kept_pb';
 import { Projects, ProjectSchema, ProjectsSnapshotSchema, type Project } from '../../../gen/adp/storage/v1/projects_pb';
@@ -19,9 +11,9 @@ import { newGitHash, newShortGuid } from '../../../ids';
 import { projectWizard } from '../catalogue';
 import type { Call, World } from './core';
 import type { Example } from './seed';
-import { starterOf } from './starters';
-import { answersOf, fits, slug } from '../../../rules';
-import { BADGE_COLOURS, escapeHtml, initialsOf } from '../../../text';
+import { planOf, projectName, type Planned } from './wizard-plan';
+import { slug } from '../../../rules';
+import { BADGE_COLOURS, initialsOf } from '../../../text';
 
 /* tells every page that the list of projects changed */
 export function tellProjects(world: World, call: Call): void {
@@ -89,12 +81,8 @@ export function serveCreate(world: World): void {
   server.on(Catalogue.method.readProjectWizard, () => asked());
 
   server.on(Projects.method.create, (request, call) => {
-    const name = request.name.trim().replace(/\s+/g, ' ');
+    const name = projectName(request.name);
     const wizard = asked();
-    const size = wizard.sizes.find(size => size.id === request.sizeId);
-    const chosen = new Set(request.optionIds);
-    if (!name) throw new Refused('invalid', 'A project needs a name.');
-    if (/[\\/:*?"<>|]/.test(name)) throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
     if (world.projects.projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
       throw new Refused('taken', `There is already a project called "${name}".`);
     if (request.exampleId) {
@@ -102,106 +90,41 @@ export function serveCreate(world: World): void {
       if (!example) throw new Refused('invalid', 'That example is not here.');
       return copyOf(example, name, request.path, call);
     }
-    if (!size) throw new Refused('invalid', 'Choose what kind of solution it is.');
-    /* only what is offered for the answers is made, in the order the wizard lists it */
-    const recipes = wizard.recipes.filter(
-      recipe => fits(recipe, size.id, chosen) && request.recipeIds.includes(recipe.id),
-    );
-
+    /* the hierarchy the recipes make, as the items of a project: each under the one that holds it */
+    const plan = planOf(wizard, kind => world.kinds.get(kind), name, request);
+    const { recipes } = plan;
     const items: Item[] = [];
     const documents: { itemId: string; revision: number; text: string }[] = [];
-    const byId = new Map<string, Item>();
-    const children = (item: Item): Item[] => item.children.map(id => byId.get(id)!);
-    const make = (
-      parent: Item | null,
-      init: { name: string; kind: string; icon?: string; file?: string; accepts?: string[]; container?: boolean },
-    ): Item => {
-      let unique = init.name;
-      let next = 2;
-      while (parent && children(parent).some(sibling => sibling.name.toLowerCase() === unique.toLowerCase()))
-        unique = `${init.name} ${next++}`;
+    const itemOf = new Map<Planned, Item>();
+    const parentOf = new Map<Planned, Planned>();
+    for (const planned of plan.all) for (const child of planned.children) parentOf.set(child, planned);
+    /* in the order they were made, which is not the order of the hierarchy where two recipes share a group */
+    for (const planned of plan.all) {
+      const parent = parentOf.get(planned);
       const item = create(ItemSchema, {
         id: newShortGuid(),
-        parentId: parent?.id ?? '',
-        ...init,
-        name: unique,
-        fresh: !init.container,
+        parentId: parent ? itemOf.get(parent)!.id : '',
+        name: planned.name,
+        kind: planned.kind,
+        icon: planned.icon,
+        file: planned.file,
+        accepts: planned.accepts,
+        container: planned.level,
+        fresh: planned.fresh,
       });
+      itemOf.set(planned, item);
       items.push(item);
-      byId.set(item.id, item);
-      parent?.children.push(item.id);
-      return item;
-    };
-    const put = (parent: Item, element: RecipeElement): void => {
-      const kind = world.kinds.get(element.kind);
-      if (!kind) return;
-      const accepts = element.accepts.length ? element.accepts : kind.takes;
-      const level = accepts.length > 0 || element.children.length > 0;
-      /* a group that is there already takes what this recipe brings for it */
-      const same =
-        element.kind === 'group'
-          ? children(parent).find(sibling => sibling.kind === 'group' && sibling.name === element.name)
-          : undefined;
-      const item =
-        same ??
-        make(parent, {
-          name: element.name,
-          kind: element.kind,
-          icon: element.icon,
-          file: element.file,
-          accepts: [...accepts],
-          container: level,
-        });
-      if (same) item.accepts = [...new Set([...item.accepts, ...accepts])];
-      /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
-      const starter = same ? undefined : starterOf(kind.name, item.name);
-      if (starter !== undefined) documents.push({ itemId: item.id, revision: 1, text: starter });
-      for (const child of element.children) put(item, child);
-    };
-
-    const root = make(null, { name, kind: 'solution', accepts: ['area', 'group', 'doc'], container: true });
-    for (const area of wizard.areas) {
-      const mine = recipes.filter(recipe => recipe.area === area.name);
-      if (!mine.length) continue;
-      const level = make(root, {
-        name: area.name,
-        kind: 'area',
-        icon: area.icon,
-        accepts: [...area.accepts],
-        container: true,
-      });
-      for (const recipe of mine) for (const element of recipe.elements) put(level, element);
+      if (planned.document !== undefined) documents.push({ itemId: item.id, revision: 1, text: planned.document });
     }
+    for (const planned of plan.all)
+      itemOf.get(planned)!.children = planned.children.map(child => itemOf.get(child)!.id);
+    const root = itemOf.get(plan.root)!;
+    const brief = itemOf.get(plan.brief)!;
 
-    /* what the wizard was told, as the first document of the project */
-    const brief = make(root, { name: wizard.brief, kind: 'doc' });
-    brief.fresh = false;
-    const answers = answersOf(wizard.questions, chosen);
-    documents.push({
-      itemId: brief.id,
-      revision: 1,
-      text: JSON.stringify({
-        html:
-          `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${escapeHtml(size.label.toLowerCase())}. ${escapeHtml(size.about)}</p>` +
-          (answers.length
-            ? `<h2>What it is built with</h2><ul>${answers.map(([title, labels]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(labels.join(', '))}</li>`).join('')}</ul>`
-            : '') +
-          (recipes.length
-            ? `<h2>The recipes it started from</h2><p>Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.</p><ul>${recipes.map(recipe => `<li><strong>${escapeHtml(recipe.name)}</strong>, in ${escapeHtml(recipe.area)}. ${escapeHtml(recipe.about)}</li>`).join('')}</ul>`
-            : '<p>No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.</p>'),
-      } satisfies TextDocument),
-    });
-
-    const made = items.filter(item => item.parentId && item.kind !== 'area').length - 1;
     const user = world.seed.user.name || 'You';
     const first = newGitHash();
-    const about = listed(
-      name,
-      request.path,
-      request.branch.trim() || 'main',
-      `${size.label} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
-    );
-    const levels = children(root).filter(item => item.container);
+    const about = listed(name, request.path, request.branch.trim() || 'main', plan.about);
+    const levels = plan.root.children.filter(planned => planned.level).map(planned => itemOf.get(planned)!);
     return adopt(
       create(KeptProjectSchema, {
         seed: world.seed.version,

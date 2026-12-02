@@ -115,7 +115,7 @@ What is on disk and not in the list:
 - A file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
 - A level takes the kinds its `accepts` names, or else the kinds its own kind names, or else the kinds any folder takes.
 - A kind that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the kinds its kind names.
-- An element nobody entered is entered, with a new id, the next time a program writes this `.adp` for any change. A program **MUST NOT** write an `.adp` only to enter it.
+- An element nobody entered is entered the next time a program writes this `.adp` for any change. A file is entered under the id it goes by, the one made from its path, so that a window that shows it keeps it; where another element carries that id already, as a file that was entered from the same path and moved since, it is entered with a new id. A program **MUST NOT** write an `.adp` only to enter it.
 
 An element kept inside the file of another, as an entity type in the file of its model, has no entry. It is addressed as `<file>#<name>` and is read from that file by its tool.
 

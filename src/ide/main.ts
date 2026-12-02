@@ -19,6 +19,7 @@ import { paints, paintsArrived, repaint, repaintArrived, repaintEverything } fro
 import { bindState, keep, settle, state } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
+import { saveTyped } from './tools/code';
 
 async function start(): Promise<void> {
   startPage();
@@ -62,6 +63,8 @@ async function start(): Promise<void> {
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */
   addEventListener('pagehide', () => project.workbench.keepNow());
+  /* and a text that was typed in is saved */
+  addEventListener('pagehide', () => void saveTyped());
   /* what somebody else changed shows as it is now */
   storage.onForeign(() => {
     settle();

@@ -1,7 +1,8 @@
 /* The program's storage: one object that answers the calls of the contract for every page it serves, and what a
    connection is let do. Before somebody signed in over a connection it is answered only the calls of signing in
    (FR-050). It answers who is signed in, a person's settings and list of projects, the catalogue of a real workspace,
-   and what is in a project's folder, read a level at a time. This version changes no file of a project. */
+   and what is in a project's folder, read a level at a time and changed as a command changes it: as a whole, or not
+   at all. */
 import { Server } from '../src/storage/backends/common/server/core';
 import { icons } from '../src/storage/backends/common/catalogue';
 import { serveOn } from '../src/storage/backends/common/wire/service';
@@ -10,7 +11,9 @@ import { methodName } from '../src/storage/backend';
 import { Catalogue } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';
 import { serveContent } from './stores/content';
+import { serveHistory } from './stores/history';
 import { OpenProjects } from './stores/opened';
+import { serveLevels } from './stores/levels';
 import { serveOthers } from './stores/others';
 import { serveSolution } from './stores/solution';
 import { serveStatus } from './stores/status';
@@ -67,6 +70,8 @@ export async function makeWorkspace(given: {
   serveSolution(workspace);
   serveContent(workspace);
   serveStatus(workspace);
+  serveHistory(workspace);
+  serveLevels(workspace);
   serveOthers(workspace);
   return workspace;
 }

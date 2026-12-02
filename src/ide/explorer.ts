@@ -73,16 +73,19 @@ function partOf(count: number): { first: number; last: number } | null {
     last: Math.min(count, Math.ceil(((top + tall) / height + BEYOND) / STEP) * STEP),
   };
 }
-/* brings the selected row into view; in a tree that is not drawn whole it may not be drawn yet */
+/* brings the row of an item into view in a tree that is not drawn whole, where it may not be drawn yet */
+function showRow(item: Item | null): void {
+  const at = drawn ? shown.findIndex(line => line.item === item) : -1;
+  if (at < 0) return;
+  const [element, height] = [tree(), rowHeight()];
+  if (at * height < element.scrollTop) element.scrollTop = at * height;
+  else if ((at + 1) * height > element.scrollTop + element.clientHeight)
+    element.scrollTop = (at + 1) * height - element.clientHeight;
+  paint();
+}
+/* brings the selected row into view */
 function showSelected(): void {
-  const at = drawn ? shown.findIndex(line => line.item === state.selected) : -1;
-  if (at >= 0) {
-    const [element, height] = [tree(), rowHeight()];
-    if (at * height < element.scrollTop) element.scrollTop = at * height;
-    else if ((at + 1) * height > element.scrollTop + element.clientHeight)
-      element.scrollTop = (at + 1) * height - element.clientHeight;
-    paint();
-  }
+  showRow(state.selected);
   $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
 }
 
@@ -237,6 +240,8 @@ export function renderExplorer(): void {
     refusal = null;
   }
   paint();
+  /* the row whose name is asked for is drawn, also the last of a thousand */
+  if (started) showRow(state.renaming);
   holdLevels();
   const field = started ? $maybe<HTMLInputElement>('#rn') : null;
   if (field) {

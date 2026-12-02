@@ -16,6 +16,9 @@ export const expand = async (page, name) => {
   const tw = row(page, name).locator('.tw');
   if (!(await tw.evaluate(e => e.classList.contains('open')))) await tw.click();
 };
+/* the text a document shows, whether it can be typed in or not */
+export const shownText = async page =>
+  (await page.locator('#doc .code > div, #doc .code .lines > div').allTextContents()).join('\n');
 /* types into the field that has the focus, once there is one: a field for a name comes up when the storage has
    answered */
 export const typed = async (page, text) => {
