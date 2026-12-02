@@ -8,6 +8,34 @@ export const CodeLines = ({ lines }: { lines: string }): VNode => (
   <div class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: lines }} />
 );
 
+/* The commit that last changed a line, as it stands beside the line: its date and its author, with its message where
+   the pointer rests. A line no commit has yet has nothing beside it. */
+export interface BlameLine {
+  hash: string;
+  date: string;
+  author: string;
+  message: string;
+}
+/* the annotations of a text, a line of them to a line of the text; show is asked for the commit of a line */
+export interface Blame {
+  lines: readonly (BlameLine | null)[];
+  show: (hash: string) => void;
+}
+const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
+  <section class="blame" aria-label="Annotations">
+    {blame.lines.map(line =>
+      line ? (
+        <button type="button" data-h={line.hash} title={line.message} onClick={() => blame.show(line.hash)}>
+          <time>{line.date}</time>
+          <span>{line.author}</span>
+        </button>
+      ) : (
+        <i />
+      ),
+    )}
+  </section>
+);
+
 /* what a person is asked when the file they are editing changed on disk */
 export interface OnDisk {
   /* what the file is called */
@@ -25,6 +53,8 @@ export const CodeEditor = ({
   text,
   lines,
   onDisk,
+  blame,
+  menu,
   type,
   press,
   leave,
@@ -32,6 +62,9 @@ export const CodeEditor = ({
   text: string;
   lines: string;
   onDisk: OnDisk | null;
+  /* the annotations beside the lines, where they are asked for, and what a right click beside the text asks */
+  blame: Blame | null;
+  menu: (event: MouseEvent) => void;
   type: (text: string) => void;
   press: (event: KeyboardEvent) => void;
   leave: () => void;
@@ -63,7 +96,8 @@ export const CodeEditor = ({
         ))}
       </div>
     ) : (
-      <div key="editing" class="code editing">
+      <div key="editing" class={'code editing' + (blame ? ' annotated' : '')} onContextMenu={menu}>
+        {blame ? <BlameColumn blame={blame} /> : null}
         <section class="typing">
           <section class="lines" aria-hidden="true" dangerouslySetInnerHTML={{ __html: lines }} />
           <textarea
@@ -83,9 +117,31 @@ export const CodeEditor = ({
   </div>
 );
 
-/* unshown says why a file has no text to show, and no lines means the text is on its way */
-export const Code = ({ unshown, lines }: { unshown: string | null; lines: string | undefined }): VNode => (
+/* unshown says why a file has no text to show, and no lines means the text is on its way; blame is the annotations
+   beside the lines, where they are asked for, and menu what a right click on the text asks */
+export const Code = ({
+  unshown,
+  lines,
+  blame,
+  menu,
+}: {
+  unshown: string | null;
+  lines: string | undefined;
+  blame: Blame | null;
+  menu: (event: MouseEvent) => void;
+}): VNode => (
   <div class="tool">
-    {unshown !== null ? <div class="hint">{unshown}</div> : lines === undefined ? '' : <CodeLines lines={lines} />}
+    {unshown !== null ? (
+      <div class="hint">{unshown}</div>
+    ) : lines === undefined ? (
+      ''
+    ) : blame ? (
+      <div key="annotated" class="code annotated" tabindex={0} onContextMenu={menu}>
+        <BlameColumn blame={blame} />
+        <section class="lines" dangerouslySetInnerHTML={{ __html: lines }} />
+      </div>
+    ) : (
+      <div key="lines" class="code" tabindex={0} onContextMenu={menu} dangerouslySetInnerHTML={{ __html: lines }} />
+    )}
   </div>
 );

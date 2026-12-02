@@ -11,6 +11,7 @@ import { documentMode, levelOf, openAsText, openDoc } from './open';
 import { repaint } from './repaint';
 import { state } from './state';
 import { codeTool } from './tools/code';
+import { diffTool, isDiff } from './tools/diff';
 import { contentsTool } from './tools/contents';
 import { offerFor, offers, renderToolbox } from './toolbox';
 import { step, visited } from './trail';
@@ -92,13 +93,15 @@ export function renderEditor(): void {
   const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
   const word = item.entries
     ? 'Contents'
-    : item.pseudo
-      ? 'Editor'
-      : isBox(item) || asFolder
-        ? 'Contents'
-        : kindTool
-          ? WORD[kindTool]
-          : '';
+    : isDiff(item)
+      ? 'Diff'
+      : item.pseudo
+        ? 'Editor'
+        : isBox(item) || asFolder
+          ? 'Contents'
+          : kindTool
+            ? WORD[kindTool]
+            : '';
   visited(item, mode);
   draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close }));
   draw($('#dm'), h(Modes, { mode, word, list: isBox(item) || !!item.entries || asFolder, choose }));
@@ -127,6 +130,7 @@ export function renderEditor(): void {
      nothing */
   if (level) renderCanvas(area, level);
   else if (item.entries) contentsTool(area, item);
+  else if (isDiff(item)) diffTool(area, item);
   else if (item.pseudo) fileTool(area, item);
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item);

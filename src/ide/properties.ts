@@ -5,7 +5,18 @@ import { propertiesOf } from '../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
 import { KINDS } from './kinds';
-import { embedded, fileOf, filesOf, linkOf, storedAsFiles, ownerOf, path, lockedWhy, repositoryOf } from './model';
+import {
+  embedded,
+  fileOf,
+  filesOf,
+  linkOf,
+  storedAsFiles,
+  ownerOf,
+  path,
+  lockedWhy,
+  repositoryOf,
+  tabOf,
+} from './model';
 import { Properties } from './properties.tsx';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
@@ -29,6 +40,15 @@ const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */
 function nodeProps(item: Item): PropSheet {
+  const tab = tabOf(item);
+  if (tab)
+    return {
+      icon: item.icon ?? 'file',
+      colour: 'muted',
+      title: item.name,
+      subtitle: tab,
+      groups: [[tab, [['Name', item.name]]]],
+    };
   if (item.pseudo) {
     const owner = ownerOf(item);
     const what = item.entries ? 'Folder' : 'File';

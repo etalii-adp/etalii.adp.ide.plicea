@@ -215,14 +215,40 @@ export interface LogFilter {
    with the item it is of where that is here, how many files it changed, and the branches that have it behind them. */
 export interface CommitDetails {
   readonly hash: string;
+  readonly parents: readonly string[];
   readonly message: string;
   readonly author: string;
   readonly email: string;
   readonly committer: string;
   readonly at: Date;
-  readonly files: readonly (ShelvedFile & { readonly item?: Item })[];
+  readonly files: readonly (ShelvedFile & { readonly item?: Item; readonly was: string })[];
   readonly fileCount: number;
   readonly branches: readonly string[];
+}
+/* A file as the page names one for its difference, its history and the commits of its lines: a file of an item, or a
+   file by its path from the project's root folder, as one of a commit whose item is gone. */
+export type FileNamed = FileOf | { readonly path: string };
+/* Both texts of a file: before and after, each nothing where there is no such file, as before a file was added.
+   notText says why the texts are not shown, where they are not. */
+export interface FileDifference {
+  readonly before: string | null;
+  readonly after: string | null;
+  readonly notText: string;
+}
+/* what a difference is between: the commit before, which is the one that is checked out where none is named; the
+   commit after, which is the file as it is on disk where none is named; and the path the file had before, from the
+   project's root folder, where it had another */
+export interface Between {
+  readonly from?: string;
+  readonly to?: string;
+  readonly was?: string;
+}
+/* the commit that last changed a line of a file: its hash, who made it when, and the first line of its message */
+export interface LineBy {
+  readonly hash: string;
+  readonly author: string;
+  readonly at: Date;
+  readonly message: string;
 }
 /* how a branch is reset to a commit: soft leaves the files and what is to be committed, mixed leaves the files, and
    hard leaves neither */

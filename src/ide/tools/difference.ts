@@ -15,7 +15,7 @@ const AROUND = 3;
 const MOST = 4_000_000;
 
 /* every line of both texts, in the order of the texts, with what it is */
-function marked(first: readonly string[], second: readonly string[]): DifferenceLine[] {
+export function compared(first: readonly string[], second: readonly string[]): DifferenceLine[] {
   let start = 0;
   while (start < first.length && start < second.length && first[start] === second[start]) start++;
   let [endFirst, endSecond] = [first.length, second.length];
@@ -56,7 +56,7 @@ function marked(first: readonly string[], second: readonly string[]): Difference
 /* The difference between two texts as lines to show: every line that is in one of them alone, with a few lines around
    it, and one line in the place of the lines that are left out. Nothing where the texts are the same. */
 export function difference(first: string, second: string): DifferenceLine[] {
-  const lines = marked(first.split('\n'), second.split('\n'));
+  const lines = compared(first.split('\n'), second.split('\n'));
   const shown = lines.map(() => false);
   lines.forEach((line, at) => {
     if (line.mark === ' ') return;

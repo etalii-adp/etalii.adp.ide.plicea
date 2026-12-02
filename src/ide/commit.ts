@@ -3,7 +3,7 @@
 import { Fragment, h } from 'preact';
 import { $, $$, $maybe, draw } from '../common/dom';
 import { dialog, menu, toast, type MenuEntry } from '../common/popups';
-import { CHANGES, type Changelist, type Done, type FileOf } from '../storage';
+import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../storage';
 import {
   ChangelistForm,
   Commit,
@@ -19,11 +19,13 @@ import {
 } from './commit.tsx';
 import { body, show } from './docks';
 import { KEYS, pressed } from './keys';
-import { askPush } from './git';
-import { byId } from './model';
+import { askPush, showHistory } from './git';
+import { asText, byId, fileUnder, storedAsFiles } from './model';
 import { openDoc } from './open';
 import { repaint, repaintAll } from './repaint';
 import { askShelve, shelfView, shelveSilently } from './shelf';
+import { annotate } from './tools/code';
+import { diffLocal } from './tools/diff';
 import { keep, state } from './state';
 import { act, project } from './storage';
 
@@ -206,6 +208,36 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
     },
   );
 }
+/* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area */
+function showDiff(line: CommitLine | undefined): void {
+  const of = line && fileIn(line);
+  if (of) diffLocal(of.file, of.name, line.file!.was);
+}
+/* the file of a row as git is asked for it, and what it is called */
+const fileIn = (line: CommitLine): { file: FileOf; name: string } | undefined =>
+  line.group && line.file
+    ? {
+        file: { item: line.group.item, file: line.file.file },
+        name: line.file.file.slice(line.file.file.lastIndexOf('/') + 1),
+      }
+    : undefined;
+/* what the file of a row opens as in the editor, where it opens there as a text: the item itself, or a file in the
+   folder of an item that is kept as one */
+function textOf(line: CommitLine): Item | undefined {
+  if (!line.group || !line.file) return undefined;
+  const item = byId(line.group.item.id);
+  if (!item) return undefined;
+  const within = item.children || storedAsFiles(item);
+  const opens = !within ? item : line.file.file.includes('/') ? undefined : fileUnder(item, line.file.file);
+  return opens && asText(opens) ? opens : undefined;
+}
+/* "Annotate with Git Blame": the file of a row in the editor, each line with the commit that last changed it */
+function annotateFile(line: CommitLine): void {
+  const opens = textOf(line);
+  if (!opens) return;
+  openDoc(opens, 'editor');
+  annotate(opens);
+}
 /* "Jump to Source": the item a row is of, in the document area */
 function jump(line: CommitLine): void {
   const item = line.group && byId(line.group.item.id);
@@ -244,8 +276,26 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
           list.unversioned ? (lists.find(one => one.active)?.name ?? '') : list.name,
         ),
     },
+    line.file && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => showDiff(line) },
     line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
   ];
+  const of = fileIn(line);
+  if (of) {
+    /* a file no commit has yet has no history, and no line a commit changed */
+    const fresh = list.unversioned || line.file!.vcs === 'A' ? 'This file is not committed yet' : null;
+    entries.push('-', {
+      label: 'Git',
+      icon: 'branch',
+      submenu: [
+        { label: 'Show History', icon: 'clock', disabled: fresh, action: () => showHistory(of.file, of.name) },
+        {
+          label: 'Annotate with Git Blame',
+          disabled: fresh ?? (textOf(line) ? null : 'This file does not open as text'),
+          action: () => annotateFile(line),
+        },
+      ],
+    });
+  }
   if (!list.unversioned)
     entries.push(
       '-',
@@ -381,8 +431,14 @@ export function renderCommit(): void {
             select(lineOf(row));
             rowMenu(lists, lineOf(row), x, y);
           },
-          /* a double click opens or closes a changelist, and jumps to the source of an item or a file */
-          act: row => (row.group === undefined ? toggle(lineOf(row)) : jump(lineOf(row))),
+          /* a double click opens or closes a changelist, jumps to the source of an item, and shows the difference of
+             a file */
+          act: row =>
+            row.group === undefined
+              ? toggle(lineOf(row))
+              : row.file === undefined
+                ? jump(lineOf(row))
+                : showDiff(lineOf(row)),
           /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
            its menu do what the menu does. A key that is pressed in a tick box is that box's own. */
           key: event => {
@@ -397,6 +453,7 @@ export function renderCommit(): void {
               tick(line.row, !line.ticks.every(Boolean));
             else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
             else if (pressed(event, KEYS.source) && line.group) jump(line);
+            else if (pressed(event, KEYS.diff) && line.file) showDiff(line);
             else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
               moveToAnother(line.list, filesOf(lists, line.row));
             else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
@@ -424,6 +481,7 @@ export function renderCommit(): void {
           },
           commit: push => void commit(push),
           rollback: rollbackSelected,
+          diff: () => showDiff(lines.find(line => line.key === selected)),
           shelve,
           refresh,
           unfold: open => {

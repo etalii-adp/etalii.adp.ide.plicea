@@ -181,6 +181,34 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
   }
   return file;
 };
+/* A tab of the document area that is no item and no file: what a tool shows of the repository, such as the difference
+   of a file. It is made once per key, and what says what it is, such as "Difference". */
+const tabs = new Map<string, Item>();
+const tabWhat = new WeakMap<Item, string>();
+export function tabItem(key: string, name: string, what: string): Item {
+  let tab = tabs.get(key);
+  if (!tab) {
+    tab = {
+      pseudo: true,
+      name,
+      kind: 'file',
+      parent: ROOT,
+      id: shortGuidOf('tab/' + key),
+      icon: 'diff',
+      ignored: false,
+    };
+    tabs.set(key, tab);
+    filesById.set(tab.id, tab);
+    tabWhat.set(tab, what);
+  }
+  return tab;
+}
+/* what a tab that is no item and no file is, or nothing for an item or a file */
+export const tabOf = (item: Item): string | undefined => tabWhat.get(item);
+/* true for what opens as a text in the editor: a file that is no folder and holds text, and an item of a kind that is
+   edited as text */
+export const asText = (item: Item): boolean =>
+  item.pseudo ? !item.entries && !binary(item) && !tabOf(item) : KINDS[item.kind].tool === 'code';
 /* a file in the folder of an item, as the File System view shows it */
 export const fileUnder = (owner: Item, name: string): Item => pseudoFile(owner, name);
 /* the files of an item that is kept as a folder of files: the ones its kind names, the ones beside them, and its

@@ -50,6 +50,7 @@ import {
   type Lists,
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
+import { annotate, diffOf, historyOf } from '../git/file';
 import { cherryPick, logPart, modeOf, readCommit, reset, revert } from '../git/log';
 import { GitRefused } from '../git/run';
 import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
@@ -79,6 +80,8 @@ type CommitFileInit = MessageInitShape<typeof CommitFileSchema>;
 export const NOT_YET = 'not-yet';
 /* git refused: the message is git's own words */
 export const BY_GIT = 'git';
+/* how many characters of its hash a commit is named by beside a line */
+const SHORT = 7;
 /* the repository has no remote, and the branch that is checked out follows no branch of one */
 export const NO_REMOTE = 'no-remote';
 export const NO_UPSTREAM = 'no-upstream';
@@ -403,6 +406,74 @@ export function serveGit(workspace: Workspace): void {
         files: found.files.map(file => fileOf(opened.disk, file)),
         branches: found.branches,
       };
+    },
+    true,
+  );
+
+  /* ---- a file: its difference, its history and who changed each line ---- */
+
+  /* The file a page names, by its path from the repository's folder: an item that is a file, a file in an item that
+     is a folder, or a path from the project's root folder with no item, as for a file whose item is gone. */
+  const fileIn = async (opened: Opened, file: FileRef | undefined): Promise<string> => {
+    if (file?.itemId) await opened.disk.levelsRead();
+    const inRoot = file?.itemId ? pathOf(opened.disk, file).replace(/\/$/, '') : (file?.path ?? '');
+    if (!inRoot) throw new Refused('invalid', 'No file was named.');
+    return [opened.git.root, inRoot].filter(Boolean).join('/');
+  };
+  server.on(
+    Git.method.diff,
+    async (request, call) => {
+      const opened = await project(request, call);
+      own(request.root);
+      const state = await now(opened);
+      const { git } = opened;
+      const file = await fileIn(opened, request.file);
+      const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
+      const { before, after } = await byGit(() =>
+        diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head),
+      );
+      /* where one side is not shown as text, neither is */
+      const notText = before.notText || after.notText;
+      return {
+        before: notText ? '' : before.text,
+        after: notText ? '' : after.text,
+        beforeMissing: before.missing,
+        afterMissing: after.missing,
+        notText,
+      };
+    },
+    true,
+  );
+  server.on(
+    Git.method.fileHistory,
+    async (request, call) => {
+      const opened = await project(request, call);
+      own(request.root);
+      const state = await now(opened);
+      const file = await fileIn(opened, request.file);
+      if (!state.head) return {};
+      const part = await byGit(() => historyOf(opened.git.repository, file, request.after, request.limit));
+      if (!part) throw new Refused('invalid', 'That is not where a part of this history ends.');
+      return {
+        commits: part.commits.map(commit => ({
+          ...commitOf(commit),
+          lane: commit.lane,
+          parentLanes: commit.parentLanes,
+        })),
+        next: part.next,
+      };
+    },
+    true,
+  );
+  server.on(
+    Git.method.annotate,
+    async (request, call) => {
+      const opened = await project(request, call);
+      own(request.root);
+      await now(opened);
+      const file = await fileIn(opened, request.file);
+      const lines = await byGit(() => annotate(opened.git.repository, file));
+      return { lines: lines.map(line => ({ ...line, hash: line.hash.slice(0, SHORT) })) };
     },
     true,
   );
@@ -1249,6 +1320,9 @@ export function serveGit(workspace: Workspace): void {
     Git.method.read,
     Git.method.log,
     Git.method.readCommit,
+    Git.method.diff,
+    Git.method.fileHistory,
+    Git.method.annotate,
     Git.method.cherryPick,
     Git.method.revert,
     Git.method.reset,

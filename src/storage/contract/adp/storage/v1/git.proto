@@ -303,6 +303,9 @@ message DiffRequest {
   // is the file as it is on disk.
   string from = 4;
   string to = 5;
+  // The path the file had before, from the project's root folder, where it had another: a file that was renamed is
+  // compared with what it was under that name.
+  string previous_path = 6;
 }
 
 // Both texts of a file. A side that has no such file is missing, as for a file that was added or deleted.
@@ -334,6 +337,8 @@ message AnnotatedLine {
   string hash = 1;
   string author = 2;
   string at = 3;
+  // The first line of the commit's message.
+  string message = 4;
 }
 
 // A file's lines, each with the commit that last changed it.

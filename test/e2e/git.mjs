@@ -127,7 +127,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
         '  Customer sync',
         '    [ ] transform.sql M',
         'Unversioned Files (1 file)',
-        '  Documentation',
+        '  release-notes',
         '    [ ] release-notes.md U',
       ],
       'the changes somebody made beside the IDE, of which none is ticked',
@@ -152,7 +152,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
         '  Customer sync',
         '    [x] transform.sql M',
         'Unversioned Files (1 file)',
-        '  Documentation',
+        '  release-notes',
         '    [ ] release-notes.md U',
       ],
       'what "Commit…" ticks',
@@ -1997,6 +1997,394 @@ function manyCommits(clone, count) {
   }
   execFileSync('git', ['fast-import', '--quiet'], { cwd: clone.folder, input: stream });
 }
+
+/* the tab of the document area that shows, and what a difference viewer shows: what both sides are called, how many
+   differences it says there are, and its lines, each with its number on both sides, its text, and what it is */
+const tabShown = page => page.locator('#tabs .on').first().innerText();
+const difference = page =>
+  page.locator('#doc .diff').evaluate(viewer => ({
+    sides: [...viewer.querySelectorAll('thead th')].map(one => one.textContent),
+    count: viewer.querySelector('#df-count').textContent,
+    lines: [...viewer.querySelectorAll('tbody tr')].map(row => {
+      const cells = [...row.children];
+      const kind = cell => (cell.className.split(' ')[1] ?? '').replace('none', '');
+      const at = row.matches('.at') ? ' <' : '';
+      if (cells.length === 3) {
+        const [before, after, words] = cells;
+        return `${before.textContent || '-'} ${after.textContent || '-'} ${words.textContent}${kind(words) ? ` [${kind(words)}]` : ''}${at}`;
+      }
+      const [was, before, after, is] = cells;
+      const what = kind(was) || kind(is);
+      return `${before.textContent || '-'} ${was.textContent} | ${after.textContent || '-'} ${is.textContent}${what ? ` [${what}]` : ''}${at}`;
+    }),
+  }));
+const differs = (page, expected, what) => shows(page, expected, what, 4 * SOON, difference);
+
+await test('the difference of a file is a tab of the editor, side by side and unified, with its differences counted and gone through, and it follows the file', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors, async clone => {
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\nFour.\n');
+    clone.git('add', '--', NOTE);
+    as(clone, 'Dana Lee', 30)('commit', '--quiet', '-m', 'Notes', '--', NOTE);
+  });
+  try {
+    const head = clone.git('rev-parse', '--short=7', 'HEAD').trim();
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nFirst.\nTwo!\nFour.\nFive.\n');
+    await file(page, 'release-notes.md').waitFor();
+    /* "Show Diff" of a file that is not committed: what is checked out beside the file as it is on disk */
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Show Diff').click();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a difference');
+    const side = [
+      '1 # Release notes | 1 # Release notes',
+      '2  | 2 ',
+      '3 One. | 3 First. [changed]',
+      '4 Two! | 4 Two!',
+      '5 Three. | -  [deleted]',
+      '6 Four. | 5 Four.',
+      '-  | 6 Five. [added]',
+    ];
+    await differs(
+      page,
+      { sides: [head, 'Current version'], count: '3 differences', lines: side },
+      'a difference side by side',
+    );
+    /* a changed line is blue, an added one green and a deleted one grey */
+    const colourOf = (kind, token) =>
+      page.evaluate(
+        ([kind, token]) => {
+          const probe = document.body.appendChild(document.createElement('i'));
+          probe.style.background = `color-mix(in srgb, var(--${token}) 18%, transparent)`;
+          const expected = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return getComputedStyle(document.querySelector(`#doc .diff td.tx.${kind}`)).backgroundColor === expected;
+        },
+        [kind, token],
+      );
+    for (const [kind, token] of [
+      ['changed', 'blue'],
+      ['added', 'green'],
+    ])
+      assert(await colourOf(kind, token), `a line that is ${kind} is ${token}`);
+    /* the arrows go to the next difference and to the one before it, round and round */
+    const at = async () => (await difference(page)).lines.filter(line => line.endsWith(' <'));
+    await page.click('#df-next');
+    equal(await at(), ['3 One. | 3 First. [changed] <'], 'the first difference');
+    await page.click('#df-next');
+    equal(await at(), ['5 Three. | -  [deleted] <'], 'the next difference');
+    await page.click('#df-prev');
+    await page.click('#df-prev');
+    equal(await at(), ['-  | 6 Five. [added] <'], 'the difference before the first is the last');
+    /* the same as one text */
+    await page.selectOption('#df-view', 'unified');
+    await differs(
+      page,
+      {
+        sides: [`${head} → Current version`],
+        count: '3 differences',
+        lines: [
+          '1 1 # Release notes',
+          '2 2 ',
+          '3 - One. [deleted]',
+          '- 3 First. [added]',
+          '4 4 Two!',
+          '5 - Three. [deleted]',
+          '6 5 Four.',
+          '- 6 Five. [added] <',
+        ],
+      },
+      'a difference as one text',
+    );
+    await page.selectOption('#df-view', 'side');
+    /* the file is written again in a terminal: the difference is that of the file as it is now */
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\nFour.\nFive.\n');
+    await differs(
+      page,
+      {
+        sides: [head, 'Current version'],
+        count: '1 difference',
+        lines: [
+          '1 # Release notes | 1 # Release notes',
+          '2  | 2 ',
+          '3 One. | 3 One.',
+          '4 Two! | 4 Two!',
+          '5 Three. | 5 Three.',
+          '6 Four. | 6 Four.',
+          '-  | 7 Five. [added]',
+        ],
+      },
+      'the difference after the file was written again',
+    );
+    /* a double click on the file is "Show Diff" too, and shows the tab that is there */
+    await page.locator('#tabs .tab').first().click();
+    assert((await tabShown(page)) !== 'Diff: release-notes.md', 'another tab shows before the double click');
+    await file(page, 'release-notes.md').dblclick();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab after a double click');
+    equal(await page.locator('#tabs .tab', { hasText: 'Diff: release-notes.md' }).count(), 1, 'the tabs of it');
+    /* the button over the changes is "Show Diff" of the file that is selected, and so is its key */
+    await page.locator('#tabs .tab').first().click();
+    await page.click('#cm-diff');
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab after the button over the changes');
+    await page.locator('#tabs .tab').first().click();
+    await file(page, 'release-notes.md').click();
+    await page.keyboard.press('Control+d');
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab after the key of "Show Diff"');
+    await list(page, 'Changes').click();
+    assert(await page.locator('#cm-diff').isDisabled(), 'the button is for a file, and a changelist is none');
+    /* a file git does not track has nothing before, and a file that is deleted nothing after */
+    await writeFile(join(clone.folder, APART), '# Apart\n');
+    await file(page, 'apart.md').dblclick();
+    await differs(
+      page,
+      {
+        sides: [`${head} (no such file)`, 'Current version'],
+        count: '1 difference',
+        lines: ['-  | 1 # Apart [added]'],
+      },
+      'the difference of a file that is new',
+    );
+    clone.git('rm', '--quiet', '--', DOCUMENT);
+    await file(page, 'architecture-overview.md').dblclick();
+    await page.locator('#doc .diff thead th', { hasText: 'Current version (no such file)' }).waitFor();
+    const gone = await difference(page);
+    equal(gone.count, '1 difference', 'the differences of a file that is deleted');
+    assert(
+      gone.lines.length > 0 && gone.lines.every(line => line.endsWith(' | -  [deleted]')),
+      `every line of a file that is deleted is deleted: ${gone.lines.slice(0, 3).join('; ')}`,
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+/* the commits a history shows, by the first line of their message and their author */
+const historied = page =>
+  page
+    .locator('#g-hist-rows .g-row')
+    .evaluateAll(rows =>
+      rows.map(one => `${one.querySelector('.msg').textContent} (${one.querySelector('.who').textContent})`),
+    );
+const histories = (page, expected, what) => shows(page, expected, what, 4 * SOON, historied);
+const historyRow = (page, subject) =>
+  page.locator('#g-hist-rows .g-row', { has: page.locator(`.msg:text-is("${subject}")`) });
+/* a file of the commit whose details show */
+const commitFile = (page, name) => page.locator('#g-det .g-file', { has: page.locator(`.nm:text-is("${name}")`) });
+/* an entry of the menu "Git" of a menu that is open */
+const gitEntry = async (page, name) => {
+  await menuItem(page, 'Git').hover();
+  await menuItem(page, name).click();
+};
+/* what stands beside the lines of the text that shows: the author of the commit that last changed each, and nothing
+   beside a line no commit has */
+const annotations = page =>
+  page
+    .locator('#doc .code .blame > *')
+    .evaluateAll(lines => lines.map(one => one.querySelector('span')?.textContent ?? ''));
+
+await test('a file of a commit shows what the commit did to it and is compared with the file on disk, the history of a file is a tab of the Git tool window, and the editor says of each line which commit changed it last', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors, async clone => {
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo.\n');
+    clone.git('add', '--', NOTE);
+    as(clone, 'Dana Lee', 30)('commit', '--quiet', '-m', 'Notes', '--', NOTE);
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\n');
+    await add(clone, SQL, '\n-- side\n');
+    as(clone, 'Priya Nair', 20)('commit', '--quiet', '-m', 'Shout', '-m', 'Louder.', '--', NOTE, SQL);
+    await add(clone, NOTE, 'Four.\n');
+    as(clone, 'Dana Lee', 10)('commit', '--quiet', '-m', 'More', '--', NOTE);
+  });
+  try {
+    const hash = of => clone.git('rev-parse', '--short=7', of).trim();
+    const [notes, shout] = [hash('HEAD~2'), hash('HEAD~1')];
+    await part(page, 'git');
+    await logRow(page, 'Shout').click();
+    await commitFile(page, 'release-notes.md').waitFor();
+    equal(
+      await page.locator('#g-det .g-file .nm').allTextContents(),
+      ['release-notes.md', 'transform.sql'],
+      'the files of a commit',
+    );
+    /* "Show Diff", and a double click: the commit beside its first parent */
+    await commitFile(page, 'release-notes.md').dblclick();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of what a commit did to a file');
+    await differs(
+      page,
+      {
+        sides: [notes, shout],
+        count: '1 difference',
+        lines: [
+          '1 # Release notes | 1 # Release notes',
+          '2  | 2 ',
+          '3 One. | 3 One.',
+          '4 Two. | 4 Two! [changed]',
+          '-  | 5 Three. [added]',
+        ],
+      },
+      'what a commit did to a file',
+    );
+    /* "Compare with Local": the file as the commit has it beside the file as it is on disk */
+    await commitFile(page, 'release-notes.md').click({ button: 'right' });
+    equal(
+      await page.locator('.menu > .mi > span:nth-child(2)').allTextContents(),
+      ['Show Diff', 'Compare with Local', 'Show History'],
+      'what a file of a commit offers',
+    );
+    await menuItem(page, 'Compare with Local').click();
+    await differs(
+      page,
+      {
+        sides: [shout, 'Current version'],
+        count: '1 difference',
+        lines: [
+          '1 # Release notes | 1 # Release notes',
+          '2  | 2 ',
+          '3 One. | 3 One.',
+          '4 Two! | 4 Two!',
+          '5 Three. | 5 Three.',
+          '-  | 6 Four. [added]',
+        ],
+      },
+      'a file of a commit beside the file on disk',
+    );
+    /* "Compare with Local" of the commit lists the files that differ, and one of them opens as that difference */
+    await fromCommit(page, 'Notes', 'Compare with Local');
+    await page.locator('#g-tab-compare.on').waitFor();
+    await page.locator('#g-cmp-files .g-file', { hasText: 'transform.sql' }).dblclick();
+    equal(await tabShown(page), 'Diff: transform.sql', 'the tab of a file that differs from a commit');
+    await page.locator('#doc .diff thead th', { hasText: notes }).waitFor();
+    equal((await difference(page)).sides, [notes, 'Current version'], 'the sides of a file that differs from a commit');
+    await page.click('#g-tab-close-compare');
+    /* "Show History": the commits that changed the file, the newest first, as git in a terminal says them */
+    await logRow(page, 'Shout').click();
+    await commitFile(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Show History').click();
+    await page.locator('#g-tab-history.on').waitFor();
+    equal(await page.locator('#g-tab-history').textContent(), 'History: release-notes.md', 'the tab of a history');
+    await histories(page, told(clone, '--format=%s (%an)', '--', NOTE), 'the history of a file');
+    equal(
+      await historied(page),
+      ['More (Dana Lee)', 'Shout (Priya Nair)', 'Notes (Dana Lee)'],
+      'the commits that changed a file',
+    );
+    /* a commit of it shows as it is chosen, and its difference is what it did to the file: the first one added it */
+    await historyRow(page, 'Shout').click();
+    equal(
+      (await page.locator('#g-hist-commit').innerText()).split('\n').filter(Boolean),
+      ['Shout', `${shout} · Priya Nair · ${inFull(new Date(started - 20 * MINUTE))}`],
+      'the commit of a history that is chosen',
+    );
+    await historyRow(page, 'Notes').dblclick();
+    await differs(
+      page,
+      {
+        sides: ['No such file', notes],
+        count: '1 difference',
+        lines: ['-  | 1 # Release notes [added]', '-  | 2  [added]', '-  | 3 One. [added]', '-  | 4 Two. [added]'],
+      },
+      'what the first commit of a file did to it',
+    );
+    /* a commit that is made in a terminal is in the history */
+    await add(clone, NOTE, 'Five.\n');
+    as(clone, 'Priya Nair', 1)('commit', '--quiet', '-m', 'Five', '--', NOTE);
+    await histories(page, told(clone, '--format=%s (%an)', '--', NOTE), 'the history after a commit in a terminal');
+    await page.click('#g-tab-close-history');
+    equal(await page.locator('#g-tab-history').count(), 0, 'the tabs after the history was closed');
+
+    /* on a file that is changed: its history, and the commit that last changed each line */
+    const committed = clone
+      .git('blame', '--line-porcelain', 'HEAD', '--', SQL)
+      .split('\n')
+      .filter(line => line.startsWith('author '))
+      .map(line => line.slice('author '.length));
+    assert(committed.at(-1) === 'Priya Nair' && new Set(committed).size === 2, `who changed the lines: ${committed}`);
+    await writeFile(join(clone.folder, SQL), '-- not committed\n' + (await text(clone, SQL)));
+    await part(page, 'commit');
+    await file(page, 'transform.sql').click({ button: 'right' });
+    await gitEntry(page, 'Show History');
+    await page.locator('#g-tab-history.on').waitFor();
+    await histories(page, told(clone, '--format=%s (%an)', '--', SQL), 'the history of a file that is changed');
+    await file(page, 'transform.sql').click({ button: 'right' });
+    await gitEntry(page, 'Annotate with Git Blame');
+    equal(await tabShown(page), 'transform.sql', 'the tab of a file that is annotated');
+    /* the line that is not committed has nothing beside it, and every other line the author of its commit; the text
+       ends with a line feed, so the editor has an empty line after it */
+    await shows(page, ['', ...committed, ''], 'the annotations of a file', 4 * SOON, annotations);
+    const last = page.locator('#doc .code .blame button').last();
+    equal(await last.getAttribute('title'), `${shout} Shout`, 'what an annotation says where the pointer rests');
+    equal(
+      await last.locator('time').textContent(),
+      inFull(new Date(started - 20 * MINUTE)).split(',')[0],
+      'the date of an annotation',
+    );
+    /* typing a line moves the annotations with the lines they are of */
+    await page.locator('#doc .code .typed').focus();
+    await page.keyboard.press('Control+Home');
+    await page.keyboard.type('-- typed\n');
+    await shows(page, ['', '', ...committed, ''], 'the annotations after a line was typed', 4 * SOON, annotations);
+    /* a click on an annotation shows its commit in the log */
+    await last.click();
+    await page.locator('#g-tab-log.on').waitFor();
+    equal(await page.locator('#g-rows .g-row.on .msg').textContent(), 'Shout', 'the commit an annotation shows');
+    /* "Close Annotations" takes them away, and a right click beside the text brings them back */
+    await page.locator('#doc .code .blame button').first().click({ button: 'right' });
+    await menuItem(page, 'Close Annotations').click();
+    await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
+    await page.locator('#doc .code .lines').click({ button: 'right', position: { x: 12, y: 30 } });
+    await menuItem(page, 'Annotate with Git Blame').click();
+    await shows(page, ['', '', ...committed, ''], 'the annotations that were asked for again', 4 * SOON, annotations);
+    /* a file git does not track has no history and no annotations to ask for */
+    await writeFile(join(clone.folder, APART), '# Apart\n');
+    await file(page, 'apart.md').click({ button: 'right' });
+    await menuItem(page, 'Git').hover();
+    for (const name of ['Show History', 'Annotate with Git Blame'])
+      assert(
+        await menuItem(page, name).evaluate(entry => entry.matches('.dis, [disabled], [aria-disabled="true"]')),
+        `"${name}" is not offered on a file that is not committed`,
+      );
+    await page.keyboard.press('Escape');
+    /* the Explorer offers the same on a file */
+    await part(page, 'explorer');
+    await expand(page, 'Documentation');
+    await row(page, 'release-notes').click({ button: 'right' });
+    await gitEntry(page, 'Show History');
+    await page.locator('#g-tab-history.on').waitFor();
+    equal(
+      await page.locator('#g-tab-history').textContent(),
+      'History: release-notes.md',
+      'a history from the Explorer',
+    );
+    /* "Compare with Branch or Tag…": the file as a branch or a tag has it beside the file as it is on disk; both are
+       made in a terminal, so the menu has them once the page was told */
+    clone.git('branch', 'earlier-notes', 'HEAD~1');
+    clone.git('tag', 'first-notes', 'HEAD~3');
+    const besides = async name => {
+      for (let tries = 0; ; tries++) {
+        await row(page, 'release-notes').click({ button: 'right' });
+        await menuItem(page, 'Git').hover();
+        await menuItem(page, 'Compare with Branch or Tag…').hover();
+        if (await menuItem(page, name).count()) break;
+        assert(tries < 40, `${name}, which was made in a terminal, is not offered`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+      }
+      await menuItem(page, name).click();
+    };
+    await besides('first-notes');
+    await page.locator('#doc .diff thead th:text-is("first-notes")').waitFor();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a file beside a tag');
+    await besides('earlier-notes');
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a file beside a branch');
+    await page.locator('#doc .diff thead th:text-is("earlier-notes")').waitFor();
+    await page.locator('#doc .diff #df-count:text-is("1 difference")').waitFor();
+    equal((await difference(page)).sides, ['earlier-notes', 'Current version'], 'the sides of a file beside a branch');
+  } finally {
+    await program.stop();
+  }
+});
 
 await test('a long log that is kept to a text is read on, through thousands of commits, until what has the text shows', async ({
   another,

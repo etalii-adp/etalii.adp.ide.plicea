@@ -4,11 +4,17 @@ import { h } from 'preact';
 import { draw, escapeHtml } from '../../common/dom';
 import { LANGUAGES } from '../../tools/adp/tools-languages';
 import type { Language } from '../../tools/language';
-import { Refused, type FileState, type Item } from '../../storage';
+import { menu } from '../../common/popups';
+import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../storage';
+import { inFull } from '../../storage/text';
+import { showCommit, showHistory } from '../git';
+import { KEYS } from '../keys';
 import { binary, disk, fileOf, ownerOf } from '../model';
+import { repaint } from '../repaint';
 import { project, refused } from '../storage';
-import { Code, CodeEditor } from './code.tsx';
-import { difference } from './difference';
+import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
+import { diffLocal } from './diff';
+import { compared, difference } from './difference';
 import type { Tool } from './shared';
 
 /* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
@@ -139,6 +145,99 @@ function typedIn(item: Item, stored: (FileState & { text: string }) | undefined)
   return typed;
 }
 
+/* a text as git is asked for it: an item's own file, or a file beside the items */
+export const gitFile = (item: Item): FileNamed =>
+  item.pseudo ? { item: ownerOf(item), file: fileOf(item) } : { item, file: '' };
+const fileName = (item: Item): string => (item.pseudo ? item.name : disk(item));
+
+/* "Annotate with Git Blame": the texts that show, beside each line, the commit that last changed it. What git says is
+   of the file as it was committed last, so that text is read with it, and the annotations stand beside the lines of
+   the text here that are lines of it. */
+interface Annotations {
+  /* the state of the repository they were asked for */
+  asked: string;
+  lines?: readonly LineBy[];
+  head?: string;
+  /* the annotations beside the text they were last put beside */
+  beside?: { text: string; lines: (BlameLine | null)[] };
+}
+const annotations = new Map<string, Annotations>();
+export const annotated = (item: Item): boolean => annotations.has(item.id);
+/* shows the annotations of a text where it shows, or takes them away: "Close Annotations" */
+export function annotate(item: Item, on = true): void {
+  if (on) annotations.set(item.id, { asked: '' });
+  else annotations.delete(item.id);
+  repaint('editor');
+}
+const linesOf = (text: string): string[] => text.split('\n').map(line => line.replace(/\r$/, ''));
+/* the annotations of a text as they stand beside it, or nothing where it has none; they are read where they were not
+   read for the repository as it is */
+function blameOf(item: Item, text: string | undefined): Blame | null {
+  const notes = annotations.get(item.id);
+  if (!notes) return null;
+  const asked = String(project.git.revision);
+  if (notes.asked !== asked) {
+    notes.asked = asked;
+    const file = gitFile(item);
+    Promise.all([project.git.annotate(file), project.git.diff(file)]).then(
+      ([lines, both]) => {
+        if (annotations.get(item.id) !== notes || notes.asked !== asked) return;
+        [notes.lines, notes.head, notes.beside] = [lines, both.before ?? '', undefined];
+        repaint('editor');
+      },
+      (error: unknown) => {
+        /* a file that was never committed has no line a commit changed: it is said, and nothing is annotated */
+        if (annotations.get(item.id) !== notes) return;
+        annotations.delete(item.id);
+        refused(error);
+        repaint('editor');
+      },
+    );
+  }
+  const show = (hash: string): void => showCommit(hash);
+  if (!notes.lines || notes.head === undefined || text === undefined) return { lines: [], show };
+  if (notes.beside?.text !== text) {
+    const lines: (BlameLine | null)[] = [];
+    let at = 0;
+    for (const line of compared(linesOf(notes.head), linesOf(text)))
+      if (line.mark === '-') at++;
+      else if (line.mark === '+') lines.push(null);
+      else {
+        const by = notes.lines[at++];
+        lines.push(
+          by
+            ? {
+                hash: by.hash,
+                date: inFull(by.at).split(',')[0],
+                author: by.author,
+                message: `${by.hash} ${by.message}`,
+              }
+            : null,
+        );
+      }
+    notes.beside = { text, lines };
+  }
+  return { lines: notes.beside.lines, show };
+}
+/* What a right click beside a text offers: its annotations, its difference and its history. A right click in the
+   field a text is typed in is the field's own. */
+function beside(item: Item, event: MouseEvent): void {
+  if (event.target instanceof HTMLTextAreaElement) return;
+  event.preventDefault();
+  const on = annotated(item);
+  const [file, name] = [gitFile(item), fileName(item)];
+  menu(
+    [
+      { label: on ? 'Close Annotations' : 'Annotate with Git Blame', action: () => annotate(item, !on) },
+      '-',
+      { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
+      { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
+    ],
+    event.clientX,
+    event.clientY,
+  );
+}
+
 /* what the Tab key types: a tab where the lines of the text start with tabs, and two spaces otherwise */
 const indentOf = (text: string): string => (/^\t/m.test(text) ? '\t' : '  ');
 
@@ -175,6 +274,8 @@ export const codeTool =
           key: item.id,
           text: typed.text,
           lines: highlight(typed.text || ' ', language),
+          blame: blameOf(item, typed.text),
+          menu: (event: MouseEvent) => beside(item, event),
           onDisk: onDisk
             ? {
                 name: item.pseudo ? item.name : disk(item),
@@ -224,6 +325,8 @@ export const codeTool =
             ? `${item.pseudo ? item.name : disk(item)} is not opened. ${why}`
             : null,
         lines: isBinary || why || text === undefined ? undefined : highlight(text || ' ', language),
+        blame: isBinary || why ? null : blameOf(item, text),
+        menu: (event: MouseEvent) => beside(item, event),
       }),
     );
   };

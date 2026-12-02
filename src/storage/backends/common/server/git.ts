@@ -26,6 +26,7 @@ import { KeptShelvedSchema, type KeptShelved } from '../../../gen/adp/storage/v1
 import { newGitHash, newShortGuid } from '../../../ids';
 import { plural } from '../../../text';
 import type { ProjectState, World } from './core';
+import { serveGitFiles } from './git-file';
 import { behind, commitAt, headOf, refOf, without } from './graph';
 import {
   activeChangelist,
@@ -857,14 +858,13 @@ export function serveGit(world: World): void {
     return { message: `Reset ${root.branch} to ${commit.hash}` };
   });
 
+  serveGitFiles(world, fromRoot);
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused('not-yet', 'This is not offered here yet.');
   };
   for (const method of [
-    Git.method.diff,
-    Git.method.fileHistory,
-    Git.method.annotate,
     Git.method.conflict,
     Git.method.resolve,
     Git.method.acceptYours,

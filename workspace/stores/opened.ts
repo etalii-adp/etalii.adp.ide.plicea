@@ -181,6 +181,10 @@ export class OpenProjects {
         },
         call,
       );
+      /* What git says of a file is told under the item the file is of, and that is another once an item is new or
+         gone: a file that was deleted is of the folder it was in. What git itself says may have been told before the
+         folders were read again, so it is told once more as it is under the items there are now. */
+      if (call === NOBODY) this.gitChanged(opened);
     }
     if (differs.stale.length || differs.files)
       this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);

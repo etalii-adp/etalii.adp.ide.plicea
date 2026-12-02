@@ -17,13 +17,16 @@ import {
   type TreeLine,
 } from './explorer.tsx';
 import { askCommit, rollback } from './commit';
+import { showHistory } from './git';
 import type { Rolled } from './commit.tsx';
 import { KEYS, pressed } from './keys';
 import { acceptsOf, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import {
+  asText,
   byId,
   crumbsOf,
+  disk,
   everyItem,
   fileOf,
   holdsShown,
@@ -38,11 +41,14 @@ import {
   lockedWhy,
   ROOT,
   showAll,
+  storedAsFiles,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
 import { act, project, refused, storage } from './storage';
+import { annotate, gitFile } from './tools/code';
+import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
 
 const match = (item: Item): boolean =>
@@ -473,6 +479,35 @@ const newEntries = (level: Item): MenuEntry[] =>
     action: () => void add(level, kind),
   }));
 
+/* What git shows of an item or a file: its difference where it is one file, beside what is checked out and beside a
+   branch or a tag, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
+   folder of files, has the history of its folder. */
+function gitOfFile(item: Item): MenuEntry[] {
+  const [file, name] = [gitFile(item), item.pseudo ? item.name : disk(item)];
+  const one = item.pseudo ? !item.entries : !item.children && !storedAsFiles(item);
+  /* a branch or a tag the file is compared with: the file as that one has it, beside the file as it is on disk */
+  const beside = (tag: boolean): MenuEntry[] =>
+    project.git.refs
+      .filter(ref => (ref.kind === 'tag') === tag)
+      .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) }));
+  const [branches, tags] = [beside(false), beside(true)];
+  return [
+    one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
+    { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
+    one && {
+      label: 'Annotate with Git Blame',
+      disabled: asText(item) ? null : 'This file does not open as text',
+      action: () => {
+        openDoc(item, 'editor');
+        annotate(item);
+      },
+    },
+    one && {
+      label: 'Compare with Branch or Tag…',
+      submenu: [branches, tags.length && branches.length ? ('-' as const) : null, tags].flat(),
+    },
+  ];
+}
 /* the context menu of an item: what it offers depends on the item */
 export function contextMenu(item: Item): MenuEntry[] {
   if (item.pseudo)
@@ -483,7 +518,7 @@ export function contextMenu(item: Item): MenuEntry[] {
         label: 'Git',
         icon: 'branch',
         submenu: [
-          { label: 'Show History', action: () => show('git') },
+          ...gitOfFile(item),
           {
             label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
             disabled: item.name === SETTINGS_FILE ? '.adp files are always committed' : null,
@@ -583,11 +618,7 @@ export function contextMenu(item: Item): MenuEntry[] {
           disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
           action: () => askCommit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
         },
-        { label: 'Show History', action: () => show('git') },
-        {
-          label: 'Compare with Branch…',
-          action: () => toast('Comparing ' + item.name + ' with ' + project.git.upstream),
-        },
+        ...gitOfFile(item),
         {
           label: 'Rollback…',
           shortcut: KEYS.rollback,

@@ -24,6 +24,7 @@ export const KEYS = {
   unshelve: 'Ctrl+Shift+U',
   unshelveSilently: 'Ctrl+Alt+U',
   source: 'F4',
+  diff: 'Ctrl+D',
 } as const;
 
 /* the keys a menu names otherwise than the keyboard does */
