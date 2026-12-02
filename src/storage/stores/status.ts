@@ -62,6 +62,10 @@ export class StatusStore {
       scope: asTarget ? RunScope.TARGET : RunScope.ITEM,
     });
   }
+  /* the error that keeps a file from being changed, by the file's path from the project's root folder */
+  disabling(paths: readonly string[]): Problem | undefined {
+    return this.problems.find(problem => problem.disables && paths.some(path => problem.paths.includes(path)));
+  }
   runTestSuites(): Promise<Done> {
     return this.call(Status.method.run, { scope: RunScope.TEST_SUITES });
   }
@@ -71,7 +75,18 @@ export class StatusStore {
     this.revision = snapshot.revision;
     this.problems = snapshot.problems.flatMap(problem => {
       const item = this.solution.seek(problem.itemId);
-      return item ? [{ severity: severities[problem.severity] ?? 'info', message: problem.message, item }] : [];
+      if (!item) return [];
+      const action = problem.action?.path ? { label: problem.action.label, path: problem.action.path } : undefined;
+      return [
+        {
+          severity: severities[problem.severity] ?? 'info',
+          message: problem.message,
+          item,
+          paths: problem.paths,
+          disables: problem.disables,
+          ...(action ? { action } : {}),
+        },
+      ];
     });
     this.environments = snapshot.environments.map(environment => ({
       name: environment.name,

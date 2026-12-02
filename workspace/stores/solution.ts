@@ -1,0 +1,148 @@
+/* Solution, as the program answers it: the hierarchy of a project read from its folder a level at a time (FR-013 to
+   FR-015). Read answers the root and its children, Expand the children of one item, and a connection is told what
+   changes in the levels it holds open. Changing the hierarchy is the step after this one. */
+import type { MessageInitShape } from '@bufbuild/protobuf';
+import { Refused } from '../../src/storage/backend';
+import type { Call } from '../../src/storage/backends/common/server/core';
+import { Solution, type ChildrenSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import type { DiskProject, Node } from '../project';
+import { sent, type Opened } from './opened';
+import type { Workspace } from './shared';
+
+type ChildrenInit = MessageInitShape<typeof ChildrenSchema>;
+
+/* an element by its id; one that no level named yet is looked for in the whole project */
+export async function nodeOf(disk: DiskProject, id: string): Promise<Node> {
+  let node = disk.node(id);
+  if (!node) {
+    await disk.levelsRead();
+    node = disk.node(id);
+  }
+  if (!node) throw new Refused('gone', 'That item is no longer there.');
+  return node;
+}
+/* the children of an element, as the answer of a call that sends a level */
+async function childrenSent(disk: DiskProject, node: Node, call: Call): Promise<ChildrenInit> {
+  const items = await disk.items(await disk.children(node));
+  return { itemId: node.id, items: items.map(item => sent(disk.id, item, call.connection)) };
+}
+/* the levels from the root down to each of the elements, each level once and a level after the ones above it */
+async function levelsTo(disk: DiskProject, nodes: readonly Node[], call: Call): Promise<ChildrenInit[]> {
+  const levels = new Map<Node, ChildrenInit>();
+  for (const node of nodes) {
+    const above: Node[] = [];
+    for (let level = node.parent; level; level = level.parent) above.unshift(level);
+    for (const level of above) if (!levels.has(level)) levels.set(level, await childrenSent(disk, level, call));
+  }
+  return [...levels.values()];
+}
+/* the element at a place on disk, from the project's root folder; its levels are read on the way down */
+async function nodeAt(disk: DiskProject, path: string): Promise<Node | undefined> {
+  let node: Node | undefined = disk.root;
+  const parts = path.split('/').filter(Boolean);
+  for (let depth = 1; node && depth <= parts.length; depth++) {
+    const to = parts.slice(0, depth).join('/');
+    node = (await disk.children(node)).find(child => child.path === to);
+  }
+  return node;
+}
+
+export function serveSolution(workspace: Workspace): void {
+  const { server } = workspace;
+  const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
+    workspace.opened.of(call, request.projectId);
+
+  /* the root and its children; the root's level is open for whoever read it */
+  server.on(
+    Solution.method.read,
+    async (request, call) => {
+      const { disk, revisions } = await opened(request, call);
+      call.connection?.hold(disk.id, disk.root.id);
+      const [root] = await disk.items([disk.root]);
+      return {
+        revision: revisions.solution,
+        rootId: disk.root.id,
+        items: [sent(disk.id, root, call.connection), ...(await childrenSent(disk, disk.root, call)).items!],
+        path: disk.folder,
+        root: disk.where.root,
+      };
+    },
+    true,
+  );
+
+  server.on(
+    Solution.method.expand,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const node = await nodeOf(disk, request.itemId);
+      const [item] = await disk.items([node]);
+      if (!item.container) throw new Refused('invalid', `${item.name} does not hold items.`);
+      call.connection?.hold(disk.id, node.id);
+      return childrenSent(disk, node, call);
+    },
+    true,
+  );
+
+  server.on(
+    Solution.method.collapse,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const node = disk.node(request.itemId);
+      /* the root's level stays open, and a level that is gone is closed already */
+      if (node?.parent) {
+        const under = (one: Node): string[] => [one.id, ...(one.held?.children ?? []).flatMap(under)];
+        call.connection?.let(disk.id, under(node));
+      }
+      return {};
+    },
+    true,
+  );
+
+  server.on(
+    Solution.method.reveal,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const named: Node[] = [];
+      if (request.path) {
+        const node = await nodeAt(disk, request.path);
+        if (node) named.push(node);
+      } else
+        for (const id of request.itemIds) {
+          const node = await nodeOf(disk, id).catch(() => undefined);
+          if (node) named.push(node);
+        }
+      return { levels: await levelsTo(disk, named, call), itemId: request.path ? (named[0]?.id ?? '') : '' };
+    },
+    true,
+  );
+
+  /* a search spans the project: it waits until every level of it was read */
+  server.on(
+    Solution.method.find,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      await disk.levelsRead();
+      const all = disk.all();
+      const items = await disk.items(all);
+      const found = all.filter((_, at) => {
+        const item = items[at];
+        return (!request.kinds.length || request.kinds.includes(item.kind ?? '')) && (!request.links || !!item.link);
+      });
+      return { itemIds: found.map(node => node.id), levels: await levelsTo(disk, found, call) };
+    },
+    true,
+  );
+
+  /* the hierarchy is changed by the step that writes files */
+  const notYet = (): never => {
+    throw new Refused('not-yet', 'This version of the program shows a project and does not change its files yet.');
+  };
+  server.on(Solution.method.add, notYet);
+  server.on(Solution.method.rename, notYet);
+  server.on(Solution.method.delete, notYet);
+  server.on(Solution.method.move, notYet);
+  server.on(Solution.method.setIcon, notYet);
+  server.on(Solution.method.link, notYet);
+  server.on(Solution.method.setRef, notYet);
+  server.on(Solution.method.updateLink, notYet);
+}

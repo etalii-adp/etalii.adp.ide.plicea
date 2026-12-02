@@ -176,6 +176,19 @@
   border-bottom: 1px solid var(--line);
   align-items: flex-start;
 }
+/* the files a problem touches, and what repairs it */
+.prb .files {
+  display: block;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prb .act {
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+  margin-left: auto;
+}
 
 /* commit */
 .cm-list {

@@ -1,0 +1,159 @@
+/* The projects that are open in the program: each is read from its folder when somebody of whose list it is asks for it
+   first, and from then on what changes in its folder is told to the connections that have it open, each what is in
+   the levels it holds open (research R5, R11). */
+import { join } from 'node:path';
+import type { DescMessage, MessageInitShape } from '@bufbuild/protobuf';
+import { Refused } from '../../src/storage/backend';
+import type { Call } from '../../src/storage/backends/common/server/core';
+import type { Connection } from '../../src/storage/backends/common/server/open-levels';
+import { ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { LevelsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/levels_pb';
+import { SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { StatusSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { DiskProject, type ItemInit, type Node } from '../project';
+import { watch } from '../watch';
+import { accountOf, type Workspace } from './shared';
+import { problemsOf } from './status';
+
+export interface Opened {
+  disk: DiskProject;
+  /* how often each store told of a change; a number only ever goes up */
+  revisions: { solution: number; content: number; levels: number; status: number };
+  /* the settings of the levels as they were last told */
+  levels: string;
+  /* ends the watching of its folder */
+  stop: () => void;
+}
+
+/* what is told that no call caused: a change somebody made in the folder */
+const NOBODY: Call = { id: '', user: '' };
+
+/* an item as a connection is sent it: with the ids of its children where it holds the item's level open */
+export const sent = (projectId: string, item: ItemInit, connection: Connection | undefined): ItemInit =>
+  connection?.holds(projectId, item.id ?? '') ? item : { ...item, children: [] };
+
+export class OpenProjects {
+  private readonly open = new Map<string, Promise<Opened>>();
+
+  constructor(private readonly workspace: Workspace) {}
+
+  /* The project a call names. It has to be one of the list of who makes the call: nobody opens a folder by an id they
+     were not given. */
+  async of(call: Call, projectId: string): Promise<Opened> {
+    const account = accountOf(this.workspace, call);
+    const listed = await this.workspace.listed(account, projectId);
+    if (!listed) throw new Refused('unknown', 'That project is not in your list.');
+    let opened = this.open.get(projectId);
+    if (!opened) {
+      opened = this.start(projectId, join(listed.repository, ...listed.root.split('/').filter(Boolean)));
+      this.open.set(projectId, opened);
+      /* a folder that could not be opened is tried again the next time it is asked for */
+      opened.catch(() => this.open.delete(projectId));
+    }
+    return opened;
+  }
+  private async start(projectId: string, folder: string): Promise<Opened> {
+    const disk = await DiskProject.open(projectId, folder, this.workspace.catalogue);
+    const opened: Opened = {
+      disk,
+      revisions: { solution: 1, content: 1, levels: 1, status: 1 },
+      levels: '',
+      stop: () => undefined,
+    };
+    /* The whole of it is read beside what is asked for; what goes wrong in it is found by whoever waits for it. A
+       large project is shown before its files were looked at: what is wrong in them is told when they were. */
+    disk
+      .levelsRead()
+      .then(async () => {
+        opened.levels = JSON.stringify(disk.levels());
+        const before = disk.large() ? JSON.stringify(problemsOf(disk)) : '';
+        await disk.whole();
+        if (!before || JSON.stringify(problemsOf(disk)) === before) return;
+        const told = { revision: opened.revisions.status + 1, problems: problemsOf(disk) };
+        this.emit(opened, 'Status', StatusSnapshotSchema, () => told);
+      })
+      .catch(() => undefined);
+    opened.stop = watch(
+      disk.folder,
+      {
+        changed: paths => this.changed(projectId, paths),
+        /* where the system cannot watch, the levels somebody holds open are read again, and the files beside them */
+        held: () => this.held(projectId, disk),
+        says: this.workspace.says,
+      },
+      this.workspace.watching?.timing,
+      this.workspace.watching?.watcher,
+    );
+    return opened;
+  }
+  /* the folders of the levels a connection holds open */
+  private held(projectId: string, disk: DiskProject): string[] {
+    const paths = new Set<string>();
+    this.workspace.server.connections(connection => {
+      for (const id of connection.held(projectId)) {
+        const node = disk.node(id);
+        if (node) paths.add(node.path ? node.path + '/.' : '.');
+      }
+    });
+    return [...paths];
+  }
+  /* stops watching every folder, when the program stops */
+  close(): void {
+    for (const opened of this.open.values()) opened.then(one => one.stop()).catch(() => undefined);
+    this.open.clear();
+  }
+
+  /* tells something of a project to the connections that have it open */
+  private emit<D extends DescMessage>(
+    opened: Opened,
+    store: 'Solution' | 'Content' | 'Levels' | 'Status',
+    schema: D,
+    changes: (connection: Connection) => MessageInitShape<D>,
+  ): void {
+    const { disk } = opened;
+    const key = store.toLowerCase() as keyof Opened['revisions'];
+    this.workspace.server.emit(store, disk.id, ++opened.revisions[key], NOBODY, schema, connection =>
+      connection.holds(disk.id, disk.root.id) ? changes(connection) : null,
+    );
+  }
+
+  /* Paths of a project's folder changed, each from its root folder: the folders they are in are read again, and what
+     differs is told. */
+  async changed(projectId: string, paths: Iterable<string>): Promise<void> {
+    const opened = await this.open.get(projectId)?.catch(() => undefined);
+    if (!opened) return;
+    const { disk } = opened;
+    const differs = await disk.refresh(paths);
+    if (differs.upserted.length || differs.removed.length) {
+      const items = await disk.items(differs.upserted);
+      const parentOf = (node: Node): string => node.parent?.id ?? '';
+      this.emit(opened, 'Solution', SolutionChangesSchema, connection => {
+        /* a level that is gone is no longer held open */
+        connection.let(
+          disk.id,
+          connection.held(disk.id).filter(id => !disk.node(id)),
+        );
+        return {
+          upserted: items
+            .filter(item => !item.parentId || connection.holds(disk.id, item.parentId))
+            .map(item => sent(disk.id, item, connection)),
+          removed: differs.removed.filter(node => connection.holds(disk.id, parentOf(node))).map(node => node.id),
+        };
+      });
+    }
+    if (differs.stale.length || differs.files)
+      this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }));
+    /* what spans the project is told once the whole of it was read */
+    await disk.whole();
+    const levels = JSON.stringify(disk.levels());
+    if (levels !== opened.levels) {
+      opened.levels = levels;
+      const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
+      this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told);
+    }
+    if (differs.errors) {
+      const told = { revision: opened.revisions.status + 1, problems: problemsOf(disk) };
+      this.emit(opened, 'Status', StatusSnapshotSchema, () => told);
+    }
+  }
+}

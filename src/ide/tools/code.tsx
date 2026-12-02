@@ -7,15 +7,9 @@ export const CodeLines = ({ lines }: { lines: string }): VNode => (
   <div class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: lines }} />
 );
 
-/* binary names a file that has no text, and no lines means the text is on its way */
-export const Code = ({ binary, lines }: { binary: string | null; lines: string | undefined }): VNode => (
+/* unshown says why a file has no text to show, and no lines means the text is on its way */
+export const Code = ({ unshown, lines }: { unshown: string | null; lines: string | undefined }): VNode => (
   <div class="tool">
-    {binary !== null ? (
-      <div class="hint">{`${binary} is a binary file, so there is no text to show.`}</div>
-    ) : lines === undefined ? (
-      ''
-    ) : (
-      <CodeLines lines={lines} />
-    )}
+    {unshown !== null ? <div class="hint">{unshown}</div> : lines === undefined ? '' : <CodeLines lines={lines} />}
   </div>
 );

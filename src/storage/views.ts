@@ -40,6 +40,8 @@ export interface KindInfo {
   /* how an item of this kind is stored: a file suffix, the files of its folder, or '@' for inside its parent's file */
   readonly stored?: string | readonly string[];
   readonly tool?: ToolName;
+  /* its tool reads and writes real files: it opens in that tool wherever its file is */
+  readonly files?: boolean;
 }
 
 /* modified, or added and not committed */
@@ -150,6 +152,11 @@ export interface Problem {
   readonly severity: Severity;
   readonly message: string;
   readonly item: Item;
+  /* the files it touches, from the project's root folder; where it disables them, none is changed until it is gone */
+  readonly paths: readonly string[];
+  readonly disables: boolean;
+  /* what repairs it: the file at a path opens as text */
+  readonly action?: { readonly label: string; readonly path: string };
 }
 
 export interface IconChoice {
@@ -202,10 +209,18 @@ export interface Change {
 }
 
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
-export interface FileText {
+export interface FileText extends FileState {
   readonly text: string;
   readonly holds: string;
   readonly syntax: string;
+}
+/* What a file is beside its text. notText says why a file is not opened: it is not text, it is too large, or it could
+   not be read; nothing of such a file is shown. readOnly says that an error of the project's files touches it, and
+   version is another whenever its content is. */
+export interface FileState {
+  readonly notText: string;
+  readonly readOnly: boolean;
+  readonly version: string;
 }
 
 /* What the New Project wizard asks, and the recipes it makes a project of. A size says how large the solution is; a

@@ -2,6 +2,7 @@
 import { h } from 'preact';
 import { draw } from '../../common/dom';
 import { acceptsOf } from '../kinds';
+import { filesIn } from '../model';
 import { pick } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
@@ -21,7 +22,7 @@ async function add(area: HTMLElement, item: Item, entry: string): Promise<void> 
   reveal(area, `tr[data-id="${made.item.id}"]`);
 }
 
-/* an item's child items, or what a folder of the File System view holds */
+/* an item's child items, what a folder of the File System view holds, or the files an item is kept as */
 export const contentsTool: Tool = (area, item) => {
   if (item.children && !item.pseudo)
     offers(
@@ -33,7 +34,7 @@ export const contentsTool: Tool = (area, item) => {
     area,
     h(Contents, {
       key: item.id,
-      rows: item.entries ?? item.children ?? [],
+      rows: item.entries ?? item.children ?? filesIn(item),
       selected: state.selected,
       open: openNow,
     }),

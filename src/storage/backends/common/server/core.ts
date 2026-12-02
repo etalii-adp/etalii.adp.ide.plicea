@@ -146,6 +146,10 @@ export class Server {
       if (told) watcher.listener(event(told));
     }
   }
+  /* every connection something is told to */
+  connections(each: (connection: Connection) => void): void {
+    for (const watcher of this.watchers) each(watcher.connection);
+  }
   /* what changes is told to a listener, as it is for the connection the listener is of */
   watch(listener: (event: Event) => void, connection = new Connection()): () => void {
     const watcher = { listener, connection };

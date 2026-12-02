@@ -9,17 +9,23 @@ import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
-import type { DeepReadonly, Done, FileText, Item, Relation, Writable } from '../views';
+import type { DeepReadonly, Done, FileState, FileText, Item, Relation, Writable } from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
 
-interface Held {
+interface Held extends FileState {
   revision: number;
   text: string;
   parsed: unknown;
 }
+/* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
+const unread = (error: unknown): FileState => ({
+  notText: error instanceof Error ? error.message : String(error),
+  readOnly: true,
+  version: '',
+});
 
-const hold = (doc: { revision: number; text: string }, json: boolean): Held => {
+const hold = (doc: { revision: number; text: string } & Partial<FileState>, json: boolean): Held => {
   let parsed: unknown = null;
   if (json && doc.text)
     try {
@@ -27,7 +33,14 @@ const hold = (doc: { revision: number; text: string }, json: boolean): Held => {
     } catch {
       /* not a document a tool can read: it shows as empty */
     }
-  return { revision: doc.revision, text: doc.text, parsed };
+  return {
+    revision: doc.revision,
+    text: doc.text,
+    parsed,
+    notText: doc.notText ?? '',
+    readOnly: doc.readOnly ?? false,
+    version: doc.version ?? '',
+  };
 };
 
 export class ContentStore {
@@ -67,6 +80,8 @@ export class ContentStore {
 
   /* reads the documents the hierarchy shows: those of the ontology models, wherever they are */
   async load(): Promise<void> {
+    /* where no kind is a model, as in a real workspace until its tool reads real files, nothing is read ahead */
+    if (!this.query().kinds?.length) return;
     const models = await this.solution.find(this.query());
     /* a model's level and its document are read side by side; a document that is on its way already is waited for */
     this.refresh();
@@ -80,11 +95,24 @@ export class ContentStore {
     const held = this.docs.get(item.id);
     if (held) return held.parsed as DeepReadonly<T> | null;
     this.fetch(item.id, () =>
-      this.read(item.id).then(doc => {
-        this.keep(doc);
-      }),
+      this.read(item.id).then(
+        doc => {
+          this.keep(doc);
+        },
+        /* what the storage refuses to read is not asked again and again: it is held as a file that is not opened */
+        error => {
+          if (!(error instanceof Refused)) throw error;
+          this.docs.set(item.id, hold({ revision: 0, text: '', ...unread(error) }, false));
+        },
+      ),
     );
     return undefined;
+  }
+  /* what an item's document is beside its text: why it is not opened, and whether an error keeps it from being
+     changed; undefined while it is on its way */
+  state(item: Item): FileState | undefined {
+    this.doc(item);
+    return this.docs.get(item.id);
   }
   /* an item's stored form as the text an editor shows; undefined while it is on its way */
   text(item: Item): string | undefined {
@@ -98,11 +126,23 @@ export class ContentStore {
     const held = this.files.get(key);
     if (held) return held;
     this.fetch(key, async () => {
-      const file = await this.call(Content.method.readFile, {
-        ownerId: owner.id,
-        path,
-      });
-      this.files.set(key, { text: file.text, holds: file.holds, syntax: file.syntax });
+      try {
+        const file = await this.call(Content.method.readFile, {
+          ownerId: owner.id,
+          path,
+        });
+        this.files.set(key, {
+          text: file.text,
+          holds: file.holds,
+          syntax: file.syntax,
+          notText: file.notText,
+          readOnly: file.readOnly,
+          version: file.version,
+        });
+      } catch (error) {
+        if (!(error instanceof Refused)) throw error;
+        this.files.set(key, { text: '', holds: '', syntax: '', ...unread(error) });
+      }
     });
     return undefined;
   }
@@ -155,6 +195,8 @@ export class ContentStore {
     return { kinds: this.catalogue.kindsOf('onto') };
   }
   private models(): readonly Item[] {
+    /* a search for no kind finds every item, and no item is a model then */
+    if (!this.query().kinds?.length) return [];
     return this.solution.found(this.query(), false);
   }
   /* The level of every model is held open: its entity types are its children, and what its document says of them is

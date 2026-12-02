@@ -153,6 +153,26 @@
   min-width: 0;
   border-radius: 5px;
 }
+/* the error that disables what the document area shows, above it */
+.disabled-by {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.disabled-by span {
+  flex: 1;
+  min-width: 0;
+}
+.disabled-by .btn {
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+}
 .doc {
   flex: 1;
   min-height: 0;

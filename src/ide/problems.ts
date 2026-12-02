@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { draw } from '../common/dom';
 import { body } from './docks';
-import { openDoc } from './open';
+import { openAsText, openDoc } from './open';
 import { Problems } from './problems.tsx';
 import { keep, state } from './state';
 import { project } from './storage';
@@ -22,6 +22,11 @@ export function renderProblems(): void {
       open: at => {
         const problem = project.status.problems[at];
         if (problem) openDoc(problem.item, 'editor');
+      },
+      /* what repairs the problem at that place */
+      act: at => {
+        const action = project.status.problems[at]?.action;
+        if (action) void openAsText(action.path);
       },
     }),
   );

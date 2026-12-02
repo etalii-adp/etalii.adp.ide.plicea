@@ -1,7 +1,7 @@
 /* Designer: form-based settings (data sources, models, agents, environments, themes, components). */
 import { h } from 'preact';
 import { draw } from '../../common/dom';
-import { byId, readOnlyBy } from '../model';
+import { byId, lockedWhy } from '../model';
 import { openDoc } from '../open';
 import { project } from '../storage';
 import type { DeepReadonly, FormDocument } from '../types';
@@ -18,5 +18,5 @@ export const formTool: Tool = (area, item) => {
   const sections: DeepReadonly<FormDocument['sections']> = doc?.sections ?? [
     ['General', [['Name', 'text', item.name]]],
   ];
-  draw(area, h(Form, { key: item.id, sections, locked: !!readOnlyBy(item), itemOf: byId, open: openDoc }));
+  draw(area, h(Form, { key: item.id, sections, locked: !!lockedWhy(item), itemOf: byId, open: openDoc }));
 };

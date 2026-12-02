@@ -1,0 +1,39 @@
+/* The catalogue of a real workspace (research R8): the kinds of the tools with one change. A kind that keeps a document
+   opens in the code editor, as text, unless its tool reads and writes real files; a kind that is kept as the files of
+   a folder opens as the contents of that folder, and each of its files as text. What is kept inside another's file
+   does not show until the tool of that file is enabled. */
+import { clone, create } from '@bufbuild/protobuf';
+import { catalogue } from '../../src/storage/backends/common/catalogue';
+import {
+  CatalogueSnapshotSchema,
+  KindSchema,
+  type CatalogueSnapshot,
+} from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+
+/* the tool that shows text, and the kind of a file that is of no other */
+const TEXT = 'code';
+const PLAIN_FILE = 'adp/structure-file';
+
+export function realCatalogue(all: CatalogueSnapshot = catalogue()): CatalogueSnapshot {
+  const inside = new Set(all.kinds.filter(kind => kind.storedInside).map(kind => kind.name));
+  const kinds = all.kinds
+    .filter(kind => !kind.storedInside)
+    .map(kind => {
+      const made = clone(KindSchema, kind);
+      made.takes = kind.takes.filter(name => !inside.has(name));
+      if (kind.files) return made;
+      if (kind.storedFiles.length) made.tool = '';
+      /* a file of no kind a tool here knows is shown as text where it is text */
+      else if (kind.tool || kind.type.replace(/@.*$/, '') === PLAIN_FILE) made.tool = TEXT;
+      return made;
+    });
+  const tools = new Set(kinds.map(kind => kind.tool));
+  return create(CatalogueSnapshotSchema, {
+    version: all.version + '-files',
+    product: all.product,
+    kinds,
+    words: Object.fromEntries(Object.entries(all.words).filter(([tool]) => tools.has(tool))),
+    options: all.options,
+    defaultAccepts: all.defaultAccepts,
+  });
+}

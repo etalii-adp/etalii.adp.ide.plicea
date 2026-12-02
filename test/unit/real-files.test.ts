@@ -1,0 +1,265 @@
+/* What of a file is text, and what the program answers of a file (FR-010, FR-011; research R8, R9): text with its
+   version, any other file with why it is not opened and nothing of it, and nothing on disk changed by any of it. */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile, symlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { clone } from '@bufbuild/protobuf';
+import { catalogue } from '../../src/storage/backends/common/catalogue';
+import { CatalogueSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { realCatalogue } from '../../workspace/stores/catalogue';
+import * as text from '../../workspace/text';
+import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
+import { account, program, SILENT } from './program';
+import { hierarchy, refused } from './support';
+
+const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
+  Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
+const utf16 = (written: string, highFirst = false): Uint8Array => {
+  const low = Buffer.from(written, 'utf16le');
+  return highFirst ? Buffer.from(low).swap16() : low;
+};
+const sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+test('a file is text when it reads as UTF-8, or as UTF-16 with a byte order mark, holds no NUL and is at most 2 MB', () => {
+  assert.deepEqual(text.read(bytesOf('# Übersicht\n')), { text: '# Übersicht\n', encoding: 'utf-8', mark: false });
+  assert.deepEqual(text.read(bytesOf('')), { text: '', encoding: 'utf-8', mark: false });
+  assert.deepEqual(text.read(bytesOf([0xef, 0xbb, 0xbf], 'één\n')), { text: 'één\n', encoding: 'utf-8', mark: true });
+  assert.deepEqual(text.read(bytesOf([0xff, 0xfe], [...utf16('wide ✓\n')])), {
+    text: 'wide ✓\n',
+    encoding: 'utf-16le',
+    mark: true,
+  });
+  assert.deepEqual(text.read(bytesOf([0xfe, 0xff], [...utf16('wide ✓\n', true)])), {
+    text: 'wide ✓\n',
+    encoding: 'utf-16be',
+    mark: true,
+  });
+  /* the end of a line is \n in what is shown, however the file writes it */
+  assert.deepEqual(text.read(bytesOf('one\r\ntwo\rthree\n')), {
+    text: 'one\ntwo\nthree\n',
+    encoding: 'utf-8',
+    mark: false,
+  });
+
+  const notText = (bytes: Uint8Array): string => {
+    const read = text.read(bytes);
+    return 'notText' in read ? read.notText : 'It read as text: ' + JSON.stringify(read.text.slice(0, 20));
+  };
+  /* UTF-16 without a mark holds a NUL for every letter of English */
+  assert.equal(notText(utf16('wide\n')), text.NOT_TEXT);
+  assert.equal(notText(bytesOf('a\0b')), text.NOT_TEXT);
+  /* bytes that are no UTF-8, half a letter of UTF-16, and the start of a picture */
+  assert.equal(notText(bytesOf([0x61, 0xc3, 0x28])), text.NOT_TEXT);
+  assert.equal(notText(bytesOf([0xff, 0xfe, 0x61])), text.NOT_TEXT);
+  assert.equal(notText(bytesOf([0xfe, 0xff, 0xd8, 0x00])), text.NOT_TEXT);
+  assert.equal(notText(bytesOf([0xfe, 0xff, 0x00, 0x61, 0x00])), text.NOT_TEXT);
+  assert.equal(notText(bytesOf([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13])), text.NOT_TEXT);
+  /* 2 MB is opened, and a byte more is not */
+  const largest = new Uint8Array(text.LARGEST).fill(0x61);
+  assert.equal('text' in text.read(largest), true);
+  assert.equal(notText(new Uint8Array(text.LARGEST + 1).fill(0x61)), text.TOO_LARGE);
+  assert.equal(text.tooLarge(text.LARGEST), false);
+  assert.equal(text.tooLarge(text.LARGEST + 1), true);
+
+  /* a version is of the bytes: the same for the same, another for a byte order mark */
+  assert.equal(text.versionOf(bytesOf('a\n')), sha(bytesOf('a\n')));
+  assert.notEqual(text.versionOf(bytesOf('a\n')), text.versionOf(bytesOf([0xef, 0xbb, 0xbf], 'a\n')));
+});
+
+const MD = 'kind: adp/document-markdown@0.0.1';
+const PICTURE = bytesOf([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0xff]);
+const FILES: Record<string, string | Uint8Array> = {
+  '.adp': adp('root0000', 'Shop', 'structure-solution', [
+    'id: docs0000, folder: docs',
+    `id: note0000, file: notes.md, name: "Notes", ${MD}`,
+    `id: mark0000, file: marked.md, name: "Marked", ${MD}`,
+    `id: wide0000, file: wide.md, name: "Wide", ${MD}`,
+    `id: brok0000, file: broken.md, name: "Broken", ${MD}`,
+    `id: big00000, file: big.md, name: "Big", ${MD}`,
+    `id: away0000, file: away.md, name: "Away", ${MD}`,
+  ]),
+  '.gitignore': '.user.adp\n',
+  '.gitattributes': '.adp text eol=lf merge=union\n',
+  'notes.md': '# Notes\n',
+  'marked.md': bytesOf([0xef, 0xbb, 0xbf], '# Marked\r\nwith a second line\r\n'),
+  'wide.md': bytesOf([0xff, 0xfe], [...utf16('# Wide\n')]),
+  'broken.md': PICTURE,
+  'big.md': new Uint8Array(text.LARGEST + 1).fill(0x61),
+  'readme.txt': 'beside\n',
+  'assets/logo.png': PICTURE,
+  'docs/.adp': adp('docs0000', 'Docs', 'structure-area', [`id: guid0000, file: guide.md, name: "Guide", ${MD}`]),
+  'docs/guide.md': '# Guide\n',
+};
+const SECRET = 'what is outside the project\n';
+
+test('a file is answered with its text and its version, or with why it is not opened and nothing of it', async () => {
+  const outside = await tempFolder('outside');
+  await write(outside, { 'secret.md': SECRET });
+  const folder = join(await tempFolder('files'), 'shop');
+  await write(folder, FILES);
+  await symlink(join(outside, 'secret.md'), join(folder, 'away.md'));
+  const git = commit(folder);
+  const before = await moments(folder);
+
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const read = (itemId: string) => page.wire.call(Content.method.read, { projectId, itemId });
+  const file = (ownerId: string, path: string) => page.wire.call(Content.method.readFile, { projectId, ownerId, path });
+  const answered = (one: { text: string; version: string; notText: string; readOnly: boolean }) => [
+    one.text,
+    one.version,
+    one.notText,
+    one.readOnly,
+  ];
+  const onDisk = async (path: string): Promise<string> => sha(await readFile(join(folder, path)));
+
+  /* text, as it is, with the version of the bytes it was read from */
+  assert.deepEqual(answered(await read('note0000')), ['# Notes\n', await onDisk('notes.md'), '', false]);
+  assert.deepEqual(answered(await read('mark0000')), [
+    '# Marked\nwith a second line\n',
+    await onDisk('marked.md'),
+    '',
+    false,
+  ]);
+  assert.deepEqual(answered(await read('wide0000')), ['# Wide\n', await onDisk('wide.md'), '', false]);
+  assert.deepEqual(answered(await read('guid0000')), ['# Guide\n', await onDisk('docs/guide.md'), '', false]);
+  /* a level has its settings and no document */
+  assert.deepEqual(answered(await read('docs0000')), ['', '', '', false]);
+
+  /* what is not text is said to be, is an error of its file, and nothing of it is sent */
+  assert.deepEqual(answered(await read('brok0000')), ['', await onDisk('broken.md'), text.NOT_TEXT, true]);
+  /* a file that is too large is not read to say so */
+  assert.deepEqual(answered(await read('big00000')), ['', '', text.TOO_LARGE, false]);
+  /* a link in the file system that leads out of the project is listed, and what it leads to is not read */
+  const away = await read('away0000');
+  assert.deepEqual([away.text, away.version, away.readOnly], ['', '', true]);
+  assert.match(away.notText, /leads out of the project/);
+  const all = (await hierarchy(page.wire, projectId)).items;
+  assert.ok(
+    all.some(item => item.id === 'away0000' && item.name === 'Away'),
+    'A link that leads out is not listed.',
+  );
+  assert.ok(!JSON.stringify(page.events).includes('outside the project'));
+
+  /* the files beside the items, by their path from the item whose folder they are in */
+  assert.deepEqual(answered(await file('root0000', 'readme.txt')), ['beside\n', await onDisk('readme.txt'), '', false]);
+  assert.deepEqual(answered(await file('root0000', 'assets/logo.png')), [
+    '',
+    await onDisk('assets/logo.png'),
+    text.NOT_TEXT,
+    false,
+  ]);
+  const settings = await file('docs0000', '.adp');
+  assert.deepEqual([settings.text, settings.syntax], [FILES['docs/.adp'], 'settings']);
+  assert.equal((await file('root0000', 'readme.txt')).syntax, '');
+  assert.equal((await refused(file('root0000', '../outside/secret.md'))).code, 'outside');
+  assert.equal((await refused(file('root0000', join(outside, 'secret.md')))).code, 'outside');
+  assert.equal((await refused(file('root0000', 'nothing.txt'))).code, 'gone');
+  assert.equal((await refused(file('root0000', 'docs'))).code, 'invalid');
+  assert.equal((await refused(file('note0000', 'readme.txt'))).code, 'invalid');
+  assert.equal((await refused(read('nobody00'))).code, 'gone');
+
+  /* nothing is written yet, and a file an error disables says so in the error's words */
+  const write_ = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
+  assert.equal((await refused(write_('note0000'))).code, 'not-yet');
+  const disabled = await refused(write_('brok0000'));
+  assert.equal(disabled.code, 'disabled');
+  assert.match(disabled.message, /broken\.md cannot be read/);
+
+  /* somebody whose list the project is not in is answered nothing of it */
+  const other = await account(workspace, 'Lee Park', 'lee@example.test');
+  assert.equal(
+    (await refused(other.wire.call(Content.method.read, { projectId, itemId: 'note0000' }))).code,
+    'unknown',
+  );
+
+  /* and nothing in the folder is another for having been read */
+  assert.deepEqual(await moments(folder), before);
+  assert.equal(git('status', '--porcelain', '--ignored'), '');
+  assert.equal(await readFile(join(outside, 'secret.md'), 'utf8'), SECRET);
+  page.wire.close();
+  other.wire.close();
+  workspace.opened.close();
+});
+
+test('a kind that is kept as the files of a folder answers the first of them, and each of them as a file', async () => {
+  const { folder } = await cloneOfExample('atlas-platform');
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const all = (await hierarchy(page.wire, projectId)).items;
+  const sync = all.find(item => item.name === 'Customer sync')!;
+  const at = join(folder, 'ingestion', 'pipelines', 'customer-sync');
+  const document = await page.wire.call(Content.method.read, { projectId, itemId: sync.id });
+  assert.equal(document.text, await readFile(join(at, 'pipeline.did'), 'utf8'));
+  for (const name of ['pipeline.did', 'mapping.yaml', 'transform.sql'])
+    assert.equal(
+      (await page.wire.call(Content.method.readFile, { projectId, ownerId: sync.id, path: name })).text,
+      await readFile(join(at, name), 'utf8'),
+      name,
+    );
+  /* every item of the example answers: text, or the words for why not */
+  for (const item of all) {
+    if (item.link) continue;
+    const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
+    assert.equal(read.notText, '', `${item.name} (${item.path}): ${read.notText}`);
+    assert.equal(read.readOnly, false, item.name);
+  }
+  page.wire.close();
+  workspace.opened.close();
+});
+
+test('the kinds of a real workspace open as text, but for the kinds whose tool reads and writes real files', () => {
+  const all = catalogue();
+  const real = realCatalogue();
+  assert.notEqual(real.version, all.version, 'A page that kept the catalogue of the showcase would keep it here.');
+  const shown = new Map(real.kinds.map(kind => [kind.name, kind]));
+  const inside = all.kinds.filter(kind => kind.storedInside).map(kind => kind.name);
+  assert.ok(inside.length > 0);
+  for (const kind of all.kinds) {
+    const made = shown.get(kind.name);
+    /* what is kept inside another's file does not show, and nothing takes it */
+    if (kind.storedInside) {
+      assert.equal(made, undefined, kind.name);
+      continue;
+    }
+    assert.ok(made, kind.name);
+    assert.ok(!made.takes.some(name => inside.includes(name)), `${kind.name} takes a kind that does not show`);
+    const expected = kind.files
+      ? kind.tool
+      : kind.storedFiles.length
+        ? ''
+        : kind.tool || kind.name === 'file'
+          ? 'code'
+          : '';
+    assert.equal(made.tool, expected, kind.name);
+    assert.deepEqual(
+      [made.type, made.storedSuffix, made.storedFiles],
+      [kind.type, kind.storedSuffix, kind.storedFiles],
+    );
+  }
+  /* the code editor's own kinds stay as they are, and they are the ones that say so */
+  assert.deepEqual(
+    all.kinds.filter(kind => kind.files).map(kind => kind.tool),
+    all.kinds.filter(kind => kind.files).map(() => 'code'),
+  );
+  assert.ok(all.kinds.filter(kind => kind.files).length >= 8);
+  assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));
+  /* and a kind that says so keeps its tool whatever that is */
+  const other = clone(CatalogueSnapshotSchema, all);
+  const flow = other.kinds.find(kind => kind.storedFiles.length && kind.tool)!;
+  flow.files = true;
+  assert.equal(realCatalogue(other).kinds.find(kind => kind.name === flow.name)!.tool, flow.tool);
+  /* a tool nothing opens with has no words here */
+  assert.deepEqual(
+    Object.keys(real.words).filter(tool => !real.kinds.some(kind => kind.tool === tool)),
+    [],
+  );
+});

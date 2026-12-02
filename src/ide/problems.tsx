@@ -13,17 +13,20 @@ const look: Record<Severity, [icon: string, colour: string]> = {
   info: ['info', 'blue'],
 };
 
-/* shown says which severities show; a problem is named by its place among the ones that were found */
+/* shown says which severities show; a problem is named by its place among the ones that were found. A problem of the
+   project's files names the files it touches, and offers what repairs it. */
 export const Problems = ({
   found,
   shown,
   toggle,
   open,
+  act,
 }: {
   found: readonly Problem[];
   shown: SeverityFilter;
   toggle: (severity: Severity) => void;
   open: (problem: number) => void;
+  act: (problem: number) => void;
 }): VNode => (
   <>
     <div class="prb-bar">
@@ -47,7 +50,23 @@ export const Problems = ({
                   .map(crumb => crumb.name)
                   .join(' › ')}
               </small>
+              {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
             </span>
+            {problem.action ? (
+              /* a button in a button is none: it is a part of the row that takes the click for itself */
+              <span
+                class="btn act"
+                role="button"
+                onClick={event => {
+                  event.stopPropagation();
+                  act(i);
+                }}
+              >
+                {problem.action.label}
+              </span>
+            ) : (
+              ''
+            )}
           </button>
         ) : (
           ''

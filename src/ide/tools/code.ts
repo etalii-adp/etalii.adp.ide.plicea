@@ -63,13 +63,19 @@ export const codeTool =
     /* a binary file has no text to ask for; of anything else the text may still be on its way */
     const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
     const text = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
+    /* a file that is not text, is too large or could not be read says so, and nothing of it is shown */
+    const why = isBinary ? '' : (item.pseudo ? file : project.content.state(item))?.notText;
     draw(
       area,
       h(Code, {
         key: item.id,
-        binary: isBinary ? item.name : null,
+        unshown: isBinary
+          ? `${item.name} is a binary file, so there is no text to show.`
+          : why
+            ? `${item.pseudo ? item.name : disk(item)} is not opened. ${why}`
+            : null,
         lines:
-          isBinary || text === undefined
+          isBinary || why || text === undefined
             ? undefined
             : highlight(
                 text || ' ',

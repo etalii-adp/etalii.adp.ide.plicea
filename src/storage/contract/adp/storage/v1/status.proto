@@ -26,10 +26,25 @@ enum RunState {
   RUN_STATE_FAILED = 4;
 }
 
+// What repairs a problem: a path opens that file as text, where it is repaired by hand; a method is a call that
+// repairs it.
+message ProblemAction {
+  string label = 1;
+  string method = 2;
+  string path = 3;
+}
+
 message Problem {
   Severity severity = 1;
   string message = 2;
   string item_id = 3;
+  // The files it touches, from the project's root folder.
+  repeated string paths = 4;
+  // True for an error of the project's files: none of those files is written until it is gone.
+  bool disables = 5;
+  // Which error of a project's files it is, such as "duplicate-id" or "conflict"; empty for any other problem.
+  string code = 6;
+  ProblemAction action = 7;
 }
 
 message Environment {

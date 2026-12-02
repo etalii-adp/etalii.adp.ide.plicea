@@ -63,6 +63,7 @@ export class CatalogueStore {
         colour: kind.colour,
         stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
         tool: (kind.tool || undefined) as ToolName | undefined,
+        ...(kind.files ? { files: true } : {}),
       };
       if (kind.takes.length) this.takes[kind.name] = kind.takes;
     }

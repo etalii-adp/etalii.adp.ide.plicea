@@ -7,7 +7,7 @@ import type { Query } from '../storage';
 import { KINDS } from './kinds';
 import { awaited } from './repaint';
 import { project, storage } from './storage';
-import type { Item, ToolName, ViewMode } from './types';
+import type { Item, Problem, ToolName, ViewMode } from './types';
 
 /* the root of the project that is open */
 export let ROOT: Item;
@@ -113,6 +113,28 @@ export const path = (item: Item): string =>
         root: () => project.solution.path,
         rootIn: () => project.solution.folder,
       });
+/* where an item, or a file of the File System view, is from the project's root folder; nothing for the root itself */
+export const pathIn = (item: Item): string => {
+  const [whole, root] = [path(item), path(ROOT)];
+  return whole === root ? '' : whole.startsWith(root + '/') ? whole.slice(root.length + 1) : whole;
+};
+/* The error of the project's files that disables an item: one that touches its file, the settings of its folder, or a
+   file it is kept as. What is disabled stays visible, and is not changed until the error is gone. An element whose
+   settings cannot be read is known by its folder alone, so the settings are looked for under every element: a file
+   has none there. */
+export const disabledBy = (item: Item): Problem | undefined => {
+  if (!project.status.problems.some(problem => problem.disables)) return undefined;
+  const at = pathIn(item);
+  const under = (name: string): string => (at ? at + '/' + name : name);
+  return project.status.disabling(item.pseudo ? [at] : [at, under(rules.SETTINGS_FILE), ...filesOf(item).map(under)]);
+};
+/* why an item is not changed, in words, or nothing when it can be: a linked repository brought it, or an error
+   disables it */
+export const lockedWhy = (item: Item): string | null => {
+  const linked = readOnlyBy(item);
+  if (linked) return `Read-only, from ${linked.name} @ ${linked.link!.ref}`;
+  return disabledBy(item) ? 'Disabled by an error' : null;
+};
 export const modeOf = (item: Item): ViewMode =>
   rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);
@@ -159,6 +181,15 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
   }
   return file;
 };
+/* a file in the folder of an item, as the File System view shows it */
+export const fileUnder = (owner: Item, name: string): Item => pseudoFile(owner, name);
+/* the files of an item that is kept as a folder of files: the ones its kind names, the ones beside them, and its
+   settings */
+export const filesIn = (item: Item): Item[] => [
+  ...filesOf(item).map(name => pseudoFile(item, name)),
+  ...pseudoFiles(item, item.files ?? [], false),
+  pseudoFile(item, rules.SETTINGS_FILE),
+];
 /* what each folder of files holds */
 const folders = new WeakMap<Item, Item[]>();
 /* the files of an owner by their paths; a path with folders in it, such as bin/Debug/app.dll, gives a folder that holds

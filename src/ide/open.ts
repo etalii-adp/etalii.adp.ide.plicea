@@ -1,9 +1,10 @@
 /* Selecting and opening: which item is selected, which one the document area shows, and whether it shows as its tool or
    as a canvas. */
 import { show } from './docks';
-import { isBox } from './model';
+import { fileUnder, isBox, ROOT } from './model';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
+import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 
 /* a container opens as a canvas and everything else in its tool, unless the item was switched */
@@ -31,6 +32,20 @@ export function openDoc(item: Item, mode?: DocMode): void {
   }
   reveal(item);
   repaintAll();
+}
+
+/* Opens the file at a path from the project's root folder as text: the item whose file it is, or else the file in the
+   folder of the item it is under, as a settings file is. */
+export async function openAsText(path: string): Promise<void> {
+  try {
+    const item = await project.solution.revealPath(path);
+    if (item && !item.children) return openDoc(item, 'editor');
+    const cut = path.lastIndexOf('/');
+    const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));
+    if (owner) openDoc(fileUnder(owner, path.slice(cut + 1)));
+  } catch (error) {
+    refused(error);
+  }
 }
 
 /* selects an item without opening it */

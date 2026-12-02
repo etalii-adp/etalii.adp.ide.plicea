@@ -10,4 +10,5 @@ export const kind = {
   stored: '.prompt.md',
   tool: 'code',
   word: 'Editor',
+  files: true,
 } as const satisfies ToolKind;

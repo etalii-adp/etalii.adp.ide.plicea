@@ -10,4 +10,5 @@ export const kind = {
   stored: '.ipynb',
   tool: 'code',
   word: 'Editor',
+  files: true,
 } as const satisfies ToolKind;

@@ -22,4 +22,7 @@ export interface ToolKind {
   takes?: readonly string[];
   /* the lists the tool offers a choice from, by their names */
   options?: Readonly<Record<string, readonly string[]>>;
+  /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text
+     (research R8) */
+  files?: boolean;
 }

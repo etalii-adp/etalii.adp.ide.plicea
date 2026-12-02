@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -101,6 +101,41 @@ export async function makeClone(home, name = 'clone') {
   return { folder, inner: join(folder, 'examples', 'charging'), git };
 }
 
+/* git in a folder, as somebody who is nobody in particular types it in a terminal */
+export const gitIn =
+  folder =>
+  (...args) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.name=A test', '-c', 'user.email=test@example.test', '-c', 'core.autocrlf=false', ...args],
+      { cwd: folder, encoding: 'utf8' },
+    );
+/* makes a folder a clone with everything in it committed on main */
+export function committed(folder) {
+  const git = gitIn(folder);
+  git('init', '--quiet', '--initial-branch=main');
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'As it was written');
+  return git;
+}
+/* a copy of one of the examples of the repository, as a clone of its own */
+export async function cloneOfExample(home, name) {
+  const folder = join(home, name);
+  await cp(join('examples', name), folder, { recursive: true });
+  return { folder, git: committed(folder) };
+}
+/* every file and folder under a folder with the moment it was last changed, by its path */
+export async function moments(folder, under = '') {
+  const found = {};
+  for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
+    if (entry.name === '.git') continue;
+    const path = under ? `${under}/${entry.name}` : entry.name;
+    found[path] = (await stat(join(folder, path))).mtimeMs;
+    if (entry.isDirectory()) Object.assign(found, await moments(folder, path));
+  }
+  return found;
+}
+
 /* every file under a folder, by its path */
 export async function filesUnder(folder) {
   const found = [];
@@ -166,6 +201,22 @@ export async function openFolder(page, folder, root = '') {
   await page.fill('#of-folder', folder);
   await page.fill('#of-root', root);
   await page.click('.dlg .btn.pri');
+}
+/* A person who made an account on the program, with a folder open as a project in the IDE. */
+export async function inIde(page, program, folder, person = {}) {
+  await open(page, program, 'login/');
+  await onPage(page, 'login');
+  await createAccount(page, {
+    name: 'Dana Lee',
+    email: 'dana@example.test',
+    password: newPassword(),
+    code: program.startCode,
+    ...person,
+  });
+  await onPage(page, 'projects');
+  await openFolder(page, folder);
+  await page.locator('.pj-row').first().dblclick();
+  await onPage(page, 'ide');
 }
 export const projectNames = page => page.locator('#pj-list .pj-row b').allTextContents();
 /* the token of the sign-in a page holds, and where it is kept */

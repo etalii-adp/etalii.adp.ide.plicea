@@ -10,4 +10,5 @@ export const kind = {
   stored: '.cs',
   tool: 'code',
   word: 'Editor',
+  files: true,
 } as const satisfies ToolKind;

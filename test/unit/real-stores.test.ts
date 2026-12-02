@@ -1,0 +1,394 @@
+/* The stores of a real workspace beside the hierarchy and the files (FR-024 to FR-026, FR-049, SC-009; research R16,
+   R19): the errors of a project's files with the files each disables, the settings of the levels as the files hold
+   them, the window's state per account and project on this computer, and what is not connected, refused in words. */
+import assert from 'node:assert/strict';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fromBinary } from '@bufbuild/protobuf';
+import { Agent } from '../../src/storage/gen/adp/storage/v1/agent_pb';
+import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
+import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { Severity, Status, StatusSnapshotSchema, type Problem } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { FAULTS, FINE, make, repair, type Fault } from '../errors/make.mjs';
+import { fileOf, makeLarge } from '../git/large.mjs';
+import { adp, commit, moments, tempFolder, write } from './on-disk';
+import { account, program, SILENT, type Page } from './program';
+import { Refused } from '../../src/storage/backend';
+import { hierarchy, refused, soon } from './support';
+
+/* a page on the program with a folder open as a project; the test says itself what changed in the folder */
+async function opened(folder: string) {
+  const { workspace, home } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const added = await page.wire.call(Projects.method.add, { folder });
+  const projectId = added.project!.id;
+  const open = await page.wire.call(Projects.method.open, { projectId });
+  return {
+    workspace,
+    home,
+    page,
+    projectId,
+    errors: open.project!.errors,
+    close: () => {
+      page.wire.close();
+      workspace.opened.close();
+    },
+  };
+}
+const statusTold = (page: Page, from: number): Problem[][] =>
+  page.events
+    .slice(from)
+    .filter(event => event.store === 'Status')
+    .map(event => fromBinary(StatusSnapshotSchema, event.changes).problems);
+
+test('every error of a project’s files is a problem with the files it touches, disables exactly those, and is gone when it is repaired', async () => {
+  const folder = join(await tempFolder('faults'), 'faults');
+  await make(folder);
+  commit(folder);
+  const { workspace, page, projectId, errors, close } = await opened(folder);
+  assert.equal(errors, FAULTS.length, 'The list does not say how many errors the project has.');
+  const all = (await hierarchy(page.wire, projectId)).items;
+  const read = async (): Promise<Problem[]> => (await page.wire.call(Status.method.read, { projectId })).problems;
+  const of = (problems: Problem[], fault: Fault): Problem[] =>
+    problems.filter(problem => problem.code === fault.code && problem.message.includes(fault.says));
+
+  const problems = await read();
+  assert.equal(problems.length, FAULTS.length, problems.map(problem => problem.message).join('\n'));
+  for (const fault of FAULTS) {
+    const [problem, ...more] = of(problems, fault);
+    assert.ok(problem && !more.length, `${fault.says}: ${more.length + (problem ? 1 : 0)} problems say so`);
+    assert.deepEqual([...problem.paths].sort(), [...fault.touches].sort(), fault.says);
+    assert.deepEqual([problem.severity, problem.disables], [Severity.ERROR, true], fault.says);
+    /* it is about an item of the level it was made in, or of one under it */
+    const item = all.find(one => one.id === problem.itemId);
+    assert.ok(item, `${fault.says}: it names no item`);
+    assert.ok(item.path.startsWith(fault.touches[0].split('/')[0]), `${fault.says}: it names ${item.path}`);
+    assert.deepEqual(
+      problem.action ? [problem.action.label, problem.action.path, problem.action.method] : null,
+      fault.asText ? ['Open as Text', problem.paths[0], ''] : null,
+      fault.says,
+    );
+  }
+
+  /* what is disabled: every file an error touches, and no other */
+  const touched = new Set(FAULTS.flatMap(fault => fault.touches));
+  const root = all.find(item => !item.parentId)!;
+  /* the files that are there at that moment */
+  const filesNow = async (): Promise<string[]> => [
+    ...Object.keys(await moments(folder)).filter(path => /\.(md|adp)$/.test(path)),
+    '.gitignore',
+  ];
+  let files = await filesNow();
+  assert.ok(files.length > 20);
+  const disabled = async (): Promise<string[]> => {
+    const found: string[] = [];
+    files = await filesNow();
+    for (const path of files) {
+      /* a file whose name no project holds is not read at all, which disables it too */
+      const file = await page.wire.call(Content.method.readFile, { projectId, ownerId: root.id, path }).catch(named);
+      if (file === NAMED || file.readOnly) found.push(path);
+    }
+    return found.sort();
+  };
+  const NAMED = 'not a path of a project' as const;
+  const named = (error: unknown): typeof NAMED => {
+    if (error instanceof Refused && error.code === 'outside' && error.message.includes(NAMED)) return NAMED;
+    throw error;
+  };
+  const isFile = (path: string): boolean => files.includes(path);
+  assert.deepEqual(await disabled(), [...touched].filter(isFile).sort());
+  /* and through the item whose document it is */
+  const write_ = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
+  for (const item of all) {
+    if (item.container || !item.path.endsWith('.md')) continue;
+    const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);
+    assert.equal(document === NAMED || document.readOnly, touched.has(item.path), item.path);
+    const answer = await refused(write_(item.id));
+    assert.equal(answer.code, touched.has(item.path) ? 'disabled' : 'not-yet', item.path);
+    if (touched.has(item.path))
+      assert.ok(
+        FAULTS.some(fault => fault.touches.includes(item.path) && answer.message.includes(fault.says)),
+        `${item.path} is refused with: ${answer.message}`,
+      );
+  }
+  assert.equal((await page.wire.call(Content.method.read, { projectId, itemId: FINE.itemId })).readOnly, false);
+
+  /* a change that leaves what is wrong as it is tells nothing of it */
+  const quiet = page.events.length;
+  await writeFile(join(folder, FINE.path), '# Still nothing wrong here\n');
+  await workspace.opened.changed(projectId, [FINE.path]);
+  await soon();
+  assert.ok(page.events.length > quiet, 'A file that changed was not told at all.');
+  assert.deepEqual(statusTold(page, quiet), []);
+
+  /* each is repaired as somebody does it in an editor, and is gone without the project being opened again */
+  let left = [...FAULTS];
+  for (const fault of FAULTS) {
+    const from = page.events.length;
+    await repair(folder, fault);
+    await workspace.opened.changed(projectId, Object.keys(fault.repair));
+    await soon();
+    left = left.filter(one => one !== fault);
+    const told = statusTold(page, from);
+    assert.equal(told.length, 1, `${fault.says}: the page was told ${told.length} times that it is repaired`);
+    assert.deepEqual(of(told[0], fault), [], `${fault.says}: it is still told`);
+    assert.equal(told[0].length, left.length);
+    const now = await read();
+    assert.equal(now.length, left.length, `${fault.says}: ${now.map(problem => problem.message).join('\n')}`);
+    assert.deepEqual(
+      await disabled(),
+      [...new Set(left.flatMap(one => one.touches))].filter(isFile).sort(),
+      `${fault.says}: what is disabled after its repair`,
+    );
+  }
+  assert.deepEqual(await read(), []);
+  assert.equal((await page.wire.call(Projects.method.open, { projectId })).project!.errors, 0);
+
+  /* what the root folder lacks for git is said, and disables nothing */
+  const from = page.events.length;
+  await rm(join(folder, '.gitattributes'));
+  await workspace.opened.changed(projectId, ['.gitattributes']);
+  await soon();
+  const [lacking] = statusTold(page, from);
+  assert.ok(lacking?.length >= 1, 'A root folder without .gitattributes is not told.');
+  for (const warning of lacking) {
+    assert.deepEqual(
+      [warning.severity, warning.disables, warning.paths, warning.code],
+      [Severity.WARNING, false, ['.gitattributes'], ''],
+    );
+    assert.equal(warning.itemId, root.id);
+  }
+  assert.deepEqual(await disabled(), []);
+
+  /* validating reads the files again: an error nobody was told of is found, and the answer counts */
+  await writeFile(join(folder, 'fine', 'readme.md'), '# Fine\n<<<<<<< HEAD\na\n=======\nb\n>>>>>>> theirs\n');
+  const validated = await page.wire.call(Status.method.validate, { projectId });
+  assert.match(validated.message, /^Read \d+ items again: 1 errors, \d+ warnings$/);
+  assert.deepEqual(
+    (await read()).filter(problem => problem.severity === Severity.ERROR).map(problem => problem.paths),
+    [['fine/readme.md']],
+  );
+  /* and nothing is started from here */
+  const run = await refused(page.wire.call(Status.method.run, { projectId, itemId: root.id }));
+  assert.deepEqual(
+    [run.code, run.message],
+    ['not-connected', 'Nothing is connected to this workspace to start it on.'],
+  );
+  close();
+});
+
+const MD = 'kind: adp/document-markdown@0.0.1';
+const SHOP = {
+  '.adp': adp(
+    'root0000',
+    'Shop',
+    'structure-solution',
+    ['id: docs0000, folder: docs', `id: note0000, file: notes.md, name: "Notes", ${MD}`],
+    [],
+    [
+      'place: docs0000, x: 40, y: 60',
+      'note: n1, by: "Dana", at: "2026-12-01", colour: yellow, box: { x: 0, y: 0, width: 200, height: 100 }, text: "Ask Lee"',
+    ],
+  ),
+  '.gitignore': '.user.adp\npreview.cache\n',
+  '.gitattributes': '.adp text eol=lf merge=union\n',
+  'notes.md': '# Notes\n',
+  'docs/.adp': adp(
+    'docs0000',
+    'Docs',
+    'structure-area',
+    [`id: guid0000, file: guide.md, name: "Guide", ${MD}`],
+    ['view: logical'],
+  ),
+  'docs/.user.adp': 'view: files\nshowAllFiles: true\ncanvas:\n  - { place: guid0000, x: 5, y: 6 }\n',
+  'docs/guide.md': '# Guide\n',
+};
+
+test('what is wrong in a file of a large project is told when its files were looked at, to who was answered before', async () => {
+  const folder = join(await tempFolder('large'), 'large');
+  await makeLarge(folder, 2100, 2099);
+  const { workspace } = await program({});
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  /* a page reads the hierarchy, which is what it is told changes of, and what is wrong */
+  await page.wire.call(Solution.method.read, { projectId });
+  const answered = (await page.wire.call(Status.method.read, { projectId })).problems;
+  const says = (problems: Problem[]): boolean =>
+    problems.some(problem => problem.code === 'conflict' && problem.paths[0] === `many/${fileOf(2099)}`);
+  /* an answer that came before the files were looked at is followed by what they say */
+  for (let waited = 0; !says(answered) && !statusTold(page, 0).some(says) && waited < 10000; waited += 20)
+    await soon(20);
+  assert.ok(says(answered) || statusTold(page, 0).some(says), 'Nothing says of the conflict in one of the files.');
+  /* and whoever asks afterwards is answered with it */
+  assert.ok(says((await page.wire.call(Status.method.read, { projectId })).problems));
+
+  /* of a project that is not large, the first answer waits for the files: nobody is told afterwards */
+  const small = join(await tempFolder('small'), 'small');
+  await makeLarge(small, 20, 19);
+  const smallId = (await page.wire.call(Projects.method.add, { folder: small })).project!.id;
+  const first = (await page.wire.call(Status.method.read, { projectId: smallId })).problems;
+  assert.deepEqual(
+    first.filter(problem => problem.code === 'conflict').map(problem => problem.paths[0]),
+    [`many/${fileOf(19)}`],
+  );
+  page.wire.close();
+  workspace.opened.close();
+});
+
+test('the settings of the levels are read from .adp and a person’s own from .user.adp, and nothing changes them yet', async () => {
+  const folder = join(await tempFolder('levels'), 'shop');
+  await write(folder, SHOP);
+  commit(folder);
+  const { page, projectId, close } = await opened(folder);
+  const read = await page.wire.call(Levels.method.read, { projectId });
+  const byItem = new Map(read.levels.map(level => [level.itemId, level]));
+  const root = byItem.get('root0000')!;
+  assert.deepEqual(
+    root.layout.map(place => [place.itemId, place.x, place.y]),
+    [['docs0000', 40, 60]],
+  );
+  assert.deepEqual(
+    root.notes.map(note => [note.id, note.text, note.colour, note.author, note.addedAt]),
+    [['n1', 'Ask Lee', 'yellow', 'Dana', '2026-12-01']],
+  );
+  /* a person's own view of a level goes before the one everybody gets */
+  const docs = byItem.get('docs0000')!;
+  assert.deepEqual([docs.view, docs.showAll], [ViewMode.FILES, true]);
+  assert.deepEqual(
+    docs.ownLayout.map(place => [place.itemId, place.x, place.y]),
+    [['guid0000', 5, 6]],
+  );
+  assert.equal(read.levels.length, 2);
+  const answer = await refused(
+    page.wire.call(Levels.method.setView, { projectId, itemId: 'docs0000', view: ViewMode.LOGICAL }),
+  );
+  assert.equal(answer.code, 'not-yet');
+  assert.equal(
+    (await refused(page.wire.call(Solution.method.rename, { projectId, itemId: 'docs0000', name: 'x' }))).code,
+    'not-yet',
+  );
+  close();
+});
+
+test('the window’s state is a person’s own, kept per project in the data folder of the system and never in the project', async () => {
+  const folder = join(await tempFolder('window'), 'shop');
+  await write(folder, SHOP);
+  const git = commit(folder);
+  const before = { moments: await moments(folder), status: git('status', '--porcelain', '--ignored') };
+  const { workspace, home, page, projectId, close } = await opened(folder);
+  const read = (from: Page) => from.wire.call(Workbench.method.read, { projectId });
+  const first = await read(page);
+  assert.deepEqual([first.selectedId, first.tabIds, first.expandedIds], ['', [], []]);
+  await page.wire.call(Workbench.method.write, {
+    projectId,
+    workbench: {
+      selectedId: 'guid0000',
+      documentId: 'guid0000',
+      tabIds: ['note0000', 'guid0000'],
+      expandedIds: ['docs0000'],
+      views: { docs0000: { x: 1, y: 2, k: 1.5 } },
+      docks: { explorer: 'left' },
+      commitMessage: 'A message that is being typed',
+    },
+  });
+  const kept = await read(page);
+  assert.deepEqual(
+    [kept.selectedId, kept.documentId, kept.tabIds, kept.expandedIds, kept.docks, kept.commitMessage],
+    [
+      'guid0000',
+      'guid0000',
+      ['note0000', 'guid0000'],
+      ['docs0000'],
+      { explorer: 'left' },
+      'A message that is being typed',
+    ],
+  );
+  assert.deepEqual([kept.views.docs0000.x, kept.views.docs0000.y, kept.views.docs0000.k], [1, 2, 1.5]);
+
+  /* it is in the data folder, by the account and the project, as a file somebody can read */
+  const dana = workspace.accounts.who(page.token)!;
+  const file = join(home, 'data', 'accounts', dana.id, 'projects', projectId, 'window.yaml');
+  assert.match(await readFile(file, 'utf8'), /^selectedId: guid0000$/m);
+  /* somebody else with the same project has a window of their own */
+  const other = await account(workspace, 'Lee Park', 'lee@example.test');
+  assert.equal((await refused(read(other))).code, 'unknown');
+  assert.equal(
+    (await refused(other.wire.call(Workbench.method.write, { projectId, workbench: { selectedId: 'x' } }))).code,
+    'unknown',
+  );
+  await other.wire.call(Projects.method.add, { folder });
+  assert.equal((await read(other)).selectedId, '');
+  await other.wire.call(Workbench.method.write, { projectId, workbench: { selectedId: 'note0000' } });
+  assert.equal((await read(page)).selectedId, 'guid0000');
+  /* a file somebody changed into what no window kept: the window opens as a new one */
+  await writeFile(file, 'selectedId: [\n');
+  assert.equal((await read(page)).selectedId, '');
+  await writeFile(file, 'tabIds: 7\n');
+  assert.deepEqual((await read(page)).tabIds, []);
+
+  /* and nothing of it is in the project's folder */
+  assert.deepEqual(await moments(folder), before.moments);
+  assert.equal(git('status', '--porcelain', '--ignored'), before.status);
+  other.wire.close();
+  close();
+});
+
+test('what a real workspace does not have is refused in the words an IDE has for something that is not set up', async () => {
+  const folder = join(await tempFolder('others'), 'shop');
+  await write(folder, SHOP);
+  const git = commit(folder);
+  git('checkout', '--quiet', '-b', 'feature/one');
+  const { workspace, page, projectId, close } = await opened(folder);
+  const call = page.wire.call.bind(page.wire);
+
+  const read = await call(Git.method.read, { projectId });
+  assert.deepEqual([read.branch, read.people, read.commits, read.changes], ['feature/one', ['Dana Lee'], [], []]);
+  const committed = await refused(call(Git.method.commit, { projectId, message: 'x' }));
+  assert.deepEqual(
+    [committed.code, committed.message],
+    ['not-yet', 'This version of the program does not run git yet. Use git in a terminal.'],
+  );
+  assert.equal((await refused(call(Git.method.pull, { projectId }))).code, 'not-yet');
+
+  const history = await call(History.method.read, { projectId });
+  assert.deepEqual([history.entries, history.undoLabel, history.redoLabel], [[], '', '']);
+  assert.equal((await refused(call(History.method.undo, { projectId }))).code, 'nothing');
+
+  const agent = await call(Agent.method.read, { projectId });
+  assert.deepEqual(agent.conversations, []);
+  const asked = await refused(call(Agent.method.ask, { projectId, text: 'What is this?' }));
+  assert.deepEqual([asked.code, asked.message], ['not-connected', 'No agent is connected to this workspace.']);
+
+  for (const answer of [
+    await refused(call(Solution.method.add, { projectId, parentId: 'root0000', kind: 'doc' })),
+    await refused(call(Solution.method.delete, { projectId, itemId: 'note0000' })),
+    await refused(call(Solution.method.move, { projectId, itemId: 'note0000', parentId: 'docs0000' })),
+    await refused(call(Projects.method.create, {})),
+  ])
+    assert.equal(answer.code, 'not-yet');
+  /* none of these words says of the page that it is a mockup or shows example data */
+  for (const said of [committed, asked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
+
+  /* the New Project wizard asks what the product asks */
+  assert.ok((await call(Catalogue.method.readProjectWizard, {})).questions.length > 0);
+  /* and nothing here is answered to somebody who is not signed in, or whose list the project is not in */
+  const other = await account(workspace, 'Lee Park', 'lee@example.test');
+  const unknown = async (asked: Promise<unknown>, of: string): Promise<void> =>
+    assert.equal((await refused(asked)).code, 'unknown', of);
+  await unknown(other.wire.call(Git.method.read, { projectId }), 'git');
+  await unknown(other.wire.call(History.method.read, { projectId }), 'the history');
+  await unknown(other.wire.call(Agent.method.read, { projectId }), 'the agent');
+  await unknown(other.wire.call(Levels.method.read, { projectId }), 'the levels');
+  await unknown(other.wire.call(Status.method.read, { projectId }), 'the status');
+  await unknown(other.wire.call(Status.method.validate, { projectId }), 'validating');
+  other.wire.close();
+  close();
+});
