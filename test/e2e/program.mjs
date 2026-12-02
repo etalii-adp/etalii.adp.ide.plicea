@@ -19,7 +19,7 @@ export const PROGRAM = resolve('dist-workspace/adp-workspace.mjs');
 export const newPassword = () => 'pw-' + randomBytes(12).toString('base64url');
 
 /* the folders of the system as the program finds them under a home of the test, on whatever system this is */
-function systemOf(home) {
+export function systemOf(home) {
   const env = {
     HOME: home,
     USERPROFILE: home,

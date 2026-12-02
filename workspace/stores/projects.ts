@@ -21,7 +21,7 @@ import { GitRefused, runGit } from '../git/run';
 import { refOf, repositoryOf, SOLUTION } from '../project';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
-import { accountOf, type Listed, type Workspace } from './shared';
+import { accountOf, type Listed, type Placed, type Workspace } from './shared';
 
 interface Kept {
   projects: Listed[];
@@ -48,6 +48,49 @@ function rootAsked(given: string, within: string): string {
   if (asked.split('/').includes('..') || isAbsolute(asked))
     throw new Refused('outside', `${given} is not a folder in ${within}.`);
   return asked;
+}
+/* Where the project of a folder is: the folder as the computer names it, and its root folder below it where that is
+   not the folder itself. Refused in words where it is no folder, or holds no project. */
+async function placed(given: string, givenRoot: string): Promise<Placed> {
+  const named = given.trim();
+  if (!named) throw new Refused('incomplete', 'Enter the folder of the project.');
+  if (!isAbsolute(named))
+    throw new Refused('not-a-folder', `${named} is not a whole path. Enter the folder as your computer names it.`);
+  if (!(await isFolder(named))) throw new Refused('not-a-folder', `${named} is not a folder on this computer.`);
+  const folder = await realpath(named);
+  const repository = (await repositoryOf(folder)) ?? folder;
+  /* the root folder: the one that was named, from the root of the repository, or the one that is asked for below it */
+  const asked = rootAsked(givenRoot, folder);
+  const dir = asked ? join(folder, ...asked.split('/')) : folder;
+  const root = relative(repository, dir).split(sep).join('/');
+  const settings = await text(join(dir, SETTINGS_FILE));
+  const read = settings === null ? null : readSettings(settings);
+  if (!read || 'error' in read || read.settings.kind.split('@')[0] !== SOLUTION)
+    throw new Refused(
+      'no-project',
+      `${dir} holds no project: ${settings === null ? `it has no ${SETTINGS_FILE} file` : `its ${SETTINGS_FILE} file is not that of a solution`}.`,
+    );
+  return { id: shortGuidOf(repository + '\n' + root), name: read.settings.name, repository, root };
+}
+/* The project the program is started on (contracts/workspace-service.md, "Starting it"): the root folder that was
+   named, from the root of the repository the folder is in, and what is said where that holds no project; else the
+   folder itself where it holds the .adp of a solution; else the one folder below it that does. Nothing where there is
+   none, or more than one: the program lists the projects then. */
+export async function startedOn(folder: string, root: string): Promise<Placed | { said: string } | undefined> {
+  const at = (dir: string, below: string): Promise<Placed | { said: string }> =>
+    placed(dir, below).catch((error: unknown) => {
+      if (error instanceof Refused) return { said: error.message };
+      throw error;
+    });
+  const itself = await at(root ? ((await repositoryOf(folder)) ?? folder) : folder, root);
+  if (root || !('said' in itself)) return itself;
+  const below: Placed[] = [];
+  for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+    const found = await at(join(folder, entry.name), '');
+    if (!('said' in found)) below.push(found);
+  }
+  return below.length === 1 ? below[0] : undefined;
 }
 /* what a folder is for that something is made in: how that is said, and whether what git keeps of a repository that
    holds nothing yet counts as something in it */
@@ -107,13 +150,42 @@ export function serveProjects(workspace: Workspace): void {
     ref: await refOf(listed.repository),
     root: listed.root,
   });
-  const snapshot = async (account: Account) => {
+  /* enters a project in an account's list, as the first of it and the one that was opened last */
+  const list = async (account: Account, at: Placed): Promise<Listed> => {
     const kept = await listOf(account);
+    const listed: Listed = kept.projects.find(project => project.id === at.id) ?? {
+      id: at.id,
+      name: at.name,
+      colour: BADGE_COLOURS[kept.projects.length % BADGE_COLOURS.length],
+      repository: at.repository,
+      root: at.root,
+    };
+    listed.name = at.name;
+    kept.projects = [listed, ...kept.projects.filter(project => project.id !== at.id)];
+    kept.lastOpenedId = at.id;
+    await keep(account, kept);
+    return listed;
+  };
+  /* The project the program was started on is in the list of whoever signs in, first: entered once for an account in
+     a run of the program, so that a list somebody arranged since, or took the project off, stays as it is. */
+  const entered = new Map<string, Promise<unknown>>();
+  const withStarted = (account: Account): Promise<unknown> => {
+    const { started } = workspace;
+    if (!started) return Promise.resolve();
+    let once = entered.get(account.id);
+    if (!once) entered.set(account.id, (once = list(account, started)));
+    return once;
+  };
+  const snapshot = async (account: Account) => {
+    await withStarted(account);
+    const kept = await listOf(account);
+    const started = workspace.started?.id ?? '';
     return {
       revision,
       projects: await Promise.all(kept.projects.map(projectOf)),
       lastOpenedId: kept.lastOpenedId,
       folders: true,
+      startedId: kept.projects.some(project => project.id === started) ? started : '',
     };
   };
   /* tells every window of an account its list; no other account hears of it */
@@ -128,38 +200,11 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.read, (_request, call) => snapshot(accountOf(workspace, call)));
   /* enters a folder that holds a project in an account's list, as the first of it, and tells its windows */
   const enter = async (account: Account, given: string, givenRoot: string, call: Call) => {
-    const named = given.trim();
-    if (!named) throw new Refused('incomplete', 'Enter the folder of the project.');
-    if (!isAbsolute(named))
-      throw new Refused('not-a-folder', `${named} is not a whole path. Enter the folder as your computer names it.`);
-    if (!(await isFolder(named))) throw new Refused('not-a-folder', `${named} is not a folder on this computer.`);
-    const folder = await realpath(named);
-    const repository = (await repositoryOf(folder)) ?? folder;
-    /* the root folder: the one that was named, from the root of the repository, or the one that is asked for below it */
-    const asked = rootAsked(givenRoot, folder);
-    const dir = asked ? join(folder, ...asked.split('/')) : folder;
-    const root = relative(repository, dir).split(sep).join('/');
-    const settings = await text(join(dir, SETTINGS_FILE));
-    const read = settings === null ? null : readSettings(settings);
-    if (!read || 'error' in read || read.settings.kind.split('@')[0] !== SOLUTION)
-      throw new Refused(
-        'no-project',
-        `${dir} holds no project: ${settings === null ? `it has no ${SETTINGS_FILE} file` : `its ${SETTINGS_FILE} file is not that of a solution`}.`,
-      );
-    const kept = await listOf(account);
-    const id = shortGuidOf(repository + '\n' + root);
-    const listed: Listed = kept.projects.find(project => project.id === id) ?? {
-      id,
-      name: read.settings.name,
-      colour: BADGE_COLOURS[kept.projects.length % BADGE_COLOURS.length],
-      repository,
-      root,
-    };
-    listed.name = read.settings.name;
+    const at = await placed(given, givenRoot);
+    /* the project the program was started on is in the list before anything else is entered before it */
+    await withStarted(account);
     /* the project that was opened last is the first of the list */
-    kept.projects = [listed, ...kept.projects.filter(project => project.id !== id)];
-    kept.lastOpenedId = id;
-    await keep(account, kept);
+    const listed = await list(account, at);
     await tell(account, call);
     return { project: await projectOf(listed) };
   };

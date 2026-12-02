@@ -45,6 +45,7 @@ export async function makeWorkspace(given: {
   clock?: Clock;
   says?: (text: string) => void;
   watching?: Workspace['watching'];
+  started?: Workspace['started'];
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -59,6 +60,7 @@ export async function makeWorkspace(given: {
     opened: undefined as never,
     listed: () => Promise.resolve(undefined),
     watching: given.watching,
+    started: given.started,
     says:
       given.says ??
       (() => {

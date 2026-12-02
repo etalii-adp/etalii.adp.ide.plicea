@@ -51,6 +51,9 @@ message ProjectsSnapshot {
   string last_opened_id = 3;
   // True where the backend opens folders of the computer it runs on.
   bool folders = 4;
+  // The project the backend was started on, which a page opens once somebody signed in; empty where it was started on
+  // none, and for an account that took it off its list.
+  string started_id = 5;
 }
 
 message OpenProjectRequest {

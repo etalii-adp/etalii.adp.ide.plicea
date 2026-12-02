@@ -33,7 +33,7 @@ export const PASSWORD = 'a pass phrase of the test';
 export const SILENT: Watcher = () => () => undefined;
 
 export async function program(
-  given: { watching?: Workspace['watching']; says?: (text: string) => void } = {},
+  given: { watching?: Workspace['watching']; says?: (text: string) => void; started?: Workspace['started'] } = {},
 ): Promise<{ workspace: Workspace; home: string; waited: number[] }> {
   const home = await mkdtemp(join(tmpdir(), 'adp-workspace-'));
   const ticking = clock();

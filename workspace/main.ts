@@ -7,7 +7,9 @@ import { homedir, hostname } from 'node:os';
 import { resolve } from 'node:path';
 import { StartCode } from './accounts';
 import { listen, type Listening, type Page } from './http';
+import { refOf } from './project';
 import { attach, makeWorkspace } from './service';
+import { startedOn } from './stores/projects';
 import { foldersOf, type Folders } from './system';
 
 export interface Arguments {
@@ -46,11 +48,13 @@ export function parse(given: readonly string[]): Arguments | { error: string } {
   return parsed;
 }
 
-/* what the program writes when it has started, and nothing more unless something fails */
-export const banner = (url: string, startCode: string): string =>
+/* what the program writes when it has started, and nothing more unless something fails; project is the project it
+   was started on, by its repository, its root folder and what is checked out, and nothing where it lists them */
+export const banner = (url: string, startCode: string, project = ''): string =>
   [
     'ADP workspace',
     `  Open        ${url}`,
+    ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when an account is made or a password is set)`,
     '  Stop with Ctrl+C',
     '',
@@ -89,8 +93,13 @@ export async function start(
     says(`${folder} is not a folder on this computer.\n`);
     return null;
   }
+  /* the project it is started on; a root folder that was named and holds none is said, and the projects are listed */
+  const on = await startedOn(folder, parsed.root);
+  if (on && 'said' in on) says(on.said + '\n');
+  const started = on && !('said' in on) ? on : undefined;
   const startCode = new StartCode();
   const workspace = await makeWorkspace({
+    started,
     folders: with_.folders ?? foldersOf({ platform: process.platform, home: homedir(), env: process.env }),
     name: hostname(),
     startCode,
@@ -103,7 +112,13 @@ export async function start(
     says((error instanceof Error ? error.message : String(error)) + '\n');
     return null;
   }
-  says(banner(listening.url, startCode.text));
+  says(
+    banner(
+      listening.url,
+      startCode.text,
+      started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · '),
+    ),
+  );
   if (parsed.open) {
     const address = firstAddress(listening.url, startCode.text);
     if (with_.open) with_.open(address);
