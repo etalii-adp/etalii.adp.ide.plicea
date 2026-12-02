@@ -7,8 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { fileOf, listen, ownHost, ownOrigin, type Page } from '../../workspace/http';
 import { banner, firstAddress, opener, parse, start } from '../../workspace/main';
+import { startedOn } from '../../workspace/stores/projects';
+import { adp, commit, tempFolder, write } from './on-disk';
+import { account, program } from './program';
 
 const pages = (path: string): Page | undefined =>
   path === 'index.html' || path === 'login/index.html'
@@ -60,6 +64,12 @@ test('what it writes is where it is and its start code, and the browser opens on
   const written = banner('http://127.0.0.1:4850/', 'ABCD-EFGH');
   assert.match(written, /^ADP workspace\n {2}Open {8}http:\/\/127\.0\.0\.1:4850\/\n {2}Start code {2}ABCD-EFGH /);
   assert.match(written, /Stop with Ctrl\+C\n$/);
+  assert.doesNotMatch(written, /Project/);
+  /* the project it was started on is said between the two, and by nothing where it was started on none */
+  assert.match(
+    banner('http://127.0.0.1:4850/', 'ABCD-EFGH', '/home/dana/shop · design · main'),
+    /4850\/\n {2}Project {5}\/home\/dana\/shop · design · main\n {2}Start code {2}ABCD-EFGH /,
+  );
   /* the code is after the #, which a browser sends to nobody */
   assert.equal(firstAddress('http://127.0.0.1:4850/', 'ABCD-EFGH'), 'http://127.0.0.1:4850/login/#code=ABCD-EFGH');
   /* no shell is in between on any system, so nothing in an address is run */
@@ -153,6 +163,36 @@ test('started, it says where it is and opens the browser there, and what cannot 
   } finally {
     await started.close();
   }
+  /* started on a folder that holds a project, it says which: the repository, the root folder and the branch */
+  const clone = await tempFolder('started');
+  await write(clone, {
+    '.adp': adp('root0000', 'Shop', 'structure-solution'),
+    'design/.adp': adp('desi0000', 'Design', 'structure-solution'),
+  });
+  commit(clone);
+  for (const [given, project] of [
+    [[clone], `${clone} · main`],
+    [[clone, '--root', 'design'], `${clone} · design · main`],
+    [[join(clone, 'design'), '--root', 'design'], `${clone} · design · main`],
+    [[join(clone, 'design')], `${clone} · design · main`],
+  ] as const) {
+    said.length = 0;
+    const on = await start([...given, '--no-open'], pages, text => said.push(text), {
+      folders: { data: join(home, 'data'), settings: join(home, 'settings') },
+    });
+    assert.ok(on);
+    await on.close();
+    assert.deepEqual(said, [banner(on.url, on.startCode, project)]);
+  }
+  /* a root folder that holds no project is said, and the program lists the projects */
+  said.length = 0;
+  const none = await start([clone, '--root', 'nowhere', '--no-open'], pages, text => said.push(text), {
+    folders: { data: join(home, 'data'), settings: join(home, 'settings') },
+  });
+  assert.ok(none);
+  await none.close();
+  assert.match(said[0], /nowhere holds no project: it has no \.adp file\.\n$/);
+  assert.equal(said[1], banner(none.url, none.startCode));
   /* what cannot be started says why, and starts nothing */
   said.length = 0;
   assert.equal(await start(['--loud'], pages, text => said.push(text)), null);
@@ -160,4 +200,70 @@ test('started, it says where it is and opens the browser there, and what cannot 
   said.length = 0;
   assert.equal(await start([join(home, 'not-there')], pages, text => said.push(text)), null);
   assert.match(said[0], /not-there is not a folder on this computer/);
+});
+
+test('the project it is started on is the folder itself, the root folder that is named, or the one folder below that holds a project', async () => {
+  const home = await tempFolder('started-on');
+  const clone = join(home, 'shop');
+  await write(clone, {
+    '.adp': adp('root0000', 'Shop', 'structure-solution'),
+    'design/.adp': adp('desi0000', 'Design', 'structure-solution'),
+    'docs/.adp': adp('docs0000', 'Docs', 'structure-group'),
+  });
+  commit(clone);
+  const of = async (folder: string, root = ''): Promise<unknown> => {
+    const on = await startedOn(folder, root);
+    return on && 'said' in on ? on.said : on && [on.repository, on.root, on.name];
+  };
+  assert.deepEqual(await of(clone), [clone, '', 'Shop']);
+  assert.deepEqual(await of(clone, 'design'), [clone, 'design', 'Design']);
+  /* the root folder is named from the root of the repository, wherever in it the program is started */
+  assert.deepEqual(await of(join(clone, 'docs'), 'design'), [clone, 'design', 'Design']);
+  assert.deepEqual(await of(join(clone, 'design'), ''), [clone, 'design', 'Design']);
+  assert.deepEqual(await of(join(clone, 'design')), [clone, 'design', 'Design']);
+  /* a folder that holds none itself: the one folder below it that does */
+  assert.deepEqual(await of(home), [clone, '', 'Shop']);
+  /* a folder of a project that is no project, a folder with two below it, and one with none: the list of projects */
+  assert.equal(await of(join(clone, 'docs')), undefined);
+  await write(home, { 'other/.adp': adp('othr0000', 'Other', 'structure-solution') });
+  assert.equal(await of(home), undefined);
+  assert.equal(await of(await tempFolder('started-on-nothing')), undefined);
+  /* a root folder that was named and holds no project is said, and nothing is looked for below */
+  assert.equal(await of(home, 'nowhere'), `${join(home, 'nowhere')} holds no project: it has no .adp file.`);
+});
+
+test('every account that signs in has the project the program was started on first in its list, to open, once', async () => {
+  const clone = await tempFolder('started-list');
+  await write(clone, { '.adp': adp('root0000', 'Shop', 'structure-solution') });
+  commit(clone);
+  const other = await tempFolder('started-other');
+  await write(other, { '.adp': adp('othr0000', 'Other', 'structure-solution') });
+  const started = await startedOn(clone, '');
+  assert.ok(started && !('said' in started));
+  const { workspace } = await program({ started });
+  const dana = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const list = async (page = dana): Promise<unknown> => {
+    const read = await page.wire.call(Projects.method.read, {});
+    const name = (id: string): string => read.projects.find(project => project.id === id)?.name ?? '';
+    return [read.projects.map(project => project.name), name(read.startedId), name(read.lastOpenedId)];
+  };
+  assert.deepEqual(await list(), [['Shop'], 'Shop', 'Shop']);
+  /* a list somebody arranged since stays as it is: the project is entered once in a run of the program */
+  await dana.wire.call(Projects.method.add, { folder: other });
+  assert.deepEqual(await list(), [['Other', 'Shop'], 'Shop', 'Other']);
+  /* another account has it too, and one that took it off its list is led to none */
+  const eve = await account(workspace, 'Eve Park', 'eve@example.test');
+  assert.deepEqual(await list(eve), [['Shop'], 'Shop', 'Shop']);
+  const shop = (await eve.wire.call(Projects.method.read, {})).startedId;
+  await eve.wire.call(Projects.method.forget, { projectId: shop });
+  assert.deepEqual(await list(eve), [[], '', '']);
+  assert.equal((await eve.wire.call(Projects.method.read, {})).startedId, '');
+  assert.deepEqual(await list(), [['Other', 'Shop'], 'Shop', 'Other']);
+  dana.wire.close();
+  eve.wire.close();
+  /* a program that was started on no project leads to none */
+  const plain = await program();
+  const fay = await account(plain.workspace, 'Fay Moss', 'fay@example.test');
+  assert.deepEqual(await list(fay), [[], '', '']);
+  fay.wire.close();
 });

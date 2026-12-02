@@ -7,7 +7,7 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { connect } from '../storage';
+import { connect, visit } from '../storage';
 import { AccountLinks, CreateAccount, Providers, ResetPassword } from './login.tsx';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
@@ -22,8 +22,21 @@ function say(target: HTMLElement, text: string, kind: '' | 'wait' | 'bad' = ''):
 
 async function start(): Promise<void> {
   startPage();
-  const { identity } = await connect();
+  const { identity, projects } = await connect();
   await identity.load();
+  /* Where signing in leads: the list of projects, or, on a workspace that was started on a project, that project in
+     the IDE. A list that cannot be read leads to the list, which says so. */
+  const onward = async (): Promise<void> => {
+    if (identity.fixedWorkspace) {
+      await projects.load().catch(() => undefined);
+      if (projects.startedId) {
+        visit.set('project', projects.startedId);
+        go('ide');
+        return;
+      }
+    }
+    go('projects');
+  };
   /* as what the form starts with, so a reset of the form brings them back */
   field('#lg-ws').defaultValue = identity.workspace;
   field('#lg-email').defaultValue = identity.user.email;
@@ -46,7 +59,7 @@ async function start(): Promise<void> {
     signedIn
       .then(
         () => {
-          if (mine === asked) go('projects');
+          if (mine === asked) void onward();
         },
         (error: unknown) => {
           if (mine === asked) say(target, reason(error));
@@ -86,10 +99,9 @@ async function start(): Promise<void> {
       refuse('Enter your password.');
       return;
     }
-    identity.signIn(workspace(), field('#lg-email').value.trim(), password.value, field('#lg-keep').checked).then(
-      () => go('projects'),
-      (error: unknown) => refuse(reason(error)),
-    );
+    identity
+      .signIn(workspace(), field('#lg-email').value.trim(), password.value, field('#lg-keep').checked)
+      .then(onward, (error: unknown) => refuse(reason(error)));
   });
   password.addEventListener('input', () => {
     say(refused, '');
@@ -134,7 +146,7 @@ async function start(): Promise<void> {
   /* the workspace is the computer itself: its name stands, and its accounts are made here */
   if (identity.fixedWorkspace) {
     if (identity.signedIn) {
-      go('projects');
+      await onward();
       return;
     }
     field('#lg-ws').readOnly = true;
@@ -156,10 +168,7 @@ async function start(): Promise<void> {
           field('#cr-code').value,
           field('#cr-keep').checked,
         )
-        .then(
-          () => go('projects'),
-          (error: unknown) => say(target, reason(error), 'bad'),
-        );
+        .then(onward, (error: unknown) => say(target, reason(error), 'bad'));
     });
     $('#resetForm').addEventListener('submit', event => {
       event.preventDefault();

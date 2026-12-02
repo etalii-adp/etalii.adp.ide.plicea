@@ -27,6 +27,8 @@ export class ProjectsStore {
   revision = 0;
   list: readonly ProjectInfo[] = [];
   lastOpenedId = '';
+  /* the project the storage was started on, which the sign-in page leads to; empty where it was started on none */
+  startedId = '';
   /* true where the storage opens folders of the computer it runs on */
   folders = false;
   private readonly listeners = new Listeners();
@@ -75,6 +77,7 @@ export class ProjectsStore {
     this.revision = snapshot.revision;
     this.list = snapshot.projects.map(info);
     this.lastOpenedId = snapshot.lastOpenedId;
+    this.startedId = snapshot.startedId;
     this.folders = snapshot.folders;
   }
   /* Enters a folder of the computer in the person's list, as a project, or is refused with the reason: root is the

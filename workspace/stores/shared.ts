@@ -19,6 +19,15 @@ export interface Listed {
   root: string;
 }
 
+/* where a project is: its repository, or its own folder where it is in none, its root folder from the root of that
+   with / between its folders, and what its .adp calls it; its id is made of where it is */
+export interface Placed {
+  id: string;
+  name: string;
+  repository: string;
+  root: string;
+}
+
 export interface Workspace {
   server: Server;
   accounts: Accounts;
@@ -34,6 +43,8 @@ export interface Workspace {
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenProjects;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
+  /* the project the program was started on, where it was started on one (contracts/workspace-service.md) */
+  started?: Placed;
   /* how a project's folder is watched, where a test says so: the system's own watching and its usual times otherwise */
   watching?: { watcher?: Watcher; timing?: Timing };
   /* writes a line of the program's own output; never a password, a sign-in or a file's content */
