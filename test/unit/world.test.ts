@@ -8,7 +8,7 @@ import { makeWorld } from '../../src/storage/backends/common/server';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { ChangeState, Git, ResetMode, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { ChangeState, Git, Operation, ResetMode, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Levels, ViewMode, type Note } from '../../src/storage/gen/adp/storage/v1/levels_pb';
@@ -1342,15 +1342,30 @@ test('a file has both of its texts between commits and beside what it is now, th
   assert.equal((await annotate(file)).lines.at(-1)!.hash, after[0].hash);
 });
 
-test('what the views that are not built yet ask is refused as not offered yet', async () => {
+test('nothing is ever in conflict where no file is behind a commit, and nothing is in the middle of anything', async () => {
   const { backend, projectId } = await open();
-  for (const asked of [
-    backend.call(Git.method.abort, { projectId }),
-    backend.call(Git.method.conflict, { projectId }),
-  ]) {
-    const no = await refused(asked);
-    assert.deepEqual([no.code, no.message], ['not-yet', 'This is not offered here yet.']);
-  }
+  const file = { path: 'README.md' };
+  const codes = async (asked: Promise<unknown>[]): Promise<string[]> =>
+    Promise.all(asked.map(async one => (await refused(one)).code));
+  assert.deepEqual(
+    await codes([
+      backend.call(Git.method.conflict, { projectId, file }),
+      backend.call(Git.method.resolve, { projectId, file, text: '' }),
+      backend.call(Git.method.acceptYours, { projectId, files: [file] }),
+      backend.call(Git.method.acceptTheirs, { projectId, files: [file] }),
+    ]),
+    ['gone', 'gone', 'gone', 'gone'],
+  );
+  assert.deepEqual(
+    await codes([
+      backend.call(Git.method.conflict, { projectId }),
+      backend.call(Git.method.acceptYours, { projectId, files: [] }),
+      backend.call(Git.method.continue, { projectId }),
+      backend.call(Git.method.abort, { projectId }),
+    ]),
+    ['invalid', 'invalid', 'invalid', 'invalid'],
+  );
+  assert.equal((await backend.call(Git.method.read, { projectId })).roots[0].operation, Operation.UNSPECIFIED);
 });
 
 test('a project that is not on this computer says so', async () => {

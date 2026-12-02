@@ -542,12 +542,19 @@ message ResetRequest {
 
 // ---- conflicts ----
 
-// A file in conflict: the person's side, what both started from, the other side, and the result so far.
+// A file in conflict: the person's side, what both started from, the other side, and the result so far, which is the
+// file as it is on disk. A side that has no such file is missing: a file one side deleted, and for the base a file
+// both added.
 message ConflictSides {
   string yours = 1;
   string base = 2;
   string theirs = 3;
   string result = 4;
+  bool yours_missing = 5;
+  bool base_missing = 6;
+  bool theirs_missing = 7;
+  // Why the texts are not sent, where a side is no text or too large to be shown as one.
+  string not_text = 8;
 }
 
 message ResolveRequest {

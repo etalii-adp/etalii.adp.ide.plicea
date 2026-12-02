@@ -541,6 +541,14 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
       merged.includes('<<<<<<<') && merged.includes('A line more.') && merged.includes('Another line.'),
       'The file does not hold both changes with the conflict between them.',
     );
+    /* "Conflicts" opens for it, though the repository is in the middle of nothing */
+    await page.locator('.dlg.cf #cf-files tbody tr', { hasText: 'architecture-overview.md' }).waitFor();
+    equal(
+      await page.locator('.dlg.cf .cf-w').innerText(),
+      '1 file in conflict',
+      'what "Conflicts" says after an unshelve',
+    );
+    await page.click('#cf-close');
     await page.click('#cm-tab-commit');
     await commit(page).locator('.cm-f .nm.vC:text-is("architecture-overview.md")').waitFor();
   } finally {
@@ -2146,6 +2154,23 @@ await test('the difference of a file is a tab of the editor, side by side and un
       'the difference of a file that is new',
     );
     clone.git('rm', '--quiet', '--', DOCUMENT);
+    /* the file is listed under the level it was in once its item is gone with it: git can say that it is deleted a
+       moment before the folder is read again, and until then the file is still of its item */
+    await shows(
+      page,
+      [
+        '*Changes (2 files)',
+        '  Documentation',
+        '    [ ] architecture-overview.md D',
+        '  release-notes',
+        '    [ ] release-notes.md M',
+        'Unversioned Files (1 file)',
+        '  apart',
+        '    [ ] apart.md U',
+      ],
+      'the Commit part after a file was deleted in a terminal',
+      4 * SOON,
+    );
     await file(page, 'architecture-overview.md').dblclick();
     await page.locator('#doc .diff thead th', { hasText: 'Current version (no such file)' }).waitFor();
     const gone = await difference(page);
@@ -2426,6 +2451,346 @@ await test('a long log that is kept to a text is read on, through thousands of c
     await page.locator('#g-rows .hint', { hasText: 'No commits match these filters.' }).waitFor();
     await page.fill('#g-q', '');
     await logs(page, told(clone, '-n', '100', '--format=%s'), 'the first part of a long log again');
+  } finally {
+    await program.stop();
+  }
+});
+
+/* the dialog "Conflicts": what it says over its files, and its files with what each side did to them, the selected
+   ones with a star */
+const conflicts = page =>
+  page.locator('.dlg.cf').evaluate(dialog => ({
+    words: dialog.querySelector('.cf-w').textContent,
+    files: [...dialog.querySelectorAll('#cf-files tbody tr')].map(
+      one =>
+        (one.matches('.sel') ? '*' : ' ') +
+        [...one.cells].map(cell => cell.firstElementChild?.textContent ?? cell.textContent).join(' | '),
+    ),
+  }));
+const conflicting = (page, expected, what) => shows(page, expected, what, 4 * SOON, conflicts);
+/* The three panes of "Merge…": how many changes wait, the lines of each side with what the change they are of is and
+   whether it was dealt with on that side, and the result as it can be typed in. */
+const panes = page =>
+  page.locator('#doc .merge').evaluate(viewer => {
+    const side = id =>
+      [...viewer.querySelectorAll(`#${id} .mg-c`)].flatMap(block => {
+        const kind = ['changed', 'added', 'deleted', 'conflict'].find(one => block.classList.contains(one));
+        const waits = !!block.querySelector('.mg-take');
+        return [...block.querySelectorAll('.mg-l')].map(
+          line =>
+            `${line.querySelector('.no').textContent || '-'} ${line.querySelector('.tx').textContent}` +
+            (kind ? ` [${kind}${waits ? '' : ', done'}]` : ''),
+        );
+      });
+    return {
+      count: viewer.querySelector('#mg-count').textContent,
+      yours: side('mg-yours'),
+      theirs: side('mg-theirs'),
+      result: viewer.querySelector('#mg-text')?.value ?? '',
+    };
+  });
+const merges = (page, expected, what) => shows(page, expected, what, 4 * SOON, panes);
+/* the lines of the Problems part that say a file is in conflict */
+const inConflict = page =>
+  page
+    .locator('[data-panel="problems"] .prb > button')
+    .evaluateAll(rows => rows.map(one => one.textContent).filter(words => /conflict/i.test(words)).length);
+const conflicted = (page, expected, what) => shows(page, expected, what, 4 * SOON, inConflict);
+/* what the menu "Git" of the title bar offers at its top, as far as its first separator; a line that is out of use
+   says so */
+const gitMenu = async page => {
+  await page.locator('#menus [data-m="Git"]').click();
+  const lines = await page.locator('body > .menu').evaluate(menu => {
+    const found = [];
+    for (const one of menu.children) {
+      if (one.matches('.msep')) break;
+      if (one.matches('.mi'))
+        found.push(one.querySelector(':scope > span:nth-child(2)').textContent + (one.matches('.dis') ? ' (off)' : ''));
+    }
+    return found;
+  });
+  await page.keyboard.press('Escape');
+  return lines;
+};
+const fromGitMenu = async (page, name) => {
+  await page.locator('#menus [data-m="Git"]').click();
+  await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).click();
+};
+const operation = page => page.locator('#w-branch .op').allTextContents();
+
+await test('a merge that conflicts opens "Conflicts": a file is taken from a side or merged in three panes, it is an error until it is resolved, and the merge is continued or aborted', async ({
+  another,
+  errors,
+}) => {
+  const NOTES = ['# Release notes', '', 'One.', 'Two.', 'Three.', 'Four.', 'Five.'];
+  const lines = (...all) => all.map(line => line + '\n').join('');
+  const { program, clone, page } = await atlas(another, errors, async clone => {
+    const write = (path, words) => writeFile(join(clone.folder, path), words);
+    await write(NOTE, lines(...NOTES));
+    clone.git('add', '--', NOTE);
+    clone.git('commit', '--quiet', '-m', 'Notes', '--', NOTE);
+    clone.git('branch', 'features/notes');
+    /* yours changes a line of the notes and adds one at their end, and adds a line to two other files */
+    await write(NOTE, lines(...NOTES.map(line => (line === 'One.' ? 'One of yours.' : line)), 'Six.'));
+    await add(clone, DOCUMENT, '\nA line of yours.\n');
+    await add(clone, SQL, '\n-- yours\n');
+    clone.git('commit', '--quiet', '-m', 'Yours', '--', NOTE, DOCUMENT, SQL);
+    /* theirs changes the same line otherwise and deletes another, and adds another line to the other files */
+    clone.git('checkout', '--quiet', 'features/notes');
+    await write(
+      NOTE,
+      lines(...NOTES.filter(line => line !== 'Four.').map(line => (line === 'One.' ? 'One of theirs.' : line))),
+    );
+    await add(clone, DOCUMENT, '\nA line of theirs.\n');
+    await add(clone, SQL, '\n-- theirs\n');
+    clone.git('commit', '--quiet', '-m', 'Theirs', '--', NOTE, DOCUMENT, SQL);
+    clone.git('checkout', '--quiet', 'main');
+  });
+  try {
+    const USUAL = ['Commit…', 'Push…', 'Update Project…', 'Fetch', 'Update Method', 'On a Rejected Push'];
+    const yours = lines(...NOTES.map(line => (line === 'One.' ? 'One of yours.' : line)), 'Six.');
+    await part(page, 'problems');
+    await conflicted(page, 0, 'the files in conflict the Problems part names before anything was merged');
+    equal(await gitMenu(page), USUAL, 'the top of the menu "Git" while the repository is in the middle of nothing');
+    equal(await operation(page), [], 'what the title bar says the repository is in the middle of, before the merge');
+
+    /* a merge from the Branches popup that stops at conflicts opens "Conflicts" by itself */
+    await on(page, 'local/features/notes', "Merge 'features/notes' into 'main'");
+    await conflicting(
+      page,
+      {
+        words: 'Merging: 3 files in conflict',
+        files: [
+          '*architecture-overview.md | Modified | Modified',
+          ' release-notes.md | Modified | Modified',
+          ' transform.sql | Modified | Modified',
+        ],
+      },
+      '"Conflicts" after a merge that stopped',
+    );
+    equal(await operation(page), ['Merging'], 'what the title bar says the repository is in the middle of');
+    await conflicted(page, 3, 'the files in conflict the Problems part names');
+
+    /* a file more is selected with Ctrl, and "Merge…" is for one file */
+    equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge…" is out of use for one file');
+    await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click({ modifiers: ['Control'] });
+    equal(
+      (await conflicts(page)).files.map(one => one[0]),
+      ['*', ' ', '*'],
+      'the files that are selected after one more was, with Ctrl',
+    );
+    equal(await page.locator('#cf-merge').isDisabled(), true, 'whether "Merge…" is out of use for two files');
+    await page.locator('#cf-files tr', { hasText: 'architecture-overview.md' }).click();
+    equal(
+      (await conflicts(page)).files.map(one => one[0]),
+      ['*', ' ', ' '],
+      'the files that are selected after a click',
+    );
+    /* "Accept Theirs" of the selected file, and "Accept Yours" of another */
+    await page.click('#cf-theirs');
+    await said(page)
+      .filter({ hasText: `Resolved ${DOCUMENT} with theirs` })
+      .waitFor();
+    const documented = await text(clone, DOCUMENT);
+    assert(
+      documented.includes('A line of theirs.') &&
+        !documented.includes('A line of yours.') &&
+        !documented.includes('<<<<'),
+      'A file that was accepted from their side is not as they have it.',
+    );
+    await conflicting(
+      page,
+      {
+        words: 'Merging: 2 files in conflict',
+        files: ['*release-notes.md | Modified | Modified', ' transform.sql | Modified | Modified'],
+      },
+      '"Conflicts" after a file was accepted from their side',
+    );
+    await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click();
+    await page.click('#cf-yours');
+    await said(page)
+      .filter({ hasText: `Resolved ${SQL} with yours` })
+      .waitFor();
+    equal(clone.git('diff', 'HEAD', '--', SQL), '', 'what a file that was accepted from your side differs from yours');
+    await conflicting(
+      page,
+      { words: 'Merging: 1 file in conflict', files: ['*release-notes.md | Modified | Modified'] },
+      '"Conflicts" after a file was accepted from your side',
+    );
+    await conflicted(page, 1, 'the files in conflict the Problems part names after two were accepted');
+
+    /* "Merge…": yours on the left, the result in the middle, which starts as what both started from, theirs on the
+       right */
+    await page.click('#cf-merge');
+    await page.locator('.dlg.cf').waitFor({ state: 'detached' });
+    equal(await tabShown(page), 'Merge: release-notes.md', 'the tab of a file that is merged');
+    const left = [
+      '1 # Release notes',
+      '2 ',
+      '3 One of yours. [conflict]',
+      '4 Two.',
+      '5 Three.',
+      '6 Four.',
+      '7 Five.',
+      '8 Six. [added]',
+    ];
+    const right = [
+      '1 # Release notes',
+      '2 ',
+      '3 One of theirs. [conflict]',
+      '4 Two.',
+      '5 Three.',
+      '-  [deleted]',
+      '6 Five.',
+    ];
+    await merges(
+      page,
+      { count: '2 changes. 1 conflict.', yours: left, theirs: right, result: lines(...NOTES) },
+      'the three panes of a file in conflict',
+    );
+    /* what one side alone changed is taken without a question, and the conflict stays */
+    await page.click('#mg-all');
+    const done = (all, ...at) => all.map((line, index) => (at.includes(index) ? line.replace(']', ', done]') : line));
+    await merges(
+      page,
+      {
+        count: 'No changes. 1 conflict.',
+        yours: done(left, 7),
+        theirs: done(right, 5),
+        result: lines('# Release notes', '', 'One.', 'Two.', 'Three.', 'Five.', 'Six.'),
+      },
+      'the three panes after the changes of one side alone were applied',
+    );
+    /* the conflict takes your side, and theirs is left out */
+    await page.click('#mg-yours [data-c="0"] .mg-take');
+    await merges(
+      page,
+      {
+        count: 'No changes. 1 conflict.',
+        yours: done(left, 2, 7),
+        theirs: done(right, 5),
+        result: lines('# Release notes', '', 'One of yours.', 'Two.', 'Three.', 'Five.', 'Six.'),
+      },
+      'the three panes after your side of the conflict was taken',
+    );
+    await page.click('#mg-theirs [data-c="0"] .mg-skip');
+    await merges(
+      page,
+      {
+        count: 'All changes have been processed.',
+        yours: done(left, 2, 7),
+        theirs: done(right, 2, 5),
+        result: lines('# Release notes', '', 'One of yours.', 'Two.', 'Three.', 'Five.', 'Six.'),
+      },
+      'the three panes after their side of the conflict was left out',
+    );
+    const typed = lines('# Release notes', '', 'One of yours.', 'Two.', 'Three.', 'Five.', 'Six.', 'Typed here.');
+    /* the result is typed in */
+    await page.fill('#mg-text', typed);
+    await merges(
+      page,
+      {
+        count: 'All changes have been processed.',
+        yours: done(left, 2, 7),
+        theirs: done(right, 2, 5),
+        result: typed,
+      },
+      'the three panes after a line was typed into the result',
+    );
+    assert((await text(clone, NOTE)).includes('<<<<<<<'), 'The file was written before "Apply".');
+
+    /* "Apply" writes the result and marks the file as resolved: it is no error any more, and the merge can go on */
+    await page.click('#mg-apply');
+    await said(page).filter({ hasText: 'All conflicts are resolved.' }).waitFor();
+    equal(await text(clone, NOTE), typed, 'the file after "Apply"');
+    equal(clone.git('diff', '--name-only', '--diff-filter=U'), '', 'the files git has in conflict after "Apply"');
+    assert((await tabShown(page)) !== 'Merge: release-notes.md', 'The tab of a merge stays after "Apply".');
+    await conflicted(page, 0, 'the files in conflict the Problems part names after all were resolved');
+    equal(await commit(page).locator('.cm-f .nm.vC').count(), 0, 'the files in conflict of the Commit part');
+    equal(await commit(page).locator('#cm-conflicts').count(), 0, 'the line "Merge Conflicts" where nothing conflicts');
+    equal(
+      await gitMenu(page),
+      ['Continue Merge', 'Abort Merge'],
+      'the top of the menu "Git" in the middle of a merge whose conflicts are resolved',
+    );
+    /* the message that says so offers to continue */
+    equal(await page.locator('body > .toast button').allTextContents(), ['Continue Merge'], 'what the message offers');
+    await page.click('body > .toast button');
+    await said(page).filter({ hasText: 'The merge is concluded.' }).waitFor();
+    equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 2, 'the parents of the commit of the merge');
+    equal(status(clone), [], 'what is not committed after the merge was concluded');
+    equal(await operation(page), [], 'what the title bar says the repository is in the middle of, after the merge');
+    equal(await gitMenu(page), USUAL, 'the top of the menu "Git" after the merge was concluded');
+
+    /* a merge in a terminal that stops at a conflict: the Commit part says so over its files, and the menu "Git"
+       has what resolves, continues and aborts it; it is not continued while a file is in conflict */
+    clone.git('checkout', '--quiet', '-b', 'features/more', 'HEAD~1');
+    await add(clone, NOTE, 'More of theirs.\n');
+    clone.git('commit', '--quiet', '-m', 'More of theirs', '--', NOTE);
+    clone.git('checkout', '--quiet', 'main');
+    await add(clone, NOTE, 'More of yours.\n');
+    clone.git('commit', '--quiet', '-m', 'More of yours', '--', NOTE);
+    let stopped = '';
+    try {
+      clone.git('merge', '--quiet', 'features/more');
+    } catch (error) {
+      stopped = String(error.stdout ?? error);
+    }
+    assert(stopped, 'The merge in a terminal did not stop at a conflict.');
+    await commit(page).locator('.cm-f .nm.vC:text-is("release-notes.md")').waitFor();
+    equal(await page.locator('.dlg.cf').count(), 0, 'whether "Conflicts" opens for what a terminal did');
+    equal(
+      await commit(page).locator('#cm-conflicts span').innerText(),
+      'Merge Conflicts: 1 file',
+      'what the Commit part says over its files',
+    );
+    equal(
+      await gitMenu(page),
+      ['Resolve Conflicts…', 'Continue Merge (off)', 'Abort Merge'],
+      'the top of the menu "Git" in the middle of a merge with a file in conflict',
+    );
+    const one = { words: 'Merging: 1 file in conflict', files: ['*release-notes.md | Modified | Modified'] };
+    await commit(page).locator('#cm-conflicts button').click();
+    await conflicting(page, one, '"Conflicts" from the Commit part');
+    await page.click('#cf-close');
+    await page.locator('.dlg.cf').waitFor({ state: 'detached' });
+    await file(page, 'release-notes.md').dblclick();
+    await conflicting(page, one, '"Conflicts" from a double click on a file in conflict');
+    await page.keyboard.press('Escape');
+    await fromGitMenu(page, 'Resolve Conflicts…');
+    await conflicting(page, one, '"Conflicts" from the menu "Git"');
+    /* "Merge…": the arrows go to a change, which is marked in all three panes, and "Apply" asks first while a
+       conflict waits */
+    await page.locator('#cf-files tbody tr').dblclick();
+    await page.locator('#doc .merge #mg-text').waitFor();
+    equal(await page.locator('#doc .merge .at').count(), 0, 'what is marked before a change was gone to');
+    await page.click('#mg-next');
+    equal(
+      await page.locator('#doc .merge .mg-c.at').evaluateAll(all => all.map(one => one.dataset.c)),
+      ['0', '0'],
+      'the change that is marked on both sides after it was gone to',
+    );
+    assert((await page.locator('#mg-gutter .at').count()) > 0, 'The lines of the change are not marked in the result.');
+    await page.click('#mg-apply');
+    equal(await page.locator('.dlg h2').innerText(), 'Apply Changes', 'what "Apply" asks while a conflict waits');
+    await page.click('.dlg [data-x]');
+    assert((await text(clone, NOTE)).includes('<<<<<<<'), '"Apply" wrote the file before it was confirmed.');
+    /* "Cancel": nothing is written */
+    await page.click('#mg-all-left');
+    await page.click('#mg-cancel');
+    await confirm(page);
+    assert((await tabShown(page)) !== 'Merge: release-notes.md', 'The tab of a merge stays after "Cancel".');
+    assert((await text(clone, NOTE)).includes('<<<<<<<'), 'A merge that was cancelled wrote the file.');
+    await conflicted(page, 1, 'the files in conflict the Problems part names after a cancelled merge');
+
+    /* "Abort Merge" asks first, and gives the merge up: everything is as it was before it */
+    await fromGitMenu(page, 'Abort Merge');
+    await confirm(page);
+    await said(page).filter({ hasText: 'The merge is aborted.' }).waitFor();
+    equal(status(clone), [], 'what is not committed after the merge was aborted');
+    equal(await operation(page), [], 'what the title bar says after the merge was aborted');
+    equal(await gitMenu(page), USUAL, 'the top of the menu "Git" after the merge was aborted');
+    await conflicted(page, 0, 'the files in conflict the Problems part names after the merge was aborted');
   } finally {
     await program.stop();
   }

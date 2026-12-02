@@ -233,6 +233,15 @@
   color: var(--muted);
   white-space: nowrap;
 }
+/* over the changes, while files are in conflict: how many, and what resolves them */
+.cm-cf {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 10px 6px;
+  color: var(--red);
+}
 .cm-list {
   flex: 1;
   overflow: auto;

@@ -31,6 +31,8 @@ export interface Opened {
   turn: Promise<unknown>;
   /* the settings of the levels as they were last told */
   levels: string;
+  /* the files git said are in conflict when it was last told, each from the project's root folder */
+  conflicted: string[];
   /* ends the watching of its folder */
   stop: () => void;
 }
@@ -86,6 +88,7 @@ export class OpenProjects {
         this.workspace.watching?.watcher,
       ),
       levels: '',
+      conflicted: [],
       stop: () => undefined,
     };
     /* The whole of it is read beside what is asked for; what goes wrong in it is found by whoever waits for it. A
@@ -94,11 +97,10 @@ export class OpenProjects {
       .levelsRead()
       .then(async () => {
         opened.levels = JSON.stringify(disk.levels());
-        const before = disk.large() ? JSON.stringify(problemsOf(disk)) : '';
+        const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole();
-        if (!before || JSON.stringify(problemsOf(disk)) === before) return;
-        const told = { revision: opened.revisions.status + 1, problems: problemsOf(disk) };
-        this.emit(opened, 'Status', StatusSnapshotSchema, () => told);
+        if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
+        this.tellStatus(opened);
       })
       .catch(() => undefined);
     const unwatch = watch(
@@ -150,6 +152,12 @@ export class OpenProjects {
     );
   }
 
+  /* what is wrong is told as it is now: the errors of the files, and the files git says are in conflict */
+  tellStatus(opened: Opened, call: Call = NOBODY): void {
+    const told = { revision: opened.revisions.status + 1, problems: problemsOf(opened.disk, opened.conflicted) };
+    this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
+  }
+
   /* Paths of a project's folder changed, each from its root folder: the folders they are in are read again, and what
      differs is told. call is the call that changed them, where it was one. */
   async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY): Promise<void> {
@@ -196,9 +204,6 @@ export class OpenProjects {
       const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
       this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
-    if (differs.errors) {
-      const told = { revision: opened.revisions.status + 1, problems: problemsOf(disk) };
-      this.emit(opened, 'Status', StatusSnapshotSchema, () => told, call);
-    }
+    if (differs.errors) this.tellStatus(opened, call);
   }
 }

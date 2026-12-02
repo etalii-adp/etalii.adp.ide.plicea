@@ -212,6 +212,15 @@ html {
   display: flex;
   flex-direction: column;
 }
+/* beside the branch, in the title bar: what the repository is in the middle of */
+#w-branch .op {
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--yellow) 22%, transparent);
+  font-size: 11px;
+  line-height: 16px;
+}
 .statusbar {
   height: 24px;
   flex: none;

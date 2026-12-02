@@ -330,6 +330,229 @@
 .diff-body tr.at td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);
 }
+/* the three panes a file in conflict is merged in: a side each on the left and on the right, with the numbers of its
+   lines and what takes a change or leaves it out toward the middle, and the result between them, which is typed in */
+.diff-bar .mg-all {
+  margin-left: 10px;
+}
+.diff-bar .lnk:disabled {
+  opacity: 0.45;
+  text-decoration: none;
+  cursor: default;
+}
+.mg-panes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.mg-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mg-pane + .mg-pane {
+  border-left: 1px solid var(--line);
+}
+.mg-t {
+  flex: none;
+  height: 24px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 12px/24px var(--ui);
+}
+.mg-lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font: 12.5px/20px var(--mono);
+  tab-size: 2;
+}
+.mg-l {
+  display: flex;
+  height: 20px;
+}
+.mg-pane.theirs .mg-l {
+  flex-direction: row-reverse;
+}
+.mg-l .tx {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mg-l .no {
+  flex: none;
+  width: 40px;
+  padding: 0 6px;
+  background: var(--bg);
+  color: var(--dim);
+  text-align: right;
+  user-select: none;
+}
+.mg-l .do {
+  flex: none;
+  width: 40px;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+.mg-l .do .ib {
+  width: 18px;
+  height: 20px;
+  border-radius: 3px;
+  font: 12px/20px var(--ui);
+}
+.mg-c.changed .tx,
+.mg-gutter .changed {
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.mg-c.added .tx {
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+}
+.mg-c.deleted .tx {
+  background: color-mix(in srgb, var(--dim) 22%, transparent);
+}
+.mg-c.conflict .tx,
+.mg-gutter .conflict {
+  background: color-mix(in srgb, var(--red) 20%, transparent);
+}
+/* a change that was taken or left out on this side is pale */
+.mg-c.done .tx {
+  opacity: 0.55;
+}
+.mg-c.at {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.mg-res {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.mg-gutter {
+  flex: none;
+  width: 44px;
+  padding-bottom: 40px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--dim);
+  font: 12.5px/20px var(--mono);
+  text-align: right;
+  user-select: none;
+}
+.mg-gutter div {
+  height: 20px;
+  padding: 0 8px;
+}
+.mg-gutter .at {
+  color: var(--fg);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+#mg-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: var(--editor);
+  color: var(--fg);
+  font: 12.5px/20px var(--mono);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.mg-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.mg-foot .grow {
+  flex: 1;
+}
+.mg-foot .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* "Conflicts": the files in conflict with what each side did to them, and beside them what resolves the selected
+   ones */
+.dlg.cf {
+  width: min(680px, calc(100vw - 48px));
+}
+.cf-w {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cf-b {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.cf-list {
+  flex: 1;
+  min-width: 0;
+  height: 220px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--editor);
+}
+#cf-files {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+#cf-files th + th {
+  width: 92px;
+}
+#cf-files th {
+  position: sticky;
+  top: 0;
+  height: 24px;
+  padding: 0 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+#cf-files td {
+  height: var(--row);
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+#cf-files td small {
+  margin-left: 8px;
+  color: var(--dim);
+}
+#cf-files tr.sel td {
+  background: var(--sel);
+}
+.cf-acts {
+  flex: none;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cf-acts .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
 .kw {
   color: var(--kw);
 }

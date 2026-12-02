@@ -22,6 +22,7 @@ import type { Item } from './types';
 import { keep, settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { saveTyped } from './tools/code';
+import { goingEntries } from './tools/merge';
 
 const search = (): void => {
   show('explorer');
@@ -148,6 +149,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     { label: 'Generate Documentation' },
   ],
   Git: [
+    ...goingEntries(),
     GIT.commit,
     GIT.push,
     GIT.update,
@@ -215,8 +217,8 @@ const MENU_NAMES = ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window'
 
 /* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {
-  const { branch, behind, ahead } = project.git;
-  draw($('#w-branch'), h(BranchLabel, { branch }));
+  const { branch, behind, ahead, operation } = project.git;
+  draw($('#w-branch'), h(BranchLabel, { branch, operation }));
   draw($('#w-pull'), h(CommitCount, { icon: 'down', colour: 'c-blue', count: behind }));
   draw($('#w-push'), h(CommitCount, { icon: 'up', colour: 'c-green', count: ahead }));
 }

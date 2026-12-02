@@ -27,11 +27,13 @@ export const ProjectLabel = ({ initials, name }: { initials: string; name: strin
     <span>{name}</span>
   </>
 );
-/* what the branch widget says: the branch that is checked out */
-export const BranchLabel = ({ branch }: { branch: string }): VNode => (
+/* what the branch widget says: the branch that is checked out, and what the repository is in the middle of, where it
+   is in the middle of something */
+export const BranchLabel = ({ branch, operation }: { branch: string; operation: string }): VNode => (
   <>
     {ico('branch', 'c-muted')}
     <span>{branch}</span>
+    {operation ? <span class="op">{operation}</span> : null}
   </>
 );
 /* what the update and push buttons say: how many commits there are to take in or to push, in colour when there are
