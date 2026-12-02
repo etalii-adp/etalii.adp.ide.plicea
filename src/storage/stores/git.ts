@@ -17,6 +17,7 @@ import {
 import { FILES_AT_ONCE } from '../changes';
 import type { Link, ProjectCall } from '../link';
 import type {
+  Between,
   Change,
   Changelist,
   CheckoutWay,
@@ -24,9 +25,12 @@ import type {
   CommitDetails,
   Compared,
   Done,
+  FileDifference,
+  FileNamed,
   FileOf,
   GitRef,
   Item,
+  LineBy,
   LogFilter,
   Outgoing,
   ResetWay,
@@ -231,10 +235,44 @@ export class GitStore {
       email: commit.authorEmail,
       committer: commit.committer,
       at: new Date(commit.at),
-      files: files.map(file => ({ ...changed(file), item: this.solution.byId(file.itemId) })),
+      files: files.map(file => ({
+        ...changed(file),
+        was: file.previousPath,
+        item: this.solution.byId(file.itemId),
+      })),
       fileCount: found.files.length,
       branches: found.branches,
     };
+  }
+  /* both texts of a file, between two commits or between a commit and the file as it is on disk */
+  async diff(file: FileNamed, between: Between = {}): Promise<FileDifference> {
+    const found = await this.reading(Git.method.diff, {
+      file: fileRef(file),
+      from: between.from ?? '',
+      to: between.to ?? '',
+      previousPath: between.was ?? '',
+    });
+    return {
+      before: found.beforeMissing ? null : found.before,
+      after: found.afterMissing ? null : found.after,
+      notText: found.notText,
+    };
+  }
+  /* the commits of what is checked out that changed a file, the newest first, a part at a time: `next` asks for the
+     part after this one, and is empty where there is none */
+  async fileHistory(file: FileNamed, after = ''): Promise<{ commits: Commit[]; next: string }> {
+    const part = await this.reading(Git.method.fileHistory, { file: fileRef(file), after });
+    return { commits: part.commits.map(commit => this.listed(commit)), next: part.next };
+  }
+  /* each line of a file as it was committed last, with the commit that last changed it */
+  async annotate(file: FileNamed): Promise<LineBy[]> {
+    const found = await this.reading(Git.method.annotate, { file: fileRef(file) });
+    return found.lines.map(line => ({
+      hash: line.hash,
+      author: line.author,
+      at: new Date(line.at),
+      message: line.message,
+    }));
   }
   /* applies the change of a commit on top of what is checked out, or takes it back, as a commit of its own; the local
      changes are set aside on the shelf meanwhile */
@@ -442,7 +480,10 @@ export class GitStore {
   }
   /* the commits as the page reads them; an item a commit touched is asked for where it is not here */
   private show(): void {
-    this.commits = this.log.map(commit => ({
+    this.commits = this.log.map(commit => this.listed(commit));
+  }
+  private listed(commit: GitCommit): Commit {
+    return {
       hash: commit.hash,
       full: commit.fullHash || commit.hash,
       lane: commit.lane,
@@ -456,9 +497,12 @@ export class GitStore {
         const found = this.solution.seek(touched.itemId);
         return found ? [{ item: found, vcs: vcs(touched.state) ?? 'M' }] : [];
       }),
-    }));
+    };
   }
 }
+/* a file as the storage is asked for it: of an item, or by its path from the project's root folder */
+const fileRef = (file: FileNamed): { itemId: string; path: string } =>
+  'item' in file ? named(file) : { itemId: '', path: file.path };
 const named = (file: FileOf): { itemId: string; path: string } => ({ itemId: file.item.id, path: file.file });
 const changed = (file: CommitFile): { path: string; vcs: Vcs } => ({ path: file.path, vcs: vcs(file.state) ?? 'M' });
 /* a commit with the files of the project it changed, as a list of what goes out or of what a branch has shows it */
