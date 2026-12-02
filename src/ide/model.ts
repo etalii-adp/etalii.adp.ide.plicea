@@ -205,6 +205,10 @@ export function tabItem(key: string, name: string, what: string): Item {
 }
 /* what a tab that is no item and no file is, or nothing for an item or a file */
 export const tabOf = (item: Item): string | undefined => tabWhat.get(item);
+/* true for what opens as a text in the editor: a file that is no folder and holds text, and an item of a kind that is
+   edited as text */
+export const asText = (item: Item): boolean =>
+  item.pseudo ? !item.entries && !binary(item) && !tabOf(item) : KINDS[item.kind].tool === 'code';
 /* a file in the folder of an item, as the File System view shows it */
 export const fileUnder = (owner: Item, name: string): Item => pseudoFile(owner, name);
 /* the files of an item that is kept as a folder of files: the ones its kind names, the ones beside them, and its

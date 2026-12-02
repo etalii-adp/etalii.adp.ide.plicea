@@ -2,7 +2,7 @@
    brought something in. With it, "Update Project" and "Push Commits", wherever they are asked for. */
 import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
-import { dialog, menuAt, toast } from '../common/popups';
+import { dialog, menu, menuAt, toast } from '../common/popups';
 import {
   FILES_AT_ONCE,
   personal,
@@ -12,12 +12,14 @@ import {
   type Commit,
   type CommitDetails,
   type Compared as ComparedWith,
+  type FileNamed,
   type Outgoing,
   type UpdateWay,
   type Vcs,
 } from '../storage';
 import type { UpdateMethod } from '../storage/local';
 import { body, show } from './docks';
+import { closeHistory, history, historyNamed, openHistory } from './file-history';
 import {
   Compared,
   ForceAsk,
@@ -40,10 +42,12 @@ import {
 } from './git.tsx';
 import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
+import { KEYS } from './keys';
 import { inFolders, sync as syncOf } from './refs';
 import { repaint } from './repaint';
 import { keep, state } from './state';
 import { act, onAction, project, refused, storage } from './storage';
+import { diffOfCommit, diffWithLocal } from './tools/diff';
 import { inFull, plural, whenOf } from '../storage/text';
 
 /* the colour of each lane of the graph */
@@ -64,6 +68,21 @@ let compared: { ref: string; here: string; found: ComparedWith } | null = null;
 export function showCompared(ref: string, found: ComparedWith): void {
   compared = { ref, here: project.git.branch, found };
   tab = 'compare';
+  show('git');
+  repaint('git');
+}
+/* "Show History" of a file: the commits that changed it, in a tab of its own */
+export function showHistory(file: FileNamed, name: string): void {
+  openHistory(file, name);
+  tab = 'history';
+  show('git');
+  repaint('git');
+}
+/* shows a commit in the log, by its hash or the start of it, with its details */
+export function showCommit(hash: string): void {
+  const listed = project.git.commits.find(commit => commit.hash.startsWith(hash) || hash.startsWith(commit.hash));
+  state.git.selected = listed?.hash ?? hash;
+  tab = 'log';
   show('git');
   repaint('git');
 }
@@ -242,6 +261,11 @@ function comparison(now: Date): ComponentChild {
     onlyOurs: `Commits that exist only in ${here}`,
     summary: `${plural(found.files.length, 'file')} differ`,
     files: found.files.map(file => ({ name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs })),
+    /* a file that differs shows as the other has it beside the file as it is on disk */
+    diff: at => {
+      const file = found.files[at];
+      if (file) diffWithLocal({ path: file.path }, nameOf(file.path), ref);
+    },
   });
 }
 
@@ -289,10 +313,10 @@ function shownOf(commit: Listed, now: Date): CommitShown {
     vcs: Vcs;
     files: CommitShown['groups'][number]['files'][number][];
   }[] = [];
-  for (const file of read?.files ?? []) {
+  for (const [at, file] of (read?.files ?? []).entries()) {
     let group = groups.find(one => one.item === file.item);
     if (!group) groups.push((group = { item: file.item, vcs: file.vcs, files: [] }));
-    group.files.push({ name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs });
+    group.files.push({ at, name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs });
   }
   const branches = read?.branches ?? [];
   const more = branches.length - BRANCHES_SAID;
@@ -313,6 +337,28 @@ function shownOf(commit: Listed, now: Date): CommitShown {
     groups: read ? groups : (commit.touched ?? []).map(touched => ({ ...touched, files: [] })),
     moreFiles: unlisted > 0 ? `${unlisted.toLocaleString('en-US')} more ${unlisted === 1 ? 'file' : 'files'}…` : '',
   };
+}
+
+/* "Show Diff" of a file of the commit whose details show: what the commit did to it */
+function fileDiff(at: number): void {
+  const file = details?.files[at];
+  if (details && file) diffOfCommit({ path: file.path }, nameOf(file.path), details, file.was);
+}
+/* what a file of that commit offers */
+function fileMenu(at: number, x: number, y: number): void {
+  const [commit, file] = [details, details?.files[at]];
+  if (!commit || !file) return;
+  const [named, name] = [{ path: file.path }, nameOf(file.path)];
+  menu(
+    [
+      { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => fileDiff(at) },
+      { label: 'Compare with Local', action: () => diffWithLocal(named, name, commit.hash) },
+      '-',
+      { label: 'Show History', icon: 'clock', action: () => showHistory(named, name) },
+    ],
+    x,
+    y,
+  );
 }
 
 /* What a commit of the log offers is written where the commands of a branch are known (commits.ts), which reads this
@@ -340,6 +386,17 @@ export function renderGit(): void {
         renderGit();
       },
     });
+  const historyOf = historyNamed();
+  if (historyOf)
+    more.push({
+      id: 'history',
+      label: historyOf,
+      closes: 'Close the history',
+      close: () => {
+        closeHistory();
+        renderGit();
+      },
+    });
   if (compared)
     more.push({
       id: 'compare',
@@ -363,6 +420,7 @@ export function renderGit(): void {
     : null;
   if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
   if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
+  if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
   /* the storage keeps the log to what the filters say, and the log shows again once it is read so */
   const kept = git.keepLogTo({
     branch: log.branch ?? '',
@@ -600,6 +658,8 @@ export function renderGit(): void {
             filesAsked += FILES_AT_ONCE;
             renderGit();
           },
+          fileDiff,
+          fileMenu,
           menu: (commit, x, y) => {
             log.selected = commit.hash;
             renderGit();

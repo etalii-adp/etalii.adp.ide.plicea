@@ -61,6 +61,8 @@ export interface CommitActions {
   amend: (on: boolean) => void;
   commit: (push: boolean) => void;
   rollback: () => void;
+  /* shows the difference of the file that is selected */
+  diff: () => void;
   /* sets the changes of the selected row aside, without asking */
   shelve: () => void;
   refresh: () => void;
@@ -183,12 +185,14 @@ export const Commit = ({
   on: CommitActions;
 }): VNode => {
   const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
+  const file = lines.some(line => line.key === selected && line.file);
   return (
     <>
       <div class="cm-h">
         <span class="cm-tools">
           {tool('cm-refresh', 'fetch', 'Refresh', on.refresh)}
           {tool('cm-rollback', 'rollback', `Rollback… (${KEYS.rollback})`, on.rollback, !tracked)}
+          {tool('cm-diff', 'diff', `Show Diff (${KEYS.diff})`, on.diff, !file)}
           {tool('cm-shelve', 'shelve', `Shelve Silently (${KEYS.shelveSilently})`, on.shelve, !lines.length)}
           {tool('cm-expand', 'unfold', 'Expand All', () => on.unfold(true), !lines.length)}
           {tool('cm-collapse', 'fold', 'Collapse All', () => on.unfold(false), !lines.length)}

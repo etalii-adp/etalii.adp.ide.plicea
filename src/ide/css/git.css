@@ -274,6 +274,22 @@
 .g-tab-x {
   align-self: center;
 }
+/* the history of a file: its commits are chosen as those of the log are, and the one that is chosen is beside them */
+.g-hist .g-row {
+  cursor: pointer;
+}
+.g-hist .g-uf {
+  padding: 8px 10px;
+}
+.g-hist .g-uf .g-body {
+  margin: 0 0 6px;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.g-hist .g-uf p {
+  margin: 0;
+  color: var(--muted);
+}
 /* a branch beside what is checked out: two lists of commits, each under what it is */
 .g-cmp .g-log h6 {
   margin: 0;

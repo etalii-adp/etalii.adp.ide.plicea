@@ -60,7 +60,8 @@ export interface CommitShown {
   groups: readonly {
     item?: Item;
     vcs: Vcs;
-    files: readonly { name: string; folder: string; vcs: Vcs }[];
+    /* at is which of the files that were read it is */
+    files: readonly { at: number; name: string; folder: string; vcs: Vcs }[];
   }[];
   /* how many files more the commit has than are listed, in words, where it has more */
   moreFiles: string;
@@ -78,6 +79,9 @@ export interface GitActions {
   select: (commit: string) => void;
   /* more of the files of the commit whose details show are listed */
   moreFiles: () => void;
+  /* a file of that commit is asked for its difference, and for what can be done with it */
+  fileDiff: (at: number) => void;
+  fileMenu: (at: number, x: number, y: number) => void;
   menu: (commit: Commit, x: number, y: number) => void;
   /* the list of commits was scrolled */
   scrolled: (rows: HTMLElement) => void;
@@ -256,7 +260,15 @@ export const Git = ({
                 ''
               )}
               {files.map(file => (
-                <div class="sf-f g-file">
+                <div
+                  class="sf-f g-file"
+                  data-f={file.at}
+                  onDblClick={() => on.fileDiff(file.at)}
+                  onContextMenu={event => {
+                    event.preventDefault();
+                    on.fileMenu(file.at, event.clientX, event.clientY);
+                  }}
+                >
                   {ico('file', 'c-muted')}
                   <span class={'mono nm v' + file.vcs}>{file.name}</span>
                   <small>{file.folder}</small>
@@ -281,7 +293,7 @@ export const Git = ({
 
 /* the tabs of the tool window, which are there once an update brought something in: the log, and what came in, with
    when that was; close takes "Update Info" away */
-export type GitTab = 'log' | 'update' | 'compare';
+export type GitTab = 'log' | 'update' | 'compare' | 'history';
 /* a tab beside the log: what it says, what closing it is called, and what closes it */
 export interface MoreTab {
   id: Exclude<GitTab, 'log'>;
@@ -394,6 +406,7 @@ export const Compared = ({
   onlyOurs,
   summary,
   files,
+  diff,
 }: {
   theirs: readonly IncomingRow[];
   ours: readonly IncomingRow[];
@@ -402,6 +415,8 @@ export const Compared = ({
   onlyOurs: string;
   summary: string;
   files: readonly { name: string; folder: string; vcs: Vcs }[];
+  /* a file is asked for its difference, by where it is in the list */
+  diff: (at: number) => void;
 }): VNode => {
   const list = (id: string, heading: string, rows: readonly IncomingRow[]): VNode => (
     <>
@@ -428,8 +443,8 @@ export const Compared = ({
       </div>
       <div class="g-uf" id="g-cmp-files">
         <h6>{summary}</h6>
-        {files.map(file => (
-          <div class="sf-f">
+        {files.map((file, at) => (
+          <div class="sf-f g-file" data-f={at} onDblClick={() => diff(at)}>
             {ico('file', 'c-muted')}
             <span class={'mono nm v' + file.vcs}>{file.name}</span>
             <small>{file.folder}</small>
@@ -439,6 +454,77 @@ export const Compared = ({
     </div>
   );
 };
+
+/* a commit of the history of a file, with when it was made in a few words and in full */
+export interface HistoryRow extends IncomingRow {
+  selected: boolean;
+}
+/* "History": the commits that changed a file, the newest first, and beside them the one that is selected: its message,
+   its hash, who made it and when. words stands in the place of the commits where there are none to show. A commit is
+   selected by its hash, and asked for its difference and for what can be done with it. */
+export const History = ({
+  name,
+  words,
+  rows,
+  chosen,
+  on,
+}: {
+  name: string;
+  words: string;
+  rows: readonly HistoryRow[];
+  chosen: { message: string; hash: string; author: string; inFull: string } | null;
+  on: {
+    select: (hash: string) => void;
+    diff: (hash: string) => void;
+    menu: (hash: string, x: number, y: number) => void;
+    scrolled: (rows: HTMLElement) => void;
+  };
+}): VNode => (
+  <div class="git g-up g-hist">
+    <div class="g-log">
+      <div
+        class="g-rows"
+        id="g-hist-rows"
+        aria-label={`Commits that changed ${name}`}
+        onScroll={event => on.scrolled(event.currentTarget)}
+      >
+        {rows.map(row => (
+          <button
+            class={'g-row' + (row.selected ? ' on' : '')}
+            data-h={row.hash}
+            onClick={() => on.select(row.hash)}
+            onDblClick={() => on.diff(row.hash)}
+            onContextMenu={event => {
+              event.preventDefault();
+              on.menu(row.hash, event.clientX, event.clientY);
+            }}
+          >
+            <span class="msg">{row.message}</span>
+            <span class="who">{row.author}</span>
+            <time class="when" title={row.inFull}>
+              {row.when}
+            </time>
+          </button>
+        ))}
+        {words ? <div class="hint">{words}</div> : ''}
+      </div>
+    </div>
+    <div class="g-uf" id="g-hist-commit">
+      {chosen ? (
+        <>
+          <pre class="g-body">{chosen.message}</pre>
+          <p>
+            <span class="mono">{chosen.hash}</span>
+            {` · ${chosen.author} · `}
+            <time>{chosen.inFull}</time>
+          </p>
+        </>
+      ) : (
+        ''
+      )}
+    </div>
+  </div>
+);
 
 /* What "Update Project" asks: whether what the remote has is merged into the branch or the branch is rebased on top
    of it, and whether it is asked again. how is the one that is chosen when it opens. */
