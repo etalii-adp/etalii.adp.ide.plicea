@@ -1267,6 +1267,8 @@ test('a file has both of its texts between commits and beside what it is now, th
   const newest = await diff(file, commits[1].hash, commits[0].hash);
   assert.ok(newest.after.length > newest.before.length, 'the newest commit wrote a line');
   assert.equal(newest.after, now.before);
+  /* a branch names the commit it is at */
+  assert.deepEqual(await diff(file, (await root()).branch), now);
   /* a commit that is not there, and a file that is not */
   assert.equal((await refused(diff(file, 'nope'))).code, 'unknown');
   assert.equal((await refused(diff({ path: 'no/such.file' }))).code, 'gone');

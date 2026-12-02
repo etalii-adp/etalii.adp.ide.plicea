@@ -74,9 +74,10 @@ export function diffOfCommit(
     first: !from,
   });
 }
-/* "Compare with Local": a file as a commit has it beside the file as it is on disk */
-export function diffWithLocal(file: FileNamed, name: string, hash: string): void {
-  openDiff({ file, name, between: { from: hash }, before: short(hash), after: CURRENT });
+/* "Compare with Local" and "Compare with Branch…": a file as a commit or a branch has it beside the file as it is on
+   disk; a branch is called by its name */
+export function diffWithLocal(file: FileNamed, name: string, at: string, called = short(at)): void {
+  openDiff({ file, name, between: { from: at }, before: called, after: CURRENT });
 }
 
 /* The lines of both texts as the viewer shows them. Lines of the one text alone that are followed by lines of the

@@ -9,7 +9,7 @@ import { ChangeState, Git, GitCommitSchema, type FileRef, type GitCommit } from 
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
 import { startFile } from './files';
-import { behind, headOf } from './graph';
+import { behind, commitAt, headOf } from './graph';
 import { filesOf, itemOf, ownRoot, startText, subtree } from './project';
 
 /* how many commits a part of a history holds where nobody says */
@@ -107,10 +107,10 @@ export function serveGitFiles(
     file.fresh || (!commits && !file.known) ? null : whole(file.made.slice(0, linesAfter(file, commits)));
   /* how many of the commits that touched a file a commit has behind it, itself among them */
   const commitsAt = (state: ProjectState, file: Drawn, asked: string): number => {
-    const hash = asked.trim();
-    const found = hash ? state.kept.log.find(commit => commit.hash.startsWith(hash)) : undefined;
-    if (!found) throw new Refused('unknown', `There is no commit ${hash} here.`);
-    const reached = behind(state.kept.log, found.hash);
+    /* a commit by its hash or the start of it, or by a branch or a tag that is at it */
+    const at = commitAt(state, ownRoot(state), asked.trim());
+    if (!at) throw new Refused('unknown', `There is no commit ${asked.trim()} here.`);
+    const reached = behind(state.kept.log, at);
     return file.touching.filter(commit => reached.has(commit.hash)).length;
   };
 

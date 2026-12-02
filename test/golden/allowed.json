@@ -168,5 +168,10 @@
     "field": "panels\\.git\\.html",
     "either": "<button class=\"g-row(?: on)?\"|<div class=\"g-det\" id=\"g-det\">.*",
     "why": "the commit that is selected is that commit for as long as it is there, as in a JetBrains IDE, where it was whichever commit stood at its place in the list, so a commit that comes on top no longer changes which one is selected; and its details say which branches have it and list its files under the item each is of (spec 096, FR-027, FR-034). The browser test of the log looks at the selected commit and its details"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span class=\"lead\">(?:<svg[^>]*>(?:<circle[^>]*></circle>)?<path[^>]*></path></svg>)?</span><span>Show History</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Compare with Branch…</span></button>)?",
+    "why": "\"Show History\" of the Explorer's \"Git\" submenu shows the history of a file where it showed the Git tool window, so it has the history's icon, and \"Compare with Branch…\" is on a single file, where it names the branches, and no longer on a level, where it said that it was not there yet (spec 096, FR-027, FR-035). The browser tests of a file's history and of a file beside a branch look at both"
   }
 ]

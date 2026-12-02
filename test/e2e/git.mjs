@@ -2357,6 +2357,22 @@ await test('a file of a commit shows what the commit did to it and is compared w
       'History: release-notes.md',
       'a history from the Explorer',
     );
+    /* "Compare with Branch…": the file as a branch has it beside the file as it is on disk; the branch is made in a
+       terminal, so the menu has it once the page was told */
+    clone.git('branch', 'earlier-notes', 'HEAD~1');
+    for (let tries = 0; ; tries++) {
+      await row(page, 'release-notes').click({ button: 'right' });
+      await menuItem(page, 'Git').hover();
+      await menuItem(page, 'Compare with Branch…').hover();
+      if (await menuItem(page, 'earlier-notes').count()) break;
+      assert(tries < 40, 'the branch that was made in a terminal is not offered');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+    }
+    await menuItem(page, 'earlier-notes').click();
+    equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a file beside a branch');
+    await page.locator('#doc .diff #df-count:text-is("1 difference")').waitFor();
+    equal((await difference(page)).sides, ['earlier-notes', 'Current version'], 'the sides of a file beside a branch');
   } finally {
     await program.stop();
   }

@@ -48,7 +48,7 @@ import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { annotate, gitFile } from './tools/code';
-import { diffLocal } from './tools/diff';
+import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
 
 const match = (item: Item): boolean =>
@@ -479,8 +479,9 @@ const newEntries = (level: Item): MenuEntry[] =>
     action: () => void add(level, kind),
   }));
 
-/* What git shows of an item or a file: its difference where it is one file, its history, and the commits of its lines
-   where it opens as text. An item that holds items, or is kept as a folder of files, has the history of its folder. */
+/* What git shows of an item or a file: its difference where it is one file, beside what is checked out and beside a
+   branch, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
+   folder of files, has the history of its folder. */
 function gitOfFile(item: Item): MenuEntry[] {
   const [file, name] = [gitFile(item), item.pseudo ? item.name : disk(item)];
   const one = item.pseudo ? !item.entries : !item.children && !storedAsFiles(item);
@@ -494,6 +495,12 @@ function gitOfFile(item: Item): MenuEntry[] {
         openDoc(item, 'editor');
         annotate(item);
       },
+    },
+    one && {
+      label: 'Compare with Branch…',
+      submenu: project.git.refs
+        .filter(ref => ref.kind !== 'tag')
+        .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) })),
     },
   ];
 }
