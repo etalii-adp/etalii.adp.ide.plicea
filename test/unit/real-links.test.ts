@@ -920,3 +920,151 @@ test('a linked repository is a root of its own in what git says: its branch, its
   );
   assert.deepEqual(await problems(), []);
 });
+
+test('the log of every root is one list: the commits of the project and of each linked repository, the newest first, each with the root it is of', async () => {
+  const { repository, git, call, projectId, head } = await shop();
+  const root = 'lgad0000';
+  const first = head().slice(0, 7);
+  /* a commit that is made so many hours from now: the order of the log is by when a commit was made */
+  const made = async (hours: number, message: string, files: Record<string, string>): Promise<string> => {
+    await write(repository, files);
+    git('add', '.');
+    const moment = new Date(Date.now() + hours * 3_600_000).toISOString();
+    execFileSync(
+      'git',
+      ['-c', 'user.name=A test', '-c', 'user.email=test@example.test', 'commit', '--quiet', '-m', message],
+      { cwd: repository, env: { ...process.env, GIT_AUTHOR_DATE: moment, GIT_COMMITTER_DATE: moment } },
+    );
+    return head().slice(0, 7);
+  };
+  const guide = await made(1, 'A guide that says more', { 'shop/docs/guide.md': '# Guide\n\nMore.\n' });
+  const more = await made(2, 'More of the gadget', { 'parts/gadget/manual.md': '# Manual\n\nMore.\n' });
+  const beside = await made(2.5, 'A note beside the gadget', { 'parts/gadget/note.txt': 'Beside the elements.\n' });
+  const both = await made(3, 'Of the guide and of the gadget', {
+    'shop/docs/guide.md': '# Guide\n\nMore, and more.\n',
+    'parts/gadget/manual.md': '# Manual\n\nMore, and more.\n',
+  });
+  await call(Git.method.update, { projectId, root });
+
+  const part = async (ask: object = {}) => {
+    const read = await call(Git.method.log, { projectId, everyRoot: true, ...ask });
+    return {
+      commits: read.commits.map(
+        one => `${one.root || 'own'} ${one.hash} ${one.message} | ${one.lane} [${one.parentLanes.join(',')}]`,
+      ),
+      next: read.next,
+    };
+  };
+  /* The commits of both, by when they were made. A commit that changed the project and the linked repository is a
+     commit of each, as each root is read by itself: the project's own first. The lines of a root are among its own
+     commits, in a lane of its own. */
+  const whole = [
+    `own ${both} Of the guide and of the gadget | 0 [0]`,
+    `${root} ${both} Of the guide and of the gadget | 1 [1]`,
+    `${root} ${beside} A note beside the gadget | 1 [1]`,
+    `${root} ${more} More of the gadget | 1 [1]`,
+    `own ${guide} A guide that says more | 0 [0]`,
+    `own ${first} As it was written | 0 []`,
+    `${root} ${first} As it was written | 1 []`,
+  ];
+  assert.deepEqual(await part(), { commits: whole, next: '' });
+  /* a part at a time is the same list */
+  const read: string[] = [];
+  let next = '';
+  let parts = 0;
+  do {
+    const one = await part({ limit: 2, after: next });
+    read.push(...one.commits);
+    next = one.next;
+    parts++;
+  } while (next);
+  assert.deepEqual([read, parts], [whole, 4]);
+
+  /* kept to a file, the log is of the repository the file is of: under a link the one the link reads, and otherwise
+     the project's own; a folder has the linked repositories in it with it */
+  const messages = async (ask: object): Promise<string[]> =>
+    (await part(ask)).commits.map(one => one.slice(0, one.indexOf(' |')));
+  assert.deepEqual(await messages({ file: { itemId: 'gman0000' } }), [
+    `${root} ${both} Of the guide and of the gadget`,
+    `${root} ${more} More of the gadget`,
+    `${root} ${first} As it was written`,
+  ]);
+  assert.deepEqual(await messages({ file: { itemId: 'guid0000' } }), [
+    `own ${both} Of the guide and of the gadget`,
+    `own ${guide} A guide that says more`,
+    `own ${first} As it was written`,
+  ]);
+  assert.deepEqual(await messages({ file: { itemId: 'docs0000' } }), await messages({ file: { itemId: 'guid0000' } }));
+  /* a link is a folder of the project, with the file that says where it leads, and what its repository has */
+  assert.deepEqual(await messages({ file: { itemId: root } }), [
+    `${root} ${both} Of the guide and of the gadget`,
+    `${root} ${beside} A note beside the gadget`,
+    `${root} ${more} More of the gadget`,
+    `own ${first} As it was written`,
+    `${root} ${first} As it was written`,
+  ]);
+  assert.equal((await messages({ file: { path: '' } })).length, whole.length);
+  /* kept to a text, and to a branch of the project's own repository, which a linked one is not kept by */
+  assert.deepEqual(await messages({ text: 'more of' }), [`${root} ${more} More of the gadget`]);
+  git('branch', 'before', first);
+  assert.deepEqual(await messages({ branch: 'before' }), [
+    `${root} ${both} Of the guide and of the gadget`,
+    `${root} ${beside} A note beside the gadget`,
+    `${root} ${more} More of the gadget`,
+    `own ${first} As it was written`,
+    `${root} ${first} As it was written`,
+  ]);
+  /* the log of one linked repository says the root of its commits too */
+  assert.deepEqual(
+    (await call(Git.method.log, { projectId, root })).commits.map(one => one.root),
+    [root, root, root, root],
+  );
+
+  /* a part is asked with what the part before it said, and with nothing else: not with what the log of one root says,
+     and not once the project has other roots than it had */
+  const { next: then } = await part({ limit: 2 });
+  assert.equal((await part({ limit: 2, after: then })).commits.length, 2);
+  const no = async (after: string): Promise<string> => {
+    const answer = await refused(call(Git.method.log, { projectId, everyRoot: true, after }));
+    return `${answer.code}: ${answer.message}`;
+  };
+  const not = 'invalid: That is not where a part of this log ends.';
+  for (const after of ['2', 'r1,1', `${root}/2`, `${root}/r1`, `${root}/r1,1,1`, `${root}/r1,1;--all`, `other000/r1,1`])
+    assert.equal(await no(after), not, after);
+  const link = await call(Solution.method.link, {
+    projectId,
+    parentId: 'docs0000',
+    repository: '.',
+    name: 'Manuals',
+    ref: 'main',
+    root: 'parts/gadget',
+  });
+  for (let tries = 0; tries < 400 && (await call(Git.method.read, { projectId })).roots.length < 3; tries++)
+    await wait(5);
+  assert.equal(await no(then), not);
+  /* a folder that is named has the linked repositories in it with it */
+  assert.deepEqual(await messages({ file: { itemId: 'docs0000' }, text: 'as it' }), [
+    `own ${first} As it was written`,
+    `${link.itemId} ${first} As it was written`,
+  ]);
+  /* as many roots as before, and another one among them: what a part of the log of the ones before said is not
+     where a part of this log ends */
+  const { next: ofThree } = await part({ limit: 2 });
+  assert.ok(ofThree.startsWith(`${link.itemId}.${root}/r`), ofThree);
+  await call(Solution.method.delete, { projectId, itemId: link.itemId });
+  const other = await call(Solution.method.link, {
+    projectId,
+    parentId: 'docs0000',
+    repository: '.',
+    name: 'Guides',
+    ref: 'main',
+    root: 'parts/gadget',
+  });
+  for (let tries = 0; tries < 400; tries++) {
+    const ids = (await call(Git.method.read, { projectId })).roots.map(one => one.id);
+    if (ids.length === 3 && ids.includes(other.itemId)) break;
+    await wait(5);
+  }
+  assert.equal(await no(ofThree), not);
+  assert.equal((await part({ limit: 2 })).commits.length, 2);
+});

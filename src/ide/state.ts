@@ -38,6 +38,9 @@ export interface State {
   active: Record<DockId, PanelId | null>;
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
+  /* The log: the repository whose commits show, which is every one (EVERY_ROOT), the project's own (nothing) or a
+     linked one by the id of its link; what it is kept to; and the commit that is selected, by its hash and the
+     repository it is of, as two repositories may have a commit by one hash. */
   git: {
     root: string;
     branch: string | null;
@@ -45,6 +48,7 @@ export interface State {
     days: number | null;
     search: string;
     selected: string;
+    selectedOf: string;
   };
   /* what the run button starts */
   runTarget: Item | null;
@@ -55,6 +59,8 @@ export interface State {
 }
 
 /* the layout a new window starts with, to go back to */
+/* what the log's repository is where it is every one: no id of a link is this */
+export const EVERY_ROOT = '*';
 const DOCKS: Record<PanelId, DockId> = {
   explorer: 'left',
   commit: 'left',
@@ -103,12 +109,13 @@ export function bindState(): void {
     docks: dock,
     active: act,
     git: {
-      root: '',
+      root: EVERY_ROOT,
       branch: saved.git.branch || null,
       user: saved.git.user || null,
       days: saved.git.days || null,
       search: '',
       selected: '',
+      selectedOf: '',
     },
     runTarget: item(saved.runTargetId) ?? null,
     conversationId: saved.agentConversationId,

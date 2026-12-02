@@ -130,6 +130,169 @@ export async function logPart(repository: string, ask: LogAsk): Promise<LogRead 
   return { commits, next: String(skip) };
 }
 
+/* ---- the log of several repositories in one list (FR-041; contracts/git-concepts.md, "Several repositories") ------- */
+
+/* one repository of such a log: where it is read, and what of it */
+export interface RootAsk {
+  repository: string;
+  from: string;
+  within: string;
+}
+/* a commit of such a log, with the root it is of: its place among the roots that were asked */
+export interface DrawnOf extends Drawn {
+  root: number;
+}
+export interface LogOfRoots {
+  commits: DrawnOf[];
+  next: string;
+}
+/* reads commits of one root, the newest first: so many, after so many */
+export type Reader = (count: number, skip: number) => Promise<CommitRead[]>;
+
+/* Where a part of such a log starts: for each root how many of its commits are before it, and the lanes of the graph,
+   each with the commit its line goes to and the root that commit is of, since two roots may have a commit by one
+   hash. A page hands it back as it was given: `r<count>,<count>` or `r<count>,<count>;<root>.<hash>,,<root>.<hash>`. */
+interface Places {
+  skips: number[];
+  lanes: string[];
+}
+const PLACES = /^r(\d{1,9}(?:,\d{1,9}){0,255})(?:;((?:(?:\d{1,3}\.[0-9a-f]{4,64})?,){0,199}\d{1,3}\.[0-9a-f]{4,64}))?$/;
+export function placesOf(after: string, roots: number): Places | null {
+  if (!after) return { skips: new Array<number>(roots).fill(0), lanes: [] };
+  const found = PLACES.exec(after);
+  if (!found) return null;
+  const skips = found[1].split(',').map(Number);
+  return skips.length === roots ? { skips, lanes: found[2] === undefined ? [] : found[2].split(',') } : null;
+}
+
+/* what one root has for a part */
+interface Had {
+  /* its commits, each with how many commits of the root are before the one after it */
+  found: { commit: CommitRead; after: number }[];
+  /* how far it was read, and whether that is where it ends */
+  reached: number;
+  ended: boolean;
+  /* the moment of the last commit that was read of it: what it has further is not newer */
+  last: number;
+}
+const momentOf = (commit: CommitRead | undefined): number => (commit && Date.parse(commit.committed)) || 0;
+/* The commits one root has for a part: as many as the part takes and one more, or, where the log is kept to an
+   author, a text or a moment, the ones that are kept among those read through, until there are enough of them, the
+   root ends, or enough of it was read. */
+async function had(read: Reader, skip: number, limit: number, kept?: (commit: CommitRead) => boolean): Promise<Had> {
+  if (!kept) {
+    const commits = await read(limit + 1, skip);
+    return {
+      found: commits.map((commit, at) => ({ commit, after: skip + at + 1 })),
+      reached: skip + commits.length,
+      ended: commits.length <= limit,
+      last: momentOf(commits[commits.length - 1]),
+    };
+  }
+  const found: Had['found'] = [];
+  let reached = skip;
+  let last = 0;
+  for (let scanned = 0; scanned < SCANNED; scanned += READ) {
+    const commits = await read(READ, reached);
+    for (const [at, commit] of commits.entries()) {
+      if (!kept(commit)) continue;
+      found.push({ commit, after: reached + at + 1 });
+      if (found.length === limit)
+        return {
+          found,
+          reached: reached + at + 1,
+          ended: at + 1 === commits.length && commits.length < READ,
+          last: momentOf(commit),
+        };
+    }
+    reached += commits.length;
+    last = momentOf(commits[commits.length - 1]) || last;
+    if (commits.length < READ) return { found, reached, ended: true, last };
+  }
+  return { found, reached, ended: false, last };
+}
+
+/* A part of the log of several roots, the newest commit first whichever root it is of, by when it was committed, which
+   is what git has the log of one root in order by, and the commits of a root in the order its own log has them. Each root is read from where the part before left it. A root that has more than was
+   read of it may have a commit that is newer than the next one of another root: the part ends there, also with fewer
+   commits than it takes or with none, and says where to go on. Kept to nothing, the part has its graph: the lines of
+   a root connect its own commits, in the lanes the other roots leave free. */
+export async function partOfRoots(
+  readers: readonly Reader[],
+  ask: Pick<LogAsk, 'author' | 'text' | 'since' | 'after' | 'limit'>,
+): Promise<LogOfRoots | null> {
+  const places = placesOf(ask.after, readers.length);
+  if (!places) return null;
+  const limit = Math.min(ask.limit || PART, MOST);
+  const author = ask.author.trim().toLowerCase();
+  const text = ask.text.trim().toLowerCase();
+  const since = ask.since ? Date.parse(ask.since) : NaN;
+  const whole = !author && !text && Number.isNaN(since);
+  const kept = whole
+    ? undefined
+    : (commit: CommitRead): boolean =>
+        (!author || commit.author.toLowerCase().includes(author) || commit.email.toLowerCase().includes(author)) &&
+        (!text || commit.message.toLowerCase().includes(text) || commit.hash.startsWith(text)) &&
+        (Number.isNaN(since) || Date.parse(commit.at) >= since);
+  const roots = await Promise.all(readers.map((read, root) => had(read, places.skips[root], limit, kept)));
+  const at = roots.map(() => 0);
+  const taken: (CommitRead & { root: number })[] = [];
+  while (taken.length < limit) {
+    let pick = -1;
+    let newest = -Infinity;
+    for (const [root, one] of roots.entries()) {
+      const head = one.found[at[root]];
+      if (head && momentOf(head.commit) > newest) [pick, newest] = [root, momentOf(head.commit)];
+    }
+    if (pick < 0) break;
+    if (roots.some((one, root) => at[root] === one.found.length && !one.ended && one.last > newest)) break;
+    taken.push({ ...roots[pick].found[at[pick]++].commit, root: pick });
+  }
+  /* a root is read on at the next commit it has for the log, and where it has none, where its reading ended */
+  const skips = roots.map((one, root) => (at[root] === one.found.length ? one.reached : one.found[at[root]].after - 1));
+  const more = roots.some((one, root) => at[root] < one.found.length || !one.ended);
+  const lanes = [...places.lanes];
+  /* a commit is drawn as that of its root: a line of one root never goes to a commit of another */
+  const of = (root: number, hash: string): string => `${root}.${hash}`;
+  const commits: DrawnOf[] = whole
+    ? draw(
+        taken.map(commit => ({
+          ...commit,
+          hash: of(commit.root, commit.hash),
+          parents: commit.parents.map(parent => of(commit.root, parent)),
+        })),
+        lanes,
+      ).map((drawn, nth) => ({ ...taken[nth], lane: drawn.lane, parentLanes: drawn.parentLanes }))
+    : taken.map(commit => ({ ...commit, lane: 0, parentLanes: commit.parents.map(() => 0) }));
+  return {
+    commits,
+    next: more ? `r${skips.join(',')}` + (whole && lanes.length ? ';' + lanes.join(',') : '') : '',
+  };
+}
+/* A part of the log of several repositories, each read from its own folder. A root that has nothing for this log, as
+   one git cannot be asked of or one a file the log is kept to is not of, is asked as none: it keeps its place among
+   the roots, and has no commit. */
+export function logOfRoots(
+  roots: readonly (RootAsk | null)[],
+  ask: Pick<LogAsk, 'author' | 'text' | 'since' | 'after' | 'limit'>,
+): Promise<LogOfRoots | null> {
+  return partOfRoots(
+    roots.map(
+      (root): Reader =>
+        async (count, skip) =>
+          root
+            ? parseCommits(
+                (root.from
+                  ? await runGit(root.repository, 'log', count, skip, root.from, root.within)
+                  : await runGit(root.repository, 'logAll', count, skip, root.within)
+                ).out,
+              )
+            : [],
+    ),
+    ask,
+  );
+}
+
 /* a commit with the files of a folder of the repository it changed, each by its path from that folder */
 export interface CommitDetailsRead {
   commit: CommitRead;

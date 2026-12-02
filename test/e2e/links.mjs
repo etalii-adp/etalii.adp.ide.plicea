@@ -305,13 +305,89 @@ await test('each linked repository is a root of its own in the git views: it is 
     /* in the order the links are in the project's folder */
     const NAMES = ['Audit logging', 'Design system', 'Identity and access', 'Live outage map'];
     const COMPONENT = join(repository, EXAMPLES, 'components', 'design-system');
-    /* the branch of the links goes on in the repository: a commit, and the branch brought to it */
+    /* The branch of the links goes on in the repository: a commit, and the branch brought to it. git keeps when a
+       commit was made to the second, and the log of every repository is in the order of that: a commit that is to be
+       the newest is made in a second of its own. */
     const goesOn = async (words, message) => {
+      await page.waitForTimeout(1100);
       await appendFile(join(COMPONENT, 'theme-tokens.theme.json'), `\n${words}\n`);
       git('commit', '--quiet', '-am', message);
       git('branch', '-f', BRANCH, 'main');
       return git('rev-parse', '--short=7', 'HEAD').trim();
     };
+
+    /* The log is that of every repository in one list, until it is kept to one: here each has the one commit there
+       is, as far as it is of the folder that repository is read in, the project's own first. A stripe in the colour of
+       its repository is on each commit, and says the repository where the pointer is on it. */
+    const stripes = () =>
+      page
+        .locator('#g-rows .g-row')
+        .evaluateAll(rows => rows.map(row => row.querySelector('.g-root')?.getAttribute('data-root') ?? ''));
+    await logs(page, Array(5).fill('As it was written'), 'the log of every repository');
+    equal(
+      [await page.locator('#g-fr b').textContent(), await page.locator('#g-fb b').textContent()],
+      ['All', 'All'],
+      'what the filters of the log say at first',
+    );
+    equal(await stripes(), ['This project', ...NAMES], 'the repository of each commit');
+    const striped = await page
+      .locator('#g-rows .g-row .g-root')
+      .evaluateAll(all =>
+        all.map(one =>
+          [getComputedStyle(one).backgroundColor, one.title, one.textContent, one.offsetWidth].join(' | '),
+        ),
+      );
+    equal(new Set(striped.map(one => one.split(' | ')[0])).size, 5, 'how many colours the stripes have');
+    equal(
+      striped.map(one => one.split(' | ').slice(1).join(' | ')),
+      ['This project', ...NAMES].map(name => `${name} |  | 4`),
+      'what a stripe says where the pointer is on it, and how wide it is',
+    );
+    /* a stripe that is clicked has every stripe say its repository, and again has them say it no longer; the commit is
+       not selected by it */
+    await page.locator('#g-rows .g-row .g-root').nth(2).click();
+    equal(
+      await page.locator('#g-rows .g-row .g-root.named').allTextContents(),
+      ['This project', ...NAMES],
+      'the names',
+    );
+    equal(await page.locator('#g-rows .g-row.on').getAttribute('data-c'), '0', 'the commit that is selected');
+    await page.locator('#g-rows .g-row .g-root').nth(2).click();
+    equal(await page.locator('#g-rows .g-row .g-root.named').count(), 0, 'how many stripes still say a name');
+    /* each repository has its own branches on its commit: what is checked out here, and what its link follows */
+    equal(
+      await page
+        .locator('#g-rows .g-row')
+        .evaluateAll(rows => rows.map(row => [...row.querySelectorAll('.lbl')].map(one => one.textContent).join(', '))),
+      [`${BRANCH}, HEAD → main`, ...NAMES.map(() => `HEAD → ${BRANCH}, main`)],
+      'the branches on the commit of each repository',
+    );
+    /* A commit is that of its repository, also where another has one by the same hash: its details are the files of
+       that repository, and it offers what a commit of that repository does. */
+    const own = page.locator('#g-rows .g-row').nth(0);
+    const design = page.locator('#g-rows .g-row').nth(2);
+    equal(await own.getAttribute('data-h'), await design.getAttribute('data-h'), 'the hash of the two commits');
+    await design.click();
+    await page.locator('#g-det .g-file .nm', { hasText: 'theme-tokens.theme.json' }).first().waitFor();
+    equal(await page.locator('#g-rows .g-row.on').getAttribute('data-c'), '2', 'the commit that is selected');
+    await design.click({ button: 'right' });
+    equal(
+      await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+      ['Copy Revision Number'],
+      'what a commit of a linked repository offers in the log of every repository',
+    );
+    await page.keyboard.press('Escape');
+    await own.click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('#g-det .g-file') &&
+        ![...document.querySelectorAll('#g-det .g-file .nm')].some(
+          one => one.textContent === 'theme-tokens.theme.json',
+        ),
+    );
+    await own.click({ button: 'right' });
+    await menuItem(page, 'Cherry-Pick').waitFor();
+    await page.keyboard.press('Escape');
 
     /* the Branches popup: under the branches of the project's own repository, each linked one with its branch */
     await popup(page);
@@ -397,16 +473,53 @@ await test('each linked repository is a root of its own in the git views: it is 
     );
     await page.keyboard.press('Escape');
 
-    /* the filter of the repository offers the project's own and each linked one, and leads back */
+    /* the filter of the repository offers all of them, the project's own and each linked one, and leads back */
     await page.click('#g-fr');
     equal(
       await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
-      ['This project', ...NAMES],
+      ['All', 'This project', ...NAMES],
       'the repositories whose log can show',
     );
-    await menuItem(page, 'This project').click();
+    /* All of them: the commit that came in is the newest, and the line from it goes to the commit before it of its
+       own repository, past those of the others, which are in a lane beside it. */
+    await menuItem(page, 'All').click();
+    await page.locator('#g-fr b', { hasText: 'All' }).waitFor();
+    await logs(
+      page,
+      ['Tokens with room at their end', ...Array(5).fill('As it was written')],
+      'the log of every repository after one was updated',
+    );
+    equal(
+      await stripes(),
+      ['Design system', 'This project', 'Audit logging', 'Design system', 'Identity and access', 'Live outage map'],
+      'the repository of each commit after one was updated',
+    );
+    equal(
+      await page.locator('#g-rows svg').evaluate(graph => ({
+        lines: [...graph.querySelectorAll('path')].map(line => line.getAttribute('d')),
+        dots: [...graph.querySelectorAll('circle')].map(dot => dot.getAttribute('cx')),
+      })),
+      { lines: ['M14 13L14 91'], dots: ['14', '28', '28', '14', '14', '14'] },
+      'the graph of the log of every repository',
+    );
+    /* a branch is one of the project's own repository: the log is kept to that repository with it, and is that of
+       every repository again without it */
+    await page.click('#g-fb');
+    await menuItem(page, 'main').click();
     await page.locator('#g-fr b', { hasText: 'This project' }).waitFor();
+    await logs(page, ['As it was written'], 'the log of a branch of the project');
+    equal(await page.locator('#g-rows .g-row .g-root').count(), 0, 'how many stripes the log of one repository has');
+    await page.click('#g-fb');
+    await menuItem(page, 'All branches').click();
+    await page.locator('#g-fr b', { hasText: 'All' }).waitFor();
+    await logs(
+      page,
+      ['Tokens with room at their end', ...Array(5).fill('As it was written')],
+      'the log of every repository again',
+    );
+    await keptTo(page, 'This project');
     await page.locator('#g-fb b', { hasText: 'All' }).waitFor();
+    await logs(page, ['As it was written'], "the log of the project's own repository");
 
     /* "Update Project" updates the linked repositories with the project's own, and says which came in */
     const third = await goesOn(' ', 'Tokens with more room');

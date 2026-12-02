@@ -98,6 +98,30 @@
   width: 92px;
   text-align: right;
 }
+/* the repository a commit is of, where the log has the commits of several: a stripe in the repository's colour, which
+   says its name once it is clicked */
+.g-row .g-root {
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--of);
+  cursor: pointer;
+}
+.g-row .g-root.named {
+  width: auto;
+  /* about as wide as the longest of the names, so that what follows a name starts where it does in the other rows */
+  min-width: calc(var(--letters, 0) * 0.6em + 14px);
+  box-sizing: border-box;
+  height: 17px;
+  padding: 0 4px 0 6px;
+  border-radius: 0;
+  border-left: 4px solid var(--of);
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 17px;
+}
 .lbl {
   display: inline-flex;
   align-items: center;

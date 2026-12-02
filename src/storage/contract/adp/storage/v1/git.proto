@@ -126,7 +126,8 @@ message GitCommit {
   string at = 9;
   string author_email = 10;
   string full_hash = 11;
-  // The root it is of, where a log holds the commits of several.
+  // The root it is of, in a log: nothing for the project's own, and a linked one by the id of its link. Two roots may
+  // have a commit by one hash.
   string root = 12;
   // The files of the project it changed, where a call answers them with it: what a push would send does.
   repeated CommitFile files = 13;
@@ -264,6 +265,10 @@ message LogRequest {
   uint32 limit = 8;
   // Kept to the commits made at this moment or after it, as RFC 3339.
   string since = 9;
+  // The commits of every root in one list, the newest first, each with the root it is of. root is not read then, and
+  // branch keeps the project's own to a branch: a linked root has what its link follows. file keeps the log to the
+  // root the file is of. after is what a part of this log said, of the roots there were then.
+  bool every_root = 10;
 }
 
 // A part of a log, newest first.

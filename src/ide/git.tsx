@@ -37,6 +37,9 @@ export interface LogRow {
   when: string;
   labels: readonly RefLabel[];
   selected: boolean;
+  /* the repository it is of, where the log has the commits of several: its name, its colour, and whether the name
+     shows beside the stripe in that colour, in a column as wide as the longest of the names, in letters */
+  root?: { name: string; colour: string; named: boolean; letters: number };
 }
 /* the graph beside the log: a line from a commit to each of its parents, and a dot per commit */
 export interface Graph {
@@ -76,9 +79,11 @@ export interface GitActions {
   fetch: () => void;
   /* the repositories whose log can show are offered, where the project has linked ones */
   repositories: (button: HTMLElement) => void;
+  /* the stripe of a commit's repository was clicked: the names of the repositories show, or no longer */
+  nameRoots: () => void;
   keepTo: (ref: string) => void;
-  /* a commit is selected, and asked for what can be done with it, by its hash */
-  select: (commit: string) => void;
+  /* a commit is selected, and asked for what can be done with it */
+  select: (commit: Commit) => void;
   /* more of the files of the commit whose details show are listed */
   moreFiles: () => void;
   /* a file of that commit is asked for its difference, and for what can be done with it */
@@ -209,17 +214,33 @@ export const Git = ({
                 <circle cx={dot.x} cy={dot.y} r="4" style={`fill:${dot.colour};stroke:var(--bg);stroke-width:1.5`} />
               ))}
             </svg>
-            {rows.map(({ at, commit, when, labels, selected }) => (
+            {rows.map(({ at, commit, when, labels, selected, root }) => (
               <button
                 class={'g-row' + (selected ? ' on' : '')}
                 data-c={at}
                 data-h={commit.hash}
-                onClick={() => on.select(commit.hash)}
+                onClick={() => on.select(commit)}
                 onContextMenu={event => {
                   event.preventDefault();
                   on.menu(commit, event.clientX, event.clientY);
                 }}
               >
+                {root ? (
+                  <span
+                    class={'g-root' + (root.named ? ' named' : '')}
+                    style={`--of:${root.colour};--letters:${root.letters}`}
+                    title={root.named ? 'Hide the names of the repositories' : root.name}
+                    data-root={root.name}
+                    onClick={event => {
+                      event.stopPropagation();
+                      on.nameRoots();
+                    }}
+                  >
+                    {root.named ? root.name : ''}
+                  </span>
+                ) : (
+                  ''
+                )}
                 {labels.map(label => (
                   <span class={'lbl c-' + label.colour}>{`${label.head ? 'HEAD → ' : ''}${label.name}`}</span>
                 ))}

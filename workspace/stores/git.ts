@@ -5,7 +5,7 @@
    the project's root folder, and nothing outside that folder can be named. */
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { MessageInitShape } from '@bufbuild/protobuf';
+import type { MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import {
@@ -20,6 +20,8 @@ import {
   type CommitFileSchema,
   type GitCommitSchema,
   type IgnoredFileSchema,
+  type LogRequestSchema,
+  type LogPartSchema,
   type UpdateInfoSchema,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../src/storage/ids';
@@ -56,7 +58,7 @@ import { commit, rollback } from '../git/commit';
 import { accept, conflictOf, going, resolve, sidesIn } from '../git/conflicts';
 import { annotate, diffOf, historyOf, type DiffRead, type Side } from '../git/file';
 import { added, ignoredIn, lineOf, removed } from '../git/ignore';
-import { cherryPick, logPart, modeOf, readCommit, reset, revert } from '../git/log';
+import { cherryPick, logOfRoots, logPart, modeOf, readCommit, reset, revert } from '../git/log';
 import { GitRefused, path as inside } from '../git/run';
 import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
 import { KeptShelf, shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../git/shelf';
@@ -465,6 +467,62 @@ export function serveGit(workspace: Workspace): void {
     },
     true,
   );
+  /* A part of the log of every root in one list (FR-041; contracts/git-concepts.md, "Several repositories"): the
+     project's own repository first among the roots, then each linked one in the order the roots are told in, and the
+     commits the newest first whichever root they are of. A file the log is kept to is of one repository: under a link
+     of the one the link reads, and otherwise of the project's own. A folder has the linked repositories in it with
+     it, and a link is both: a folder of the project, and what its repository has. A root git cannot be asked of has
+     no commit. The next part is asked with the roots this one was read of before
+     where it goes on: once a link is new, gone or in another place, it is not the next part of this log any more. */
+  const logOfEvery = async (
+    opened: Opened,
+    request: MessageShape<typeof LogRequestSchema>,
+  ): Promise<MessageInitShape<typeof LogPartSchema>> => {
+    const { disk, git } = opened;
+    await disk.levelsRead();
+    const state = await git.state();
+    const linked = disk.linkedRoots();
+    const of = linked.map(one => one.link.id).join('.') + '/';
+    if (request.after && !request.after.startsWith(of))
+      throw new Refused('invalid', 'That is not where a part of this log ends.');
+    const file = namedBy(disk, request.file);
+    const under = linked.find(one => file.startsWith(one.link.path + '/'));
+    const part = await byGit(() =>
+      logOfRoots(
+        [
+          state.unavailable || !state.head || under
+            ? null
+            : {
+                repository: git.repository,
+                from: request.branch.trim(),
+                within: [git.root, file].filter(Boolean).join('/'),
+              },
+          ...linked.map(one =>
+            (under ? one === under : !file || one.link.path === file || one.link.path.startsWith(file + '/'))
+              ? { repository: one.followed.tree, from: 'HEAD', within: inLinked(one, under ? file : '') }
+              : null,
+          ),
+        ],
+        {
+          author: request.author,
+          text: request.text,
+          since: request.since,
+          after: request.after.slice(of.length),
+          limit: request.limit,
+        },
+      ),
+    );
+    if (!part) throw new Refused('invalid', 'That is not where a part of this log ends.');
+    return {
+      commits: part.commits.map(commit => ({
+        ...commitOf(commit),
+        root: commit.root ? linked[commit.root - 1].link.id : '',
+        lane: commit.lane,
+        parentLanes: commit.parentLanes,
+      })),
+      next: part.next && of + part.next,
+    };
+  };
   /* A part of the log, the newest first: of every branch and tag, or of the one that is named, and kept to the
      commits of a file or an item's folder, of an author, with a text, or since a moment. A repository git cannot be
      asked of, or with no commit yet, has none. */
@@ -473,6 +531,7 @@ export function serveGit(workspace: Workspace): void {
     async (request, call) => {
       const opened = await project(request, call);
       const { disk, git } = opened;
+      if (request.everyRoot) return logOfEvery(opened, request);
       const linked = await linkedBy(opened, request.root);
       if (!linked) {
         const state = await git.state();
@@ -498,6 +557,7 @@ export function serveGit(workspace: Workspace): void {
       return {
         commits: part.commits.map(commit => ({
           ...commitOf(commit),
+          root: request.root,
           lane: commit.lane,
           parentLanes: commit.parentLanes,
         })),

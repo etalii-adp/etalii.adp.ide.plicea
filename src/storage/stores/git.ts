@@ -123,7 +123,14 @@ export class GitStore {
   private logOf = '';
   /* what the log is kept to, what its next part is asked with, and how often it was read from its start: a part that
      arrives for a log that was read anew since is not this log's */
-  private kept: LogFilter & { root: string } = { root: '', branch: '', author: '', text: '', days: 0 };
+  private kept: LogFilter & { root: string; every: boolean } = {
+    root: '',
+    every: false,
+    branch: '',
+    author: '',
+    text: '',
+    days: 0,
+  };
   private next = '';
   private asked = 0;
   private further: Promise<void> | null = null;
@@ -216,13 +223,14 @@ export class GitStore {
     const { kept } = this;
     if (
       (filter.root ?? '') === kept.root &&
+      !!filter.every === kept.every &&
       filter.branch === kept.branch &&
       filter.author === kept.author &&
       filter.text === kept.text &&
       filter.days === kept.days
     )
       return null;
-    this.kept = { ...filter, root: filter.root ?? '' };
+    this.kept = { ...filter, root: filter.root ?? '', every: !!filter.every };
     const read = this.readLog();
     this.link.busy(read);
     return read;
@@ -527,16 +535,17 @@ export class GitStore {
   /* what the storage is asked a part of the log with: the last days start at midnight, so many days ago */
   private part(after = ''): {
     root: string;
+    everyRoot: boolean;
     branch: string;
     author: string;
     text: string;
     since: string;
     after: string;
   } {
-    const { root, branch, author, text, days } = this.kept;
+    const { root, every, branch, author, text, days } = this.kept;
     const now = new Date();
     const since = days ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).toISOString() : '';
-    return { root, branch, author, text, since, after };
+    return { root: every ? '' : root, everyRoot: every, branch, author, text, since, after };
   }
   /* reads the log from its start; a log that cannot be read, as of a branch that is no longer there, is empty */
   private async readLog(): Promise<void> {
@@ -565,6 +574,7 @@ export class GitStore {
     return {
       hash: commit.hash,
       full: commit.fullHash || commit.hash,
+      root: commit.root,
       lane: commit.lane,
       parents: commit.parents,
       parentLanes: commit.parentLanes,

@@ -191,6 +191,9 @@ export interface Commit {
   readonly hash: string;
   /* its whole hash, where the storage has one */
   readonly full: string;
+  /* the repository it is of: nothing for the project's own, and a linked one by the id of its link. Two repositories
+     may have a commit by one hash, so a commit of a log is found by both. */
+  readonly root: string;
   readonly lane: number;
   readonly parents: readonly string[];
   /* the lane the line to each parent runs in; none where the storage leaves that to whoever draws */
@@ -208,6 +211,9 @@ export interface Commit {
 export interface LogFilter {
   /* the repository whose log it is: nothing for the project's own, and a linked one by the id of its link */
   readonly root?: string;
+  /* the log of every repository in one list, the project's own and the linked ones: root is not read then, and a
+     branch keeps the project's own to it */
+  readonly every?: boolean;
   readonly branch: string;
   readonly author: string;
   readonly text: string;
