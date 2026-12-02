@@ -240,6 +240,49 @@ const named = async (page, name) => {
   await page.waitForFunction(() => document.activeElement?.id === 'rn');
   await page.keyboard.type(name);
 };
+await test('a text that is typed in while the program is stopped is kept, and is saved when the program is back', async ({
+  another,
+  errors,
+}) => {
+  let { program, clone, page } = await atlas(another, errors, { keep: true });
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Documentation');
+    await row(page, 'Architecture overview').click();
+    await page.locator('#doc .code.editing').waitFor();
+    const was = await text(clone, DOCUMENT);
+    const count = was.split('\n').length;
+
+    const { home, port } = program;
+    await program.stop();
+    await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
+    await caretAfter(page, count);
+    await page.keyboard.type('Typed while the program was away.\n');
+    /* nothing can be saved, the text stays, and the page does not say so again with every try */
+    await page.waitForTimeout(2500);
+    equal(await text(clone, DOCUMENT), was, 'the file while the program is stopped');
+    equal(
+      await page.locator('#doc textarea.typed').inputValue(),
+      was + 'Typed while the program was away.\n',
+      'the text that was typed in while the program is stopped',
+    );
+    assert((await page.locator('.toast').count()) <= 1, 'The page says with every try that the text is not saved.');
+
+    program = await startProgram({ home, args: ['--port', String(port)] });
+    await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ state: 'detached', timeout: 15000 });
+    await onDisk(clone, DOCUMENT, now => now === was + 'Typed while the program was away.\n', 8000);
+    equal(changedLines(clone, DOCUMENT), ['+Typed while the program was away.'], 'what git diff says of the file');
+    equal(
+      await page.locator('#doc textarea.typed').inputValue(),
+      was + 'Typed while the program was away.\n',
+      'the text once the program is back',
+    );
+    assert((await page.locator('#doc .on-disk').count()) === 0, 'The page asks about a file nobody else changed.');
+  } finally {
+    await program.stop();
+  }
+});
+
 /* what a person does in the Explorer */
 const newIn = async (page, level, kind, name) => {
   await row(page, level).click({ button: 'right' });
