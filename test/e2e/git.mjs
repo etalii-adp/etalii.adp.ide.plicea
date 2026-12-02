@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { GUIDE, makeConflicting, makeWithRemote, NOTES, PLAN } from '../git/make.mjs';
 import { expand, row } from './page.mjs';
 import { assert, cloneOfExample, equal, filesUnder, gitIn, inIde, newPage, runner, startProgram } from './program.mjs';
 
@@ -2791,6 +2792,379 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     equal(await operation(page), [], 'what the title bar says after the merge was aborted');
     equal(await gitMenu(page), USUAL, 'the top of the menu "Git" after the merge was aborted');
     await conflicted(page, 0, 'the files in conflict the Problems part names after the merge was aborted');
+  } finally {
+    await program.stop();
+  }
+});
+
+/* ---- a terminal beside the IDE (FR-028, SC-008) ---- */
+/* what became of a file as the two letters of `git status` say it, by the letter the IDE has for it */
+const letter = xy => {
+  if (xy === '??') return 'U';
+  if (xy.includes('U') || xy === 'AA' || xy === 'DD') return 'C';
+  if (xy.includes('A')) return 'A';
+  if (xy.includes('M')) return 'M';
+  throw new Error(`git status says ${xy} of a file, which this test does not read.`);
+};
+/* how far a branch is from the one it follows, as git says it between square brackets */
+const far = words => ({
+  ahead: Number(/ahead (\d+)/.exec(words ?? '')?.[1] ?? 0),
+  behind: Number(/behind (\d+)/.exec(words ?? '')?.[1] ?? 0),
+});
+const byName = (one, other) => (one.name < other.name ? -1 : 1);
+/* What git in a terminal says of a clone, as somebody reads it there. Of `git status`: the branch, how far it is from
+   the branch it follows, the files that changed with what became of each, and whether a merge is under way. Of `git
+   branch -vv`: every branch with whether it is checked out, the commit it is at and how far it is from the branch it
+   follows. Of `git log`: the commits of every branch, the newest first, each by its hash and the first line of its
+   message. */
+function terminal(clone) {
+  const [first, ...changed] = clone
+    .git('status', '--short', '--branch', '--untracked-files=all')
+    .split('\n')
+    .filter(Boolean);
+  const on = /^## (\S+?)(?:\.\.\.\S+)?(?: \[(.*)\])?$/.exec(first);
+  if (!on) throw new Error('git status says of the branch: ' + first);
+  const branches = clone
+    .git('branch', '-vv')
+    .split('\n')
+    .filter(Boolean)
+    .map(line => {
+      const read = /^([* ]) (\S+) +([0-9a-f]+) (?:\[[^\]:]+(?:: ([^\]]*))?\] )?/.exec(line);
+      if (!read) throw new Error('git branch -vv says: ' + line);
+      return { name: read[2], current: read[1] === '*', at: read[3], ...far(read[4]) };
+    });
+  return {
+    branch: on[1],
+    ...far(on[2]),
+    merging: /still merging|unmerged paths/.test(clone.git('status')),
+    files: changed.map(line => `${line.slice(3).split('/').at(-1)} ${letter(line.slice(0, 2))}`).sort(),
+    branches: branches.sort(byName),
+    log: told(clone, '--all', '--date-order', '-n', '100', '--format=%h %s'),
+  };
+}
+/* What the IDE shows of the same. The title bar: the branch, what its two arrows count, and what the repository is in
+   the middle of. The Commit part: its files, each with the letter of its colour. The Branches popup: the branches
+   under "Local", each with its star and its arrows. The log: its commits, and on them the labels of the branches,
+   which say where each branch is. */
+async function inTheIde(page) {
+  if (await page.locator('#cm-tab-commit').count()) await page.click('#cm-tab-commit');
+  const count = async id => Number((await page.locator(id).textContent()).trim() || 0);
+  const files = await commit(page)
+    .locator('.cm-f .nm')
+    .evaluateAll(names => names.map(one => `${one.textContent} ${one.className.replace(/.* v/, '')}`));
+  await popup(page);
+  const local = await page.locator('.menu.branches').evaluate(menu => {
+    const found = [];
+    const folders = [];
+    let under = '';
+    for (const one of menu.children) {
+      if (one.matches('.mhead')) under = one.textContent;
+      if (under !== 'Local' || !one.matches('.mi[data-k]')) continue;
+      const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
+      folders.length = (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16;
+      if (one.matches('.br-folder')) {
+        folders.push(name);
+        continue;
+      }
+      const hint = one.querySelector(':scope > .mi-hint')?.textContent ?? '';
+      found.push({
+        name: [...folders, name].join('/'),
+        current: !!one.querySelector(':scope > .lead path')?.getAttribute('d')?.startsWith('M2.500 8.500L6 12'),
+        ahead: Number(/↑(\d+)/.exec(hint)?.[1] ?? 0),
+        behind: Number(/↓(\d+)/.exec(hint)?.[1] ?? 0),
+      });
+    }
+    return found;
+  });
+  await page.keyboard.press('Escape');
+  const rows = await page.locator('#g-rows .g-row').evaluateAll(all =>
+    all.map(one => ({
+      at: one.dataset.h,
+      subject: one.querySelector('.msg').textContent,
+      labels: [...one.querySelectorAll('.lbl')].map(label => label.textContent),
+    })),
+  );
+  return {
+    branch: await page.locator('#w-branch > span:not(.op)').textContent(),
+    ahead: await count('#w-push'),
+    behind: await count('#w-pull'),
+    merging: (await operation(page)).includes('Merging'),
+    files: files.sort(),
+    branches: local
+      .map(({ name, current, ahead, behind }) => ({
+        name,
+        current,
+        at: rows.find(row => row.labels.includes(current ? `HEAD → ${name}` : name))?.at,
+        ahead,
+        behind,
+      }))
+      .sort(byName),
+    log: rows.map(row => `${row.at} ${row.subject}`),
+  };
+}
+/* waits until the IDE shows what git in a terminal says, and fails with both where it does not in time */
+async function agrees(page, clone, what) {
+  const until = Date.now() + 4 * SOON;
+  for (;;) {
+    const [typed, shown] = [terminal(clone), await inTheIde(page)];
+    if (JSON.stringify(shown) === JSON.stringify(typed)) return typed;
+    if (Date.now() > until) equal(shown, typed, `what the IDE shows ${what}, where git in a terminal says otherwise`);
+    await page.waitForTimeout(100);
+  }
+}
+/* a program of its own with a repository of test/git/make.mjs open in the IDE, the Commit part and the log showing */
+async function made(another, errors, make) {
+  const program = await startProgram();
+  const repository = await make(join(program.home, 'made'));
+  const page = await newPage(await another(), errors);
+  await inIde(page, program, repository.clone.folder);
+  await part(page, 'commit');
+  await page.locator('[data-panel="commit"] .cm-l').first().waitFor();
+  await part(page, 'git');
+  await page.locator('#g-rows .g-row').first().waitFor();
+  return { program, page, ...repository };
+}
+
+await test('after each of twenty actions of the IDE, of sixteen kinds, git in a terminal says what the IDE shows, and a commit made in a terminal shows in the IDE', async ({
+  another,
+  errors,
+}) => {
+  const { program, page, clone, remote, pushed } = await made(another, errors, makeWithRemote);
+  try {
+    /* an action of the IDE counts, by its kind, once git in a terminal agrees with what the IDE shows after it */
+    const done = [];
+    const after = async (kind, what) => {
+      await agrees(page, clone, 'after ' + what);
+      done.push(kind);
+    };
+    const toast = words => said(page).filter({ hasText: words }).waitFor();
+    const branch = name => page.locator('#w-branch', { hasText: name }).waitFor();
+    const edit = async (path, from, to) => clone.write(path, (await clone.text(path)).replace(from, to));
+    const same = what => equal(remote('rev-parse', 'main'), clone.git('rev-parse', 'main'), what);
+    const tip = () => clone.git('log', '-1', '--format=%s|%p').trim().split('|');
+    await agrees(page, clone, 'of a clone as it is opened');
+
+    /* 1, a commit: changes of two changelists and a file git does not track, all ticked */
+    await edit(GUIDE, 'Two.', 'Two, with more.');
+    await edit(PLAN, 'Two.', 'Two, as planned.');
+    await clone.write('docs/faq.md', '# Questions\n');
+    await file(page, 'plan.md').waitFor();
+    await list(page, 'Changes').click({ button: 'right' });
+    await menuItem(page, 'New Changelist…').click();
+    await page.fill('#cl-n', 'Later');
+    await confirm(page);
+    await list(page, 'Later').waitFor();
+    await file(page, 'plan.md').click({ button: 'right' });
+    await menuItem(page, 'Move to Another Changelist…').click();
+    await confirm(page);
+    await list(page, 'Later').locator('small', { hasText: '1 file' }).waitFor();
+    await agrees(page, clone, 'with changes in two changelists and a file git does not track');
+    for (const name of ['guide.md', 'plan.md', 'faq.md']) await file(page, name).locator('input').check();
+    await page.fill('#cm-msg', 'More in the guide and the plan, and questions');
+    await page.click('#cm-go');
+    await toast('Committed 3 files to main');
+    await after('commit', 'a commit of two changelists and a new file');
+
+    /* 2, an amended commit */
+    await page.check('#cm-amend');
+    await page.fill('#cm-msg', 'More in the guide and the plan, and the questions people ask');
+    await page.click('#cm-go');
+    await toast('Amended the last commit on main');
+    equal(tip()[0], 'More in the guide and the plan, and the questions people ask', 'the amended commit');
+    await after('amend', 'the last commit was amended');
+
+    /* 3 and 4, the shelf: a change is set aside, and brought back */
+    await edit(PLAN, 'Seven.', 'Seven, and then some.');
+    await file(page, 'plan.md').click({ button: 'right' });
+    await menuItem(page, 'Shelve Changes…').click();
+    await confirm(page);
+    await toast('Shelved 1 file as');
+    equal(status(clone), [], 'what git says with the change on the shelf');
+    await after('shelve', 'a change was shelved');
+    await page.click('#cm-tab-shelf');
+    await commit(page).locator('.sf-s > span:not(.tw)').first().click();
+    await page.click('#sf-unshelve');
+    await page.click('#cm-tab-commit');
+    await file(page, 'plan.md').waitFor();
+    equal(status(clone), [`M  ${PLAN}`], 'what git says with the change back');
+    await after('unshelve', 'the shelved change was brought back');
+
+    /* 5, a rollback */
+    await file(page, 'plan.md').locator('.nm').click();
+    await page.click('#cm-rollback');
+    await confirm(page);
+    await toast('Rolled back local changes in');
+    equal(status(clone), [], 'what git says after the rollback');
+    await after('rollback', 'a change was rolled back');
+
+    /* 6 and 7, a new branch from what the remote has, checked out, and a commit on it */
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    await page.fill('#nb-n', 'features/one');
+    await confirm(page);
+    await toast('Branch features/one was created');
+    await branch('features/one');
+    await after('new branch', 'a branch was made and checked out');
+    await edit(NOTES, 'Three.', 'Three, of one.');
+    await file(page, 'notes.md').locator('input').check();
+    await page.fill('#cm-msg', 'A note of one');
+    await page.click('#cm-go');
+    await toast('Committed 1 file to features/one');
+    await after('commit', 'a commit on the new branch');
+
+    /* 8 and 9, a checkout, and a merge that makes a commit of its own */
+    await on(page, 'local/main', 'Checkout');
+    await toast('Checked out main');
+    await branch('main');
+    await after('checkout', 'a branch was checked out');
+    await on(page, 'local/features/one', "Merge 'features/one' into 'main'");
+    await toast('Merged features/one into main');
+    equal(tip()[1].split(' ').length, 2, 'the parents of the merge commit');
+    await after('merge', 'a branch was merged');
+
+    /* 10 and 11, a branch is renamed, and deleted */
+    await on(page, 'local/features/one', 'Rename…');
+    await page.fill('#rb-n', 'features/done');
+    await confirm(page);
+    await toast('Renamed features/one to features/done');
+    await after('rename', 'a branch was renamed');
+    await on(page, 'local/features/done', 'Delete');
+    await toast('Deleted branch features/done');
+    await after('delete', 'a branch was deleted');
+
+    /* 12, a push */
+    await page.click('#w-push');
+    await page.locator('.dlg.wide').waitFor();
+    await pushNow(page).click();
+    await toast('Pushed 3 commits to origin/main');
+    same('main on the remote after the push');
+    await after('push', 'a push');
+
+    /* 13, a fetch of what somebody else pushed meanwhile */
+    await pushed('docs/first.md', '# First\n', 'A first page of theirs');
+    await pushed('docs/second.md', '# Second\n', 'A second page of theirs');
+    await page.click('#w-fetch');
+    await toast('Fetched. origin/main has 2 commits to take in.');
+    await after('fetch', 'a fetch');
+
+    /* a commit made in a terminal shows in the IDE: in the log, and counted by the arrow of the push */
+    await clone.committed(
+      NOTES,
+      (await clone.text(NOTES)).replace('Five.', 'Five, from a terminal.'),
+      'A note from a terminal',
+    );
+    const typed = await agrees(page, clone, 'after a commit that was made in a terminal');
+    equal(
+      [typed.ahead, typed.behind, typed.log[0].replace(/^\S+ /, '')],
+      [1, 2, 'A note from a terminal'],
+      'what both say after a commit that was made in a terminal',
+    );
+
+    /* 14, an update that merges */
+    await page.click('#w-pull');
+    await page.check('#up-merge');
+    await confirm(page);
+    await toast('2 files updated in 2 commits');
+    await page.click('#g-tab-close');
+    equal(tip()[1].split(' ').length, 2, 'the parents of the commit an update with a merge made');
+    await after('update', 'an update that merged');
+
+    /* 15, an update that rebases */
+    await pushed('docs/third.md', '# Third\n', 'A third page of theirs');
+    await page.click('#w-pull');
+    await page.check('#up-rebase');
+    await confirm(page);
+    await toast('1 file updated in 1 commit');
+    await page.click('#g-tab-close');
+    equal(
+      tip(),
+      ['A note from a terminal', remote('rev-parse', '--short', 'main').trim()],
+      'the commit a rebase put on top',
+    );
+    await after('update', 'an update that rebased');
+
+    /* 16, a push that is rejected, takes in what the remote has and goes again */
+    await pushed('docs/fourth.md', '# Fourth\n', 'A fourth page of theirs');
+    await page.click('#w-push');
+    await pushNow(page).click();
+    await page.locator('.dlg h2', { hasText: 'Push Rejected' }).waitFor();
+    await page.locator('.dlg .btn.oth').click();
+    await toast('Pushed 1 commit to origin/main');
+    await page.click('#g-tab-close');
+    same('main on the remote after the push that was rejected first');
+    await after('push', 'a push that was rejected and went again');
+
+    /* 17, 18 and 19, from the log: a commit of another branch is cherry-picked, the commit that made is reverted, and
+       the branch is reset to what the remote has */
+    await fromCommit(page, 'A page on a branch of theirs', 'Cherry-Pick');
+    await toast('Cherry-pick successful:');
+    await after('cherry-pick', 'a cherry-pick');
+    await fromCommit(page, 'A page on a branch of theirs', 'Revert Commit');
+    await toast('Revert successful:');
+    equal(tip()[0], 'Revert "A page on a branch of theirs"', 'the commit a revert made');
+    await after('revert', 'a revert');
+    await fromCommit(page, 'A note from a terminal', 'Reset Current Branch to Here…');
+    await page.check('#rs-hard');
+    await confirm(page);
+    await toast('Reset main to');
+    same('main after it was reset to what the remote has');
+    await after('reset', 'a hard reset');
+
+    /* 20, a branch of the remote is checked out as a branch here, which follows it */
+    await on(page, 'remote/origin/features/theirs', 'Checkout');
+    await toast('Checked out features/theirs');
+    await branch('features/theirs');
+    await after('checkout', 'a branch of the remote was checked out');
+
+    equal(
+      [done.length, new Set(done).size],
+      [20, 16],
+      'how many actions a terminal agreed after, and of how many kinds',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('in a repository whose branches conflict, git in a terminal says what the IDE shows while the merge is stopped, once its conflict is resolved and once it is concluded', async ({
+  another,
+  errors,
+}) => {
+  const { program, page, clone } = await made(another, errors, makeConflicting);
+  try {
+    await agrees(page, clone, 'of a clone as it is opened');
+
+    /* the merge stops: a file in conflict, a file that merged by itself and a new file */
+    await on(page, 'local/features/theirs', "Merge 'features/theirs' into 'main'");
+    await page.locator('.dlg.cf #cf-files tbody tr', { hasText: 'guide.md' }).waitFor();
+    await page.click('#cf-close');
+    const stopped = await agrees(page, clone, 'while a merge is stopped at a conflict');
+    equal(
+      [stopped.merging, stopped.files],
+      [true, ['guide.md C', 'plan.md M', 'theirs.md A']],
+      'what both say while the merge is stopped',
+    );
+
+    /* the conflict is resolved with their side */
+    await fromGitMenu(page, 'Resolve Conflicts…');
+    await page.click('#cf-theirs');
+    await said(page).filter({ hasText: 'All conflicts are resolved.' }).waitFor();
+    assert((await clone.text(GUIDE)).includes('One, as they have it.'), 'The guide is not as their side has it.');
+    const resolved = await agrees(page, clone, 'once the conflict is resolved');
+    equal(
+      [resolved.merging, resolved.files],
+      [true, ['guide.md M', 'plan.md M', 'theirs.md A']],
+      'what both say once the conflict is resolved',
+    );
+
+    /* the merge is concluded */
+    await fromGitMenu(page, 'Continue Merge');
+    await said(page).filter({ hasText: 'The merge is concluded.' }).waitFor();
+    const concluded = await agrees(page, clone, 'once the merge is concluded');
+    equal(
+      [concluded.merging, concluded.files, concluded.log[0].replace(/^\S+ /, '')],
+      [false, [], "Merge branch 'features/theirs'"],
+      'what both say once the merge is concluded',
+    );
   } finally {
     await program.stop();
   }
