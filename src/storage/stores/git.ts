@@ -396,13 +396,13 @@ export class GitStore {
   acceptTheirs(files: readonly FileOf[]): Promise<Done> {
     return this.call(Git.method.acceptTheirs, { files: files.map(named) });
   }
-  /* What the repository is in the middle of goes on, or is given up. Either can bring the changes back that were set
-     aside on the shelf for it. */
+  /* What the repository is in the middle of goes on, which it does not while a file is in conflict, or is given up,
+     which leaves everything as it was before it. */
   continueOperation(): Promise<Done> {
-    return this.shelved(this.call(Git.method.continue, {}));
+    return this.call(Git.method.continue, {});
   }
   abortOperation(): Promise<Done> {
-    return this.shelved(this.call(Git.method.abort, {}));
+    return this.call(Git.method.abort, {});
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });

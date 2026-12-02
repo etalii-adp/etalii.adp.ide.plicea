@@ -205,6 +205,13 @@ html {
 /* a column that fills what it is in: the body of a tool window, a tool of the document area, and the conversations that
    are over */
 .pb,
+.tool,
+.ag-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 /* beside the branch, in the title bar: what the repository is in the middle of */
 #w-branch .op {
   margin-left: 2px;
@@ -213,13 +220,6 @@ html {
   background: color-mix(in srgb, var(--yellow) 22%, transparent);
   font-size: 11px;
   line-height: 16px;
-}
-.tool,
-.ag-list {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
 }
 .statusbar {
   height: 24px;

@@ -2154,6 +2154,23 @@ await test('the difference of a file is a tab of the editor, side by side and un
       'the difference of a file that is new',
     );
     clone.git('rm', '--quiet', '--', DOCUMENT);
+    /* the file is listed under the level it was in once its item is gone with it: git can say that it is deleted a
+       moment before the folder is read again, and until then the file is still of its item */
+    await shows(
+      page,
+      [
+        '*Changes (2 files)',
+        '  Documentation',
+        '    [ ] architecture-overview.md D',
+        '  release-notes',
+        '    [ ] release-notes.md M',
+        'Unversioned Files (1 file)',
+        '  apart',
+        '    [ ] apart.md U',
+      ],
+      'the Commit part after a file was deleted in a terminal',
+      4 * SOON,
+    );
     await file(page, 'architecture-overview.md').dblclick();
     await page.locator('#doc .diff thead th', { hasText: 'Current version (no such file)' }).waitFor();
     const gone = await difference(page);
@@ -2642,6 +2659,16 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
       'the three panes after your side of the conflict was taken',
     );
     await page.click('#mg-theirs [data-c="0"] .mg-skip');
+    await merges(
+      page,
+      {
+        count: 'All changes have been processed.',
+        yours: done(left, 2, 7),
+        theirs: done(right, 2, 5),
+        result: lines('# Release notes', '', 'One of yours.', 'Two.', 'Three.', 'Five.', 'Six.'),
+      },
+      'the three panes after their side of the conflict was left out',
+    );
     const typed = lines('# Release notes', '', 'One of yours.', 'Two.', 'Three.', 'Five.', 'Six.', 'Typed here.');
     /* the result is typed in */
     await page.fill('#mg-text', typed);
@@ -2653,7 +2680,7 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
         theirs: done(right, 2, 5),
         result: typed,
       },
-      'the three panes after their side was left out and a line was typed',
+      'the three panes after a line was typed into the result',
     );
     assert((await text(clone, NOTE)).includes('<<<<<<<'), 'The file was written before "Apply".');
 
