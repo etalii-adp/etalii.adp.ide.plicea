@@ -2571,6 +2571,21 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     equal(await operation(page), ['Merging'], 'what the title bar says the repository is in the middle of');
     await conflicted(page, 3, 'the files in conflict the Problems part names');
 
+    /* a file more is selected with Ctrl, and "Merge…" is for one file */
+    equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge…" is out of use for one file');
+    await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click({ modifiers: ['Control'] });
+    equal(
+      (await conflicts(page)).files.map(one => one[0]),
+      ['*', ' ', '*'],
+      'the files that are selected after one more was, with Ctrl',
+    );
+    equal(await page.locator('#cf-merge').isDisabled(), true, 'whether "Merge…" is out of use for two files');
+    await page.locator('#cf-files tr', { hasText: 'architecture-overview.md' }).click();
+    equal(
+      (await conflicts(page)).files.map(one => one[0]),
+      ['*', ' ', ' '],
+      'the files that are selected after a click',
+    );
     /* "Accept Theirs" of the selected file, and "Accept Yours" of another */
     await page.click('#cf-theirs');
     await said(page)
@@ -2744,9 +2759,23 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     await page.keyboard.press('Escape');
     await fromGitMenu(page, 'Resolve Conflicts…');
     await conflicting(page, one, '"Conflicts" from the menu "Git"');
-    /* "Merge…" and "Cancel": nothing is written */
+    /* "Merge…": the arrows go to a change, which is marked in all three panes, and "Apply" asks first while a
+       conflict waits */
     await page.locator('#cf-files tbody tr').dblclick();
     await page.locator('#doc .merge #mg-text').waitFor();
+    equal(await page.locator('#doc .merge .at').count(), 0, 'what is marked before a change was gone to');
+    await page.click('#mg-next');
+    equal(
+      await page.locator('#doc .merge .mg-c.at').evaluateAll(all => all.map(one => one.dataset.c)),
+      ['0', '0'],
+      'the change that is marked on both sides after it was gone to',
+    );
+    assert((await page.locator('#mg-gutter .at').count()) > 0, 'The lines of the change are not marked in the result.');
+    await page.click('#mg-apply');
+    equal(await page.locator('.dlg h2').innerText(), 'Apply Changes', 'what "Apply" asks while a conflict waits');
+    await page.click('.dlg [data-x]');
+    assert((await text(clone, NOTE)).includes('<<<<<<<'), '"Apply" wrote the file before it was confirmed.');
+    /* "Cancel": nothing is written */
     await page.click('#mg-all-left');
     await page.click('#mg-cancel');
     await confirm(page);
