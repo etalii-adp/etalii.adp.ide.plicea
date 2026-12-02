@@ -32,6 +32,7 @@ service Git {
   rpc ReadShelf(ProjectRef) returns (Shelf);
   rpc Unshelve(UnshelveRequest) returns (Done);
   rpc DropShelved(ShelvedRef) returns (Done);
+  rpc RestoreShelved(ShelvedRef) returns (Done);
 
   rpc Fetch(RootRef) returns (Done);
   rpc Update(UpdateRequest) returns (UpdateInfo);
@@ -389,6 +390,8 @@ message Shelved {
   // When it was shelved, as RFC 3339.
   string at = 3;
   repeated ShelvedFile files = 4;
+  // It was unshelved or deleted: it is listed under "Recently Deleted" until it is restored or deleted for good.
+  bool deleted = 5;
 }
 
 message Shelf {
@@ -402,6 +405,9 @@ message UnshelveRequest {
   repeated string paths = 3;
   // The changelist they go to; the active one without it.
   string changelist = 4;
+  // What was brought back is taken off the shelf: a shelved change of which nothing is left is listed under
+  // "Recently Deleted".
+  bool remove = 5;
 }
 
 message ShelvedRef {

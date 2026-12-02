@@ -14,6 +14,7 @@ import {
   type ChangedFileSchema,
   type FileRef,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { newShortGuid } from '../../src/storage/ids';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { plural } from '../../src/storage/text';
 import type { Account } from '../accounts';
@@ -31,6 +32,7 @@ import {
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
 import { GitRefused } from '../git/run';
+import { KeptShelf, shelve, shelvedOf, unshelve } from '../git/shelf';
 import type { Changed, RootRead } from '../git/status';
 import type { DiskProject, Node } from '../project';
 import { inTurn } from './history';
@@ -78,6 +80,17 @@ export function serveGit(workspace: Workspace): void {
         (kept = new KeptLists(accountId =>
           join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'changelists.yaml'),
         )),
+      );
+    return kept;
+  };
+  const shelves = new Map<string, KeptShelf>();
+  /* the shelf of the accounts of a project, each kept in the account's own folder of the data folder as well */
+  const shelfOf = (projectId: string): KeptShelf => {
+    let kept = shelves.get(projectId);
+    if (!kept)
+      shelves.set(
+        projectId,
+        (kept = new KeptShelf(accountId => join(workspace.folders.data, 'accounts', accountId, 'projects', projectId))),
       );
     return kept;
   };
@@ -316,6 +329,130 @@ export function serveGit(workspace: Workspace): void {
     });
   });
 
+  /* ---- the shelf: a person's own, as the changelists are ---- */
+  server.on(
+    Git.method.readShelf,
+    async (request, call) => {
+      const account = accountOf(workspace, call);
+      const opened = await project(request, call);
+      const shelf = await shelfOf(opened.disk.id).of(account.id);
+      return {
+        shelved: shelf.shelved.map(one => ({
+          id: one.id,
+          name: one.name,
+          at: one.at,
+          deleted: one.deleted,
+          files: one.files.map(file => ({ path: file.path, state: file.state })),
+        })),
+      };
+    },
+    true,
+  );
+  server.on(Git.method.shelve, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    own(request.root);
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      const state = await now(opened);
+      const files = named(disk, state, request.files);
+      if (!files.length) throw new Refused('invalid', 'Select at least one file to shelve.');
+      const conflicted = files.find(file => file.state === ChangeState.CONFLICTED);
+      if (conflicted)
+        throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before it is shelved.`);
+      const kept = shelfOf(disk.id);
+      const id = newShortGuid();
+      const name = request.name.trim() || 'Changes';
+      const shelved = await byGit(() => shelve(git.repository, git.root, files, kept.patches(account.id, id)));
+      if (!shelved.length) throw new Refused('invalid', 'There is nothing to shelve in these files.');
+      await kept.change(account.id, shelf => {
+        shelf.shelved.unshift({ id, name, at: new Date().toISOString(), deleted: false, files: shelved });
+      });
+      await workspace.opened.changed(
+        disk.id,
+        shelved.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]),
+        call,
+      );
+      await git.refresh(false);
+      await tell(opened, call);
+      return { message: `Shelved ${plural(shelved.length, 'file')} as ${name}` };
+    });
+  });
+  server.on(Git.method.unshelve, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      await now(opened);
+      const kept = shelfOf(disk.id);
+      const one = shelvedOf(await kept.of(account.id), request.id);
+      const asked = request.paths.length ? one.files.filter(file => request.paths.includes(file.path)) : one.files;
+      if (!asked.length) throw new Refused('invalid', 'Select at least one file to unshelve.');
+      const lists = await listsOf(disk.id).of(account.id);
+      if (request.changelist && !lists.changelists.some(list => list.id === request.changelist))
+        throw new Refused('unknown', 'That changelist is not there any more.');
+      const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), asked));
+      /* nothing came back: git's words of the first file say why */
+      if (!done.applied.length) throw new Refused(BY_GIT, done.failed[0]?.words ?? 'Nothing was unshelved.');
+      const paths = done.applied.map(file => file.path);
+      if (request.changelist) await listsOf(disk.id).change(account.id, kept => move(kept, paths, request.changelist));
+      if (request.remove) {
+        const left = one.files.filter(file => !done.applied.includes(file));
+        await kept.change(account.id, shelf => {
+          const now = shelvedOf(shelf, one.id);
+          /* a shelved change that came back whole is listed as deleted, with its files, so that it can be restored */
+          if (left.length) now.files = left;
+          else now.deleted = true;
+        });
+        if (left.length)
+          await kept.forget(
+            account.id,
+            one.id,
+            done.applied.map(file => file.patch),
+          );
+      }
+      await workspace.opened.changed(
+        disk.id,
+        done.applied.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]),
+        call,
+      );
+      await git.refresh(false);
+      await tell(opened, call);
+      const conflicts = done.conflicts.length
+        ? `, with conflicts in ${done.conflicts.map(file => file.path).join(', ')}`
+        : '';
+      const failed = done.failed.length
+        ? `. ${plural(done.failed.length, 'file')} could not be brought back and ${done.failed.length === 1 ? 'stays' : 'stay'} on the shelf: ${done.failed[0].words}`
+        : '';
+      return { message: `Unshelved ${plural(done.applied.length, 'file')}${conflicts}${failed}` };
+    });
+  });
+  /* "Delete…": a shelved change is listed as deleted first, and deleted for good from there */
+  server.on(Git.method.dropShelved, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    const kept = shelfOf(opened.disk.id);
+    const forGood = await kept.change(account.id, shelf => {
+      const one = shelvedOf(shelf, request.id);
+      if (!one.deleted) {
+        one.deleted = true;
+        return false;
+      }
+      shelf.shelved = shelf.shelved.filter(other => other !== one);
+      return true;
+    });
+    if (forGood) await kept.forget(account.id, request.id);
+    return {};
+  });
+  server.on(Git.method.restoreShelved, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    await shelfOf(opened.disk.id).change(account.id, shelf => {
+      shelvedOf(shelf, request.id).deleted = false;
+    });
+    return {};
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused(NOT_YET, 'This is not offered here yet.');
@@ -330,6 +467,11 @@ export function serveGit(workspace: Workspace): void {
     Git.method.moveToChangelist,
     Git.method.commit,
     Git.method.rollback,
+    Git.method.shelve,
+    Git.method.readShelf,
+    Git.method.unshelve,
+    Git.method.dropShelved,
+    Git.method.restoreShelved,
   ]);
   for (const method of Object.values(Git.method))
     if (!answered.has(method)) server.on(method as typeof Git.method.abort, notYet);

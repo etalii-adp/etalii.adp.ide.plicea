@@ -827,11 +827,122 @@ test('the state that is read is asked of git at that moment: "Refresh" shows wha
   close();
 });
 
+test('the shelf sets changes aside and brings them back, whole or file by file, with a conflict where it must, and git knows of none of it', async () => {
+  const { repository, folder, git } = await shop('git-shelf', 'projects/shop');
+  await write(repository, {
+    'outside.txt': 'outside, changed\n',
+    'projects/shop/notes.md': '# Notes\n\nChanged.\n',
+    'projects/shop/docs/guide.md': '# Guide\n\nChanged.\n',
+    'projects/shop/docs/new.md': '# New\n',
+  });
+  await rm(join(folder, 'docs', 'plain', 'loose.txt'));
+  const { call, projectId, id, read, changes, close } = await opened(folder);
+  const text = (path: string): Promise<string> => readFile(join(folder, ...path.split('/')), 'utf8');
+  const status = (): string[] => git('status', '--porcelain').split('\n').filter(Boolean).sort();
+  const shelf = async (): Promise<string[]> =>
+    (await call(Git.method.readShelf, { projectId })).shelved.map(
+      one =>
+        `${one.deleted ? '(deleted) ' : ''}${one.name}: ` +
+        one.files.map(file => `${file.path} ${ChangeState[file.state]}`).join(', '),
+    );
+  assert.deepEqual(await shelf(), []);
+  assert.equal(
+    (await refused(call(Git.method.shelve, { projectId, name: 'Nothing' }))).message,
+    'Select at least one file to shelve.',
+  );
+
+  /* a changed file, one that is gone and one git does not track are set aside under a name */
+  const shelved = await call(Git.method.shelve, {
+    projectId,
+    name: 'For later',
+    files: [
+      { itemId: id('Notes'), path: 'notes.md' },
+      { itemId: id('Docs'), path: 'plain/loose.txt' },
+      { itemId: id('Docs'), path: 'new.md' },
+    ],
+  });
+  assert.equal(shelved.message, 'Shelved 3 files as For later');
+  assert.deepEqual([await text('notes.md'), await text('docs/plain/loose.txt')], ['# Notes\n', 'loose\n']);
+  await assert.rejects(text('docs/new.md'), { code: 'ENOENT' });
+  assert.deepEqual(await changes(), ['Guide: guide.md MODIFIED in Changes']);
+  assert.deepEqual(await shelf(), ['For later: notes.md MODIFIED, docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+  /* it is nothing of git's: no stash, no file in the clone, and what is beside the named files is as it was */
+  assert.equal(git('stash', 'list'), '');
+  assert.deepEqual(status(), [' M outside.txt', ' M projects/shop/docs/guide.md']);
+
+  /* one file comes back, into a changelist, and is taken off the shelf */
+  const [one] = (await call(Git.method.readShelf, { projectId })).shelved;
+  await call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
+  const later = (await read()).changelists.find(list => list.name === 'Later')!.id;
+  const back = await call(Git.method.unshelve, {
+    projectId,
+    id: one.id,
+    paths: ['notes.md'],
+    changelist: later,
+    remove: true,
+  });
+  assert.equal(back.message, 'Unshelved 1 file');
+  assert.equal(await text('notes.md'), '# Notes\n\nChanged.\n');
+  assert.deepEqual(await changes(), ['Guide: guide.md MODIFIED in Changes', 'Notes: notes.md MODIFIED in Later']);
+  assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+
+  /* "Delete…" lists it as deleted, from where it is restored */
+  await call(Git.method.dropShelved, { projectId, id: one.id });
+  assert.deepEqual(await shelf(), ['(deleted) For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+  await call(Git.method.restoreShelved, { projectId, id: one.id });
+  assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+  /* the rest comes back whole and stays on the shelf, as nobody asked to take it off */
+  assert.equal((await call(Git.method.unshelve, { projectId, id: one.id })).message, 'Unshelved 2 files');
+  await assert.rejects(text('docs/plain/loose.txt'), { code: 'ENOENT' });
+  assert.equal(await text('docs/new.md'), '# New\n');
+  assert.deepEqual(await changes(), [
+    'Docs: plain/loose.txt DELETED in Changes',
+    'Guide: guide.md MODIFIED in Changes',
+    'new: new.md ADDED in Changes',
+    'Notes: notes.md MODIFIED in Later',
+  ]);
+  assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+  /* what is gone already cannot go a second time: git's words say so, and it stays on the shelf though asked off it */
+  const again = await refused(
+    call(Git.method.unshelve, { projectId, id: one.id, paths: ['docs/plain/loose.txt'], remove: true }),
+  );
+  assert.equal(again.code, 'git');
+  assert.match(again.message, /loose\.txt: does not exist in index/);
+  assert.equal(await text('docs/new.md'), '# New\n');
+  assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
+  /* and of two files one of which comes back, the other is told of and stays */
+  assert.match(
+    (await call(Git.method.unshelve, { projectId, id: one.id, remove: true })).message,
+    /^Unshelved 1 file\. 1 file could not be brought back and stays on the shelf: .*loose\.txt/,
+  );
+  assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED']);
+  /* deleted, and deleted for good from there */
+  await call(Git.method.dropShelved, { projectId, id: one.id });
+  await call(Git.method.dropShelved, { projectId, id: one.id });
+  assert.deepEqual(await shelf(), []);
+  assert.equal((await refused(call(Git.method.unshelve, { projectId, id: one.id }))).code, 'unknown');
+
+  /* a file that changed meanwhile where the shelved change changes it is merged, and is in conflict */
+  await call(Git.method.shelve, { projectId, name: 'Guide', files: [{ itemId: id('Guide'), path: 'guide.md' }] });
+  assert.equal(await text('docs/guide.md'), '# Guide\n');
+  await write(repository, { 'projects/shop/docs/guide.md': '# Guide\n\nOther.\n' });
+  git('commit', '--quiet', '-m', 'Another guide', '--', 'projects/shop/docs/guide.md');
+  const [guide] = (await call(Git.method.readShelf, { projectId })).shelved;
+  assert.equal(
+    (await call(Git.method.unshelve, { projectId, id: guide.id, remove: true })).message,
+    'Unshelved 1 file, with conflicts in docs/guide.md',
+  );
+  const merged = await text('docs/guide.md');
+  assert.ok(merged.includes('Other.') && merged.includes('Changed.') && merged.includes('<<<<<<<'), merged);
+  assert.ok((await changes()).includes('Guide: guide.md CONFLICTED in Changes'), (await changes()).join());
+  assert.deepEqual(await shelf(), ['(deleted) Guide: docs/guide.md MODIFIED']);
+  close();
+});
+
 test('what the views that are not built yet ask of the program is refused as not offered yet', async () => {
   const { folder } = await shop('git-not-yet');
   const { call, projectId, close } = await opened(folder);
   for (const asked of [
-    call(Git.method.readShelf, { projectId }),
     call(Git.method.fetch, { projectId }),
     call(Git.method.update, { projectId }),
     call(Git.method.push, { projectId }),

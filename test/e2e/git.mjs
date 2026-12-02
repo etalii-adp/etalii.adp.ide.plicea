@@ -1,6 +1,6 @@
-/* The changes of a clone and committing them, in a browser on the program with git in a terminal beside it (user
-   story 5; FR-027 to FR-029, FR-035, FR-036, SC-005): node test/e2e/git.mjs [name]. What git in a terminal did shows
-   in the Commit part, and what the Commit part did is what git in a terminal says. */
+/* The changes of a clone, committing them and the shelf, in a browser on the program with git in a terminal beside it
+   (user story 5; FR-027 to FR-030, FR-035, FR-036, SC-005): node test/e2e/git.mjs [name]. What git in a terminal did
+   shows in the Commit part, and what the Commit part did is what git in a terminal says. */
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -56,16 +56,34 @@ const shown = page =>
         return `    [${one.querySelector('input').checked ? 'x' : ' '}] ${name.textContent} ${name.className.replace(/.* v/, '')}`;
       }),
     );
-/* waits until the Commit part shows what is expected */
-async function shows(page, expected, what, within = SOON) {
+/* the rows of the Shelf tab in their order: a shelved change by its name and what is said of it in grey, a file by
+   its name, the colour of its state and its folder, and what is under "Recently Deleted" further in */
+const shelf = page =>
+  commit(page)
+    .locator('.sf-s, .sf-d, .sf-f')
+    .evaluateAll(rows =>
+      rows.map(one => {
+        const under = one.matches('.sf-u') ? '  ' : '';
+        if (one.matches('.sf-d')) return 'Recently Deleted';
+        if (one.matches('.sf-s'))
+          return `${under}${one.querySelector(':scope > span:not(.tw)').textContent} (${one.querySelector('small').textContent})`;
+        const name = one.querySelector('.nm');
+        return `${under}  ${name.textContent} ${name.className.replace(/.* v/, '')} ${one.querySelector('small').textContent}`;
+      }),
+    );
+/* waits until the Commit part shows what is expected, or its Shelf tab where that is what is read */
+async function shows(page, expected, what, within = SOON, read = shown) {
   const until = Date.now() + within;
   for (;;) {
-    const now = await shown(page);
+    const now = await read(page);
     if (JSON.stringify(now) === JSON.stringify(expected)) return;
     if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
     await new Promise(next => setTimeout(next, 25));
   }
 }
+const shelves = (page, expected, what) => shows(page, expected, what, SOON, shelf);
+const shelved = (page, name) => commit(page).locator('.sf-s', { has: page.locator(`span:text-is("${name}")`) });
+const shelvedFile = (page, name) => commit(page).locator('.sf-f', { has: page.locator(`.nm:text-is("${name}")`) });
 const file = (page, name) => commit(page).locator('.cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
 const list = (page, name) => commit(page).locator('.cm-l', { has: page.locator(`span:text-is("${name}")`) });
 const menuItem = (page, name) =>
@@ -366,5 +384,166 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
   }
 });
 
+await test('the shelf sets changes aside and brings them back, whole or file by file, with a conflict where it must', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    const document = await text(clone, DOCUMENT);
+    const sql = await text(clone, SQL);
+    await add(clone, DOCUMENT, '\nA line more.\n');
+    await add(clone, SQL, '\n-- checked\n');
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+    await file(page, 'release-notes.md').waitFor();
+    assert(!(await page.locator('#cm-tab-shelf').count()), 'The tab "Shelf" is there with nothing shelved.');
+
+    /* "Shelve Silently" sets the changes of the selected changelist aside under its name: the files are as the last
+       commit has them, and git knows of no stash and of no file more */
+    await list(page, 'Changes').locator('span', { hasText: 'Changes' }).click();
+    await page.click('#cm-shelve');
+    await said(page).filter({ hasText: 'Shelved 2 files as Changes' }).waitFor();
+    equal([await text(clone, DOCUMENT), await text(clone, SQL)], [document, sql], 'the files after they were shelved');
+    equal(status(clone), [`?? ${NOTE}`], 'what git says after two files were shelved');
+    equal(clone.git('stash', 'list'), '', 'the stashes of the clone');
+    /* (the item a new file is listed under is the folder it is in until the hierarchy has it as an item of its own) */
+    await shows(
+      page,
+      ['*Changes (0 files)', 'Unversioned Files (1 file)', '    [ ] release-notes.md U'],
+      'the Commit part after two files were shelved',
+      SOON,
+      async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
+    );
+    /* it is kept in the data folder, as a patch per file */
+    const kept = await filesUnder(program.data);
+    equal(
+      [kept.filter(path => path.endsWith('shelf.yaml')).length, kept.filter(path => path.endsWith('.patch')).length],
+      [1, 2],
+      'the files that hold the shelf',
+    );
+
+    /* the tab "Shelf" is there from then on: a shelved change with how many files it has and when it was made, and
+       its files with their folders once it is opened */
+    await page.click('#cm-tab-shelf');
+    await shelves(page, ['Changes (2 files, moments ago)'], 'the Shelf tab with one shelved change');
+    await shelved(page, 'Changes').locator('.tw').click();
+    await shelves(
+      page,
+      [
+        'Changes (2 files, moments ago)',
+        '  architecture-overview.md M documentation',
+        '  transform.sql M ingestion/pipelines/customer-sync',
+      ],
+      'the files of the shelved change',
+    );
+
+    /* "Shelve Changes…" asks which changes and under what name; a file git does not track is no file any more */
+    await page.click('#cm-tab-commit');
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Shelve Changes…').click();
+    equal(await rolled(page), ['[x] release-notes.md'], 'the files "Shelve Changes…" lists');
+    equal(await page.inputValue('#sh-n'), 'Changes', 'the name "Shelve Changes…" starts from');
+    await page.fill('#sh-n', 'Notes');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Shelved 1 file as Notes' }).waitFor();
+    assert(!(await filesUnder(clone.folder)).some(path => path.endsWith('release-notes.md')), 'The new file stayed.');
+    equal(status(clone), [], 'what git says with everything shelved');
+    await shows(page, ['*Changes (0 files)'], 'the Commit part with everything shelved');
+
+    /* "Unshelve…" of one file asks the changelist, here a new one, and takes the file off the shelf */
+    await page.click('#cm-tab-shelf');
+    await shelvedFile(page, 'transform.sql').click({ button: 'right' });
+    await menuItem(page, 'Unshelve…').click();
+    equal(await page.inputValue('#us-n'), 'Changes', 'the changelist "Unshelve…" starts from');
+    assert(await page.isChecked('#us-rm'), 'What came back stays on the shelf unless somebody says otherwise.');
+    await page.fill('#us-n', 'Later');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Unshelved 1 file' }).waitFor();
+    equal(await text(clone, SQL), sql + '\n-- checked\n', 'the file that came back');
+    equal(status(clone), [`M  ${SQL}`], 'what git says after one file came back');
+    await shelves(
+      page,
+      ['Notes (1 file, moments ago)', 'Changes (1 file, moments ago)', '  architecture-overview.md M documentation'],
+      'the Shelf tab after one file came back',
+    );
+    await page.click('#cm-tab-commit');
+    await shows(
+      page,
+      ['*Changes (0 files)', 'Later (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the changelist the file came back into',
+    );
+
+    /* "Unshelve Silently" of the selected shelved change: its file is back, as an added one, and it is listed under
+       "Recently Deleted", from where it is restored */
+    await page.click('#cm-tab-shelf');
+    assert(await page.isDisabled('#sf-unshelve'), '"Unshelve Silently" is offered with no row selected.');
+    await shelved(page, 'Notes').locator('span', { hasText: 'Notes' }).click();
+    await page.click('#sf-unshelve');
+    await shelves(
+      page,
+      ['Changes (1 file, moments ago)', '  architecture-overview.md M documentation', 'Recently Deleted'],
+      'the Shelf tab after a shelved change came back whole',
+    );
+    equal(await text(clone, NOTE), '# Release notes\n', 'the new file that came back');
+    equal(status(clone), [`A  ${NOTE}`, `M  ${SQL}`], 'what git says after the new file came back');
+    await commit(page).locator('.sf-d .tw').click();
+    await shelves(
+      page,
+      [
+        'Changes (1 file, moments ago)',
+        '  architecture-overview.md M documentation',
+        'Recently Deleted',
+        '  Notes (1 file, moments ago)',
+      ],
+      'what is under "Recently Deleted"',
+    );
+    await shelved(page, 'Notes').click({ button: 'right' });
+    await menuItem(page, 'Restore').click();
+    await shelves(
+      page,
+      ['Notes (1 file, moments ago)', 'Changes (1 file, moments ago)', '  architecture-overview.md M documentation'],
+      'the Shelf tab after a shelved change was restored',
+    );
+    /* "Delete…" by its key lists it as deleted again, and from there it is deleted for good, which is asked first */
+    await shelved(page, 'Notes').locator('span', { hasText: 'Notes' }).click();
+    await page.keyboard.press('Delete');
+    await shelved(page, 'Notes').and(page.locator('.sf-u')).waitFor();
+    await shelved(page, 'Notes').click({ button: 'right' });
+    await menuItem(page, 'Delete…').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Delete Shelved Changes', 'what is asked');
+    await confirm(page);
+    await shelves(
+      page,
+      ['Changes (1 file, moments ago)', '  architecture-overview.md M documentation'],
+      'the Shelf tab after a shelved change was deleted for good',
+    );
+    equal(
+      (await filesUnder(program.data)).filter(path => path.endsWith('.patch')).length,
+      1,
+      'the patches that are left',
+    );
+
+    /* somebody commits another change of the same lines meanwhile: "Unshelve…" by its key merges, and says where
+       the conflict is */
+    await add(clone, DOCUMENT, '\nAnother line.\n');
+    clone.git('commit', '--quiet', '-m', 'Another line', '--', DOCUMENT);
+    await shelved(page, 'Changes').locator('span', { hasText: 'Changes' }).click();
+    await page.keyboard.press('Control+Shift+U');
+    await confirm(page);
+    await said(page)
+      .filter({ hasText: `Unshelved 1 file, with conflicts in ${DOCUMENT}` })
+      .waitFor();
+    const merged = await text(clone, DOCUMENT);
+    assert(
+      merged.includes('<<<<<<<') && merged.includes('A line more.') && merged.includes('Another line.'),
+      'The file does not hold both changes with the conflict between them.',
+    );
+    await page.click('#cm-tab-commit');
+    await commit(page).locator('.cm-f .nm.vC:text-is("architecture-overview.md")').waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
-process.exit(done('tests of the changes and the commit'));
+process.exit(done('tests of the changes, the commit and the shelf'));

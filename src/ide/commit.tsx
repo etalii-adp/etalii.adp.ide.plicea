@@ -1,7 +1,7 @@
 /* What the Commit tool window looks like, as a JetBrains IDE has it: a toolbar, the changelists with their changed files
    under the item each is of and the files git does not track below them, as a tree whose rows open and close, are
    selected by a click and have a tick each for whether they go into the commit, and the message with its buttons.
-   Beside it, what its dialogs ask. */
+   Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
@@ -61,12 +61,46 @@ export interface CommitActions {
   amend: (on: boolean) => void;
   commit: (push: boolean) => void;
   rollback: () => void;
+  /* sets the changes of the selected row aside, without asking */
+  shelve: () => void;
   refresh: () => void;
   /* every row opened, or every row closed */
   unfold: (open: boolean) => void;
 }
 
-const files = (count: number): string => (count === 1 ? '1 file' : `${count} files`);
+export const files = (count: number): string => (count === 1 ? '1 file' : `${count} files`);
+/* a button of a toolbar: an icon that says what it does where the pointer rests on it */
+export const tool = (id: string, icon: string, label: string, action: () => void, disabled = false): VNode => (
+  <button class="ib" id={id} title={label} aria-label={label} disabled={disabled} onClick={action}>
+    {ico(icon)}
+  </button>
+);
+/* a click on the tick or on the arrow of a row is not one on the row */
+export const onRow = (event: MouseEvent): boolean =>
+  !(event.target instanceof Element && event.target.closest('input, .tw'));
+
+/* the tabs of the tool window, which are there once something is shelved */
+export type CommitTab = 'commit' | 'shelf';
+export const CommitTabs = ({ tab, pick }: { tab: CommitTab; pick: (tab: CommitTab) => void }): VNode => (
+  <div class="cm-tabs" role="tablist">
+    {(
+      [
+        ['commit', 'Commit'],
+        ['shelf', 'Shelf'],
+      ] as const
+    ).map(([id, label]) => (
+      <button
+        role="tab"
+        id={'cm-tab-' + id}
+        class={tab === id ? 'on' : ''}
+        aria-selected={tab === id}
+        onClick={() => pick(id)}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+);
 /* a tick over several files: on where each is in, and neither on nor off where some are */
 const Tick = ({
   of,
@@ -149,20 +183,13 @@ export const Commit = ({
   on: CommitActions;
 }): VNode => {
   const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
-  const tool = (id: string, icon: string, label: string, action: () => void, disabled = false): VNode => (
-    <button class="ib" id={id} title={label} aria-label={label} disabled={disabled} onClick={action}>
-      {ico(icon)}
-    </button>
-  );
-  /* a click on the tick or on the arrow of a row is not one on the row */
-  const onRow = (event: MouseEvent): boolean =>
-    !(event.target instanceof Element && event.target.closest('input, .tw'));
   return (
     <>
       <div class="cm-h">
         <span class="cm-tools">
           {tool('cm-refresh', 'fetch', 'Refresh', on.refresh)}
           {tool('cm-rollback', 'rollback', `Rollback… (${KEYS.rollback})`, on.rollback, !tracked)}
+          {tool('cm-shelve', 'shelve', `Shelve Silently (${KEYS.shelveSilently})`, on.shelve, !lines.length)}
           {tool('cm-expand', 'unfold', 'Expand All', () => on.unfold(true), !lines.length)}
           {tool('cm-collapse', 'fold', 'Collapse All', () => on.unfold(false), !lines.length)}
         </span>
@@ -300,16 +327,96 @@ const COUNTED: readonly (readonly [string, readonly Vcs[]])[] = [
   ['modified', ['M', 'R', 'C']],
   ['deleted', ['D']],
 ];
+const keysOf = (groups: readonly CommitGroup[]): string[] =>
+  groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)));
+/* Changes as the tree the Commit tool window has, in a dialog, with a tick each for whether what the dialog does is
+   done to it; the tick of a changelist and of an item is that of its files. */
+const TickedChanges = ({
+  lists,
+  ticked,
+  tick,
+}: {
+  lists: readonly CommitList[];
+  ticked: ReadonlySet<string>;
+  tick: (keys: readonly string[], on: boolean) => void;
+}): VNode => (
+  <div class="cm-rb">
+    {lists.map(list => (
+      <>
+        <label class={rowClass({ list })}>
+          <Tick
+            of={keysOf(list.groups).map(key => ticked.has(key))}
+            label={list.name}
+            change={on => tick(keysOf(list.groups), on)}
+          />
+          <Said list={list} />
+        </label>
+        {list.groups.map(group => (
+          <>
+            <label class="cm-g">
+              <Tick
+                of={keysOf([group]).map(key => ticked.has(key))}
+                label={group.item.name}
+                change={on => tick(keysOf([group]), on)}
+              />
+              <Said list={list} group={group} />
+            </label>
+            {group.files.map(file => (
+              <label class="cm-f">
+                <input
+                  type="checkbox"
+                  data-k={fileKey(group.item.id, file.file)}
+                  checked={ticked.has(fileKey(group.item.id, file.file))}
+                  onChange={event => tick([fileKey(group.item.id, file.file)], event.currentTarget.checked)}
+                />
+                <Said list={list} group={group} file={file} />
+              </label>
+            ))}
+          </>
+        ))}
+      </>
+    ))}
+  </div>
+);
+/* the ticks of such a tree, of which the ones that were asked for are on, and what changes them */
+const useTicks = (
+  asked: ReadonlySet<string>,
+): [ReadonlySet<string>, (keys: readonly string[], on: boolean) => void] => {
+  const [ticked, setTicked] = useState(asked);
+  return [
+    ticked,
+    (keys, on) => setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])])),
+  ];
+};
+
+/* What "Shelve Changes…" asks: every change, of which the ones that were asked for are ticked, and the name they are
+   set aside under, which a JetBrains IDE asks for as a commit message. */
+export const ShelveForm = ({
+  lists,
+  asked,
+  name,
+}: {
+  lists: readonly CommitList[];
+  asked: ReadonlySet<string>;
+  name: string;
+}): VNode => {
+  const [ticked, tick] = useTicks(asked);
+  return (
+    <>
+      <TickedChanges lists={lists} ticked={ticked} tick={tick} />
+      <p class="cm-count">{ticked.size ? files(ticked.size) : 'No files selected'}</p>
+      <label for="sh-n">Commit Message</label>
+      <input class="in" id="sh-n" value={name} autocomplete="off" />
+    </>
+  );
+};
+
 /* What "Rollback…" asks: every change, as the tree the Commit tool window has, with a tick for whether it is taken
    back, of which the ones that were asked for are ticked; how many that are; and whether a file that was added and
    never committed is deleted, where it otherwise stays as a file git does not track. */
 export const RollbackForm = ({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }): VNode => {
-  const [ticked, setTicked] = useState(asked);
+  const [ticked, tick] = useTicks(asked);
   const [deletes, setDeletes] = useState(false);
-  const keysOf = (groups: readonly CommitGroup[]): string[] =>
-    groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)));
-  const tick = (keys: readonly string[], on: boolean): void =>
-    setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])]));
   const every = lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => ({ group, file }))));
   const counts = COUNTED.map(
     ([word, states]) =>
@@ -322,43 +429,7 @@ export const RollbackForm = ({ lists, asked }: { lists: readonly CommitList[]; a
   const added = counts.some(([, word]) => word === 'added');
   return (
     <>
-      <div class="cm-rb">
-        {lists.map(list => (
-          <>
-            <label class={rowClass({ list })}>
-              <Tick
-                of={keysOf(list.groups).map(key => ticked.has(key))}
-                label={list.name}
-                change={on => tick(keysOf(list.groups), on)}
-              />
-              <Said list={list} />
-            </label>
-            {list.groups.map(group => (
-              <>
-                <label class="cm-g">
-                  <Tick
-                    of={keysOf([group]).map(key => ticked.has(key))}
-                    label={group.item.name}
-                    change={on => tick(keysOf([group]), on)}
-                  />
-                  <Said list={list} group={group} />
-                </label>
-                {group.files.map(file => (
-                  <label class="cm-f">
-                    <input
-                      type="checkbox"
-                      data-k={fileKey(group.item.id, file.file)}
-                      checked={ticked.has(fileKey(group.item.id, file.file))}
-                      onChange={event => tick([fileKey(group.item.id, file.file)], event.currentTarget.checked)}
-                    />
-                    <Said list={list} group={group} file={file} />
-                  </label>
-                ))}
-              </>
-            ))}
-          </>
-        ))}
-      </div>
+      <TickedChanges lists={lists} ticked={ticked} tick={tick} />
       <p class="cm-count">
         {counts.length ? counts.map(([count, word]) => <span>{`${count} ${word}`}</span>) : 'No files selected'}
       </p>

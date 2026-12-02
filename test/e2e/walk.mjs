@@ -513,6 +513,27 @@ export async function walk(page, base, { backend } = {}) {
     await panel('commit').locator('.cm-l', { hasText: 'Later' }).click({ button: 'right' });
     await item('Delete Changelist').click();
   });
+  /* the shelf: the last change is set aside, comes back and is deleted from the shelf for good, which leaves the
+     changes as they were and the tool window without its tabs again */
+  await step('commit: shelve a file', async () => {
+    await panel('commit').locator('.cm-f').last().click({ button: 'right' });
+    await item('Shelve Changes…').click();
+    await page.locator('.dlg .btn.pri').click();
+  });
+  await step('commit: the shelf', async () => {
+    await page.locator('#cm-tab-shelf').click();
+    await panel('commit').locator('.sf-s .tw').click();
+  });
+  await step('commit: unshelve', async () => {
+    await panel('commit').locator('.sf-s').click();
+    await page.locator('#sf-unshelve').click();
+  });
+  await step('commit: forget what was shelved', async () => {
+    await panel('commit').locator('.sf-d .tw').click();
+    await panel('commit').locator('.sf-s').click({ button: 'right' });
+    await item('Delete…').click();
+    await page.locator('.dlg .btn.pri').click();
+  });
   await step('commit: amend', () => page.locator('#cm-amend').click());
   await step('commit: not after all', () => page.locator('#cm-amend').click());
   /* nothing is ticked until it is asked for: the changes of the active changelist are, as "Commit…" ticks them */

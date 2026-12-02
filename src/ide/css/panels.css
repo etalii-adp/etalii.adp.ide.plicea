@@ -191,6 +191,29 @@
 }
 
 /* commit */
+/* the tabs "Commit" and "Shelf", which are there once something is shelved */
+.cm-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 0 6px 4px;
+}
+.cm-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.cm-tabs button:hover {
+  color: var(--fg);
+}
+.cm-tabs button.on {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
 /* the toolbar over the changes, and what the repository is in the middle of */
 .cm-h {
   flex: none;
@@ -228,6 +251,48 @@
   white-space: nowrap;
   cursor: default;
   user-select: none;
+}
+/* a shelved change, "Recently Deleted", and a file of a shelved change, each further in under "Recently Deleted" */
+.sf-s,
+.sf-d,
+.sf-f {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 6px;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+.sf-d {
+  color: var(--muted);
+}
+.sf-f {
+  padding-left: 30px;
+}
+.sf-s.sf-u {
+  padding-left: 22px;
+}
+.sf-f.sf-u {
+  padding-left: 46px;
+}
+/* the name stays whole; what is said of it in grey gives way where the part is narrow */
+.sf-s > span,
+.sf-f > span {
+  flex: none;
+}
+.sf-s small,
+.sf-f small {
+  color: var(--muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-s:hover,
+.sf-d:hover,
+.sf-f:hover {
+  background: var(--hover);
 }
 /* the active changelist is the bold one */
 .cm-l.on > span {
