@@ -311,8 +311,12 @@ export function serveGit(workspace: Workspace): void {
      under the item it is, and a page that was asked something of it in between would name a file that is of another
      item by then. So the folders of the changed files that are no item, and of the deleted ones that still are one,
      are read again before anything is said, and the windows are told of the items first. Once for a file while it
-     stays changed: a file of an element that is kept as a folder is no item at any time. */
-  const known = async (opened: Opened): Promise<void> => {
+     stays changed: a file of an element that is kept as a folder is no item at any time. One at a time for a
+     project: whoever asks while a folder is read again for a file waits for that, and does not take the file, which
+     is asked for already, for one the levels know. */
+  const known = (opened: Opened): Promise<void> =>
+    (opened.knowing = opened.knowing.catch(() => undefined).then(() => learnt(opened)));
+  const learnt = async (opened: Opened): Promise<void> => {
     const { disk } = opened;
     await disk.levelsRead();
     const state = await opened.git.state();

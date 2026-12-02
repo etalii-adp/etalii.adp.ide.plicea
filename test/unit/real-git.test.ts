@@ -785,6 +785,38 @@ test('a file a terminal made or deleted is told under the item it is of at once:
   close();
 });
 
+test('whoever asks while the folder of a new file is read again waits for that reading, and has the file under its own item too', async () => {
+  const { folder, git } = await shop('git-new-file-at-once');
+  const { workspace, read, told, items, page, close } = await opened(folder);
+  const lee = await account(workspace, 'Lee Park', 'lee@example.test');
+  const other = await windowOn(lee, folder);
+  await read();
+  await other.read();
+  const ownerOf = (snapshot: GitSnapshot, path: string): string | undefined =>
+    snapshot.roots[0].changes.find(group => group.files.some(file => file.path === path))?.itemId;
+  /* Two windows ask at the same moment, time and again: the first finds that the file is of no item it knows and reads
+     its folder again, and whoever finds the file asked for already, the other window or what every window is told,
+     says nothing of it before that is done. */
+  const under: string[] = [];
+  for (let at = 0; at < 5; at++) {
+    const from = page.events.length;
+    const path = `release-notes-${at}.md`;
+    await write(folder, { [path]: '# Release notes\n' });
+    git('add', path);
+    const answered = await Promise.all([read(), other.read()]);
+    await until('the window is told of the file', () => told(from).length > 0);
+    for (const snapshot of answered) assert.ok(ownerOf(snapshot, path));
+    /* what is told meanwhile of an earlier file may not name this one yet */
+    for (const snapshot of [...answered, ...told(from)]) {
+      const owner = ownerOf(snapshot, path);
+      if (items.some(item => item.id === owner)) under.push(path);
+    }
+  }
+  assert.deepEqual(under, []);
+  lee.wire.close();
+  close();
+});
+
 test('what git did in a terminal is told although a call that only reads found it first', async () => {
   const { folder, git } = await shop('git-read-first');
   const { read, told, call, projectId, page, close } = await opened(folder);

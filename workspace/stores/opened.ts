@@ -45,6 +45,8 @@ export interface Opened {
   linkedRoots: string;
   /* the changed files git named that the levels were read again for, each once while it stays changed */
   asked: Set<string>;
+  /* the last time the levels were made to know the files git names: the next one starts when it is done */
+  knowing: Promise<void>;
   /* ends the watching of its folder */
   stop: () => void;
   /* what ends the watching of a folder a link leads to, by the link's place and that folder */
@@ -111,6 +113,7 @@ export class OpenProjects {
       conflicted: [],
       linkedRoots: linkedOf(disk),
       asked: new Set(),
+      knowing: Promise.resolve(),
       stop: () => undefined,
       linked: new Map(),
     };
