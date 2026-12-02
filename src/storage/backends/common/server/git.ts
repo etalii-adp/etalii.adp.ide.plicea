@@ -1,21 +1,26 @@
 /* The calls of the Git store: the state of the project's repository, its log a part at a time, the changelists,
-   committing, rolling back, pushing, updating, fetching, and what git ignores. What it answers is what the example
-   draws: there is no repository behind it. */
+   committing, rolling back, the shelf, pushing, updating, fetching, and what git ignores. What it answers is what the
+   example draws: there is no repository behind it. */
 import { create } from '@bufbuild/protobuf';
 import { Refused, methodName } from '../../../backend';
 import { RECENT_MESSAGES } from '../../../changes';
 import {
+  ChangedFileSchema,
+  ChangeGroupSchema,
   ChangelistSchema,
   ChangeState,
   Git,
   GitCommitSchema,
   IgnoredFileSchema,
+  type ChangeGroup,
   type GitCommit,
   type GitRoot,
 } from '../../../gen/adp/storage/v1/git_pb';
+import { KeptShelvedSchema, type KeptShelved } from '../../../gen/adp/storage/v1/kept_pb';
 import { newGitHash, newShortGuid } from '../../../ids';
+import { plural } from '../../../text';
 import type { ProjectState, World } from './core';
-import { activeChangelist, gitNow, itemOf, ownRoot, sealHistory, tellGit } from './project';
+import { activeChangelist, gitNow, gitOf, itemOf, kindOf, ownRoot, pathOf, sealHistory, tellGit } from './project';
 
 /* how many commits a part of the log holds where nobody says */
 const PART = 200;
@@ -282,6 +287,130 @@ export function serveGit(world: World): void {
     return {};
   });
 
+  /* ---- The shelf: changes that are set aside under a name. There is no file here whose text goes back to what the
+     last commit has: what is shelved is no change any more, and is one again when it comes back. ---- */
+  const shelvedOf = (state: ProjectState, id: string): KeptShelved => {
+    const found = state.kept.shelf.find(one => one.shelved?.id === id);
+    if (!found) throw new Refused('unknown', 'That shelved change is not on the shelf any more.');
+    return found;
+  };
+  /* where a file of an item is, from the project's root folder */
+  const fromRoot = (state: ProjectState, itemId: string, path: string): string => {
+    const item = state.items.get(itemId);
+    if (!item) return path;
+    const at = pathOf(world, state, item);
+    const kind = kindOf(world, item);
+    /* an item that is a folder has its files in it; one that is a file, or is kept inside one, is beside them */
+    const folder =
+      !kind.storedInside && (kind.storedFiles.length || item.container)
+        ? at
+        : at.slice(0, Math.max(at.lastIndexOf('/'), 0));
+    const whole = folder ? `${folder}/${path}` : path;
+    const root = state.kept.solution!.path + '/';
+    return whole.startsWith(root) ? whole.slice(root.length) : whole;
+  };
+  /* a file git does not track is shelved as an added one, and comes back as that */
+  const shelvedAs = (state: ChangeState): ChangeState =>
+    state === ChangeState.UNVERSIONED ? ChangeState.ADDED : state;
+  world.on(Git.method.readShelf, state => ({ shelved: state.kept.shelf.map(one => one.shelved!) }));
+  world.on(Git.method.shelve, (state, request, call) => {
+    const git = state.kept.git!;
+    const root = own(state, request.root);
+    const asked = (itemId: string, path: string): boolean =>
+      request.files.some(file => file.itemId === itemId && file.path === path);
+    const taken = root.changes.flatMap(group => group.files.filter(file => asked(group.itemId, file.path)));
+    if (!taken.length) throw new Refused('invalid', 'Select at least one file to shelve.');
+    const conflicted = taken.find(file => file.state === ChangeState.CONFLICTED);
+    if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before it is shelved.`);
+    const changes: ChangeGroup[] = [];
+    for (const group of root.changes) {
+      const files = group.files.filter(file => taken.includes(file));
+      if (!files.length) continue;
+      changes.push(create(ChangeGroupSchema, { itemId: group.itemId, files }));
+      group.files = group.files.filter(file => !files.includes(file));
+      /* an item with nothing left that is changed is unchanged again */
+      if (!group.files.length) {
+        const tracked = git.items.find(item => item.itemId === group.itemId);
+        if (tracked) tracked.state = ChangeState.UNSPECIFIED;
+      }
+    }
+    root.changes = root.changes.filter(change => change.files.length);
+    const name = request.name.trim() || 'Changes';
+    const files = changes.flatMap(group =>
+      group.files.map(file => ({ path: fromRoot(state, group.itemId, file.path), state: shelvedAs(file.state) })),
+    );
+    state.kept.shelf.unshift(
+      create(KeptShelvedSchema, {
+        shelved: { id: newShortGuid(), name, at: new Date().toISOString(), files },
+        changes,
+      }),
+    );
+    tellGit(world, state, call);
+    return { message: `Shelved ${plural(files.length, 'file')} as ${name}` };
+  });
+  /* The files that are named are changes again, in the changelist that is named or in the active one. A file whose
+     item is no longer there cannot come back, and stays on the shelf. */
+  world.on(Git.method.unshelve, (state, request, call) => {
+    const root = ownRoot(state);
+    const kept = shelvedOf(state, request.id);
+    const one = kept.shelved!;
+    /* each file with the item it is of, in the order the shelved change lists its files */
+    const every = kept.changes.flatMap(group => group.files.map(file => ({ itemId: group.itemId, file })));
+    const asked = every
+      .map((_, at) => at)
+      .filter(at => !request.paths.length || request.paths.includes(one.files[at]?.path ?? ''));
+    if (!asked.length) throw new Refused('invalid', 'Select at least one file to unshelve.');
+    const list = request.changelist ? listOf(state, request.changelist).id : activeChangelist(state);
+    const applied = asked.filter(at => state.items.has(every[at].itemId));
+    const failed = asked.length - applied.length;
+    if (!applied.length) throw new Refused('gone', 'The item these changes are of is no longer there.');
+    for (const at of applied) {
+      const { itemId, file } = every[at];
+      let group = root.changes.find(change => change.itemId === itemId);
+      if (!group) {
+        group = create(ChangeGroupSchema, { itemId });
+        root.changes.push(group);
+      }
+      const as = shelvedAs(file.state);
+      const there = group.files.find(other => other.path === file.path);
+      if (there) Object.assign(there, { state: shelvedAs(there.state), changelist: list });
+      else
+        group.files.push(
+          create(ChangedFileSchema, { path: file.path, state: as, changelist: list, previousPath: file.previousPath }),
+        );
+      const tracked = gitOf(state, itemOf(state, itemId));
+      if (tracked.state === ChangeState.UNSPECIFIED) tracked.state = as;
+    }
+    if (request.remove) {
+      /* a shelved change that came back whole is listed as deleted, with its files, so that it can be restored */
+      if (applied.length === every.length) one.deleted = true;
+      else {
+        const gone = new Set(applied.map(at => every[at].file));
+        one.files = one.files.filter((_, at) => !applied.includes(at));
+        for (const group of kept.changes) group.files = group.files.filter(file => !gone.has(file));
+        kept.changes = kept.changes.filter(group => group.files.length);
+      }
+    }
+    tellGit(world, state, call);
+    const stays = failed
+      ? `. ${plural(failed, 'file')} could not be brought back and ${failed === 1 ? 'stays' : 'stay'} on the shelf: the item ${failed === 1 ? 'it is' : 'they are'} of is no longer there`
+      : '';
+    return { message: `Unshelved ${plural(applied.length, 'file')}${stays}` };
+  });
+  /* "Delete…": a shelved change is listed as deleted first, and deleted for good from there */
+  world.on(Git.method.dropShelved, (state, request) => {
+    const kept = shelvedOf(state, request.id);
+    if (kept.shelved!.deleted) state.kept.shelf = state.kept.shelf.filter(one => one !== kept);
+    else kept.shelved!.deleted = true;
+    world.server.changed.add(state.id);
+    return {};
+  });
+  world.on(Git.method.restoreShelved, (state, request) => {
+    shelvedOf(state, request.id).shelved!.deleted = false;
+    world.server.changed.add(state.id);
+    return {};
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused('not-yet', 'This is not offered here yet.');
@@ -291,10 +420,6 @@ export function serveGit(world: World): void {
     Git.method.diff,
     Git.method.fileHistory,
     Git.method.annotate,
-    Git.method.shelve,
-    Git.method.readShelf,
-    Git.method.unshelve,
-    Git.method.dropShelved,
     Git.method.outgoing,
     Git.method.createBranch,
     Git.method.checkout,

@@ -519,10 +519,87 @@ test('a commit takes the files that are named, an amended one replaces the last,
   assert.deepEqual([git.roots[0].changes.length, git.items.filter(item => item.state).length], [0, 0]);
 });
 
+test('the shelf takes the named changes out and brings them back, whole or file by file, and lists what was deleted', async () => {
+  const { backend, projectId } = await open();
+  const read = async () => backend.call(Git.method.read, { projectId });
+  const named = async () =>
+    (await read()).roots[0].changes.flatMap(group =>
+      group.files.map(file => ({ itemId: group.itemId, path: file.path, changelist: file.changelist })),
+    );
+  const changed = async () => (await read()).items.filter(item => item.state).length;
+  const shelf = async () => (await backend.call(Git.method.readShelf, { projectId })).shelved;
+  const said = async () =>
+    (await shelf()).map(one => `${one.deleted ? '(deleted) ' : ''}${one.name}: ${one.files.length}`);
+  const files = await named();
+  const items = await changed();
+  assert.deepEqual(await said(), []);
+  assert.equal(
+    (await refused(backend.call(Git.method.shelve, { projectId, name: 'Nothing' }))).message,
+    'Select at least one file to shelve.',
+  );
+
+  /* three files are set aside under a name: they are no changes any more, and are listed from the root folder */
+  assert.equal(
+    (await backend.call(Git.method.shelve, { projectId, name: 'For later', files: files.slice(0, 3) })).message,
+    'Shelved 3 files as For later',
+  );
+  assert.equal((await named()).length, files.length - 3);
+  assert.ok((await changed()) < items);
+  const [one] = await shelf();
+  assert.deepEqual([one.name, one.deleted, one.files.length], ['For later', false, 3]);
+  assert.ok(!Number.isNaN(Date.parse(one.at)));
+  for (const [at, file] of one.files.entries()) {
+    assert.ok(file.path.endsWith(files[at].path), `${file.path} is where ${files[at].path} is`);
+    assert.ok(!file.path.startsWith('/') && file.state !== ChangeState.UNVERSIONED);
+  }
+
+  /* one file comes back, into a changelist that is named, and is taken off the shelf */
+  await backend.call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
+  const later = (await read()).changelists.find(list => list.name === 'Later')!.id;
+  assert.equal(
+    (
+      await backend.call(Git.method.unshelve, {
+        projectId,
+        id: one.id,
+        paths: [one.files[1].path],
+        changelist: later,
+        remove: true,
+      })
+    ).message,
+    'Unshelved 1 file',
+  );
+  assert.deepEqual(
+    (await named()).filter(file => file.changelist === later).map(file => file.path),
+    [files[1].path],
+  );
+  assert.deepEqual(await said(), ['For later: 2']);
+  assert.equal(
+    (await refused(backend.call(Git.method.unshelve, { projectId, id: one.id, changelist: 'none' }))).code,
+    'gone',
+  );
+
+  /* "Delete…" lists it as deleted, from where it is restored */
+  await backend.call(Git.method.dropShelved, { projectId, id: one.id });
+  assert.deepEqual(await said(), ['(deleted) For later: 2']);
+  await backend.call(Git.method.restoreShelved, { projectId, id: one.id });
+  assert.deepEqual(await said(), ['For later: 2']);
+  /* the rest comes back whole, into the active changelist; it stays on the shelf where nobody asked to take it off,
+     and is listed as deleted where somebody did */
+  assert.equal((await backend.call(Git.method.unshelve, { projectId, id: one.id })).message, 'Unshelved 2 files');
+  assert.deepEqual([(await named()).length, await changed()], [files.length, items]);
+  assert.deepEqual(await said(), ['For later: 2']);
+  await backend.call(Git.method.unshelve, { projectId, id: one.id, remove: true });
+  assert.deepEqual([(await named()).length, await said()], [files.length, ['(deleted) For later: 2']]);
+  /* deleted for good from there */
+  await backend.call(Git.method.dropShelved, { projectId, id: one.id });
+  assert.deepEqual(await said(), []);
+  assert.equal((await refused(backend.call(Git.method.unshelve, { projectId, id: one.id }))).code, 'unknown');
+  assert.equal((await refused(backend.call(Git.method.restoreShelved, { projectId, id: one.id }))).code, 'unknown');
+});
+
 test('what the views that are not built yet ask is refused as not offered yet', async () => {
   const { backend, projectId } = await open();
   for (const asked of [
-    backend.call(Git.method.readShelf, { projectId }),
     backend.call(Git.method.outgoing, { projectId }),
     backend.call(Git.method.abort, { projectId }),
     backend.call(Git.method.checkout, { projectId, ref: 'main' }),

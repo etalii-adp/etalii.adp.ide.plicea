@@ -75,6 +75,8 @@ export const ICONS: Record<string, string> = {
   target: circle(8, 8, 5.5) + circle(8, 8, 1.2),
   collapse: '<path d="M4 6l4-3.500L12 6M4 10l4 3.500 4-3.500"/>',
   /* every row of a tree opened, and every row closed, as a JetBrains IDE draws the two */
+  shelve: '<path d="M2.500 10v3.500h11V10M8 2v7.500M5 6.500l3 3 3-3"/>',
+  unshelve: '<path d="M2.500 10v3.500h11V10M8 9.500V2M5 5l3-3 3 3"/>',
   unfold: '<path d="M4 6l4-3.500L12 6M4 10l4 3.500 4-3.500"/>',
   fold: '<path d="M4 2.500L8 6l4-3.500M4 13.500L8 10l4 3.500"/>',
   motion: '<path d="M1.500 5h4M1.500 8h2.500M1.500 11h4"/><rect x="8" y="4.500" width="6" height="7" rx="1.300"/>',

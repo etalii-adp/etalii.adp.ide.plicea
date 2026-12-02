@@ -1,6 +1,6 @@
 /* Git: the branch of the project's repository and how far it is from its upstream, what is not committed, the
-   changelists, the log, and what git says of each item. The log is read in parts: the newest part whenever a branch
-   moved. */
+   changelists, the shelf, the log, and what git says of each item. The log is read in parts: the newest part whenever
+   a branch moved. The shelf is read with the state, and again after whatever changes it here. */
 import {
   ChangeState,
   Git,
@@ -11,7 +11,7 @@ import {
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Change, Changelist, Commit, Done, FileOf, GitRef, Item, Vcs, Writable } from '../views';
+import type { Change, Changelist, Commit, Done, FileOf, GitRef, Item, Shelved, Vcs, Writable } from '../views';
 import type { SolutionStore } from './solution';
 
 const VCS: Partial<Record<ChangeState, Vcs>> = {
@@ -61,6 +61,8 @@ export class GitStore {
   changes: readonly Change[] = [];
   unversioned: readonly Change[] = [];
   changelists: readonly Changelist[] = [];
+  /* the changes that are set aside, the newest first */
+  shelf: readonly Shelved[] = [];
   /* a commit message to start from, and the ones the person committed with */
   suggestedMessage = '';
   recentMessages: readonly string[] = [];
@@ -94,6 +96,7 @@ export class GitStore {
     );
     this.load = async () => {
       await read();
+      await this.loadShelf();
       await link.idle();
     };
     /* what git says of an item is said of the items that arrive later as well */
@@ -122,6 +125,45 @@ export class GitStore {
      deleted, where it otherwise stays as a file git does not track */
   rollback(files: readonly FileOf[], deleteAdded = false): Promise<Done> {
     return this.call(Git.method.rollback, { files: files.map(named), deleteAdded });
+  }
+  /* reads the shelf again; where git cannot be asked, or the shelf is not offered, there is none */
+  async loadShelf(): Promise<void> {
+    try {
+      const { shelved } = await this.reading(Git.method.readShelf, {});
+      this.shelf = shelved.map(one => ({
+        id: one.id,
+        name: one.name,
+        at: new Date(one.at),
+        deleted: one.deleted,
+        files: one.files.map(file => ({ path: file.path, vcs: vcs(file.state) ?? 'M' })),
+      }));
+    } catch {
+      this.shelf = [];
+    }
+  }
+  /* what a call that changes the shelf answers, once the shelf is read again */
+  private async shelved(done: Promise<Done>): Promise<Done> {
+    try {
+      return await done;
+    } finally {
+      await this.loadShelf();
+    }
+  }
+  /* sets the changes of the named files aside under a name, and takes them out of the files */
+  shelve(files: readonly FileOf[], name: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.shelve, { files: files.map(named), name }));
+  }
+  /* Brings a shelved change back: all of its files, or the ones of the paths that are named, into a changelist, or
+     into the active one where none is named. remove takes the files that came back off the shelf. */
+  unshelve(id: string, paths: readonly string[], changelist: string, remove: boolean): Promise<Done> {
+    return this.shelved(this.call(Git.method.unshelve, { id, paths: [...paths], changelist, remove }));
+  }
+  /* lists a shelved change as deleted, and deletes one that is listed so for good */
+  dropShelved(id: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.dropShelved, { id }));
+  }
+  restoreShelved(id: string): Promise<Done> {
+    return this.shelved(this.call(Git.method.restoreShelved, { id }));
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });

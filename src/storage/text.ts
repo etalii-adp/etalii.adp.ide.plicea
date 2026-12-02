@@ -41,6 +41,14 @@ export function whenOf(at: Date, now = new Date()): string {
     `${at.getDate()} ${MONTHS[at.getMonth()]}` + (at.getFullYear() === now.getFullYear() ? '' : ' ' + at.getFullYear())
   );
 }
+/* how long ago something was made here: in minutes within the hour, and as whenOf says it after that */
+export function agoOf(at: Date, now = new Date()): string {
+  const minutes = Math.floor((now.getTime() - at.getTime()) / 60000);
+  if (Number.isNaN(minutes)) return '';
+  if (minutes < 1) return 'moments ago';
+  if (minutes < 60) return minutes === 1 ? 'a minute ago' : `${minutes} minutes ago`;
+  return whenOf(at, now);
+}
 export const inFull = (at: Date): string =>
   `${at.getDate()} ${MONTHS[at.getMonth()]} ${at.getFullYear()}, ${two(at.getHours())}:${two(at.getMinutes())}`;
 /* the moment so many days before today at a time of day, as "Today 10:42" and "24 Nov" say one: the time where the

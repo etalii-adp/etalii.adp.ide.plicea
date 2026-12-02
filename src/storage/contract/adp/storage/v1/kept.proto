@@ -34,4 +34,11 @@ message KeptProject {
   string example = 12;
   // The log of the project's own repository, newest first. The snapshot of git does not hold it: it is read in parts.
   repeated GitCommit log = 13;
+  // What is on the shelf, each shelved change with the changes it took out of the project.
+  repeated KeptShelved shelf = 14;
+}
+
+message KeptShelved {
+  Shelved shelved = 1;
+  repeated ChangeGroup changes = 2;
 }

@@ -20,6 +20,9 @@ export const KEYS = {
   update: 'Ctrl+T',
   rollback: 'Ctrl+Alt+Z',
   moveToChangelist: 'Alt+Shift+M',
+  shelveSilently: 'Ctrl+Shift+H',
+  unshelve: 'Ctrl+Shift+U',
+  unshelveSilently: 'Ctrl+Alt+U',
   source: 'F4',
 } as const;
 

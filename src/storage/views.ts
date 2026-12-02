@@ -224,6 +224,20 @@ export interface Changelist {
   readonly name: string;
   readonly active: boolean;
 }
+/* a file of a shelved change: its path from the project's root folder, and what was done to it */
+export interface ShelvedFile {
+  readonly path: string;
+  readonly vcs: Vcs;
+}
+/* Changes that were set aside under a name. deleted says that it was unshelved or deleted, and is listed as that
+   until it is restored or deleted for good. */
+export interface Shelved {
+  readonly id: string;
+  readonly name: string;
+  readonly at: Date;
+  readonly deleted: boolean;
+  readonly files: readonly ShelvedFile[];
+}
 
 /* a file beside the items: its text, what it holds in a few words, and how to colour it where its name does not say */
 export interface FileText extends FileState {

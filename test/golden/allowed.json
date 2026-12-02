@@ -64,6 +64,10 @@
     "why": "Rollback… has the key it has in a JetBrains IDE, and asks which files in a dialog before it takes their changes back (spec 096, FR-035)"
   },
   {
+    "added": "commit: (?:shelve a file|the shelf|unshelve|forget what was shelved)",
+    "why": "the walk sets a change aside on the shelf, brings it back and deletes it from the shelf for good, which is new with this feature (spec 096, FR-030) and leaves the changes as they were"
+  },
+  {
     "added": "commit: (?:a changelist|move a file to it|delete the changelist|amend|not after all|tick the changes)",
     "why": "the walk makes a changelist, moves a file to it and deletes it again, and asks for an amended commit and not after all, which are new with this feature (spec 096, FR-029), and leave the changes as they were; and it ticks the changes of the active changelist before it leaves one out, as nothing is ticked until a person ticks it (FR-027)"
   }

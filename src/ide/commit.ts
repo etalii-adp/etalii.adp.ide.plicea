@@ -1,17 +1,20 @@
-/* The Commit tool window, and "Commit…" and "Rollback…" wherever they are asked for. */
-import { h } from 'preact';
+/* The Commit tool window, and "Commit…" and "Rollback…" wherever they are asked for. Its tab "Shelf" is drawn by
+   shelf.ts. */
+import { Fragment, h } from 'preact';
 import { $, $$, $maybe, draw } from '../common/dom';
 import { dialog, menu, toast, type MenuEntry } from '../common/popups';
 import { CHANGES, type Changelist, type Done, type FileOf } from '../storage';
 import {
   ChangelistForm,
   Commit,
+  CommitTabs,
   fileKey,
   MoveForm,
   RollbackForm,
   type CommitLine,
   type CommitList,
   type CommitRow,
+  type CommitTab,
   type Rolled,
 } from './commit.tsx';
 import { body, show } from './docks';
@@ -19,6 +22,7 @@ import { KEYS, pressed } from './keys';
 import { byId } from './model';
 import { openDoc } from './open';
 import { repaint, repaintAll } from './repaint';
+import { askShelve, shelfView, shelveSilently } from './shelf';
 import { keep, state } from './state';
 import { act, project } from './storage';
 
@@ -28,6 +32,8 @@ const chosen = new Map<string, boolean>();
 /* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
 const closed = new Set<string>();
 let selected = '';
+/* the tab that shows, of the two there are once something is shelved */
+let tab: CommitTab = 'commit';
 /* whether the next commit replaces the last one, and the message that was typed before it was asked to */
 let amend = false;
 let typed = '';
@@ -119,6 +125,7 @@ export function askCommit(asked?: readonly FileOf[]): void {
   const lists = listed();
   const files = asked ?? lists.flatMap((list, l) => (list.active ? filesOf(lists, { list: l }) : []));
   for (const file of files) chosen.set(fileKey(file.item.id, file.file), true);
+  tab = 'commit';
   show('commit');
   renderCommit();
   $maybe<HTMLTextAreaElement>('#cm-msg', body('commit'))?.focus();
@@ -225,6 +232,17 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
       disabled: none,
       action: () => moveToAnother(list, files),
     },
+    {
+      label: 'Shelve Changes…',
+      icon: 'shelve',
+      disabled: none,
+      action: () =>
+        askShelve(
+          lists.filter(one => one.groups.length),
+          files,
+          list.unversioned ? (lists.find(one => one.active)?.name ?? '') : list.name,
+        ),
+    },
     line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
   ];
   if (!list.unversioned)
@@ -259,6 +277,21 @@ const firstLine = (message: string): string => {
 export function renderCommit(): void {
   const panel = body('commit');
   const git = project.git;
+  /* the tabs are there once something is shelved, and the Shelf tab for as long as something is */
+  if (!git.shelf.length) tab = 'commit';
+  const tabs = git.shelf.length
+    ? h(CommitTabs, {
+        tab,
+        pick: to => {
+          tab = to;
+          renderCommit();
+        },
+      })
+    : null;
+  if (tab === 'shelf') {
+    draw(panel, h(Fragment, null, tabs, shelfView()));
+    return;
+  }
   const lists = listed();
   /* what was ticked of a file that is no longer changed is forgotten */
   const here = new Set(
@@ -313,75 +346,90 @@ export function renderCommit(): void {
     if (!closed.delete(line.key)) closed.add(line.key);
     again();
   };
+  /* "Shelve Silently": the files of the row that is selected, or of the active changelist where none is, under the
+     name of their changelist */
+  const shelve = (): void => {
+    const line = lines.find(one => one.key === selected) ?? lines.find(one => one.list.active && !one.group);
+    if (!line) return;
+    const name = line.list.unversioned ? (lists.find(one => one.active)?.name ?? '') : line.list.name;
+    shelveSilently(filesOf(lists, line.row), name);
+  };
   draw(
     panel,
-    h(Commit, {
-      branch: git.branch,
-      operation: git.operation,
-      unavailable: git.unavailable,
-      lines,
-      selected,
-      picked: picked.length,
-      message: state.commitMessage ?? git.suggestedMessage,
-      amend,
-      recent: git.recentMessages.length,
-      on: {
-        select: row => select(lineOf(row)),
-        toggle: row => toggle(lineOf(row)),
-        tick,
-        menu: (row, x, y) => {
-          select(lineOf(row));
-          rowMenu(lists, lineOf(row), x, y);
-        },
-        /* a double click opens or closes a changelist, and jumps to the source of an item or a file */
-        act: row => (row.group === undefined ? toggle(lineOf(row)) : jump(lineOf(row))),
-        /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
+    h(
+      Fragment,
+      null,
+      tabs,
+      h(Commit, {
+        branch: git.branch,
+        operation: git.operation,
+        unavailable: git.unavailable,
+        lines,
+        selected,
+        picked: picked.length,
+        message: state.commitMessage ?? git.suggestedMessage,
+        amend,
+        recent: git.recentMessages.length,
+        on: {
+          select: row => select(lineOf(row)),
+          toggle: row => toggle(lineOf(row)),
+          tick,
+          menu: (row, x, y) => {
+            select(lineOf(row));
+            rowMenu(lists, lineOf(row), x, y);
+          },
+          /* a double click opens or closes a changelist, and jumps to the source of an item or a file */
+          act: row => (row.group === undefined ? toggle(lineOf(row)) : jump(lineOf(row))),
+          /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
            its menu do what the menu does. A key that is pressed in a tick box is that box's own. */
-        key: event => {
-          const at = lines.findIndex(line => line.key === selected);
-          const line: CommitLine | undefined = lines[at];
-          const versioned = line && !line.list.unversioned;
-          if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
-          else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
-          else if (!line) return;
-          else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
-          else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
-            tick(line.row, !line.ticks.every(Boolean));
-          else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
-          else if (pressed(event, KEYS.source) && line.group) jump(line);
-          else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
-            moveToAnother(line.list, filesOf(lists, line.row));
-          else return;
-          event.preventDefault();
-        },
-        message: text => {
-          state.commitMessage = text;
-          keep();
-        },
-        recent: button => {
-          const rect = button.getBoundingClientRect();
-          menu(
-            git.recentMessages.map(recent => ({ label: firstLine(recent), action: () => says(recent) })),
-            rect.left,
-            rect.bottom + 3,
-          );
-        },
-        /* an amended commit starts from the message of the last one; what was typed comes back when it is not asked
+          key: event => {
+            const at = lines.findIndex(line => line.key === selected);
+            const line: CommitLine | undefined = lines[at];
+            const versioned = line && !line.list.unversioned;
+            if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
+            else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
+            else if (!line) return;
+            else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
+            else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
+              tick(line.row, !line.ticks.every(Boolean));
+            else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
+            else if (pressed(event, KEYS.source) && line.group) jump(line);
+            else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
+              moveToAnother(line.list, filesOf(lists, line.row));
+            else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
+            else return;
+            event.preventDefault();
+          },
+          message: text => {
+            state.commitMessage = text;
+            keep();
+          },
+          recent: button => {
+            const rect = button.getBoundingClientRect();
+            menu(
+              git.recentMessages.map(recent => ({ label: firstLine(recent), action: () => says(recent) })),
+              rect.left,
+              rect.bottom + 3,
+            );
+          },
+          /* an amended commit starts from the message of the last one; what was typed comes back when it is not asked
            for after all */
-        amend: on => {
-          amend = on;
-          if (on) typed = message().value;
-          says(on ? git.lastMessage || typed : typed);
+          amend: on => {
+            amend = on;
+            if (on) typed = message().value;
+            says(on ? git.lastMessage || typed : typed);
+          },
+          commit: push => void commit(push),
+          rollback: rollbackSelected,
+          shelve,
+          refresh,
+          unfold: open => {
+            closed.clear();
+            if (!open) for (const line of shownOf(lists)) if (!line.file) closed.add(line.key);
+            again();
+          },
         },
-        commit: push => void commit(push),
-        rollback: rollbackSelected,
-        refresh,
-        unfold: open => {
-          closed.clear();
-          if (!open) for (const line of shownOf(lists)) if (!line.file) closed.add(line.key);
-          again();
-        },
-      },
-    }),
+      }),
+    ),
   );
 }
