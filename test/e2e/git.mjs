@@ -2816,10 +2816,12 @@ const byName = (one, other) => (one.name < other.name ? -1 : 1);
    the branch it follows, the files that changed with what became of each, and whether a merge is under way. Of `git
    branch -vv`: every branch with whether it is checked out, the commit it is at and how far it is from the branch it
    follows. Of `git log`: the commits of every branch, the newest first, each by its hash and the first line of its
-   message. */
+   message. `git status` is asked to write nothing: left to itself it brings the index up to date, which the program
+   would take for a change of the repository and read its state again, so that the test's own look would be what
+   makes the IDE show what it had missed. */
 function terminal(clone) {
   const [first, ...changed] = clone
-    .git('status', '--short', '--branch', '--untracked-files=all')
+    .git('--no-optional-locks', 'status', '--short', '--branch', '--untracked-files=all')
     .split('\n')
     .filter(Boolean);
   const on = /^## (\S+?)(?:\.\.\.\S+)?(?: \[(.*)\])?$/.exec(first);
@@ -2836,7 +2838,7 @@ function terminal(clone) {
   return {
     branch: on[1],
     ...far(on[2]),
-    merging: /still merging|unmerged paths/.test(clone.git('status')),
+    merging: /still merging|unmerged paths/.test(clone.git('--no-optional-locks', 'status')),
     files: changed.map(line => `${line.slice(3).split('/').at(-1)} ${letter(line.slice(0, 2))}`).sort(),
     branches: branches.sort(byName),
     log: told(clone, '--all', '--date-order', '-n', '100', '--format=%h %s'),
@@ -2925,7 +2927,7 @@ async function made(another, errors, make) {
   return { program, page, ...repository };
 }
 
-await test('after each of twenty actions of the IDE, of sixteen kinds, git in a terminal says what the IDE shows, and a commit made in a terminal shows in the IDE', async ({
+await test('after each of twenty-one actions of the IDE, of seventeen kinds, git in a terminal says what the IDE shows, and a commit and a branch made in a terminal show in the IDE', async ({
   another,
   errors,
 }) => {
@@ -2934,8 +2936,9 @@ await test('after each of twenty actions of the IDE, of sixteen kinds, git in a 
     /* an action of the IDE counts, by its kind, once git in a terminal agrees with what the IDE shows after it */
     const done = [];
     const after = async (kind, what) => {
-      await agrees(page, clone, 'after ' + what);
+      const both = await agrees(page, clone, 'after ' + what);
       done.push(kind);
+      return both;
     };
     const toast = words => said(page).filter({ hasText: words }).waitFor();
     const branch = name => page.locator('#w-branch', { hasText: name }).waitFor();
@@ -3058,6 +3061,16 @@ await test('after each of twenty actions of the IDE, of sixteen kinds, git in a 
       [1, 2, 'A note from a terminal'],
       'what both say after a commit that was made in a terminal',
     );
+    /* and so does a branch that is made there, which changes no file of the project, and is gone when it is deleted */
+    clone.git('branch', 'features/typed', 'HEAD~1');
+    const branched = await agrees(page, clone, 'after a branch that was made in a terminal');
+    equal(
+      branched.branches.map(one => one.name),
+      ['features/typed', 'main'],
+      'the branches both name after one was made in a terminal',
+    );
+    clone.git('branch', '--quiet', '-D', 'features/typed');
+    await agrees(page, clone, 'after a branch was deleted in a terminal');
 
     /* 14, an update that merges */
     await page.click('#w-pull');
@@ -3115,9 +3128,30 @@ await test('after each of twenty actions of the IDE, of sixteen kinds, git in a 
     await branch('features/theirs');
     await after('checkout', 'a branch of the remote was checked out');
 
+    /* 21, that branch is rebased on main: from then on it has commits to push and a commit to take in */
+    await on(page, 'local/main', "Rebase 'features/theirs' onto 'main'");
+    await toast('Rebased features/theirs on main');
+    const rebased = await after('rebase', 'a branch was rebased');
+    const mine = Number(clone.git('rev-list', '--count', 'origin/features/theirs..HEAD').trim());
+    assert(
+      mine > 1,
+      `The rebased branch has ${mine} commits the remote has not, where it has those of main and its own.`,
+    );
+    equal(
+      rebased.branches.find(one => one.current),
+      {
+        name: 'features/theirs',
+        current: true,
+        at: clone.git('rev-parse', '--short', 'HEAD').trim(),
+        ahead: mine,
+        behind: 1,
+      },
+      'the branch both say is checked out after the rebase, and how far it is from the branch it follows',
+    );
+
     equal(
       [done.length, new Set(done).size],
-      [20, 16],
+      [21, 17],
       'how many actions a terminal agreed after, and of how many kinds',
     );
   } finally {
@@ -3125,7 +3159,7 @@ await test('after each of twenty actions of the IDE, of sixteen kinds, git in a 
   }
 });
 
-await test('in a repository whose branches conflict, git in a terminal says what the IDE shows while the merge is stopped, once its conflict is resolved and once it is concluded', async ({
+await test('in a repository whose branches conflict, git in a terminal says what the IDE shows while the merge is stopped, once its conflict is resolved in the three panes and once it is concluded', async ({
   another,
   errors,
 }) => {
@@ -3144,9 +3178,13 @@ await test('in a repository whose branches conflict, git in a terminal says what
       'what both say while the merge is stopped',
     );
 
-    /* the conflict is resolved with their side */
+    /* the conflict is resolved in the three panes: their side of it is taken, and yours is left out */
     await fromGitMenu(page, 'Resolve Conflicts…');
-    await page.click('#cf-theirs');
+    await page.click('#cf-merge');
+    await page.locator('#doc .merge #mg-text').waitFor();
+    await page.click('#mg-theirs [data-c="0"] .mg-take');
+    await page.click('#mg-yours [data-c="0"] .mg-skip');
+    await page.click('#mg-apply');
     await said(page).filter({ hasText: 'All conflicts are resolved.' }).waitFor();
     assert((await clone.text(GUIDE)).includes('One, as they have it.'), 'The guide is not as their side has it.');
     const resolved = await agrees(page, clone, 'once the conflict is resolved');
