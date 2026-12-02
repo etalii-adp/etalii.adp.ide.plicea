@@ -100,13 +100,15 @@ export function toast(message: string, actionLabel?: string, action?: () => void
   toastTimer = setTimeout(() => drop(element), actionLabel ? 7000 : 3600);
 }
 
-/* a dialog with a form; fn gets the dialog when it is confirmed */
+/* a dialog with a form; accept gets the dialog when it is confirmed. other is a third button, apart from the two,
+   that closes the dialog and does something else */
 export function dialog(
   title: string,
   body: ComponentChild,
   okLabel: string,
   accept: (dialogElement: HTMLElement) => void,
   leaveLabel = 'Cancel',
+  other?: { label: string; action: () => void },
 ): void {
   const element: HTMLElement = raise(
     h(Dialog, {
@@ -118,6 +120,13 @@ export function dialog(
       confirm: () => {
         accept(element);
         drop(element);
+      },
+      other: other && {
+        label: other.label,
+        act: () => {
+          drop(element);
+          other.action();
+        },
       },
     }),
   );

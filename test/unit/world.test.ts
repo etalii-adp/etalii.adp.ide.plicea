@@ -8,7 +8,7 @@ import { makeWorld } from '../../src/storage/backends/common/server';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { ChangeState, Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { ChangeState, Git, UpdateHow } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Levels, ViewMode, type Note } from '../../src/storage/gen/adp/storage/v1/levels_pb';
@@ -362,9 +362,21 @@ test('committing, updating and pushing move the log and the counters', async () 
     'Committed 10 files to develop',
   );
   assert.equal((await refused(backend.call(Git.method.push, { projectId }))).actionLabel, 'Update');
+  /* merged: what came in is told, the newest first, with the files of the items it touched */
+  const before = (await backend.call(Git.method.log, { projectId })).commits;
+  const merged = await backend.call(Git.method.update, { projectId, how: UpdateHow.MERGE });
+  assert.match(merged.message, /^\d+ files? updated in 3 commits$/);
+  assert.equal(merged.commits.length, 3);
+  assert.ok(merged.commits.every(commit => before.some(one => one.hash === commit.hash)));
+  assert.ok(merged.files.length > 0 && merged.files.every(file => file.path && file.itemId && file.state));
+  const top = (await backend.call(Git.method.log, { projectId })).commits[0];
+  assert.deepEqual(
+    [top.message, top.parents.length],
+    ["Merge remote-tracking branch 'origin/develop' into develop", 2],
+  );
   assert.equal(
-    (await backend.call(Git.method.update, { projectId })).message,
-    'Merged 3 incoming commits into develop',
+    (await backend.call(Git.method.update, { projectId, how: UpdateHow.MERGE })).message,
+    'All files are up to date',
   );
   assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Pushed 3 commits to origin/develop');
   assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Nothing to push');
@@ -378,6 +390,50 @@ test('committing, updating and pushing move the log and the counters', async () 
     (await backend.call(Git.method.fetch, { projectId })).message,
     'Fetched origin. Nothing new since 4 minutes ago.',
   );
+});
+
+test('an update rebases the commits that were not pushed on top of what came in, and a reset leaves the branch as the remote has it', async () => {
+  const { backend, projectId } = await open();
+  const log = async () => (await backend.call(Git.method.log, { projectId })).commits;
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  const hashOf = async (name: string) => (await root()).refs.find(ref => ref.name === name)!.hash;
+  const { ahead, behind, changes } = await root();
+  assert.ok(ahead > 0 && behind === 3, `${ahead} ahead, ${behind} behind`);
+  const before = await log();
+  const theirs = await hashOf('origin/develop');
+
+  /* rebased: no merge commit, the branch's own commits made again on top of what the remote has */
+  const rebased = await backend.call(Git.method.update, { projectId, how: UpdateHow.REBASE });
+  assert.match(rebased.message, /^\d+ files? updated in 3 commits$/);
+  let now = await log();
+  assert.equal(now.length, before.length, 'no commit more, and none less');
+  assert.deepEqual(
+    [(await root()).ahead, (await root()).behind, (await root()).changes.length],
+    [ahead, 0, changes.length],
+  );
+  const own = now.slice(0, ahead);
+  assert.ok(own.every(commit => commit.parents.length === 1 && !before.some(one => one.hash === commit.hash)));
+  assert.deepEqual(
+    own.map(commit => commit.message),
+    before.filter(commit => !now.some(one => one.hash === commit.hash)).map(commit => commit.message),
+  );
+  assert.equal(own.at(-1)!.parents[0], theirs);
+  assert.equal(await hashOf('develop'), own[0].hash);
+
+  /* reset: the branch is where the remote's is, and its own commits are gone from the log */
+  const reset = await backend.call(Git.method.update, { projectId, how: UpdateHow.RESET });
+  assert.equal(
+    reset.message,
+    `develop is as origin/develop has it: ${ahead} commit${ahead === 1 ? ' that was' : 's that were'} not pushed ${ahead === 1 ? 'is' : 'are'} gone`,
+  );
+  now = await log();
+  assert.equal(now.length, before.length - ahead);
+  assert.deepEqual([await hashOf('develop'), now[0].hash], [theirs, theirs]);
+  assert.deepEqual(
+    [(await root()).ahead, (await root()).behind, (await root()).changes.length],
+    [0, 0, changes.length],
+  );
+  assert.equal((await backend.call(Git.method.push, { projectId })).message, 'Nothing to push');
 });
 
 test('the log is read a part at a time, of a branch, an author, a text and an item, with the moment of every commit', async () => {

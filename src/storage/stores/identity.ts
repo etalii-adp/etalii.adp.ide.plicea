@@ -20,12 +20,16 @@ const personalOf = (settings: Settings): Personal => ({
   ...(settings.fontSize ? { '--fs': settings.fontSize } : {}),
   ...(settings.density ? { '--row': settings.density } : {}),
   ...(settings.animation === undefined ? {} : { anim: settings.animation }),
+  ...(settings.update === 'merge' || settings.update === 'rebase' ? { update: settings.update } : {}),
 });
-const settingsOf = (kept: Personal): { theme: string; fontSize: string; density: string; animation?: boolean } => ({
+const settingsOf = (
+  kept: Personal,
+): { theme: string; fontSize: string; density: string; animation?: boolean; update: string } => ({
   theme: kept.theme ?? '',
   fontSize: kept['--fs'] ?? '',
   density: kept['--row'] ?? '',
   ...(kept.anim === undefined ? {} : { animation: kept.anim }),
+  update: kept.update ?? '',
 });
 
 export class IdentityStore {

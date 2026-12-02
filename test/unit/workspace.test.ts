@@ -207,28 +207,43 @@ test('the settings of a person are kept by the program for the account, and told
   const there = page(workspace, here.token);
   const lee = await account(workspace, 'Lee Park', 'lee@example.test');
   await there.wire.call(Identity.method.read, {});
-  const settings = { theme: 'dark', fontSize: '14px', density: '28px', animation: false };
+  const settings = { theme: 'dark', fontSize: '14px', density: '28px', animation: false, update: 'rebase' };
   await here.wire.call(Identity.method.setSettings, { settings });
   await soon();
   const heard = told(there.events, 'Identity').map(event => fromBinary(IdentityChangesSchema, event.changes));
   assert.equal(heard.length, 1);
   assert.deepEqual(
-    [heard[0].settings?.theme, heard[0].settings?.fontSize, heard[0].settings?.density, heard[0].settings?.animation],
-    ['dark', '14px', '28px', false],
+    [
+      heard[0].settings?.theme,
+      heard[0].settings?.fontSize,
+      heard[0].settings?.density,
+      heard[0].settings?.animation,
+      heard[0].settings?.update,
+    ],
+    ['dark', '14px', '28px', false, 'rebase'],
   );
   assert.equal(heard[0].signedOut, false);
   assert.deepEqual(told(lee.events, 'Identity'), []);
   /* another browser has them after signing in, and another person has their own */
   const other = page(workspace);
   const signed = await other.wire.call(Identity.method.signIn, { email: 'DANA@example.test', password: PASSWORD });
-  assert.deepEqual([signed.settings?.theme, signed.settings?.animation], ['dark', false]);
+  assert.deepEqual(
+    [signed.settings?.theme, signed.settings?.animation, signed.settings?.update],
+    ['dark', false, 'rebase'],
+  );
   assert.equal((await other.wire.call(Identity.method.read, {})).settings?.density, '28px');
   const own = (await lee.wire.call(Identity.method.read, {})).settings;
-  assert.deepEqual([own?.theme, own?.fontSize, own?.density, own?.animation], ['', '', '', undefined]);
+  assert.deepEqual([own?.theme, own?.fontSize, own?.density, own?.animation, own?.update], ['', '', '', undefined, '']);
   /* one file per account in the system's folder for settings, and none of them in the folder of the accounts */
   const dana = (await here.wire.call(Identity.method.read, {})).user!.id;
   assert.deepEqual(await readdir(join(home, 'settings', 'accounts')), [dana]);
-  assert.match(await readFile(join(home, 'settings', 'accounts', dana, 'settings.yaml'), 'utf8'), /^theme: dark$/m);
+  const kept = (): Promise<string> => readFile(join(home, 'settings', 'accounts', dana, 'settings.yaml'), 'utf8');
+  assert.match(await kept(), /^theme: dark$/m);
+  assert.match(await kept(), /^update: rebase$/m);
+  /* how "Update Project" updates without asking is to merge or to rebase: anything else asks every time */
+  await here.wire.call(Identity.method.setSettings, { settings: { ...settings, update: 'reset' } });
+  assert.equal((await here.wire.call(Identity.method.read, {})).settings?.update, '');
+  assert.doesNotMatch(await kept(), /update/);
   for (const { wire } of [here, there, lee, other]) wire.close();
 });
 
@@ -265,11 +280,11 @@ test("a setting a person changes in a page is kept by the program once somebody 
   const signed = await other.wire.call(Identity.method.signIn, { email: 'dana@example.test', password: PASSWORD });
   other.token = signed.session;
   made.events.length = 0;
-  await other.wire.call(Identity.method.setSettings, { settings: { theme: 'dark', density: '28px' } });
+  await other.wire.call(Identity.method.setSettings, { settings: { theme: 'dark', density: '28px', update: 'merge' } });
   await soon(20);
   assert.deepEqual(
-    [personal.get().theme, personal.get()['--fs'], personal.get()['--row']],
-    ['dark', undefined, '28px'],
+    [personal.get().theme, personal.get()['--fs'], personal.get()['--row'], personal.get().update],
+    ['dark', undefined, '28px', 'merge'],
   );
   assert.equal(told(made.events, 'Identity').length, 1, 'the page answered what it was told with a change of its own');
   /* signing out here ends it there, and a setting changed afterwards stays in the browser */

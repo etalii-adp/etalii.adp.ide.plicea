@@ -11,12 +11,17 @@ import {
   ChangeState,
   Git,
   GitSnapshotSchema,
+  Operation,
+  RefKind,
+  UpdateHow,
   type ChangedFileSchema,
   type FileRef,
+  type GitCommitSchema,
+  type UpdateInfoSchema,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { SETTINGS_FILE } from '../../src/storage/rules';
-import { plural } from '../../src/storage/text';
+import { inFull, plural } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import {
   add,
@@ -32,8 +37,9 @@ import {
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
 import { GitRefused } from '../git/run';
-import { KeptShelf, shelve, shelvedOf, unshelve } from '../git/shelf';
+import { KeptShelf, shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../git/shelf';
 import type { Changed, RootRead } from '../git/status';
+import { commitsOf, fetch, filesBetween, lostByReset, take, type CommitRead, type Taking } from '../git/update';
 import type { DiskProject, Node } from '../project';
 import { inTurn } from './history';
 import type { Opened } from './opened';
@@ -41,10 +47,43 @@ import { accountOf, type Workspace } from './shared';
 
 type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 type FileInit = MessageInitShape<typeof ChangedFileSchema>;
+type UpdateInfo = MessageInitShape<typeof UpdateInfoSchema>;
+type CommitInit = MessageInitShape<typeof GitCommitSchema>;
 
 export const NOT_YET = 'not-yet';
 /* git refused: the message is git's own words */
 export const BY_GIT = 'git';
+/* the repository has no remote, and the branch that is checked out follows no branch of one */
+export const NO_REMOTE = 'no-remote';
+export const NO_UPSTREAM = 'no-upstream';
+/* how an update takes in what the remote has, by what a page asks */
+const TAKING: Partial<Record<UpdateHow, Taking>> = {
+  [UpdateHow.MERGE]: 'merge',
+  [UpdateHow.REBASE]: 'rebase',
+  [UpdateHow.RESET]: 'reset',
+};
+/* what a repository is in the middle of, in words */
+const MIDDLE: Partial<Record<Operation, string>> = {
+  [Operation.MERGE]: 'a merge',
+  [Operation.REBASE]: 'a rebase',
+  [Operation.CHERRY_PICK]: 'a cherry-pick',
+  [Operation.REVERT]: 'a revert',
+};
+/* the paths a change is of: where the file is, and where it was where it has another name */
+const pathsOf = (file: { path: string; previous?: string }): string[] => [
+  file.path,
+  ...(file.previous ? [file.previous] : []),
+];
+/* a commit as a page is told it: the first line of its message, and its parents abbreviated as itself */
+const commitOf = (commit: CommitRead): CommitInit => ({
+  hash: commit.short,
+  fullHash: commit.hash,
+  parents: commit.parents.map(parent => parent.slice(0, commit.short.length)),
+  message: commit.message.split('\n', 1)[0],
+  author: commit.author,
+  authorEmail: commit.email,
+  at: commit.at,
+});
 const NOBODY: Call = { id: '', user: '' };
 
 /* the element a path is, or the nearest one it is in, as far as the levels were read */
@@ -99,7 +138,10 @@ export function serveGit(workspace: Workspace): void {
      Nothing is waited for here, so what is told is of one moment, with the revision of that moment. */
   const built = (opened: Opened, account: Account, kept: Lists, state: RootRead): Snapshot => {
     const { disk } = opened;
-    prune(kept, new Set(state.changed.filter(file => file.state !== ChangeState.UNVERSIONED).map(file => file.path)));
+    /* a file that is no longer changed is in no changelist; a state that was read before the program changed the
+       repository does not say so, as what it brought back since is changed again and has its changelist */
+    if (opened.git.isNow(state))
+      prune(kept, new Set(state.changed.filter(file => file.state !== ChangeState.UNVERSIONED).map(file => file.path)));
     const groups = new Map<Node, FileInit[]>();
     const items = new Map<string, ChangeState>();
     for (const change of state.changed) {
@@ -330,6 +372,80 @@ export function serveGit(workspace: Workspace): void {
   });
 
   /* ---- the shelf: a person's own, as the changelists are ---- */
+  /* Sets changes aside under a name: null where there was nothing in them. Whoever calls it tells what that changed
+     in the project. */
+  const setAside = async (
+    opened: Opened,
+    account: Account,
+    files: readonly Changed[],
+    name: string,
+  ): Promise<Shelved | null> => {
+    const { disk, git } = opened;
+    const kept = shelfOf(disk.id);
+    const id = newShortGuid();
+    const shelved = await byGit(() => shelve(git.repository, git.root, files, kept.patches(account.id, id)));
+    if (!shelved.length) return null;
+    const one: Shelved = { id, name, at: new Date().toISOString(), deleted: false, files: shelved };
+    await kept.change(account.id, shelf => {
+      shelf.shelved.unshift(one);
+    });
+    return one;
+  };
+  /* Brings files of a shelved change back, all of them where none is named, into a changelist where one is named.
+     With `off`, what came back is taken off the shelf: a shelved change that came back whole is listed as deleted,
+     with its files, so that it can be restored. Whoever calls it tells what that changed in the project. */
+  const bringBack = async (
+    opened: Opened,
+    account: Account,
+    id: string,
+    paths: readonly string[],
+    changelist: string,
+    off: boolean,
+  ): Promise<Unshelved> => {
+    const { disk, git } = opened;
+    const kept = shelfOf(disk.id);
+    const one = shelvedOf(await kept.of(account.id), id);
+    const asked = paths.length ? one.files.filter(file => paths.includes(file.path)) : one.files;
+    if (!asked.length) throw new Refused('invalid', 'Select at least one file to unshelve.');
+    const lists = await listsOf(disk.id).of(account.id);
+    if (changelist && !lists.changelists.some(list => list.id === changelist))
+      throw new Refused('unknown', 'That changelist is not there any more.');
+    const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), asked));
+    if (!done.applied.length) return done;
+    if (changelist)
+      await listsOf(disk.id).change(account.id, mine =>
+        move(
+          mine,
+          done.applied.map(file => file.path),
+          changelist,
+        ),
+      );
+    if (off) {
+      const left = one.files.filter(file => !done.applied.includes(file));
+      await kept.change(account.id, shelf => {
+        const now = shelvedOf(shelf, one.id);
+        if (left.length) now.files = left;
+        else now.deleted = true;
+      });
+      if (left.length)
+        await kept.forget(
+          account.id,
+          one.id,
+          done.applied.map(file => file.patch),
+        );
+    }
+    return done;
+  };
+  /* what bringing files back came to, in words: the conflicts, and what stays on the shelf with git's words for it */
+  const cameBack = (done: Unshelved): string => {
+    const conflicts = done.conflicts.length
+      ? `, with conflicts in ${done.conflicts.map(file => file.path).join(', ')}`
+      : '';
+    const failed = done.failed.length
+      ? `. ${plural(done.failed.length, 'file')} could not be brought back and ${done.failed.length === 1 ? 'stays' : 'stay'} on the shelf: ${done.failed[0].words}`
+      : '';
+    return conflicts + failed;
+  };
   server.on(
     Git.method.readShelf,
     async (request, call) => {
@@ -360,22 +476,13 @@ export function serveGit(workspace: Workspace): void {
       const conflicted = files.find(file => file.state === ChangeState.CONFLICTED);
       if (conflicted)
         throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before it is shelved.`);
-      const kept = shelfOf(disk.id);
-      const id = newShortGuid();
       const name = request.name.trim() || 'Changes';
-      const shelved = await byGit(() => shelve(git.repository, git.root, files, kept.patches(account.id, id)));
-      if (!shelved.length) throw new Refused('invalid', 'There is nothing to shelve in these files.');
-      await kept.change(account.id, shelf => {
-        shelf.shelved.unshift({ id, name, at: new Date().toISOString(), deleted: false, files: shelved });
-      });
-      await workspace.opened.changed(
-        disk.id,
-        shelved.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]),
-        call,
-      );
+      const shelved = await setAside(opened, account, files, name);
+      if (!shelved) throw new Refused('invalid', 'There is nothing to shelve in these files.');
+      await workspace.opened.changed(disk.id, shelved.files.flatMap(pathsOf), call);
       await git.refresh(false);
       await tell(opened, call);
-      return { message: `Shelved ${plural(shelved.length, 'file')} as ${name}` };
+      return { message: `Shelved ${plural(shelved.files.length, 'file')} as ${name}` };
     });
   });
   server.on(Git.method.unshelve, async (request, call) => {
@@ -384,47 +491,13 @@ export function serveGit(workspace: Workspace): void {
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       await now(opened);
-      const kept = shelfOf(disk.id);
-      const one = shelvedOf(await kept.of(account.id), request.id);
-      const asked = request.paths.length ? one.files.filter(file => request.paths.includes(file.path)) : one.files;
-      if (!asked.length) throw new Refused('invalid', 'Select at least one file to unshelve.');
-      const lists = await listsOf(disk.id).of(account.id);
-      if (request.changelist && !lists.changelists.some(list => list.id === request.changelist))
-        throw new Refused('unknown', 'That changelist is not there any more.');
-      const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), asked));
+      const done = await bringBack(opened, account, request.id, request.paths, request.changelist, request.remove);
       /* nothing came back: git's words of the first file say why */
       if (!done.applied.length) throw new Refused(BY_GIT, done.failed[0]?.words ?? 'Nothing was unshelved.');
-      const paths = done.applied.map(file => file.path);
-      if (request.changelist) await listsOf(disk.id).change(account.id, kept => move(kept, paths, request.changelist));
-      if (request.remove) {
-        const left = one.files.filter(file => !done.applied.includes(file));
-        await kept.change(account.id, shelf => {
-          const now = shelvedOf(shelf, one.id);
-          /* a shelved change that came back whole is listed as deleted, with its files, so that it can be restored */
-          if (left.length) now.files = left;
-          else now.deleted = true;
-        });
-        if (left.length)
-          await kept.forget(
-            account.id,
-            one.id,
-            done.applied.map(file => file.patch),
-          );
-      }
-      await workspace.opened.changed(
-        disk.id,
-        done.applied.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]),
-        call,
-      );
+      await workspace.opened.changed(disk.id, done.applied.flatMap(pathsOf), call);
       await git.refresh(false);
       await tell(opened, call);
-      const conflicts = done.conflicts.length
-        ? `, with conflicts in ${done.conflicts.map(file => file.path).join(', ')}`
-        : '';
-      const failed = done.failed.length
-        ? `. ${plural(done.failed.length, 'file')} could not be brought back and ${done.failed.length === 1 ? 'stays' : 'stay'} on the shelf: ${done.failed[0].words}`
-        : '';
-      return { message: `Unshelved ${plural(done.applied.length, 'file')}${conflicts}${failed}` };
+      return { message: `Unshelved ${plural(done.applied.length, 'file')}${cameBack(done)}` };
     });
   });
   /* "Delete…": a shelved change is listed as deleted first, and deleted for good from there */
@@ -453,6 +526,173 @@ export function serveGit(workspace: Workspace): void {
     return {};
   });
 
+  /* ---- fetch and Update Project ---- */
+  const hasRemote = (state: RootRead): boolean => state.refs.some(ref => ref.kind === RefKind.REMOTE);
+  /* "Fetch": the remotes are asked, and nothing is taken in */
+  server.on(Git.method.fetch, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    await now(opened);
+    await byGit(() => fetch(opened.git.repository));
+    const state = await opened.git.refresh(false);
+    await tell(opened, call);
+    if (!state.upstream && !hasRemote(state))
+      throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to fetch.');
+    return {
+      message:
+        state.upstream && state.behind
+          ? `Fetched. ${state.upstream} has ${plural(state.behind, 'commit')} to take in.`
+          : 'Fetch successful',
+    };
+  });
+  /* "Update Project": a fetch, and then what the branch that is followed has is taken in as asked. The changes of the
+     project that are not committed are set aside on the shelf first, a shelved change for each changelist, and put
+     back into their changelists afterwards; where the update stops at a conflict they stay on the shelf until it is
+     concluded, and where git refuses the update everything is as it was. */
+  server.on(Git.method.update, async (request, call): Promise<UpdateInfo> => {
+    const account = accountOf(workspace, call);
+    const opened = await project(request, call);
+    own(request.root);
+    const how = TAKING[request.how];
+    if (!how) throw new Refused('invalid', 'Choose whether to merge or to rebase.');
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      const first = await now(opened);
+      const middle = MIDDLE[first.operation];
+      if (middle)
+        throw new Refused(
+          'invalid',
+          `The repository is in the middle of ${middle}: conclude or abort it before the project is updated.`,
+        );
+      if (!first.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
+      await byGit(() => fetch(git.repository));
+      const before = await now(opened);
+      const { branch, upstream } = before;
+      const theirs = before.refs.find(ref => ref.kind === RefKind.REMOTE && ref.name === upstream);
+      if (!theirs) {
+        await tell(opened, call);
+        if (upstream)
+          throw new Refused(NO_UPSTREAM, `${upstream}, which ${branch} follows, is not on the remote any more.`);
+        if (!hasRemote(before))
+          throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to update from.');
+        throw new Refused(
+          NO_UPSTREAM,
+          `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
+        );
+      }
+      const gone = how === 'reset' ? before.ahead : 0;
+      if (!before.behind && !gone) {
+        await tell(opened, call);
+        return { message: 'All files are up to date' };
+      }
+      const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
+      if (conflicted)
+        throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before the project is updated.`);
+      const commits = await byGit(() => commitsOf(git.repository, branch, upstream));
+
+      /* the changes that are not committed, set aside: a shelved change for each changelist they are in */
+      const lists = await listsOf(disk.id).of(account.id);
+      const perList = new Map<string, Changed[]>();
+      for (const change of before.changed)
+        if (change.state !== ChangeState.UNVERSIONED) {
+          const list = listOf(lists, change.path);
+          perList.set(list, [...(perList.get(list) ?? []), change]);
+        }
+      const at = inFull(new Date(workspace.clock.now()));
+      const aside: { shelved: Shelved; list: string }[] = [];
+      const touched = new Set<string>();
+      for (const [list, changes] of perList) {
+        const name = lists.changelists.find(one => one.id === list)?.name ?? 'Changes';
+        const shelved = await setAside(
+          opened,
+          account,
+          changes,
+          `Uncommitted changes before Update at ${at} [${name}]`,
+        );
+        if (shelved) aside.push({ shelved, list });
+        for (const path of shelved?.files.flatMap(pathsOf) ?? []) touched.add(path);
+      }
+      /* puts what was set aside back, and says in words what did not come back as it was */
+      const back = async (): Promise<string> => {
+        const words: string[] = [];
+        for (const { shelved, list } of aside) {
+          const stillThere = lists.changelists.some(one => one.id === list);
+          const done = await bringBack(opened, account, shelved.id, [], stillThere ? list : '', true);
+          const said = cameBack(done);
+          if (said) words.push(`Your uncommitted changes came back${said}`);
+        }
+        return words.length ? '. ' + words.join('. ') : '';
+      };
+      /* tells every window what is another now: in the files, and in what git says */
+      const told = async (): Promise<RootRead> => {
+        await workspace.opened.changed(disk.id, touched, call);
+        const state = await git.refresh(false);
+        await tell(opened, call);
+        return state;
+      };
+
+      try {
+        if (how === 'reset') {
+          const lost = await byGit(() => lostByReset(git.repository, before.head, theirs.full));
+          if (lost.length)
+            throw new Refused(
+              'invalid',
+              `A reset would lose ${lost.length === 1 ? 'a file' : 'files'} of the repository that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
+            );
+        }
+        await byGit(() => take(git.repository, how, upstream, theirs.full));
+      } catch (error) {
+        if (!(error instanceof Refused)) throw error;
+        /* what may be another in the files by now is everything between the two branches */
+        for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
+          for (const path of pathsOf(file)) touched.add(path);
+        const state = await git.refresh(false);
+        if (!MIDDLE[state.operation]) {
+          /* git refused: everything is as it was, and its own words say why */
+          await back();
+          await told();
+          throw error;
+        }
+        const stopped = state.changed.filter(change => change.state === ChangeState.CONFLICTED).length;
+        await told();
+        const where = stopped ? `a conflict in ${plural(stopped, 'file')}` : 'a conflict';
+        const kept = aside.length
+          ? ` Your uncommitted changes are on the shelf as "${aside.map(one => one.shelved.name).join('", "')}", and come back with "Unshelve…".`
+          : '';
+        return {
+          message:
+            (how === 'merge'
+              ? `${upstream} was merged with ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and conclude the merge.`
+              : `Rebasing ${branch} on ${upstream} stopped at ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the rebase.`) +
+            kept,
+          commits: commits.map(commitOf),
+        };
+      }
+
+      const after = await git.refresh(false);
+      const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
+      for (const file of files) for (const path of pathsOf(file)) touched.add(path);
+      const cameBackAs = await back();
+      await told();
+      await disk.levelsRead();
+      return {
+        message:
+          (gone
+            ? `${branch} is as ${upstream} has it: ${plural(gone, 'commit')} that ${gone === 1 ? 'was' : 'were'} not pushed ${gone === 1 ? 'is' : 'are'} gone`
+            : files.length
+              ? `${plural(files.length, 'file')} updated in ${plural(commits.length, 'commit')}`
+              : `No file of this project is another in ${plural(commits.length, 'commit')}`) + cameBackAs,
+        files: files.map(file => ({
+          path: file.path,
+          state: file.state,
+          previousPath: file.previous ?? '',
+          itemId: ownerOf(disk, file.path).id,
+        })),
+        commits: commits.map(commitOf),
+      };
+    });
+  });
+
   /* what the views that are not built yet will ask */
   const notYet = (): never => {
     throw new Refused(NOT_YET, 'This is not offered here yet.');
@@ -472,6 +712,8 @@ export function serveGit(workspace: Workspace): void {
     Git.method.unshelve,
     Git.method.dropShelved,
     Git.method.restoreShelved,
+    Git.method.fetch,
+    Git.method.update,
   ]);
   for (const method of Object.values(Git.method))
     if (!answered.has(method)) server.on(method as typeof Git.method.abort, notYet);

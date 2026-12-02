@@ -5,11 +5,12 @@ import { ico } from '../common/icons.tsx';
 import { go } from '../common/nav';
 import { menu, menuAt, type MenuEntry } from '../common/popups';
 import { setTheme, setVar } from '../common/prefs';
-import { visit } from '../storage';
+import { personal, visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { askCommit, rollbackSelected } from './commit';
+import { askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
@@ -32,8 +33,6 @@ const git = (command: Promise<{ message: string }>): void => {
   });
 };
 const fetched = (): void => git(project.git.fetch());
-/* takes the commits of the upstream branch in */
-const pull = (): void => git(project.git.update());
 const push = (): void => git(project.git.push());
 /* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
    text that was typed in and not saved yet is saved first, so that it is the last change. */
@@ -54,7 +53,7 @@ const signOut = (): void => {
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
-  update: { label: 'Update Project…', shortcut: KEYS.update, action: pull },
+  update: { label: 'Update Project…', shortcut: KEYS.update, action: updateProject },
   commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => askCommit() },
   push: { label: 'Push…', shortcut: KEYS.push, action: push },
   fetch: { label: 'Fetch', action: fetched },
@@ -153,6 +152,24 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.push,
     GIT.update,
     GIT.fetch,
+    {
+      label: 'Update Method',
+      submenu: [
+        {
+          label: 'Ask Every Time',
+          checked: !personal.get().update,
+          action: () => personal.set({ update: undefined }),
+        },
+        { label: 'Merge', checked: personal.get().update === 'merge', action: () => personal.set({ update: 'merge' }) },
+        {
+          label: 'Rebase',
+          checked: personal.get().update === 'rebase',
+          action: () => personal.set({ update: 'rebase' }),
+        },
+        '-',
+        { label: 'Update Project With…', action: askUpdate },
+      ],
+    },
     '-',
     { label: 'New Branch…' },
     { label: 'Show Git Log', action: () => show('git') },
@@ -296,7 +313,7 @@ export function mountTitlebar(): void {
       { heading: 'Remote' },
       ...refs('remote'),
     ]);
-  $('#w-pull').onclick = pull;
+  $('#w-pull').onclick = updateProject;
   $('#w-push').onclick = push;
   draw($('#w-fetch'), ico('fetch'));
   $('#w-fetch').onclick = fetched;
@@ -411,6 +428,9 @@ export function mountTitlebar(): void {
     } else if (pressed(event, KEYS.rollback)) {
       event.preventDefault();
       rollbackSelected();
+    } else if (pressed(event, KEYS.update)) {
+      event.preventDefault();
+      updateProject();
     } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
       event.preventDefault();
       undo(redo || event.shiftKey);

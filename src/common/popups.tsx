@@ -78,6 +78,7 @@ export const Dialog = ({
   leave,
   cancel,
   confirm,
+  other,
 }: {
   title: string;
   body: ComponentChild;
@@ -86,6 +87,8 @@ export const Dialog = ({
   leave: string;
   cancel: () => void;
   confirm: () => void;
+  /* another way out of it, where it has one: a button apart from the two */
+  other?: { label: string; act: () => void };
 }): VNode => (
   <div class="veil">
     <form
@@ -98,6 +101,13 @@ export const Dialog = ({
       <h2>{title}</h2>
       {body}
       <div class="acts">
+        {other ? (
+          <button type="button" class="btn oth" data-o="" onClick={other.act}>
+            {other.label}
+          </button>
+        ) : (
+          ''
+        )}
         <button type="button" class="btn" data-x="" onClick={cancel}>
           {leave}
         </button>

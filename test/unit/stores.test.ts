@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   Storage,
+  UPDATE_ACTION,
   type Item,
   type OntologyDocument,
   type PageDocument,
@@ -253,8 +254,20 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
   assert.equal(project.history.undoLabel, '');
   const push = await refused(project.git.push());
   assert.equal(push.actionLabel, 'Update');
-  assert.equal((await project.action(push.actionMethod)!()).message, 'Merged 3 incoming commits into develop');
+  /* the page asks how before it updates, so the storage has no step of its own for it */
+  assert.deepEqual([push.actionMethod, project.action(push.actionMethod)], [UPDATE_ACTION, null]);
+  assert.equal(project.git.updateInfo, null);
+  assert.match((await project.git.update('merge')).message, /^\d+ files? updated in 3 commits$/);
   assert.equal(project.git.behind, 0);
+  const info = project.git.updateInfo!;
+  assert.equal(info.commits.length, 3);
+  assert.ok(info.commits.every(commit => commit.message && commit.author && !Number.isNaN(commit.at.getTime())));
+  assert.ok(info.files.length > 0 && info.files.every(file => file.path && file.vcs));
+  /* nothing came in: what the update before brought in stays until it is forgotten */
+  assert.equal((await project.git.update('rebase')).message, 'All files are up to date');
+  assert.equal(project.git.updateInfo, info);
+  project.git.forgetUpdate();
+  assert.equal(project.git.updateInfo, null);
 });
 
 test('validation and runs answer in words, and the window keeps its state', async () => {

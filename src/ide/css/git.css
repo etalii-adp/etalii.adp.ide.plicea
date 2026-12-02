@@ -153,3 +153,38 @@
     display: none;
   }
 }
+
+/* "Update Info": the commits that came in, with no graph beside them, and the files that are another now */
+.g-up .g-row {
+  padding-left: 10px;
+  cursor: default;
+}
+.g-uf {
+  width: 42%;
+  max-width: 480px;
+  flex: none;
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  padding: 6px 0;
+}
+.g-uf h6 {
+  margin: 0;
+  padding: 2px 10px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.g-uf .sf-f {
+  padding-left: 10px;
+}
+#g-tab-close {
+  align-self: center;
+}
+@container (max-width:560px) {
+  .g-uf {
+    width: auto;
+    max-width: none;
+    max-height: 45%;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

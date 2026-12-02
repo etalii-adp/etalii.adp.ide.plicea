@@ -355,8 +355,8 @@ test('what a real workspace does not have is refused in the words an IDE has for
     [read.roots.map(root => root.branch), read.people, read.roots[0].changes, read.changelists.map(list => list.name)],
     [['feature/one'], ['Dana Lee'], [], ['Changes']],
   );
-  const updated = await refused(call(Git.method.update, { projectId }));
-  assert.deepEqual([updated.code, updated.message], ['not-yet', 'This is not offered here yet.']);
+  const pushed = await refused(call(Git.method.push, { projectId }));
+  assert.deepEqual([pushed.code, pushed.message], ['not-yet', 'This is not offered here yet.']);
 
   const history = await call(History.method.read, { projectId });
   assert.deepEqual([history.entries, history.undoLabel, history.redoLabel], [[], '', '']);
@@ -376,7 +376,7 @@ test('what a real workspace does not have is refused in the words an IDE has for
     ['not-yet', 'This version of the program does not link a repository in yet.'],
   );
   /* none of these words says of the page that it is a mockup or shows example data */
-  for (const said of [updated, asked, linked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
+  for (const said of [pushed, asked, linked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
 
   /* the New Project wizard asks what the product asks */
   assert.ok((await call(Catalogue.method.readProjectWizard, {})).questions.length > 0);

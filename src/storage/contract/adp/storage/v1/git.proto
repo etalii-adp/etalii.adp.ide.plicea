@@ -93,6 +93,8 @@ enum UpdateHow {
   UPDATE_HOW_UNSPECIFIED = 0;
   UPDATE_HOW_MERGE = 1;
   UPDATE_HOW_REBASE = 2;
+  // "Reset to the Remote Branch": the branch is as the remote has it, and what was not pushed is gone.
+  UPDATE_HOW_RESET = 3;
 }
 
 enum ResetMode {
@@ -423,10 +425,12 @@ message UpdateRequest {
   UpdateHow how = 3;
 }
 
-// What an update brought in.
+// What an update brought in: the words for it, the files that are another now, and the commits that came in, the
+// newest first.
 message UpdateInfo {
   string message = 1;
   repeated CommitFile files = 2;
+  repeated GitCommit commits = 3;
 }
 
 // What a push would send.

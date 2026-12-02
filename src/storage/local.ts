@@ -5,12 +5,16 @@
 
 export type Theme = 'dark' | 'light';
 export type SizeVar = '--fs' | '--row';
+/* how "Update Project" takes in what the remote has, where the person said not to be asked again */
+export type UpdateMethod = 'merge' | 'rebase';
 /* a person's own settings; a setting that is not there follows the system or the style sheet */
 export interface Personal {
   theme?: Theme | null;
   '--fs'?: string;
   '--row'?: string;
   anim?: boolean;
+  /* not there where "Update Project" asks every time */
+  update?: UpdateMethod;
 }
 
 /* what a visit remembers from one page to the next */

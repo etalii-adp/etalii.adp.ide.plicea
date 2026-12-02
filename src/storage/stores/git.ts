@@ -7,11 +7,25 @@ import {
   GitSnapshotSchema,
   Operation,
   RefKind,
+  UpdateHow,
   type GitCommit,
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Change, Changelist, Commit, Done, FileOf, GitRef, Item, Shelved, Vcs, Writable } from '../views';
+import type {
+  Change,
+  Changelist,
+  Commit,
+  Done,
+  FileOf,
+  GitRef,
+  Item,
+  Shelved,
+  UpdateInfo,
+  UpdateWay,
+  Vcs,
+  Writable,
+} from '../views';
 import type { SolutionStore } from './solution';
 
 const VCS: Partial<Record<ChangeState, Vcs>> = {
@@ -27,6 +41,11 @@ const kinds: Record<number, GitRef['kind']> = {
   [RefKind.LOCAL]: 'local',
   [RefKind.REMOTE]: 'remote',
   [RefKind.TAG]: 'tag',
+};
+const HOW: Record<UpdateWay, UpdateHow> = {
+  merge: UpdateHow.MERGE,
+  rebase: UpdateHow.REBASE,
+  reset: UpdateHow.RESET,
 };
 const OPERATIONS: Partial<Record<Operation, string>> = {
   [Operation.MERGE]: 'Merging',
@@ -63,6 +82,8 @@ export class GitStore {
   changelists: readonly Changelist[] = [];
   /* the changes that are set aside, the newest first */
   shelf: readonly Shelved[] = [];
+  /* what the last update here brought in, until it is forgotten; null where there was none */
+  updateInfo: UpdateInfo | null = null;
   /* a commit message to start from, and the ones the person committed with */
   suggestedMessage = '';
   recentMessages: readonly string[] = [];
@@ -114,9 +135,29 @@ export class GitStore {
   push(): Promise<Done> {
     return this.call(Git.method.push, {});
   }
-  /* takes the commits of the upstream branch in */
-  update(): Promise<Done> {
-    return this.call(Git.method.update, {});
+  /* Takes in what the upstream branch has, after asking the remote: merged, rebased, or with the branch reset to it.
+     What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it. */
+  async update(how: UpdateWay): Promise<Done> {
+    try {
+      const done = await this.call(Git.method.update, { how: HOW[how] });
+      if (done.commits.length)
+        this.updateInfo = {
+          at: new Date(),
+          commits: done.commits.map(commit => ({
+            hash: commit.hash,
+            message: commit.message,
+            author: commit.author,
+            at: new Date(commit.at),
+          })),
+          files: done.files.map(file => ({ path: file.path, vcs: vcs(file.state) ?? 'M' })),
+        };
+      return done;
+    } finally {
+      await this.loadShelf();
+    }
+  }
+  forgetUpdate(): void {
+    this.updateInfo = null;
   }
   fetch(): Promise<Done> {
     return this.call(Git.method.fetch, {});

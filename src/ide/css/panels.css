@@ -394,3 +394,9 @@
   flex-wrap: wrap;
   align-items: center;
 }
+
+/* "Don't show again" stands apart from what "Update Project" lets choose between */
+.dlg .up-dont {
+  margin-top: 10px;
+  color: var(--muted);
+}
