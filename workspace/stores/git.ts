@@ -5,7 +5,7 @@
    the project's root folder, and nothing outside that folder can be named. */
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { Refused } from '../../src/storage/backend';
+import { methodName, Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import {
   ChangeState,
@@ -16,11 +16,13 @@ import {
   UpdateHow,
   type ChangedFileSchema,
   type FileRef,
+  type CommitFileSchema,
   type GitCommitSchema,
   type UpdateInfoSchema,
 } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { SETTINGS_FILE } from '../../src/storage/rules';
+import { REJECTED } from '../../src/storage/changes';
 import { inFull, plural } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import {
@@ -37,9 +39,19 @@ import {
 } from '../git/changelists';
 import { commit, rollback } from '../git/commit';
 import { GitRefused } from '../git/run';
+import { isProtected, missing, outgoing, push, targetOf, type Target } from '../git/push';
 import { KeptShelf, shelve, shelvedOf, unshelve, type Shelved, type Unshelved } from '../git/shelf';
 import type { Changed, RootRead } from '../git/status';
-import { commitsOf, fetch, filesBetween, lostByReset, take, type CommitRead, type Taking } from '../git/update';
+import {
+  commitsOf,
+  fetch,
+  filesBetween,
+  lostByReset,
+  take,
+  type CommitRead,
+  type FileRead,
+  type Taking,
+} from '../git/update';
 import type { DiskProject, Node } from '../project';
 import { inTurn } from './history';
 import type { Opened } from './opened';
@@ -49,6 +61,7 @@ type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 type FileInit = MessageInitShape<typeof ChangedFileSchema>;
 type UpdateInfo = MessageInitShape<typeof UpdateInfoSchema>;
 type CommitInit = MessageInitShape<typeof GitCommitSchema>;
+type CommitFileInit = MessageInitShape<typeof CommitFileSchema>;
 
 export const NOT_YET = 'not-yet';
 /* git refused: the message is git's own words */
@@ -75,7 +88,7 @@ const pathsOf = (file: { path: string; previous?: string }): string[] => [
   ...(file.previous ? [file.previous] : []),
 ];
 /* a commit as a page is told it: the first line of its message, and its parents abbreviated as itself */
-const commitOf = (commit: CommitRead): CommitInit => ({
+const commitOf = (commit: CommitRead, files: CommitFileInit[] = []): CommitInit => ({
   hash: commit.short,
   fullHash: commit.hash,
   parents: commit.parents.map(parent => parent.slice(0, commit.short.length)),
@@ -83,6 +96,7 @@ const commitOf = (commit: CommitRead): CommitInit => ({
   author: commit.author,
   authorEmail: commit.email,
   at: commit.at,
+  files,
 });
 const NOBODY: Call = { id: '', user: '' };
 
@@ -95,6 +109,13 @@ function ownerOf(disk: DiskProject, path: string): Node {
   return disk.root;
 }
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
+/* a file a commit changed as a page is told it: by its path from the project's root folder, with the item it is of */
+const fileOf = (disk: DiskProject, file: FileRead): CommitFileInit => ({
+  path: file.path,
+  state: file.state,
+  previousPath: file.previous ?? '',
+  itemId: ownerOf(disk, file.path).id,
+});
 /* a path of the project's root folder as its owner names it: an element that is a file by its name, and a file in an
    element that is a folder by its path from there */
 const inOwner = (owner: Node, path: string): string =>
@@ -318,8 +339,6 @@ export function serveGit(workspace: Workspace): void {
     own(request.root);
     const message = request.message.trim();
     if (!message) throw new Refused('invalid', 'Write a commit message first.');
-    if (request.push)
-      throw new Refused(NOT_YET, 'This version of the program does not push yet. Commit here, and push in a terminal.');
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const state = await now(opened);
@@ -333,11 +352,18 @@ export function serveGit(workspace: Workspace): void {
       await git.refresh(false);
       await tell(opened, call);
       const where = state.branch ? ` ${request.amend ? 'on' : 'to'} ${state.branch}` : '';
-      return {
-        message: request.amend
-          ? `Amended the last commit${where}`
-          : `Committed ${plural(files.length, 'file')}${where}`,
-      };
+      const committed = request.amend
+        ? `Amended the last commit${where}`
+        : `Committed ${plural(files.length, 'file')}${where}`;
+      if (!request.push) return { message: committed };
+      /* "Commit and Push": the commit is made whatever the remote says, and the words say both */
+      try {
+        return { message: `${committed} and pushed to ${(await send(opened, call, false)).tracking}` };
+      } catch (error) {
+        if (error instanceof Refused)
+          throw new Refused(error.code, `${committed}. ${error.message}`, error.actionLabel, error.actionMethod);
+        throw error;
+      }
     });
   });
   server.on(Git.method.rollback, async (request, call) => {
@@ -578,6 +604,8 @@ export function serveGit(workspace: Workspace): void {
         throw new Refused(
           NO_UPSTREAM,
           `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
+          'Push…',
+          methodName(Git.method.push),
         );
       }
       const gone = how === 'reset' ? before.ahead : 0;
@@ -665,7 +693,7 @@ export function serveGit(workspace: Workspace): void {
               ? `${upstream} was merged with ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and conclude the merge.`
               : `Rebasing ${branch} on ${upstream} stopped at ${where}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the rebase.`) +
             kept,
-          commits: commits.map(commitOf),
+          commits: commits.map(commit => commitOf(commit)),
         };
       }
 
@@ -682,15 +710,94 @@ export function serveGit(workspace: Workspace): void {
             : files.length
               ? `${plural(files.length, 'file')} updated in ${plural(commits.length, 'commit')}`
               : `No file of this project is another in ${plural(commits.length, 'commit')}`) + cameBackAs,
-        files: files.map(file => ({
-          path: file.path,
-          state: file.state,
-          previousPath: file.previous ?? '',
-          itemId: ownerOf(disk, file.path).id,
-        })),
-        commits: commits.map(commitOf),
+        files: files.map(file => fileOf(disk, file)),
+        commits: commits.map(commit => commitOf(commit)),
       };
     });
+  });
+
+  /* ---- push ---- */
+  /* where a push of the branch that is checked out goes */
+  const pushing = (state: RootRead): Target => {
+    if (!state.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
+    return targetOf(state);
+  };
+  /* "Push Commits": what a push would send, commit by commit with the files of the project each changed */
+  server.on(Git.method.outgoing, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    const { disk, git } = opened;
+    const state = await now(opened);
+    const target = pushing(state);
+    const going = await byGit(() => outgoing(git.repository, state, target, git.root));
+    await disk.levelsRead();
+    return {
+      branch: state.branch,
+      remote: target.remote,
+      remoteBranch: target.branch,
+      newBranch: !target.exists,
+      protectedBranch: isProtected(target.branch),
+      commits: going.map(({ commit, files }) =>
+        commitOf(
+          commit,
+          files.map(file => fileOf(disk, file)),
+        ),
+      ),
+    };
+  });
+  /* Sends the branch that is checked out, and says in words what went. A push the remote took none of because it has
+     commits that are not here is told apart from any other refusal, for which the remote's own words are the answer:
+     the remote is asked what it has, as a fetch does, and where that is more than is here the push is "rejected". A
+     push that writes over is not asked again that way: a fetch would make its lease good. */
+  async function send(opened: Opened, call: Call, force: boolean): Promise<{ message: string; tracking: string }> {
+    const { git } = opened;
+    const state = await now(opened);
+    const target = pushing(state);
+    const { tracking } = target;
+    if (force && isProtected(target.branch))
+      throw new Refused('invalid', `${target.branch} is a protected branch: it is not force pushed.`);
+    const ahead = target.exists ? (await byGit(() => commitsOf(git.repository, tracking, state.branch))).length : 0;
+    const over = force && target.exists ? await byGit(() => missing(git.repository, state, target)) : 0;
+    if (target.exists && !ahead && !over) return { message: 'Everything is up to date', tracking };
+    try {
+      await byGit(() => push(git.repository, state, target, force));
+    } catch (error) {
+      if (!(error instanceof Refused) || error.code !== BY_GIT || force) {
+        await git.refresh(false);
+        await tell(opened, call);
+        throw error;
+      }
+      const fetched = await fetch(git.repository).then(
+        () => true,
+        () => false,
+      );
+      const after = await git.refresh(false);
+      await tell(opened, call);
+      const there = fetched && after.refs.some(ref => ref.kind === RefKind.REMOTE && ref.name === tracking);
+      const behind = there ? await missing(git.repository, after, target).catch(() => 0) : 0;
+      if (!behind) throw error;
+      throw new Refused(
+        REJECTED,
+        `Push of ${state.branch} was rejected: ${tracking} has ${plural(behind, 'commit')} that ${behind === 1 ? 'is' : 'are'} not here. Remote changes need to be merged before pushing.`,
+        'Update Project…',
+        methodName(Git.method.update),
+      );
+    }
+    await git.refresh(false);
+    await tell(opened, call);
+    return {
+      message: force
+        ? `Force pushed ${state.branch} to ${tracking}`
+        : target.exists
+          ? `Pushed ${plural(ahead, 'commit')} to ${tracking}`
+          : `Pushed ${state.branch} to new branch ${tracking}`,
+      tracking,
+    };
+  }
+  server.on(Git.method.push, async (request, call) => {
+    const opened = await project(request, call);
+    own(request.root);
+    return inTurn(opened, async () => ({ message: (await send(opened, call, request.forceWithLease)).message }));
   });
 
   /* what the views that are not built yet will ask */
@@ -714,6 +821,8 @@ export function serveGit(workspace: Workspace): void {
     Git.method.restoreShelved,
     Git.method.fetch,
     Git.method.update,
+    Git.method.outgoing,
+    Git.method.push,
   ]);
   for (const method of Object.values(Git.method))
     if (!answered.has(method)) server.on(method as typeof Git.method.abort, notYet);

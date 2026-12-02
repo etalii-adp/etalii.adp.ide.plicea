@@ -3,15 +3,18 @@
    example draws: there is no repository behind it. */
 import { clone, create } from '@bufbuild/protobuf';
 import { Refused, methodName } from '../../../backend';
-import { RECENT_MESSAGES } from '../../../changes';
+import { PROTECTED_BRANCHES, RECENT_MESSAGES, REJECTED } from '../../../changes';
 import {
   ChangedFileSchema,
   ChangeGroupSchema,
   ChangelistSchema,
   ChangeState,
+  CommitFileSchema,
   Git,
   GitCommitSchema,
+  GitRefSchema,
   IgnoredFileSchema,
+  RefKind,
   UpdateHow,
   type ChangeGroup,
   type GitCommit,
@@ -232,6 +235,8 @@ export function serveGit(world: World): void {
       throw new Refused(
         'no-upstream',
         `${root.branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
+        'Push…',
+        methodName(Git.method.push),
       );
     const incoming = without(state.kept.log, theirs.hash, head.hash);
     const mine = without(state.kept.log, head.hash, theirs.hash);
@@ -276,12 +281,7 @@ export function serveGit(world: World): void {
     /* the files that are another now: those of the items the commits that came in touched */
     const files = new Map<string, { path: string; state: ChangeState; itemId: string }>();
     for (const commit of incoming)
-      for (const touched of commit.touched) {
-        const item = state.items.get(touched.itemId);
-        const [file] = item ? filesOf(world, state, item) : [];
-        if (!item || !file || files.has(item.id)) continue;
-        files.set(item.id, { path: fromRoot(state, item.id, file), state: touched.state, itemId: item.id });
-      }
+      for (const file of touchedFiles(state, commit)) if (!files.has(file.itemId)) files.set(file.itemId, file);
     sealHistory(world, state, call);
     tellGit(world, state, call);
     return {
@@ -295,22 +295,83 @@ export function serveGit(world: World): void {
     };
   });
 
+  /* the files a commit changed: the file of each item it touched, by its path from the project's root folder */
+  const touchedFiles = (
+    state: ProjectState,
+    commit: GitCommit,
+  ): { path: string; state: ChangeState; itemId: string }[] =>
+    commit.touched.flatMap(touched => {
+      const item = state.items.get(touched.itemId);
+      const [file] = item ? filesOf(world, state, item) : [];
+      return item && file ? [{ path: fromRoot(state, item.id, file), state: touched.state, itemId: item.id }] : [];
+    });
+  /* where a push of the branch that is checked out goes: the branch it follows, or one of its own name on origin */
+  const pushing = (root: GitRoot) => {
+    const cut = root.upstream.indexOf('/');
+    const remote = cut > 0 ? root.upstream.slice(0, cut) : 'origin';
+    const branch = cut > 0 ? root.upstream.slice(cut + 1) : root.branch;
+    const head = refOf(root, root.branch);
+    if (!head) throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
+    return { remote, branch, tracking: `${remote}/${branch}`, head, there: refOf(root, `${remote}/${branch}`) };
+  };
+  /* "Push Commits": what a push would send, the newest first, each commit with its files */
+  world.on(Git.method.outgoing, (state, request) => {
+    const root = own(state, request.root);
+    const { remote, branch, head, there } = pushing(root);
+    const going = there
+      ? without(state.kept.log, head.hash, there.hash)
+      : state.kept.log.filter(commit => behind(state.kept.log, head.hash).has(commit.hash));
+    return {
+      branch: root.branch,
+      remote,
+      remoteBranch: branch,
+      newBranch: !there,
+      protectedBranch: PROTECTED_BRANCHES.includes(branch),
+      commits: going.map(commit => {
+        const sent = clone(GitCommitSchema, commit);
+        sent.files = touchedFiles(state, commit).map(file => create(CommitFileSchema, file));
+        return sent;
+      }),
+    };
+  });
+  /* Sends the branch to the one it follows. Where that one has commits the branch has not, the push is rejected,
+     unless it writes over: then they are gone from the log, as far as no other branch or tag has them. */
   world.on(Git.method.push, (state, request, call) => {
     const root = own(state, request.root);
-    if (!root.ahead) return { message: 'Nothing to push' };
-    if (root.behind)
+    const { branch, tracking, head, there } = pushing(root);
+    const force = request.forceWithLease;
+    if (force && PROTECTED_BRANCHES.includes(branch))
+      throw new Refused('invalid', `${branch} is a protected branch: it is not force pushed.`);
+    const mine = there ? without(state.kept.log, head.hash, there.hash) : [];
+    const theirs = there ? without(state.kept.log, there.hash, head.hash) : [];
+    if (there && !mine.length && !(force && theirs.length)) return { message: 'Everything is up to date' };
+    if (theirs.length && !force)
       throw new Refused(
-        'behind',
-        `Update the project first: ${root.upstream} has ${root.behind} commits you do not have.`,
-        'Update',
+        REJECTED,
+        `Push of ${root.branch} was rejected: ${tracking} has ${plural(theirs.length, 'commit')} that ${theirs.length === 1 ? 'is' : 'are'} not here. Remote changes need to be merged before pushing.`,
+        'Update Project…',
         methodName(Git.method.update),
       );
-    const outgoing = root.ahead;
-    const up = refOf(root, root.upstream);
-    if (up) up.hash = refOf(root, root.branch)?.hash ?? up.hash;
+    if (there) there.hash = head.hash;
+    else {
+      root.refs.push(create(GitRefSchema, { name: tracking, label: branch, kind: RefKind.REMOTE, hash: head.hash }));
+      root.upstream = tracking;
+    }
+    if (theirs.length) {
+      const reached = new Set(root.refs.flatMap(ref => [...behind(state.kept.log, ref.hash)]));
+      state.kept.log = state.kept.log.filter(commit => reached.has(commit.hash));
+    }
     root.ahead = 0;
+    root.behind = 0;
+    sealHistory(world, state, call);
     tellGit(world, state, call);
-    return { message: `Pushed ${outgoing} commits to ${root.upstream}` };
+    return {
+      message: force
+        ? `Force pushed ${root.branch} to ${tracking}`
+        : there
+          ? `Pushed ${plural(mine.length, 'commit')} to ${tracking}`
+          : `Pushed ${root.branch} to new branch ${tracking}`,
+    };
   });
 
   world.on(Git.method.fetch, (state, request) => {
@@ -494,7 +555,6 @@ export function serveGit(world: World): void {
     Git.method.diff,
     Git.method.fileHistory,
     Git.method.annotate,
-    Git.method.outgoing,
     Git.method.createBranch,
     Git.method.checkout,
     Git.method.renameBranch,

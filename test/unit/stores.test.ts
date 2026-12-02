@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   Storage,
-  UPDATE_ACTION,
+  PUSH_ACTION,
+  REJECTED,
   type Item,
   type OntologyDocument,
   type PageDocument,
@@ -252,10 +253,19 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
     [keep.item],
   );
   assert.equal(project.history.undoLabel, '');
+  /* what a push would send is read before it goes: the commits, the newest first, each with its files */
+  const going = await project.git.outgoing();
+  assert.deepEqual(
+    [going.branch, going.remote, going.remoteBranch, going.newBranch, going.protectedBranch],
+    ['develop', 'origin', 'develop', false, false],
+  );
+  assert.equal(going.commits.length, project.git.ahead);
+  assert.equal(going.commits[0].message, 'Work');
+  assert.ok(going.commits[0].files.length > 0 && going.commits[0].files.every(file => file.path && file.vcs));
+  assert.ok(going.commits.every(commit => commit.hash && commit.author && !Number.isNaN(commit.at.getTime())));
+  /* the remote has more: the push is rejected, which the page answers with "Push Rejected" */
   const push = await refused(project.git.push());
-  assert.equal(push.actionLabel, 'Update');
-  /* the page asks how before it updates, so the storage has no step of its own for it */
-  assert.deepEqual([push.actionMethod, project.action(push.actionMethod)], [UPDATE_ACTION, null]);
+  assert.deepEqual([push.code, push.actionLabel], [REJECTED, 'Update Project…']);
   assert.equal(project.git.updateInfo, null);
   assert.match((await project.git.update('merge')).message, /^\d+ files? updated in 3 commits$/);
   assert.equal(project.git.behind, 0);
@@ -268,6 +278,11 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
   assert.equal(project.git.updateInfo, info);
   project.git.forgetUpdate();
   assert.equal(project.git.updateInfo, null);
+  /* after the update the push goes, and nothing is left to push */
+  assert.match((await project.git.push()).message, /^Pushed \d+ commits to origin\/develop$/);
+  assert.deepEqual([project.git.ahead, (await project.git.outgoing()).commits.length], [0, 0]);
+  /* the page shows what goes out before it pushes, so the storage has no step of its own for a push */
+  assert.equal(project.action(PUSH_ACTION), null);
 });
 
 test('validation and runs answer in words, and the window keeps its state', async () => {

@@ -10,7 +10,7 @@ import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { askCommit, rollbackSelected } from './commit';
-import { askUpdate, updateProject } from './git';
+import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
@@ -33,7 +33,6 @@ const git = (command: Promise<{ message: string }>): void => {
   });
 };
 const fetched = (): void => git(project.git.fetch());
-const push = (): void => git(project.git.push());
 /* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
    text that was typed in and not saved yet is saved first, so that it is the last change. */
 const undo = (again = false): void => {
@@ -55,7 +54,7 @@ const signOut = (): void => {
 const GIT = {
   update: { label: 'Update Project…', shortcut: KEYS.update, action: updateProject },
   commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => askCommit() },
-  push: { label: 'Push…', shortcut: KEYS.push, action: push },
+  push: { label: 'Push…', shortcut: KEYS.push, action: askPush },
   fetch: { label: 'Fetch', action: fetched },
 } satisfies Record<string, MenuEntry>;
 /* the settings as a menu has them, under the name it gives them */
@@ -168,6 +167,26 @@ const menus = (): Record<string, MenuEntry[]> => ({
         },
         '-',
         { label: 'Update Project With…', action: askUpdate },
+      ],
+    },
+    {
+      label: 'On a Rejected Push',
+      submenu: [
+        {
+          label: 'Ask Every Time',
+          checked: !personal.get().pushRejected,
+          action: () => personal.set({ pushRejected: undefined }),
+        },
+        {
+          label: 'Merge and Push Again',
+          checked: personal.get().pushRejected === 'merge',
+          action: () => personal.set({ pushRejected: 'merge' }),
+        },
+        {
+          label: 'Rebase and Push Again',
+          checked: personal.get().pushRejected === 'rebase',
+          action: () => personal.set({ pushRejected: 'rebase' }),
+        },
       ],
     },
     '-',
@@ -314,7 +333,7 @@ export function mountTitlebar(): void {
       ...refs('remote'),
     ]);
   $('#w-pull').onclick = updateProject;
-  $('#w-push').onclick = push;
+  $('#w-push').onclick = askPush;
   draw($('#w-fetch'), ico('fetch'));
   $('#w-fetch').onclick = fetched;
 
@@ -422,6 +441,10 @@ export function mountTitlebar(): void {
     if (pressed(event, KEYS.flip)) {
       event.preventDefault();
       flip();
+    } else if (pressed(event, KEYS.push)) {
+      /* before the key of the commit, which it is with one key more held down */
+      event.preventDefault();
+      askPush();
     } else if (pressed(event, KEYS.commit)) {
       event.preventDefault();
       askCommit();

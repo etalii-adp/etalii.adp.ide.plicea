@@ -20,6 +20,7 @@ import type {
   FileOf,
   GitRef,
   Item,
+  Outgoing,
   Shelved,
   UpdateInfo,
   UpdateWay,
@@ -132,8 +133,28 @@ export class GitStore {
   commit(message: string, files: readonly FileOf[], push: boolean, amend = false): Promise<Done> {
     return this.call(Git.method.commit, { message, files: files.map(named), push, amend });
   }
-  push(): Promise<Done> {
-    return this.call(Git.method.push, {});
+  /* what a push would send, read before it goes */
+  async outgoing(): Promise<Outgoing> {
+    const out = await this.reading(Git.method.outgoing, {});
+    return {
+      branch: out.branch,
+      remote: out.remote,
+      remoteBranch: out.remoteBranch,
+      newBranch: out.newBranch,
+      protectedBranch: out.protectedBranch,
+      commits: out.commits.map(commit => ({
+        hash: commit.hash,
+        message: commit.message,
+        author: commit.author,
+        at: new Date(commit.at),
+        files: commit.files.map(file => ({ path: file.path, vcs: vcs(file.state) ?? 'M' })),
+      })),
+    };
+  }
+  /* Sends the branch that is checked out to the one it follows. force writes over what the remote has, unless
+     somebody pushed there since the last fetch. */
+  push(force = false): Promise<Done> {
+    return this.call(Git.method.push, { forceWithLease: force });
   }
   /* Takes in what the upstream branch has, after asking the remote: merged, rebased, or with the branch reset to it.
      What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it. */

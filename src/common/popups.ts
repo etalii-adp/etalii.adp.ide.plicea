@@ -100,15 +100,23 @@ export function toast(message: string, actionLabel?: string, action?: () => void
   toastTimer = setTimeout(() => drop(element), actionLabel ? 7000 : 3600);
 }
 
+/* what a dialog has beside its two buttons: more ways to confirm it, under an arrow beside the button that does, each
+   with why it is not offered where it is not; that there is nothing to confirm; and that it is a wide one */
+export interface DialogExtras {
+  more?: readonly { label: string; why?: string; action: (dialogElement: HTMLElement) => void }[];
+  disabled?: boolean;
+  wide?: boolean;
+}
 /* a dialog with a form; accept gets the dialog when it is confirmed. other is a third button, apart from the two,
-   that closes the dialog and does something else */
+   that closes the dialog and does something else with what it held */
 export function dialog(
   title: string,
   body: ComponentChild,
   okLabel: string,
   accept: (dialogElement: HTMLElement) => void,
   leaveLabel = 'Cancel',
-  other?: { label: string; action: () => void },
+  other?: { label: string; action: (dialogElement: HTMLElement) => void },
+  extras: DialogExtras = {},
 ): void {
   const element: HTMLElement = raise(
     h(Dialog, {
@@ -125,9 +133,19 @@ export function dialog(
         label: other.label,
         act: () => {
           drop(element);
-          other.action();
+          other.action(element);
         },
       },
+      more: extras.more?.map(one => ({
+        label: one.label,
+        why: one.why,
+        act: () => {
+          drop(element);
+          one.action(element);
+        },
+      })),
+      disabled: extras.disabled,
+      wide: extras.wide,
     }),
   );
   $maybe('input', element)?.focus();

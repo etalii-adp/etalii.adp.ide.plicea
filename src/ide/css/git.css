@@ -154,6 +154,68 @@
   }
 }
 
+/* "Push Commits": the line of the branch with the commits that go out under it, and beside them the files of what is
+   selected there, folder by folder */
+.push {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: min(360px, 55vh);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.push-c,
+.push-f {
+  overflow: auto;
+  padding: 4px 0;
+}
+.push-f {
+  border-left: 1px solid var(--line);
+}
+.push-l,
+.push-r {
+  display: block;
+  width: 100%;
+  height: var(--row);
+  padding: 0 10px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.push-l b {
+  font-weight: 500;
+  color: var(--link);
+}
+.push-r {
+  padding-left: 26px;
+}
+.push-l.on,
+.push-r.on {
+  background: var(--sel);
+}
+.push-new {
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.push-d {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--row);
+  padding: 0 10px;
+}
+.push-d small {
+  color: var(--dim);
+}
+.push-f .sf-f {
+  padding-left: 30px;
+}
+
 /* "Update Info": the commits that came in, with no graph beside them, and the files that are another now */
 .g-up .g-row {
   padding-left: 10px;

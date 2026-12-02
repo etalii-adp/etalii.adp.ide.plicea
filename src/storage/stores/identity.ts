@@ -21,15 +21,19 @@ const personalOf = (settings: Settings): Personal => ({
   ...(settings.density ? { '--row': settings.density } : {}),
   ...(settings.animation === undefined ? {} : { anim: settings.animation }),
   ...(settings.update === 'merge' || settings.update === 'rebase' ? { update: settings.update } : {}),
+  ...(settings.pushRejected === 'merge' || settings.pushRejected === 'rebase'
+    ? { pushRejected: settings.pushRejected }
+    : {}),
 });
 const settingsOf = (
   kept: Personal,
-): { theme: string; fontSize: string; density: string; animation?: boolean; update: string } => ({
+): { theme: string; fontSize: string; density: string; animation?: boolean; update: string; pushRejected: string } => ({
   theme: kept.theme ?? '',
   fontSize: kept['--fs'] ?? '',
   density: kept['--row'] ?? '',
   ...(kept.anim === undefined ? {} : { animation: kept.anim }),
   update: kept.update ?? '',
+  pushRejected: kept.pushRejected ?? '',
 });
 
 export class IdentityStore {

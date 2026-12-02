@@ -207,7 +207,14 @@ test('the settings of a person are kept by the program for the account, and told
   const there = page(workspace, here.token);
   const lee = await account(workspace, 'Lee Park', 'lee@example.test');
   await there.wire.call(Identity.method.read, {});
-  const settings = { theme: 'dark', fontSize: '14px', density: '28px', animation: false, update: 'rebase' };
+  const settings = {
+    theme: 'dark',
+    fontSize: '14px',
+    density: '28px',
+    animation: false,
+    update: 'rebase',
+    pushRejected: 'merge',
+  };
   await here.wire.call(Identity.method.setSettings, { settings });
   await soon();
   const heard = told(there.events, 'Identity').map(event => fromBinary(IdentityChangesSchema, event.changes));
@@ -219,8 +226,9 @@ test('the settings of a person are kept by the program for the account, and told
       heard[0].settings?.density,
       heard[0].settings?.animation,
       heard[0].settings?.update,
+      heard[0].settings?.pushRejected,
     ],
-    ['dark', '14px', '28px', false, 'rebase'],
+    ['dark', '14px', '28px', false, 'rebase', 'merge'],
   );
   assert.equal(heard[0].signedOut, false);
   assert.deepEqual(told(lee.events, 'Identity'), []);
@@ -228,8 +236,8 @@ test('the settings of a person are kept by the program for the account, and told
   const other = page(workspace);
   const signed = await other.wire.call(Identity.method.signIn, { email: 'DANA@example.test', password: PASSWORD });
   assert.deepEqual(
-    [signed.settings?.theme, signed.settings?.animation, signed.settings?.update],
-    ['dark', false, 'rebase'],
+    [signed.settings?.theme, signed.settings?.animation, signed.settings?.update, signed.settings?.pushRejected],
+    ['dark', false, 'rebase', 'merge'],
   );
   assert.equal((await other.wire.call(Identity.method.read, {})).settings?.density, '28px');
   const own = (await lee.wire.call(Identity.method.read, {})).settings;
@@ -240,10 +248,14 @@ test('the settings of a person are kept by the program for the account, and told
   const kept = (): Promise<string> => readFile(join(home, 'settings', 'accounts', dana, 'settings.yaml'), 'utf8');
   assert.match(await kept(), /^theme: dark$/m);
   assert.match(await kept(), /^update: rebase$/m);
+  assert.match(await kept(), /^pushRejected: merge$/m);
   /* how "Update Project" updates without asking is to merge or to rebase: anything else asks every time */
-  await here.wire.call(Identity.method.setSettings, { settings: { ...settings, update: 'reset' } });
-  assert.equal((await here.wire.call(Identity.method.read, {})).settings?.update, '');
-  assert.doesNotMatch(await kept(), /update/);
+  await here.wire.call(Identity.method.setSettings, {
+    settings: { ...settings, update: 'reset', pushRejected: 'force' },
+  });
+  const asks = (await here.wire.call(Identity.method.read, {})).settings;
+  assert.deepEqual([asks?.update, asks?.pushRejected], ['', '']);
+  assert.doesNotMatch(await kept(), /update|pushRejected/);
   for (const { wire } of [here, there, lee, other]) wire.close();
 });
 
@@ -280,11 +292,19 @@ test("a setting a person changes in a page is kept by the program once somebody 
   const signed = await other.wire.call(Identity.method.signIn, { email: 'dana@example.test', password: PASSWORD });
   other.token = signed.session;
   made.events.length = 0;
-  await other.wire.call(Identity.method.setSettings, { settings: { theme: 'dark', density: '28px', update: 'merge' } });
+  await other.wire.call(Identity.method.setSettings, {
+    settings: { theme: 'dark', density: '28px', update: 'merge', pushRejected: 'rebase' },
+  });
   await soon(20);
   assert.deepEqual(
-    [personal.get().theme, personal.get()['--fs'], personal.get()['--row'], personal.get().update],
-    ['dark', undefined, '28px', 'merge'],
+    [
+      personal.get().theme,
+      personal.get()['--fs'],
+      personal.get()['--row'],
+      personal.get().update,
+      personal.get().pushRejected,
+    ],
+    ['dark', undefined, '28px', 'merge', 'rebase'],
   );
   assert.equal(told(made.events, 'Identity').length, 1, 'the page answered what it was told with a change of its own');
   /* signing out here ends it there, and a setting changed afterwards stays in the browser */

@@ -49,6 +49,9 @@ message Settings {
   // How "Update Project" updates without asking, "merge" or "rebase": what was chosen when "Don't show again" was
   // ticked. Empty asks every time.
   string update = 5;
+  // How a push that was rejected updates the project before it pushes again without asking, "merge" or "rebase": what
+  // was chosen when "Push Rejected" was told to remember it. Empty asks every time.
+  string push_rejected = 6;
 }
 
 message IdentitySnapshot {

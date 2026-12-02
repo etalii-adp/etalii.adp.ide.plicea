@@ -74,7 +74,7 @@ test('a call crosses the wire and back, a refusal arrives as one, and a change i
   assert.ok(no instanceof Refused && no.message === '"Customer sync" already exists in Pipelines.');
   const push = await wire.call(Git.method.push, { projectId }).catch((e: unknown) => e);
   assert.ok(
-    push instanceof Refused && push.actionLabel === 'Update' && push.actionMethod.endsWith('/Update'),
+    push instanceof Refused && push.actionLabel === 'Update Project…' && push.actionMethod.endsWith('/Update'),
     'what a refusal offers crosses with it',
   );
   wire.close();

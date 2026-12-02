@@ -1,12 +1,13 @@
 /* Git in a real workspace (FR-028 to FR-031, FR-035, FR-036, FR-042; research R11, R13, R14): the state of the
    project's root as git says it, what a terminal's git did shown by itself, changelists per account and project,
-   Commit and Rollback of the files that are named and of no other, the shelf, and fetching and updating from a
-   remote. Each test makes a repository, and git in a terminal says what happened to it. */
+   Commit and Rollback of the files that are named and of no other, the shelf, fetching and updating from a remote,
+   and pushing to one. Each test makes a repository, and git in a terminal says what happened to it. */
 import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
+import { methodName } from '../../src/storage/backend';
 import {
   ChangeState,
   Git,
@@ -667,19 +668,6 @@ test('a commit takes the files that are named and no other, with the message as 
     'Change the notes and the guide',
     message,
   ]);
-  assert.equal(
-    (
-      await refused(
-        call(Git.method.commit, {
-          projectId,
-          message: 'x',
-          push: true,
-          files: [{ itemId: id('Docs'), path: 'plain/loose.txt' }],
-        }),
-      )
-    ).code,
-    'not-yet',
-  );
   assert.equal(git('show', 'HEAD:outside.txt'), 'outside\n');
   close();
 });
@@ -1163,13 +1151,192 @@ test('where there is nothing to update from, an update and a fetch say what is m
   git('switch', '--quiet', '-c', 'solo');
   const no = await refused(call(Git.method.update, { projectId, how: UpdateHow.REBASE }));
   assert.deepEqual(
-    [no.code, no.message],
+    [no.code, no.message, no.actionLabel, no.actionMethod],
     [
       'no-upstream',
       'solo follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.',
+      'Push…',
+      methodName(Git.method.push),
     ],
   );
   assert.equal((await call(Git.method.fetch, { projectId })).message, 'Fetch successful');
+  close();
+});
+
+test('a push says what goes out before it goes, sends it, makes a new branch on the remote, and writes over only with a lease', async () => {
+  const { repository, folder, git } = await shop('git-push', 'projects/shop');
+  const { remote, other, theirs, pushed } = await withRemote(repository, git);
+  const { call, projectId, id, read, told, close } = await opened(folder);
+  const there = gitIn(remote);
+  const at = (where: Terminal, name: string): string => where('rev-parse', name).trim();
+  const far = async (): Promise<(string | number)[]> =>
+    (root => [root.branch, root.upstream, root.ahead, root.behind])((await read()).roots[0]);
+  /* what would go out: the commits by the first line of their message, each with the files of the project it
+     changed */
+  const going = async (): Promise<string[]> =>
+    (await call(Git.method.outgoing, { projectId })).commits.map(
+      commit =>
+        `${commit.message}: ` + commit.files.map(file => `${file.path} ${ChangeState[file.state]}`.trim()).join(', '),
+    );
+
+  /* nothing goes out */
+  const none = await call(Git.method.outgoing, { projectId });
+  assert.deepEqual(
+    [none.branch, none.remote, none.remoteBranch, none.newBranch, none.protectedBranch, none.commits.length],
+    ['main', 'origin', 'main', false, true, 0],
+  );
+  assert.equal((await call(Git.method.push, { projectId })).message, 'Everything is up to date');
+
+  /* three commits that were not pushed: two of the project, the newer with a file more, and one outside its root
+     folder */
+  await write(repository, { 'projects/shop/notes.md': '# Notes\n\nMine.\n' });
+  git('commit', '--quiet', '-m', 'Mine', '--', 'projects/shop/notes.md');
+  await write(repository, {
+    'projects/shop/docs/plain/loose.txt': 'loose, changed\n',
+    'projects/shop/docs/plain/more.txt': 'more\n',
+  });
+  git('add', '--', 'projects/shop/docs/plain');
+  git('commit', '--quiet', '-m', 'Loose and more\n\nWith a line more.');
+  await write(repository, { 'outside.txt': 'outside, mine\n' });
+  git('commit', '--quiet', '-m', 'Outside', '--', 'outside.txt');
+  assert.deepEqual(await going(), [
+    'Outside: ',
+    'Loose and more: docs/plain/loose.txt MODIFIED, docs/plain/more.txt ADDED',
+    'Mine: notes.md MODIFIED',
+  ]);
+  const files = (await call(Git.method.outgoing, { projectId })).commits[2].files;
+  assert.deepEqual([files[0].itemId, files[0].previousPath], [id('Notes'), '']);
+  assert.notEqual(at(there, 'main'), at(git, 'main'));
+  const from = told().length;
+  assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed 3 commits to origin/main');
+  assert.equal(at(there, 'main'), at(git, 'main'));
+  assert.deepEqual(await far(), ['main', 'origin/main', 0, 0]);
+  /* every window is told that nothing is left to push */
+  assert.equal(told(from).at(-1)?.roots[0].ahead, 0);
+  assert.deepEqual(await going(), []);
+
+  /* somebody pushed meanwhile: the push is rejected, which is told apart from any other refusal, and the remote is
+     as they left it; the program fetched, so the page says how far the two are apart */
+  theirs('pull', '--quiet', '--ff-only');
+  await pushed('projects/shop/docs/theirs.md', '# Theirs\n', 'A page of theirs');
+  await write(repository, { 'projects/shop/notes.md': '# Notes\n\nMine, again.\n' });
+  git('commit', '--quiet', '-m', 'Mine again', '--', 'projects/shop/notes.md');
+  const theirsAt = at(there, 'main');
+  const rejected = await refused(call(Git.method.push, { projectId }));
+  assert.deepEqual(
+    [rejected.code, rejected.message],
+    [
+      'rejected',
+      'Push of main was rejected: origin/main has 1 commit that is not here. Remote changes need to be merged before pushing.',
+    ],
+  );
+  assert.equal(at(there, 'main'), theirsAt);
+  assert.deepEqual(await far(), ['main', 'origin/main', 1, 1]);
+  /* main is a protected branch: nothing writes over it */
+  const kept = await refused(call(Git.method.push, { projectId, forceWithLease: true }));
+  assert.deepEqual([kept.code, kept.message], ['invalid', 'main is a protected branch: it is not force pushed.']);
+  assert.equal(at(there, 'main'), theirsAt);
+  /* after the update the push goes */
+  await call(Git.method.update, { projectId, how: UpdateHow.REBASE });
+  assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed 1 commit to origin/main');
+  assert.equal(at(there, 'main'), at(git, 'main'));
+
+  /* a branch the remote does not have: what goes out is what no branch of the remote has, the push makes the branch
+     there, and the branch follows it from then on */
+  git('switch', '--quiet', '-c', 'features/one');
+  await write(repository, { 'projects/shop/notes.md': '# Notes\n\nOne.\n' });
+  git('commit', '--quiet', '-m', 'One', '--', 'projects/shop/notes.md');
+  const fresh = await call(Git.method.outgoing, { projectId });
+  assert.deepEqual(
+    [fresh.branch, fresh.remote, fresh.remoteBranch, fresh.newBranch, fresh.protectedBranch],
+    ['features/one', 'origin', 'features/one', true, false],
+  );
+  assert.deepEqual(await going(), ['One: notes.md MODIFIED']);
+  assert.equal(
+    (await call(Git.method.push, { projectId })).message,
+    'Pushed features/one to new branch origin/features/one',
+  );
+  assert.equal(at(there, 'features/one'), at(git, 'features/one'));
+  assert.deepEqual(await far(), ['features/one', 'origin/features/one', 0, 0]);
+
+  /* a commit that was pushed is amended: a push is rejected, and "Force Push" writes over what the remote has */
+  await write(repository, { 'projects/shop/notes.md': '# Notes\n\nOne, amended.\n' });
+  git('commit', '--quiet', '--amend', '-m', 'One, amended', '--', 'projects/shop/notes.md');
+  assert.equal((await refused(call(Git.method.push, { projectId }))).code, 'rejected');
+  assert.equal(
+    (await call(Git.method.push, { projectId, forceWithLease: true })).message,
+    'Force pushed features/one to origin/features/one',
+  );
+  assert.equal(at(there, 'features/one'), at(git, 'features/one'));
+  assert.deepEqual(await far(), ['features/one', 'origin/features/one', 0, 0]);
+
+  /* with lease: somebody pushed to the branch since it was last fetched here, and a force push does not write over
+     what they pushed; the remote's own words say so */
+  theirs('fetch', '--quiet');
+  theirs('switch', '--quiet', 'features/one');
+  await write(other, { 'projects/shop/docs/theirs.md': '# Theirs\n\nOn the branch.\n' });
+  theirs('commit', '--quiet', '-m', 'Theirs, on the branch', '--', 'projects/shop/docs/theirs.md');
+  theirs('push', '--quiet');
+  const onBranch = at(there, 'features/one');
+  git('commit', '--quiet', '--amend', '-m', 'One, amended again');
+  const stale = await refused(call(Git.method.push, { projectId, forceWithLease: true }));
+  assert.equal(stale.code, 'git');
+  assert.match(stale.message, /stale info/);
+  assert.equal(at(there, 'features/one'), onBranch);
+
+  /* any other refusal is the remote's own words: a hook there that takes nothing */
+  await write(remote, { 'hooks/pre-receive': '#!/bin/sh\necho "No pushes on a Friday" >&2\nexit 1\n' });
+  await chmod(join(remote, 'hooks', 'pre-receive'), 0o755);
+  git('switch', '--quiet', 'main');
+  await write(repository, { 'projects/shop/notes.md': '# Notes\n\nFriday.\n' });
+  git('commit', '--quiet', '-m', 'Friday', '--', 'projects/shop/notes.md');
+  const friday = await refused(call(Git.method.push, { projectId }));
+  assert.equal(friday.code, 'git');
+  assert.match(friday.message, /No pushes on a Friday/);
+  assert.deepEqual(await far(), ['main', 'origin/main', 1, 0]);
+
+  /* no branch is checked out: there is nothing to push */
+  git('switch', '--quiet', '--detach');
+  assert.equal(
+    (await refused(call(Git.method.push, { projectId }))).message,
+    'No branch is checked out: there is nothing to push.',
+  );
+  close();
+});
+
+test('a commit that is asked to push as well commits and then pushes, and a first push makes the branch on a remote that has none', async () => {
+  const { repository, folder, git } = await shop('git-commit-push');
+  const { call, projectId, id, read, close } = await opened(folder);
+  const commitAndPush = (message: string) =>
+    call(Git.method.commit, { projectId, message, push: true, files: [{ itemId: id('Notes'), path: 'notes.md' }] });
+  /* no remote: the commit is made, and the words say that it was, and in git's own why it did not go out */
+  await write(repository, { 'notes.md': '# Notes\n\nOne.\n' });
+  const alone = await refused(commitAndPush('One'));
+  assert.equal(alone.code, 'git');
+  assert.match(alone.message, /^Committed 1 file to main\. [^]*origin/);
+  assert.equal(git('log', '-1', '--format=%s').trim(), 'One');
+  /* a remote that was added and never pushed to: every commit of the branch goes out, the first with every file of
+     the project, and the push makes the branch there, which the branch follows from then on */
+  const remote = join(repository, '..', 'remote.git');
+  git('init', '--quiet', '--bare', '--initial-branch=main', remote);
+  git('remote', 'add', 'origin', remote);
+  const first = await call(Git.method.outgoing, { projectId });
+  assert.deepEqual(
+    [first.remote, first.remoteBranch, first.newBranch, first.commits.map(commit => commit.message)],
+    ['origin', 'main', true, git('log', '--format=%s').trim().split('\n')],
+  );
+  assert.deepEqual(
+    first.commits[0].files.map(file => `${file.path} ${ChangeState[file.state]}`),
+    ['notes.md MODIFIED'],
+  );
+  assert.ok(first.commits.at(-1)!.files.some(file => file.path === 'notes.md' && file.state === ChangeState.ADDED));
+  assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed main to new branch origin/main');
+  assert.equal(gitIn(remote)('rev-parse', 'main'), git('rev-parse', 'main'));
+  assert.equal((await read()).roots[0].upstream, 'origin/main');
+  /* with a remote the commit goes out with it */
+  await write(repository, { 'notes.md': '# Notes\n\nTwo.\n' });
+  assert.equal((await commitAndPush('Two')).message, 'Committed 1 file to main and pushed to origin/main');
+  assert.equal(gitIn(remote)('log', '-1', '--format=%s', 'main').trim(), 'Two');
   close();
 });
 
@@ -1177,8 +1344,6 @@ test('what the views that are not built yet ask of the program is refused as not
   const { folder } = await shop('git-not-yet');
   const { call, projectId, close } = await opened(folder);
   for (const asked of [
-    call(Git.method.outgoing, { projectId }),
-    call(Git.method.push, { projectId }),
     call(Git.method.checkout, { projectId, ref: 'main' }),
     call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }),
   ]) {

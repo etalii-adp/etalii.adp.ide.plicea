@@ -1,6 +1,7 @@
-/* The changes of a clone, committing them, the shelf and "Update Project", in a browser on the program with git in a
-   terminal beside it (user story 5; FR-027 to FR-031, FR-035, FR-036, SC-005): node test/e2e/git.mjs [name]. What git
-   in a terminal did shows in the Commit part, and what the Commit part did is what git in a terminal says. */
+/* The changes of a clone, committing them, the shelf, "Update Project" and "Push Commits", in a browser on the program
+   with git in a terminal beside it (user story 5; FR-027 to FR-032, FR-035, FR-036, SC-005): node test/e2e/git.mjs
+   [name]. What git in a terminal did shows in the Commit part, and what the Commit part did is what git in a terminal
+   says. */
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -87,7 +88,7 @@ const shelvedFile = (page, name) => commit(page).locator('.sf-f', { has: page.lo
 const file = (page, name) => commit(page).locator('.cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
 const list = (page, name) => commit(page).locator('.cm-l', { has: page.locator(`span:text-is("${name}")`) });
 const menuItem = (page, name) =>
-  page.locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).last();
+  page.locator('.menu > .mi:visible', { has: page.locator(`:scope > span:text-is("${name}")`) }).last();
 const said = page => page.locator('body > .toast span').first();
 const confirm = page => page.locator('.dlg .btn.pri').click();
 /* the name of the row that is selected, or nothing */
@@ -558,6 +559,25 @@ const updated = page =>
   );
 /* the buttons of the dialog that is open, in their order */
 const buttons = page => page.locator('.dlg .acts .btn').allTextContents();
+/* A remote the clone follows, and a clone of that remote somebody else works in: `there` is git in the remote,
+   `theirs` git in their clone, and `pushed` commits a file there, on top of what the remote has, and pushes it. */
+function followed(program, clone) {
+  const remote = join(program.home, 'remote.git');
+  clone.git('init', '--quiet', '--bare', '--initial-branch=main', remote);
+  clone.git('remote', 'add', 'origin', remote);
+  clone.git('-c', 'push.negotiate=false', 'push', '--quiet', '--set-upstream', 'origin', 'main');
+  const other = join(program.home, 'other');
+  clone.git('clone', '--quiet', remote, other);
+  const theirs = gitIn(other);
+  const pushed = async (path, content, message) => {
+    theirs('pull', '--quiet', '--ff-only');
+    await writeFile(join(other, path), content);
+    theirs('add', '--', path);
+    theirs('commit', '--quiet', '-m', message);
+    theirs('push', '--quiet');
+  };
+  return { there: gitIn(remote), theirs, pushed };
+}
 
 await test('"Update Project" asks how, takes in what the remote has with the local changes kept, and shows what came in', async ({
   another,
@@ -565,20 +585,7 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
 }) => {
   const { program, clone, page } = await atlas(another, errors);
   try {
-    /* a remote the clone follows, and a clone of it somebody else works in */
-    const remote = join(program.home, 'remote.git');
-    clone.git('init', '--quiet', '--bare', '--initial-branch=main', remote);
-    clone.git('remote', 'add', 'origin', remote);
-    clone.git('-c', 'push.negotiate=false', 'push', '--quiet', '--set-upstream', 'origin', 'main');
-    const other = join(program.home, 'other');
-    clone.git('clone', '--quiet', remote, other);
-    const theirs = gitIn(other);
-    const pushed = async (path, content, message) => {
-      await writeFile(join(other, path), content);
-      theirs('add', '--', path);
-      theirs('commit', '--quiet', '-m', message);
-      theirs('push', '--quiet');
-    };
+    const { pushed } = followed(program, clone);
     const head = () => clone.git('rev-parse', 'HEAD').trim();
     const sql = await text(clone, SQL);
 
@@ -719,5 +726,201 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
   }
 });
 
+/* What "Push Commits" lists: the line of the branch and where it goes, the commits under it, and beside them the
+   folders with how many files each holds and their files, each by its name and the colour of its state. */
+const going = async page => ({
+  line: (await page.locator('.push-l').textContent()).replace(/\s+/g, ' ').trim(),
+  commits: await page.locator('.push-r').allTextContents(),
+  files: await page.locator('#push-files > div').evaluateAll(rows =>
+    rows.map(one => {
+      const name = one.querySelector('.nm');
+      return one.matches('.push-d')
+        ? `${name.textContent} (${one.querySelector('small').textContent})`
+        : `  ${name.textContent} ${name.className.replace(/.* v/, '')}`;
+    }),
+  ),
+});
+/* the button of "Push Commits" that pushes, and the arrow beside it */
+const pushNow = page => page.locator('.dlg .btn.pri.split');
+const underArrow = page => page.locator('.dlg .more .mi');
+
+await test('"Push Commits" shows what goes out before it goes, a push that is rejected updates and goes again, and "Force Push" asks once more', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    const { there, pushed } = followed(program, clone);
+    const same = (branch, what) => equal(there('rev-parse', branch), clone.git('rev-parse', branch), what);
+    const ahead = count => page.locator('#w-push', { hasText: String(count) }).waitFor();
+
+    /* nothing to push: the dialog says where a push would go, and there is nothing to confirm */
+    await page.click('#w-push');
+    equal(await page.locator('.dlg h2').textContent(), 'Push Commits to Atlas Platform', 'what the arrow opens');
+    equal(
+      await going(page),
+      { line: 'main → origin : main', commits: [], files: [] },
+      'what goes out of a clone as its remote has it',
+    );
+    assert(await pushNow(page).isDisabled(), 'A push of nothing is offered.');
+    await page.locator('.dlg [data-x]').click();
+
+    /* two commits here, the newer with a new file: the arrow says how many, and Ctrl+Shift+K shows them, the newest
+       first, with the files of all of them folder by folder */
+    await add(clone, SQL, '\n-- checked\n');
+    clone.git('commit', '--quiet', '-m', 'Checked', '--', SQL);
+    await add(clone, DOCUMENT, '\nA line more.\n');
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+    clone.git('add', '--', DOCUMENT, NOTE);
+    clone.git('commit', '--quiet', '-m', 'Notes\n\nWith a line more.');
+    await ahead(2);
+    await page.keyboard.press('Control+Shift+K');
+    await page.locator('.dlg.wide').waitFor();
+    equal(
+      await going(page),
+      {
+        line: 'main → origin : main',
+        commits: ['Notes', 'Checked'],
+        files: [
+          'documentation (2 files)',
+          '  architecture-overview.md M',
+          '  release-notes.md A',
+          'ingestion/pipelines/customer-sync (1 file)',
+          '  transform.sql M',
+        ],
+      },
+      'what goes out',
+    );
+    /* a commit that is chosen shows its own files */
+    await page.locator('.push-r', { hasText: 'Checked' }).click();
+    equal(
+      (await going(page)).files,
+      ['ingestion/pipelines/customer-sync (1 file)', '  transform.sql M'],
+      'the files of the commit that is chosen',
+    );
+    /* "Force Push" is under the arrow, and is not offered for main, which nobody writes over */
+    await page.locator('.dlg [data-m]').click();
+    equal(await underArrow(page).locator('span').nth(1).textContent(), 'Force Push', 'what is under the arrow');
+    equal(await underArrow(page).getAttribute('title'), 'main is protected', 'why main is not force pushed');
+    await underArrow(page).click();
+    equal(await page.locator('.dlg h2').textContent(), 'Push Commits to Atlas Platform', 'the dialog after that');
+    equal(there('rev-parse', 'main') === clone.git('rev-parse', 'main'), false, 'whether anything went out');
+    await pushNow(page).click();
+    await said(page).filter({ hasText: 'Pushed 2 commits to origin/main' }).waitFor();
+    same('main', 'main on the remote after the push');
+    equal((await page.locator('#w-push').textContent()).trim(), '', 'what the arrow of the push says after it');
+
+    /* somebody pushed meanwhile: the push is rejected, and "Push Rejected" offers to take theirs in first */
+    await pushed('documentation/theirs.md', '# Theirs\n', 'A page of theirs');
+    await add(clone, SQL, '\n-- again\n');
+    clone.git('commit', '--quiet', '-m', 'Again', '--', SQL);
+    await ahead(1);
+    await page.click('#w-push');
+    await pushNow(page).click();
+    await page.locator('.dlg h2', { hasText: 'Push Rejected' }).waitFor();
+    equal(
+      await page.locator('.dlg p').textContent(),
+      'Push of main was rejected: origin/main has 1 commit that is not here. Remote changes need to be merged before pushing.',
+      'what "Push Rejected" says',
+    );
+    equal(await buttons(page), ['Rebase', 'Cancel', 'Merge'], 'the buttons of "Push Rejected"');
+    /* rebase, and remember it: theirs comes in, the push goes again, and no merge commit is made */
+    await page.check('#pr-remember');
+    await page.locator('.dlg .btn.oth').click();
+    await said(page).filter({ hasText: 'Pushed 1 commit to origin/main' }).waitFor();
+    same('main', 'main on the remote after the update and the push');
+    equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 1, 'the parents of the commit that went');
+    equal(await text(clone, 'documentation/theirs.md'), '# Theirs\n', 'what came in');
+    const settings = (await filesUnder(program.settings)).filter(path => path.endsWith('settings.yaml'));
+    assert(
+      /^pushRejected: rebase$/m.test(await readFile(settings[0], 'utf8')),
+      'The settings do not say how a rejected push updates.',
+    );
+    await page.click('#g-tab-close');
+
+    /* the next push that is rejected asks nothing */
+    await pushed('documentation/theirs.md', '# Theirs\n\nMore.\n', 'More of theirs');
+    await add(clone, SQL, '\n-- once more\n');
+    clone.git('commit', '--quiet', '-m', 'Once more', '--', SQL);
+    await add(clone, SQL, '\n-- and again\n');
+    clone.git('commit', '--quiet', '-m', 'And again', '--', SQL);
+    await ahead(2);
+    await page.click('#w-push');
+    await pushNow(page).click();
+    await said(page).filter({ hasText: 'Pushed 2 commits to origin/main' }).waitFor();
+    equal(await page.locator('.dlg').count(), 0, 'the dialogs of a rejected push that is not asked about');
+    same('main', 'main on the remote after the push that asked nothing');
+    await page.click('#g-tab-close');
+    /* the Git menu says so, and makes it ask again */
+    await page.locator('#menus button', { hasText: 'Git' }).click();
+    await menuItem(page, 'On a Rejected Push').click();
+    assert(
+      await menuItem(page, 'Rebase and Push Again').locator('.lead svg').count(),
+      'The Git menu does not say that a rejected push rebases.',
+    );
+    await menuItem(page, 'Ask Every Time').click();
+
+    /* a branch the remote does not have: an update says that it follows none and offers the push, which says that
+       the branch is new there, makes it, and has the branch follow it */
+    clone.git('switch', '--quiet', '-c', 'features/one');
+    await page.locator('#w-branch', { hasText: 'features/one' }).waitFor();
+    await add(clone, SQL, '\n-- one\n');
+    clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
+    await page.click('#w-pull');
+    await confirm(page);
+    await page.locator('body > .toast button', { hasText: 'Push…' }).click();
+    await page.locator('.dlg.wide').waitFor();
+    equal(
+      [(await going(page)).line, (await going(page)).commits],
+      ['features/one → origin : features/one New', ['One']],
+      'what goes out of a branch the remote does not have',
+    );
+    await pushNow(page).click();
+    await said(page).filter({ hasText: 'Pushed features/one to new branch origin/features/one' }).waitFor();
+    same('features/one', 'the branch the push made');
+    equal(
+      clone.git('rev-parse', '--abbrev-ref', 'features/one@{upstream}').trim(),
+      'origin/features/one',
+      'what the branch follows',
+    );
+
+    /* a commit that went out is amended: "Force Push" asks once more, and writes over what the remote has */
+    clone.git('commit', '--quiet', '--amend', '-m', 'One, amended');
+    await ahead(1);
+    await page.click('#w-push');
+    await page.locator('.dlg [data-m]').click();
+    equal(await underArrow(page).getAttribute('title'), null, "why a branch of one's own is not force pushed");
+    await underArrow(page).click();
+    equal(await page.locator('.dlg h2').textContent(), 'Force Push', 'what "Force Push" asks under');
+    assert(
+      (await page.locator('.dlg p').textContent()).startsWith(
+        'features/one will be force pushed to origin/features/one, which writes over the commits the remote has',
+      ),
+      '"Force Push" does not say what it writes over: ' + (await page.locator('.dlg p').textContent()),
+    );
+    equal(await buttons(page), ['Cancel', 'Force Push'], 'the buttons of "Force Push"');
+    await confirm(page);
+    await said(page).filter({ hasText: 'Force pushed features/one to origin/features/one' }).waitFor();
+    same('features/one', 'the branch on the remote after the force push');
+    equal(there('log', '-1', '--format=%s', 'features/one').trim(), 'One, amended', 'the commit the remote has now');
+
+    /* "Commit and Push…" commits, and shows what goes out before it goes */
+    await add(clone, SQL, '\n-- two\n');
+    await shows(page, ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'], 'a change to commit');
+    await file(page, 'transform.sql').locator('input').click();
+    await page.fill('#cm-msg', 'Two');
+    await page.click('#cm-push');
+    await page.locator('.dlg.wide').waitFor();
+    equal(clone.git('log', '-1', '--format=%s').trim(), 'Two', 'the commit "Commit and Push…" made');
+    equal((await going(page)).commits, ['Two'], 'what goes out after "Commit and Push…"');
+    equal(there('log', '-1', '--format=%s', 'features/one').trim(), 'One, amended', 'what the remote has until then');
+    await pushNow(page).click();
+    await said(page).filter({ hasText: 'Pushed 1 commit to origin/features/one' }).waitFor();
+    same('features/one', 'the branch on the remote after "Commit and Push…"');
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
-process.exit(done('tests of the changes, the commit, the shelf and the update'));
+process.exit(done('tests of the changes, the commit, the shelf, the update and the push'));

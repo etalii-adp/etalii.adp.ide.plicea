@@ -1,27 +1,31 @@
 /* The Git tool window: branch tree, commit graph with filters, commit details, and "Update Info" once an update
-   brought something in. With it, "Update Project", wherever it is asked for. */
+   brought something in. With it, "Update Project" and "Push Commits", wherever they are asked for. */
 import { Fragment, h, type ComponentChild } from 'preact';
 import { $, draw } from '../common/dom';
-import { dialog, menuAt } from '../common/popups';
-import { personal, UPDATE_ACTION, type UpdateWay } from '../storage';
+import { dialog, menuAt, toast } from '../common/popups';
+import { personal, PUSH_ACTION, Refused, REJECTED, type Outgoing, type UpdateWay, type Vcs } from '../storage';
 import type { UpdateMethod } from '../storage/local';
 import { body, show } from './docks';
 import {
+  ForceAsk,
   Git,
   GitTabs,
+  PushForm,
+  RejectedForm,
   ResetAsk,
   UpdateForm,
   UpdateInfo,
   type GitTab,
   type Graph,
   type IncomingRow,
+  type OutgoingFolder,
   type RefRow,
 } from './git.tsx';
 import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
 import { repaint } from './repaint';
 import { keep, state } from './state';
-import { act, onAction, project, storage } from './storage';
+import { act, onAction, project, refused, storage } from './storage';
 import { daysBetween, inFull, plural, whenOf } from '../storage/text';
 
 /* the colour of each lane of the graph */
@@ -38,23 +42,24 @@ let tab: GitTab = 'log';
 /* what "Update Project" has chosen when it opens: what was chosen the last time */
 let method: UpdateMethod = 'merge';
 
-/* Takes in what the remote has, and says what came of it. What came in shows in "Update Info". */
-function update(how: UpdateWay): void {
+/* Takes in what the remote has, and says what came of it. What came in shows in "Update Info". Says whether it
+   updated. */
+async function update(how: UpdateWay): Promise<boolean> {
   const before = project.git.updateInfo;
-  void act(project.git.update(how)).then(() => {
-    if (project.git.updateInfo && project.git.updateInfo !== before) {
-      tab = 'update';
-      show('git');
-    }
-    repaint('git', 'commit', 'title', 'status');
-  });
+  const done = await act(project.git.update(how));
+  if (project.git.updateInfo && project.git.updateInfo !== before) {
+    tab = 'update';
+    show('git');
+  }
+  repaint('git', 'commit', 'title', 'status');
+  return !!done;
 }
 /* "Reset to the Remote Branch" asks once more, with how many commits that are */
 function askReset(): void {
   const { branch, upstream, ahead } = project.git;
   /* a branch that follows none has nothing to be reset to: the storage says so */
-  if (!upstream) return update('reset');
-  dialog('Reset to the Remote Branch', h(ResetAsk, { branch, upstream, ahead }), 'Reset', () => update('reset'));
+  if (!upstream) return void update('reset');
+  dialog('Reset to the Remote Branch', h(ResetAsk, { branch, upstream, ahead }), 'Reset', () => void update('reset'));
 }
 /* "Update Project": asks whether to merge or to rebase, and whether to be asked again */
 export function askUpdate(): void {
@@ -65,7 +70,7 @@ export function askUpdate(): void {
     form => {
       method = $<HTMLInputElement>('#up-rebase', form).checked ? 'rebase' : 'merge';
       if ($<HTMLInputElement>('#up-dont', form).checked) personal.set({ update: method });
-      update(method);
+      void update(method);
     },
     'Cancel',
     { label: 'Reset to the Remote Branch', action: askReset },
@@ -75,14 +80,102 @@ export function askUpdate(): void {
    "Don't show again" was ticked, and updates as the person's settings say from then on */
 export function updateProject(): void {
   const kept = personal.get().update;
-  if (kept) update(kept);
+  if (kept) void update(kept);
   else askUpdate();
 }
-/* a push that is refused because the remote has more offers the update, which asks as it always does */
-onAction(UPDATE_ACTION, updateProject);
 
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), 0));
+
+/* the files of commits that go out, folder by folder in the order of their paths; a file that more than one of them
+   changed is there once, as the newest of them left it */
+function foldersOf(commits: Outgoing['commits']): OutgoingFolder[] {
+  const files = new Map<string, Vcs>();
+  for (const commit of commits)
+    for (const file of commit.files) if (!files.has(file.path)) files.set(file.path, file.vcs);
+  const folders = new Map<string, { name: string; vcs: Vcs }[]>();
+  for (const [path, vcs] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
+    /* a file of the project's root folder is under the project's name */
+    const folder = folderOf(path) || project.info.name;
+    folders.set(folder, [...(folders.get(folder) ?? []), { name: nameOf(path), vcs }]);
+  }
+  return [...folders].map(([folder, inside]) => ({ folder, files: inside }));
+}
+/* Sends what is not pushed, and says what came of it. A push the remote rejected because it has more is not said as
+   a refusal: "Push Rejected" offers to take that in first and push again. */
+async function push(force = false): Promise<void> {
+  try {
+    toast((await project.git.push(force)).message);
+  } catch (error) {
+    if (error instanceof Refused && error.code === REJECTED && !force) rejected(error.message);
+    else refused(error);
+  }
+  repaint('git', 'commit', 'title', 'status');
+}
+/* takes in what the remote has, and pushes again where that went through with nothing left to conclude */
+async function updateAndPush(how: 'merge' | 'rebase'): Promise<void> {
+  if (!(await update(how))) return;
+  await project.git.load();
+  if (!project.git.operation) await push();
+}
+/* "Push Rejected": merge or rebase, and push again; with the choice remembered it is not asked again, until the Git
+   menu says to */
+function rejected(words: string): void {
+  const kept = personal.get().pushRejected;
+  if (kept) return void updateAndPush(kept);
+  const go =
+    (how: 'merge' | 'rebase') =>
+    (form: HTMLElement): void => {
+      if ($<HTMLInputElement>('#pr-remember', form).checked) personal.set({ pushRejected: how });
+      void updateAndPush(how);
+    };
+  dialog('Push Rejected', h(RejectedForm, { words }), 'Merge', go('merge'), 'Cancel', {
+    label: 'Rebase',
+    action: go('rebase'),
+  });
+}
+/* "Push…": what would go out is read and shown before it goes. "Force Push", under the arrow of "Push", asks once
+   more; it is not offered for a branch nobody writes over. */
+export function askPush(): void {
+  void project.git.outgoing().then(out => {
+    const target = `${out.remote}/${out.remoteBranch}`;
+    const now = new Date();
+    dialog(
+      `Push Commits to ${project.info.name}`,
+      h(PushForm, {
+        branch: out.branch,
+        remote: out.remote,
+        remoteBranch: out.remoteBranch,
+        isNew: out.newBranch,
+        rows: out.commits.map(commit => ({
+          hash: commit.hash,
+          message: commit.message,
+          about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
+        })),
+        filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
+        count: files => plural(files, 'file'),
+      }),
+      'Push',
+      () => void push(),
+      'Cancel',
+      undefined,
+      {
+        wide: true,
+        disabled: !out.commits.length && !out.newBranch,
+        more: [
+          {
+            label: 'Force Push',
+            why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
+            action: () =>
+              dialog('Force Push', h(ForceAsk, { branch: out.branch, target }), 'Force Push', () => void push(true)),
+          },
+        ],
+      },
+    );
+  }, refused);
+}
+/* an update that is refused because the branch follows none offers the push, which shows what goes out first */
+onAction(PUSH_ACTION, askPush);
 
 /* "Update Info": the commits the last update brought in, and the files that are another since */
 function updateInfo(now: Date): ComponentChild {
