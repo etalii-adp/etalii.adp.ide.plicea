@@ -830,6 +830,24 @@ test('the state that is read is asked of git at that moment: "Refresh" shows wha
   close();
 });
 
+test('what git did in a terminal is told although a call that only reads found it first', async () => {
+  const { folder, git } = await shop('git-read-first');
+  const { read, told, call, projectId, page, close } = await opened(folder);
+  const head = (snapshot: GitSnapshot | undefined): string | undefined =>
+    snapshot?.roots[0].refs.find(ref => ref.name === 'main')?.hash;
+  await read();
+  const from = page.events.length;
+  /* a commit in a terminal, and before any watcher says so a window reads the log and a commit: both ask git for the
+     state as it is now, and the window that showed the state before is told that it is another */
+  git('commit', '--quiet', '--allow-empty', '-m', 'In a terminal');
+  const now = git('rev-parse', '--short', 'HEAD').trim();
+  assert.equal((await call(Git.method.log, { projectId, limit: 10 })).commits[0].hash, now);
+  await call(Git.method.readCommit, { projectId, hash: now });
+  await until('the window is told of the commit', () => head(told(from).at(-1)) === now);
+  assert.equal(told(from).length, 1);
+  close();
+});
+
 test('the shelf sets changes aside and brings them back, whole or file by file, with a conflict where it must, and git knows of none of it', async () => {
   const { repository, folder, git } = await shop('git-shelf', 'projects/shop');
   await write(repository, {

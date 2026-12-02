@@ -301,9 +301,10 @@ export function serveGit(workspace: Workspace): void {
   const own = (root: string): void => {
     if (root) throw new Refused('unknown', 'That repository is not one of this project.');
   };
-  /* the state as it is now, of a repository git can be asked of */
+  /* The state as it is now, of a repository git can be asked of. What is another since it was read last is something
+     git did in a terminal, and is told: a watcher that says so a moment later finds nothing new to tell. */
   const now = async (opened: Opened): Promise<RootRead> => {
-    const state = await opened.git.refresh(false);
+    const state = await opened.git.refresh();
     if (state.unavailable) throw new Refused('unavailable', state.unavailable);
     return state;
   };
