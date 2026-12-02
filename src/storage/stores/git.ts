@@ -14,6 +14,7 @@ import {
   type GitCommit,
   type GitSnapshot,
 } from '../gen/adp/storage/v1/git_pb';
+import { REMOTE_LIMIT_MS } from '../backend';
 import { FILES_AT_ONCE } from '../changes';
 import type { Link, ProjectCall } from '../link';
 import type {
@@ -126,6 +127,8 @@ export class GitStore {
 
   private readonly call: ProjectCall;
   private readonly reading: ProjectCall;
+  /* what has git talk to the remote, which takes as long as the remote and the network do */
+  private readonly remote: ProjectCall;
   /* reads it again */
   readonly load: () => Promise<void>;
 
@@ -136,6 +139,7 @@ export class GitStore {
   ) {
     this.call = link.of(projectId);
     this.reading = link.of(projectId, true);
+    this.remote = link.of(projectId, false, REMOTE_LIMIT_MS);
     const read = link.snapshots(
       'Git',
       projectId,
@@ -295,13 +299,13 @@ export class GitStore {
   /* Sends the branch that is checked out to the one it follows. force writes over what the remote has, unless
      somebody pushed there since the last fetch. */
   push(force = false): Promise<Done> {
-    return this.call(Git.method.push, { forceWithLease: force });
+    return this.remote(Git.method.push, { forceWithLease: force });
   }
   /* Takes in what the upstream branch has, after asking the remote: merged, rebased, or with the branch reset to it.
      What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it. */
   async update(how: UpdateWay): Promise<Done> {
     try {
-      const done = await this.call(Git.method.update, { how: HOW[how] });
+      const done = await this.remote(Git.method.update, { how: HOW[how] });
       if (done.commits.length)
         this.updateInfo = {
           at: new Date(),
@@ -322,7 +326,7 @@ export class GitStore {
     this.updateInfo = null;
   }
   fetch(): Promise<Done> {
-    return this.call(Git.method.fetch, {});
+    return this.remote(Git.method.fetch, {});
   }
   /* takes the changes of the named files back; deleteAdded says that a file that was added and never committed is
      deleted, where it otherwise stays as a file git does not track */

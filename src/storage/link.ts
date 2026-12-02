@@ -64,11 +64,12 @@ export class Link {
     request: MessageInitShape<I>,
     id = newCallId(),
     reading = false,
+    limitMs?: number,
   ): Promise<MessageShape<O>> {
     this.own.add(id);
     this.count(1);
     try {
-      const answer = await this.backend.call(method, request, { id });
+      const answer = await this.backend.call(method, request, limitMs ? { id, limitMs } : { id });
       if (!reading) await this.idle();
       return answer;
     } catch (error) {
@@ -81,9 +82,10 @@ export class Link {
     }
   }
 
-  /* the calls of one project: each is handed the project with what it asks */
-  of(projectId: string, reading = false): ProjectCall {
-    return (method, request, id) => this.call(method, { ...request, projectId } as never, id, reading);
+  /* the calls of one project: each is handed the project with what it asks; limitMs is how long one may take, where
+     that is longer than a call takes otherwise */
+  of(projectId: string, reading = false, limitMs?: number): ProjectCall {
+    return (method, request, id) => this.call(method, { ...request, projectId } as never, id, reading, limitMs);
   }
   /* something a store reads because of what it was told; a call that is under way is answered after it */
   busy(work: Promise<unknown>): void {
