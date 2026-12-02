@@ -9,7 +9,7 @@ import { visit } from '../storage';
 import { fullScreen, isFullScreen } from './browser';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
-import { everyChange, rollback } from './commit';
+import { askCommit, rollbackSelected } from './commit';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT } from './model';
@@ -55,7 +55,7 @@ const signOut = (): void => {
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
   update: { label: 'Update Project…', shortcut: KEYS.update, action: pull },
-  commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => show('commit') },
+  commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => askCommit() },
   push: { label: 'Push…', shortcut: KEYS.push, action: push },
   fetch: { label: 'Fetch', action: fetched },
 } satisfies Record<string, MenuEntry>;
@@ -405,9 +405,12 @@ export function mountTitlebar(): void {
     if (pressed(event, KEYS.flip)) {
       event.preventDefault();
       flip();
+    } else if (pressed(event, KEYS.commit)) {
+      event.preventDefault();
+      askCommit();
     } else if (pressed(event, KEYS.rollback)) {
       event.preventDefault();
-      rollback(everyChange());
+      rollbackSelected();
     } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
       event.preventDefault();
       undo(redo || event.shiftKey);

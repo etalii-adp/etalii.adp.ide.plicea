@@ -19,6 +19,8 @@ export const KEYS = {
   push: 'Ctrl+Shift+K',
   update: 'Ctrl+T',
   rollback: 'Ctrl+Alt+Z',
+  moveToChangelist: 'Alt+Shift+M',
+  source: 'F4',
 } as const;
 
 /* the keys a menu names otherwise than the keyboard does */

@@ -50,8 +50,8 @@ const shown = page =>
     .evaluateAll(rows =>
       rows.map(one => {
         if (one.matches('.cm-l'))
-          return `${one.matches('.on') ? '*' : ''}${one.querySelector('span').textContent} (${one.querySelector('small').textContent})`;
-        if (one.matches('.cm-g')) return '  ' + one.querySelector('[data-open]').textContent;
+          return `${one.matches('.on') ? '*' : ''}${one.querySelector(':scope > span:not(.tw)').textContent} (${one.querySelector('small').textContent})`;
+        if (one.matches('.cm-g')) return '  ' + one.querySelector(':scope > span:not(.tw)').textContent;
         const name = one.querySelector('.nm');
         return `    [${one.querySelector('input').checked ? 'x' : ' '}] ${name.textContent} ${name.className.replace(/.* v/, '')}`;
       }),
@@ -72,6 +72,18 @@ const menuItem = (page, name) =>
   page.locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).last();
 const said = page => page.locator('body > .toast span').first();
 const confirm = page => page.locator('.dlg .btn.pri').click();
+/* the name of the row that is selected, or nothing */
+const selected = page =>
+  commit(page)
+    .locator('.sel')
+    .evaluateAll(rows => rows.map(one => one.querySelector(':scope > span:not(.tw)').textContent).join());
+/* the files a rollback dialog lists, each with whether it is ticked */
+const rolled = page =>
+  page
+    .locator('.dlg .cm-rb .cm-f')
+    .evaluateAll(rows =>
+      rows.map(one => `[${one.querySelector('input').checked ? 'x' : ' '}] ${one.querySelector('.nm').textContent}`),
+    );
 
 await test('what git did in a terminal shows, and a commit takes the ticked files and no other', async ({
   another,
@@ -90,14 +102,14 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
       [
         '*Changes (2 files)',
         '  Architecture overview',
-        '    [x] architecture-overview.md M',
+        '    [ ] architecture-overview.md M',
         '  Customer sync',
-        '    [x] transform.sql M',
+        '    [ ] transform.sql M',
         'Unversioned Files (1 file)',
         '  Documentation',
         '    [ ] release-notes.md U',
       ],
-      'the changes somebody made beside the IDE',
+      'the changes somebody made beside the IDE, of which none is ticked',
     );
     /* the name of a changed item has the colour of its state in the Explorer as well */
     await part(page, 'explorer');
@@ -107,7 +119,24 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
       await row(page, 'Architecture overview').locator('.nm.vM').count(),
       'A changed item is not blue in the Explorer.',
     );
-    await part(page, 'commit');
+    /* "Commit…" by its key shows the Commit part with the files of the active changelist ticked, and the message
+       ready to be typed */
+    await page.keyboard.press('Control+k');
+    await shows(
+      page,
+      [
+        '*Changes (2 files)',
+        '  Architecture overview',
+        '    [x] architecture-overview.md M',
+        '  Customer sync',
+        '    [x] transform.sql M',
+        'Unversioned Files (1 file)',
+        '  Documentation',
+        '    [ ] release-notes.md U',
+      ],
+      'what "Commit…" ticks',
+    );
+    equal(await page.evaluate(() => document.activeElement?.id), 'cm-msg', 'what has the keyboard after "Commit…"');
 
     /* one change is left out, the new file is taken with the commit */
     await file(page, 'transform.sql').locator('input').click();
@@ -132,6 +161,34 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
       'what is left in the Commit part: the file that was left out stays out',
     );
     equal(await page.inputValue('#cm-msg'), '', 'the message after a commit');
+
+    /* a click on a row selects it and ticks nothing; the space bar ticks the selected row, and the arrows go from
+       row to row and close and open one */
+    await file(page, 'transform.sql').locator('.nm').click();
+    equal(await selected(page), 'transform.sql', 'the row a click selects');
+    assert(!(await file(page, 'transform.sql').locator('input').isChecked()), 'A click on a row ticked it.');
+    await page.keyboard.press('Space');
+    assert(await file(page, 'transform.sql').locator('input').isChecked(), 'The space bar did not tick the row.');
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowUp');
+    equal(await selected(page), 'Customer sync', 'the row the arrow up goes to');
+    await page.keyboard.press('ArrowLeft');
+    await shows(page, ['*Changes (1 file)', '  Customer sync'], 'the rows with the item closed');
+    await page.keyboard.press('ArrowRight');
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the rows with the item opened again',
+    );
+    /* the toolbar closes every row and opens every row */
+    await page.click('#cm-collapse');
+    await shows(page, ['*Changes (1 file)'], 'the rows after "Collapse All"');
+    await page.click('#cm-expand');
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the rows after "Expand All"',
+    );
 
     /* a commit made in a terminal shows as well */
     clone.git('commit', '--quiet', '-am', 'Check the transformation');
@@ -178,19 +235,29 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     await file(page, 'transform.sql').waitFor();
 
     /* a changelist of its own for one of the two changes */
-    await page.click('#cm-newlist');
+    await list(page, 'Changes').click({ button: 'right' });
+    await menuItem(page, 'New Changelist…').click();
+    await page.fill('#cl-n', 'Soon');
+    await confirm(page);
+    await list(page, 'Soon').waitFor();
+    /* "Edit Changelist…" by its key, on the row that is selected */
+    await list(page, 'Soon').locator('span', { hasText: 'Soon' }).click();
+    await page.keyboard.press('F2');
+    equal(await page.inputValue('#cl-n'), 'Soon', 'the name "Edit Changelist…" starts from');
     await page.fill('#cl-n', 'Later');
     await confirm(page);
     await list(page, 'Later').waitFor();
+    /* "Move to Another Changelist…" asks which one, and starts from the other one there is */
     await file(page, 'transform.sql').click({ button: 'right' });
-    await menuItem(page, 'Move to Another Changelist').hover();
-    await menuItem(page, 'Later').click();
+    await menuItem(page, 'Move to Another Changelist…').click();
+    equal(await page.inputValue('#mv-n'), 'Later', 'the changelist the dialog starts from');
+    await confirm(page);
     await shows(
       page,
       [
         '*Changes (1 file)',
         '  Architecture overview',
-        '    [x] architecture-overview.md M',
+        '    [ ] architecture-overview.md M',
         'Later (1 file)',
         '  Customer sync',
         '    [ ] transform.sql M',
@@ -203,7 +270,8 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     equal(kept.length, 1, 'how many files hold changelists');
     assert((await readFile(kept[0], 'utf8')).includes('Later'), 'The changelist is not kept in the data folder.');
     /* a name that is taken is refused in words */
-    await page.click('#cm-newlist');
+    await list(page, 'Changes').click({ button: 'right' });
+    await menuItem(page, 'New Changelist…').click();
     await page.fill('#cl-n', 'later');
     await confirm(page);
     await said(page).filter({ hasText: 'There is a changelist called later already.' }).waitFor();
@@ -213,6 +281,8 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     await writeFile(hook, '#!/bin/sh\necho "The overview needs a reviewer." >&2\necho "Ask Lee." >&2\nexit 1\n');
     await chmod(hook, 0o755);
     const before = commits(clone);
+    assert(await page.isDisabled('#cm-go'), 'A commit is offered with no file ticked.');
+    await page.keyboard.press('Control+k');
     await page.fill('#cm-msg', 'A line more');
     await page.click('#cm-go');
     await said(page).filter({ hasText: 'The overview needs a reviewer.' }).waitFor();
@@ -221,13 +291,18 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     equal(status(clone), [` M ${DOCUMENT}`, ` M ${SQL}`], 'what git says after a hook refused');
     await writeFile(hook, '#!/bin/sh\nexit 0\n');
 
-    /* "Rollback…" lists the ticked files; the change of the one is taken back and the other stays */
+    /* "Rollback…" lists every change with the selected one ticked, counts what is ticked, and is left with "Close";
+       the change of the one is taken back and the other stays */
+    await file(page, 'architecture-overview.md').locator('.nm').click();
     await page.click('#cm-rollback');
     equal(
-      await page.locator('.dlg .cm-rb .nm').allTextContents(),
-      ['architecture-overview.md'],
+      await rolled(page),
+      ['[x] architecture-overview.md', '[ ] transform.sql'],
       'the files the rollback dialog lists',
     );
+    equal(await page.locator('.dlg .cm-count').textContent(), '1 modified', 'what the rollback dialog counts');
+    assert(await page.isDisabled('#rb-del'), 'Deleting added files is offered where none is ticked.');
+    equal(await page.locator('.dlg .btn[data-x]').textContent(), 'Close', 'the button that leaves the dialog');
     await confirm(page);
     await said(page).filter({ hasText: 'Rolled back local changes in Architecture overview' }).waitFor();
     equal(await text(clone, DOCUMENT), document, 'the file after its rollback');
@@ -243,17 +318,45 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     await menuItem(page, 'Delete Changelist').click();
     await shows(
       page,
-      ['*Changes (1 file)', '  Customer sync', '    [x] transform.sql M'],
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
       'the Commit part after its changelist was deleted',
     );
-    /* and the Explorer asks the same dialog */
+
+    /* a file that was added and never committed is deleted where "Delete local copies of added files" is ticked */
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+    clone.git('add', NOTE);
+    await commit(page).locator('.cm-f .nm.vA:text-is("release-notes.md")').waitFor();
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    await menuItem(page, 'Rollback…').click();
+    equal(await rolled(page), ['[x] release-notes.md', '[ ] transform.sql'], 'the files of the second rollback');
+    equal(await page.locator('.dlg .cm-count').textContent(), '1 added', 'what the second rollback counts');
+    await page.check('#rb-del');
+    await confirm(page);
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'],
+      'the Commit part after the added file was rolled back',
+    );
+    equal(status(clone), [` M ${SQL}`], 'what git says after an added file was rolled back and deleted');
+
+    /* the Explorer asks for a commit of an item with its files ticked, and asks the same rollback dialog */
     await part(page, 'explorer');
     await expand(page, 'Atlas Platform');
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
     await row(page, 'Customer sync').click({ button: 'right' });
     await menuItem(page, 'Git').hover();
+    await menuItem(page, 'Commit…').click();
+    await shows(
+      page,
+      ['*Changes (1 file)', '  Customer sync', '    [x] transform.sql M'],
+      'what "Commit…" on an item ticks',
+    );
+    await part(page, 'explorer');
+    await row(page, 'Customer sync').click({ button: 'right' });
+    await menuItem(page, 'Git').hover();
     await menuItem(page, 'Rollback…').click();
+    equal(await rolled(page), ['[x] transform.sql'], 'the files the rollback from the Explorer ticks');
     await confirm(page);
     await part(page, 'commit');
     await shows(page, ['*Changes (0 files)'], 'the Commit part after the last change was rolled back');

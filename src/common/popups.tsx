@@ -75,12 +75,15 @@ export const Dialog = ({
   title,
   body,
   ok,
+  leave,
   cancel,
   confirm,
 }: {
   title: string;
   body: ComponentChild;
   ok: string;
+  /* what the button that leaves it says */
+  leave: string;
   cancel: () => void;
   confirm: () => void;
 }): VNode => (
@@ -96,7 +99,7 @@ export const Dialog = ({
       {body}
       <div class="acts">
         <button type="button" class="btn" data-x="" onClick={cancel}>
-          Cancel
+          {leave}
         </button>
         <button class="btn pri">{ok}</button>
       </div>

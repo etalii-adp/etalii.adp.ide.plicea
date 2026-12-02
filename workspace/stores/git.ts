@@ -193,9 +193,15 @@ export function serveGit(workspace: Workspace): void {
   const tracked = (state: RootRead): string[] =>
     state.changed.filter(change => change.state !== ChangeState.UNVERSIONED).map(change => change.path);
 
+  /* What is read is asked of git at that moment, which is what "Refresh" asks for: a change no watcher told of shows,
+     and every window that has the project open is told of it. */
   server.on(
     Git.method.read,
-    async (request, call) => snapshot(await project(request, call), accountOf(workspace, call)),
+    async (request, call) => {
+      const opened = await project(request, call);
+      await opened.git.refresh();
+      return snapshot(opened, accountOf(workspace, call));
+    },
     true,
   );
   /* the log is read with the views of the log */
@@ -291,7 +297,7 @@ export function serveGit(workspace: Workspace): void {
       if (untracked)
         throw new Refused('invalid', `${untracked.path} is not tracked by git: there is nothing to roll back.`);
       const owners = new Set(files.map(file => ownerOf(disk, file.path)));
-      await byGit(() => rollback(git.repository, git.root, files));
+      await byGit(() => rollback(git.repository, git.root, files, request.deleteAdded));
       /* the files are as the last commit has them: every window is told what that changed in the project */
       await workspace.opened.changed(
         disk.id,

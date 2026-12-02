@@ -2590,12 +2590,16 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
     (await typingIn(one)) === 'cm-msg "Take the feXed" at 12',
     `the commit message, typed on: ${await typingIn(one)}`,
   );
-  /* leaving a file out draws the list again, and the message is still there */
+  /* ticking a file draws the list again, and the message is still there; so it is when a row is selected and when
+     every row is closed and opened */
   await one.locator('.cm-f input').nth(1).click();
+  await one.locator('.cm-f .nm').first().click();
+  await one.locator('#cm-collapse').click();
+  await one.locator('#cm-expand').click();
   assert(
     (await one.locator('#cm-msg').inputValue()) === 'Take the feXed' &&
-      !(await one.locator('.cm-f input').nth(1).isChecked()),
-    'the message is gone with the file that was left out',
+      (await one.locator('.cm-f input').nth(1).isChecked()),
+    'the message is gone with the file that was ticked',
   );
   await one.locator('[data-tw="explorer"]').first().click();
 

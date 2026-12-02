@@ -239,7 +239,8 @@ export function serveGit(world: World): void {
     return { message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` };
   });
 
-  /* the files that are named are unchanged again; an item none of whose files is changed any more is so too */
+  /* The files that are named are unchanged again; an item none of whose files is changed any more is so too. A file
+     that was added is no change any more whether its local copy is deleted or not: there is no file on a disk here. */
   world.on(Git.method.rollback, (state, request, call) => {
     const git = state.kept.git!;
     const root = own(state, request.root);

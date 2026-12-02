@@ -498,14 +498,16 @@ export async function walk(page, base, { backend } = {}) {
   await step('problems: go to one', () => panel('problems').locator('.prb button').nth(1).click());
   await step('commit: show', () => stripe('commit'));
   await step('commit: a changelist', async () => {
-    await page.locator('#cm-newlist').click();
+    await panel('commit').locator('.cm-l').first().click({ button: 'right' });
+    await item('New Changelist…').click();
     await page.fill('#cl-n', 'Later');
     await page.locator('.dlg .btn.pri').click();
   });
   await step('commit: move a file to it', async () => {
     await panel('commit').locator('.cm-f').first().click({ button: 'right' });
-    await item('Move to Another Changelist').click();
-    await sub('Move to Another Changelist', 'Later').click();
+    await item('Move to Another Changelist…').click();
+    await page.fill('#mv-n', 'Later');
+    await page.locator('.dlg .btn.pri').click();
   });
   await step('commit: delete the changelist', async () => {
     await panel('commit').locator('.cm-l', { hasText: 'Later' }).click({ button: 'right' });
@@ -513,6 +515,8 @@ export async function walk(page, base, { backend } = {}) {
   });
   await step('commit: amend', () => page.locator('#cm-amend').click());
   await step('commit: not after all', () => page.locator('#cm-amend').click());
+  /* nothing is ticked until it is asked for: the changes of the active changelist are, as "Commit…" ticks them */
+  await step('commit: tick the changes', () => panel('commit').locator('.cm-l input').first().click());
   await step('commit: leave a file out', () => panel('commit').locator('.cm-f input').nth(1).click());
   await step('commit: leave an item out', () => panel('commit').locator('.cm-g input').nth(3).click());
   await step('commit: no message', async () => {
