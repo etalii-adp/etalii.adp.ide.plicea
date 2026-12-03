@@ -5,6 +5,7 @@ import { $maybe, draw } from '../../common/dom';
 import { Refused, type Between, type FileDifference, type FileNamed, type Item } from '../../storage';
 import { tabItem } from '../model';
 import { openDoc } from '../open';
+import { state } from '../state';
 import { project } from '../storage';
 import { plural } from '../../storage/text';
 import { compared } from './difference';
@@ -132,8 +133,10 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
 export const diffTool: Tool = (area, item) => {
   const shown = open.get(item);
   if (!shown) return draw(area, null);
+  /* the document area is one for every tab: an answer that comes after another tab was shown is kept for when this
+     one shows again, and is drawn over nothing */
   const again = (): void => {
-    if (area.isConnected && open.get(item) === shown) diffTool(area, item);
+    if (area.isConnected && open.get(item) === shown && state.document.id === item.id) diffTool(area, item);
   };
   /* what two commits have stays; what is on disk is another once git or a file says so */
   const asked = shown.between.to ? 'kept' : `${project.git.revision}/${project.content.revision}`;

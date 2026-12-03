@@ -183,5 +183,12 @@
     "field": "controls\\.\\d+",
     "both": "^(?:undefined$|lr-[fnr]=)",
     "why": "the root folder is a field more in \"Link Repository\", so the fields after it are each one further (spec 096, FR-038)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "near": "(?<=^<div class=\"menu(?: flip)?\" role=\"menu\" style=\")left: ([\\d.]+)px",
+    "by": 8,
+    "recorded": "linux",
+    "why": "a menu opens under its title in the title bar, and where a title is follows the widths of the system's own fonts: the stable state was recorded on Linux, and on a Mac or on Windows a menu is a few pixels beside where it was there"
   }
 ]

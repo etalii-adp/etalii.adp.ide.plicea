@@ -6,6 +6,12 @@
    - either: a pattern of the texts that stand in each other's place. Every match of it, in either side, counts as the
      same text. Several entries can take part in one field, in the order they are listed, and a field that is the same
      with them is meant.
+   - near: a pattern of a number that may differ a little, the number being its first group, with by, how much at most.
+     Where both sides have as many matches of it and every number is within that of the one in its place, the matches
+     count as the same text; where one number is further off, none does.
+
+   An entry that says on which system the first trace was recorded counts on every other system and not on that one
+   (forSystem): what follows from a system's fonts is no difference between two walks on one system.
 
    A step only the second trace has is meant where an entry names its label as added, as a pattern the label matches as
    a whole; a step only the first trace has is never meant.
@@ -15,6 +21,18 @@ import { differences } from './walk.mjs';
 
 const MARK = '§';
 const about = (rule, field) => !!rule.field && new RegExp('^(?:' + rule.field + ')$').test(field);
+/* both sides without what an entry says stands in each other's place */
+const without = (rule, sides) => {
+  if (rule.either) return sides.map(side => side.replace(new RegExp(rule.either, 'g'), MARK));
+  const numbers = sides.map(side => [...side.matchAll(new RegExp(rule.near, 'g'))].map(match => Number(match[1])));
+  const close =
+    numbers[0].length === numbers[1].length &&
+    numbers[0].every((value, at) => Math.abs(value - numbers[1][at]) <= rule.by);
+  return close ? sides.map(side => side.replace(new RegExp(rule.near, 'g'), MARK)) : sides;
+};
+
+/* The entries that count on a system, which is what process.platform says of it. */
+export const forSystem = (rules, system) => rules.filter(rule => rule.recorded !== system);
 
 /* Every field two traces differ in, as differences() gives them, each with the entries that explain it (meant) and
    both sides as those entries leave them (left). A difference no entry explains has no entries. */
@@ -34,9 +52,8 @@ export function explained(rules, a, b) {
     const took = [];
     let [s, t] = [found.a, found.b];
     for (const rule of rules) {
-      if (!rule.either || !about(rule, found.field)) continue;
-      const pattern = new RegExp(rule.either, 'g');
-      const [u, v] = [s.replace(pattern, MARK), t.replace(pattern, MARK)];
+      if ((!rule.either && !rule.near) || !about(rule, found.field)) continue;
+      const [u, v] = without(rule, [s, t]);
       if (u !== s || v !== t) took.push(rule);
       [s, t] = [u, v];
     }

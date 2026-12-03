@@ -7,12 +7,13 @@ import type { Commit, ResetWay } from '../storage';
 import { askNewBranch, checkout, compare } from './branches';
 import { offerOnCommit } from './git';
 import { ResetModes } from './git.tsx';
-import { repaint } from './repaint';
+import { repaintGit } from './repaint';
 import { act, project } from './storage';
 
-/* carries out what a commit's menu asks, and shows what it answers in the log, the changes and the bars */
+/* carries out what a commit's menu asks, and shows what it answers in the log, the changes and the bars, and in what
+   shows a conflict a cherry-pick or a revert stopped at */
 const done = (command: Promise<{ message: string }>): void => {
-  void act(command).then(() => repaint('git', 'commit', 'title', 'status'));
+  void act(command).then(repaintGit);
 };
 /* "Reset Current Branch to Here…": asks how, and says what a hard reset loses before it is asked for */
 function askResetTo(commit: Commit): void {

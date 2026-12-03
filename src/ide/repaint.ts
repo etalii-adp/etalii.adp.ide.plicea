@@ -40,6 +40,13 @@ export function awaited(): void {
 export function repaintAll(): void {
   repaint('explorer', 'editor', 'properties', 'status', 'git', 'commit');
 }
+/* What a command of git shows in. The log, the changes, the title bar and the status bar say where the repository is.
+   A command can also leave a file in conflict, or take a conflict away: the Problems name such a file, the Explorer
+   marks it and the document area does not let it be changed. What the storage tells of the page's own call is no change
+   of somebody else, so nothing but the one who called draws these (storage/link.ts). */
+export function repaintGit(): void {
+  repaint('commit', 'git', 'title', 'status', 'problems', 'explorer', 'editor');
+}
 /* how the Properties are drawn for what arrived: not while somebody is in a field of them */
 let arrived: (() => void) | null = null;
 export function paintsArrived(by: () => void): void {

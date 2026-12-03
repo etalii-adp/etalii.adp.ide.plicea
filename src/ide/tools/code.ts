@@ -11,6 +11,7 @@ import { showCommit, showHistory } from '../git';
 import { KEYS } from '../keys';
 import { binary, disk, fileOf, ownerOf } from '../model';
 import { repaint } from '../repaint';
+import { state as shownNow } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor, type Blame, type BlameLine } from './code.tsx';
 import { diffLocal } from './diff';
@@ -263,8 +264,9 @@ export const codeTool =
     const typed =
       isBinary || why ? undefined : typedIn(item, state && text !== undefined ? { ...state, text } : undefined);
     if (typed) {
+      /* not over another tab: a text can be saved after the person went elsewhere */
       const again = (): void => {
-        if (area.isConnected) codeTool(of)(area, item);
+        if (area.isConnected && shownNow.document.id === item.id) codeTool(of)(area, item);
       };
       typed.draw = again;
       const onDisk = typed.onDisk;

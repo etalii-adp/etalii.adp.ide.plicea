@@ -10,7 +10,7 @@ import { Refused, type Conflict, type Done, type FileOf, type Item } from '../..
 import { plural } from '../../storage/text';
 import { crumbsOf, ROOT, tabItem } from '../model';
 import { openDoc } from '../open';
-import { repaint } from '../repaint';
+import { repaint, repaintGit } from '../repaint';
 import { state } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge, type ConflictRow, type MergeBlock, type MergeSide } from './merge.tsx';
@@ -29,7 +29,7 @@ const keyOf = (file: FileOf): string => file.item.id + '/' + file.file;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /* everything that shows what git says is drawn again; the document area with it, for the files that are disabled */
-const painted = (): void => repaint('commit', 'git', 'title', 'status', 'problems', 'explorer', 'editor');
+const painted = repaintGit;
 
 /* "Continue Merge" and the like: what the repository is in the middle of goes on. Where it stops again at a conflict,
    "Conflicts" opens again (storage.ts). */

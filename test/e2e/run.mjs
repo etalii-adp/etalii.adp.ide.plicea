@@ -3,7 +3,7 @@
    WebSocket. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { compare, normalise, walk } from './walk.mjs';
@@ -397,6 +397,44 @@ await test('slow storage: the page says that it waits, and shows the answer when
   await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor();
   await row(page, 'Customer feed').waitFor();
   await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor({ state: 'detached' });
+});
+
+await test('slow storage: an answer that comes after another tab was shown is kept for its own tab, and is not drawn over the one that shows', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:900');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+  const shows = () =>
+    page.evaluate(() => ({
+      tab: document.querySelector('#tabs .on').innerText.trim(),
+      sides: [...document.querySelectorAll('#doc .diff thead th')].map(one => one.textContent),
+      count: document.querySelector('#doc #df-count')?.textContent,
+    }));
+  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['a91f3c2 (no such file)', 'Current version'] };
+
+  /* the difference of one file is there */
+  await file('tariff-classes.skos.ttl').dblclick();
+  await page.locator('#doc .diff thead th', { hasText: ADDED.sides[0] }).waitFor();
+  const { count } = await shows();
+  /* the difference of another is asked for when its tab opens, and the first one is shown again before the answer is
+     there: the document area is one for every tab */
+  await file('transform.sql').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Diff: transform.sql' }).waitFor();
+  assert((await shows()).count === '', `the difference was there before it was asked for: ${(await shows()).count}`);
+  await page.locator('#tabs .tab', { hasText: ADDED.tab }).click();
+  const same = (now, what) =>
+    assert(
+      JSON.stringify(now) === JSON.stringify({ ...ADDED, count }),
+      `${what}: ${JSON.stringify(now)} where ${JSON.stringify({ ...ADDED, count })} was expected`,
+    );
+  same(await shows(), 'the tab that is shown again');
+  await page.waitForTimeout(2500);
+  same(await shows(), 'the tab that shows once the difference of another arrived');
+  /* the answer was kept: the tab it is of has it when it shows again, without asking once more */
+  await page.locator('#tabs .tab', { hasText: 'Diff: transform.sql' }).click();
+  await page.locator('#doc #df-count', { hasText: '1 difference' }).waitFor({ timeout: 300 });
 });
 
 await test('slow storage: a document that arrives leaves a name that is being typed in the Properties alone', async (context, errors) => {
@@ -2399,13 +2437,13 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab
      out */
   await page.keyboard.type('plan');
-  await page.keyboard.press('Control+a');
-  await page.keyboard.press('Control+b');
+  await page.keyboard.press(KEYS.all);
+  await page.keyboard.press(`${KEYS.mod}+b`);
   assert((await fieldOf(page)) === '**plan**', `Ctrl+B on what is selected gives: ${await fieldOf(page)}`);
-  await page.keyboard.press('Control+b');
+  await page.keyboard.press(`${KEYS.mod}+b`);
   assert((await fieldOf(page)) === 'plan', `Ctrl+B again gives: ${await fieldOf(page)}`);
-  await page.keyboard.press('Control+b');
-  await page.keyboard.press('End');
+  await page.keyboard.press(`${KEYS.mod}+b`);
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.press('Enter');
   await page.keyboard.type('- [ ] one');
   await page.keyboard.press('Enter');
@@ -2413,7 +2451,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await page.keyboard.type('deep ');
-  await page.keyboard.press('Control+i');
+  await page.keyboard.press(`${KEYS.mod}+i`);
   await page.keyboard.type('it');
   assert(
     (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*',
@@ -2427,7 +2465,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Tab');
   /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page
      stays where it is */
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.type('x');
   await page.keyboard.press('Backspace');
   assert(
@@ -2438,9 +2476,9 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('under');
-  await page.keyboard.press('Shift+Home');
+  await page.keyboard.press(KEYS.toLineStart);
   await mine.locator('[data-format="underline"]').click();
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.press('Enter');
   await page.keyboard.type('a');
   await page.keyboard.press('Enter');
@@ -2463,7 +2501,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   await page.keyboard.type(' ');
   await mine.locator('[data-format="bold"]').click();
   await page.keyboard.type('B');
-  await page.keyboard.press('End');
+  await page.keyboard.press(KEYS.lineEnd);
   await page.keyboard.type(' ');
   await mine.locator('[data-format="italic"]').click();
   await page.keyboard.type('I');
@@ -2635,7 +2673,7 @@ await test('notes: a note is selected, coloured, moved and resized with the poin
     ((await fieldOf(page)) ?? '').startsWith('**Before the 0.9 release**\n- [x] '),
     `two clicks on a note do not type in its Markdown: ${JSON.stringify(await fieldOf(page))}`,
   );
-  await page.keyboard.press('Control+End');
+  await page.keyboard.press(KEYS.textEnd);
   await page.keyboard.type('\nlast line');
   await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
   await page.waitForFunction(
@@ -2916,7 +2954,7 @@ await test('typing: a field somebody is typing in keeps what was typed and the p
   const attribute = one.locator('#doc input[data-f="n"]').first();
   const was = await attribute.inputValue();
   await attribute.click();
-  await one.keyboard.press('End');
+  await one.keyboard.press(KEYS.lineEnd);
   await one.keyboard.type('Of');
   await elsewhere();
   assert(

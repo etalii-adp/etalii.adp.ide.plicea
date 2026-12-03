@@ -304,10 +304,15 @@ test('where the program was started does not say which repository a row is run i
   const { folder } = await repository('git-here');
   const other = await repository('git-elsewhere');
   other.git('switch', '--quiet', '-c', 'another');
-  const kept = { ...process.env };
-  process.env.GIT_DIR = join(other.folder, '.git');
-  process.env.GIT_WORK_TREE = other.folder;
-  process.env.GIT_INDEX_FILE = join(other.folder, '.git', 'index');
+  /* each variable is put back by itself: a process.env that is replaced as a whole is not what a later child process
+     is given by every version of Node, and the tests after this one would then run their git in the other repository */
+  const set = {
+    GIT_DIR: join(other.folder, '.git'),
+    GIT_WORK_TREE: other.folder,
+    GIT_INDEX_FILE: join(other.folder, '.git', 'index'),
+  };
+  const kept = Object.keys(set).map(name => [name, process.env[name]] as const);
+  Object.assign(process.env, set);
   try {
     const where = (await runGit(folder, 'where')).out.split('\n');
     assert.deepEqual(
@@ -316,8 +321,15 @@ test('where the program was started does not say which repository a row is run i
     );
     assert.match((await runGit(folder, 'status', '')).out, /^# branch\.oid [0-9a-f]+\0# branch\.head main\0/);
   } finally {
-    process.env = kept;
+    for (const [name, value] of kept) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   }
+  assert.deepEqual(
+    Object.keys(set).map(name => process.env[name]),
+    kept.map(([, value]) => value),
+  );
 });
 
 test('what git says is shown without the name and the password of an address', async () => {
