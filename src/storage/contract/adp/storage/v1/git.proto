@@ -24,6 +24,9 @@ service Git {
   rpc SetActiveChangelist(ChangelistRef) returns (Done);
   rpc MoveToChangelist(MoveToChangelistRequest) returns (Done);
 
+  // "Add to VCS": files git does not track are added to it. They are changes from then on, in the active
+  // changelist, and are committed and rolled back as any file that was added.
+  rpc Add(FilesRequest) returns (Done);
   rpc Commit(CommitRequest) returns (Done);
   rpc Rollback(RollbackRequest) returns (Done);
 

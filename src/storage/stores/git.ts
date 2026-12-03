@@ -444,6 +444,10 @@ export class GitStore {
   setActiveChangelist(id: string): Promise<Done> {
     return this.call(Git.method.setActiveChangelist, { id });
   }
+  /* "Add to VCS": files git does not track are added to it, and are changes of the active changelist from then on */
+  add(files: readonly FileOf[]): Promise<Done> {
+    return this.call(Git.method.add, { files: files.map(named) });
+  }
   moveToChangelist(files: readonly FileOf[], changelist: string): Promise<Done> {
     return this.call(Git.method.moveToChangelist, { files: files.map(named), changelist });
   }

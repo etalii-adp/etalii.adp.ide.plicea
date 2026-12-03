@@ -648,6 +648,11 @@ test('a commit takes the files that are named, an amended one replaces the last,
     (await refused(backend.call(Git.method.rollback, { projectId }))).message,
     'Select at least one file to roll back.',
   );
+  /* "Add to VCS" is for a file git does not track: a change is added already */
+  assert.equal(
+    (await refused(backend.call(Git.method.add, { projectId, files: left.slice(0, 1) }))).message,
+    'Select at least one file that git does not track.',
+  );
   await backend.call(Git.method.rollback, { projectId, files: left.slice(0, 1) });
   assert.equal((await named()).length, 4);
   assert.equal(

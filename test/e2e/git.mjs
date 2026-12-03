@@ -3304,5 +3304,46 @@ await test('a file beside the items is added to .gitignore from the Explorer and
   }
 });
 
+await test('"Add to VCS" on a file git does not track makes it a change of the active changelist, as git add in a terminal does', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n');
+    await shows(
+      page,
+      ['*Changes (0 files)', 'Unversioned Files (1 file)', '    [ ] release-notes.md U'],
+      'the Commit part with a file git does not track',
+      SOON,
+      async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
+    );
+    /* its menu starts with "Add to VCS", and has no "Rollback…": there is nothing of it to take back */
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    equal(
+      (await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents()).slice(0, 2),
+      ['Add to VCS', 'Commit File…'],
+      'the first entries of the menu of a file git does not track',
+    );
+    await menuItem(page, 'Add to VCS').click();
+    await said(page).filter({ hasText: 'Added 1 file to git' }).waitFor();
+    await shows(
+      page,
+      ['*Changes (1 file)', '    [ ] release-notes.md A'],
+      'the Commit part after "Add to VCS"',
+      SOON,
+      async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
+    );
+    equal(status(clone), [`A  ${NOTE}`], 'what git in a terminal says after "Add to VCS"');
+    /* the file is a change like any other: its menu has "Rollback…" and no "Add to VCS" */
+    await file(page, 'release-notes.md').click({ button: 'right' });
+    assert(!(await menuItem(page, 'Add to VCS').count()), 'A file that is added still offers "Add to VCS".');
+    assert(await menuItem(page, 'Rollback…').count(), 'A file that is added does not offer "Rollback…".');
+    await page.keyboard.press('Escape');
+  } finally {
+    await program.stop();
+  }
+});
+
 await browser.close();
 process.exit(done('tests of the changes, the commit, the shelf, the update, the push, the branches and the log'));

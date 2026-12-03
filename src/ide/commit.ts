@@ -258,6 +258,14 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
   const git = project.git;
   const none = files.length ? null : 'No local changes';
   const entries: MenuEntry[] = [
+    /* a file git does not track is added to it: it is a change of the active changelist from then on */
+    list.unversioned && {
+      label: 'Add to VCS',
+      shortcut: KEYS.addToVcs,
+      icon: 'plus',
+      disabled: none,
+      action: () => then(git.add(files)),
+    },
     line.file && { label: 'Commit File…', icon: 'commit', action: () => askCommit(files) },
     !list.unversioned && {
       label: 'Rollback…',
@@ -465,6 +473,8 @@ export function renderCommit(): void {
             else if (pressed(event, KEYS.diff) && line.file) showDiff(line);
             else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
               moveToAnother(line.list, filesOf(lists, line.row));
+            else if (pressed(event, KEYS.addToVcs) && line.list.unversioned && line.ticks.length)
+              then(git.add(filesOf(lists, line.row)));
             else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
             else return;
             event.preventDefault();

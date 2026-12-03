@@ -1920,6 +1920,108 @@ const fieldOf = page =>
     return a instanceof HTMLTextAreaElement && a.closest('.note') ? a.value : null;
   });
 
+await test('git: the parts of the Git and the Commit tool window are sized with the bar between them, a folder of branches closes and opens, a branch has its menu, and what opens a list shows its arrow', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const sizeOf = (id, side) =>
+    page.locator(id).evaluate((part, of) => Math.round(part.getBoundingClientRect()[of]), side);
+  /* takes hold of a bar in its middle and lets it go that far from there */
+  const drag = async (id, dx, dy) => {
+    const box = await page.locator(id).boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    await page.mouse.up();
+  };
+
+  /* the branches grow to the right and the details of a commit to the left, and the log has what they leave */
+  const [branches, details, log] = [
+    await sizeOf('#g-br', 'width'),
+    await sizeOf('#g-det', 'width'),
+    await sizeOf('#g-rows', 'width'),
+  ];
+  await drag('#g-sash-br', 80, 0);
+  await drag('#g-sash-det', -60, 0);
+  equal(
+    [await sizeOf('#g-br', 'width'), await sizeOf('#g-det', 'width'), await sizeOf('#g-rows', 'width')],
+    [branches + 80, details + 60, log - 140],
+    'how wide the branches, the details and the log are after both bars were dragged',
+  );
+  /* what is drawn again is as wide as it was dragged to */
+  await page.locator('#g-rows .g-row').nth(1).click();
+  equal(
+    [await sizeOf('#g-br', 'width'), await sizeOf('#g-det', 'width')],
+    [branches + 80, details + 60],
+    'how wide the branches and the details are after a commit was selected',
+  );
+  /* the commit message grows upward, and the changes have less room */
+  const [message, changes] = [await sizeOf('#cm-msg', 'height'), await sizeOf('.cm-list', 'height')];
+  await drag('#cm-sash', 0, -50);
+  equal(
+    [await sizeOf('#cm-msg', 'height'), await sizeOf('.cm-list', 'height')],
+    [message + 50, changes - 50],
+    'how high the commit message and the changes are after the bar between them was dragged',
+  );
+
+  /* a folder of branches closes and opens, by itself: the folder of that name under the remote stays as it is */
+  const branch = name => page.locator(`#g-br [data-b="${name}"]`);
+  const named = () => page.locator('#g-br .row .nm').count();
+  const all = await named();
+  await page.locator('#g-br [data-fold="local/features"]').click();
+  equal(
+    [await branch('features/load-forecast').count(), await branch('origin/features/outage-map').count(), await named()],
+    [0, 1, all - 1],
+    'the branches after the folder of the local ones was closed',
+  );
+  await page.locator('#g-br [data-fold="local/features"]').click();
+  equal([await branch('features/load-forecast').count(), await named()], [1, all], 'the branches after it was opened');
+
+  /* a branch has the menu it has in the Branches popup; the one that is checked out is not checked out again */
+  const menuOf = async name => {
+    await branch(name).click({ button: 'right' });
+    const labels = await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents();
+    await page.keyboard.press('Escape');
+    return labels;
+  };
+  equal(
+    await menuOf('features/load-forecast'),
+    [
+      'Checkout',
+      "New Branch from 'features/load-forecast'…",
+      "Compare with 'develop'",
+      "Rebase 'develop' onto 'features/load-forecast'",
+      "Merge 'features/load-forecast' into 'develop'",
+      'Update',
+      'Push…',
+      'Rename…',
+      'Delete',
+    ],
+    'the menu of a local branch in the Git tool window',
+  );
+  equal(
+    await menuOf('develop'),
+    ["New Branch from 'develop'…", 'Update', 'Push…', 'Rename…'],
+    'the menu of the branch that is checked out',
+  );
+  equal(
+    (await menuOf('origin/develop')).slice(0, 2),
+    ['Checkout', "New Branch from 'origin/develop'…"],
+    'the menu of a branch of a remote',
+  );
+
+  /* what opens a list under itself shows the small arrow of one */
+  for (const id of ['#w-branch', '#g-fb', '#g-fu', '#g-fd'])
+    equal(await page.locator(`${id} svg.drop`).count(), 1, `the arrow of ${id}`);
+});
+
 await test('git: the difference of a file is a tab of the editor, its history a tab of the Git tool window, and the editor says of each line which commit wrote it', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
