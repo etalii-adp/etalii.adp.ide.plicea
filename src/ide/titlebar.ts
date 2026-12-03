@@ -219,8 +219,8 @@ const MENU_NAMES = ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window'
 export function renderTitle(): void {
   const { branch, behind, ahead, operation } = project.git;
   draw($('#w-branch'), h(BranchLabel, { branch, operation }));
-  draw($('#w-pull'), h(CommitCount, { icon: 'down', colour: 'c-blue', count: behind }));
-  draw($('#w-push'), h(CommitCount, { icon: 'up', colour: 'c-green', count: ahead }));
+  draw($('#w-pull'), h(CommitCount, { icon: 'update', colour: 'c-blue', count: behind }));
+  draw($('#w-push'), h(CommitCount, { icon: 'push', colour: 'c-green', count: ahead }));
 }
 
 /* true while an answer of the storage takes long enough to say so */
@@ -322,9 +322,9 @@ export function mountTitlebar(): void {
     ]);
   $('#w-branch').onclick = event =>
     openBranches(at(event), [
-      { ...GIT.update, icon: 'down' },
+      { ...GIT.update, icon: 'update' },
       { ...GIT.commit, icon: 'commit' },
-      { ...GIT.push, icon: 'up' },
+      { ...GIT.push, icon: 'push' },
       { ...GIT.fetch, icon: 'fetch' },
     ]);
   $('#w-pull').onclick = updateProject;

@@ -34,6 +34,7 @@ export const BranchLabel = ({ branch, operation }: { branch: string; operation: 
     {ico('branch', 'c-muted')}
     <span>{branch}</span>
     {operation ? <span class="op">{operation}</span> : null}
+    {ico('dropdown', 'c-muted drop')}
   </>
 );
 /* what the update and push buttons say: how many commits there are to take in or to push, in colour when there are

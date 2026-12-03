@@ -1,8 +1,9 @@
 /* The Git tool window: branch tree, commit graph with filters, commit details, and "Update Info" once an update
    brought something in. With it, "Update Project" and "Push Commits", wherever they are asked for. */
 import { Fragment, h, type ComponentChild } from 'preact';
-import { $, draw } from '../common/dom';
-import { copy, dialog, menu, menuAt, toast } from '../common/popups';
+import { $, clamp, draw } from '../common/dom';
+import { follow } from '../common/drag';
+import { copy, dialog, menu, menuAt, toast, type MenuEntry } from '../common/popups';
 import {
   FILES_AT_ONCE,
   personal,
@@ -397,6 +398,15 @@ function fileMenu(at: number, x: number, y: number): void {
 /* What a commit of the log offers is written where the commands of a branch are known (commits.ts), which reads this
    file: it says here what the log is to open on a commit. */
 let offered: (commit: Commit, x: number, y: number) => void = () => undefined;
+/* and what a branch or a tag of the branch tree offers (branches.ts) */
+let offeredOnRef: (ref: GitRef) => MenuEntry[] = () => [];
+export const offerOnBranch = (actions: typeof offeredOnRef): void => {
+  offeredOnRef = actions;
+};
+/* the folders of branches that are closed, each by its heading and its name, and how wide the branches and the
+   details of a commit are: of this window, for as long as it is open */
+const closed = new Set<string>();
+const sizes = { branches: 230, details: 270 };
 export const offerOnCommit = (menu: typeof offered): void => {
   offered = menu;
 };
@@ -500,6 +510,7 @@ export function renderGit(): void {
       git.refs.filter(ref => ref.kind === kind),
       (ref, depth, label) => ({
         name: ref.name,
+        kind,
         label,
         icon,
         depth,
@@ -513,10 +524,15 @@ export function renderGit(): void {
         icon: 'folder',
         depth,
         folder: true,
+        open: !closed.has(key),
         current: false,
         selected: false,
       }),
-    );
+      /* what is in a folder that is closed does not show: a folder is named by its heading and the folders it is in */
+    ).filter(row => {
+      const key = row.folder ? row.name : `${kind}/${row.name}`;
+      return ![...closed].some(folder => key.startsWith(folder + '/'));
+    });
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
   const whole = !(log.search || log.user || log.days);
   const ROW_HEIGHT = 26;
@@ -611,6 +627,7 @@ export function renderGit(): void {
           ? {
               name: git.branch,
               as: 'HEAD',
+              kind: 'local',
               label: 'HEAD (Current Branch)',
               icon: 'branch',
               current: true,
@@ -627,6 +644,7 @@ export function renderGit(): void {
           user: log.user || 'All',
           date: log.days ? 'Last ' + (log.days === 1 ? '24 hours' : '7 days') : 'All',
         },
+        sizes,
         rows: commits.map((commit, i) => ({
           at: i,
           commit,
@@ -765,6 +783,25 @@ export function renderGit(): void {
             log.branch = !linked && log.branch === ref ? null : ref;
             if (linked) log.root = EVERY_ROOT;
             again();
+          },
+          fold: folder => {
+            if (!closed.delete(folder)) closed.add(folder);
+            renderGit();
+          },
+          refMenu: (row, x, y) => {
+            const ref = git.refs.find(one => one.kind === row.kind && one.name === row.name);
+            if (ref) menu(offeredOnRef(ref), x, y);
+          },
+          /* the bar is followed until it is let go: the branches grow to the right, the details to the left */
+          resize: (part, event) => {
+            const bar = event.currentTarget as HTMLElement;
+            const [box, from] = [bar.parentElement!, sizes[part]];
+            follow(event, bar, {
+              move: dx => {
+                sizes[part] = clamp(part === 'branches' ? from + dx : from - dx, 120, 640);
+                box.style.setProperty(part === 'branches' ? '--g-br' : '--g-det', sizes[part] + 'px');
+              },
+            });
           },
           select: commit => {
             log.selected = commit.hash;

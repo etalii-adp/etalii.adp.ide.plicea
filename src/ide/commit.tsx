@@ -5,6 +5,7 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
+import { Sash } from './sash.tsx';
 import type { ChangedFile, Item, Vcs } from '../storage';
 import { KEYS } from './keys';
 import { KINDS } from './kinds';
@@ -70,6 +71,8 @@ export interface CommitActions {
   refresh: () => void;
   /* every row opened, or every row closed */
   unfold: (open: boolean) => void;
+  /* the bar between the changes and the commit message is taken hold of */
+  resize: (event: PointerEvent) => void;
 }
 
 export const files = (count: number): string => (count === 1 ? '1 file' : `${count} files`);
@@ -174,8 +177,11 @@ export const Commit = ({
   message,
   amend,
   recent,
+  box,
   on,
 }: {
+  /* how high the commit message is, in pixels */
+  box: number;
   branch: string;
   operation: string;
   conflicts: number;
@@ -255,7 +261,8 @@ export const Commit = ({
           </>
         )}
       </div>
-      <div class="cm-box">
+      <Sash id="cm-sash" row grab={on.resize} />
+      <div class="cm-box" style={`--cm-msg:${box}px`}>
         <div class="cm-opts">
           <label>
             <input

@@ -68,6 +68,12 @@ export const ICONS: Record<string, string> = {
   info: circle(8, 8, 6.2) + '<path d="M8 7.500v4M8 5h.01"/>',
   down: '<path d="M8 2.500v10M4 9l4 4 4-4"/>',
   up: '<path d="M8 13.500v-10M4 7l4-4 4 4"/>',
+  /* "Update Project" and "Push" as a JetBrains IDE draws them: an arrow that comes in from the upper right, and one
+     that goes out to it */
+  update: '<path d="M12 4l-7.500 7.500M4.500 6v5.500H10"/>',
+  push: '<path d="M4 12l7.500-7.500M6 4.500h5.500V10"/>',
+  /* the small arrow of what opens a list under itself */
+  dropdown: '<path d="M5 6.500l3 3 3-3"/>',
   fetch: '<path d="M3 7.500a5 5 0 019-2.500M12.500 2.500V5.500h-3M13 8.500a5 5 0 01-9 2.500M3.500 13.500v-3h3"/>',
   play: '<path d="M4.500 2.500l8 5.500-8 5.500z" fill="currentColor"/>',
   canvas: '<path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v3H9zM2 10h5v4H2z"/>',

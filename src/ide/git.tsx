@@ -7,6 +7,7 @@ import { ico } from '../common/icons.tsx';
 import type { Commit, Vcs } from '../storage';
 import type { UpdateMethod } from '../storage/local';
 import { KINDS } from './kinds';
+import { Sash } from './sash.tsx';
 import type { Item } from './types';
 
 /* a branch or a tag in the list: what it is called, what it shows as, whether it is the one that is checked out and
@@ -22,6 +23,10 @@ export interface RefRow {
   depth?: number;
   folder?: boolean;
   as?: string;
+  /* what it is among the refs of git: a local branch, one of a remote, or a tag; and of a folder, whether it shows
+     what is in it */
+  kind?: string;
+  open?: boolean;
 }
 /* a label on a commit: a branch or a tag that is at it */
 export interface RefLabel {
@@ -82,6 +87,12 @@ export interface GitActions {
   /* the stripe of a commit's repository was clicked: the names of the repositories show, or no longer */
   nameRoots: () => void;
   keepTo: (ref: string) => void;
+  /* a folder of branches is closed, or opened again */
+  fold: (folder: string) => void;
+  /* a branch or a tag is asked for what can be done with it */
+  refMenu: (row: RefRow, x: number, y: number) => void;
+  /* the bar between the branches and the log, or between the log and the commit, is taken hold of */
+  resize: (part: 'branches' | 'details', event: PointerEvent) => void;
   /* a commit is selected, and asked for what can be done with it */
   select: (commit: Commit) => void;
   /* more of the files of the commit whose details show are listed */
@@ -95,10 +106,10 @@ export interface GitActions {
   open: (itemId: string) => void;
 }
 
-const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): VNode =>
+const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
   row.folder ? (
-    <div class="row g-fold" style={`--d:${row.depth ?? 0}`}>
-      <span class="tw"></span>
+    <div class="row g-fold" data-fold={row.name} style={`--d:${row.depth ?? 0}`} onClick={() => on.fold(row.name)}>
+      <span class={'tw' + (row.open ? ' open' : '')}>{ico('chev')}</span>
       {ico('folder', 'c-muted')}
       <span class="nm">{row.label}</span>
     </div>
@@ -107,7 +118,11 @@ const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): V
       class={'row' + (row.selected ? ' sel' : '')}
       data-b={row.as ?? row.name}
       style={`--d:${row.depth ?? 0}`}
-      onClick={() => keepTo(row.name)}
+      onClick={() => on.keepTo(row.name)}
+      onContextMenu={event => {
+        event.preventDefault();
+        on.refMenu(row, event.clientX, event.clientY);
+      }}
     >
       <span class="tw"></span>
       {ico(row.icon, row.current ? 'c-green' : 'c-muted')}
@@ -116,8 +131,12 @@ const Ref = ({ row, keepTo }: { row: RefRow; keepTo: (ref: string) => void }): V
     </div>
   );
 
+/* the small arrow of a button that opens a list under itself */
+const Drop = (): VNode => ico('dropdown', 'c-muted drop');
+
 /* filters are what the three filter buttons say; head is the row of what is checked out, more says that the log goes
-   on after what is read of it, and shown the commit whose details show */
+   on after what is read of it, and shown the commit whose details show; sizes is how wide the branches and the
+   commit's details are, in pixels */
 export const Git = ({
   head,
   local,
@@ -125,6 +144,7 @@ export const Git = ({
   tags,
   linked,
   filters,
+  sizes,
   rows,
   graph,
   more,
@@ -137,26 +157,27 @@ export const Git = ({
   tags: readonly RefRow[];
   linked: readonly Item[];
   filters: { repository?: string; branch: string; user: string; date: string };
+  sizes: { branches: number; details: number };
   rows: readonly LogRow[];
   graph: Graph;
   more: boolean;
   shown: CommitShown | null;
   on: GitActions;
 }): VNode => (
-  <div class="git">
+  <div class="git" style={`--g-br:${sizes.branches}px;--g-det:${sizes.details}px`}>
     <div class="g-br" id="g-br">
-      {head ? <Ref row={head} keepTo={on.keepTo} /> : ''}
+      {head ? <Ref row={head} on={on} /> : ''}
       <h5>Local</h5>
       {local.map(row => (
-        <Ref row={row} keepTo={on.keepTo} />
+        <Ref row={row} on={on} />
       ))}
       <h5>Remote</h5>
       {remote.map(row => (
-        <Ref row={row} keepTo={on.keepTo} />
+        <Ref row={row} on={on} />
       ))}
       <h5>Tags</h5>
       {tags.map(tag => (
-        <Ref row={tag} keepTo={on.keepTo} />
+        <Ref row={tag} on={on} />
       ))}
       <h5>Linked repositories</h5>
       {linked.map(repository => (
@@ -168,6 +189,7 @@ export const Git = ({
         </div>
       ))}
     </div>
+    <Sash id="g-sash-br" grab={event => on.resize('branches', event)} />
     <div class="g-log">
       <div class="g-bar">
         <input
@@ -182,16 +204,20 @@ export const Git = ({
         ) : (
           <button class="tbtn" id="g-fr" onClick={event => on.repositories(event.currentTarget)}>
             Repository: <b>{filters.repository}</b>
+            <Drop />
           </button>
         )}
         <button class="tbtn" id="g-fb" onClick={event => on.branches(event.currentTarget)}>
           Branch: <b>{filters.branch}</b>
+          <Drop />
         </button>
         <button class="tbtn" id="g-fu" onClick={event => on.users(event.currentTarget)}>
           User: <b>{filters.user}</b>
+          <Drop />
         </button>
         <button class="tbtn" id="g-fd" onClick={event => on.dates(event.currentTarget)}>
           Date: <b>{filters.date}</b>
+          <Drop />
         </button>
         <span class="sp"></span>
         <button class="ib" id="g-fetch" title="Fetch all remotes" onClick={on.fetch}>
@@ -261,6 +287,7 @@ export const Git = ({
         )}
       </div>
     </div>
+    <Sash id="g-sash-det" grab={event => on.resize('details', event)} />
     <div class="g-det" id="g-det">
       {shown ? (
         <>
