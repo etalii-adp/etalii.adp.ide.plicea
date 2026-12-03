@@ -42,14 +42,15 @@ export function count(value: number): string {
   return String(value);
 }
 /* A file or a folder by its path from the repository's folder, with / between its folders. It stays inside the
-   repository: no folder above it, and nothing of git's own. */
+   repository: no folder above it, nothing of git's own, and no name that begins as a drive of Windows does, which
+   after a folder of the repository is that drive all the same. */
 export function path(value: string): string {
   const names = value.split('/');
   if (
     !value ||
     value.includes('\0') ||
     value.includes('\\') ||
-    /^[A-Za-z]:/.test(value) ||
+    /(^|\/)[A-Za-z]:/.test(value) ||
     names.some(name => !name || name === '.' || name === '..') ||
     names[0].toLowerCase() === '.git'
   )
@@ -318,6 +319,8 @@ export function runGit<N extends GitRow>(
   const args = [
     '-c',
     'core.quotepath=false',
+    /* a work tree of a link is deep in the system's data folder, deeper than Windows takes without this */
+    ...(process.platform === 'win32' ? ['-c', 'core.longpaths=true'] : []),
     ...(row.reads ? ['-c', 'core.fsmonitor=false'] : []),
     ...(row.noEditor ? ['-c', 'core.editor=true'] : []),
     ...row.args,

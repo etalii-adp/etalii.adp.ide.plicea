@@ -242,7 +242,8 @@ test('what git refuses is answered in git’s words and leaves no folder; a clon
 
   const nowhere = await answer({ address: join(base, 'nowhere') });
   assert.equal(nowhere.code, 'git');
-  assert.match(nowhere.message, /nowhere' does not exist/);
+  /* git says it in one of two ways, by how the folder that is not there was written */
+  assert.match(nowhere.message, /nowhere' (?:does not exist|does not appear to be a git repository)/);
   const unnamed = await answer({ ref: 'features/none' });
   assert.equal(unnamed.code, 'git');
   assert.match(unnamed.message, /Remote branch features\/none not found/);

@@ -2,6 +2,7 @@
    test/e2e/many-files.mjs. The project opens and the folder opens with the first screen of the Explorer there within two
    seconds, the rows are drawn as they are scrolled to, what is wrong in one of the files is in the Problems once the
    files were looked at, and the log shows its first screen within two seconds and is read on from there. */
+import '../git-settings.mjs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { COMMITS, FILES, fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';

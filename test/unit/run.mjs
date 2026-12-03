@@ -1,4 +1,5 @@
 /* Bundles the unit tests and runs them with Node's own test runner: node test/unit/run.mjs [name]. */
+import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';

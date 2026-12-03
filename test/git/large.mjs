@@ -1,6 +1,7 @@
 /* A project that is large (SC-013): one folder with ten thousand files, each an element of its level, in a repository
    with ten thousand commits. As a program it writes the project into a folder and commits it on top of that history:
    node test/git/large.mjs <folder>. It is made by this script each time, and is not kept in the repository. */
+import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';

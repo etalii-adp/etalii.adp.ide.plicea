@@ -3,6 +3,7 @@
    it says the project it opens, and whoever makes the first account on the address it opens the browser on has that
    project open in the IDE. A repository that holds no project lists the projects, and "New Project" makes one in a
    new folder of it. Every password is made for this run and typed only into the program on this computer. */
+import '../git-settings.mjs';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

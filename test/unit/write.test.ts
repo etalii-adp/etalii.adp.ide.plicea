@@ -243,6 +243,9 @@ test('a command is not taken back when a file it touched changed since, and says
 test('a file is written whole, with the rights it had, and a link in the file system is itself what is renamed and removed', async () => {
   const { folder, changes } = await project();
   await chmod(join(folder, 'a.md'), 0o755);
+  /* the rights the file has now: all of them where the system keeps them, and on Windows what it keeps of them */
+  const rights = (await stat(join(folder, 'a.md'))).mode & 0o777;
+  if (process.platform !== 'win32') assert.equal(rights, 0o755);
   await symlink('keep.md', join(folder, 'link.md'));
   await symlink('keep.md', join(folder, 'other-link.md'));
   const done = await changes().carryOut('Write and rename', [
@@ -250,7 +253,7 @@ test('a file is written whole, with the rights it had, and a link in the file sy
     { do: 'rename', from: 'link.md', to: 'renamed-link.md' },
     { do: 'remove', path: 'other-link.md' },
   ]);
-  assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, 0o755);
+  assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, rights);
   /* the file the links lead to is where it was, and as it was */
   assert.equal((await lstat(join(folder, 'renamed-link.md'))).isSymbolicLink(), true);
   assert.equal(await readFile(join(folder, 'keep.md'), 'utf8'), '# Keep\n');
@@ -265,7 +268,7 @@ test('a file is written whole, with the rights it had, and a link in the file sy
     sorted(await held(folder)),
     sorted({ ...before(), 'link.md': '-> keep.md', 'other-link.md': '-> keep.md' }),
   );
-  assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, 0o755);
+  assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, rights);
 });
 
 test('a command with a step on a path that is not to be written is refused before anything is changed', async () => {

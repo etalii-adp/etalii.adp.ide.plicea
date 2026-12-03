@@ -187,8 +187,8 @@
   {
     "field": "popups\\.\\d+",
     "near": "(?<=^<div class=\"menu(?: flip)?\" role=\"menu\" style=\")left: ([\\d.]+)px",
-    "by": 8,
+    "by": 24,
     "recorded": "linux",
-    "why": "a menu opens under its title in the title bar, and where a title is follows the widths of the system's own fonts: the stable state was recorded on Linux, and on a Mac or on Windows a menu is a few pixels beside where it was there"
+    "why": "a menu opens under its title in the title bar, and where a title is follows the widths of the system's own fonts: the stable state was recorded on Linux, and on a Mac a menu is up to 5 pixels beside where it was there, and on Windows up to 18"
   }
 ]

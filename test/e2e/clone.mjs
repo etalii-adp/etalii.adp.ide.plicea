@@ -4,6 +4,7 @@
    what is changed in a terminal shows without a reload, also after the program was stopped and started again. And a
    repository is cloned from the project overview, with a branch, a tag and a root folder, as git in a terminal then
    says it is. */
+import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
@@ -421,7 +422,10 @@ await test('a repository is cloned from the project overview: what is refused is
     );
     await clone(page, { url: join(program.home, 'remote', 'nowhere') });
     const nowhere = await refusal(page);
-    assert(/nowhere' does not exist/.test(nowhere), `Of a repository that is not there the dialog says: ${nowhere}`);
+    assert(
+      /nowhere' (?:does not exist|does not appear to be a git repository)/.test(nowhere),
+      `Of a repository that is not there the dialog says: ${nowhere}`,
+    );
     equal((await asked(page)).buttons, ['Cancel', 'Clone'], 'the buttons after a refusal');
     equal(await projectNames(page), [], 'the list after three refusals');
 
@@ -509,7 +513,9 @@ await test('while git clones the dialog says so and can be closed: the clone goe
     await clone(page, { url: join(program.home, 'remote', 'nowhere') });
     await page.locator('#cl-busy:not([hidden])').waitFor();
     await page.click('#cl-cancel');
-    await page.locator('.toast', { hasText: "nowhere' does not exist" }).waitFor();
+    await page
+      .locator('.toast', { hasText: /nowhere' (?:does not exist|does not appear to be a git repository)/ })
+      .waitFor();
     equal(await projectNames(page), [], 'the list after a clone git refused');
 
     await clone(page, { url: from.folder });

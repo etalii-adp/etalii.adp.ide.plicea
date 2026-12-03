@@ -164,7 +164,10 @@ test('where the system cannot watch a folder, the program says so once and the l
   end();
 });
 
-test('every folder is watched by itself: a file that was replaced, a folder that was made and one that was replaced are still watched', async () => {
+test('every folder is watched by itself: a file that was replaced, a folder that was made and one that was replaced are still watched', async here => {
+  /* on Windows a folder that is watched cannot get another name, and the program does not watch that way there: it
+     watches a repository as a whole (watch.ts) */
+  if (process.platform === 'win32') return here.skip('Windows is not watched folder by folder');
   const folder = join(await tempFolder('watch'), 'by-folder');
   await write(folder, { 'docs/a.md': '1', 'docs/deep/b.md': '1', 'notes.md': '1' });
   const hints: (string | null)[] = [];

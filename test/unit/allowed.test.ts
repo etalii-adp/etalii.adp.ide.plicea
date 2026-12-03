@@ -170,7 +170,7 @@ test('the entries that are kept say what they are about, how, and why', () => {
     assert.ok(rule.why.length > 30, `an entry does not say why: ${JSON.stringify(rule)}`);
     /* a number that may differ a little says by how much, and on which system the first walk was recorded: on that
        system the number is compared as it is */
-    if (ways[0] === 'near') assert.ok(rule.by! > 0 && rule.by! < 10 && rule.recorded === 'linux', rule.why);
+    if (ways[0] === 'near') assert.ok(rule.by! > 0 && rule.by! < 25 && rule.recorded === 'linux', rule.why);
     assert.deepEqual(
       Object.keys(rule).sort(),
       (ways[0] === 'added'

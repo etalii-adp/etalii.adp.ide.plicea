@@ -8,3 +8,6 @@ src/storage/gen/
 src/storage/backends/_example/gen/
 # what the tests write
 test/out/
+# what an editor's C# extension builds beside the project files of an example
+examples/**/bin/
+examples/**/obj/

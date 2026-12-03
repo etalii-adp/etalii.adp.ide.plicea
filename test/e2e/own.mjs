@@ -4,6 +4,7 @@
 
    A theme is chosen in the title bar of the IDE, which opens once the program reads a project. Until then the theme
    is set as the title bar sets it, over a connection of the same sign-in, and the pages are watched to take it. */
+import '../git-settings.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';

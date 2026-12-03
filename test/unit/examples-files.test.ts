@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { example } from '../../src/storage/backends/_example';
 import { data } from '../../src/storage/backends/_example/gen/data';
@@ -20,6 +20,8 @@ import { isPlainFile } from '../../src/storage/disk/level';
 import { readProject, writeProject, type Files, type Part } from '../../src/storage/disk/project';
 import { rootWarnings } from '../../src/storage/disk/root-files';
 import { readSettings } from '../../src/storage/disk/settings';
+// @ts-expect-error a script of the build, without types of its own
+import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';
 
 const CATALOGUE = catalogue();
@@ -261,27 +263,25 @@ test('an example that is not a project of the form, or links out of the examples
   assert.throws(() => started(examples, 'nowhere', AROUND), /^Error: examples\/nowhere: The folder has no \.adp\./);
 });
 
-test('reading the examples for the build writes nothing into them', () => {
-  const snapshot = (): string => {
+test("reading the examples for the build writes nothing into them, and reads the files that are the repository's", async () => {
+  /* the files the repository has or would take: what a program or an IDE that was opened on an example left in it
+     and git ignores is of no example, and may change while this runs */
+  const own = async (): Promise<string[]> => (await ownFiles('examples')) as string[];
+  const snapshot = async (): Promise<string> => {
     const hash = createHash('sha256');
-    for (const entry of readdirSync('examples', { recursive: true, withFileTypes: true }).sort((a, b) =>
-      (a.parentPath + '/' + a.name).localeCompare(b.parentPath + '/' + b.name),
-    )) {
-      const path = entry.parentPath + '/' + entry.name;
-      hash.update(path);
-      if (entry.isFile()) hash.update(String(statSync(path).mtimeMs)).update(readFileSync(path));
-    }
+    for (const path of await own())
+      hash
+        .update(path)
+        .update(String(statSync('examples/' + path).mtimeMs))
+        .update(readFileSync('examples/' + path));
     return hash.digest('hex');
   };
-  const before = snapshot();
+  const before = await snapshot();
   const run = spawnSync(process.execPath, ['example.mjs'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(snapshot(), before, 'example.mjs changed a file under examples/');
-  /* what it read is what is there: the module the showcase starts from holds every file as it is */
-  const paths = readdirSync('examples', { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => (entry.parentPath + '/' + entry.name).replace(/\\/g, '/').slice('examples/'.length))
-    .sort();
+  assert.equal(await snapshot(), before, 'example.mjs changed a file under examples/');
+  /* what it read is what is there: the module the showcase starts from holds every such file as it is */
+  const paths = await own();
   assert.deepEqual(Object.keys(examples), paths);
   for (const path of paths)
     assert.equal(examples[path], readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n'), path);

@@ -5,9 +5,11 @@
    with "Link Repository…" and taken away again; a root that is changed by hand to a folder that is not there is an
    error with nothing under the link, which leaves when the file is put right; and each linked repository is a root of
    its own in the git views (FR-041): in the Branches popup, in the log and in "Update Project". */
-import { appendFile, cp, readdir, readFile, writeFile } from 'node:fs/promises';
+import '../git-settings.mjs';
+import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { copyOwn } from '../../own-files.mjs';
 import { expand, row } from './page.mjs';
 import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
@@ -46,7 +48,7 @@ async function atlas(another, errors) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
   for (const name of ['atlas-platform', 'components'])
-    await cp(join('examples', name), join(repository, EXAMPLES, name), { recursive: true });
+    await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
   const git = committed(repository);
   git('branch', BRANCH);
   const page = await newPage(await another(), errors);

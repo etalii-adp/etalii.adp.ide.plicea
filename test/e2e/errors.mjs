@@ -2,6 +2,7 @@
    node test/e2e/errors.mjs [name]. A project with one of each error is opened; each is a row of the Problems with its
    files, what it disables shows as disabled in the Explorer and the document area and is not changed, and each leaves
    when it is repaired in a terminal, without a reload. */
+import '../git-settings.mjs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { FAULTS, FINE, make, repair } from '../errors/make.mjs';

@@ -6,11 +6,12 @@ import { build } from 'esbuild';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
+import { copyOwn } from '../../own-files.mjs';
 import { errorsTo } from './page.mjs';
 
 export const PROGRAM = resolve('dist-workspace/adp-workspace.mjs');
@@ -125,7 +126,8 @@ export function committed(folder) {
 /* a copy of one of the examples of the repository, as a clone of its own */
 export async function cloneOfExample(home, name) {
   const folder = join(home, name);
-  await cp(join('examples', name), folder, { recursive: true });
+  /* the files the repository has of it, and not what opening or building it where it lies left beside them */
+  await copyOwn(join('examples', name), folder);
   return { folder, git: committed(folder) };
 }
 /* every file and folder under a folder with the moment it was last changed, by its path */
@@ -174,7 +176,8 @@ export async function newPage(context, errors) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   return page;
 }
-export const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+/* a page is ready once its scripts drew and wired it: it shows a moment after it loaded whether they did or not */
+export const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
 export const onPage = async (page, name) => {
   await page.waitForURL(new RegExp(`/${name}/(index\\.html)?([?#].*)?$`));
   await ready(page);

@@ -1,9 +1,11 @@
 /* A project on disk for a test: a folder of its own under the system's folder for what is passing, files written into
    it as a list, and git run in it as a person would run it in a terminal. */
 import { execFileSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+// @ts-expect-error a script of the build, without types of its own
+import { copyOwn } from '../../own-files.mjs';
 
 export const tempFolder = async (name: string): Promise<string> =>
   realpath(await mkdtemp(join(tmpdir(), `adp-${name}-`)));
@@ -55,7 +57,8 @@ export const adp = (
 /* a copy of one of the examples of the repository, as a clone of its own */
 export async function cloneOfExample(name: string): Promise<{ folder: string; git: (...args: string[]) => string }> {
   const folder = join(await tempFolder('example'), name);
-  await cp(join('examples', name), folder, { recursive: true });
+  /* the files the repository has of it, and not what opening or building it where it lies left beside them */
+  await copyOwn(join('examples', name), folder);
   return { folder, git: commit(folder) };
 }
 

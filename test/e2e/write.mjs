@@ -1,6 +1,7 @@
 /* Changing the files of a clone in a browser on the program, with git in a terminal beside it (user story 4; FR-017 to
    FR-023, SC-004, SC-005, SC-012): node test/e2e/write.mjs [name]. What a person changes in the IDE is that change in
    the files and nothing else, git says so, and Undo takes it back. */
+import '../git-settings.mjs';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';

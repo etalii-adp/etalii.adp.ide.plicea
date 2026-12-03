@@ -2,6 +2,7 @@
    browser on the program with git in a terminal beside it (user story 5; FR-027 to FR-036, SC-005, SC-008): node
    test/e2e/git.mjs [name]. What git in a terminal did shows in the IDE, and what the IDE did is what git in a terminal
    says. */
+import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -8,6 +8,7 @@
    system that leads out; a link of the project names no address that runs a command and no folder outside its
    repository, whether a page asks for it or a file of the repository says it; and opening and browsing a repository
    runs nothing the repository names. */
+import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';

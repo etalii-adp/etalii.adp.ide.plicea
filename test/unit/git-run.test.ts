@@ -112,6 +112,8 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     '.GIT/hooks/pre-commit',
     'C:\\Users\\x',
     'C:/Users/x',
+    'docs/C:/Users/x',
+    'docs/c:x',
     'docs\\b.txt',
     'a\0b',
   ])
@@ -163,10 +165,11 @@ test('what a page sends is a file or a name to git, and never an option', async 
     assert.match((await said(runGit(folder, 'add', [hostile]))).words, /did not match any file/, hostile);
   for (const hostile of ['.', ':/', 'docs/..']) await refusal(runGit(folder, 'add', [hostile]));
   assert.deepEqual(staged(), [], 'something was staged by a path that is no file');
-  /* where a file is called so, it is that file that is taken */
-  await write(folder, { '--all': 'a file\n', '*': 'another\n' });
-  await runGit(folder, 'add', ['--all', '*']);
-  assert.deepEqual(staged(), ['*', '--all']);
+  /* where a file is called so, it is that file that is taken; on Windows no file can be called * */
+  const named = process.platform === 'win32' ? ['--all'] : ['*', '--all'];
+  await write(folder, Object.fromEntries(named.map(name => [name, 'a file\n'])));
+  await runGit(folder, 'add', named);
+  assert.deepEqual(staged(), named);
   git('reset', '--quiet');
 
   /* a path out of the repository, and into what git keeps of it, never reaches git */
@@ -217,7 +220,7 @@ test('what a page sends is a file or a name to git, and never an option', async 
   await refusal(runGit(folder, 'conflictSide', 'constructor' as 'ours', 'a.txt'));
   await refusal(runGit(folder, 'resolveWith', '--patch' as 'ours', 'a.txt'));
   assert.equal(git('status', '--porcelain=v2', '--branch') + git('for-each-ref'), before);
-  assert.deepEqual((await readdir(folder)).sort(), ['*', '--all', '.git', 'a.txt', 'docs', 'new.txt']);
+  assert.deepEqual((await readdir(folder)).sort(), [...named, '.git', 'a.txt', 'docs', 'new.txt']);
 
   /* what git is asked with a name it does not have is refused by git, in its words */
   const unknown = await said(runGit(folder, 'switch', 'no-such-branch'));

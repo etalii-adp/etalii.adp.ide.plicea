@@ -43,7 +43,9 @@ export function go(page: PageName): void {
 
 /* a page calls this once it has drawn itself */
 export function pageReady(): void {
-  document.documentElement.classList.add('ready');
+  /* ready shows the page, and comes by itself a moment after the page loaded should a script fail (boot.ts); drawn
+     says that the page's own scripts drew and wired it */
+  document.documentElement.classList.add('ready', 'drawn');
 }
 
 /* links between the pages carry data-nav */

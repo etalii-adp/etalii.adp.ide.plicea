@@ -2,6 +2,7 @@
    node test/e2e/sign-in.mjs [name]. The first account of a computer, a wrong email and a wrong password, a page opened
    by its address, "Keep me signed in", signing out in two windows, and a forgotten password. Every password is made
    for this run and typed only into the program on this computer. */
+import '../git-settings.mjs';
 import { chromium } from 'playwright';
 import {
   assert,
