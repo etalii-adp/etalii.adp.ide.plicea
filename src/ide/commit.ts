@@ -1,7 +1,8 @@
 /* The Commit tool window, and "Commit…" and "Rollback…" wherever they are asked for. Its tab "Shelf" is drawn by
    shelf.ts. */
 import { Fragment, h } from 'preact';
-import { $, $$, $maybe, draw } from '../common/dom';
+import { $, $$, $maybe, clamp, draw } from '../common/dom';
+import { follow } from '../common/drag';
 import { dialog, menu, toast, type MenuEntry } from '../common/popups';
 import { CHANGES, type Changelist, type Done, type FileOf, type Item } from '../storage';
 import {
@@ -36,6 +37,9 @@ const chosen = new Map<string, boolean>();
 /* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
 const closed = new Set<string>();
 let selected = '';
+/* how high the commit message is, in pixels: as it starts, and as the bar over it was dragged to */
+const MESSAGE_HEIGHT = 64;
+let messageHeight = MESSAGE_HEIGHT;
 /* the tab that shows, of the two there are once something is shelved */
 let tab: CommitTab = 'commit';
 /* whether the next commit replaces the last one, and the message that was typed before it was asked to */
@@ -254,6 +258,14 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
   const git = project.git;
   const none = files.length ? null : 'No local changes';
   const entries: MenuEntry[] = [
+    /* a file git does not track is added to it: it is a change of the active changelist from then on */
+    list.unversioned && {
+      label: 'Add to VCS',
+      shortcut: KEYS.addToVcs,
+      icon: 'plus',
+      disabled: none,
+      action: () => then(git.add(files)),
+    },
     line.file && { label: 'Commit File…', icon: 'commit', action: () => askCommit(files) },
     !list.unversioned && {
       label: 'Rollback…',
@@ -427,6 +439,7 @@ export function renderCommit(): void {
         message: state.commitMessage ?? git.suggestedMessage,
         amend,
         recent: git.recentMessages.length,
+        box: messageHeight,
         on: {
           select: row => select(lineOf(row)),
           toggle: row => toggle(lineOf(row)),
@@ -460,6 +473,8 @@ export function renderCommit(): void {
             else if (pressed(event, KEYS.diff) && line.file) showDiff(line);
             else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
               moveToAnother(line.list, filesOf(lists, line.row));
+            else if (pressed(event, KEYS.addToVcs) && line.list.unversioned && line.ticks.length)
+              then(git.add(filesOf(lists, line.row)));
             else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
             else return;
             event.preventDefault();
@@ -467,6 +482,19 @@ export function renderCommit(): void {
           message: text => {
             state.commitMessage = text;
             keep();
+          },
+          /* the bar is followed until it is let go: dragged up the message grows and the changes have less room, down
+             to a few rows of them */
+          resize: event => {
+            const bar = event.currentTarget as HTMLElement;
+            const box = bar.nextElementSibling as HTMLElement;
+            const [from, most] = [messageHeight, messageHeight + bar.previousElementSibling!.clientHeight - 60];
+            follow(event, bar, {
+              move: (_dx, dy) => {
+                messageHeight = clamp(from - dy, MESSAGE_HEIGHT, Math.max(MESSAGE_HEIGHT, most));
+                box.style.setProperty('--cm-msg', messageHeight + 'px');
+              },
+            });
           },
           recent: button => {
             const rect = button.getBoundingClientRect();

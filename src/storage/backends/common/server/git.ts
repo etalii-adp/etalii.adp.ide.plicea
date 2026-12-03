@@ -222,6 +222,26 @@ export function serveGit(world: World): void {
     return {};
   });
 
+  /* "Add to VCS": a file git does not track is one that was added, in the active changelist */
+  world.on(Git.method.add, (state, request, call) => {
+    const root = own(state, request.root);
+    const active = activeChangelist(state);
+    let count = 0;
+    for (const group of root.changes)
+      for (const file of group.files)
+        if (
+          file.state === ChangeState.UNVERSIONED &&
+          request.files.some(named => named.itemId === group.itemId && named.path === file.path)
+        ) {
+          file.state = ChangeState.ADDED;
+          file.changelist = active;
+          count++;
+        }
+    if (!count) throw new Refused('invalid', 'Select at least one file that git does not track.');
+    tellGit(world, state, call);
+    return { message: `Added ${plural(count, 'file')} to git` };
+  });
+
   world.on(Git.method.commit, (state, request, call) => {
     const git = state.kept.git!;
     const root = own(state, request.root);

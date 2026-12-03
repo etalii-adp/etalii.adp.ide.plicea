@@ -726,6 +726,23 @@ test('a rollback leaves the named files as the last commit has them, tells every
   await assert.rejects(text('docs/thrown.md'), { code: 'ENOENT' });
   assert.deepEqual(await changes(), ['added: added.md UNVERSIONED', 'new: new.md UNVERSIONED']);
   assert.equal(await text('docs/new.md'), '# New\n');
+  /* "Add to VCS": a file git does not track is added to it and is a change of the active changelist; one that is a
+     change already is not added again, and a rollback makes it a file git does not track once more */
+  const fresh = { itemId: id('Docs'), path: 'new.md' };
+  assert.equal((await call(Git.method.add, { projectId, files: [fresh] })).message, 'Added 1 file to git');
+  assert.deepEqual(await changes(), ['added: added.md UNVERSIONED', 'new: new.md ADDED in Changes']);
+  assert.equal(git('status', '--porcelain', '--', 'projects/shop/docs/new.md').trim(), 'A  projects/shop/docs/new.md');
+  assert.equal(
+    (await refused(call(Git.method.add, { projectId, files: [fresh] }))).message,
+    'docs/new.md is tracked by git already.',
+  );
+  assert.equal(
+    (await refused(call(Git.method.add, { projectId }))).message,
+    'Select at least one file that git does not track.',
+  );
+  await call(Git.method.rollback, { projectId, files: [fresh] });
+  assert.deepEqual(await changes(), ['added: added.md UNVERSIONED', 'new: new.md UNVERSIONED']);
+  assert.equal(await text('docs/new.md'), '# New\n');
   /* beside the project nothing was touched */
   assert.equal(await readFile(join(repository, 'outside.txt'), 'utf8'), 'outside, changed\n');
   assert.deepEqual(git('status', '--porcelain').split('\n').filter(Boolean).sort(), [

@@ -7,7 +7,7 @@
   border-top: 1px solid var(--line);
 }
 .g-br {
-  width: 230px;
+  width: var(--g-br, 230px);
   flex: none;
   border-right: 1px solid var(--line);
   overflow: auto;
@@ -133,7 +133,7 @@
   flex: none;
 }
 .g-det {
-  width: 270px;
+  width: var(--g-det, 270px);
   flex: none;
   border-left: 1px solid var(--line);
   overflow: auto;
@@ -188,17 +188,44 @@
   font: inherit;
   cursor: pointer;
 }
-.g-fold {
-  cursor: default;
+/* the bar between two parts of a tool window that are side by side or one over the other: it lies over the line
+   between them and is dragged to give one of them more room */
+.sash {
+  flex: none;
+  z-index: 3;
+  touch-action: none;
+  width: 6px;
+  margin: 0 -3px;
+  cursor: col-resize;
+}
+.sash.row {
+  width: auto;
+  height: 6px;
+  margin: -3px 0;
+  cursor: row-resize;
+}
+.sash:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+/* the small arrow of a button that opens a list under itself */
+.i.drop {
+  width: 12px;
+  height: 12px;
+  margin-left: -3px;
 }
 @container (max-width:900px) {
-  .g-det {
+  .g-det,
+  #g-sash-det {
     display: none;
   }
 }
 @container (max-width:560px) {
   .git {
     flex-direction: column;
+  }
+  #g-sash-br {
+    display: none;
   }
   .g-br {
     width: auto;

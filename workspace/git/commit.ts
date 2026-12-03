@@ -44,6 +44,19 @@ export async function commit(
   }
 }
 
+/* "Add to VCS": the files that are named, which git does not track, are added to it. Each is a change from then on:
+   it is committed with the others, and a rollback makes it a file git does not track again. */
+export async function add(repository: string, root: string, files: readonly Changed[]): Promise<void> {
+  const named = inRepository(root);
+  await changing(repository, async () => {
+    await runGit(
+      repository,
+      'add',
+      files.map(file => named(file.path)),
+    );
+  });
+}
+
 /* Takes the changes of the files that are named back: each is as the last commit has it. A file that was added and
    never committed is one git does not track again, and stays as a file, as in a JetBrains IDE; where deleteAdded is
    asked for, which is that IDE's "Delete local copies of added files", it is deleted. One that got another name has

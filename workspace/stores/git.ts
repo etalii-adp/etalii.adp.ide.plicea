@@ -54,7 +54,7 @@ import {
   setActive,
   type Lists,
 } from '../git/changelists';
-import { commit, rollback } from '../git/commit';
+import { add as addToGit, commit, rollback } from '../git/commit';
 import { accept, conflictOf, going, resolve, sidesIn } from '../git/conflicts';
 import { annotate, diffOf, historyOf, type DiffRead, type Side } from '../git/file';
 import { added, ignoredIn, lineOf, removed } from '../git/ignore';
@@ -763,6 +763,22 @@ export function serveGit(workspace: Workspace): void {
           throw new Refused(error.code, `${committed}. ${error.message}`, error.actionLabel, error.actionMethod);
         throw error;
       }
+    });
+  });
+  /* "Add to VCS": files git does not track are added to it. What is a change already is not named here. */
+  server.on(Git.method.add, async (request, call) => {
+    const opened = await project(request, call);
+    await own(opened, request.root);
+    return inTurn(opened, async () => {
+      const { disk, git } = opened;
+      const files = named(disk, await now(opened), request.files);
+      const known = files.find(file => file.state !== ChangeState.UNVERSIONED);
+      if (known) throw new Refused('invalid', `${known.path} is tracked by git already.`);
+      if (!files.length) throw new Refused('invalid', 'Select at least one file that git does not track.');
+      await byGit(() => addToGit(git.repository, git.root, files));
+      await git.refresh(false);
+      await tell(opened, call);
+      return { message: `Added ${plural(files.length, 'file')} to git` };
     });
   });
   server.on(Git.method.rollback, async (request, call) => {

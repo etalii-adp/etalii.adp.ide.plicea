@@ -13,7 +13,7 @@ import {
   type BranchGroup,
   type BranchLine,
 } from './branches.tsx';
-import { askPush, showCompared, showLogOf, updateLinked, updateProject } from './git';
+import { askPush, offerOnBranch, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
 import { repaintGit } from './repaint';
 import { act, project, refused } from './storage';
@@ -183,6 +183,9 @@ function groupsOf(query: string): BranchGroup[] {
     },
   ];
 }
+
+/* a branch or a tag of the Git tool window's branch tree offers what it offers in the Branches popup */
+export const mountBranches = (): void => offerOnBranch(actionsOf);
 
 /* opens the Branches popup under the button that shows the branch, with the commands the title bar has above its own */
 export function openBranches(button: HTMLElement, commands: readonly MenuItem[]): void {

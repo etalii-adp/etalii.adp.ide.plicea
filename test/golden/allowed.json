@@ -141,7 +141,7 @@
   },
   {
     "field": "popups\\.0",
-    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"M8 2\\.500v10M4 9l4 4 4-4\"></path></svg></span><span>Update Project…</span>",
+    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\"></path></svg></span><span>Update Project…</span>",
     "why": "the branch in the title bar opens the Branches popup as a JetBrains IDE has it: a field to search with, the commands, and the branches and tags under Recent, Local, Remote and Tags, each with what can be done with it, where it listed the commands and the branches in one menu (spec 096, FR-027, FR-033)"
   },
   {
@@ -153,6 +153,26 @@
     "field": "controls\\.\\d+",
     "both": "^(?:undefined|br-q=)$",
     "why": "the field the Branches popup is searched with is a field more while the popup is open (spec 096, FR-033)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"git\"(?: style=\"[^\"]*\")?>|(?:<div class=\"sash\" id=\"g-sash-br\"></div>)?<div class=\"g-log\">|(?:<div class=\"sash\" id=\"g-sash-det\"></div>)?<div class=\"g-det\" id=\"g-det\">.*",
+    "why": "the branches, the log and the details of a commit in the Git part are sized with a bar between them, as in a JetBrains IDE, and are as wide as they were dragged to (spec 096, FR-027, FR-034). The showcase test of the parts that are sized drags both bars"
+  },
+  {
+    "field": "titlebar|panels\\.git\\.html",
+    "either": "(?:<svg class=\"i c-muted drop\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 6\\.500l3 3 3-3\"></path></svg>)?</button>",
+    "why": "what opens a list under itself shows the small arrow of one, as in a JetBrains IDE: the branch in the title bar and the filters of the log (spec 096, FR-027)"
+  },
+  {
+    "field": "titlebar|popups\\.\\d+",
+    "either": "<path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\">",
+    "why": "\"Update Project\" has the arrow it has in a JetBrains IDE, which comes in from the upper right, where it pointed down (spec 096, FR-027)"
+  },
+  {
+    "field": "titlebar|popups\\.\\d+",
+    "either": "<path d=\"(?:M8 13\\.500v-10M4 7l4-4 4 4|M4 12l7\\.500-7\\.500M6 4\\.500h5\\.500V10)\">",
+    "why": "\"Push\" has the arrow it has in a JetBrains IDE, which goes out to the upper right, where it pointed up (spec 096, FR-027)"
   },
   {
     "field": "panels\\.git\\.html",
