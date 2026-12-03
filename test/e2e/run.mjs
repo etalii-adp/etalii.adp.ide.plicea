@@ -1966,6 +1966,15 @@ await test('git: the difference of a file is a tab of the editor, its history a 
     { sides: ['a91f3c2', 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
     'the difference of a file that is changed',
   );
+  /* side by side each text fills its half, and the numbers of the lines stand in the middle between them */
+  const widths = await page
+    .locator('#doc .diff tbody tr')
+    .first()
+    .evaluate(row => [...row.children].map(cell => Math.round(cell.getBoundingClientRect().width)));
+  assert(
+    widths[1] === 60 && widths[2] === 60 && Math.abs(widths[0] - widths[3]) <= 1 && widths[0] > 150,
+    `Side by side the columns are ${widths.join(', ')} wide: the texts share what the numbers leave.`,
+  );
   await page.selectOption('#df-view', 'unified');
   await views(
     { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },

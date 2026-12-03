@@ -297,6 +297,9 @@
 .diff-body table.side th + th {
   border-left: 1px solid var(--line);
 }
+.diff-body table.side col.no {
+  width: 60px;
+}
 .diff-body td {
   height: 20px;
   padding: 0;
@@ -326,6 +329,14 @@
 }
 .diff-body td.deleted {
   background: color-mix(in srgb, var(--dim) 22%, transparent);
+}
+/* where one text has a line and the other has none, the place of the line that is not there is hatched */
+.diff-body td.none {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--dim) 16%, transparent) 5px 6px
+  );
 }
 .diff-body tr.at td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);

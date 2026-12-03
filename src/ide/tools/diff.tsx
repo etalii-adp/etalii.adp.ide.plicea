@@ -70,6 +70,16 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
     ) : (
       <div class="diff-body" id="df-body" tabindex={0}>
         <table class={shown.unified ? 'unified' : 'side'}>
+          {/* side by side each text has half of the width but for the numbers of its lines, which stand in the
+              middle: a table of a fixed layout takes its widths from here, and from no row */}
+          {shown.unified ? null : (
+            <colgroup>
+              <col />
+              <col class="no" />
+              <col class="no" />
+              <col />
+            </colgroup>
+          )}
           <thead>
             {shown.unified ? (
               <tr>
