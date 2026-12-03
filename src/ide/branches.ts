@@ -15,11 +15,12 @@ import {
 } from './branches.tsx';
 import { askPush, showCompared, showLogOf, updateLinked, updateProject } from './git';
 import { inFolders, sync } from './refs';
-import { repaint } from './repaint';
+import { repaintGit } from './repaint';
 import { act, project, refused } from './storage';
 
-/* what a branch that moved shows in: the log, the changes, the title bar and the status bar */
-const moved = (): void => repaint('git', 'commit', 'title', 'status');
+/* what a branch that moved shows in: the log, the changes and the bars, and where a merge or a rebase stopped at a
+   conflict, the Problems, the Explorer and the document area */
+const moved = repaintGit;
 /* carries out a command of a branch, and shows what it answers */
 const run = (command: Promise<Done>): void => {
   void act(command).then(moved);

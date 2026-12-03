@@ -21,7 +21,7 @@ const keyOf = (one: Shelved): string => 's:' + one.id;
    asked was done or refused */
 function shown(): void {
   repaintAll();
-  repaint('title');
+  repaint('title', 'problems');
 }
 const then = (command: Promise<Done>): void => void act(command).then(shown);
 

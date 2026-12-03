@@ -83,6 +83,7 @@ const fromEdit = async (page, name) => {
 };
 
 const DOCUMENT = 'documentation/architecture-overview.md';
+const GUIDE = 'documentation/onboarding-guide.md';
 const SQL = 'ingestion/pipelines/customer-sync/transform.sql';
 
 await test('a text that is typed in is saved by itself, git shows that edit and nothing else, and Undo takes it back', async ({
@@ -152,6 +153,29 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
     await onDisk(clone, DOCUMENT, now => now.endsWith('A line more. And more.'), 400);
     await row(page, 'Architecture overview').click();
     await page.locator('#doc .code.editing', { hasText: 'A line more. And more.' }).waitFor();
+    /* and the other file stays the one that shows: it was read before, so it is there at once, and the answer to the
+       save of what was typed comes after it. The document area is one for every tab, and that answer is of a tab that
+       no longer shows. What is drawn there is watched, because the next thing the folder tells of draws the right
+       text again */
+    await caretAfter(page, count + 1);
+    await page.keyboard.type(' The end.');
+    await page.evaluate(() => {
+      window.drawnOver = [];
+      new MutationObserver(() => {
+        const tab = document.querySelector('#tabs .on')?.innerText.trim();
+        const shown = document.querySelector('#doc .code')?.textContent ?? '';
+        if (tab !== 'Architecture overview' && shown.includes('The end.')) window.drawnOver.push(tab);
+      }).observe(document.querySelector('#doc'), { childList: true, subtree: true, characterData: true });
+    });
+    await row(page, 'Onboarding guide').click();
+    await onDisk(clone, DOCUMENT, now => now.endsWith('And more. The end.'), 400);
+    await page.waitForTimeout(300);
+    equal(await page.evaluate(() => window.drawnOver), [], 'the tabs a text that was saved later was drawn over');
+    equal(
+      await shownText(page),
+      await text(clone, GUIDE),
+      'the text that shows once the text of another tab was saved',
+    );
   } finally {
     await program.stop();
   }

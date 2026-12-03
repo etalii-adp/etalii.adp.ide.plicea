@@ -113,7 +113,7 @@ function shown(): void {
   renderCommit();
   repaint('git');
   repaintAll();
-  repaint('title');
+  repaint('title', 'problems');
 }
 const then = (command: Promise<Done>): void => {
   void act(command).then(done => {

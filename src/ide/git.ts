@@ -45,7 +45,7 @@ import { byId, linkedRepos } from './model';
 import { openDoc } from './open';
 import { KEYS } from './keys';
 import { inFolders, sync as syncOf } from './refs';
-import { repaint } from './repaint';
+import { repaint, repaintGit } from './repaint';
 import { EVERY_ROOT, keep, state } from './state';
 import { act, onAction, project, refused, storage } from './storage';
 import { diffOfCommit, diffWithLocal } from './tools/diff';
@@ -123,7 +123,7 @@ async function update(how: UpdateWay, root = ''): Promise<boolean> {
     tab = 'update';
     show('git');
   }
-  repaint('git', 'commit', 'title', 'status');
+  repaintGit();
   return !!done;
 }
 /* "Reset to the Remote Branch" asks once more, with how many commits that are */

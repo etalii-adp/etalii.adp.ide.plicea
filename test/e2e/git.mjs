@@ -2555,6 +2555,21 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     equal(await gitMenu(page), USUAL, 'the top of the menu "Git" while the repository is in the middle of nothing');
     equal(await operation(page), [], 'what the title bar says the repository is in the middle of, before the merge');
 
+    /* What the Problems part names is read once the merge answered, which is when "Conflicts" opens, and after
+       whoever asked for the merge drew: the answer to the page's own call is drawn by the one who called, and the next
+       thing the folder tells of would draw every part and hide a part that was left out */
+    await page.evaluate(() => {
+      const seen = new MutationObserver(() => {
+        if (!document.querySelector('#cf-files')) return;
+        seen.disconnect();
+        setTimeout(() => {
+          window.namedAtOnce = [...document.querySelectorAll('[data-panel="problems"] .prb > button')].filter(one =>
+            /conflict/i.test(one.textContent),
+          ).length;
+        });
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+    });
     /* a merge from the Branches popup that stops at conflicts opens "Conflicts" by itself */
     await on(page, 'local/features/notes', "Merge 'features/notes' into 'main'");
     await conflicting(
@@ -2571,6 +2586,11 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     );
     equal(await operation(page), ['Merging'], 'what the title bar says the repository is in the middle of');
     await conflicted(page, 3, 'the files in conflict the Problems part names');
+    equal(
+      await page.evaluate(() => window.namedAtOnce),
+      3,
+      'the files in conflict the Problems part names as soon as the merge answered',
+    );
 
     /* a file more is selected with Ctrl, and "Merge…" is for one file */
     equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge…" is out of use for one file');

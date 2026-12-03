@@ -399,6 +399,44 @@ await test('slow storage: the page says that it waits, and shows the answer when
   await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor({ state: 'detached' });
 });
 
+await test('slow storage: an answer that comes after another tab was shown is kept for its own tab, and is not drawn over the one that shows', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:900');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+  const shows = () =>
+    page.evaluate(() => ({
+      tab: document.querySelector('#tabs .on').innerText.trim(),
+      sides: [...document.querySelectorAll('#doc .diff thead th')].map(one => one.textContent),
+      count: document.querySelector('#doc #df-count')?.textContent,
+    }));
+  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['a91f3c2 (no such file)', 'Current version'] };
+
+  /* the difference of one file is there */
+  await file('tariff-classes.skos.ttl').dblclick();
+  await page.locator('#doc .diff thead th', { hasText: ADDED.sides[0] }).waitFor();
+  const { count } = await shows();
+  /* the difference of another is asked for when its tab opens, and the first one is shown again before the answer is
+     there: the document area is one for every tab */
+  await file('transform.sql').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Diff: transform.sql' }).waitFor();
+  assert((await shows()).count === '', `the difference was there before it was asked for: ${(await shows()).count}`);
+  await page.locator('#tabs .tab', { hasText: ADDED.tab }).click();
+  const same = (now, what) =>
+    assert(
+      JSON.stringify(now) === JSON.stringify({ ...ADDED, count }),
+      `${what}: ${JSON.stringify(now)} where ${JSON.stringify({ ...ADDED, count })} was expected`,
+    );
+  same(await shows(), 'the tab that is shown again');
+  await page.waitForTimeout(2500);
+  same(await shows(), 'the tab that shows once the difference of another arrived');
+  /* the answer was kept: the tab it is of has it when it shows again, without asking once more */
+  await page.locator('#tabs .tab', { hasText: 'Diff: transform.sql' }).click();
+  await page.locator('#doc #df-count', { hasText: '1 difference' }).waitFor({ timeout: 300 });
+});
+
 await test('slow storage: a document that arrives leaves a name that is being typed in the Properties alone', async (context, errors) => {
   const page = await newPage(context, errors);
   page.setDefaultTimeout(15000);
