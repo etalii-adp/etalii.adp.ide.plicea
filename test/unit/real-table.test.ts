@@ -553,6 +553,51 @@ test('Rename writes the name in the table own file, renames the file and its ent
   assert.deepEqual(staged(), ['M  knowledge/loose.adp']);
 });
 
+test('a table that was renamed, given an icon or moved while it is open takes the changes of its tool as before: what the page holds of it is the file as it is now, in a second window as well', async () => {
+  const { git, project, item, doc, onDisk, second } = await shop();
+  const risks = await item('knowledge/risks.adp');
+  await doc(risks);
+  const other = await second();
+  await other.doc(await other.item('knowledge/risks.adp'));
+  /* a change of the tool, written on what the page holds of the table at a path */
+  const adds = async (path: string, id: string): Promise<void> => {
+    const at = await item(path);
+    await until(
+      `What the page holds of ${path} is its file`,
+      async () => project.content.text(at) === (await onDisk(path)),
+    );
+    const table = await doc(at);
+    table.rows!.push({ id, cells: [{ property: 'name', text: id }] });
+    await project.content.write(at, structuredClone(table));
+    assert.ok(
+      (await onDisk(path)).endsWith(`  - { id: ${id}, cells: [{ property: name, text: "${id}" }] }\n`),
+      `${path} does not end in the row ${id}.`,
+    );
+  };
+  await project.solution.rename(risks, 'Open risks');
+  await adds('knowledge/open-risks.adp', 'r7');
+  await project.solution.setIcon(await item('knowledge/open-risks.adp'), 'shield');
+  await adds('knowledge/open-risks.adp', 'r8');
+  await project.solution.move(await item('knowledge/open-risks.adp'), await item('side'));
+  await adds('side/open-risks.adp', 'r9');
+  /* and the other window, which was told of each, writes on the table as it is now */
+  const theirs = await other.item('side/open-risks.adp');
+  await until(
+    'The second window holds the table as its file is',
+    async () => other.project.content.text(theirs) === (await onDisk('side/open-risks.adp')),
+  );
+  const table = await other.doc(theirs);
+  table.rows!.push({ id: 'r10', cells: [{ property: 'name', text: 'Ten' }] });
+  await other.project.content.write(theirs, structuredClone(table));
+  assert.ok(
+    (await onDisk('side/open-risks.adp')).endsWith('  - { id: r10, cells: [{ property: name, text: "Ten" }] }\n'),
+  );
+  /* each of them is a command, and Undo takes the last one back */
+  await project.history.undo();
+  assert.ok(!(await onDisk('side/open-risks.adp')).includes('id: r10'));
+  assert.ok(git('status', '--porcelain').length > 0);
+});
+
 test('Move takes the file of a table to another level with its entry, and Delete takes both; Undo puts each back', async () => {
   const { git, project, item, onDisk, there, lines, staged, level } = await shop();
   await project.solution.move(await item('knowledge/risks.adp'), await item('side'));

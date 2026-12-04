@@ -1106,6 +1106,9 @@ export class DiskProject {
       const again = new Set<Node>();
       const touched = new Set<string>();
       const folders = new Set<string>();
+      /* the elements there were before: one of them that is at another path afterwards was renamed or moved, and
+         whoever has it open holds its file as it was */
+      const known = new Set(this.byId.keys());
       for (const given of paths) {
         /* a folder that is named as a whole: nothing says which of its files changed */
         const whole = given === '.' || given.endsWith('/.');
@@ -1239,9 +1242,11 @@ export class DiskProject {
         if (node && !node.found.folder) {
           const seen = node.seen;
           if (this.scanned) await this.check(node);
-          /* a file that was not there before is told as an item, and nobody has it open; one that is as it was
-             when it was last looked at holds the text it held */
-          if (!fresh.includes(node) && (seen === undefined || node.seen !== seen)) differences.stale.push(node);
+          /* a file that was not there before is told as an item, and nobody has it open, unless it is an element
+             there was, under another name or in another level; one that is as it was when it was last looked at
+             holds the text it held */
+          if ((!fresh.includes(node) || known.has(node.id)) && (seen === undefined || node.seen !== seen))
+            differences.stale.push(node);
         } else if (!node && !gone(path)) {
           differences.files = true;
           /* a kind that is kept as the files of a folder has its document in one of them */
