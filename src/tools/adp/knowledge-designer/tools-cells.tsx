@@ -550,7 +550,7 @@ function cellBeside(cell: HTMLElement, line: HTMLElement, step: 1 | -1): HTMLEle
 }
 /* An edit of a cell is started: its field is typed in with what it holds selected, its box is ticked, its list
    opens. */
-function start(cell: HTMLElement): void {
+export function start(cell: HTMLElement): void {
   const field = cell.querySelector<HTMLElement>('input:not(.km-tick), select, .km-many');
   if (!field || field.matches(':disabled, [aria-disabled="true"]')) return;
   const open = openers.get(field);

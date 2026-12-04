@@ -556,6 +556,38 @@ await test('from outside: a line added in a terminal shows in the open table wit
     await page.locator('#doc .km-sheet').waitFor();
     equal(await columns(page), 'Name,Type,Tags,Since,Settled,Follows from', 'the columns of a new table');
     equal(await views(page), 'All,Open', 'the views of a new table');
+    /* The table that was just made takes a change, and so does a table that was given another name while it is open:
+       a rename writes the name in the table's own file, and what the page holds of the file is the file as it is
+       afterwards. The row that is added is named at once, as its name is the field that is typed in. */
+    const lines = async path => (await text(clone, path)).split('\n').length;
+    const had = await lines(file);
+    await page.locator('#doc #km-row').click();
+    await page
+      .locator('#doc tbody tr[data-el] input.ttl:focus')
+      .waitFor({ timeout: SHOWS })
+      .catch(async () => {
+        throw new Error(
+          `A row that was added to a new table is not there with its name to type in: ${(await page.locator('.toast').allInnerTexts()).join(' ')}`,
+        );
+      });
+    await page.keyboard.type('Grid operator');
+    await page.keyboard.press('Enter');
+    await onDisk(clone, file, now => now.endsWith('cells: [{ property: name, text: "Grid operator" }] }\n'));
+    equal(await lines(file), had + 1, 'how many lines the file of a new table has after a row was added and named');
+    await row(page, 'Suppliers').click();
+    await page.keyboard.press('F2');
+    await typed(page, 'Vendors');
+    await page.keyboard.press('Enter');
+    await row(page, 'Vendors').waitFor();
+    const renamed = `${KNOWLEDGE}/vendors.adp`;
+    await onDisk(clone, renamed, now => now.includes('name: "Vendors"'));
+    await page.locator('#tabs .on', { hasText: 'Vendors' }).waitFor();
+    await page.locator('#doc #km-row').click();
+    await onDisk(clone, renamed, now => now.split('\n').length === had + 2, SHOWS).catch(async error => {
+      throw new Error(
+        `A table that was renamed takes no row: ${(await page.locator('.toast').allInnerTexts()).join(' ')} ${error.message}`,
+      );
+    });
   } finally {
     await program.stop();
   }
