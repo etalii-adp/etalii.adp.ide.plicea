@@ -4147,6 +4147,52 @@ await test('editing: the rows and cells of a knowledge table are worked with in 
   await rowsOfTechnologies(page, {});
 });
 
+await test('editing: what is done to a table while the answers to what was done before are still on their way has its turn after them: a change after an Undo is not refused, and one that builds on the change before it is not lost', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  /* a storage that answers late: what a person does next is done before the answer to what was done is there */
+  await charging(page, '?backend=slow:300');
+  await openTool(page, 'Technologies');
+  const cell = (id, property) => page.locator(`#doc .tool tbody tr[data-el="r.${id}"] [data-c="${property}"]`);
+  /* what is said meanwhile, and what the table shows once the answers are there */
+  let said = [];
+  const settles = async (what, now, expected) => {
+    const until = Date.now() + 8000;
+    for (;;) {
+      said = [...new Set([...said, ...(await page.locator('.toast').allInnerTexts())])];
+      const is = await now();
+      if (JSON.stringify(is) === JSON.stringify(expected)) return;
+      assert(
+        Date.now() < until,
+        `${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected; it was said: ${JSON.stringify(said)}`,
+      );
+      await page.waitForTimeout(50);
+    }
+  };
+  /* a box is ticked, that is taken back, and another box is ticked, without waiting for any of it: the first is as
+     it was and the second is changed */
+  const ticked = () => Promise.all(['smart-charging', 'dynamic-tariffs'].map(id => cell(id, 'chosen').isChecked()));
+  const before = await ticked();
+  await cell('smart-charging', 'chosen').click();
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('Control+z');
+  await cell('dynamic-tariffs', 'chosen').click();
+  await settles('the boxes after a tick, an Undo and a tick of another', ticked, [before[0], !before[1]]);
+  /* in the list of a cell an option is ticked, unticked again, and another is ticked: the cell has the other one */
+  const tags = cell('batteries', 'tags');
+  const list = page.locator('body > .km-choose');
+  await tags.click();
+  await list.waitFor();
+  for (const option of ['market', 'market', 'data']) await list.locator(`[data-pick="${option}"]`).click();
+  await page.keyboard.press('Escape');
+  await settles(
+    'the tags after one was ticked, unticked and another ticked',
+    async () => (await tags.locator('.pill').allInnerTexts()).map(tag => tag.trim()),
+    ['grid', 'data'],
+  );
+  assert(!said.some(words => /in the meantime|cannot be read/.test(words)), `it was said: ${JSON.stringify(said)}`);
+});
+
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {
   const page = await newPage(context, errors);
   await charging(page);

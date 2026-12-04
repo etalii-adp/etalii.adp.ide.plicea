@@ -21,7 +21,7 @@ import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status
 import type { Item } from './types';
 import { next } from './views';
 import { keep, settle, state } from './state';
-import { act, project, refused, storage } from './storage';
+import { act, inTurn, project, refused, storage } from './storage';
 import { saveTyped } from './tools/code';
 import { goingEntries } from './tools/merge';
 
@@ -37,10 +37,11 @@ const git = (command: Promise<{ message: string }>): void => {
 };
 const fetched = (): void => git(project.git.fetch());
 /* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
-   text that was typed in and not saved yet is saved first, so that it is the last change. */
+   text that was typed in and not saved yet is saved first, so that it is the last change, and it has its turn after
+   the edits that are on their way, which are the changes before it. */
 const undo = (again = false): void => {
   void saveTyped()
-    .then(() => act(again ? project.history.redo() : project.history.undo()))
+    .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
     .then(done => {
       if (done) {
         settle();

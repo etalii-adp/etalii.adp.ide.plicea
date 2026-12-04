@@ -100,6 +100,8 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
 function tried(doc: Doc, by: (table: KnowledgeTableDocument) => Outcome): KnowledgeTableDocument | undefined {
   return attempted(doc, by).after;
 }
+/* the table of an item as the operations that are on their way to the storage leave it, while there are any */
+const ahead = new Map<string, Doc>();
 /* The same, with whether the operation was refused. */
 function attempted(
   doc: Doc,
@@ -219,10 +221,21 @@ export const view = editor<KnowledgeTableDocument>({
     const doc = shown.doc ?? emptyTable();
     const view = viewOf(shown.item, doc, shown.locked);
     /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
-       each on what the one before it left. */
+       each on what the one before it left. While operations before it are still on their way to the storage, that is
+       the table as they leave it, so that one that builds on them, as taking away what was just added, is not
+       taken for one that changes nothing. */
     const does: TableShown['does'] = (by, pick) => {
-      const { after, refused } = attempted(project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc, by);
-      if (after) void shown.change(table => void by(table), pick && (() => pick(after)));
+      const id = shown.item.id;
+      const { after, refused } = attempted(
+        ahead.get(id) ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc,
+        by,
+      );
+      if (after) {
+        ahead.set(id, after);
+        void shown
+          .change(table => void by(table), pick && (() => pick(after)))
+          .then(() => void (ahead.get(id) === after && ahead.delete(id)));
+      }
       return !refused;
     };
     const act: TableShown['act'] = (by, pick) => void does(by, pick);

@@ -52,6 +52,17 @@ export function refused(error: unknown): void {
   else toast(reason(error));
 }
 
+/* What changes the documents of the project has its turn, one after the other: the edits of the tools, and what
+   takes a change back or carries it out again. Each starts when the one before it was answered, so it is made on
+   what that one left, and none is written on what was held before an answer that is still on its way: a change made
+   right after an Undo would be refused as written on what somebody else changed. */
+let turns: Promise<unknown> = Promise.resolve();
+export function inTurn<T>(run: () => Promise<T>): Promise<T> {
+  const done = turns.then(run);
+  turns = done.catch(() => undefined);
+  return done;
+}
+
 /* what the page does where a command left files in conflict: it asks what becomes of them */
 let conflicts: (() => void) | null = null;
 export const onConflicts = (ask: () => void): void => void (conflicts = ask);
