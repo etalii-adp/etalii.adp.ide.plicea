@@ -230,6 +230,11 @@ await test('a file that changed on disk while it was typed in is not written ove
     await page.keyboard.type(' Even more.');
     await put(clone, DOCUMENT, theirs);
     await asked.waitFor();
+    /* a file that is written in place is empty for a moment, and the program may have read it just then: what is
+       loaded is what the IDE read last, so the file as it was written is waited for, where the difference shows it */
+    await asked.locator('button', { hasText: 'Show Difference' }).click();
+    await page.locator('#doc .code.difference > div', { hasText: /^-# Changed in a terminal$/ }).waitFor();
+    await asked.locator('button', { hasText: 'Hide Difference' }).click();
     await asked.locator('button', { hasText: 'Load from Disk' }).click();
     await asked.waitFor({ state: 'detached' });
     equal(await page.locator('#doc textarea.typed').inputValue(), theirs, 'the text after Load from Disk');
