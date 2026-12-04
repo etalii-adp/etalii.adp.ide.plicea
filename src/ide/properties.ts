@@ -18,6 +18,7 @@ import {
   repositoryOf,
   tabOf,
 } from './model';
+import { inspected } from './open';
 import { Properties } from './properties.tsx';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
@@ -182,7 +183,7 @@ export function renderProps(): void {
     body('properties'),
     h(Properties, {
       key: ++draws,
-      sheet: state.inspected || nodeProps(item),
+      sheet: inspected() || nodeProps(item),
       item,
       on: {
         /* a name the storage does not take is put back, with the reason */

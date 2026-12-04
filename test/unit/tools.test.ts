@@ -107,13 +107,15 @@ const said = (check: ValidateFunction): string =>
   (check.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; ');
 
 /* what a folder of a tool can hold beside what every folder has: what it is opened in, how that looks, what it keeps,
-   what a new one starts with, the language of its files, and what the Properties say of it */
+   what a new one starts with, what keeps it from reading a real file, the language of its files, and what the
+   Properties say of it */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
   'tools-document.ts',
   'tools-starter.ts',
+  'tools-reads.ts',
   'tools-language.ts',
   'tools-properties.ts',
 ];
@@ -153,6 +155,7 @@ test('every kind of the catalogue has a folder with what its tool says of it, an
       'tools-kinds.ts',
       'tools-languages.ts',
       'tools-properties.ts',
+      'tools-reads.ts',
       RELATIONS,
       ALL,
       COMMON,

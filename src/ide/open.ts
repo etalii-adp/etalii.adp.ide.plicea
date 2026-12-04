@@ -57,10 +57,25 @@ export function pick(item: Item): void {
   repaint('explorer', 'properties', 'status', 'marks');
 }
 
+/* How the sheet the Properties show is read again. A sheet is made when a part is clicked, and what it asked the
+   storage for then, such as the items a part can name, may not have been here yet: the Properties are drawn again
+   when it is, and show the sheet as it reads then. */
+let reads: { of: PropSheet; again: () => PropSheet | null; fresh: boolean } | null = null;
+/* the sheet the Properties show: read again, where the part it is of says how and it was not made just now */
+export function inspected(): PropSheet | null {
+  if (reads && state.inspected === reads.of) {
+    const now = reads.fresh ? null : reads.again();
+    reads.fresh = false;
+    if (now) state.inspected = reads.of = now;
+  }
+  return state.inspected;
+}
+
 /* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
    where it shows in their place, so what is added from it can be added to */
-export function inspect(sheet: PropSheet): void {
+export function inspect(sheet: PropSheet, again?: () => PropSheet | null): void {
   state.inspected = sheet;
+  reads = again ? { of: sheet, again, fresh: true } : null;
   repaint('properties');
   if (
     state.active.right !== 'properties' &&

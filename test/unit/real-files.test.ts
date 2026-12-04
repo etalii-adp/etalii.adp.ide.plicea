@@ -246,13 +246,14 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       [kind.type, kind.storedSuffix, kind.storedFiles],
     );
   }
-  /* the kinds that say so are the code editor's own, which stay as they are, and the map view with its GeoJSON data */
+  /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
+     and the mind map */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
       .map(kind => `${kind.name} in ${kind.tool}`)
       .sort(),
-    ['geodata in geodata', 'geomap in geomap'],
+    ['geodata in geodata', 'geomap in geomap', 'mindmap in mind'],
   );
   assert.ok(all.kinds.filter(kind => kind.files && kind.tool === 'code').length >= 8);
   assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));

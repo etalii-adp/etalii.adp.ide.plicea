@@ -43,6 +43,7 @@ import { ViewMode, type LevelSchema } from '../src/storage/gen/adp/storage/v1/le
 import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../src/storage/ids';
 import { diskOf, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
+import { READS } from '../src/tools/adp/tools-reads';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
 import * as text from './text';
@@ -661,17 +662,21 @@ export class DiskProject {
         };
     }
   }
-  /* What keeps the tool of an element from reading its file, where its tool reads real files: the document of a tool
-     that is not the text editor is JSON. A file that holds nothing is a document nothing was written of yet. */
+  /* What keeps the tool of an element from reading its file, where its tool reads real files and is not the text
+     editor: the file holds nothing, it is not JSON, or it is JSON and not what the tool reads, which the tool's own
+     folder says (tools-reads.ts). Each is said in its own words. */
   private unreadByTool(node: Node, read: string): string | undefined {
     const kind = this.kind(node);
-    if (!kind?.files || !kind.tool || kind.tool === 'code' || !read.trim()) return undefined;
+    if (!kind?.files || !kind.tool || kind.tool === 'code') return undefined;
+    if (!read.trim()) return 'It is empty.';
+    let document: unknown;
     try {
-      JSON.parse(read);
-      return undefined;
+      document = JSON.parse(read);
     } catch (error) {
       return `It is not JSON: ${error instanceof Error ? error.message : String(error)}`;
     }
+    const fault = READS[kind.name]?.(document);
+    return fault ? `It is not what its tool reads: ${fault}.` : undefined;
   }
   /* Reads an element and everything under it. The files of a level are looked at side by side, a few at a time: each
      is a question or two to the system, and a folder of ten thousand of them is read in the time the system takes to

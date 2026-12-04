@@ -17,7 +17,7 @@ import type {
 } from '../types';
 import { nameOf, placesOf, propertiesOf } from './geo';
 import { keep, loaded, ready } from './geo-filter';
-import { removes, typed, type Sheets } from './shared';
+import { removes, typed, unread, type Sheets } from './shared';
 
 type Feature = DeepReadonly<GeoFeature>;
 
@@ -122,7 +122,9 @@ export interface ReadLayer {
    storage read documents again; a map goes on showing what it had until they are there. */
 const had = new Map<string, DeepReadonly<GeoDocument> | null>();
 const dataOf = (item: Item): DeepReadonly<GeoDocument> | null | undefined => {
-  const now = project.content.doc<GeoDocument>(item);
+  const read = project.content.doc<GeoDocument>(item);
+  /* data its own tool cannot read is no data: the layer draws nothing, and the file is the error in the Problems */
+  const now = read != null && unread(item, read) ? null : read;
   if (now !== undefined) had.set(item.id, now);
   return now !== undefined ? now : had.get(item.id);
 };

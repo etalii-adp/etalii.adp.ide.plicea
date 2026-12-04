@@ -10,4 +10,5 @@ export const kind = {
   stored: '.mm',
   tool: 'mind',
   word: 'Diagram',
+  files: true,
 } as const satisfies ToolKind;

@@ -8,6 +8,7 @@ import { byId, everyItem, lockedWhy } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
+import { READS } from '../../tools/adp/tools-reads';
 import { act, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
@@ -116,6 +117,21 @@ export interface Adding {
   picked: string;
   item: Item;
 }
+/* what a document that was looked at is refused for, looked at once: a document is another whenever it changed */
+const refused = new WeakMap<object, boolean>();
+/* True where the tool of an item cannot read its file. A real file, which has a version, is read by its tool when it
+   holds a document and the tool's own folder refuses nothing of it (tools-reads.ts): an empty file is none. In the
+   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread. */
+export function unread(item: Item, doc: unknown): boolean {
+  const real = !!project.content.state(item)?.version;
+  if (doc === null) return real || !!project.content.text(item)?.trim();
+  if (!real) return false;
+  /* a number or a text is JSON too, and no document of any tool */
+  if (typeof doc !== 'object') return !!READS[item.kind]?.(doc);
+  let fault = refused.get(doc);
+  if (fault === undefined) refused.set(doc, (fault = !!READS[item.kind]?.(doc)));
+  return fault;
+}
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
    sheet says of it, with the fields that change it; an element that names another item of the project leads to that
    item. offers is what the Toolbox adds to the tool, and add puts an entry into the document and says which element
@@ -135,10 +151,19 @@ export function editor<T>(tool: {
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
   /* shows the marked element in the Properties as it is now; one that is gone is no longer marked */
   const inspectPicked = (area: HTMLElement, item: Item): void => {
-    const now = project.content.doc<T>(item);
+    const read = (): PropSheet | null => {
+      const now = project.content.doc<T>(item);
+      return picked && now ? tool.sheet(now, picked, sheets(area, item)) : null;
+    };
     const was = shown;
-    shown = picked && now ? tool.sheet(now, picked, sheets(area, item)) : null;
-    if (shown) inspect(shown);
+    shown = read();
+    /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
+    if (shown)
+      inspect(shown, () => {
+        const again = shows === item.id ? read() : null;
+        if (again) shown = again;
+        return again;
+      });
     else {
       picked = '';
       uninspect(was);
@@ -167,8 +192,8 @@ export function editor<T>(tool: {
       waiting(area, item);
       return;
     }
-    /* a file that holds something its tool cannot read is not shown as a document nothing was written of */
-    if (doc === null && project.content.text(item)?.trim()) {
+    /* a file its tool cannot read is not shown as a document nothing was written of, nor drawn from what it holds */
+    if (unread(item, doc)) {
       draw(area, h(Unread, { key: item.id }));
       return;
     }
