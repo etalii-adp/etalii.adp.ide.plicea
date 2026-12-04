@@ -36,22 +36,27 @@
   width: 13px;
   height: 13px;
 }
-/* a tab is pressed and dragged, not scrolled by */
+/* a tab, a header and a handle are pressed and dragged, not scrolled by */
 .km-view,
-.km-grip {
+.km-grip,
+.km-sheet th.clk,
+.km-size {
   touch-action: none;
 }
-/* a view is named in its tab */
-.km-view .km-name {
+/* a view is named in its tab, and a property in its header */
+.km-view .km-name,
+.km-sheet th .km-name {
   height: 20px;
   width: 130px;
   padding: 0 5px;
 }
 /* where a tab or a line that is dragged lands: after the one that is marked, or before the first */
-.km-view.to {
+.km-view.to,
+.km-sheet th.to {
   box-shadow: inset -2px 0 0 var(--accent);
 }
-.km-view.tof {
+.km-view.tof,
+.km-sheet th.tof {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 .km-line.to {
@@ -61,7 +66,8 @@
   box-shadow: inset 0 2px 0 var(--accent);
 }
 .km-view.drag,
-.km-line.drag {
+.km-line.drag,
+.km-sheet th.drag {
   opacity: 0.5;
 }
 /* what the view that shows is kept to and sorted by */
@@ -319,4 +325,73 @@
 }
 .grid.km-sheet tfoot tr:hover {
   background: none;
+}
+/* The right border of a header, which is dragged to make its column wider or narrower. It is all within its header:
+   each header is over the one before it, so what would stick out of it could not be taken. */
+.km-size {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+}
+.km-size:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+/* the header that adds a property, after the last one: as narrow as its button */
+.km-sheet th.km-add {
+  width: 32px;
+  padding: 0 4px;
+  border-right: 0;
+  cursor: default;
+}
+/* A column that was given a width is that wide, whatever its cells hold: what does not fit is cut off, and a cell
+   that wraps goes on in a next line. */
+.km-sheet .sized {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.km-sheet td.sized .cell {
+  min-width: 0;
+  width: 100%;
+}
+.km-sheet td.wraps {
+  white-space: normal;
+}
+.km-sheet td.wraps .pill {
+  margin: 2px 0;
+}
+/* The columns a view freezes stay in sight when the sheet is scrolled sideways: over the cells that pass under them,
+   and under the headers when it is scrolled down. The last of them has a line where the others begin. */
+.km-sheet thead th,
+.km-sheet tfoot td {
+  z-index: 2;
+}
+.km-sheet .km-frozen {
+  position: sticky;
+  z-index: 1;
+  background: var(--editor);
+}
+.km-sheet thead th.km-frozen,
+.km-sheet tfoot td.km-frozen {
+  z-index: 3;
+}
+.km-sheet .km-edge {
+  border-right-width: 2px;
+}
+.grid.km-sheet tbody tr:hover td.km-frozen {
+  background: linear-gradient(var(--hover), var(--hover)), var(--editor);
+}
+.grid.km-sheet tbody tr.on td.km-frozen {
+  background: linear-gradient(var(--sel), var(--sel)), var(--editor);
+}
+/* an option in the panel of the options: its tag is pressed for another colour, and its name is typed over */
+.km-opt .pill {
+  cursor: pointer;
+}
+.km-opt .in,
+#km-option {
+  width: 220px;
 }

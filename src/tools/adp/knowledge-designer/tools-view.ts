@@ -7,28 +7,23 @@ import { byId, everyItem, ofTool } from '../../../ide/model';
 import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
 import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
-import { slug } from '../../../storage/rules';
+import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './tools-parts.tsx';
+import { conditionOf, filterIn, setValue, Table } from './tools-view.tsx';
 import {
-  COLOURS,
-  conditionOf,
-  filterIn,
-  OFFERED,
-  setValue,
-  signOf,
-  Table,
-  TYPES,
-  type TableShown,
-} from './tools-view.tsx';
-import { activeView, addView, deleteView, fresh, switchView } from './tools-operations';
+  activeView,
+  addView,
+  changePropertyType,
+  deleteProperty,
+  deleteView,
+  fresh,
+  optionId,
+  renameProperty,
+  setColumn,
+  switchView,
+  type Outcome,
+} from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
-import type {
-  KnowledgeTableDocument,
-  TableFilter,
-  TableProperty,
-  TablePropertyType,
-  TableRow,
-  TableView,
-} from './tools-document';
+import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableRow, TableView } from './tools-document';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -100,40 +95,14 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
   doc.rows.push(row);
   return `r.${id}`;
 }
-/* an id for an option, made from its name: one no other option of the property has */
-function optionId(name: string, taken: readonly string[]): string {
-  const base = slug(name) || 'option';
-  let id = base;
-  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
-  return id;
-}
-/* a filter without the conditions that name a property, to any depth */
-const without = (filter: readonly TableFilter[], property: string): TableFilter[] =>
-  filter.flatMap((one): TableFilter[] =>
-    'conditions' in one
-      ? [{ ...one, conditions: without(one.conditions, property) }]
-      : one.property === property
-        ? []
-        : [one],
-  );
-/* A property goes, and with it what names it: the cells of the rows, and in every view its column, the sorts and
-   conditions by it, the grouping by it with the settings of its groups, and the freeze at it. */
-function dropProperty(doc: KnowledgeTableDocument, id: string): void {
-  doc.properties = doc.properties.filter(one => one.id !== id);
-  for (const row of doc.rows) {
-    const cells = row.cells?.filter(cell => cell.property !== id);
-    if (cells?.length) row.cells = cells;
-    else delete row.cells;
-  }
-  const some = <T>(list: T[] | undefined): T[] | undefined => (list?.length ? list : undefined);
-  for (const one of doc.views) {
-    one.columns = some(one.columns?.filter(column => column.property !== id));
-    one.sorts = some(one.sorts?.filter(sort => sort.property !== id));
-    one.filter = some(one.filter && without(one.filter, id));
-    if (one.freeze === id) one.freeze = undefined;
-    if (one.groupBy === id)
-      Object.assign(one, { groupBy: undefined, groupOrder: undefined, hiddenGroups: undefined, collapsed: undefined });
-  }
+/* An operation of the table is tried on a copy first: one that is refused says why and nothing is written, and
+   neither is one that leaves the table as it is. It answers the table as the operation leaves it, where it is
+   written. */
+function tried(doc: Doc, by: (table: KnowledgeTableDocument) => Outcome): KnowledgeTableDocument | undefined {
+  const after = structuredClone(doc) as KnowledgeTableDocument;
+  const outcome = by(after);
+  if (outcome.refused) toast(outcome.refused);
+  return outcome.refused || JSON.stringify(after) === JSON.stringify(doc) ? undefined : after;
 }
 /* the first sort of a view is set or taken away; the sorts after it stay */
 function sortBy(view: TableView, sort: { property: string; descending?: boolean } | undefined): void {
@@ -242,14 +211,9 @@ export const view = editor<KnowledgeTableDocument>({
   View: (shown: Shown<KnowledgeTableDocument>): VNode => {
     const doc = shown.doc ?? emptyTable();
     const view = viewOf(shown.item, doc, shown.locked);
-    /* An operation is tried on a copy first: one that is refused says why and nothing is written, and neither is one
-       that leaves the table as it is. */
     const act: TableShown['act'] = (by, pick) => {
-      const after = structuredClone(doc) as KnowledgeTableDocument;
-      const outcome = by(after);
-      if (outcome.refused) toast(outcome.refused);
-      else if (JSON.stringify(after) !== JSON.stringify(doc))
-        void shown.change(table => void by(table), pick && (() => pick(after)));
+      const after = tried(doc, by);
+      if (after) void shown.change(table => void by(table), pick && (() => pick(after)));
     };
     const table: TableShown = {
       ...shown,
@@ -388,20 +352,15 @@ export const view = editor<KnowledgeTableDocument>({
           const found = doc.properties.find(one => one.id === id);
           if (found) by(found);
         });
+      /* an operation of the table, as on the table itself: one that is refused says why */
+      const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
+        if (tried(doc, by)) void change(table => void by(table));
+      };
       const selects = property.type === 'selection' || property.type === 'multipleSelection';
-      /* what the view that shows says of the property's column: only what differs from a column as it starts */
-      const column = (by: (column: NonNullable<TableView['columns']>[number]) => void): void =>
-        void change(doc => {
-          const found = doc.views[view];
-          if (!found) return;
-          const columns = found.columns ?? [];
-          let mine = columns.find(one => one.property === id);
-          if (!mine) columns.push((mine = { property: id }));
-          by(mine);
-          /* a column that says nothing of itself is not listed, unless it is there for its place */
-          const kept = columns.filter(one => one !== mine || Object.keys(one).length > 1);
-          found.columns = kept.length ? kept : undefined;
-        });
+      /* what the view that shows says of the property's column */
+      const listed = shows?.columns?.find(one => one.property === id);
+      const column = (to: Parameters<typeof setColumn>[3]): void =>
+        act(table => (shows ? setColumn(table, shows.id, id, to) : {}));
       return {
         icon: signOf(property).icon,
         title: property.name,
@@ -410,7 +369,7 @@ export const view = editor<KnowledgeTableDocument>({
           [
             'Property',
             [
-              ['Name', typed(property.name, name => set(found => void (found.name = name || 'Property')), locked)],
+              ['Name', typed(property.name, name => act(table => renameProperty(table, id, name)), locked)],
               [
                 'Type',
                 /* the property that names the rows stays that */
@@ -419,7 +378,8 @@ export const view = editor<KnowledgeTableDocument>({
                   : choice(
                       property.type,
                       [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
-                      type => set(found => void (found.type = type as TablePropertyType)),
+                      type =>
+                        act(table => changePropertyType(table, id, type as TablePropertyType, namesOf(item, doc))),
                       locked,
                     ),
               ],
@@ -483,15 +443,25 @@ export const view = editor<KnowledgeTableDocument>({
               [
                 'Shows',
                 {
-                  field: shows?.columns?.some(one => one.property === id && one.visible === false) ? '' : 'true',
+                  field: listed?.visible === false ? '' : 'true',
                   tick: true,
                   lock: locked || !!property.title,
-                  set: on =>
-                    column(mine => {
-                      if (on) delete mine.visible;
-                      else mine.visible = false;
-                    }),
+                  set: on => column({ visible: !!on }),
                 },
+              ],
+              [
+                'Width',
+                typed(
+                  listed?.width ? String(listed.width) : '',
+                  text => {
+                    if (Number.isFinite(Number(text)) && Number(text) > 0) column({ width: Number(text) });
+                  },
+                  locked,
+                ),
+              ],
+              [
+                'Wraps',
+                { field: listed?.wrap ? 'true' : '', tick: true, lock: locked, set: on => column({ wrap: !!on }) },
               ],
               [
                 'Sorts',
@@ -514,7 +484,7 @@ export const view = editor<KnowledgeTableDocument>({
               ],
             ],
           ],
-          !property.title && removes('property', () => void change(doc => dropProperty(doc, id), ''), locked),
+          !property.title && removes('property', () => void change(doc => void deleteProperty(doc, id), ''), locked),
         ],
       };
     }
