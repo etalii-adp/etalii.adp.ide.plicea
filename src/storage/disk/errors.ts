@@ -22,6 +22,8 @@ export interface DiskError {
   paths: string[];
   /* the element it is about, when it is about one */
   itemId?: string;
+  /* true for a file that is text and is repaired in its text, whatever its code says of other files */
+  asText?: boolean;
 }
 
 /* a path from the project's root, of a folder and a name in it; the root itself is the empty path */

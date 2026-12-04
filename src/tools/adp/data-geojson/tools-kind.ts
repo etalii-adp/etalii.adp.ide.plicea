@@ -10,4 +10,5 @@ export const kind = {
   stored: '.geojson',
   tool: 'geodata',
   word: 'Designer',
+  files: true,
 } as const satisfies ToolKind;

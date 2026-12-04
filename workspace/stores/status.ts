@@ -43,7 +43,9 @@ const problemOf = (disk: DiskProject, error: DiskError): ProblemInit => ({
   paths: error.paths,
   disables: true,
   code: error.code,
-  ...(AS_TEXT.has(error.code) && error.paths[0] ? { action: { label: OPEN_AS_TEXT, path: error.paths[0] } } : {}),
+  ...((AS_TEXT.has(error.code) || error.asText) && error.paths[0]
+    ? { action: { label: OPEN_AS_TEXT, path: error.paths[0] } }
+    : {}),
 });
 /* the files git says are in conflict, each from the project's root folder */
 export const conflictedIn = (state: RootRead): string[] =>

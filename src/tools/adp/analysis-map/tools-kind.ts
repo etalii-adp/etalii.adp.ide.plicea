@@ -10,4 +10,5 @@ export const kind = {
   stored: '.gmap',
   tool: 'geomap',
   word: 'Diagram',
+  files: true,
 } as const satisfies ToolKind;
