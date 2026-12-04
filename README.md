@@ -143,7 +143,7 @@ The sources are under `src/`, and `dist/` is what `npm run build` makes of them;
 | `tools/` | The tools, a folder each with everything that is of that tool alone: see [The tools](#the-tools) |
 | `storage/` | Everything that is data, behind one boundary: see [The storage](#the-storage) |
 
-Beside `src/` are `build.mjs` (the build), `frame.mjs` (how the build puts a page in its frame and repeats the light theme), `checks.mjs` (what the build refuses), `buf.gen.yaml` (how the code of the contract is written), `tsconfig.json` (how the types are checked), `kinds.md` (the kinds of the catalogue), `project-format.md` (the form of a project on disk), `workspace/` (the program, see [The program](#the-program)), `test/` and `package.json` with its lock file. `dist-workspace/` is what the build makes of `workspace/`; like `dist/` it is not in the repository.
+Beside `src/` are `build.mjs` (the build), `frame.mjs` (how the build puts a page in its frame and repeats the light theme), `checks.mjs` (what the build refuses), `buf.gen.yaml` (how the code of the contract is written), `tsconfig.json` (how the types are checked), `kinds.md` (the kinds of the catalogue), `project-format.md` (the form of a project on disk), `architecture.md` (diagrams of the parts and of the type hierarchies), `workspace/` (the program, see [The program](#the-program)), `test/` and `package.json` with its lock file. `dist-workspace/` is what the build makes of `workspace/`; like `dist/` it is not in the repository.
 
 ## Templates
 
