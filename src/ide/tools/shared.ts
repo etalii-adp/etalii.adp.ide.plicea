@@ -45,6 +45,8 @@ export const widthOf = (text: string, each = 7.3, around = 28, most = 280): numb
 
 /* what a tool shows while the document of its item is on its way */
 export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
+/* draws that the file of an item cannot be read by its tool, in the place of the tool */
+export const unreadable = (area: HTMLElement, item: Item): void => draw(area, h(Unread, { key: item.id }));
 
 /* What leads a level higher from the tool of an item: the canvas of the level the item is in, as it is by then. The
    root has nothing higher. */
@@ -213,7 +215,7 @@ export function editor<T>(tool: {
     }
     /* a file its tool cannot read is not shown as a document nothing was written of, nor drawn from what it holds */
     if (unread(item, doc)) {
-      draw(area, h(Unread, { key: item.id }));
+      unreadable(area, item);
       return;
     }
     draw(
