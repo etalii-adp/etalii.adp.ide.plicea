@@ -3031,9 +3031,12 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
     await ready(page);
     await expand(page, 'Portal');
     await expand(page, 'Pages');
-    /* the IDE around a page, before the page is there */
+    /* The IDE around a page, before the page is there. It is read once the fonts of the IDE are there: one that
+       arrives from the network between the two readings makes every text another width, which is no change the
+       page made. */
     const around = () =>
-      page.evaluate(() => {
+      page.evaluate(async () => {
+        await document.fonts.ready;
         const look = element => {
           const style = getComputedStyle(element);
           const box = element.getBoundingClientRect();
