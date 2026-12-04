@@ -2,12 +2,13 @@
 import { h } from 'preact';
 import { $$, draw, escapeHtml } from '../../../common/dom';
 import { byId } from '../../../ide/model';
-import { inspect, openDoc } from '../../../ide/open';
+import { inspect, openDoc, uninspect } from '../../../ide/open';
+import { state } from '../../../ide/state';
 import { project } from '../../../ide/storage';
 import { toolOffers } from '../../../ide/toolbox';
-import type { DeepReadonly, Item, Point, PropRow } from '../../../ide/types';
+import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide/types';
 import { Page } from './tools-view.tsx';
-import { added, edit, waiting, type Tool } from '../../../ide/tools/shared';
+import { added, edit, unread, unreadable, waiting, type Tool } from '../../../ide/tools/shared';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
 import { starter } from './tools-starter';
 
@@ -21,16 +22,27 @@ const EMPTY: Section = {
   refresh: 'On load',
 };
 
-/* the width the page is looked at in, once one was chosen, and the section that was clicked, by its place; a page that
-   is drawn afresh starts without either */
+/* the page that shows, the width it is looked at in, once one was chosen, the section that was clicked, by its place,
+   and the sheet the Properties were given for it; another page starts without them */
+let showing = '';
 let width: number | null = null;
 let picked = -1;
+let shown: PropSheet | null = null;
+
+/* True where a page has no document to draw: its files cannot be read as one page, and it says why. No page is drawn
+   of a part of it, nor the empty page of one nothing was written of yet (spec 099, FR-017). */
+const unreadPage = (item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
+  unread(item, doc) || (doc === null && !!project.content.state(item)?.notText);
 
 /* draws the designer of a page, or that its document is on its way */
 function paint(area: HTMLElement, item: Item): void {
   const doc = project.content.doc<PageDocument>(item);
   if (doc === undefined) {
     waiting(area, item);
+    return;
+  }
+  if (unreadPage(item, doc)) {
+    unreadable(area, item);
     return;
   }
   draw(
@@ -72,33 +84,31 @@ const fromOf = (own: Item): string =>
       ? own.parent.name + ', in this project'
       : 'This project';
 
-/* marks a section and shows it in the Properties, as a click on it does */
-function pick(area: HTMLElement, item: Item, at: number): void {
+/* what the Properties show of the section at a place, as the page is now; nothing where the page has no such section
+   or cannot be read */
+function sheetOf(item: Item, at: number): PropSheet | null {
   const doc = project.content.doc<PageDocument>(item);
-  const sections = sectionsOf(doc ?? null);
+  if (doc === undefined || unreadPage(item, doc)) return null;
+  const sections = sectionsOf(doc);
   const section = sections[at];
-  if (!section) return;
-  picked = at;
-  paint(area, item);
+  if (!section) return null;
   const own = ownOf(section);
   const place: PropRow = ['Position', at + 1 + ' of ' + sections.length];
   /* of a section nothing is known of beside its HTML: its name and its place */
-  if (!known(section)) {
-    inspect({
+  if (!known(section))
+    return {
       icon: 'puzzle',
       title: section.name,
       subtitle: 'Section on ' + item.name,
       groups: [['Component', [['Name', section.name], place]]],
-    });
-    return;
-  }
+    };
   /* where its component is from: the item it names, or else where the page says its components are from */
   const from: PropRow = own
     ? ['From', fromOf(own)]
     : section.component
       ? ['From', 'The component is not found', 1]
       : ['From', doc?.from ?? ''];
-  inspect({
+  return {
     icon: 'puzzle',
     title: section.name,
     subtitle: 'Section on ' + item.name,
@@ -120,6 +130,22 @@ function pick(area: HTMLElement, item: Item, at: number): void {
         ],
       ],
     ],
+  };
+}
+
+/* Marks a section and shows it in the Properties, as a click on it does. The Properties read the sheet again when
+   they are drawn again, for as long as it is this section they show: a page that follows its files says what the
+   section is by then. */
+function pick(area: HTMLElement, item: Item, at: number): void {
+  const sheet = sheetOf(item, at);
+  if (!sheet) return;
+  picked = at;
+  shown = sheet;
+  paint(area, item);
+  inspect(sheet, () => {
+    const again = showing === item.id && picked === at ? sheetOf(item, at) : null;
+    if (again) shown = again;
+    return again;
   });
 }
 
@@ -157,8 +183,15 @@ function add(area: HTMLElement, item: Item, component: string, at?: Point): Prom
 }
 
 export const view: Tool = (area, item) => {
-  width = null;
-  picked = -1;
+  /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
+     the Properties show it; a section that is gone by then is no longer marked. */
+  if (showing !== item.id) width = null;
+  if (showing !== item.id || !shown || state.inspected !== shown || !sheetOf(item, picked)) {
+    if (showing === item.id) uninspect(shown);
+    picked = -1;
+    shown = null;
+  }
+  showing = item.id;
   const doc = project.content.doc<PageDocument>(item);
   toolOffers(
     item,

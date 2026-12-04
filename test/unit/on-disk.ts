@@ -62,6 +62,22 @@ export async function cloneOfExample(name: string): Promise<{ folder: string; gi
   return { folder, git: commit(folder) };
 }
 
+/* where the examples are in the repository they are in: a link of an example names its project by that path */
+export const EXAMPLES = 'hosts/_experiments/hosted/examples';
+/* A copy of the examples as the repository has them, in a clone of its own on develop: the one that is named is the
+   project, and the others are where its links find them, as in a clone of the repository itself. */
+export async function cloneOfExamples(
+  name: string,
+): Promise<{ repository: string; folder: string; git: (...args: string[]) => string }> {
+  const repository = await tempFolder('examples');
+  await copyOwn('examples', join(repository, ...EXAMPLES.split('/')));
+  const git = gitIn(repository);
+  git('init', '--quiet', '--initial-branch=develop');
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'As it was written');
+  return { repository, folder: join(repository, ...EXAMPLES.split('/'), name), git };
+}
+
 /* every file and folder under a folder with the moment it was last changed, by its path */
 export async function moments(folder: string, under = ''): Promise<Record<string, number>> {
   const found: Record<string, number> = {};

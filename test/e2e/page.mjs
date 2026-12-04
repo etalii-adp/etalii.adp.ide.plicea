@@ -40,17 +40,28 @@ export const typed = async (page, text) => {
   await page.waitForFunction(() => document.activeElement?.matches('input:not([type=checkbox]), textarea'));
   await page.keyboard.type(text);
 };
-/* Types a text over what a field holds and presses Enter. The field is taken and typed in in one step of the page. On
-   the program a change is answered a moment after it was made, and the Properties are drawn again then: a field that
-   is taken in one step and typed in in the next, as fill does it, can be drawn again in between, and what is typed
-   then goes nowhere, as it would for somebody who typed that fast. */
-export const typeOver = async (field, text) => {
+/* Types a text over what a field holds and presses Enter. On the program a change is answered a moment after it was
+   made, and the Properties are drawn again then, as new elements. A field is taken in one step of the page and typed
+   in in the next: one that was drawn again in between is no longer on the page, and what is typed in it goes nowhere.
+   So the text is typed until it is in a field that is on the page. A field that is drawn again after that hands over
+   what was typed in it as it is taken away, which is what happens to somebody who types that fast. */
+export const typeOver = async (field, text, within = 3000) => {
   await field.waitFor();
-  await field.evaluate((input, value) => {
-    input.focus();
-    input.select();
-    document.execCommand(value ? 'insertText' : 'delete', false, value);
-  }, text);
+  const until = Date.now() + within;
+  for (;;) {
+    const typed = await field
+      .evaluate((input, value) => {
+        if (!input.isConnected) return false;
+        input.focus();
+        input.select();
+        document.execCommand(value ? 'insertText' : 'delete', false, value);
+        return input.isConnected && input.value === value;
+      }, text)
+      .catch(() => false);
+    if (typed) break;
+    if (Date.now() > until) throw new Error(`"${text}" is not typed into a field of the page within ${within} ms.`);
+    await new Promise(next => setTimeout(next, 25));
+  }
   await field.press('Enter');
 };
 /* An entry of the Edit menu, chosen once it is in use. Undo and Redo are in use when the page was told that there is

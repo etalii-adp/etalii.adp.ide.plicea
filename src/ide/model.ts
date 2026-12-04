@@ -154,13 +154,18 @@ export const lockedWhy = (item: Item): string | null => {
   if (linked) return `Read-only, from ${fromLink(linked)}`;
   return disabledBy(item) ? 'Disabled by an error' : null;
 };
-/* Why the document of an item is not changed where the item itself can be: the storage read its file as one that is
-   not written, and neither a link nor an error is why, so the file itself is read-only on disk. It is said of a
-   document that was read; nothing is asked for it. */
+/* Why the document of an item is not changed where the item itself can be: the storage read it as one that is not
+   written, and neither a link nor an error is why. The storage says why where it shows a document and does not change
+   it, as a web page of a real workspace; where it gives no reason the file itself is read-only on disk. It is said of
+   a document that was read; nothing is asked for it. */
 export const unwritable = (item: Item): string | null => {
   const held = project.content.held(item);
-  return held?.version && held.readOnly && !readOnlyBy(item) && !disabledBy(item) ? 'Read-only on disk' : null;
+  return held?.version && held.readOnly && !readOnlyBy(item) && !disabledBy(item)
+    ? held.notWritten || 'Read-only on disk'
+    : null;
 };
+/* why the storage shows the document of an item and does not change it, where it gave a reason */
+export const shownOnly = (item: Item): string => (item.pseudo ? '' : (project.content.held(item)?.notWritten ?? ''));
 export const modeOf = (item: Item): ViewMode =>
   rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);

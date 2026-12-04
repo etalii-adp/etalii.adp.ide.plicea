@@ -10,4 +10,5 @@ export const kind = {
   stored: ['page.html', 'page.css'],
   tool: 'page',
   word: 'Designer',
+  files: true,
 } as const satisfies ToolKind;

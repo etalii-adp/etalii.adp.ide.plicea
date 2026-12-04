@@ -206,14 +206,17 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       await readFile(join(at, name), 'utf8'),
       name,
     );
-  /* a web page is the files of its folder too: it answers its page.html, and each of its two files as its text */
+  /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
+     file (real-page.test.ts), shown and not written; each of its two files is answered as its text. */
   const pages = all.filter(item => item.kind === 'page' && !item.link);
   assert.equal(pages.length, 5);
   for (const item of pages) {
     const files = join(folder, ...item.path.split('/'));
-    assert.equal(
-      (await page.wire.call(Content.method.read, { projectId, itemId: item.id })).text,
-      await readFile(join(files, 'page.html'), 'utf8'),
+    const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
+    assert.deepEqual(Object.keys(JSON.parse(read.text) as object).sort(), ['components', 'css', 'from', 'sections']);
+    assert.deepEqual(
+      [read.notText, read.readOnly, read.notWritten],
+      ['', true, 'A web page is shown here, and not changed.'],
       item.name,
     );
     for (const name of ['page.html', 'page.css'])
@@ -228,7 +231,7 @@ test('a kind that is kept as the files of a folder answers the first of them, an
     if (item.link) continue;
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
     assert.equal(read.notText, '', `${item.name} (${item.path}): ${read.notText}`);
-    assert.equal(read.readOnly, false, item.name);
+    assert.equal(read.readOnly, item.kind === 'page', item.name);
   }
   page.wire.close();
   workspace.opened.close();
@@ -264,13 +267,13 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     );
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map and the knowledge table */
+     the mind map, the knowledge table and the web page */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
       .map(kind => `${kind.name} in ${kind.tool}`)
       .sort(),
-    ['geodata in geodata', 'geomap in geomap', 'knowledgetable in table', 'mindmap in mind'],
+    ['geodata in geodata', 'geomap in geomap', 'knowledgetable in table', 'mindmap in mind', 'page in page'],
   );
   assert.ok(all.kinds.filter(kind => kind.files && kind.tool === 'code').length >= 8);
   assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));
