@@ -1136,3 +1136,298 @@ test('deleteOption: it "takes the values and the group settings that name it in 
   refused(doc => on.deleteOption(doc, 'severity', 'gone'), GONE);
   refused(doc => on.deleteOption(doc, 'gone', 'high'), GONE);
 });
+
+/* ---- the rows and the cells (spec 098, FR-022, FR-023, FR-030) ---- */
+
+/* a table with a property of every type, a relation to itself among them, and three rows */
+const sheet = (): KnowledgeTableDocument => ({
+  properties: [
+    { id: 'name', name: 'Name', type: 'text', title: true },
+    { id: 'note', name: 'Note', type: 'text' },
+    { id: 'chance', name: 'Chance', type: 'number' },
+    { id: 'handled', name: 'Handled', type: 'checkbox' },
+    { id: 'since', name: 'Since', type: 'date' },
+    { id: 'seen', name: 'Seen', type: 'dateTime' },
+    { id: 'at', name: 'At', type: 'time' },
+    {
+      id: 'severity',
+      name: 'Severity',
+      type: 'selection',
+      options: [
+        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'low', name: 'Low' },
+      ],
+    },
+    {
+      id: 'tags',
+      name: 'Tags',
+      type: 'multipleSelection',
+      options: [
+        { id: 'grid', name: 'Grid' },
+        { id: 'market', name: 'Market' },
+      ],
+    },
+    { id: 'after', name: 'After', type: 'relation' },
+    { id: 'one', name: 'Under', type: 'relation', limit: 'one' },
+    { id: 'shown', name: 'Shown in', type: 'link' },
+  ],
+  views: [
+    { id: 'all', name: 'All' },
+    { id: 'sorted', name: 'Sorted', sorts: [{ property: 'chance' }] },
+  ],
+  rows: [
+    { id: 'a', cells: [{ property: 'name', text: 'A' }] },
+    {
+      id: 'b',
+      cells: [
+        { property: 'name', text: 'B' },
+        { property: 'after', rows: [{ row: 'a' }] },
+        { property: 'tags', options: [{ option: 'grid' }] },
+      ],
+    },
+    { id: 'c' },
+  ],
+});
+const rowOf = (doc: KnowledgeTableDocument, id: string): TableCell[] | undefined =>
+  doc.rows.find(one => one.id === id)?.cells;
+const cellOf = (doc: KnowledgeTableDocument, row: string, property: string): TableCell | undefined =>
+  rowOf(doc, row)?.find(one => one.property === property);
+const OTHER_TYPE = 'The property holds another type of value.';
+
+test('addRow: a row with no cells, after the others, under a given row, and with the value that puts it in a group', () => {
+  const doc = sheet();
+  assert.deepEqual(on.addRow(doc), { made: 'row4' });
+  assert.deepEqual(doc.rows.at(-1), { id: 'row4' });
+  assert.deepEqual(on.addRow(doc, { after: 'a' }), { made: 'row5' });
+  assert.deepEqual(
+    doc.rows.map(one => one.id),
+    ['a', 'row5', 'b', 'c', 'row4'],
+  );
+  /* "A row added in a group gets the value that puts it there": by the key of the group */
+  const grouped = (property: string, key: string): TableCell[] | undefined => {
+    const made = on.addRow(doc, { group: { property, key } }).made;
+    assert.ok(made);
+    return rowOf(doc, made);
+  };
+  assert.deepEqual(grouped('severity', 'high'), [{ property: 'severity', option: 'high' }]);
+  assert.deepEqual(grouped('tags', 'market'), [{ property: 'tags', options: [{ option: 'market' }] }]);
+  assert.deepEqual(grouped('handled', 'true'), [{ property: 'handled', checked: true }]);
+  assert.deepEqual(grouped('after', 'b'), [{ property: 'after', rows: [{ row: 'b' }] }]);
+  /* the group of the rows without a value, and of the boxes that are not ticked: no cell */
+  assert.equal(grouped('severity', 'none'), undefined);
+  assert.equal(grouped('handled', 'false'), undefined);
+  refused(other => on.addRow(other, { after: 'gone' }), GONE, sheet());
+  refused(other => on.addRow(other, { group: { property: 'severity', key: 'gone' } }), GONE, sheet());
+  refused(other => on.addRow(other, { group: { property: 'gone', key: 'none' } }), GONE, sheet());
+});
+
+test('deleteRows: several rows as one step, and a relation of the table to itself no longer names them', () => {
+  const doc = sheet();
+  assert.deepEqual(on.deleteRows(doc, ['a', 'c']), {});
+  assert.deepEqual(doc.rows, [
+    {
+      id: 'b',
+      cells: [
+        { property: 'name', text: 'B' },
+        { property: 'tags', options: [{ option: 'grid' }] },
+      ],
+    },
+  ]);
+  /* nothing is deleted where one of them is gone */
+  refused(other => on.deleteRows(other, ['a', 'gone']), GONE, sheet());
+  const same = sheet();
+  assert.deepEqual(on.deleteRows(same, []), {});
+  assert.deepEqual(same, sheet());
+});
+
+test('moveRow: after another row or first, and refused in a view with a sort, which gives the order', () => {
+  const doc = sheet();
+  const order = (): string[] => doc.rows.map(one => one.id);
+  assert.deepEqual(on.moveRow(doc, 'all', 'a', 'c'), {});
+  assert.deepEqual(order(), ['b', 'c', 'a']);
+  assert.deepEqual(on.moveRow(doc, 'all', 'a'), {});
+  assert.deepEqual(order(), ['a', 'b', 'c']);
+  assert.deepEqual(on.moveRow(doc, 'all', 'c', 'a'), {});
+  assert.deepEqual(order(), ['a', 'c', 'b']);
+  refused(other => on.moveRow(other, 'sorted', 'a', 'c'), 'The sort of the view gives the order of its rows.', sheet());
+  refused(other => on.moveRow(other, 'all', 'gone'), GONE, sheet());
+  refused(other => on.moveRow(other, 'all', 'a', 'gone'), GONE, sheet());
+  refused(other => on.moveRow(other, 'gone', 'a'), GONE, sheet());
+});
+
+test('setText, setNumber and setChecked: the value under the key of its type; no text and a box that is not ticked are no cell', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setText(doc, ['c'], 'name', 'C'), {});
+  assert.deepEqual(rowOf(doc, 'c'), [{ property: 'name', text: 'C' }]);
+  assert.deepEqual(on.setText(doc, ['c'], 'name', 'See'), {});
+  assert.deepEqual(rowOf(doc, 'c'), [{ property: 'name', text: 'See' }]);
+  assert.deepEqual(on.setText(doc, ['c'], 'name', ''), {});
+  assert.equal(rowOf(doc, 'c'), undefined);
+  assert.deepEqual(on.setNumber(doc, ['a'], 'chance', 2.5), {});
+  assert.deepEqual(cellOf(doc, 'a', 'chance'), { property: 'chance', number: 2.5 });
+  assert.deepEqual(on.setChecked(doc, ['a'], 'handled', true), {});
+  assert.deepEqual(cellOf(doc, 'a', 'handled'), { property: 'handled', checked: true });
+  assert.deepEqual(on.setChecked(doc, ['a'], 'handled', false), {});
+  assert.equal(cellOf(doc, 'a', 'handled'), undefined);
+  /* the cells a row has keep their order: a value that changes stays where it was */
+  assert.deepEqual(
+    rowOf(doc, 'a')?.map(one => one.property),
+    ['name', 'chance'],
+  );
+  refused(other => on.setNumber(other, ['a'], 'chance', Number.NaN), 'That is not a number.', sheet());
+  refused(other => on.setNumber(other, ['a'], 'chance', Infinity), 'That is not a number.', sheet());
+  refused(other => on.setText(other, ['a'], 'chance', 'three'), OTHER_TYPE, sheet());
+  refused(other => on.setNumber(other, ['a'], 'name', 3), OTHER_TYPE, sheet());
+  refused(other => on.setChecked(other, ['a'], 'name', true), OTHER_TYPE, sheet());
+  refused(other => on.setText(other, ['gone'], 'name', 'x'), GONE, sheet());
+  refused(other => on.setText(other, ['a'], 'gone', 'x'), GONE, sheet());
+});
+
+test('setDate, setDateTime and setTime: as ISO 8601 writes them, and refused for what is none', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setDate(doc, ['a'], 'since', '2026-10-08'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'since'), { property: 'since', date: '2026-10-08' });
+  assert.deepEqual(on.setDateTime(doc, ['a'], 'seen', '2026-10-08T09:30:00+02:00'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'seen'), { property: 'seen', dateTime: '2026-10-08T09:30:00+02:00' });
+  assert.deepEqual(on.setTime(doc, ['a'], 'at', '09:30'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'at'), { property: 'at', time: '09:30' });
+  /* nothing typed is no value */
+  assert.deepEqual(on.setDate(doc, ['a'], 'since', ''), {});
+  assert.equal(cellOf(doc, 'a', 'since'), undefined);
+  refused(other => on.setDate(other, ['a'], 'since', '2026-02-30'), 'That is not a date.', sheet());
+  refused(other => on.setDate(other, ['a'], 'since', 'tomorrow'), 'That is not a date.', sheet());
+  refused(other => on.setDateTime(other, ['a'], 'seen', '2026-10-08 09:30'), 'That is not a date and a time.', sheet());
+  refused(other => on.setTime(other, ['a'], 'at', '25:00'), 'That is not a time.', sheet());
+  refused(other => on.setDate(other, ['a'], 'at', '2026-10-08'), OTHER_TYPE, sheet());
+});
+
+test('setOption and setNewOption: an option that is chosen, and one that is made and chosen in one step', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setOption(doc, ['a'], 'severity', 'low'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: 'low' });
+  /* "typing a name that is not an option and confirming creates the option", and chooses it */
+  assert.deepEqual(on.setNewOption(doc, ['a'], 'severity', 'Medium'), { made: 'medium' });
+  assert.deepEqual(doc.properties[7].options?.at(-1), { id: 'medium', name: 'Medium' });
+  assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: 'medium' });
+  /* a name an option has, ignoring case, is that option, and none is made */
+  assert.deepEqual(on.setNewOption(doc, ['b'], 'severity', 'HIGH'), {});
+  assert.equal(doc.properties[7].options?.length, 3);
+  assert.deepEqual(cellOf(doc, 'b', 'severity'), { property: 'severity', option: 'high' });
+  /* of a multiple selection the new option is one more of the cell */
+  assert.deepEqual(on.setNewOption(doc, ['b'], 'tags', 'Pilot'), { made: 'pilot' });
+  assert.deepEqual(cellOf(doc, 'b', 'tags'), {
+    property: 'tags',
+    options: [{ option: 'grid' }, { option: 'pilot' }],
+  });
+  refused(other => on.setOption(other, ['a'], 'severity', 'gone'), GONE, sheet());
+  refused(other => on.setOption(other, ['a'], 'tags', 'grid'), OTHER_TYPE, sheet());
+  refused(other => on.setNewOption(other, ['a'], 'severity', '  '), 'An option has a name.', sheet());
+  refused(other => on.setNewOption(other, ['a'], 'name', 'x'), OTHER_TYPE, sheet());
+});
+
+test('addItem and removeItem: one option or one row more or fewer; a relation to one row holds the one that was added', () => {
+  const doc = sheet();
+  assert.deepEqual(on.addItem(doc, ['b'], 'tags', 'market'), {});
+  assert.deepEqual(cellOf(doc, 'b', 'tags'), {
+    property: 'tags',
+    options: [{ option: 'grid' }, { option: 'market' }],
+  });
+  /* what a cell has already is not there twice */
+  assert.deepEqual(on.addItem(doc, ['b'], 'tags', 'grid'), {});
+  assert.equal(cellOf(doc, 'b', 'tags')?.options?.length, 2);
+  assert.deepEqual(on.removeItem(doc, ['b'], 'tags', 'grid'), {});
+  assert.deepEqual(cellOf(doc, 'b', 'tags'), { property: 'tags', options: [{ option: 'market' }] });
+  assert.deepEqual(on.removeItem(doc, ['b'], 'tags', 'market'), {});
+  assert.equal(cellOf(doc, 'b', 'tags'), undefined);
+  assert.deepEqual(on.addItem(doc, ['c'], 'after', 'a'), {});
+  assert.deepEqual(on.addItem(doc, ['c'], 'after', 'b'), {});
+  assert.deepEqual(cellOf(doc, 'c', 'after'), { property: 'after', rows: [{ row: 'a' }, { row: 'b' }] });
+  assert.deepEqual(on.addItem(doc, ['c'], 'one', 'a'), {});
+  assert.deepEqual(on.addItem(doc, ['c'], 'one', 'b'), {});
+  assert.deepEqual(cellOf(doc, 'c', 'one'), { property: 'one', rows: [{ row: 'b' }] });
+  refused(other => on.addItem(other, ['b'], 'tags', 'gone'), GONE, sheet());
+  /* a relation of the table to itself names a row the table has */
+  refused(other => on.addItem(other, ['b'], 'after', 'gone'), GONE, sheet());
+  refused(other => on.addItem(other, ['b'], 'severity', 'high'), OTHER_TYPE, sheet());
+  refused(other => on.removeItem(other, ['b'], 'name', 'x'), OTHER_TYPE, sheet());
+});
+
+test('setLink and clearCell: the item a link names, and a cell that is cleared whatever it holds', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setLink(doc, ['a'], 'shown', 'item-1'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'shown'), { property: 'shown', item: 'item-1' });
+  assert.deepEqual(on.setLink(doc, ['a'], 'shown', ''), {});
+  assert.equal(cellOf(doc, 'a', 'shown'), undefined);
+  assert.deepEqual(on.clearCell(doc, ['b'], 'after'), {});
+  assert.equal(cellOf(doc, 'b', 'after'), undefined);
+  /* a cell that holds a value under the key of another type, as after a change of type, is cleared too, and a new
+     value takes its place */
+  rowOf(doc, 'a')?.push({ property: 'chance', text: 'three' });
+  assert.deepEqual(on.setNumber(doc, ['a'], 'chance', 3), {});
+  assert.deepEqual(cellOf(doc, 'a', 'chance'), { property: 'chance', number: 3 });
+  rowOf(doc, 'a')?.push({ property: 'since', text: 'soon' });
+  assert.deepEqual(on.clearCell(doc, ['a'], 'since'), {});
+  assert.equal(cellOf(doc, 'a', 'since'), undefined);
+  refused(other => on.setLink(other, ['a'], 'name', 'item-1'), OTHER_TYPE, sheet());
+  refused(other => on.clearCell(other, ['a'], 'gone'), GONE, sheet());
+});
+
+test('one property is set for several rows, and they are cleared, as one step; nothing changes where one of them is gone', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setOption(doc, ['a', 'b', 'c'], 'severity', 'high'), {});
+  assert.deepEqual(
+    ['a', 'b', 'c'].map(row => cellOf(doc, row, 'severity')?.option),
+    ['high', 'high', 'high'],
+  );
+  assert.deepEqual(on.setChecked(doc, ['a', 'c'], 'handled', true), {});
+  assert.deepEqual(
+    ['a', 'b', 'c'].map(row => cellOf(doc, row, 'handled')?.checked),
+    [true, undefined, true],
+  );
+  assert.deepEqual(on.addItem(doc, ['a', 'b'], 'tags', 'market'), {});
+  assert.deepEqual(
+    ['a', 'b'].map(row => cellOf(doc, row, 'tags')?.options?.map(one => one.option)),
+    [['market'], ['grid', 'market']],
+  );
+  assert.deepEqual(on.clearCell(doc, ['a', 'b', 'c'], 'severity'), {});
+  assert.deepEqual(
+    ['a', 'b', 'c'].map(row => cellOf(doc, row, 'severity')),
+    [undefined, undefined, undefined],
+  );
+  refused(other => on.setOption(other, ['a', 'gone'], 'severity', 'high'), GONE, sheet());
+});
+
+/* ---- the calculations (spec 098, FR-025) ---- */
+
+test('calculate and removeCalculation: what the line under a column shows is kept with the column of the view, which stays where it shows', () => {
+  const doc = risks();
+  assert.deepEqual(on.calculate(doc, 'all', 'chance', 'sum'), {});
+  /* the column gets its first setting, so the columns before it are listed too and it stays in its place */
+  assert.deepEqual(view(doc, 'all').columns, [
+    { property: 'name' },
+    { property: 'severity' },
+    { property: 'chance', calculate: 'sum' },
+  ]);
+  assert.deepEqual(on.calculate(doc, 'all', 'chance', 'average'), {});
+  assert.deepEqual(view(doc, 'all').columns?.[2], { property: 'chance', calculate: 'average' });
+  assert.deepEqual(on.calculate(doc, 'open', 'chance', 'max'), {});
+  assert.deepEqual(view(doc, 'open').columns, [{ property: 'chance', width: 96, calculate: 'max' }]);
+  /* "Choosing None under a column" */
+  assert.deepEqual(on.removeCalculation(doc, 'open', 'chance'), {});
+  assert.deepEqual(view(doc, 'open').columns, [{ property: 'chance', width: 96 }]);
+  /* a column that has none is not listed for it */
+  const same = risks();
+  assert.deepEqual(on.removeCalculation(same, 'all', 'chance'), {});
+  assert.deepEqual(same, risks());
+  refused(
+    other => on.calculate(other, 'all', 'severity', 'sum'),
+    'That calculation does not suit the type of the property.',
+  );
+  refused(
+    other => on.calculate(other, 'all', 'chance', 'earliest'),
+    'That calculation does not suit the type of the property.',
+  );
+  refused(other => on.calculate(other, 'gone', 'chance', 'sum'), GONE);
+  refused(other => on.calculate(other, 'all', 'gone', 'count-all'), GONE);
+  refused(other => on.removeCalculation(other, 'gone', 'chance'), GONE);
+});
