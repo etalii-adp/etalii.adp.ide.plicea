@@ -1,12 +1,12 @@
 /* The look of a web page, held to a record (spec 099, FR-013, FR-014):
    node test/e2e/page-look.mjs [--write]
 
-   It opens the six web pages of the Atlas example in the showcase, each at Desktop, Tablet and Phone and in the dark
-   and in the light theme, and reads what the browser computed for the parts a page is drawn of: the sheet, the box of
-   a section and its mark, the header, the hero, a heading, a card, the map, a bar, a table, a form, the footer and a
-   warning. Fonts, colours, spacing, borders and radii. It reads how wide and how high the sheet and every section
-   are as well. What it reads is compared with test/golden/page-look.json; --write writes the record anew, for a
-   change of the look that is meant.
+   It opens the six web pages of the Atlas example in the showcase and, on the program, in a real workspace (spec 099,
+   T021), each at Desktop, Tablet and Phone and in the dark and in the light theme, and reads what the browser
+   computed for the parts a page is drawn of: the sheet, the box of a section and its mark, the header, the hero, a
+   heading, a card, the map, a bar, a table, a form, the footer and a warning. Fonts, colours, spacing, borders and
+   radii. It reads how wide and how high the sheet and every section are as well. What it reads of each is compared with test/golden/page-look.json: a page of a real workspace has the
+   look of the showcase. --write writes the record anew from the showcase, for a change of the look that is meant.
 
    A part is looked for among the elements of the tool and in the open shadow tree of every element below it, so the
    test reads a page whose sections are elements of the tool and one whose sections are in a tree of their own.
@@ -15,14 +15,19 @@
    record says how wide a line of text was where it was written, and the heights are compared on a system that
    draws that line as wide; on another one the test says that it left them out. The widths are compared everywhere.
 
-   It needs dist/ (npm run build) and exits with 0 when the look is the record. */
+   It needs dist/ and the program (npm run build) and exits with 0 when the look is the record in both. */
+import '../git-settings.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { copyOwn } from '../../own-files.mjs';
 import { errorsTo, expand, row } from './page.mjs';
+import { committed, inIde, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
 const RECORD = resolve('test/golden/page-look.json');
+/* where the examples are in the repository they are kept in, which the links of the example name */
+const EXAMPLES = 'hosts/_experiments/hosted/examples';
 const write = process.argv.includes('--write');
 
 /* the pages, each with the rows of the Explorer that are opened to come to it */
@@ -186,21 +191,13 @@ const readTool = (tool, { parts, keys }) => {
 
 const site = await serve(resolve('dist'));
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-const page = await context.newPage();
-page.setDefaultTimeout(5000);
-const errors = [];
-errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
 
-/* look[theme][page][width][part][key], sizes[page][width], and how wide a line of text is here */
-const look = {};
-const sizes = {};
-let text = [];
-let failed = '';
-try {
-  await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
-
+/* Reads the look of the six pages in a window that shows the IDE with the Atlas example open: look[theme][page][width]
+   [part][key], sizes[page][width], and how wide a line of text is here. */
+async function readPages(page) {
+  const look = {};
+  const sizes = {};
+  let text = [];
   for (const { name, under } of PAGES) {
     for (const group of under) await expand(page, group);
     await row(page, name).dblclick();
@@ -229,7 +226,54 @@ try {
     }
   }
   await page.evaluate(() => delete document.documentElement.dataset.theme);
-  if (errors.length) failed = errors.join('; ');
+  return { look, sizes, text };
+}
+/* a window of its own, as wide and as high as the record was written in, and what it throws */
+async function newWindow() {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  return { page, errors };
+}
+/* the pages of the showcase */
+async function ofShowcase() {
+  const { page, errors } = await newWindow();
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  const read = await readPages(page);
+  if (errors.length) throw new Error(errors.join('; '));
+  return read;
+}
+/* The pages of a real workspace (spec 099, T021): the example in a repository that holds the components beside it, as
+   this one does, opened on the program. The page tool is handed what the files hold, and draws what the showcase
+   draws. */
+async function ofClone() {
+  const program = await startProgram();
+  try {
+    const repository = join(program.home, 'adp');
+    for (const name of ['atlas-platform', 'components'])
+      await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
+    committed(repository)('branch', 'develop');
+    const { page, errors } = await newWindow();
+    await inIde(page, program, repository, {}, `${EXAMPLES}/atlas-platform`);
+    await expand(page, 'Atlas Platform');
+    const read = await readPages(page);
+    if (errors.length) throw new Error(errors.join('; '));
+    return read;
+  } finally {
+    await program.stop();
+  }
+}
+
+/* what is read: of the showcase, and of a real workspace beside it unless the record is written, which is of the
+   showcase */
+const reads = [];
+let failed = '';
+try {
+  reads.push(['the showcase', await ofShowcase()]);
+  if (!write) reads.push(['a real workspace', await ofClone()]);
 } catch (error) {
   failed = String(error.message).split('\n').slice(0, 6).join('\n');
 }
@@ -242,10 +286,12 @@ if (failed) {
 }
 /* every part is read of at least one page, so a part that is no longer drawn is seen */
 const names = PAGES.map(one => one.name);
-const missing = Object.keys(PARTS).filter(part => !names.some(name => look.dark[name].Desktop[part]));
-if (missing.length) {
-  console.log(`FAIL  no page of the example draws: ${missing.join(', ')}`);
-  process.exit(1);
+for (const [where, { look }] of reads) {
+  const missing = Object.keys(PARTS).filter(part => !names.some(name => look.dark[name].Desktop[part]));
+  if (missing.length) {
+    console.log(`FAIL  no page of the example draws in ${where}: ${missing.join(', ')}`);
+    process.exit(1);
+  }
 }
 
 /* The record has a part on one line. At Tablet and at Phone it has what is not as it is at Desktop, and no more:
@@ -266,7 +312,7 @@ const whole = (other, base) => {
   for (const [part, read] of Object.entries(other ?? {})) if (read) parts[part] = { ...parts[part], ...read };
   return parts;
 };
-const written = () => {
+const written = ({ look, sizes, text }) => {
   const lines = ['{', `  "text": ${JSON.stringify(text)},`, '  "look": {'];
   THEMES.forEach((theme, t) => {
     lines.push(`    ${JSON.stringify(theme)}: {`);
@@ -302,7 +348,7 @@ const written = () => {
 };
 
 if (write) {
-  writeFileSync(RECORD, written());
+  writeFileSync(RECORD, written(reads[0][1]));
   console.log(`Written: ${RECORD}`);
   process.exit(0);
 }
@@ -311,62 +357,74 @@ if (!existsSync(RECORD)) {
   process.exit(1);
 }
 const kept = JSON.parse(readFileSync(RECORD, 'utf8'));
-const differs = [];
-for (const theme of THEMES)
-  for (const name of names) {
-    const base = kept.look?.[theme]?.[name]?.[first] ?? {};
+/* where what was read is not the record, and whether a line of text is as wide here as where the record was written */
+function differsFrom({ look, sizes, text }) {
+  const differs = [];
+  for (const theme of THEMES)
+    for (const name of names) {
+      const base = kept.look?.[theme]?.[name]?.[first] ?? {};
+      for (const [width] of WIDTHS) {
+        const now = look[theme][name][width];
+        const was = width === first ? base : whole(kept.look?.[theme]?.[name]?.[width], base);
+        for (const part of new Set([...Object.keys(now), ...Object.keys(was)]))
+          for (const key of READ)
+            if (now[part]?.[key] !== was[part]?.[key])
+              differs.push(
+                `${theme}, ${name}, ${width}, ${part}, ${key}: ${now[part]?.[key] ?? 'not drawn'}, and the record has ${was[part]?.[key] ?? 'none'}`,
+              );
+      }
+    }
+  /* how wide and how high: the heights where a line of text is as wide as it was where the record was written */
+  /* a line is as wide when it is within half a pixel: another font is many pixels off */
+  const sameText = text.every((width, at) => Math.abs(width - kept.text?.[at]) < 0.5);
+  const [wide, high] = [0, 1];
+  for (const name of names)
     for (const [width] of WIDTHS) {
-      const now = look[theme][name][width];
-      const was = width === first ? base : whole(kept.look?.[theme]?.[name]?.[width], base);
-      for (const part of new Set([...Object.keys(now), ...Object.keys(was)]))
-        for (const key of READ)
-          if (now[part]?.[key] !== was[part]?.[key])
+      const now = sizes[name][width];
+      const was = kept.sizes?.[name]?.[width] ?? { sheet: [], sections: [] };
+      const boxes = [
+        ['the sheet', now.sheet, was.sheet],
+        ...now.sections.map(([section, ...size], at) => [
+          `section ${at + 1}, ${section}`,
+          size,
+          was.sections[at]?.[0] === section ? was.sections[at].slice(1) : [],
+        ]),
+        ...was.sections
+          .slice(now.sections.length)
+          .map(([section, ...size], at) => [`section ${now.sections.length + at + 1}, ${section}`, [], size]),
+      ];
+      for (const [box, size, recorded] of boxes)
+        for (const [side, word] of [
+          [wide, 'wide'],
+          [high, 'high'],
+        ])
+          if ((side === wide || sameText) && size[side] !== recorded[side])
             differs.push(
-              `${theme}, ${name}, ${width}, ${part}, ${key}: ${now[part]?.[key] ?? 'not drawn'}, and the record has ${was[part]?.[key] ?? 'none'}`,
+              `${name}, ${width}, ${box}: ${size[side] ?? 'not drawn'} ${word}, and the record has ${recorded[side] ?? 'none'}`,
             );
     }
-  }
-/* how wide and how high: the heights where a line of text is as wide as it was where the record was written */
-/* a line is as wide when it is within half a pixel: another font is many pixels off */
-const sameText = text.every((width, at) => Math.abs(width - kept.text?.[at]) < 0.5);
-const [wide, high] = [0, 1];
-for (const name of names)
-  for (const [width] of WIDTHS) {
-    const now = sizes[name][width];
-    const was = kept.sizes?.[name]?.[width] ?? { sheet: [], sections: [] };
-    const boxes = [
-      ['the sheet', now.sheet, was.sheet],
-      ...now.sections.map(([section, ...size], at) => [
-        `section ${at + 1}, ${section}`,
-        size,
-        was.sections[at]?.[0] === section ? was.sections[at].slice(1) : [],
-      ]),
-      ...was.sections
-        .slice(now.sections.length)
-        .map(([section, ...size], at) => [`section ${now.sections.length + at + 1}, ${section}`, [], size]),
-    ];
-    for (const [box, size, recorded] of boxes)
-      for (const [side, word] of [
-        [wide, 'wide'],
-        [high, 'high'],
-      ])
-        if ((side === wide || sameText) && size[side] !== recorded[side])
-          differs.push(
-            `${name}, ${width}, ${box}: ${size[side] ?? 'not drawn'} ${word}, and the record has ${recorded[side] ?? 'none'}`,
-          );
-  }
-if (differs.length) {
-  console.log(`FAIL  the look of the web pages is not the record, in ${differs.length} places`);
-  for (const line of differs.slice(0, 20)) console.log(`      ${line}`);
-  process.exit(1);
+  return { differs, sameText };
 }
-const parts =
-  THEMES.length * WIDTHS.length * names.reduce((sum, name) => sum + Object.keys(look.dark[name].Desktop).length, 0);
-const boxes = WIDTHS.length * names.reduce((sum, name) => sum + 1 + sizes[name].Desktop.sections.length, 0);
-console.log(
-  `ok    the look of the web pages is the record: ${parts} parts of ${names.length} pages in ${THEMES.length} themes at ${WIDTHS.length} widths, and ${boxes} boxes ${sameText ? 'as wide and as high' : 'as wide'}`,
-);
-if (!sameText)
+let wrong = 0;
+for (const [where, read] of reads) {
+  const { differs, sameText } = differsFrom(read);
+  if (differs.length) {
+    wrong++;
+    console.log(`FAIL  the look of the web pages in ${where} is not the record, in ${differs.length} places`);
+    for (const line of differs.slice(0, 20)) console.log(`      ${line}`);
+    continue;
+  }
+  const parts =
+    THEMES.length *
+    WIDTHS.length *
+    names.reduce((sum, name) => sum + Object.keys(read.look.dark[name].Desktop).length, 0);
+  const boxes = WIDTHS.length * names.reduce((sum, name) => sum + 1 + read.sizes[name].Desktop.sections.length, 0);
   console.log(
-    `      how high a section is was not compared: a line of text is ${text.join(' and ')} wide here, and ${kept.text?.join(' and ')} where the record was written`,
+    `ok    the look of the web pages in ${where} is the record: ${parts} parts of ${names.length} pages in ${THEMES.length} themes at ${WIDTHS.length} widths, and ${boxes} boxes ${sameText ? 'as wide and as high' : 'as wide'}`,
   );
+  if (!sameText)
+    console.log(
+      `      how high a section is was not compared: a line of text is ${read.text.join(' and ')} wide here, and ${kept.text?.join(' and ')} where the record was written`,
+    );
+}
+process.exit(wrong ? 1 : 0);
