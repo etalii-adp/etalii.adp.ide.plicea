@@ -11,20 +11,14 @@ import {
   COLOURS,
   conditionOf,
   filterIn,
-  listOf,
   OFFERED,
-  optionName,
-  rowsIn,
   setValue,
   signOf,
   Table,
-  textOf,
-  titleOf,
   TYPES,
-  valueOf,
   type TableShown,
-  type TableValue,
 } from './tools-view.tsx';
+import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
 import type {
   KnowledgeTableDocument,
   TableFilter,
@@ -64,6 +58,16 @@ const relatedTo = (
   const other = byId(property.target);
   return { item: other, doc: other && project.content.doc<KnowledgeTableDocument>(other) };
 };
+
+/* what a table names outside itself is called: a row of another table by its title there, and an item by its name */
+const namesOf = (item: Item, doc: Doc): Named => ({
+  row: (property, id) => {
+    const other = relatedTo(item, doc, property).doc;
+    const row = other?.rows.find(one => one.id === id);
+    return row && other ? titleOf(other, row) : undefined;
+  },
+  item: id => byId(id)?.name,
+});
 
 /* A row that is added: it has what the view that shows filters by, so it shows there. */
 function addRow(doc: KnowledgeTableDocument, view: number): string {
@@ -250,6 +254,7 @@ export const view = editor<KnowledgeTableDocument>({
       ...shown,
       doc,
       view,
+      names: namesOf(shown.item, doc),
       related: property => relatedTo(shown.item, doc, property),
       add: entry => {
         let made = '';

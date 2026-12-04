@@ -1,0 +1,509 @@
+/* What a view of a knowledge table shows (spec 098, FR-013, FR-015, FR-016, FR-024): the rows its filter keeps and the
+   search finds, in the order its sorts give, under the groups of its grouping, and its columns; each as the definition
+   says (definitions/designers/knowledge.md, "Values" and "Views"). What names a property that is gone is left out,
+   and nothing is removed. */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import type {
+  KnowledgeTableDocument,
+  TableFilter,
+  TableOperator,
+  TablePropertyType,
+  TableSort,
+  TableView,
+} from '../../src/storage/documents';
+import {
+  columnsIn,
+  comparisonsOf,
+  groupable,
+  groupsIn,
+  rowsIn,
+  type Named,
+} from '../../src/tools/adp/knowledge-designer/tools-query';
+
+/* a table with a property of every type, and rows that have and lack a value for each */
+const risks = (): KnowledgeTableDocument => ({
+  properties: [
+    { id: 'name', name: 'Name', type: 'text', title: true },
+    {
+      id: 'severity',
+      name: 'Severity',
+      type: 'selection',
+      options: [
+        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'medium', name: 'Medium', colour: 'orange' },
+        { id: 'low', name: 'Low' },
+      ],
+    },
+    {
+      id: 'tags',
+      name: 'Tags',
+      type: 'multipleSelection',
+      options: [
+        { id: 'billing', name: 'Billing' },
+        { id: 'grid', name: 'Grid' },
+        { id: 'law', name: 'Law' },
+      ],
+    },
+    { id: 'chance', name: 'Chance in 5', type: 'number' },
+    { id: 'handled', name: 'Handled', type: 'checkbox' },
+    { id: 'seen', name: 'First seen', type: 'date' },
+    { id: 'at', name: 'At', type: 'time' },
+    { id: 'when', name: 'Reported', type: 'dateTime' },
+    { id: 'threatens', name: 'Threatens', type: 'relation' },
+    { id: 'decided', name: 'Decided in', type: 'relation', target: 'decisions' },
+    { id: 'about', name: 'About', type: 'link' },
+  ],
+  views: [{ id: 'all', name: 'All' }],
+  rows: [
+    {
+      id: 'r1',
+      cells: [
+        { property: 'name', text: 'No tariff by the hour' },
+        { property: 'severity', option: 'high' },
+        { property: 'tags', options: [{ option: 'law' }, { option: 'billing' }] },
+        { property: 'chance', number: 2 },
+        { property: 'seen', date: '2026-03-01' },
+        { property: 'at', time: '09:30' },
+        { property: 'when', dateTime: '2026-10-08T09:30:00+02:00' },
+        { property: 'threatens', rows: [{ row: 'r2' }, { row: 'r3' }] },
+        { property: 'decided', rows: [{ row: 'd2' }] },
+        { property: 'about', item: 'i1' },
+      ],
+    },
+    {
+      id: 'r2',
+      cells: [
+        { property: 'name', text: 'meters report late' },
+        { property: 'severity', option: 'low' },
+        { property: 'tags', options: [{ option: 'grid' }] },
+        { property: 'chance', number: 4 },
+        { property: 'handled', checked: true },
+        { property: 'seen', date: '2026-01-15' },
+        { property: 'at', time: '14:00:30' },
+        { property: 'when', dateTime: '2026-10-08T08:00:00Z' },
+        { property: 'threatens', rows: [{ row: 'r3' }] },
+        { property: 'decided', rows: [{ row: 'd1' }, { row: 'gone' }] },
+      ],
+    },
+    {
+      id: 'r3',
+      cells: [
+        { property: 'name', text: 'Outage map is stale' },
+        { property: 'severity', option: 'medium' },
+        { property: 'chance', number: 4 },
+        { property: 'seen', date: '2026-03-01' },
+        { property: 'about', item: 'i2' },
+      ],
+    },
+    {
+      id: 'r4',
+      cells: [
+        { property: 'name', text: 'billing run fails' },
+        { property: 'tags', options: [{ option: 'billing' }] },
+        { property: 'handled', checked: true },
+        { property: 'at', time: '09:30:00' },
+      ],
+    },
+    {
+      id: 'r5',
+      cells: [
+        { property: 'severity', option: 'high' },
+        { property: 'chance', number: 0 },
+      ],
+    },
+  ],
+});
+/* what the table names outside itself: the rows of another table by their titles, and items by their names */
+const named: Named = {
+  row: (property, id) =>
+    property.target === 'decisions' ? { d1: 'Tariff by the day', d2: 'Ask the regulator' }[id] : undefined,
+  item: id => ({ i1: 'Tariffs', i2: 'Outages' })[id],
+};
+/* the ids of the rows a view with these settings shows */
+const shows = (settings: Partial<TableView>, search = '', doc = risks()): string[] =>
+  rowsIn(doc, { id: 'v', name: 'V', ...settings }, search, named).map(row => row.id);
+const filtered = (...filter: TableFilter[]): string[] => shows({ filter });
+const sorted = (...sorts: TableSort[]): string[] => shows({ sorts });
+const EVERY = ['r1', 'r2', 'r3', 'r4', 'r5'];
+
+test('the comparisons of each type are the ones the definition gives it, and every type has the two of emptiness', () => {
+  const definition = readFileSync('../../../definitions/designers/knowledge.md', 'utf8');
+  const table = definition.slice(definition.indexOf('\n## Values'), definition.indexOf('\nEvery type also offers'));
+  const given = new Map<string, string[]>();
+  for (const line of table.split('\n').filter(one => /^\| [A-Z]/.test(one) && !one.startsWith('| Type'))) {
+    const cells = line.split('|').map(cell => cell.trim());
+    const type = /\(`(\w+)`\)/.exec(cells[1])?.[1];
+    assert.ok(type, line);
+    given.set(type, cells[5] === 'as date' ? (given.get('date') ?? []) : cells[5].split(', '));
+  }
+  assert.deepEqual(
+    [...given.keys()],
+    ['text', 'number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'],
+  );
+  for (const [type, comparisons] of given)
+    assert.deepEqual(
+      comparisonsOf(type as TablePropertyType),
+      [...comparisons, 'is-empty', 'is-not-empty'],
+      `the comparisons of ${type}`,
+    );
+  /* the concept's link to an item is there or not, and nothing more (contracts/table-file.md) */
+  assert.deepEqual(comparisonsOf('link'), ['is-empty', 'is-not-empty']);
+});
+
+test('a view without settings shows every row, in the order of the table', () => {
+  assert.deepEqual(shows({}), EVERY);
+  assert.deepEqual(
+    rowsIn(risks(), undefined).map(row => row.id),
+    EVERY,
+  );
+});
+
+test('the search shows only the rows with a value that holds the typed text', () => {
+  /* ignoring case and the space around it */
+  assert.deepEqual(shows({}, '  BY THE Hour '), ['r1']);
+  /* in any of its values: the first names a tariff, and the second is decided in what does */
+  assert.deepEqual(shows({}, 'tariff'), ['r1', 'r2']);
+  /* an option by its name */
+  assert.deepEqual(shows({}, 'grid'), ['r2']);
+  assert.deepEqual(shows({}, 'High'), ['r1', 'r5']);
+  /* a related row by its title, of this table and of another, and an item by its name */
+  assert.deepEqual(shows({}, 'stale'), ['r1', 'r2', 'r3']);
+  assert.deepEqual(shows({}, 'regulator'), ['r1']);
+  assert.deepEqual(shows({}, 'outages'), ['r3']);
+  /* a number and a date as they are written */
+  assert.deepEqual(shows({}, '2026-01'), ['r2']);
+  assert.deepEqual(shows({}, 'nothing has this'), []);
+  /* with a filter, the rows that pass both */
+  assert.deepEqual(shows({ filter: [{ property: 'handled', operator: 'is-checked' }] }, 'billing'), ['r4']);
+});
+
+test('the filter of a text compares ignoring case', () => {
+  const by = (operator: TableOperator, text: string): string[] => filtered({ property: 'name', operator, text });
+  assert.deepEqual(by('is', 'METERS REPORT LATE'), ['r2']);
+  assert.deepEqual(by('is-not', 'meters report late'), ['r1', 'r3', 'r4', 'r5']);
+  assert.deepEqual(by('contains', 'TA'), ['r1', 'r3']);
+  assert.deepEqual(by('does-not-contain', 'ta'), ['r2', 'r4', 'r5']);
+  assert.deepEqual(by('starts-with', 'no '), ['r1']);
+  assert.deepEqual(by('ends-with', 'Late'), ['r2']);
+});
+
+test('the filter of a number compares numbers; a row without one passes only what says it differs', () => {
+  const by = (operator: TableOperator, number: number): string[] => filtered({ property: 'chance', operator, number });
+  assert.deepEqual(by('equals', 4), ['r2', 'r3']);
+  assert.deepEqual(by('does-not-equal', 4), ['r1', 'r4', 'r5']);
+  assert.deepEqual(by('greater-than', 0), ['r1', 'r2', 'r3']);
+  assert.deepEqual(by('less-than', 2), ['r5']);
+  assert.deepEqual(by('at-least', 2), ['r1', 'r2', 'r3']);
+  assert.deepEqual(by('at-most', 2), ['r1', 'r5']);
+  /* a condition that compares with nothing yet keeps no row */
+  assert.deepEqual(filtered({ property: 'chance', operator: 'equals' }), []);
+});
+
+test('the filter of a checkbox, a selection, a multiple selection and a relation', () => {
+  assert.deepEqual(filtered({ property: 'handled', operator: 'is-checked' }), ['r2', 'r4']);
+  assert.deepEqual(filtered({ property: 'handled', operator: 'is-not-checked' }), ['r1', 'r3', 'r5']);
+  assert.deepEqual(filtered({ property: 'severity', operator: 'is', option: 'high' }), ['r1', 'r5']);
+  assert.deepEqual(filtered({ property: 'severity', operator: 'is-not', option: 'high' }), ['r2', 'r3', 'r4']);
+  assert.deepEqual(filtered({ property: 'tags', operator: 'contains', options: [{ option: 'billing' }] }), [
+    'r1',
+    'r4',
+  ]);
+  assert.deepEqual(filtered({ property: 'tags', operator: 'does-not-contain', options: [{ option: 'billing' }] }), [
+    'r2',
+    'r3',
+    'r5',
+  ]);
+  assert.deepEqual(filtered({ property: 'threatens', operator: 'contains', rows: [{ row: 'r3' }] }), ['r1', 'r2']);
+  assert.deepEqual(filtered({ property: 'threatens', operator: 'does-not-contain', rows: [{ row: 'r3' }] }), [
+    'r3',
+    'r4',
+    'r5',
+  ]);
+});
+
+test('the filter of a date, a time and a date and time compares moments; a row without one passes none', () => {
+  const seen = (operator: TableOperator, date: string): string[] => filtered({ property: 'seen', operator, date });
+  assert.deepEqual(seen('is', '2026-03-01'), ['r1', 'r3']);
+  assert.deepEqual(seen('is-before', '2026-03-01'), ['r2']);
+  assert.deepEqual(seen('is-after', '2026-01-15'), ['r1', 'r3']);
+  assert.deepEqual(seen('is-on-or-before', '2026-01-15'), ['r2']);
+  assert.deepEqual(seen('is-on-or-after', '2026-01-16'), ['r1', 'r3']);
+  /* a time with and without its seconds is the same moment */
+  assert.deepEqual(filtered({ property: 'at', operator: 'is', time: '09:30' }), ['r1', 'r4']);
+  assert.deepEqual(filtered({ property: 'at', operator: 'is-after', time: '09:30' }), ['r2']);
+  /* a date and time by its instant, whatever offset it is written with: 09:30+02:00 is before 08:00Z */
+  const when = (operator: TableOperator): string[] =>
+    filtered({ property: 'when', operator, dateTime: '2026-10-08T10:00:00+02:00' });
+  assert.deepEqual(when('is-before'), ['r1']);
+  assert.deepEqual(when('is'), ['r2']);
+  assert.deepEqual(when('is-on-or-before'), ['r1', 'r2']);
+  assert.deepEqual(filtered({ property: 'seen', operator: 'is-before' }), []);
+});
+
+test('every type is empty or not', () => {
+  const empty: Record<string, string[]> = {
+    name: ['r5'],
+    severity: ['r4'],
+    tags: ['r3', 'r5'],
+    chance: ['r4'],
+    handled: ['r1', 'r3', 'r5'],
+    seen: ['r4', 'r5'],
+    at: ['r3', 'r5'],
+    when: ['r3', 'r4', 'r5'],
+    threatens: ['r3', 'r4', 'r5'],
+    about: ['r2', 'r4', 'r5'],
+  };
+  for (const [property, rows] of Object.entries(empty)) {
+    assert.deepEqual(filtered({ property, operator: 'is-empty' }), rows, `${property} is empty`);
+    assert.deepEqual(
+      filtered({ property, operator: 'is-not-empty' }),
+      EVERY.filter(row => !rows.includes(row)),
+      `${property} is not empty`,
+    );
+  }
+});
+
+test('conditions and groups of conditions match all or any, to three levels', () => {
+  const few: TableFilter[] = [
+    { property: 'chance', operator: 'at-least', number: 2 },
+    { property: 'handled', operator: 'is-checked' },
+  ];
+  assert.deepEqual(shows({ filter: few }), ['r2']);
+  assert.deepEqual(shows({ filter: few, filterMatch: 'any' }), ['r1', 'r2', 'r3', 'r4']);
+  /* high, and either without a chance or about the law */
+  const group: TableFilter = {
+    match: 'any',
+    conditions: [
+      { property: 'chance', operator: 'equals', number: 0 },
+      { property: 'tags', operator: 'contains', options: [{ option: 'law' }] },
+    ],
+  };
+  assert.deepEqual(filtered({ property: 'severity', operator: 'is', option: 'high' }, group), ['r1', 'r5']);
+  /* either handled, or: of chance 4 and (seen in January or of medium severity) */
+  assert.deepEqual(
+    shows({
+      filterMatch: 'any',
+      filter: [
+        { property: 'handled', operator: 'is-checked' },
+        {
+          match: 'all',
+          conditions: [
+            { property: 'chance', operator: 'equals', number: 4 },
+            {
+              match: 'any',
+              conditions: [
+                { property: 'seen', operator: 'is-before', date: '2026-02-01' },
+                { property: 'severity', operator: 'is', option: 'medium' },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    ['r2', 'r3', 'r4'],
+  );
+  /* a group without a condition keeps every row */
+  assert.deepEqual(filtered({ match: 'any', conditions: [] }), EVERY);
+});
+
+test('a condition that names a property that is gone is left out, and stays in the view', () => {
+  const doc = risks();
+  const was = structuredClone(doc);
+  const filter: TableFilter[] = [
+    { property: 'gone', operator: 'is', text: 'x' },
+    { property: 'handled', operator: 'is-checked' },
+  ];
+  assert.deepEqual(shows({ filter }, '', doc), ['r2', 'r4']);
+  assert.deepEqual(shows({ filter: [filter[0]] }, '', doc), EVERY);
+  assert.deepEqual(shows({ filter: [filter[0]], filterMatch: 'any' }, '', doc), EVERY);
+  assert.deepEqual(doc, was);
+});
+
+test('each type sorts in its order, and a row without a value is last in both directions', () => {
+  const both = (property: string, up: string[], down: string[]): void => {
+    assert.deepEqual(sorted({ property }), up, `by ${property}`);
+    assert.deepEqual(sorted({ property, direction: 'descending' }), down, `by ${property}, descending`);
+  };
+  /* a text ignoring case */
+  both('name', ['r4', 'r2', 'r1', 'r3', 'r5'], ['r3', 'r1', 'r2', 'r4', 'r5']);
+  /* numbers as numbers; rows that are the same stay in the order of the table */
+  both('chance', ['r5', 'r1', 'r2', 'r3', 'r4'], ['r2', 'r3', 'r1', 'r5', 'r4']);
+  /* unchecked first: a checkbox without a tick is unchecked, and not without a value */
+  both('handled', ['r1', 'r3', 'r5', 'r2', 'r4'], ['r2', 'r4', 'r1', 'r3', 'r5']);
+  /* chronological */
+  both('seen', ['r2', 'r1', 'r3', 'r4', 'r5'], ['r1', 'r3', 'r2', 'r4', 'r5']);
+  both('at', ['r1', 'r4', 'r2', 'r3', 'r5'], ['r2', 'r1', 'r4', 'r3', 'r5']);
+  both('when', ['r1', 'r2', 'r3', 'r4', 'r5'], ['r2', 'r1', 'r3', 'r4', 'r5']);
+  /* the options' order, and that of the first value where a row has several */
+  both('severity', ['r1', 'r5', 'r3', 'r2', 'r4'], ['r2', 'r3', 'r1', 'r5', 'r4']);
+  both('tags', ['r4', 'r2', 'r1', 'r3', 'r5'], ['r1', 'r2', 'r4', 'r3', 'r5']);
+  /* by the title of the first related row, and by the name of the item */
+  both('threatens', ['r1', 'r2', 'r3', 'r4', 'r5'], ['r2', 'r1', 'r3', 'r4', 'r5']);
+  both('decided', ['r1', 'r2', 'r3', 'r4', 'r5'], ['r2', 'r1', 'r3', 'r4', 'r5']);
+  both('about', ['r3', 'r1', 'r2', 'r4', 'r5'], ['r1', 'r3', 'r2', 'r4', 'r5']);
+});
+
+test('the first sort sorts first, and a sort that names a property that is gone is left out', () => {
+  assert.deepEqual(sorted({ property: 'handled' }, { property: 'chance', direction: 'descending' }), [
+    'r3',
+    'r1',
+    'r5',
+    'r2',
+    'r4',
+  ]);
+  assert.deepEqual(
+    sorted({ property: 'chance', direction: 'descending' }, { property: 'name', direction: 'descending' }),
+    ['r3', 'r2', 'r1', 'r5', 'r4'],
+  );
+  assert.deepEqual(sorted({ property: 'gone' }, { property: 'chance' }), ['r5', 'r1', 'r2', 'r3', 'r4']);
+  assert.deepEqual(sorted({ property: 'gone' }), EVERY);
+});
+
+/* the groups of a view as their keys with the ids of their rows */
+const groups = (settings: Partial<TableView>, doc = risks()): [string, string[]][] | undefined => {
+  const view: TableView = { id: 'v', name: 'V', ...settings };
+  return groupsIn(doc, view, rowsIn(doc, view, '', named), named)
+    ?.filter(group => group.shows)
+    .map(group => [group.key, group.rows.map(row => row.id)]);
+};
+
+test('a view is grouped by a selection, a multiple selection, a checkbox or a relation', () => {
+  const doc = risks();
+  const can = doc.properties.filter(groupable).map(property => property.id);
+  assert.deepEqual(can, ['severity', 'tags', 'handled', 'threatens', 'decided']);
+  /* not grouped: no grouping, one by a property of another type, and one by a property that is gone */
+  assert.equal(groups({}), undefined);
+  assert.equal(groups({ groupBy: 'chance' }), undefined);
+  assert.equal(groups({ groupBy: 'gone' }), undefined);
+});
+
+test('each value is a group, plus one for the rows without a value, in their natural order', () => {
+  /* the options in their order */
+  assert.deepEqual(groups({ groupBy: 'severity' }), [
+    ['high', ['r1', 'r5']],
+    ['medium', ['r3']],
+    ['low', ['r2']],
+    ['none', ['r4']],
+  ]);
+  /* a row with several values is under each */
+  assert.deepEqual(groups({ groupBy: 'tags' }), [
+    ['billing', ['r1', 'r4']],
+    ['grid', ['r2']],
+    ['law', ['r1']],
+    ['none', ['r3', 'r5']],
+  ]);
+  /* checked and unchecked, and no group without a value: a checkbox without a tick is unchecked */
+  assert.deepEqual(groups({ groupBy: 'handled' }), [
+    ['true', ['r2', 'r4']],
+    ['false', ['r1', 'r3', 'r5']],
+  ]);
+  /* the related rows in the order the rows first name them */
+  assert.deepEqual(groups({ groupBy: 'threatens' }), [
+    ['r2', ['r1']],
+    ['r3', ['r1', 'r2']],
+    ['none', ['r3', 'r4', 'r5']],
+  ]);
+  /* a related row that is gone is no group */
+  assert.deepEqual(groups({ groupBy: 'decided' }), [
+    ['d2', ['r1']],
+    ['d1', ['r2']],
+    ['none', ['r3', 'r4', 'r5']],
+  ]);
+  /* the rows of a group are in the order the sorts give */
+  assert.deepEqual(groups({ groupBy: 'handled', sorts: [{ property: 'chance', direction: 'descending' }] }), [
+    ['true', ['r2', 'r4']],
+    ['false', ['r3', 'r1', 'r5']],
+  ]);
+});
+
+test('what a group is called, and what it is drawn with', () => {
+  const doc = risks();
+  const of = (groupBy: string): unknown[] =>
+    (groupsIn(doc, { id: 'v', name: 'V', groupBy }, doc.rows, named) ?? []).map(group => [
+      group.key,
+      group.label,
+      group.tag,
+      group.colour,
+    ]);
+  assert.deepEqual(of('severity'), [
+    ['high', 'High', true, 'red'],
+    ['medium', 'Medium', true, 'orange'],
+    ['low', 'Low', true, undefined],
+    ['none', '', false, undefined],
+  ]);
+  assert.deepEqual(of('handled'), [
+    ['true', 'Checked', false, undefined],
+    ['false', 'Unchecked', false, undefined],
+  ]);
+  assert.deepEqual(of('threatens'), [
+    ['r2', 'meters report late', false, undefined],
+    ['r3', 'Outage map is stale', false, undefined],
+    ['none', '', false, undefined],
+  ]);
+  assert.deepEqual(of('decided'), [
+    ['d2', 'Ask the regulator', false, undefined],
+    ['d1', 'Tariff by the day', false, undefined],
+    ['none', '', false, undefined],
+  ]);
+});
+
+test('the order of the groups, the hidden and the folded ones, and hiding the ones without rows', () => {
+  const doc = risks();
+  /* the keys the view lists first, in its order, and the others after them in their natural order; a key that
+     names no group is left out */
+  assert.deepEqual(
+    groups({ groupBy: 'severity', groupOrder: ['low', 'gone', 'none'] })?.map(([key]) => key),
+    ['low', 'none', 'high', 'medium'],
+  );
+  const view: TableView = {
+    id: 'v',
+    name: 'V',
+    groupBy: 'severity',
+    groupOrder: ['none'],
+    hiddenGroups: ['medium'],
+    collapsed: ['low'],
+    filter: [{ property: 'chance', operator: 'is-not-empty' }],
+  };
+  const every = groupsIn(doc, view, rowsIn(doc, view, '', named), named) ?? [];
+  /* every group is listed, so that a hidden one can be shown again; a hidden one does not show, a folded one does */
+  assert.deepEqual(
+    every.map(group => [group.key, group.hidden, group.shows, group.folded, group.rows.length]),
+    [
+      ['none', false, true, false, 0],
+      ['high', false, true, false, 2],
+      ['medium', true, false, false, 1],
+      ['low', false, true, true, 1],
+    ],
+  );
+  /* a group without rows does not show where the view hides them */
+  assert.deepEqual(
+    groups({ ...view, hideEmptyGroups: true })?.map(([key]) => key),
+    ['high', 'low'],
+  );
+  /* a value that names an option that is gone is no value: its row is with the rows without one */
+  doc.rows.push({ id: 'r6', cells: [{ property: 'severity', option: 'gone' }] });
+  assert.deepEqual(groups({ groupBy: 'severity' }, doc)?.at(-1), ['none', ['r4', 'r6']]);
+});
+
+test('the columns of a view: the ones it lists first, without the ones it hides or that name a property that is gone', () => {
+  const doc = risks();
+  const ids = (view: Partial<TableView>): string[] =>
+    columnsIn(doc, { id: 'v', name: 'V', ...view }).map(property => property.id);
+  const every = doc.properties.map(property => property.id);
+  assert.deepEqual(ids({}), every);
+  assert.deepEqual(
+    ids({
+      columns: [
+        { property: 'chance', width: 96 },
+        { property: 'gone' },
+        { property: 'seen', visible: false },
+        { property: 'severity' },
+      ],
+    }),
+    ['chance', 'severity', ...every.filter(id => !['chance', 'seen', 'severity'].includes(id))],
+  );
+  /* the column that names a row is always there */
+  assert.deepEqual(ids({ columns: [{ property: 'name', visible: false }] }), every);
+});

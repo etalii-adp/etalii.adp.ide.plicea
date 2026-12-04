@@ -10,22 +10,30 @@ import { Leads, Search, Side } from '../../../ide/tools/shared.tsx';
 import type {
   KnowledgeTableDocument,
   TableCell,
-  TableCellKey,
   TableCondition,
   TableProperty,
   TablePropertyType,
   TableRow,
   TableView,
 } from './tools-document';
+import {
+  columnsIn,
+  held,
+  KEYS,
+  listOf,
+  optionName,
+  rowsIn,
+  textOf,
+  titleOf,
+  valueOf,
+  type Named,
+  type TableValue,
+} from './tools-query';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
 type View = DeepReadonly<TableView>;
-
-/* what a row has for a property, as the table shows and changes it: a text, a number, a tick, or several: the ids of
-   options, or the ids of rows */
-export type TableValue = string | number | boolean | string[];
 
 /* what each type of property is called, and its sign */
 export const TYPES: Record<TablePropertyType, { label: string; icon: string }> = {
@@ -58,73 +66,13 @@ export const OFFERED: readonly TablePropertyType[] = [
 /* the colours the options of a selection get by turns when they are made */
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
-/* the key a cell holds the value of a property under, by the type of the property */
-const KEYS: Record<TablePropertyType, TableCellKey> = {
-  text: 'text',
-  number: 'number',
-  checkbox: 'checked',
-  date: 'date',
-  dateTime: 'dateTime',
-  time: 'time',
-  selection: 'option',
-  multipleSelection: 'options',
-  relation: 'rows',
-  link: 'item',
-};
-/* what a cell, or the condition of a filter, holds for a property of a type; a value under the key of another type
-   is not one of this type, and shows as none */
-const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
-  if (!cell) return undefined;
-  if (type === 'multipleSelection') return cell.options?.map(one => one.option);
-  if (type === 'relation') return cell.rows?.map(one => one.row);
-  return cell[KEYS[type]] as string | number | boolean | undefined;
-};
-/* what a row has for a property */
-export const valueOf = (row: Row, property: Property): TableValue | undefined =>
-  held(
-    row.cells?.find(cell => cell.property === property.id),
-    property.type,
-  );
-/* a value as the several it holds, and as a text */
-export const listOf = (value: DeepReadonly<TableValue> | undefined): readonly string[] =>
-  typeof value === 'object' ? value : value === undefined || value === false || value === '' ? [] : [String(value)];
-export const textOf = (value: DeepReadonly<TableValue> | undefined): string =>
-  typeof value === 'object' ? value.join(', ') : value === undefined || value === false ? '' : String(value);
-/* the property that names the rows of a table, and what a row is called by it */
-export const titleIn = (doc: Doc): Property | undefined => doc.properties.find(property => property.title);
-export const titleOf = (doc: Doc, row: Row): string => {
-  const title = titleIn(doc);
-  return (title && textOf(valueOf(row, title))) || 'Untitled';
-};
-/* what an option of a property is called, and its colour as the table draws it: the colour it names, where the
-   table has that colour, and the plain one where it names none */
-export const optionName = (property: Property, id: string): string =>
-  property.options?.find(option => option.id === id)?.name ?? id;
+/* the colour of an option as the table draws it: the colour it names, where the table has that colour, and the plain
+   one where it names none */
 export const colourOf = (property: Property, id: string): string => {
   const option = property.options?.find(one => one.id === id);
   if (!option) return COLOURS[id.length % COLOURS.length];
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
-/* a value as it reads: an option by its name */
-const saidOf = (property: Property, value: TableValue | undefined): string =>
-  property.type === 'selection' || property.type === 'multipleSelection'
-    ? listOf(value)
-        .map(id => optionName(property, id))
-        .join(', ')
-    : textOf(value);
-
-/* the properties a view shows, in its order: the columns it lists first, the others after them as the table has
-   them, without the ones it hides */
-export function columnsIn(doc: Doc, view: View | undefined): Property[] {
-  const listed = (view?.columns ?? []).map(column => column.property);
-  const hidden = new Set(
-    (view?.columns ?? []).filter(column => column.visible === false).map(column => column.property),
-  );
-  return [
-    ...listed.flatMap(id => doc.properties.find(property => property.id === id) ?? []),
-    ...doc.properties.filter(property => !listed.includes(property.id)),
-  ].filter(property => !hidden.has(property.id));
-}
 /* what a view filters by: the first condition of its filter, as the property and the value a row has to have for it.
    A tick is "true" or nothing, and nothing is a row without a value. */
 export function filterIn(doc: Doc, view: View | undefined): { property: Property; is: string } | undefined {
@@ -158,31 +106,6 @@ export function conditionOf(property: Property, is: string): TableCondition {
       ? { property: by, operator: 'equals', number: Number(is) }
       : { property: by, operator: 'is-empty' };
   return { property: by, operator: 'is', [KEYS[property.type]]: is };
-}
-/* whether a row has the value a view filters by */
-const passes = (row: Row, property: Property, is: string): boolean => {
-  const value = valueOf(row, property);
-  if (property.type === 'checkbox') return (is === 'true') === !!value;
-  if (typeof value === 'object') return is ? value.includes(is) : !value.length;
-  return textOf(value) === is;
-};
-/* the rows a view shows, in its order: those that pass its filter and hold what is searched for, by its first sort */
-export function rowsIn(doc: Doc, view: View | undefined, search = ''): Row[] {
-  const filter = filterIn(doc, view);
-  const first = view?.sorts?.[0];
-  const sort = first && doc.properties.find(property => property.id === first.property);
-  const find = search.trim().toLowerCase();
-  const rows = doc.rows.filter(
-    row =>
-      (!filter || passes(row, filter.property, filter.is)) &&
-      (!find || doc.properties.some(property => saidOf(property, valueOf(row, property)).toLowerCase().includes(find))),
-  );
-  if (!sort) return rows;
-  const order = (a: Row, b: Row): number =>
-    sort.type === 'number'
-      ? (Number(valueOf(a, sort)) || 0) - (Number(valueOf(b, sort)) || 0)
-      : saidOf(sort, valueOf(a, sort)).localeCompare(saidOf(sort, valueOf(b, sort)));
-  return [...rows].sort((a, b) => (first.direction === 'descending' ? order(b, a) : order(a, b)));
 }
 /* what a column comes to, under it */
 const total = (property: Property, rows: readonly Row[]): string => {
@@ -220,10 +143,11 @@ export function setValue(row: TableRow, property: Pick<TableProperty, 'id' | 'ty
 }
 
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
-   of, with the item that holds it (the document is undefined while it is on its way), and what adds a row or a
-   view. */
+   of, with the item that holds it (the document is undefined while it is on its way), what the table names outside
+   itself is called, and what adds a row or a view. */
 export interface TableShown extends Shown<KnowledgeTableDocument> {
   view: number;
+  names: Named;
   related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
   add: (entry: 'row' | 'view') => void;
 }
@@ -342,7 +266,7 @@ export const Table = (shown: TableShown): VNode => {
   if (!doc) return <div class="tool"></div>;
   const view = doc.views[shown.view] as View | undefined;
   const properties = columnsIn(doc, view);
-  const rows = rowsIn(doc, view, search);
+  const rows = rowsIn(doc, view, search, shown.names);
   const filter = filterIn(doc, view);
   const sort = view?.sorts?.[0];
   const by = (id: string): string => doc.properties.find(property => property.id === id)?.name ?? '';

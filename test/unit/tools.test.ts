@@ -108,12 +108,15 @@ const said = (check: ValidateFunction): string =>
 
 /* what a folder of a tool can hold beside what every folder has: what it is opened in, how that looks, what it keeps,
    what a new one starts with, what keeps it from reading a real file, the language of its files, what the Properties
-   say of it, and what makes what somebody else wrote safe to show */
+   say of it, what makes what somebody else wrote safe to show, what changes its document, one function a gesture,
+   and what it shows of its document */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
   'tools-safe.ts',
+  'tools-operations.ts',
+  'tools-query.ts',
   'tools-document.ts',
   'tools-starter.ts',
   'tools-reads.ts',
