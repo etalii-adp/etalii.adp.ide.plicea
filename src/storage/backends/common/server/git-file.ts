@@ -10,7 +10,7 @@ import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
 import { startFile } from './files';
 import { behind, commitAt, headOf } from './graph';
-import { filesOf, itemOf, ownRoot, startText, subtree } from './project';
+import { filesOf, itemOf, ownRoot, startText, subtree, textNow } from './project';
 
 /* how many commits a part of a history holds where nobody says */
 const PART = 200;
@@ -74,8 +74,8 @@ export function serveGitFiles(
       .reverse();
     const own = path === (filesOf(world, state, item)[0] ?? '');
     const beside = own ? undefined : startFile(world, state, item, path);
-    const start = own ? startText(world, state, item) : (beside?.text ?? '');
-    const text = own ? (state.documents.get(item.id)?.text ?? start) : start;
+    const start = own ? textNow(world, item, startText(world, state, item)) : (beside?.text ?? '');
+    const text = own ? textNow(world, item, state.documents.get(item.id)?.text ?? start) : start;
     const change = root.changes.find(group => group.itemId === item.id)?.files.find(one => one.path === path)?.state;
     const fresh = !touching.length && (change === ChangeState.ADDED || change === ChangeState.UNVERSIONED);
     const changed = change !== undefined && change !== ChangeState.UNSPECIFIED;

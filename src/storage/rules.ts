@@ -8,6 +8,11 @@
 export const SETTINGS_FILE = '.adp';
 export const USER_SETTINGS_FILE = '.user.adp';
 export const PREVIEW_FILE = 'preview.cache';
+/* A document that is an .adp of its own (project-format.md, section 11): a file with a name before that ending, which
+   holds what identifies it beside what it is. The file that is named by the ending alone is the settings of a folder,
+   and .user.adp what a person set for themselves. */
+export const isAdpDocument = (name: string): boolean =>
+  name.endsWith(SETTINGS_FILE) && name !== SETTINGS_FILE && name !== USER_SETTINGS_FILE;
 
 /* a name made into a file name */
 export const slug = (text: string): string =>

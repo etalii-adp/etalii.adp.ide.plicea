@@ -7,6 +7,7 @@
    Nothing here reads a disk. */
 import { isMap, isScalar, isSeq, parseDocument, type Node, type YAMLMap } from 'yaml';
 import { shortGuidOf } from '../ids';
+import { isAdpDocument } from '../rules';
 
 export interface Place {
   x: number;
@@ -16,7 +17,8 @@ export interface Box extends Place {
   width: number;
   height: number;
 }
-/* an element of a level: a folder with an .adp of its own, or one file whose name, kind and icon are kept here */
+/* an element of a level: a folder with an .adp of its own, one file whose name, kind and icon are kept here, or one
+   file that is an .adp of its own and holds them itself */
 export interface Entry {
   id: string;
   folder?: string;
@@ -86,14 +88,15 @@ export interface UserSettings {
    read */
 export type Read<T> = { settings: T; plain: Record<string, unknown> } | { error: string };
 
-class Unreadable extends Error {}
-const fail = (why: string): never => {
+/* what makes a file one that cannot be read; the readers of this folder throw it and answer it as an error */
+export class Unreadable extends Error {}
+export const fail = (why: string): never => {
   throw new Unreadable(why);
 };
 
 /* ---- reading ------------------------------------------------------------------------------------------------- */
 
-const headerOf = (text: string): string[] => {
+export const headerOf = (text: string): string[] => {
   const lines: string[] = [];
   for (const line of text.split('\n')) {
     if (!line.startsWith('#')) break;
@@ -103,7 +106,7 @@ const headerOf = (text: string): string[] => {
 };
 
 /* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
-function pairsOf(node: unknown, what: string): [key: string, value: Node | null][] {
+export function pairsOf(node: unknown, what: string): [key: string, value: Node | null][] {
   if (node == null) return [];
   if (!isMap(node)) return fail(`${what} is not a set of keys.`);
   return (node as YAMLMap).items.map(pair => {
@@ -112,7 +115,7 @@ function pairsOf(node: unknown, what: string): [key: string, value: Node | null]
   });
 }
 /* the keys of a map that may each be there once */
-function once(pairs: [string, Node | null][], what: string, known: readonly string[]): Map<string, Node | null> {
+export function once(pairs: [string, Node | null][], what: string, known: readonly string[]): Map<string, Node | null> {
   const found = new Map<string, Node | null>();
   for (const [key, value] of pairs) {
     if (!known.includes(key)) fail(`${what} has the key "${key}", which its form does not know.`);
@@ -121,17 +124,17 @@ function once(pairs: [string, Node | null][], what: string, known: readonly stri
   }
   return found;
 }
-const scalar = (node: Node | null | undefined, what: string): unknown =>
+export const scalar = (node: Node | null | undefined, what: string): unknown =>
   node == null ? fail(`${what} is empty.`) : isScalar(node) ? node.value : fail(`${what} is not a single value.`);
-const text = (node: Node | null | undefined, what: string): string => {
+export const text = (node: Node | null | undefined, what: string): string => {
   const value = scalar(node, what);
   return typeof value === 'string' ? value : fail(`${what} is not a text.`);
 };
-const number = (node: Node | null | undefined, what: string): number => {
+export const number = (node: Node | null | undefined, what: string): number => {
   const value = scalar(node, what);
   return typeof value === 'number' && Number.isFinite(value) ? value : fail(`${what} is not a number.`);
 };
-const flag = (node: Node | null | undefined, what: string): boolean => {
+export const flag = (node: Node | null | undefined, what: string): boolean => {
   const value = scalar(node, what);
   return typeof value === 'boolean' ? value : fail(`${what} is not true or false.`);
 };
@@ -139,7 +142,7 @@ const view = (node: Node | null | undefined, what: string): View => {
   const value = text(node, what);
   return value === 'logical' || value === 'files' ? value : fail(`${what} is neither logical nor files.`);
 };
-const list = (node: Node | null | undefined, what: string): Node[] =>
+export const list = (node: Node | null | undefined, what: string): Node[] =>
   node == null ? [] : isSeq(node) ? (node.items as Node[]) : fail(`${what} is not a list.`);
 
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon'] as const;
@@ -151,7 +154,9 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
   if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
   if (entry.folder && (entry.name || entry.kind || entry.icon))
     fail(`${what} is a folder: its name, kind and icon are in the folder's own .adp.`);
-  if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
+  if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
+    if (entry.icon) fail(`${what} is an .adp of its own: its icon is in that file.`);
+  } else if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
   return entry;
 }
 function placeOf(keys: [string, Node | null][], what: string): PlaceLine {
@@ -327,16 +332,18 @@ const A_NUMBER = /^([0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?|0o[0-7]+|0x[0-9a-fA-F]+)
 /* the characters some tools take for the end of a line, which a text between quotes may hold and a line may not */
 const BREAKS = new RegExp(`[${[0x85, 0x2028, 0x2029, 0xfeff].map(code => String.fromCharCode(code)).join('')}]`, 'g');
 /* a text between quotes, on one line whatever it holds */
-const quoted = (value: string): string =>
+export const quoted = (value: string): string =>
   JSON.stringify(value).replace(BREAKS, found => '\\u' + found.charCodeAt(0).toString(16).padStart(4, '0'));
-const word = (value: string): string =>
+export const word = (value: string): string =>
   PLAIN.test(value) && !NOT_A_TEXT.test(value) && !A_NUMBER.test(value) ? value : quoted(value);
 
 /* one child, on one line */
 const entryLine = (entry: Entry): string =>
   entry.folder !== undefined
     ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
-    : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''} }`;
+    : entry.name === undefined && entry.kind === undefined
+      ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
+      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''} }`;
 /* one thing on the canvas, on one line */
 const canvasLine = (line: CanvasLine): string =>
   isPlace(line)

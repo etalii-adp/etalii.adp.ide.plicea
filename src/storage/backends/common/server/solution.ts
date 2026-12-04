@@ -13,6 +13,7 @@ import {
   childrenOf,
   inSentence,
   itemOf,
+  keptAsAdp,
   kindOf,
   levelOf,
   linkOf,
@@ -263,8 +264,14 @@ export function serveSolution(world: World): void {
       item.icon = request.icon;
       tellSolution(world, state, call, [item]);
       tellContent(world, state, call);
+      /* a folder keeps its icon in its own .adp, a file that is an .adp of its own in itself, and any other file in
+         the .adp of its level */
       return {
-        message: 'Icon saved in ' + pathOf(world, state, item.container ? item : parentOf(state, item)!) + '/.adp',
+        message:
+          'Icon saved in ' +
+          (keptAsAdp(kindOf(world, item))
+            ? pathOf(world, state, item)
+            : pathOf(world, state, item.container ? item : parentOf(state, item)!) + '/.adp'),
       };
     });
   });

@@ -4,19 +4,26 @@
    of the entity types. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import type { EntityContent, OntologyDocument } from '../documents';
+import { readTable, writeTable, type TableIdentity } from '../disk/table';
+import type { EntityContent, KnowledgeTableDocument, OntologyDocument } from '../documents';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
+import { SETTINGS_FILE } from '../rules';
 import type { DeepReadonly, Done, FileState, FileText, Item, Relation, Writable } from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
 
+/* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
+   of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
+type Form = 'json' | 'text' | 'adp';
 interface Held extends FileState {
   revision: number;
   text: string;
   parsed: unknown;
+  /* what an .adp of its own says the item is: what the tool writes is put under it */
+  identity?: TableIdentity;
 }
 /* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
 const unread = (error: unknown): FileState => ({
@@ -26,18 +33,25 @@ const unread = (error: unknown): FileState => ({
   editable: false,
 });
 
-const hold = (doc: { revision: number; text: string } & Partial<FileState>, json: boolean): Held => {
+const hold = (doc: { revision: number; text: string } & Partial<FileState>, form: Form): Held => {
   let parsed: unknown = null;
-  if (json && doc.text)
+  let identity: TableIdentity | undefined;
+  if (form === 'json' && doc.text)
     try {
       parsed = JSON.parse(doc.text);
     } catch {
       /* not a document a tool can read: it shows as empty */
     }
+  if (form === 'adp') {
+    /* a file that cannot be read whole is no table: nothing of it is shown, and nothing is written over it */
+    const read = readTable(doc.text);
+    if (!('error' in read)) ({ identity, table: parsed } = read);
+  }
   return {
     revision: doc.revision,
     text: doc.text,
     parsed,
+    identity,
     notText: doc.notText ?? '',
     readOnly: doc.readOnly ?? false,
     version: doc.version ?? '',
@@ -106,7 +120,7 @@ export class ContentStore {
         /* what the storage refuses to read is not asked again and again: it is held as a file that is not opened */
         error => {
           if (!(error instanceof Refused)) throw error;
-          this.docs.set(item.id, hold({ revision: 0, text: '', ...unread(error) }, false));
+          this.docs.set(item.id, hold({ revision: 0, text: '', ...unread(error) }, 'text'));
         },
       ),
     );
@@ -163,11 +177,21 @@ export class ContentStore {
   /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the
      document, as an entity type inside its model. When somebody else wrote in between, it is refused and the document
      is read again. A document that is a real file, which has a version, is written as a person would write it: one
-     thing to a line and a line end at its end, so that a change is the lines that changed and no other. */
+     thing to a line and a line end at its end, so that a change is the lines that changed and no other. A document
+     that is an .adp of its own is written in the form of its file, under what the file says the item is. */
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
     const held = this.docs.get(item.id);
+    const form = this.form(item.id);
+    if (form === 'adp' && typeof doc !== 'string' && !held?.identity)
+      throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
     const text =
-      typeof doc === 'string' ? doc : held?.version ? JSON.stringify(doc, null, 2) + '\n' : JSON.stringify(doc);
+      typeof doc === 'string'
+        ? doc
+        : form === 'adp'
+          ? writeTable(held!.identity!, doc as KnowledgeTableDocument)
+          : held?.version
+            ? JSON.stringify(doc, null, 2) + '\n'
+            : JSON.stringify(doc);
     try {
       const written = await this.call(Content.method.write, {
         itemId: item.id,
@@ -180,7 +204,7 @@ export class ContentStore {
          what is written next is written on this. What was read meanwhile is no newer: it was asked before this was
          answered. */
       const now = this.docs.get(item.id) ?? held;
-      if (now && written.version) this.docs.set(item.id, { ...hold({ ...now, text }, true), version: written.version });
+      if (now && written.version) this.docs.set(item.id, { ...hold({ ...now, text }, form), version: written.version });
       return written;
     } catch (error) {
       /* what was written on is no longer what is there: it is read again, and the page is told when it is */
@@ -221,14 +245,15 @@ export class ContentStore {
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }
-  private json(itemId: string): boolean {
+  private form(itemId: string): Form {
     const item = this.solution.byId(itemId);
-    return !item || this.catalogue.kind(item.kind).tool !== 'code';
+    const kind = item && this.catalogue.kind(item.kind);
+    return kind?.tool === 'code' ? 'text' : kind?.stored === SETTINGS_FILE ? 'adp' : 'json';
   }
   private keep(doc: Document): boolean {
     const was = this.docs.get(doc.itemId);
     if (was && was.revision > doc.revision) return false;
-    this.docs.set(doc.itemId, hold(doc, this.json(doc.itemId)));
+    this.docs.set(doc.itemId, hold(doc, this.form(doc.itemId)));
     return !was || was.text !== doc.text;
   }
   private query(): Query {
@@ -283,7 +308,7 @@ export class ContentStore {
      go blank for a moment each time its own file is written; the page is told when it is there. */
   private outdated(id: string): void {
     const held = this.docs.get(id);
-    if (!held?.version || !this.json(id)) {
+    if (!held?.version || this.form(id) === 'text') {
       this.docs.delete(id);
       return;
     }

@@ -74,7 +74,7 @@ const tableLinks = (doc: Json): string[] => {
   return [
     ...doc.properties.flatMap((property: Json) => (property.target ? [property.target as string] : [])),
     ...doc.rows.flatMap((row: Json) =>
-      linking.flatMap(id => (typeof row.values[id] === 'string' ? [row.values[id] as string] : [])),
+      (row.cells ?? []).flatMap((cell: Json) => (linking.includes(cell.property) && cell.item ? [cell.item] : [])),
     ),
   ];
 };
@@ -151,13 +151,16 @@ test('the wizard asks about knowledge management for every kind of solution, and
     assert.ok(hype!.trends[influence.to] && (hype!.trends[influence.trend] || hype!.triggers[influence.trigger]));
   /* a table starts with a title, a row for each id, views, and relations to rows that are there */
   const table = await started('knowledgetable');
-  assert.equal(table!.properties[0].type, 'title');
+  assert.equal(table!.properties[0].title, true);
   assert.ok(table!.views.length >= 2);
   const rows = new Set(table!.rows.map((row: Json) => row.id));
   assert.equal(rows.size, table!.rows.length);
   const relation = table!.properties.find((property: Json) => property.type === 'relation');
-  assert.ok(table!.rows.some((row: Json) => row.values[relation.id]?.length));
-  for (const row of table!.rows) for (const id of row.values[relation.id] ?? []) assert.ok(rows.has(id));
+  const related = table!.rows.flatMap((row: Json) =>
+    (row.cells ?? []).flatMap((cell: Json) => (cell.property === relation.id ? (cell.rows ?? []) : [])),
+  );
+  assert.ok(related.length);
+  for (const one of related) assert.ok(rows.has(one.row));
 });
 
 test('the wizard offers the project that opens and the knowledge management example to make a copy of, and an empty storage offers none', async () => {
@@ -311,10 +314,11 @@ test('a copy of the knowledge management example has its ten tools in four areas
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set((await read(project, target!))!.rows.map((row: Json) => row.id));
       for (const row of table.rows)
-        for (const id of row.values[property.id] ?? []) {
-          assert.ok(there.has(id), `${tool.name} relates to ${id}, which is no row of ${target!.name}`);
-          related++;
-        }
+        for (const cell of row.cells ?? [])
+          for (const one of cell.property === property.id ? (cell.rows ?? []) : []) {
+            assert.ok(there.has(one.row), `${tool.name} relates to ${one.row}, which is no row of ${target!.name}`);
+            related++;
+          }
     }
   }
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);

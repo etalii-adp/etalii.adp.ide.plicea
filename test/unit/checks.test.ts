@@ -56,6 +56,16 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
   for (const open of ['./errors', './root-files', '../rules', '../ids', 'yaml'])
     assert.equal(find(file, `import { a } from '${open}';`).length, 0, open);
   assert.equal(find(file, "import type { Read } from './settings';").length, 0);
+  /* the shape of a document that the form itself keeps is read as a type, on one line or on several, and as no more */
+  assert.equal(find(file, "import type { TableRow } from '../documents';").length, 0);
+  assert.equal(find(file, "import type {\n  TableRow,\n  TableView,\n} from '../documents';").length, 0);
+  assert.equal(find(file, "import { TableRow } from '../documents';").length, 1);
+  assert.equal(find(file, "import { type TableRow } from '../documents';").length, 1);
+  assert.equal(find(file, "import type { Item } from '../backend';").length, 1);
+  assert.match(
+    find(file, "import type { TableRow } from '../documents';\nimport { readFileSync } from 'node:fs';")[0],
+    /^src\/storage\/disk\/level\.ts:2: .* imports node:fs/,
+  );
   for (const shut of [
     'node:fs',
     'node:path',

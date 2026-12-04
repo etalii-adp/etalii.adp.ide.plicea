@@ -6,6 +6,11 @@
    is good when the merge ended without a conflict and the merged file reads as what both meant. The rounds go through
    the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
 
+   Then the same for a knowledge table, which is one file `<name>.adp` with every property, view and row on a line of
+   its own: in every round each clone changes the same table through the writer of src/storage/disk/table.ts. And
+   once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an error
+   that names the row and the two lines.
+
    --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
    It exits with 0 when every round was good. */
 import { build } from 'esbuild';
@@ -27,6 +32,7 @@ await build({
     contents: [
       "export * from './src/storage/disk/settings';",
       "export * from './src/storage/disk/root-files';",
+      "export * from './src/storage/disk/table';",
       "export { readLevel } from './src/storage/disk/level';",
       "export { hasConflictMarkers } from './src/storage/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",
@@ -46,9 +52,11 @@ const disk = await import(pathToFileURL(bundle).href);
 
 const QUERY = 'adp/analysis-query@0.0.1';
 const GROUP = 'adp/structure-group@0.0.1';
+const TABLE = 'adp/knowledge-designer@0.0.1';
 const KINDS = [
   { name: 'code', type: QUERY, storedSuffix: '.sql', storedFiles: [], storedInside: false },
   { name: 'group', type: GROUP, storedSuffix: '', storedFiles: [], storedInside: false },
+  { name: 'knowledgetable', type: TABLE, storedSuffix: '.adp', storedFiles: [], storedInside: false },
 ];
 
 const home = mkdtempSync(join(tmpdir(), 'adp-merge-'));
@@ -171,6 +179,98 @@ const CASES = [
   ],
 ];
 
+/* ---- a knowledge table in a clone, read and written as the program does ---------------------------------------- */
+
+const KNOWLEDGE = 'knowledge';
+const RISKS = 'risks.adp';
+const tableText = clone => readFileSync(join(clone, KNOWLEDGE, RISKS), 'utf8');
+const readTable = clone => {
+  const got = disk.readTable(tableText(clone));
+  if ('error' in got) throw new Error(`${KNOWLEDGE}/${RISKS} of ${clone} cannot be read: ${got.error}`);
+  return got;
+};
+const writeTable = (clone, { identity, table }) =>
+  writeFileSync(join(clone, KNOWLEDGE, RISKS), disk.writeTable(identity, table));
+const cellOf = (row, property) => (row.cells ?? []).find(cell => cell.property === property);
+/* what one person does to the table in a round: each returns what the merged table must hold */
+const tabled = {
+  row(clone, who, round) {
+    const kept = readTable(clone);
+    const id = `${who}-${round}`;
+    const text = `A risk "${who}" saw in round ${round}: it has a colon`;
+    kept.table.rows.push({ id, cells: [{ property: 'name', text }] });
+    writeTable(clone, kept);
+    return ({ table }) =>
+      table.rows.some(row => row.id === id && cellOf(row, 'name')?.text === text) ? [] : [`no row ${id}`];
+  },
+  property(clone, who, round) {
+    const kept = readTable(clone);
+    const id = `p-${who}-${round}`;
+    kept.table.properties.push({
+      id,
+      name: `Of ${who} ${round}`,
+      type: 'selection',
+      options: [
+        { id: 'high', name: 'High', colour: 'red' },
+        { id: 'low', name: 'Low' },
+      ],
+    });
+    /* and the row that was last added chooses from it */
+    const row = kept.table.rows.at(-1);
+    row.cells = [...(row.cells ?? []).filter(cell => cell.property !== id), { property: id, option: 'high' }];
+    writeTable(clone, kept);
+    return ({ table }) =>
+      table.properties.some(property => property.id === id && property.options?.length === 2)
+        ? []
+        : [`no property ${id}`];
+  },
+  view(clone, who, round) {
+    const kept = readTable(clone);
+    const id = `v-${who}-${round}`;
+    kept.table.views.push({
+      id,
+      name: `Open, by ${who}`,
+      sorts: [{ property: 'name', direction: 'descending' }],
+      filter: [{ property: 'handled', operator: 'is-not-checked' }],
+    });
+    writeTable(clone, kept);
+    return ({ table }) =>
+      table.views.some(view => view.id === id && view.sorts?.length === 1) ? [] : [`no view ${id}`];
+  },
+  /* a row that was there before either of them, the first that is not handled yet, is handled */
+  handle(clone) {
+    const kept = readTable(clone);
+    const row = kept.table.rows.find(one => !cellOf(one, 'handled')?.checked);
+    row.cells = [...(row.cells ?? []), { property: 'handled', checked: true }];
+    writeTable(clone, kept);
+    return ({ table }) =>
+      cellOf(
+        table.rows.find(one => one.id === row.id),
+        'handled',
+      )?.checked
+        ? []
+        : [`the row ${row.id} is not handled`];
+  },
+  /* another name and an icon for the table, which its own file says */
+  rename(clone, who, round) {
+    const kept = readTable(clone);
+    kept.identity.name = `Risks of round ${round}`;
+    kept.identity.icon = 'shield';
+    writeTable(clone, kept);
+    return ({ identity }) =>
+      identity.name === kept.identity.name && identity.icon === 'shield'
+        ? []
+        : [`the table is called ${identity.name}`];
+  },
+};
+const TABLE_CASES = [
+  ['a row each', ['row'], ['row']],
+  ['a row and a property each', ['row', 'property'], ['row', 'property']],
+  ['a view and a row each', ['view', 'row'], ['row', 'view']],
+  ['one handles an earlier row, the other adds a row and a property', ['handle'], ['row', 'property']],
+  ['one renames the table and gives it an icon, the other adds a row', ['rename'], ['row']],
+];
+
 /* ---- the repository and its two clones ------------------------------------------------------------------------ */
 
 const origin = join(home, 'origin.git');
@@ -202,7 +302,25 @@ for (const [who, lineEnds] of [
   write(clone, '.', root);
   write(clone, LEVEL, level);
   writeFileSync(join(clone, disk.IGNORE_FILE), disk.newIgnoreFile());
-  writeFileSync(join(clone, disk.ATTRIBUTES_FILE), union ? disk.newAttributesFile() : '.adp text eol=lf\n');
+  writeFileSync(join(clone, disk.ATTRIBUTES_FILE), union ? disk.newAttributesFile() : '*.adp text eol=lf\n');
+  /* a level with one knowledge table, which is a file that says what it is */
+  const knowledge = group(disk.newShortGuid(), 'Knowledge');
+  const risks = disk.newShortGuid();
+  knowledge.children.push({ id: risks, file: RISKS });
+  root.children.push({ id: knowledge.id, folder: KNOWLEDGE });
+  write(clone, '.', root);
+  write(clone, KNOWLEDGE, knowledge);
+  writeTable(clone, {
+    identity: { header: [], id: risks, name: 'Risks', kind: TABLE },
+    table: {
+      properties: [
+        { id: 'name', name: 'Name', type: 'text', title: true },
+        { id: 'handled', name: 'Handled', type: 'checkbox' },
+      ],
+      views: [{ id: 'all', name: 'All' }],
+      rows: [{ id: 'first', cells: [{ property: 'name', text: 'The first risk' }] }],
+    },
+  });
   must(clone, 'checkout', '--quiet', '-B', 'main');
   must(clone, 'add', '--all');
   must(clone, 'commit', '--quiet', '-m', 'A project');
@@ -282,6 +400,110 @@ for (let round = 1; round <= rounds; round++) {
   }
 }
 console.log(`${good} of ${rounds} merges ended without a conflict and read as both people meant.`);
+
+/* ---- the same for one knowledge table -------------------------------------------------------------------------- */
+
+/* what the folder of the table holds, as the reader of a level is handed it */
+const tableListing = clone =>
+  readdirSync(join(clone, KNOWLEDGE), { withFileTypes: true }).map(entry => ({
+    name: entry.name,
+    folder: entry.isDirectory(),
+    ...(entry.name === RISKS ? { document: disk.readTable(tableText(clone)) } : {}),
+  }));
+let tables = 0;
+console.log(`${rounds} rounds on one knowledge table, ${union ? 'with' : 'WITHOUT'} merge=union for *.adp`);
+for (let round = 1; round <= rounds; round++) {
+  const [what, first, second] = TABLE_CASES[(round - 1) % TABLE_CASES.length];
+  const [pushes, merges] = round % 2 ? ['one', 'two'] : ['two', 'one'];
+  const expected = [];
+  for (const [who, steps] of [
+    [pushes, first],
+    [merges, second],
+  ]) {
+    for (const step of steps) expected.push(tabled[step](clones[who], who, round));
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `Table round ${round}: ${what}`);
+  }
+  must(clones[pushes], 'push', '--quiet', origin, 'main');
+  must(clones[merges], 'fetch', '--quiet', 'origin');
+  const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
+  const problems = [];
+  const text = tableText(clones[merges]);
+  if (!merge.ok) problems.push('git ended the merge with a conflict');
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
+  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
+  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  const got = disk.readTable(text);
+  if ('error' in got) problems.push(`the merged table cannot be read: ${got.error}`);
+  else {
+    for (const check of expected) problems.push(...check(got));
+    /* its level still enters it, by the id the file says */
+    const level = disk.readLevel(KNOWLEDGE, read(clones[merges], KNOWLEDGE), tableListing(clones[merges]), KINDS);
+    problems.push(...level.errors.map(error => error.message));
+    if (!level.items.some(item => item.adp && item.id === got.identity.id)) problems.push('the table is no element');
+    /* written by the program at its next change, the file is clean, and holds the same */
+    const clean = disk.readTable(disk.writeTable(got.identity, got.table));
+    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got))
+      problems.push('written again, it reads as something else');
+  }
+  if (!merge.ok) must(clones[merges], 'merge', '--abort');
+  else {
+    must(clones[merges], 'push', '--quiet', origin, 'main');
+    must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
+  }
+  if (!problems.length) tables++;
+  const left =
+    'table' in got && disk.writeTable(got.identity, got.table) !== text
+      ? ', to be written clean at the next change'
+      : '';
+  const size =
+    'table' in got
+      ? `${got.table.properties.length} properties, ${got.table.views.length} views, ${got.table.rows.length} rows${left}`
+      : '';
+  console.log(`${problems.length ? 'NOT GOOD' : 'good'}  round ${round}: ${what}; ${merges} merged ${pushes}; ${size}`);
+  for (const problem of problems) console.log(`          ${problem}`);
+  if (!merge.ok) must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+}
+console.log(`${tables} of ${rounds} merges of the table ended without a conflict and read as both people meant.`);
+
+/* Two people who each change the same row: no merge can say whose change holds. With merge=union git keeps both
+   lines, and the table is an error that names the row and the two lines, for a person to take one out. */
+let same = !union;
+if (union) {
+  const said = [];
+  for (const who of ['one', 'two']) {
+    const kept = readTable(clones[who]);
+    kept.table.rows[0].cells = [{ property: 'name', text: `The first risk, as ${who} has it` }];
+    writeTable(clones[who], kept);
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `The first row, by ${who}`);
+  }
+  must(clones.one, 'push', '--quiet', origin, 'main');
+  must(clones.two, 'fetch', '--quiet', 'origin');
+  const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
+  const text = tableText(clones.two);
+  const got = disk.readTable(text);
+  if (!merge.ok) said.push('git ended the merge with a conflict');
+  if (disk.hasConflictMarkers(text)) said.push('the file holds the markers of a conflict');
+  const found =
+    'error' in got
+      ? /^The row "first" is there twice, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
+      : null;
+  if (!found)
+    said.push(`the table reads as: ${'error' in got ? got.error : 'a table, with one of the two changes lost'}`);
+  else {
+    const lines = text.split('\n');
+    const [a, b] = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
+    for (const who of ['one', 'two'])
+      if (![a, b].some(line => line.includes(`as ${who} has it`))) said.push(`neither line is the change of ${who}`);
+    /* with one of the two taken out, it is a table again */
+    const repaired = disk.readTable(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
+    if ('error' in repaired) said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+  }
+  same = said.length === 0;
+  console.log(`${same ? 'good' : 'NOT GOOD'}  two changes of one row: ${'error' in got ? got.error : 'no error'}`);
+  for (const problem of said) console.log(`          ${problem}`);
+}
 if (keep) console.log(`Kept: ${home}`);
 else rmSync(home, { recursive: true, force: true });
-process.exit(good === rounds ? 0 : 1);
+process.exit(good === rounds && tables === rounds && same ? 0 : 1);

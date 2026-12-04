@@ -1,7 +1,7 @@
 /* A whole project as its files (project-format.md): read from the text of every file in its root folder, and written
    as those texts again. It is for a project that is held whole, as an example is and as a new project is before it is
    on disk; a program on a real folder reads one level at a time with level.ts. Nothing here reads a disk. */
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
+import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
 import { duplicateIds, join, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
 import { kindByEnding, readLevel, type KindOnDisk, type Listed } from './level';
 import {
@@ -13,6 +13,7 @@ import {
   type Settings,
   type UserSettings,
 } from './settings';
+import { readTable, stampTable } from './table';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;
@@ -30,6 +31,8 @@ export interface Part {
   entered: boolean;
   /* the text of a file element */
   text?: string;
+  /* true for a file element that is an .adp of its own, which holds its id, name, kind and icon itself */
+  adp?: true;
   /* what a folder element holds */
   folder?: Folder;
 }
@@ -112,7 +115,11 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
   const folderOf = (path: string, settings: Settings): Folder => {
     const names = folders.get(path) ?? new Map<string, boolean>();
     const listing: Listed[] = [...names].map(([name, folder]) =>
-      folder ? { name, folder, own: own(join(path, name)) } : { name, folder },
+      folder
+        ? { name, folder, own: own(join(path, name)) }
+        : isAdpDocument(name)
+          ? { name, folder, document: readTable(files.get(join(path, name)) ?? '') }
+          : { name, folder },
     );
     const level = readLevel(path, settings, listing, kinds, takenBy(settings, kinds, takes));
     errors.push(...level.errors);
@@ -129,6 +136,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         const at = join(path, item.disk);
         const part: Part = { id: item.id, name: item.name, kind: item.kind, disk: item.disk, entered: item.entered };
         if (item.icon) part.icon = item.icon;
+        if (item.adp) part.adp = true;
         if (item.folder) {
           if (item.own) part.folder = folderOf(at, item.own);
         } else part.text = files.get(at) ?? '';
@@ -174,9 +182,11 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
   return { root, errors };
 }
 
-/* how a part is entered in the .adp of its level: a folder by its name, a file with its name and kind as well */
+/* how a part is entered in the .adp of its level: a folder by its name, a file with its name and kind as well, and a
+   file that is an .adp of its own by its name alone */
 function entryOf(part: Part): Entry {
   if (part.folder) return { id: part.id, folder: part.disk };
+  if (part.adp) return { id: part.id, file: part.disk };
   const entry: Entry = { id: part.id, file: part.disk, name: part.name, kind: part.kind };
   if (part.icon) entry.icon = part.icon;
   return entry;
@@ -190,7 +200,14 @@ export function writeProject(root: Part): Map<string, string> {
     const folder = part.folder;
     if (!folder) {
       /* a folder element whose own .adp could not be read has neither, and nothing is written of it */
-      if (part.text !== undefined) files.set(path, part.text);
+      /* a file that is an .adp of its own says what the part is now */
+      if (part.text !== undefined)
+        files.set(
+          path,
+          part.adp
+            ? stampTable(part.text, { id: part.id, name: part.name, kind: part.kind, icon: part.icon })
+            : part.text,
+        );
       return;
     }
     const settings: Settings = {

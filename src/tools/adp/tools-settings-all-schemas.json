@@ -971,7 +971,7 @@
           }
         },
         "child": {
-          "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen.",
+          "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen. A file element that is an .adp of its own is entered by its id and the name of its file: its name, kind and icon are in that file.",
           "type": "object",
           "properties": {
             "id": {
@@ -997,10 +997,6 @@
             "id"
           ],
           "dependentRequired": {
-            "file": [
-              "name",
-              "kind"
-            ],
             "name": [
               "file"
             ],
@@ -1022,8 +1018,41 @@
             {
               "type": "object",
               "required": [
-                "file"
+                "file",
+                "name",
+                "kind"
               ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "pattern": ".\\.adp$"
+                }
+              },
+              "required": [
+                "file"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "icon"
+                    ]
+                  }
+                ]
+              }
             }
           ]
         },
@@ -2294,7 +2323,7 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "$id": "https://etalii.net/adp/tools/adp/knowledge-designer/tools-settings-schema.json",
       "title": "Knowledge table",
-      "description": "The settings of a knowledge table, as its .adp file keeps them. It is kept as one file, *.knowledge.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+      "description": "What the .adp file of a knowledge table says of the element: its id, name, kind and icon. A knowledge table is kept as one file, <name>.adp, which holds its properties, views and rows after them (project-format.md); it has no folder of its own.",
       "type": "object",
       "allOf": [
         {
@@ -2305,11 +2334,42 @@
         "kind": {
           "const": "adp/knowledge-designer@0.0.1"
         },
-        "file": {
-          "description": "The name of its file, where that is not made from its name. It ends in .knowledge.yaml.",
-          "type": "string",
-          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-          "pattern": "\\.knowledge\\.yaml$"
+        "activeView": {
+          "description": "The id of the view the table opens on, where that is not its first view.",
+          "type": "string"
+        },
+        "properties": {
+          "description": "The properties of the table, one to a line.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "type"
+            ]
+          }
+        },
+        "views": {
+          "description": "The views of the table, one to a line.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "rows": {
+          "description": "The rows of the table, one to a line, each with the cells that hold a value.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ]
+          }
         }
       },
       "unevaluatedProperties": false

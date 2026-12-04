@@ -20,14 +20,15 @@ import {
 import { shortGuidOf } from '../../../ids';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../rules';
 import type { ProjectState, World } from './core';
-import { childrenOf, disk, exampleOf, kindOf, levelOf } from './project';
+import { childrenOf, disk, exampleOf, keptAsAdp, kindOf, levelOf } from './project';
 
-/* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well. What is
-   kept inside the file of its parent is not entered */
+/* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well, and a file
+   that is an .adp of its own by its name alone. What is kept inside the file of its parent is not entered */
 function entryOf(world: World, child: Item): Entry[] {
   const kind = kindOf(world, child);
   if (kind.storedInside) return [];
   if (child.container || kind.storedFiles.length) return [{ id: child.id, folder: disk(world, child) }];
+  if (keptAsAdp(kind)) return [{ id: child.id, file: disk(world, child) }];
   const entry: Entry = { id: child.id, file: disk(world, child), name: child.name, kind: kind.type };
   if (child.icon) entry.icon = child.icon;
   return [entry];

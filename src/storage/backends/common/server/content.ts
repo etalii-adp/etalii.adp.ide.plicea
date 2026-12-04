@@ -1,19 +1,15 @@
 /* The calls of the Content store: the text of an item's stored form, the text of the files beside the items, and
    writing a document. */
-import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
-import { Content, DocumentSchema } from '../../../gen/adp/storage/v1/content_pb';
+import { Content } from '../../../gen/adp/storage/v1/content_pb';
 import type { World } from './core';
 import { startFile } from './files';
-import { itemOf, mark, startText, step, tellContent, tellGit, writable } from './project';
+import { documentOf, itemOf, mark, step, tellContent, tellGit, writable } from './project';
 import { keepDocument } from './solution';
 
 export function serveContent(world: World): void {
   world.on(Content.method.read, (state, request) => {
-    const item = itemOf(state, request.itemId);
-    return (
-      state.documents.get(item.id) ?? create(DocumentSchema, { itemId: item.id, text: startText(world, state, item) })
-    );
+    return documentOf(world, state, itemOf(state, request.itemId));
   });
 
   world.on(Content.method.readFile, (state, request) => {

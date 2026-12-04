@@ -1,9 +1,10 @@
 /* What the calls on a project share: finding items, the names things have on disk, what git says of an item, telling
    what changed, and the steps that can be taken back. */
-import { create, toBinary, type DescMessage, type MessageShape } from '@bufbuild/protobuf';
+import { clone, create, toBinary, type DescMessage, type MessageShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Kind } from '../../../gen/adp/storage/v1/catalogue_pb';
-import { ContentChangesSchema, type Document } from '../../../gen/adp/storage/v1/content_pb';
+import { stampTable, writeTable } from '../../../disk/table';
+import { ContentChangesSchema, DocumentSchema, type Document } from '../../../gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,
   ChangeGroupSchema,
@@ -239,7 +240,7 @@ export function tellContent(
   state.kept.contentRevision++;
   world.server.changed.add(state.id);
   world.server.emit('Content', state.id, state.kept.contentRevision, call, ContentChangesSchema, {
-    written,
+    written: written.map(doc => documentNow(world, state, doc)),
     stale,
     allStale: !written.length && !stale.length,
   });
@@ -266,6 +267,34 @@ export const startText = (world: World, state: ProjectState, item: Item): string
   state.kept.made
     ? (exampleOf(world, state)?.document(state, item, world) ?? '')
     : world.seed.document(state, item, world);
+/* A document that is an .adp of its own holds what identifies it (project-format.md, section 11). Here the item says
+   what that is, so the text of such a document is given with the id, name, kind and icon the item has now, whatever
+   it was written with; one nothing was written of yet is a table with nothing in it. */
+export const keptAsAdp = (kind: Kind): boolean => kind.storedSuffix === rules.SETTINGS_FILE;
+export function textNow(world: World, item: Item, text: string): string {
+  const kind = kindOf(world, item);
+  if (!keptAsAdp(kind)) return text;
+  const identity = { id: item.id, name: item.name, kind: kind.type, icon: item.icon || undefined };
+  return text
+    ? stampTable(text, identity)
+    : writeTable({ header: [], ...identity }, { properties: [], views: [], rows: [] });
+}
+/* a document as it is told and answered: one that is an .adp of its own with what its item is now */
+export function documentNow(world: World, state: ProjectState, doc: Document): Document {
+  const item = state.items.get(doc.itemId);
+  const text = item ? textNow(world, item, doc.text) : doc.text;
+  if (text === doc.text) return doc;
+  const told = clone(DocumentSchema, doc);
+  told.text = text;
+  return told;
+}
+/* the document of an item as it is kept, or as it starts where nothing was written of it */
+export const documentOf = (world: World, state: ProjectState, item: Item): Document =>
+  documentNow(
+    world,
+    state,
+    state.documents.get(item.id) ?? create(DocumentSchema, { itemId: item.id, text: startText(world, state, item) }),
+  );
 /* the project as it is now, without the window's own state and the conversations with the agent: what a step puts
    back */
 export const picture = (state: ProjectState): Uint8Array =>

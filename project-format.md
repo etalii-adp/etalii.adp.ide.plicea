@@ -1,6 +1,6 @@
 # The form of a project on disk
 
-A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
+A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](../../../specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](../../../specs/098-hosted-knowledge-designer/contracts/table-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
 The modules under `src/storage/disk/` read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
@@ -41,7 +41,7 @@ atlas-platform/                     the root folder
 A project's root folder **MUST** also hold:
 
 - `.gitignore`, with the lines `.user.adp` and `preview.cache`. A program that makes a project writes them; a program that opens one without them reports it as a warning and writes nothing.
-- `.gitattributes`, with the line `.adp text eol=lf merge=union` (section 7).
+- `.gitattributes`, with the line `*.adp text eol=lf merge=union` (section 7), which names the settings of a folder and a document that is an `.adp` of its own (section 11) alike. The line `.adp text eol=lf merge=union` of a project made before a document could be an `.adp` names the settings of a folder alone: for `knowledge/risks.adp` git answers `unspecified` by it. It is enough for a project that holds no such document.
 
 ## 3. `.adp`: the settings of a folder element
 
@@ -84,13 +84,14 @@ canvas:
 
 ## 4. `children`: the elements of a level
 
-A YAML list in block style, each entry one line in flow style. There are two forms of entry, and the second has two uses:
+A YAML list in block style, each entry one line in flow style. There are three forms of entry, and the second has two uses:
 
 ```yaml
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
   - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
   - { id: 0a1b2c3d4e5f6a7b8c9d0e1f2, file: setup.sql, name: "setup.sql", kind: adp/structure-file@0.0.1 }
+  - { id: cj8pkwig2c0z648oyjl1ljawa, file: risks.adp }
 ```
 
 | Form | For | Keys |
@@ -98,13 +99,15 @@ children:
 | A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind and icon are in its own `.adp` |
 | A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, and `icon` when chosen |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
+| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind and icon are in the file itself |
 
 Rules:
 
 - The order of the list is the order of the elements in the level.
-- An `id` **MUST** be carried by one element of a project. The `id` of a folder entry **MUST** be the `id` in that folder's `.adp`.
+- An `id` **MUST** be carried by one element of a project. The `id` of a folder entry **MUST** be the `id` in that folder's `.adp`, and the `id` of the entry of a document that is an `.adp` of its own **MUST** be the `id` in that file.
 - `folder` and `file` are names in the folder itself, never a path. A name **MUST NOT** hold `\ / : * ? " < > |` or a control character, end in a space or a dot, be a name Windows reserves (`CON`, `NUL`, `COM1` and the like), or differ from another name in the folder only in case.
 - A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its kind for a file element.
+- The name of a document that is an `.adp` of its own **MUST NOT** be empty before its ending: a file named `.adp` is the settings of a folder.
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
@@ -112,7 +115,8 @@ Rules:
 What is on disk and not in the list:
 
 - A subfolder with an `.adp` that no entry names is an element of the level all the same, after the entered ones, in the order of their names.
-- A file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
+- A file `<name>.adp` that no entry names, that reads as a document of a kind that is kept that way, and whose kind the level takes is an element of the level all the same, by the id it holds, among those subfolders. One that reads as something else is a file beside the elements, and one that cannot be read is that and an error (section 9).
+- Any other file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
 - A level takes the kinds its `accepts` names, or else the kinds its own kind names, or else the kinds any folder takes.
 - A kind that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the kinds its kind names.
 - An element nobody entered is entered the next time a program writes this `.adp` for any change. A file is entered under the id it goes by, the one made from its path, so that a window that shows it keeps it; where another element carries that id already, as a file that was entered from the same path and moved since, it is entered with a new id. A program **MUST NOT** write an `.adp` only to enter it.
@@ -137,7 +141,7 @@ A YAML document with the same rules of writing. Its keys: `view` and `showAllFil
 
 ## 7. Merging
 
-`.adp` files are merged with git's own `union` merge: where two sides changed the same place, the lines of both are kept. Two people who each change a level therefore merge without a conflict.
+`.adp` files are merged with git's own `union` merge: where two sides changed the same place, the lines of both are kept. Two people who each change a level therefore merge without a conflict, and so do two people who each change a document that is an `.adp` of its own. This section says what a merge can leave in the settings of a folder; what it can leave in a knowledge table is in section 11.
 
 A union merge can leave what neither side wrote: a list twice, an entry under the other list, the lines between two changes twice. Since every line is whole by itself, all of it can be read. A reader **MUST** read it as follows, and a writer **MUST** write the file clean at its next change:
 
@@ -153,7 +157,7 @@ A union merge can leave what neither side wrote: a list twice, an entry under th
 
 A merge cannot tell a line one person changed from the line as it was, where the other person added a line right beside it: it keeps both. For an element that is the error of two different entries, which a person repairs by taking the old line out; for a place one of the two holds; for a note both show, and a person deletes the old one. Git by itself would have stopped at a conflict in each of these.
 
-`test/merge/two-clones.mjs` measures this section with git itself: two clones, each changing the `.adp` of one folder, merged ten times.
+`test/merge/two-clones.mjs` measures this section with git itself: two clones, each changing the `.adp` of one folder, merged ten times, and each changing one knowledge table, a row, a property, a view, a cell or its name, merged ten times more. It also holds the one case a person repairs: two changes of one row, which is the error of that row twice.
 
 ## 8. A link
 
@@ -182,6 +186,8 @@ Each of these is an error of the files it names. A program shows it in the error
 | --- | --- |
 | An `id` that two elements carry | The `.adp` files that carry it, and the two elements |
 | A folder entry whose `id` is not the one in the folder's `.adp` | Both `.adp` files |
+| The entry of a document that is an `.adp` of its own whose `id` is not the one in that file | The level's `.adp` and the document |
+| A document that is an `.adp` of its own that cannot be read (section 11), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
 | An entry whose file or folder is gone | The `.adp` that holds it |
 | An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
@@ -190,10 +196,159 @@ Each of these is an error of the files it names. A program shows it in the error
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
 
-What the root folder lacks for git, a `.gitignore` or a `.gitattributes` without the lines of section 7, is a warning: it is in the error panel and disables nothing.
+What the root folder lacks for git, a `.gitignore` or a `.gitattributes` without the lines of section 7, is a warning: it is in the error panel and disables nothing. A project that holds a document that is an `.adp` of its own, and whose `.gitattributes` does not give `*.adp` the attributes `text`, `eol=lf` and `merge=union`, gets that warning too, naming the line `*.adp text eol=lf merge=union`.
 
 A text file's error is repaired in the text itself: the error panel opens such a file as text, which is how a settings file is repaired too, or resolves it as a conflict where it is one. Nothing else writes it.
 
 ## 10. Examples
 
 The storage in the page writes the `.adp` and `.user.adp` of every folder of its projects in this form, and the File System view shows them. A unit test checks each against the schema of its kind.
+
+The four tables of the Smart Charging Strategy example, `risks.adp`, `technologies.adp`, `stakeholders.adp` and `milestones.adp` in `examples/smart-charging-strategy/knowledge/`, are files in the form of section 11, and a unit test holds that each is read and written again as the same bytes.
+
+## 11. A knowledge table: a document that is an `.adp` of its own
+
+A knowledge table is one file, `<name>.adp`, in the folder of its level, beside the other documents. It holds what identifies the table and everything in it: its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
+
+### 11.1 The document
+
+A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, ending in one newline, as every `.adp`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The table's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
+| `name` | The table's name, as the person gave it | Always |
+| `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `activeView` | The id of the view the table was last left in | When it is not the first view |
+| `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
+| `views` | The views, in the order of the tabs (11.3) | Always: a table has a view |
+| `rows` | The rows, in their order (11.4) | When it has any |
+
+Every line of the file is whole by itself: a key with its value, a key that starts a list, or one entry of a list between braces, with everything of that entry on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
+
+```yaml
+id: cj8pkwig2c0z648oyjl1ljawa
+name: "Risks"
+kind: adp/knowledge-designer@0.0.1
+properties:
+  - { id: name, name: "Name", type: text, title: true }
+  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", colour: red }, { id: medium, name: "Medium", colour: orange }, { id: low, name: "Low" }] }
+  - { id: chance, name: "Chance in 5", type: number }
+  - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
+  - { id: handled, name: "Handled", type: checkbox }
+  - { id: seen, name: "Seen in", type: link }
+views:
+  - { id: all, name: "All risks" }
+  - { id: open, name: "Open risks", columns: [{ property: chance, width: 96 }, { property: seen, visible: false }], sorts: [{ property: severity }, { property: chance, direction: descending }], filter: [{ property: handled, operator: is-not-checked }], groupBy: severity }
+rows:
+  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
+```
+
+### 11.2 A property
+
+One line of `properties`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The property's id, by which cells and views name it | Always |
+| `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
+| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `link` | Always |
+| `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
+| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
+| `target` | For a relation: the id of the item that holds the table whose rows it names | When it is not this table |
+| `limit` | For a relation: `one` where a cell holds one row | When `one` |
+| `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
+| `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
+
+A colour is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
+
+A change of type keeps a relation's `target`, `limit` and `parent` and a selection's `options` until the property is deleted, as the definition says.
+
+### 11.3 A view
+
+One line of `views`. Only `id` and `name` are always written; every other key only when it differs from its default.
+
+| Key | Holds | Default |
+| --- | --- | --- |
+| `id`, `name` | The view's id and the name on its tab | |
+| `columns` | The columns that differ from the default, in the order they show; the other properties follow in the order of `properties`. Each `{ property, visible, width, wrap, calculate }`: `width` a whole number of pixels, at least 32; `calculate` one of the definition's calculations | Every property visible, at the default width, not wrapped, without a calculation |
+| `sorts` | The sorts, the first first, each `{ property, direction }` with `direction` written when `descending` | None |
+| `filterMatch` | `any` where one condition of the view's own list is enough | `all` |
+| `filter` | Conditions and groups. A condition is `{ property, operator, <key>: <value> }`, the value under the key a cell of that property would use; a group is `{ match: all \| any, conditions: [...] }`. Groups nest to three levels, counting the view's own list | None |
+| `groupBy` | The id of the property the rows are grouped by | Not grouped |
+| `hideEmptyGroups` | `true` where groups without rows are not shown | `false` |
+| `freeze` | The id of the last property that stays in sight when the table scrolls sideways | None |
+| `groupOrder`, `hiddenGroups`, `collapsed` | Lists of group keys: the order shown, the groups not shown, the groups folded. A key is an option's id, a related row's id, `true`, `false`, or `none` for rows without a value | Empty |
+
+The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A property of type `link` has `is-empty` and `is-not-empty` alone, sorts by the name of the item, and has the calculations of every type.
+
+### 11.4 A row
+
+One line of `rows`: `{ id, cells: [...] }`, `cells` written when the row has a value. A cell is `{ property, <key>: <value> }`:
+
+| Type of the property | Key | Value |
+| --- | --- | --- |
+| `text` | `text` | A text |
+| `number` | `number` | A number, in its shortest form |
+| `checkbox` | `checked` | `true`. A box that is not ticked has no cell |
+| `date` | `date` | `"YYYY-MM-DD"` |
+| `dateTime` | `dateTime` | ISO 8601 with its offset, as entered |
+| `time` | `time` | `"HH:MM"` or `"HH:MM:SS"` |
+| `selection` | `option` | The id of an option |
+| `multipleSelection` | `options` | `[{ option: <id> }, ...]` |
+| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of rows of the table `target` names |
+| `link` | `item` | The id of an item of the project |
+
+A value that no longer fits its property's type, as after a change of type that could not convert it, stays under its old key. A cell that names a property that is gone, an option that is gone or a row that is gone is kept as written.
+
+### 11.5 Writing
+
+- A writer writes a table in one form, the form of this section, as the writer of a folder's `.adp` does. A file in that form that is read and written again **MUST** be the same text, byte for byte, and a table that was not changed **MUST NOT** be written at all. A change then differs from the file before in the lines of what changed alone: a changed property, view or row is its line written anew in its place, an added one is one line added at its place in its list, a deleted one is its line taken out.
+- A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
+- A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
+- A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its kind.
+- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line. Moving it moves its file and its entry. Deleting it deletes both.
+
+### 11.6 Where it differs from the definition
+
+| The definition | This file | Why |
+| --- | --- | --- |
+| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon` of an `.adp` of the concept | The file is an element of a level of the concept |
+| A mapping of several lines for every entry | One line an entry, in flow style | A union merge keeps a line whole |
+| `target` is a link `$<document-id>@<file name>`; a related row is a link to the row | `target` is the id of the item that holds the table; a related row is the row's id | An item's id does not change when it is renamed or moved |
+| Nine types | And `link`, with the cell key `item` | The concept's link to an item is kept |
+| Ten colours | Eight: `gray`, `brown` and `pink` are kept and drawn as `default`, and `teal` is the concept's | No colour the concept did not have |
+| CRLF | LF | As every `.adp` (section 3) |
+| An unticked checkbox may be `checked: false` | No cell | One line fewer to differ; read alike |
+| Unknown keys are kept and reported | An unknown key is an error (11.8) | As every `.adp`: a program does not write a file it cannot read whole |
+| `backlinkName` shows a column on the other table | Kept as written, not used | Not built yet |
+
+### 11.7 Reading after a merge
+
+A reader **MUST** read what a union merge of git can leave:
+
+| Found | Read as |
+| --- | --- |
+| `properties`, `views` or `rows` more than once | One list each, in the order of the file |
+| An entry under another list than its own | What it is by its keys: with `type` a property, with `cells` or with `id` alone a row, otherwise a view |
+| The same line twice | One entry |
+| Two different lines with one id in one list | An error (11.8) |
+
+As for the settings of a folder, a merge cannot tell a line one person changed from the line as it was, where the other person added a line right beside it. Two people who each change the same row, property or view therefore leave it twice, which is the error a person repairs by taking one of the two lines out.
+
+### 11.8 Errors
+
+Each is an error as section 9 has it: in the error panel with what is wrong, the table disabled and not written by its tool, opened as text from its row there, and gone when the file is repaired. A table is never drawn from a file that could only partly be read.
+
+| When | Message |
+| --- | --- |
+| The file is empty or is not YAML | `<path> cannot be read. It is empty.`, or `It is not YAML:` with what the reader of YAML says |
+| A key the form does not know, a key of the document twice, an entry that is none of the forms, or a value its key does not take | `<path> cannot be read.` with what is wrong: the key by its name for a key of the document, and the line for what is wrong in an entry |
+| Two different lines with one id in one list | `<path> cannot be read. The <property, view or row> "<id>" is there twice, on lines <a> and <b>; take one of them out.` |
+| The file names a kind that is not kept as an `.adp` of its own | `<path> cannot be read. It names the kind <kind>, which is not kept as an .adp of its own.` |
+| The file's `id` is not the id of its entry in the level | `<level>/.adp enters <path> with the id <a>, and <path> gives it <b>.` |
+| The entry's file is not there | `"<file>" is entered in <level>/.adp and its file, <path>, is not there.` |
+| The file holds git's conflict markers, or git lists it as unmerged | As for every file |
+
+What the definition calls findings of the content are no errors: a cell, a sort, a condition, a grouping or a freeze that names something that is gone, a value under another type's key, and a table without a title or without a view. The table opens without what is missing, and removes nothing by itself.

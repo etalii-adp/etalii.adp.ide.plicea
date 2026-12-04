@@ -4,6 +4,8 @@
 
    - An element keeps its id through a rename and a move, and its file or folder is renamed, never copied: git sees one
      rename.
+   - A file that is an .adp of its own (a knowledge table) says its id, name, kind and icon itself, as a folder does in
+     its .adp: its entry names its file and nothing else, and a rename and an icon are written in the file.
    - A new entry is the last line of its list, and no other line is rewritten.
    - An .adp is written only where the command changes what it holds. The elements of that level nobody entered are
      entered with it then, each under the id it goes by and in the place it shows at, so a window that shows one keeps
@@ -28,8 +30,9 @@ import {
   type Entry,
   type Settings,
 } from '../src/storage/disk/settings';
+import { readTable, stampTable } from '../src/storage/disk/table';
 import { newShortGuid } from '../src/storage/ids';
-import { inSentence, slug } from '../src/storage/rules';
+import { inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
 import { asFolder, keptAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { LINK, readOnly, SOLUTION, type DiskProject, type Node } from './project';
@@ -82,11 +85,13 @@ export async function bytesAt(disk: DiskProject, path: string): Promise<Uint8Arr
    goes by another for as long as nobody entered it, and is entered under a new one: no id is written twice. */
 const idEntered = ({ id, found }: Node): string =>
   id !== found.id && !found.entered && !found.folder ? newShortGuid() : found.id;
-/* how an element is entered in the .adp of its level: a folder by its name on disk, a file with its name and kind */
+/* how an element is entered in the .adp of its level: a folder by its name on disk, a file with its name and kind,
+   and a file that is an .adp of its own by its name on disk */
 function entryFor(node: Node, disk = node.found.disk): Entry {
   const { found } = node;
   const id = idEntered(node);
   if (found.folder) return { id, folder: disk };
+  if (found.adp) return { id, file: disk };
   const entry: Entry = { id, file: disk, name: found.name, kind: found.kind };
   if (found.icon) entry.icon = found.icon;
   return entry;
@@ -109,6 +114,32 @@ export async function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Pr
       if (child !== leaving && !entryOf(sheet, child)) sheet.settings.children.push(entryFor(child));
   sheet.before = writeSettings(sheet.settings);
   return sheet;
+}
+/* The step that writes a file that is an .adp of its own with what identifies it as it is now. The file is written
+   at another path where the command renames it. Refused where the file cannot be read: nothing writes over what was
+   not read whole. */
+async function stamped(
+  disk: DiskProject,
+  node: Node,
+  now: { name?: string; icon?: string },
+  at = node.path,
+): Promise<Step[]> {
+  const bytes = await bytesAt(disk, node.path);
+  if (!bytes) throw new Refused('gone', `${node.path} is no longer there.`);
+  const kept = text.read(bytes);
+  if ('notText' in kept) throw new Refused('disabled', `${node.path} cannot be read. ${kept.notText}`);
+  const read = readTable(kept.text);
+  if ('error' in read) throw new Refused('disabled', `${node.path} cannot be read. ${read.error}`);
+  const { identity } = read;
+  const icon = 'icon' in now ? now.icon : identity.icon;
+  const written = stampTable(kept.text, {
+    id: identity.id,
+    name: now.name ?? identity.name,
+    kind: identity.kind,
+    icon,
+  });
+  if (written === kept.text) return [];
+  return [{ do: 'write', path: at, bytes: text.saved(bytes, written), base: text.versionOf(bytes) }];
 }
 /* takes an element out of the .adp of its level: its entry, its place on the canvas, and the arrows it is at an end
    of */
@@ -201,6 +232,11 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
       steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(at ? '' : starter), base: null }),
     );
     sheet.settings.children.push({ id, folder: disked });
+  } else if (kind.storedSuffix === SETTINGS_FILE) {
+    /* one new file that says what it is, and one new line that names it */
+    const own = stampTable(starter, { id, name, kind: kind.type });
+    steps.push({ do: 'write', path, bytes: text.fresh(own), base: null });
+    sheet.settings.children.push({ id, file: disked });
   } else {
     steps.push({ do: 'write', path, bytes: text.fresh(starter), base: null });
     sheet.settings.children.push({ id, file: disked, name, kind: kind.type });
@@ -251,10 +287,13 @@ export async function rename(
     own.settings.name = name;
     steps.push(...written(own, settingsPath(path)));
   }
+  /* and so does a file that is an .adp of its own */
+  if (found.adp) steps.push(...(await stamped(disk, node, { name }, path)));
   if (parent) {
     const sheet = await sheetOf(disk, parent);
     const entry = entryOf(sheet, node)!;
     if (found.folder) entry.folder = disked;
+    else if (found.adp) entry.file = disked;
     else [entry.name, entry.file] = [name, disked];
     steps.push(...written(sheet));
   }
@@ -337,8 +376,8 @@ export async function move(
   };
 }
 
-/* The icon of an element: a folder's in its own .adp, a file's in its entry. Without one it has the icon of its kind
-   again. */
+/* The icon of an element: a folder's in its own .adp, a file's in its entry, and that of a file that is an .adp of
+   its own in that file. Without one it has the icon of its kind again. */
 export async function setIcon(disk: DiskProject, node: Node, icon: string): Promise<Worked<{ message: string }>> {
   const { found, parent } = own(node);
   untouched(disk, ...filesOf(node));
@@ -349,6 +388,12 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
     else delete sheet.settings.icon;
     return { label, steps: written(sheet), answer: { message: `Icon saved in ${sheet.path}` } };
   }
+  if (found.adp)
+    return {
+      label,
+      steps: await stamped(disk, node, { icon }),
+      answer: { message: `Icon saved in ${node.path}` },
+    };
   const sheet = await sheetOf(disk, parent);
   const entry = entryOf(sheet, node)!;
   if (icon) entry.icon = icon;

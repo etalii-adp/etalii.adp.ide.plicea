@@ -238,7 +238,7 @@
       }
     },
     "child": {
-      "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen.",
+      "description": "An element of a level, as one entry of the list. A folder element is entered by its id and the name of its folder: its name, kind and icon are in the .adp of that folder. A file element is entered by its id, the name of its file, its name and its kind, and its icon when one was chosen. A file element that is an .adp of its own is entered by its id and the name of its file: its name, kind and icon are in that file.",
       "type": "object",
       "properties": {
         "id": {
@@ -264,10 +264,6 @@
         "id"
       ],
       "dependentRequired": {
-        "file": [
-          "name",
-          "kind"
-        ],
         "name": [
           "file"
         ],
@@ -289,8 +285,41 @@
         {
           "type": "object",
           "required": [
-            "file"
+            "file",
+            "name",
+            "kind"
           ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": ".\\.adp$"
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "required": [
+                  "icon"
+                ]
+              }
+            ]
+          }
         }
       ]
     },

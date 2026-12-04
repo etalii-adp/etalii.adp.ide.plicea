@@ -6,15 +6,40 @@ import { byId, everyItem, ofTool } from '../../../ide/model';
 import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
 import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
-import { COLOURS, listOf, rowsIn, setValue, Table, textOf, titleOf, TYPES, type TableShown } from './tools-view.tsx';
-import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableValue } from './tools-document';
+import { slug } from '../../../storage/rules';
+import {
+  COLOURS,
+  conditionOf,
+  filterIn,
+  listOf,
+  OFFERED,
+  optionName,
+  rowsIn,
+  setValue,
+  signOf,
+  Table,
+  textOf,
+  titleOf,
+  TYPES,
+  valueOf,
+  type TableShown,
+  type TableValue,
+} from './tools-view.tsx';
+import type {
+  KnowledgeTableDocument,
+  TableFilter,
+  TableProperty,
+  TablePropertyType,
+  TableRow,
+  TableView,
+} from './tools-document';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
 const emptyTable = (): KnowledgeTableDocument => ({
-  properties: [{ id: 'name', name: 'Name', type: 'title' }],
+  properties: [{ id: 'name', name: 'Name', type: 'text', title: true }],
+  views: [{ id: 'all', name: 'All' }],
   rows: [],
-  views: [{ name: 'All' }],
 });
 /* a name nothing of a list has yet: a word and a number */
 const fresh = (taken: readonly string[], word: string): string => {
@@ -46,21 +71,90 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
     doc.rows.map(row => row.id),
     'row',
   );
-  const row = { id, values: {} as Record<string, TableValue> };
-  const filter = doc.views[view]?.filter;
-  const by = doc.properties.find(property => property.id === filter?.property);
-  if (filter && by)
+  const row: TableRow = { id };
+  const filter = filterIn(doc, doc.views[view]);
+  if (filter) {
+    const { property: by, is } = filter;
     setValue(
       row,
-      by.id,
+      by,
       by.type === 'checkbox'
-        ? filter.is === 'true'
+        ? is === 'true'
         : by.type === 'multipleSelection' || by.type === 'relation'
-          ? [filter.is].filter(Boolean)
-          : filter.is,
+          ? [is].filter(Boolean)
+          : by.type === 'number' && is
+            ? Number(is)
+            : is,
     );
+  }
   doc.rows.push(row);
   return `r.${id}`;
+}
+/* a view that is added: named by its number, with an id no view of the table has */
+function addView(doc: KnowledgeTableDocument): string {
+  const id = fresh(
+    doc.views.map(one => one.id),
+    'view',
+  );
+  const name = fresh(
+    doc.views.map(one => one.name),
+    'View ',
+  );
+  return `v.${doc.views.push({ id, name }) - 1}`;
+}
+/* an id for an option, made from its name: one no other option of the property has */
+function optionId(name: string, taken: readonly string[]): string {
+  const base = slug(name) || 'option';
+  let id = base;
+  for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
+  return id;
+}
+/* a filter without the conditions that name a property, to any depth */
+const without = (filter: readonly TableFilter[], property: string): TableFilter[] =>
+  filter.flatMap((one): TableFilter[] =>
+    'conditions' in one
+      ? [{ ...one, conditions: without(one.conditions, property) }]
+      : one.property === property
+        ? []
+        : [one],
+  );
+/* A property goes, and with it what names it: the cells of the rows, and in every view its column, the sorts and
+   conditions by it, the grouping by it with the settings of its groups, and the freeze at it. */
+function dropProperty(doc: KnowledgeTableDocument, id: string): void {
+  doc.properties = doc.properties.filter(one => one.id !== id);
+  for (const row of doc.rows) {
+    const cells = row.cells?.filter(cell => cell.property !== id);
+    if (cells?.length) row.cells = cells;
+    else delete row.cells;
+  }
+  const some = <T>(list: T[] | undefined): T[] | undefined => (list?.length ? list : undefined);
+  for (const one of doc.views) {
+    one.columns = some(one.columns?.filter(column => column.property !== id));
+    one.sorts = some(one.sorts?.filter(sort => sort.property !== id));
+    one.filter = some(one.filter && without(one.filter, id));
+    if (one.freeze === id) one.freeze = undefined;
+    if (one.groupBy === id)
+      Object.assign(one, { groupBy: undefined, groupOrder: undefined, hiddenGroups: undefined, collapsed: undefined });
+  }
+}
+/* the first sort of a view is set or taken away; the sorts after it stay */
+function sortBy(view: TableView, sort: { property: string; descending?: boolean } | undefined): void {
+  const rest = (view.sorts ?? []).slice(1);
+  const sorts = sort
+    ? [
+        sort.descending ? { property: sort.property, direction: 'descending' as const } : { property: sort.property },
+        ...rest,
+      ]
+    : rest;
+  view.sorts = sorts.length ? sorts : undefined;
+}
+/* the first condition of a view's filter is set or taken away; what is after it stays */
+function filterBy(doc: KnowledgeTableDocument, view: TableView, property: string, is: string): void {
+  const first = view.filter?.[0];
+  const rest = (view.filter ?? []).slice(first && !('conditions' in first) ? 1 : 0);
+  const by = doc.properties.find(one => one.id === property);
+  const filter = by ? [conditionOf(by, is), ...rest] : rest;
+  view.filter = filter.length ? filter : undefined;
 }
 
 /* the control that changes the value a row has for a property, in the Properties */
@@ -78,8 +172,8 @@ function valueControl(
     case 'selection':
       return choice(
         textOf(value),
-        ['', ...new Set([...(property.options ?? []).map(option => option.name), ...listOf(value)])].map(
-          (option): Choice => [option, option || 'None'],
+        ['', ...new Set([...(property.options ?? []).map(option => option.id), ...listOf(value)])].map(
+          (option): Choice => [option, option ? optionName(property, option) : 'None'],
         ),
         set,
         locked,
@@ -87,10 +181,10 @@ function valueControl(
     case 'multipleSelection': {
       const has = listOf(value);
       return {
-        many: has.map((option): Choice => [option, option]),
+        many: has.map((option): Choice => [option, optionName(property, option)]),
         options: (property.options ?? [])
-          .filter(option => !has.includes(option.name))
-          .map((option): Choice => [option.name, option.name]),
+          .filter(option => !has.includes(option.id))
+          .map((option): Choice => [option.id, option.name]),
         add: option => set([...has, option]),
         remove: option => set(has.filter(other => other !== option)),
         lock: locked,
@@ -141,7 +235,7 @@ function valueControl(
         locked,
       );
     default:
-      return typed(textOf(value), set, locked, property.type === 'text');
+      return typed(textOf(value), set, locked, property.type === 'text' && !property.title);
   }
 }
 
@@ -161,16 +255,7 @@ export const view = editor<KnowledgeTableDocument>({
         let made = '';
         void shown.change(
           doc => {
-            if (entry === 'row') made = addRow(doc, view);
-            else
-              made = `v.${
-                doc.views.push({
-                  name: fresh(
-                    doc.views.map(one => one.name),
-                    'View ',
-                  ),
-                }) - 1
-              }`;
+            made = entry === 'row' ? addRow(doc, view) : addView(doc);
           },
           () => made,
         );
@@ -184,23 +269,13 @@ export const view = editor<KnowledgeTableDocument>({
     { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', colour: 'yellow' }] },
     {
       title: 'Properties',
-      entries: (Object.keys(TYPES) as TablePropertyType[])
-        .filter(type => type !== 'title')
-        .map(type => ({ id: type, label: TYPES[type].label, icon: TYPES[type].icon, colour: 'muted' })),
+      entries: OFFERED.map(type => ({ id: type, label: TYPES[type].label, icon: TYPES[type].icon, colour: 'muted' })),
     },
     { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', colour: 'blue' }] },
   ],
   add: (doc, { entry, item }) => {
     if (entry === 'row') return addRow(doc, viewOf(item, doc));
-    if (entry === 'view')
-      return `v.${
-        doc.views.push({
-          name: fresh(
-            doc.views.map(one => one.name),
-            'View ',
-          ),
-        }) - 1
-      }`;
+    if (entry === 'view') return addView(doc);
     const type = entry as TablePropertyType;
     const id = fresh(
       doc.properties.map(property => property.id),
@@ -213,8 +288,8 @@ export const view = editor<KnowledgeTableDocument>({
       options:
         type === 'selection' || type === 'multipleSelection'
           ? [
-              { name: 'First', colour: COLOURS[0] },
-              { name: 'Second', colour: COLOURS[1] },
+              { id: 'first', name: 'First', colour: COLOURS[0] },
+              { id: 'second', name: 'Second', colour: COLOURS[1] },
             ]
           : undefined,
     });
@@ -241,11 +316,11 @@ export const view = editor<KnowledgeTableDocument>({
                   item,
                   doc,
                   property,
-                  row.values[property.id],
+                  valueOf(row, property),
                   value =>
                     void change(doc => {
                       const found = doc.rows.find(one => one.id === id);
-                      if (found) setValue(found, property.id, value);
+                      if (found) setValue(found, property, value);
                     }),
                   locked,
                 ),
@@ -264,8 +339,8 @@ export const view = editor<KnowledgeTableDocument>({
                     for (const other of doc.rows)
                       setValue(
                         other,
-                        property.id,
-                        listOf(other.values[property.id]).filter(one => one !== id),
+                        property,
+                        listOf(valueOf(other, property)).filter(one => one !== id),
                       );
               }, ''),
             locked,
@@ -278,16 +353,30 @@ export const view = editor<KnowledgeTableDocument>({
       if (!property) return null;
       const view = viewOf(item, doc);
       const shows = doc.views[view];
+      const sorted = shows?.sorts?.[0];
       const set = (by: (property: TableProperty) => void): void =>
         void change(doc => {
           const found = doc.properties.find(one => one.id === id);
           if (found) by(found);
         });
       const selects = property.type === 'selection' || property.type === 'multipleSelection';
+      /* what the view that shows says of the property's column: only what differs from a column as it starts */
+      const column = (by: (column: NonNullable<TableView['columns']>[number]) => void): void =>
+        void change(doc => {
+          const found = doc.views[view];
+          if (!found) return;
+          const columns = found.columns ?? [];
+          let mine = columns.find(one => one.property === id);
+          if (!mine) columns.push((mine = { property: id }));
+          by(mine);
+          /* a column that says nothing of itself is not listed, unless it is there for its place */
+          const kept = columns.filter(one => one !== mine || Object.keys(one).length > 1);
+          found.columns = kept.length ? kept : undefined;
+        });
       return {
-        icon: TYPES[property.type].icon,
+        icon: signOf(property).icon,
         title: property.name,
-        subtitle: `Property · ${TYPES[property.type].label}`,
+        subtitle: `Property · ${signOf(property).label}`,
         groups: [
           [
             'Property',
@@ -296,13 +385,11 @@ export const view = editor<KnowledgeTableDocument>({
               [
                 'Type',
                 /* the property that names the rows stays that */
-                property.type === 'title'
-                  ? TYPES.title.label
+                property.title
+                  ? signOf(property).label
                   : choice(
                       property.type,
-                      (Object.keys(TYPES) as TablePropertyType[])
-                        .filter(type => type !== 'title')
-                        .map((type): Choice => [type, TYPES[type].label]),
+                      [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
                       type => set(found => void (found.type = type as TablePropertyType)),
                       locked,
                     ),
@@ -323,12 +410,17 @@ export const view = editor<KnowledgeTableDocument>({
                                   .filter(Boolean),
                               ),
                             ];
-                            found.options = names.map((name, i) => ({
-                              name,
-                              colour:
-                                found.options?.find(option => option.name === name)?.colour ??
-                                COLOURS[i % COLOURS.length],
-                            }));
+                            /* an option that keeps its name keeps its id and its colour, so the rows that have it
+                               still do; a new one gets an id made from its name and a colour by turns */
+                            const was = found.options ?? [];
+                            const ids = was.map(option => option.id);
+                            found.options = names.map((name, i) => {
+                              const same = was.find(option => option.name === name);
+                              if (same) return same;
+                              const id = optionId(name, ids);
+                              ids.push(id);
+                              return { id, name, colour: COLOURS[i % COLOURS.length] };
+                            });
                           }),
                         locked,
                       ),
@@ -362,25 +454,22 @@ export const view = editor<KnowledgeTableDocument>({
               [
                 'Shows',
                 {
-                  field: shows?.hidden?.includes(id) ? '' : 'true',
+                  field: shows?.columns?.some(one => one.property === id && one.visible === false) ? '' : 'true',
                   tick: true,
-                  lock: locked || property.type === 'title',
+                  lock: locked || !!property.title,
                   set: on =>
-                    void change(doc => {
-                      const found = doc.views[view];
-                      if (!found) return;
-                      const hidden = (found.hidden ?? []).filter(one => one !== id);
-                      if (!on) hidden.push(id);
-                      found.hidden = hidden.length ? hidden : undefined;
+                    column(mine => {
+                      if (on) delete mine.visible;
+                      else mine.visible = false;
                     }),
                 },
               ],
               [
                 'Sorts',
                 choice(
-                  shows?.sort?.property === id ? (shows.sort.descending ? 'down' : 'up') : '',
+                  sorted?.property === id ? (sorted.direction === 'descending' ? 'down' : 'up') : '',
                   [
-                    ['', shows?.sort && shows.sort.property !== id ? 'Not by this property' : 'Not at all'],
+                    ['', sorted && sorted.property !== id ? 'Not by this property' : 'Not at all'],
                     ['up', 'From low to high'],
                     ['down', 'From high to low'],
                   ],
@@ -388,36 +477,28 @@ export const view = editor<KnowledgeTableDocument>({
                     void change(doc => {
                       const found = doc.views[view];
                       if (!found) return;
-                      if (order) found.sort = { property: id, descending: order === 'down' || undefined };
-                      else if (found.sort?.property === id) found.sort = undefined;
+                      if (order) sortBy(found, { property: id, descending: order === 'down' });
+                      else if (found.sorts?.[0]?.property === id) sortBy(found, undefined);
                     }),
                   locked,
                 ),
               ],
             ],
           ],
-          property.type !== 'title' &&
-            removes(
-              'property',
-              () =>
-                void change(doc => {
-                  doc.properties = doc.properties.filter(one => one.id !== id);
-                  for (const row of doc.rows) delete row.values[id];
-                  for (const one of doc.views) {
-                    if (one.sort?.property === id) one.sort = undefined;
-                    if (one.filter?.property === id) one.filter = undefined;
-                    if (one.hidden) one.hidden = one.hidden.filter(other => other !== id);
-                  }
-                }, ''),
-              locked,
-            ),
+          !property.title && removes('property', () => void change(doc => dropProperty(doc, id), ''), locked),
         ],
       };
     }
     const at = Number(id);
     const view = what === 'v' ? doc.views[at] : undefined;
     if (!view) return null;
-    const filtered = doc.properties.find(property => property.id === view.filter?.property);
+    const filter = filterIn(doc, view);
+    const filtered = filter?.property;
+    const sorted = view.sorts?.[0];
+    const is = (to: string): void =>
+      void change(doc => {
+        if (filtered) filterBy(doc, doc.views[at], filtered.id, to);
+      });
     return {
       icon: 'eye',
       title: view.name,
@@ -436,35 +517,34 @@ export const view = editor<KnowledgeTableDocument>({
             [
               'Only rows whose',
               choice(
-                view.filter?.property ?? '',
+                filtered?.id ?? '',
                 [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                property =>
-                  void change(doc => void (doc.views[at].filter = property ? { property, is: '' } : undefined)),
+                property => void change(doc => filterBy(doc, doc.views[at], property, '')),
                 locked,
               ),
             ],
-            ...(view.filter && filtered
+            ...(filter && filtered
               ? [
                   [
                     'Is',
                     filtered.type === 'checkbox'
                       ? choice(
-                          view.filter.is,
+                          filter.is,
                           [
                             ['true', 'Checked'],
                             ['', 'Not checked'],
                           ],
-                          is => void change(doc => void (doc.views[at].filter!.is = is)),
+                          is,
                           locked,
                         )
                       : filtered.options
                         ? choice(
-                            view.filter.is,
-                            [['', 'Empty'], ...filtered.options.map((option): Choice => [option.name, option.name])],
-                            is => void change(doc => void (doc.views[at].filter!.is = is)),
+                            filter.is,
+                            [['', 'Empty'], ...filtered.options.map((option): Choice => [option.id, option.name])],
+                            is,
                             locked,
                           )
-                        : typed(view.filter.is, is => void change(doc => void (doc.views[at].filter!.is = is)), locked),
+                        : typed(filter.is, is, locked),
                   ] as PropRow,
                 ]
               : []),
@@ -476,27 +556,27 @@ export const view = editor<KnowledgeTableDocument>({
             [
               'Sorted by',
               choice(
-                view.sort?.property ?? '',
+                sorted?.property ?? '',
                 [['', 'Nothing'], ...doc.properties.map((property): Choice => [property.id, property.name])],
                 property =>
-                  void change(
-                    doc =>
-                      void (doc.views[at].sort = property
-                        ? { property, descending: doc.views[at].sort?.descending }
-                        : undefined),
-                  ),
+                  void change(doc => {
+                    const found = doc.views[at];
+                    const descending = found.sorts?.[0]?.direction === 'descending';
+                    sortBy(found, property ? { property, descending } : undefined);
+                  }),
                 locked,
               ),
             ],
-            ...(view.sort
+            ...(sorted
               ? [
                   [
                     'From high to low',
                     {
-                      field: view.sort.descending ? 'true' : '',
+                      field: sorted.direction === 'descending' ? 'true' : '',
                       tick: true,
                       lock: locked,
-                      set: on => void change(doc => void (doc.views[at].sort!.descending = !!on || undefined)),
+                      set: on =>
+                        void change(doc => sortBy(doc.views[at], { property: sorted.property, descending: !!on })),
                     },
                   ] as PropRow,
                 ]
