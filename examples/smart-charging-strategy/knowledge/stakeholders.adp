@@ -7,8 +7,8 @@ properties:
   - { id: wants, name: "Wants", type: text }
   - { id: where, name: "Their part in", type: link }
 views:
-  - { id: everyone, name: "Everyone" }
-  - { id: who-decides, name: "Who decides", filter: [{ property: role, operator: is, option: decides }] }
+  - { id: everyone, name: "Everyone", columns: [{ property: name, calculate: count-all }, { property: role, calculate: count-unique }] }
+  - { id: who-decides, name: "Who decides", columns: [{ property: name, calculate: count-all }, { property: role, calculate: count-unique }], filter: [{ property: role, operator: is, option: decides }] }
 rows:
   - { id: operator, cells: [{ property: name, text: "The grid operator" }, { property: role, option: decides }, { property: wants, text: "No street over its capacity, without digging up every street" }, { property: where, item: e1fx07128nf05ikycjfls0elp }] }
   - { id: regulator, cells: [{ property: name, text: "The regulator" }, { property: role, option: decides }, { property: wants, text: "Tariffs every household can follow" }, { property: where, item: dgzx32t3uemb8gyxi0q513wcg }] }

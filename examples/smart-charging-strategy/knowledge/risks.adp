@@ -10,9 +10,9 @@ properties:
   - { id: handled, name: "Handled", type: checkbox }
   - { id: seen, name: "Seen in", type: link }
 views:
-  - { id: all-risks, name: "All risks", sorts: [{ property: chance, direction: descending }] }
-  - { id: open, name: "Open", filter: [{ property: handled, operator: is-not-checked }] }
-  - { id: high, name: "High", filter: [{ property: severity, operator: is, option: high }] }
+  - { id: all-risks, name: "All risks", columns: [{ property: name, calculate: count-all }, { property: severity, calculate: count-unique }, { property: chance, calculate: range }, { property: threatens }, { property: about }, { property: handled, calculate: count-not-empty }], sorts: [{ property: chance, direction: descending }] }
+  - { id: open, name: "Open", columns: [{ property: name, calculate: count-all }, { property: severity, calculate: count-unique }, { property: chance, calculate: range }, { property: threatens }, { property: about }, { property: handled, calculate: count-not-empty }], filter: [{ property: handled, operator: is-not-checked }] }
+  - { id: high, name: "High", columns: [{ property: name, calculate: count-all }, { property: severity, calculate: count-unique }, { property: chance, calculate: range }, { property: threatens }, { property: about }, { property: handled, calculate: count-not-empty }], filter: [{ property: severity, operator: is, option: high }] }
 rows:
   - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: about, rows: [{ row: dynamic-tariffs }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
   - { id: rebound, cells: [{ property: name, text: "Every car starts charging at midnight" }, { property: severity, option: high }, { property: chance, number: 3 }, { property: threatens, rows: [{ row: default }] }, { property: about, rows: [{ row: smart-charging }] }, { property: handled, checked: true }, { property: seen, item: 1wmsgfsbbhtks529ck3iaylv3 }] }

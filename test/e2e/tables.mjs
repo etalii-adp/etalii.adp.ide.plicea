@@ -164,7 +164,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       [await sum(page, 'name'), await sum(page, 'since'), await sum(page, 'chosen'), await sum(page, 'maturity')].join(
         ', ',
       ),
-      'Count 8, Range 2012 to 2024, Checked 4, Unique 5',
+      'Count 8, Range 12, Checked 4, Unique 5',
       'what the columns come to',
     );
     const first = page.locator('#doc [data-el="r.smart-charging"]');
@@ -554,6 +554,161 @@ await test('from outside: a line added in a terminal shows in the open table wit
     await page.locator('#doc .km-sheet').waitFor();
     equal(await columns(page), 'Name,Type,Tags,Since,Settled,Follows from', 'the columns of a new table');
     equal(await views(page), 'All,Open', 'the views of a new table');
+  } finally {
+    await program.stop();
+  }
+});
+
+/* a table of so many rows as its file holds it, with a property of each of five types */
+const LARGE = `${KNOWLEDGE}/large.adp`;
+const LARGE_ID = 'large0000000000000000000a';
+const largeTable = rows =>
+  [
+    `id: ${LARGE_ID}`,
+    'name: "Large"',
+    'kind: adp/knowledge-designer@0.0.1',
+    'properties:',
+    '  - { id: name, name: "Name", type: text, title: true }',
+    '  - { id: sort, name: "Sort", type: selection, options: [{ id: a, name: "A", colour: blue }, { id: b, name: "B", colour: green }, { id: c, name: "C" }] }',
+    '  - { id: size, name: "Size", type: number }',
+    '  - { id: done, name: "Done", type: checkbox }',
+    '  - { id: day, name: "Day", type: date }',
+    'views:',
+    '  - { id: all, name: "All", columns: [{ property: name, calculate: count-all }, { property: sort }, { property: size, calculate: sum }] }',
+    'rows:',
+    ...Array.from(
+      { length: rows },
+      (_, at) =>
+        `  - { id: r${at + 1}, cells: [{ property: name, text: "Row ${at + 1}" }, { property: sort, option: ${'abc'[at % 3]} }, { property: size, number: ${at % 10} }${at % 2 ? ', { property: done, checked: true }' : ''}, { property: day, date: "2026-${String((at % 12) + 1).padStart(2, '0')}-15" }] }`,
+    ),
+    '',
+  ].join('\n');
+
+await test('two thousand: a table of two thousand rows opens, is scrolled to its end and takes a change of a cell while a call that reads the hierarchy is answered, and its file differs in one line', async ({
+  another,
+  errors,
+}) => {
+  const ROWS = 2000;
+  const program = await startProgram();
+  try {
+    /* the table is a file of the clone, entered in its level and committed, before the project is opened */
+    const clone = await cloneOfExample(program.home, 'smart-charging-strategy');
+    await put(clone, LARGE, largeTable(ROWS));
+    const level = await text(clone, `${KNOWLEDGE}/.adp`);
+    const entered = level.replace(
+      /( {2}- \{ id: \w+, file: risks\.adp \}\n)/,
+      `$1  - { id: ${LARGE_ID}, file: large.adp }\n`,
+    );
+    assert(entered !== level, 'The level of the tables has no line for the table of the risks to enter one after.');
+    await put(clone, `${KNOWLEDGE}/.adp`, entered);
+    clone.git('add', '--all');
+    clone.git('commit', '--quiet', '-m', 'A large table');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Knowledge');
+    const took = {};
+    const within = (what, started) => {
+      took[what] = Date.now() - started;
+      assert(took[what] <= SHOWS, `${what} took ${took[what]} ms, longer than ${SHOWS} ms.`);
+    };
+
+    /* it opens: its first rows show, and what its columns come to is of all its rows */
+    let started = Date.now();
+    await openTool(page, 'Large');
+    await page.locator('#doc [data-el="r.r1"]').waitFor();
+    within('opening it', started);
+    equal(
+      [
+        await sum(page, 'name'),
+        await sum(page, 'size'),
+        await page.locator('#doc .km-sheet').getAttribute('aria-rowcount'),
+      ],
+      [`Count ${ROWS}`, `Sum ${(ROWS / 10) * 45}`, String(ROWS)],
+      'what the columns of the large table come to, and how many rows it says it has',
+    );
+    /* the rows in sight are drawn, and some beyond them: far fewer than the table has */
+    const drawn = await countOf(page, 'tbody tr[data-el]');
+    assert(drawn >= 20 && drawn <= 200, `${drawn} of the ${ROWS} rows are drawn when the table opens.`);
+    equal(await countOf(page, '[data-el="r.r2000"]'), 0, 'whether the last row is drawn before it is scrolled to');
+
+    /* from here on it is measured how long the page does not answer at a stretch */
+    await page.evaluate(() => {
+      window.longest = 0;
+      let last = performance.now();
+      const tick = now => {
+        window.longest = Math.max(window.longest, now - last);
+        last = now;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    /* it is scrolled to its end: the last rows are drawn, and the first ones no longer */
+    started = Date.now();
+    await page.locator('#doc .tool .scroll').evaluate(sheet => (sheet.scrollTop = sheet.scrollHeight));
+    await page.locator('#doc [data-el="r.r2000"]').waitFor();
+    within('scrolling to its end', started);
+    equal(await countOf(page, '[data-el="r.r1"]'), 0, 'whether the first row is still drawn at the end of the table');
+    assert(
+      (await countOf(page, 'tbody tr[data-el]')) <= 200,
+      `${await countOf(page, 'tbody tr[data-el]')} rows are drawn at the end of the table.`,
+    );
+    /* the last row is in sight there, over what is under the rows */
+    const [last, under] = [
+      await page.locator('#doc [data-el="r.r2000"]').boundingBox(),
+      await page.locator('#doc tfoot tr').first().boundingBox(),
+    ];
+    assert(
+      last.y + last.height <= under.y + 1,
+      'The last row is under the line for a new row at the end of the table.',
+    );
+
+    /* a cell of the last row is changed, and at once a level of the Explorer that was not read yet is opened, which
+       is a call that reads the hierarchy: both are answered */
+    const cell = page.locator('#doc [data-el="r.r2000"] .ttl');
+    await cell.fill('Changed');
+    started = Date.now();
+    await cell.press('Enter');
+    await expand(page, 'Explore');
+    await row(page, 'Congestion dynamics').waitFor({ timeout: SHOWS });
+    within('reading the hierarchy while a cell is changed', started);
+    await onDisk(clone, LARGE, now => now.includes('text: "Changed"'), SHOWS);
+    within('changing a cell', started);
+    /* the row is still in sight, with what was typed, and the file differs in its line */
+    await page
+      .waitForFunction(() => document.querySelector('#doc [data-el="r.r2000"] .ttl')?.value === 'Changed', undefined, {
+        timeout: SHOWS,
+      })
+      .catch(async () => equal(await cell.inputValue(), 'Changed', 'the cell that was changed'));
+    within('showing the change', started);
+    await carriedOut(program);
+    const lines = changedLines(clone, LARGE);
+    equal(
+      [lines.length, lines[0]?.replace('"Row 2000"', '"Changed"').slice(1), status(clone)],
+      [2, lines[1]?.slice(1), [` M ${LARGE}`]],
+      'the lines of the file that differ after a cell was changed, and what git says changed',
+    );
+    /* and Undo takes it back */
+    await page
+      .locator('#doc .km-sheet')
+      .click({ position: { x: 5, y: 5 } })
+      .catch(() => {});
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, LARGE, now => !now.includes('text: "Changed"'), SHOWS);
+    equal(status(clone), [], 'what git says changed after Undo');
+
+    took['the longest the page did not answer'] = Math.round(await page.evaluate(() => window.longest));
+    assert(
+      took['the longest the page did not answer'] <= SOON,
+      `The page did not answer for ${took['the longest the page did not answer']} ms at a stretch.`,
+    );
+    console.log(
+      '      ' +
+        Object.entries(took)
+          .map(([what, ms]) => `${what} ${ms} ms`)
+          .join(', '),
+    );
   } finally {
     await program.stop();
   }

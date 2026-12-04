@@ -14,6 +14,14 @@ import { walker } from './table-walk.mjs';
      no-tariff  High    2  open */
 const NAMES = ['Name', 'Severity', 'Chance in 5', 'Threatens', 'About', 'Handled', 'Seen in'];
 const IDS = ['name', 'severity', 'chance', 'threatens', 'about', 'handled', 'seen'];
+/* What the view of the example calculates under its columns, which it lists them for up to Handled; and a column as
+   the view lists it, with what is said of it beside that, in the order the file has them. */
+const CALCULATED = { name: 'count-all', severity: 'count-unique', chance: 'range', handled: 'count-not-empty' };
+const column = (property, said = {}) => ({
+  property,
+  ...said,
+  ...(CALCULATED[property] ? { calculate: CALCULATED[property] } : {}),
+});
 /* the least a column is wide, in pixels: "at least 32" */
 const NARROWEST = 32;
 
@@ -197,8 +205,9 @@ export async function columnsOfRisks(page, { read }) {
   await leaves('"Hide in view"', table => [
     view(table).columns,
     [
-      ...['name', 'severity', 'chance', 'threatens'].map(id => ({ property: id })),
-      { property: 'about', visible: false },
+      ...['name', 'severity', 'chance', 'threatens'].map(id => column(id)),
+      column('about', { visible: false }),
+      column('handled'),
     ],
   ]);
   await tool.locator('#km-settings').click();
@@ -211,11 +220,11 @@ export async function columnsOfRisks(page, { read }) {
   /* ---- Wrap text ---- */
   await pick('name', 'Wrap text');
   gestures++;
-  await leaves('"Wrap text"', table => [view(table).columns[0], { property: 'name', wrap: true }]);
+  await leaves('"Wrap text"', table => [view(table).columns[0], column('name', { wrap: true })]);
   await shows('the cells of a column that wraps', () => tool.locator('tbody td.wraps[data-col="name"]').count(), 4);
   await pick('name', 'Wrap text');
   gestures++;
-  await leaves('"Wrap text" of a column that wraps', table => [view(table).columns[0], { property: 'name' }]);
+  await leaves('"Wrap text" of a column that wraps', table => [view(table).columns[0], column('name')]);
 
   /* ---- Freeze up to column: the columns up to it stay in sight when the table is scrolled sideways ---- */
   await pick('severity', 'Freeze up to column');
@@ -304,8 +313,8 @@ export async function columnsOfRisks(page, { read }) {
   ]);
   await leaves('A header that is dragged', table => [
     [view(table).columns.map(one => one.property), table.properties.map(one => one.id)],
-    /* the columns the view lists by now are those up to About, which was hidden and shown again */
-    [['name', 'threatens', 'severity', 'chance', 'about'], IDS],
+    /* the columns the view lists are those up to Handled, the last it calculates something under */
+    [['name', 'threatens', 'severity', 'chance', 'about', 'handled'], IDS],
   ]);
   if (await page.locator('body > .menu').count()) fail('A header that was dragged opened its menu.');
 
@@ -328,7 +337,7 @@ export async function columnsOfRisks(page, { read }) {
   await shows('the width of a column after its border was let go', () => widthOf('name'), wide - 100);
   await leaves('The right border of a header that is dragged', table => [
     view(table).columns.find(one => one.property === 'name'),
-    { property: 'name', width: wide - 100 },
+    column('name', { width: wide - 100 }),
   ]);
   /* never narrower than the smallest width */
   const narrow = await head('threatens').locator('.km-size').boundingBox();
@@ -345,7 +354,7 @@ export async function columnsOfRisks(page, { read }) {
   await shows('the width of a column that was dragged as narrow as it goes', () => widthOf('threatens'), NARROWEST);
   await leaves('A border that is dragged past the smallest width', table => [
     view(table).columns.find(one => one.property === 'threatens'),
-    { property: 'threatens', width: NARROWEST },
+    column('threatens', { width: NARROWEST }),
   ]);
   if (await page.locator('body > .menu').count()) fail('A border that was dragged opened the menu of its column.');
   /* a width has a way without the pointer too (FR-026): the Properties of the property that a press on its header
@@ -360,7 +369,7 @@ export async function columnsOfRisks(page, { read }) {
   await shows('the width of a column that was typed in the Properties', () => widthOf('severity'), 120);
   await leaves('A width that is typed in the Properties', table => [
     view(table).columns.find(one => one.property === 'severity'),
-    { property: 'severity', width: 120 },
+    column('severity', { width: 120 }),
   ]);
 
   /* ---- the + after the last header, Insert left and Insert right ask a name and then a type, and add it there ---- */

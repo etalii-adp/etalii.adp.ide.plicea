@@ -816,7 +816,7 @@ export function changePropertyType(
 
 /* what an operation of a cell says of a property of another type than the one it sets */
 export const OTHER_TYPE = 'The property holds another type of value.';
-const SORTED = 'The sort of the view gives the order of its rows.';
+export const SORTED = 'The sort of the view gives the order of its rows.';
 /* what a cell holds beside the property it is of; nothing where the row has no cell for the property */
 type Content = Compared | null;
 /* the cell of a row for a property is what it is given, in the place it had or after the others of the row; a row

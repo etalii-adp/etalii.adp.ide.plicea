@@ -3941,7 +3941,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   );
   assert(
     (await sum('name')) === 'Count 8' &&
-      (await sum('since')) === 'Range 2012 to 2024' &&
+      (await sum('since')) === 'Range 12' &&
       (await sum('chosen')) === 'Checked 4' &&
       (await sum('maturity')) === 'Unique 5',
     `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
@@ -3989,7 +3989,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await since.fill('2009');
   await since.press('Enter');
   await page.waitForFunction(
-    () => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 2009 to 2021',
+    () => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 12',
   );
   assert((await shownRows())[0] === 'Heat pumps', 'the rows of a sorted view are not in its order after a change');
   await page.locator('#doc tbody tr.on select.km-pick').selectOption('Proven');

@@ -19,6 +19,8 @@ import {
   calculationsOf,
   columnsIn,
   comparisonsOf,
+  DRAWN_WHOLE,
+  drawnOf,
   groupable,
   groupsIn,
   rowsIn,
@@ -614,4 +616,37 @@ test('calculations: "a calculation that does not suit its property\'s type … s
   doc.properties[3].type = 'text';
   assert.equal(under('chance', 'sum', doc), undefined);
   assert.equal(under('chance', 'count-not-empty', doc), '0');
+});
+
+test('two thousand rows: a sheet of many lines draws those in sight and some beyond them, in steps, and a smaller one is drawn whole (SC-006)', () => {
+  assert.equal(drawnOf(Array<number>(DRAWN_WHOLE).fill(33), 0, 660), undefined);
+  const talls = Array<number>(2000).fill(33);
+  const all = 2000 * 33;
+  /* at its start: the twenty lines in sight and forty after them */
+  assert.deepEqual(drawnOf(talls, 0, 660), { first: 0, last: 60, before: 0, after: all - 60 * 33 });
+  /* scrolled to its thousandth line: forty before the lines in sight and forty after them */
+  assert.deepEqual(drawnOf(talls, 1000 * 33, 660), {
+    first: 960,
+    last: 1060,
+    before: 960 * 33,
+    after: all - 1060 * 33,
+  });
+  /* the lines that are drawn are the same ones until the sheet is scrolled a step further */
+  assert.deepEqual(drawnOf(talls, 1005 * 33 + 100, 660), drawnOf(talls, 1005 * 33, 660));
+  assert.notDeepEqual(drawnOf(talls, 1025 * 33, 660), drawnOf(talls, 1005 * 33, 660));
+  /* at its end, and scrolled past it */
+  assert.deepEqual(drawnOf(talls, all - 660, 660), { first: 1940, last: 2000, before: 1940 * 33, after: 0 });
+  assert.deepEqual(drawnOf(talls, all * 2, 660), { first: 1940, last: 2000, before: 1940 * 33, after: 0 });
+  /* lines of other heights, as the headings and the calculations of groups are: what is left empty before and after
+     the lines that are drawn is as tall as the lines it stands for, wherever the sheet is scrolled to */
+  const mixed = Array.from({ length: 1200 }, (_, at) => (at % 7 ? 33 : 27));
+  const whole = mixed.reduce((sum, one) => sum + one, 0);
+  for (const top of [0, 5000, 20000, whole - 400]) {
+    const part = drawnOf(mixed, top, 400);
+    assert.ok(part, String(top));
+    const drawn = mixed.slice(part.first, part.last).reduce((sum, one) => sum + one, 0);
+    assert.equal(part.before + drawn + part.after, whole, String(top));
+    /* and what is in sight is among them */
+    assert.ok(part.before <= top && part.before + drawn >= Math.min(whole, top + 400), String(top));
+  }
 });

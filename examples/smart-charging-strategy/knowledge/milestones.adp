@@ -10,8 +10,8 @@ properties:
   - { id: after, name: "Comes after", type: relation }
   - { id: planned, name: "Planned in", type: link }
 views:
-  - { id: all-milestones, name: "All milestones", sorts: [{ property: date }] }
-  - { id: at-risk, name: "At risk", filter: [{ property: state, operator: is, option: at-risk }] }
+  - { id: all-milestones, name: "All milestones", columns: [{ property: name, calculate: count-all }, { property: date }, { property: state, calculate: count-unique }], sorts: [{ property: date }] }
+  - { id: at-risk, name: "At risk", columns: [{ property: name, calculate: count-all }, { property: date }, { property: state, calculate: count-unique }], filter: [{ property: state, operator: is, option: at-risk }] }
 rows:
   - { id: go, cells: [{ property: name, text: "Decision to go" }, { property: date, date: "2026-12-01" }, { property: state, option: done }, { property: owner, rows: [{ row: operator }] }, { property: planned, item: 6zpwr0v5jl80kf2y0nms439sz }] }
   - { id: pilot, cells: [{ property: name, text: "Pilot starts" }, { property: date, date: "2027-05-01" }, { property: state, option: planned }, { property: needs, rows: [{ row: smart-charging }, { row: smart-meters }] }, { property: owner, rows: [{ row: operator }, { row: charge-points }] }, { property: after, rows: [{ row: go }] }, { property: planned, item: 83vpel7ngqzz6hu3r20qyb4ya }] }

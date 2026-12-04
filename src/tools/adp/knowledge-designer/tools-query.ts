@@ -110,6 +110,40 @@ export function saidOf(
   }
 }
 
+/* ---- the lines that are drawn ---- */
+
+/* A sheet of more lines than this is drawn as the lines in sight and some beyond them, and the others as it is
+   scrolled to them, as a long level of the Explorer is: nobody sees more than a screen of two thousand rows, and
+   drawing them all takes seconds. A smaller sheet is drawn whole. */
+export const DRAWN_WHOLE = 500;
+const BEYOND = 40;
+const STEP = 20;
+/* The lines to draw of a sheet whose lines are each so tall, scrolled so far in a place so high: the first of them
+   and the one after the last, in steps, and how tall the lines before and after them are together, which is left
+   empty in their place. Nothing for a sheet that is drawn whole. */
+export function drawnOf(
+  talls: readonly number[],
+  top: number,
+  height: number,
+): { first: number; last: number; before: number; after: number } | undefined {
+  if (talls.length <= DRAWN_WHOLE) return undefined;
+  let [from, to, y] = [-1, talls.length, 0];
+  for (let at = 0; at < talls.length; at++) {
+    if (y >= top + height) {
+      to = at;
+      break;
+    }
+    y += talls[at];
+    if (from < 0 && y > top) from = at;
+  }
+  /* scrolled past its end, the sheet shows its last lines */
+  if (from < 0) from = talls.length - 1;
+  const first = Math.max(0, Math.floor((from - BEYOND) / STEP) * STEP);
+  const last = Math.min(talls.length, Math.ceil((to + BEYOND) / STEP) * STEP);
+  const sum = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
+  return { first, last, before: sum(talls.slice(0, first)), after: sum(talls.slice(last)) };
+}
+
 /* ---- the columns ---- */
 
 /* the properties a view shows, in its order: the columns it lists first, the others after them as the table has
