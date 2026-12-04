@@ -16,7 +16,7 @@ const SOON = 1000;
 const DATA = 'data-analysis/map-data/transformers.geojson';
 const MAP = 'data-analysis/maps/loaded-transformers.gmap';
 
-/* the tiles are not asked of OpenStreetMap in a test: each is answered here */
+/* the tiles are not asked of OpenStreetMap in a test: each is answered here, and how it was asked for is kept */
 const PIXEL = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -26,11 +26,14 @@ async function atlas(another, errors) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'atlas-platform');
   const page = await newPage(await another(), errors);
-  await page.route('https://tile.openstreetmap.org/**', route =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
-  );
+  const tiles = [];
+  await page.route('https://tile.openstreetmap.org/**', async route => {
+    const headers = await route.request().allHeaders();
+    tiles.push({ referer: headers.referer, fresh: `${headers['cache-control'] ?? ''} ${headers.pragma ?? ''}`.trim() });
+    return route.fulfill({ contentType: 'image/png', body: PIXEL });
+  });
   await inIde(page, program, clone.folder);
-  return { program, clone, page };
+  return { program, clone, page, tiles };
 }
 const text = (clone, path) => readFile(join(clone.folder, path), 'utf8');
 /* waits until a file of the clone is as somebody expects it */
@@ -87,7 +90,7 @@ await test('a map view of a clone opens as a map and its data as a table, read f
   another,
   errors,
 }) => {
-  const { program, clone, page } = await atlas(another, errors);
+  const { program, clone, page, tiles } = await atlas(another, errors);
   try {
     /* the level that holds the data stays closed: a map finds the data its layers name wherever it is */
     await expand(page, 'Atlas Platform');
@@ -102,6 +105,21 @@ await test('a map view of a clone opens as a map and its data as a table, read f
       'the layers the map names, in their order',
     );
     await page.waitForFunction(() => document.querySelectorAll('#doc .gm-tiles img').length > 0);
+    /* a tile is asked for as the tile usage policy of OpenStreetMap asks it of a page: it says which site asks, by
+       the address of the program alone and nothing of the project, and it does not ask for a copy that skips what
+       the browser kept. Beside its tiles, a page of the program still tells no other site where it comes from. */
+    for (let tries = 0; !tiles.length && tries < 100; tries++) await page.waitForTimeout(20);
+    equal(
+      [...new Set(tiles.map(tile => tile.referer))].join(),
+      `${new URL(page.url()).origin}/`,
+      'who asks for a tile',
+    );
+    equal([...new Set(tiles.map(tile => tile.fresh))].join(), '', 'a tile asked for past what the browser kept');
+    equal(
+      (await page.request.get(page.url())).headers()['referrer-policy'],
+      'no-referrer',
+      'what a page of the program tells another site',
+    );
 
     /* from here on it is watched whether the map is ever gone from the document area */
     await page.evaluate(() => {
@@ -165,7 +183,7 @@ await test('a map whose file is not what its tool reads says so in the Problems,
   another,
   errors,
 }) => {
-  const { program, clone, page } = await atlas(another, errors);
+  const { program, clone, page, tiles } = await atlas(another, errors);
   try {
     await expand(page, 'Atlas Platform');
     await expand(page, 'Data analysis');
