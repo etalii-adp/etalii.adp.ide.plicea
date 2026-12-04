@@ -162,7 +162,10 @@ const readTool = (tool, { parts, keys }) => {
     /* the value a property was given and not the one it was laid out with: a margin that is auto stays auto, where
        getComputedStyle says how many pixels were left over beside the text */
     const style = element.computedStyleMap();
-    look[part] = Object.fromEntries(keys.map(key => [key, String(style.get(dashed(key)))]));
+    /* one value under one name: a newer browser says flow-start and flow-end where a style sheet says flex-start and
+       flex-end, and where an older browser says them as they were written */
+    const said = value => value.replace(/^flow-(start|end)$/, 'flex-$1');
+    look[part] = Object.fromEntries(keys.map(key => [key, said(String(style.get(dashed(key))))]));
   }
 
   const sheet = tool.querySelector('.pg');
