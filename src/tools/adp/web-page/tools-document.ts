@@ -30,6 +30,15 @@ export interface PageDocument {
 
 /* The id the element of a new section gets: made of what the section is called, and one no other section of the page
    has. The line of the section in the page's .adp names it by that id. */
+/* Whether anything is known of a section beside its HTML: what a line of the page's .adp says of it. */
+export const known = (section: {
+  readonly type?: string;
+  readonly component?: string;
+  readonly binding: string;
+  readonly refresh: string;
+  readonly unbound?: boolean;
+}): boolean => !!(section.type || section.component || section.binding || section.refresh || section.unbound);
+
 export function sectionIdOf(name: string, page: { readonly sections: readonly { readonly id?: string }[] }): string {
   const taken = new Set(page.sections.map(section => section.id));
   const word = slug(name) || 'section';

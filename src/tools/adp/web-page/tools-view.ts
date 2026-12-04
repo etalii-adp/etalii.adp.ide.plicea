@@ -5,14 +5,14 @@ import { byId } from '../../../ide/model';
 import { inspect, openDoc } from '../../../ide/open';
 import { project } from '../../../ide/storage';
 import { toolOffers } from '../../../ide/toolbox';
-import type { Item, Point } from '../../../ide/types';
+import type { DeepReadonly, Item, Point, PropRow } from '../../../ide/types';
 import { Page } from './tools-view.tsx';
 import { added, edit, waiting, type Tool } from '../../../ide/tools/shared';
-import { sectionIdOf, type PageDocument } from './tools-document';
+import { known, sectionIdOf, type PageDocument } from './tools-document';
 import { starter } from './tools-starter';
 
 type Section = PageDocument['sections'][number];
-/* a page nothing was written of yet is one empty section */
+/* a page without a section is one empty section */
 const EMPTY: Section = {
   type: 'drop',
   name: 'Empty section',
@@ -37,7 +37,9 @@ function paint(area: HTMLElement, item: Item): void {
     area,
     h(Page, {
       key: item.id,
-      sections: doc?.sections ?? [EMPTY],
+      sections: sectionsOf(doc),
+      /* a page nothing was written of yet looks as a new one does */
+      css: doc?.css ?? starter().css,
       width,
       picked,
       setWidth: chosen => {
@@ -53,8 +55,12 @@ function paint(area: HTMLElement, item: Item): void {
   );
 }
 
+/* the sections a page shows */
+const sectionsOf = (doc: DeepReadonly<PageDocument> | null): readonly DeepReadonly<Section>[] =>
+  doc?.sections.length ? doc.sections : [EMPTY];
+
 /* the item of the project a section is, where its component is one of the project's own */
-const ownOf = (section: Section | undefined): Item | undefined =>
+const ownOf = (section: DeepReadonly<Section> | undefined): Item | undefined =>
   section?.component ? byId(section.component) : undefined;
 
 /* where a component of the project is from: the folder or the repository it is linked in from, at the branch or
@@ -69,25 +75,35 @@ const fromOf = (own: Item): string =>
 /* marks a section and shows it in the Properties, as a click on it does */
 function pick(area: HTMLElement, item: Item, at: number): void {
   const doc = project.content.doc<PageDocument>(item);
-  const sections = doc?.sections ?? [EMPTY];
+  const sections = sectionsOf(doc ?? null);
   const section = sections[at];
   if (!section) return;
   picked = at;
   paint(area, item);
   const own = ownOf(section);
+  const place: PropRow = ['Position', at + 1 + ' of ' + sections.length];
+  /* of a section nothing is known of beside its HTML: its name and its place */
+  if (!known(section)) {
+    inspect({
+      icon: 'puzzle',
+      title: section.name,
+      subtitle: 'Section on ' + item.name,
+      groups: [['Component', [['Name', section.name], place]]],
+    });
+    return;
+  }
+  /* where its component is from: the item it names, or else where the page says its components are from */
+  const from: PropRow = own
+    ? ['From', fromOf(own)]
+    : section.component
+      ? ['From', 'The component is not found', 1]
+      : ['From', doc?.from ?? ''];
   inspect({
     icon: 'puzzle',
     title: section.name,
     subtitle: 'Section on ' + item.name,
     groups: [
-      [
-        'Component',
-        [
-          ['Name', section.name],
-          ['From', own ? fromOf(own) : (doc?.from ?? '')],
-          ['Position', at + 1 + ' of ' + sections.length],
-        ],
-      ],
+      ['Component', [['Name', section.name], from, place]],
       [
         'Data',
         [

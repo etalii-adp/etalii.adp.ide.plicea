@@ -1,4 +1,6 @@
-/* What the designer of a web page draws inside the document area. */
+/* What the designer of a web page draws inside the document area: the sheet and the frame of a section. How a section
+   itself looks is said by the style sheet of its page (page.css), which reaches the tree the section is in and nothing
+   else. */
 .pgwrap {
   flex: 1;
   min-width: 0;
@@ -16,11 +18,14 @@
   overflow: hidden;
   font-size: 13px;
 }
+/* The box of a section is the tool's. It is the containing block of everything in the section and clips it, so that
+   nothing of a page covers anything of the IDE. */
 .bk {
   position: relative;
   padding: 14px 20px;
   border: 1px solid transparent;
   cursor: pointer;
+  contain: layout paint;
 }
 .bk:hover {
   border-color: var(--page-line);
@@ -38,98 +43,14 @@
   font-size: 10.5px;
   padding: 1px 6px;
   border-bottom-left-radius: 4px;
+  z-index: 1;
 }
 .bk.on .bl {
   display: block;
 }
-.bk h2 {
-  margin: 0 0 4px;
-  font-size: 22px;
-  letter-spacing: -0.01em;
-}
-.bk p {
-  margin: 0;
-  color: var(--page-mut);
-}
-.b-nav {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--page-line) !important;
-}
-.b-nav b {
-  color: var(--page-brand);
-  margin-right: auto;
-}
-.b-nav span {
-  color: var(--page-mut);
-}
-.fake {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 5px;
-  background: var(--page-brand);
-  color: #fff;
-  font-weight: 500;
-}
-.fin {
-  display: block;
-  height: 30px;
-  border: 1px solid var(--page-line);
-  border-radius: 5px;
-  padding: 0 9px;
-  line-height: 28px;
-  color: var(--page-mut);
-  background: var(--page);
-}
-.b-hero {
-  background: var(--page-soft);
-  padding: 28px 20px;
-}
-.b-hero .rowf {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-.b-hero .fin {
-  width: 160px;
-}
-.b-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-}
-.b-cards div {
-  border: 1px solid var(--page-line);
-  border-radius: 6px;
-  padding: 12px;
-}
-.b-cards b {
-  display: block;
-  margin-bottom: 3px;
-}
-.b-map svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 6px;
-  background: var(--page-soft);
-}
-.b-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
-  max-width: 520px;
-}
-.b-form label {
-  font-size: 12px;
-  color: var(--page-mut);
-  display: grid;
-  gap: 3px;
+/* what a section shows hangs on this element, in a tree of its own; whatever the page stacks stays under the mark */
+.bx {
+  isolation: isolate;
 }
 .b-foot {
   border-top: 1px solid var(--page-line) !important;
@@ -143,53 +64,4 @@
   text-align: center;
   color: var(--page-mut);
   padding: 28px;
-}
-.ptable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.5px;
-}
-.ptable th {
-  text-align: left;
-  color: var(--page-mut);
-  font-weight: 500;
-}
-.ptable th,
-.ptable td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--page-line);
-}
-.pbars {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  height: 110px;
-  padding-top: 6px;
-}
-.pbars div {
-  flex: 1;
-  background: var(--page-brand);
-  border-radius: 3px 3px 0 0;
-  opacity: 0.85;
-  position: relative;
-}
-.pbars span {
-  position: absolute;
-  bottom: -18px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 11px;
-  color: var(--page-mut);
-}
-.warnb {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: #8a5a00;
-  background: #fff4d6;
-  border-radius: 4px;
-  padding: 2px 8px;
 }

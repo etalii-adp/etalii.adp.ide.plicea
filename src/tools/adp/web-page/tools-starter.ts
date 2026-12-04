@@ -8,6 +8,9 @@
 import type { PageDocument } from './tools-document';
 
 export const STYLE_SHEET = `/* How this page looks. A colour is a custom property of the tool that shows the page, or else the value after it. */
+* {
+  box-sizing: border-box;
+}
 h2 {
   margin: 0 0 4px;
   font-size: 22px;

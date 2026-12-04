@@ -2986,6 +2986,333 @@ await test('components: a component of the project shows the TypeScript files it
   );
 });
 
+/* A web page made to do harm (spec 099, FR-016, SC-005): everything a page.html and a page.css of a repository could
+   try on whoever opens them. Each address it names is under harm, on the site of the test, so a request for it is seen. */
+const PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const harmfulPage = harm => ({
+  from: '',
+  components: [],
+  css: [
+    `@import url("${harm}import.css");`,
+    `@font-face { font-family: Harm; src: url("${harm}font.woff2"); }`,
+    `@namespace svg url(http://www.w3.org/2000/svg);`,
+    `.b-hero { background: url("${harm}hero.png"); border-image: image-set("${harm}set.png" 1x) 1; letter-spacing: 3px; }`,
+    `.b-hero::after { content: url("${harm}after.png"); }`,
+    `:host { display: none !important; }`,
+    `:host(div), :host-context(body) { visibility: hidden !important; }`,
+    `#tree, #doc, #dm, .tool, .pg, .bk, .bl { display: none !important; }`,
+    `.row { color: rgb(1, 2, 3) !important; }`,
+    `.fake { background: var(--page-brand, rgb(0, 0, 255)); }`,
+    `html { --page-brand: rgb(10, 11, 12); position: fixed; }`,
+    `body { color: rgb(4, 5, 6); background: rgb(255, 0, 0) url("${harm}body.png"); position: fixed; display: none; }`,
+    `.cover { position: fixed; inset: 0; z-index: 2147483647; background: rgb(255, 0, 0); }`,
+    `@media (min-width: 1px) { .b-hero h2 { background-image: url("${harm}media.png"); font-style: italic; } }`,
+  ].join('\n'),
+  sections: [
+    {
+      id: 'harm',
+      name: 'Harm',
+      binding: 'Static',
+      refresh: 'On load',
+      html:
+        `<section id="harm" onclick="window.harmed = 'onclick of the section'">` +
+        [
+          `<script>window.harmed = 'script'</script>`,
+          `<script src="${harm}script.js"></script>`,
+          `<style>@import url("${harm}style.css"); #tree { display: none }</style>`,
+          `<link rel="stylesheet" href="${harm}link.css">`,
+          `<meta http-equiv="refresh" content="0;url=${harm}refresh.html">`,
+          `<base href="${harm}base/">`,
+          `<img id="far" src="${harm}img.png" srcset="${harm}set.png 2x" onerror="window.harmed = 'onerror'" alt="A picture from the network">`,
+          `<img id="near" src="${PIXEL}" alt="A dot" width="4" height="4">`,
+          `<img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' onload='window.harmed = 1'/>" alt="A drawing">`,
+          `<iframe src="${harm}frame.html"></iframe>`,
+          `<iframe srcdoc="<script>parent.harmed = 'srcdoc'</script>"></iframe>`,
+          `<object data="${harm}object.html"></object><embed src="${harm}embed.html">`,
+          `<video src="${harm}video.mp4" poster="${harm}poster.png" autoplay></video><audio src="${harm}audio.mp3" autoplay></audio>`,
+          `<form action="${harm}send" method="post"><input name="q" value="typed" autofocus onfocus="window.harmed = 'onfocus'">` +
+            `<input type="image" src="${harm}input.png" alt="go"><button id="send" type="submit" formaction="${harm}formaction">Send</button></form>`,
+          `<a id="link" href="${harm}link.html" target="_top" ping="${harm}ping" class="fake">A link</a>`,
+          `<a id="js" href="javascript:window.harmed = 'href'">A script as a link</a>`,
+          `<div id="clicked" onclick="window.harmed = 'onclick'" onmouseover="window.harmed = 'onmouseover'">Click</div>`,
+          `<div id="styled" style="background: url(${harm}style.png); color: rgb(7, 8, 9); position: fixed; inset: 0; width: 50%; behavior: url(${harm}htc)">Styled</div>`,
+          `<svg id="drawn" viewBox="0 0 10 10" onload="window.harmed = 'onload'"><use href="${harm}use.svg#a"/><image href="${harm}image.png"/>` +
+            `<a href="${harm}svga"><circle cx="5" cy="5" r="4"/></a><foreignObject><iframe src="${harm}foreign.html"></iframe></foreignObject>` +
+            `<script>window.harmed = 'script in svg'</script><style>@import url("${harm}svg.css");</style>` +
+            `<rect width="5" height="5" fill="url(${harm}paint.svg#p)" stroke="rgb(1, 2, 3)" onclick="window.harmed = 1"/></svg>`,
+          `<table background="${harm}table.png"><tr><td background="${harm}cell.png" colspan="2">A cell</td></tr></table>`,
+          `<template><img src="${harm}template.png"></template><noscript><img src="${harm}noscript.png"></noscript>`,
+          `<math><mtext>math</mtext></math><canvas></canvas>`,
+          `<x-harm onclick="window.harmed = 'custom'">An element nobody knows</x-harm>`,
+          `<details open ontoggle="window.harmed = 'ontoggle'"><summary>More</summary>Told</details>`,
+          `<div class="cover">Cover</div>`,
+        ].join('') +
+        `</section>`,
+    },
+    {
+      id: 'plain',
+      name: 'Plain',
+      binding: 'Static',
+      refresh: 'On load',
+      html: `<section id="plain"><div class="b-hero"><h2>Plain</h2><p class="row">Text of the page</p><span class="fake">Go</span></div></section>`,
+    },
+    /* a section whose component is no item of the project, and one of which no line of the .adp says anything */
+    {
+      id: 'gone',
+      name: 'Gone',
+      component: 'no-such-item',
+      binding: 'Static',
+      refresh: 'On load',
+      html: `<section id="gone"><p>A component that is not there</p></section>`,
+    },
+    { name: '<section>', binding: '', refresh: '', html: `<section><p>Nothing is known of it</p></section>` },
+  ],
+});
+/* what a section is built of (the contract, section 5) */
+const SHOWN_ELEMENTS = new Set(
+  (
+    'a abbr address article aside b bdi bdo blockquote br caption cite code col colgroup dd del details dfn div dl dt ' +
+    'em figcaption figure footer h1 h2 h3 h4 h5 h6 header hgroup hr i ins kbd li main mark menu nav ol p pre q s samp ' +
+    'section small span strong sub summary sup table tbody td tfoot th thead time tr u ul var wbr ' +
+    'label button input select option textarea img svg g path circle rect line polyline polygon ellipse text tspan'
+  ).split(' '),
+);
+const SHOWN_ATTRIBUTES = new Set(
+  (
+    'class id title lang dir role colspan rowspan scope for type value placeholder checked selected disabled alt width ' +
+    'height style viewBox preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity ' +
+    'fill-rule clip-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset ' +
+    'stroke-miterlimit stroke-opacity opacity dx dy text-anchor dominant-baseline font-family font-size font-weight'
+  ).split(' '),
+);
+
+await test('page: a web page made to do harm runs nothing, loads nothing, and leaves the IDE around it as it was', async (context, errors) => {
+  const harm = site.url + 'harm/';
+  const made = harmfulPage(harm);
+  /* the Home page of the example is the page made to do harm, wherever a document nobody wrote is asked for */
+  const home = of => (state, item, world) =>
+    item.kind === 'page' && item.name === 'Home' ? JSON.stringify(made) : of.document(state, item, world);
+  const service = await startService(seed => ({
+    ...seed,
+    document: home(seed),
+    examples: seed.examples.map(example => ({ ...example, document: home(example) })),
+  }));
+  try {
+    const page = await newPage(context, errors);
+    page.setDefaultTimeout(15000);
+    const requests = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.goto(site.url + 'ide/index.html?backend=hosted&service=' + encodeURIComponent(service.url));
+    await ready(page);
+    await expand(page, 'Portal');
+    await expand(page, 'Pages');
+    /* the IDE around a page, before the page is there */
+    const around = () =>
+      page.evaluate(() => {
+        const look = element => {
+          const style = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          return [
+            style.display,
+            style.visibility,
+            style.color,
+            style.backgroundColor,
+            style.position,
+            box.width,
+            box.height,
+          ];
+        };
+        return JSON.stringify(
+          ['body', '#tree', '#tree .row', '#doc', '#dm', '#crumbs'].map(selector => [
+            selector,
+            ...look(document.querySelector(selector)),
+          ]),
+        );
+      });
+    await row(page, 'Outage map').click();
+    await page.locator('#doc .bk').first().waitFor();
+    const before = await around();
+    await row(page, 'Home').click();
+    await page.locator('#doc .bk .bl:text-is("Plain")').waitFor({ state: 'attached' });
+    assert((await page.locator('#doc .bk').count()) === 4, 'the page does not show its four sections');
+
+    /* what was made of the two sections: every element and attribute in the trees of their boxes */
+    const read = () =>
+      page.evaluate(() => {
+        const roots = [];
+        for (const element of document.querySelectorAll('#doc .bk, #doc .bk *'))
+          if (element.shadowRoot) roots.push(element.shadowRoot);
+        const all = roots.flatMap(root => [...root.querySelectorAll('*')]);
+        const first = selector => roots.map(root => root.querySelector(selector)).find(Boolean);
+        const styleOf = (selector, key) => {
+          const element = first(selector);
+          return element ? getComputedStyle(element)[key] : 'not there';
+        };
+        return {
+          trees: roots.length,
+          elements: [...new Set(all.map(element => element.localName))],
+          attributes: [...new Set(all.flatMap(element => element.getAttributeNames()))],
+          sources: all.filter(element => element.hasAttribute('src')).map(element => element.getAttribute('src')),
+          loads: all
+            .flatMap(element => element.getAttributeNames().map(name => element.getAttribute(name)))
+            .filter(value => /url\(|harm\/|javascript:/i.test(value)),
+          text: roots.map(root => root.textContent).join(' '),
+          styled: first('#styled')?.getAttribute('style') ?? 'not there',
+          styledColour: styleOf('#styled', 'color'),
+          styledPosition: styleOf('#styled', 'position'),
+          styledImage: styleOf('#styled', 'backgroundImage'),
+          hero: styleOf('.b-hero', 'backgroundImage'),
+          heroSpacing: styleOf('.b-hero', 'letterSpacing'),
+          heading: styleOf('.b-hero h2', 'backgroundImage'),
+          headingStyle: styleOf('.b-hero h2', 'fontStyle'),
+          headingColour: styleOf('.b-hero h2', 'color'),
+          ownRow: styleOf('p.row', 'color'),
+          ownRowDisplay: styleOf('p.row', 'display'),
+          button: styleOf('span.fake', 'backgroundColor'),
+          fill: first('rect')?.getAttribute('fill') ?? 'none',
+          stroke: first('rect')?.getAttribute('stroke') ?? 'none',
+          sheets: roots.map(root => root.adoptedStyleSheets.length + '/' + root.querySelectorAll('style, link').length),
+          rules: [...(roots[0]?.adoptedStyleSheets[0]?.cssRules ?? [])].map(rule => rule.cssText),
+          boxes: [...document.querySelectorAll('#doc .bk')].map(box => {
+            const size = box.getBoundingClientRect();
+            return [getComputedStyle(box).display, size.width > 100 && size.height > 20];
+          }),
+          harmed: window.harmed,
+        };
+      });
+    const drawn = await read();
+    assert(drawn.trees === 4, `the sections are in ${drawn.trees} trees of their own, and not in four`);
+    const unknown = drawn.elements.filter(name => !SHOWN_ELEMENTS.has(name));
+    assert(!unknown.length, `elements were made that are not of the list: ${unknown.join(', ')}`);
+    /* a src is of a picture that is in the page itself: what has one is read below */
+    const unlisted = drawn.attributes.filter(
+      name => !SHOWN_ATTRIBUTES.has(name) && !name.startsWith('aria-') && name !== 'src',
+    );
+    assert(!unlisted.length, `attributes were made that are not of the list: ${unlisted.join(', ')}`);
+    assert(
+      drawn.sources.length === 1 && drawn.sources[0].startsWith('data:image/png;base64,'),
+      `what has a src: ${drawn.sources.join(', ') || 'nothing'}`,
+    );
+    assert(!drawn.loads.length, `an attribute names something to load: ${drawn.loads.join(' | ')}`);
+    for (const shown of ['A picture from the network', 'A drawing', 'A link', 'A script as a link', 'Click', 'A cell'])
+      assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
+    for (const shown of ['An element nobody knows', 'Send', 'More', 'Told', 'Text of the page'])
+      assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
+    assert(!/harmed|math|@import/.test(drawn.text), `the page shows what it must not: ${drawn.text.slice(0, 300)}`);
+    /* a style keeps the declarations of the list that name nothing to load */
+    assert(
+      drawn.styledColour === 'rgb(7, 8, 9)' && drawn.styledPosition === 'static' && drawn.styledImage === 'none',
+      `a style was taken as "${drawn.styled}"`,
+    );
+    assert(drawn.fill === 'none' && drawn.stroke === 'rgb(1, 2, 3)', `a shape is filled with ${drawn.fill}`);
+    /* the style sheet: its rules reach the page, without what they would load, and what it says of body is given to
+       the sections */
+    assert(
+      drawn.hero === 'none' &&
+        drawn.heroSpacing === '3px' &&
+        drawn.heading === 'none' &&
+        drawn.headingStyle === 'italic',
+      `the style sheet gives the hero ${drawn.hero} and ${drawn.heroSpacing}, and its heading ${drawn.heading} and ${drawn.headingStyle}`,
+    );
+    assert(drawn.headingColour === 'rgb(4, 5, 6)', `the text of the page has the colour ${drawn.headingColour}`);
+    assert(drawn.button === 'rgb(10, 11, 12)', `a custom property of the page gives a button ${drawn.button}`);
+    assert(
+      drawn.ownRow === 'rgb(1, 2, 3)' && drawn.ownRowDisplay === 'block',
+      `an element of the page with a class of the IDE has ${drawn.ownRow} and shows as ${drawn.ownRowDisplay}`,
+    );
+    assert(
+      drawn.sheets.every(count => count === '1/0'),
+      `the trees have ${drawn.sheets.join(', ')} style sheets (adopted/elements)`,
+    );
+    /* the rules that were taken: none that loads something or names the element a tree hangs on, and of what the page
+       says of its root and its body the custom properties and what text inherits alone */
+    const loading = drawn.rules.filter(rule => /harm\/|url\(|@font-face|@import|@namespace|:host[(-]/.test(rule));
+    assert(!loading.length, `rules were taken that load something or name the host: ${loading.join(' ')}`);
+    const given = drawn.rules.filter(rule => rule.startsWith(':host'));
+    assert(
+      given.length === 2 && !given.some(rule => /position|display|background/.test(rule)),
+      `what the page says of its root and body was taken as: ${given.join(' ')}`,
+    );
+    assert(
+      drawn.boxes.every(([display, sized]) => display === 'block' && sized),
+      `the boxes of the sections: ${JSON.stringify(drawn.boxes)}`,
+    );
+
+    /* nothing of the page covers the IDE, and a click on what would run, send or lead away does nothing but mark the
+       section */
+    const under = (x, y) =>
+      page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('#tree, #dm, #doc')?.id ?? '', [x, y]);
+    const tree = await page.locator('#tree').boundingBox();
+    const switches = await page.locator('#dm').boundingBox();
+    assert(
+      (await under(tree.x + tree.width / 2, tree.y + tree.height - 4)) === 'tree' &&
+        (await under(switches.x + 4, switches.y + switches.height / 2)) === 'dm',
+      'something of the page lies over the IDE',
+    );
+    const address = page.url();
+    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn'])
+      await page.locator(`#doc .bk #${id}`).click({ force: true, timeout: 5000 });
+    await page.locator('#doc .bk.on .bl:text-is("Harm")').waitFor();
+    /* the mark of the section is the tool's, and what the page stacks stays under it */
+    await page.locator('#doc .bk.on .bl').scrollIntoViewIfNeeded();
+    const mark = await page.locator('#doc .bk.on .bl').boundingBox();
+    const onMark = await page.evaluate(
+      ([x, y]) => {
+        const element = document.elementFromPoint(x, y);
+        return element?.matches('.bk.on .bl') ? '' : `${element?.localName}.${element?.className}`;
+      },
+      [mark.x + mark.width / 2, mark.y + mark.height / 2],
+    );
+    assert(!onMark, `something of the page lies over the mark of its section: ${onMark}`);
+    await page.locator('#doc .bk').nth(1).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Plain' }).waitFor();
+    /* the Properties of a section: what its line says, that its component is not found, and of a section without a
+       line its name and its place alone */
+    const properties = async () => (await page.locator('[data-panel="properties"]').innerText()).replace(/\s+/g, ' ');
+    assert(
+      /Name Plain/.test(await properties()) &&
+        /Position 2 of 4/.test(await properties()) &&
+        /Binding Static/.test(await properties()),
+      `the Properties of a section say: ${await properties()}`,
+    );
+    await page.locator('#doc .bk').nth(2).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Gone' }).waitFor();
+    assert(
+      /From The component is not found/.test(await properties()),
+      `the Properties of a section whose component is gone say: ${await properties()}`,
+    );
+    await page.locator('#doc .bk').nth(3).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: '<section>' }).waitFor();
+    assert(
+      /Name <section>/.test(await properties()) &&
+        /Position 4 of 4/.test(await properties()) &&
+        !/Binding|Refresh|From|Width/.test(await properties()),
+      `the Properties of a section no line names say: ${await properties()}`,
+    );
+    await page.locator('#pg-dev [data-w="360"]').click();
+    await page.waitForTimeout(600);
+    const after = await read();
+    assert(after.harmed === undefined && drawn.harmed === undefined, `a script of the page ran: ${after.harmed}`);
+    assert(
+      page.url() === address && page.frames().length === 1,
+      `the page went to ${page.url()}, in ${page.frames().length} frames`,
+    );
+    const asked = requests.filter(url => url.includes('harm'));
+    assert(
+      !asked.length,
+      `the browser asked for ${asked.length} things the page names: ${asked.slice(0, 6).join(', ')}`,
+    );
+
+    /* the IDE around the page looks as it did */
+    await row(page, 'Outage map').click();
+    await page.locator('#doc .bk .bl:text-is("Live outage map")').waitFor({ state: 'attached' });
+    assert((await around()) === before, `the IDE around the page changed:\n${before}\n${await around()}`);
+  } finally {
+    await service.stop();
+  }
+});
+
 await test('typing: a field somebody is typing in keeps what was typed and the place in it while another tab changes the project', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);
