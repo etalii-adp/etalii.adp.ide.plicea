@@ -30,6 +30,9 @@ message Document {
   // True where its text can be saved as text now: the backend writes text, this is text, and no error touches it
   // other than one that is repaired in this document's own text, as a conflict is.
   bool editable = 7;
+  // Why it is not written, where the backend shows a document of this kind and does not change it; empty where it
+  // has nothing to say, as for a document that is read-only on disk. A write of it is refused in these words.
+  string not_written = 8;
 }
 
 message ReadFileRequest {

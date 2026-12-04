@@ -756,6 +756,10 @@ test('a new web page of the showcase is a header and an empty section, in the th
     ],
   );
   assert.ok(doc.components.includes('Header') && doc.from.startsWith('Design system @ '));
+  /* the storage of the showcase writes a page, and gives no reason why it would not */
+  assert.ok(!project.content.state(made)?.notWritten);
+  await project.content.write(made, { ...doc, from: doc.from + ' ' });
+  await project.content.write(made, doc);
   const files = await filesOfPage(project, made);
   /* page.html is read as the sections of the document, and written again it is the same bytes */
   const read = readPageHtml(files['page.html']);

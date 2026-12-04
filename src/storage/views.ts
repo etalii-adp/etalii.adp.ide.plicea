@@ -384,12 +384,14 @@ export interface FileText extends FileState {
 /* What a file is beside its text. notText says why a file is not opened: it is not text, it is too large, or it could
    not be read; nothing of such a file is shown. readOnly says that an error of the project's files touches it, and
    version is another whenever its content is. editable says that its text can be saved as text: the storage writes
-   text, and no error keeps this file from being written as one. */
+   text, and no error keeps this file from being written as one. notWritten says why a document is shown and not
+   changed, where the storage gave a reason. */
 export interface FileState {
   readonly notText: string;
   readonly readOnly: boolean;
   readonly version: string;
   readonly editable: boolean;
+  readonly notWritten?: string;
 }
 
 /* What the New Project wizard asks, and the recipes it makes a project of. A size says how large the solution is; a

@@ -59,6 +59,7 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
     readOnly: doc.readOnly ?? false,
     version: doc.version ?? '',
     editable: doc.editable ?? false,
+    notWritten: doc.notWritten ?? '',
   };
 };
 
