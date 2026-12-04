@@ -5,9 +5,10 @@
    new folder of it. Every password is made for this run and typed only into the program on this computer. */
 import '../git-settings.mjs';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile, symlink, utimes, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { copyOwn } from '../../own-files.mjs';
 import { row } from './page.mjs';
 import {
   assert,
@@ -111,6 +112,64 @@ await test('started on a folder that holds a project, the program says which, an
     await signOut(other);
     await signIn(other, lee);
     await opened(other, 'Atlas Platform');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('started after what it is built from changed, as after a pull, "npm run workspace" builds the pages and the program anew with what the build generates, and the sign-in page offers an account and a new password', async ({
+  another,
+  errors,
+}) => {
+  const home = await newHome();
+  const clone = await cloneOfExample(home, 'atlas-platform');
+  /* the concept as a clone has it, with the packages of this one */
+  const copy = join(home, 'hosted');
+  await copyOwn('.', copy);
+  await symlink(resolve('node_modules'), join(copy, 'node_modules'), 'junction');
+  /* What an earlier state of the clone left, and git does not keep: example data that is not of these sources, and
+     a program that was built before the sources were written. */
+  const data = join(copy, 'src/storage/backends/_example/gen/data.ts');
+  const built = join(copy, 'dist-workspace/adp-workspace.mjs');
+  for (const file of [data, built]) await mkdir(dirname(file), { recursive: true });
+  await writeFile(data, "export const data = { left: 'by an earlier state' } as never;\n");
+  await writeFile(built, "console.log('The program of an earlier state.');\n");
+  const earlier = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await utimes(built, earlier, earlier);
+
+  const program = await startProgram({
+    home,
+    args: [clone.folder],
+    run: join(copy, 'workspace/run.mjs'),
+    within: 5 * 60 * 1000,
+  });
+  try {
+    assert(
+      /Building the pages and the program\. \S+ changed since they were built\./.test(program.output()),
+      'The start does not say that it builds, and why: ' + program.output().slice(0, 400),
+    );
+    assert(
+      !(await readFile(data, 'utf8')).includes('by an earlier state'),
+      'The build left the example data of an earlier state.',
+    );
+    equal(projectLine(program), `${clone.folder} · main`, 'the project the program says it opens');
+    /* the pages work: an account is made, the project opens, and the sign-in page has what leads to an account and
+       to a new password */
+    const page = await arrive(await another(), errors, program);
+    await createAccount(page, dana);
+    await opened(page, 'Atlas Platform');
+    await signOut(page);
+    for (const offered of ['Create your account', 'Forgot your password?'])
+      await page.locator('#loginForm button', { hasText: offered }).waitFor();
+
+    /* started again with nothing changed, it starts what is built */
+    await program.stop();
+    const again = await startProgram({ home, args: [clone.folder], run: join(copy, 'workspace/run.mjs') });
+    try {
+      assert(!again.output().includes('Building'), 'It built again with nothing changed: ' + again.output());
+    } finally {
+      await again.stop();
+    }
   } finally {
     await program.stop();
   }

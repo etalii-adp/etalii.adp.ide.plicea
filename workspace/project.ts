@@ -48,6 +48,7 @@ import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../src/storage/ids';
 import { diskOf, isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
 import { READS } from '../src/tools/adp/tools-reads';
+import { filled, readFilled, type Settles } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
 import * as text from './text';
@@ -231,6 +232,12 @@ export const readOnly = (link: Node): Refused => {
   return new Refused(READ_ONLY, `Read-only, from ${link.found.name}${ref ? ` @ ${ref}` : ''}`);
 };
 
+/* what a look at an element's own file gave: what the system says of it, and what it holds where that is asked */
+interface Looked {
+  seen: string;
+  read?: ReturnType<typeof text.read>;
+}
+
 export class DiskProject {
   private roots: Roots;
   /* the links that were followed, by where each is from the project's root folder */
@@ -265,6 +272,8 @@ export class DiskProject {
     roots: Roots,
     /* what follows a link; a project that was given none shows a link as itself, with nothing under it */
     private readonly links?: Links,
+    /* how long a change takes to settle, for a file that is being written (filled.ts) */
+    readonly settles?: Settles,
   ) {
     this.roots = roots;
     this.kinds = catalogue.kinds;
@@ -277,10 +286,16 @@ export class DiskProject {
   }
 
   /* Opens the project a folder is. Refused where the folder has no .adp of a solution that can be read. */
-  static async open(id: string, folder: string, catalogue: CatalogueSnapshot, links?: Links): Promise<DiskProject> {
+  static async open(
+    id: string,
+    folder: string,
+    catalogue: CatalogueSnapshot,
+    links?: Links,
+    settles?: Settles,
+  ): Promise<DiskProject> {
     const roots = await Roots.of(folder);
     const real = await roots.resolve(folder, '');
-    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots, links);
+    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots, links, settles);
     const own = await project.settingsAt('');
     if (!own || 'error' in own || typeOf(own.settings.kind) !== SOLUTION)
       throw new Refused(
@@ -475,7 +490,8 @@ export class DiskProject {
     const path = settingsPath(folder);
     let read: string;
     try {
-      read = await readFile(await this.absolute(path), 'utf8');
+      /* an .adp that is being written is read once it is filled (filled.ts) */
+      read = Buffer.from(await readFilled(await this.absolute(path), this.settles)).toString('utf8');
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
@@ -489,7 +505,7 @@ export class DiskProject {
   private async documentAt(path: string): Promise<TableRead> {
     let bytes: Uint8Array;
     try {
-      bytes = await readFile(await this.absolute(path));
+      bytes = await readFilled(await this.absolute(path), this.settles);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
@@ -700,7 +716,8 @@ export class DiskProject {
         node.wrong = unread(path, text.TOO_LARGE, false);
         return;
       }
-      const bytes = await readFile(file).catch(() => null);
+      /* a file of the page that is being written is read once it is filled (filled.ts) */
+      const bytes = await readFilled(file, this.settles).catch(() => null);
       const read = bytes ? text.read(bytes) : { notText: 'It is no longer there.' };
       if ('notText' in read) node.wrong = unread(path, read.notText, false);
       else if (hasConflictMarkers(read.text)) node.wrong = conflictError(path, node.id);
@@ -736,26 +753,42 @@ export class DiskProject {
     } catch {
       return;
     }
-    /* the file is opened once for what the system says of it and for what it holds */
-    const opened = await open(file).catch(() => null);
-    let read: ReturnType<typeof text.read>;
+    /* The file is opened once for what the system says of it and for what it holds. One that is being written is
+       looked at once it is filled (filled.ts); one that is not read for what is wrong with it is not waited for. */
+    const unasked = (seen: string): { size: number; changedMs: number; read: Looked } => ({
+      size: 1,
+      changedMs: 0,
+      read: { seen },
+    });
+    let looked: Looked;
     try {
-      const about = await opened?.stat();
-      const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
-      if (seen === node.seen) return;
-      node.seen = seen;
-      node.wrong = undefined;
-      /* what is wrong with a file that is an .adp of its own is said where its level is read */
-      if (node.found.adp) return;
-      if (!opened || !about?.isFile() || text.tooLarge(about.size)) return;
-      const bytes = new Uint8Array(about.size);
-      const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
-      read = text.read(bytes.subarray(0, bytesRead));
+      looked = await filled<Looked>(async () => {
+        const opened = await open(file).catch(() => null);
+        try {
+          const about = await opened?.stat();
+          const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
+          /* what is wrong with a file that is an .adp of its own is said where its level is read */
+          if (seen === node.seen || node.found.adp) return unasked(seen);
+          if (!opened || !about?.isFile() || text.tooLarge(about.size)) return unasked(seen);
+          const bytes = new Uint8Array(about.size);
+          const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
+          return {
+            size: bytesRead,
+            changedMs: about.mtimeMs,
+            read: { seen, read: text.read(bytes.subarray(0, bytesRead)) },
+          };
+        } finally {
+          await opened?.close();
+        }
+      }, this.settles);
     } catch {
       return;
-    } finally {
-      await opened?.close();
     }
+    if (looked.seen === node.seen) return;
+    node.seen = looked.seen;
+    node.wrong = undefined;
+    const { read } = looked;
+    if (!read) return;
     if ('notText' in read)
       node.wrong = {
         code: 'unreadable-document',

@@ -12,6 +12,7 @@ import { readSettings } from '../../src/storage/disk/settings';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { cloneOfExamples, EXAMPLES } from './on-disk';
+import type { Timing } from '../../workspace/watch';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';
 
@@ -37,9 +38,9 @@ async function until(what: string, is: () => boolean | Promise<boolean>): Promis
 }
 
 /* a page of somebody who is signed in on a program, with a clone of the Atlas Platform example open */
-async function atlas() {
+async function atlas(timing?: Timing) {
   const clone = await cloneOfExamples('atlas-platform');
-  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const { workspace } = await program({ watching: { watcher: SILENT, timing } });
   const wire = page(workspace).wire;
   const storage = new Storage(wire);
   await storage.identity.load();
@@ -72,7 +73,7 @@ async function atlas() {
   };
   const version = async (of: Item): Promise<string> =>
     (await wire.call(Content.method.read, { projectId: project.info.id, itemId: of.id })).version;
-  return { clone, storage, project, wire, item, doc, onDisk, typed, deleted, version };
+  return { clone, workspace, storage, project, wire, item, doc, onDisk, typed, deleted, version };
 }
 
 test('a web page of a clone opens with the page tool, which is handed the sections, names, bindings and style sheet of its three files, a page under a link as well', async () => {
@@ -335,4 +336,34 @@ test('a page follows its files: a change of page.html, of page.css and of its .a
     await typed(path, was);
     await follows(`The page after ${name} is as it was`, now => JSON.stringify(now) === JSON.stringify(whole));
   }
+});
+
+test('a page whose page.html is being written where it is, emptied first and filled a moment later, is no error in that moment: who reads it then is handed the whole page, and nothing is wrong with it', async () => {
+  /* a change takes a second to settle here, so that the test does not depend on how fast it is run */
+  const { clone, workspace, project, wire, item, doc, onDisk } = await atlas({
+    settleMs: 1000,
+    longestMs: 3000,
+    againMs: 2000,
+  });
+  const usage = await item(USAGE);
+  const whole = await doc(usage);
+  const path = `${USAGE}/${PAGE_HTML}`;
+  const was = await onDisk(path);
+  const errors = () => project.status.problems.filter(problem => problem.paths.some(one => one.startsWith(USAGE)));
+  /* A program writes the file where it is: it is empty for a moment. In that moment the page is asked for, and the
+     program looks at what is wrong with the files that changed. */
+  await writeFile(join(clone.folder, path), '');
+  const filledAgain = new Promise<void>(done =>
+    setTimeout(() => void writeFile(join(clone.folder, path), was).then(done), 300),
+  );
+  const [read] = await Promise.all([
+    wire.call(Content.method.read, { projectId: project.info.id, itemId: usage.id }),
+    workspace.opened.changed(project.info.id, [path]),
+  ]);
+  await filledAgain;
+  assert.equal(read.notText, '', 'The page was read as one that cannot be read while its file was being written.');
+  assert.deepEqual(JSON.parse(read.text), whole);
+  await soon();
+  assert.deepEqual(errors(), []);
+  assert.deepEqual(await doc(usage), whole);
 });

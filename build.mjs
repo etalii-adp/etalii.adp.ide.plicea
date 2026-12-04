@@ -1,10 +1,12 @@
 /* Builds the pages into dist/: the script of each page from its TypeScript modules, each page in the frame every page
    has, the colours with the light theme where a browser asks for it (frame.mjs), and every other file under src/ as it
-   is. It builds nothing when a page reaches past the storage boundary (checks.mjs). */
+   is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
+   boundary (checks.mjs). */
 import { build } from 'esbuild';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
+import { steps } from './steps.mjs';
 
 const src = 'src';
 const out = 'dist';
@@ -22,6 +24,11 @@ const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
 /* the folder with a folder for every tool */
 const tools = 'tools/adp';
+
+/* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
+   and the example data (npm run generate). Neither is in the repository, so what an earlier state of the sources left
+   of them may not fit these sources any more, and a page built on that stops while it loads. */
+steps(process.cwd()).npm(['run', 'generate']);
 
 const refused = await checkBoundary();
 if (refused.length) {
@@ -89,7 +96,8 @@ const result = await build({
 const imports = Object.fromEntries(
   [boot, result]
     .flatMap(r => Object.entries(r.metafile.inputs))
-    .filter(([file]) => !file.startsWith('node_modules/'))
+    /* wherever the packages are: a folder of packages may be a link to one elsewhere */
+    .filter(([file]) => !/(^|\/)node_modules\//.test(file))
     .map(([file, input]) => [file, input.imports.map(i => i.path)]),
 );
 const state = {};

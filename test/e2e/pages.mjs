@@ -6,7 +6,7 @@
    hundred sections opens and scrolls. The scenarios of the specification's quickstart.md name the tests by a word of
    their names: "opens", "nothing changes", "follows", "runs nothing" and "error". */
 import '../git-settings.mjs';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { open as openFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../own-files.mjs';
@@ -412,6 +412,56 @@ await test('a page follows its files: a change of page.html and of page.css on d
       ['1', 'Tablet'],
       'the section that is marked and the width, after the page followed its file',
     );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a page that is opened while its page.html is being written where it is, emptied first and filled a moment later, shows whole: it is at no moment a file that cannot be read, in the document area or in the Problems', async ({
+  another,
+  errors,
+}) => {
+  const { program, folder, page } = await atlas(another, errors);
+  try {
+    for (const level of PAGES[0].under) await expand(page, level);
+    const list = await problems(page);
+    const before = await list.locator('.prb').allInnerTexts();
+    /* from here on it is kept what the page says of a file that cannot be read */
+    await page.evaluate(() => {
+      window.unread = [];
+      new MutationObserver(() => {
+        for (const part of ['#doc', '[data-panel="problems"]']) {
+          const says = document.querySelector(part)?.textContent ?? '';
+          if (/cannot be read/.test(says)) window.unread.push(says.slice(0, 160));
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    /* A program writes the file where it is: it is empty until it is filled, and the page is opened in between. A file
+       that stays empty for as long as a change takes to settle is read as the empty file it is, so a try in which
+       this computer took nearly that long to fill it says nothing, and the next page is tried. */
+    const SETTLES = 100;
+    let filledIn = Infinity;
+    for (const one of PAGES.slice(0, 5)) {
+      const path = join(folder, one.folder, 'page.html');
+      const html = await readFile(path, 'utf8');
+      await page.evaluate(() => (window.unread = []));
+      const emptied = Date.now();
+      const file = await openFile(path, 'w');
+      const fill = new Promise(next => setTimeout(next, 30))
+        .then(() => file.writeFile(html))
+        .then(() => (filledIn = Date.now() - emptied))
+        .finally(() => file.close());
+      await row(page, one.name).click();
+      await fill;
+      await page.locator('#tabs .on', { hasText: one.name }).waitFor();
+      await page.locator('#doc .bk').nth(1).waitFor();
+      /* and what the program hears of the change a moment later changes nothing of it */
+      await page.waitForTimeout(400);
+      if (filledIn < SETTLES - 20) break;
+    }
+    assert(filledIn < SETTLES - 20, `This computer took ${filledIn} ms to fill a file it emptied, five times.`);
+    equal(await page.evaluate(() => window.unread), [], 'what was said of a file that cannot be read');
+    equal(await list.locator('.prb').allInnerTexts(), before, 'the problems of the project');
   } finally {
     await program.stop();
   }
