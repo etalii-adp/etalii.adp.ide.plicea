@@ -7,9 +7,10 @@
    the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
 
    Then the same for a knowledge table, which is one file `<name>.adp` with every property, view and row on a line of
-   its own: in every round each clone changes the same table through the writer of src/storage/disk/table.ts. And
-   once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an error
-   that names the row and the two lines.
+   its own: in every round each clone changes the same table through the writer of src/storage/disk/table.ts. Then
+   ten tries in which each of the two adds a row and a property to the table, which is what spec 098 counts (SC-003).
+   And once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an
+   error that names the row and the two lines.
 
    --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
    It exits with 0 when every round was good. */
@@ -410,10 +411,9 @@ const tableListing = clone =>
     folder: entry.isDirectory(),
     ...(entry.name === RISKS ? { document: disk.readTable(tableText(clone)) } : {}),
   }));
-let tables = 0;
-console.log(`${rounds} rounds on one knowledge table, ${union ? 'with' : 'WITHOUT'} merge=union for *.adp`);
-for (let round = 1; round <= rounds; round++) {
-  const [what, first, second] = TABLE_CASES[(round - 1) % TABLE_CASES.length];
+/* One round on the table: each clone does its part, each commits, and one merges the other. It answers whether the
+   merge ended without a conflict and the table reads as both meant. */
+function tableRound(round, [what, first, second]) {
   const [pushes, merges] = round % 2 ? ['one', 'two'] : ['two', 'one'];
   const expected = [];
   for (const [who, steps] of [
@@ -451,7 +451,6 @@ for (let round = 1; round <= rounds; round++) {
     must(clones[merges], 'push', '--quiet', origin, 'main');
     must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
   }
-  if (!problems.length) tables++;
   const left =
     'table' in got && disk.writeTable(got.identity, got.table) !== text
       ? ', to be written clean at the next change'
@@ -463,8 +462,24 @@ for (let round = 1; round <= rounds; round++) {
   console.log(`${problems.length ? 'NOT GOOD' : 'good'}  round ${round}: ${what}; ${merges} merged ${pushes}; ${size}`);
   for (const problem of problems) console.log(`          ${problem}`);
   if (!merge.ok) must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  return problems.length === 0;
 }
+let tables = 0;
+console.log(`${rounds} rounds on one knowledge table, ${union ? 'with' : 'WITHOUT'} merge=union for *.adp`);
+for (let round = 1; round <= rounds; round++)
+  if (tableRound(round, TABLE_CASES[(round - 1) % TABLE_CASES.length])) tables++;
 console.log(`${tables} of ${rounds} merges of the table ended without a conflict and read as both people meant.`);
+
+/* And what spec 098 counts (SC-003): two clones that each add a row and a property to the table, ten tries, each on
+   what the try before left. */
+const TRIES = 10;
+const BOTH = TABLE_CASES.find(([, first, second]) => [first, second].every(steps => steps.join() === 'row,property'));
+let both = 0;
+console.log(`${TRIES} tries in which each adds a row and a property to the table`);
+for (let round = rounds + 1; round <= rounds + TRIES; round++) if (tableRound(round, BOTH)) both++;
+console.log(
+  `${both} of ${TRIES} merges of a row and a property each ended without a conflict, and the table holds both.`,
+);
 
 /* Two people who each change the same row: no merge can say whose change holds. With merge=union git keeps both
    lines, and the table is an error that names the row and the two lines, for a person to take one out. */
@@ -506,4 +521,4 @@ if (union) {
 }
 if (keep) console.log(`Kept: ${home}`);
 else rmSync(home, { recursive: true, force: true });
-process.exit(good === rounds && tables === rounds && same ? 0 : 1);
+process.exit(good === rounds && tables === rounds && both === TRIES && same ? 0 : 1);
