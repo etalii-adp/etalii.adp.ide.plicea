@@ -3,19 +3,27 @@
    the table it is handed, which is a copy the tool writes afterwards, and answers what it made. An operation that is
    refused changes nothing and says why.
 
-   A view is named by its id, a property by its id, a sort by its place among the sorts of its view, and a condition
-   or a group of conditions by its path: the places that lead to it from the view's own list, so [1, 0] is the first
-   of the second, and [] the list of the view itself. A key is written only where it differs from its default, and a
-   list only where it holds something, as the file of a table has it. */
+   A view is named by its id, a property by its id, an option by the id of its property and its own, a sort by its
+   place among the sorts of its view, and a condition or a group of conditions by its path: the places that lead to
+   it from the view's own list, so [1, 0] is the first of the second, and [] the list of the view itself. A key is
+   written only where it differs from its default, and a list only where it holds something, as the file of a table
+   has it. */
+import type { DeepReadonly } from '../../../ide/types';
+import { slug } from '../../../storage/rules';
 import type {
   KnowledgeTableDocument,
   TableCell,
+  TableColumn,
   TableCondition,
   TableConditionGroup,
   TableFilter,
   TableOperator,
+  TableOption,
+  TableProperty,
+  TablePropertyType,
   TableView,
 } from './tools-document';
+import { held, KEYS, titleOf, type Named } from './tools-query';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -342,22 +350,462 @@ export function moveGroup(
 
 /* ---- the columns ---- */
 
-/* A column is shown or hidden in a view. The view lists a column for what differs from a column as it starts, and
-   keeps one it lists for its place among the columns. The column that names a row is always there. */
+/* the smallest width of a column, in pixels: "at least 32" */
+export const NARROWEST = 32;
+/* The columns of a view in the order it shows them, hidden ones among them: the ones it lists first, with what it
+   says of each, and the other properties after them as the table has them. */
+export function columnsOf(doc: KnowledgeTableDocument, id: string): TableColumn[] {
+  const listed = (viewIn(doc, id)?.columns ?? []).filter(one => has(doc, one.property));
+  return [
+    ...listed,
+    ...doc.properties
+      .filter(one => !listed.some(column => column.property === one.id))
+      .map(one => ({ property: one.id })),
+  ];
+}
+/* What a view says of a column, which it lists from then on. A column that is listed comes before every one that is
+   not, so each column that shows before it is listed first, with nothing said of it: it stays where it shows. */
+function listed(doc: KnowledgeTableDocument, view: TableView, property: string): TableColumn {
+  const found = view.columns?.find(one => one.property === property);
+  if (found) return found;
+  const columns = (view.columns ??= []);
+  for (const one of columnsOf(doc, view.id)) {
+    if (!columns.includes(one)) columns.push(one);
+    if (one.property === property) return one;
+  }
+  /* not reached for a property of the table */
+  const made = { property };
+  columns.push(made);
+  return made;
+}
+/* A column is shown or hidden, made as wide as it is dragged, or wraps its text, in one view. The view lists a column
+   for what differs from a column as it starts, and keeps one it lists for its place among the columns. The column
+   that names a row is always there. */
 export function setColumn(
   doc: KnowledgeTableDocument,
   id: string,
   property: string,
-  to: { visible?: boolean },
+  to: { visible?: boolean; width?: number; wrap?: boolean },
 ): Outcome {
   const view = viewIn(doc, id);
   const of = doc.properties.find(one => one.id === property);
   if (!view || !of) return gone();
   if (to.visible === false && of.title) return { refused: 'The column that names a row is always there.' };
-  const listed = view.columns?.find(one => one.property === property);
-  if (to.visible === false) {
-    if (listed) listed.visible = false;
-    else (view.columns ??= []).push({ property, visible: false });
-  } else if (to.visible && listed) delete listed.visible;
+  /* a column that is not listed is as a column starts: what leaves it so lists nothing */
+  const says = to.visible === false || to.width !== undefined || to.wrap === true;
+  if (!says && !view.columns?.some(one => one.property === property)) return DONE;
+  const column = listed(doc, view, property);
+  if (to.visible === false) column.visible = false;
+  else if (to.visible) delete column.visible;
+  if (to.width !== undefined) column.width = Math.max(NARROWEST, Math.round(to.width));
+  if (to.wrap) column.wrap = true;
+  else if (to.wrap === false) delete column.wrap;
+  return DONE;
+}
+/* A column is put after another, or first, in one view: the properties of the table stay in their order. The column
+   and each one before its new place are listed where the view did not list them. */
+export function moveColumn(doc: KnowledgeTableDocument, id: string, property: string, after?: string): Outcome {
+  const view = viewIn(doc, id);
+  if (!view || !has(doc, property) || (after !== undefined && !has(doc, after))) return gone();
+  const order = columnsOf(doc, id).map(one => one.property);
+  const others = order.filter(one => one !== property);
+  const before = after === undefined ? [] : others.slice(0, others.indexOf(after) + 1);
+  if (order.indexOf(property) === before.length) return DONE;
+  for (const one of before) listed(doc, view, one);
+  const columns = (view.columns ??= []);
+  /* the column itself is listed for its new place, so nothing but what comes before that is listed for it */
+  const mine = columns.find(one => one.property === property) ?? { property };
+  if (!columns.includes(mine)) columns.push(mine);
+  columns.splice(columns.indexOf(mine), 1);
+  columns.splice(after === undefined ? 0 : columns.findIndex(one => one.property === after) + 1, 0, mine);
+  return DONE;
+}
+/* Back to a column as it starts: shown, as wide as any, not wrapped, with no calculation, where the table has it. */
+export function resetColumn(doc: KnowledgeTableDocument, id: string, property: string): Outcome {
+  const view = viewIn(doc, id);
+  if (!view) return gone();
+  const columns = view.columns?.filter(one => one.property !== property);
+  if (columns?.length) view.columns = columns;
+  else delete view.columns;
+  return DONE;
+}
+/* The columns up to and including that of a property stay in sight when the table scrolls sideways. */
+export function freeze(doc: KnowledgeTableDocument, id: string, property: string): Outcome {
+  const view = viewIn(doc, id);
+  if (!view || !has(doc, property)) return gone();
+  view.freeze = property;
+  return DONE;
+}
+export function unfreeze(doc: KnowledgeTableDocument, id: string): Outcome {
+  const view = viewIn(doc, id);
+  if (!view) return gone();
+  delete view.freeze;
+  return DONE;
+}
+
+/* ---- the properties ---- */
+
+const same = (one: string, other: string): boolean => one.trim().toLowerCase() === other.trim().toLowerCase();
+/* A name none of a list has, ignoring case: the name itself, or the name with the smallest number from 2 that is
+   free (DESL, uniqueName). */
+export function uniqueName(name: string, taken: readonly string[]): string {
+  if (!taken.some(one => same(one, name))) return name;
+  let number = 2;
+  while (taken.some(one => same(one, `${name} ${number}`))) number++;
+  return `${name} ${number}`;
+}
+const NAMELESS = 'A property has a name.';
+const propertyIn = (doc: KnowledgeTableDocument, id: string): TableProperty | undefined =>
+  doc.properties.find(one => one.id === id);
+const propertyId = (doc: KnowledgeTableDocument): string =>
+  fresh(
+    doc.properties.map(one => one.id),
+    'property',
+  );
+/* A property of a type, after another property, or last. Its name is the one that is given, with a number where
+   another property has it. */
+export function addProperty(
+  doc: KnowledgeTableDocument,
+  name: string,
+  type: TablePropertyType,
+  after?: string,
+): Outcome {
+  const at = after === undefined ? doc.properties.length - 1 : doc.properties.findIndex(one => one.id === after);
+  if (after !== undefined && at < 0) return gone();
+  if (!name.trim()) return { refused: NAMELESS };
+  const id = propertyId(doc);
+  doc.properties.splice(at + 1, 0, {
+    id,
+    name: uniqueName(
+      name.trim(),
+      doc.properties.map(one => one.name),
+    ),
+    type,
+  });
+  return { made: id };
+}
+/* Two properties of a table do not have one name, ignoring case. */
+export function renameProperty(doc: KnowledgeTableDocument, id: string, name: string): Outcome {
+  const property = propertyIn(doc, id);
+  if (!property) return gone();
+  if (!name.trim()) return { refused: NAMELESS };
+  const other = doc.properties.find(one => one !== property && same(one.name, name));
+  if (other) return { refused: `Another property is called ${other.name}.` };
+  property.name = name.trim();
+  return DONE;
+}
+/* The copy is right after the property, with its type, its options and what a relation names. The values are not
+   copied, and the copy neither names the rows nor says which row a row is under. */
+export function duplicateProperty(doc: KnowledgeTableDocument, id: string): Outcome {
+  const at = doc.properties.findIndex(one => one.id === id);
+  if (at < 0) return gone();
+  const { title: _title, parent: _parent, ...original } = doc.properties[at];
+  const made = propertyId(doc);
+  doc.properties.splice(at + 1, 0, {
+    ...structuredClone(original),
+    id: made,
+    name: uniqueName(
+      original.name,
+      doc.properties.map(one => one.name),
+    ),
+  });
+  return { made };
+}
+/* a filter without the conditions that a test finds, to any depth; a group that is left with none stays */
+const without = (filter: readonly TableFilter[], goes: (one: TableCondition) => boolean): TableFilter[] =>
+  filter.flatMap((one): TableFilter[] =>
+    isGroup(one) ? [{ ...one, conditions: without(one.conditions, goes) }] : goes(one) ? [] : [one],
+  );
+/* sets a list of a view, or takes its key away where the list holds nothing */
+function keep<K extends 'columns' | 'sorts' | 'filter' | GroupSlot>(
+  view: TableView,
+  key: K,
+  list: TableView[K] | undefined,
+): void {
+  if (list?.length) view[key] = list;
+  else delete view[key];
+}
+/* A property goes, and with it what names it: the cells of the rows, and in every view its column, the sorts and
+   conditions by it, the grouping by it with the settings of its groups, and the freeze at it. The property that names
+   a row stays. */
+export function deleteProperty(doc: KnowledgeTableDocument, id: string): Outcome {
+  const property = propertyIn(doc, id);
+  if (!property) return gone();
+  if (property.title) return { refused: 'The property that names a row cannot be deleted.' };
+  doc.properties = doc.properties.filter(one => one !== property);
+  for (const row of doc.rows) {
+    const cells = row.cells?.filter(cell => cell.property !== id);
+    if (cells?.length) row.cells = cells;
+    else delete row.cells;
+  }
+  for (const view of doc.views) {
+    if (view.columns)
+      keep(
+        view,
+        'columns',
+        view.columns.filter(one => one.property !== id),
+      );
+    if (view.sorts)
+      keep(
+        view,
+        'sorts',
+        view.sorts.filter(one => one.property !== id),
+      );
+    if (view.filter)
+      keep(
+        view,
+        'filter',
+        without(view.filter, one => one.property === id),
+      );
+    if (view.freeze === id) delete view.freeze;
+    if (view.groupBy === id) {
+      forgetGroups(view);
+      delete view.groupBy;
+    }
+  }
+  return DONE;
+}
+/* A property is put after another, or first, among the properties of the table. A view that lists its columns shows
+   them as it lists them. */
+export function moveProperty(doc: KnowledgeTableDocument, id: string, after?: string): Outcome {
+  const from = doc.properties.findIndex(one => one.id === id);
+  const to = after === undefined ? undefined : doc.properties.findIndex(one => one.id === after);
+  if (from < 0 || to === -1) return gone();
+  if (to !== from) moved(doc.properties, from, to);
+  return DONE;
+}
+
+/* ---- the options ---- */
+
+const selects = (property: TableProperty | undefined): property is TableProperty =>
+  property?.type === 'selection' || property?.type === 'multipleSelection';
+/* An id for an option, made from its name: one no other option of its property has. none is the key of the group of
+   the rows without a value, so no option has it. */
+export function optionId(name: string, taken: readonly string[]): string {
+  const base = slug(name) || 'option';
+  let id = base;
+  for (let number = 2; taken.includes(id) || id === 'none'; number++) id = `${base}-${number}`;
+  return id;
+}
+/* the colour an option has where it is given none, which is not written */
+export const PLAIN = 'default';
+/* a new option after the others of a property */
+function option(property: TableProperty, name: string, colour?: string): TableOption {
+  const options = (property.options ??= []);
+  const made: TableOption = {
+    id: optionId(
+      name,
+      options.map(one => one.id),
+    ),
+    name,
+  };
+  if (colour && colour !== PLAIN) made.colour = colour;
+  options.push(made);
+  return made;
+}
+const optionIn = (
+  doc: KnowledgeTableDocument,
+  property: string,
+  id: string,
+): { of: TableProperty; found: TableOption } | undefined => {
+  const of = propertyIn(doc, property);
+  const found = of?.options?.find(one => one.id === id);
+  return of && found ? { of, found } : undefined;
+};
+/* An option of a selection or a multiple selection, after the others. */
+export function addOption(doc: KnowledgeTableDocument, property: string, name: string, colour?: string): Outcome {
+  const of = propertyIn(doc, property);
+  if (!of) return gone();
+  if (!selects(of)) return { refused: 'Only a selection has options.' };
+  if (!name.trim()) return { refused: 'An option has a name.' };
+  const other = of.options?.find(one => same(one.name, name));
+  if (other) return { refused: `Another option is called ${other.name}.` };
+  return { made: option(of, name.trim(), colour).id };
+}
+/* Cells and conditions name an option by its id, so nothing else changes. */
+export function renameOption(doc: KnowledgeTableDocument, property: string, id: string, name: string): Outcome {
+  const at = optionIn(doc, property, id);
+  if (!at) return gone();
+  if (!name.trim()) return { refused: 'An option has a name.' };
+  const other = at.of.options?.find(one => one !== at.found && same(one.name, name));
+  if (other) return { refused: `Another option is called ${other.name}.` };
+  at.found.name = name.trim();
+  return DONE;
+}
+export function recolourOption(doc: KnowledgeTableDocument, property: string, id: string, colour: string): Outcome {
+  const at = optionIn(doc, property, id);
+  if (!at) return gone();
+  if (colour === PLAIN) delete at.found.colour;
+  else at.found.colour = colour;
+  return DONE;
+}
+/* An option is put after another option of its property, or first. */
+export function moveOption(doc: KnowledgeTableDocument, property: string, id: string, after?: string): Outcome {
+  const options = propertyIn(doc, property)?.options ?? [];
+  const from = options.findIndex(one => one.id === id);
+  const to = after === undefined ? undefined : options.findIndex(one => one.id === after);
+  if (from < 0 || to === -1) return gone();
+  if (to !== from) moved(options, from, to);
+  return DONE;
+}
+/* how many rows have an option of a property as their value, or as one of several */
+export const usesOf = (doc: DeepReadonly<KnowledgeTableDocument>, property: string, id: string): number =>
+  doc.rows.filter(row =>
+    row.cells?.some(
+      cell => cell.property === property && (cell.option === id || cell.options?.some(one => one.option === id)),
+    ),
+  ).length;
+/* what names an option without it: nothing where it was the one value or the last of several */
+function lacking<T extends TableCell>(cell: T, property: string, id: string): T | undefined {
+  if (cell.property !== property) return cell;
+  if (cell.option === id) return undefined;
+  if (!cell.options?.some(one => one.option === id)) return cell;
+  const options = cell.options.filter(one => one.option !== id);
+  return options.length ? { ...cell, options } : undefined;
+}
+/* An option goes, and with it what names it: the values of the rows, the conditions of the views, and the settings
+   of its group in the views that group by its property. */
+export function deleteOption(doc: KnowledgeTableDocument, property: string, id: string): Outcome {
+  const at = optionIn(doc, property, id);
+  if (!at) return gone();
+  const options = at.of.options?.filter(one => one !== at.found);
+  if (options?.length) at.of.options = options;
+  else delete at.of.options;
+  for (const row of doc.rows) {
+    const cells = row.cells?.flatMap(cell => lacking(cell, property, id) ?? []);
+    if (cells?.length) row.cells = cells;
+    else delete row.cells;
+  }
+  const less = (filter: readonly TableFilter[]): TableFilter[] =>
+    filter.flatMap((one): TableFilter[] => {
+      if (isGroup(one)) return [{ ...one, conditions: less(one.conditions) }];
+      const kept = lacking(one, property, id);
+      return kept ? [kept] : [];
+    });
+  for (const view of doc.views) {
+    if (view.filter) keep(view, 'filter', less(view.filter));
+    if (view.groupBy === property)
+      for (const slot of SLOTS)
+        if (view[slot])
+          keep(
+            view,
+            slot,
+            view[slot].filter(key => key !== id),
+          );
+  }
+  return DONE;
+}
+
+/* ---- a change of type ---- */
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const MOMENT = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+/* a day the calendar has, written as ISO 8601 writes it */
+const isDay = (text: string): boolean => {
+  const day = new Date(`${text}T00:00:00Z`);
+  return DAY.test(text) && !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text;
+};
+/* what a value is under the key of another type, nothing where the cell goes, and undefined where it has no meaning
+   there and stays as it is */
+type Converted = Omit<TableCell, 'property'> | null | undefined;
+/* A text as a value of another type: parsed. An option is the one of that name, which is made where there is none. */
+function fromText(text: string, to: TablePropertyType, option: (name: string) => string): Converted {
+  const typed = text.trim();
+  if (!typed) return undefined;
+  switch (to) {
+    case 'number':
+      return Number.isFinite(Number(typed)) ? { number: Number(typed) } : undefined;
+    case 'checkbox':
+      /* a box that is not ticked has no cell */
+      return same(typed, 'true') ? { checked: true } : same(typed, 'false') ? null : undefined;
+    case 'date':
+      return isDay(typed) ? { date: typed } : undefined;
+    case 'dateTime': {
+      const moment = MOMENT.exec(typed);
+      return moment && isDay(moment[1]) ? { dateTime: typed } : undefined;
+    }
+    case 'time':
+      return TIME.test(typed) ? { time: typed } : undefined;
+    case 'selection':
+      return { option: option(typed) };
+    case 'multipleSelection':
+      return { options: [{ option: option(typed) }] };
+    default:
+      return undefined;
+  }
+}
+/* A value as a text: its written form, an option by its name, a related row by its title and an item by its name.
+   Nothing where one of them is gone, so that the value stays. */
+function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: TableCell, named: Named): Converted {
+  const said = (names: readonly (string | undefined)[]): Converted =>
+    names.length && names.every(name => name !== undefined) ? { text: names.join(', ') } : undefined;
+  const optionName = (id: string): string | undefined => property.options?.find(one => one.id === id)?.name;
+  switch (property.type) {
+    case 'number':
+    case 'date':
+    case 'dateTime':
+    case 'time':
+      return { text: String(cell[KEYS[property.type] as 'date']) };
+    case 'checkbox':
+      return { text: 'true' };
+    case 'selection':
+      return said([optionName(cell.option ?? '')]);
+    case 'multipleSelection':
+      return said((cell.options ?? []).map(one => optionName(one.option)));
+    case 'relation':
+      return said(
+        (cell.rows ?? []).map(one => {
+          if (property.target) return named.row(property, one.row);
+          const row = doc.rows.find(other => other.id === one.row);
+          return row && titleOf(doc, row);
+        }),
+      );
+    case 'link':
+      return said([named.item(cell.item ?? '')]);
+    default:
+      return undefined;
+  }
+}
+/* A property gets another type, and every value that has a meaning in it is converted in the same step, as the
+   definition's table "Changing a property's type" says: a text is parsed, a value becomes its written form, an option
+   its name, a selection the only item of a multiple selection and back. A value that has no meaning in the new type
+   keeps its old key, and none is thrown away. The options a text becomes are made in the same step, and what a
+   property had for its old type, as its options or the table a relation names rows of, stays with it. The property
+   that names a row stays a text. */
+export function changePropertyType(
+  doc: KnowledgeTableDocument,
+  id: string,
+  type: TablePropertyType,
+  named: Named,
+): Outcome {
+  const property = propertyIn(doc, id);
+  if (!property) return gone();
+  if (property.title) return { refused: 'The property that names a row stays a text.' };
+  const from = property.type;
+  if (from === type) return DONE;
+  const optionOf = (name: string): string =>
+    (property.options?.find(one => same(one.name, name)) ?? option(property, name)).id;
+  for (const row of doc.rows) {
+    const at = row.cells?.findIndex(one => one.property === id) ?? -1;
+    const cell = row.cells?.[at];
+    /* a value under the key of yet another type was left by an earlier change, and stays */
+    if (!row.cells || !cell || held(cell, from) === undefined) continue;
+    const to: Converted =
+      from === 'text'
+        ? fromText(cell.text ?? '', type, optionOf)
+        : type === 'text'
+          ? asText(doc, property, cell, named)
+          : from === 'selection' && type === 'multipleSelection'
+            ? { options: [{ option: cell.option ?? '' }] }
+            : from === 'multipleSelection' && type === 'selection' && cell.options?.length === 1
+              ? { option: cell.options[0].option }
+              : undefined;
+    if (to === undefined) continue;
+    if (to) row.cells[at] = { property: id, ...to };
+    else row.cells.splice(at, 1);
+    if (!row.cells.length) delete row.cells;
+  }
+  property.type = type;
   return DONE;
 }
