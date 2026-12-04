@@ -146,6 +146,7 @@ export function readLevel(
           message: `${path} cannot be read. ${why}`,
           paths: [path],
           itemId: entry.id,
+          asText: true,
         });
         items.push({ id: entry.id, name: disk, kind: '', disk, folder: false, entered: true, adp: true });
         carried.push({ id: entry.id, settings: own, path, name: disk });
@@ -158,6 +159,7 @@ export function readLevel(
           message: `${own} enters ${path} with the id ${entry.id}, and ${path} gives it ${identity.id}.`,
           paths: [own, path],
           itemId: entry.id,
+          asText: true,
         });
       items.push({
         id: entry.id,
@@ -276,7 +278,12 @@ export function readLevel(
         continue;
       }
       if (read && 'error' in read)
-        errors.push({ code: 'unreadable-settings', message: `${path} cannot be read. ${read.error}`, paths: [path] });
+        errors.push({
+          code: 'unreadable-settings',
+          message: `${path} cannot be read. ${read.error}`,
+          paths: [path],
+          asText: true,
+        });
       beside.push(listed.name);
       continue;
     }

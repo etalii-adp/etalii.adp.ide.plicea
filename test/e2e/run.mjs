@@ -3681,7 +3681,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   /* every type of property shows as itself: a pill for what is chosen, pills for several, a tick, and names that lead on */
   const first = page.locator('#doc [data-el="r.smart-charging"]');
   assert(
-    (await first.locator('select.km-pick').inputValue()) === 'On the slope' &&
+    (await first.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'On the slope' &&
       (await first.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-orange'))) &&
       (await first.locator('.t-multipleSelection .pill').allInnerTexts()).join() === 'vehicle,grid' &&
       (await first.locator('.t-checkbox input').isChecked()) &&

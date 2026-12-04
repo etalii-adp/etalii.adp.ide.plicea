@@ -7,16 +7,19 @@ import {
   PUSH_ACTION,
   REJECTED,
   type Item,
+  type KnowledgeTableDocument,
   type OntologyDocument,
   type PageDocument,
   type ProjectStorage,
   type SchemaDocument,
+  type Writable,
 } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
+import { readTable } from '../../src/storage/disk/table';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { named, opened, pageOn, refused, soon } from './support';
@@ -135,6 +138,72 @@ test('a document arrives after it was asked for, and an edit of an entity type i
   await project.history.undo();
   assert.notEqual(meter.attributes!.at(-1), 'firmware: text', 'at once, not a moment later');
   assert.equal(customer.attributes!.at(-1), 'signedOn: date');
+});
+
+test('a knowledge table is kept as the text of its own .adp: its tool is handed the table, and what it writes, a rename and an icon are lines of that text', async () => {
+  const { storage } = await page();
+  const made = await storage.projects.create({
+    name: 'Charging',
+    sizeId: '',
+    optionIds: [],
+    recipeIds: [],
+    exampleId: 'knowledge',
+  });
+  const project = await opened(storage, made.id);
+  const risks = named(project, 'Risks');
+  project.content.doc(risks);
+  await soon();
+  /* the tool is handed the table, and nothing of what identifies it */
+  const table = project.content.doc<KnowledgeTableDocument>(risks)!;
+  assert.deepEqual(Object.keys(table).sort(), ['properties', 'rows', 'views']);
+  assert.ok(table.rows.length > 3 && table.views.length === 3);
+  /* its stored form is the text of its file, which says what it is first */
+  const text = project.content.text(risks)!;
+  assert.ok(
+    text.startsWith(`id: ${risks.id}\nname: "Risks"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n`),
+    text.slice(0, 120),
+  );
+  const read = readTable(text);
+  assert.ok('table' in read, 'error' in read ? read.error : '');
+  assert.deepEqual(read.table, table);
+  /* and its level names that file by the id of the table, and says nothing else of it */
+  const level = async (): Promise<string> =>
+    (await project.content.again(risks.parent!, { owner: risks.parent!, path: '.adp' })).text;
+  assert.ok((await level()).includes(`\n  - { id: ${risks.id}, file: risks.adp }\n`), await level());
+
+  /* what the tool writes is the line of what it changed */
+  const changed = structuredClone(table) as Writable<KnowledgeTableDocument>;
+  changed.rows.push({ id: 'new-row', cells: [{ property: 'name', text: 'A new risk' }] });
+  await project.content.write(risks, changed);
+  assert.equal(
+    project.content.text(risks),
+    text + '  - { id: new-row, cells: [{ property: name, text: "A new risk" }] }\n',
+  );
+  assert.deepEqual(project.content.doc(risks), changed);
+
+  /* a rename and an icon are said in the file of the table, and what it holds stays */
+  const written = project.content.text(risks)!;
+  await project.solution.rename(risks, 'Open risks');
+  await project.solution.setIcon(risks, 'shield');
+  const now = (await project.content.again(risks)).text;
+  assert.ok(
+    now.startsWith(
+      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\nproperties:\n`,
+    ),
+    now.slice(0, 140),
+  );
+  assert.equal(now.split('\n').slice(4).join('\n'), written.split('\n').slice(3).join('\n'));
+  assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
+  /* a table the tool writes after that still says the name and the icon the element has */
+  project.content.doc(risks);
+  await soon();
+  changed.rows.pop();
+  await project.content.write(risks, changed);
+  assert.equal(
+    (await project.content.again(risks)).text.split('\n').slice(0, 4).join('\n'),
+    now.split('\n').slice(0, 4).join('\n'),
+  );
+  assert.deepEqual(project.content.doc(risks), changed);
 });
 
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {

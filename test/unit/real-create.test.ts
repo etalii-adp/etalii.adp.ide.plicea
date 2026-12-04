@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/storage/backends/common/catalogue';
 import { ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { fits } from '../../src/storage/rules';
+import { readTable } from '../../src/storage/disk/table';
+import { fits, isAdpDocument } from '../../src/storage/rules';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Severity, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
@@ -75,7 +76,7 @@ test('a new project is written into a folder that is not there yet, in a reposit
     /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/document-markdown\]\nchildren:\n/,
   );
   assert.equal(await readFile(join(folder, '.gitignore'), 'utf8'), '.user.adp\npreview.cache\n');
-  assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '.adp text eol=lf merge=union\n');
+  assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');
   /* the brief says what the wizard was told, as the file of a text document holds it */
   const brief = await readFile(join(folder, 'project-brief.md'), 'utf8');
   assert.match(brief, /^<h1>Web Shop<\/h1><p>Web Shop was started as a /);
@@ -152,6 +153,20 @@ test('every kind of solution with every recipe it is offered is written whole: e
     const missing = [...planned].filter(path => !made.has(path));
     assert.deepEqual(missing, [], `${size.id} lacks what a recipe names`);
     assert.ok(asked.recipeIds.length > 3 && items.length > 10, size.id);
+    /* a knowledge table is one file that says what it is, and its level names it by its id and its file alone */
+    const tables = (await filesIn(folder)).filter(path => isAdpDocument(path.split('/').pop()!));
+    assert.ok(tables.length > 0, `${size.id} has no knowledge table`);
+    for (const path of tables) {
+      const read = readTable(await readFile(join(folder, path), 'utf8'));
+      assert.ok('table' in read, `${size.id}, ${path}: ${'error' in read ? read.error : ''}`);
+      assert.equal(byId.get(read.identity.id)?.name, read.identity.name, `${size.id}, ${path}`);
+      const cut = path.lastIndexOf('/');
+      const level = await readFile(join(folder, path.slice(0, cut + 1) + '.adp'), 'utf8');
+      assert.ok(
+        level.includes(`\n  - { id: ${read.identity.id}, file: ${path.slice(cut + 1)} }\n`),
+        `${size.id}, ${path}: ${level}`,
+      );
+    }
   }
 });
 

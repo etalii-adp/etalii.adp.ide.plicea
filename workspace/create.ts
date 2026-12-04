@@ -11,6 +11,7 @@ import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '
 import { SHARED_HEADER, type Settings } from '../src/storage/disk/settings';
 import type { CatalogueSnapshot, Kind, ProjectWizard } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { newShortGuid } from '../src/storage/ids';
+import { SETTINGS_FILE } from '../src/storage/rules';
 
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 
@@ -49,6 +50,8 @@ export function newProject(
     const document = keptAs(kind.name, planned.document ?? '');
     if (!asFolder(kind)) {
       part.text = document;
+      /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
+      if (kind.storedSuffix === SETTINGS_FILE) part.adp = true;
       return part;
     }
     const settings: Settings = {

@@ -70,9 +70,11 @@ const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repai
 
 /* The form of a project on disk is read and written by the storage in the page and by the program on a computer
    alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
-   of YAML. Nothing of Node, of a browser's page or of a backend. */
+   of YAML. Nothing of Node, of a browser's page or of a backend. The shape of a document that is kept in the form
+   itself (a knowledge table) is the shape its tool has, so that one may be imported, as a type and as nothing else. */
 const disk = storage + 'disk/';
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
+const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'\.\.\/documents'/g;
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
 /* The program on a person's computer is built from workspace/, beside the pages. It imports what the pages are made
@@ -97,7 +99,7 @@ export function findingsIn(file, source, names) {
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }
   if (file.startsWith(disk))
-    for (const m of text.matchAll(IMPORTED))
+    for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
       if (!FORM.test(m[1] ?? m[2]))
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,

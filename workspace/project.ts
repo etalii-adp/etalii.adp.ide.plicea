@@ -27,6 +27,7 @@ import {
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../src/storage/disk/level';
 import { takenBy } from '../src/storage/disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/storage/disk/root-files';
+import { readTable, type TableRead } from '../src/storage/disk/table';
 import {
   isFlow,
   isNote,
@@ -42,7 +43,7 @@ import type { CatalogueSnapshot, Kind } from '../src/storage/gen/adp/storage/v1/
 import { ViewMode, type LevelSchema } from '../src/storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../src/storage/ids';
-import { diskOf, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
+import { diskOf, isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
 import { READS } from '../src/tools/adp/tools-reads';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
@@ -242,6 +243,8 @@ export class DiskProject {
   private rootErrors: DiskError[] = [];
   /* what the root folder's own files lack, in words */
   private lacking: string[] = [];
+  /* the root's .gitignore and .gitattributes as they were last read */
+  private rootFiles: { ignore?: string; attributes?: string } = {};
   /* what happened to the project's files that the person did not do, in words: a change that was taken back */
   readonly notices: string[] = [];
   private queue: Promise<unknown> = Promise.resolve();
@@ -479,6 +482,21 @@ export class DiskProject {
     else this.conflicted.delete(path);
     return readSettings(read);
   }
+  /* a file that is an .adp of its own as it reads: a knowledge table, with what identifies it */
+  private async documentAt(path: string): Promise<TableRead> {
+    let bytes: Uint8Array;
+    try {
+      bytes = await readFile(await this.absolute(path));
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
+    }
+    const read = text.read(bytes);
+    if ('notText' in read) return { error: read.notText };
+    if (hasConflictMarkers(read.text)) this.conflicted.add(path);
+    else this.conflicted.delete(path);
+    return readTable(read.text);
+  }
   /* the level of a folder element, read from disk; was is the level as it was read before, whose elements stay the
      ones they were where they are still there */
   private async read(node: Node, was?: Held): Promise<Held> {
@@ -493,7 +511,14 @@ export class DiskProject {
       /* git's own is never part of a project */
       if (entry.name === '.git') continue;
       if (!entry.folder) {
-        listing.push({ name: entry.name, folder: false });
+        /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
+        if (isAdpDocument(entry.name))
+          listing.push({
+            name: entry.name,
+            folder: false,
+            document: await this.documentAt(join(node.path, entry.name)),
+          });
+        else listing.push({ name: entry.name, folder: false });
         continue;
       }
       const own = await this.settingsAt(join(node.path, entry.name));
@@ -633,6 +658,8 @@ export class DiskProject {
       if (seen === node.seen) return;
       node.seen = seen;
       node.wrong = undefined;
+      /* what is wrong with a file that is an .adp of its own is said where its level is read */
+      if (node.found.adp) return;
       if (!opened || !about?.isFile() || text.tooLarge(about.size)) return;
       const bytes = new Uint8Array(about.size);
       const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
@@ -730,7 +757,14 @@ export class DiskProject {
         return undefined;
       }
     };
-    this.lacking = rootWarnings(await read(IGNORE_FILE), await read(ATTRIBUTES_FILE));
+    this.rootFiles = { ignore: await read(IGNORE_FILE), attributes: await read(ATTRIBUTES_FILE) };
+    this.lacked();
+  }
+  /* what the root files lack, for the project as it was read: a document that is an .adp of its own asks for a line
+     of its own (project-format.md, section 7) */
+  private lacked(): void {
+    const documents = this.all().some(node => node.found.adp);
+    this.lacking = rootWarnings(this.rootFiles.ignore, this.rootFiles.attributes, documents);
   }
   /* What the root folder lacks for git: nothing is written for it, and nothing is disabled by it. Each is said of the
      file it is about. */
@@ -1123,6 +1157,7 @@ export class DiskProject {
       differences.levels = true;
       await this.rooted();
       if (this.scanned && again.has(this.root)) await this.lacks();
+      else if (this.levelsOnce) this.lacked();
       const wrong = this.wrong();
       differences.errors = wrong !== this.known;
       this.known = wrong;
