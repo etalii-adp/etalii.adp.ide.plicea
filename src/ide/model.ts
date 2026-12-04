@@ -154,6 +154,13 @@ export const lockedWhy = (item: Item): string | null => {
   if (linked) return `Read-only, from ${fromLink(linked)}`;
   return disabledBy(item) ? 'Disabled by an error' : null;
 };
+/* Why the document of an item is not changed where the item itself can be: the storage read its file as one that is
+   not written, and neither a link nor an error is why, so the file itself is read-only on disk. It is said of a
+   document that was read; nothing is asked for it. */
+export const unwritable = (item: Item): string | null => {
+  const held = project.content.held(item);
+  return held?.version && held.readOnly && !readOnlyBy(item) && !disabledBy(item) ? 'Read-only on disk' : null;
+};
 export const modeOf = (item: Item): ViewMode =>
   rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);

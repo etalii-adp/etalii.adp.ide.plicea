@@ -118,6 +118,10 @@ export class ContentStore {
     this.doc(item);
     return this.docs.get(item.id);
   }
+  /* what is held of an item's document beside its text, without asking for it: undefined where nobody asked yet */
+  held(item: Item): FileState | undefined {
+    return this.docs.get(item.id);
+  }
   /* an item's stored form as the text an editor shows; undefined while it is on its way */
   text(item: Item): string | undefined {
     this.doc(item);

@@ -2,15 +2,17 @@
    each with its version. A file that is not text, or is larger than what is opened, is answered with why it is not
    opened, and nothing of it is sent. A text is saved over the version it was read as, and changes only what was
    edited (FR-018, FR-020); a file an error disables is refused in the error's words (FR-025), unless the error is
-   repaired in that file's own text. */
-import { readFile, stat } from 'node:fs/promises';
+   repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
+   research R10). */
+import type { Stats } from 'node:fs';
+import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { disables, join, type DiskError } from '../../src/storage/disk/errors';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
 import { OUTSIDE, partsOf } from '../paths';
-import { readOnly as fromLink, type DiskProject, type Node } from '../project';
+import { READ_ONLY, readOnly as fromLink, type DiskProject, type Node } from '../project';
 import * as text from '../text';
 import { CONFLICT } from '../write';
 import { carryOut, inTurn } from './history';
@@ -29,6 +31,17 @@ interface Answered {
   editable: boolean;
 }
 const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
+
+/* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of
+   Windows, or the system does not let whoever runs the program write it. A save writes a file beside the one that is
+   there and puts it in its place, which would replace such a file all the same; so it is asked first. */
+async function fixed(file: string, about: Stats): Promise<boolean> {
+  if ((about.mode & 0o222) === 0) return true;
+  return access(file, constants.W_OK).then(
+    () => false,
+    () => true,
+  );
+}
 
 const isSettings = (path: string): boolean => {
   const name = path.split('/').pop();
@@ -76,9 +89,16 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   const bytes = await readFile(file);
   const read = text.read(bytes);
   const version = text.versionOf(bytes);
-  return 'notText' in read
-    ? { text: '', version, notText: read.notText, readOnly, editable: false }
-    : { text: read.text, version, notText: '', readOnly, editable: !linked && !lockedBy(disk, path) };
+  if ('notText' in read) return { text: '', version, notText: read.notText, readOnly, editable: false };
+  /* a file that is read-only on disk is read like any other, and says that it is not written */
+  const unwritten = await fixed(file, about);
+  return {
+    text: read.text,
+    version,
+    notText: '',
+    readOnly: readOnly || unwritten,
+    editable: !linked && !unwritten && !lockedBy(disk, path),
+  };
 }
 
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
@@ -109,12 +129,16 @@ async function save(
   if (locked) throw new Refused('disabled', locked.message);
   if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');
   let bytes: Uint8Array;
+  let unwritten: boolean;
   try {
-    bytes = await readFile(await disk.absolute(path));
+    const file = await disk.absolute(path);
+    bytes = await readFile(file);
+    unwritten = await fixed(file, await stat(file));
   } catch (error) {
     if (error instanceof Refused) throw error;
     throw new Refused('gone', `${path} is no longer there.`);
   }
+  if (unwritten) throw new Refused(READ_ONLY, `${path} is read-only on disk. Nothing was written.`);
   const version = text.versionOf(bytes);
   if (version !== base)
     throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);

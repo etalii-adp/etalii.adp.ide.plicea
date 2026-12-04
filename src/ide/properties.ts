@@ -17,7 +17,9 @@ import {
   lockedWhy,
   repositoryOf,
   tabOf,
+  unwritable,
 } from './model';
+import { inspected } from './open';
 import { Properties } from './properties.tsx';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
@@ -111,6 +113,8 @@ function nodeProps(item: Item): PropSheet {
       box && ['View as', { mode: 1 }],
       box && ['Show all files', { all: 1 }],
       ['Settings from', item.mode || item.own ? '.adp, overridden by .user.adp' : '.adp'],
+      /* a file that is read-only on disk says so where what a link brings says where it is from */
+      !!unwritable(item) && ['Access', unwritable(item)!],
     ]),
   ];
   /* a link says it of itself, and what is under one says where it comes from */
@@ -182,7 +186,7 @@ export function renderProps(): void {
     body('properties'),
     h(Properties, {
       key: ++draws,
-      sheet: state.inspected || nodeProps(item),
+      sheet: inspected() || nodeProps(item),
       item,
       on: {
         /* a name the storage does not take is put back, with the reason */

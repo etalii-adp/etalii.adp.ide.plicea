@@ -1,12 +1,13 @@
-/* The map views and the GeoJSON data of a clone in a browser on the program: node test/e2e/maps.mjs [name]. They open
-   in their own tools, as in the showcase, and read their files; what is changed in a tool is that change in its file
-   and nothing else, a change in a terminal shows, and a file its tool cannot read says so and is repaired as text. */
+/* The map views, the GeoJSON data and the mind map of a clone in a browser on the program: node test/e2e/maps.mjs
+   [name]. They open in their own tools, as in the showcase, and read their files; what is changed in a tool is that
+   change in its file and nothing else, a change in a terminal shows, what was changed is there when the program is
+   started again, and a file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
-import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
+import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -15,16 +16,19 @@ const { test, done } = runner(browser);
 const SOON = 1000;
 const DATA = 'data-analysis/map-data/transformers.geojson';
 const MAP = 'data-analysis/maps/loaded-transformers.gmap';
+/* of the Smart Charging Strategy example */
+const MIND = 'explore/charging-options.mm';
 
 /* the tiles are not asked of OpenStreetMap in a test: each is answered here, and how it was asked for is kept */
 const PIXEL = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
 );
-/* a program of its own with a clone of the example open in the IDE */
-async function atlas(another, errors) {
+/* a program of its own with a clone of an example open in the IDE */
+const atlas = (another, errors) => opened(another, errors, 'atlas-platform');
+async function opened(another, errors, example, person = {}) {
   const program = await startProgram();
-  const clone = await cloneOfExample(program.home, 'atlas-platform');
+  const clone = await cloneOfExample(program.home, example);
   const page = await newPage(await another(), errors);
   const tiles = [];
   await page.route('https://tile.openstreetmap.org/**', async route => {
@@ -32,7 +36,7 @@ async function atlas(another, errors) {
     tiles.push({ referer: headers.referer, fresh: `${headers['cache-control'] ?? ''} ${headers.pragma ?? ''}`.trim() });
     return route.fulfill({ contentType: 'image/png', body: PIXEL });
   });
-  await inIde(page, program, clone.folder);
+  await inIde(page, program, clone.folder, person);
   return { program, clone, page, tiles };
 }
 const text = (clone, path) => readFile(join(clone.folder, path), 'utf8');
@@ -69,6 +73,12 @@ const typeIn = async (page, label, value) => {
   await field(page, label).press('Enter');
 };
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+/* the Toolbox tool window, and the entry of it that stands for something */
+const toolbox = async page => {
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+};
+const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
 /* what a map view of the transformers draws */
 const drawn = async page =>
@@ -213,6 +223,443 @@ await test('a map whose file is not what its tool reads says so in the Problems,
     await page.locator('#tabs .tab', { hasText: 'Loaded transformers' }).first().click();
     await page.locator('#doc .gm-map .gm-point').first().waitFor();
     equal(await drawn(page), '4 loaded, 8 other, 8 feeders, 4 substations', 'what the map draws once it is repaired');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a mind map of a clone opens as the mind map and a Wardley map as text, a branch that is renamed, added, given a note and removed is that change in its file, Undo takes it back, and it is there when the program is started again', async ({
+  another,
+  errors,
+}) => {
+  /* a sign-in that is kept on this computer is there when the program is started again */
+  let { program, clone, page } = await opened(another, errors, 'smart-charging-strategy', { keep: true });
+  try {
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Explore');
+    await openTool(page, 'Charging options');
+    await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+    equal(await countOf(page, '[data-el^="r."]'), 18, 'how many branches the mind map draws');
+    equal(await countOf(page, '.code'), 0, 'how many texts show for a mind map');
+    /* a branch leads to the item it names, though nobody opened the level that holds it */
+    await page.locator('#doc .km-mind .kl[title="Open Smart charging requirements"]').waitFor();
+    /* the Toolbox offers what the showcase offers for a mind map */
+    await toolbox(page);
+    await entry(page, 'branch').waitFor();
+
+    /* a branch says something else: one line of the file, within a second, and git names that file alone */
+    await mark(page, 'r.0').click();
+    await properties(page);
+    await typeIn(page, 'Text', 'Steer the charging');
+    await page.locator('#doc [data-el="r.0"]:has-text("Steer the charging")').waitFor();
+    await onDisk(clone, MIND, now => now.includes('"text": "Steer the charging"'), SOON);
+    equal(
+      changedLines(clone, MIND),
+      ['-        "text": "Shift the load",', '+        "text": "Steer the charging",'],
+      'what a branch that was renamed changed',
+    );
+    equal(status(clone), [` M ${MIND}`], 'what git says changed after a branch was renamed');
+    /* it gets a branch of its own from the Toolbox, and that one a note */
+    await toolbox(page);
+    await entry(page, 'branch').dblclick();
+    await page.locator('#doc [data-el="r.0.3"].on').waitFor();
+    await onDisk(clone, MIND, now => now.includes('"text": "New branch"'), SOON);
+    await properties(page);
+    await field(page, 'Note').fill('Ask the drivers first');
+    await field(page, 'Note').blur();
+    await onDisk(clone, MIND, now => now.includes('"note": "Ask the drivers first"'), SOON);
+    /* beside the line of the name, git takes away at most the line that closed the branch before the new one */
+    equal(
+      changedLines(clone, MIND).filter(line => line.startsWith('-') && line !== '-          }'),
+      ['-        "text": "Shift the load",'],
+      'the lines a new branch with a note took away',
+    );
+    equal(
+      changedLines(clone, MIND).filter(line => line.startsWith('+') && line.includes('": ')),
+      [
+        '+        "text": "Steer the charging",',
+        '+            "text": "New branch",',
+        '+            "note": "Ask the drivers first"',
+      ],
+      'the lines a new branch with a note added',
+    );
+    equal(status(clone), [` M ${MIND}`], 'what git says changed after a branch was added');
+    /* each was a command of its own: three times Undo is the file as it was */
+    const was = clone.git('show', `HEAD:${MIND}`);
+    await page.locator('#doc .km-mind').click({ position: { x: 5, y: 5 } });
+    for (let times = 0; times < 3; times++) await page.keyboard.press('Control+z');
+    await onDisk(clone, MIND, now => now === was);
+    equal(status(clone), [], 'what git says changed after Undo');
+    await page.locator('#doc [data-el="r.0"]:has-text("Shift the load")').waitFor({ timeout: SOON });
+    equal(await countOf(page, '[data-el^="r."]'), 18, 'how many branches the mind map draws after Undo');
+
+    /* a branch is removed, with the branches under it */
+    await mark(page, 'r.1').click();
+    await properties(page);
+    await page.locator('[data-panel="properties"] [data-act^="Remove"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="r."]').length === 15);
+    await onDisk(clone, MIND, now => !now.includes('"text": "Use the cars"'), SOON);
+    equal(status(clone), [` M ${MIND}`], 'what git says changed after a branch was removed');
+
+    /* a Wardley map is not part of this: it opens as text */
+    await expand(page, 'Decide');
+    await row(page, 'Charging value chain').click();
+    await page.locator('#doc .code', { hasText: '"components"' }).waitFor();
+
+    /* the program is stopped and started again: a page that is opened then shows the map as it was left */
+    const { home, port } = program;
+    await program.stop();
+    await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
+    program = await startProgram({ home, args: ['--port', String(port)] });
+    const second = await page.context().newPage();
+    await open(second, program, 'projects/');
+    await onPage(second, 'projects');
+    await second.locator('.pj-row').first().dblclick();
+    await onPage(second, 'ide');
+    await expand(second, 'Smart Charging Strategy');
+    await expand(second, 'Explore');
+    await openTool(second, 'Charging options');
+    await second.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+    equal(await countOf(second, '[data-el^="r."]'), 15, 'how many branches the mind map draws after a restart');
+    equal(
+      await second.locator('#doc [data-el="r.1"]').innerText(),
+      'Add capacity',
+      'the second branch after a restart',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+/* how many features each layer of the map that shows draws, in the order of its layers */
+const perLayer = () => {
+  const drawn = new Set([...document.querySelectorAll('#doc .gm-map [data-el^="f."]')].map(one => one.dataset.el));
+  return [...document.querySelectorAll('#doc #gm-layers .gm-layer')]
+    .map((_, at) => [...drawn].filter(el => el.startsWith(`f.${at}.`)).length)
+    .join();
+};
+const layersDraw = (page, expected, within = 3000) =>
+  page
+    .waitForFunction(`(${perLayer})() === ${JSON.stringify(expected)}`, undefined, { timeout: within })
+    .catch(async () => equal(await page.evaluate(perLayer), expected, 'how many features each layer draws'));
+const layerNames = async page => (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join();
+const problems = page => page.locator('[data-panel="problems"] .prb > button');
+const GRID = 'data-analysis/maps/grid-map.gmap';
+
+await test('each map view of a clone draws what the showcase draws with the level of its data never opened, a layer is given other data, a name, a filter and names, hidden, moved, added and removed and the map shown as a table, each a change of its file that Undo takes back, and a layer whose data cannot be read or is gone draws nothing', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Maps');
+    /* what the showcase draws of each, layer by layer; the last layer of the last map is hidden there too */
+    for (const [name, layers, draws] of [
+      ['Open outages', 'Open outages,Feeders,Substations,Regions', '3,8,4,2'],
+      ['Loaded transformers', 'Transformers at 80 % and more,Other transformers,Feeders,Substations', '4,8,8,4'],
+      [
+        'Around Lage Weide',
+        'Outages in the north,Transformers within 2 km,Feeders of Lage Weide,Substation,North district',
+        '3,3,2,1,0',
+      ],
+      ['Grid map', 'Outages,Substations,Transformers,Feeders,Regions', '7,4,12,8,2'],
+    ]) {
+      await openTool(page, name);
+      await page.locator('#doc .gm-map').waitFor();
+      await layersDraw(page, draws);
+      equal(await layerNames(page), layers, `the layers of ${name}`);
+    }
+    equal(
+      await row(page, 'Map data')
+        .locator('.tw')
+        .evaluate(twisty => twisty.classList.contains('open')),
+      false,
+      'whether the level of the data is open',
+    );
+
+    /* the Properties of a layer offer the GeoJSON data of the project and nothing else, and other data is drawn */
+    await mark(page, 'l.0').click();
+    await properties(page);
+    /* the page asks the program which data the project has, and shows it when it is told */
+    await page
+      .waitForFunction(
+        () => document.querySelectorAll('[data-panel="properties"] [data-f="Data"] option').length > 1,
+        undefined,
+        { timeout: SOON },
+      )
+      .catch(() => undefined);
+    equal(
+      (await field(page, 'Data').locator('option').allInnerTexts()).sort().join(),
+      'Feeders,Nothing,Outages,Regions,Substations,Transformers',
+      'the data a layer is offered',
+    );
+    await field(page, 'Data').selectOption({ label: 'Regions' });
+    await layersDraw(page, '2,4,12,8,2');
+    await onDisk(clone, GRID, now => now.split('"data": "dkc8bpudxx4vwh9h9qbbo91ws"').length === 3, SOON);
+    equal(
+      changedLines(clone, GRID),
+      ['-      "data": "bk392i6wv1c0yp4c15q6vwsni",', '+      "data": "dkc8bpudxx4vwh9h9qbbo91ws",'],
+      'what other data for a layer changed',
+    );
+    /* a name, a filter, no names, hidden and shown, a place lower: each is in the file within a second */
+    await typeIn(page, 'Name', 'Districts');
+    await page.locator('#doc #gm-layers .gm-called', { hasText: 'Districts' }).waitFor();
+    await onDisk(clone, GRID, now => now.includes('"name": "Districts"'), SOON);
+    await field(page, 'Keeps').fill("code = 'N'");
+    await field(page, 'Keeps').blur();
+    await layersDraw(page, '1,4,12,8,2');
+    await onDisk(clone, GRID, now => now.includes(`"filter": "code = 'N'"`), SOON);
+    await page.locator('[data-panel="properties"]', { hasText: '1 of 2 features' }).waitFor();
+    await field(page, 'Names').check();
+    await onDisk(clone, GRID, now => now.split('"labels": true').length === 4, SOON);
+    await page.locator('#doc [data-eye="0"]').click();
+    await layersDraw(page, '0,4,12,8,2');
+    await onDisk(clone, GRID, now => now.includes('"hidden": true'), SOON);
+    await page.locator('#doc [data-eye="0"]').click();
+    await layersDraw(page, '1,4,12,8,2');
+    await onDisk(clone, GRID, now => !now.includes('"hidden": true'), SOON);
+    await page.locator('[data-panel="properties"] [data-act="Move down"]').click();
+    await page.locator('#doc [data-el="l.1"].on', { hasText: 'Districts' }).waitFor();
+    equal(
+      await layerNames(page),
+      'Substations,Districts,Transformers,Feeders,Regions',
+      'the layers once one was moved',
+    );
+    await layersDraw(page, '4,1,12,8,2');
+    await page.locator('[data-panel="properties"] [data-act="Move up"]').click();
+    await page.locator('#doc [data-el="l.0"].on', { hasText: 'Districts' }).waitFor();
+    /* the map as a table of the layer that is marked, and as a map again */
+    await page.locator('#gm-shows [data-shows="table"]').click();
+    await page.locator('#doc #gm-rows').waitFor();
+    equal(await countOf(page, '#gm-rows tbody tr'), 1, 'how many features the table of a filtered layer has');
+    await onDisk(clone, GRID, now => now.includes('"shows": "table"'), SOON);
+    await page.locator('#gm-shows [data-shows="map"]').click();
+    await page.locator('#doc .gm-map').waitFor();
+    /* the Toolbox adds a layer over the others, of the first data no layer shows, and the Properties remove it */
+    await toolbox(page);
+    await entry(page, 'layer').dblclick();
+    await page.locator('#doc [data-el="l.0"].on', { hasText: 'Outages' }).waitFor();
+    await layersDraw(page, '7,1,4,12,8,2');
+    await onDisk(clone, GRID, now => now.split('"data": "bk392i6wv1c0yp4c15q6vwsni"').length === 2, SOON);
+    await properties(page);
+    await page.locator('[data-panel="properties"] [data-act="Remove layer"]').click();
+    await layersDraw(page, '1,4,12,8,2');
+    equal(status(clone), [` M ${GRID}`], 'what git says changed after the layers of one map were changed');
+    /* each was a command of its own: Undo, as often as there were changes, is the file as it was */
+    const was = clone.git('show', `HEAD:${GRID}`);
+    await page.locator('#doc .gm-map').click({ position: { x: 5, y: 5 } });
+    for (let times = 0; times < 12 && (await text(clone, GRID)) !== was; times++) {
+      await page.keyboard.press('Control+z');
+      await page.waitForTimeout(150);
+    }
+    await onDisk(clone, GRID, now => now === was);
+    equal(status(clone), [], 'what git says changed after Undo');
+    await layersDraw(page, '7,4,12,8,2');
+
+    /* The data of a layer is left as something that is no GeoJSON: the layer draws nothing, the others draw as
+       before, the map is no error and can be changed, and the file of the data is the error. */
+    await page.locator('[data-tw="problems"]').first().click();
+    const whole = await text(clone, DATA);
+    for (const [left, why] of [
+      ['[]\n', 'It is not what its tool reads: the document is not an object.'],
+      ['{ "type": "FeatureCollection", "features": 5 }\n', 'It is not what its tool reads: features is not a list.'],
+      [whole.slice(0, 200), 'It is not JSON'],
+    ]) {
+      await writeFile(join(clone.folder, DATA), left);
+      await problems(page)
+        .filter({ hasText: `${DATA} cannot be read by its tool. ${why}` })
+        .waitFor({ timeout: 2000 });
+      await layersDraw(page, '7,4,0,8,2');
+      equal(
+        (await problems(page).allInnerTexts())
+          .filter(row => row.includes('data-analysis/'))
+          .map(row => row.split('\n')[0].slice(0, `${DATA} cannot be read by its tool. ${why}`.length)),
+        [`${DATA} cannot be read by its tool. ${why}`],
+        'the errors there are for data that cannot be read',
+      );
+      equal(await countOf(page, '#unread'), 0, 'whether the map says it cannot be read');
+    }
+    await writeFile(join(clone.folder, DATA), whole);
+    await layersDraw(page, '7,4,12,8,2');
+    await problems(page).filter({ hasText: DATA }).waitFor({ state: 'detached', timeout: 3000 });
+    /* and data whose file somebody deleted in a terminal: the error is the one a missing file has */
+    await rm(join(clone.folder, DATA));
+    await problems(page)
+      .filter({
+        hasText: `"Transformers" is entered in data-analysis/map-data/.adp and its file, ${DATA}, is not there.`,
+      })
+      .waitFor({ timeout: 2000 });
+    await layersDraw(page, '7,4,0,8,2');
+    await writeFile(join(clone.folder, DATA), whole);
+    await layersDraw(page, '7,4,12,8,2');
+    equal(status(clone), [], 'what git says changed once the data is as it was');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('GeoJSON data of a clone gets a point, a line and an area from the Toolbox, a name and a value are typed and a feature is removed, each in its file within a second, and Undo takes them back', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Map data');
+    await openTool(page, 'Transformers');
+    await page.locator('#doc #gd-features').waitFor();
+    equal(await countOf(page, '#gd-features tbody tr'), 12, 'how many features the table has');
+    await toolbox(page);
+    for (const [what, id, geometry] of [
+      ['point', 'f13', 'Point'],
+      ['line', 'f14', 'LineString'],
+      ['area', 'f15', 'Polygon'],
+    ]) {
+      await toolbox(page);
+      await entry(page, what).dblclick();
+      await page.locator(`#doc [data-el="f.${id}"].on`, { hasText: `New ${what}` }).waitFor();
+      const now = await onDisk(clone, DATA, now => now.includes(`"id": "${id}"`), SOON);
+      equal(JSON.parse(now).features.at(-1).geometry.type, geometry, `the geometry of a new ${what}`);
+    }
+    equal(await countOf(page, '#gd-features tbody tr'), 15, 'how many features the table has with three more');
+    /* the point gets a name and a value, and the line is removed */
+    await mark(page, 'f.f13').click();
+    await properties(page);
+    await typeIn(page, 'Name', 'Depot');
+    await page.locator('#doc [data-el="f.f13"]', { hasText: 'Depot' }).waitFor();
+    await onDisk(clone, DATA, now => now.includes('"name": "Depot"'), SOON);
+    await typeIn(page, 'rating', '400');
+    await onDisk(clone, DATA, now => now.includes('"rating": 400'), SOON);
+    await mark(page, 'f.f14').click();
+    await properties(page);
+    await page.locator('[data-panel="properties"] [data-act="Remove feature"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('#doc #gd-features tbody tr').length === 14);
+    await onDisk(clone, DATA, now => !now.includes('"id": "f14"'), SOON);
+    /* nothing that was there is another: git takes away at most the line that closed the last feature before */
+    equal(
+      changedLines(clone, DATA).filter(line => line.startsWith('-') && line.trim() !== '-    }'),
+      [],
+      'the lines new features took away',
+    );
+    equal(status(clone), [` M ${DATA}`], 'what git says changed after features were added');
+    const was = clone.git('show', `HEAD:${DATA}`);
+    await page.locator('#doc #gd-features thead').click();
+    for (let times = 0; times < 8 && (await text(clone, DATA)) !== was; times++) {
+      await page.keyboard.press('Control+z');
+      await page.waitForTimeout(150);
+    }
+    await onDisk(clone, DATA, now => now === was);
+    await page.waitForFunction(() => document.querySelectorAll('#doc #gd-features tbody tr').length === 12);
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a mind map that is left empty, cut short, as JSON that is no mind map and with the markers of a conflict is each an error that names its file and what is wrong, shows no mind map, and is repaired as text; one whose file is gone is the error of a missing file', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await opened(another, errors, 'smart-charging-strategy');
+  try {
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Explore');
+    await openTool(page, 'Charging options');
+    await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+    await page.locator('[data-tw="problems"]').first().click();
+    const whole = await text(clone, MIND);
+    const lines = whole.split('\n');
+    const conflict = [
+      ...lines.slice(0, 3),
+      '<<<<<<< HEAD',
+      lines[3],
+      '=======',
+      lines[3].replace('Smart', 'Clever'),
+      '>>>>>>> theirs',
+      ...lines.slice(4),
+    ].join('\n');
+    for (const [left, says] of [
+      ['', `${MIND} cannot be read by its tool. It is empty.`],
+      [whole.slice(0, 150), `${MIND} cannot be read by its tool. It is not JSON`],
+      ['{ "root": {} }\n', `${MIND} cannot be read by its tool. It is not what its tool reads: root.text is missing.`],
+      ['5\n', `${MIND} cannot be read by its tool. It is not what its tool reads: the document is not an object.`],
+      [conflict, `${MIND} holds a conflict that is not resolved.`],
+    ]) {
+      await writeFile(join(clone.folder, MIND), left);
+      const line = problems(page).filter({ hasText: says });
+      await line.waitFor({ timeout: 2000 });
+      await page.locator('#tabs .tab', { hasText: 'Charging options' }).first().click();
+      await page.locator('#doc #unread').waitFor({ timeout: 2000 });
+      equal(await countOf(page, '.km-mind'), 0, `how many mind maps show for: ${says}`);
+      /* it is put right in its text, which the error opens */
+      await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
+      await page.locator('#doc .code.editing').waitFor();
+      await page.locator('#doc .code.editing').click();
+      await page.keyboard.press('Control+a');
+      await page.keyboard.insertText(whole);
+      await onDisk(clone, MIND, now => now === whole);
+      await line.waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('#tabs .tab', { hasText: 'Charging options' }).first().click();
+      await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+      equal(await countOf(page, '[data-el^="r."]'), 18, `how many branches show once it is repaired after: ${says}`);
+    }
+    equal(status(clone), [], 'what git says changed once the mind map is as it was');
+    /* its file is deleted in a terminal: the error is the one spec 096 gives a missing file, in the level's file */
+    await rm(join(clone.folder, MIND));
+    await problems(page)
+      .filter({ hasText: `"Charging options" is entered in explore/.adp and its file, ${MIND}, is not there.` })
+      .waitFor({ timeout: 2000 });
+    equal(await countOf(page, '.km-mind'), 0, 'how many mind maps show for a file that is gone');
+    await writeFile(join(clone.folder, MIND), whole);
+    await problems(page).first().waitFor({ state: 'detached', timeout: 3000 });
+    await expand(page, 'Explore').catch(() => undefined);
+    await openTool(page, 'Charging options');
+    await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a map whose file is read-only on disk shows as the map, says so in the Properties, and is not changed in its tool', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    /* somebody marked the file as read-only before the project was opened */
+    await chmod(join(clone.folder, MAP), 0o444);
+    const was = await text(clone, MAP);
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Maps');
+    await openTool(page, 'Loaded transformers');
+    await page.locator('#doc .gm-map .gm-point').first().waitFor();
+    equal(await drawn(page), '4 loaded, 8 other, 8 feeders, 4 substations', 'what a read-only map draws');
+    const sheet = await properties(page);
+    await sheet
+      .locator('.pg-row, tr, div', { hasText: /^Access\s*Read-only on disk$/ })
+      .first()
+      .waitFor();
+    /* nothing of it is changed: the filter, the switch to the table and the fields of a layer are locked */
+    equal(await page.locator('#doc #gm-filter').isDisabled(), true, 'whether the filter of a read-only map is locked');
+    equal(
+      await page.locator('#gm-shows [data-shows="table"]').isDisabled(),
+      true,
+      'whether the table of a read-only map is locked',
+    );
+    await mark(page, 'l.1').click();
+    await properties(page);
+    equal(await field(page, 'Colour').isDisabled(), true, 'whether the colour of a layer is locked');
+    equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a layer is locked');
+    equal(
+      await page.locator('[data-panel="properties"] [data-act="Remove layer"]').count(),
+      0,
+      'whether a layer of a read-only map can be removed',
+    );
+    equal(await text(clone, MAP), was, 'the file of a read-only map');
+    equal(status(clone), [], 'what git says changed for a read-only map');
   } finally {
     await program.stop();
   }

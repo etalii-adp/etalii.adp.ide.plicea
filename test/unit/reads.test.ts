@@ -1,0 +1,177 @@
+/* What keeps a tool from reading a document (spec 097, FR-005, FR-006, FR-011, FR-012; contracts/map-documents.md): the
+   files of the examples and what a new document starts with are read by their tools and are laid out as a tool writes
+   them, byte for byte, and a document that is JSON and not what a tool reads is refused with the first member that is
+   wrong. */
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import { KINDS } from '../../src/tools/adp/tools-kinds';
+import { READS } from '../../src/tools/adp/tools-reads';
+import { STARTERS } from '../../src/tools/adp/tools-starters';
+import type { ToolKind } from '../../src/tools/kind';
+
+/* the kinds whose tool reads real files and is not the text editor */
+const REAL = (KINDS as readonly ToolKind[]).filter(kind => kind.files && kind.tool && kind.tool !== 'code');
+/* every file under a folder, by its path */
+function filesUnder(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? filesUnder(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`],
+  );
+}
+/* a document as a tool writes it to a real file */
+const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
+
+test('every kind whose tool reads real files says what its tool reads, and no other kind does', () => {
+  assert.deepEqual(Object.keys(READS).sort(), REAL.map(kind => kind.name).sort());
+  assert.deepEqual(REAL.map(kind => kind.name).sort(), ['geodata', 'geomap', 'mindmap']);
+});
+
+test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {
+  const files = filesUnder('examples');
+  for (const kind of REAL) {
+    const mine = files.filter(file => file.endsWith(kind.stored as string));
+    assert.ok(mine.length > 0, `No example is a ${kind.label}.`);
+    for (const file of mine) {
+      const text = readFileSync(file, 'utf8');
+      const document: unknown = JSON.parse(text);
+      assert.equal(READS[kind.name](document), undefined, file);
+      assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
+    }
+  }
+  /* the ten documents the specification counts */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 10);
+});
+
+test('what a new document of such a kind starts with is read by its tool', () => {
+  for (const kind of REAL) assert.equal(READS[kind.name](STARTERS[kind.name]('One')), undefined, kind.name);
+});
+
+/* a document that is right, and what each change to it is refused for */
+const refusals = (name: string, right: unknown, wrong: [change: (document: any) => void, fault: string][]): void => {
+  assert.equal(READS[name](right), undefined, `${name}: the document that is right`);
+  for (const [change, fault] of wrong) {
+    const document = structuredClone(right);
+    change(document);
+    assert.equal(READS[name](document), fault);
+  }
+  for (const other of [[], 'a text', 12, null])
+    assert.equal(READS[name](other), 'the document is not an object', `${name}: ${JSON.stringify(other)}`);
+  /* a member the tool does not know is kept, and is no fault */
+  assert.equal(READS[name]({ ...(right as object), somethingElse: { of: 'another tool' } }), undefined);
+};
+
+test('a mind map is a central topic with a text, and branches that are nodes', () => {
+  refusals(
+    'mindmap',
+    { root: { text: 'Topic', note: 'A note', children: [{ text: 'One' }, { text: 'Two', children: [] }] } },
+    [
+      [doc => delete doc.root, 'root is missing'],
+      [doc => (doc.root = 'Topic'), 'root is not an object'],
+      [doc => delete doc.root.text, 'root.text is missing'],
+      [doc => (doc.root.note = 3), 'root.note is not a text'],
+      [doc => (doc.root.link = {}), 'root.link is not a text'],
+      [doc => (doc.root.children = {}), 'root.children is not a list'],
+      [doc => (doc.root.children[1] = 'Two'), 'root.children[1] is not an object'],
+      [
+        doc => (doc.root.children[1].children = [{ text: 'Deep' }, { note: 'no text' }]),
+        'root.children[1].children[1].text is missing',
+      ],
+    ],
+  );
+});
+
+test('a map view is layers with a name and a colour', () => {
+  const right = {
+    layers: [{ name: 'Feeders', colour: 'orange', data: 'an id', filter: 'load >= 80', hidden: false, labels: true }],
+    at: [5.1, 52.1],
+    zoom: 11,
+    shows: 'map',
+  };
+  refusals('geomap', right, [
+    [doc => delete doc.layers, 'layers is missing'],
+    [doc => (doc.layers = {}), 'layers is not a list'],
+    [doc => (doc.layers[0] = 'Feeders'), 'layers[0] is not an object'],
+    [doc => delete doc.layers[0].name, 'layers[0].name is missing'],
+    [doc => delete doc.layers[0].colour, 'layers[0].colour is missing'],
+    [doc => (doc.layers[0].data = 7), 'layers[0].data is not a text'],
+    [doc => (doc.layers[0].filter = []), 'layers[0].filter is not a text'],
+    [doc => (doc.layers[0].hidden = 'no'), 'layers[0].hidden is not true or false'],
+    [doc => (doc.layers[0].labels = 1), 'layers[0].labels is not true or false'],
+    [doc => (doc.at = [5.1]), 'at is not a place, a longitude and a latitude'],
+    [doc => (doc.zoom = 'near'), 'zoom is not a number'],
+    [doc => (doc.shows = 'list'), 'shows is not "map" or "table"'],
+  ]);
+  assert.equal(READS.geomap({ layers: [] }), undefined);
+});
+
+test('GeoJSON data is a collection of features with an id, a geometry and properties', () => {
+  const right = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'a',
+        geometry: { type: 'Point', coordinates: [5.1, 52.1] },
+        properties: { name: 'A', load: 47, on: true },
+      },
+      {
+        type: 'Feature',
+        id: 'b',
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [5.1, 52.1],
+            [5.2, 52.2],
+          ],
+        },
+        properties: {},
+      },
+      {
+        type: 'Feature',
+        id: 'c',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [5.1, 52.1],
+              [5.2, 52.2],
+              [5.1, 52.2],
+              [5.1, 52.1],
+            ],
+          ],
+        },
+        properties: {},
+      },
+    ],
+  };
+  refusals('geodata', right, [
+    [doc => delete doc.type, 'type is missing'],
+    [doc => (doc.type = 'Feature'), 'type is not "FeatureCollection"'],
+    [doc => delete doc.features, 'features is missing'],
+    [doc => (doc.features[0].type = 'Point'), 'features[0].type is not "Feature"'],
+    [doc => delete doc.features[1].id, 'features[1].id is missing'],
+    [doc => delete doc.features[0].geometry, 'features[0].geometry is missing'],
+    [
+      doc => (doc.features[0].geometry.type = 'MultiPoint'),
+      'features[0].geometry.type is not "Point" or "LineString" or "Polygon"',
+    ],
+    [
+      doc => (doc.features[0].geometry.coordinates = [5.1, '52.1']),
+      'features[0].geometry.coordinates is not a place, a longitude and a latitude',
+    ],
+    [
+      doc => (doc.features[1].geometry.coordinates = [5.1, 52.1]),
+      'features[1].geometry.coordinates[0] is not a place, a longitude and a latitude',
+    ],
+    [
+      doc => (doc.features[2].geometry.coordinates = [[5.1, 52.1]]),
+      'features[2].geometry.coordinates[0][0] is not a place, a longitude and a latitude',
+    ],
+    [doc => delete doc.features[2].geometry.coordinates, 'features[2].geometry.coordinates is missing'],
+    [doc => delete doc.features[0].properties, 'features[0].properties is missing'],
+    [
+      doc => (doc.features[0].properties.name = { en: 'A' }),
+      'features[0].properties.name is not a text, a number, true or false',
+    ],
+  ]);
+});
