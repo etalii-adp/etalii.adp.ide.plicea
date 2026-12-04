@@ -77,6 +77,8 @@ interface Typed {
   onDisk?: { text: string; version: string; shown: boolean };
   timer?: ReturnType<typeof setTimeout>;
   saving?: Promise<void>;
+  /* the text followed its file since it was drawn last */
+  followed?: boolean;
   /* draws it again, where it shows */
   draw?: () => void;
 }
@@ -143,6 +145,7 @@ function typedIn(item: Item, stored: (FileState & { text: string }) | undefined)
     /* the file changed on disk. A text nobody typed in follows it; one that is the same already is no other; and one
        that was typed in is kept beside it */
     if (typed.text === typed.saved || stored.text === typed.text) {
+      typed.followed = typed.text !== stored.text;
       typed.text = typed.saved = stored.text;
       typed.base = stored.version;
       typed.onDisk = undefined;
@@ -332,6 +335,16 @@ export const codeTool =
           leave: () => void save(item, typed),
         }),
       );
+      /* A field somebody typed in keeps what it holds while it is drawn again (common/dom.ts). Where the text followed
+         its file meanwhile, as after Undo, the field is given the text: or the next key would bring back what the
+         file no longer holds. */
+      const field = typed.followed ? area.querySelector<HTMLTextAreaElement>('textarea.typed') : null;
+      typed.followed = false;
+      if (field && field.value !== typed.text) {
+        const at = Math.min(field.selectionStart, typed.text.length);
+        field.value = typed.text;
+        field.setSelectionRange(at, at);
+      }
       return;
     }
     draw(

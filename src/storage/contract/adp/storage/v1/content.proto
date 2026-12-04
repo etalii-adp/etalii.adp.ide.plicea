@@ -70,6 +70,10 @@ message WriteContentRequest {
   // The version the writer read, where the backend gave one. A write on another version is refused with code
   // "conflict", and nothing is written.
   string base_version = 6;
+  // True where the text is what a person typed, as in the text of a document its tool shows in another way as well.
+  // It is written as the text of a file is, and not as a tool writes: one change with what was typed before it, and
+  // also where the tool cannot read the document, which is put right in its text.
+  bool typed = 7;
 }
 
 message WriteFileRequest {

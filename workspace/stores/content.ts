@@ -197,11 +197,12 @@ export function serveContent(workspace: Workspace): void {
     const node = await nodeOf(project.disk, request.itemId);
     const path = documentOf(project.disk, node);
     if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
-    /* An element whose tool is not the text editor is written by that tool: its file as text is a file beside it. A
-       document that is an .adp of its own and cannot be read does not say which kind it is: it is an element of no
-       kind, which shows as its text and is repaired there by a person. */
+    /* An element whose tool is not the text editor is written by that tool, unless it is its text that a person
+       typed in: that is written as its file as text is, which is a file beside it. A document that is an .adp of its
+       own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
+       is repaired there by a person. */
     const kind = project.disk.kind(node);
-    const byTool = !!kind?.files && !!kind.tool && kind.tool !== 'code';
+    const byTool = !request.typed && !!kind?.files && !!kind.tool && kind.tool !== 'code';
     return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text, byTool));
   });
 

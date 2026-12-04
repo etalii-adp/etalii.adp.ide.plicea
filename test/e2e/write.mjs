@@ -131,6 +131,8 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
       { timeout: SOON },
     );
     assert((await page.locator('#doc .on-disk').count()) === 0, 'Undo of a text leaves it as changed on disk.');
+    /* the field that has the caret holds it as well, or the next key would bring back what was taken back */
+    equal(await page.locator('#doc textarea.typed').inputValue(), was, 'what the field holds after Undo');
     await fromEdit(page, 'Redo');
     await onDisk(clone, SQL, now => now.includes(', quality, source'));
     await fromEdit(page, 'Undo');

@@ -233,7 +233,7 @@ export class ContentStore {
   async save(item: Item, text: string, base: string, file?: { owner: Item; path: string }): Promise<string> {
     const { version } = file
       ? await this.call(Content.method.writeFile, { ownerId: file.owner.id, path: file.path, baseVersion: base, text })
-      : await this.call(Content.method.write, { itemId: item.id, baseVersion: base, text });
+      : await this.call(Content.method.write, { itemId: item.id, baseVersion: base, text, typed: true });
     /* what was written is what is held, so nobody is shown the text from before it in between */
     const held = file ? this.files.get(file.owner.id + '/' + file.path) : this.docs.get(item.id);
     if (file && held) this.files.set(file.owner.id + '/' + file.path, { ...(held as FileText), text, version });
