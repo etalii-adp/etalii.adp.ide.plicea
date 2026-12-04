@@ -348,6 +348,20 @@ export async function columnsOfRisks(page, { read }) {
     { property: 'threatens', width: NARROWEST },
   ]);
   if (await page.locator('body > .menu').count()) fail('A border that was dragged opened the menu of its column.');
+  /* a width has a way without the pointer too (FR-026): the Properties of the property that a press on its header
+     picks have it as a field */
+  await menuOf('severity');
+  await closeMenu();
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  const typed = page.locator('[data-panel="properties"] [data-f="Width"]').first();
+  await typed.fill('120');
+  await typed.press('Enter');
+  gestures++;
+  await shows('the width of a column that was typed in the Properties', () => widthOf('severity'), 120);
+  await leaves('A width that is typed in the Properties', table => [
+    view(table).columns.find(one => one.property === 'severity'),
+    { property: 'severity', width: 120 },
+  ]);
 
   /* ---- the + after the last header, Insert left and Insert right ask a name and then a type, and add it there ---- */
   await tool.locator('#km-property').click();
