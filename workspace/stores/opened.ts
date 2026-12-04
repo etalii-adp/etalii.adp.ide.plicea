@@ -83,7 +83,13 @@ export class OpenProjects {
     return opened;
   }
   private async start(projectId: string, folder: string): Promise<Opened> {
-    const disk = await DiskProject.open(projectId, folder, this.workspace.catalogue, this.workspace.links);
+    const disk = await DiskProject.open(
+      projectId,
+      folder,
+      this.workspace.catalogue,
+      this.workspace.links,
+      this.workspace.watching?.timing,
+    );
     const changes = new Changes(
       join(this.workspace.folders.data, 'journal', projectId),
       path => disk.absolute(path),
