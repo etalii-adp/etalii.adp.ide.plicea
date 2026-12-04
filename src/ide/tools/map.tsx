@@ -11,8 +11,14 @@ import { ZoomBar } from './shared.tsx';
 
 type Feature = DeepReadonly<GeoFeature>;
 
-/* where the tiles come from, and whose they are */
+/* Where the tiles come from, and whose they are. They are asked for as the tile usage policy of OpenStreetMap asks
+   (https://operations.osmfoundation.org/policies/tiles/): only the tiles a map shows and the ones right beside
+   them, at the address of the tile itself so that the browser keeps each for as long as its answer says, with whose
+   they are named on the map, and with the site that asks for them (REFERRER). */
 const TILES = 'https://tile.openstreetmap.org';
+/* A tile says which site asks for it, and no more than the site: the policy refuses a tile to a page that does not.
+   It is said on the tile itself, since a page may tell other sites nothing, as the pages of the local program do. */
+const REFERRER = 'strict-origin-when-cross-origin';
 const CREDIT = 'https://www.openstreetmap.org/copyright';
 /* a map with nothing on it shows most of the earth */
 const EARTH: MapAt = { at: [0, 25], zoom: ZOOM.least };
@@ -150,6 +156,7 @@ export const MapPlane = ({
               <img
                 key={tile.key}
                 src={`${TILES}/${tile.level}/${tile.x}/${tile.y}.png`}
+                referrerpolicy={REFERRER}
                 style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px`}
                 alt=""
                 draggable={false}

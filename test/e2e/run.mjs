@@ -4392,8 +4392,10 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
     'base64',
   );
   const asked = [];
-  await page.route('https://tile.openstreetmap.org/**', route => {
+  const askedBy = new Set();
+  await page.route('https://tile.openstreetmap.org/**', async route => {
     asked.push(new URL(route.request().url()).pathname);
+    askedBy.add((await route.request().allHeaders()).referer);
     return route.fulfill({ contentType: 'image/png', body: pixel });
   });
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -4468,6 +4470,11 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
   assert(
     asked.length > 0 && asked.every(path => /^\/1\d\/\d+\/\d+\.png$/.test(path)),
     `the map asks for the tiles ${asked.slice(0, 3)}`,
+  );
+  /* a tile says which site asks for it, as the tile usage policy of OpenStreetMap asks, and no more than the site */
+  assert(
+    [...askedBy].join() === `${new URL(site.url).origin}/`,
+    `a tile is asked for by ${[...askedBy].join()} and not by ${new URL(site.url).origin}/`,
   );
   /* one of the tiles is the one Utrecht is in, at the level the map shows */
   const level = Number(asked[0].split('/')[1]);
