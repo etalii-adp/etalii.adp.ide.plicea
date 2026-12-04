@@ -44,7 +44,7 @@ import {
   type Compared,
   type Outcome,
 } from './tools-operations';
-import { Cell, sheetKeys } from './tools-cells.tsx';
+import { Cell, sheetKeys, start } from './tools-cells.tsx';
 import { Headers, looksOf, Options, placeFrozen } from './tools-columns.tsx';
 import { RowLead, Selected, Sums } from './tools-rows.tsx';
 import {
@@ -876,9 +876,11 @@ export const Table = (shown: TableShown): VNode => {
   const [opted, opt] = useState('');
   const [ticked, tick] = useState<readonly string[]>([]);
   /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn;
-     and the cell of a row that was added from the keys has the focus once the row is drawn */
+     the cell of a row that was added from the keys has the focus once the row is drawn; and a row that was added by
+     the line under the rows is named next, so its name is typed in once it is drawn */
   const sheet = useRef<HTMLTableElement>(null);
-  const wanted = useRef<{ row: string; column: string } | null>(null);
+  const wanted = useRef<{ row: string; column: string; edit?: boolean } | null>(null);
+  const adding = useRef(false);
   /* a sheet of many lines draws those in sight: how far it is scrolled and how high its place is, as of when the
      lines that are drawn were last other ones; how tall its lines are, and how tall a row was found to be; and the
      row that was last brought in sight because it was picked */
@@ -904,8 +906,12 @@ export const Table = (shown: TableShown): VNode => {
           scroller.scrollTop = to + over + under - scroller.clientHeight;
       }
     }
+    if (adding.current && shown.picked?.startsWith('r.') && shown.picked !== shows.current) {
+      adding.current = false;
+      if (foldIn) wanted.current = { row: shown.picked.slice(2), column: foldIn.id, edit: true };
+    }
     shows.current = shown.picked ?? '';
-    const { row, column } = wanted.current ?? {};
+    const { row, column, edit } = wanted.current ?? {};
     const cell =
       row &&
       column &&
@@ -915,6 +921,7 @@ export const Table = (shown: TableShown): VNode => {
     if (!cell) return;
     wanted.current = null;
     cell.focus();
+    if (edit) start(cell);
   });
   const lineOf = useRef<(element: string) => number>(() => -1);
   const doc = shown.doc;
@@ -1054,9 +1061,12 @@ export const Table = (shown: TableShown): VNode => {
             group && by
               ? act(
                   table => addRow(table, { group: { property: by.id, key: group.key } }),
-                  after => `r.${madeIn(after)}`,
+                  after => {
+                    if (foldIn) wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
+                    return `r.${madeIn(after)}`;
+                  },
                 )
-              : add('row')
+              : ((adding.current = true), add('row'))
           }
         >
           {ico('plus')}

@@ -471,6 +471,17 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await shows('how many rows the table has after + New', async () => (await rows()).length, IDS.length + 2);
   const last = (await rows()).at(-1);
   await leaves('+ New under the rows', table => [table.rows.at(-1), { id: last }]);
+  /* the name of the row that was added is what is typed next: its field has the focus, and takes what is typed */
+  await shows('where the keys are after + New', at, ['field', `r.${last}`, 'name']);
+  await page.keyboard.type('Named at once');
+  await press('Enter');
+  gestures++;
+  await leaves('A name that is typed right after + New', table => [
+    table.rows.at(-1),
+    { id: last, cells: [{ property: 'name', text: 'Named at once' }] },
+  ]);
+  await undo();
+  await leaves('Undo of the name of the row that was added', table => [table.rows.at(-1), { id: last }]);
   /* a relation and a link that hold nothing are pressed for their lists */
   await field(last, 'owner').click();
   await opened('the list of a relation that holds nothing');
@@ -829,6 +840,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     table.rows.at(-1),
     { id: grouped, cells: [{ property: 'maturity', option: 'proven' }] },
   ]);
+  await shows('where the keys are after + New of a group', at, ['field', `r.${grouped}`, 'name']);
   await shows(
     'the option the row that was added in a group shows',
     () => field(grouped, 'maturity').evaluate(pick => pick.selectedOptions[0]?.textContent),
