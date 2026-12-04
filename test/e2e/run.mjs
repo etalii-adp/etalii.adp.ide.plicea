@@ -3,7 +3,7 @@
    WebSocket. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, row, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { compare, normalise, walk } from './walk.mjs';
@@ -1221,6 +1221,11 @@ const rootCanvas = async page => {
   await page.locator('#doc .card').first().waitFor();
 };
 const selectedRow = page => page.locator('#tree .row.sel .nm').innerText();
+/* the row of views of what the document area shows, from the left to the right, with a star at the one that shows */
+const views = page =>
+  page
+    .locator('#dm button')
+    .evaluateAll(list => list.map(button => button.dataset.dm + (button.classList.contains('on') ? '*' : '')).join());
 
 await test('canvas: a card follows the pointer with its arrows while it is dragged, stays where it is let go, and goes back with the shared layout', async (context, errors) => {
   const page = await newPage(context, errors);
@@ -1330,11 +1335,12 @@ await test('canvas: the plane moves with the pointer and zooms around it, and Fi
   assert(allAt(was, await cardsAt(page)), 'Fit does not show the cards where they were at first');
 });
 
-/* what the document area shows: the item at the end of the breadcrumbs, and whether as a canvas or in its tool */
+/* what the document area shows: the item at the end of the breadcrumbs, and whether as a canvas or in another of its
+   views, which is called editor here */
 const showing = page =>
   page.evaluate(
     () =>
-      `${document.querySelector('#crumbs .cur').textContent.trim()} as ${document.querySelector('#dm .on').dataset.dm}`,
+      `${document.querySelector('#crumbs .cur').textContent.trim()} as ${document.querySelector('#dm .on').dataset.dm === 'canvas' ? 'canvas' : 'editor'}`,
   );
 /* A back (3) or forward (4) button of the mouse, pressed and let go over the middle of an element. It goes through the
    browser's own input, as a mouse does, so the page gets the events a browser gives for it and no others. True when the
@@ -2418,7 +2424,7 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
   );
   /* the contents of a container: the items it takes, as a row that is marked */
   await row(page, 'Pipelines').click();
-  await page.locator('#dm [data-dm="editor"]').click();
+  await page.locator('#dm [data-dm="table"]').click();
   assert(
     (await offeredFor(page)) === 'Pipelines Contents' && (await offered(page)) === 'kind:pipeline kind:group',
     `the Toolbox of a contents list offers: ${await offeredFor(page)}: ${await offered(page)}`,
@@ -3443,13 +3449,13 @@ const KNOWLEDGE = [
   ['mindmap', 'Mind map', 'Diagram', 8],
   ['timeline', 'Timeline', 'Diagram', 5],
   ['dependencies', 'Dependency graph', 'Diagram', 6],
-  ['designer', 'Knowledge', 'Designer', 9],
-  ['knowledge', 'Knowledge base', 'Designer', 3],
+  ['designer', 'Knowledge', 'Table', 9],
+  ['knowledge', 'Knowledge base', 'Table', 3],
   ['hypegraph', 'Hype cycle graph', 'Diagram', 4],
   ['hypecycle', 'Technology radar', 'Diagram', 5],
   ['wardley', 'Wardley map', 'Diagram', 5],
   ['causalloop', 'Causal loops', 'Diagram', 6],
-  ['requirements', 'Requirements', 'Designer', 4],
+  ['requirements', 'Requirements', 'Table', 4],
 ];
 /* opens an item of the Explorer and waits for its tool */
 const openTool = async (page, name) => {
@@ -4389,20 +4395,141 @@ await test('canvas: going to what is beside what shows pans there, with what sho
     );
   }));
 
-await test('canvas: the button for the canvas is the first of those that say how an item shows', async (context, errors) => {
+await test('views: one row at the top right of the document area says how an item shows, the text at its left and what the item opens in at its right, each with an icon, and no document has a canvas but a knowledge graph', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
-  const modes = () =>
-    page
-      .locator('#dm button')
-      .evaluateAll(list => list.map(button => [button.dataset.dm, Math.round(button.getBoundingClientRect().left)]));
-  const shown = await modes();
+  /* a level shows as the table of what it holds and as a canvas, which it opens as and which is at the right */
+  const buttons = () =>
+    page.locator('#dm button').evaluateAll(list =>
+      list.map(button => ({
+        view: button.dataset.dm,
+        says: button.textContent.trim(),
+        icon: button.querySelectorAll('svg').length,
+        left: Math.round(button.getBoundingClientRect().left),
+      })),
+    );
+  const level = await buttons();
   assert(
-    shown.map(mode => mode[0]).join() === 'canvas,editor' && shown[0][1] < shown[1][1],
-    `the buttons that say how a level shows are: ${JSON.stringify(shown)}`,
+    (await views(page)) === 'table,canvas*' && level[0].left < level[1].left,
+    `the buttons that say how a level shows are: ${JSON.stringify(level)}`,
   );
-  await page.locator('#dm [data-dm="editor"]').click();
-  assert((await modes()).map(mode => mode[0]).join() === 'canvas,editor', 'the buttons change places with what shows');
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#doc tr.clk').first().waitFor();
+  assert((await views(page)) === 'table*,canvas', `the buttons change places with what shows: ${await views(page)}`);
+  /* every row of the Explorer open, so that an item is found by its name */
+  for (let opened = 0; opened < 600; opened++) {
+    const closed = page.locator('#tree .row .tw:not(.open):not(:empty)');
+    if (!(await closed.count())) break;
+    await closed.first().click();
+  }
+  /* opens an item by a double click, which closes the row of a level: that is opened again */
+  const show = async name => {
+    await row(page, name).dblclick();
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    if (
+      await row(page, name)
+        .locator('.tw')
+        .evaluate(twisty => !!twisty.firstChild)
+    )
+      await expand(page, name);
+  };
+  /* what each kind of item shows as: the buttons in their order, the one it opens in last, and what they say */
+  const WORDS = {
+    canvas: 'Canvas',
+    diagram: 'Diagram',
+    table: 'Table',
+    form: 'Form',
+    map: 'Map',
+    graph: 'Graph',
+    designer: 'Designer',
+    rich: 'Rich text',
+    text: 'Text',
+  };
+  const seen = new Set();
+  for (const [name, row_] of [
+    ['Meter readings to Bronze', 'text,diagram*'],
+    ['Asset model', 'text,diagram*'],
+    ['Network of Lage Weide', 'text,graph*'],
+    ['Grid knowledge graph', 'text,canvas,table*'],
+    ['Large transformers', 'text,graph,table*'],
+    ['Regions', 'text,map,table*'],
+    ['Grid map', 'text,table,map*'],
+    ['Meter reading', 'text,form*'],
+    ['Substation', 'form*'],
+    ['Triage golden set', 'text,table*'],
+    ['Load forecast overview', 'text,designer*'],
+    ['Home', 'designer*'],
+    ['Architecture overview', 'text,rich*'],
+    ['Asset types', 'text*'],
+    ['Pipelines', 'table,canvas*'],
+  ]) {
+    await show(name);
+    assert((await views(page)) === row_, `${name} shows as ${await views(page)}, not as ${row_}`);
+    for (const button of await buttons()) {
+      assert(
+        button.says === WORDS[button.view] && button.icon === 1,
+        `the button of ${name} for ${button.view} says ${button.says} and has ${button.icon} icons`,
+      );
+      seen.add(button.view);
+    }
+  }
+  assert(
+    Object.keys(WORDS).every(view => seen.has(view)),
+    `no item shows as ${Object.keys(WORDS).filter(view => !seen.has(view))}`,
+  );
+  /* the canvas of a knowledge graph is its own: the cards of what it holds, and not the level it is in */
+  await show('Grid knowledge graph');
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await showing(page)) === 'Grid knowledge graph as canvas' &&
+      (await page.locator('#doc .card').allInnerTexts()).some(name => name.includes('Large transformers')),
+    `the canvas of a knowledge graph does not show what it holds: ${await showing(page)}`,
+  );
+  /* the text of a document is what is kept of it, one thing to a line, and the tool of the item is a click away */
+  await show('Meter readings to Bronze');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const kept = await shownText(page);
+  assert(
+    kept.split('\n').length > 20 && kept.includes('"nodes": [') && (await views(page)) === 'text*,diagram',
+    `the text of a pipeline is not what is kept of it: ${kept.slice(0, 80)}`,
+  );
+  assert(
+    (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'what the diagram of a pipeline adds beside the breadcrumbs is there beside its text',
+  );
+  await page.locator('#dm [data-dm="diagram"]').click();
+  await page.locator('#doc .surf .dg').waitFor();
+  /* the text of a schema is the JSON Schema it stands for */
+  await show('Meter reading');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  assert(
+    (await page.locator('#doc .code').innerText()).includes('"x-ontology": "Meter.serialNumber"') &&
+      (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'the text of a schema is not its JSON Schema, or a switch of its own is still beside the breadcrumbs',
+  );
+  /* the way that was chosen stays with the item while another one shows */
+  await show('Regions');
+  assert((await views(page)) === 'text,map,table*', `GeoJSON data opens as ${await views(page)}`);
+  await show('Meter reading');
+  assert((await views(page)) === 'text*,form', `a schema that was shown as text shows as ${await views(page)} later`);
+  /* Alt+C shows the next, from the right to the left and around */
+  await show('Regions');
+  await page.locator('#doc #gd-features').waitFor();
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .gm-map').waitFor();
+  assert((await views(page)) === 'text,map*,table', `after Alt+C GeoJSON data shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,map,table', `after Alt+C twice GeoJSON data shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc #gd-features').waitFor();
+  assert(
+    (await views(page)) === 'text,map,table*',
+    `after Alt+C three times GeoJSON data shows as ${await views(page)}`,
+  );
 });
 
 await test('breadcrumbs: their row is as high as the row of the tabs, what a tool adds is beside them and as high as the switch of the tabs, and it is gone with the tool', async (context, errors) => {
@@ -4450,29 +4577,36 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     (await page.locator('#doc .tk').count()) === 0 && (await page.locator('#doc .tb').count()) === 0,
     'a tool has a bar over what it shows that says what it is',
   );
-  /* a schema has its switch there, which works, in a row that is no higher */
-  await expand(page, 'Schemas');
-  await expand(page, 'Source schemas');
-  await row(page, 'Meter reading').click();
-  await page.locator('#crumb-side #s-view').waitFor();
+  /* a web page has a switch there that chooses no view: how wide the page is. It works, in a row that is no higher */
+  await expand(page, 'Portal');
+  await expand(page, 'Pages');
+  await row(page, 'Home').click();
+  await page.locator('#crumb-side #pg-dev').waitFor();
   const switched = await rowOf();
   assert(
     switched.height === plain.height && switched.beside === 1 && switched.out === 0,
-    `the switch of a schema does not fit the row of the breadcrumbs: ${JSON.stringify(switched)} against ${JSON.stringify(plain)}`,
+    `the switch of a web page does not fit the row of the breadcrumbs: ${JSON.stringify(switched)} against ${JSON.stringify(plain)}`,
   );
   const ofTabs = await controlOf('#dm');
-  const ofSchema = await controlOf('#crumb-side #s-view');
+  const ofPage = await controlOf('#crumb-side #pg-dev');
   assert(
-    same(ofSchema, ofTabs),
-    `the switch of a schema is not as the switch of the tabs is: ${JSON.stringify(ofSchema)} against ${JSON.stringify(ofTabs)}`,
+    same(ofPage, ofTabs),
+    `the switch of a web page is not as the switch of the tabs is: ${JSON.stringify(ofPage)} against ${JSON.stringify(ofTabs)}`,
   );
-  await page.locator('#crumb-side [data-v="json"]').click();
-  await page.locator('#doc .code').waitFor();
+  await page.locator('#crumb-side #pg-dev button').nth(1).click();
   assert(
-    (await page.locator('#crumb-side [data-v="json"]').evaluate(button => button.classList.contains('on'))) &&
-      (await rowOf()).beside === 1,
-    'the switch beside the breadcrumbs does not say that the JSON Schema shows',
+    (await page
+      .locator('#crumb-side #pg-dev button')
+      .nth(1)
+      .evaluate(button => button.classList.contains('on'))) && (await rowOf()).beside === 1,
+    'the switch beside the breadcrumbs does not say how wide the page shows',
   );
+  /* a schema has none: how it shows is in the row of views alone */
+  await expand(page, 'Schemas');
+  await expand(page, 'Source schemas');
+  await row(page, 'Meter reading').click();
+  await page.locator('#doc .scroll').waitFor();
+  assert((await rowOf()).beside === 0, 'a schema has something beside the breadcrumbs');
   /* a button fits as well */
   await expand(page, 'Ingestion');
   await expand(page, 'Pipelines');
@@ -4520,7 +4654,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   const said = async () => (await page.locator('#doc .hint').allInnerTexts()).join(' ');
   /* the graph is a level that opens in its designer: its nodes as a table, with what it is kept to over it */
   await row(page, 'Grid knowledge graph').dblclick();
-  await page.locator('#dm [data-dm="editor"]').click();
+  await page.locator('#dm [data-dm="table"]').click();
   await page.locator('#doc #kg-nodes').waitFor();
   assert(
     (await rows('#kg-nodes')) === 75,
@@ -4660,8 +4794,9 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   );
   assert(
     (await page.locator('#crumb-side #kg-run').count()) === 1 &&
-      (await page.locator('#crumb-side #kg-shows button').count()) === 2,
-    'what runs a query and how it shows what it found are not beside the breadcrumbs',
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
+      (await views(page)) === 'text,graph,table*',
+    `what runs a query is not beside the breadcrumbs, or how it shows what it found is not in the row of views: ${await views(page)}`,
   );
   /* what is typed is highlighted as it is typed, and is run with the button or with Ctrl+Enter */
   const text = page.locator('#doc #kg-typed');
@@ -4687,7 +4822,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   await text.press('Control+Enter');
   await page.waitForFunction(() => document.querySelectorAll('#doc #kg-rows tbody tr').length === 9);
   /* as a graph, what was found is drawn; a node of it shows in the Properties */
-  await page.locator('#crumb-side [data-shows="graph"]').click();
+  await page.locator('#dm [data-dm="graph"]').click();
   await page.locator('#doc .kg-found .kg-plane').waitFor();
   assert(
     (await countOf(page, '.kg-node')) === 21,
@@ -4757,9 +4892,10 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
     `the table of features has the columns ${await heads('#gd-features')}`,
   );
   assert(
-    (await page.locator('#crumb-side #gd-shows button').allInnerTexts()).join() === 'Table,Map,GeoJSON' &&
+    (await views(page)) === 'text,map,table*' &&
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
       (await page.locator('#crumb-side .find input').count()) === 1,
-    'how GeoJSON data shows and its search are not beside the breadcrumbs',
+    `how GeoJSON data shows is not in the row of views, or its search is not beside the breadcrumbs: ${await views(page)}`,
   );
   await page.locator('#crumb-side .find input').fill('630');
   assert((await rows('#gd-features')) === 2, `a search for 630 leaves ${await rows('#gd-features')} features, not 2`);
@@ -4786,7 +4922,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
   );
   /* on the map every feature is drawn: a point as a dot, an area as its outline; the tiles are those of
      OpenStreetMap, which is named as whose they are */
-  await page.locator('#crumb-side [data-shows="map"]').click();
+  await page.locator('#dm [data-dm="map"]').click();
   await page.locator('#doc .gm-map .gm-point').first().waitFor();
   assert(
     (await countOf(page, '.gm-point')) === 13 && (await countOf(page, '.gm-area')) === 1,
@@ -4819,9 +4955,10 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
     (await page.locator('#doc .gm-tiles').evaluate(tiles => getComputedStyle(tiles).filter)) !== 'none',
     'the tiles are drawn in their own colours, not in those of the application',
   );
-  /* and as GeoJSON it is what is kept */
-  await page.locator('#crumb-side [data-shows="text"]').click();
-  const text = await page.locator('#doc #gd-text').innerText();
+  /* and as text it is the GeoJSON that is kept */
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const text = await shownText(page);
   assert(
     text.includes('"type": "FeatureCollection"') && text.includes('"name": "T-1004"') && text.includes('"Polygon"'),
     'the GeoJSON of the data is not what its table shows',
@@ -4843,9 +4980,10 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
   const head = await page.locator('#doc .cv-tl').innerText();
   assert(head.trim() === 'Loaded transformers', `the map has ${head} as the header of its diagram`);
   assert(
-    (await page.locator('#crumb-side #gm-shows button').allInnerTexts()).join() === 'Map,Table' &&
+    (await views(page)) === 'text,table,map*' &&
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
       (await page.locator('#crumb-side .find input').count()) === 1,
-    'how a map view shows and its search are not beside the breadcrumbs',
+    `how a map view shows is not in the row of views, or its search is not beside the breadcrumbs: ${await views(page)}`,
   );
   /* north is up and east is right */
   const [north, south, west] = [await at('f.3.sub-ov'), await at('f.3.sub-ng'), await at('f.3.sub-lw')];
@@ -4986,7 +5124,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
 
   /* as a table the map shows what the layer of the filter keeps */
   await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
-  await page.locator('#crumb-side [data-shows="table"]').click();
+  await page.locator('#dm [data-dm="table"]').click();
   await page.locator('#doc #gm-rows').waitFor();
   assert(
     (await rows('#gm-rows')) === 4 && (await heads('#gm-rows')) === 'Name,Geometry,feeder,rating,load,installed',
@@ -5002,7 +5140,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
     (await rows('#gm-rows')) === 2 && (await heads('#gm-rows')) === 'Name,Geometry,code,homes,crew',
     'a map view is not kept as a table, of its first layer',
   );
-  await page.locator('#crumb-side [data-shows="map"]').click();
+  await page.locator('#dm [data-dm="map"]').click();
   await page.locator('#doc .gm-map .gm-point').first().waitFor();
   assert(
     (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join() ===
@@ -5311,8 +5449,8 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   const diagram = async name => {
     await row(atlas, name).dblclick();
     await atlas.locator('#tabs .on', { hasText: name }).waitFor();
-    const editor = atlas.locator('#dm [data-dm="editor"]:not(.on)');
-    if (await editor.count()) await editor.click();
+    const drawing = atlas.locator('#dm [data-dm="diagram"]:not(.on), #dm [data-dm="graph"]:not(.on)');
+    if (await drawing.count()) await drawing.click();
     await atlas.locator('#doc .surf .dg').waitFor();
     await atlas.locator('#doc .cv-br').waitFor();
     const bar = await zoomBar(atlas);
@@ -5327,11 +5465,11 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await diagram('Build and verify');
   await diagram('Network of Lage Weide');
   await row(atlas, 'Large transformers').dblclick();
-  await atlas.locator('#crumb-side [data-shows="graph"]').click();
+  await atlas.locator('#dm [data-dm="graph"]').click();
   await atlas.locator('#doc .kg-found .kg-plane').waitFor();
   await atlas.locator('#doc .cv-br').waitFor();
   assert((await zoomBar(atlas)).has === 4, 'what a graph query finds, as a graph, has no bar that zooms it');
-  await atlas.locator('#crumb-side [data-shows="table"]').click();
+  await atlas.locator('#dm [data-dm="table"]').click();
   await atlas.locator('#doc #kg-rows').waitFor();
   assert((await atlas.locator('#doc .cv-br').count()) === 0, 'what a graph query finds, as a table, has the bar');
   /* a step that is dropped on a zoomed pipeline is at the place of the grid under the pointer */

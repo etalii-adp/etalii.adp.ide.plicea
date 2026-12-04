@@ -1,6 +1,6 @@
 /* What the editor of a graph query looks like: the text of the query, highlighted as it is typed, and under it what the
-   query found in the knowledge graph it is in when it was last run, as a table or as a drawing. What runs it, and the
-   choice between the two, are beside the breadcrumbs. */
+   query found in the knowledge graph it is in when it was last run, as a table or as a drawing, as the row of views says. What runs it is
+   beside the breadcrumbs. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
@@ -20,12 +20,23 @@ export interface QueryShown extends Shown<GraphQueryDocument> {
   lines: (text: string) => string;
 }
 
-export const GraphQuery = ({ item, doc, graph, found, lines, picked, pick, locked, change }: QueryShown): VNode => {
+export const GraphQuery = ({
+  item,
+  doc,
+  shows: way,
+  graph,
+  found,
+  lines,
+  picked,
+  pick,
+  locked,
+  change,
+}: QueryShown): VNode => {
   const ran = doc?.text ?? '';
   /* what is typed and not run yet; nothing of that kind when it is what was run */
   const [typed, type] = useState<string | null>(null);
   const text = typed ?? ran;
-  const shows = doc?.shows ?? 'table';
+  const shows = way === 'graph' ? 'graph' : 'table';
   const run = (): void => {
     type(null);
     if (text !== ran) void change(doc => void (doc.text = text), '');
@@ -42,18 +53,6 @@ export const GraphQuery = ({ item, doc, graph, found, lines, picked, pick, locke
   return (
     <div class="tool">
       <Side>
-        <span class="seg" id="kg-shows">
-          {(['table', 'graph'] as const).map(name => (
-            <button
-              key={name}
-              class={shows === name ? 'on' : ''}
-              data-shows={name}
-              onClick={() => locked || void change(doc => void (doc.shows = name))}
-            >
-              {name === 'table' ? 'Table' : 'Graph'}
-            </button>
-          ))}
-        </span>
         <button class="btn pri" id="kg-run" title="Run the query (Ctrl+Enter)" disabled={locked} onClick={run}>
           {ico('play')}
           Run

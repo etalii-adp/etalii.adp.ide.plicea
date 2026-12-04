@@ -1,9 +1,10 @@
-/* What the document area draws around the open item: the tabs, the switch between tool and canvas, and the
+/* What the document area draws around the open item: the tabs, the row of buttons for the ways it shows, and the
    breadcrumbs. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { KINDS } from './kinds';
-import type { DocMode, Item } from './types';
+import type { Item } from './types';
+import { VIEWS, type View } from './views';
 
 const tabIcon = (item: Item): string =>
   item.pseudo ? (item.entries ? 'folder' : item.icon || 'file') : item.icon || KINDS[item.kind].icon;
@@ -41,37 +42,29 @@ export const Tabs = ({
   </>
 );
 
-/* the two ways an item shows: in its tool, by the word for it, or as a canvas; list says that the first is a list of
-   contents */
+/* the ways an item shows, each a button with its icon, in their order: the one it shows in is on */
 export const Modes = ({
-  mode,
-  word,
-  list,
+  views,
+  shows,
   choose,
 }: {
-  mode: DocMode;
-  word: string;
-  list: boolean;
-  choose: (mode: DocMode) => void;
+  views: readonly View[];
+  shows: View | undefined;
+  choose: (view: View) => void;
 }): VNode => (
   <>
-    <button
-      data-dm="canvas"
-      class={mode === 'canvas' ? 'on' : ''}
-      title="Alt+C switches between the two"
-      onClick={() => choose('canvas')}
-    >
-      {ico('canvas')}Canvas
-    </button>
-    <button
-      data-dm="editor"
-      class={mode === 'editor' ? 'on' : ''}
-      title="Alt+C switches between the two"
-      onClick={() => choose('editor')}
-    >
-      {ico(list ? 'list' : 'edit')}
-      {word}
-    </button>
+    {views.map(view => (
+      <button
+        key={view}
+        data-dm={view}
+        class={view === shows ? 'on' : ''}
+        title={views.length > 1 ? 'Alt+C shows the next' : undefined}
+        onClick={() => choose(view)}
+      >
+        {ico(VIEWS[view][1])}
+        {VIEWS[view][0]}
+      </button>
+    ))}
   </>
 );
 

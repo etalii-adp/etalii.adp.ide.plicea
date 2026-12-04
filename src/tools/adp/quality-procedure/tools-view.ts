@@ -2,3 +2,6 @@
 import { checkTool } from '../../../ide/tools/check';
 
 export const view = checkTool('Rule or step');
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'table'] as const;

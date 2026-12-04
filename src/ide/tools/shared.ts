@@ -12,8 +12,17 @@ import { READS } from '../../tools/adp/tools-reads';
 import { act, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
-import type { Choice, DeepReadonly, Falsy, Item, Point, PropField, PropGroup, PropSheet } from '../types';
+import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup, PropSheet } from '../types';
 import { Unread, Waiting } from './shared.tsx';
+
+/* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
+   person who opens the document sees it as it was left. of reads it from a document, and set puts it into one. */
+export interface KeptView<T> {
+  among: readonly DocMode[];
+  of: (doc: DeepReadonly<T> | null | undefined) => DocMode;
+  set: (doc: T, view: DocMode) => void;
+  empty: () => T;
+}
 
 /* A tool draws an item into the document area. It draws it under the item's id as its key: another item starts from
    nothing, and the same item drawn again keeps what is still there, with the focus and where it was scrolled to. */
@@ -83,12 +92,22 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
   }));
 }
 
-/* What a tool that shows a document is handed: the document, the element of it that is marked, by what the tool calls
-   it, what a click on an element asks for, the item an element names, what opens such an item, whether nothing can be
-   changed, how the document is changed, and what leads a level higher, where there is one. */
+/* The way an item shows in, of the row of views of the document area. The row says it and tells it here, so that a
+   tool is handed it without knowing the row. */
+let way: (item: Item) => DocMode | undefined = () => undefined;
+export function showsBy(of: (item: Item) => DocMode | undefined): void {
+  way = of;
+}
+export const shownAs = (item: Item): DocMode | undefined => way(item);
+
+/* What a tool that shows a document is handed: the document, the way it shows in, of the row of views, the element of
+   it that is marked, by what the tool calls it, what a click on an element asks for, the item an element names, what
+   opens such an item, whether nothing can be changed, how the document is changed, and what leads a level higher,
+   where there is one. */
 export interface Shown<T> {
   item: Item;
   doc: DeepReadonly<T> | null;
+  shows: DocMode | undefined;
   picked: string;
   pick: (element: string) => void;
   named: (link: string | undefined) => Item | undefined;
@@ -203,6 +222,7 @@ export function editor<T>(tool: {
         key: item.id,
         item,
         doc,
+        shows: shownAs(item),
         picked,
         named,
         open: openNow,

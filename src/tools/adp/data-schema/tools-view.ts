@@ -1,4 +1,4 @@
-/* Designer: data schemas, with the generated JSON Schema beside it. */
+/* Designer: data schemas. As text a schema is the JSON Schema it stands for. */
 import { h } from 'preact';
 import { $$, draw } from '../../../common/dom';
 import { byId, ofKind, readOnlyBy } from '../../../ide/model';
@@ -8,7 +8,7 @@ import { toolOffers } from '../../../ide/toolbox';
 import type { DeepReadonly, Item } from '../../../ide/types';
 import { highlight } from '../../../ide/tools/code';
 import { Schema } from './tools-view.tsx';
-import { edit, openNow, waiting, type Tool } from '../../../ide/tools/shared';
+import { edit, openNow, shownAs, waiting, type Tool } from '../../../ide/tools/shared';
 import type { SchemaDocument, SchemaField } from './tools-document';
 
 const jsonType: Record<string, string> = {
@@ -20,8 +20,6 @@ const jsonType: Record<string, string> = {
 };
 /* a schema nothing was written of yet */
 const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version: '1', compat: 'Backward' } };
-/* the schemas that show as their JSON Schema, for as long as the page is open */
-const asJson = new Set<string>();
 
 /* a field maps to "EntityType.attribute"; it is right when a model defines that attribute */
 function mappingExists(mapping: string): boolean {
@@ -80,41 +78,38 @@ export const view: Tool = (area, schemaItem) => {
     change(schema => {
       schema.fields.push(['newField', type, false, '', '']);
     }).then(() => {
-      asJson.delete(schemaItem.id);
       repaint('editor');
       const added = $$<HTMLInputElement>('input[data-c="0"]', area).pop();
       added?.focus();
       added?.select();
     });
-  toolOffers(
-    schemaItem,
-    'the designer',
-    [
-      {
-        title: 'Fields',
-        entries: options('field-types').map(type => ({ id: type, label: type, colour: 'teal', square: true })),
-      },
-    ],
-    entry => add(entry),
-  );
+  /* as text it is read, and nothing is added to it */
+  const asText = shownAs(schemaItem) === 'text';
+  if (!asText)
+    toolOffers(
+      schemaItem,
+      'the designer',
+      [
+        {
+          title: 'Fields',
+          entries: options('field-types').map(type => ({ id: type, label: type, colour: 'teal', square: true })),
+        },
+      ],
+      entry => add(entry),
+    );
   draw(
     area,
     h(Schema, {
       key: schemaItem.id,
       fields,
       settings,
-      json: asJson.has(schemaItem.id) ? highlight(jsonSchema(schemaItem, fields)) : null,
+      json: asText ? highlight(jsonSchema(schemaItem, fields)) : null,
       formats: options('schema-formats'),
       compatibilities: options('schema-compatibility'),
       types: options('field-types'),
       used: (doc?.usedBy ?? []).map(byId).filter((found): found is Item => !!found),
       locked: !!readOnlyBy(schemaItem),
       on: {
-        view: json => {
-          if (json) asJson.add(schemaItem.id);
-          else asJson.delete(schemaItem.id);
-          repaint('editor');
-        },
         setting: (setting, value) => {
           void change(schema => {
             schema.settings[setting] = value;
@@ -145,3 +140,8 @@ export const view: Tool = (area, schemaItem) => {
     }),
   );
 };
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'form'] as const;
+/* its text is the JSON Schema it stands for, which it shows itself */
+export const ownText = true;

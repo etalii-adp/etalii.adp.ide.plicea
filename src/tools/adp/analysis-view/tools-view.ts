@@ -14,3 +14,6 @@ export const view: Tool = (area, item) => {
   }
   draw(area, h(Dashboard, { key: item.id, doc }));
 };
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'designer'] as const;

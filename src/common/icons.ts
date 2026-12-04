@@ -97,6 +97,13 @@ export const ICONS: Record<string, string> = {
   checkbox: '<path d="M2.500 2.500h11v11h-11zM5 8l2.200 2.200L11 5.800"/>',
   indent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M2 6.300l2.500 1.700L2 9.700"/>',
   diff: '<path d="M2.500 5.500h9M9 3l2.500 2.500L9 8M13.500 10.500h-9M7 8l-2.500 2.500L7 13"/>',
+  /* the ways a document shows that had no icon: a grid, fields under each other, a page with a ruler, and two lines
+     that become one */
+  table: '<path d="M2 3h12v10H2zM2 6.500h12M2 9.750h12M6 3v10M10 3v10"/>',
+  form: '<path d="M2 3h4M2 8h4M2 13h4M8 1.500h6v3H8zM8 6.500h6v3H8zM8 11.500h6v3H8z"/>',
+  designer:
+    '<path d="M4.500 4.500h10v10h-10zM1.500 1.500h13M1.500 1.500v13M4.500 1.500v1.500M8 1.500v1.500M11.500 1.500v1.500M1.500 4.500h1.500M1.500 8h1.500M1.500 11.500h1.500M7 7.500h5M7 10h3"/>',
+  resolve: '<path d="M2 3.500h3.500l2.500 4.500 2.500-4.500H14M8 8v5.500M5.500 11l2.500 2.500 2.500-2.500"/>',
   outdent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M4.500 6.300L2 8l2.500 1.700"/>',
 };
 

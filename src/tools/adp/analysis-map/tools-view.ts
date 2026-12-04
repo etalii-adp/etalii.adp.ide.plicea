@@ -7,7 +7,7 @@ import { repaint } from '../../../ide/repaint';
 import type { PropField, PropRow } from '../../../ide/types';
 import { featureSheet, geoItems, readLayers } from '../../../ide/tools/map';
 import type { MapAt } from '../../../ide/tools/map.tsx';
-import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
+import { choice, editor, removes, typed, type KeptView, type Shown } from '../../../ide/tools/shared';
 import { Waiting } from '../../../ide/tools/shared.tsx';
 import { free } from '../data-knowledge-graph/tools-view.tsx';
 import type { MapDocument, MapLayer } from './tools-document';
@@ -127,3 +127,13 @@ export const view = editor<MapDocument>({
     };
   },
 });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'table', 'map'] as const;
+/* whether it shows as a map or as a table is kept in the map view itself */
+export const kept: KeptView<MapDocument> = {
+  among: ['table', 'map'],
+  of: doc => doc?.shows ?? 'map',
+  set: (doc, view) => void (doc.shows = view === 'table' ? 'table' : 'map'),
+  empty: () => ({ layers: [] }),
+};

@@ -1,55 +1,67 @@
-/* The view of every tool of ADP: what the document area draws an item of a kind with, each from the folder of its tool.
-   Every kind that opens in a tool, as its tools-kind.ts says, has one here: the type check holds that. */
-import type { Tool } from '../../ide/tools/shared';
+/* The view of every tool of ADP: what the document area draws an item of a kind with, and the ways the tool shows it,
+   each from the folder of its tool. Every kind that opens in a tool, as its tools-kind.ts says, has them here: the
+   type check holds that. */
+import type { KeptView, Tool } from '../../ide/tools/shared';
+import type { DocMode } from '../../ide/types';
 import type { KINDS } from './tools-kinds';
-import { view as agent } from './ai-agent/tools-view';
-import { view as evalset } from './ai-evaluation-set/tools-view';
-import { view as model } from './ai-model/tools-view';
-import { view as prompt } from './ai-prompt/tools-view';
-import { view as notebook } from './analysis-notebook/tools-view';
-import { view as code } from './analysis-query/tools-view';
-import { view as geomap } from './analysis-map/tools-view';
-import { view as dashboard } from './analysis-view/tools-view';
-import { view as component } from './component-web/tools-view';
-import { view as entity } from './data-entity/tools-view';
-import { view as geodata } from './data-geojson/tools-view';
-import { view as graphquery } from './data-graph-query/tools-view';
-import { view as graphview } from './data-graph-view/tools-view';
-import { view as kgraph } from './data-knowledge-graph/tools-view';
-import { view as ontology } from './data-ontology/tools-view';
-import { view as pipeline } from './data-pipeline/tools-view';
-import { view as schema } from './data-schema/tools-view';
-import { view as source } from './data-source/tools-view';
-import { view as vocabulary } from './data-vocabulary/tools-view';
-import { view as environment } from './deployment-environment/tools-view';
-import { view as release } from './deployment-release/tools-view';
-import { view as doc } from './document-markdown/tools-view';
-import { view as knowledgebase } from './knowledge-base/tools-view';
-import { view as causalloop } from './knowledge-causal-loop/tools-view';
-import { view as depgraph } from './knowledge-dependency-graph/tools-view';
-import { view as knowledgetable } from './knowledge-designer/tools-view';
-import { view as hypegraph } from './knowledge-hype-cycle-graph/tools-view';
-import { view as mindmap } from './knowledge-mind-map/tools-view';
-import { view as requirements } from './knowledge-requirements/tools-view';
-import { view as hypecycle } from './knowledge-technology-radar/tools-view';
-import { view as timeline } from './knowledge-timeline/tools-view';
-import { view as wardley } from './knowledge-wardley-map/tools-view';
-import { view as channel } from './platform-channel/tools-view';
-import { view as datastore } from './platform-data-store/tools-view';
-import { view as platformservice } from './platform-service/tools-view';
-import { view as procedure } from './quality-procedure/tools-view';
-import { view as testsuite } from './quality-test-suite/tools-view';
-import { view as csharp } from './source-csharp/tools-view';
-import { view as srcfile } from './source-file/tools-view';
-import { view as python } from './source-python/tools-view';
-import { view as typescript } from './source-tscript/tools-view';
-import { view as page } from './web-page/tools-view';
-import { view as theme } from './web-theme/tools-view';
+import * as agent from './ai-agent/tools-view';
+import * as evalset from './ai-evaluation-set/tools-view';
+import * as model from './ai-model/tools-view';
+import * as prompt from './ai-prompt/tools-view';
+import * as notebook from './analysis-notebook/tools-view';
+import * as code from './analysis-query/tools-view';
+import * as geomap from './analysis-map/tools-view';
+import * as dashboard from './analysis-view/tools-view';
+import * as component from './component-web/tools-view';
+import * as entity from './data-entity/tools-view';
+import * as geodata from './data-geojson/tools-view';
+import * as graphquery from './data-graph-query/tools-view';
+import * as graphview from './data-graph-view/tools-view';
+import * as kgraph from './data-knowledge-graph/tools-view';
+import * as ontology from './data-ontology/tools-view';
+import * as pipeline from './data-pipeline/tools-view';
+import * as schema from './data-schema/tools-view';
+import * as source from './data-source/tools-view';
+import * as vocabulary from './data-vocabulary/tools-view';
+import * as environment from './deployment-environment/tools-view';
+import * as release from './deployment-release/tools-view';
+import * as doc from './document-markdown/tools-view';
+import * as knowledgebase from './knowledge-base/tools-view';
+import * as causalloop from './knowledge-causal-loop/tools-view';
+import * as depgraph from './knowledge-dependency-graph/tools-view';
+import * as knowledgetable from './knowledge-designer/tools-view';
+import * as hypegraph from './knowledge-hype-cycle-graph/tools-view';
+import * as mindmap from './knowledge-mind-map/tools-view';
+import * as requirements from './knowledge-requirements/tools-view';
+import * as hypecycle from './knowledge-technology-radar/tools-view';
+import * as timeline from './knowledge-timeline/tools-view';
+import * as wardley from './knowledge-wardley-map/tools-view';
+import * as channel from './platform-channel/tools-view';
+import * as datastore from './platform-data-store/tools-view';
+import * as platformservice from './platform-service/tools-view';
+import * as procedure from './quality-procedure/tools-view';
+import * as testsuite from './quality-test-suite/tools-view';
+import * as csharp from './source-csharp/tools-view';
+import * as srcfile from './source-file/tools-view';
+import * as python from './source-python/tools-view';
+import * as typescript from './source-tscript/tools-view';
+import * as page from './web-page/tools-view';
+import * as theme from './web-theme/tools-view';
 
 /* the kinds that open in a tool */
 type Opening = Extract<(typeof KINDS)[number], { tool: string }>['name'];
 
-const VIEWS: Record<Opening, Tool> = {
+/* what the folder of a tool says of how it shows: its view, the ways it shows in, and where it keeps one of them */
+interface Shows {
+  view: Tool;
+  shows: readonly Exclude<DocMode, 'editor'>[];
+  /* of whatever document the tool has: the tool reads its own, and nobody else reads one through this */
+  kept?: KeptView<any>;
+  /* whether it shows its text itself, as something else than what is kept of it */
+  ownText?: boolean;
+}
+
+const VIEWS: Record<Opening, Shows> = {
   source,
   pipeline,
   schema,
@@ -95,5 +107,12 @@ const VIEWS: Record<Opening, Tool> = {
   platformservice,
 };
 
+const of = (kind: string): Shows | undefined => (VIEWS as Record<string, Shows | undefined>)[kind];
 /* the view of a kind; a kind that opens in no tool has none */
-export const viewOf = (kind: string): Tool | undefined => (VIEWS as Record<string, Tool | undefined>)[kind];
+export const viewOf = (kind: string): Tool | undefined => of(kind)?.view;
+/* the ways a kind shows in its tool, in the order of their buttons */
+export const showsOf = (kind: string): Shows['shows'] => of(kind)?.shows ?? [];
+/* where a kind keeps one of them in its document, if it does */
+export const keptOf = (kind: string): Shows['kept'] => of(kind)?.kept;
+/* whether the tool of a kind shows its text itself */
+export const ownTextOf = (kind: string): boolean => !!of(kind)?.ownText;

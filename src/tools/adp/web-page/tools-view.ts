@@ -178,3 +178,6 @@ export const view: Tool = (area, item) => {
   );
   paint(area, item);
 };
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['designer'] as const;
