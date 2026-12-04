@@ -24,7 +24,6 @@ import {
   addRow,
   addSort,
   conditionAt,
-  deleteRows,
   deleteView,
   duplicateView,
   groupBy,
@@ -66,6 +65,8 @@ import {
   drawnOf,
   groupable,
   groupsIn,
+  nestedIn,
+  type NestedRow,
   held,
   KEYS,
   listOf,
@@ -771,7 +772,7 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
         <select
           class="in"
           id="km-group-by"
-          value={groups && by ? by.id : ''}
+          value={by && groupable(by) ? by.id : ''}
           onChange={event => {
             const property = event.currentTarget.value;
             act(table => (property ? groupBy(table, view.id, property) : ungroup(table, view.id)));
@@ -838,6 +839,10 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
             </button>
           </div>
         </>
+      ) : by?.type === 'relation' && by.parent ? (
+        <div class="km-line c-muted" id="km-nests">
+          The rows show under the row they name in {by.name}.
+        </div>
       ) : (
         ''
       )}
@@ -920,8 +925,61 @@ export const Table = (shown: TableShown): VNode => {
   const found = rowsIn(doc, view, search, shown.names);
   const groups = groupsIn(doc, view, found, shown.names);
   const by = doc.properties.find(property => property.id === view.groupBy);
-  /* the rows that show: all that were found, or those of the groups that show, each once */
-  const rows = groups ? [...new Set(groups.filter(group => group.shows).flatMap(group => group.rows))] : found;
+  /* a view grouped by the parent relation nests its rows: what is folded is kept with the view, and in a table that
+     cannot be changed with the window */
+  const nested = nestedIn(
+    doc,
+    view,
+    found,
+    locked ? folds.filter(one => one.startsWith(`${view.id}/`)).map(one => one.slice(view.id.length + 1)) : undefined,
+  );
+  /* the rows that show: all that were found, those that are not under a folded row, or those of the groups that
+     show, each once */
+  const rows = nested
+    ? nested.map(one => one.row)
+    : groups
+      ? [...new Set(groups.filter(group => group.shows).flatMap(group => group.rows))]
+      : found;
+  /* the cell a row has its fold in: the one of its title, or the first where the view does not show the title */
+  const foldIn = properties.find(property => property.title) ?? properties[0];
+  /* the rows a nested row stands among: those under the same row, in the order they show */
+  const beside = (at: number): readonly Row[] => {
+    if (!nested) return [];
+    const depth = nested[at].depth;
+    let [from, to] = [at, at];
+    while (from > 0 && nested[from - 1].depth >= depth) from--;
+    while (to < nested.length - 1 && nested[to + 1].depth >= depth) to++;
+    return nested
+      .slice(from, to + 1)
+      .filter(one => one.depth === depth)
+      .map(one => one.row);
+  };
+  /* the fold of a row that has rows under it, before its value, as far in as the row is deep */
+  const nest = (one: NestedRow, cell: VNode): VNode => {
+    const mine = `${view.id}/${one.row.id}`;
+    return (
+      <div class="km-nest" data-depth={one.depth} style={{ '--depth': String(one.depth) }}>
+        {one.parent ? (
+          <button
+            class={'tw' + (one.folded ? '' : ' open')}
+            title={one.folded ? 'Unfold the rows under this row' : 'Fold the rows under this row'}
+            aria-expanded={!one.folded}
+            data-fold={one.row.id}
+            onClick={event => {
+              event.stopPropagation();
+              if (locked) fold(one.folded ? folds.filter(other => other !== mine) : [...folds, mine]);
+              else act(table => (one.folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', one.row.id));
+            }}
+          >
+            {ico('chev')}
+          </button>
+        ) : (
+          <span class="km-leaf"></span>
+        )}
+        {cell}
+      </div>
+    );
+  };
   const look = looksOf(view, properties);
   /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
   const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
@@ -938,7 +996,7 @@ export const Table = (shown: TableShown): VNode => {
     tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
   /* a row that is added: the one the table did not have */
   const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
-  const line = (row: Row, key: string, among: readonly Row[], group?: string): VNode => (
+  const line = (row: Row, key: string, among: readonly Row[], group?: string, under?: NestedRow): VNode => (
     <tr
       key={key}
       role="row"
@@ -946,12 +1004,14 @@ export const Table = (shown: TableShown): VNode => {
       data-el={`r.${row.id}`}
       data-key={row.id}
       data-in={group}
+      aria-level={under ? under.depth + 1 : undefined}
       aria-selected={chosen.has(row.id)}
       onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
     >
       {properties.map((property, at) => {
         const drawn = look(property);
-        const cell = <Cell shown={shown} property={property} row={row} />;
+        const value = <Cell shown={shown} property={property} row={row} />;
+        const cell = under && property === foldIn ? nest(under, value) : value;
         return (
           <td
             key={property.id}
@@ -1026,10 +1086,7 @@ export const Table = (shown: TableShown): VNode => {
             ),
           deleteSelected: () => {
             if (!selected.length) return false;
-            act(
-              table => deleteRows(table, selected),
-              () => '',
-            );
+            shown.remove(selected);
             return true;
           },
         });
@@ -1085,39 +1142,46 @@ export const Table = (shown: TableShown): VNode => {
      of each group, its rows, its line for a new row and its line of calculations. Each is drawn when it is in
      sight, or near it. */
   const tall = rowTall.current;
-  const lines: readonly SheetLine[] = groups
-    ? groups
-        .filter(group => group.shows)
-        .flatMap(group => {
-          const folded = locked ? folds.includes(`${view.id}/${group.key}`) : group.folded;
-          return [
-            { tall, draw: () => heading(groups, group, folded) },
-            ...(folded
-              ? []
-              : [
-                  ...group.rows.map(row => ({
-                    tall,
-                    row: row.id,
-                    draw: () => line(row, `${group.key}/${row.id}`, group.rows, group.key),
-                  })),
-                  ...(locked ? [] : [{ tall, draw: () => adds(group) }]),
-                  {
-                    tall: SUMS_TALL,
-                    draw: () => (
-                      <Sums
-                        key={`s.${group.key}`}
-                        of={of}
-                        properties={properties}
-                        rows={group.rows}
-                        look={look}
-                        group={group.key}
-                      />
-                    ),
-                  },
-                ]),
-          ];
-        })
-    : rows.map(row => ({ tall, row: row.id, draw: () => line(row, row.id, rows) }));
+  const lines: readonly SheetLine[] = nested
+    ? nested.map((one, at) => ({
+        tall,
+        row: one.row.id,
+        /* a row that is added under one of the keys gets the parent of the row it is added under */
+        draw: () => line(one.row, one.row.id, beside(at), one.under, one),
+      }))
+    : groups
+      ? groups
+          .filter(group => group.shows)
+          .flatMap(group => {
+            const folded = locked ? folds.includes(`${view.id}/${group.key}`) : group.folded;
+            return [
+              { tall, draw: () => heading(groups, group, folded) },
+              ...(folded
+                ? []
+                : [
+                    ...group.rows.map(row => ({
+                      tall,
+                      row: row.id,
+                      draw: () => line(row, `${group.key}/${row.id}`, group.rows, group.key),
+                    })),
+                    ...(locked ? [] : [{ tall, draw: () => adds(group) }]),
+                    {
+                      tall: SUMS_TALL,
+                      draw: () => (
+                        <Sums
+                          key={`s.${group.key}`}
+                          of={of}
+                          properties={properties}
+                          rows={group.rows}
+                          look={look}
+                          group={group.key}
+                        />
+                      ),
+                    },
+                  ]),
+            ];
+          })
+      : rows.map(row => ({ tall, row: row.id, draw: () => line(row, row.id, rows) }));
   talls.current = lines.map(one => one.tall);
   lineOf.current = element => lines.findIndex(one => one.row !== undefined && `r.${one.row}` === element);
   const drawn = drawnOf(talls.current, seen.top, seen.height);

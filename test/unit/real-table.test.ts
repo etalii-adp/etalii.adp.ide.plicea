@@ -356,6 +356,93 @@ test('a table that changed on disk shows the change, a write on the table as it 
   );
 });
 
+test('two tables written as one are a line each in their own file and one command, which one Undo takes back in both; where one of them changed on disk neither is written (FR-027, FR-030)', async () => {
+  const { folder, git, project, item, doc, onDisk, lines, second } = await shop();
+  const [RISK, MILE] = ['knowledge/risks.adp', 'knowledge/milestones.adp'];
+  const [risks, milestones] = [await item(RISK), await item(MILE)];
+  const rowsOf = (of: Item): string[] | undefined =>
+    project.content.doc<KnowledgeTableDocument>(of)?.rows?.map(row => row.id);
+  /* a row is made in the one table and a cell of the other names it, as a row made from a relation cell is */
+  const [risk, mile] = [await doc(risks), await doc(milestones)];
+  mile.rows!.push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
+  risk.rows![0]!.cells![0] = { property: 'name', text: 'One, before Launch' };
+  const other = await second();
+  const theirs = [await other.item(RISK), await other.item(MILE)];
+  await Promise.all(theirs.map(one => other.doc(one)));
+  await project.content.writeSeveral(
+    [
+      { item: milestones, doc: structuredClone(mile) },
+      { item: risks, doc: structuredClone(risk) },
+    ],
+    'Add Launch to Milestones',
+  );
+  assert.deepEqual(lines(MILE), ['+  - { id: r9, cells: [{ property: name, text: "Launch" }] }']);
+  assert.deepEqual(lines(RISK), [
+    '-  - { id: r1, cells: [{ property: name, text: "One" }] }',
+    '+  - { id: r1, cells: [{ property: name, text: "One, before Launch" }] }',
+  ]);
+  assert.equal(git('status', '--porcelain'), ` M ${MILE}\n M ${RISK}\n`);
+  /* what was written is what is held when the write is answered, of both, and another window is shown both */
+  assert.deepEqual([project.content.doc(milestones), project.content.doc(risks)], [mile, risk]);
+  assert.deepEqual(
+    [project.content.text(milestones), project.content.text(risks)],
+    [await onDisk(MILE), await onDisk(RISK)],
+  );
+  await until(
+    'The two tables in the second window',
+    () =>
+      other.project.content.doc<KnowledgeTableDocument>(theirs[1])?.rows?.length === 3 &&
+      other.project.content.doc<KnowledgeTableDocument>(theirs[0])?.rows?.[0]?.cells?.[0]?.text ===
+        'One, before Launch',
+  );
+  /* it is one command in the words it was given, and one Undo leaves the clone as it was */
+  assert.equal(project.history.undoLabel, 'Add Launch to Milestones');
+  await project.history.undo();
+  assert.equal(git('status', '--porcelain'), '');
+  assert.equal(project.history.undoLabel, '');
+  await until('Both tables as they were', () => rowsOf(milestones)?.length === 2 && !!rowsOf(risks));
+  await until(
+    'The first table as it was',
+    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.[0]?.cells?.[0]?.text === 'One',
+  );
+  /* Redo writes both again */
+  await project.history.redo();
+  assert.equal(git('status', '--porcelain'), ` M ${MILE}\n M ${RISK}\n`);
+  await project.history.undo();
+  await until('Both tables as they were, once more', () => rowsOf(milestones)?.length === 2);
+  await until(
+    'The first table as it was, once more',
+    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.[0]?.cells?.[0]?.text === 'One',
+  );
+  /* a file that changed without the program hearing of it: the whole is refused with the reason, neither file is
+     written, nothing is added to the history, and the table that changed is read again */
+  const more = (await onDisk(MILE)) + '  - { id: r7, cells: [{ property: name, text: "Pilot" }] }\n';
+  await writeFile(join(folder, MILE), more);
+  const before = await moments(folder);
+  const no = await refused(
+    project.content.writeSeveral([
+      { item: risks, doc: structuredClone(risk) },
+      { item: milestones, doc: structuredClone(mile) },
+    ]),
+  );
+  assert.deepEqual(
+    [no.code, no.message],
+    ['conflict', `${MILE} changed on disk since it was opened here. Nothing was written.`],
+  );
+  assert.deepEqual(await moments(folder), before);
+  assert.equal(await onDisk(RISK), RISKS);
+  assert.equal(project.history.undoLabel, '');
+  await until('The table as its file has it now', () => rowsOf(milestones)?.includes('r7') === true);
+  assert.deepEqual(rowsOf(risks), ['r1', 'r2']);
+  /* two tables that did not change are not written, and are no command */
+  await project.content.writeSeveral([
+    { item: risks, doc: await doc(risks) },
+    { item: milestones, doc: await doc(milestones) },
+  ]);
+  assert.deepEqual(await moments(folder), before);
+  assert.equal(project.history.undoLabel, '');
+});
+
 test('a table whose file is read-only on disk, and a table that a link brought, are read, and what their tool writes is refused with the reason', async () => {
   const { folder, git, project, item, doc, onDisk } = await shop();
   const PATH = 'knowledge/milestones.adp';

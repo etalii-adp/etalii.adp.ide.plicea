@@ -17,7 +17,6 @@ import type {
 import {
   addItem,
   calculate,
-  deleteRows,
   moveRow,
   removeCalculation,
   setChecked,
@@ -84,11 +83,7 @@ export const RowLead = ({
     {
       label: 'Delete',
       icon: 'x',
-      action: () =>
-        act(
-          table => deleteRows(table, [row.id]),
-          () => '',
-        ),
+      action: () => shown.remove([row.id]),
     },
   ];
   return (
@@ -247,17 +242,7 @@ export const Selected = ({
       {ico('edit')}
       Set a property
     </button>
-    <button
-      class="lnk"
-      id="km-delete"
-      onClick={() => {
-        of.shown.act(
-          table => deleteRows(table, rows),
-          () => '',
-        );
-        clear();
-      }}
-    >
+    <button class="lnk" id="km-delete" onClick={() => of.shown.remove(rows, clear)}>
       {ico('x')}
       Delete
     </button>

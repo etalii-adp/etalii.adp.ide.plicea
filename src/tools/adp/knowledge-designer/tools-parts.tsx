@@ -54,20 +54,26 @@ export const colourOf = (property: Property, id: string): string => {
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
-   of, with the item that holds it (the document is undefined while it is on its way), what the table names outside
-   itself is called, the items a link can name, what adds a row or a view, what shows another view, and what does an
+   of, with the item that holds it (the document is undefined while it is on its way), the other knowledge tables of
+   the project, which a relation can name rows of, what the table names outside itself is called, the items a link
+   can name, what adds a row or a view, what shows another view, and what does an
    operation of the table: one that is refused says why and changes nothing, one that leaves the table as it is
    writes nothing, and any other is one change, after which the element pick answers is marked. does answers whether
-   the operation was done, which is not when it was refused. */
+   the operation was done, which is not when it was refused. makes makes a row with a title in the table a relation
+   names rows of and relates it in a cell of a row here, as one step over both tables, and answers the id of the row
+   it made. remove deletes rows, and asks first where rows of other tables relate to them. */
 export interface TableShown extends Shown<KnowledgeTableDocument> {
   view: number;
   names: Named;
   related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
+  tables: readonly Item[];
   linkable: readonly Item[];
   add: (entry: 'row' | 'view') => void;
   show: (view: string) => void;
   act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
   does: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => boolean;
+  makes: (property: Property, row: string, title: string) => string | undefined;
+  remove: (rows: readonly string[], then?: () => void) => void;
 }
 
 /* True right after something was dragged to another place: the click that ends the drag is no press. */

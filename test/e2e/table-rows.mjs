@@ -294,7 +294,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await field('hydrogen', 'owner').click();
   await opened('the list of a relation');
   await page.keyboard.type('driv');
-  await shows('the rows that hold what is typed', offered, ['Drivers']);
+  await shows('the rows that hold what is typed, and the line that makes one', offered, ['Drivers', 'Create driv']);
   await press('Enter');
   gestures++;
   await leaves('A row that is ticked in the list of a relation', table => [

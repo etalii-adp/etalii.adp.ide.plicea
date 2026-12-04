@@ -1,9 +1,10 @@
 /* The calls of the Content store: the text of an item's stored form, the text of the files beside the items, and
-   writing a document. */
+   writing a document, or several as one command. */
 import { Refused } from '../../../backend';
-import { Content } from '../../../gen/adp/storage/v1/content_pb';
+import { Content, type Document } from '../../../gen/adp/storage/v1/content_pb';
 import { ChangeState } from '../../../gen/adp/storage/v1/git_pb';
-import type { World } from './core';
+import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import type { ProjectState, World } from './core';
 import { startFile, writtenFiles } from './files';
 import { documentOf, itemOf, mark, step, tellContent, tellGit, writable } from './project';
 import { keepDocument } from './solution';
@@ -29,23 +30,51 @@ export function serveContent(world: World): void {
   /* this storage counts revisions and gives no version, so the version a writer names is not looked at */
   world.on(Content.method.write, (state, request, call) => {
     const item = itemOf(state, request.itemId);
-    const at = state.documents.get(item.id)?.revision ?? 0;
     writable(state, item);
-    if (request.baseRevision !== at)
-      throw new Refused('conflict', `${item.name} was changed in the meantime. It shows as it is now.`);
+    current(state, item, request.baseRevision);
     return step(world, state, call, `Edit ${item.name}`, () => {
-      /* an item that is written to more files than one, as a web page, changed in the ones that hold another text
-         now */
-      const before = writtenFiles(world, state, item);
-      const doc = keepDocument(state, item.id, request.text);
-      const now = writtenFiles(world, state, item);
-      const changed = [...now.keys()].filter(path => now.get(path) !== before.get(path));
-      if (request.touchedId || !now.size)
-        mark(world, state, request.touchedId ? itemOf(state, request.touchedId) : item);
-      else if (changed.length) mark(world, state, item, ChangeState.MODIFIED, changed);
-      tellContent(world, state, call, [doc]);
+      tellContent(world, state, call, [keep(world, state, item, request.text, request.touchedId)]);
       tellGit(world, state, call);
       return {};
     });
   });
+
+  /* Several documents as one command (spec 098, research R9): every one of them is looked at before any is kept, so
+     that what is refused leaves all of them as they were, and the step that keeps them is one of the history. */
+  world.on(Content.method.writeSeveral, (state, request, call) => {
+    const items = request.documents.map(document => itemOf(state, document.itemId));
+    if (new Set(items.map(item => item.id)).size !== items.length)
+      throw new Refused('invalid', 'A document is written once in a command.');
+    for (const [at, item] of items.entries()) {
+      writable(state, item);
+      current(state, item, request.documents[at].baseRevision);
+    }
+    const versions = items.map(() => '');
+    if (!items.length) return { versions };
+    const label = request.label || `Edit ${items.map(item => item.name).join(', ')}`;
+    return step(world, state, call, label, () => {
+      const written = items.map((item, at) => keep(world, state, item, request.documents[at].text));
+      tellContent(world, state, call, written);
+      tellGit(world, state, call);
+      return { versions };
+    });
+  });
+}
+
+/* refuses a write that was made on a document that is no longer the one that is kept */
+function current(state: ProjectState, item: Item, base: number): void {
+  if (base !== (state.documents.get(item.id)?.revision ?? 0))
+    throw new Refused('conflict', `${item.name} was changed in the meantime. It shows as it is now.`);
+}
+
+/* keeps the text of an item's document and marks what changed by it, and gives the document back to be told about */
+function keep(world: World, state: ProjectState, item: Item, text: string, touchedId = ''): Document {
+  /* an item that is written to more files than one, as a web page, changed in the ones that hold another text now */
+  const before = writtenFiles(world, state, item);
+  const doc = keepDocument(state, item.id, text);
+  const now = writtenFiles(world, state, item);
+  const changed = [...now.keys()].filter(path => now.get(path) !== before.get(path));
+  if (touchedId || !now.size) mark(world, state, touchedId ? itemOf(state, touchedId) : item);
+  else if (changed.length) mark(world, state, item, ChangeState.MODIFIED, changed);
+  return doc;
 }

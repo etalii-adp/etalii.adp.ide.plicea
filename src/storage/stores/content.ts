@@ -184,20 +184,7 @@ export class ContentStore {
      thing to a line and a line end at its end, so that a change is the lines that changed and no other. A document
      that is an .adp of its own is written in the form of its file, under what the file says the item is. */
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
-    const held = this.heldOf(item.id);
-    const form = this.form(item.id);
-    /* A document is written to a file that says which kind it is. A real file that is a text has no document: so
-       an .adp of its own that cannot be read, which no tool reads, and none writes over. */
-    if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version))
-      throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
-    const text =
-      typeof doc === 'string'
-        ? doc
-        : form === 'adp'
-          ? writeTable(held!.identity!, doc as KnowledgeTableDocument)
-          : held?.version
-            ? JSON.stringify(doc, null, 2) + '\n'
-            : JSON.stringify(doc);
+    const { held, form, text } = this.written(item, doc);
     try {
       const written = await this.call(Content.method.write, {
         itemId: item.id,
@@ -214,18 +201,69 @@ export class ContentStore {
       return written;
     } catch (error) {
       /* what was written on is no longer what is there: it is read again, and the page is told when it is */
-      if (error instanceof Refused && error.code === 'conflict') {
-        this.docs.delete(item.id);
-        this.refresh();
-        this.fetch(item.id, () =>
-          this.read(item.id).then(doc => {
-            this.keep(doc);
-            this.show();
-          }),
-        );
-      }
+      if (error instanceof Refused && error.code === 'conflict') this.readAnew([item]);
       throw error;
     }
+  }
+
+  /* Writes the documents of several items as one command (spec 098, research R9): each on what is held of it, all of
+     them or none, under the words the history shows for it, and taken back by one Undo. When somebody else wrote one
+     of them in between, the whole is refused, nothing is written, and the documents are read again. */
+  async writeSeveral(writes: readonly { item: Item; doc: unknown }[], label = ''): Promise<Done> {
+    const made = writes.map(({ item, doc }) => ({ item, ...this.written(item, doc) }));
+    try {
+      const written = await this.call(Content.method.writeSeveral, {
+        label,
+        documents: made.map(({ item, held, text }) => ({
+          itemId: item.id,
+          baseRevision: held?.revision ?? 0,
+          baseVersion: held?.version ?? '',
+          text,
+        })),
+      });
+      /* what was written to the files is what is held, of every one of them, as after a write of one */
+      for (const [at, { item, held, form, text }] of made.entries()) {
+        const now = this.docs.get(item.id) ?? held;
+        const version = written.versions[at];
+        if (now && version) this.docs.set(item.id, { ...hold({ ...now, text }, form), version });
+      }
+      return written;
+    } catch (error) {
+      if (error instanceof Refused && error.code === 'conflict') this.readAnew(made.map(one => one.item));
+      throw error;
+    }
+  }
+
+  /* what is held of an item's document, the form it has, and the text a document is written as */
+  private written(item: Item, doc: unknown): { held: Held | undefined; form: Form; text: string } {
+    const held = this.heldOf(item.id);
+    const form = this.form(item.id);
+    /* A document is written to a file that says which kind it is. A real file that is a text has no document: so
+       an .adp of its own that cannot be read, which no tool reads, and none writes over. */
+    if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version))
+      throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
+    const text =
+      typeof doc === 'string'
+        ? doc
+        : form === 'adp'
+          ? writeTable(held!.identity!, doc as KnowledgeTableDocument)
+          : held?.version
+            ? JSON.stringify(doc, null, 2) + '\n'
+            : JSON.stringify(doc);
+    return { held, form, text };
+  }
+  /* documents that are no longer what the storage holds are let go and read again, and the page is told when they
+     are there */
+  private readAnew(items: readonly Item[]): void {
+    for (const item of items) this.docs.delete(item.id);
+    this.refresh();
+    for (const item of items)
+      this.fetch(item.id, () =>
+        this.read(item.id).then(doc => {
+          this.keep(doc);
+          this.show();
+        }),
+      );
   }
 
   /* Saves the text of an item's document, or of a file beside the items, over the version it was read as, and

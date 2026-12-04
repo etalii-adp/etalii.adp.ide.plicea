@@ -23,6 +23,7 @@ import {
   drawnOf,
   groupable,
   groupsIn,
+  nestedIn,
   rowsIn,
   type Named,
 } from '../../src/tools/adp/knowledge-designer/tools-query';
@@ -490,6 +491,89 @@ test('the order of the groups, the hidden and the folded ones, and hiding the on
   /* a value that names an option that is gone is no value: its row is with the rows without one */
   doc.rows.push({ id: 'r6', cells: [{ property: 'severity', option: 'gone' }] });
   assert.deepEqual(groups({ groupBy: 'severity' }, doc)?.at(-1), ['none', ['r4', 'r6']]);
+});
+
+/* a table whose rows are under each other by its parent relation: a over b and c, b over d, and e by itself */
+const tree = (): KnowledgeTableDocument => ({
+  properties: [
+    { id: 'name', name: 'Name', type: 'text', title: true },
+    { id: 'under', name: 'Under', type: 'relation', limit: 'one', parent: true },
+    { id: 'after', name: 'After', type: 'relation' },
+  ],
+  views: [],
+  rows: [
+    {
+      id: 'd',
+      cells: [
+        { property: 'name', text: 'D' },
+        { property: 'under', rows: [{ row: 'b' }] },
+      ],
+    },
+    { id: 'a', cells: [{ property: 'name', text: 'A' }] },
+    {
+      id: 'c',
+      cells: [
+        { property: 'name', text: 'C' },
+        { property: 'under', rows: [{ row: 'a' }] },
+      ],
+    },
+    { id: 'e', cells: [{ property: 'name', text: 'E' }] },
+    {
+      id: 'b',
+      cells: [
+        { property: 'name', text: 'B' },
+        { property: 'under', rows: [{ row: 'a' }] },
+      ],
+    },
+  ],
+});
+/* the rows of a view as they nest: "id depth", with + where rows are under it and - where it is folded */
+const nested = (settings: Partial<TableView>, search = '', doc = tree()): string[] | undefined => {
+  const view: TableView = { id: 'v', name: 'V', ...settings };
+  return nestedIn(doc, view, rowsIn(doc, view, search, named))?.map(
+    one => `${one.row.id} ${one.depth}${one.folded ? '-' : one.parent ? '+' : ''}`,
+  );
+};
+
+test('"grouping a view by it nests rows under their parents": to any depth, in the order of the view, each parent with a fold', () => {
+  assert.deepEqual(nested({ groupBy: 'under' }), ['a 0+', 'c 1', 'b 1+', 'd 2', 'e 0']);
+  /* a view that nests has no groups, and one grouped by another relation, or by none, does not nest */
+  const doc = tree();
+  const view: TableView = { id: 'v', name: 'V', groupBy: 'under' };
+  assert.equal(groupsIn(doc, view, rowsIn(doc, view, '', named), named), undefined);
+  assert.equal(nested({ groupBy: 'after' }), undefined);
+  assert.equal(nested({}), undefined);
+  assert.equal(nested({ groupBy: 'gone' }), undefined);
+  /* the order of the view is the order of the rows under one parent */
+  assert.deepEqual(nested({ groupBy: 'under', sorts: [{ property: 'name', direction: 'descending' }] }), [
+    'e 0',
+    'a 0+',
+    'c 1',
+    'b 1+',
+    'd 2',
+  ]);
+});
+
+test('what is folded is kept with the view (`collapsed`): the rows under a folded parent do not show, to any depth', () => {
+  assert.deepEqual(nested({ groupBy: 'under', collapsed: ['b'] }), ['a 0+', 'c 1', 'b 1-', 'e 0']);
+  assert.deepEqual(nested({ groupBy: 'under', collapsed: ['a', 'b'] }), ['a 0-', 'e 0']);
+  /* a row without rows under it is not folded, whatever the view says */
+  assert.deepEqual(nested({ groupBy: 'under', collapsed: ['e', 'gone'] }), ['a 0+', 'c 1', 'b 1+', 'd 2', 'e 0']);
+});
+
+test('a row whose parent does not show, is gone, or is under itself in a circle, shows at the top', () => {
+  /* the search leaves d and not its parent b */
+  assert.deepEqual(nested({ groupBy: 'under' }, 'D'), ['d 0']);
+  /* a parent that is gone */
+  const lost = tree();
+  lost.rows[2].cells![1] = { property: 'under', rows: [{ row: 'gone' }] };
+  assert.deepEqual(nested({ groupBy: 'under' }, '', lost), ['a 0+', 'b 1+', 'd 2', 'c 0', 'e 0']);
+  /* a circle that a file holds: every row shows once, and none is lost */
+  const circle = tree();
+  circle.rows[1].cells!.push({ property: 'under', rows: [{ row: 'd' }] });
+  const shown = nested({ groupBy: 'under' }, '', circle) ?? [];
+  assert.deepEqual(shown.map(one => one.split(' ')[0]).sort(), ['a', 'b', 'c', 'd', 'e']);
+  assert.equal(shown.includes('e 0'), true);
 });
 
 test('the columns of a view: the ones it lists first, without the ones it hides or that name a property that is gone', () => {

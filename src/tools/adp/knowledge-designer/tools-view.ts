@@ -2,25 +2,30 @@
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
 import { h, type VNode } from 'preact';
-import { toast } from '../../../common/popups';
-import { byId, everyItem, ofTool } from '../../../ide/model';
+import { dialog, toast } from '../../../common/popups';
+import { byId, everyItem, lockedWhy, ofTool, unwritable } from '../../../ide/model';
 import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
-import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
+import { choice, editor, editSeveral, removes, typed, type Shown } from '../../../ide/tools/shared';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './tools-parts.tsx';
 import { linkableFrom } from './tools-cells.tsx';
 import { conditionOf, filterIn, setValue, Table } from './tools-view.tsx';
 import {
   activeView,
+  addItem,
+  addRowNamed,
   addRow as newRow,
   addView,
   changePropertyType,
   deleteProperty,
+  deleteRows,
   deleteView,
   fresh,
   optionId,
   renameProperty,
   setColumn,
+  setRelationLimit,
+  setRelationTarget,
   switchView,
   type Outcome,
 } from './tools-operations';
@@ -61,6 +66,62 @@ const relatedTo = (
   const other = byId(property.target);
   return { item: other, doc: other && project.content.doc<KnowledgeTableDocument>(other) };
 };
+
+/* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
+   answer for within the time a person waits. */
+const tableOf = (item: Item): Promise<Doc | null> =>
+  new Promise(done => {
+    const now = project.content.doc<KnowledgeTableDocument>(item);
+    if (now !== undefined) return done(now);
+    const end = (read: Doc | null): void => {
+      stop();
+      clearTimeout(late);
+      done(read);
+    };
+    /* what is held is looked at without asking again: a reading that failed is not started over and over */
+    const stop = project.content.onArrive(() => {
+      if (project.content.held(item)) end(project.content.doc<KnowledgeTableDocument>(item) ?? null);
+    });
+    const late = setTimeout(() => end(null), 3000);
+  });
+/* How many rows of the other knowledge tables of the project relate to some rows of a table: each row that names
+   one of them in a cell of a relation to that table, once. */
+async function relatingTo(item: Item, rows: readonly string[]): Promise<number> {
+  let count = 0;
+  for (const other of tables()) {
+    if (other.id === item.id) continue;
+    const doc = await tableOf(other);
+    const relations = doc?.properties.filter(one => one.type === 'relation' && one.target === item.id) ?? [];
+    if (!doc || !relations.length) continue;
+    count += doc.rows.filter(row =>
+      row.cells?.some(
+        cell => relations.some(one => one.id === cell.property) && cell.rows?.some(one => rows.includes(one.row)),
+      ),
+    ).length;
+  }
+  return count;
+}
+
+/* Rows of a table are deleted by run; where rows of other tables of the project relate to them, that is said first,
+   with how many do (FR-027). Their cells are not changed: they show the rows as not found. */
+function removing(item: Item, rows: readonly string[], run: () => void): void {
+  void relatingTo(item, rows).then(relating => {
+    if (!relating) return run();
+    const one = relating === 1;
+    dialog(
+      rows.length === 1 ? 'Delete Row' : 'Delete Rows',
+      h(
+        'p',
+        { id: 'km-relating' },
+        `${relating} ${one ? 'row' : 'rows'} of other tables ${one ? 'relates' : 'relate'} to ` +
+          `${rows.length === 1 ? 'this row' : 'these rows'}. ${one ? 'Its cell keeps' : 'Their cells keep'} what ` +
+          `${one ? 'it names' : 'they name'}, and ${one ? 'shows' : 'show'} it as not found.`,
+      ),
+      'Delete',
+      run,
+    );
+  });
+}
 
 /* what a table names outside itself is called: a row of another table by its title there, and an item by its name */
 const namesOf = (item: Item, doc: Doc): Named => ({
@@ -224,12 +285,10 @@ export const view = editor<KnowledgeTableDocument>({
        each on what the one before it left. While operations before it are still on their way to the storage, that is
        the table as they leave it, so that one that builds on them, as taking away what was just added, is not
        taken for one that changes nothing. */
+    const id = shown.item.id;
+    const now = (): Doc => ahead.get(id) ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
     const does: TableShown['does'] = (by, pick) => {
-      const id = shown.item.id;
-      const { after, refused } = attempted(
-        ahead.get(id) ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc,
-        by,
-      );
+      const { after, refused } = attempted(now(), by);
       if (after) {
         ahead.set(id, after);
         void shown
@@ -239,15 +298,80 @@ export const view = editor<KnowledgeTableDocument>({
       return !refused;
     };
     const act: TableShown['act'] = (by, pick) => void does(by, pick);
+    /* A row with a title is made in the table a relation names rows of, and a cell here relates to it. In this
+       table that is one change of it; in another table it is one command over both, which one Undo takes back in
+       both files (FR-027). Each is tried first, and what is refused says why and writes nothing. */
+    const makes: TableShown['makes'] = (property, row, title) => {
+      const here = now();
+      const { item: other, doc: theirs } = relatedTo(shown.item, here, property);
+      let made = '';
+      const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
+      const named = (table: KnowledgeTableDocument): Outcome => {
+        const added = addRowNamed(table, title);
+        made = added.made ?? '';
+        return added;
+      };
+      if (!other || other.id === shown.item.id) {
+        const kept = does(table => {
+          const added = named(table);
+          return added.refused ? added : related(table);
+        });
+        return kept && made ? made : undefined;
+      }
+      const why = lockedWhy(other) ?? unwritable(other) ?? (theirs ? null : `${other.name} cannot be read.`);
+      if (why) {
+        toast(why);
+        return undefined;
+      }
+      if (!theirs || attempted(theirs, named).refused) return undefined;
+      const mine = attempted(here, related);
+      if (mine.refused) return undefined;
+      /* what is done in this table next, before this is answered, is tried on the table with the row related */
+      if (mine.after) ahead.set(id, mine.after);
+      const madeRow = made;
+      void editSeveral(() => {
+        /* worked out again on the two tables as they are when its turn comes */
+        const [there, held] = [
+          project.content.doc<KnowledgeTableDocument>(other),
+          project.content.doc<KnowledgeTableDocument>(shown.item),
+        ];
+        if (!there || !held) return undefined;
+        const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
+        const added = addRowNamed(theirs2, title);
+        if (added.refused || added.made !== madeRow) return undefined;
+        if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
+        return [
+          { item: other, doc: theirs2 },
+          { item: shown.item, doc: mine2 },
+        ];
+      }, `Add ${title.trim()} to ${other.name}`).then(() => {
+        if (ahead.get(id) === mine.after) ahead.delete(id);
+        shown.pick(shown.picked);
+      });
+      return madeRow;
+    };
+    /* Rows are deleted; where rows of other tables of the project relate to them, that is said first, with how
+       many do. Their cells are not changed: they show the rows as not found. */
+    const remove: TableShown['remove'] = (rows, then) =>
+      removing(shown.item, rows, () => {
+        act(
+          table => deleteRows(table, rows),
+          () => '',
+        );
+        then?.();
+      });
     const table: TableShown = {
       ...shown,
       doc,
       view,
       names: namesOf(shown.item, doc),
       related: property => relatedTo(shown.item, doc, property),
+      tables: tables().filter(other => other.id !== shown.item.id),
       linkable: linkableFrom(everyItem(), shown.item),
       act,
       does,
+      makes,
+      remove,
       /* the view a table is left in is kept with it, so showing another view is a change as any other */
       show: id => {
         const at = doc.views.findIndex(one => one.id === id);
@@ -347,23 +471,7 @@ export const view = editor<KnowledgeTableDocument>({
               ['In', item.name],
             ],
           ],
-          removes(
-            'row',
-            () =>
-              void change(doc => {
-                doc.rows = doc.rows.filter(one => one.id !== id);
-                /* a relation of this table to itself no longer names the row */
-                for (const property of doc.properties)
-                  if (property.type === 'relation' && !property.target)
-                    for (const other of doc.rows)
-                      setValue(
-                        other,
-                        property,
-                        listOf(valueOf(other, property)).filter(one => one !== id),
-                      );
-              }, ''),
-            locked,
-          ),
+          removes('row', () => removing(item, [id], () => void change(doc => void deleteRows(doc, [id]), '')), locked),
         ],
       };
     }
@@ -454,7 +562,19 @@ export const view = editor<KnowledgeTableDocument>({
                             .filter(other => other !== item)
                             .map((other): Choice => [other.id, other.name]),
                         ],
-                        target => set(found => void (found.target = target || undefined)),
+                        target => act(table => setRelationTarget(table, id, target || undefined, item.id)),
+                        locked,
+                      ),
+                    ] as PropRow,
+                    [
+                      'A cell holds',
+                      choice(
+                        property.limit ?? '',
+                        [
+                          ['', 'Any number of rows'],
+                          ['one', 'One row'],
+                        ],
+                        limit => act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined)),
                         locked,
                       ),
                     ] as PropRow,
