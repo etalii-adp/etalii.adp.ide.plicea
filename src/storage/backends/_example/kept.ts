@@ -13,6 +13,9 @@ interface KeptOntology {
 
 /* the tools whose document is text as it is */
 const TEXT = new Set(['code']);
+/* the tools whose document is its file as it is, to the line end it ends in: a knowledge table, which is an .adp of
+   its own and is read and written in the form of its file (src/storage/disk/table.ts) */
+const WHOLE = new Set(['table']);
 
 /* the text of a file, from what was put in it */
 export const fileOf = (text: string): string => (text ? text + '\n' : '');
@@ -21,6 +24,7 @@ const written = (value: unknown): string => fileOf(JSON.stringify(value, null, 2
 
 /* the file of a document, from the text its tool reads; nameOf gives the name of an item */
 export function keptOf(tool: string, text: string, nameOf: (id: string) => string): string {
+  if (WHOLE.has(tool)) return text;
   if (!text || TEXT.has(tool)) return fileOf(text);
   if (tool === 'doc') return fileOf((JSON.parse(text) as TextDocument).html);
   if (tool === 'onto') {
@@ -37,6 +41,7 @@ export function keptOf(tool: string, text: string, nameOf: (id: string) => strin
 
 /* the text a tool reads, from the file of its document */
 export function readOf(tool: string, file: string): string {
+  if (WHOLE.has(tool)) return file;
   const text = textOf(file);
   if (!text || TEXT.has(tool)) return text;
   if (tool === 'doc') return JSON.stringify({ html: text } satisfies TextDocument);

@@ -5,7 +5,7 @@ import { ContentChangesSchema, DocumentSchema } from '../../../gen/adp/storage/v
 import { History } from '../../../gen/adp/storage/v1/history_pb';
 import type { Call, ProjectState, World } from './core';
 import { tellSolution } from './open-levels';
-import { historyOf, picture, startText, tellGit, tellHistory, tellLevels, tellStatus } from './project';
+import { documentNow, historyOf, picture, startText, tellGit, tellHistory, tellLevels, tellStatus } from './project';
 
 /* puts a project back as a step holds it, and tells every store */
 export function putBack(world: World, state: ProjectState, bytes: Uint8Array, call: Call): ProjectState {
@@ -27,7 +27,7 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
     .filter(id => !next.documents.has(id) && next.items.has(id))
     .map(id => create(DocumentSchema, { itemId: id, text: startText(world, next, next.items.get(id)!) }));
   world.server.emit('Content', next.id, next.kept.contentRevision, call, ContentChangesSchema, {
-    written: [...next.kept.documents, ...unwritten],
+    written: [...next.kept.documents, ...unwritten].map(doc => documentNow(world, next, doc)),
     allStale: true,
   });
   tellGit(world, next, call);

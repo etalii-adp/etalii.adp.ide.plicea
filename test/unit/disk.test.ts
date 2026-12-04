@@ -1,6 +1,10 @@
 /* The form of a project on disk (project-format.md): the settings files of a folder read and written, the names a
    folder can hold, a folder's listing as a level, and a whole project as its files. */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
 import { changesOf, unchanged } from '../../src/storage/disk/differ';
@@ -25,6 +29,7 @@ import {
 } from '../../src/storage/disk/settings';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/storage/disk/root-files';
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/storage/disk/project';
+import { readTable, writeTable } from '../../src/storage/disk/table';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 
 /* the kinds as the catalogue serves them */
@@ -535,6 +540,126 @@ test('what is wrong between an .adp and its folder is an error with the files it
   assert.deepEqual(readLevel('data', level, listing, CATALOGUE).errors, []);
 });
 
+/* a table as the text of its own .adp file */
+const TABLE = 'adp/knowledge-designer@0.0.1';
+const tableText = (id: string, name: string, kind = TABLE, icon?: string): string =>
+  writeTable(
+    { header: [], id, name, kind, ...(icon ? { icon } : {}) },
+    {
+      properties: [{ id: 'name', name: 'Name', type: 'text', title: true }],
+      views: [{ id: 'table', name: 'Table' }],
+      rows: [{ id: 'r1', cells: [{ property: 'name', text: 'One' }] }],
+    },
+  );
+const tableFile = (name: string, text: string): Listed => ({ name, folder: false, document: readTable(text) });
+
+test('a document that is an .adp of its own is entered by its id and its file, and its name, kind and icon are in it', () => {
+  const entered = group(C, 'Knowledge', [
+    { id: A, file: 'risks.adp' },
+    { id: B, folder: 'meter-readings' },
+  ]);
+  assert.match(writeSettings(entered), /\n {2}- \{ id: 0c5f1d3e8a9b47d2a6e0f1b2c, file: risks\.adp \}\n/);
+  assert.deepEqual(settingsOf(writeSettings(entered)).children[0], { id: A, file: 'risks.adp' });
+  const read = readLevel(
+    'knowledge',
+    entered,
+    [
+      { name: '.adp', folder: false },
+      tableFile('risks.adp', tableText(A, 'Risks: open & closed', TABLE, 'shield')),
+      { name: 'meter-readings', folder: true, own: readOf(group(B, 'Meter readings')) },
+      /* nobody entered it, and it reads as a table: an element after the entered ones, by the id it holds */
+      tableFile('milestones.adp', tableText(D, 'Milestones')),
+      /* an .adp of a kind that is not kept that way is a file beside the elements */
+      tableFile('query.adp', tableText(N, 'Query', 'adp/analysis-query@0.0.1')),
+    ],
+    CATALOGUE,
+  );
+  assert.deepEqual(read.errors, []);
+  assert.deepEqual(
+    read.items.map(item => [item.id, item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.adp]),
+    [
+      [A, 'Risks: open & closed', TABLE, 'risks.adp', false, true, 'shield', true],
+      [B, 'Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, undefined],
+      [D, 'Milestones', TABLE, 'milestones.adp', false, true, undefined, true],
+    ],
+  );
+  assert.deepEqual(read.files, ['.adp', 'query.adp']);
+  assert.deepEqual(
+    read.carried.map(one => [one.id, one.settings, one.path]),
+    [
+      [A, 'knowledge/.adp', 'knowledge/risks.adp'],
+      [B, 'knowledge/.adp', 'knowledge/meter-readings'],
+      [D, 'knowledge/milestones.adp', 'knowledge/milestones.adp'],
+    ],
+  );
+  /* a level that takes no table has such a file beside its elements */
+  const without = readLevel(
+    'knowledge',
+    group(C, 'Knowledge'),
+    [tableFile('milestones.adp', tableText(D, 'M'))],
+    CATALOGUE,
+    ['adp/analysis-query'],
+  );
+  assert.deepEqual([without.items, without.files, without.errors], [[], ['milestones.adp'], []]);
+});
+
+test('an entered .adp of its own that is gone, cannot be read or carries another id is an error of the form', () => {
+  const entered = group(C, 'Knowledge', [
+    { id: A, file: 'gone.adp' },
+    { id: B, file: 'broken.adp' },
+    { id: N, file: 'other.adp' },
+    { id: D, file: 'query.adp' },
+  ]);
+  const read = readLevel(
+    'knowledge',
+    entered,
+    [
+      { name: 'broken.adp', folder: false, document: readTable('id: [') },
+      tableFile('other.adp', tableText(A, 'Other')),
+      tableFile('query.adp', tableText(D, 'Query', 'adp/analysis-query@0.0.1')),
+      /* one nobody entered that cannot be read is an error and a file beside the elements */
+      { name: 'loose.adp', folder: false, document: readTable('') },
+    ],
+    CATALOGUE,
+  );
+  assert.deepEqual(
+    read.errors.map(error => [error.code, error.paths, error.itemId, error.message]),
+    [
+      [
+        'gone',
+        ['knowledge/.adp'],
+        A,
+        '"gone.adp" is entered in knowledge/.adp and its file, knowledge/gone.adp, is not there.',
+      ],
+      ['unreadable-settings', ['knowledge/broken.adp'], B, read.errors[1].message],
+      [
+        'id-mismatch',
+        ['knowledge/.adp', 'knowledge/other.adp'],
+        N,
+        `knowledge/.adp enters knowledge/other.adp with the id ${N}, and knowledge/other.adp gives it ${A}.`,
+      ],
+      [
+        'unreadable-settings',
+        ['knowledge/query.adp'],
+        D,
+        'knowledge/query.adp cannot be read. It names the kind adp/analysis-query@0.0.1, which is not kept as an .adp of its own.',
+      ],
+      ['unreadable-settings', ['knowledge/loose.adp'], undefined, 'knowledge/loose.adp cannot be read. It is empty.'],
+    ],
+  );
+  assert.match(read.errors[1].message, /^knowledge\/broken\.adp cannot be read\. /);
+  /* what is wrong stays visible, under the name of its file where its own name cannot be read */
+  assert.deepEqual(
+    read.items.map(item => [item.id, item.name, item.disk]),
+    [
+      [B, 'broken.adp', 'broken.adp'],
+      [N, 'Other', 'other.adp'],
+      [D, 'query.adp', 'query.adp'],
+    ],
+  );
+  assert.deepEqual(read.files, ['loose.adp']);
+});
+
 test('an id that two elements carry is one error with both, and the same element twice is none', () => {
   const carried = [
     { id: A, settings: 'data/.adp', path: 'data/a.sql', name: 'A' },
@@ -639,7 +764,7 @@ test('two readings of a level differ by what was created, renamed, entered, dele
 
 test('a new project ignores what one person set for themselves and merges its settings by keeping both sides', () => {
   assert.equal(newIgnoreFile(), '.user.adp\npreview.cache\n');
-  assert.equal(newAttributesFile(), '.adp text eol=lf merge=union\n');
+  assert.equal(newAttributesFile(), '*.adp text eol=lf merge=union\n');
   assert.deepEqual(rootWarnings(newIgnoreFile(), newAttributesFile()), []);
   /* other lines, comments and Windows line endings beside them are nothing to warn of */
   assert.deepEqual(
@@ -656,9 +781,45 @@ test('a new project ignores what one person set for themselves and merges its se
   /* a line for other files, or one that is commented out, does not count */
   assert.match(rootWarnings('.user.adp\n# preview.cache\n', newAttributesFile())[0], /does not name preview\.cache:/);
   assert.match(
-    rootWarnings(newIgnoreFile(), '*.adp text eol=lf merge=union\n.adp text\n')[0],
+    rootWarnings(newIgnoreFile(), '*.png text eol=lf merge=union\n.adp text\n')[0],
     /does not give \.adp files eol=lf and merge=union/,
   );
+  /* the line a project had before a document could be an .adp of its own is enough until it holds such a document */
+  const before = '.adp text eol=lf merge=union\n';
+  assert.deepEqual(rootWarnings(newIgnoreFile(), before), []);
+  assert.deepEqual(rootWarnings(newIgnoreFile(), newAttributesFile(), true), []);
+  const held = rootWarnings(newIgnoreFile(), before, true);
+  assert.equal(held.length, 1);
+  assert.equal(
+    held[0],
+    '.gitattributes of the project does not hold the line "*.adp text eol=lf merge=union": two people who add to one knowledge table will get a conflict.',
+  );
+});
+
+test('git itself gives the line of a new project to the .adp of a folder and to a document that is an .adp of its own', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'adp-attributes-'));
+  try {
+    const git = (...words: string[]): string => execFileSync('git', words, { cwd: folder, encoding: 'utf8' });
+    git('init', '-q');
+    const asked = (): string[] =>
+      git('check-attr', 'merge', 'eol', 'text', '--', '.adp', 'a/.adp', 'a/risks.adp', 'a/notes.md').trim().split('\n');
+    writeFileSync(join(folder, '.gitattributes'), newAttributesFile());
+    const all = ['.adp', 'a/.adp', 'a/risks.adp'].flatMap(path => [
+      `${path}: merge: union`,
+      `${path}: eol: lf`,
+      `${path}: text: set`,
+    ]);
+    const none = ['a/notes.md: merge: unspecified', 'a/notes.md: eol: unspecified', 'a/notes.md: text: unspecified'];
+    assert.deepEqual(asked(), [...all, ...none]);
+    /* the line a project had before reaches the settings of every folder and no document */
+    writeFileSync(join(folder, '.gitattributes'), '.adp text eol=lf merge=union\n');
+    assert.deepEqual(
+      asked().filter(line => line.endsWith('merge: union')),
+      ['.adp: merge: union', 'a/.adp: merge: union'],
+    );
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 /* ---- a whole project as its files ------------------------------------------------------------------------------- */

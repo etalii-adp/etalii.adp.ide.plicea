@@ -5,40 +5,58 @@ import type { KnowledgeTableDocument } from './tools-document';
 
 export const starter = (): KnowledgeTableDocument => ({
   properties: [
-    { id: 'name', name: 'Name', type: 'title' },
+    { id: 'name', name: 'Name', type: 'text', title: true },
     {
       id: 'type',
       name: 'Type',
       type: 'selection',
       options: [
-        { name: 'Decision', colour: 'blue' },
-        { name: 'Insight', colour: 'green' },
-        { name: 'Question', colour: 'orange' },
+        { id: 'decision', name: 'Decision', colour: 'blue' },
+        { id: 'insight', name: 'Insight', colour: 'green' },
+        { id: 'question', name: 'Question', colour: 'orange' },
       ],
     },
-    { id: 'tags', name: 'Tags', type: 'multipleSelection', options: [{ name: 'Important', colour: 'red' }] },
+    {
+      id: 'tags',
+      name: 'Tags',
+      type: 'multipleSelection',
+      options: [{ id: 'important', name: 'Important', colour: 'red' }],
+    },
     { id: 'since', name: 'Since', type: 'date' },
     { id: 'settled', name: 'Settled', type: 'checkbox' },
     { id: 'follows', name: 'Follows from', type: 'relation' },
   ],
+  views: [
+    { id: 'all', name: 'All' },
+    { id: 'open', name: 'Open', filter: [{ property: 'settled', operator: 'is-not-checked' }] },
+  ],
   rows: [
     {
       id: 'first',
-      values: { name: 'What we decided first', type: 'Decision', since: month(0) + '-01', settled: true },
+      cells: [
+        { property: 'name', text: 'What we decided first' },
+        { property: 'type', option: 'decision' },
+        { property: 'since', date: month(0) + '-01' },
+        { property: 'settled', checked: true },
+      ],
     },
     {
       id: 'learned',
-      values: { name: 'What we learned', type: 'Insight', tags: ['Important'], since: month(0) + '-01' },
+      cells: [
+        { property: 'name', text: 'What we learned' },
+        { property: 'type', option: 'insight' },
+        { property: 'tags', options: [{ option: 'important' }] },
+        { property: 'since', date: month(0) + '-01' },
+      ],
     },
     {
       id: 'asked',
-      values: {
-        name: 'What we still ask ourselves',
-        type: 'Question',
-        since: month(0) + '-01',
-        follows: ['learned'],
-      },
+      cells: [
+        { property: 'name', text: 'What we still ask ourselves' },
+        { property: 'type', option: 'question' },
+        { property: 'since', date: month(0) + '-01' },
+        { property: 'follows', rows: [{ row: 'learned' }] },
+      ],
     },
   ],
-  views: [{ name: 'All' }, { name: 'Open', filter: { property: 'settled', is: '' } }],
 });

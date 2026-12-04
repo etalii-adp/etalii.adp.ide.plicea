@@ -105,7 +105,7 @@ This file lists the 55 kinds of the catalogue (the `tools-kind.ts` of each folde
 | Timeline | `adp/knowledge-timeline@0.0.1` | One file, `*.tml` | Diagram |  |
 | Dependency graph | `adp/knowledge-dependency-graph@0.0.1` | One file, `*.dgr` | Diagram |  |
 | Knowledge base | `adp/knowledge-base@0.0.1` | One file, `*.kb.yaml` | Designer |  |
-| Knowledge table | `adp/knowledge-designer@0.0.1` | One file, `*.knowledge.yaml` | Designer |  |
+| Knowledge table | `adp/knowledge-designer@0.0.1` | One file, `*.adp` | Designer |  |
 | Technology radar | `adp/knowledge-technology-radar@0.0.1` | One file, `*.radar.yaml` | Diagram |  |
 | Gartner hype cycle graph | `adp/knowledge-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
 | Wardley map | `adp/knowledge-wardley-map@0.0.1` | One file, `*.owm` | Diagram |  |

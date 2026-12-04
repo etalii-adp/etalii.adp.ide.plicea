@@ -7,7 +7,7 @@ export const kind = {
   label: 'Knowledge table',
   icon: 'sheet',
   colour: 'yellow',
-  stored: '.knowledge.yaml',
+  stored: '.adp',
   tool: 'table',
   word: 'Designer',
 } as const satisfies ToolKind;

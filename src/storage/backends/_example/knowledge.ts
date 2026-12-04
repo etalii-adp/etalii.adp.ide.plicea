@@ -1,7 +1,8 @@
 /* The knowledge management example: a second project, in examples/, which the New Project wizard offers to make a copy
    of. It shows the tools of knowledge management on one subject, each leading to the others: in its files an element
    names the item it leads to by that item's id. What is around it is in the YAML files of knowledge/. */
-import type { KnowledgeTableDocument, TextDocument } from '../../documents';
+import { readTable, writeTable } from '../../disk/table';
+import type { TextDocument } from '../../documents';
 import type { ProjectState } from '../common/server/core';
 import { plainFile } from '../common/server/files';
 import { kindOf } from '../common/server/project';
@@ -21,22 +22,17 @@ const id = (name: string): string => STARTED.byName.get(name) ?? '';
 /* a knowledge table with the items it names that are gone left out: the table a relation names rows of, and what the
    links of its rows lead to */
 const tabled = (text: string, state: ProjectState): string => {
-  const doc = JSON.parse(text) as KnowledgeTableDocument;
-  const held = (id: unknown): string | undefined => (typeof id === 'string' && state.items.has(id) ? id : undefined);
-  const links = doc.properties.filter(property => property.type === 'link').map(property => property.id);
-  return JSON.stringify({
-    ...doc,
-    properties: doc.properties.map(property => ({ ...property, target: held(property.target) })),
-    rows: doc.rows.map(row => ({
-      ...row,
-      values: Object.fromEntries(
-        Object.entries(row.values).map(([property, value]) => [
-          property,
-          links.includes(property) ? held(value) : value,
-        ]),
-      ),
-    })),
-  } satisfies { [K in keyof KnowledgeTableDocument]: unknown });
+  const read = readTable(text);
+  if ('error' in read) return text;
+  const { identity, table } = read;
+  const held = (id: string | undefined): boolean => !!id && state.items.has(id);
+  for (const property of table.properties) if (!held(property.target)) delete property.target;
+  for (const row of table.rows) {
+    const cells = row.cells?.filter(cell => cell.item === undefined || held(cell.item));
+    if (cells?.length) row.cells = cells;
+    else delete row.cells;
+  }
+  return writeTable(identity, table);
 };
 const READING = reading(
   STARTED,

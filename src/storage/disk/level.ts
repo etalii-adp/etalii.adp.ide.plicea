@@ -2,10 +2,11 @@
    disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
    reads no disk and writes nothing. */
 import { shortGuidOf } from '../ids';
-import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
+import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
+import type { TableRead } from './table';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */
@@ -18,11 +19,13 @@ export interface KindOnDisk {
   /* the names of the kinds an element of it can hold, where the kind decides that */
   readonly takes?: readonly string[];
 }
-/* one name in a folder; for a subfolder, what its own .adp read as, when it has one */
+/* one name in a folder; for a subfolder, what its own .adp read as, when it has one; for a file that is an .adp of
+   its own, what it read as */
 export interface Listed {
   name: string;
   folder: boolean;
   own?: Read<Settings>;
+  document?: TableRead;
 }
 /* an element of a level as its files give it */
 export interface Found {
@@ -38,6 +41,8 @@ export interface Found {
   entered: boolean;
   /* a folder element's own settings */
   own?: Settings;
+  /* true for a file that is an .adp of its own: its id, name, kind and icon are in it, and its entry names its file */
+  adp?: true;
 }
 export interface Level {
   /* the elements, in their order: the entered ones as the .adp lists them, then folders nobody listed, then files
@@ -123,6 +128,50 @@ export function readLevel(
       continue;
     }
     used.add(disk);
+    /* a document that is an .adp of its own holds its name, kind and icon itself, as a folder's own .adp does */
+    if (entry.file && entry.name === undefined) {
+      const read = listed.document;
+      const named =
+        read && !('error' in read) ? kinds.find(kind => typeOf(kind.type) === typeOf(read.identity.kind)) : undefined;
+      const why = !read
+        ? 'Nothing read it.'
+        : 'error' in read
+          ? read.error
+          : named && named.storedSuffix !== SETTINGS_FILE
+            ? `It names the kind ${read.identity.kind}, which is not kept as an ${SETTINGS_FILE} of its own.`
+            : undefined;
+      if (!read || 'error' in read || why) {
+        errors.push({
+          code: 'unreadable-settings',
+          message: `${path} cannot be read. ${why}`,
+          paths: [path],
+          itemId: entry.id,
+        });
+        items.push({ id: entry.id, name: disk, kind: '', disk, folder: false, entered: true, adp: true });
+        carried.push({ id: entry.id, settings: own, path, name: disk });
+        continue;
+      }
+      const { identity } = read;
+      if (identity.id !== entry.id)
+        errors.push({
+          code: 'id-mismatch',
+          message: `${own} enters ${path} with the id ${entry.id}, and ${path} gives it ${identity.id}.`,
+          paths: [own, path],
+          itemId: entry.id,
+        });
+      items.push({
+        id: entry.id,
+        name: identity.name,
+        kind: identity.kind,
+        icon: identity.icon,
+        disk,
+        folder: false,
+        entered: true,
+        adp: true,
+      });
+      carried.push({ id: entry.id, settings: own, path, name: identity.name });
+      continue;
+    }
     if (entry.file) {
       items.push({
         id: entry.id,
@@ -204,6 +253,30 @@ export function readLevel(
     }
     const kind = OWN.has(listed.name) || kept.has(listed.name) ? undefined : kindByEnding(listed.name, kinds, taken);
     if (!kind) {
+      beside.push(listed.name);
+      continue;
+    }
+    /* an .adp of its own that nobody entered is an element by the id it holds, as a folder with an .adp is; one that
+       does not read as what its ending says is a file beside the elements, and an error where it cannot be read */
+    if (isAdpDocument(listed.name)) {
+      const read = listed.document;
+      if (read && !('error' in read) && typeOf(read.identity.kind) === typeOf(kind.type)) {
+        const { identity } = read;
+        loose.push({
+          id: identity.id,
+          name: identity.name,
+          kind: identity.kind,
+          icon: identity.icon,
+          disk: listed.name,
+          folder: false,
+          entered: true,
+          adp: true,
+        });
+        carried.push({ id: identity.id, settings: path, path, name: identity.name });
+        continue;
+      }
+      if (read && 'error' in read)
+        errors.push({ code: 'unreadable-settings', message: `${path} cannot be read. ${read.error}`, paths: [path] });
       beside.push(listed.name);
       continue;
     }
