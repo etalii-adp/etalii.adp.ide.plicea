@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import { Storage, type Item, type KnowledgeTableDocument, type Writable } from '../../src/storage';
 import { Refused } from '../../src/storage/backend';
 import { readTable, writeTable } from '../../src/storage/disk/table';
+import { ContentStore } from '../../src/storage/stores/content';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
@@ -555,6 +556,50 @@ test('a file that cannot be read as a table is an error in the words of the form
   await until('The error of a table nobody entered', () => errors().length === 1);
   assert.ok(errors()[0]!.message.startsWith('knowledge/loose.adp cannot be read. '));
   assert.equal((await level('knowledge')).length, 2);
+});
+
+test('what a page held as the text of a file that could not be read is the table once the item is a table again, whichever of the two the page was told of first', async () => {
+  /* a page's store of documents on a storage that answers one file, whose item is a file of no kind for now */
+  const item = { id: 'risk0000', name: 'risks.adp', kind: 'file' };
+  const kinds: Record<string, object> = {
+    file: { tool: 'code', stored: '' },
+    knowledgetable: { tool: 'table', stored: '.adp' },
+  };
+  let asked = 0;
+  const link = {
+    of: () => () => {
+      asked++;
+      return Promise.resolve({
+        itemId: item.id,
+        revision: 1,
+        text: RISKS,
+        version: 'one',
+        notText: '',
+        readOnly: false,
+        editable: true,
+      });
+    },
+    listen: () => undefined,
+    busy: () => undefined,
+  };
+  const solution = { byId: () => item, onArrived: () => undefined };
+  const catalogue = { kind: (name: string) => kinds[name], kindsOf: () => [] };
+  const content = new ContentStore(link as never, 'shop', solution as never, catalogue as never);
+  /* the text arrives while the page still knows the item as a file: the file was put right a moment ago */
+  await until('The text of the file', () => content.text(item as Item) === RISKS);
+  assert.equal(content.doc(item as Item), null);
+  /* then the hierarchy says that it is a table, and nothing more is said of its document */
+  item.kind = 'knowledgetable';
+  assert.deepEqual(
+    content.doc<KnowledgeTableDocument>(item as Item)?.rows.map(row => row.id),
+    ['r1', 'r2'],
+  );
+  assert.equal(content.text(item as Item), RISKS);
+  assert.equal(asked, 1);
+  /* and the other way round: a table that can no longer be read is its text, and no table */
+  item.kind = 'file';
+  assert.equal(content.doc(item as Item), null);
+  assert.equal(content.text(item as Item), RISKS);
 });
 
 test('a project that holds a table and whose .gitattributes lacks the line of a table is warned of it, and one without a table is not', async () => {

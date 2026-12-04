@@ -21,6 +21,8 @@ type Form = 'json' | 'text' | 'adp';
 interface Held extends FileState {
   revision: number;
   text: string;
+  /* the form the text was read as */
+  form: Form;
   parsed: unknown;
   /* what an .adp of its own says the item is: what the tool writes is put under it */
   identity?: TableIdentity;
@@ -50,6 +52,7 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
   return {
     revision: doc.revision,
     text: doc.text,
+    form,
     parsed,
     identity,
     notText: doc.notText ?? '',
@@ -110,7 +113,7 @@ export class ContentStore {
   /* An item's document as its tool reads it: undefined while it is on its way, null when nothing was written yet.
      Asking starts the reading; onArrive tells when it is there. */
   doc<T>(item: Item): DeepReadonly<T> | null | undefined {
-    const held = this.docs.get(item.id);
+    const held = this.heldOf(item.id);
     if (held) return held.parsed as DeepReadonly<T> | null;
     this.fetch(item.id, () =>
       this.read(item.id).then(
@@ -180,7 +183,7 @@ export class ContentStore {
      thing to a line and a line end at its end, so that a change is the lines that changed and no other. A document
      that is an .adp of its own is written in the form of its file, under what the file says the item is. */
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
-    const held = this.docs.get(item.id);
+    const held = this.heldOf(item.id);
     const form = this.form(item.id);
     /* A document is written to a file that says which kind it is. A real file that is a text has no document: so
        an .adp of its own that cannot be read, which no tool reads, and none writes over. */
@@ -251,6 +254,18 @@ export class ContentStore {
     const item = this.solution.byId(itemId);
     const kind = item && this.catalogue.kind(item.kind);
     return kind?.tool === 'code' ? 'text' : kind?.stored === SETTINGS_FILE ? 'adp' : 'json';
+  }
+  /* What is held of an item's document, read as the form its item has now. An item is of another kind when its file
+     says so: a table whose file could not be read is a text, and a table again once the file is put right. What was
+     held as the one is then read as the other from its text, whichever of the two the page was told of first. */
+  private heldOf(itemId: string): Held | undefined {
+    const held = this.docs.get(itemId);
+    if (!held) return undefined;
+    const form = this.form(itemId);
+    if (held.form === form) return held;
+    const now = hold(held, form);
+    this.docs.set(itemId, now);
+    return now;
   }
   private keep(doc: Document): boolean {
     const was = this.docs.get(doc.itemId);
