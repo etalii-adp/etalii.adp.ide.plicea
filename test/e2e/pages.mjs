@@ -384,6 +384,12 @@ await test('a page follows its files: a change of page.html and of page.css on d
       took['page.css'].push(Date.now() - started);
       equal(await page.locator('#doc .bk').count(), sections, `how many sections show after change ${nth}`);
     }
+    console.log(
+      '      ' +
+        Object.entries(took)
+          .map(([name, times]) => `${name}: ${times.join(', ')} ms`)
+          .join('; '),
+    );
     for (const [name, times] of Object.entries(took)) {
       const late = times.filter(time => time > SOON);
       assert(late.length <= 1, `A change of ${name} took ${times.join(', ')} ms to show.`);
@@ -560,11 +566,13 @@ await test('a page whose page.html is cut short is an error within two seconds a
     /* somebody leaves the file behind in the middle of a section */
     const cut = whole.slice(0, whole.indexOf('<section id="hero">') + '<section id="hero"><div class="b-hero">'.length);
     await problems(page);
+    const broken = Date.now();
     await writeFile(join(folder, `${HOME}/page.html`), cut);
     const line = page.locator('[data-panel="problems"] .prb > button', {
       hasText: `${HOME}/page.html cannot be read. It ends inside`,
     });
     await line.waitFor({ timeout: SOON });
+    const said = Date.now() - broken;
     await page.locator('#doc #unread').waitFor({ timeout: SOON });
     equal(await page.locator('#doc .bk').count(), 0, 'how many sections show of a page that cannot be read');
     equal(await page.locator('[data-panel="problems"] .prb > button').count(), 1, 'how many problems there are');
@@ -576,7 +584,14 @@ await test('a page whose page.html is cut short is an error within two seconds a
     await page.keyboard.press('Control+a');
     const repaired = Date.now();
     await page.keyboard.insertText(whole);
-    await line.waitFor({ state: 'detached', timeout: SOON + 1000 });
+    /* what was typed is saved a moment later: the file is repaired once it is whole on disk */
+    while ((await text(folder, `${HOME}/page.html`)) !== whole) {
+      assert(Date.now() - repaired <= LATEST, 'What was typed is not saved.');
+      await new Promise(next => setTimeout(next, 25));
+    }
+    const saved = Date.now();
+    await line.waitFor({ state: 'detached', timeout: SOON });
+    console.log(`      The error: ${said} ms; gone ${Date.now() - saved} ms after the file was whole again`);
     equal(await text(folder, `${HOME}/page.html`), whole, 'page.html after it was repaired as text');
     await row(page, 'Home').click();
     await page.locator('#doc .bk').first().waitFor({ timeout: SOON });
