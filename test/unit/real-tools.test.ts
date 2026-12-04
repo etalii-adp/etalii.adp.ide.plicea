@@ -299,7 +299,7 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
   }
 });
 
-test('a new mind map, map view and GeoJSON data each get a file with what the showcase gives a new one, which their tool reads, and a map keeps its data when both are renamed, and is deleted with its file', async () => {
+test('a new mind map, map view and GeoJSON data each get a file with what the showcase gives a new one, which their tool reads, and a map keeps its data when both are renamed and moved, and is deleted with its file', async () => {
   /* a document as a tool writes it to a real file */
   const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
   for (const [example, level, kind, ending] of [
@@ -350,10 +350,34 @@ test('a new mind map, map view and GeoJSON data each get a file with what the sh
   await until('The map under its new name', () => project.content.doc(map) !== undefined);
   assert.equal((await doc<MapDocument>(map)).layers[0]?.data, data.id);
   await until('The data under its new name', () => project.solution.seek(data.id)?.name === 'Every transformer');
+  /* both are moved to a level of their own: each file goes with its line, and the layer still finds its data */
+  const { item: sets } = await project.solution.add(await item('data-analysis/map-data'), 'group');
+  const { item: views } = await project.solution.add(await item('data-analysis/maps'), 'group');
+  await project.solution.move(data, sets);
+  await project.solution.move(map, views);
+  const moved = clone
+    .git('status', '--porcelain', '--untracked-files=all')
+    .split('\n')
+    .map(line => line.slice(3))
+    .filter(path => /\.(gmap|geojson)$/.test(path) && !path.includes(' -> '));
+  const [mapAt, dataAt] = [
+    moved.find(path => path.endsWith('/loaded.gmap')),
+    moved.find(path => path.endsWith('/every-transformer.geojson')),
+  ];
+  assert.ok(mapAt && mapAt.split('/').length === 4 && dataAt && dataAt.split('/').length === 4, moved.join());
+  await assert.rejects(onDisk('data-analysis/maps/loaded.gmap'), /ENOENT/);
+  assert.equal(await onDisk(mapAt), was);
+  assert.ok(!(await onDisk('data-analysis/maps/.adp')).includes(`id: ${map.id},`));
+  await until('The map where it was moved to', () => project.content.doc(map) != null);
+  assert.equal((await doc<MapDocument>(map)).layers[0]?.data, data.id);
+  /* the data is the same item at its new place, and reads as before */
+  const there = await item(dataAt);
+  assert.equal(there.id, data.id);
+  assert.equal((await doc<GeoDocument>(there)).features.length, 12);
   /* and a map that is deleted is gone with its file and its line in the level */
   await project.solution.remove(map);
-  await assert.rejects(onDisk('data-analysis/maps/loaded.gmap'), /ENOENT/);
-  assert.ok(!(await onDisk('data-analysis/maps/.adp')).includes(map.id));
+  await assert.rejects(onDisk(mapAt), /ENOENT/);
+  assert.ok(!(await onDisk(mapAt.replace(/[^/]+$/, '.adp'))).includes(map.id));
 });
 
 test('two windows hold one map open: what one changes shows in the other, and a change on the map as it was before is refused with a reason, read again, and made on what is there', async () => {

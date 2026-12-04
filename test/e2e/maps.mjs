@@ -3,7 +3,7 @@
    change in its file and nothing else, a change in a terminal shows, what was changed is there when the program is
    started again, and a file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
@@ -584,6 +584,7 @@ await test('a mind map that is left empty, cut short, as JSON that is no mind ma
       ['', `${MIND} cannot be read by its tool. It is empty.`],
       [whole.slice(0, 150), `${MIND} cannot be read by its tool. It is not JSON`],
       ['{ "root": {} }\n', `${MIND} cannot be read by its tool. It is not what its tool reads: root.text is missing.`],
+      ['5\n', `${MIND} cannot be read by its tool. It is not what its tool reads: the document is not an object.`],
       [conflict, `${MIND} holds a conflict that is not resolved.`],
     ]) {
       await writeFile(join(clone.folder, MIND), left);
@@ -616,6 +617,49 @@ await test('a mind map that is left empty, cut short, as JSON that is no mind ma
     await expand(page, 'Explore').catch(() => undefined);
     await openTool(page, 'Charging options');
     await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a map whose file is read-only on disk shows as the map, says so in the Properties, and is not changed in its tool', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    /* somebody marked the file as read-only before the project was opened */
+    await chmod(join(clone.folder, MAP), 0o444);
+    const was = await text(clone, MAP);
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Maps');
+    await openTool(page, 'Loaded transformers');
+    await page.locator('#doc .gm-map .gm-point').first().waitFor();
+    equal(await drawn(page), '4 loaded, 8 other, 8 feeders, 4 substations', 'what a read-only map draws');
+    const sheet = await properties(page);
+    await sheet
+      .locator('.pg-row, tr, div', { hasText: /^Access\s*Read-only on disk$/ })
+      .first()
+      .waitFor();
+    /* nothing of it is changed: the filter, the switch to the table and the fields of a layer are locked */
+    equal(await page.locator('#doc #gm-filter').isDisabled(), true, 'whether the filter of a read-only map is locked');
+    equal(
+      await page.locator('#gm-shows [data-shows="table"]').isDisabled(),
+      true,
+      'whether the table of a read-only map is locked',
+    );
+    await mark(page, 'l.1').click();
+    await properties(page);
+    equal(await field(page, 'Colour').isDisabled(), true, 'whether the colour of a layer is locked');
+    equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a layer is locked');
+    equal(
+      await page.locator('[data-panel="properties"] [data-act="Remove layer"]').count(),
+      0,
+      'whether a layer of a read-only map can be removed',
+    );
+    equal(await text(clone, MAP), was, 'the file of a read-only map');
+    equal(status(clone), [], 'what git says changed for a read-only map');
   } finally {
     await program.stop();
   }
