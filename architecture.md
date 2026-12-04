@@ -208,7 +208,7 @@ flowchart LR
     cProj["Projects<br/>Read · Open · Create · Add · Clone · Forget"]
     cSol["Solution<br/>Read · Expand · Collapse · Reveal · Find ·<br/>Add · Rename · Delete · Move · Link …"]
     cLev["Levels<br/>SetView · SetLayout · AddNote …"]
-    cCon["Content<br/>Read · ReadFile · Write · WriteFile"]
+    cCon["Content<br/>Read · ReadFile · Write · WriteFile · WriteSeveral"]
     cGit["Git<br/>Log · Commit · Shelve · Fetch · Push ·<br/>Branches · Merge · Rebase · Resolve …"]
     cSta["Status<br/>Read · Validate · Run"]
     cWb["Workbench<br/>Read · Write"]

@@ -16,6 +16,7 @@ import {
   type Item as Sent,
   type SolutionChanges,
 } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { contentContract } from './contract/content';
 import { solutionContract, type Subject } from './contract/solution';
 import { cloneOfExample } from './on-disk';
 import { account, program, SILENT } from './program';
@@ -99,6 +100,8 @@ async function onDisk(): Promise<Subject> {
 
 solutionContract('the storage in the page', inPage);
 solutionContract('the program on a clone', onDisk);
+contentContract('the storage in the page', inPage);
+contentContract('the program on a clone', onDisk);
 
 test('the Atlas example read from a clone is the hierarchy the showcase has, but for what a model keeps inside its file and what is under a link', async () => {
   const page = await inPage();

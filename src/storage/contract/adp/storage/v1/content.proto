@@ -8,6 +8,8 @@ service Content {
   rpc ReadFile(ReadFileRequest) returns (FileText);
   rpc Write(WriteContentRequest) returns (Written);
   rpc WriteFile(WriteFileRequest) returns (Written);
+  // Several documents as one command: all of them are written, or none is. One Undo takes all of them back.
+  rpc WriteSeveral(WriteSeveralRequest) returns (WrittenSeveral);
 }
 
 message ReadContentRequest {
@@ -91,11 +93,39 @@ message WriteFileRequest {
   string text = 5;
 }
 
+message WriteSeveralRequest {
+  string project_id = 1;
+  // What the command did, in a few words, as the history shows it; "Edit" and the names of the items where it is
+  // empty.
+  string label = 2;
+  // The documents, each written as a tool writes it. Where one of them is refused, as on a revision or a version that
+  // is no longer the one that is there, the whole is refused with that one's code and nothing is written.
+  repeated DocumentWrite documents = 3;
+}
+
+// One document of a write of several: the item, what the writer read it as, and its text.
+message DocumentWrite {
+  string item_id = 1;
+  // The revision the writer read, where the backend counts revisions.
+  uint32 base_revision = 2;
+  // The version the writer read, where the backend gave one.
+  string base_version = 3;
+  string text = 4;
+}
+
 // The answer to a write. The message, when there is one, is for the user.
 message Written {
   string message = 1;
   // The version of what was written; empty where a backend counts revisions only.
   string version = 2;
+}
+
+// The answer to a write of several documents.
+message WrittenSeveral {
+  string message = 1;
+  // The version each document has now, in the order they were asked in; each empty where a backend counts revisions
+  // only.
+  repeated string versions = 2;
 }
 
 message ContentChanges {

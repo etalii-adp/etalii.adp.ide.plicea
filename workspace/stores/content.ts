@@ -3,7 +3,7 @@
    opened, and nothing of it is sent. A text is saved over the version it was read as, and changes only what was
    edited (FR-018, FR-020); a file an error disables is refused in the error's words (FR-025), unless the error is
    repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
-   research R10). */
+   research R10). Several documents are written as one command or not at all (spec 098, research R9). */
 import type { Stats } from 'node:fs';
 import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../src/storage/backend';
@@ -19,7 +19,7 @@ import { readFilled } from '../filled';
 import { OUTSIDE, partsOf } from '../paths';
 import { READ_ONLY, readOnly as fromLink, type DiskProject, type Node } from '../project';
 import * as text from '../text';
-import { CONFLICT } from '../write';
+import { CONFLICT, type Step } from '../write';
 import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
@@ -154,18 +154,16 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
   return first ? join(node.path, first) : undefined;
 }
 
-/* Saves the text of a file at a path from the project's root folder, over the version it was read as. Refused with
-   `conflict` where the file is another version by now, and nothing is written then. A text that is the file as it
-   is writes nothing. */
-async function save(
-  workspace: Workspace,
+/* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:
+   the version the file has afterwards, and the step that writes it, which is none where the text is the file as it
+   is. Refused with `conflict` where the file is another version by now. Nothing is written here. */
+async function saving(
   opened: Opened,
-  call: Call,
   path: string,
   base: string,
   written: string,
   byTool = false,
-): Promise<{ version: string }> {
+): Promise<{ version: string; step?: Step }> {
   const { disk } = opened;
   await disk.ready();
   const linked = disk.linkAt(path);
@@ -192,16 +190,43 @@ async function save(
   const now = text.saved(bytes, written);
   if (text.tooLarge(now.length)) throw new Refused('invalid', `${path} is not saved. ${text.TOO_LARGE}`);
   if (Buffer.compare(now, bytes) === 0) return { version };
-  await carryOut(
-    workspace,
-    opened,
-    call,
-    `Edit ${path.split('/').pop()}`,
-    [{ do: 'write', path, bytes: now, base: version }],
-    /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
-    !byTool,
-  );
-  return { version: text.versionOf(now) };
+  return { version: text.versionOf(now), step: { do: 'write', path, bytes: now, base: version } };
+}
+
+/* Saves the text of a file at a path from the project's root folder, over the version it was read as. Refused with
+   `conflict` where the file is another version by now, and nothing is written then. A text that is the file as it
+   is writes nothing. */
+async function save(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  path: string,
+  base: string,
+  written: string,
+  byTool = false,
+): Promise<{ version: string }> {
+  const { version, step } = await saving(opened, path, base, written, byTool);
+  if (step)
+    await carryOut(
+      workspace,
+      opened,
+      call,
+      `Edit ${path.split('/').pop()}`,
+      [step],
+      /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
+      !byTool,
+    );
+  return { version };
+}
+
+/* where the document of an item is written by its tool, and whether it is written as a tool writes */
+function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean } {
+  const path = documentOf(disk, node);
+  if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+  const kind = disk.kind(node);
+  /* a web page is shown, and neither its tool nor a text that is typed as its document changes its files */
+  if (kind && isPage(kind)) throw new Refused(READ_ONLY, PAGE_SHOWN);
+  return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code' };
 }
 
 export function serveContent(workspace: Workspace): void {
@@ -251,17 +276,36 @@ export function serveContent(workspace: Workspace): void {
   server.on(Content.method.write, async (request, call) => {
     const project = await opened(request, call);
     const node = await nodeOf(project.disk, request.itemId);
-    const path = documentOf(project.disk, node);
-    if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
     /* An element whose tool is not the text editor is written by that tool, unless it is its text that a person
        typed in: that is written as its file as text is, which is a file beside it. A document that is an .adp of its
        own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
        is repaired there by a person. */
-    const kind = project.disk.kind(node);
-    /* a web page is shown, and neither its tool nor a text that is typed as its document changes its files */
-    if (kind && isPage(kind)) throw new Refused(READ_ONLY, PAGE_SHOWN);
-    const byTool = !request.typed && !!kind?.files && !!kind.tool && kind.tool !== 'code';
-    return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text, byTool));
+    const { path, byTool } = writtenTo(project.disk, node);
+    return inTurn(project, () =>
+      save(workspace, project, call, path, request.baseVersion, request.text, byTool && !request.typed),
+    );
+  });
+
+  /* Several documents as one command (spec 098, research R9), each written as its tool writes it: every one of them
+     is worked out against the file as it is before any is written, so that what is refused leaves all of them as
+     they were, and the steps that write them are one command, which one Undo takes back. */
+  server.on(Content.method.writeSeveral, async (request, call) => {
+    const project = await opened(request, call);
+    const nodes = await Promise.all(request.documents.map(document => nodeOf(project.disk, document.itemId)));
+    if (new Set(nodes.map(node => node.id)).size !== nodes.length)
+      throw new Refused('invalid', 'A document is written once in a command.');
+    const files = nodes.map(node => writtenTo(project.disk, node));
+    return inTurn(project, async () => {
+      const saved: Awaited<ReturnType<typeof saving>>[] = [];
+      for (const [at, { path, byTool }] of files.entries()) {
+        const { baseVersion, text: now } = request.documents[at];
+        saved.push(await saving(project, path, baseVersion, now, byTool));
+      }
+      const steps = saved.flatMap(one => (one.step ? [one.step] : []));
+      const label = request.label || `Edit ${nodes.map(node => node.found.name).join(', ')}`;
+      if (steps.length) await carryOut(workspace, project, call, label, steps);
+      return { versions: saved.map(one => one.version) };
+    });
   });
 
   /* a file beside the items, a settings file among them */
