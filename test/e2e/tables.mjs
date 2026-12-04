@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
+import { columnsOfRisks } from './table-columns.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 
 const browser = await chromium.launch();
@@ -114,10 +115,12 @@ const toolbox = async page => {
   await page.locator('#toolbox').waitFor();
 };
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
-/* what a table shows: the names of its rows, of its columns and of its views */
+/* what a table shows: the names of its rows, of its columns, which are the headers of its properties and not the one
+   that adds a property, and of its views */
 const shownRows = page =>
   page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
-const columns = async page => (await page.locator('#doc thead th').allInnerTexts()).map(name => name.trim()).join();
+const columns = async page =>
+  (await page.locator('#doc thead th[data-el]').allInnerTexts()).map(name => name.trim()).join();
 const views = async page => (await page.locator('#doc .km-view').allInnerTexts()).map(name => name.trim()).join();
 const sum = (page, property) => page.locator(`#doc [data-sum="${property}"]`).textContent();
 const rowsShow = (page, count, within = SHOWS) =>
@@ -556,6 +559,36 @@ await test('from outside: a line added in a terminal shows in the open table wit
   }
 });
 
+await test('columns: every gesture of the header of a column, of a new property, of a change of type and of the panel of the options leaves in the file what the definition of the designer says, and each gesture is one step of Undo', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  const RISKS = `${KNOWLEDGE}/risks.adp`;
+  try {
+    await openTool(page, 'Risks');
+    await rowsShow(page, 4);
+    const was = await text(clone, RISKS);
+    const { gestures } = await columnsOfRisks(page, { read: async () => parse(await text(clone, RISKS)) });
+    /* what was done is the file of the table and no other */
+    equal(status(clone), [` M ${RISKS}`], 'what git says changed after the columns of a table were worked with');
+    /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
+       not before */
+    assert(gestures > 35, `Only ${gestures} gestures were made.`);
+    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    await carriedOut(program);
+    assert(
+      (await text(clone, RISKS)) !== was,
+      'The file is as it was one Undo before every gesture was taken back: a gesture was more than one step.',
+    );
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, RISKS, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('read-only: a table whose file is read-only on disk shows, says so in the Properties and is locked', async ({
   another,
   errors,
@@ -619,6 +652,18 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
     await mark(page, 'p.since').click();
     await properties(page);
     equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a property is locked');
+    /* a press on a header picks its property and opens no menu, and no column is made narrower or added */
+    equal(
+      [
+        await page.locator('body > .menu').count(),
+        await countOf(page, '.km-size'),
+        await countOf(page, '.km-add'),
+        await countOf(page, '#km-property'),
+        await countOf(page, '.km-opt'),
+      ],
+      [0, 0, 0, 0, 0],
+      'how many controls that change a column a read-only table has',
+    );
     equal(await text(clone, TABLE), was, 'the file of a read-only table');
     equal(status(clone), [], 'what git says changed after a read-only table was looked at');
   } finally {

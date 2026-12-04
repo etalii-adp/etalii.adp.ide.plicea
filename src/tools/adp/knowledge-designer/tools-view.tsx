@@ -4,12 +4,10 @@
    heading of its group where the view has groups, with every cell shown as its type asks and changed in its place, a
    row that adds one, and under each column what it comes to. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
-import { follow, still } from '../../../common/drag';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
-import { menu, type MenuEntry } from '../../../common/popups';
-import type { DeepReadonly, Item } from '../../../ide/types';
-import type { Shown } from '../../../ide/tools/shared';
+import type { MenuEntry } from '../../../common/popups';
+import type { DeepReadonly } from '../../../ide/types';
 import { Leads } from '../../../ide/tools/shared.tsx';
 import type {
   KnowledgeTableDocument,
@@ -18,7 +16,6 @@ import type {
   TableFilter,
   TableOperator,
   TableProperty,
-  TablePropertyType,
   TableRow,
   TableView,
 } from './tools-document';
@@ -47,6 +44,19 @@ import {
   type Compared,
   type Outcome,
 } from './tools-operations';
+import { Headers, looksOf, Options, placeFrozen } from './tools-columns.tsx';
+import {
+  COLOURS,
+  colourOf,
+  dragAmong,
+  Handle,
+  menuUnder,
+  signOf,
+  typedIn,
+  wasDragged,
+  type Of,
+  type TableShown,
+} from './tools-parts.tsx';
 import {
   columnsIn,
   comparesNothing,
@@ -73,44 +83,6 @@ type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
 type View = DeepReadonly<TableView>;
 
-/* what each type of property is called, and its sign */
-export const TYPES: Record<TablePropertyType, { label: string; icon: string }> = {
-  text: { label: 'Text', icon: 'text' },
-  number: { label: 'Number', icon: 'hash' },
-  selection: { label: 'Selection', icon: 'bookmark' },
-  multipleSelection: { label: 'Multiple selection', icon: 'checklist' },
-  checkbox: { label: 'Checkbox', icon: 'checkbox' },
-  date: { label: 'Date', icon: 'calendar' },
-  dateTime: { label: 'Date and time', icon: 'calendar' },
-  time: { label: 'Time', icon: 'clock' },
-  relation: { label: 'Relation', icon: 'join' },
-  link: { label: 'Link', icon: 'link' },
-};
-/* the property that names the rows is a text, and is called and signed as what it is */
-const TITLE = { label: 'Title', icon: 'tagi' };
-export const signOf = (property: Property): { label: string; icon: string } =>
-  property.title ? TITLE : TYPES[property.type];
-/* the types a property is added as and changed to */
-export const OFFERED: readonly TablePropertyType[] = [
-  'text',
-  'number',
-  'selection',
-  'multipleSelection',
-  'checkbox',
-  'date',
-  'relation',
-  'link',
-];
-/* the colours the options of a selection get by turns when they are made */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
-
-/* the colour of an option as the table draws it: the colour it names, where the table has that colour, and the plain
-   one where it names none */
-export const colourOf = (property: Property, id: string): string => {
-  const option = property.options?.find(one => one.id === id);
-  if (!option) return COLOURS[id.length % COLOURS.length];
-  return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
-};
 /* what a view filters by: the first condition of its filter, as the property and the value a row has to have for it.
    A tick is "true" or nothing, and nothing is a row without a value. */
 export function filterIn(doc: Doc, view: View | undefined): { property: Property; is: string } | undefined {
@@ -180,20 +152,6 @@ export function setValue(row: TableRow, property: Pick<TableProperty, 'id' | 'ty
   else delete row.cells;
 }
 
-/* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
-   of, with the item that holds it (the document is undefined while it is on its way), what the table names outside
-   itself is called, what adds a row or a view, what shows another view, and what does an operation of the table: one
-   that is refused says why and changes nothing, one that leaves the table as it is writes nothing, and any other is
-   one change, after which the element pick answers is marked. */
-export interface TableShown extends Shown<KnowledgeTableDocument> {
-  view: number;
-  names: Named;
-  related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
-  add: (entry: 'row' | 'view') => void;
-  show: (view: string) => void;
-  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
-}
-
 /* what a comparison is called, between a property and what it is compared with */
 export const COMPARES: Record<TableOperator, string> = {
   is: 'is',
@@ -247,68 +205,6 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
       return { [KEYS[property.type]]: list[0] };
   }
 }
-
-/* True right after something was dragged to another place: the click that ends the drag is no press. */
-let dragged = false;
-/* A press on one of several things that stand beside each other (across) or under each other, which becomes a drag
-   once the pointer moves: mine is the one that is pressed, and the others are what stands with it and has a key. While
-   it is dragged the one it would come after is marked, or the first where it would be first, and letting go tells
-   done the key of the one it comes after, or nothing for the first place. */
-function dragAmong(
-  event: PointerEvent,
-  mine: HTMLElement | null,
-  across: boolean,
-  done: (after: string | undefined) => void,
-): void {
-  const all = [...(mine?.parentElement?.children ?? [])].filter(
-    (one): one is HTMLElement => one instanceof HTMLElement && one.dataset.key !== undefined,
-  );
-  if (event.button !== 0 || !mine || all.length < 2) return;
-  let after: string | undefined;
-  let moving = false;
-  const clear = (): void => all.forEach(one => one.classList.remove('to', 'tof', 'drag'));
-  follow(event, event.currentTarget as HTMLElement, {
-    move(dx, dy, at) {
-      if (!moving && still(dx, dy)) return;
-      moving = true;
-      clear();
-      mine.classList.add('drag');
-      const point = across ? at.clientX : at.clientY;
-      const others = all.filter(one => one !== mine);
-      const last = others
-        .filter(one => {
-          const box = one.getBoundingClientRect();
-          return (across ? box.left + box.width / 2 : box.top + box.height / 2) < point;
-        })
-        .pop();
-      after = last?.dataset.key;
-      (last ?? others[0]).classList.add(last ? 'to' : 'tof');
-    },
-    up() {
-      clear();
-      if (!moving) return;
-      dragged = true;
-      setTimeout(() => (dragged = false));
-      done(after);
-    },
-    cancel: clear,
-  });
-}
-/* the menu of a button, under it */
-const menuUnder = (button: HTMLElement, items: MenuEntry[]): void => {
-  const box = button.getBoundingClientRect();
-  menu(items, box.left, box.bottom + 3);
-};
-/* a field that is typed in as soon as it shows: it starts with a text, where one is given, all of it selected */
-const typedIn =
-  (starts?: string) =>
-  (field: HTMLInputElement | null): void => {
-    if (!field || field.dataset.on) return;
-    field.dataset.on = '1';
-    if (starts !== undefined) field.value = starts;
-    field.focus();
-    field.select();
-  };
 
 /* one cell, as the type of its property shows it */
 const Cell = ({
@@ -417,12 +313,6 @@ const Cell = ({
   }
 };
 
-/* what is drawn of a table is handed: what the tool is drawn with, the table, and the view that shows */
-interface Of {
-  shown: TableShown;
-  doc: Doc;
-  view: View;
-}
 /* the editors of a view, which open under the bar, one at a time: what each is called, and its sign */
 type Editing = 'columns' | 'filter' | 'sort' | 'group';
 const EDITORS: readonly (readonly [Editing, string, string])[] = [
@@ -527,7 +417,7 @@ const Tabs = ({
               )
             }
             onClick={event => {
-              if (dragged) return;
+              if (wasDragged()) return;
               if (i !== shown.view) {
                 show(one.id);
                 return;
@@ -879,19 +769,6 @@ const Conditions = ({
   );
 };
 
-/* The handle of a line that has a place among others: dragged, it takes the line to another place, and pressed, it
-   opens the menu that moves the line too. */
-const Handle = ({ lines, done }: { lines: () => MenuEntry[]; done: (after: string | undefined) => void }): VNode => (
-  <button
-    class="ib km-grip"
-    title="Drag to another place, or press for the menu"
-    onPointerDown={event => dragAmong(event, event.currentTarget.parentElement, false, done)}
-    onClick={event => dragged || menuUnder(event.currentTarget, lines())}
-  >
-    {ico('more')}
-  </button>
-);
-
 /* The editor of the sorts of a view, the first first: each with its direction, dragged to another place or moved by
    its menu, and what adds one. */
 const Sorts = ({ shown, doc, view }: Of): VNode => {
@@ -1098,6 +975,12 @@ export const Table = (shown: TableShown): VNode => {
   const [editing, edit] = useState<Editing | ''>('');
   const [naming, name] = useState('');
   const [folds, fold] = useState<readonly string[]>([]);
+  /* and the property that is being named in its header, and the one whose options are open under the bar */
+  const [renaming, rename] = useState('');
+  const [opted, opt] = useState('');
+  /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn */
+  const sheet = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => placeFrozen(sheet.current));
   const doc = shown.doc;
   const view = doc?.views[shown.view] as View | undefined;
   if (!doc || !view) return <div class="tool"></div>;
@@ -1108,7 +991,14 @@ export const Table = (shown: TableShown): VNode => {
   const by = doc.properties.find(property => property.id === view.groupBy);
   /* the rows that show: all that were found, or those of the groups that show, each once */
   const rows = groups ? [...new Set(groups.filter(group => group.shows).flatMap(group => group.rows))] : found;
-  const open = locked ? '' : editing;
+  const look = looksOf(view, properties);
+  /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
+  const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
+  const open = locked ? '' : options ? 'options' : editing;
+  const editWith = (editor: Editing | ''): void => {
+    opt('');
+    edit(editor);
+  };
   const line = (row: Row, key: string): VNode => (
     <tr
       key={key}
@@ -1116,11 +1006,20 @@ export const Table = (shown: TableShown): VNode => {
       data-el={`r.${row.id}`}
       onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
     >
-      {properties.map(property => (
-        <td key={property.id} class={'t-' + (property.title ? 'title' : property.type)}>
-          <Cell shown={shown} property={property} row={row} />
-        </td>
-      ))}
+      {properties.map(property => {
+        const drawn = look(property);
+        return (
+          <td
+            key={property.id}
+            class={'t-' + (property.title ? 'title' : property.type) + drawn.class}
+            data-col={property.id}
+            data-sized={drawn.class.includes(' sized') ? '1' : undefined}
+            style={drawn.style}
+          >
+            <Cell shown={shown} property={property} row={row} />
+          </td>
+        );
+      })}
     </tr>
   );
   /* the heading of a group: its fold, what it is called, how many rows it has, and what moves and hides it. What is
@@ -1176,7 +1075,7 @@ export const Table = (shown: TableShown): VNode => {
       <div class="tb km-views km-wraps">
         <Tabs shown={shown} doc={doc} naming={naming} name={name} />
         <span class="sp"></span>
-        <Items {...of} edit={edit} />
+        <Items {...of} edit={editWith} />
         {finding || search ? (
           <label class="find">
             {ico('search')}
@@ -1215,7 +1114,7 @@ export const Table = (shown: TableShown): VNode => {
                   label,
                   icon,
                   checked: open === editor,
-                  action: () => edit(open === editor ? '' : editor),
+                  action: () => editWith(open === editor ? '' : editor),
                 })),
               )
             }
@@ -1227,13 +1126,15 @@ export const Table = (shown: TableShown): VNode => {
       {open ? (
         <div class="km-editor" data-editor={open}>
           <div class="km-line km-editor-h">
-            <b>{EDITORS.find(([editor]) => editor === open)?.[1]}</b>
+            <b>{options ? `Options of ${options.name}` : EDITORS.find(([editor]) => editor === open)?.[1]}</b>
             <span class="sp"></span>
-            <button class="ib" id="km-editor-x" title="Close" onClick={() => edit('')}>
+            <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>
               {ico('x')}
             </button>
           </div>
-          {open === 'columns' ? (
+          {options ? (
+            <Options shown={shown} doc={doc} property={options} />
+          ) : open === 'columns' ? (
             <Columns {...of} />
           ) : open === 'filter' ? (
             <Conditions {...of} path={[]} list={view.filter ?? []} match={view.filterMatch ?? 'all'} />
@@ -1247,22 +1148,14 @@ export const Table = (shown: TableShown): VNode => {
         ''
       )}
       <div class="scroll">
-        <table class="grid km-sheet">
+        <table class="grid km-sheet" ref={sheet}>
           <thead>
-            <tr>
-              {properties.map(property => (
-                <th
-                  key={property.id}
-                  class={'clk' + (picked === `p.${property.id}` ? ' on' : '')}
-                  data-el={`p.${property.id}`}
-                  title={`${property.name}: ${signOf(property).label}`}
-                  onClick={() => pick(`p.${property.id}`)}
-                >
-                  {ico(signOf(property).icon)}
-                  {property.name}
-                </th>
-              ))}
-            </tr>
+            <Headers
+              {...of}
+              properties={properties}
+              naming={renaming}
+              open={{ rename, options: opt, filter: () => editWith('filter') }}
+            />
           </thead>
           <tbody>
             {groups
@@ -1291,11 +1184,14 @@ export const Table = (shown: TableShown): VNode => {
               </tr>
             )}
             <tr class="km-sums">
-              {properties.map(property => (
-                <td key={property.id} data-sum={property.id}>
-                  {total(property, rows)}
-                </td>
-              ))}
+              {properties.map(property => {
+                const drawn = look(property);
+                return (
+                  <td key={property.id} class={drawn.class.trim()} data-sum={property.id} style={drawn.style}>
+                    {total(property, rows)}
+                  </td>
+                );
+              })}
             </tr>
           </tfoot>
         </table>

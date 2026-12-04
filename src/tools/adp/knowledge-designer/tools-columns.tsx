@@ -1,0 +1,535 @@
+/* The columns of a knowledge table, worked with on the table itself: the headers, where a press opens the menu of a
+   column, a drag takes the column to another place and a drag of the right border makes it wider or narrower; what a
+   new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
+   a few that belong together, in one change. */
+import type { VNode } from 'preact';
+import { follow } from '../../../common/drag';
+import { $ } from '../../../common/dom';
+import { ico } from '../../../common/icons.tsx';
+import { dialog, type MenuEntry } from '../../../common/popups';
+import type { DeepReadonly } from '../../../ide/types';
+import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from './tools-document';
+import {
+  addCondition,
+  addOption,
+  addProperty,
+  addSort,
+  changePropertyType,
+  deleteOption,
+  deleteProperty,
+  duplicateProperty,
+  freeze,
+  groupBy,
+  moveColumn,
+  moveOption,
+  moveProperty,
+  NARROWEST,
+  PLAIN,
+  recolourOption,
+  renameOption,
+  renameProperty,
+  setColumn,
+  setSortDirection,
+  unfreeze,
+  ungroup,
+  usesOf,
+  type Outcome,
+} from './tools-operations';
+import {
+  COLOURS,
+  dragAmong,
+  Handle,
+  menuUnder,
+  signOf,
+  typedIn,
+  TYPES,
+  wasDragged,
+  type Of,
+  type TableShown,
+} from './tools-parts.tsx';
+import { comparisonsOf, groupable } from './tools-query';
+
+type Doc = DeepReadonly<KnowledgeTableDocument>;
+type Property = DeepReadonly<TableProperty>;
+type View = DeepReadonly<TableView>;
+
+/* the types a property is of: the nine of the Knowledge designer, and the link to an item */
+export const EVERY_TYPE: readonly TablePropertyType[] = [
+  'text',
+  'number',
+  'checkbox',
+  'date',
+  'dateTime',
+  'time',
+  'selection',
+  'multipleSelection',
+  'relation',
+  'link',
+];
+/* the types the menu of a column changes it to: a relation is made with the table it names rows of */
+const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation');
+/* the colours an option is given, the plain one first, and what each is called */
+export const PALETTE: readonly (readonly [string, string])[] = [
+  [PLAIN, 'Default'],
+  ['orange', 'Orange'],
+  ['yellow', 'Yellow'],
+  ['green', 'Green'],
+  ['blue', 'Blue'],
+  ['purple', 'Purple'],
+  ['red', 'Red'],
+  ['teal', 'Teal'],
+];
+const selects = (property: Property): boolean => property.type === 'selection' || property.type === 'multipleSelection';
+
+/* ---- how a column is drawn ---- */
+
+/* How the cells of a column are drawn in a view: as wide as the view says, wrapped where it says so, and kept in
+   sight where the view freezes the columns up to it. frozen is its place among the frozen ones. */
+export interface ColumnLook {
+  class: string;
+  style: Record<string, string> | undefined;
+  frozen: number | undefined;
+}
+export function looksOf(view: View, properties: readonly Property[]): (property: Property) => ColumnLook {
+  const upTo = properties.findIndex(one => one.id === view.freeze);
+  return property => {
+    const column = view.columns?.find(one => one.property === property.id);
+    const at = properties.indexOf(property);
+    const frozen = at <= upTo ? at : undefined;
+    const width = column?.width ? `${Math.max(NARROWEST, column.width)}px` : undefined;
+    const style = {
+      ...(width ? { width, minWidth: width, maxWidth: width } : {}),
+      ...(frozen === undefined ? {} : { left: `var(--km-left-${frozen})` }),
+    };
+    return {
+      class:
+        (width ? ' sized' : '') +
+        (column?.wrap ? ' wraps' : '') +
+        (frozen === undefined ? '' : ' km-frozen') +
+        (frozen === upTo ? ' km-edge' : ''),
+      style: Object.keys(style).length ? style : undefined,
+      frozen,
+    };
+  };
+}
+/* Says how far from the left each frozen column of a sheet stays: as far as the frozen ones before it are wide. */
+export function placeFrozen(sheet: HTMLElement | null): void {
+  let left = 0;
+  sheet?.querySelectorAll<HTMLElement>('thead th.km-frozen').forEach((head, i) => {
+    sheet.style.setProperty(`--km-left-${i}`, `${left}px`);
+    left += head.getBoundingClientRect().width;
+  });
+}
+
+/* ---- a new property ---- */
+
+/* what a new property is asked: its name, and then its type */
+const NewProperty = (): VNode => (
+  <>
+    <label for="kp-name">Name</label>
+    <input class="in" id="kp-name" autocomplete="off" />
+    <label for="kp-type">Type</label>
+    <select class="in" id="kp-type">
+      {EVERY_TYPE.map(type => (
+        <option value={type}>{TYPES[type].label}</option>
+      ))}
+    </select>
+  </>
+);
+/* A new property where the view shows it: after the column to its left, first where it has none to its left (null),
+   or last (undefined). Among the properties of the table it comes after that one too, and a view that lists its
+   columns is told where it goes. */
+function insert(
+  table: KnowledgeTableDocument,
+  view: string,
+  name: string,
+  type: TablePropertyType,
+  after: string | null | undefined,
+): Outcome {
+  const added = addProperty(table, name, type, after ?? undefined);
+  if (!added.made) return added;
+  if (after === null) moveProperty(table, added.made);
+  if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
+  return added;
+}
+/* Asks the name and the type of a new property, and adds it there. */
+export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
+  dialog('New Property', <NewProperty />, 'Add', form => {
+    const name = $<HTMLInputElement>('#kp-name', form).value;
+    const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
+    shown.act(
+      table => insert(table, view.id, name, type, after),
+      made => `p.${made.properties.find(one => !shown.doc?.properties.some(was => was.id === one.id))?.id ?? ''}`,
+    );
+  });
+}
+
+/* ---- the headers ---- */
+
+/* the view of a table that is being changed, by its id */
+const viewIn = (table: KnowledgeTableDocument, id: string): TableView | undefined =>
+  table.views.find(one => one.id === id);
+
+/* The menu of a column: what changes the property, what the view does with it, how its column shows, and what is
+   beside it. An entry that does not apply to the column is not offered. */
+function linesOf(
+  of: Of,
+  properties: readonly Property[],
+  property: Property,
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void },
+): MenuEntry[] {
+  const { shown, doc, view } = of;
+  const { act } = shown;
+  const id = property.id;
+  const at = properties.indexOf(property);
+  const column = view.columns?.find(one => one.property === id);
+  /* the element the column is, whatever was done to it */
+  const mine = (): string => `p.${id}`;
+  const sort = (direction: 'ascending' | 'descending') => (): void =>
+    act(table => {
+      const sorts = viewIn(table, view.id)?.sorts ?? [];
+      const has = sorts.findIndex(one => one.property === id);
+      return has < 0 ? addSort(table, view.id, id, direction) : setSortDirection(table, view.id, has, direction);
+    });
+  const values = doc.rows.filter(row => row.cells?.some(cell => cell.property === id)).length;
+  const remove = (): void =>
+    act(
+      table => deleteProperty(table, id),
+      () => '',
+    );
+  return [
+    { label: 'Rename', icon: 'edit', action: () => open.rename(id) },
+    !property.title && {
+      label: 'Change type',
+      submenu: CHANGED_TO.map(type => ({
+        label: TYPES[type].label,
+        icon: TYPES[type].icon,
+        checked: property.type === type,
+        action: () => act(table => changePropertyType(table, id, type, shown.names), mine),
+      })),
+    },
+    selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
+    '-',
+    {
+      label: 'Filter',
+      icon: 'filter',
+      action: () => {
+        act(table => addCondition(table, view.id, [], { property: id, operator: comparisonsOf(property.type)[0] }));
+        open.filter();
+      },
+    },
+    { label: 'Sort ascending', icon: 'up', action: sort('ascending') },
+    { label: 'Sort descending', icon: 'down', action: sort('descending') },
+    groupable(property) && {
+      label: 'Group',
+      checked: view.groupBy === id,
+      action: () => act(table => (view.groupBy === id ? ungroup(table, view.id) : groupBy(table, view.id, id))),
+    },
+    '-',
+    !property.title && {
+      label: 'Hide in view',
+      icon: 'eye',
+      action: () =>
+        act(
+          table => setColumn(table, view.id, id, { visible: false }),
+          () => '',
+        ),
+    },
+    {
+      label: 'Wrap text',
+      checked: !!column?.wrap,
+      action: () => act(table => setColumn(table, view.id, id, { wrap: !column?.wrap })),
+    },
+    view.freeze === id
+      ? { label: 'Unfreeze columns', action: () => act(table => unfreeze(table, view.id)) }
+      : { label: 'Freeze up to column', action: () => act(table => freeze(table, view.id, id)) },
+    '-',
+    {
+      label: 'Move left',
+      disabled: at === 0,
+      action: () => act(table => moveColumn(table, view.id, id, properties[at - 2]?.id), mine),
+    },
+    {
+      label: 'Move right',
+      disabled: at === properties.length - 1,
+      action: () => act(table => moveColumn(table, view.id, id, properties[at + 1]?.id), mine),
+    },
+    { label: 'Insert left', action: () => askProperty(of, at === 0 ? null : properties[at - 1].id) },
+    { label: 'Insert right', action: () => askProperty(of, id) },
+    {
+      label: 'Duplicate',
+      action: () =>
+        act(table => {
+          const copied = duplicateProperty(table, id);
+          if (copied.made) moveColumn(table, view.id, copied.made, id);
+          return copied;
+        }),
+    },
+    !property.title && {
+      label: 'Delete',
+      action: () =>
+        values
+          ? dialog(
+              'Delete Property',
+              <p>{`Delete ${property.name} and its values in ${values} ${values === 1 ? 'row' : 'rows'}?`}</p>,
+              'Delete',
+              remove,
+            )
+          : remove(),
+    },
+  ];
+}
+
+/* The right border of a header is dragged: the column follows the pointer, never narrower than a column may be, and
+   its width is written once, when the border is let go. */
+function resize(event: PointerEvent, { shown, view }: Of, property: string): void {
+  const head = (event.currentTarget as HTMLElement).parentElement;
+  const sheet = head?.closest('table');
+  if (event.button !== 0 || !head || !sheet) return;
+  event.stopPropagation();
+  event.preventDefault();
+  const cells = [...sheet.querySelectorAll<HTMLElement>(`[data-col="${CSS.escape(property)}"]`)];
+  const was = cells.map(cell => cell.getAttribute('style'));
+  const from = head.getBoundingClientRect().width;
+  let width = Math.round(from);
+  const back = (): void =>
+    cells.forEach((cell, i) => {
+      const style = was[i];
+      if (style === null) cell.removeAttribute('style');
+      else cell.setAttribute('style', style);
+      cell.classList.toggle('sized', cell.dataset.sized === '1');
+    });
+  follow(event, event.currentTarget as HTMLElement, {
+    move(dx) {
+      width = Math.max(NARROWEST, Math.round(from + dx));
+      for (const cell of cells) {
+        cell.style.width = cell.style.minWidth = cell.style.maxWidth = `${width}px`;
+        cell.classList.add('sized');
+      }
+    },
+    up() {
+      if (width === Math.round(from)) back();
+      else shown.act(table => setColumn(table, view.id, property, { width }));
+    },
+    cancel: back,
+  });
+}
+
+/* The headers of the columns a view shows, which end in the button that adds a property. A press on a header opens
+   the menu of its column, a header is dragged to another place among the headers, and its right border is dragged to
+   make the column wider or narrower. A property is named in its header. A table that cannot be changed has the
+   headers alone. */
+export const Headers = ({
+  shown,
+  doc,
+  view,
+  properties,
+  naming,
+  open,
+}: Of & {
+  properties: readonly Property[];
+  /* the property that is being named, if one is */
+  naming: string;
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void };
+}): VNode => {
+  const { picked, pick, locked, act } = shown;
+  const of: Of = { shown, doc, view };
+  const look = looksOf(view, properties);
+  /* the name that was typed is the property's, unless it is left with Escape; it is asked once */
+  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
+    if (field.dataset.done) return;
+    field.dataset.done = '1';
+    open.rename('');
+    if (keep) act(table => renameProperty(table, id, field.value));
+  };
+  return (
+    <tr>
+      {properties.map(property => {
+        const { class: drawn, style } = look(property);
+        const marks = {
+          key: property.id,
+          'data-el': `p.${property.id}`,
+          'data-col': property.id,
+          'data-key': property.id,
+          'data-sized': drawn.includes(' sized') ? '1' : undefined,
+          style,
+        };
+        if (naming === property.id && !locked)
+          return (
+            <th {...marks} class={'on' + drawn}>
+              {ico(signOf(property).icon)}
+              <input
+                class="in km-name"
+                aria-label="Name of the property"
+                ref={typedIn(property.name)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+                  event.stopPropagation();
+                  named(property.id, event.currentTarget, event.key === 'Enter');
+                }}
+                onBlur={event => named(property.id, event.currentTarget, true)}
+              />
+            </th>
+          );
+        return (
+          <th
+            {...marks}
+            class={'clk' + (picked === `p.${property.id}` ? ' on' : '') + drawn}
+            title={`${property.name}: ${signOf(property).label}`}
+            onPointerDown={event =>
+              locked ||
+              dragAmong(event, event.currentTarget, true, after =>
+                act(
+                  table => moveColumn(table, view.id, property.id, after),
+                  () => `p.${property.id}`,
+                ),
+              )
+            }
+            onClick={event => {
+              if (wasDragged()) return;
+              const head = event.currentTarget;
+              if (picked !== `p.${property.id}`) pick(`p.${property.id}`);
+              if (!locked) menuUnder(head, linesOf(of, properties, property, open));
+            }}
+          >
+            {ico(signOf(property).icon)}
+            {property.name}
+            {locked ? (
+              ''
+            ) : (
+              <span
+                class="km-size"
+                title="Drag to make the column wider or narrower"
+                onPointerDown={event => resize(event, of, property.id)}
+                onClick={event => event.stopPropagation()}
+              ></span>
+            )}
+          </th>
+        );
+      })}
+      {locked ? (
+        ''
+      ) : (
+        <th class="km-add">
+          <button class="ib" id="km-property" title="Add a property" onClick={() => askProperty(of, undefined)}>
+            {ico('plus')}
+          </button>
+        </th>
+      )}
+    </tr>
+  );
+};
+
+/* ---- the options of a selection ---- */
+
+/* The panel of the options of a selection or a multiple selection: each option as its tag, which is pressed for
+   another colour, with its name, which is changed in its place, how many rows have it, and what deletes it, which
+   asks first where rows have it. An option is dragged to another place by its handle, or moved by its menu, and the
+   last line adds one. */
+export const Options = ({ shown, doc, property }: { shown: TableShown; doc: Doc; property: Property }): VNode => {
+  const { act } = shown;
+  const options = property.options ?? [];
+  const remove = (id: string, name: string): void => {
+    const uses = usesOf(doc, property.id, id);
+    const gone = (): void => act(table => deleteOption(table, property.id, id));
+    if (!uses) gone();
+    else
+      dialog(
+        'Delete Option',
+        <p>
+          {uses === 1
+            ? `1 row uses ${name}. Delete it and clear that row?`
+            : `${uses} rows use ${name}. Delete it and clear them?`}
+        </p>,
+        'Delete',
+        gone,
+      );
+  };
+  return (
+    <div class="km-list">
+      {options.map((option, i) => {
+        const colour = option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
+        const uses = usesOf(doc, property.id, option.id);
+        return (
+          <div key={option.id} class="km-line km-opt" data-key={option.id} data-option={option.id}>
+            <Handle
+              done={after => act(table => moveOption(table, property.id, option.id, after))}
+              lines={() => [
+                {
+                  label: 'Move up',
+                  disabled: i === 0,
+                  action: () => act(table => moveOption(table, property.id, option.id, options[i - 2]?.id)),
+                },
+                {
+                  label: 'Move down',
+                  disabled: i === options.length - 1,
+                  action: () => act(table => moveOption(table, property.id, option.id, options[i + 1]?.id)),
+                },
+                '-',
+                { label: 'Delete', action: () => remove(option.id, option.name) },
+              ]}
+            />
+            <button
+              class={'pill c-' + colour}
+              title="Give this option another colour"
+              data-colour={option.id}
+              onClick={event =>
+                menuUnder(
+                  event.currentTarget,
+                  PALETTE.map(([to, label]) => ({
+                    label,
+                    checked: (option.colour ?? PLAIN) === to,
+                    action: () => act(table => recolourOption(table, property.id, option.id, to)),
+                  })),
+                )
+              }
+            >
+              {option.name}
+            </button>
+            <input
+              class="in"
+              aria-label="Name of the option"
+              data-names={option.id}
+              value={option.name}
+              onKeyDown={event => event.key === 'Enter' && event.currentTarget.blur()}
+              onChange={event => {
+                const field = event.currentTarget;
+                const name = field.value;
+                /* a name that is refused leaves the option with the name it has */
+                field.value = option.name;
+                act(table => renameOption(table, property.id, option.id, name));
+              }}
+            />
+            <span class="km-count">{uses === 1 ? '1 row' : `${uses} rows`}</span>
+            <span class="sp"></span>
+            <button
+              class="ib"
+              title="Delete this option"
+              data-drop={option.id}
+              onClick={() => remove(option.id, option.name)}
+            >
+              {ico('x')}
+            </button>
+          </div>
+        );
+      })}
+      <div class="km-line">
+        {ico('plus')}
+        <input
+          class="in"
+          id="km-option"
+          placeholder="New option"
+          aria-label="Name of a new option"
+          onKeyDown={event => {
+            if (event.key !== 'Enter') return;
+            const field = event.currentTarget;
+            const name = field.value;
+            field.value = '';
+            /* a new option gets a colour by turns */
+            act(table => addOption(table, property.id, name, COLOURS[options.length % COLOURS.length]));
+          }}
+        />
+      </div>
+    </div>
+  );
+};
