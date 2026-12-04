@@ -101,6 +101,11 @@ function save(item: Item, typed: Typed): Promise<void> {
       version => {
         typed.base = version;
         typed.saved = text;
+        /* A text that is saved can be what was wrong with its file, or what is wrong now, and can say that its item
+           is another: an .adp that is put right is the table again. The storage tells of that as this page's own
+           change, which nobody but the one who called draws (storage/link.ts): so the parts that name it are drawn
+           here, and do not wait for something else to change. */
+        repaint('problems', 'explorer', 'status');
       },
       async (error: unknown) => {
         if (!(error instanceof Refused) || error.code !== 'conflict') return refused(error);

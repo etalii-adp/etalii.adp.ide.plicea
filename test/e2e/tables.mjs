@@ -3,7 +3,7 @@
    nothing else, a change in a terminal shows, what was changed is there when the program is started again, and a
    file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
-import { chmod, readFile, writeFile } from 'node:fs/promises';
+import { chmod, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row, typed } from './page.mjs';
@@ -41,6 +41,26 @@ async function onDisk(clone, path, is, within = SOON) {
     await new Promise(next => setTimeout(next, 25));
   }
 }
+/* Waits until the program has carried out every command it began. A file holds a change a moment before the
+   command that made it is done, and a command the program was stopped in the middle of is taken back when the project
+   is opened again: so a test that stops the program waits for this first. */
+async function carriedOut(program, within = 3000) {
+  const until = Date.now() + within;
+  for (;;) {
+    const journals = (await readdir(program.home, { recursive: true })).filter(name => name.endsWith('journal.json'));
+    const states = await Promise.all(
+      journals.map(name =>
+        readFile(join(program.home, name), 'utf8').then(
+          journal => JSON.parse(journal).state,
+          () => 'gone',
+        ),
+      ),
+    );
+    if (!states.includes('doing')) return;
+    assert(Date.now() < until, `A command of the program is not carried out within ${within} ms.`);
+    await new Promise(next => setTimeout(next, 25));
+  }
+}
 const status = clone => clone.git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean);
 /* the lines git diff takes away and adds, without what it says of the file */
 const changedLines = (clone, path) =>
@@ -67,6 +87,21 @@ const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="
 const typeIn = async (page, label, value) => {
   await field(page, label).fill(value);
   await field(page, label).press('Enter');
+};
+/* The property "Since" gets another name in the Properties, once they show the property: a row has a field "Name" as
+   well, for its own name. */
+const renameSince = async page => {
+  await mark(page, 'p.since').click();
+  await properties(page);
+  await page
+    .locator('.pg-head', { hasText: /Since\s*Property/ })
+    .waitFor({ timeout: SHOWS })
+    .catch(async () => {
+      throw new Error(
+        `The Properties do not show the property that was clicked within ${SHOWS} ms: ${(await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ')}`,
+      );
+    });
+  await typeIn(page, 'Name', 'First seen');
 };
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
 const toolbox = async page => {
@@ -213,9 +248,7 @@ await test('one line: a row added, a cell changed, a property renamed and a view
     );
 
     /* a property gets another name */
-    await mark(page, 'p.since').click();
-    await properties(page);
-    await typeIn(page, 'Name', 'First seen');
+    await renameSince(page);
     await page.locator('#doc thead th:text-is("First seen")').waitFor();
     ({ gone, came } = await changed('a property was renamed', now => now.includes('name: "First seen"')));
     equal(
@@ -255,12 +288,11 @@ await test('one line: a row added, a cell changed, a property renamed and a view
     await page.locator('#doc tbody tr.on .ttl').fill('Heat pumps');
     await page.locator('#doc tbody tr.on .ttl').press('Enter');
     await onDisk(clone, TABLE, now => now.includes('text: "Heat pumps"'));
-    await mark(page, 'p.since').click();
-    await properties(page);
-    await typeIn(page, 'Name', 'First seen');
+    await renameSince(page);
     await onDisk(clone, TABLE, now => now.includes('name: "First seen"'));
     await page.locator('#doc #km-view').click();
     await onDisk(clone, TABLE, now => now.includes('name: "View 4"'));
+    await carriedOut(program);
     const { home, port } = program;
     await program.stop();
     await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
@@ -341,9 +373,17 @@ await test('cannot be read: a table left empty, cut short, with an unknown key, 
       await onDisk(clone, TABLE, now => now === whole, 3000);
       await line.waitFor({ state: 'detached', timeout: 3000 });
       equal(status(clone), [], `what git says changed once the file that was ${what} is as it was`);
-      /* and the table shows again, under its name */
+      /* and the table shows again, under its name, in its tab and in the Explorer */
+      await row(page, 'Technologies').waitFor({ timeout: SHOWS });
       await page.locator('#tabs .on', { hasText: 'Technologies' }).waitFor({ timeout: SHOWS });
-      await page.locator('#doc .km-sheet').waitFor({ timeout: SHOWS });
+      await page
+        .locator('#doc .km-sheet')
+        .waitFor({ timeout: SHOWS })
+        .catch(async () => {
+          throw new Error(
+            `The table that was ${what} does not show within ${SHOWS} ms of its repair. Its tab shows: ${(await page.locator('#doc').innerText()).slice(0, 200)}`,
+          );
+        });
       await rowsShow(page, 8);
     }
   } finally {
