@@ -4,7 +4,7 @@
    them is written as the same files again. */
 import { fileOf, keptOf } from '../../src/storage/backends/_example/kept';
 import type { World, ProjectState } from '../../src/storage/backends/common/server/core';
-import { settingsOf, startFile, userSettingsOf } from '../../src/storage/backends/common/server/files';
+import { settingsOf, startFile, userSettingsOf, writtenFile } from '../../src/storage/backends/common/server/files';
 import { childrenOf, disk, kindOf, startText } from '../../src/storage/backends/common/server/project';
 import { isPlainFile } from '../../src/storage/disk/level';
 import type { Folder, Part } from '../../src/storage/disk/project';
@@ -50,8 +50,11 @@ export function projectOf(world: World, state: ProjectState, moment: (at: string
       folder.beside.set(IGNORE_FILE, newIgnoreFile());
       folder.beside.set(ATTRIBUTES_FILE, newAttributesFile());
     }
-    /* a kind that is kept as the files of a folder keeps its document in the first of them */
-    kind.storedFiles.forEach((name, i) => folder.beside.set(name, i ? file(item, name) : text(item)));
+    /* a kind that is kept as the files of a folder keeps its document in the first of them; a web page is written to
+       both of its files from its document */
+    kind.storedFiles.forEach((name, i) =>
+      folder.beside.set(name, i || writtenFile(world, item, name, '') !== undefined ? file(item, name) : text(item)),
+    );
     for (const child of childrenOf(state, item)) {
       const made = partOf(child, false);
       if (made) folder.parts.push(made);

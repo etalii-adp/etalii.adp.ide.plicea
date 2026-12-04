@@ -4,9 +4,20 @@
    is wrong with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pageOf, sectionLinesOf, writePageHtml, type HtmlSection, type StoredPage } from '../../src/storage/disk/page';
+import { data } from '../../src/storage/backends/_example/gen/data';
+import type { PageDocument } from '../../src/storage/documents';
+import {
+  PAGE_CSS,
+  PAGE_HTML,
+  pageOf,
+  sectionLinesOf,
+  writePageHtml,
+  type HtmlSection,
+} from '../../src/storage/disk/page';
 import { readPageHtml } from '../../src/storage/disk/page-html';
-import type { SectionLine } from '../../src/storage/disk/settings';
+import { readSettings, writeSettings, type SectionLine } from '../../src/storage/disk/settings';
+import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
+import { starter } from '../../src/tools/adp/web-page/tools-starter';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const HEADER = '<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span></div></section>';
@@ -28,7 +39,7 @@ const lines: SectionLine[] = [
   { id: 'hero', name: 'Hero', type: 'hero', unbound: true },
 ];
 const adp = { from: 'Design system @ develop', components: ['Header', 'Map'], sections: lines };
-const page: StoredPage = {
+const page: PageDocument = {
   sections: [
     { id: 'header', html: HEADER, name: 'Header', type: 'nav', binding: 'Static', refresh: 'On load' },
     { id: 'hero', html: HERO, name: 'Hero', type: 'hero', binding: '', refresh: '', unbound: true },
@@ -281,4 +292,73 @@ test('an empty file, a file that is cut short and one id on two sections are wha
     sectionsOf(first + '<section id="b"><p id="a">Inside</p></section>\n</body>\n').map(section => section.id),
     ['a', 'b'],
   );
+});
+
+test('each web page of the examples is its three files: written again from what was read they are the same bytes, every section has its line, and its page.css is what a new page starts with', () => {
+  const { examples, examplePages } = data;
+  const pages = Object.keys(examples).filter(
+    path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(examples[path]),
+  );
+  assert.deepEqual(pages.map(path => path.split('/').at(-2)).sort(), [
+    'admin-console',
+    'home',
+    'my-usage',
+    'outage-map',
+    'report-an-outage',
+    'sign-in-page',
+  ]);
+  let lines = 0;
+  for (const path of pages) {
+    const folder = path.slice(0, -'/.adp'.length);
+    const [kept, css] = [examples[`${folder}/${PAGE_HTML}`], examples[`${folder}/${PAGE_CSS}`]];
+    const settings = readSettings(examples[path]);
+    assert.ok('settings' in settings, folder);
+    const html = readPageHtml(kept);
+    assert.ok('sections' in html, folder);
+    const read = pageOf(folder, settings.settings, html.sections, css);
+    assert.ok('page' in read, folder);
+    /* what the build read of it is this page */
+    assert.deepEqual(examplePages[settings.settings.id], read.page, folder);
+    /* written again, each of the three is the bytes it was */
+    assert.equal(writePageHtml(settings.settings.name, read.page), kept, `${folder}/${PAGE_HTML}`);
+    assert.equal(
+      writeSettings({
+        ...settings.settings,
+        from: read.page.from,
+        components: read.page.components,
+        sections: sectionLinesOf(read.page),
+      }),
+      examples[path],
+      path,
+    );
+    assert.equal(read.page.css, css, `${folder}/${PAGE_CSS}`);
+    /* every section has an id and its line, with its name, its kind, its binding and how often it is refreshed */
+    assert.deepEqual(
+      (settings.settings.sections ?? []).map(line => line.id),
+      html.sections.map(section => section.id),
+      folder,
+    );
+    for (const section of read.page.sections)
+      assert.ok(section.id && section.name && section.type && section.binding && section.refresh, folder);
+    lines += read.page.sections.length;
+    /* the style sheet is the one a new page starts with, and the files hold the page and no word on a stored form */
+    assert.equal(css, starter().css, `${folder}/${PAGE_CSS}`);
+    for (const text of [kept, css]) assert.ok(!/stored form/i.test(text), folder);
+    assert.equal(examples[`${folder}/page.ded`], undefined, `${folder} still has a page.ded`);
+    /* an inline style is there only where it is what the section shows: how high a bar is */
+    for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) assert.match(style, /^height:\d+%$/, folder);
+  }
+  assert.equal(lines, 24);
+  assert.equal(Object.keys(examplePages).length, pages.length);
+});
+
+test('a new section gets an id made of its name that no other section of the page has', () => {
+  const has = (...ids: (string | undefined)[]): Pick<PageDocument, 'sections'> => ({
+    sections: ids.map(id => ({ id, html: '', name: '', binding: '', refresh: '' })),
+  });
+  assert.equal(sectionIdOf('Card grid', has('header', 'cards')), 'card-grid');
+  assert.equal(sectionIdOf('Card grid', has('card-grid')), 'card-grid-2');
+  assert.equal(sectionIdOf('Card grid', has('card-grid', 'card-grid-2', undefined)), 'card-grid-3');
+  assert.equal(sectionIdOf('Été & Übung', has()), 't-bung');
+  assert.equal(sectionIdOf('***', has('section')), 'section-2');
 });

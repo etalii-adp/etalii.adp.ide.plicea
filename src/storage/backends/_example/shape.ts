@@ -1,7 +1,14 @@
 /* The shapes of the YAML files of what the showcase draws around a project, one per file, and of the examples as the
    build reads them. The build reads all of it into one module (gen/data.ts) that is checked against these shapes, so a
    field that is missing or misspelt in a file fails the build. */
-import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../documents';
+import type {
+  CheckRow,
+  DashboardDocument,
+  FlowDocument,
+  PageDocument,
+  SchemaField,
+  SectionType,
+} from '../../documents';
 
 export type KindName =
   | 'solution'
@@ -256,4 +263,7 @@ export interface Data {
   knowledge: KnowledgeExampleData;
   /* the text of every file under examples/, by its path from there */
   examples: Record<string, string>;
+  /* the web pages among them, each as the document its tool is handed, by the id of the page: a page is three files
+     (project-format.md, section 12), and its HTML is read where the examples are read */
+  examplePages: Record<string, PageDocument>;
 }

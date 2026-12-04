@@ -29,6 +29,7 @@ export const aroundOf = (refs: { name: string; kind: string }[]): Around => ({
   asOf: workspace.examples.asOf,
   refs: refs.filter(ref => ref.kind !== 'remote').map(ref => ref.name),
   ignored: workspace.examples.ignored,
+  pages: data.examplePages,
 });
 
 /* What a document of an example says of the project around it is read from the project as it is now, and not from its
@@ -66,9 +67,10 @@ function pageNow(text: string, state: ProjectState, start: Started): string {
       const item = state.items.get(section.component);
       if (item) return { ...section, name: item.name };
       const { component: _gone, ...rest } = section;
-      return { ...rest, name: pages.sections[section.type].name };
+      return { ...rest, name: section.type ? pages.sections[section.type].name : rest.name };
     }),
     ...library(state, start),
+    css: page.css,
   } satisfies PageDocument);
 }
 function ontologyNow(text: string, state: ProjectState): string {

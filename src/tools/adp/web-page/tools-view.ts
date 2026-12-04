@@ -8,7 +8,8 @@ import { toolOffers } from '../../../ide/toolbox';
 import type { Item, Point } from '../../../ide/types';
 import { Page } from './tools-view.tsx';
 import { added, edit, waiting, type Tool } from '../../../ide/tools/shared';
-import type { PageDocument } from './tools-document';
+import { sectionIdOf, type PageDocument } from './tools-document';
+import { starter } from './tools-starter';
 
 type Section = PageDocument['sections'][number];
 /* a page nothing was written of yet is one empty section */
@@ -108,11 +109,12 @@ function pick(area: HTMLElement, item: Item, at: number): void {
 
 /* Adds a section that shows a component, and selects it. Dropped at a point of the page, it goes before the section
    whose lower half, or anything under it, the point is over; without a point it goes last, before the footer when the
-   page ends with one. */
+   page ends with one. Its element has an id made of its name that no other section of the page has: what its line in
+   the page's .adp names it by. */
 function add(area: HTMLElement, item: Item, component: string, at?: Point): Promise<void> {
   let made = -1;
   const boxes = $$('.bk', area).map(block => block.getBoundingClientRect());
-  return edit<PageDocument>(item, { sections: [], components: [], from: '' }, doc => {
+  return edit<PageDocument>(item, starter(), doc => {
     const under = at ? boxes.findIndex(box => at.y < box.top + box.height / 2) : -1;
     const last = doc.sections.length - 1;
     made = at
@@ -122,10 +124,12 @@ function add(area: HTMLElement, item: Item, component: string, at?: Point): Prom
       : last >= 0 && doc.sections[last].type === 'footer'
         ? last
         : doc.sections.length;
+    const id = sectionIdOf(component, doc);
     doc.sections.splice(made, 0, {
+      id,
       type: 'drop',
       name: component,
-      html: `<div>${escapeHtml(component)}</div>`,
+      html: `<section id="${id}"><div>${escapeHtml(component)}</div></section>`,
       binding: 'Static',
       refresh: 'On load',
     });

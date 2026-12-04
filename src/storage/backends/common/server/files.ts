@@ -1,10 +1,13 @@
 /* The files a folder has beside its elements, as the text they hold: the settings of the folder, what a person set for
-   themselves, and any other file that nothing was written of yet. */
+   themselves, the two files a web page is written to from its document, and any other file that nothing was written
+   of yet. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
 import { ViewMode, type Place } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import type { PageDocument } from '../../../documents';
 import { PLAIN_FILE } from '../../../disk/level';
+import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../../../disk/page';
 import { plainFiles } from '../../../disk/project';
 import {
   writeSettings,
@@ -20,7 +23,8 @@ import {
 import { shortGuidOf } from '../../../ids';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../rules';
 import type { ProjectState, World } from './core';
-import { childrenOf, disk, exampleOf, keptAsAdp, kindOf, levelOf } from './project';
+import { childrenOf, disk, exampleOf, isPage, keptAsAdp, kindOf, levelOf, startText } from './project';
+import { starterOf } from './starters';
 
 /* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well, and a file
    that is an .adp of its own by its name alone. What is kept inside the file of its parent is not entered */
@@ -54,8 +58,37 @@ export function enteredFiles(files: readonly string[], needed: readonly string[]
   return read.every((name, i) => name === files[i]) ? must : [...files];
 }
 
+/* A web page is kept as three files (project-format.md, section 12): its .adp with where its components come from,
+   the components and a line a section, its page.html with the sections and its page.css. Its document is what its
+   tool is handed of the three, and each of the three is written from it. */
+/* the page a document is, from its text; a page nothing was written of yet is what a new page starts as */
+const pageOf = (world: World, item: Item, document: string): PageDocument =>
+  JSON.parse(document || starterOf(kindOf(world, item).name, item.name) || '{}') as PageDocument;
+/* the text of an item's document as it is now */
+const documentText = (world: World, state: ProjectState, item: Item): string =>
+  state.documents.get(item.id)?.text ?? startText(world, state, item);
+/* The text of a file that is written from the document of its item, from the text of that document and without the
+   line end it ends in: the page.html and the page.css of a web page. Any other file is none. */
+export function writtenFile(world: World, item: Item, path: string, document: string): string | undefined {
+  if (!isPage(kindOf(world, item)) || (path !== PAGE_HTML && path !== PAGE_CSS)) return undefined;
+  const page = pageOf(world, item, document);
+  const text = path === PAGE_HTML ? writePageHtml(item.name, page) : page.css;
+  return text.endsWith('\n') ? text.slice(0, -1) : text;
+}
+/* The files a change of an item's document can change, each with the text it has now, by their names: the three files
+   of a web page. None for any other item, whose document is one file. */
+export function writtenFiles(world: World, state: ProjectState, item: Item): Map<string, string> {
+  const files = new Map<string, string>();
+  if (!isPage(kindOf(world, item))) return files;
+  const document = documentText(world, state, item);
+  for (const path of [PAGE_HTML, PAGE_CSS]) files.set(path, writtenFile(world, item, path, document) ?? '');
+  files.set(SETTINGS_FILE, settingsText(world, state, item, false));
+  return files;
+}
+
 /* What the .adp of a folder holds (project-format.md): the element itself, its children in their order, and what is on
-   its canvas. A link holds where it leads, and nothing of what shows under it. */
+   its canvas. A link holds where it leads, and nothing of what shows under it. A web page holds what its document
+   says of its components and of its sections as well. */
 export function settingsOf(world: World, state: ProjectState, owner: Item): Settings {
   const kinds = [...world.kinds.values()];
   const settings: Settings = {
@@ -102,6 +135,12 @@ export function settingsOf(world: World, state: ProjectState, owner: Item): Sett
       text: note.text,
     })),
   ];
+  if (isPage(kindOf(world, owner))) {
+    const page = pageOf(world, owner, documentText(world, state, owner));
+    settings.from = page.from;
+    settings.components = page.components;
+    settings.sections = sectionLinesOf(page);
+  }
   return settings;
 }
 /* What the .user.adp of a folder holds: how one person has the level show where that is not how it shows for
@@ -119,8 +158,9 @@ export function userSettingsOf(world: World, state: ProjectState, owner: Item): 
 
 /* The text of a folder's .adp file, or of its .user.adp file: what the level keeps, written as a project on disk has
    it (project-format.md). */
-export const settingsText = (world: World, state: ProjectState, owner: Item, user: boolean): string =>
-  user ? writeUserSettings(userSettingsOf(world, state, owner)) : writeSettings(settingsOf(world, state, owner));
+export function settingsText(world: World, state: ProjectState, owner: Item, user: boolean): string {
+  return user ? writeUserSettings(userSettingsOf(world, state, owner)) : writeSettings(settingsOf(world, state, owner));
+}
 
 /* a file of a project that nothing brought the files of: the settings of its folder, and of any other file only what
    it is of */
@@ -136,13 +176,17 @@ export function plainFile(
   return { text: `# ${path}\nitem: ${owner.id}\nname: "${owner.name}"\nkind: ${kindOf(world, owner).type}`, holds: '' };
 }
 /* a file as a project starts with it: what the seed gives for the projects it brought, what its example gives for a
-   copy of one, and a plain one for any other project that was made here */
-export const startFile = (
+   copy of one, and a plain one for any other project that was made here. A file that is written from the document of
+   its item holds what that document says now, in every project. */
+export function startFile(
   world: World,
   state: ProjectState,
   owner: Item,
   path: string,
-): MessageInitShape<typeof FileTextSchema> =>
-  state.kept.made
+): MessageInitShape<typeof FileTextSchema> {
+  const written = writtenFile(world, owner, path, documentText(world, state, owner));
+  if (written !== undefined) return { text: written, holds: '' };
+  return state.kept.made
     ? (exampleOf(world, state)?.file(state, owner, path, world) ?? plainFile(world, state, owner, path))
     : world.seed.file(state, owner, path, world);
+}

@@ -6,6 +6,7 @@ import { isPlainFile } from '../../disk/level';
 import { readProject, type Files, type Folder, type Part } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
 import { isFlow, isNote, isPlace, type Settings } from '../../disk/settings';
+import type { PageDocument } from '../../documents';
 import type { Kind } from '../../gen/adp/storage/v1/catalogue_pb';
 import { ViewMode, type LevelSchema } from '../../gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../gen/adp/storage/v1/solution_pb';
@@ -29,6 +30,9 @@ export interface Around {
   refs: string[];
   /* what is on a computer beside an item and git ignores, by the name of the item */
   ignored: Partial<Record<string, string[]>>;
+  /* the web pages of the examples as the documents their tool is handed, by the id of the page: a page is three files,
+     and its HTML is read where the examples are read, and not here */
+  pages: Partial<Record<string, PageDocument>>;
 }
 
 export interface Started {
@@ -151,7 +155,13 @@ export function started(all: Record<string, string>, folder: string, around: Aro
       return part.id;
     }
     files.set(part.id, beside);
-    if (kind.storedFiles.length) documents.set(part.id, beside.get(kind.storedFiles[0]) ?? '');
+    if (kind.tool === 'page') {
+      /* a web page is its .adp, its page.html and its page.css, and its document is what its tool is handed of the
+         three */
+      const page = at(around.pages, part.id);
+      if (!page) throw new Error(`${where}: a web page whose files were not read`);
+      documents.set(part.id, JSON.stringify(page));
+    } else if (kind.storedFiles.length) documents.set(part.id, beside.get(kind.storedFiles[0]) ?? '');
     item.children = held.parts
       .filter(child => !isPlainFile(child))
       .map(child => adopt(child, part.id, where + '/' + child.disk));

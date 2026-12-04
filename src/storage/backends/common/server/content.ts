@@ -2,8 +2,9 @@
    writing a document. */
 import { Refused } from '../../../backend';
 import { Content } from '../../../gen/adp/storage/v1/content_pb';
+import { ChangeState } from '../../../gen/adp/storage/v1/git_pb';
 import type { World } from './core';
-import { startFile } from './files';
+import { startFile, writtenFiles } from './files';
 import { documentOf, itemOf, mark, step, tellContent, tellGit, writable } from './project';
 import { keepDocument } from './solution';
 
@@ -33,8 +34,15 @@ export function serveContent(world: World): void {
     if (request.baseRevision !== at)
       throw new Refused('conflict', `${item.name} was changed in the meantime. It shows as it is now.`);
     return step(world, state, call, `Edit ${item.name}`, () => {
+      /* an item that is written to more files than one, as a web page, changed in the ones that hold another text
+         now */
+      const before = writtenFiles(world, state, item);
       const doc = keepDocument(state, item.id, request.text);
-      mark(world, state, request.touchedId ? itemOf(state, request.touchedId) : item);
+      const now = writtenFiles(world, state, item);
+      const changed = [...now.keys()].filter(path => now.get(path) !== before.get(path));
+      if (request.touchedId || !now.size)
+        mark(world, state, request.touchedId ? itemOf(state, request.touchedId) : item);
+      else if (changed.length) mark(world, state, item, ChangeState.MODIFIED, changed);
       tellContent(world, state, call, [doc]);
       tellGit(world, state, call);
       return {};

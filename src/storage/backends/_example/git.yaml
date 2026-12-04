@@ -161,9 +161,9 @@ changes:
   - { item: Tariff classes, files: [ { path: tariff-classes.skos.ttl, state: added } ] }
   - item: Outage map
     files:
-      - { path: page.ded, state: added }
       - { path: page.html, state: added }
       - { path: page.css, state: added }
+      - { path: .adp, state: added }
   - item: Ontology conformance
     files: [ { path: ontology-conformance.procedure.ded, state: added } ]
   - { item: Pipelines, files: [ { path: .adp, state: modified } ] }

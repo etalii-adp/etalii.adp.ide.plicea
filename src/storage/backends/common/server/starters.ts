@@ -18,3 +18,11 @@ export const starterOf = (kind: string, name: string): string | undefined =>
     : OWN_ADP.has(kind)
       ? writeTable({ header: [], id: '', name, kind: '' }, STARTERS[kind](name) as KnowledgeTableDocument)
       : JSON.stringify(STARTERS[kind](name));
+
+/* a web page, by the name of its kind */
+const PAGE = 'page';
+/* What the storage in the page keeps of a new item: the starter of its kind, and nothing of a web page. A page nothing
+   was written of shows as its seed says, as the showcase starts one with a header and an empty section, or else as a
+   new page; its three files are written from that (files.ts). */
+export const keptStarterOf = (kind: string, name: string): string | undefined =>
+  kind === PAGE ? undefined : starterOf(kind, name);
