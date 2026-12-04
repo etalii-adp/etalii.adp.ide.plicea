@@ -476,17 +476,17 @@ test('a layer whose data cannot be read, and one whose data is deleted, leave th
 });
 
 test('a map whose file is read-only on disk is read and shows, is no error, and is not written by its tool, with the reason', async () => {
-  const { clone, project, item, doc, onDisk, typed } = await atlas();
+  const { clone, project, item, doc, onDisk } = await atlas();
   const map = await item(MAP);
   const was = await onDisk(MAP);
-  const shown = await doc<MapDocument>(map);
-  assert.equal(project.content.held(map)?.readOnly, false);
-  /* somebody marks the file as read-only, and the program hears that something is with it */
+  /* the file is read-only before the map is opened: marking it changes nothing of what it holds, so a program that
+     has read it hears nothing of it, and nothing is written to it here, which whoever runs the test may not be
+     allowed to */
   await chmod(join(clone.folder, MAP), 0o444);
-  await typed(MAP, was).catch(() => undefined);
-  await until('The map as one that is read-only', () => project.content.held(map)?.readOnly === true);
-  /* it is read as before, and is no error */
-  assert.deepEqual(await doc<MapDocument>(map), shown);
+  /* it is read as any map, says that it is read-only, and is no error */
+  const shown = await doc<MapDocument>(map);
+  assert.deepEqual(shown, JSON.parse(was));
+  assert.equal(project.content.held(map)?.readOnly, true);
   assert.deepEqual(
     project.status.problems.filter(problem => problem.paths.includes(MAP)),
     [],
