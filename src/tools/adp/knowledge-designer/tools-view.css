@@ -387,6 +387,159 @@
 .grid.km-sheet tbody tr.on td.km-frozen {
   background: linear-gradient(var(--sel), var(--sel)), var(--editor);
 }
+/* The first cell of a row has the handle of the row and the box that selects it before its value, and the first
+   header the box that selects every row, over those of the rows. The handle and the box of a row show when the
+   pointer or the keyboard is at the row, and the boxes of every row while rows are selected. The value is as much
+   narrower as they are wide, so the column is as wide as it is without them. */
+.km-first {
+  display: flex;
+  align-items: center;
+}
+.km-first .cell {
+  flex: 1;
+}
+.km-sheet td.t-title .km-first .cell {
+  min-width: 200px;
+}
+.km-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  width: 40px;
+}
+.km-sheet th .km-lead {
+  width: auto;
+  margin: 0 10px 0 14px;
+  vertical-align: -2px;
+}
+.km-handle {
+  width: 16px;
+  height: 20px;
+}
+.km-sheet td .km-handle .i {
+  margin: 0;
+}
+.km-tick {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+.km-sheet tbody .km-handle,
+.km-sheet tbody .km-tick {
+  opacity: 0;
+}
+.km-sheet tbody tr:hover .km-handle,
+.km-sheet tbody tr:hover .km-tick,
+.km-sheet tbody tr:focus-within .km-handle,
+.km-sheet tbody tr:focus-within .km-tick,
+.km-sheet.km-picking tbody .km-tick {
+  opacity: 1;
+}
+.grid.km-sheet tbody tr.sel {
+  background: var(--sel);
+}
+.grid.km-sheet tbody tr.sel td.km-frozen {
+  background: linear-gradient(var(--sel), var(--sel)), var(--editor);
+}
+/* the cell the keys are at */
+.km-sheet td:focus,
+.km-sheet td:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* a cell that opens a list: all of it is pressed, also where it holds nothing */
+.km-many {
+  min-width: 60px;
+  min-height: 20px;
+  cursor: pointer;
+}
+.km-many[aria-disabled='true'] {
+  cursor: default;
+}
+/* the list of a cell: a search over the lines, which scroll where they are many */
+.menu.km-choose {
+  width: 280px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.km-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.km-q .i {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.km-q input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.km-choose .mi .i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+/* the line of the rows that are selected, under the bar */
+.km-selected {
+  flex: none;
+  gap: 14px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sel);
+}
+.km-selected b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* the line for a new row and the line of the calculations of a group stand among its rows, drawn as those under
+   the table are */
+.km-sheet tbody tr.km-new td,
+.km-sheet tbody tr.km-sums td {
+  border-right: 0;
+  background: var(--editor);
+}
+.grid.km-sheet tbody tr.km-new:hover,
+.grid.km-sheet tbody tr.km-sums:hover {
+  background: none;
+}
+/* what stands in the place of the lines of a long sheet that are not drawn */
+.km-sheet tr.km-gap td {
+  padding: 0;
+  border: 0;
+}
+.grid.km-sheet tbody tr.km-gap:hover {
+  background: none;
+}
+/* a calculation is chosen by a press on its place in the line, which says so when the pointer or the keyboard is
+   at it */
+.km-sums td.clk {
+  cursor: pointer;
+}
+.km-sums td.clk:hover,
+.km-sums td.clk:focus-visible {
+  color: var(--fg);
+}
+.km-ask {
+  opacity: 0;
+}
+.km-sums td:hover .km-ask,
+.km-sums td:focus-visible .km-ask {
+  opacity: 1;
+}
 /* an option in the panel of the options: its tag is pressed for another colour, and its name is typed over */
 .km-opt .pill {
   cursor: pointer;

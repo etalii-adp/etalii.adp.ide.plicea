@@ -10,9 +10,9 @@ properties:
   - { id: owner, name: "Owner", type: relation, target: 8cgx17v7s58v12vv0tdqyv5fv }
   - { id: shown, name: "Shown in", type: link }
 views:
-  - { id: all-technologies, name: "All technologies" }
-  - { id: in-the-strategy, name: "In the strategy", sorts: [{ property: since }], filter: [{ property: chosen, operator: is-checked }] }
-  - { id: by-maturity, name: "By maturity", columns: [{ property: owner, visible: false }], sorts: [{ property: maturity }] }
+  - { id: all-technologies, name: "All technologies", columns: [{ property: name, calculate: count-all }, { property: maturity, calculate: count-unique }, { property: tags, calculate: count-unique }, { property: since, calculate: range }, { property: chosen, calculate: count-not-empty }] }
+  - { id: in-the-strategy, name: "In the strategy", columns: [{ property: name, calculate: count-all }, { property: maturity, calculate: count-unique }, { property: tags, calculate: count-unique }, { property: since, calculate: range }, { property: chosen, calculate: count-not-empty }], sorts: [{ property: since }], filter: [{ property: chosen, operator: is-checked }] }
+  - { id: by-maturity, name: "By maturity", columns: [{ property: name, calculate: count-all }, { property: maturity, calculate: count-unique }, { property: tags, calculate: count-unique }, { property: since, calculate: range }, { property: chosen, calculate: count-not-empty }, { property: owner, visible: false }], sorts: [{ property: maturity }] }
 rows:
   - { id: smart-charging, cells: [{ property: name, text: "Smart charging" }, { property: maturity, option: on-the-slope }, { property: tags, options: [{ option: vehicle }, { option: grid }] }, { property: since, number: 2018 }, { property: chosen, checked: true }, { property: owner, rows: [{ row: operator }] }, { property: shown, item: 4b45yc0pbvy1clhrchswqvaky }] }
   - { id: dynamic-tariffs, cells: [{ property: name, text: "Dynamic tariffs" }, { property: maturity, option: on-the-slope }, { property: tags, options: [{ option: market }] }, { property: since, number: 2019 }, { property: chosen, checked: true }, { property: owner, rows: [{ row: supplier }] }, { property: shown, item: 4b45yc0pbvy1clhrchswqvaky }] }

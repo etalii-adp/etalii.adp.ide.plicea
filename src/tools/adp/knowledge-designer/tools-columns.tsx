@@ -288,7 +288,12 @@ function resize(event: PointerEvent, { shown, view }: Of, property: string): voi
   if (event.button !== 0 || !head || !sheet) return;
   event.stopPropagation();
   event.preventDefault();
-  const cells = [...sheet.querySelectorAll<HTMLElement>(`[data-col="${CSS.escape(property)}"]`)];
+  /* the cells of the column: its header, those of the rows, and those of the lines of the calculations */
+  const cells = [
+    ...sheet.querySelectorAll<HTMLElement>(
+      `[data-col="${CSS.escape(property)}"], [data-sum="${CSS.escape(property)}"]`,
+    ),
+  ];
   const was = cells.map(cell => cell.getAttribute('style'));
   const from = head.getBoundingClientRect().width;
   let width = Math.round(from);
@@ -326,11 +331,15 @@ export const Headers = ({
   properties,
   naming,
   open,
+  all,
 }: Of & {
   properties: readonly Property[];
   /* the property that is being named, if one is */
   naming: string;
   open: { rename: (property: string) => void; options: (property: string) => void; filter: () => void };
+  /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
+     changed */
+  all?: { on: boolean; select: (on: boolean) => void };
 }): VNode => {
   const { picked, pick, locked, act } = shown;
   const of: Of = { shown, doc, view };
@@ -344,8 +353,26 @@ export const Headers = ({
   };
   return (
     <tr>
-      {properties.map(property => {
+      {properties.map((property, at) => {
         const { class: drawn, style } = look(property);
+        /* the first header has the box that selects every row, over the boxes of the rows */
+        const lead =
+          all && !at ? (
+            <span class="km-lead">
+              <input
+                type="checkbox"
+                class="km-tick"
+                id="km-all"
+                aria-label="Select every row"
+                checked={all.on}
+                onClick={event => event.stopPropagation()}
+                onPointerDown={event => event.stopPropagation()}
+                onChange={event => all.select(event.currentTarget.checked)}
+              />
+            </span>
+          ) : (
+            ''
+          );
         const marks = {
           key: property.id,
           'data-el': `p.${property.id}`,
@@ -357,6 +384,7 @@ export const Headers = ({
         if (naming === property.id && !locked)
           return (
             <th {...marks} class={'on' + drawn}>
+              {lead}
               {ico(signOf(property).icon)}
               <input
                 class="in km-name"
@@ -392,6 +420,7 @@ export const Headers = ({
               if (!locked) menuUnder(head, linesOf(of, properties, property, open));
             }}
           >
+            {lead}
             {ico(signOf(property).icon)}
             {property.name}
             {locked ? (

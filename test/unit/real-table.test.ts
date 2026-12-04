@@ -270,6 +270,49 @@ test('what the table tool writes is the lines that changed in the file of the ta
   await until('The table as it was', () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length === 2);
 });
 
+test('a table of two thousand rows is read, a cell of it is changed and it is written, and one line of its file differs (SC-006)', async t => {
+  const ROWS = 2000;
+  const PATH = 'knowledge/large.adp';
+  const LARGE = writeTable(
+    { header: [], id: 'larg0000', name: 'Large', kind: TABLE },
+    {
+      properties: [
+        { id: 'name', name: 'Name', type: 'text', title: true },
+        { id: 'done', name: 'Done', type: 'checkbox' },
+      ],
+      views: [{ id: 'all', name: 'All' }],
+      rows: Array.from({ length: ROWS }, (_, at) => ({
+        id: `r${at + 1}`,
+        cells: [
+          { property: 'name', text: `Row ${at + 1}` },
+          ...(at % 2 ? [{ property: 'done', checked: true as const }] : []),
+        ],
+      })),
+    },
+  );
+  const { project, item, doc, lines, onDisk, git } = await shop({ ...FILES, [PATH]: LARGE });
+  let started = Date.now();
+  const large = await item(PATH);
+  const table = await doc(large);
+  const read = Date.now() - started;
+  assert.equal(table.rows?.length, ROWS);
+  /* a cell of a row far down is changed: the file is written whole, and differs in the line of that row */
+  table.rows![1499]!.cells![0] = { property: 'name', text: 'Changed' };
+  started = Date.now();
+  await project.content.write(large, structuredClone(table));
+  const wrote = Date.now() - started;
+  const was = LARGE.split('\n').find(line => line.includes('id: r1500,'));
+  assert.ok(was);
+  assert.deepEqual(lines(PATH), [`-${was}`, `+${was.replace('"Row 1500"', '"Changed"')}`]);
+  assert.equal(await onDisk(PATH), LARGE.replace('"Row 1500"', '"Changed"'));
+  assert.equal(git('status', '--porcelain'), ` M ${PATH}\n`);
+  /* and a row that is added at its end is one line more */
+  table.rows!.push({ id: 'r2001', cells: [{ property: 'name', text: 'One more' }] });
+  await project.content.write(large, structuredClone(table));
+  assert.equal(lines(PATH).length, 3);
+  t.diagnostic(`a table of ${ROWS} rows was read in ${read} ms, and written with one cell changed in ${wrote} ms`);
+});
+
 test('a table that changed on disk shows the change, a write on the table as it was before is refused with the reason and read again, and two windows see what the other changed', async () => {
   const { folder, project, item, doc, onDisk, typed, second } = await shop();
   const PATH = 'knowledge/risks.adp';

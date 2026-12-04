@@ -189,13 +189,23 @@ await test('what is typed while the text before it is being saved is saved befor
   /* what the program says reaches the page late, one thing after the other, once the text shows: a save is then
      still on its way when the person goes on */
   let late = 0;
+  /* and is held back altogether until a test lets it through */
+  let held = Promise.resolve();
+  let letThrough = () => undefined;
+  const holdBack = () => {
+    held = new Promise(go => (letThrough = go));
+  };
   await page.routeWebSocket(/.*/, socket => {
     const server = socket.connectToServer();
     socket.onMessage(message => server.send(message));
     let last = Promise.resolve();
     server.onMessage(message => {
       const wait = late;
-      last = last.then(() => new Promise(go => setTimeout(go, wait))).then(() => socket.send(message));
+      const until = held;
+      last = last
+        .then(() => until)
+        .then(() => new Promise(go => setTimeout(go, wait)))
+        .then(() => socket.send(message));
     });
   });
   await inIde(page, program, clone.folder);
@@ -223,6 +233,23 @@ await test('what is typed while the text before it is being saved is saved befor
     equal(await text(clone, SQL), was, 'the file a moment after Undo');
     equal(status(clone), [], 'what git says changed after Undo');
     assert((await page.locator('#doc .on-disk').count()) === 0, 'Undo leaves a text as changed on disk.');
+
+    /* What is typed while the text before it is being saved, and is then left for another file, is saved as soon as
+       that save is answered, and not a pause later: whoever went elsewhere types no key there, and Undo, a commit or
+       a look at the file in a terminal right after would be of the text without its end. The answer is held back
+       until the person has left, so that the save is still on its way then, however fast the program is. */
+    await caretAfter(page, 2);
+    holdBack();
+    await page.keyboard.type(', quality');
+    await onDisk(clone, SQL, now => now.includes(', quality'));
+    await page.keyboard.type(', source');
+    await row(page, 'Customer sync').click();
+    await page.locator('#doc textarea.typed').waitFor({ state: 'detached' });
+    const first = was.split('\n');
+    first[1] += ', quality';
+    equal(await text(clone, SQL), first.join('\n'), 'the file while its save is not answered');
+    letThrough();
+    await onDisk(clone, SQL, now => now.includes(', quality, source'), 400);
   } finally {
     await program.stop();
   }

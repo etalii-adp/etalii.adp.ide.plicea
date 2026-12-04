@@ -9,7 +9,7 @@ import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
 import { READS } from '../../tools/adp/tools-reads';
-import { act, project } from '../storage';
+import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
 import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup, PropSheet } from '../types';
@@ -80,18 +80,17 @@ export function added(
   reveal(area, `[data-el="${made}"]`);
 }
 
-/* The edits of the tools, one after the other, so that each starts from what the one before it left. */
-let edits: Promise<unknown> = Promise.resolve();
 /* A tool changes the document of an item: change gets a copy of the document as it is now and changes it, and the copy
    is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
-   entity types are. The Explorer and the Properties show the item as changed afterwards. */
+   entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
+   after the other, with what takes a change back among them, so that each starts from what the one before it left. */
 export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
-  return (edits = edits.then(async () => {
+  return inTurn(async () => {
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
     repaint('explorer', 'properties');
-  }));
+  });
 }
 
 /* The way an item shows in, of the row of views of the document area. The row says it and tells it here, so that a

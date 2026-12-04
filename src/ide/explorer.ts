@@ -49,7 +49,7 @@ import { levelOf, openDoc, pick, reveal } from './open';
 import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
-import { act, project, refused, storage } from './storage';
+import { act, inTurn, project, refused, storage } from './storage';
 import { annotate, gitFile } from './tools/code';
 import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
@@ -366,7 +366,7 @@ async function remove(item: Item): Promise<void> {
   else repaintAll();
   /* Undo takes the delete back while it is the last change, and opens the item again */
   toast(done.message, 'Undo', () => {
-    project.history.undo(undo).then(() => {
+    inTurn(() => project.history.undo(undo)).then(() => {
       settle();
       openDoc(item);
     }, refused);

@@ -12,6 +12,7 @@ import type { DeepReadonly } from '../../../ide/types';
 import { slug } from '../../../storage/rules';
 import type {
   KnowledgeTableDocument,
+  TableCalculation,
   TableCell,
   TableColumn,
   TableCondition,
@@ -21,9 +22,10 @@ import type {
   TableOption,
   TableProperty,
   TablePropertyType,
+  TableRow,
   TableView,
 } from './tools-document';
-import { held, KEYS, titleOf, type Named } from './tools-query';
+import { calculationsOf, held, KEYS, titleOf, type Named } from './tools-query';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -807,5 +809,271 @@ export function changePropertyType(
     if (!row.cells.length) delete row.cells;
   }
   property.type = type;
+  return DONE;
+}
+
+/* ---- the rows and the cells ---- */
+
+/* what an operation of a cell says of a property of another type than the one it sets */
+export const OTHER_TYPE = 'The property holds another type of value.';
+export const SORTED = 'The sort of the view gives the order of its rows.';
+/* what a cell holds beside the property it is of; nothing where the row has no cell for the property */
+type Content = Compared | null;
+/* the cell of a row for a property is what it is given, in the place it had or after the others of the row; a row
+   that is left without a cell has no list of them */
+function write(row: TableRow, property: string, content: Content): void {
+  const cells = row.cells ?? [];
+  const at = cells.findIndex(one => one.property === property);
+  if (content) {
+    if (at >= 0) cells[at] = { property, ...content };
+    else cells.push({ property, ...content });
+  } else if (at >= 0) cells.splice(at, 1);
+  if (cells.length) row.cells = cells;
+  else delete row.cells;
+}
+/* The rows of a table by their ids, where it has all of them. */
+function rowsOf(doc: KnowledgeTableDocument, ids: readonly string[]): TableRow[] | undefined {
+  const rows = ids.flatMap(id => doc.rows.find(one => one.id === id) ?? []);
+  return rows.length === ids.length ? rows : undefined;
+}
+/* A cell of each of some rows is given what it holds, for a property of one of the types the operation is of: all
+   of them or, where a row or the property is gone or the property is of another type, none. What it holds is worked
+   out from what it held. */
+function put(
+  doc: KnowledgeTableDocument,
+  ids: readonly string[],
+  id: string,
+  types: readonly TablePropertyType[] | undefined,
+  content: (cell: TableCell | undefined, property: TableProperty) => Content,
+): Outcome {
+  const rows = rowsOf(doc, ids);
+  const property = propertyIn(doc, id);
+  if (!rows || !property) return gone();
+  if (types && !types.includes(property.type)) return { refused: OTHER_TYPE };
+  for (const row of rows)
+    write(
+      row,
+      id,
+      content(
+        row.cells?.find(one => one.property === id),
+        property,
+      ),
+    );
+  return DONE;
+}
+/* the property of an operation, where it is of one of the types the operation sets; why not, otherwise */
+function typed(doc: KnowledgeTableDocument, id: string, types: readonly TablePropertyType[]): TableProperty | Outcome {
+  const property = propertyIn(doc, id);
+  return !property ? gone() : types.includes(property.type) ? property : { refused: OTHER_TYPE };
+}
+const isProperty = (found: TableProperty | Outcome): found is TableProperty => 'type' in found;
+
+/* The value that puts a row in a group of a view: by the key of the group, which is an option's id, a related row's
+   id, true or false, or none for the rows without a value. Nothing where the group is the one without a value, and
+   undefined where the table has no such group. */
+function groupCell(doc: KnowledgeTableDocument, property: TableProperty, key: string): Content | undefined {
+  const option = (): boolean => !!property.options?.some(one => one.id === key);
+  if (key === 'none') return null;
+  switch (property.type) {
+    case 'checkbox':
+      return key === 'true' ? { checked: true } : key === 'false' ? null : undefined;
+    case 'selection':
+      return option() ? { option: key } : undefined;
+    case 'multipleSelection':
+      return option() ? { options: [{ option: key }] } : undefined;
+    case 'relation':
+      return property.target || doc.rows.some(one => one.id === key) ? { rows: [{ row: key }] } : undefined;
+    default:
+      return undefined;
+  }
+}
+/* A new row: after the others, or after a given one, and with the value that puts it in a group where it is added
+   under one. It answers the id of the row. */
+export function addRow(
+  doc: KnowledgeTableDocument,
+  to: { after?: string; group?: { property: string; key: string } } = {},
+): Outcome {
+  const after = to.after === undefined ? doc.rows.length - 1 : doc.rows.findIndex(one => one.id === to.after);
+  if (to.after !== undefined && after < 0) return gone();
+  const by = to.group && propertyIn(doc, to.group.property);
+  const content = by && to.group ? groupCell(doc, by, to.group.key) : null;
+  if ((to.group && !by) || content === undefined) return gone();
+  const row: TableRow = {
+    id: fresh(
+      doc.rows.map(one => one.id),
+      'row',
+    ),
+  };
+  if (content && by) write(row, by.id, content);
+  doc.rows.splice(after + 1, 0, row);
+  return { made: row.id };
+}
+/* Rows are deleted together, as one step; a relation of the table to itself no longer names them. */
+export function deleteRows(doc: KnowledgeTableDocument, ids: readonly string[]): Outcome {
+  if (!rowsOf(doc, ids)) return gone();
+  if (!ids.length) return DONE;
+  doc.rows = doc.rows.filter(one => !ids.includes(one.id));
+  for (const property of doc.properties)
+    if (property.type === 'relation' && !property.target)
+      for (const row of doc.rows) {
+        const cell = row.cells?.find(one => one.property === property.id);
+        if (!cell?.rows?.some(one => ids.includes(one.row))) continue;
+        const rows = cell.rows.filter(one => !ids.includes(one.row));
+        write(row, property.id, rows.length ? { rows } : null);
+      }
+  return DONE;
+}
+/* A row after another one, or first: in the table, which is the order every view without a sort shows. A view with
+   a sort does not let rows be moved. */
+export function moveRow(doc: KnowledgeTableDocument, view: string, id: string, after?: string): Outcome {
+  const shown = viewIn(doc, view);
+  const from = doc.rows.findIndex(one => one.id === id);
+  const to = after === undefined ? undefined : doc.rows.findIndex(one => one.id === after);
+  if (!shown || from < 0 || to === -1) return gone();
+  if (shown.sorts?.length) return { refused: SORTED };
+  if (to !== from) moved(doc.rows, from, to);
+  return DONE;
+}
+
+/* A text; no text is no value. */
+export function setText(doc: KnowledgeTableDocument, rows: readonly string[], property: string, text: string): Outcome {
+  return put(doc, rows, property, ['text'], () => (text ? { text } : null));
+}
+export function setNumber(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  number: number,
+): Outcome {
+  if (!Number.isFinite(number)) return { refused: 'That is not a number.' };
+  return put(doc, rows, property, ['number'], () => ({ number }));
+}
+/* A box that is not ticked has no cell. */
+export function setChecked(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  checked: boolean,
+): Outcome {
+  return put(doc, rows, property, ['checkbox'], () => (checked ? { checked: true } : null));
+}
+/* A day, a moment with its offset and a time of the day, each as ISO 8601 writes it; nothing typed is no value. */
+export function setDate(doc: KnowledgeTableDocument, rows: readonly string[], property: string, date: string): Outcome {
+  if (date && !isDay(date)) return { refused: 'That is not a date.' };
+  return put(doc, rows, property, ['date'], () => (date ? { date } : null));
+}
+export function setDateTime(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  dateTime: string,
+): Outcome {
+  const moment = MOMENT.exec(dateTime);
+  if (dateTime && !(moment && isDay(moment[1]))) return { refused: 'That is not a date and a time.' };
+  return put(doc, rows, property, ['dateTime'], () => (dateTime ? { dateTime } : null));
+}
+export function setTime(doc: KnowledgeTableDocument, rows: readonly string[], property: string, time: string): Outcome {
+  if (time && !TIME.test(time)) return { refused: 'That is not a time.' };
+  return put(doc, rows, property, ['time'], () => (time ? { time } : null));
+}
+/* The one option of a selection; none is no value. */
+export function setOption(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  option: string,
+): Outcome {
+  const of = typed(doc, property, ['selection']);
+  if (!isProperty(of)) return of;
+  if (option && !of.options?.some(one => one.id === option)) return gone();
+  return put(doc, rows, property, ['selection'], () => (option ? { option } : null));
+}
+/* One option or one row more in a cell that holds several. What the cell has already is not there twice, and a
+   relation to one row holds the row that was added. A relation of the table to itself names a row it has. */
+export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], property: string, id: string): Outcome {
+  const of = typed(doc, property, ['multipleSelection', 'relation']);
+  if (!isProperty(of)) return of;
+  if (of.type === 'multipleSelection') {
+    if (!of.options?.some(one => one.id === id)) return gone();
+    return put(doc, rows, property, undefined, cell => {
+      const options = cell?.options ?? [];
+      return { options: options.some(one => one.option === id) ? options : [...options, { option: id }] };
+    });
+  }
+  if (!of.target && !doc.rows.some(one => one.id === id)) return gone();
+  return put(doc, rows, property, undefined, cell => {
+    const held = of.limit === 'one' ? [] : (cell?.rows ?? []);
+    return { rows: held.some(one => one.row === id) ? held : [...held, { row: id }] };
+  });
+}
+/* One option or one row fewer; a cell that is left with none is no cell. */
+export function removeItem(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  id: string,
+): Outcome {
+  return put(doc, rows, property, ['multipleSelection', 'relation'], (cell, of) => {
+    if (of.type === 'multipleSelection') {
+      const options = (cell?.options ?? []).filter(one => one.option !== id);
+      return options.length ? { options } : null;
+    }
+    const left = (cell?.rows ?? []).filter(one => one.row !== id);
+    return left.length ? { rows: left } : null;
+  });
+}
+/* A name that is typed in a cell where it is no option: the option is made, after the others of its property, and
+   chosen, in one step; of a multiple selection it is one more of the cell. A name an option has, ignoring case, is
+   that option. It answers the id of the option it made. */
+export function setNewOption(
+  doc: KnowledgeTableDocument,
+  rows: readonly string[],
+  property: string,
+  name: string,
+  colour?: string,
+): Outcome {
+  const of = typed(doc, property, ['selection', 'multipleSelection']);
+  if (!isProperty(of)) return of;
+  if (!rowsOf(doc, rows)) return gone();
+  if (!name.trim()) return { refused: 'An option has a name.' };
+  const known = of.options?.find(one => same(one.name, name));
+  const chosen = known ?? option(of, name.trim(), colour);
+  const set =
+    of.type === 'selection' ? setOption(doc, rows, property, chosen.id) : addItem(doc, rows, property, chosen.id);
+  return set.refused || known ? set : { made: chosen.id };
+}
+/* The item of the project a link names; none is no value. */
+export function setLink(doc: KnowledgeTableDocument, rows: readonly string[], property: string, item: string): Outcome {
+  return put(doc, rows, property, ['link'], () => (item ? { item } : null));
+}
+/* A cell that holds nothing any more, whatever it held and under whatever key. */
+export function clearCell(doc: KnowledgeTableDocument, rows: readonly string[], property: string): Outcome {
+  return put(doc, rows, property, undefined, () => null);
+}
+
+/* ---- the calculations ---- */
+
+/* What the line under a column of a view shows of the rows in sight. The view lists the column for it, which stays
+   where it shows. A calculation that does not suit the type of the property is refused. */
+export function calculate(
+  doc: KnowledgeTableDocument,
+  id: string,
+  property: string,
+  calculation: TableCalculation,
+): Outcome {
+  const view = viewIn(doc, id);
+  const of = propertyIn(doc, property);
+  if (!view || !of) return gone();
+  if (!calculationsOf(of).includes(calculation))
+    return { refused: 'That calculation does not suit the type of the property.' };
+  listed(doc, view, property).calculate = calculation;
+  return DONE;
+}
+/* The line under a column shows nothing: "Choosing None under a column". */
+export function removeCalculation(doc: KnowledgeTableDocument, id: string, property: string): Outcome {
+  const view = viewIn(doc, id);
+  if (!view) return gone();
+  const column = view.columns?.find(one => one.property === property);
+  if (column) delete column.calculate;
   return DONE;
 }

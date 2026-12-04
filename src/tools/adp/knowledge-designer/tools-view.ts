@@ -8,9 +8,11 @@ import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
 import { choice, editor, removes, typed, type Shown } from '../../../ide/tools/shared';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './tools-parts.tsx';
+import { linkableFrom } from './tools-cells.tsx';
 import { conditionOf, filterIn, setValue, Table } from './tools-view.tsx';
 import {
   activeView,
+  addRow as newRow,
   addView,
   changePropertyType,
   deleteProperty,
@@ -23,7 +25,7 @@ import {
   type Outcome,
 } from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
-import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableRow, TableView } from './tools-document';
+import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from './tools-document';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -72,11 +74,9 @@ const namesOf = (item: Item, doc: Doc): Named => ({
 
 /* A row that is added: it has what the view that shows filters by, so it shows there. */
 function addRow(doc: KnowledgeTableDocument, view: number): string {
-  const id = fresh(
-    doc.rows.map(row => row.id),
-    'row',
-  );
-  const row: TableRow = { id };
+  const id = newRow(doc).made ?? '';
+  const row = doc.rows.find(one => one.id === id);
+  if (!row) return '';
   const filter = filterIn(doc, doc.views[view]);
   if (filter) {
     const { property: by, is } = filter;
@@ -92,17 +92,26 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
             : is,
     );
   }
-  doc.rows.push(row);
   return `r.${id}`;
 }
 /* An operation of the table is tried on a copy first: one that is refused says why and nothing is written, and
    neither is one that leaves the table as it is. It answers the table as the operation leaves it, where it is
    written. */
 function tried(doc: Doc, by: (table: KnowledgeTableDocument) => Outcome): KnowledgeTableDocument | undefined {
+  return attempted(doc, by).after;
+}
+/* the table of an item as the operations that are on their way to the storage leave it, while there are any */
+const ahead = new Map<string, Doc>();
+/* The same, with whether the operation was refused. */
+function attempted(
+  doc: Doc,
+  by: (table: KnowledgeTableDocument) => Outcome,
+): { after?: KnowledgeTableDocument; refused: boolean } {
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
   if (outcome.refused) toast(outcome.refused);
-  return outcome.refused || JSON.stringify(after) === JSON.stringify(doc) ? undefined : after;
+  if (outcome.refused) return { refused: true };
+  return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };
 }
 /* the first sort of a view is set or taken away; the sorts after it stay */
 function sortBy(view: TableView, sort: { property: string; descending?: boolean } | undefined): void {
@@ -211,17 +220,34 @@ export const view = editor<KnowledgeTableDocument>({
   View: (shown: Shown<KnowledgeTableDocument>): VNode => {
     const doc = shown.doc ?? emptyTable();
     const view = viewOf(shown.item, doc, shown.locked);
-    const act: TableShown['act'] = (by, pick) => {
-      const after = tried(doc, by);
-      if (after) void shown.change(table => void by(table), pick && (() => pick(after)));
+    /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
+       each on what the one before it left. While operations before it are still on their way to the storage, that is
+       the table as they leave it, so that one that builds on them, as taking away what was just added, is not
+       taken for one that changes nothing. */
+    const does: TableShown['does'] = (by, pick) => {
+      const id = shown.item.id;
+      const { after, refused } = attempted(
+        ahead.get(id) ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc,
+        by,
+      );
+      if (after) {
+        ahead.set(id, after);
+        void shown
+          .change(table => void by(table), pick && (() => pick(after)))
+          .then(() => void (ahead.get(id) === after && ahead.delete(id)));
+      }
+      return !refused;
     };
+    const act: TableShown['act'] = (by, pick) => void does(by, pick);
     const table: TableShown = {
       ...shown,
       doc,
       view,
       names: namesOf(shown.item, doc),
       related: property => relatedTo(shown.item, doc, property),
+      linkable: linkableFrom(everyItem(), shown.item),
       act,
+      does,
       /* the view a table is left in is kept with it, so showing another view is a change as any other */
       show: id => {
         const at = doc.views.findIndex(one => one.id === id);

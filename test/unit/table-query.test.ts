@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type {
   KnowledgeTableDocument,
+  TableCalculation,
   TableFilter,
   TableOperator,
   TablePropertyType,
@@ -14,8 +15,12 @@ import type {
   TableView,
 } from '../../src/storage/documents';
 import {
+  calculated,
+  calculationsOf,
   columnsIn,
   comparisonsOf,
+  DRAWN_WHOLE,
+  drawnOf,
   groupable,
   groupsIn,
   rowsIn,
@@ -506,4 +511,142 @@ test('the columns of a view: the ones it lists first, without the ones it hides 
   );
   /* the column that names a row is always there */
   assert.deepEqual(ids({ columns: [{ property: 'name', visible: false }] }), every);
+});
+
+/* ---- the calculations (spec 098, FR-025) ---- */
+
+const COUNTS: readonly TableCalculation[] = [
+  'count-all',
+  'count-values',
+  'count-unique',
+  'count-empty',
+  'count-not-empty',
+  'percent-empty',
+  'percent-not-empty',
+];
+const DATES: readonly TableCalculation[] = ['earliest', 'latest', 'date-range'];
+const NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min', 'max', 'range'];
+
+test('calculations: the counts and the shares are of every type, three more of dates and of dates and times, and six of numbers', () => {
+  const of = (type: TablePropertyType): readonly TableCalculation[] => calculationsOf({ type });
+  for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation', 'link'] as const)
+    assert.deepEqual(of(type), COUNTS, type);
+  assert.deepEqual(of('date'), [...COUNTS, ...DATES]);
+  assert.deepEqual(of('dateTime'), [...COUNTS, ...DATES]);
+  assert.deepEqual(of('number'), [...COUNTS, ...NUMBERS]);
+});
+
+/* what the line under a column shows of the five rows of the table */
+const under = (property: string, calculation: TableCalculation, doc = risks()): string | undefined => {
+  const found = doc.properties.find(one => one.id === property);
+  assert.ok(found);
+  return calculated(found, doc.rows, calculation);
+};
+
+test('calculations: the counts and the shares of the rows in sight, where a row with several values counts each of them', () => {
+  /* four of the five rows have a severity, two of them the same one */
+  assert.deepEqual(
+    COUNTS.map(calculation => under('severity', calculation)),
+    ['5', '4', '3', '1', '4', '20%', '80%'],
+  );
+  /* three rows have tags, four in all, of which one twice */
+  assert.deepEqual(
+    COUNTS.map(calculation => under('tags', calculation)),
+    ['5', '4', '3', '2', '3', '40%', '60%'],
+  );
+  /* a box that is not ticked is empty */
+  assert.deepEqual(
+    COUNTS.map(calculation => under('handled', calculation)),
+    ['5', '2', '1', '3', '2', '60%', '40%'],
+  );
+  /* related rows: three in all, of which one twice */
+  assert.equal(under('threatens', 'count-values'), '3');
+  assert.equal(under('threatens', 'count-unique'), '2');
+  assert.equal(under('about', 'count-not-empty'), '2');
+  /* of no rows: nothing to count, and no share */
+  const none = { ...risks(), rows: [] };
+  assert.deepEqual(
+    COUNTS.map(calculation => under('severity', calculation, none)),
+    ['0', '0', '0', '0', '0', '0%', '0%'],
+  );
+});
+
+test('calculations: the sum, the average, the median, the least, the most and the range of numbers, to two decimals', () => {
+  /* 0, 2, 4 and 4: the median of an even number of them is between the two in the middle */
+  assert.deepEqual(
+    NUMBERS.map(calculation => under('chance', calculation)),
+    ['10', '2.5', '3', '0', '4', '4'],
+  );
+  const doc = risks();
+  doc.rows[3].cells?.push({ property: 'chance', number: 1.55 });
+  /* 0, 1.55, 2, 4 and 4 */
+  assert.deepEqual(
+    NUMBERS.map(calculation => under('chance', calculation, doc)),
+    ['11.55', '2.31', '2', '0', '4', '4'],
+  );
+  /* of no numbers: nothing */
+  const none = { ...risks(), rows: [] };
+  assert.deepEqual(
+    NUMBERS.map(calculation => under('chance', calculation, none)),
+    [undefined, undefined, undefined, undefined, undefined, undefined],
+  );
+});
+
+test('calculations: the earliest and the latest of dates and of dates and times, as they are written, and the days between them', () => {
+  assert.deepEqual(
+    DATES.map(calculation => under('seen', calculation)),
+    ['2026-01-15', '2026-03-01', '45 days'],
+  );
+  /* moments are compared as moments, whatever offset they are written with: 09:30 at +02:00 is before 08:00 at Z */
+  assert.deepEqual(
+    DATES.map(calculation => under('when', calculation)),
+    ['2026-10-08T09:30:00+02:00', '2026-10-08T08:00:00Z', '0 days'],
+  );
+  const doc = risks();
+  doc.rows[2].cells?.push({ property: 'when', dateTime: '2026-10-09T09:00:00Z' });
+  assert.equal(under('when', 'date-range', doc), '1 day');
+});
+
+test('calculations: "a calculation that does not suit its property\'s type … shows nothing"', () => {
+  for (const calculation of NUMBERS) assert.equal(under('severity', calculation), undefined, calculation);
+  for (const calculation of DATES) assert.equal(under('chance', calculation), undefined, calculation);
+  for (const calculation of [...NUMBERS, ...DATES]) assert.equal(under('at', calculation), undefined, calculation);
+  /* as after a change of type, where the values of the old type are still in the rows under their old key */
+  const doc = risks();
+  doc.properties[3].type = 'text';
+  assert.equal(under('chance', 'sum', doc), undefined);
+  assert.equal(under('chance', 'count-not-empty', doc), '0');
+});
+
+test('two thousand rows: a sheet of many lines draws those in sight and some beyond them, in steps, and a smaller one is drawn whole (SC-006)', () => {
+  assert.equal(drawnOf(Array<number>(DRAWN_WHOLE).fill(33), 0, 660), undefined);
+  const talls = Array<number>(2000).fill(33);
+  const all = 2000 * 33;
+  /* at its start: the twenty lines in sight and forty after them */
+  assert.deepEqual(drawnOf(talls, 0, 660), { first: 0, last: 60, before: 0, after: all - 60 * 33 });
+  /* scrolled to its thousandth line: forty before the lines in sight and forty after them */
+  assert.deepEqual(drawnOf(talls, 1000 * 33, 660), {
+    first: 960,
+    last: 1060,
+    before: 960 * 33,
+    after: all - 1060 * 33,
+  });
+  /* the lines that are drawn are the same ones until the sheet is scrolled a step further */
+  assert.deepEqual(drawnOf(talls, 1005 * 33 + 100, 660), drawnOf(talls, 1005 * 33, 660));
+  assert.notDeepEqual(drawnOf(talls, 1025 * 33, 660), drawnOf(talls, 1005 * 33, 660));
+  /* at its end, and scrolled past it */
+  assert.deepEqual(drawnOf(talls, all - 660, 660), { first: 1940, last: 2000, before: 1940 * 33, after: 0 });
+  assert.deepEqual(drawnOf(talls, all * 2, 660), { first: 1940, last: 2000, before: 1940 * 33, after: 0 });
+  /* lines of other heights, as the headings and the calculations of groups are: what is left empty before and after
+     the lines that are drawn is as tall as the lines it stands for, wherever the sheet is scrolled to */
+  const mixed = Array.from({ length: 1200 }, (_, at) => (at % 7 ? 33 : 27));
+  const whole = mixed.reduce((sum, one) => sum + one, 0);
+  for (const top of [0, 5000, 20000, whole - 400]) {
+    const part = drawnOf(mixed, top, 400);
+    assert.ok(part, String(top));
+    const drawn = mixed.slice(part.first, part.last).reduce((sum, one) => sum + one, 0);
+    assert.equal(part.before + drawn + part.after, whole, String(top));
+    /* and what is in sight is among them */
+    assert.ok(part.before <= top && part.before + drawn >= Math.min(whole, top + 400), String(top));
+  }
 });

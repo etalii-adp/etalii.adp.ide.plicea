@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
+import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 
 const browser = await chromium.launch();
@@ -164,7 +165,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       [await sum(page, 'name'), await sum(page, 'since'), await sum(page, 'chosen'), await sum(page, 'maturity')].join(
         ', ',
       ),
-      'Count 8, Range 2012 to 2024, Checked 4, Unique 5',
+      'Count 8, Range 12, Checked 4, Unique 5',
       'what the columns come to',
     );
     const first = page.locator('#doc [data-el="r.smart-charging"]');
@@ -559,6 +560,161 @@ await test('from outside: a line added in a terminal shows in the open table wit
   }
 });
 
+/* a table of so many rows as its file holds it, with a property of each of five types */
+const LARGE = `${KNOWLEDGE}/large.adp`;
+const LARGE_ID = 'large0000000000000000000a';
+const largeTable = rows =>
+  [
+    `id: ${LARGE_ID}`,
+    'name: "Large"',
+    'kind: adp/knowledge-designer@0.0.1',
+    'properties:',
+    '  - { id: name, name: "Name", type: text, title: true }',
+    '  - { id: sort, name: "Sort", type: selection, options: [{ id: a, name: "A", colour: blue }, { id: b, name: "B", colour: green }, { id: c, name: "C" }] }',
+    '  - { id: size, name: "Size", type: number }',
+    '  - { id: done, name: "Done", type: checkbox }',
+    '  - { id: day, name: "Day", type: date }',
+    'views:',
+    '  - { id: all, name: "All", columns: [{ property: name, calculate: count-all }, { property: sort }, { property: size, calculate: sum }] }',
+    'rows:',
+    ...Array.from(
+      { length: rows },
+      (_, at) =>
+        `  - { id: r${at + 1}, cells: [{ property: name, text: "Row ${at + 1}" }, { property: sort, option: ${'abc'[at % 3]} }, { property: size, number: ${at % 10} }${at % 2 ? ', { property: done, checked: true }' : ''}, { property: day, date: "2026-${String((at % 12) + 1).padStart(2, '0')}-15" }] }`,
+    ),
+    '',
+  ].join('\n');
+
+await test('two thousand: a table of two thousand rows opens, is scrolled to its end and takes a change of a cell while a call that reads the hierarchy is answered, and its file differs in one line', async ({
+  another,
+  errors,
+}) => {
+  const ROWS = 2000;
+  const program = await startProgram();
+  try {
+    /* the table is a file of the clone, entered in its level and committed, before the project is opened */
+    const clone = await cloneOfExample(program.home, 'smart-charging-strategy');
+    await put(clone, LARGE, largeTable(ROWS));
+    const level = await text(clone, `${KNOWLEDGE}/.adp`);
+    const entered = level.replace(
+      /( {2}- \{ id: \w+, file: risks\.adp \}\n)/,
+      `$1  - { id: ${LARGE_ID}, file: large.adp }\n`,
+    );
+    assert(entered !== level, 'The level of the tables has no line for the table of the risks to enter one after.');
+    await put(clone, `${KNOWLEDGE}/.adp`, entered);
+    clone.git('add', '--all');
+    clone.git('commit', '--quiet', '-m', 'A large table');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Knowledge');
+    const took = {};
+    const within = (what, started) => {
+      took[what] = Date.now() - started;
+      assert(took[what] <= SHOWS, `${what} took ${took[what]} ms, longer than ${SHOWS} ms.`);
+    };
+
+    /* it opens: its first rows show, and what its columns come to is of all its rows */
+    let started = Date.now();
+    await openTool(page, 'Large');
+    await page.locator('#doc [data-el="r.r1"]').waitFor();
+    within('opening it', started);
+    equal(
+      [
+        await sum(page, 'name'),
+        await sum(page, 'size'),
+        await page.locator('#doc .km-sheet').getAttribute('aria-rowcount'),
+      ],
+      [`Count ${ROWS}`, `Sum ${(ROWS / 10) * 45}`, String(ROWS)],
+      'what the columns of the large table come to, and how many rows it says it has',
+    );
+    /* the rows in sight are drawn, and some beyond them: far fewer than the table has */
+    const drawn = await countOf(page, 'tbody tr[data-el]');
+    assert(drawn >= 20 && drawn <= 200, `${drawn} of the ${ROWS} rows are drawn when the table opens.`);
+    equal(await countOf(page, '[data-el="r.r2000"]'), 0, 'whether the last row is drawn before it is scrolled to');
+
+    /* from here on it is measured how long the page does not answer at a stretch */
+    await page.evaluate(() => {
+      window.longest = 0;
+      let last = performance.now();
+      const tick = now => {
+        window.longest = Math.max(window.longest, now - last);
+        last = now;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    /* it is scrolled to its end: the last rows are drawn, and the first ones no longer */
+    started = Date.now();
+    await page.locator('#doc .tool .scroll').evaluate(sheet => (sheet.scrollTop = sheet.scrollHeight));
+    await page.locator('#doc [data-el="r.r2000"]').waitFor();
+    within('scrolling to its end', started);
+    equal(await countOf(page, '[data-el="r.r1"]'), 0, 'whether the first row is still drawn at the end of the table');
+    assert(
+      (await countOf(page, 'tbody tr[data-el]')) <= 200,
+      `${await countOf(page, 'tbody tr[data-el]')} rows are drawn at the end of the table.`,
+    );
+    /* the last row is in sight there, over what is under the rows */
+    const [last, under] = [
+      await page.locator('#doc [data-el="r.r2000"]').boundingBox(),
+      await page.locator('#doc tfoot tr').first().boundingBox(),
+    ];
+    assert(
+      last.y + last.height <= under.y + 1,
+      'The last row is under the line for a new row at the end of the table.',
+    );
+
+    /* a cell of the last row is changed, and at once a level of the Explorer that was not read yet is opened, which
+       is a call that reads the hierarchy: both are answered */
+    const cell = page.locator('#doc [data-el="r.r2000"] .ttl');
+    await cell.fill('Changed');
+    started = Date.now();
+    await cell.press('Enter');
+    await expand(page, 'Explore');
+    await row(page, 'Congestion dynamics').waitFor({ timeout: SHOWS });
+    within('reading the hierarchy while a cell is changed', started);
+    await onDisk(clone, LARGE, now => now.includes('text: "Changed"'), SHOWS);
+    within('changing a cell', started);
+    /* the row is still in sight, with what was typed, and the file differs in its line */
+    await page
+      .waitForFunction(() => document.querySelector('#doc [data-el="r.r2000"] .ttl')?.value === 'Changed', undefined, {
+        timeout: SHOWS,
+      })
+      .catch(async () => equal(await cell.inputValue(), 'Changed', 'the cell that was changed'));
+    within('showing the change', started);
+    await carriedOut(program);
+    const lines = changedLines(clone, LARGE);
+    equal(
+      [lines.length, lines[0]?.replace('"Row 2000"', '"Changed"').slice(1), status(clone)],
+      [2, lines[1]?.slice(1), [` M ${LARGE}`]],
+      'the lines of the file that differ after a cell was changed, and what git says changed',
+    );
+    /* and Undo takes it back */
+    await page
+      .locator('#doc .km-sheet')
+      .click({ position: { x: 5, y: 5 } })
+      .catch(() => {});
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, LARGE, now => !now.includes('text: "Changed"'), SHOWS);
+    equal(status(clone), [], 'what git says changed after Undo');
+
+    took['the longest the page did not answer'] = Math.round(await page.evaluate(() => window.longest));
+    assert(
+      took['the longest the page did not answer'] <= SOON,
+      `The page did not answer for ${took['the longest the page did not answer']} ms at a stretch.`,
+    );
+    console.log(
+      '      ' +
+        Object.entries(took)
+          .map(([what, ms]) => `${what} ${ms} ms`)
+          .join(', '),
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('columns: every gesture of the header of a column, of a new property, of a change of type and of the panel of the options leaves in the file what the definition of the designer says, and each gesture is one step of Undo', async ({
   another,
   errors,
@@ -583,6 +739,53 @@ await test('columns: every gesture of the header of a column, of a new property,
     );
     await page.keyboard.press('Control+z');
     await onDisk(clone, RISKS, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('rows and cells: every gesture on a cell of every type, of the keys of the sheet, of the rows that are selected, of a row that is moved, of the lines for a new row and of the calculations leaves in the file what the definition of the designer says, and each gesture is one step of Undo', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    /* the table gets a property of a date and a time and one of a time in a terminal: the example has neither, and
+       no type that is offered for a new property is one */
+    const had = await text(clone, TABLE);
+    const shown = '  - { id: shown, name: "Shown in", type: link }\n';
+    assert(had.includes(shown), 'The table of the technologies has no property "Shown in" to add one after.');
+    await put(
+      clone,
+      TABLE,
+      had.replace(
+        shown,
+        shown + '  - { id: when, name: "When", type: dateTime }\n  - { id: at, name: "At", type: time }\n',
+      ),
+    );
+    clone.git('commit', '--quiet', '--all', '-m', 'When and at what time');
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    await page.locator('#doc thead th:text-is("At")').waitFor({ timeout: SHOWS });
+    const was = await text(clone, TABLE);
+    const { gestures } = await rowsOfTechnologies(page, {
+      read: async () => parse(await text(clone, TABLE)),
+      moments: true,
+    });
+    /* what was done is the file of the table and no other */
+    equal(status(clone), [` M ${TABLE}`], 'what git says changed after the rows of a table were worked with');
+    /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
+       not before */
+    assert(gestures > 35, `Only ${gestures} gestures were made.`);
+    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    await carriedOut(program);
+    assert(
+      (await text(clone, TABLE)) !== was,
+      'The file is as it was one Undo before every gesture was taken back: a gesture was more than one step.',
+    );
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, TABLE, now => now === was, 3000);
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
   } finally {
     await program.stop();
@@ -664,6 +867,41 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
       [0, 0, 0, 0, 0],
       'how many controls that change a column a read-only table has',
     );
+    /* and none of what changes a row or a cell is there: no handle and no box of a row, no box of the header, no line
+       for a new row and no bar of a selection; a cell that opens a list opens none, with the pointer and with the
+       keys, and the line of the calculations says what the columns come to and offers no other */
+    equal(
+      [
+        await countOf(page, '.km-handle'),
+        await countOf(page, '.km-tick'),
+        await countOf(page, 'tr.km-new'),
+        await countOf(page, '.km-selected'),
+      ],
+      [0, 0, 0, 0],
+      'how many controls that change a row a read-only table has',
+    );
+    /* they say that they are disabled, and are pressed all the same */
+    await page.locator('#doc [data-el="r.smart-meters"] [data-c="tags"]').click({ force: true });
+    /* beside the row a relation names, which leads to that row as ever */
+    const owner = page.locator('#doc [data-el="r.smart-meters"] td[data-col="owner"]');
+    await owner.click({ force: true, position: { x: (await owner.boundingBox()).width - 3, y: 3 } });
+    await page.locator('#doc [data-el="r.smart-meters"] td[data-col="maturity"]').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.press('Delete');
+    await page.locator('#doc tfoot td[data-sum="since"]').click();
+    equal(
+      [
+        await page.locator('body > .km-choose').count(),
+        await page.locator('body > .menu').count(),
+        await countOf(page, 'tfoot td[role="button"]'),
+        await countOf(page, '.km-ask'),
+        await sum(page, 'name'),
+      ],
+      [0, 0, 0, 0, 'Count 4'],
+      'how many lists and menus a read-only table opens, and what its first column comes to',
+    );
+    await rowsShow(page, 4);
     equal(await text(clone, TABLE), was, 'the file of a read-only table');
     equal(status(clone), [], 'what git says changed after a read-only table was looked at');
   } finally {

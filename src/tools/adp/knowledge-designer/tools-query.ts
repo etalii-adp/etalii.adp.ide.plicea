@@ -5,6 +5,7 @@
 import type { DeepReadonly } from '../../../ide/types';
 import type {
   KnowledgeTableDocument,
+  TableCalculation,
   TableCell,
   TableCellKey,
   TableCondition,
@@ -107,6 +108,40 @@ export function saidOf(
     default:
       return [...listOf(value)];
   }
+}
+
+/* ---- the lines that are drawn ---- */
+
+/* A sheet of more lines than this is drawn as the lines in sight and some beyond them, and the others as it is
+   scrolled to them, as a long level of the Explorer is: nobody sees more than a screen of two thousand rows, and
+   drawing them all takes seconds. A smaller sheet is drawn whole. */
+export const DRAWN_WHOLE = 500;
+const BEYOND = 40;
+const STEP = 20;
+/* The lines to draw of a sheet whose lines are each so tall, scrolled so far in a place so high: the first of them
+   and the one after the last, in steps, and how tall the lines before and after them are together, which is left
+   empty in their place. Nothing for a sheet that is drawn whole. */
+export function drawnOf(
+  talls: readonly number[],
+  top: number,
+  height: number,
+): { first: number; last: number; before: number; after: number } | undefined {
+  if (talls.length <= DRAWN_WHOLE) return undefined;
+  let [from, to, y] = [-1, talls.length, 0];
+  for (let at = 0; at < talls.length; at++) {
+    if (y >= top + height) {
+      to = at;
+      break;
+    }
+    y += talls[at];
+    if (from < 0 && y > top) from = at;
+  }
+  /* scrolled past its end, the sheet shows its last lines */
+  if (from < 0) from = talls.length - 1;
+  const first = Math.max(0, Math.floor((from - BEYOND) / STEP) * STEP);
+  const last = Math.min(talls.length, Math.ceil((to + BEYOND) / STEP) * STEP);
+  const sum = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
+  return { first, last, before: sum(talls.slice(0, first)), after: sum(talls.slice(last)) };
 }
 
 /* ---- the columns ---- */
@@ -392,4 +427,91 @@ export function groupsIn(
       shows: !hidden && !(view.hideEmptyGroups && !of.length),
     };
   });
+}
+
+/* ---- the calculations ---- */
+
+const COUNTS: readonly TableCalculation[] = [
+  'count-all',
+  'count-values',
+  'count-unique',
+  'count-empty',
+  'count-not-empty',
+  'percent-empty',
+  'percent-not-empty',
+];
+const OF_DATES: readonly TableCalculation[] = ['earliest', 'latest', 'date-range'];
+const OF_NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min', 'max', 'range'];
+/* The calculations that suit a property, by its type: the counts and the shares every type, three more dates and
+   dates and times, and six more numbers. */
+export const calculationsOf = (property: Pick<Property, 'type'>): readonly TableCalculation[] => [
+  ...COUNTS,
+  ...(property.type === 'date' || property.type === 'dateTime' ? OF_DATES : []),
+  ...(property.type === 'number' ? OF_NUMBERS : []),
+];
+/* a number as the line of the calculations writes it: to two decimals, and no more than it has */
+const rounded = (value: number): string => String(Math.round(value * 100) / 100);
+const DAY = 86_400_000;
+/* What the line under a column shows of some rows, which are the rows in sight or those of one group: a count, a
+   share of the rows, a date as it is written, the days between two, or a number. Nothing for a calculation that does
+   not suit the type of the property, and nothing where there is no date or number to work with. A row with several
+   values counts each of them as a value. */
+export function calculated(
+  property: Property,
+  rows: readonly Row[],
+  calculation: TableCalculation,
+): string | undefined {
+  if (!calculationsOf(property).includes(calculation)) return undefined;
+  const filled = rows.map(row => valueOf(row, property)).filter(value => !isEmpty(value));
+  const values = filled.flatMap(value => (typeof value === 'object' ? value : [String(value)]));
+  const share = (count: number): string => `${rows.length ? Math.round((100 * count) / rows.length) : 0}%`;
+  switch (calculation) {
+    case 'count-all':
+      return String(rows.length);
+    case 'count-values':
+      return String(values.length);
+    case 'count-unique':
+      return String(new Set(values).size);
+    case 'count-empty':
+      return String(rows.length - filled.length);
+    case 'count-not-empty':
+      return String(filled.length);
+    case 'percent-empty':
+      return share(rows.length - filled.length);
+    case 'percent-not-empty':
+      return share(filled.length);
+    case 'earliest':
+    case 'latest':
+    case 'date-range': {
+      const moments = [...values].sort((a, b) => moment(a) - moment(b));
+      const [first, last] = [moments[0], moments.at(-1)];
+      if (first === undefined || last === undefined) return undefined;
+      if (calculation !== 'date-range') return calculation === 'earliest' ? first : last;
+      const days = Math.round((moment(last) - moment(first)) / DAY);
+      return `${days} ${days === 1 ? 'day' : 'days'}`;
+    }
+    default: {
+      const numbers = filled.filter(value => typeof value === 'number').sort((a, b) => a - b);
+      const [least, most] = [numbers[0], numbers.at(-1)];
+      if (least === undefined || most === undefined) return undefined;
+      const sum = numbers.reduce((total, value) => total + value, 0);
+      const middle = numbers.length / 2;
+      switch (calculation) {
+        case 'sum':
+          return rounded(sum);
+        case 'average':
+          return rounded(sum / numbers.length);
+        case 'median':
+          return rounded(
+            numbers.length % 2 ? numbers[Math.floor(middle)] : (numbers[middle - 1] + numbers[middle]) / 2,
+          );
+        case 'min':
+          return rounded(least);
+        case 'max':
+          return rounded(most);
+        case 'range':
+          return rounded(most - least);
+      }
+    }
+  }
 }

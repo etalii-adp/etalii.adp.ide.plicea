@@ -10,7 +10,7 @@ import { enter, indent, list, wrap, type Typed } from './note-text';
 import type { Format, NoteActions, NoteView } from './notes.tsx';
 import { repaint, repaintEverything } from './repaint';
 import { settle, state } from './state';
-import { project, refused, storage } from './storage';
+import { inTurn, project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
 import { capital, inFull, whenOf } from '../storage/text';
 
@@ -244,7 +244,7 @@ function remove(id: string): void {
     changed();
     stage?.surface()?.focus();
     toast(done.message, 'Undo', () => {
-      project.history.undo(done.undo).then(() => {
+      inTurn(() => project.history.undo(done.undo)).then(() => {
         settle();
         repaintEverything();
       }, refused);

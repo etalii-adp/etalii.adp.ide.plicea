@@ -55,16 +55,19 @@ export const colourOf = (property: Property, id: string): string => {
 };
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows
    of, with the item that holds it (the document is undefined while it is on its way), what the table names outside
-   itself is called, what adds a row or a view, what shows another view, and what does an operation of the table: one
-   that is refused says why and changes nothing, one that leaves the table as it is writes nothing, and any other is
-   one change, after which the element pick answers is marked. */
+   itself is called, the items a link can name, what adds a row or a view, what shows another view, and what does an
+   operation of the table: one that is refused says why and changes nothing, one that leaves the table as it is
+   writes nothing, and any other is one change, after which the element pick answers is marked. does answers whether
+   the operation was done, which is not when it was refused. */
 export interface TableShown extends Shown<KnowledgeTableDocument> {
   view: number;
   names: Named;
   related: (property: Property) => { item: Item | undefined; doc: Doc | null | undefined };
+  linkable: readonly Item[];
   add: (entry: 'row' | 'view') => void;
   show: (view: string) => void;
   act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  does: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => boolean;
 }
 
 /* True right after something was dragged to another place: the click that ends the drag is no press. */

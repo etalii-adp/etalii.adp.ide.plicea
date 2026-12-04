@@ -8,7 +8,6 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import type { MenuEntry } from '../../../common/popups';
 import type { DeepReadonly } from '../../../ide/types';
-import { Leads } from '../../../ide/tools/shared.tsx';
 import type {
   KnowledgeTableDocument,
   TableCell,
@@ -22,8 +21,10 @@ import type {
 import {
   addCondition,
   addFilterGroup,
+  addRow,
   addSort,
   conditionAt,
+  deleteRows,
   deleteView,
   duplicateView,
   groupBy,
@@ -44,10 +45,11 @@ import {
   type Compared,
   type Outcome,
 } from './tools-operations';
+import { Cell, sheetKeys } from './tools-cells.tsx';
 import { Headers, looksOf, Options, placeFrozen } from './tools-columns.tsx';
+import { RowLead, Selected, Sums } from './tools-rows.tsx';
 import {
   COLOURS,
-  colourOf,
   dragAmong,
   Handle,
   menuUnder,
@@ -61,18 +63,16 @@ import {
   columnsIn,
   comparesNothing,
   comparisonsOf,
+  drawnOf,
   groupable,
   groupsIn,
   held,
   KEYS,
   listOf,
   NO_VALUE,
-  optionName,
   rowsIn,
   saidOf,
-  textOf,
   titleOf,
-  valueOf,
   type Named,
   type TableGroup,
   type TableValue,
@@ -117,20 +117,6 @@ export function conditionOf(property: Property, is: string): TableCondition {
       : { property: by, operator: 'is-empty' };
   return { property: by, operator: 'is', [KEYS[property.type]]: is };
 }
-/* what a column comes to, under it */
-const total = (property: Property, rows: readonly Row[]): string => {
-  const values = rows.map(row => valueOf(row, property));
-  if (property.title) return `Count ${rows.length}`;
-  if (property.type === 'number') {
-    const numbers = values.filter(value => typeof value === 'number');
-    return numbers.length ? `Range ${Math.min(...numbers)} to ${Math.max(...numbers)}` : '';
-  }
-  if (property.type === 'checkbox') return `Checked ${values.filter(Boolean).length}`;
-  if (property.type === 'selection' || property.type === 'multipleSelection')
-    return `Unique ${new Set(values.flatMap(listOf)).size}`;
-  return '';
-};
-
 /* gives a row a value for a property, under the key of the property's type; an empty one is no value, and the row
    has no cell for it then */
 export function setValue(row: TableRow, property: Pick<TableProperty, 'id' | 'type'>, value: TableValue): void {
@@ -205,113 +191,6 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
       return { [KEYS[property.type]]: list[0] };
   }
 }
-
-/* one cell, as the type of its property shows it */
-const Cell = ({
-  shown,
-  property,
-  row,
-}: {
-  shown: TableShown;
-  property: Property;
-  row: Row;
-}): VNode | string | readonly (VNode | string)[] => {
-  const { locked, change, named, open, pick } = shown;
-  const value = valueOf(row, property);
-  const set = (to: TableValue): void =>
-    void change(doc => {
-      const found = doc.rows.find(other => other.id === row.id);
-      if (found) setValue(found, property, to);
-    });
-  const mark = { 'data-c': property.id, 'aria-label': property.name, disabled: locked };
-  switch (property.type) {
-    case 'text':
-    case 'dateTime':
-    case 'time':
-      return (
-        <input
-          class={'in cell' + (property.title ? ' ttl' : '')}
-          {...mark}
-          value={textOf(value)}
-          onChange={event => set(event.currentTarget.value.trim())}
-        />
-      );
-    case 'number':
-      return (
-        <input
-          class="in cell num"
-          {...mark}
-          inputMode="decimal"
-          value={textOf(value)}
-          onChange={event => {
-            const typed = event.currentTarget.value.trim();
-            if (!typed) set('');
-            else if (Number.isFinite(Number(typed))) set(Number(typed));
-            else event.currentTarget.value = textOf(value);
-          }}
-        />
-      );
-    case 'date':
-      return (
-        <input
-          class="in cell"
-          type="date"
-          {...mark}
-          value={textOf(value)}
-          onChange={event => set(event.currentTarget.value)}
-        />
-      );
-    case 'checkbox':
-      /* The click that ticks a box also marks its row, and the row is drawn again before the box says that it
-         changed: by then the box shows what the row holds again, so the tick is the other of what the row holds. */
-      return <input type="checkbox" {...mark} checked={!!value} onChange={() => set(!value)} />;
-    case 'selection': {
-      const chosen = textOf(value);
-      const options = (property.options ?? []).map(option => option.id);
-      return (
-        <select
-          class={'km-pick' + (chosen ? ' c-' + colourOf(property, chosen) : ' none')}
-          {...mark}
-          value={chosen}
-          onChange={event => set(event.currentTarget.value)}
-        >
-          <option value=""></option>
-          {(options.includes(chosen) || !chosen ? options : [...options, chosen]).map(option => (
-            <option value={option}>{optionName(property, option)}</option>
-          ))}
-        </select>
-      );
-    }
-    case 'multipleSelection':
-      return listOf(value).map(option => (
-        <span class={'pill c-' + colourOf(property, option)}>{optionName(property, option)}</span>
-      ));
-    case 'relation': {
-      const { item, doc } = shown.related(property);
-      return listOf(value).map(id => {
-        const other = doc?.rows.find(one => one.id === id);
-        return other && doc && item ? (
-          <button
-            class="lnk km-rel"
-            data-rel={id}
-            title={item === shown.item ? undefined : `Open ${item.name}`}
-            onClick={event => {
-              event.stopPropagation();
-              if (item === shown.item) pick(`r.${id}`);
-              else open(item);
-            }}
-          >
-            {titleOf(doc, other)}
-          </button>
-        ) : (
-          ''
-        );
-      });
-    }
-    case 'link':
-      return <Leads to={named(textOf(value) || undefined)} open={open} />;
-  }
-};
 
 /* the editors of a view, which open under the bar, one at a time: what each is called, and its sign */
 type Editing = 'columns' | 'filter' | 'sort' | 'group';
@@ -966,6 +845,17 @@ const Groups = ({ shown, doc, view, groups }: Of & { groups: readonly TableGroup
   );
 };
 
+/* a line of the sheet: how tall it is taken to be while it is not drawn, the row it is of, and what draws it */
+interface SheetLine {
+  tall: number;
+  row?: string;
+  draw: () => VNode;
+}
+/* how tall a row is until one was drawn, and the line of the calculations of a group */
+const ROW_TALL = 33;
+const SUMS_TALL = 27;
+const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
+
 export const Table = (shown: TableShown): VNode => {
   const { picked, pick, locked, add, act } = shown;
   /* what is of the window alone, and gone with it: what is searched for and whether its field shows, the editor that
@@ -975,12 +865,53 @@ export const Table = (shown: TableShown): VNode => {
   const [editing, edit] = useState<Editing | ''>('');
   const [naming, name] = useState('');
   const [folds, fold] = useState<readonly string[]>([]);
-  /* and the property that is being named in its header, and the one whose options are open under the bar */
+  /* and the property that is being named in its header, the one whose options are open under the bar, and the rows
+     that are selected */
   const [renaming, rename] = useState('');
   const [opted, opt] = useState('');
-  /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn */
+  const [ticked, tick] = useState<readonly string[]>([]);
+  /* a frozen column stays as far from the left as the frozen ones before it are wide, which is known once it is drawn;
+     and the cell of a row that was added from the keys has the focus once the row is drawn */
   const sheet = useRef<HTMLTableElement>(null);
-  useLayoutEffect(() => placeFrozen(sheet.current));
+  const wanted = useRef<{ row: string; column: string } | null>(null);
+  /* a sheet of many lines draws those in sight: how far it is scrolled and how high its place is, as of when the
+     lines that are drawn were last other ones; how tall its lines are, and how tall a row was found to be; and the
+     row that was last brought in sight because it was picked */
+  const [seen, see] = useState({ top: 0, height: innerHeight });
+  const talls = useRef<readonly number[]>([]);
+  const rowTall = useRef(ROW_TALL);
+  const part = useRef<{ first: number; last: number } | undefined>(undefined);
+  const shows = useRef('');
+  useLayoutEffect(() => {
+    placeFrozen(sheet.current);
+    const scroller = sheet.current?.parentElement;
+    const line = sheet.current?.querySelector<HTMLElement>('tbody > tr[data-el]');
+    if (line?.offsetHeight) rowTall.current = line.offsetHeight;
+    /* the row that is picked is brought in sight once, where it is not drawn: one that was added, or led to */
+    if (scroller && part.current && shown.picked !== shows.current) {
+      const at = lineOf.current(shown.picked ?? '');
+      if (at >= 0) {
+        const [from, to] = [sumOf(talls.current.slice(0, at)), sumOf(talls.current.slice(0, at + 1))];
+        const under = sheet.current?.tFoot?.offsetHeight ?? 0;
+        const over = sheet.current?.tHead?.offsetHeight ?? 0;
+        if (from < scroller.scrollTop) scroller.scrollTop = from;
+        else if (to + over + under > scroller.scrollTop + scroller.clientHeight)
+          scroller.scrollTop = to + over + under - scroller.clientHeight;
+      }
+    }
+    shows.current = shown.picked ?? '';
+    const { row, column } = wanted.current ?? {};
+    const cell =
+      row &&
+      column &&
+      sheet.current?.querySelector<HTMLElement>(
+        `tr[data-el="r.${CSS.escape(row)}"] > td[data-col="${CSS.escape(column)}"]`,
+      );
+    if (!cell) return;
+    wanted.current = null;
+    cell.focus();
+  });
+  const lineOf = useRef<(element: string) => number>(() => -1);
   const doc = shown.doc;
   const view = doc?.views[shown.view] as View | undefined;
   if (!doc || !view) return <div class="tool"></div>;
@@ -999,29 +930,109 @@ export const Table = (shown: TableShown): VNode => {
     opt('');
     edit(editor);
   };
-  const line = (row: Row, key: string): VNode => (
+  /* the rows that are selected, of those that show; one that is gone or out of sight is not selected any more */
+  const ticks = new Set(ticked);
+  const selected = locked ? [] : rows.filter(row => ticks.has(row.id)).map(row => row.id);
+  const chosen = new Set(selected);
+  const select = (ids: readonly string[], on: boolean): void =>
+    tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
+  /* a row that is added: the one the table did not have */
+  const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
+  const line = (row: Row, key: string, among: readonly Row[], group?: string): VNode => (
     <tr
       key={key}
-      class={'clk' + (picked === `r.${row.id}` ? ' on' : '')}
+      role="row"
+      class={'clk' + (picked === `r.${row.id}` ? ' on' : '') + (chosen.has(row.id) ? ' sel' : '')}
       data-el={`r.${row.id}`}
+      data-key={row.id}
+      data-in={group}
+      aria-selected={chosen.has(row.id)}
       onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
     >
-      {properties.map(property => {
+      {properties.map((property, at) => {
         const drawn = look(property);
+        const cell = <Cell shown={shown} property={property} row={row} />;
         return (
           <td
             key={property.id}
+            role="gridcell"
+            tabIndex={-1}
             class={'t-' + (property.title ? 'title' : property.type) + drawn.class}
             data-col={property.id}
             data-sized={drawn.class.includes(' sized') ? '1' : undefined}
             style={drawn.style}
           >
-            <Cell shown={shown} property={property} row={row} />
+            {/* the first cell of a row has its handle and the box that selects it before its value */}
+            {at || locked ? (
+              cell
+            ) : (
+              <div class="km-first">
+                <RowLead
+                  of={of}
+                  row={row}
+                  among={among}
+                  selected={chosen.has(row.id)}
+                  select={on => select([row.id], on)}
+                />
+                {cell}
+              </div>
+            )}
           </td>
         );
       })}
     </tr>
   );
+  /* the line that adds a row: at the end of the table, and at the end of every group, where the row gets the value
+     that puts it in that group */
+  const adds = (group?: TableGroup): VNode => (
+    <tr key={group ? `n.${group.key}` : 'n'} class="km-new" data-new={group?.key}>
+      <td colSpan={properties.length}>
+        <button
+          id={group ? undefined : 'km-row'}
+          class={group ? 'km-row-in' : undefined}
+          onClick={() =>
+            group && by
+              ? act(
+                  table => addRow(table, { group: { property: by.id, key: group.key } }),
+                  after => `r.${madeIn(after)}`,
+                )
+              : add('row')
+          }
+        >
+          {ico('plus')}
+          New
+        </button>
+      </td>
+    </tr>
+  );
+  /* what the keys of the sheet do beside moving through it: a row under the one of a cell, where no sort places it,
+     and the rows that are selected deleted */
+  const keys = (event: KeyboardEvent): void =>
+    locked
+      ? undefined
+      : sheetKeys(event, {
+          addUnder: (row, column, group) =>
+            act(
+              /* in a group the row gets the value that puts it there, and where a sort gives the order no place */
+              table =>
+                addRow(table, {
+                  after: view.sorts?.length ? undefined : row,
+                  group: by && group !== undefined ? { property: by.id, key: group } : undefined,
+                }),
+              after => {
+                wanted.current = { row: madeIn(after), column };
+                return `r.${madeIn(after)}`;
+              },
+            ),
+          deleteSelected: () => {
+            if (!selected.length) return false;
+            act(
+              table => deleteRows(table, selected),
+              () => '',
+            );
+            return true;
+          },
+        });
   /* the heading of a group: its fold, what it is called, how many rows it has, and what moves and hides it. What is
      folded is kept with the view, and in a table that cannot be changed with the window. */
   const heading = (all: readonly TableGroup[], group: TableGroup, folded: boolean): VNode => {
@@ -1070,6 +1081,53 @@ export const Table = (shown: TableShown): VNode => {
       </tr>
     );
   };
+  /* The lines of the sheet between its headers and what is under it: the rows, and in a view with groups the heading
+     of each group, its rows, its line for a new row and its line of calculations. Each is drawn when it is in
+     sight, or near it. */
+  const tall = rowTall.current;
+  const lines: readonly SheetLine[] = groups
+    ? groups
+        .filter(group => group.shows)
+        .flatMap(group => {
+          const folded = locked ? folds.includes(`${view.id}/${group.key}`) : group.folded;
+          return [
+            { tall, draw: () => heading(groups, group, folded) },
+            ...(folded
+              ? []
+              : [
+                  ...group.rows.map(row => ({
+                    tall,
+                    row: row.id,
+                    draw: () => line(row, `${group.key}/${row.id}`, group.rows, group.key),
+                  })),
+                  ...(locked ? [] : [{ tall, draw: () => adds(group) }]),
+                  {
+                    tall: SUMS_TALL,
+                    draw: () => (
+                      <Sums
+                        key={`s.${group.key}`}
+                        of={of}
+                        properties={properties}
+                        rows={group.rows}
+                        look={look}
+                        group={group.key}
+                      />
+                    ),
+                  },
+                ]),
+          ];
+        })
+    : rows.map(row => ({ tall, row: row.id, draw: () => line(row, row.id, rows) }));
+  talls.current = lines.map(one => one.tall);
+  lineOf.current = element => lines.findIndex(one => one.row !== undefined && `r.${one.row}` === element);
+  const drawn = drawnOf(talls.current, seen.top, seen.height);
+  part.current = drawn;
+  /* what stands in the place of the lines that are not drawn, as tall as they are together */
+  const gap = (where: string, height: number): VNode => (
+    <tr key={`gap.${where}`} class="km-gap" aria-hidden="true">
+      <td colSpan={properties.length} style={{ height: `${height}px` }}></td>
+    </tr>
+  );
   return (
     <div class="tool">
       <div class="tb km-views km-wraps">
@@ -1147,52 +1205,49 @@ export const Table = (shown: TableShown): VNode => {
       ) : (
         ''
       )}
-      <div class="scroll">
-        <table class="grid km-sheet" ref={sheet}>
+      {selected.length ? <Selected of={of} rows={selected} clear={() => tick([])} /> : ''}
+      <div
+        class="scroll"
+        onScroll={event => {
+          const { scrollTop: top, clientHeight: height } = event.currentTarget;
+          const next = drawnOf(talls.current, top, height);
+          if (next?.first !== part.current?.first || next?.last !== part.current?.last) see({ top, height });
+        }}
+      >
+        <table
+          class={'grid km-sheet' + (selected.length ? ' km-picking' : '')}
+          role="grid"
+          aria-rowcount={rows.length}
+          ref={sheet}
+        >
           <thead>
             <Headers
               {...of}
               properties={properties}
               naming={renaming}
               open={{ rename, options: opt, filter: () => editWith('filter') }}
+              all={
+                locked
+                  ? undefined
+                  : {
+                      on: rows.length > 0 && selected.length === rows.length,
+                      select: on =>
+                        select(
+                          rows.map(row => row.id),
+                          on,
+                        ),
+                    }
+              }
             />
           </thead>
-          <tbody>
-            {groups
-              ? groups
-                  .filter(group => group.shows)
-                  .flatMap(group => {
-                    const folded = locked ? folds.includes(`${view.id}/${group.key}`) : group.folded;
-                    return [
-                      heading(groups, group, folded),
-                      ...(folded ? [] : group.rows.map(row => line(row, `${group.key}/${row.id}`))),
-                    ];
-                  })
-              : rows.map(row => line(row, row.id))}
+          <tbody onKeyDown={keys}>
+            {drawn?.before ? gap('before', drawn.before) : ''}
+            {(drawn ? lines.slice(drawn.first, drawn.last) : lines).map(one => one.draw())}
+            {drawn?.after ? gap('after', drawn.after) : ''}
           </tbody>
           <tfoot>
-            {locked ? (
-              ''
-            ) : (
-              <tr class="km-new">
-                <td colSpan={properties.length}>
-                  <button id="km-row" onClick={() => add('row')}>
-                    {ico('plus')}
-                    New
-                  </button>
-                </td>
-              </tr>
-            )}
-            <tr class="km-sums">
-              {properties.map(property => {
-                const drawn = look(property);
-                return (
-                  <td key={property.id} class={drawn.class.trim()} data-sum={property.id} style={drawn.style}>
-                    {total(property, rows)}
-                  </td>
-                );
-              })}
-            </tr>
+            {locked ? '' : adds()}
+            <Sums of={of} properties={properties} rows={rows} look={look} />
           </tfoot>
         </table>
       </div>
