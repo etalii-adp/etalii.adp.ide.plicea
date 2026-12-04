@@ -182,7 +182,9 @@ export class ContentStore {
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
     const held = this.docs.get(item.id);
     const form = this.form(item.id);
-    if (form === 'adp' && typeof doc !== 'string' && !held?.identity)
+    /* A document is written to a file that says which kind it is. A real file that is a text has no document: so
+       an .adp of its own that cannot be read, which no tool reads, and none writes over. */
+    if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version))
       throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
     const text =
       typeof doc === 'string'

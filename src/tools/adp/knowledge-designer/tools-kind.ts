@@ -10,4 +10,5 @@ export const kind = {
   stored: '.adp',
   tool: 'table',
   word: 'Designer',
+  files: true,
 } as const satisfies ToolKind;
