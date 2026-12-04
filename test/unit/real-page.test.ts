@@ -2,7 +2,7 @@
    what its three files hold: the sections of `page.html`, what the page's `.adp` says of them, and the text of
    `page.css`. */
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Storage, type Item, type PageDocument } from '../../src/storage';
@@ -56,14 +56,23 @@ async function atlas() {
     return structuredClone(project.content.doc<PageDocument>(of)) as PageDocument;
   };
   const onDisk = (path: string): Promise<string> => readFile(join(clone.folder, path), 'utf8');
-  /* somebody changes a file in a terminal, and the program hears of it */
-  const typed = async (path: string, text: string): Promise<void> => {
-    await writeFile(join(clone.folder, path), text);
+  /* Somebody changes a file in a terminal, and the program hears of it. The file is written beside the project and
+     put in its place, as git and most editors write one: it is at no moment a file that is half written, which the
+     program would rightly read as what it is. */
+  const typed = async (path: string, text: string | Uint8Array): Promise<void> => {
+    const beside = join(clone.repository, '.git', 'typed');
+    await writeFile(beside, text);
+    await rename(beside, join(clone.folder, path));
+    await workspace.opened.changed(project.info.id, [path]);
+  };
+  /* somebody deletes a file in a terminal */
+  const deleted = async (path: string): Promise<void> => {
+    await rm(join(clone.folder, path));
     await workspace.opened.changed(project.info.id, [path]);
   };
   const version = async (of: Item): Promise<string> =>
     (await wire.call(Content.method.read, { projectId: project.info.id, itemId: of.id })).version;
-  return { clone, storage, project, wire, item, doc, onDisk, typed, version };
+  return { clone, storage, project, wire, item, doc, onDisk, typed, deleted, version };
 }
 
 test('a web page of a clone opens with the page tool, which is handed the sections, names, bindings and style sheet of its three files, a page under a link as well', async () => {
@@ -170,4 +179,160 @@ test('a web page of a clone is shown and not changed: its document says why, a w
     path: PAGE_HTML,
   });
   assert.deepEqual([html.readOnly, html.editable], [false, true]);
+});
+
+test('a page whose files cannot be read as one page is an error in the words of the form: it has no document, its file opens as text where there is one, and the error is gone when the file is repaired', async () => {
+  const { storage, project, wire, item, doc, onDisk, typed, deleted } = await atlas();
+  const usage = await item(USAGE);
+  const whole = await doc(usage);
+  const [HTML, CSS, ADP] = [`${USAGE}/${PAGE_HTML}`, `${USAGE}/${PAGE_CSS}`, `${USAGE}/${SETTINGS_FILE}`];
+  const was: Record<string, string> = {
+    [HTML]: await onDisk(HTML),
+    [CSS]: await onDisk(CSS),
+    [ADP]: await onDisk(ADP),
+  };
+  const errors = () => project.status.problems.filter(problem => problem.paths.some(path => path.startsWith(USAGE)));
+  assert.deepEqual(errors(), []);
+
+  /* page.html cut where a person would leave it: inside the tag of a section, and inside a section */
+  const chart = was[HTML]!.indexOf('<section id="chart">');
+  const inTag = was[HTML]!.slice(0, chart + '<section id="ch'.length);
+  const inSection = was[HTML]!.slice(0, chart + '<section id="chart"><div class="pbars">'.length);
+  const wordsOf = (html: string): string => {
+    const read = readPageHtml(html);
+    assert.ok('error' in read);
+    return read.error;
+  };
+  assert.match(wordsOf(inTag), /^It ends inside .+ that starts on line \d+\.$/);
+  assert.match(wordsOf(inSection), /^It ends inside .+ that starts on line \d+\.$/);
+  const twice = was[HTML]!.replace('<section id="heading">', '<section id="header">');
+  assert.match(wordsOf(twice), /^The id "header" is on two sections, on lines \d+ and \d+\.$/);
+  const without = was[HTML]!.split('\n')
+    .filter(line => !line.startsWith('<section id="chart">'))
+    .join('\n');
+  const sides = (text: string): string => text.replace('\n', '\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
+
+  /* what is done to which file, what the error says, and the file it opens as text, where there is one */
+  const cases: [string, string | Uint8Array | null, string | RegExp, string | undefined][] = [
+    [HTML, null, `"My usage" is a web page and its file, ${HTML}, is not there.`, undefined],
+    [CSS, null, `"My usage" is a web page and its file, ${CSS}, is not there.`, undefined],
+    [HTML, '', `${HTML} cannot be read. It is empty.`, HTML],
+    [CSS, ' \n\t\n', `${CSS} cannot be read. It is empty.`, CSS],
+    [
+      HTML,
+      new Uint8Array([0x3c, 0x00, 0xff, 0xfe, 0x3e]),
+      /^portal\/pages\/my-usage\/page\.html cannot be read\. /,
+      undefined,
+    ],
+    [
+      CSS,
+      new Uint8Array([0x3c, 0x00, 0xff, 0xfe, 0x3e]),
+      /^portal\/pages\/my-usage\/page\.css cannot be read\. /,
+      undefined,
+    ],
+    [HTML, inTag, `${HTML} cannot be read. ${wordsOf(inTag)}`, HTML],
+    [HTML, inSection, `${HTML} cannot be read. ${wordsOf(inSection)}`, HTML],
+    [HTML, twice, `${HTML} cannot be read. ${wordsOf(twice)}`, HTML],
+    [HTML, without, `${ADP} names the section "chart", which ${HTML} does not hold.`, ADP],
+    [ADP, was[ADP] + 'colour: red\n', /^portal\/pages\/my-usage\/\.adp cannot be read\. /, ADP],
+    [HTML, sides(was[HTML]!), `${HTML} holds a conflict that is not resolved.`, HTML],
+    [CSS, sides(was[CSS]!), `${CSS} holds a conflict that is not resolved.`, CSS],
+  ];
+  for (const [path, left, message, opens] of cases) {
+    const what = `${path}, ${typeof message === 'string' ? message : String(message)}`;
+    if (left === null) await deleted(path);
+    else await typed(path, left);
+    await until(`The error of ${what}`, () => errors().length > 0);
+    const found = errors();
+    assert.equal(found.length, 1, `${what}: ${found.map(problem => problem.message).join(' | ')}`);
+    if (typeof message === 'string') assert.equal(found[0]!.message, message);
+    else assert.match(found[0]!.message, message, what);
+    assert.equal(found[0]!.disables, true, what);
+    assert.deepEqual(found[0]!.action, opens ? { label: 'Open as Text', path: opens } : undefined, what);
+    /* no page is drawn from a part of it: the page has no document, and says why, whatever it is by now */
+    await until(`No document of ${what}`, () => {
+      const still = project.solution.byId(usage.id);
+      return !!still && project.content.doc(still) === null && !!project.content.state(still)?.notText;
+    });
+    /* the file is repaired, as text where it is one, and the page is there again */
+    if (opens) {
+      const at = opens.slice(USAGE.length + 1);
+      const file = await wire.call(Content.method.readFile, {
+        projectId: project.info.id,
+        ownerId: usage.id,
+        path: at,
+      });
+      assert.equal(file.editable, true, `${what}: ${opens} as text`);
+    }
+    await typed(path, was[path]!);
+    await until(`The error of ${what} to be gone`, () => errors().length === 0);
+    const again = await item(USAGE);
+    await until(`The page again after ${what}`, () => project.content.doc(again) != null);
+    assert.deepEqual(structuredClone(project.content.doc<PageDocument>(again)), whole, what);
+  }
+
+  /* a page.ded in the folder of a page is a file beside it, and text; a loose .html or .css file is text */
+  await typed(`${USAGE}/page.ded`, '{ "sections": [] }\n');
+  await typed('portal/loose.html', '<!doctype html>\n<p>Loose</p>\n');
+  await typed('portal/loose.css', 'p { margin: 0; }\n');
+  const ded = await wire.call(Content.method.readFile, {
+    projectId: project.info.id,
+    ownerId: usage.id,
+    path: 'page.ded',
+  });
+  assert.deepEqual([ded.text, ded.notText], ['{ "sections": [] }\n', '']);
+  assert.deepEqual(errors(), []);
+  assert.deepEqual(structuredClone(project.content.doc<PageDocument>(await item(USAGE))), whole);
+  const portal = await item('portal');
+  for (const [name, text] of [
+    ['loose.html', '<!doctype html>\n<p>Loose</p>\n'],
+    ['loose.css', 'p { margin: 0; }\n'],
+  ] as const) {
+    const loose = await project.solution.revealPath(`portal/${name}`);
+    if (loose) {
+      assert.equal(storage.catalogue.kind(loose.kind).tool, 'code', name);
+      await until(`The text of ${name}`, () => project.content.text(loose) !== undefined);
+      assert.equal(project.content.text(loose), text, name);
+    } else {
+      const file = await wire.call(Content.method.readFile, {
+        projectId: project.info.id,
+        ownerId: portal.id,
+        path: name,
+      });
+      assert.deepEqual([file.text, file.notText], [text, ''], name);
+    }
+  }
+});
+
+test('a page follows its files: a change of page.html, of page.css and of its .adp on disk is its document a moment later, and the document that was held shows until then', async () => {
+  const { project, item, doc, onDisk, typed } = await atlas();
+  const usage = await item(USAGE);
+  const whole = await doc(usage);
+  /* what the tool is handed at every look until something is so: never nothing, and never an empty page */
+  const follows = async (what: string, is: (now: PageDocument) => boolean): Promise<void> => {
+    await until(what, () => {
+      const now = project.content.doc<PageDocument>(usage);
+      assert.ok(now, `${what}: the page has no document in between.`);
+      assert.equal(now.sections.length, whole.sections.length, `${what}: the page is another in between.`);
+      return is(now as PageDocument);
+    });
+  };
+  for (const [name, old, changed, is] of [
+    [
+      PAGE_HTML,
+      '<h2>My usage</h2>',
+      '<h2>My use</h2>',
+      (now: PageDocument) => now.sections[1]!.html.includes('<h2>My use</h2>'),
+    ],
+    [PAGE_CSS, 'margin: 0 0 4px;', 'margin: 0 0 6px;', (now: PageDocument) => now.css.includes('margin: 0 0 6px;')],
+    [SETTINGS_FILE, 'name: "Heading"', 'name: "Title"', (now: PageDocument) => now.sections[1]!.name === 'Title'],
+  ] as const) {
+    const path = `${USAGE}/${name}`;
+    const was = await onDisk(path);
+    assert.ok(was.includes(old), path);
+    await typed(path, was.replace(old, changed));
+    await follows(`The page after ${name} changed`, is);
+    await typed(path, was);
+    await follows(`The page after ${name} is as it was`, now => JSON.stringify(now) === JSON.stringify(whole));
+  }
 });

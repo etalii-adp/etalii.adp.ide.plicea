@@ -9,7 +9,7 @@ import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { isPage } from '../../src/storage/backends/common/server/project';
-import { disables, join, type DiskError } from '../../src/storage/disk/errors';
+import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../src/storage/disk/errors';
 import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/storage/disk/page';
 import { readPageHtml } from '../../src/storage/disk/page-html';
 import { readSettings } from '../../src/storage/disk/settings';
@@ -112,20 +112,29 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
 /* The document of a web page, as its tool reads it (spec 099; project-format.md, section 12): made of the sections of
    its `page.html`, of what its `.adp` says of them, and of the text of its `page.css`. Its version is of the three
    files, so it is another when any of them is. A page whose files cannot be read as one has no document, and says
-   why. */
+   why: a file of it is not there, is not opened, is empty or holds a conflict, or the three do not agree. No page
+   is made of a part of them (FR-017). */
 async function pageAt(disk: DiskProject, node: Node): Promise<Answered> {
+  const names = [PAGE_HTML, PAGE_CSS, SETTINGS_FILE];
   const [html, css, adp] = await Promise.all(
-    [PAGE_HTML, PAGE_CSS, SETTINGS_FILE].map(name => fileAt(disk, join(node.path, name))),
+    names.map(name =>
+      fileAt(disk, join(node.path, name)).catch((error: unknown) => {
+        if (error instanceof Refused && error.code === 'gone') return null;
+        throw error;
+      }),
+    ),
   );
-  const version = text.versionOf(Buffer.from([html.version, css.version, adp.version].join('\n'), 'utf8'));
+  const version = text.versionOf(Buffer.from([html, css, adp].map(file => file?.version ?? '').join('\n'), 'utf8'));
   const shown = { version, readOnly: true, editable: false, notWritten: PAGE_SHOWN };
   const none = (why: string): Answered => ({ text: '', notText: why, ...shown });
-  for (const [name, file] of [
-    [PAGE_HTML, html],
-    [PAGE_CSS, css],
-    [SETTINGS_FILE, adp],
-  ] as const)
-    if (file.notText) return none(`${join(node.path, name)} is not opened. ${file.notText}`);
+  for (const [at, file] of [html, css, adp].entries()) {
+    const path = join(node.path, names[at]);
+    if (!file) return none(`"${node.found.name}" is a web page and its file, ${path}, is not there.`);
+    if (file.notText) return none(`${path} is not opened. ${file.notText}`);
+    if (hasConflictMarkers(file.text)) return none(conflictError(path, node.id).message);
+    if (names[at] !== SETTINGS_FILE && !file.text.trim()) return none(`${path} cannot be read. It is empty.`);
+  }
+  if (!html || !css || !adp) return none('');
   const settings = readSettings(adp.text);
   if ('error' in settings) return none(settings.error);
   const sections = readPageHtml(html.text);
@@ -204,7 +213,15 @@ export function serveContent(workspace: Workspace): void {
       const { disk } = await opened(request, call);
       const node = await nodeOf(disk, request.itemId);
       const path = documentOf(disk, node);
-      if (path === undefined) return { itemId: node.id, revision: 1 };
+      if (path === undefined) {
+        /* a folder whose own .adp cannot be read is of no kind: it has no document, and says why (FR-017) */
+        const unread = node.found.folder
+          ? disk.errors().find(error => error.itemId === node.id && error.code === 'unreadable-settings')
+          : undefined;
+        return unread
+          ? { itemId: node.id, revision: 1, notText: unread.message, readOnly: true, editable: false }
+          : { itemId: node.id, revision: 1 };
+      }
       const kind = disk.kind(node);
       /* a web page is three files, and no file is its document as the tool reads it */
       if (kind && isPage(kind)) return { itemId: node.id, revision: 1, ...(await pageAt(disk, node)) };

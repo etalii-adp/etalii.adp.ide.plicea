@@ -14,6 +14,7 @@ import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../src/storage/backend';
+import { isPage } from '../src/storage/backends/common/server/project';
 import {
   conflictError,
   duplicateIds,
@@ -25,6 +26,8 @@ import {
   type DiskError,
 } from '../src/storage/disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../src/storage/disk/level';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/storage/disk/page';
+import { readPageHtml } from '../src/storage/disk/page-html';
 import { takenBy } from '../src/storage/disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/storage/disk/root-files';
 import { readTable, type TableRead } from '../src/storage/disk/table';
@@ -639,9 +642,93 @@ export class DiskProject {
     if (!this.levelled(node)) return undefined;
     return (node.held ??= await this.read(node));
   }
-  /* what is wrong with an element's own file: it holds a conflict, or it is not text */
+  /* true for an element that is a web page */
+  private paged(node: Node): boolean {
+    const kind = this.kind(node);
+    return !!kind && isPage(kind);
+  }
+  /* What is wrong with a web page (spec 099; project-format.md, section 12), which is three files of its folder: its
+     page.html or its page.css is not there, is empty, is no text, is larger than what is opened or holds a conflict;
+     its page.html ends inside something or has one id on two sections; or its .adp names a section its page.html
+     does not hold. The first that is found is said, with the file it is in: that file is repaired as text. */
+  private async checkPage(node: Node): Promise<void> {
+    const kind = this.kind(node);
+    const own = node.found.own;
+    if (node.out) return;
+    if (!kind || !isPage(kind) || !own) {
+      /* what was a page and is none now, as when its own .adp cannot be read, has nothing wrong as a page */
+      if (node.seen !== undefined) node.wrong = undefined;
+      node.seen = undefined;
+      return;
+    }
+    const paths = [PAGE_HTML, PAGE_CSS].map(name => join(node.path, name));
+    const files = await Promise.all(
+      paths.map(async path => {
+        const file = await this.absolute(path).catch(() => undefined);
+        const about = file === undefined ? null : await stat(file).catch(() => null);
+        return { path, file, about: about?.isFile() ? about : null };
+      }),
+    );
+    /* the page is looked at again when one of its two files is another, or its .adp says another thing of it */
+    const seen = [
+      ...files.map(({ about }) => (about ? `${about.size}/${about.mtimeMs}` : '')),
+      JSON.stringify(own.sections ?? []),
+    ].join(' ');
+    if (seen === node.seen) return;
+    node.seen = seen;
+    node.wrong = undefined;
+    const unread = (path: string, why: string, asText = true): DiskError => ({
+      code: 'unreadable-document',
+      message: `${path} cannot be read. ${why}`,
+      paths: [path],
+      itemId: node.id,
+      ...(asText ? { asText: true } : {}),
+    });
+    const texts: string[] = [];
+    for (const { path, file, about } of files) {
+      if (!file || !about) {
+        /* no file is there to open as text: the file is put back */
+        node.wrong = {
+          code: 'unreadable-document',
+          message: `"${node.found.name}" is a web page and its file, ${path}, is not there.`,
+          paths: [path],
+          itemId: node.id,
+        };
+        return;
+      }
+      if (text.tooLarge(about.size)) {
+        node.wrong = unread(path, text.TOO_LARGE, false);
+        return;
+      }
+      const bytes = await readFile(file).catch(() => null);
+      const read = bytes ? text.read(bytes) : { notText: 'It is no longer there.' };
+      if ('notText' in read) node.wrong = unread(path, read.notText, false);
+      else if (hasConflictMarkers(read.text)) node.wrong = conflictError(path, node.id);
+      else if (!read.text.trim()) node.wrong = unread(path, 'It is empty.');
+      if (node.wrong || !('text' in read)) return;
+      texts.push(read.text);
+    }
+    const html = readPageHtml(texts[0]);
+    if ('error' in html) {
+      node.wrong = unread(paths[0], html.error);
+      return;
+    }
+    const page = pageOf(node.path, own, html.sections, texts[1]);
+    /* what is wrong between the two is put right in either: the line is taken out, or the section is put back */
+    if ('error' in page)
+      node.wrong = {
+        code: 'unreadable-document',
+        message: page.error,
+        paths: [join(node.path, SETTINGS_FILE), paths[0]],
+        itemId: node.id,
+        asText: true,
+      };
+  }
+  /* what is wrong with an element's own file: it holds a conflict, or it is not text; and what is wrong with a web
+     page, which is the files of its folder */
   private async check(node: Node, folder?: string): Promise<void> {
-    if (node.found.folder || node.out) return;
+    if (node.found.folder) return this.checkPage(node);
+    if (node.out) return;
     let file: string;
     try {
       /* a file that was listed in a folder of the project and leads nowhere else is where its folder is */
@@ -1028,6 +1115,8 @@ export class DiskProject {
 
       const candidates = new Set<Node>();
       const fresh: Node[] = [];
+      /* the web pages whose own .adp reads as another than before */
+      const pages = new Set<Node>();
       /* a level after the one above it, which may have read its settings anew */
       const queue = [...again].sort((a, b) => a.path.length - b.path.length);
       for (let at = 0; at < queue.length; at++) {
@@ -1072,6 +1161,7 @@ export class DiskProject {
         }
         const was = node.held;
         const settings = new Map(was.children.map(child => [child, JSON.stringify(child.found.own ?? null)]));
+        const paged = new Set(was.children.filter(child => this.paged(child)));
         const now = await this.read(node, was);
         node.held = now;
         const kept = new Set(now.children);
@@ -1083,6 +1173,13 @@ export class DiskProject {
         /* an element that left one level and is in another under the id it had was moved, and is not gone */
         for (const child of now.children) {
           candidates.add(child);
+          /* a page whose own .adp reads as another, or is not read any more, and what is a page from now on */
+          if (
+            (paged.has(child) || this.paged(child)) &&
+            settings.has(child) &&
+            settings.get(child) !== JSON.stringify(child.found.own ?? null)
+          )
+            pages.add(child);
           if (!settings.has(child)) fresh.push(child);
           else if (again.has(child)) continue;
           else if (child.held && settings.get(child) !== JSON.stringify(child.found.own ?? null)) queue.push(child);
@@ -1117,8 +1214,19 @@ export class DiskProject {
           /* a kind that is kept as the files of a folder has its document in one of them */
           const cut = path.lastIndexOf('/');
           const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (owner && this.kind(owner)?.storedFiles.includes(path.slice(cut + 1))) differences.stale.push(owner);
+          if (owner && this.kind(owner)?.storedFiles.includes(path.slice(cut + 1))) {
+            differences.stale.push(owner);
+            /* and what is wrong with it may be another: a web page is its files */
+            if (this.scanned) await this.check(owner);
+          }
         }
+      }
+      /* a web page whose .adp says another thing of it is another page: a line of sections is a part of its document,
+         and one whose .adp cannot be read has none */
+      for (const page of pages) {
+        if (this.byId.get(page.id) !== page || fresh.includes(page)) continue;
+        if (this.scanned) await this.check(page);
+        if (!differences.stale.includes(page)) differences.stale.push(page);
       }
       /* of a folder that was read again as a whole, the files are looked at one by one */
       for (const path of folders) {
