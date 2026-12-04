@@ -53,3 +53,21 @@ export const typeOver = async (field, text) => {
   }, text);
   await field.press('Enter');
 };
+/* An entry of the Edit menu, chosen once it is in use. Undo and Redo are in use when the page was told that there is
+   something to take back or to do again, which is a moment after the change: a menu that was opened before that is
+   closed and opened again, as a person would who found the entry greyed. With caret the text keeps the caret, as when
+   the menu is opened by a key. */
+export const fromEdit = async (page, name, { caret = false, within = 3000 } = {}) => {
+  const until = Date.now() + within;
+  const menu = page.locator('#menus [data-m="Edit"]');
+  const entry = page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
+  for (;;) {
+    await (caret ? menu.evaluate(button => button.click()) : menu.click());
+    await entry.waitFor();
+    if (!(await entry.evaluate(line => line.classList.contains('dis'))))
+      return caret ? entry.evaluate(line => line.click()) : entry.click();
+    if (Date.now() >= until) throw new Error(`${name} of the Edit menu is not in use within ${within} ms.`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(50);
+  }
+};

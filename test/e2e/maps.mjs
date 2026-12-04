@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, shownText, typeOver } from './page.mjs';
+import { expand, fromEdit, row, shownText, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -181,6 +181,87 @@ await test('a map view of a clone opens as a map and its data as a table, read f
     const data = await text(clone, DATA);
     await writeFile(join(clone.folder, DATA), data.replace('"load": 91,', '"load": 12,'));
     await draws(page, '4 loaded, 8 other, 8 feeders, 4 substations');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('the text of GeoJSON data that is typed in is that change in its file as a person makes it: the table follows, Undo takes back all that was typed, and a text its tool cannot read is typed on until it is right', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Map data');
+    await openTool(page, 'Transformers');
+    await page.locator('#doc #gd-features').waitFor();
+    await page.locator('#dm [data-dm="text"]').click();
+    const area = page.locator('#doc textarea.typed');
+    await area.waitFor();
+    const was = await text(clone, DATA);
+    equal(await area.inputValue(), was, 'the text that is typed in against the file');
+    /* types a text over the first place another stands */
+    const over = async (old, now) => {
+      await area.focus();
+      await area.evaluate((field, old) => {
+        const at = field.value.indexOf(old);
+        field.setSelectionRange(at, at + old.length);
+      }, old);
+      await page.keyboard.type(now);
+    };
+    /* a value that is typed is that value in the file */
+    await over('"load": 82', '"load": 87');
+    await onDisk(clone, DATA, now => now.includes('"load": 87'));
+    equal(changedLines(clone, DATA), ['-        "load": 82,', '+        "load": 87,'], 'what the typing changed');
+    assert(
+      (await page.evaluate(() => document.activeElement?.matches('#doc textarea.typed'))) === true,
+      'The text of a document loses the caret when it is saved.',
+    );
+    /* typed on, it is one change with what was typed before, as in a file: Undo takes the file back to what it was */
+    await page.keyboard.type('1');
+    await fromEdit(page, 'Undo', { caret: true });
+    await onDisk(clone, DATA, now => now === was);
+    equal(status(clone), [], 'what git says changed after Undo of what was typed');
+    /* the field follows once the document was read again */
+    await page.waitForFunction(expected => document.querySelector('#doc textarea.typed')?.value === expected, was, {
+      timeout: 3000,
+    });
+    /* the table shows what was typed */
+    await over('"load": 82', '"load": 87');
+    await onDisk(clone, DATA, now => now.includes('"load": 87'));
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc [data-el="f.t-1001"] td', { hasText: '87' }).waitFor();
+    /* A text is not what its tool reads at every key. One that is saved as it cannot be read says so in the Problems,
+       shows no table, and is typed on where it stands: it is the person who writes it, and not the tool. */
+    await page.locator('#dm [data-dm="text"]').click();
+    await area.waitFor();
+    await over('"features": [', '"features": ');
+    const broken = await onDisk(clone, DATA, now => now.includes('"features": \n'));
+    await page.locator('[data-tw="problems"]').first().click();
+    const line = page.locator('[data-panel="problems"] .prb > button', {
+      hasText: `${DATA} cannot be read by its tool.`,
+    });
+    await line.waitFor();
+    equal(
+      await page
+        .locator('#dm button')
+        .evaluateAll(all => all.map(one => one.dataset.dm + (one.matches('.on') ? '*' : '')).join()),
+      'text*,map,table',
+      'the row of views of data that cannot be read',
+    );
+    await over('"features": ', '"features": [');
+    await onDisk(clone, DATA, now => now === broken.replace('"features": \n', '"features": [\n'));
+    await line.waitFor({ state: 'detached', timeout: 3000 });
+    equal(
+      changedLines(clone, DATA),
+      ['-        "load": 82,', '+        "load": 87,'],
+      'what is changed once it is right',
+    );
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc #gd-features').waitFor();
+    equal(await countOf(page, '#gd-features tbody tr'), 12, 'how many features the table has once the text is right');
   } finally {
     await program.stop();
   }

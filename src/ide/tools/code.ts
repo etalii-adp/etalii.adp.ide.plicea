@@ -77,6 +77,8 @@ interface Typed {
   onDisk?: { text: string; version: string; shown: boolean };
   timer?: ReturnType<typeof setTimeout>;
   saving?: Promise<void>;
+  /* the text followed its file since it was drawn last */
+  followed?: boolean;
   /* draws it again, where it shows */
   draw?: () => void;
 }
@@ -124,9 +126,16 @@ function save(item: Item, typed: Typed): Promise<void> {
     });
   return typed.saving;
 }
-/* saves every text that was typed in and not saved yet, as when the person goes elsewhere */
+/* Saves every text that was typed in and not saved yet, as when the person goes elsewhere. What was typed while the
+   text before it was being saved waits for that save, and is saved then: or Undo right after it would take back the
+   save and leave what was typed since. */
 export const saveTyped = (): Promise<unknown> =>
-  Promise.all([...typing].map(([id, typed]) => (typed.timer ? save(itemOfTyped.get(id)!, typed) : typed.saving)));
+  Promise.all(
+    [...typing].map(async ([id, typed]) => {
+      await typed.saving;
+      if (typed.timer) await save(itemOfTyped.get(id)!, typed);
+    }),
+  );
 const itemOfTyped = new Map<string, Item>();
 
 /* The text of a file that can be saved, as it is typed in. stored is the file as the storage has it, or nothing while
@@ -143,6 +152,7 @@ function typedIn(item: Item, stored: (FileState & { text: string }) | undefined)
     /* the file changed on disk. A text nobody typed in follows it; one that is the same already is no other; and one
        that was typed in is kept beside it */
     if (typed.text === typed.saved || stored.text === typed.text) {
+      typed.followed = typed.text !== stored.text;
       typed.text = typed.saved = stored.text;
       typed.base = stored.version;
       typed.onDisk = undefined;
@@ -332,6 +342,16 @@ export const codeTool =
           leave: () => void save(item, typed),
         }),
       );
+      /* A field somebody typed in keeps what it holds while it is drawn again (common/dom.ts). Where the text followed
+         its file meanwhile, as after Undo, the field is given the text: or the next key would bring back what the
+         file no longer holds. */
+      const field = typed.followed ? area.querySelector<HTMLTextAreaElement>('textarea.typed') : null;
+      typed.followed = false;
+      if (field && field.value !== typed.text) {
+        const at = Math.min(field.selectionStart, typed.text.length);
+        field.value = typed.text;
+        field.setSelectionRange(at, at);
+      }
       return;
     }
     draw(

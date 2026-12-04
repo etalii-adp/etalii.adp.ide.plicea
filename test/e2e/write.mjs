@@ -6,7 +6,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
-import { expand, row, shownText } from './page.mjs';
+import { expand, fromEdit, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -78,10 +78,6 @@ async function caretAfter(page, line) {
 }
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
-const fromEdit = async (page, name) => {
-  await page.locator('#menus [data-m="Edit"]').click();
-  await menuItem(page, name).click();
-};
 
 const DOCUMENT = 'documentation/architecture-overview.md';
 const GUIDE = 'documentation/onboarding-guide.md';
@@ -120,8 +116,7 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
     /* typed on, it is one change with what was typed before: Undo takes the file back to what it was, also when
        what was typed last is not saved yet and the text keeps the caret, as when a menu is opened by a key */
     await page.keyboard.type(', source');
-    await page.locator('#menus [data-m="Edit"]').evaluate(menu => menu.click());
-    await menuItem(page, 'Undo').evaluate(entry => entry.click());
+    await fromEdit(page, 'Undo', { caret: true });
     await onDisk(clone, SQL, now => now === was);
     equal(status(clone), [], 'what git says changed after Undo');
     await page.waitForFunction(
@@ -131,6 +126,8 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
       { timeout: SOON },
     );
     assert((await page.locator('#doc .on-disk').count()) === 0, 'Undo of a text leaves it as changed on disk.');
+    /* the field that has the caret holds it as well, or the next key would bring back what was taken back */
+    equal(await page.locator('#doc textarea.typed').inputValue(), was, 'what the field holds after Undo');
     await fromEdit(page, 'Redo');
     await onDisk(clone, SQL, now => now.includes(', quality, source'));
     await fromEdit(page, 'Undo');
@@ -177,6 +174,55 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
       await text(clone, GUIDE),
       'the text that shows once the text of another tab was saved',
     );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('what is typed while the text before it is being saved is saved before Undo, and is taken back with it, also where the program answers late', async ({
+  another,
+  errors,
+}) => {
+  const program = await startProgram();
+  const clone = await cloneOfExample(program.home, 'atlas-platform');
+  const page = await newPage(await another(), errors);
+  /* what the program says reaches the page late, one thing after the other, once the text shows: a save is then
+     still on its way when the person goes on */
+  let late = 0;
+  await page.routeWebSocket(/.*/, socket => {
+    const server = socket.connectToServer();
+    socket.onMessage(message => server.send(message));
+    let last = Promise.resolve();
+    server.onMessage(message => {
+      const wait = late;
+      last = last.then(() => new Promise(go => setTimeout(go, wait))).then(() => socket.send(message));
+    });
+  });
+  await inIde(page, program, clone.folder);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+    await row(page, 'Customer sync').click();
+    await page.locator('#doc table.grid tr', { hasText: 'transform.sql' }).click();
+    await page.locator('#doc .code.editing').waitFor();
+    const was = await text(clone, SQL);
+    await caretAfter(page, 2);
+    late = 150;
+    await page.keyboard.type(', quality');
+    await onDisk(clone, SQL, now => now.includes(', quality'));
+    /* the file is written, and the page was not told yet */
+    await page.keyboard.type(', source');
+    await fromEdit(page, 'Undo', { caret: true, within: 10000 });
+    await onDisk(clone, SQL, now => now === was, 10000);
+    await page.waitForFunction(expected => document.querySelector('#doc textarea.typed')?.value === expected, was, {
+      timeout: 10000,
+    });
+    late = 0;
+    await page.waitForTimeout(1000);
+    equal(await text(clone, SQL), was, 'the file a moment after Undo');
+    equal(status(clone), [], 'what git says changed after Undo');
+    assert((await page.locator('#doc .on-disk').count()) === 0, 'Undo leaves a text as changed on disk.');
   } finally {
     await program.stop();
   }
