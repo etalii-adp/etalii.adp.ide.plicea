@@ -1,4 +1,4 @@
-/* The file of a knowledge table (project-format.md, section 8): one `<name>.adp` that holds what identifies the table
+/* The file of a knowledge table (project-format.md, section 11): one `<name>.adp` that holds what identifies the table
    and everything in it, read from its text and written back. Every property, view and row is one line, so that git,
    which merges an `.adp` by keeping the lines of both sides, leaves lines that are each whole. A table is written in
    one form: a file in that form that is read and written again is the same text, and a change differs in the lines of

@@ -16,7 +16,7 @@ import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
 
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
-   of its own (project-format.md, section 8), whose first lines say what the item is and are not the tool's. */
+   of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
 type Form = 'json' | 'text' | 'adp';
 interface Held extends FileState {
   revision: number;

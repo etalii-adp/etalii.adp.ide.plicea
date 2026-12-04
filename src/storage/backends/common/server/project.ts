@@ -267,7 +267,7 @@ export const startText = (world: World, state: ProjectState, item: Item): string
   state.kept.made
     ? (exampleOf(world, state)?.document(state, item, world) ?? '')
     : world.seed.document(state, item, world);
-/* A document that is an .adp of its own holds what identifies it (project-format.md, section 8). Here the item says
+/* A document that is an .adp of its own holds what identifies it (project-format.md, section 11). Here the item says
    what that is, so the text of such a document is given with the id, name, kind and icon the item has now, whatever
    it was written with; one nothing was written of yet is a table with nothing in it. */
 export const keptAsAdp = (kind: Kind): boolean => kind.storedSuffix === rules.SETTINGS_FILE;

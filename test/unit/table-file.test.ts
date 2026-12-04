@@ -1,4 +1,4 @@
-/* The file of a knowledge table (project-format.md, section 8; spec 098, contracts/table-file.md): read from its text,
+/* The file of a knowledge table (project-format.md, section 11; spec 098, contracts/table-file.md): read from its text,
    with what a union merge of git can leave in it and what makes it a file that cannot be read, and written back in
    the one form, so that a change is the lines of what changed and no other. */
 import assert from 'node:assert/strict';
