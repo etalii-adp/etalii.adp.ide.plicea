@@ -40,3 +40,16 @@ export const typed = async (page, text) => {
   await page.waitForFunction(() => document.activeElement?.matches('input:not([type=checkbox]), textarea'));
   await page.keyboard.type(text);
 };
+/* Types a text over what a field holds and presses Enter. The field is taken and typed in in one step of the page. On
+   the program a change is answered a moment after it was made, and the Properties are drawn again then: a field that
+   is taken in one step and typed in in the next, as fill does it, can be drawn again in between, and what is typed
+   then goes nowhere, as it would for somebody who typed that fast. */
+export const typeOver = async (field, text) => {
+  await field.waitFor();
+  await field.evaluate((input, value) => {
+    input.focus();
+    input.select();
+    document.execCommand(value ? 'insertText' : 'delete', false, value);
+  }, text);
+  await field.press('Enter');
+};

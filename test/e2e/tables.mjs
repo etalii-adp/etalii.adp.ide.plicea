@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, typed } from './page.mjs';
+import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -84,10 +84,7 @@ const properties = async page => {
   return page.locator('[data-panel="properties"]');
 };
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
-const typeIn = async (page, label, value) => {
-  await field(page, label).fill(value);
-  await field(page, label).press('Enter');
-};
+const typeIn = (page, label, value) => typeOver(field(page, label), value);
 /* The property "Since" gets another name in the Properties, once they show the property: a row has a field "Name" as
    well, for its own name. */
 const renameSince = async page => {
@@ -433,6 +430,33 @@ await test('from outside: a line added in a terminal shows in the open table wit
         { timeout: SHOWS },
       )
       .catch(async () => equal(await shownRows(page), [], 'the rows after the file was put back'));
+
+    /* A name is being typed in the Properties while a line is added in a terminal: the table shows the line, and the
+       field is not taken away under the one who types. It keeps the focus and what was typed, and the name is taken
+       when Enter is pressed and not before. */
+    await mark(page, 'p.since').click();
+    await properties(page);
+    await page.locator('.pg-head', { hasText: /Since\s*Property/ }).waitFor({ timeout: SHOWS });
+    await field(page, 'Name').fill('First seen');
+    await put(clone, TABLE, whole + '  - { id: heat-pumps, cells: [{ property: name, text: "Heat pumps" }] }\n');
+    await rowsShow(page, 9);
+    equal(
+      await field(page, 'Name').evaluate(input => [input.value, document.activeElement === input]),
+      ['First seen', true],
+      'what the field somebody types in holds, and whether it has the focus, after a change from outside',
+    );
+    equal(
+      [await columns(page), (await text(clone, TABLE)).includes('First seen')],
+      ['Name,Maturity,Tags,Since,In the strategy,Owner,Shown in', false],
+      'the columns, and whether the file has the name, while the name is typed',
+    );
+    await field(page, 'Name').press('Enter');
+    await page.locator('#doc thead th:text-is("First seen")').waitFor();
+    await onDisk(clone, TABLE, now => now.includes('name: "First seen"'));
+    await carriedOut(program);
+    clone.git('checkout', '--', TABLE);
+    await page.locator('#doc thead th:text-is("Since")').waitFor();
+    await rowsShow(page, 8);
 
     /* a new table: one file, in the form, and one line more in the .adp of its level */
     await row(page, 'Knowledge').click({ button: 'right' });

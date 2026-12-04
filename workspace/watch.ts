@@ -5,6 +5,7 @@
 import { watch as watchFolder, type FSWatcher } from 'node:fs';
 import { lstat, readdir } from 'node:fs/promises';
 import { join, sep } from 'node:path';
+import { isBeside } from './beside';
 
 export interface Watched {
   /* paths that changed, each from the folder with / between its folders; one that ends in /. is a folder to read
@@ -49,6 +50,10 @@ const recursive: Watcher = (folder, hint, failed) => {
 
 /* true for git's own, which is no part of a project: what changes there is the git store's to read */
 const gits = (path: string): boolean => path === '.git' || path.startsWith('.git/');
+/* true for the file the program writes beside one it replaces. It is there for a moment and is the program's own: told
+   as a file that changed, it would be a change of somebody else to the page whose own change wrote it, right after
+   that change. */
+const written = (path: string): boolean => isBeside(path.slice(path.lastIndexOf('/') + 1));
 
 /* Every folder watched by itself. Node's recursive watching on Linux watches each file by itself and holds on to the
    file it first saw under a name, so a file that was replaced by another, as git, many editors and this program write
@@ -132,7 +137,7 @@ export function watch(
     if (name === null) for (const path of folders()) hints.add(path);
     else {
       const path = name.split(sep).join('/');
-      if (gits(path)) return;
+      if (gits(path) || written(path)) return;
       hints.add(path);
     }
     if (!hints.size) return;

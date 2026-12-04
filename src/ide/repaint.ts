@@ -62,7 +62,15 @@ export function repaintArrived(): void {
   repaint(...parts.filter(part => part !== 'properties'));
   if (parts.includes('properties')) arrived?.();
 }
-/* every part, as after a change the page did not make itself */
+/* every part, as after something the page asked for itself was done */
 export function repaintEverything(): void {
   repaint('title', 'problems', 'commit', 'git', 'explorer', 'properties', 'status', 'editor', 'agent');
+}
+/* Every part, after a change the page did not make itself: another window, another person, a file that changed on
+   disk. Nothing was done in the Properties, so a field somebody is in is not taken away under them: the Properties
+   are drawn as for what arrived, in their place before the document area, which reads what they show. */
+export function repaintForeign(): void {
+  repaint('title', 'problems', 'commit', 'git', 'explorer');
+  arrived?.();
+  repaint('status', 'editor', 'agent');
 }
