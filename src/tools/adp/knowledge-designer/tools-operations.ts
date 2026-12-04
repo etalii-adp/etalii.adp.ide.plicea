@@ -908,19 +908,28 @@ export function addRow(
   doc.rows.splice(after + 1, 0, row);
   return { made: row.id };
 }
-/* Rows are deleted together, as one step; a relation of the table to itself no longer names them. */
+/* Rows are deleted together, as one step; a relation of the table to itself no longer names them, and neither does
+   a view that is grouped by such a relation, among its groups. */
 export function deleteRows(doc: KnowledgeTableDocument, ids: readonly string[]): Outcome {
   if (!rowsOf(doc, ids)) return gone();
   if (!ids.length) return DONE;
   doc.rows = doc.rows.filter(one => !ids.includes(one.id));
   for (const property of doc.properties)
-    if (property.type === 'relation' && !property.target)
+    if (property.type === 'relation' && !property.target) {
       for (const row of doc.rows) {
         const cell = row.cells?.find(one => one.property === property.id);
         if (!cell?.rows?.some(one => ids.includes(one.row))) continue;
         const rows = cell.rows.filter(one => !ids.includes(one.row));
         write(row, property.id, rows.length ? { rows } : null);
       }
+      for (const view of doc.views)
+        if (view.groupBy === property.id)
+          for (const slot of SLOTS) {
+            const keys = view[slot]?.filter(key => !ids.includes(key));
+            if (keys?.length) view[slot] = keys;
+            else delete view[slot];
+          }
+    }
   return DONE;
 }
 /* A row after another one, or first: in the table, which is the order every view without a sort shows. A view with
@@ -1082,6 +1091,23 @@ export function setRelationLimit(doc: KnowledgeTableDocument, id: string, limit:
   if (limit) property.limit = limit;
   else if (property.parent) return { refused: PARENT_HOLDS_ONE };
   else delete property.limit;
+  return DONE;
+}
+/* The table a relation names rows of: another table of the project, by the id of the item that holds it, or this
+   table, which is not named. own is the id of the item that holds this table. What the cells hold stays: a row that
+   is not in the table that is named now shows as not found. The parent relation is one to this table. */
+export function setRelationTarget(
+  doc: KnowledgeTableDocument,
+  id: string,
+  target: string | undefined,
+  own?: string,
+): Outcome {
+  const property = typed(doc, id, ['relation']);
+  if (!isProperty(property)) return property;
+  const other = target && target !== own ? target : undefined;
+  if (other && property.parent) return { refused: PARENT_ONLY };
+  if (other) property.target = other;
+  else delete property.target;
   return DONE;
 }
 /* the row a row is under by a relation: the first one its cell names */

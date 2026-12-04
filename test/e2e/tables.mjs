@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
+import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 
@@ -786,6 +787,67 @@ await test('rows and cells: every gesture on a cell of every type, of the keys o
     );
     await page.keyboard.press('Control+z');
     await onDisk(clone, TABLE, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('relations: a row made from a cell is one line in each of the two files and one step of Undo, and a new relation, a relation that is edited, rows deleted that others relate to, a related row that is gone and the rows nested under their parents leave in the files what the definition of the designer says', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  const [RISKS, MILESTONES] = [`${KNOWLEDGE}/risks.adp`, `${KNOWLEDGE}/milestones.adp`];
+  try {
+    await openTool(page, 'Risks');
+    await rowsShow(page, 4);
+    const was = [await text(clone, RISKS), await text(clone, MILESTONES)];
+    const { gestures } = await relationsOfRisks(page, {
+      read: async () => ({ risks: parse(await text(clone, RISKS)), milestones: parse(await text(clone, MILESTONES)) }),
+      step: async name => {
+        await carriedOut(program);
+        if (name === 'unmade') {
+          /* one Undo leaves the clone as it was */
+          equal(status(clone), [], 'what git says changed after the row made from a cell was taken back');
+          return;
+        }
+        /* the row made from a cell is the two tables' files, each with one line: the line of the new row in the
+           one, and the line of the row whose cell names it in the other */
+        equal(
+          status(clone),
+          [` M ${MILESTONES}`, ` M ${RISKS}`],
+          'what git says changed after a row was made from a cell',
+        );
+        const [there, here] = [changedLines(clone, MILESTONES), changedLines(clone, RISKS)];
+        assert(
+          there.length === 1 && there[0].startsWith('+  - { id: ') && there[0].includes('Charging hubs open'),
+          `The file of the other table differs in more than the line of the new row: ${JSON.stringify(there)}`,
+        );
+        assert(
+          here.length === 2 && here[0].startsWith('-  - { id: hype,') && here[1].startsWith('+  - { id: hype,'),
+          `The file of the table differs in more than the line of the row: ${JSON.stringify(here)}`,
+        );
+      },
+    });
+    /* what was done is the files of the two tables and no other */
+    equal(
+      status(clone),
+      [` M ${MILESTONES}`, ` M ${RISKS}`],
+      'what git says changed after the relations were worked with',
+    );
+    /* each gesture was a command of its own: taken back as often as there were gestures, the files are as they were,
+       and not before */
+    assert(gestures > 10, `Only ${gestures} gestures were made.`);
+    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    await carriedOut(program);
+    assert(
+      (await text(clone, RISKS)) !== was[0] || (await text(clone, MILESTONES)) !== was[1],
+      'The files are as they were one Undo before every gesture was taken back: a gesture was more than one step.',
+    );
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, RISKS, now => now === was[0], 3000);
+    await onDisk(clone, MILESTONES, now => now === was[1], 3000);
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
   } finally {
     await program.stop();

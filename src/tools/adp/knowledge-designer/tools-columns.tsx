@@ -3,6 +3,7 @@
    new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
 import { follow } from '../../../common/drag';
 import { $ } from '../../../common/dom';
 import { ico } from '../../../common/icons.tsx';
@@ -15,6 +16,7 @@ import {
   addProperty,
   addSort,
   changePropertyType,
+  createRelation,
   deleteOption,
   deleteProperty,
   duplicateProperty,
@@ -29,6 +31,9 @@ import {
   renameOption,
   renameProperty,
   setColumn,
+  setParentRelation,
+  setRelationLimit,
+  setRelationTarget,
   setSortDirection,
   unfreeze,
   ungroup,
@@ -123,19 +128,58 @@ export function placeFrozen(sheet: HTMLElement | null): void {
 
 /* ---- a new property ---- */
 
-/* what a new property is asked: its name, and then its type */
-const NewProperty = (): VNode => (
+/* What a relation is asked: the knowledge table of the project whose rows it names, this table first, and whether a
+   cell holds one row or any number. Nothing is asked of the other table. */
+const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => (
   <>
-    <label for="kp-name">Name</label>
-    <input class="in" id="kp-name" autocomplete="off" />
-    <label for="kp-type">Type</label>
-    <select class="in" id="kp-type">
-      {EVERY_TYPE.map(type => (
-        <option value={type}>{TYPES[type].label}</option>
+    <label for="kp-table">Rows of</label>
+    <select class="in" id="kp-table">
+      <option value="" selected={!of?.target}>
+        This table
+      </option>
+      {shown.tables.map(table => (
+        <option value={table.id} selected={of?.target === table.id}>
+          {table.name}
+        </option>
       ))}
+    </select>
+    <label for="kp-limit">A cell holds</label>
+    <select class="in" id="kp-limit">
+      <option value="" selected={of?.limit !== 'one'}>
+        Any number of rows
+      </option>
+      <option value="one" selected={of?.limit === 'one'}>
+        One row
+      </option>
     </select>
   </>
 );
+/* what a relation was asked, as the dialog holds it */
+const relationIn = (form: HTMLElement): { target: string | undefined; limit: 'one' | undefined } => ({
+  target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
+  limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
+});
+/* what a new property is asked: its name, then its type, and for a relation what a relation is asked */
+const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
+  const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
+  return (
+    <>
+      <label for="kp-name">Name</label>
+      <input class="in" id="kp-name" autocomplete="off" />
+      <label for="kp-type">Type</label>
+      <select
+        class="in"
+        id="kp-type"
+        onChange={event => setType((event.currentTarget as HTMLSelectElement).value as TablePropertyType)}
+      >
+        {EVERY_TYPE.map(one => (
+          <option value={one}>{TYPES[one].label}</option>
+        ))}
+      </select>
+      {type === 'relation' && <RelationAsked shown={shown} />}
+    </>
+  );
+};
 /* A new property where the view shows it: after the column to its left, first where it has none to its left (null),
    or last (undefined). Among the properties of the table it comes after that one too, and a view that lists its
    columns is told where it goes. */
@@ -145,23 +189,43 @@ function insert(
   name: string,
   type: TablePropertyType,
   after: string | null | undefined,
+  relation?: { target: string | undefined; limit: 'one' | undefined },
 ): Outcome {
-  const added = addProperty(table, name, type, after ?? undefined);
+  const added = relation
+    ? createRelation(table, name, { ...relation, after: after ?? undefined })
+    : addProperty(table, name, type, after ?? undefined);
   if (!added.made) return added;
   if (after === null) moveProperty(table, added.made);
   if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
   return added;
 }
-/* Asks the name and the type of a new property, and adds it there. */
+/* Asks the name and the type of a new property, and for a relation its table and how many rows a cell holds, and
+   adds it there. Nothing is written before it is confirmed. */
 export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
-  dialog('New Property', <NewProperty />, 'Add', form => {
+  dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
     const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
+    const relation = type === 'relation' ? relationIn(form) : undefined;
     shown.act(
-      table => insert(table, view.id, name, type, after),
+      table => insert(table, view.id, name, type, after, relation),
       made => `p.${made.properties.find(one => !shown.doc?.properties.some(was => was.id === one.id))?.id ?? ''}`,
     );
   });
+}
+/* "Edit relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
+   confirmed. */
+function askRelation({ shown }: Of, property: Property): void {
+  dialog('Edit Relation', <RelationAsked shown={shown} of={property} />, 'Save', form => {
+    const { target, limit } = relationIn(form);
+    shown.act(
+      table => {
+        const named = setRelationTarget(table, property.id, target, shown.item.id);
+        return named.refused ? named : setRelationLimit(table, property.id, limit);
+      },
+      () => `p.${property.id}`,
+    );
+  });
+  $<HTMLSelectElement>('.dlg #kp-table').focus();
 }
 
 /* ---- the headers ---- */
@@ -209,6 +273,7 @@ function linesOf(
       })),
     },
     selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
+    property.type === 'relation' && { label: 'Edit relation', icon: 'join', action: () => askRelation(of, property) },
     '-',
     {
       label: 'Filter',
@@ -225,6 +290,13 @@ function linesOf(
       checked: view.groupBy === id,
       action: () => act(table => (view.groupBy === id ? ungroup(table, view.id) : groupBy(table, view.id, id))),
     },
+    /* a relation to the table itself can say which row a row is under: a view grouped by it nests the rows */
+    property.type === 'relation' &&
+      (!property.target || property.target === shown.item.id) && {
+        label: 'Nest rows by this',
+        checked: !!property.parent,
+        action: () => act(table => setParentRelation(table, id, shown.item.id), mine),
+      },
     '-',
     !property.title && {
       label: 'Hide in view',

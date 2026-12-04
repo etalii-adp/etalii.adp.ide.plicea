@@ -401,6 +401,35 @@
 .km-sheet td.t-title .km-first .cell {
   min-width: 200px;
 }
+/* a row of a view that nests: its value is as far in as the row is deep, after its fold, or the place of one */
+.km-nest {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  padding-left: calc(var(--depth) * 18px);
+}
+.km-nest .cell {
+  flex: 1;
+}
+.km-nest .tw {
+  cursor: pointer;
+}
+.km-leaf {
+  width: 16px;
+  flex: none;
+}
+/* a related row that is not found: what the cell names, with the mark */
+.km-lost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+}
+.km-lost .i {
+  width: 12px;
+  height: 12px;
+}
 .km-lead {
   display: inline-flex;
   align-items: center;

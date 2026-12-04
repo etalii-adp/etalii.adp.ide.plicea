@@ -57,10 +57,16 @@ export const higher = (item: Item): (() => void) | undefined =>
         if (parent) openDoc(parent, 'canvas');
       }
     : undefined;
-/* opens an item as it is now; one that is gone meanwhile is not opened */
-export const openNow = (item: Item): void => {
+/* the element of an item that is marked when the item shows next: what led to the item names it, as a cell that
+   holds a row of another table names that row */
+const led = new Map<string, string>();
+/* opens an item as it is now, with an element of it marked where one is named; one that is gone meanwhile is not
+   opened */
+export const openNow = (item: Item, element?: string): void => {
   const now = byId(item.id);
-  if (now) openDoc(now);
+  if (!now) return;
+  if (element !== undefined) led.set(now.id, element);
+  openDoc(now);
 };
 /* scrolls a tool to something it shows, no further than that takes */
 export const reveal = (area: HTMLElement, selector: string): void =>
@@ -93,6 +99,23 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
   });
 }
 
+/* A tool changes the documents of several items as one command, which one Undo takes back in all of them (spec 098,
+   research R9). made answers each item with its document as it is to be written, worked out when the edits before
+   it are done, or nothing where there is nothing to write by then. label is what the history calls the command.
+   Answers whether it was written. */
+export function editSeveral(
+  made: () => readonly { item: Item; doc: unknown }[] | undefined,
+  label: string,
+): Promise<boolean> {
+  return inTurn(async () => {
+    const writes = made();
+    if (!writes) return false;
+    const written = await act(project.content.writeSeveral(writes, label));
+    repaint('explorer', 'properties');
+    return !!written;
+  });
+}
+
 /* The way an item shows in, of the row of views of the document area. The row says it and tells it here, so that a
    tool is handed it without knowing the row. */
 let way: (item: Item) => DocMode | undefined = () => undefined;
@@ -112,7 +135,7 @@ export interface Shown<T> {
   picked: string;
   pick: (element: string) => void;
   named: (link: string | undefined) => Item | undefined;
-  open: (item: Item) => void;
+  open: (item: Item, element?: string) => void;
   locked: boolean;
   change: Change<T>;
   up: (() => void) | undefined;
@@ -245,6 +268,13 @@ export function editor<T>(tool: {
       shown = null;
     }
     shows = item.id;
+    /* what led here names an element: it is marked once the document is there to show it in */
+    const to = led.get(item.id);
+    if (to !== undefined && project.content.doc<T>(item) != null) {
+      led.delete(item.id);
+      picked = to;
+      inspectPicked(area, item);
+    }
     if (tool.offers && tool.add) {
       const add = tool.add;
       toolOffers(item, tool.onto ?? 'the diagram', tool.offers, (entry, dropped) => {

@@ -387,7 +387,8 @@ export function groupsIn(
   named: Named = UNNAMED,
 ): TableGroup[] | undefined {
   const by = doc.properties.find(property => property.id === view?.groupBy);
-  if (!view || !by || !groupable(by)) return undefined;
+  /* a view grouped by the parent relation has no groups: it nests its rows (nestedIn) */
+  if (!view || !by || !groupable(by) || nests(by)) return undefined;
   const groups = new Map<string, Pick<TableGroup, 'label' | 'tag' | 'colour'>>();
   const plain = (label: string): Pick<TableGroup, 'label' | 'tag' | 'colour'> => ({
     label,
@@ -427,6 +428,69 @@ export function groupsIn(
       shows: !hidden && !(view.hideEmptyGroups && !of.length),
     };
   });
+}
+
+/* ---- the rows under their parents (FR-024) ---- */
+
+/* the relation that says which row a row is under */
+const nests = (property: Pick<Property, 'type' | 'parent'>): boolean =>
+  property.type === 'relation' && !!property.parent;
+/* A row of a view that nests: how deep it is under the rows at the top, the row it shows under, whether rows are
+   under it, and whether it is folded, so that they do not show. */
+export interface NestedRow {
+  row: Row;
+  depth: number;
+  under?: string;
+  parent: boolean;
+  folded: boolean;
+}
+/* The rows of a view grouped by the parent relation, of rows that are in its order already: each under its parent,
+   to any depth, in that order. The parent of a row is the first row its cell names. A row whose parent is not among
+   the rows that show, as one the filter leaves out or one that is gone, is at the top, and so is a row of a circle
+   that a file holds, so that every row shows once. folded is the rows whose rows do not show: what the view keeps
+   (`collapsed`), or what a window keeps for a table that cannot be changed. Nothing where the view does not nest. */
+export function nestedIn(
+  doc: Doc,
+  view: View | undefined,
+  rows: readonly Row[],
+  folded: readonly string[] = view?.collapsed ?? [],
+): NestedRow[] | undefined {
+  const by = doc.properties.find(property => property.id === view?.groupBy);
+  if (!view || !by || !nests(by)) return undefined;
+  const shown = new Map(rows.map(row => [row.id, row]));
+  const parentOf = (row: Row): string | undefined => {
+    const parent = listOf(valueOf(row, by))[0];
+    return parent !== undefined && parent !== row.id && shown.has(parent) ? parent : undefined;
+  };
+  const under = new Map<string, Row[]>();
+  for (const row of rows) {
+    const parent = parentOf(row);
+    if (parent !== undefined) under.set(parent, [...(under.get(parent) ?? []), row]);
+  }
+  const nested: NestedRow[] = [];
+  const placed = new Set<string>();
+  const place = (row: Row, depth: number, above?: string): void => {
+    if (placed.has(row.id)) return;
+    placed.add(row.id);
+    const below = under.get(row.id) ?? [];
+    const closed = below.length > 0 && folded.includes(row.id);
+    nested.push({ row, depth, under: above, parent: below.length > 0, folded: closed });
+    /* the rows under a folded one do not show, and are not shown anywhere else */
+    for (const one of below) {
+      if (closed) hide(one);
+      else place(one, depth + 1, row.id);
+    }
+  };
+  const hide = (row: Row): void => {
+    if (placed.has(row.id)) return;
+    placed.add(row.id);
+    for (const one of under.get(row.id) ?? []) hide(one);
+  };
+  for (const row of rows) if (parentOf(row) === undefined) place(row, 0);
+  /* what is left is under each other in a circle: each of them is at the top, with the others under it as far as
+     they are not placed yet */
+  for (const row of rows) place(row, 0);
+  return nested;
 }
 
 /* ---- the calculations ---- */

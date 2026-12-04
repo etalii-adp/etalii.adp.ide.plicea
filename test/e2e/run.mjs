@@ -8,6 +8,7 @@ import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
+import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
@@ -4191,6 +4192,14 @@ await test('editing: what is done to a table while the answers to what was done 
     ['grid', 'data'],
   );
   assert(!said.some(words => /in the meantime|cannot be read/.test(words)), `it was said: ${JSON.stringify(said)}`);
+});
+
+await test('editing: the relations between knowledge tables are worked with, as on a clone: a row made in another table from a cell, a related row that leads to its table, a new relation, rows deleted that others relate to, a related row that is gone, and rows nested under their parents', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the showcase holds */
+  await relationsOfRisks(page, {});
 });
 
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {

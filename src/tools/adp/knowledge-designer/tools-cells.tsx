@@ -254,7 +254,8 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
 }
 
 /* The list of the rows a relation can name, under its cell: those of the table it names rows of, each by its title.
-   A relation that holds one row is given the one that is chosen; any other ticks the rows it holds. */
+   A relation that holds one row is given the one that is chosen; any other ticks the rows it holds. A title that is
+   typed there and is no row makes that row in the table the relation names rows of, and relates it here. */
 function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
@@ -266,10 +267,14 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
         lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
         holds: listOf(valueOf(row, property)),
         many,
-        asks: 'Search for a row',
+        asks: 'Search for a row, or type a new one',
         none: many ? undefined : 'Nothing',
         choose: (id, chosen) => {
           shown.act(table => (chosen ? addItem : removeItem)(table, [row.id], property.id, id));
+        },
+        make: name => {
+          const id = shown.makes(property, row.id, name);
+          return id ? { id, label: name } : undefined;
         },
         done: () => {
           closePopup();
@@ -456,7 +461,11 @@ export const Cell = ({
       );
     case 'relation': {
       const { item, doc } = shown.related(property);
-      /* each row it names leads to that row; a press beside them opens the list of the rows it can name */
+      /* Each row it names leads to that row: in this table it is marked, and in another table that table opens
+         with it marked. A press beside them opens the list of the rows it can name. A row that is not there, or
+         whose table is not, shows as what the cell names with the mark that it is not found; nothing is marked while
+         the other table is on its way. */
+      const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
       return (
         <div
           class="km-many"
@@ -469,21 +478,28 @@ export const Cell = ({
         >
           {listOf(value).map(id => {
             const other = doc?.rows.find(one => one.id === id);
-            return other && doc && item ? (
-              <button
-                class="lnk km-rel"
-                data-rel={id}
-                title={item === shown.item ? undefined : `Open ${item.name}`}
-                onClick={event => {
-                  event.stopPropagation();
-                  if (item === shown.item) pick(`r.${id}`);
-                  else open(item);
-                }}
-              >
-                {titleOf(doc, other)}
-              </button>
-            ) : (
+            if (other && doc && item)
+              return (
+                <button
+                  class="lnk km-rel"
+                  data-rel={id}
+                  title={item === shown.item ? undefined : `Open ${item.name}`}
+                  onClick={event => {
+                    event.stopPropagation();
+                    if (item === shown.item) pick(`r.${id}`);
+                    else open(item, `r.${id}`);
+                  }}
+                >
+                  {titleOf(doc, other)}
+                </button>
+              );
+            return item && doc === undefined ? (
               ''
+            ) : (
+              <span class="km-rel km-lost c-muted" data-lost={id} title={lost}>
+                {ico('warning')}
+                {id}
+              </span>
             );
           })}
         </div>

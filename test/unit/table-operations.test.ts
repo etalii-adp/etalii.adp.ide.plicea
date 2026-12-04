@@ -1240,6 +1240,25 @@ test('deleteRows: several rows as one step, and a relation of the table to itsel
   assert.deepEqual(same, sheet());
 });
 
+test('deleteRows: a view that is grouped by a relation of the table to itself no longer names the rows among its groups', () => {
+  const doc = sheet();
+  doc.views.push(
+    {
+      id: 'nested',
+      name: 'Nested',
+      groupBy: 'one',
+      collapsed: ['a', 'b'],
+      groupOrder: ['b', 'a'],
+      hiddenGroups: ['a'],
+    },
+    { id: 'other', name: 'Other', groupBy: 'severity', collapsed: ['a'] },
+  );
+  assert.deepEqual(on.deleteRows(doc, ['a']), {});
+  assert.deepEqual(doc.views[2], { id: 'nested', name: 'Nested', groupBy: 'one', collapsed: ['b'], groupOrder: ['b'] });
+  /* a key of another grouping that happens to read as the row stays */
+  assert.deepEqual(doc.views[3], { id: 'other', name: 'Other', groupBy: 'severity', collapsed: ['a'] });
+});
+
 test('moveRow: after another row or first, and refused in a view with a sort, which gives the order', () => {
   const doc = sheet();
   const order = (): string[] => doc.rows.map(one => one.id);
@@ -1446,6 +1465,25 @@ test('setRelationLimit: whether a cell holds one row or any number; a cell that 
   assert.deepEqual(on.setRelationLimit(nested, 'one', 'one'), {});
 });
 
+test('setRelationTarget: the table a relation names rows of, or this table; what its cells hold stays, and the parent relation stays one to this table', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setRelationTarget(doc, 'after', 'stak0000'), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation', target: 'stak0000' });
+  /* the value is not removed: it names a row that is not found in the other table */
+  assert.deepEqual(cellOf(doc, 'b', 'after'), { property: 'after', rows: [{ row: 'a' }] });
+  assert.deepEqual(on.setRelationTarget(doc, 'after', undefined), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation' });
+  /* the table by the id of its own item is this table, and is not named */
+  assert.deepEqual(on.setRelationTarget(doc, 'after', 'risk0000', 'risk0000'), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation' });
+  refused(other => on.setRelationTarget(other, 'gone', 'stak0000'), GONE, sheet());
+  refused(other => on.setRelationTarget(other, 'note', 'stak0000'), OTHER_TYPE, sheet());
+  const nested = sheet();
+  assert.deepEqual(on.setParentRelation(nested, 'one'), {});
+  refused(other => on.setRelationTarget(other, 'one', 'stak0000'), PARENT_ONLY, nested);
+  assert.deepEqual(on.setRelationTarget(nested, 'one', undefined), {});
+});
+
 test('setParentRelation: "a relation to this file becomes the parent relation", with the limit one; the one that was is no longer', () => {
   const doc = sheet();
   assert.deepEqual(on.setParentRelation(doc, 'after'), {});
@@ -1534,6 +1572,7 @@ test('a relation\'s `backlinkName` in a file is "kept as written" through every 
     table => on.moveProperty(table, 'one', 'name'),
     table => on.setRelationLimit(table, 'one', undefined),
     table => on.setRelationLimit(table, 'one', 'one'),
+    table => on.setRelationTarget(table, 'one', 'mile0000'),
     table => on.addItem(table, ['a', 'b'], 'one', 'far'),
     table => on.removeItem(table, ['a'], 'one', 'far'),
     table => on.clearCell(table, ['b'], 'one'),
