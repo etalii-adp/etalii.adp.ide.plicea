@@ -9,7 +9,7 @@
     "format": "prettier --write .",
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
-    "test:e2e": "node test/e2e/run.mjs",
+    "test:e2e": "node test/e2e/run.mjs && node test/e2e/table-look.mjs",
     "test:merge": "node test/merge/two-clones.mjs",
     "test:workspace": "node test/safety/probe.mjs && node test/e2e/sign-in.mjs && node test/e2e/start.mjs && node test/e2e/own.mjs && node test/safety/find-passwords.mjs && node test/e2e/clone.mjs && node test/e2e/links.mjs && node test/e2e/errors.mjs && node test/e2e/write.mjs && node test/e2e/maps.mjs && node test/e2e/git.mjs",
     "test:large": "node test/e2e/many-files.mjs",

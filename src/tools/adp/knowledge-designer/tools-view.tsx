@@ -422,7 +422,7 @@ export const Table = (shown: TableShown): VNode => {
                 onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
               >
                 {properties.map(property => (
-                  <td key={property.id} class={'t-' + property.type}>
+                  <td key={property.id} class={'t-' + (property.title ? 'title' : property.type)}>
                     <Cell shown={shown} property={property} row={row} />
                   </td>
                 ))}
