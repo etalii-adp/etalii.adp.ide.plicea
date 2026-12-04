@@ -80,7 +80,12 @@ const stop = async () => {
   if (!program || program.exitCode !== null) return;
   const ended = new Promise(done => program.once('exit', done));
   if (process.platform === 'win32')
-    execFileSync('taskkill', ['/pid', String(program.pid), '/t', '/f'], { stdio: 'ignore' });
+    try {
+      execFileSync('taskkill', ['/pid', String(program.pid), '/t', '/f'], { stdio: 'ignore' });
+    } catch {
+      /* taskkill says it failed where a process under the shell ended by itself before it came to it: the others
+         are stopped all the same, and what is waited for is the end of the shell */
+    }
   else process.kill(-program.pid);
   await ended;
 };

@@ -47,7 +47,12 @@ test('hints are handed on together a moment after the last one, and hints that k
   const by = spoken();
   const stop = watch(
     '/a/folder',
-    { changed: paths => handed.push([...paths].sort()), held: () => ['docs/.', '.'], says: text => said.push(text) },
+    {
+      changed: paths => handed.push([...paths].sort()),
+      held: () => ['docs/.', '.'],
+      read: () => ['docs/.', '.', 'side/.'],
+      says: text => said.push(text),
+    },
     QUICK,
     by.watcher,
   );
@@ -88,12 +93,12 @@ test('hints are handed on together a moment after the last one, and hints that k
     `Hints that kept coming held the change back: it was handed on ${handed.length - 1} times.`,
   );
 
-  /* the system names no file: the levels that are open are the folders to read again */
+  /* the system names no file: every level that was read is a folder to read again */
   await wait(QUICK.settleMs * 3);
   handed.length = 0;
   by.hint(null);
   await wait(QUICK.settleMs * 3);
-  assert.deepEqual(handed, [['.', 'docs/.']]);
+  assert.deepEqual(handed, [['.', 'docs/.', 'side/.']]);
 
   /* and once it is stopped nothing is handed on, not what was hinted just before either */
   by.hint('late.md');
@@ -112,7 +117,13 @@ test('where the system cannot watch a folder, the program says so once and the l
   const by = spoken();
   const stop = watch(
     '/a/folder',
-    { changed: paths => handed.push([...paths].sort()), held: () => held, says: text => said.push(text) },
+    {
+      changed: paths => handed.push([...paths].sort()),
+      held: () => held,
+      /* every while it is the levels that are open, and not every level that was read */
+      read: () => ['.', 'docs/.', 'side/.'],
+      says: text => said.push(text),
+    },
     QUICK,
     by.watcher,
   );
@@ -382,6 +393,36 @@ test('a change somebody makes in a terminal is told once and within two seconds,
   assert.ok(Math.max(...longest) < 2000);
   /* how long it took on this system, for research R11 */
   console.log(`a change in a terminal was told after ${longest.join(', ')} ms`);
+  close();
+});
+
+test('where the system says that something changed and not what, every level that was read is read again', async () => {
+  /* Windows names no file where more changed at once than it keeps, as when git checks another branch out */
+  const nameless: Watcher = (folder, hint, failed) => byFolder(folder, () => hint(null), failed);
+  const { folder, git, page, close } = await shop({ watcher: nameless });
+  const told = async (change: () => Promise<unknown>): Promise<Told[]> => (await after(page, change)).told;
+
+  assert.deepEqual(await told(() => writeFile(join(folder, 'docs', 'fresh.md'), '# Fresh\n')), [
+    { store: 'Solution', upserted: ['Docs', 'fresh'], removed: [], stale: [] },
+  ]);
+  assert.deepEqual(await told(() => writeFile(join(folder, 'docs', 'guide.md'), '# Guide\n\nMore.\n')), [
+    { store: 'Content', upserted: [], removed: [], stale: ['guid0000'] },
+  ]);
+  /* a level nobody holds open shows in the level above it, which counts what is in it */
+  assert.deepEqual(await told(() => writeFile(join(folder, 'side', 'more.md'), '# More\n')), [
+    { store: 'Solution', upserted: ['Side'], removed: [], stale: [] },
+  ]);
+  /* and git changes many files at once */
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'What was made');
+  const back = await told(async () => {
+    git('checkout', '--quiet', 'HEAD~1');
+  });
+  assert.deepEqual(
+    back.map(one => one.store),
+    ['Solution', 'Content'],
+  );
+  assert.deepEqual([back[0].upserted, back[0].removed.length, back[1].stale], [['Docs', 'Side'], 1, ['guid0000']]);
   close();
 });
 

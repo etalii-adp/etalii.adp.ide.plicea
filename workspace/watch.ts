@@ -10,8 +10,11 @@ export interface Watched {
   /* paths that changed, each from the folder with / between its folders; one that ends in /. is a folder to read
      again as a whole */
   changed: (paths: string[]) => unknown;
-  /* the folders to read again where nothing says what changed */
+  /* the folders to read again every while, where the system cannot watch */
   held: () => string[];
+  /* the folders to read again where the system says that something changed and not what, as Windows does when more
+     changed at once than it keeps: every folder that was read. Left out, they are the ones of held */
+  read?: () => string[];
   /* a line of the program's output */
   says?: (text: string) => void;
 }
@@ -124,9 +127,9 @@ export function watch(
     hints = new Set();
     if (paths.length) void Promise.resolve(to.changed(paths)).catch(() => undefined);
   };
-  const hint = (name: string | null): void => {
+  const hint = (name: string | null, folders = to.read ?? to.held): void => {
     if (stopped) return;
-    if (name === null) for (const path of to.held()) hints.add(path);
+    if (name === null) for (const path of folders()) hints.add(path);
     else {
       const path = name.split(sep).join('/');
       if (gits(path)) return;
@@ -147,7 +150,7 @@ export function watch(
     to.says?.(
       `${folder} cannot be watched for changes (${error instanceof Error ? error.message : String(error)}). The levels that are open are read again every ${timing.againMs / 1000} seconds.\n`,
     );
-    again = setInterval(() => hint(null), timing.againMs);
+    again = setInterval(() => hint(null, to.held), timing.againMs);
     again.unref?.();
   };
   stop = watcher(folder, hint, failed);

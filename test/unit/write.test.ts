@@ -6,6 +6,7 @@ import { chmod, lstat, mkdir, readdir, readFile, readlink, rename, stat, symlink
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Roots } from '../../workspace/paths';
+import { renameSoon, renaming } from '../../workspace/rename';
 import { versionOf } from '../../workspace/text';
 import { Changes, Stopped, type Step } from '../../workspace/write';
 import { tempFolder, write } from './on-disk';
@@ -269,6 +270,79 @@ test('a file is written whole, with the rights it had, and a link in the file sy
     sorted({ ...before(), 'link.md': '-> keep.md', 'other-link.md': '-> keep.md' }),
   );
   assert.equal((await stat(join(folder, 'a.md'))).mode & 0o777, rights);
+});
+
+test('a file another program holds open for a moment, as on Windows, is renamed a moment later: a command and Undo land all the same', async () => {
+  const { folder, changes } = await project();
+  const was = { ...renaming };
+  const busy = (from: string, to: string): Error =>
+    Object.assign(new Error(`EPERM: operation not permitted, rename '${from}' -> '${to}'`), { code: 'EPERM' });
+  const asked = new Map<string, number>();
+  let refusals = 0;
+  let calls = 0;
+  try {
+    /* the system refuses every rename twice before it lets it be */
+    renaming.again = true;
+    renaming.waits = [1, 1, 1];
+    renaming.rename = async (from, to) => {
+      const times = asked.get(`${from}\n${to}`) ?? 0;
+      asked.set(`${from}\n${to}`, times + 1);
+      if (times < 2) {
+        refusals++;
+        throw busy(from, to);
+      }
+      return rename(from, to);
+    };
+    const done = await changes().carryOut('Change everything', COMMAND);
+    assert.deepEqual(sorted(await held(folder)), sorted(AFTER));
+    const carried = refusals;
+    await changes().takeBack(done);
+    assert.deepEqual(sorted(await held(folder)), sorted(before()));
+    /* every rename there is was refused twice: of the journal, of the two that are renamed, of the three that are
+       written and of the two that are removed, and taken back of all but the file that was new */
+    assert.deepEqual(
+      [carried, refusals - carried],
+      [18, 12],
+      'A rename of the command or of Undo was not refused twice.',
+    );
+
+    /* what the system goes on refusing is refused in its words, after the tries there are, and nothing is changed */
+    renaming.rename = async (from, to) => {
+      calls++;
+      throw busy(from, to);
+    };
+    await assert.rejects(
+      changes().carryOut('Edit a.md', [
+        { do: 'write', path: 'a.md', bytes: bytes('# Another\n'), base: version(FILES['a.md']) },
+      ]),
+      /EPERM: operation not permitted/,
+    );
+    assert.deepEqual(sorted(await held(folder)), sorted(before()));
+    calls = 0;
+    await assert.rejects(renameSoon(join(folder, 'a.md'), join(folder, 'b.md')), /EPERM/);
+    assert.equal(calls, 4, 'A rename the system goes on refusing is tried once and three times again.');
+
+    /* what the system says for another reason is not tried again */
+    calls = 0;
+    renaming.rename = async () => {
+      calls++;
+      throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
+    };
+    await assert.rejects(renameSoon(join(folder, 'none.md'), join(folder, 'b.md')), /ENOENT/);
+    assert.equal(calls, 1);
+
+    /* and a system that has no such moment means what it says the first time */
+    calls = 0;
+    renaming.again = false;
+    renaming.rename = async (from, to) => {
+      calls++;
+      throw busy(from, to);
+    };
+    await assert.rejects(renameSoon(join(folder, 'a.md'), join(folder, 'b.md')), /EPERM/);
+    assert.equal(calls, 1);
+  } finally {
+    Object.assign(renaming, was);
+  }
 });
 
 test('a command with a step on a path that is not to be written is refused before anything is changed', async () => {
