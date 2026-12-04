@@ -1,7 +1,7 @@
 /* The ways an item shows in the document area: the row of buttons at its top right. Each button is one of a closed
    list, and the row is in the order of how much a way is of use: the text at the left, and at the right the way an
-   item opens in. A level shows as a canvas; a document shows as one only where it holds items of its own and its tool
-   says so. */
+   item opens in. A level shows as a canvas, and as the text of the .adp it has; a document shows as a canvas only
+   where it holds items of its own and its tool says so. */
 import { keptOf, ownTextOf, showsOf } from '../tools/adp/tools-views';
 import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
@@ -31,16 +31,17 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
 };
 
 /* The ways an item shows in, in the order of their buttons. What is no item is one thing: a folder of files its
-   contents, a file its text, a comparison and a merge what they are. A level with no tool of its own is a table of
-   what it holds and a canvas; an item that is kept as the files of a folder and has no tool here is that table. A
-   kind whose tool does not read real files is its text. Every other item shows as the folder of its tool says. */
+   contents, a file its text, a comparison and a merge what they are. A level with no tool of its own is the text of
+   its .adp, which every area and group has, a table of what it holds and a canvas; an item that is kept as the files
+   of a folder and has no tool here is that table. A kind whose tool does not read real files is its text. Every other
+   item shows as the folder of its tool says. */
 export function viewsOf(item: Item): readonly View[] {
   if (item.entries) return ['table'];
   if (isDiff(item)) return ['compare'];
   if (isMerge(item)) return ['resolve'];
   if (item.pseudo) return ['text'];
   const kind = KINDS[item.kind];
-  if (!kind.tool) return item.children ? ['table', 'canvas'] : storedAsFiles(item) ? ['table'] : [];
+  if (!kind.tool) return item.children ? ['text', 'table', 'canvas'] : storedAsFiles(item) ? ['table'] : [];
   if (kind.tool === 'code' && !kind.files) return ['text'];
   return showsOf(item.kind);
 }

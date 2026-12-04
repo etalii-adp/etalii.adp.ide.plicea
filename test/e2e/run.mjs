@@ -3015,6 +3015,147 @@ const SHOWN_ATTRIBUTES = new Set(
   ).split(' '),
 );
 
+await test('icon colours: the icon picker offers the eight colours an icon is drawn in with the one of the item marked, a colour that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the colour of the kind is no colour of its own, and Undo takes a colour back', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Quality');
+  await expand(page, 'Validation procedures');
+  const colourOf = icon => icon.evaluate(svg => [...svg.classList].filter(name => name.startsWith('c-')).join(' '));
+  const inTree = name => colourOf(row(page, name).locator(':scope > svg.i'));
+  /* a click on a row opens what it stands for; the rows under a level show after it as they did before */
+  const open = async name => {
+    await row(page, name).click();
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    if (name === 'Validation procedures') await expand(page, name);
+  };
+  const picker = async name => {
+    await row(page, name).click({ button: 'right' });
+    await menuItem(page, 'Change Icon…').click();
+    await page.locator('.ipick').waitFor();
+  };
+  const offered = () =>
+    page
+      .locator('.ipick [data-colour]')
+      .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
+  /* the .adp of the level, which is where an item that is one file has its name, kind, icon and colour */
+  const kept = async () => {
+    await open('Validation procedures');
+    await page.locator('#dm [data-dm="text"]').click();
+    await page.locator('#doc .code').waitFor();
+    const text = await shownText(page);
+    await page.locator('#dm [data-dm="canvas"]').click();
+    await page.locator('#doc .card').first().waitFor();
+    return text;
+  };
+  /* an item that is one file: the eight colours, with the colour of its kind marked while none was chosen */
+  const ofKind = await inTree('Load test');
+  await picker('Load test');
+  const first = await offered();
+  assert(
+    first.replace('*', '') === 'blue,green,red,yellow,purple,orange,teal,muted' &&
+      first
+        .split(',')
+        .filter(one => one.endsWith('*'))
+        .join() ===
+        ofKind.slice(2) + '*',
+    `the icon picker of an item of ${ofKind} offers the colours ${first}`,
+  );
+  const other = ofKind === 'c-orange' ? 'teal' : 'orange';
+  await page.locator(`.ipick [data-colour="${other}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains('c-' + colour),
+    ['Load test', other],
+  );
+  /* wherever its icon is drawn: its tab, the Properties, the row of the level's table and its card on the canvas */
+  await open('Load test');
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  await page.locator('#p-icon').waitFor();
+  const tab = await colourOf(page.locator('#tabs .on svg.i').first());
+  const properties = await colourOf(page.locator('#p-icon svg.i'));
+  const head = await colourOf(page.locator('[data-panel="properties"] .pg-head svg.i').first());
+  await open('Validation procedures');
+  await page.locator('#dm [data-dm="canvas"]').click();
+  const card = page.locator('#doc .card', { has: page.locator('.ch b:text-is("Load test")') });
+  await card.waitFor();
+  const onCanvas = await colourOf(card.locator('.ch svg.i'));
+  await page.locator('#dm [data-dm="table"]').click();
+  const line = page.locator('#doc tr.clk', { hasText: 'Load test' });
+  await line.waitFor();
+  const inTable = await colourOf(line.locator('svg.i').first());
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    [tab, properties, head, onCanvas, inTable].every(one => one === 'c-' + other),
+    `an icon that is ${other} is drawn as: tab ${tab}, Properties ${properties} and ${head}, canvas ${onCanvas}, table ${inTable}`,
+  );
+  /* and it is kept beside its name in the .adp of its level, and marked in the picker */
+  const withColour = await kept();
+  assert(
+    new RegExp(`name: "Load test", kind: [^ ]+, colour: ${other} }`).test(withColour),
+    `the colour of an icon is not in the .adp of its level: ${withColour}`,
+  );
+  await picker('Load test');
+  const second = await offered();
+  assert(
+    second
+      .split(',')
+      .filter(one => one.endsWith('*'))
+      .join() ===
+      other + '*',
+    `the colour that was chosen is not the one marked: ${second}`,
+  );
+  /* the colour of its kind is no colour of its own: nothing is kept of it */
+  await page.locator(`.ipick [data-colour="${ofKind.slice(2)}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains(colour),
+    ['Load test', ofKind],
+  );
+  const without = await kept();
+  assert(!/colour:/.test(without), `the colour of the kind is kept as a colour of its own: ${without}`);
+  /* Undo takes that back, as it does every change */
+  await row(page, 'Load test').click();
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains('c-' + colour),
+    ['Load test', other],
+  );
+  /* a level keeps the colour of its icon in its own .adp, under its icon */
+  await picker('Validation procedures');
+  await page.locator('.ipick [data-colour="purple"]').click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  const ofLevel = await kept();
+  assert(
+    /^colour: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
+    `the colour of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
+  );
+  /* an item whose icon was chosen keeps it, in the colour that is chosen for it */
+  await picker('Load test');
+  await page.fill('#ip-q', 'rocket');
+  await page.locator('#ip-q').press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  const both = await kept();
+  assert(
+    new RegExp(`name: "Load test", kind: [^ ]+, icon: [a-z-]+, colour: ${other} }`).test(both) &&
+      (await inTree('Load test')) === 'c-' + other,
+    `an icon and its colour are not kept together: ${await inTree('Load test')} ${both}`,
+  );
+});
+
 await test('page: a web page made to do harm runs nothing, loads nothing, and leaves the IDE around it as it was', async (context, errors) => {
   const harm = site.url + 'harm/';
   const made = harmfulPage(harm);
@@ -4422,10 +4563,11 @@ await test('canvas: going to what is beside what shows pans there, with what sho
     );
   }));
 
-await test('views: one row at the top right of the document area says how an item shows, the text at its left and what the item opens in at its right, each with an icon, and no document has a canvas but a knowledge graph', async (context, errors) => {
+await test('views: one row at the top right of the document area says how an item shows, the text at its left and what the item opens in at its right, each with an icon, a level shows as the text of its .adp as well and a web page as its page.html, and no document has a canvas but a knowledge graph', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
-  /* a level shows as the table of what it holds and as a canvas, which it opens as and which is at the right */
+  /* a level shows as the text of its .adp, as the table of what it holds and as a canvas, which it opens as and
+     which is at the right */
   const buttons = () =>
     page.locator('#dm button').evaluateAll(list =>
       list.map(button => ({
@@ -4437,12 +4579,15 @@ await test('views: one row at the top right of the document area says how an ite
     );
   const level = await buttons();
   assert(
-    (await views(page)) === 'table,canvas*' && level[0].left < level[1].left,
+    (await views(page)) === 'text,table,canvas*' && level[0].left < level[1].left && level[1].left < level[2].left,
     `the buttons that say how a level shows are: ${JSON.stringify(level)}`,
   );
   await page.locator('#dm [data-dm="table"]').click();
   await page.locator('#doc tr.clk').first().waitFor();
-  assert((await views(page)) === 'table*,canvas', `the buttons change places with what shows: ${await views(page)}`);
+  assert(
+    (await views(page)) === 'text,table*,canvas',
+    `the buttons change places with what shows: ${await views(page)}`,
+  );
   /* every row of the Explorer open, so that an item is found by its name */
   for (let opened = 0; opened < 600; opened++) {
     const closed = page.locator('#tree .row .tw:not(.open):not(:empty)');
@@ -4485,10 +4630,10 @@ await test('views: one row at the top right of the document area says how an ite
     ['Substation', 'form*'],
     ['Triage golden set', 'text,table*'],
     ['Load forecast overview', 'text,designer*'],
-    ['Home', 'designer*'],
+    ['Home', 'text,designer*'],
     ['Architecture overview', 'text,rich*'],
     ['Asset types', 'text*'],
-    ['Pipelines', 'table,canvas*'],
+    ['Pipelines', 'text,table,canvas*'],
   ]) {
     await show(name);
     assert((await views(page)) === row_, `${name} shows as ${await views(page)}, not as ${row_}`);
@@ -4513,6 +4658,53 @@ await test('views: one row at the top right of the document area says how an ite
       (await page.locator('#doc .card').allInnerTexts()).some(name => name.includes('Large transformers')),
     `the canvas of a knowledge graph does not show what it holds: ${await showing(page)}`,
   );
+  /* The text of a level is its .adp, the file every area and group has: what the level is, what it holds in their
+     order, and what is on its canvas. It is the text the File System view shows of that file. */
+  await show('Pipelines');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const settings = await shownText(page);
+  assert(
+    settings.startsWith('# Shared settings') &&
+      /^name: "Pipelines"$/m.test(settings) &&
+      /^children:$/m.test(settings) &&
+      (await views(page)) === 'text*,table,canvas' &&
+      (await showing(page)) === 'Pipelines as editor',
+    `the text of a level is not its .adp: ${(await views(page)) + ' ' + settings.slice(0, 200)}`,
+  );
+  /* Alt+C goes on to the canvas, around the row, and the level is a level as before */
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .card').first().waitFor();
+  assert((await views(page)) === 'text,table,canvas*', `after Alt+C a level shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc tr.clk').first().waitFor();
+  assert((await views(page)) === 'text,table*,canvas', `after Alt+C twice a level shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,table,canvas', `after Alt+C three times a level shows as ${await views(page)}`);
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  /* the text of a web page is its page.html, the file its sections are in, and its designer is a click away */
+  await show('Home');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const html = await shownText(page);
+  assert(
+    html.startsWith('<!doctype html>') &&
+      html.includes('<title>Home</title>') &&
+      html.includes('<section id="hero"><div class="b-hero">') &&
+      (await views(page)) === 'text*,designer' &&
+      (await page.locator('#tabs .on').innerText()).trim() === 'Home',
+    `the text of a web page is not its page.html: ${(await views(page)) + ' ' + html.slice(0, 200)}`,
+  );
+  assert(
+    (await page.locator('#doc .bk').count()) === 0 &&
+      (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'the sections of a web page, or the widths it is looked at in, show beside its text',
+  );
+  await page.locator('#dm [data-dm="designer"]').click();
+  await page.locator('#doc .bk').first().waitFor();
+  assert((await views(page)) === 'text,designer*', `back in its designer a web page shows as ${await views(page)}`);
   /* the text of a document is what is kept of it, one thing to a line, and the tool of the item is a click away */
   await show('Meter readings to Bronze');
   await page.locator('#dm [data-dm="text"]').click();

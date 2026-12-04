@@ -548,6 +548,16 @@ test('Rename writes the name in the table own file, renames the file and its ent
   /* without one it has the icon of its kind again, and the file is as it was */
   await project.solution.setIcon(await item('knowledge/risks.adp'), '');
   assert.equal(git('status', '--porcelain'), '');
+  /* the colour of its icon is said in the file as well, after the icon, and is taken off again */
+  const coloured = await project.solution.setColour(await item('knowledge/risks.adp'), 'red');
+  assert.equal(coloured.message, 'Colour saved in knowledge/risks.adp');
+  assert.deepEqual(lines('knowledge/risks.adp'), ['+colour: red']);
+  await project.solution.setIcon(await item('knowledge/risks.adp'), 'shield');
+  assert.deepEqual(lines('knowledge/risks.adp'), ['+icon: shield', '+colour: red']);
+  assert.equal((await stat(join(git('rev-parse', '--show-toplevel').trim(), 'knowledge', '.adp'))).mtimeMs, before);
+  await project.solution.setIcon(await item('knowledge/risks.adp'), '');
+  await project.solution.setColour(await item('knowledge/risks.adp'), '');
+  assert.equal(git('status', '--porcelain'), '');
   /* a table nobody entered says its name and its icon in its own file all the same */
   await project.solution.setIcon(await item('knowledge/loose.adp'), 'star');
   assert.deepEqual(staged(), ['M  knowledge/loose.adp']);
@@ -644,8 +654,8 @@ test('a file that cannot be read as a table is an error in the words of the form
     ['not YAML', 'id: [\n', `${PATH} cannot be read. `],
     [
       'an unknown key',
-      RISKS + 'colour: red\n',
-      `${PATH} cannot be read. The file has the key "colour", which its form does not know.`,
+      RISKS + 'shape: round\n',
+      `${PATH} cannot be read. The file has the key "shape", which its form does not know.`,
     ],
     [
       'an entry of no form',

@@ -101,11 +101,13 @@ test("a table's file reads as what identifies the table and everything in it, ea
 
 test('a file in the one form that is read and written again is the same text, byte for byte', () => {
   assert.equal(again(EXAMPLE), EXAMPLE);
-  /* with everything a table can hold: an icon, the view it was left in, lines of comment, every type and every key */
+  /* with everything a table can hold: an icon and its colour, the view it was left in, lines of comment, every type
+     and every key */
   const full =
     '# The risks of the strategy.\n# Kept by hand.\n' +
     HEAD +
     `icon: flame
+colour: red
 activeView: late
 properties:
   - { id: name, name: "Name", type: text, title: true }
@@ -126,6 +128,11 @@ rows:
   const { identity, table } = read(full);
   assert.deepEqual(identity.header, ['# The risks of the strategy.', '# Kept by hand.']);
   assert.equal(identity.icon, 'flame');
+  assert.equal(identity.colour, 'red');
+  assert.match(
+    (readTable(full.replace('colour: red', 'colour: pink')) as { error: string }).error,
+    /colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
+  );
   assert.equal(table.activeView, 'late');
   assert.equal(table.rows[0].cells?.[0].text, 'A "quoted" text\nover two lines');
   assert.deepEqual(table.rows[1], { id: 'two' });
@@ -305,7 +312,11 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ['# nothing here\n', /^It is empty\.$/],
     ['id: [\n', /^It is not YAML: .* at line \d+, column \d+/],
     ['- one\n- two\n', /^The file is not a set of keys\.$/],
-    [small('colour: red'), /^The file has the key "colour", which its form does not know\.$/],
+    [small('shape: round'), /^The file has the key "shape", which its form does not know\.$/],
+    [
+      small('colour: pink'),
+      /^colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\.$/,
+    ],
     [small().replace('id:', 'name: "Twice"\nid:'), /^The file has the key "name" twice\.$/],
     [small().replace(`id: ${ID}\n`, ''), /^id is empty\.$/],
     [small().replace('"Risks"', '12'), /^name is not a text\.$/],
@@ -430,9 +441,9 @@ test('a table without a title, a view or a row is written and read: what it lack
   assert.equal(again(HEAD), bare);
 });
 
-test("a table's file is given the id, name, kind and icon the table has now, and nothing else of it changes", () => {
-  const stamped = stampTable(EXAMPLE, { id: 'other', name: 'Threats', kind: KIND, icon: 'flame' });
-  assert.equal(stamped, EXAMPLE.replace(HEAD, `id: other\nname: "Threats"\nkind: ${KIND}\nicon: flame\n`));
+test("a table's file is given the id, name, kind, icon and colour the table has now, and nothing else of it changes", () => {
+  const stamped = stampTable(EXAMPLE, { id: 'other', name: 'Threats', kind: KIND, icon: 'flame', colour: 'red' });
+  assert.equal(stamped, EXAMPLE.replace(HEAD, `id: other\nname: "Threats"\nkind: ${KIND}\nicon: flame\ncolour: red\n`));
   assert.equal(stampTable(stamped, { id: ID, name: 'Risks', kind: KIND }), EXAMPLE);
   /* what cannot be read is left as it is */
   assert.equal(stampTable('id: [\n', { id: ID, name: 'Risks', kind: KIND }), 'id: [\n');

@@ -8,7 +8,7 @@ import { ico } from '../common/icons.tsx';
 import { Sash } from './sash.tsx';
 import type { ChangedFile, Item, Vcs } from '../storage';
 import { KEYS } from './keys';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import { crumbsOf } from './model';
 
 /* the files of an item that are changed in one changelist */
@@ -150,7 +150,7 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
     </>
   ) : group ? (
     <>
-      {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + KINDS[group.item.kind].colour)}
+      {ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + iconColour(group.item))}
       <span title={whereOf(group.item) || undefined}>{group.item.name}</span>
       <small>{files(group.files.length)}</small>
     </>

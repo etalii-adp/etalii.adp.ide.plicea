@@ -2,7 +2,7 @@
    JSON Schema it stands for. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
-import { KINDS } from '../../../ide/kinds';
+import { iconColour, KINDS } from '../../../ide/kinds';
 import type { DeepReadonly, Item } from '../../../ide/types';
 import { Add, Remove, Required } from '../../../ide/tools/shared.tsx';
 import type { SchemaField, SchemaSettings } from './tools-document';
@@ -99,7 +99,7 @@ export const Schema = ({
               {used.length ? (
                 used.map(item => (
                   <button type="button" class="lnk" data-ent={item.id} onClick={() => on.open(item)}>
-                    {ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour)}
+                    {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
                     {item.name}
                   </button>
                 ))

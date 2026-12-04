@@ -180,6 +180,23 @@
 .ip-list .ib {
   color: var(--fg);
 }
+.ip-colours {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px 0 8px;
+}
+.ip-colours span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ip-colours i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
 .ip-foot {
   height: 22px;
   padding: 4px 6px 0;

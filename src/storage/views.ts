@@ -104,8 +104,9 @@ export interface Item {
   /* for an item that holds items: the children that were read, and how many there are, read or not */
   readonly children?: readonly Item[];
   readonly childCount?: number;
-  /* an icon chosen for this item, in place of the icon of its kind */
+  /* an icon chosen for this item, in place of the icon of its kind, and a colour chosen for its icon */
   readonly icon?: string;
+  readonly colour?: string;
   /* made and not yet given content */
   readonly fresh?: boolean;
   /* a level: the kinds it takes, and the repository it comes from */

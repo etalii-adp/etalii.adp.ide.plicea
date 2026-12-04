@@ -483,6 +483,7 @@ export class DiskProject {
       own: settings,
     };
     if (settings.icon) found.icon = settings.icon;
+    if (settings.colour) found.colour = settings.colour;
     return { id: settings.id, path: '', found };
   }
   /* the .adp of a folder as it reads; nothing where the folder has none */
@@ -958,7 +959,7 @@ export class DiskProject {
     const held = await this.heldOf(node);
     const link = this.isLink(node) ? found.own?.link : undefined;
     /* A link shows as the element it leads to: of its kind, taking what it takes. Its id and its name are its own,
-       and its icon where one was chosen for it. */
+       and its icon and the colour of that where one was chosen for it. */
     const led = node.linked?.settings;
     const kind = this.kind(node);
     /* a kind no tool here knows shows as a file or as a group, and is an error of the element */
@@ -977,6 +978,7 @@ export class DiskProject {
       children: (held?.children ?? []).map(child => child.id),
       childCount: held?.children.length ?? 0,
       icon: found.icon ?? led?.icon ?? '',
+      colour: found.colour ?? led?.colour ?? '',
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(

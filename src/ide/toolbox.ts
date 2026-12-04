@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { $, draw, drop, raise, redraw } from '../common/dom';
 import { follow, still } from '../common/drag';
 import { body } from './docks';
-import { KINDS, WORD } from './kinds';
+import { iconColour, KINDS, WORD } from './kinds';
 import { fromLink, linkOf, shownOnly } from './model';
 import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
 import type { Item, KindName, Point } from './types';
@@ -50,7 +50,7 @@ export const offerFor = (
   locked = lockedBy(item),
 ): Offer => ({
   icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon,
-  colour: item.pseudo ? 'muted' : KINDS[item.kind].colour,
+  colour: iconColour(item),
   name: item.name,
   what,
   onto,

@@ -59,6 +59,8 @@ interface Shows {
   kept?: KeptView<any>;
   /* whether it shows its text itself, as something else than what is kept of it */
   ownText?: boolean;
+  /* the file of its folder that is its text, where it is kept as more files than one and its text is one of them */
+  textFile?: string;
 }
 
 const VIEWS: Record<Opening, Shows> = {
@@ -116,3 +118,5 @@ export const showsOf = (kind: string): Shows['shows'] => of(kind)?.shows ?? [];
 export const keptOf = (kind: string): Shows['kept'] => of(kind)?.kept;
 /* whether the tool of a kind shows its text itself */
 export const ownTextOf = (kind: string): boolean => !!of(kind)?.ownText;
+/* the file of its folder that the text of a kind is, where its tool names one */
+export const textFileOf = (kind: string): string | undefined => of(kind)?.textFile;

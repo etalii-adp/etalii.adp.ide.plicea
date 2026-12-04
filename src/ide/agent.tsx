@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { AgentMessage, ConversationInfo } from '../storage';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import type { Item } from './types';
 
 /* What the log shows: the questions a new conversation offers to start with, or what was said; pending is a question
@@ -46,7 +46,7 @@ export interface AgentActions {
 
 const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): VNode => (
   <button type="button" class="ag-item" data-i={item.id} title={`Open ${item.name}`} onClick={() => open(item.id)}>
-    {ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour)}
+    {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
     <span>{item.name}</span>
   </button>
 );

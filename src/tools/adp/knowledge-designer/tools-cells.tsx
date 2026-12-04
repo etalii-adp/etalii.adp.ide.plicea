@@ -10,7 +10,7 @@ import { ico } from '../../../common/icons.tsx';
 import { closePopup, popup } from '../../../common/popups';
 import type { DeepReadonly, Item } from '../../../ide/types';
 import { Leads } from '../../../ide/tools/shared.tsx';
-import { KINDS } from '../../../ide/kinds';
+import { iconColour, KINDS } from '../../../ide/kinds';
 import type { TableProperty, TableRow } from './tools-document';
 import {
   addItem,
@@ -234,7 +234,7 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
         lines: shown.linkable.map(item => ({
           id: item.id,
           label: item.name,
-          icon: ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour),
+          icon: ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
         })),
         holds: listOf(valueOf(row, property)),
         many: false,

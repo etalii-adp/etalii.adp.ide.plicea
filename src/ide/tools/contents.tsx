@@ -1,7 +1,7 @@
 /* What the contents list of a container looks like. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { KINDS } from '../kinds';
+import { iconColour, KINDS } from '../kinds';
 import type { Item } from '../types';
 
 const icon = (item: Item): string =>
@@ -36,7 +36,7 @@ export const Contents = ({
           {rows.map(row => (
             <tr key={row.id} class={'clk' + (row === selected ? ' on' : '')} data-id={row.id} onClick={() => open(row)}>
               <td>
-                {ico(icon(row), 'c-' + KINDS[row.kind].colour)}
+                {ico(icon(row), 'c-' + iconColour(row))}
                 {row.name}
               </td>
               <td class="wait">{row.entries ? 'Folder' : KINDS[row.kind].label}</td>

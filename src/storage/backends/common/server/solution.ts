@@ -7,6 +7,7 @@ import { ChangeState } from '../../../gen/adp/storage/v1/git_pb';
 import { ItemSchema, Solution, type Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { EntityContent, OntologyDocument } from '../../../documents';
 import { gitHashOf, newShortGuid } from '../../../ids';
+import { ICON_COLOURS } from '../../../rules';
 import type { ProjectState, World } from './core';
 import { childrenSent, collapse, levelsTo, sent, tellSolution } from './open-levels';
 import {
@@ -269,6 +270,26 @@ export function serveSolution(world: World): void {
       return {
         message:
           'Icon saved in ' +
+          (keptAsAdp(kindOf(world, item))
+            ? pathOf(world, state, item)
+            : pathOf(world, state, item.container ? item : parentOf(state, item)!) + '/.adp'),
+      };
+    });
+  });
+
+  world.on(Solution.method.setColour, (state, request, call) => {
+    const item = itemOf(state, request.itemId);
+    writable(state, item);
+    if (request.colour && !(ICON_COLOURS as readonly string[]).includes(request.colour))
+      throw new Refused('invalid', `An icon cannot be ${request.colour}. It is one of ${ICON_COLOURS.join(', ')}.`);
+    return step(world, state, call, `Change the colour of ${item.name}`, () => {
+      item.colour = request.colour;
+      tellSolution(world, state, call, [item]);
+      tellContent(world, state, call);
+      /* the colour of an icon is kept where the icon is */
+      return {
+        message:
+          'Colour saved in ' +
           (keptAsAdp(kindOf(world, item))
             ? pathOf(world, state, item)
             : pathOf(world, state, item.container ? item : parentOf(state, item)!) + '/.adp'),

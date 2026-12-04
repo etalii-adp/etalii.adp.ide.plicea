@@ -2,7 +2,7 @@
    corners. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
 import { Arrow, LevelHead, ZoomBar } from './tools/shared.tsx';
@@ -124,7 +124,7 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
       style={`left:${at.x}px;top:${at.y}px`}
     >
       <div class="ch">
-        {ico(item.icon || kind.icon, 'c-' + kind.colour)}
+        {ico(item.icon || kind.icon, 'c-' + iconColour(item))}
         <b class={item.vcs ? 'nm v' + item.vcs : ''}>{item.name}</b>
         {severity ? <span class={'dot ' + severity}></span> : ''}
       </div>
@@ -143,7 +143,7 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
         <ul>
           {item.children.slice(0, 5).map(child => (
             <li>
-              {ico(child.icon || KINDS[child.kind].icon, 'c-' + KINDS[child.kind].colour)}
+              {ico(child.icon || KINDS[child.kind].icon, 'c-' + iconColour(child))}
               {child.name}
             </li>
           ))}

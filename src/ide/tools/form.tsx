@@ -2,7 +2,7 @@
    type gets. */
 import type { VNode } from 'preact';
 import { ico } from '../../common/icons.tsx';
-import { KINDS } from '../kinds';
+import { iconColour, KINDS } from '../kinds';
 import { slug } from '../model';
 import type { DeepReadonly, FormDocument, FormField, Item } from '../types';
 
@@ -58,7 +58,7 @@ const Control = ({
           if (referred) open(referred);
         }}
       >
-        {referred ? ico(referred.icon || KINDS[referred.kind].icon, 'c-' + KINDS[referred.kind].colour) : ''}
+        {referred ? ico(referred.icon || KINDS[referred.kind].icon, 'c-' + iconColour(referred)) : ''}
         {field[2]}
       </button>
     );

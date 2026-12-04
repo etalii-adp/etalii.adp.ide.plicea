@@ -8,7 +8,7 @@
    Nothing here reads a disk. */
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
 import { shortGuidOf } from '../ids';
-import { isAdpDocument } from '../rules';
+import { ICON_COLOURS, isAdpDocument } from '../rules';
 
 export interface Place {
   x: number;
@@ -18,8 +18,8 @@ export interface Box extends Place {
   width: number;
   height: number;
 }
-/* an element of a level: a folder with an .adp of its own, one file whose name, kind and icon are kept here, or one
-   file that is an .adp of its own and holds them itself */
+/* an element of a level: a folder with an .adp of its own, one file whose name, kind, icon and the colour of its icon
+   are kept here, or one file that is an .adp of its own and holds them itself */
 export interface Entry {
   id: string;
   folder?: string;
@@ -27,6 +27,7 @@ export interface Entry {
   name?: string;
   kind?: string;
   icon?: string;
+  colour?: string;
 }
 /* where an element of the level is on its canvas, by the element's id */
 export interface PlaceLine extends Place {
@@ -96,6 +97,8 @@ export interface Settings {
   name: string;
   kind: string;
   icon?: string;
+  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  colour?: string;
   view?: View;
   showAllFiles?: boolean;
   accepts?: string[];
@@ -177,18 +180,27 @@ const view = (node: Node | null | undefined, what: string): View => {
 };
 export const list = (node: Node | null | undefined, what: string): Node[] =>
   node == null ? [] : isSeq(node) ? (node.items as Node[]) : fail(`${what} is not a list.`);
+/* the colour of an icon: one of the eight an icon is drawn in */
+export const iconColour = (node: Node | null | undefined, what: string): string => {
+  const value = text(node, what);
+  return (ICON_COLOURS as readonly string[]).includes(value)
+    ? value
+    : fail(`${what} is "${value}", and is one of ${ICON_COLOURS.join(', ')}.`);
+};
 
-const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon'] as const;
+const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour'] as const;
 function entryOf(keys: [string, Node | null][], what: string): Entry {
   const found = once(keys, what, ENTRY);
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
   for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
     if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
+  if (found.has('colour')) entry.colour = iconColour(found.get('colour'), `${what}, colour`);
   if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
-  if (entry.folder && (entry.name || entry.kind || entry.icon))
-    fail(`${what} is a folder: its name, kind and icon are in the folder's own .adp.`);
+  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour))
+    fail(`${what} is a folder: its name, kind, icon and colour are in the folder's own .adp.`);
   if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
     if (entry.icon) fail(`${what} is an .adp of its own: its icon is in that file.`);
+    if (entry.colour) fail(`${what} is an .adp of its own: its colour is in that file.`);
   } else if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
   return entry;
 }
@@ -332,7 +344,19 @@ const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> })
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['children', 'canvas', 'sections'];
-const SHARED = ['id', 'name', 'kind', 'icon', 'view', 'showAllFiles', 'accepts', 'link', 'from', 'components'] as const;
+const SHARED = [
+  'id',
+  'name',
+  'kind',
+  'icon',
+  'colour',
+  'view',
+  'showAllFiles',
+  'accepts',
+  'link',
+  'from',
+  'components',
+] as const;
 /* the keys of a file's text, the lists it holds, and the line of the file something of it is on */
 const split = (
   source: string,
@@ -361,6 +385,7 @@ export const readSettings = (source: string): Read<Settings> =>
       canvas,
     };
     if (keys.has('icon')) settings.icon = text(keys.get('icon'), 'icon');
+    if (keys.has('colour')) settings.colour = iconColour(keys.get('colour'), 'colour');
     if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
     if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
     if (keys.has('accepts'))
@@ -395,6 +420,7 @@ export const readUserSettings = (source: string): Read<UserSettings> =>
 export function plainOf(settings: Settings): Record<string, unknown> {
   const plain: Record<string, unknown> = { id: settings.id, name: settings.name, kind: settings.kind };
   if (settings.icon !== undefined) plain.icon = settings.icon;
+  if (settings.colour !== undefined) plain.colour = settings.colour;
   if (settings.view !== undefined) plain.view = settings.view;
   if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
   if (settings.accepts) plain.accepts = settings.accepts;
@@ -435,7 +461,7 @@ const entryLine = (entry: Entry): string =>
     ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
     : entry.name === undefined && entry.kind === undefined
       ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
-      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''} }`;
+      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''} }`;
 /* one thing on the canvas, on one line */
 const canvasLine = (line: CanvasLine): string =>
   isPlace(line)
@@ -463,6 +489,7 @@ export function writeSettings(settings: Settings): string {
     `kind: ${word(settings.kind)}`,
   ];
   if (settings.icon) lines.push(`icon: ${word(settings.icon)}`);
+  if (settings.colour) lines.push(`colour: ${word(settings.colour)}`);
   if (settings.view && settings.view !== 'logical') lines.push(`view: ${settings.view}`);
   if (settings.showAllFiles) lines.push('showAllFiles: true');
   if (settings.accepts) lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);

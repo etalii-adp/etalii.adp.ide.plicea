@@ -191,14 +191,19 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   const written = project.content.text(risks)!;
   await project.solution.rename(risks, 'Open risks');
   await project.solution.setIcon(risks, 'shield');
+  await project.solution.setColour(risks, 'red');
   const now = (await project.content.again(risks)).text;
   assert.ok(
     now.startsWith(
-      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\nproperties:\n`,
+      `id: ${risks.id}\nname: "Open risks"\nkind: adp/knowledge-designer@0.0.1\nicon: shield\ncolour: red\nproperties:\n`,
     ),
     now.slice(0, 140),
   );
-  assert.equal(now.split('\n').slice(4).join('\n'), written.split('\n').slice(3).join('\n'));
+  assert.equal(risks.colour, 'red');
+  await assert.rejects(project.solution.setColour(risks, 'pink'), /An icon cannot be pink\./);
+  await project.solution.setColour(risks, '');
+  assert.equal(risks.colour, undefined);
+  assert.equal(now.split('\n').slice(5).join('\n'), written.split('\n').slice(3).join('\n'));
   assert.doesNotMatch(await level(), /name: "Open risks"|icon: shield/);
   /* a table the tool writes after that still says the name and the icon the element has */
   project.content.doc(risks);

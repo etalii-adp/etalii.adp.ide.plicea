@@ -63,13 +63,14 @@ const full: Settings = {
   name: 'Data: in & out',
   kind: 'adp/structure-area@0.0.1',
   icon: 'database',
+  colour: 'orange',
   view: 'files',
   showAllFiles: true,
   accepts: ['adp/data-pipeline', 'adp/analysis-query'],
   children: [
     { id: A, folder: 'meter-readings' },
     { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1' },
-    { id: N, file: 'Read me.md', name: 'Read "me"', kind: 'adp/document-markdown@0.0.1', icon: 'book' },
+    { id: N, file: 'Read me.md', name: 'Read "me"', kind: 'adp/document-markdown@0.0.1', icon: 'book', colour: 'red' },
   ],
   canvas: [{ place: A, x: 0, y: 0 }, { place: B, x: 300, y: 12.5 }, { from: A, to: B }, NOTE_ONE, NOTE_TWO],
 };
@@ -95,13 +96,14 @@ test('an .adp is written with its keys in their order, and everything it lists o
       'name: "Data: in & out"',
       'kind: adp/structure-area@0.0.1',
       'icon: database',
+      'colour: orange',
       'view: files',
       'showAllFiles: true',
       'accepts: [adp/data-pipeline, adp/analysis-query]',
       'children:',
       `  - { id: ${A}, folder: meter-readings }`,
       `  - { id: ${B}, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }`,
-      `  - { id: ${N}, file: "Read me.md", name: "Read \\"me\\"", kind: adp/document-markdown@0.0.1, icon: book }`,
+      `  - { id: ${N}, file: "Read me.md", name: "Read \\"me\\"", kind: adp/document-markdown@0.0.1, icon: book, colour: red }`,
       'canvas:',
       `  - { place: ${A}, x: 0, y: 0 }`,
       `  - { place: ${B}, x: 300, y: 12.5 }`,
@@ -246,7 +248,7 @@ test('anything else twice is an error, and so is what the form does not know', (
   const text = writeSettings(full);
   assert.match(errorOf(text.replace('icon: database', 'icon: database\nicon: cloud')), /"icon" twice/);
   assert.match(errorOf(text.replace('name: "Data: in & out"', 'name: "Data"\nname: "Other"')), /"name" twice/);
-  assert.match(errorOf(text + 'colour: red\n'), /"colour", which its form does not know/);
+  assert.match(errorOf(text + 'shape: round\n'), /"shape", which its form does not know/);
   assert.match(errorOf(text.replace('children:', 'children: {')), /not YAML/);
   assert.match(errorOf(text.replace(`id: ${C}\n`, '')), /id is empty/);
   assert.match(
@@ -328,6 +330,40 @@ test('a .user.adp holds what a person set, and nothing when nothing was set', ()
     assert.ok('error' in readUserSettings(wrong), wrong);
 });
 
+test('the colour of an icon is kept beside the icon, is one of the eight an icon is drawn in, and is with the name and the kind of what it is of', () => {
+  const text = writeSettings(full);
+  const read = settingsOf(text);
+  assert.equal(read.colour, 'orange');
+  assert.equal(read.children[2].colour, 'red');
+  /* without an icon of its own an element can still have a colour of its own, and without a colour it has no line */
+  const { icon: _icon, ...plain } = full;
+  assert.match(writeSettings(plain), /\nkind: adp\/structure-area@0\.0\.1\ncolour: orange\nview: files\n/);
+  const { colour: _colour, ...grey } = full;
+  assert.match(writeSettings(grey), /\nicon: database\nview: files\n/);
+  assert.match(
+    writeSettings({
+      ...full,
+      children: [{ id: N, file: 'a.md', name: 'A', kind: 'adp/document-markdown@0.0.1', colour: 'teal' }],
+    }),
+    /\n {2}- \{ id: \w+, file: a\.md, name: "A", kind: adp\/document-markdown@0\.0\.1, colour: teal \}\n/,
+  );
+  assert.match(
+    errorOf(text.replace('colour: orange', 'colour: pink')),
+    /colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
+  );
+  assert.match(errorOf(text.replace('colour: red }', 'colour: pink }')), /colour is "pink", and is one of blue, /);
+  assert.match(
+    errorOf(text.replace('folder: meter-readings }', 'folder: meter-readings, colour: teal }')),
+    /is a folder: its name, kind, icon and colour are in the folder's own \.adp\./,
+  );
+  assert.match(
+    errorOf(
+      text.replace(/\{ id: (\w+), file: outage-report\.sql,[^}]*\}/, '{ id: $1, file: risks.adp, colour: teal }'),
+    ),
+    /is an \.adp of its own: its colour is in that file\./,
+  );
+});
+
 test('what is read is handed on as a plain value for the schema of its kind', () => {
   const read = readSettings(writeSettings(full));
   assert.ok('settings' in read);
@@ -336,6 +372,7 @@ test('what is read is handed on as a plain value for the schema of its kind', ()
     'name',
     'kind',
     'icon',
+    'colour',
     'view',
     'showAllFiles',
     'accepts',
@@ -536,12 +573,19 @@ const readOf = (settings: Settings) => readSettings(writeSettings(settings));
 
 const level = group(C, 'Data', [
   { id: A, folder: 'meter-readings' },
-  { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1', icon: 'chart' },
+  {
+    id: B,
+    file: 'outage-report.sql',
+    name: 'Outage report',
+    kind: 'adp/analysis-query@0.0.1',
+    icon: 'chart',
+    colour: 'red',
+  },
 ]);
 const listing: Listed[] = [
   { name: '.adp', folder: false },
   { name: '.user.adp', folder: false },
-  { name: 'meter-readings', folder: true, own: readOf(group(A, 'Meter readings')) },
+  { name: 'meter-readings', folder: true, own: readOf({ ...group(A, 'Meter readings'), colour: 'teal' }) },
   { name: 'outage-report.sql', folder: false },
   { name: 'zeta', folder: true, own: readOf(group(D, 'Zeta')) },
   { name: 'assets', folder: true },
@@ -554,14 +598,14 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
   const read = readLevel('data', level, listing, CATALOGUE);
   assert.deepEqual(read.errors, []);
   assert.deepEqual(
-    read.items.map(item => [item.name, item.kind, item.disk, item.folder, item.entered, item.icon]),
+    read.items.map(item => [item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.colour]),
     [
-      ['Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined],
-      ['Outage report', 'adp/analysis-query@0.0.1', 'outage-report.sql', false, true, 'chart'],
-      ['Zeta', 'adp/structure-group@0.0.1', 'zeta', true, true, undefined],
+      ['Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, 'teal'],
+      ['Outage report', 'adp/analysis-query@0.0.1', 'outage-report.sql', false, true, 'chart', 'red'],
+      ['Zeta', 'adp/structure-group@0.0.1', 'zeta', true, true, undefined, undefined],
       /* the longest ending decides: a prompt, not a document */
-      ['ask', kindNamed('prompt').type, 'ask.prompt.md', false, false, undefined],
-      ['plan', kindNamed('doc').type, 'plan.md', false, false, undefined],
+      ['ask', kindNamed('prompt').type, 'ask.prompt.md', false, false, undefined, undefined],
+      ['plan', kindNamed('doc').type, 'plan.md', false, false, undefined, undefined],
     ],
   );
   assert.deepEqual(read.items.map(item => item.id).slice(0, 3), [A, B, D]);
@@ -676,9 +720,9 @@ test('what is wrong between an .adp and its folder is an error with the files it
 
 /* a table as the text of its own .adp file */
 const TABLE = 'adp/knowledge-designer@0.0.1';
-const tableText = (id: string, name: string, kind = TABLE, icon?: string): string =>
+const tableText = (id: string, name: string, kind = TABLE, icon?: string, colour?: string): string =>
   writeTable(
-    { header: [], id, name, kind, ...(icon ? { icon } : {}) },
+    { header: [], id, name, kind, ...(icon ? { icon } : {}), ...(colour ? { colour } : {}) },
     {
       properties: [{ id: 'name', name: 'Name', type: 'text', title: true }],
       views: [{ id: 'table', name: 'Table' }],
@@ -699,7 +743,7 @@ test('a document that is an .adp of its own is entered by its id and its file, a
     entered,
     [
       { name: '.adp', folder: false },
-      tableFile('risks.adp', tableText(A, 'Risks: open & closed', TABLE, 'shield')),
+      tableFile('risks.adp', tableText(A, 'Risks: open & closed', TABLE, 'shield', 'purple')),
       { name: 'meter-readings', folder: true, own: readOf(group(B, 'Meter readings')) },
       /* nobody entered it, and it reads as a table: an element after the entered ones, by the id it holds */
       tableFile('milestones.adp', tableText(D, 'Milestones')),
@@ -710,11 +754,21 @@ test('a document that is an .adp of its own is entered by its id and its file, a
   );
   assert.deepEqual(read.errors, []);
   assert.deepEqual(
-    read.items.map(item => [item.id, item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.adp]),
+    read.items.map(item => [
+      item.id,
+      item.name,
+      item.kind,
+      item.disk,
+      item.folder,
+      item.entered,
+      item.icon,
+      item.adp,
+      item.colour,
+    ]),
     [
-      [A, 'Risks: open & closed', TABLE, 'risks.adp', false, true, 'shield', true],
-      [B, 'Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, undefined],
-      [D, 'Milestones', TABLE, 'milestones.adp', false, true, undefined, true],
+      [A, 'Risks: open & closed', TABLE, 'risks.adp', false, true, 'shield', true, 'purple'],
+      [B, 'Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, undefined, undefined],
+      [D, 'Milestones', TABLE, 'milestones.adp', false, true, undefined, true, undefined],
     ],
   );
   assert.deepEqual(read.files, ['.adp', 'query.adp']);

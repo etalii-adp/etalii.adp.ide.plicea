@@ -2,13 +2,13 @@
    breadcrumbs. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import type { Item } from './types';
 import { VIEWS, type View } from './views';
 
 const tabIcon = (item: Item): string =>
   item.pseudo ? (item.entries ? 'folder' : item.icon || 'file') : item.icon || KINDS[item.kind].icon;
-const tabColour = (item: Item): string => 'c-' + (item.pseudo ? 'muted' : KINDS[item.kind].colour);
+const tabColour = (item: Item): string => 'c-' + iconColour(item);
 
 /* the tabs; show gets the item of the tab that was clicked, close the one whose cross was */
 export const Tabs = ({

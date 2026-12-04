@@ -179,6 +179,78 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
   }
 });
 
+/* the row of views of what shows, from the left to the right, with a star at the one that shows */
+const views = page =>
+  page
+    .locator('#dm button')
+    .evaluateAll(list => list.map(button => button.dataset.dm + (button.classList.contains('on') ? '*' : '')).join());
+const LEVEL_FILE = 'ingestion/.adp';
+
+await test('a level shows as the text of its .adp: what is typed there is saved to that file and is what the level is, and a text that is saved after the level shows as a canvas is not drawn over the canvas', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await row(page, 'Ingestion').click();
+    await page.locator('#doc .card').first().waitFor();
+    equal(await views(page), 'text,table,canvas*', 'the ways a level shows in');
+    await page.locator('#dm [data-dm="text"]').click();
+    await page.locator('#doc .code.editing').waitFor();
+    const was = await text(clone, LEVEL_FILE);
+    equal(await shownText(page), was, 'the text a level shows as');
+    equal(await page.locator('#tabs .on').innerText(), 'Ingestion', 'the tab the text of a level is in');
+
+    /* its name is typed over in the file: the level is called that, in the Explorer and on its tab */
+    const field = page.locator('#doc textarea.typed');
+    await field.focus();
+    await field.evaluate(area => {
+      const at = area.value.indexOf('"Ingestion"') + 1;
+      area.setSelectionRange(at, at + 'Ingestion'.length);
+    });
+    await page.keyboard.type('Intake');
+    const renamed = was.replace('name: "Ingestion"', 'name: "Intake"');
+    await onDisk(clone, LEVEL_FILE, now => now === renamed);
+    await row(page, 'Intake').waitFor({ timeout: SOON });
+    equal(status(clone), [` M ${LEVEL_FILE}`], 'what git says changed after the text of a level was typed in');
+    equal(changedLines(clone, LEVEL_FILE), ['-name: "Ingestion"', '+name: "Intake"'], 'what git says the edit is');
+    equal(await shownText(page), renamed, 'the text that shows after it was saved');
+    equal(await views(page), 'text*,table,canvas', 'the way the level shows in after its text was saved');
+
+    /* What is typed and not saved yet is saved when the level shows as a canvas, and the answer to that comes after
+       the canvas was drawn. The document area is one for every way an item shows in, and that answer is of a way
+       that no longer shows: nothing of the text is drawn there. */
+    await page.evaluate(() => {
+      window.drawnOver = [];
+      new MutationObserver(() => {
+        const shows = document.querySelector('#dm .on')?.dataset.dm;
+        if (shows !== 'text' && document.querySelector('#doc textarea.typed')) window.drawnOver.push(shows);
+      }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
+    });
+    await field.evaluate(area => area.setSelectionRange(area.value.length, area.value.length));
+    await page.keyboard.type('\n# Asked every hour.');
+    await page.locator('#dm [data-dm="canvas"]').click();
+    await onDisk(clone, LEVEL_FILE, now => now === renamed + '\n# Asked every hour.');
+    await page.waitForTimeout(300);
+    equal(
+      await page.evaluate(() => window.drawnOver),
+      [],
+      'the ways of a level a text that was saved later was drawn over',
+    );
+    assert((await page.locator('#doc .card').count()) > 0, 'The canvas of the level does not show its cards.');
+    equal(await views(page), 'text,table,canvas*', 'the way the level shows in after its canvas was chosen');
+
+    /* Undo takes back what was typed, the name with it: it is one change of the file */
+    await fromEdit(page, 'Undo');
+    await onDisk(clone, LEVEL_FILE, now => now === was);
+    await row(page, 'Ingestion').waitFor({ timeout: SOON });
+    equal(status(clone), [], 'what git says changed after Undo');
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('what is typed while the text before it is being saved is saved before Undo, and is taken back with it, also where the program answers late', async ({
   another,
   errors,
@@ -544,6 +616,99 @@ await test('an add, a rename, a move and a delete are each that change in the fi
       [],
       'the files of the project that hold something of the person',
     );
+  } finally {
+    await program.stop();
+  }
+});
+
+/* the colour the icon of a row of the Explorer is drawn in */
+const iconOf = (page, name) =>
+  row(page, name)
+    .locator(':scope > svg.i')
+    .evaluate(svg => [...svg.classList].filter(one => one.startsWith('c-')).join(' '));
+const colourIn = async (page, name, colour) => {
+  await row(page, name).click({ button: 'right' });
+  await menuItem(page, 'Change Icon…').click();
+  await page.locator(`.ipick [data-colour="${colour}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+};
+
+await test('the colour of an icon is one line of the .adp that keeps the icon and nothing else, a second window shows it within a second, the colour of the kind leaves the files as they were, and Undo takes a colour back', async ({
+  another,
+  errors,
+}) => {
+  const person = { email: 'dana@example.test', password: newPassword() };
+  const { program, clone, page } = await atlas(another, errors, person);
+  try {
+    const two = await newPage(await another(), errors);
+    await open(two, program, 'login/');
+    await onPage(two, 'login');
+    await signIn(two, person);
+    await onPage(two, 'projects');
+    await two.locator('.pj-row').first().dblclick();
+    await onPage(two, 'ide');
+    for (const window of [page, two]) {
+      await expand(window, 'Atlas Platform');
+      await expand(window, 'Documentation');
+    }
+    const shows = async (window, name, colour, within = SAVED) => {
+      const from = Date.now();
+      while ((await iconOf(window, name)) !== 'c-' + colour) {
+        assert(
+          Date.now() - from < within,
+          `The icon of ${name} is ${await iconOf(window, name)} and not ${colour} within ${within} ms.`,
+        );
+        await window.waitForTimeout(25);
+      }
+    };
+    /* an item that is one file: its colour is in its line of the .adp of its level */
+    const ofKind = (await iconOf(page, 'Onboarding guide')).slice(2);
+    const other = ofKind === 'orange' ? 'teal' : 'orange';
+    await colourIn(page, 'Onboarding guide', other);
+    await shows(page, 'Onboarding guide', other);
+    await shows(two, 'Onboarding guide', other, SOON);
+    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after the colour of an icon');
+    equal(
+      changedLines(clone, `${DOCS}/.adp`).map(line => line.replace(/id: \w+/, 'id').replace(/@[\d.]+/, '')),
+      [
+        '-  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown }',
+        `+  - { id, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown, colour: ${other} }`,
+      ],
+      'what the colour of an icon changes in the .adp',
+    );
+    /* a level: its colour is in its own .adp, under its icon */
+    const ofLevel = (await iconOf(page, 'Documentation')).slice(2);
+    await colourIn(page, 'Documentation', 'purple');
+    await shows(page, 'Documentation', 'purple');
+    await shows(two, 'Documentation', 'purple', SOON);
+    equal(
+      changedLines(clone, `${DOCS}/.adp`).filter(line => !line.includes('onboarding-guide.md')),
+      ['+colour: purple'],
+      'what the colour of the icon of a level changes in its .adp',
+    );
+    assert(
+      /^icon: book\ncolour: purple$/m.test(await text(clone, `${DOCS}/.adp`)),
+      'The colour of the icon of a level is not under its icon.',
+    );
+    /* the colour of the kind takes the line away again: the file is as it was, and so is git */
+    await colourIn(page, 'Documentation', ofLevel);
+    await onDisk(clone, `${DOCS}/.adp`, now => !now.includes('colour: purple'));
+    await colourIn(page, 'Onboarding guide', ofKind);
+    await shows(page, 'Onboarding guide', ofKind);
+    await shows(two, 'Onboarding guide', ofKind, SOON);
+    equal(status(clone), [], 'what git says changed once every icon has the colour of its kind again');
+    /* Undo gives the colour back */
+    await row(page, 'Onboarding guide').click();
+    await page.keyboard.press('Control+z');
+    await shows(page, 'Onboarding guide', other);
+    equal(status(clone), [` M ${DOCS}/.adp`], 'what git says changed after Undo of the last colour');
+    await page.keyboard.press('Control+z');
+    await shows(page, 'Documentation', 'purple');
+    await page.keyboard.press('Control+z');
+    await shows(page, 'Documentation', ofLevel);
+    await page.keyboard.press('Control+z');
+    await shows(page, 'Onboarding guide', ofKind);
+    equal(status(clone), [], 'what git says changed after Undo of every colour');
   } finally {
     await program.stop();
   }

@@ -399,8 +399,8 @@ await test('cannot be read: a table left empty, cut short, with an unknown key, 
       ['cut short', whole.slice(0, whole.indexOf('{ id: tags') + 40), `${TABLE} cannot be read. It is not YAML:`],
       [
         'with an unknown key',
-        whole + 'colour: red\n',
-        `${TABLE} cannot be read. The file has the key "colour", which its form does not know.`,
+        whole + 'shape: round\n',
+        `${TABLE} cannot be read. The file has the key "shape", which its form does not know.`,
       ],
       [
         'with two lines for one row',

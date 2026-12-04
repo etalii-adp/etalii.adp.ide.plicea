@@ -4,7 +4,8 @@ import type { VNode } from 'preact';
 import { hit } from '../common/dom';
 import { ico } from '../common/icons.tsx';
 import type { IconChoice, IconGroup } from '../storage';
-import { KINDS } from './kinds';
+import { capital } from '../storage/text';
+import { iconColour, KINDS } from './kinds';
 import { asFile, disabledBy, disk, repositoryOf, storedAsFiles } from './model';
 import { worstSeverity } from './severity';
 import type { Item } from './types';
@@ -97,7 +98,7 @@ const Row = ({
       }}
     >
       <span class={'tw' + (open ? ' open' : '')}>{has ? ico('chev') : ''}</span>
-      {ico(icon, 'c-' + (item.pseudo ? 'muted' : KINDS[item.kind].colour))}
+      {ico(icon, 'c-' + iconColour(item))}
       {naming ? (
         /* a key typed in the name is no key for the tree */
         <input
@@ -205,18 +206,21 @@ const Categories = ({ groups }: { groups: readonly IconGroup[] }): VNode => (
 );
 
 /* what the icon picker asks for: a search, a category or domain to keep to, the icon the pointer is over by its label,
-   the first icon that was found, and an icon by its name, where no name is the icon of the kind */
+   the first icon that was found, an icon by its name, where no name is the icon of the kind, and a colour for the
+   icon by its name */
 export interface IconActions {
   search: (query: string) => void;
   only: (category: string) => void;
   over: (label: string | null) => void;
   first: () => void;
   choose: (icon: string) => void;
+  colour: (colour: string) => void;
 }
 
 /* The icon picker of an item: search, a choice of one category or domain, the icons that were found category by
-   category, and the way back to the icon of its kind. note is the line under the icons: the icon the pointer is over,
-   or the current one. */
+   category, the colours an icon is drawn in, and the way back to the icon of its kind. note is the line under the
+   icons: the icon the pointer is over, or the current one. colour is the colour its icon has now and ofKind the one of
+   its kind, which is said at that colour. */
 export const IconPicker = ({
   name,
   kind,
@@ -225,6 +229,9 @@ export const IconPicker = ({
   domains,
   found,
   current,
+  colours,
+  colour,
+  ofKind,
   query,
   only,
   note,
@@ -237,6 +244,9 @@ export const IconPicker = ({
   domains: readonly IconGroup[];
   found: readonly (readonly [category: string, icons: readonly IconChoice[]])[];
   current: string;
+  colours: readonly string[];
+  colour: string;
+  ofKind: string;
   query: string;
   only: string;
   note: string;
@@ -246,7 +256,9 @@ export const IconPicker = ({
     class="menu ipick"
     onClick={event => {
       const button = hit(event, '[data-ic]');
+      const swatch = hit(event, '[data-colour]');
       if (button) on.choose(button.dataset.ic ?? '');
+      else if (swatch) on.colour(swatch.dataset.colour ?? '');
     }}
   >
     <div class="mhead">{`Icon for ${name}`}</div>
@@ -307,6 +319,18 @@ export const IconPicker = ({
     </div>
     <div class="ip-foot" id="ip-name">
       {note}
+    </div>
+    <div class="msep"></div>
+    <div class="ip-colours" role="group" aria-label="Colour of the icon">
+      <span>Colour</span>
+      {colours.map(one => {
+        const label = capital(one) + (one === ofKind ? `, the default for ${kind}` : '');
+        return (
+          <button class={'ib' + (one === colour ? ' on' : '')} data-colour={one} title={label} aria-label={label}>
+            <i class={'c-' + one}></i>
+          </button>
+        );
+      })}
     </div>
     <div class="msep"></div>
     <button class="mi" data-ic="">
