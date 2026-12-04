@@ -50,14 +50,14 @@ const isSettings = (path: string): boolean => {
 /* The error that keeps a file from being written as text. An error that is repaired in a file's own text does not: a
    conflict is resolved in the file that holds it, what is wrong in a settings file is put right in it, and so is a
    text its tool cannot read: by whoever opens it as text, and not by the tool, which would write over what it could
-   not read. */
+   not read, or over the two sides of a conflict. */
 export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskError | undefined =>
   disk
     .errors()
     .find(
       error =>
         error.paths.includes(path) &&
-        error.code !== 'conflict' &&
+        !(error.code === 'conflict' && !byTool) &&
         !(error.asText && !byTool) &&
         !(AS_TEXT.has(error.code) && isSettings(path)),
     );
@@ -197,7 +197,9 @@ export function serveContent(workspace: Workspace): void {
     const node = await nodeOf(project.disk, request.itemId);
     const path = documentOf(project.disk, node);
     if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
-    /* an element whose tool is not the text editor is written by that tool: its file as text is a file beside it */
+    /* An element whose tool is not the text editor is written by that tool: its file as text is a file beside it. A
+       document that is an .adp of its own and cannot be read does not say which kind it is: it is an element of no
+       kind, which shows as its text and is repaired there by a person. */
     const kind = project.disk.kind(node);
     const byTool = !!kind?.files && !!kind.tool && kind.tool !== 'code';
     return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text, byTool));

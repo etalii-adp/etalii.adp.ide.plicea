@@ -1,5 +1,6 @@
 /* What keeps a tool from reading a document that is JSON, by its kind: each from the folder of its tool. A kind whose
-   tool reads real files and is not the text editor is named here; the document of any other kind is not looked at. */
+   tool reads real files that are JSON and is not the text editor is named here; the document of any other kind is not
+   looked at. A document that is an .adp of its own is read by the form on disk (src/storage/disk/table.ts). */
 import { reads as geomap } from './analysis-map/tools-reads';
 import { reads as geodata } from './data-geojson/tools-reads';
 import { reads as mindmap } from './knowledge-mind-map/tools-reads';

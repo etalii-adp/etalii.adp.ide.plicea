@@ -234,6 +234,20 @@ test('a file its tool cannot read is an error that names it, shows as no documen
   assert.equal(await onDisk(MAP), was);
   await until('The error to be gone', () => errors().length === 0);
   await until('The document again', () => colours(project, map) === 'red,muted,orange,purple');
+
+  /* nor does the tool write over the two sides of a conflict, which a person resolves in the text */
+  const sides = was.replace('{\n', '{\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
+  assert.notEqual(sides, was);
+  await typed(MAP, sides);
+  await until('The error of a conflict', () =>
+    errors().some(problem => problem.message === `${MAP} holds a conflict that is not resolved.`),
+  );
+  await until('The document that is in conflict', () => project.content.doc(map) === null);
+  assert.equal((await refused(project.content.write(map, shown))).code, 'disabled');
+  assert.equal(await onDisk(MAP), sides);
+  const mine = await project.content.again(map);
+  await project.content.save(map, was, mine.version, { owner: level, path: 'loaded-transformers.gmap' });
+  await until('The error of a conflict to be gone', () => errors().length === 0);
 });
 
 test('a mind map is served with its own tool on a real file, read as that reads it and written as its lines, and a Wardley map stays text', async () => {

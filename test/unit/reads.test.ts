@@ -8,10 +8,14 @@ import { test } from 'node:test';
 import { KINDS } from '../../src/tools/adp/tools-kinds';
 import { READS } from '../../src/tools/adp/tools-reads';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { SETTINGS_FILE } from '../../src/storage/rules';
 import type { ToolKind } from '../../src/tools/kind';
 
-/* the kinds whose tool reads real files and is not the text editor */
-const REAL = (KINDS as readonly ToolKind[]).filter(kind => kind.files && kind.tool && kind.tool !== 'code');
+/* The kinds whose tool reads real files that are JSON, and is not the text editor. A document that is an .adp of its
+   own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these. */
+const REAL = (KINDS as readonly ToolKind[]).filter(
+  kind => kind.files && kind.tool && kind.tool !== 'code' && kind.stored !== SETTINGS_FILE,
+);
 /* every file under a folder, by its path */
 function filesUnder(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
@@ -21,7 +25,7 @@ function filesUnder(folder: string): string[] {
 /* a document as a tool writes it to a real file */
 const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
 
-test('every kind whose tool reads real files says what its tool reads, and no other kind does', () => {
+test('every kind whose tool reads real files that are JSON says what its tool reads, and no other kind does', () => {
   assert.deepEqual(Object.keys(READS).sort(), REAL.map(kind => kind.name).sort());
   assert.deepEqual(REAL.map(kind => kind.name).sort(), ['geodata', 'geomap', 'mindmap']);
 });

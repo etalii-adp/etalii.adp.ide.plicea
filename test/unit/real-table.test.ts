@@ -1,23 +1,27 @@
-/* A knowledge table in a real workspace (spec 098, phase 1; spec 096 FR-009, FR-017, FR-024 to FR-026): the table is one
-   file `<name>.adp` that says its id, name, kind and icon itself, and its level names that file in one line. Adding,
-   renaming, moving and deleting one and giving it an icon write that file and that line and nothing else, each taken
-   back by one Undo. A file that cannot be read as a table is an error in the words of the form: the table is disabled,
-   no command changes it, it is repaired as text, and the error is gone when it reads again. */
+/* A knowledge table in a real workspace (spec 098, phases 1 and 2; spec 096 FR-009, FR-017, FR-024 to FR-026): the table
+   is one file `<name>.adp` that says its id, name, kind and icon itself, and its level names that file in one line.
+   Adding, renaming, moving and deleting one and giving it an icon write that file and that line and nothing else, each
+   taken back by one Undo. It opens with the table tool, which is handed what its file holds; what the tool writes is
+   the lines that changed, as one command, on the file as it was read. A file that cannot be read as a table is an
+   error in the words of the form: the table is disabled, no command and no tool changes it, it is repaired as text,
+   and the error is gone when it reads again. */
 import assert from 'node:assert/strict';
-import { readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Storage, type Item } from '../../src/storage';
+import { Storage, type Item, type KnowledgeTableDocument, type Writable } from '../../src/storage';
+import { Refused } from '../../src/storage/backend';
 import { readTable, writeTable } from '../../src/storage/disk/table';
+import { ContentStore } from '../../src/storage/stores/content';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
-import { adp, commit, moments, tempFolder, write } from './on-disk';
+import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';
 
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const LINE = '*.adp text eol=lf merge=union';
 /* a table as its file holds it */
-const table = (id: string, name: string, icon?: string): string =>
+const table0 = (id: string, name: string, icon?: string): string =>
   writeTable(
     { header: [], id, name, kind: TABLE, ...(icon ? { icon } : {}) },
     {
@@ -38,7 +42,7 @@ const table = (id: string, name: string, icon?: string): string =>
       ],
     },
   );
-const RISKS = table('risk0000', 'Risks');
+const RISKS = table0('risk0000', 'Risks');
 const KNOWLEDGE = adp(
   'know0000',
   'Knowledge',
@@ -57,9 +61,9 @@ const FILES: Record<string, string> = {
   '.gitattributes': LINE + '\n',
   'knowledge/.adp': KNOWLEDGE,
   'knowledge/risks.adp': RISKS,
-  'knowledge/milestones.adp': table('mile0000', 'Milestones', 'flag'),
+  'knowledge/milestones.adp': table0('mile0000', 'Milestones', 'flag'),
   /* a table nobody entered: an element all the same, by the id its file says */
-  'knowledge/loose.adp': table('loos0000', 'Loose ends'),
+  'knowledge/loose.adp': table0('loos0000', 'Loose ends'),
   'side/.adp': SIDE,
 };
 
@@ -69,11 +73,19 @@ async function until(what: string, is: () => boolean | Promise<boolean>): Promis
     await soon();
   }
 }
-/* a page of somebody who is signed in on a program, with the project open */
+/* a small project of its own, as a repository */
 async function shop(files: Record<string, string> = FILES) {
   const folder = join(await tempFolder('table'), 'shop');
   await write(folder, files);
-  const git = commit(folder);
+  return on(folder, commit(folder));
+}
+/* a clone of the example that has the four tables */
+async function example() {
+  const clone = await cloneOfExample('smart-charging-strategy');
+  return on(clone.folder, clone.git);
+}
+/* a page of somebody who is signed in on a program, with the project of a folder open */
+async function on(folder: string, git: (...args: string[]) => string, repository = folder) {
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const storage = new Storage(page(workspace).wire);
   await storage.identity.load();
@@ -84,6 +96,29 @@ async function shop(files: Record<string, string> = FILES) {
     const found = await project.solution.revealPath(path);
     assert.ok(found, path);
     return found;
+  };
+  /* the table of an item once it is there, as one a test may change */
+  const doc = async (of: Item): Promise<Writable<KnowledgeTableDocument>> => {
+    await until(`The table of ${of.name}`, () => project.content.doc(of) != null);
+    return structuredClone(project.content.doc<KnowledgeTableDocument>(of)) as Writable<KnowledgeTableDocument>;
+  };
+  /* a second window of the same person on the same project */
+  const second = async () => {
+    const other = new Storage(page(workspace).wire);
+    await other.identity.load();
+    await other.identity.signIn(other.identity.workspace, 'dana@example.test', PASSWORD, false);
+    await Promise.all([other.catalogue.load(), other.projects.load()]);
+    const theirs = await other.open(project.info.id);
+    const found = async (path: string): Promise<Item> => {
+      const at = await theirs.solution.revealPath(path);
+      assert.ok(at, path);
+      return at;
+    };
+    const shown = async (of: Item): Promise<Writable<KnowledgeTableDocument>> => {
+      await until(`The table of ${of.name} in the second window`, () => theirs.content.doc(of) != null);
+      return structuredClone(theirs.content.doc<KnowledgeTableDocument>(of)) as Writable<KnowledgeTableDocument>;
+    };
+    return { project: theirs, item: found, doc: shown };
   };
   const onDisk = (path: string): Promise<string> => readFile(join(folder, path), 'utf8');
   const there = (path: string): Promise<boolean> =>
@@ -119,11 +154,14 @@ async function shop(files: Record<string, string> = FILES) {
   const warnings = () => project.status.problems.filter(problem => problem.severity === 'warning');
   return {
     folder,
+    repository,
     git,
     workspace,
     storage,
     project,
     item,
+    doc,
+    second,
     onDisk,
     there,
     typed,
@@ -135,8 +173,8 @@ async function shop(files: Record<string, string> = FILES) {
   };
 }
 
-test('a knowledge table of a clone is an element by what its own file says, entered or not, and it opens as text', async () => {
-  const { storage, project, item, level, errors, warnings } = await shop();
+test('a knowledge table of a clone is an element by what its own file says, entered or not, and it opens with the table tool as what its file holds', async () => {
+  const { storage, project, item, doc, level, errors, warnings } = await shop();
   await until('The project to be read', async () => (await level('knowledge')).length === 3);
   assert.deepEqual(await level('knowledge'), [
     'Risks | risk0000 | ',
@@ -146,9 +184,188 @@ test('a knowledge table of a clone is an element by what its own file says, ente
   const risks = await item('knowledge/risks.adp');
   assert.equal(risks.kind, 'knowledgetable');
   assert.deepEqual([errors(), warnings()], [[], []]);
-  /* until its tool reads real files, the table is shown as the text of its file */
-  assert.equal(storage.catalogue.kind(risks.kind).tool, 'code');
-  await until('The text of the table', () => project.content.text(risks) === RISKS);
+  /* its tool reads real files: it is handed the table, without the lines that say what the item is */
+  assert.equal(storage.catalogue.kind(risks.kind).tool, 'table');
+  const read = readTable(RISKS);
+  assert.ok('table' in read);
+  assert.deepEqual(await doc(risks), read.table);
+  assert.deepEqual(Object.keys(await doc(risks)).sort(), ['properties', 'rows', 'views']);
+  assert.equal(project.content.text(risks), RISKS);
+  /* and so is a table nobody entered */
+  assert.deepEqual(await doc(await item('knowledge/loose.adp')), read.table);
+});
+
+test('each of the four tables of a clone of the Smart Charging Strategy example opens as the table of its file, and a .knowledge.yaml beside them is text', async () => {
+  const { storage, project, item, doc, onDisk, typed, level } = await example();
+  for (const name of ['technologies', 'stakeholders', 'milestones', 'risks']) {
+    const path = `knowledge/${name}.adp`;
+    const table = await item(path);
+    assert.equal(storage.catalogue.kind(table.kind).tool, 'table', name);
+    const read = readTable(await onDisk(path));
+    assert.ok('table' in read, name);
+    const shown = await doc(table);
+    assert.deepEqual(shown, read.table, name);
+    assert.ok(shown.properties.length > 1 && shown.views.length > 0 && (shown.rows?.length ?? 0) > 1, name);
+  }
+  /* the file of a table as it was kept before is no table: it is a file beside the elements, and text */
+  const before = await level('knowledge');
+  await typed('knowledge/notes.knowledge.yaml', 'properties: []\n');
+  const knowledge = await item('knowledge');
+  await until(
+    'The text of the file beside the tables',
+    () => project.content.file(knowledge, 'notes.knowledge.yaml')?.text === 'properties: []\n',
+  );
+  assert.deepEqual(await level('knowledge'), before);
+});
+
+test('what the table tool writes is the lines that changed in the file of the table, a command each, and a program that is started again reads it', async () => {
+  const { folder, git, project, item, doc, onDisk, lines } = await shop();
+  const PATH = 'knowledge/risks.adp';
+  const risks = await item(PATH);
+  const table = await doc(risks);
+  /* a cell that is changed is the line of its row */
+  table.rows![0]!.cells![0] = { property: 'name', text: 'First' };
+  await project.content.write(risks, structuredClone(table));
+  const cell = [
+    '-  - { id: r1, cells: [{ property: name, text: "One" }] }',
+    '+  - { id: r1, cells: [{ property: name, text: "First" }] }',
+  ];
+  assert.deepEqual(lines(PATH), cell);
+  /* the file holds it when the write is answered, and what was written is what is held */
+  assert.deepEqual(project.content.doc(risks), table);
+  assert.equal(project.content.text(risks), await onDisk(PATH));
+  /* a row that is added is one line, after the rows that are there */
+  table.rows!.push({ id: 'r3', cells: [{ property: 'name', text: 'Three' }] });
+  await project.content.write(risks, structuredClone(table));
+  const row = '+  - { id: r3, cells: [{ property: name, text: "Three" }] }';
+  assert.deepEqual(lines(PATH).sort(), [...cell, row].sort());
+  /* a property that is renamed and a view that is added are a line each */
+  table.properties[1]!.name = 'Handled';
+  table.views.push({ id: 'open', name: 'Open' });
+  await project.content.write(risks, structuredClone(table));
+  assert.deepEqual(
+    lines(PATH).sort(),
+    [
+      ...cell,
+      row,
+      '-  - { id: done, name: "Done", type: checkbox }',
+      '+  - { id: done, name: "Handled", type: checkbox }',
+      '+  - { id: open, name: "Open" }',
+    ].sort(),
+  );
+  /* the lines that say what the item is are as they were, and no other file is touched */
+  assert.ok((await onDisk(PATH)).startsWith(`id: risk0000\nname: "Risks"\nkind: ${TABLE}\nproperties:\n`));
+  assert.equal(git('status', '--porcelain'), ' M knowledge/risks.adp\n');
+  /* a table that did not change is not written, and is no command */
+  const before = await moments(folder);
+  await project.content.write(risks, structuredClone(table));
+  assert.deepEqual(await moments(folder), before);
+  /* a program that is started on the folder reads what was written */
+  const again = await on(folder, git);
+  assert.deepEqual(await again.doc(await again.item(PATH)), table);
+  /* each write was one command: three steps of Undo, and the clone is as it was */
+  for (let times = 0; times < 3; times++) await project.history.undo();
+  assert.equal(git('status', '--porcelain'), '');
+  assert.equal(await onDisk(PATH), RISKS);
+  await until('The table as it was', () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length === 2);
+});
+
+test('a table that changed on disk shows the change, a write on the table as it was before is refused with the reason and read again, and two windows see what the other changed', async () => {
+  const { folder, project, item, doc, onDisk, typed, second } = await shop();
+  const PATH = 'knowledge/risks.adp';
+  const risks = await item(PATH);
+  const table = await doc(risks);
+  const rows = (): number | undefined => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length;
+  /* a line that somebody adds in a terminal shows in the table that is open */
+  const three = RISKS + '  - { id: r3, cells: [{ property: name, text: "Three" }] }\n';
+  await typed(PATH, three);
+  await until('The row that was added in a terminal', () => rows() === 3);
+  /* a file that changed without the program hearing of it yet: what the tool writes was made on the table as it was
+     before, so it is refused, nothing is written, and the table is read again */
+  const four = three + '  - { id: r4, cells: [{ property: name, text: "Four" }] }\n';
+  await writeFile(join(folder, PATH), four);
+  table.rows![0]!.cells![0] = { property: 'name', text: 'First' };
+  const no = await refused(project.content.write(risks, structuredClone(table)));
+  assert.deepEqual(
+    [no.code, no.message],
+    ['conflict', `${PATH} changed on disk since it was opened here. Nothing was written.`],
+  );
+  assert.equal(await onDisk(PATH), four);
+  await until('The table as the file has it now', () => rows() === 4);
+  /* a second window on the same table: each sees what the other writes */
+  const other = await second();
+  const theirs = await other.item(PATH);
+  const seen = await other.doc(theirs);
+  assert.equal(seen.rows?.length, 4);
+  seen.rows!.push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
+  await other.project.content.write(theirs, structuredClone(seen));
+  await until('The row of the second window', () => rows() === 5);
+  const mine = await doc(risks);
+  mine.rows = mine.rows!.filter(row => row.id !== 'r1');
+  await project.content.write(risks, structuredClone(mine));
+  await until(
+    'The row that the first window took out',
+    () => other.project.content.doc<KnowledgeTableDocument>(theirs)?.rows?.length === 4,
+  );
+  assert.deepEqual(
+    (await other.doc(theirs)).rows!.map(row => row.id),
+    ['r2', 'r3', 'r4', 'r5'],
+  );
+});
+
+test('a table whose file is read-only on disk, and a table that a link brought, are read, and what their tool writes is refused with the reason', async () => {
+  const { folder, git, project, item, doc, onDisk } = await shop();
+  const PATH = 'knowledge/milestones.adp';
+  /* the file is read-only before the table is opened, so a program that has read it hears nothing of it */
+  await chmod(join(folder, PATH), 0o444);
+  const milestones = await item(PATH);
+  const table = await doc(milestones);
+  assert.equal(table.rows?.length, 2);
+  assert.equal(project.content.held(milestones)?.readOnly, true);
+  assert.deepEqual(
+    project.status.problems.filter(problem => problem.paths.includes(PATH)),
+    [],
+  );
+  table.rows!.pop();
+  const no = await refused(project.content.write(milestones, structuredClone(table)));
+  assert.deepEqual([no.code, no.message], ['read-only', `${PATH} is read-only on disk. Nothing was written.`]);
+  assert.equal(await onDisk(PATH), table0('mile0000', 'Milestones', 'flag'));
+  assert.equal(git('status', '--porcelain'), '');
+
+  /* a table under a link: a project in a folder of a repository, with a link to another folder of it */
+  const root = await tempFolder('table-link');
+  await write(root, {
+    ...Object.fromEntries(Object.entries(FILES).map(([path, text]) => ['shop/' + path, text])),
+    'shop/.adp': adp('root0000', 'Shop', 'structure-solution', [
+      'id: know0000, folder: knowledge',
+      'id: side0000, folder: side',
+      'id: lpar0000, folder: shared',
+    ]),
+    'shop/shared/.adp': adp(
+      'lpar0000',
+      'Shared',
+      'structure-link',
+      [],
+      ['link:', '  repository: "."', '  root: parts'],
+    ),
+    'parts/.adp': adp(
+      'part0000',
+      'Parts',
+      'structure-area',
+      ['id: glos0000, file: glossary.adp'],
+      ['accepts: [adp/knowledge-designer]'],
+    ),
+    'parts/glossary.adp': table0('glos0000', 'Glossary'),
+  });
+  const linked = await on(join(root, 'shop'), commit(root), root);
+  const glossary = await linked.item('shared/glossary.adp');
+  const brought = await linked.doc(glossary);
+  assert.equal(brought.rows?.length, 2);
+  brought.rows!.pop();
+  const refusal = await refused(linked.project.content.write(glossary, structuredClone(brought)));
+  assert.equal(refusal.code, 'read-only');
+  assert.equal(await readFile(join(root, 'parts/glossary.adp'), 'utf8'), table0('glos0000', 'Glossary'));
+  assert.equal(linked.git('status', '--porcelain'), '');
 });
 
 test('Add makes one new file that says what the table is and one new line of its level, and Undo takes both back', async () => {
@@ -237,12 +454,12 @@ test('Move takes the file of a table to another level with its entry, and Delete
   assert.equal(await onDisk('knowledge/milestones.adp'), FILES['knowledge/milestones.adp']);
 });
 
-test('a file that cannot be read as a table is an error in the words of the form: the table is disabled, no command changes it, and the error is gone when it is repaired as text', async () => {
-  const { folder, project, item, typed, errors, level } = await shop();
+test('a file that cannot be read as a table is an error in the words of the form: the table is disabled, no command and no tool changes it, no table is drawn from a part of it, and the error is gone when it is repaired as text', async () => {
+  const { folder, project, item, doc, typed, errors, level } = await shop();
   const PATH = 'knowledge/risks.adp';
   const risks = await item(PATH);
   const side = await item('side');
-  await until('The text of the table', () => project.content.text(risks) === RISKS);
+  const whole = await doc(risks);
   const twice = RISKS.replace(
     '  - { id: r2,',
     '  - { id: r1, cells: [{ property: name, text: "Another" }] }\n  - { id: r2,',
@@ -296,28 +513,93 @@ test('a file that cannot be read as a table is an error in the words of the form
         project.solution.remove(shown),
       ])
         assert.equal((await refused(asked)).code, 'disabled', what);
+      /* its tool is handed no table, so none is drawn from a part of the file, and what it writes is refused */
+      if (what !== 'another id than its entry')
+        await until(`No table of a file that is ${what}`, () => project.content.doc(shown) === null);
+      const tool = await project.content.write(shown, structuredClone(whole)).then(
+        () => 'written',
+        (error: unknown) => (error instanceof Refused ? error.code : String(error)),
+      );
+      assert.ok(['disabled', 'unreadable-document'].includes(tool), `${what}: ${tool}`);
       assert.deepEqual(await moments(folder), before, what);
     }
     /* repaired, the error is gone and the table is what its file says */
     await typed(PATH, RISKS);
     await until(`The error of a file that is ${what} to be gone`, () => errors().length === 0);
     assert.equal((await level('knowledge'))[0], 'Risks | risk0000 | ', what);
+    await until(`The table again, after a file that was ${what}`, () => project.content.doc(risks) != null);
+    assert.deepEqual(project.content.doc(risks), whole, what);
   }
 
-  /* it is repaired as text in the page: the text editor writes the file an error disables for its tool */
+  /* it is repaired as text in the page, where it shows as its text: the text editor writes the file that the table's
+     own tool is refused, also where it holds the markers of a conflict */
+  for (const broken of ['', RISKS.replace('rows:\n', 'rows:\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n')]) {
+    await typed(PATH, broken);
+    await until('The error of a file that is repaired as text', () => errors().length === 1);
+    const again = await project.content.again(risks);
+    assert.equal(again.text, broken);
+    await project.content.save(risks, RISKS, again.version);
+    await until('The error to be gone once the text is saved', () => errors().length === 0);
+    assert.equal(await readFile(join(folder, PATH), 'utf8'), RISKS);
+    await until('The table of the repaired file', () => project.content.doc(risks) != null);
+  }
   await typed(PATH, '');
   await until('The error of an empty file', () => errors().length === 1);
   const again = await project.content.again(risks);
-  assert.equal(again.text, '');
   await project.content.save(risks, RISKS, again.version);
   await until('The error to be gone once the text is saved', () => errors().length === 0);
   assert.equal(await readFile(join(folder, PATH), 'utf8'), RISKS);
+  await until('The table of the repaired file', () => project.content.doc(risks) != null);
 
   /* a table nobody entered that cannot be read is an error of its file, and a file beside the elements */
   await typed('knowledge/loose.adp', 'id: [\n');
   await until('The error of a table nobody entered', () => errors().length === 1);
   assert.ok(errors()[0]!.message.startsWith('knowledge/loose.adp cannot be read. '));
   assert.equal((await level('knowledge')).length, 2);
+});
+
+test('what a page held as the text of a file that could not be read is the table once the item is a table again, whichever of the two the page was told of first', async () => {
+  /* a page's store of documents on a storage that answers one file, whose item is a file of no kind for now */
+  const item = { id: 'risk0000', name: 'risks.adp', kind: 'file' };
+  const kinds: Record<string, object> = {
+    file: { tool: 'code', stored: '' },
+    knowledgetable: { tool: 'table', stored: '.adp' },
+  };
+  let asked = 0;
+  const link = {
+    of: () => () => {
+      asked++;
+      return Promise.resolve({
+        itemId: item.id,
+        revision: 1,
+        text: RISKS,
+        version: 'one',
+        notText: '',
+        readOnly: false,
+        editable: true,
+      });
+    },
+    listen: () => undefined,
+    busy: () => undefined,
+  };
+  const solution = { byId: () => item, onArrived: () => undefined };
+  const catalogue = { kind: (name: string) => kinds[name], kindsOf: () => [] };
+  const content = new ContentStore(link as never, 'shop', solution as never, catalogue as never);
+  /* the text arrives while the page still knows the item as a file: the file was put right a moment ago */
+  await until('The text of the file', () => content.text(item as Item) === RISKS);
+  assert.equal(content.doc(item as Item), null);
+  /* then the hierarchy says that it is a table, and nothing more is said of its document */
+  item.kind = 'knowledgetable';
+  assert.deepEqual(
+    content.doc<KnowledgeTableDocument>(item as Item)?.rows.map(row => row.id),
+    ['r1', 'r2'],
+  );
+  assert.equal(content.text(item as Item), RISKS);
+  assert.equal(asked, 1);
+  /* and the other way round: a table that can no longer be read is its text, and no table */
+  item.kind = 'file';
+  assert.equal(content.doc(item as Item), null);
+  assert.equal(content.text(item as Item), RISKS);
 });
 
 test('a project that holds a table and whose .gitattributes lacks the line of a table is warned of it, and one without a table is not', async () => {
