@@ -3,7 +3,7 @@
    Beside it: a clone to open, what a person types on the sign-in page, and a connection that speaks to the program as
    a page does. */
 import { build } from 'esbuild';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
@@ -44,15 +44,19 @@ export function systemOf(home) {
 export const newHome = async () => realpath(await mkdtemp(join(tmpdir(), 'adp-program-')));
 
 /* Starts the program and waits until it said where it is. home is given to start it again on what it kept, and env
-   what it finds around it beside what a test's home is. */
-export async function startProgram({ home, args = [], env = {} } = {}) {
-  if (!existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
+   what it finds around it beside what a test's home is. run is a script that starts the program in the place of the
+   program itself, as "npm run workspace" does, and within how long it may take to say where it is, in milliseconds:
+   such a script may build first. */
+export async function startProgram({ home, args = [], env = {}, run, within = 15000 } = {}) {
+  if (!run && !existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
   home ??= await newHome();
   const system = systemOf(home);
-  const child = spawn(process.execPath, [PROGRAM, '--no-open', ...args], {
+  const child = spawn(process.execPath, [run ?? PROGRAM, '--no-open', ...args], {
     cwd: home,
     env: { ...process.env, ...system.env, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
+    /* a script that starts the program stands before it, and stopping takes both: they are a group of their own */
+    detached: !!run && process.platform !== 'win32',
   });
   let output = '';
   const ended = new Promise(done => child.once('exit', done));
@@ -64,7 +68,7 @@ export async function startProgram({ home, args = [], env = {} } = {}) {
     child.stdout.setEncoding('utf8').on('data', read);
     child.stderr.setEncoding('utf8').on('data', read);
     child.once('exit', code => failed(new Error(`The program stopped with ${code}: ${output}`)));
-    setTimeout(() => failed(new Error('The program did not start in time: ' + output)), 15000).unref();
+    setTimeout(() => failed(new Error('The program did not start in time: ' + output)), within).unref();
   });
   await said;
   const url = /Open\s+(http:\/\/\S+)/.exec(output)?.[1];
@@ -80,7 +84,10 @@ export async function startProgram({ home, args = [], env = {} } = {}) {
     /* everything the program wrote to its output so far */
     output: () => output,
     stop: async () => {
-      child.kill();
+      if (!run) child.kill();
+      else if (process.platform === 'win32')
+        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+      else process.kill(-child.pid);
       await ended;
     },
   };

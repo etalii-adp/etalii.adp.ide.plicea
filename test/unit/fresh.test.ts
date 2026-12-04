@@ -1,0 +1,76 @@
+/* Whether the program that was built is behind what it is built from: what the one action that starts a real workspace
+   asks before it starts the program (workspace/run.mjs). */
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+// @ts-expect-error a script of the program's start, without types of its own
+import { BUILT_FROM, PROGRAM, stale, WRITTEN } from '../../workspace/fresh.mjs';
+
+const whyStale = (root: string): string => stale(root) as string;
+/* a folder of the concept as far as the question goes: files written at moments, in seconds from a start */
+function folderOf(files: Record<string, number>): string {
+  const root = mkdtempSync(join(tmpdir(), 'adp-fresh-'));
+  for (const [path, at] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), '');
+    utimesSync(join(root, path), 1_700_000_000 + at, 1_700_000_000 + at);
+  }
+  return root;
+}
+const asked = (files: Record<string, number>): string => {
+  const root = folderOf(files);
+  try {
+    return whyStale(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+
+test('a program that is not built has to be built', () => {
+  assert.equal(asked({ 'src/ide/main.ts': 10 }), 'They are not built yet.');
+});
+
+test('a program that is as new as everything it is built from is started as it is', () => {
+  assert.equal(
+    asked({
+      'src/ide/main.ts': 10,
+      'src/login/login.tsx': 20,
+      'workspace/main.ts': 30,
+      'build.mjs': 40,
+      'package-lock.json': 50,
+      [PROGRAM]: 50,
+    }),
+    '',
+  );
+});
+
+test('a source that was written after the program, as a pull leaves it, has the program built again, and says which', () => {
+  assert.equal(
+    asked({ 'src/ide/main.ts': 10, 'src/login/login.tsx': 70, [PROGRAM]: 50 }),
+    'src/login/login.tsx changed since they were built.',
+  );
+  for (const from of BUILT_FROM as string[]) {
+    const path = from.includes('.') ? from : `${from}/deep/in/it.ts`;
+    assert.equal(asked({ [path]: 51, [PROGRAM]: 50 }), `${path} changed since they were built.`, from);
+  }
+});
+
+test('what the build writes itself, and what is no source of the program, is no reason to build', () => {
+  for (const folder of WRITTEN as string[])
+    assert.equal(asked({ 'src/ide/main.ts': 10, [`${folder}data.ts`]: 90, [PROGRAM]: 50 }), '', folder);
+  /* the example a person works in, a test, the pages that were built and a note beside them */
+  assert.equal(
+    asked({
+      'src/ide/main.ts': 10,
+      'examples/atlas-platform/.adp': 90,
+      'examples/atlas-platform/.user.adp': 91,
+      'test/e2e/run.mjs': 92,
+      'dist/ide/main.js': 93,
+      'README.md': 94,
+      [PROGRAM]: 50,
+    }),
+    '',
+  );
+});
