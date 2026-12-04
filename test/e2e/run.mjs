@@ -4635,12 +4635,14 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     (await rowOf()).beside === 0 && (await page.locator('#e-dia').count()) === 0,
     'what the tool before added is still beside the breadcrumbs of an entity type',
   );
-  /* and as a canvas nothing of a tool is beside the breadcrumbs */
-  await row(page, 'Telemetry stream').click();
-  await page.locator('#crumb-side #f-run').waitFor();
+  /* and as a canvas nothing of a tool is beside the breadcrumbs: a knowledge graph, which is the one document that
+     shows as a canvas, has its three tables there, and its canvas has not */
+  await row(page, 'Grid knowledge graph').click();
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#crumb-side #kg-tabs').waitFor();
   await page.locator('#dm [data-dm="canvas"]').click();
   await page.locator('#doc .card').first().waitFor();
-  assert((await rowOf()).beside === 0, 'the button of a tool is beside the breadcrumbs of a canvas');
+  assert((await rowOf()).beside === 0, 'the switch of a tool is beside the breadcrumbs of a canvas');
 });
 
 await test('knowledge graph: its nodes, relations and types are managed as tables, a view draws what its query finds, and a query is typed, run and shows what it finds', async (context, errors) => {
@@ -4848,7 +4850,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   assert((await rows('#kg-nodes')) === 77, `the graph is kept with ${await rows('#kg-nodes')} nodes, not 77`);
 });
 
-await test('maps: GeoJSON data is managed as a table and shows on a map and as GeoJSON, and a map view draws its layers over the tiles of OpenStreetMap, with a filter per layer, a search, and a map that is moved and zoomed', async (context, errors) => {
+await test('maps: GeoJSON data is managed as a table and shows on a map and as its text, and a map view draws its layers over the tiles of OpenStreetMap, with a filter per layer, a search, and a map that is moved and zoomed', async (context, errors) => {
   const page = await newPage(context, errors);
   /* the tiles are not asked of OpenStreetMap in a test: each is answered here, and what was asked for is kept */
   const pixel = Buffer.from(
@@ -5147,7 +5149,11 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
       'Regions,Other transformers,Transformers at 80 % and more,Feeders,Substations',
     'the layers of a map view are not kept in their order',
   );
+  /* the data shows as it was left, as its text, which the window keeps as well; as a table it is what was kept */
   await row(page, 'Transformers').dblclick();
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,map,table', `the data that was left as text shows as ${await views(page)}`);
+  await page.locator('#dm [data-dm="table"]').click();
   await page.locator('#doc #gd-features').waitFor();
   assert((await rows('#gd-features')) === 14, `the data is kept with ${await rows('#gd-features')} features, not 14`);
 });

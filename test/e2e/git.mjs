@@ -2011,6 +2011,17 @@ function manyCommits(clone, count) {
 /* the tab of the document area that shows, and what a difference viewer shows: what both sides are called, how many
    differences it says there are, and its lines, each with its number on both sides, its text, and what it is */
 const tabShown = page => page.locator('#tabs .on').first().innerText();
+/* the row of views of what shows: each button as its view, with a star where it is on, what it says and how many
+   icons it has */
+const viewsShown = page =>
+  page
+    .locator('#dm button')
+    .evaluateAll(all =>
+      all.map(
+        one =>
+          `${one.dataset.dm}${one.classList.contains('on') ? '*' : ''} ${one.textContent.trim()} ${one.querySelectorAll('svg').length}`,
+      ),
+    );
 const difference = page =>
   page.locator('#doc .diff').evaluate(viewer => ({
     sides: [...viewer.querySelectorAll('thead th')].map(one => one.textContent),
@@ -2047,6 +2058,7 @@ await test('the difference of a file is a tab of the editor, side by side and un
     await file(page, 'release-notes.md').click({ button: 'right' });
     await menuItem(page, 'Show Diff').click();
     equal(await tabShown(page), 'Diff: release-notes.md', 'the tab of a difference');
+    equal(await viewsShown(page), ['compare* Compare 1'], 'the row of views of a difference');
     const side = [
       '1 # Release notes | 1 # Release notes',
       '2  | 2 ',
@@ -2785,6 +2797,7 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
        conflict waits */
     await page.locator('#cf-files tbody tr').dblclick();
     await page.locator('#doc .merge #mg-text').waitFor();
+    equal(await viewsShown(page), ['resolve* Resolve conflicts 1'], 'the row of views of a merge');
     equal(await page.locator('#doc .merge .at').count(), 0, 'what is marked before a change was gone to');
     await page.click('#mg-next');
     equal(

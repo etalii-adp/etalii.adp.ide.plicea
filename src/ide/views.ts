@@ -2,7 +2,7 @@
    list, and the row is in the order of how much a way is of use: the text at the left, and at the right the way an
    item opens in. A level shows as a canvas; a document shows as one only where it holds items of its own and its tool
    says so. */
-import { keptOf, showsOf } from '../tools/adp/tools-views';
+import { keptOf, ownTextOf, showsOf } from '../tools/adp/tools-views';
 import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
 import { repaint } from './repaint';
@@ -66,9 +66,14 @@ showsBy(viewOf);
    document cannot be changed: then, and for every other way, it is this window's alone. */
 export function choose(view: View): void {
   const item = state.document;
-  if (item.pseudo || !viewsOf(item).includes(view) || viewOf(item) === view) return;
+  const was = viewOf(item);
+  if (item.pseudo || !viewsOf(item).includes(view) || was === view) return;
   const kept = keptOf(item.kind);
-  state.inspected = null;
+  /* what the Properties show of the item stays where its tool draws both ways: a canvas and the text that is kept
+     are drawn by something else, which knows nothing of an element that was marked */
+  const ofTool = (one: View | undefined): boolean =>
+    one !== 'canvas' && (one !== 'text' || ownTextOf(item.kind) || showsOf(item.kind).length < 2);
+  if (!ofTool(was) || !ofTool(view)) state.inspected = null;
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
     delete state.documentModes[item.id];
     /* the document may keep it already, under another way this window had chosen */

@@ -56,8 +56,12 @@
   width: 10px;
   height: 10px;
 }
+/* the row of views of what shows: nothing where there is none */
 .tabbar .seg {
   align-self: center;
+}
+.tabbar .seg:empty {
+  display: none;
 }
 /* the breadcrumbs, and at their right what the tool that shows adds to them: a row as high as the row of the tabs over
    it, that ends at the right where that one does */
