@@ -59,6 +59,7 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
     detached: !!run && process.platform !== 'win32',
   });
   let output = '';
+  let stopping = false;
   const ended = new Promise(done => child.once('exit', done));
   const said = new Promise((done, failed) => {
     const read = chunk => {
@@ -83,11 +84,16 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
     settings: system.settings,
     /* everything the program wrote to its output so far */
     output: () => output,
+    /* asked a second time, as by a test that stopped it itself and stops it again where it ends, it is stopped
+       already: the group is gone by then, and a signal to it would be refused */
     stop: async () => {
-      if (!run) child.kill();
-      else if (process.platform === 'win32')
-        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
-      else process.kill(-child.pid);
+      if (!stopping) {
+        stopping = true;
+        if (!run) child.kill();
+        else if (process.platform === 'win32')
+          spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
+        else process.kill(-child.pid);
+      }
       await ended;
     },
   };
