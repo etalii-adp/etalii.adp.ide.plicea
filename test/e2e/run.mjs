@@ -7,6 +7,7 @@ import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
+import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
@@ -3611,6 +3612,17 @@ const typeIn = async (page, label, value) => {
   await field(page, label).press('Enter');
 };
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+/* shows another view of a table by a press on its tab: showing it is an edit, and the table is in the view once its
+   tab says so and is the one that is marked */
+const showView = async (page, at) => {
+  await mark(page, `v.${at}`).click();
+  await page.locator(`#doc .km-view.on.pk[data-el="v.${at}"]`).waitFor();
+};
+/* types into the search of a table, which is behind the magnifier of its bar until it is asked for */
+const searchTable = async (page, text) => {
+  if (await page.locator('#doc #km-find').count()) await page.locator('#doc #km-find').click();
+  await page.locator('#doc .km-views .find input').fill(text);
+};
 /* marks a row of a designer by a click at its start: its middle may hold a link, which leads elsewhere, and where
    that is depends on how wide the font draws the text before it */
 const markRow = (page, element) => mark(page, element).click({ position: { x: 12, y: 8 } });
@@ -3944,7 +3956,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     'a row does not show each of its values as the type of its property asks',
   );
   /* a view keeps the rows to those that pass its filter, in its order, and says so */
-  await mark(page, 'v.1').click();
+  await showView(page, 1);
   assert(
     (await shownRows()).join() === 'Smart meters,Smart charging,Dynamic tariffs,Flexibility markets' &&
       (await page.locator('#doc [data-says="filter"]').innerText()).trim() === 'In the strategy is checked' &&
@@ -3983,15 +3995,18 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   /* a row that no longer passes the filter leaves the view, and is still a row of the table */
   await page.locator('#doc [data-el="r.dynamic-tariffs"] .t-checkbox input').click();
   await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 4);
+  /* a press on the tab of the view that shows marks the view, and opens its menu */
   await mark(page, 'v.1').click();
+  await page.locator('body > .menu').waitFor();
+  await page.keyboard.press('Escape');
   assert(
     (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'In the strategy View · 4 of 9 rows',
     `a row that left a view is no longer a row of the table: ${await page.locator('.pg-head').innerText()}`,
   );
   /* the search keeps the rows to those that hold what is typed */
-  await page.locator('#crumb-side .find input').fill('meter');
+  await searchTable(page, 'meter');
   assert((await shownRows()).join() === 'Smart meters', `a search for meter shows: ${await shownRows()}`);
-  await page.locator('#crumb-side .find input').fill('');
+  await searchTable(page, '');
   /* in the Properties a row gets several of what a property offers, and a relation to a row of another table */
   await markRow(page, 'r.smart-meters');
   await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption('market');
@@ -4005,7 +4020,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     'a relation that was changed in the Properties does not show in its cell',
   );
   /* a property: renamed, of another type, hidden in a view, and what the view is sorted by */
-  await mark(page, 'v.0').click();
+  await showView(page, 0);
   await mark(page, 'p.since').click();
   assert(
     (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'Since Property · Number',
@@ -4022,7 +4037,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await field(page, 'Shows').uncheck();
   await page.waitForFunction(() => document.querySelectorAll('#doc thead th').length === 6);
   assert(!(await columns()).includes('First seen'), 'a property that a view hides still shows in it');
-  await mark(page, 'v.2').click();
+  await showView(page, 2);
   assert((await columns()).includes('First seen'), 'a property that one view hides is hidden in another');
   /* the Toolbox adds a property of the type that is chosen, a view, and a row */
   await toolbox(page);
@@ -4057,7 +4072,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await page.locator('[data-panel="properties"] [data-act="Remove view"]').click();
   await page.waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3);
   /* a relation leads to the table its rows are of, and one to a row of its own table marks that row */
-  await mark(page, 'v.0').click();
+  await showView(page, 0);
   await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
   await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
   assert(
@@ -4094,6 +4109,25 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
       (await countOf(page, '.km-view')) === 3,
     `what was changed of the table is not kept: ${await shownRows()} in ${await columns()}`,
   );
+});
+
+await test('editing: the views of a knowledge table are worked with on their tabs, in the bar and in the editors under it, as on a clone, and a view is as it was left when the page is loaded again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "views"), on the table the showcase holds */
+  await viewsOfRisks(page, {
+    leave: async () => {
+      await openTool(page, 'Technologies');
+      await openTool(page, 'Risks');
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await openTool(page, 'Risks');
+    },
+  });
 });
 
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {
@@ -5135,22 +5169,15 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
     (await head()).says === 'Plan' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
     `Up of a diagram does not lead to the canvas of its level: ${JSON.stringify(await head())}`,
   );
-  /* a table is no diagram: it has no such header, its search is beside the breadcrumbs and as high as the switch of
-     the tabs, and its bar of views is as high as the rows over it */
+  /* a table is no diagram: it has no such header, its search is behind the magnifier of its bar of views and not
+     beside the breadcrumbs, and the bar is as high as the rows over it */
   await openTool(page, 'Technologies');
-  await page.locator('#crumb-side .find input').waitFor();
+  await page.locator('#doc .km-views #km-find').waitFor();
   assert((await page.locator('#doc .cv-tl').count()) === 0, 'a table has the header of a diagram');
-  const [search, of] = await Promise.all(
-    ['#crumb-side .find', '#dm'].map(selector =>
-      page.locator(selector).evaluate(control => {
-        const box = control.getBoundingClientRect();
-        return { height: box.height, right: box.right };
-      }),
-    ),
-  );
   assert(
-    search.height === of.height && search.right === of.right,
-    `the search of a table is not as high or as far to the right as the switch of the tabs: ${JSON.stringify(search)} against ${JSON.stringify(of)}`,
+    (await page.locator('#crumb-side .find').count()) === 0 &&
+      (await page.locator('#doc .km-views .find').count()) === 0,
+    'the search of a table shows before it is asked for, or is beside the breadcrumbs',
   );
   const views = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(
@@ -5158,14 +5185,22 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
       (await page.locator('.crumbs').evaluate(row => row.getBoundingClientRect().height)) === views,
     `the bar of views is ${views} high and the row of the tabs ${await tabs()}`,
   );
-  await page.locator('#crumb-side .find input').fill('tariff');
+  await searchTable(page, 'tariff');
   await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 1);
-  /* and the search is gone with the table */
+  assert(
+    (await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height)) === views,
+    'the bar of views is higher with its search open',
+  );
+  /* and the search is gone with the table: another document has none, and the table is searched for nothing when it
+     is come back to */
   await openTool(page, 'Rollout roadmap');
   await page.locator('#doc .km-time').waitFor();
+  assert((await page.locator('#doc .find').count()) === 0, 'the search of a table is still there on another document');
+  await openTool(page, 'Technologies');
+  await page.locator('#doc .km-views #km-find').waitFor();
   assert(
-    (await page.locator('#crumb-side .find').count()) === 0,
-    'the search of a table is still beside the breadcrumbs',
+    (await page.locator('#doc tbody tr').count()) === 8,
+    'a table that was left is still searched when it is come back to',
   );
 });
 
