@@ -5,24 +5,12 @@
    opened again. The journal of a command that was carried out is what Undo takes back (FR-019, FR-022).
 
    A file is written beside itself and renamed over what was there, so nobody reads half a file. */
-import {
-  chmod,
-  copyFile,
-  cp,
-  lstat,
-  mkdir,
-  readdir,
-  readFile,
-  rename,
-  rm,
-  rmdir,
-  stat,
-  writeFile,
-} from 'node:fs/promises';
+import { chmod, copyFile, cp, lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import { Refused } from '../src/storage/backend';
 import { partsOf } from './paths';
+import { renameSoon } from './rename';
 import { versionOf } from './text';
 
 /* One change to a project's files, with paths from its root folder and / between their folders. The steps of a
@@ -108,7 +96,7 @@ export async function writeWhole(file: string, bytes: Uint8Array): Promise<void>
   try {
     await writeFile(beside, bytes, { flag: 'wx' });
     if (mode !== undefined) await chmod(beside, mode & 0o777);
-    await rename(beside, file);
+    await renameSoon(beside, file);
   } catch (error) {
     await rm(beside, { force: true });
     throw error;
@@ -117,11 +105,11 @@ export async function writeWhole(file: string, bytes: Uint8Array): Promise<void>
 /* moves a file or a folder, also to another disk, where it is copied whole before the first is removed */
 async function move(from: string, to: string): Promise<void> {
   try {
-    await rename(from, to);
+    await renameSoon(from, to);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EXDEV') throw error;
     await cp(from, to + '.copying', { recursive: true, force: true, preserveTimestamps: true });
-    await rename(to + '.copying', to);
+    await renameSoon(to + '.copying', to);
     await rm(from, { recursive: true, force: true });
   }
 }
@@ -204,7 +192,7 @@ export class Changes {
 
   private async carry(step: Step, kept: string): Promise<void> {
     if (step.do === 'folder') await mkdir(await this.entry(step.path));
-    else if (step.do === 'rename') await rename(await this.entry(step.from), await this.entry(step.to));
+    else if (step.do === 'rename') await renameSoon(await this.entry(step.from), await this.entry(step.to));
     else if (step.do === 'write') {
       const file = await this.resolve(step.path);
       if (step.base !== null) await copyFile(file, kept);
@@ -228,7 +216,7 @@ export class Changes {
       const [from, to] = [await this.entry(step.from), await this.entry(step.to)];
       if (!(await exists(to))) return (await exists(from)) ? undefined : step.to;
       if ((await exists(from)) && !(await sameEntry(from, to))) return step.from;
-      await rename(to, from);
+      await renameSoon(to, from);
       return undefined;
     }
     if (step.do === 'write') {
