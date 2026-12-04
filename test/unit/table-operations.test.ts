@@ -1397,6 +1397,171 @@ test('one property is set for several rows, and they are cleared, as one step; n
   refused(other => on.setOption(other, ['a', 'gone'], 'severity', 'high'), GONE, sheet());
 });
 
+/* ---- the relations (spec 098, FR-005, FR-027) ---- */
+
+const PARENT_ONLY = 'Only a relation to this table can be the parent.';
+const UNDER_ITSELF = 'That would put a row under itself.';
+const PARENT_HOLDS_ONE = 'The parent relation holds one row.';
+
+test('createRelation: a relation with "the target file" and "one row or no limit", after the others or after a column, with a name no other has', () => {
+  const doc = sheet();
+  assert.deepEqual(on.createRelation(doc, 'Owner', { target: 'stak0000', limit: 'one' }), { made: 'property13' });
+  assert.deepEqual(doc.properties.at(-1), {
+    id: 'property13',
+    name: 'Owner',
+    type: 'relation',
+    target: 'stak0000',
+    limit: 'one',
+  });
+  /* a relation to the table itself names no table, and one that holds any number of rows no limit */
+  assert.deepEqual(on.createRelation(doc, ' After ', { after: 'name' }), { made: 'property14' });
+  assert.deepEqual(doc.properties[1], { id: 'property14', name: 'After 2', type: 'relation' });
+  /* no row has a value for it, and no view says anything of it */
+  assert.deepEqual([doc.rows, doc.views], [sheet().rows, sheet().views]);
+  refused(other => on.createRelation(other, '  ', { target: 'stak0000' }), 'A property has a name.', sheet());
+  refused(other => on.createRelation(other, 'Owner', { after: 'gone' }), GONE, sheet());
+});
+
+test('setRelationLimit: whether a cell holds one row or any number; a cell that holds more keeps them, and the parent relation holds one', () => {
+  const doc = sheet();
+  assert.deepEqual(on.addItem(doc, ['c'], 'after', 'a'), {});
+  assert.deepEqual(on.addItem(doc, ['c'], 'after', 'b'), {});
+  assert.deepEqual(on.setRelationLimit(doc, 'after', 'one'), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation', limit: 'one' });
+  assert.deepEqual(cellOf(doc, 'c', 'after'), { property: 'after', rows: [{ row: 'a' }, { row: 'b' }] });
+  /* picking a row in a relation limited to one replaces what the cell holds */
+  assert.deepEqual(on.addItem(doc, ['c'], 'after', 'b'), {});
+  assert.deepEqual(cellOf(doc, 'c', 'after'), { property: 'after', rows: [{ row: 'b' }] });
+  assert.deepEqual(on.setRelationLimit(doc, 'after', undefined), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation' });
+  /* the limit it has already changes nothing */
+  const was = structuredClone(doc);
+  assert.deepEqual(on.setRelationLimit(doc, 'after', undefined), {});
+  assert.deepEqual(doc, was);
+  refused(other => on.setRelationLimit(other, 'gone', 'one'), GONE, sheet());
+  refused(other => on.setRelationLimit(other, 'note', 'one'), OTHER_TYPE, sheet());
+  const nested = sheet();
+  assert.deepEqual(on.setParentRelation(nested, 'one'), {});
+  refused(other => on.setRelationLimit(other, 'one', undefined), PARENT_HOLDS_ONE, nested);
+  assert.deepEqual(on.setRelationLimit(nested, 'one', 'one'), {});
+});
+
+test('setParentRelation: "a relation to this file becomes the parent relation", with the limit one; the one that was is no longer', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setParentRelation(doc, 'after'), {});
+  assert.deepEqual(doc.properties[9], { id: 'after', name: 'After', type: 'relation', limit: 'one', parent: true });
+  /* what the cells hold stays */
+  assert.deepEqual(cellOf(doc, 'b', 'after'), { property: 'after', rows: [{ row: 'a' }] });
+  assert.deepEqual(on.setParentRelation(doc, 'one'), {});
+  assert.deepEqual(
+    [doc.properties[9], doc.properties[10]],
+    [
+      { id: 'after', name: 'After', type: 'relation', limit: 'one' },
+      { id: 'one', name: 'Under', type: 'relation', limit: 'one', parent: true },
+    ],
+  );
+  /* the parent relation it is already changes nothing */
+  const was = structuredClone(doc);
+  assert.deepEqual(on.setParentRelation(doc, 'one'), {});
+  assert.deepEqual(doc, was);
+  /* a relation that names the table by the id of its own item is one to the table itself */
+  const own = sheet();
+  own.properties[9].target = 'risk0000';
+  assert.deepEqual(on.setParentRelation(own, 'after', 'risk0000'), {});
+  assert.equal(own.properties[9].parent, true);
+  /* "only a relation to this file can be the parent" */
+  const other = (): KnowledgeTableDocument => {
+    const made = sheet();
+    made.properties[9].target = 'stak0000';
+    return made;
+  };
+  refused(made => on.setParentRelation(made, 'after'), PARENT_ONLY, other());
+  refused(made => on.setParentRelation(made, 'after', 'risk0000'), PARENT_ONLY, other());
+  refused(made => on.setParentRelation(made, 'note'), PARENT_ONLY, sheet());
+  refused(made => on.setParentRelation(made, 'gone'), GONE, sheet());
+  /* rows that are under each other in a circle by a relation cannot be nested by it */
+  const circle = sheet();
+  assert.deepEqual(on.addItem(circle, ['a'], 'after', 'b'), {});
+  refused(made => on.setParentRelation(made, 'after'), UNDER_ITSELF, circle);
+});
+
+test('a row under a parent: "a change that would make a row its own ancestor is refused", for one row and for several', () => {
+  const doc = sheet();
+  assert.deepEqual(on.setParentRelation(doc, 'one'), {});
+  assert.deepEqual(on.addItem(doc, ['b'], 'one', 'a'), {});
+  assert.deepEqual(on.addItem(doc, ['c'], 'one', 'b'), {});
+  /* a under b under c under ... a */
+  refused(other => on.addItem(other, ['a'], 'one', 'a'), UNDER_ITSELF, structuredClone(doc));
+  refused(other => on.addItem(other, ['a'], 'one', 'b'), UNDER_ITSELF, structuredClone(doc));
+  refused(other => on.addItem(other, ['a'], 'one', 'c'), UNDER_ITSELF, structuredClone(doc));
+  refused(other => on.addItem(other, ['c', 'a'], 'one', 'b'), UNDER_ITSELF, structuredClone(doc));
+  /* a row is moved under another one that is not under it, and is taken out from under its parent */
+  assert.deepEqual(on.addItem(doc, ['c'], 'one', 'a'), {});
+  assert.deepEqual(cellOf(doc, 'c', 'one'), { property: 'one', rows: [{ row: 'a' }] });
+  assert.deepEqual(on.removeItem(doc, ['c'], 'one', 'a'), {});
+  assert.equal(cellOf(doc, 'c', 'one'), undefined);
+  /* b is no longer over c, so b can be under c */
+  assert.deepEqual(on.removeItem(doc, ['b'], 'one', 'a'), {});
+  assert.deepEqual(on.addItem(doc, ['b'], 'one', 'c'), {});
+  /* a relation that is not the parent relation is not looked at for it */
+  assert.deepEqual(on.addItem(doc, ['a'], 'after', 'a'), {});
+  /* a row that is added under a row of a view grouped by the parent relation is under it */
+  assert.deepEqual(on.addRow(doc, { group: { property: 'one', key: 'c' } }), { made: 'row4' });
+  assert.deepEqual(cellOf(doc, 'row4', 'one'), { property: 'one', rows: [{ row: 'c' }] });
+});
+
+test('addRowNamed: a row that is made from a relation cell is after the others of its table, with the title that was typed', () => {
+  const doc = sheet();
+  assert.deepEqual(on.addRowNamed(doc, ' Launch '), { made: 'row4' });
+  assert.deepEqual(doc.rows.at(-1), { id: 'row4', cells: [{ property: 'name', text: 'Launch' }] });
+  /* it is related in the same step, where the relation is to the table itself */
+  assert.deepEqual(on.addItem(doc, ['a'], 'after', 'row4'), {});
+  assert.deepEqual(cellOf(doc, 'a', 'after'), { property: 'after', rows: [{ row: 'row4' }] });
+  refused(other => on.addRowNamed(other, '  '), 'A row that is made from a cell has a title.', sheet());
+  /* a table without a property that names its rows gets no row this way */
+  const untitled = sheet();
+  delete untitled.properties[0].title;
+  refused(other => on.addRowNamed(other, 'Launch'), 'The table has no property that names its rows.', untitled);
+});
+
+test('a relation\'s `backlinkName` in a file is "kept as written" through every operation of its property and its cells', () => {
+  const doc = sheet();
+  Object.assign(doc.properties[9], { backlinkName: 'Before' });
+  Object.assign(doc.properties[10], { target: 'stak0000', backlinkName: 'Risks' });
+  const named: Named = { row: () => undefined, item: () => undefined };
+  const steps: ((table: KnowledgeTableDocument) => on.Outcome)[] = [
+    table => on.renameProperty(table, 'one', 'Owner'),
+    table => on.moveProperty(table, 'one', 'name'),
+    table => on.setRelationLimit(table, 'one', undefined),
+    table => on.setRelationLimit(table, 'one', 'one'),
+    table => on.addItem(table, ['a', 'b'], 'one', 'far'),
+    table => on.removeItem(table, ['a'], 'one', 'far'),
+    table => on.clearCell(table, ['b'], 'one'),
+    table => on.changePropertyType(table, 'one', 'text', named),
+    table => on.changePropertyType(table, 'one', 'relation', named),
+    table => on.setParentRelation(table, 'after'),
+    table => on.setRelationLimit(table, 'after', 'one'),
+    table => on.addItem(table, ['c'], 'after', 'a'),
+    table => on.groupBy(table, 'all', 'after'),
+    table => on.deleteRows(table, ['a']),
+    table => on.addRowNamed(table, 'D'),
+    table => on.createRelation(table, 'More', { target: 'stak0000' }),
+  ];
+  for (const [at, step] of steps.entries()) {
+    assert.deepEqual(step(doc).refused, undefined, `step ${at + 1}`);
+    assert.deepEqual(
+      ['after', 'one'].map(id => doc.properties.find(one => one.id === id)?.backlinkName),
+      ['Before', 'Risks'],
+      `step ${at + 1}`,
+    );
+  }
+  /* and a relation that is made here has none */
+  assert.equal(doc.properties.at(-1)?.backlinkName, undefined);
+  /* a copy of the property has it as the property does: "backlinkName": "self.backlinkName" */
+  assert.deepEqual(on.duplicateProperty(doc, 'one'), { made: 'property14' });
+  assert.equal(doc.properties.find(one => one.id === 'property14')?.backlinkName, 'Risks');
+});
+
 /* ---- the calculations (spec 098, FR-025) ---- */
 
 test('calculate and removeCalculation: what the line under a column shows is kept with the column of the view, which stays where it shows', () => {

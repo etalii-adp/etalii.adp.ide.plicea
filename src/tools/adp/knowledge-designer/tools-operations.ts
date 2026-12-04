@@ -989,7 +989,8 @@ export function setOption(
   return put(doc, rows, property, ['selection'], () => (option ? { option } : null));
 }
 /* One option or one row more in a cell that holds several. What the cell has already is not there twice, and a
-   relation to one row holds the row that was added. A relation of the table to itself names a row it has. */
+   relation to one row holds the row that was added. A relation of the table to itself names a row it has, and the
+   parent relation puts no row under itself. */
 export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], property: string, id: string): Outcome {
   const of = typed(doc, property, ['multipleSelection', 'relation']);
   if (!isProperty(of)) return of;
@@ -1001,6 +1002,7 @@ export function addItem(doc: KnowledgeTableDocument, rows: readonly string[], pr
     });
   }
   if (!of.target && !doc.rows.some(one => one.id === id)) return gone();
+  if (of.parent && rows.some(row => under(doc, of, id, row))) return { refused: UNDER_ITSELF };
   return put(doc, rows, property, undefined, cell => {
     const held = of.limit === 'one' ? [] : (cell?.rows ?? []);
     return { rows: held.some(one => one.row === id) ? held : [...held, { row: id }] };
@@ -1049,6 +1051,82 @@ export function setLink(doc: KnowledgeTableDocument, rows: readonly string[], pr
 /* A cell that holds nothing any more, whatever it held and under whatever key. */
 export function clearCell(doc: KnowledgeTableDocument, rows: readonly string[], property: string): Outcome {
   return put(doc, rows, property, undefined, () => null);
+}
+
+/* ---- the relations (FR-027; knowledge.md, "Relations and the steps that write two files") ---- */
+
+export const PARENT_ONLY = 'Only a relation to this table can be the parent.';
+export const UNDER_ITSELF = 'That would put a row under itself.';
+export const PARENT_HOLDS_ONE = 'The parent relation holds one row.';
+
+/* A relation: the table it names rows of, by the id of the item that holds it, or this table where none is named,
+   and whether a cell holds one row or any number. It is after another property, or last, with a name no other has.
+   Nothing is asked of the other table, and nothing is written to it. */
+export function createRelation(
+  doc: KnowledgeTableDocument,
+  name: string,
+  to: { target?: string; limit?: 'one'; after?: string } = {},
+): Outcome {
+  const added = addProperty(doc, name, 'relation', to.after);
+  const property = added.made === undefined ? undefined : propertyIn(doc, added.made);
+  if (!property) return added;
+  if (to.target) property.target = to.target;
+  if (to.limit) property.limit = to.limit;
+  return added;
+}
+/* Whether a cell of a relation holds one row or any number. A cell that holds more than a limit of one keeps them,
+   until a row is picked in it. The parent relation holds one. */
+export function setRelationLimit(doc: KnowledgeTableDocument, id: string, limit: 'one' | undefined): Outcome {
+  const property = typed(doc, id, ['relation']);
+  if (!isProperty(property)) return property;
+  if (limit) property.limit = limit;
+  else if (property.parent) return { refused: PARENT_HOLDS_ONE };
+  else delete property.limit;
+  return DONE;
+}
+/* the row a row is under by a relation: the first one its cell names */
+const parentOf = (doc: DeepReadonly<KnowledgeTableDocument>, relation: string, row: string): string | undefined =>
+  doc.rows.find(one => one.id === row)?.cells?.find(one => one.property === relation)?.rows?.[0]?.row;
+/* whether a row would be under itself, were it put under another one: it is that row, or that row is under it */
+function under(
+  doc: DeepReadonly<KnowledgeTableDocument>,
+  relation: TableProperty,
+  parent: string,
+  row: string,
+): boolean {
+  const seen = new Set<string>();
+  for (let at: string | undefined = parent; at !== undefined && !seen.has(at); at = parentOf(doc, relation.id, at)) {
+    if (at === row) return true;
+    seen.add(at);
+  }
+  return false;
+}
+/* A relation to the table itself becomes the one that says which row a row is under, with the limit one; the one
+   that was is a relation as any other. own is the id of the item that holds the table, which such a relation may
+   name. Rows that are under each other in a circle by it are not nested. */
+export function setParentRelation(doc: KnowledgeTableDocument, id: string, own?: string): Outcome {
+  const property = propertyIn(doc, id);
+  if (!property) return gone();
+  if (property.type !== 'relation' || (property.target && property.target !== own)) return { refused: PARENT_ONLY };
+  for (const row of doc.rows) {
+    const parent = parentOf(doc, id, row.id);
+    if (parent !== undefined && under(doc, property, parent, row.id)) return { refused: UNDER_ITSELF };
+  }
+  for (const other of doc.properties) if (other !== property) delete other.parent;
+  property.limit = 'one';
+  property.parent = true;
+  return DONE;
+}
+/* A row with a title, after the others: the row a relation cell makes of a title that is typed in it and is no row
+   of the table it names rows of. It answers the id of the row. */
+export function addRowNamed(doc: KnowledgeTableDocument, title: string): Outcome {
+  const names = doc.properties.find(one => one.title);
+  if (!names) return { refused: 'The table has no property that names its rows.' };
+  if (!title.trim()) return { refused: 'A row that is made from a cell has a title.' };
+  const added = addRow(doc);
+  const row = doc.rows.find(one => one.id === added.made);
+  if (row) write(row, names.id, { text: title.trim() });
+  return added;
 }
 
 /* ---- the calculations ---- */
