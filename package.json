@@ -26,6 +26,7 @@
     "@types/ws": "8.18.2",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
+    "parse5": "8.1.1",
     "playwright": "1.63.0",
     "preact": "11.2.0",
     "prettier": "3.10.1",

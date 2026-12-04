@@ -1,6 +1,7 @@
 /* What the build refuses before it builds: a page that reaches past the storage boundary, a page that imports from the
    program, a name of the example data anywhere but in the examples and its YAML files, a script that draws without a
-   template, a template that holds state, and a module of the form of a project on disk that leans on where it runs. */
+   template, a template that holds state, a module of the form of a project on disk that leans on where it runs, and
+   a page that imports the reader of HTML. */
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -71,9 +72,14 @@ const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repai
 /* The form of a project on disk is read and written by the storage in the page and by the program on a computer
    alike, so its modules know neither: they import each other, the rules and the ids both sides go by, and the reader
    of YAML. Nothing of Node, of a browser's page or of a backend. The shape of a document that is kept in the form
-   itself (a knowledge table) is the shape its tool has, so that one may be imported, as a type and as nothing else. */
+   itself (a knowledge table) is the shape its tool has, so that one may be imported, as a type and as nothing else.
+
+   One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
+   parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
 const disk = storage + 'disk/';
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
+const HTML_READER = disk + 'page-html';
+const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'\.\.\/documents'/g;
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
@@ -90,6 +96,10 @@ export function findingsIn(file, source, names) {
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
     if (reached === program || reached.startsWith(program + '/'))
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
+    if (reached.replace(/\.ts$/, '') === HTML_READER)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
+      );
   }
   if (!file.startsWith(storage)) {
     for (const m of text.matchAll(KEPT))
@@ -100,7 +110,7 @@ export function findingsIn(file, source, names) {
   }
   if (file.startsWith(disk))
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
-      if (!FORM.test(m[1] ?? m[2]))
+      if (!FORM.test(m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
         );

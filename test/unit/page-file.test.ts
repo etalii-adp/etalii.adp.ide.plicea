@@ -1,9 +1,11 @@
 /* The files of a web page (project-format.md, section 12; spec 099, contracts/web-page-files.md): the page its tool is
    handed, made of the sections of page.html, the lines of its .adp and the text of page.css; the lines written back
-   from it; and page.html written in its one form. */
+   from it; page.html written in its one form; and page.html read, whoever wrote it, into its sections or into what
+   is wrong with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pageOf, sectionLinesOf, writePageHtml, type HtmlSection, type StoredPage } from '../../src/storage/disk/page';
+import { readPageHtml } from '../../src/storage/disk/page-html';
 import type { SectionLine } from '../../src/storage/disk/settings';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
@@ -148,4 +150,135 @@ test('page.html is written in one form: the head with the name of the page, and 
   });
   assert.equal(text.split('\n')[9], '<section id="s"> <p>One two</p> </section>');
   assert.ok(!text.includes('\r') && text.endsWith('</html>\n') && !text.endsWith('\n\n'));
+});
+
+/* ---- page.html read ---------------------------------------------------------------------------------------------- */
+
+const sectionsOf = (source: string): HtmlSection[] => {
+  const read = readPageHtml(source);
+  assert.ok('sections' in read, 'error' in read ? read.error : '');
+  return read.sections;
+};
+const wrongWith = (source: string): string => {
+  const read = readPageHtml(source);
+  assert.ok('error' in read, 'the file was read');
+  return read.error;
+};
+const HEAD =
+  '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Home</title>\n<link rel="stylesheet" href="page.css">\n</head>\n<body>\n';
+
+test('what is written in the one form is read as the sections it was written of, and written again it is the same bytes', () => {
+  const text = writePageHtml('Home', page);
+  assert.deepEqual(sectionsOf(text), html);
+  const read = pageOf('home', adp, sectionsOf(text), CSS);
+  assert.ok('page' in read);
+  assert.equal(writePageHtml('Home', read.page), text);
+  /* a page without a section */
+  assert.deepEqual(sectionsOf(writePageHtml('New page', { sections: [] })), []);
+});
+
+test('the sections of a page are the elements directly in body, in their order, whichever element each is', () => {
+  const body =
+    'Loose text\n' +
+    '<header id="top" class="b-nav"><b>Atlas</b></header>\n' +
+    '<script>document.write("<section id=\\"no\\">no</section>");</script>\n' +
+    '<style>section > p { color: red }</style><template><section id="t">t</section></template>\n' +
+    '<noscript><p>none</p></noscript><link rel="x"><meta name="x"><base href="/"><title>Again</title>\n' +
+    '<!-- <section id="commented">no</section> -->\n' +
+    '<main><section id="inner">Not directly in body</section></main>\n' +
+    '<img alt="A picture" src="a.png">\n' +
+    '<p title="a > b">One<p>Two\n' +
+    '<div id="">An id that says nothing</div>';
+  assert.deepEqual(sectionsOf(HEAD + body + '\n</body>\n</html>\n'), [
+    { id: 'top', tag: 'header', html: '<header id="top" class="b-nav"><b>Atlas</b></header>', line: 10 },
+    { tag: 'main', html: '<main><section id="inner">Not directly in body</section></main>', line: 15 },
+    { tag: 'img', html: '<img alt="A picture" src="a.png">', line: 16 },
+    { tag: 'p', html: '<p title="a > b">One', line: 17 },
+    { tag: 'p', html: '<p>Two\n', line: 17 },
+    { tag: 'div', html: '<div id="">An id that says nothing</div>', line: 18 },
+  ]);
+  /* what is in head is not read; what a browser takes for the start of body, as a section before the end of head, is
+     in body; and a file without a head and a body is read as a browser reads it */
+  assert.deepEqual(
+    sectionsOf(
+      '<head><title>T</title><style>p{}</style><script>var a;</script><link rel="stylesheet" href="other.css"></head><body><section id="a">A</section></body>',
+    ).map(section => section.id),
+    ['a'],
+  );
+  assert.deepEqual(
+    sectionsOf('<head><section id="h">Ends the head</section></head><body><section id="a">A</section></body>').map(
+      section => section.id,
+    ),
+    ['h', 'a'],
+  );
+  assert.deepEqual(sectionsOf('<section id="a"><p>One</p></section><div>two</div>'), [
+    { id: 'a', tag: 'section', html: '<section id="a"><p>One</p></section>', line: 1 },
+    { tag: 'div', html: '<div>two</div>', line: 1 },
+  ]);
+});
+
+test('a file that ends after its last section without the end of body is a whole page', () => {
+  const body = '<section id="a"><p>One</p></section>\n<section id="b"><p>Two</p></section>';
+  for (const end of ['', '\n', '\n</body>', '\n</body>\n</html>', '\n</body>\n</html>\n'])
+    assert.deepEqual(
+      sectionsOf(HEAD + body + end).map(section => [section.id, section.html.length, section.line]),
+      [
+        ['a', 36, 9],
+        ['b', 36, 10],
+      ],
+      JSON.stringify(end),
+    );
+  /* an element whose end a browser needs no tag for is whole where the file ends */
+  assert.deepEqual(
+    sectionsOf(HEAD + '<p id="a">One\n<p id="b">Two').map(section => section.id),
+    ['a', 'b'],
+  );
+});
+
+test('an empty file, a file that is cut short and one id on two sections are what is wrong with a page.html', () => {
+  assert.equal(wrongWith(''), 'It is empty.');
+  assert.equal(wrongWith(' \n\t\r\n'), 'It is empty.');
+  const first = HEAD + '<section id="a"><p>One</p></section>\n';
+  assert.equal(wrongWith(first + '<section id="b"><p cla'), 'It ends inside a tag that starts on line 10.');
+  assert.equal(wrongWith(first + '<section id="b" class="x'), 'It ends inside a tag that starts on line 10.');
+  assert.equal(wrongWith(first + '<section title="a\n< b"\n  id="b'), 'It ends inside a tag that starts on line 10.');
+  assert.equal(wrongWith(first + '\n\n<'), 'It ends inside a tag that starts on line 12.');
+  assert.equal(wrongWith(first + '<!-- a comm'), 'It ends inside a comment that starts on line 10.');
+  assert.equal(
+    wrongWith(first + '<section id="b">\n<!-- one -->\n<!-- <!-- two'),
+    'It ends inside a comment that starts on line 12.',
+  );
+  assert.equal(wrongWith(first + '<section id="b"><p>Tw'), 'It ends inside a section that starts on line 10.');
+  assert.equal(
+    wrongWith(first + '<section id="b">\n<div><p>Two</p>\n'),
+    'It ends inside a section that starts on line 10.',
+  );
+  assert.equal(wrongWith(first + '\n<table><tr><td>x'), 'It ends inside a section that starts on line 11.');
+  assert.equal(wrongWith(first + '<script>var a = 1;'), 'It ends inside the element <script> that starts on line 10.');
+  assert.equal(
+    wrongWith('<!doctype html>\n<html>\n<head>\n<title>Ho'),
+    'It ends inside the element <title> that starts on line 4.',
+  );
+  /* a section that is open where the source says that body ends, or the document, ends there */
+  assert.deepEqual(
+    sectionsOf(first + '<section id="b"><p>Two\n</body>\n</html>\n').map(section => section.html),
+    ['<section id="a"><p>One</p></section>', '<section id="b"><p>Two\n'],
+  );
+  assert.deepEqual(
+    sectionsOf(HEAD + '<p id="a">One\n<p id="b">Two\n</body>\n</html>\n').map(section => section.html),
+    ['<p id="a">One\n', '<p id="b">Two\n'],
+  );
+  assert.deepEqual(
+    sectionsOf(first + '<section id="b">Two</html>\n').map(section => section.html),
+    ['<section id="a"><p>One</p></section>', '<section id="b">Two'],
+  );
+  /* one id on two sections, each named by its line; an id that is on one section and inside another is on one */
+  assert.equal(
+    wrongWith(first + '<div id="b">B</div>\n<section id="a">Again</section>\n</body>\n</html>\n'),
+    'The id "a" is on two sections, on lines 9 and 11.',
+  );
+  assert.deepEqual(
+    sectionsOf(first + '<section id="b"><p id="a">Inside</p></section>\n</body>\n').map(section => section.id),
+    ['a', 'b'],
+  );
 });
