@@ -1,0 +1,476 @@
+/* The knowledge tables of a clone in a browser on the program: node test/e2e/tables.mjs [name]. A table opens in its
+   own tool, as in the showcase, and is read from its file; what is changed in the tool is that line of its file and
+   nothing else, a change in a terminal shows, what was changed is there when the program is started again, and a
+   file its tool cannot read says so and is repaired as text. */
+import '../git-settings.mjs';
+import { chmod, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { expand, row, typed } from './page.mjs';
+import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
+
+const browser = await chromium.launch();
+const { test, done } = runner(browser);
+
+/* within how long a change of the tool is in its file (SC-002) */
+const SOON = 1000;
+/* within how long a change of the file shows in the page */
+const SHOWS = 2000;
+const KNOWLEDGE = 'knowledge';
+const TABLE = `${KNOWLEDGE}/technologies.adp`;
+
+/* a program of its own with a clone of the Smart Charging Strategy example open in the IDE, its tables in sight */
+async function charging(another, errors, person = {}) {
+  const program = await startProgram();
+  const clone = await cloneOfExample(program.home, 'smart-charging-strategy');
+  const page = await newPage(await another(), errors);
+  await inIde(page, program, clone.folder, person);
+  await expand(page, 'Smart Charging Strategy');
+  await expand(page, 'Knowledge');
+  return { program, clone, page };
+}
+const text = (clone, path) => readFile(join(clone.folder, path), 'utf8');
+const put = (clone, path, content) => writeFile(join(clone.folder, path), content);
+/* waits until a file of the clone is as somebody expects it */
+async function onDisk(clone, path, is, within = SOON) {
+  const until = Date.now() + within;
+  for (;;) {
+    const now = await text(clone, path);
+    if (is(now)) return now;
+    assert(Date.now() < until, `${path} is not as expected within ${within} ms: ${JSON.stringify(now.slice(-200))}`);
+    await new Promise(next => setTimeout(next, 25));
+  }
+}
+const status = clone => clone.git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean);
+/* the lines git diff takes away and adds, without what it says of the file */
+const changedLines = (clone, path) =>
+  clone
+    .git('diff', '--', path)
+    .split('\n')
+    .filter(line => /^[-+]/.test(line) && !/^(---|\+\+\+) /.test(line));
+/* the lines one text of a file has and another has not, each way */
+const differs = (before, after) => ({
+  gone: before.split('\n').filter(line => !after.split('\n').includes(line)),
+  came: after.split('\n').filter(line => !before.split('\n').includes(line)),
+});
+
+const openTool = async (page, name) => {
+  await row(page, name).dblclick();
+  await page.locator('#tabs .on', { hasText: name }).waitFor();
+  await page.locator('#doc .tool').waitFor();
+};
+const properties = async page => {
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  return page.locator('[data-panel="properties"]');
+};
+const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
+const typeIn = async (page, label, value) => {
+  await field(page, label).fill(value);
+  await field(page, label).press('Enter');
+};
+const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+const toolbox = async page => {
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+};
+const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
+/* what a table shows: the names of its rows, of its columns and of its views */
+const shownRows = page =>
+  page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
+const columns = async page => (await page.locator('#doc thead th').allInnerTexts()).map(name => name.trim()).join();
+const views = async page => (await page.locator('#doc .km-view').allInnerTexts()).map(name => name.trim()).join();
+const sum = (page, property) => page.locator(`#doc [data-sum="${property}"]`).textContent();
+const rowsShow = (page, count, within = SHOWS) =>
+  page
+    .waitForFunction(expected => document.querySelectorAll('#doc tbody tr').length === expected, count, {
+      timeout: within,
+    })
+    .catch(async () => equal(await countOf(page, 'tbody tr'), count, 'how many rows the table shows'));
+const problems = page => page.locator('[data-panel="problems"] .prb > button');
+const menuItem = (page, name) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
+
+await test('opens: each of the four tables of a clone opens with the table tool and shows what the showcase shows, read from its file', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    for (const [name, shows, rows, has] of [
+      [
+        'Technologies',
+        'Name,Maturity,Tags,Since,In the strategy,Owner,Shown in',
+        8,
+        'All technologies,In the strategy,By maturity',
+      ],
+      ['Stakeholders', 'Name,Role,Wants,Their part in', 5, 'Everyone,Who decides'],
+      ['Milestones', 'Name,Date,State,Needs,Owner,Comes after,Planned in', 4, 'All milestones,At risk'],
+      ['Risks', 'Name,Severity,Chance in 5,Threatens,About,Handled,Seen in', 4, 'All risks,Open,High'],
+    ]) {
+      await openTool(page, name);
+      await page.locator('#doc .km-sheet').waitFor();
+      await rowsShow(page, rows);
+      equal(await columns(page), shows, `the columns of ${name}`);
+      equal(await views(page), has, `the views of ${name}`);
+      equal(await countOf(page, '.code'), 0, `how many texts show for ${name}`);
+    }
+    /* what the showcase shows of a table: what its columns come to, each value as its type, a view with its filter
+       and its order, and a relation that leads to the table its rows are of */
+    await openTool(page, 'Technologies');
+    equal(
+      [await sum(page, 'name'), await sum(page, 'since'), await sum(page, 'chosen'), await sum(page, 'maturity')].join(
+        ', ',
+      ),
+      'Count 8, Range 2012 to 2024, Checked 4, Unique 5',
+      'what the columns come to',
+    );
+    const first = page.locator('#doc [data-el="r.smart-charging"]');
+    equal(
+      [
+        await first.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent),
+        (await first.locator('.t-multipleSelection .pill').allInnerTexts()).join('+'),
+        await first.locator('.t-checkbox input').isChecked(),
+        await first.locator('.km-rel').innerText(),
+        await first.locator('.kl').getAttribute('title'),
+      ].join(', '),
+      'On the slope, vehicle+grid, true, The grid operator, Open Technology hype cycle',
+      'what a row shows of its values',
+    );
+    await mark(page, 'v.1').click();
+    equal(
+      (await shownRows(page)).join(),
+      'Smart meters,Smart charging,Dynamic tariffs,Flexibility markets',
+      'the rows of a view with a filter, in its order',
+    );
+    equal(
+      (await page.locator('#doc [data-says="filter"]').innerText()).trim(),
+      'In the strategy is checked',
+      'what the view says it is filtered by',
+    );
+    await mark(page, 'v.0').click();
+    await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
+    await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
+    assert(
+      (await shownRows(page)).includes('Charge point operators'),
+      'A relation does not lead to the table its rows are of.',
+    );
+    /* the Toolbox offers for a table what it offers in the showcase */
+    await toolbox(page);
+    equal(
+      (await page.locator('#toolbox [data-entry]').evaluateAll(list => list.map(one => one.dataset.entry))).join(' '),
+      'row text number selection multipleSelection checkbox date relation link view',
+      'what the Toolbox offers for a table',
+    );
+    /* and looking at the tables changed no file */
+    equal(status(clone), [], 'what git says changed after the tables were looked at');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('one line: a row added, a cell changed, a property renamed and a view added are each that line of the file within a second, Undo takes each back, and they are there when the program is started again', async ({
+  another,
+  errors,
+}) => {
+  let { program, clone, page } = await charging(another, errors, { keep: true });
+  try {
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    const was = await text(clone, TABLE);
+    let before = was;
+    /* what one change did to the file, and that git names the table's file alone */
+    const changed = async (what, is) => {
+      const now = await onDisk(clone, TABLE, is);
+      const { gone, came } = differs(before, now);
+      equal(status(clone), [` M ${TABLE}`], `what git says changed after ${what}`);
+      before = now;
+      return { gone, came };
+    };
+
+    /* a row is added: one line more, and its name is typed in its cell: that line again */
+    await page.locator('#doc #km-row').click();
+    await page.locator('#doc tbody tr.on').waitFor();
+    let { gone, came } = await changed('a row was added', now => now.split('\n').length === was.split('\n').length + 1);
+    equal(gone, [], 'the lines a new row took away');
+    assert(came.length === 1 && /^ {2}- \{ id: [\w-]+(, cells: \[.*\])? \}$/.test(came[0]), `A new row is ${came}.`);
+    await page.locator('#doc tbody tr.on .ttl').fill('Heat pumps');
+    await page.locator('#doc tbody tr.on .ttl').press('Enter');
+    ({ gone, came } = await changed('a row was named', now => now.includes('text: "Heat pumps"')));
+    assert(
+      gone.length === 1 && came.length === 1 && came[0].includes('{ property: name, text: "Heat pumps" }'),
+      `Naming a row took away ${JSON.stringify(gone)} and added ${JSON.stringify(came)}.`,
+    );
+
+    /* a cell is changed in its place */
+    const since = page.locator('#doc [data-el="r.smart-meters"] [data-c="since"]');
+    await since.fill('2009');
+    await since.press('Enter');
+    ({ gone, came } = await changed('a cell was changed', now => now.includes('number: 2009')));
+    equal(
+      [gone.length, came.length, gone[0].replace('number: 2012', 'number: 2009') === came[0]],
+      [1, 1, true],
+      'the lines a cell that was changed took away and added',
+    );
+
+    /* a property gets another name */
+    await mark(page, 'p.since').click();
+    await properties(page);
+    await typeIn(page, 'Name', 'First seen');
+    await page.locator('#doc thead th:text-is("First seen")').waitFor();
+    ({ gone, came } = await changed('a property was renamed', now => now.includes('name: "First seen"')));
+    equal(
+      [gone, came],
+      [['  - { id: since, name: "Since", type: number }'], ['  - { id: since, name: "First seen", type: number }']],
+      'the lines a property that was renamed took away and added',
+    );
+
+    /* a view is added */
+    await page.locator('#doc #km-view').click();
+    await page.locator('#doc .km-view.on:text-is("View 4")').waitFor();
+    ({ gone, came } = await changed('a view was added', now => now.includes('name: "View 4"')));
+    equal(gone, [], 'the lines a new view took away');
+    assert(came.length === 1 && /^ {2}- \{ id: [\w-]+, name: "View 4" \}$/.test(came[0]), `A new view is ${came}.`);
+
+    /* all of it is five lines of git diff that came and two that went, and nothing of the rest of the file */
+    const lines = changedLines(clone, TABLE);
+    equal(
+      [lines.filter(line => line.startsWith('+')).length, lines.filter(line => line.startsWith('-')).length],
+      [4, 2],
+      'how many lines git diff adds and takes away',
+    );
+
+    /* each was a command of its own: five times Undo is the file as it was */
+    for (let times = 0; times < 5; times++) await page.keyboard.press('Control+z');
+    await onDisk(clone, TABLE, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after Undo');
+    await mark(page, 'v.0').click();
+    await rowsShow(page, 8);
+    equal(await columns(page), 'Name,Maturity,Tags,Since,In the strategy,Owner,Shown in', 'the columns after Undo');
+    equal(await views(page), 'All technologies,In the strategy,By maturity', 'the views after Undo');
+
+    /* a row and a name once more, and the program is stopped and started again: a page that is opened then shows
+       the table as it was left */
+    await page.locator('#doc #km-row').click();
+    await page.locator('#doc tbody tr.on').waitFor();
+    await page.locator('#doc tbody tr.on .ttl').fill('Heat pumps');
+    await page.locator('#doc tbody tr.on .ttl').press('Enter');
+    await onDisk(clone, TABLE, now => now.includes('text: "Heat pumps"'));
+    await mark(page, 'p.since').click();
+    await properties(page);
+    await typeIn(page, 'Name', 'First seen');
+    await onDisk(clone, TABLE, now => now.includes('name: "First seen"'));
+    await page.locator('#doc #km-view').click();
+    await onDisk(clone, TABLE, now => now.includes('name: "View 4"'));
+    const { home, port } = program;
+    await program.stop();
+    await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
+    program = await startProgram({ home, args: ['--port', String(port)] });
+    const second = await page.context().newPage();
+    await open(second, program, 'projects/');
+    await onPage(second, 'projects');
+    await second.locator('.pj-row').first().dblclick();
+    await onPage(second, 'ide');
+    await expand(second, 'Smart Charging Strategy');
+    await expand(second, 'Knowledge');
+    await openTool(second, 'Technologies');
+    await rowsShow(second, 9);
+    assert((await shownRows(second)).includes('Heat pumps'), 'A row that was added is gone after a restart.');
+    equal(
+      await columns(second),
+      'Name,Maturity,Tags,First seen,In the strategy,Owner,Shown in',
+      'the columns after a restart',
+    );
+    equal(await views(second), 'All technologies,In the strategy,By maturity,View 4', 'the views after a restart');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('cannot be read: a table left empty, cut short, with an unknown key, with two lines for one row and with the markers of a conflict is each a row in the Problems within two seconds, draws no table, and is repaired as text', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    const whole = await text(clone, TABLE);
+    await page.locator('[data-tw="problems"]').first().click();
+    for (const [what, broken, says] of [
+      ['empty', '', `${TABLE} cannot be read. It is empty.`],
+      ['cut short', whole.slice(0, whole.indexOf('{ id: tags') + 40), `${TABLE} cannot be read. It is not YAML:`],
+      [
+        'with an unknown key',
+        whole + 'colour: red\n',
+        `${TABLE} cannot be read. The file has the key "colour", which its form does not know.`,
+      ],
+      [
+        'with two lines for one row',
+        whole.replace(
+          '  - { id: dynamic-tariffs,',
+          '  - { id: smart-charging, cells: [{ property: name, text: "Charging at night" }] }\n  - { id: dynamic-tariffs,',
+        ),
+        `${TABLE} cannot be read. The row "smart-charging" is there twice, on lines 17 and 18; take one of them out.`,
+      ],
+      [
+        'with the markers of a conflict',
+        whole.replace('rows:\n', 'rows:\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n'),
+        `${TABLE} holds a conflict that is not resolved.`,
+      ],
+    ]) {
+      assert(broken !== whole, `The file that is ${what} is the file as it was.`);
+      await put(clone, TABLE, broken);
+      const line = problems(page).filter({ hasText: says });
+      await line.waitFor({ timeout: SHOWS }).catch(async () => {
+        throw new Error(
+          `No row in the Problems for a table ${what} within ${SHOWS} ms: ${await problems(page).allInnerTexts()}`,
+        );
+      });
+      /* no table is drawn from a part of the file: where the table was, the file shows by its name, as its text */
+      await page.locator('#doc .km-sheet').waitFor({ state: 'detached', timeout: SHOWS });
+      await page.locator('#tabs .on', { hasText: 'technologies.adp' }).waitFor({ timeout: SHOWS });
+      await row(page, 'technologies.adp').waitFor();
+      equal(await row(page, 'Technologies').count(), 0, `how many tables the Explorer names for a file ${what}`);
+      /* the Problems open the file as text, where it is put right */
+      await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
+      await page.locator('#doc .code.editing').waitFor();
+      equal(await countOf(page, '.km-sheet'), 0, `how many tables show for a file ${what}`);
+      await page.locator('#doc .code.editing').click();
+      await page.keyboard.press('Control+a');
+      await page.keyboard.insertText(whole);
+      await onDisk(clone, TABLE, now => now === whole, 3000);
+      await line.waitFor({ state: 'detached', timeout: 3000 });
+      equal(status(clone), [], `what git says changed once the file that was ${what} is as it was`);
+      /* and the table shows again, under its name */
+      await page.locator('#tabs .on', { hasText: 'Technologies' }).waitFor({ timeout: SHOWS });
+      await page.locator('#doc .km-sheet').waitFor({ timeout: SHOWS });
+      await rowsShow(page, 8);
+    }
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('from outside: a line added in a terminal shows in the open table within two seconds, and a new table added to a level makes one file', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    /* from here on it is watched whether the table is ever gone from the document area */
+    await page.evaluate(() => {
+      window.blank = 0;
+      new MutationObserver(() => {
+        if (!document.querySelector('#doc .km-sheet')) window.blank++;
+      }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
+    });
+    const whole = await text(clone, TABLE);
+    await put(clone, TABLE, whole + '  - { id: heat-pumps, cells: [{ property: name, text: "Heat pumps" }] }\n');
+    await rowsShow(page, 9);
+    assert((await shownRows(page)).includes('Heat pumps'), 'A row that was added in a terminal does not show.');
+    equal(await sum(page, 'name'), 'Count 9', 'what the first column comes to');
+    /* and a line that is changed there */
+    await put(clone, TABLE, whole.replace('text: "Smart meters"', 'text: "Meters that are read from afar"'));
+    await page
+      .waitForFunction(
+        () =>
+          [...document.querySelectorAll('#doc tbody tr .ttl')].some(
+            name => name.value === 'Meters that are read from afar',
+          ),
+        undefined,
+        { timeout: SHOWS },
+      )
+      .catch(async () => equal(await shownRows(page), [], 'the rows after a line was changed in a terminal'));
+    await rowsShow(page, 8);
+    equal(await page.evaluate(() => window.blank), 0, 'how often the table was gone while its file changed');
+    clone.git('checkout', '--', TABLE);
+    await page
+      .waitForFunction(
+        () => [...document.querySelectorAll('#doc tbody tr .ttl')].some(name => name.value === 'Smart meters'),
+        undefined,
+        { timeout: SHOWS },
+      )
+      .catch(async () => equal(await shownRows(page), [], 'the rows after the file was put back'));
+
+    /* a new table: one file, in the form, and one line more in the .adp of its level */
+    await row(page, 'Knowledge').click({ button: 'right' });
+    await menuItem(page, 'New').click();
+    await menuItem(page, 'New')
+      .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Knowledge table")') })
+      .first()
+      .click();
+    await typed(page, 'Suppliers');
+    await page.keyboard.press('Enter');
+    await row(page, 'Suppliers').waitFor();
+    const file = `${KNOWLEDGE}/suppliers.adp`;
+    const made = await onDisk(clone, file, now => now.includes('rows:'));
+    equal(status(clone), [` M ${KNOWLEDGE}/.adp`, `?? ${file}`], 'what git says changed after a table was added');
+    const entered = changedLines(clone, `${KNOWLEDGE}/.adp`);
+    assert(
+      entered.length === 1 && /^\+ {2}- \{ id: [0-9a-z]{25}, file: suppliers\.adp \}$/.test(entered[0]),
+      `A new table changes the .adp of its level by ${JSON.stringify(entered)}.`,
+    );
+    const id = /id: ([0-9a-z]{25})/.exec(entered[0])[1];
+    equal(
+      made.split('\n').slice(0, 3),
+      [`id: ${id}`, 'name: "Suppliers"', 'kind: adp/knowledge-designer@0.0.1'],
+      'the first lines of the file of a new table',
+    );
+    /* it opens with the table tool, with what a new table starts with */
+    await openTool(page, 'Suppliers');
+    await page.locator('#doc .km-sheet').waitFor();
+    equal(await columns(page), 'Name,Type,Tags,Since,Settled,Follows from', 'the columns of a new table');
+    equal(await views(page), 'All,Open', 'the views of a new table');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('read-only: a table whose file is read-only on disk shows, says so in the Properties and is locked', async ({
+  another,
+  errors,
+}) => {
+  const program = await startProgram();
+  const clone = await cloneOfExample(program.home, 'smart-charging-strategy');
+  /* somebody marked the file as read-only before the project was opened */
+  await chmod(join(clone.folder, TABLE), 0o444);
+  const was = await text(clone, TABLE);
+  const page = await newPage(await another(), errors);
+  await inIde(page, program, clone.folder);
+  try {
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Knowledge');
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    equal(await problems(page).count(), 0, 'how many errors a read-only table is');
+    const sheet = await properties(page);
+    await sheet
+      .locator('.pg-row, tr, div', { hasText: /^Access\s*Read-only on disk$/ })
+      .first()
+      .waitFor();
+    /* nothing of it is changed: no row and no view is added, and its cells and the fields of a property are locked */
+    equal(
+      [await countOf(page, '#km-row'), await countOf(page, '#km-view')],
+      [0, 0],
+      'how many ways to add a read-only table offers',
+    );
+    equal(
+      await page.locator('#doc [data-el="r.smart-meters"] [data-c="since"]').isDisabled(),
+      true,
+      'whether a cell of a read-only table is locked',
+    );
+    await mark(page, 'p.since').click();
+    await properties(page);
+    equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a property is locked');
+    equal(await text(clone, TABLE), was, 'the file of a read-only table');
+    equal(status(clone), [], 'what git says changed after a read-only table was looked at');
+  } finally {
+    await chmod(join(clone.folder, TABLE), 0o644);
+    await program.stop();
+  }
+});
+
+await browser.close();
+process.exit(done('tests of the knowledge tables of a clone in a browser'));
