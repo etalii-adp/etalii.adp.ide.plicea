@@ -6,8 +6,10 @@ import '../git-settings.mjs';
 import { chmod, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
+import { viewsOfRisks } from './table-views.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -101,6 +103,12 @@ const renameSince = async page => {
   await typeIn(page, 'Name', 'First seen');
 };
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+/* shows another view of a table by a press on its tab: showing it is an edit, and the table is in the view once its
+   tab says so and is the one that is marked */
+const showView = async (page, at) => {
+  await mark(page, `v.${at}`).click();
+  await page.locator(`#doc .km-view.on.pk[data-el="v.${at}"]`).waitFor();
+};
 const toolbox = async page => {
   if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
   await page.locator('#toolbox').waitFor();
@@ -168,7 +176,10 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       'On the slope, vehicle+grid, true, The grid operator, Open Technology hype cycle',
       'what a row shows of its values',
     );
-    await mark(page, 'v.1').click();
+    /* The view a table is left in is kept with the table, as its definition says ("Switching views is an edit"): one
+       line of its file, which is gone again in its first view. */
+    const technologies = await text(clone, TABLE);
+    await showView(page, 1);
     equal(
       (await shownRows(page)).join(),
       'Smart meters,Smart charging,Dynamic tariffs,Flexibility markets',
@@ -179,7 +190,13 @@ await test('opens: each of the four tables of a clone opens with the table tool 
       'In the strategy is checked',
       'what the view says it is filtered by',
     );
-    await mark(page, 'v.0').click();
+    equal(
+      differs(technologies, await onDisk(clone, TABLE, now => now.includes('activeView'))),
+      { gone: [], came: ['activeView: in-the-strategy'] },
+      'what showing another view did to the file',
+    );
+    await showView(page, 0);
+    await onDisk(clone, TABLE, now => now === technologies);
     await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
     await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
     assert(
@@ -200,7 +217,7 @@ await test('opens: each of the four tables of a clone opens with the table tool 
   }
 });
 
-await test('one line: a row added, a cell changed, a property renamed and a view added are each that line of the file within a second, Undo takes each back, and they are there when the program is started again', async ({
+await test('one line: a row added, a cell changed and a property renamed are each that line of the file within a second, a view added is its line and the one that says the table is left in it, Undo takes each back, and they are there when the program is started again', async ({
   another,
   errors,
 }) => {
@@ -254,18 +271,19 @@ await test('one line: a row added, a cell changed, a property renamed and a view
       'the lines a property that was renamed took away and added',
     );
 
-    /* a view is added */
+    /* a view is added, and the table is left in it: its line, and the line that names the view the table is in */
     await page.locator('#doc #km-view').click();
     await page.locator('#doc .km-view.on:text-is("View 4")').waitFor();
     ({ gone, came } = await changed('a view was added', now => now.includes('name: "View 4"')));
     equal(gone, [], 'the lines a new view took away');
-    assert(came.length === 1 && /^ {2}- \{ id: [\w-]+, name: "View 4" \}$/.test(came[0]), `A new view is ${came}.`);
+    const made = /^ {2}- \{ id: ([\w-]+), name: "View 4" \}$/.exec(came.find(line => line.startsWith(' ')) ?? '')?.[1];
+    assert(made && came.length === 2 && came.includes(`activeView: ${made}`), `A new view is ${JSON.stringify(came)}.`);
 
     /* all of it is five lines of git diff that came and two that went, and nothing of the rest of the file */
     const lines = changedLines(clone, TABLE);
     equal(
       [lines.filter(line => line.startsWith('+')).length, lines.filter(line => line.startsWith('-')).length],
-      [4, 2],
+      [5, 2],
       'how many lines git diff adds and takes away',
     );
 
@@ -273,7 +291,7 @@ await test('one line: a row added, a cell changed, a property renamed and a view
     for (let times = 0; times < 5; times++) await page.keyboard.press('Control+z');
     await onDisk(clone, TABLE, now => now === was, 3000);
     equal(status(clone), [], 'what git says changed after Undo');
-    await mark(page, 'v.0').click();
+    await page.locator('#doc .km-view.on[data-el="v.0"]').waitFor();
     await rowsShow(page, 8);
     equal(await columns(page), 'Name,Maturity,Tags,Since,In the strategy,Owner,Shown in', 'the columns after Undo');
     equal(await views(page), 'All technologies,In the strategy,By maturity', 'the views after Undo');
@@ -310,6 +328,52 @@ await test('one line: a row added, a cell changed, a property renamed and a view
       'the columns after a restart',
     );
     equal(await views(second), 'All technologies,In the strategy,By maturity,View 4', 'the views after a restart');
+    equal(
+      (await second.locator('#doc .km-view.on').innerText()).trim(),
+      'View 4',
+      'the view the table opens in after a restart, which is the one it was left in',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('views: every gesture of the tabs, the bar, its four editors and the headings of the groups leaves in the file what the definition of the designer says, a search writes nothing, and each gesture is one step of Undo', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  const RISKS = `${KNOWLEDGE}/risks.adp`;
+  try {
+    await openTool(page, 'Risks');
+    await rowsShow(page, 4);
+    const was = await text(clone, RISKS);
+    const { gestures } = await viewsOfRisks(page, {
+      read: async () => parse(await text(clone, RISKS)),
+      leave: async () => {
+        await openTool(page, 'Technologies');
+        await openTool(page, 'Risks');
+      },
+    });
+    /* what was done is the file of the table and no other */
+    equal(status(clone), [` M ${RISKS}`], 'what git says changed after the views of a table were worked with');
+    /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
+       not before */
+    assert(gestures > 30, `Only ${gestures} gestures were made.`);
+    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    await carriedOut(program);
+    await page.locator('#doc .km-view.on:text-is("View 4")').waitFor();
+    assert(
+      (await text(clone, RISKS)) !== was,
+      'The file is as it was one Undo before every gesture was taken back: a gesture was more than one step.',
+    );
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, RISKS, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after every gesture was taken back');
+    await page
+      .waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3, null, { timeout: SHOWS })
+      .catch(() => {});
+    equal(await views(page), 'All risks,Open,High', 'the views after every gesture was taken back');
   } finally {
     await program.stop();
   }
@@ -525,6 +589,33 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
       true,
       'whether a cell of a read-only table is locked',
     );
+    /* its views are looked at and it is searched, and none of the controls that change a view is there: no settings,
+       no menu of a tab, and no × on what the bar says. The view it shows is of the window, and not written. */
+    await mark(page, 'v.1').click();
+    await page.locator('#doc .km-view.on[data-el="v.1"]').waitFor();
+    await rowsShow(page, 4);
+    equal(
+      (await page.locator('#doc .km-views .chip').allInnerTexts()).map(words => words.trim()),
+      ['In the strategy is checked', 'Since'],
+      'what the bar of a read-only table says of its view',
+    );
+    await mark(page, 'v.1').click();
+    equal(
+      [
+        await countOf(page, '#km-settings'),
+        await countOf(page, '.km-x'),
+        await countOf(page, '.km-item'),
+        await countOf(page, '.km-editor'),
+        await page.locator('body > .menu').count(),
+      ],
+      [0, 0, 0, 0, 0],
+      'how many controls that change a view a read-only table has',
+    );
+    await page.locator('#doc #km-find').click();
+    await page.keyboard.type('meter');
+    await rowsShow(page, 1);
+    await page.keyboard.press('Escape');
+    await rowsShow(page, 4);
     await mark(page, 'p.since').click();
     await properties(page);
     equal(await field(page, 'Name').isDisabled(), true, 'whether the name of a property is locked');
