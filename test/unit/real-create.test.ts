@@ -8,11 +8,14 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/storage/backends/common/catalogue';
 import { ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { writePageHtml } from '../../src/storage/disk/page';
+import { readPageHtml } from '../../src/storage/disk/page-html';
 import { readTable } from '../../src/storage/disk/table';
 import { fits, isAdpDocument } from '../../src/storage/rules';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Severity, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
+import { starter as newPage } from '../../src/tools/adp/web-page/tools-starter';
 import { newProject } from '../../workspace/create';
 import { realCatalogue } from '../../workspace/stores/catalogue';
 import { writeNew } from '../../workspace/write';
@@ -294,7 +297,7 @@ test('files that cannot all be written leave nothing behind: neither a file, nor
 test('what a recipe names is written as its kind is kept: a folder with the files of its kind, a file under the name it was given, and two names that are one on disk under two', () => {
   const made = create(ProjectWizardSchema, {
     sizes: [{ id: 'small', label: 'Small thing', about: 'A thing.' }],
-    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile'] }],
+    areas: [{ name: 'Data', icon: 'db', accepts: ['group', 'doc', 'pipeline', 'srcfile', 'page'] }],
     brief: 'Project brief',
     recipes: [
       {
@@ -307,6 +310,7 @@ test('what a recipe names is written as its kind is kept: a folder with the file
           { name: 'a-b', kind: 'doc' },
           { name: 'Main', kind: 'srcfile', file: 'Program.cs' },
           { name: 'Shared', kind: 'group', children: [{ name: 'Inner', kind: 'mindmap' }] },
+          { name: 'Start here', kind: 'page' },
           { name: 'Nothing a workspace has', kind: 'no-such-kind' },
         ],
       },
@@ -327,10 +331,16 @@ test('what a recipe names is written as its kind is kept: a folder with the file
     'data/flow/transform.sql',
     'data/shared/.adp',
     'data/shared/inner.mm',
+    'data/start-here/.adp',
+    'data/start-here/page.css',
+    'data/start-here/page.html',
     'project-brief.md',
   ]);
   const data = files.get('data/.adp')!;
-  assert.match(data, /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+\]\n/);
+  assert.match(
+    data,
+    /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+, adp\/web-page\]\n/,
+  );
   assert.deepEqual(
     data
       .split('\n')
@@ -344,9 +354,20 @@ test('what a recipe names is written as its kind is kept: a folder with the file
         .kinds.find(kind => kind.name === 'srcfile')!
         .type.replace(/@.*/, '')} }`,
       '  - { folder: shared }',
+      '  - { folder: start-here }',
     ],
   );
   /* a new item starts with what its tool starts one with, as its file keeps it */
   assert.match(files.get('data/shared/inner.mm')!, /^\{\n {2}"root": \{\n {4}"text": "Inner",[^]*\n\}\n$/);
   assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
+  /* a web page starts in the form: a page.html with no section, the style sheet a new page has, and an .adp that says
+     nothing of components or sections */
+  const html = files.get('data/start-here/page.html')!;
+  assert.equal(html, writePageHtml('Start here', newPage()));
+  assert.deepEqual(readPageHtml(html), { sections: [] });
+  assert.equal(files.get('data/start-here/page.css'), newPage().css);
+  assert.match(
+    files.get('data/start-here/.adp')!,
+    /\nid: [0-9a-z]{25}\nname: "Start here"\nkind: adp\/web-page@[\d.]+\n$/,
+  );
 });
