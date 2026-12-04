@@ -4368,7 +4368,9 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   );
   await mark(page, 'n.c1').click();
   await sheet.locator('.pg-head b', { hasText: 'Vermeer Metaal' }).waitFor();
-  /* it is all kept: the graph, the view and the query are after a reload as they were left */
+  /* it is all kept: the graph, the view and the query are after a reload as they were left. Which tool shows is the
+     window's own state, which is kept a moment after it changed */
+  await page.waitForTimeout(600);
   await page.reload();
   await ready(page);
   await page.locator('#doc .kg-found .kg-plane').waitFor();
@@ -4663,7 +4665,9 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as G
     (await rows('#gm-rows')) === 4 && (await heads('#gm-rows')) === 'Name,Geometry,feeder,rating,load,installed',
     `as a table the layer shows ${await rows('#gm-rows')} rows under ${await heads('#gm-rows')}`,
   );
-  /* it is all kept: the map view and the data are after a reload as they were left */
+  /* it is all kept: the map view and the data are after a reload as they were left. Which tool shows is the window's
+     own state, which is kept a moment after it changed */
+  await page.waitForTimeout(600);
   await page.reload();
   await ready(page);
   await page.locator('#doc #gm-rows').waitFor();
