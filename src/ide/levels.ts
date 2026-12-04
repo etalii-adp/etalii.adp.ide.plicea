@@ -4,11 +4,12 @@
    part was drawn the levels are held that it needs now, the ones it no longer needs are let go, and what arrived is
    drawn. */
 import { ownerOf, ROOT } from './model';
-import { documentMode, levelOf } from './open';
+import { levelOf } from './open';
 import { repaint, type Part } from './repaint';
 import { state } from './state';
 import { project } from './storage';
 import type { Item } from './types';
+import { viewOf } from './views';
 
 const EXPLORER = { holds: 'the rows that are open' };
 const DOCUMENTS = { holds: 'what the document area shows' };
@@ -33,7 +34,7 @@ function documents(): Set<Item> {
   }
   const shown = ownerOf(state.document);
   if (shown.children) levels.add(shown);
-  if (documentMode(state.document) === 'canvas') {
+  if (viewOf(state.document) === 'canvas') {
     const level = levelOf(shown);
     levels.add(level);
     /* a card of a level shows how many items it holds and the first of them */

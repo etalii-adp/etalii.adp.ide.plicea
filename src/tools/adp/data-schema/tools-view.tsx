@@ -1,17 +1,16 @@
-/* What the designer of a data schema looks like: its settings, the items that use it, and its fields, or the JSON
-   Schema it stands for. */
+/* What the designer of a data schema looks like: its settings, the items that use it, and its fields; or, as text, the
+   JSON Schema it stands for. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
 import { KINDS } from '../../../ide/kinds';
 import type { DeepReadonly, Item } from '../../../ide/types';
-import { Add, Remove, Required, Side } from '../../../ide/tools/shared.tsx';
+import { Add, Remove, Required } from '../../../ide/tools/shared.tsx';
 import type { SchemaField, SchemaSettings } from './tools-document';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
 export type TextColumn = 0 | 1 | 3 | 4;
 /* what the designer asks for: a field is named by its place */
 export interface SchemaActions {
-  view: (json: boolean) => void;
   setting: (setting: keyof SchemaSettings, value: string) => void;
   text: (at: number, column: TextColumn, value: string) => void;
   required: (at: number, on: boolean) => void;
@@ -50,16 +49,6 @@ export const Schema = ({
   on: SchemaActions;
 }): VNode => (
   <div class="tool">
-    <Side>
-      <div class="seg" id="s-view">
-        <button data-v="designer" class={json === null ? 'on' : ''} onClick={() => on.view(false)}>
-          Designer
-        </button>
-        <button data-v="json" class={json === null ? '' : 'on'} onClick={() => on.view(true)}>
-          JSON Schema
-        </button>
-      </div>
-    </Side>
     {json !== null ? (
       <div key="json" class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: json }} />
     ) : (

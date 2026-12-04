@@ -1,5 +1,4 @@
-/* What a map view looks like: beside the breadcrumbs the search of its features and whether it shows as a map or as
-   a table, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
+/* What a map view looks like: beside the breadcrumbs the search of its features, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
@@ -16,11 +15,6 @@ import type { MapDocument } from './tools-document';
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];
 /* how wide the box of the layers is on the map, with the room at its sides */
 const LAYERS_WIDE = 284;
-const MODES: readonly (readonly ['map' | 'table', string])[] = [
-  ['map', 'Map'],
-  ['table', 'Table'],
-];
-
 /* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
    everything it has, and remember is told where it is taken */
 export interface MapShown extends Shown<MapDocument> {
@@ -32,6 +26,7 @@ export interface MapShown extends Shown<MapDocument> {
 export const MapView = ({
   item,
   doc,
+  shows,
   layers,
   picked,
   pick,
@@ -58,26 +53,13 @@ export const MapView = ({
      first */
   const marked = /^[lf]\.(\d+)/.exec(picked);
   const of = layers[marked ? Number(marked[1]) : 0] ?? layers[0];
-  const mode = doc.shows ?? 'map';
+  const mode = shows === 'table' ? 'table' : 'map';
   const looked = search.trim().toLowerCase();
   const properties = propertiesOf(of.all).filter(property => property !== 'name');
   return (
     <div class="tool">
       <Side>
         <Search value={search} find={find} label="Search the features of this map" />
-        <span class="seg" id="gm-shows">
-          {MODES.map(([name, label]) => (
-            <button
-              key={name}
-              class={mode === name ? 'on' : ''}
-              data-shows={name}
-              disabled={locked}
-              onClick={() => void change(doc => void (doc.shows = name))}
-            >
-              {label}
-            </button>
-          ))}
-        </span>
       </Side>
       <div class="tb gm-ask">
         <select

@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, typeOver } from './page.mjs';
+import { expand, row, shownText, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -428,12 +428,28 @@ await test('each map view of a clone draws what the showcase draws with the leve
     await page.locator('[data-panel="properties"] [data-act="Move up"]').click();
     await page.locator('#doc [data-el="l.0"].on', { hasText: 'Districts' }).waitFor();
     /* the map as a table of the layer that is marked, and as a map again */
-    await page.locator('#gm-shows [data-shows="table"]').click();
+    await page.locator('#dm [data-dm="table"]').click();
     await page.locator('#doc #gm-rows').waitFor();
     equal(await countOf(page, '#gm-rows tbody tr'), 1, 'how many features the table of a filtered layer has');
     await onDisk(clone, GRID, now => now.includes('"shows": "table"'), SOON);
-    await page.locator('#gm-shows [data-shows="map"]').click();
+    /* as text it is the file, as it is on disk */
+    await page.locator('#dm [data-dm="text"]').click();
+    await page.locator('#doc .code').waitFor();
+    equal(
+      (await shownText(page)).trimEnd(),
+      (await text(clone, GRID)).trimEnd(),
+      'the text of a map view against its file',
+    );
+    equal(
+      await page
+        .locator('#dm button')
+        .evaluateAll(all => all.map(one => one.dataset.dm + (one.matches('.on') ? '*' : '')).join()),
+      'text*,table,map',
+      'the row of views of a map view that shows as text',
+    );
+    await page.locator('#dm [data-dm="map"]').click();
     await page.locator('#doc .gm-map').waitFor();
+    await onDisk(clone, GRID, now => now.includes('"shows": "map"'), SOON);
     /* the Toolbox adds a layer over the others, of the first data no layer shows, and the Properties remove it */
     await toolbox(page);
     await entry(page, 'layer').dblclick();
@@ -639,13 +655,14 @@ await test('a map whose file is read-only on disk shows as the map, says so in t
       .locator('.pg-row, tr, div', { hasText: /^Access\s*Read-only on disk$/ })
       .first()
       .waitFor();
-    /* nothing of it is changed: the filter, the switch to the table and the fields of a layer are locked */
+    /* nothing of it is changed: the filter and the fields of a layer are locked, and as a table it shows in this
+       window alone, which writes nothing */
     equal(await page.locator('#doc #gm-filter').isDisabled(), true, 'whether the filter of a read-only map is locked');
-    equal(
-      await page.locator('#gm-shows [data-shows="table"]').isDisabled(),
-      true,
-      'whether the table of a read-only map is locked',
-    );
+    await page.locator('#dm [data-dm="table"]').click();
+    await page.locator('#doc #gm-rows').waitFor();
+    equal(await text(clone, MAP), was, 'the file of a read-only map that shows as a table');
+    await page.locator('#dm [data-dm="map"]').click();
+    await page.locator('#doc .gm-map .gm-point').first().waitFor();
     await mark(page, 'l.1').click();
     await properties(page);
     equal(await field(page, 'Colour').isDisabled(), true, 'whether the colour of a layer is locked');

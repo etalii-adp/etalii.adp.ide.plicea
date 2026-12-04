@@ -483,7 +483,21 @@ export interface Done {
   readonly message: string;
 }
 
-export type DocMode = 'editor' | 'canvas';
+/* The ways an item shows in the document area, as the row of buttons over it names them. editor is the way an item
+   opens in where none was chosen and it is not to show as a canvas. */
+export type DocMode =
+  | 'editor'
+  | 'canvas'
+  | 'diagram'
+  | 'table'
+  | 'form'
+  | 'map'
+  | 'graph'
+  | 'designer'
+  | 'rich'
+  | 'text'
+  | 'compare'
+  | 'resolve';
 export interface CanvasView {
   x: number;
   y: number;

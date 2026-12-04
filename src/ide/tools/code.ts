@@ -247,17 +247,29 @@ function beside(item: Item, event: MouseEvent): void {
 /* what the Tab key types: a tab where the lines of the text start with tabs, and two spaces otherwise */
 const indentOf = (text: string): string => (/^\t/m.test(text) ? '\t' : '  ');
 
+/* A document that is kept as no real file, as a real file holds it: one thing to a line. What is no document is as it
+   is. */
+function laidOut(text: string): string {
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    return text;
+  }
+}
+
 /* The editor of a kind. The text of an item is of the language of the kind, where its tool says one, and else of the
-   language the name it has on disk ends as; a file of the File System view is of the language of its own name. */
+   language the name it has on disk ends as; a file of the File System view is of the language of its own name. With
+   laid, what shows is the document of an item whose tool shows it in another way as well. */
 export const codeTool =
-  (of?: Language): Tool =>
+  (of?: Language, laid = false): Tool =>
   (area, item) => {
     const isBinary = binary(item);
     /* a binary file has no text to ask for; of anything else the text may still be on its way */
     const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
-    const text = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
     /* a file that is not text, is too large or could not be read says so, and nothing of it is shown */
     const state = item.pseudo ? file : project.content.state(item);
+    const kept = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
+    const text = laid && kept && !state?.version ? laidOut(kept) : kept;
     const why = isBinary ? '' : state?.notText;
     const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
     /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
@@ -271,7 +283,7 @@ export const codeTool =
     if (typed) {
       /* not over another tab: a text can be saved after the person went elsewhere */
       const again = (): void => {
-        if (area.isConnected && shownNow.document.id === item.id) codeTool(of)(area, item);
+        if (area.isConnected && shownNow.document.id === item.id) codeTool(of, laid)(area, item);
       };
       typed.draw = again;
       const onDisk = typed.onDisk;

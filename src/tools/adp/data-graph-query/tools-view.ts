@@ -2,7 +2,7 @@
    found that is clicked shows in the Properties as the graph has it. */
 import { h, type VNode } from 'preact';
 import { highlight } from '../../../ide/tools/code';
-import { editor, type Shown } from '../../../ide/tools/shared';
+import { editor, type KeptView, type Shown } from '../../../ide/tools/shared';
 import { asked, readSheet } from '../../../ide/tools/graph';
 import type { GraphQueryDocument } from './tools-document';
 import { language } from './tools-language';
@@ -20,3 +20,13 @@ export const view = editor<GraphQueryDocument>({
   empty: () => ({ text: '' }),
   sheet: (_doc, element, sheets) => (element.startsWith('n.') ? readSheet(sheets.item, element.slice(2)) : null),
 });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'graph', 'table'] as const;
+/* whether what it finds shows as a table or as a graph is kept in the query itself */
+export const kept: KeptView<GraphQueryDocument> = {
+  among: ['graph', 'table'],
+  of: doc => doc?.shows ?? 'table',
+  set: (doc, view) => void (doc.shows = view === 'graph' ? 'graph' : 'table'),
+  empty: () => ({ text: '' }),
+};

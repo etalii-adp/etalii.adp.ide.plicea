@@ -76,3 +76,6 @@ export const view = editor<GeoDocument>({
   add: (doc, { entry }) => addFeature(doc, entry as 'point' | 'line' | 'area'),
   sheet: (doc, element, sheets) => (element.startsWith('f.') ? featureSheet(doc, element.slice(2), sheets) : null),
 });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'map', 'table'] as const;

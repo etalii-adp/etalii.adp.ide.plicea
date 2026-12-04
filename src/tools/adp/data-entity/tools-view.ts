@@ -108,3 +108,6 @@ export const view: Tool = (area, entity) => {
     }),
   );
 };
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['form'] as const;

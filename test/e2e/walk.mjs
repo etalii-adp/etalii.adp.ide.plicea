@@ -226,9 +226,9 @@ export async function walk(page, base, { backend } = {}) {
   await step('schema: format', () => page.locator('#s-format').selectOption('Avro'));
   await step('schema: add a field', () => page.locator('#s-add').click());
   await step('schema: remove a field', () => page.locator('#doc [data-del]').first().click());
-  await step('schema: as JSON', () => page.locator('#s-view [data-v="json"]').click());
+  await step('schema: as JSON', () => page.locator('#dm [data-dm="text"]').click());
   await step('schema: used by', async () => {
-    await page.locator('#s-view [data-v="designer"]').click();
+    await page.locator('#dm [data-dm="form"]').click();
     await page.locator('#doc .lnk[data-ent]').first().click();
   });
   await step('schema: another', () => open('Weather observation'));
@@ -394,11 +394,12 @@ export async function walk(page, base, { backend } = {}) {
   await step('notes: delete', () => page.keyboard.press('Delete'));
   await step('notes: undo the delete', () => page.locator('.toast button').click());
   await step('toolbox: back to the Properties', () => stripe('properties'));
-  await step('canvas: as contents', () => page.locator('#dm [data-dm="editor"]').click());
+  await step('canvas: as contents', () => page.locator('#dm [data-dm="table"]').click());
   await step('contents: an item', () => page.locator('#doc tr.clk').nth(3).click());
+  /* a model has no canvas of its own (the row of views, 2026-12-04): the step shows it in its other way, as text */
   await step('canvas: of a model', async () => {
     await open('Asset model');
-    await page.locator('#dm [data-dm="canvas"]').click();
+    await page.locator('#dm [data-dm="text"]').click();
   });
   await step('canvas: back to the diagram', () => page.keyboard.press('Alt+c'));
 

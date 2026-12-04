@@ -14,3 +14,6 @@ export const view = editor<GraphViewDocument>({
   empty: () => ({ query: '' }),
   sheet: (_doc, element, sheets) => (element.startsWith('n.') ? readSheet(sheets.item, element.slice(2)) : null),
 });
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'graph'] as const;

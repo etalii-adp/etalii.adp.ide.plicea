@@ -1,6 +1,5 @@
-/* What the designer of GeoJSON data looks like: its features as a table, on a map, or as the GeoJSON that is kept,
-   which of them chosen beside the breadcrumbs, with the search of the table and the map before it. A feature that is
-   clicked shows in the Properties, which change it. */
+/* What the designer of GeoJSON data looks like: its features as a table or on a map, as the row of views says, with
+   the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
@@ -12,13 +11,6 @@ import type { Shown } from '../../../ide/tools/shared';
 import { Search, Side } from '../../../ide/tools/shared.tsx';
 import type { GeoDocument, GeoFeature } from './tools-document';
 
-type Mode = 'table' | 'map' | 'text';
-const MODES: readonly (readonly [Mode, string])[] = [
-  ['table', 'Table'],
-  ['map', 'Map'],
-  ['text', 'GeoJSON'],
-];
-
 /* whether a feature says what is looked for, in any of its properties */
 export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
   !looked ||
@@ -27,13 +19,14 @@ export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean
 /* add is what the button under the table does: it adds a point */
 export const GeoData = ({
   doc,
+  shows,
   picked,
   pick,
   locked,
   colour,
   add,
 }: Shown<GeoDocument> & { colour: string; add: () => void }): VNode => {
-  const [mode, show] = useState<Mode>('table');
+  const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
   const [where, move] = useState<MapAt | null>(null);
   if (!doc) return <div class="tool"></div>;
@@ -43,14 +36,7 @@ export const GeoData = ({
   return (
     <div class="tool">
       <Side>
-        {mode === 'text' ? '' : <Search value={search} find={find} label="Search these features" />}
-        <span class="seg" id="gd-shows">
-          {MODES.map(([name, label]) => (
-            <button key={name} class={mode === name ? 'on' : ''} data-shows={name} onClick={() => show(name)}>
-              {label}
-            </button>
-          ))}
-        </span>
+        <Search value={search} find={find} label="Search these features" />
       </Side>
       {mode === 'table' ? (
         <div class="scroll">
@@ -101,7 +87,7 @@ export const GeoData = ({
             )}
           </table>
         </div>
-      ) : mode === 'map' ? (
+      ) : (
         <div class="tbody">
           <MapPlane
             layers={[
@@ -118,14 +104,6 @@ export const GeoData = ({
             picked={picked}
             pick={pick}
           />
-        </div>
-      ) : (
-        <div class="code gd-text" id="gd-text">
-          {JSON.stringify(doc, null, 2)
-            .split('\n')
-            .map((line, i) => (
-              <div key={i}>{line}</div>
-            ))}
         </div>
       )}
     </div>

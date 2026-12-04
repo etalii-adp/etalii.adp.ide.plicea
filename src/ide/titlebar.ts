@@ -15,10 +15,11 @@ import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
-import { flip, levelOf, openDoc, pick } from './open';
+import { levelOf, openDoc, pick } from './open';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
+import { next } from './views';
 import { keep, settle, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { saveTyped } from './tools/code';
@@ -114,7 +115,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       action: () => toggle(id),
     })),
     '-',
-    { label: 'Switch Document and Canvas', shortcut: KEYS.flip, action: flip },
+    { label: 'Next View of the Document', shortcut: KEYS.flip, action: next },
     { label: 'Restore Default Layout', action: resetLayout },
     '-',
     {
@@ -424,7 +425,7 @@ export function mountTitlebar(): void {
   });
   storage.onState(renderStatus);
 
-  /* Alt+C switches between tool and canvas; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
+  /* Alt+C shows the open item in the next of its ways; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
      field, where they belong to the typing */
   addEventListener('keydown', event => {
     const target = event.target;
@@ -435,7 +436,7 @@ export function mountTitlebar(): void {
     const redo = pressed(event, KEYS.redo);
     if (pressed(event, KEYS.flip)) {
       event.preventDefault();
-      flip();
+      next();
     } else if (pressed(event, KEYS.push)) {
       /* before the key of the commit, which it is with one key more held down */
       event.preventDefault();

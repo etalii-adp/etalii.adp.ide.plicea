@@ -46,6 +46,7 @@ import {
   storedAsFiles,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
+import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
 import { act, project, refused, storage } from './storage';
@@ -552,11 +553,17 @@ export function contextMenu(item: Item): MenuEntry[] {
       submenu: newEntries(item),
     },
     { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
+       level */
     {
-      label: pure ? 'Open as Contents List' : 'Show in Canvas',
-      shortcut: KEYS.flip,
-      icon: pure ? 'list' : 'canvas',
-      action: () => openDoc(item, pure ? 'editor' : 'canvas'),
+      label: pure ? 'Open as Table' : 'Show in Canvas',
+      icon: pure ? 'table' : 'canvas',
+      action: () => {
+        if (pure) return openDoc(item, 'table');
+        if (viewsOf(item).includes('canvas')) return openDoc(item, 'canvas');
+        openDoc(levelOf(item), 'canvas');
+        pick(item);
+      },
     },
     '-',
     { label: 'Rename…', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },

@@ -220,5 +220,20 @@
     "field": "panels\\.properties\\.html",
     "either": "(?<=<small>Web page</small>.*)title=\"[23] files in a folder\">[23] files in a folder",
     "why": "a web page is kept as page.html and page.css beside its .adp, where it was kept as three files of the concept's own (spec 099, FR-012)"
+  },
+  {
+    "field": "dm",
+    "both": "^<div class=\"seg\" id=\"dm\">",
+    "why": "the buttons at the top right of the document area are one row of views from a closed list (Canvas, Diagram, Table, Form, Map, Graph, Designer, Rich text, Text), each with its icon, the text at the left and the one an item opens in at the right, where they were Canvas and one word for the tool; no document has a canvas but a knowledge graph (the owner's rule of 2026-12-04)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<svg class=\"i \" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"[^\"]*\"></path></svg></span><span>Open as (?:Contents List|Table)</span>(?:<kbd>Alt\\+C</kbd>)?|<span>Show in Canvas</span>(?:<kbd>Alt\\+C</kbd>)?|<span>(?:Switch Document and Canvas|Next View of the Document)</span>",
+    "why": "what a level holds is called a table, as its button in the row of views is, with the icon of that button; Alt+C shows the next view of the open item, which the View menu says, and is no longer the key of \"Show in Canvas\" and of the table of a level in the menu of an item (the row of views, 2026-12-04)"
+  },
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"(?:cv\" tabindex=\"0\" aria-label=\"Canvas of Asset model\"|tool\"><div class=\"code\" tabindex=\"0\"><div>\\{</div><div>  <span class=\"s\">\"entities\"</span>)",
+    "why": "an ontology model has no canvas of its own any more, as its diagram shows the same entity types (the row of views, 2026-12-04): the step of the walk that showed that canvas shows the model in its other view, as the text that is kept of it"
   }
 ]
