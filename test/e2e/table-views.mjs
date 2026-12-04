@@ -4,6 +4,7 @@
    make the same gestures, so they are written once. Where the table is a file, read gives what the file holds, and
    each gesture is compared with what the definition of the designer says it leaves (definitions/designers/
    knowledge.md, "Views" and "Gestures and operations"). */
+import { walker } from './table-walk.mjs';
 
 /* the rows of the example, by what they are of: how severe, the chance in 5, and whether they are handled
      no-tariff  High    2  open
@@ -11,64 +12,12 @@
      too-few    Medium  3  open
      hype       Low     4  handled */
 const ALL = ['no-tariff', 'rebound', 'too-few', 'hype'];
-const SOON = 1000;
-const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
 export async function viewsOfRisks(page, { read, leave, again }) {
   /* how many steps of Undo the gestures made so far are */
   let gestures = 0;
-  const tool = page.locator('#doc .tool');
-  const fail = what => {
-    throw new Error(what);
-  };
-  /* waits until the page shows something as it is expected, and says what it shows where it does not */
-  const shows = async (what, now, expected, within = 3000) => {
-    const until = Date.now() + within;
-    for (;;) {
-      const is = await now();
-      if (same(is, expected)) return;
-      if (Date.now() > until) fail(`${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected`);
-      await new Promise(next => setTimeout(next, 25));
-    }
-  };
-  /* what a gesture leaves in the file of the table, where it has one: of(table) gives what is there and what the
-     definition says is there */
-  const leaves = async (what, of) => {
-    if (!read) return;
-    const until = Date.now() + SOON;
-    for (;;) {
-      const [is, expected] = of(await read());
-      if (same(is, expected)) return;
-      if (Date.now() > until)
-        fail(
-          `${what} leaves ${JSON.stringify(is)} in the file within ${SOON} ms, where the definition says ${JSON.stringify(expected)}`,
-        );
-      await new Promise(next => setTimeout(next, 25));
-    }
-  };
-  const rows = () =>
-    tool.locator('tbody tr[data-el]').evaluateAll(list => list.map(line => line.dataset.el.replace(/^r\./, '')));
-  const tabs = async () => (await tool.locator('.km-view').allInnerTexts()).map(name => name.trim());
-  const inView = async () => (await tool.locator('.km-view.on').innerText()).trim();
-  const chips = async says =>
-    (await tool.locator(`.km-views .chip[data-says="${says}"]`).allInnerTexts()).map(words => words.trim());
-  const headings = () =>
-    tool
-      .locator('tr.km-group')
-      .evaluateAll(list =>
-        list.map(
-          heading =>
-            `${heading.querySelector('.km-label, .pill, .km-none').textContent.trim()} ${heading.querySelector('.km-count').textContent.trim()}`,
-        ),
-      );
-  const columns = async () => (await tool.locator('thead th').allInnerTexts()).map(name => name.trim());
-  const menuLines = async () =>
-    (await page.locator('body > .menu > .mi').allInnerTexts()).map(line => line.trim()).filter(Boolean);
-  const choose = name =>
-    page
-      .locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) })
-      .first()
-      .click();
+  const { tool, fail, shows, leaves, rows, tabs, inView, chips, headings, columns, menuLines, choose, drag, undo } =
+    walker(page, { read, undone: () => gestures-- });
   /* the menu of the view that shows, by a press on its tab */
   const tabMenu = async () => {
     await tool.locator('.km-view.on').click();
@@ -89,21 +38,6 @@ export async function viewsOfRisks(page, { read, leave, again }) {
       () => tool.locator('.km-editor').evaluateAll(list => list.map(one => one.dataset.editor)),
       [editor],
     );
-  };
-  const drag = async (from, x, y) => {
-    const box = await from.boundingBox();
-    const [fromX, fromY] = [box.x + box.width / 2, box.y + box.height / 2];
-    await page.mouse.move(fromX, fromY);
-    await page.mouse.down();
-    await page.mouse.move((fromX + x) / 2, (fromY + y) / 2, { steps: 3 });
-    await page.mouse.move(x, y, { steps: 3 });
-    await page.mouse.up();
-  };
-  /* Undo with nothing that is typed in having the focus, so that it is the IDE's */
-  const undo = async () => {
-    await page.evaluate(() => document.activeElement?.blur?.());
-    await page.keyboard.press('Control+z');
-    gestures--;
   };
   const view = (table, name) => table.views.find(one => one.name === name);
 
@@ -325,9 +259,13 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     'About',
     'Handled',
   ]);
+  /* the columns that show before it are listed with it, so that it shows where it was when it shows again */
   await leaves('A column that is hidden', table => [
     view(table, 'Open risks').columns,
-    [{ property: 'seen', visible: false }],
+    [
+      ...['name', 'severity', 'chance', 'threatens', 'about', 'handled'].map(property => ({ property })),
+      { property: 'seen', visible: false },
+    ],
   ]);
 
   /* ---- scenario 5: a view grouped by a property; a group is folded, moved up and hidden, and that is kept ---- */

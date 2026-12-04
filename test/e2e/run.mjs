@@ -7,6 +7,7 @@ import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
+import { columnsOfRisks } from './table-columns.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
@@ -3929,7 +3930,8 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   await openTool(page, 'Technologies');
   const shownRows = () =>
     page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
-  const columns = () => page.locator('#doc thead th').allInnerTexts();
+  /* the headers of its properties, without the one that adds a property */
+  const columns = () => page.locator('#doc thead th[data-el]').allInnerTexts();
   const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
   assert(
     (await columns()).join() === 'Name,Maturity,Tags,Since,In the strategy,Owner,Shown in' &&
@@ -4035,7 +4037,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
     `a view that is sorted from high to low starts with: ${(await shownRows())[0]}`,
   );
   await field(page, 'Shows').uncheck();
-  await page.waitForFunction(() => document.querySelectorAll('#doc thead th').length === 6);
+  await page.waitForFunction(() => document.querySelectorAll('#doc thead th[data-el]').length === 6);
   assert(!(await columns()).includes('First seen'), 'a property that a view hides still shows in it');
   await showView(page, 2);
   assert((await columns()).includes('First seen'), 'a property that one view hides is hidden in another');
@@ -4128,6 +4130,14 @@ await test('editing: the views of a knowledge table are worked with on their tab
       await openTool(page, 'Risks');
     },
   });
+});
+
+await test('editing: the columns of a knowledge table are worked with on their headers, as on a clone: the menu of a column, a column dragged and made narrower, a new property, a change of type, and the panel of the options', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "columns"), on the table the showcase holds */
+  await columnsOfRisks(page, {});
 });
 
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {
