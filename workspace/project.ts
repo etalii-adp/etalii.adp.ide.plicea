@@ -739,6 +739,12 @@ export class DiskProject {
     const under = (node: Node): Node[] => [node, ...(node.held?.children ?? []).flatMap(under)];
     return under(this.root);
   }
+  /* the folder of every level that was read, each named as a whole (`refresh`) */
+  readFolders(): string[] {
+    const under = (node: Node): string[] =>
+      node.held ? [node.path ? node.path + '/.' : '.', ...node.held.children.flatMap(under)] : [];
+    return under(this.root);
+  }
   /* the kind of an element, where a tool here knows it; a link that was followed is of the kind of what it leads to */
   kind(node: Node): Kind | undefined {
     return this.byType.get(typeOf(node.linked?.settings?.kind ?? node.found.kind));

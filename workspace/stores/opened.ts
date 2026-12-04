@@ -136,6 +136,9 @@ export class OpenProjects {
         changed: paths => this.changed(projectId, paths),
         /* where the system cannot watch, the levels somebody holds open are read again, and the files beside them */
         held: () => this.held(projectId, disk),
+        /* where the system says that something changed and not what, every level that was read is: one nobody holds
+           open shows in the level above it, and what is wrong in its files shows in the Problems */
+        read: () => disk.readFolders(),
         says: this.workspace.says,
       },
       this.workspace.watching?.timing,
@@ -176,6 +179,10 @@ export class OpenProjects {
                 this.held(disk.id, disk).flatMap(path =>
                   path.startsWith(`${link.path}/`) ? [path.slice(link.path.length + 1)] : [],
                 ),
+              read: () =>
+                disk
+                  .readFolders()
+                  .flatMap(path => (path.startsWith(`${link.path}/`) ? [path.slice(link.path.length + 1)] : [])),
               says: this.workspace.says,
             },
             this.workspace.watching?.timing,
