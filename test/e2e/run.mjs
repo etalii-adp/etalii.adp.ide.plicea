@@ -8,6 +8,7 @@ import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
+import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
@@ -3988,9 +3989,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   assert((await since.inputValue()) === '', 'something that is no number was taken as one');
   await since.fill('2009');
   await since.press('Enter');
-  await page.waitForFunction(
-    () => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 12',
-  );
+  await page.waitForFunction(() => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 12');
   assert((await shownRows())[0] === 'Heat pumps', 'the rows of a sorted view are not in its order after a change');
   await page.locator('#doc tbody tr.on select.km-pick').selectOption('Proven');
   await page.locator('#doc tbody tr.on select.km-pick.c-green').waitFor();
@@ -4138,6 +4137,14 @@ await test('editing: the columns of a knowledge table are worked with on their h
   await openTool(page, 'Risks');
   /* the gestures of a clone (test/e2e/tables.mjs, "columns"), on the table the showcase holds */
   await columnsOfRisks(page, {});
+});
+
+await test('editing: the rows and cells of a knowledge table are worked with in the table, as on a clone: a cell of every type in its place, the keys of the sheet, rows selected, set, deleted and moved, a row added in a group, and a calculation under a column', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Technologies');
+  /* the gestures of a clone (test/e2e/tables.mjs, "rows and cells"), on the table the showcase holds */
+  await rowsOfTechnologies(page, {});
 });
 
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {

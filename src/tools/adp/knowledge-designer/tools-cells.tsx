@@ -1,8 +1,8 @@
 /* The cells of a knowledge table, each changed in its place by the editor of its type: a text, a number, a date, a
    date and a time and a time are typed over the cell, where Enter keeps what was typed and Escape leaves the cell as
-   it was; a checkbox is ticked in place; a selection, a multiple selection and a link open a list under the cell,
-   with a search that has the focus, and a name that is typed there and is no option makes that option and chooses
-   it. And the keys of the sheet, which has the roles of a grid: the arrows move between the cells, Enter starts an
+   it was; a checkbox is ticked in place; a selection, a multiple selection, a relation and a link open a list under
+   the cell, with a search that has the focus, and a name that is typed there and is no option makes that option and
+   chooses it. And the keys of the sheet, which has the roles of a grid: the arrows move between the cells, Enter starts an
    edit, Tab goes to the next cell. What is typed and not kept yet is in the page alone. */
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
@@ -142,6 +142,8 @@ const Picker = ({
           aria-selected={one.kind === 'line' && ticked.includes(one.line.id)}
           data-pick={one.kind === 'line' ? one.line.id : one.kind}
           onPointerEnter={() => mark(place)}
+          /* a press on a line leaves the focus in the search, which is typed in again after it */
+          onMouseDown={event => event.preventDefault()}
           onClick={event => {
             event.stopPropagation();
             take(one);
@@ -240,6 +242,34 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
         none: 'Nothing',
         choose: (id, chosen) => {
           shown.act(table => setLink(table, [row.id], property.id, chosen ? id : ''));
+        },
+        done: () => {
+          closePopup();
+          cell.focus();
+        },
+      }),
+    box.left,
+    box.bottom + 2,
+  );
+}
+
+/* The list of the rows a relation can name, under its cell: those of the table it names rows of, each by its title.
+   A relation that holds one row is given the one that is chosen; any other ticks the rows it holds. */
+function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
+  const cell = cellOf(from) ?? from;
+  const box = cell.getBoundingClientRect();
+  const { doc } = shown.related(property);
+  const many = property.limit !== 'one';
+  popup(
+    () =>
+      h(Picker, {
+        lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
+        holds: listOf(valueOf(row, property)),
+        many,
+        asks: 'Search for a row',
+        none: many ? undefined : 'Nothing',
+        choose: (id, chosen) => {
+          shown.act(table => (chosen ? addItem : removeItem)(table, [row.id], property.id, id));
         },
         done: () => {
           closePopup();
@@ -426,25 +456,38 @@ export const Cell = ({
       );
     case 'relation': {
       const { item, doc } = shown.related(property);
-      return listOf(value).map(id => {
-        const other = doc?.rows.find(one => one.id === id);
-        return other && doc && item ? (
-          <button
-            class="lnk km-rel"
-            data-rel={id}
-            title={item === shown.item ? undefined : `Open ${item.name}`}
-            onClick={event => {
-              event.stopPropagation();
-              if (item === shown.item) pick(`r.${id}`);
-              else open(item);
-            }}
-          >
-            {titleOf(doc, other)}
-          </button>
-        ) : (
-          ''
-        );
-      });
+      /* each row it names leads to that row; a press beside them opens the list of the rows it can name */
+      return (
+        <div
+          class="km-many"
+          role="button"
+          data-c={property.id}
+          aria-label={property.name}
+          aria-disabled={locked}
+          ref={locked ? undefined : opens(from => pickRow(shown, property, row, from))}
+          onClick={event => locked || pickRow(shown, property, row, event.currentTarget)}
+        >
+          {listOf(value).map(id => {
+            const other = doc?.rows.find(one => one.id === id);
+            return other && doc && item ? (
+              <button
+                class="lnk km-rel"
+                data-rel={id}
+                title={item === shown.item ? undefined : `Open ${item.name}`}
+                onClick={event => {
+                  event.stopPropagation();
+                  if (item === shown.item) pick(`r.${id}`);
+                  else open(item);
+                }}
+              >
+                {titleOf(doc, other)}
+              </button>
+            ) : (
+              ''
+            );
+          })}
+        </div>
+      );
     }
     case 'link':
       /* the item shows as what leads to it; a press beside it opens the list of the items */

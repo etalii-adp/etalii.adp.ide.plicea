@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
+import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 
 const browser = await chromium.launch();
@@ -744,6 +745,53 @@ await test('columns: every gesture of the header of a column, of a new property,
   }
 });
 
+await test('rows and cells: every gesture on a cell of every type, of the keys of the sheet, of the rows that are selected, of a row that is moved, of the lines for a new row and of the calculations leaves in the file what the definition of the designer says, and each gesture is one step of Undo', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    /* the table gets a property of a date and a time and one of a time in a terminal: the example has neither, and
+       no type that is offered for a new property is one */
+    const had = await text(clone, TABLE);
+    const shown = '  - { id: shown, name: "Shown in", type: link }\n';
+    assert(had.includes(shown), 'The table of the technologies has no property "Shown in" to add one after.');
+    await put(
+      clone,
+      TABLE,
+      had.replace(
+        shown,
+        shown + '  - { id: when, name: "When", type: dateTime }\n  - { id: at, name: "At", type: time }\n',
+      ),
+    );
+    clone.git('commit', '--quiet', '--all', '-m', 'When and at what time');
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    await page.locator('#doc thead th:text-is("At")').waitFor({ timeout: SHOWS });
+    const was = await text(clone, TABLE);
+    const { gestures } = await rowsOfTechnologies(page, {
+      read: async () => parse(await text(clone, TABLE)),
+      moments: true,
+    });
+    /* what was done is the file of the table and no other */
+    equal(status(clone), [` M ${TABLE}`], 'what git says changed after the rows of a table were worked with');
+    /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
+       not before */
+    assert(gestures > 35, `Only ${gestures} gestures were made.`);
+    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    await carriedOut(program);
+    assert(
+      (await text(clone, TABLE)) !== was,
+      'The file is as it was one Undo before every gesture was taken back: a gesture was more than one step.',
+    );
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, TABLE, now => now === was, 3000);
+    equal(status(clone), [], 'what git says changed after every gesture was taken back');
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('read-only: a table whose file is read-only on disk shows, says so in the Properties and is locked', async ({
   another,
   errors,
@@ -819,6 +867,41 @@ await test('read-only: a table whose file is read-only on disk shows, says so in
       [0, 0, 0, 0, 0],
       'how many controls that change a column a read-only table has',
     );
+    /* and none of what changes a row or a cell is there: no handle and no box of a row, no box of the header, no line
+       for a new row and no bar of a selection; a cell that opens a list opens none, with the pointer and with the
+       keys, and the line of the calculations says what the columns come to and offers no other */
+    equal(
+      [
+        await countOf(page, '.km-handle'),
+        await countOf(page, '.km-tick'),
+        await countOf(page, 'tr.km-new'),
+        await countOf(page, '.km-selected'),
+      ],
+      [0, 0, 0, 0],
+      'how many controls that change a row a read-only table has',
+    );
+    /* they say that they are disabled, and are pressed all the same */
+    await page.locator('#doc [data-el="r.smart-meters"] [data-c="tags"]').click({ force: true });
+    /* beside the row a relation names, which leads to that row as ever */
+    const owner = page.locator('#doc [data-el="r.smart-meters"] td[data-col="owner"]');
+    await owner.click({ force: true, position: { x: (await owner.boundingBox()).width - 3, y: 3 } });
+    await page.locator('#doc [data-el="r.smart-meters"] td[data-col="maturity"]').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.press('Delete');
+    await page.locator('#doc tfoot td[data-sum="since"]').click();
+    equal(
+      [
+        await page.locator('body > .km-choose').count(),
+        await page.locator('body > .menu').count(),
+        await countOf(page, 'tfoot td[role="button"]'),
+        await countOf(page, '.km-ask'),
+        await sum(page, 'name'),
+      ],
+      [0, 0, 0, 0, 'Count 4'],
+      'how many lists and menus a read-only table opens, and what its first column comes to',
+    );
+    await rowsShow(page, 4);
     equal(await text(clone, TABLE), was, 'the file of a read-only table');
     equal(status(clone), [], 'what git says changed after a read-only table was looked at');
   } finally {

@@ -218,8 +218,10 @@ export const view = editor<KnowledgeTableDocument>({
   View: (shown: Shown<KnowledgeTableDocument>): VNode => {
     const doc = shown.doc ?? emptyTable();
     const view = viewOf(shown.item, doc, shown.locked);
+    /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
+       each on what the one before it left. */
     const does: TableShown['does'] = (by, pick) => {
-      const { after, refused } = attempted(doc, by);
+      const { after, refused } = attempted(project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc, by);
       if (after) void shown.change(table => void by(table), pick && (() => pick(after)));
       return !refused;
     };
