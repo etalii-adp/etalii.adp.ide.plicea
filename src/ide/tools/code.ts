@@ -126,9 +126,16 @@ function save(item: Item, typed: Typed): Promise<void> {
     });
   return typed.saving;
 }
-/* saves every text that was typed in and not saved yet, as when the person goes elsewhere */
+/* Saves every text that was typed in and not saved yet, as when the person goes elsewhere. What was typed while the
+   text before it was being saved waits for that save, and is saved then: or Undo right after it would take back the
+   save and leave what was typed since. */
 export const saveTyped = (): Promise<unknown> =>
-  Promise.all([...typing].map(([id, typed]) => (typed.timer ? save(itemOfTyped.get(id)!, typed) : typed.saving)));
+  Promise.all(
+    [...typing].map(async ([id, typed]) => {
+      await typed.saving;
+      if (typed.timer) await save(itemOfTyped.get(id)!, typed);
+    }),
+  );
 const itemOfTyped = new Map<string, Item>();
 
 /* The text of a file that can be saved, as it is typed in. stored is the file as the storage has it, or nothing while

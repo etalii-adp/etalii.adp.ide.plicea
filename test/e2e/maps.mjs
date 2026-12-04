@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, shownText, typeOver } from './page.mjs';
+import { expand, fromEdit, row, shownText, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -221,15 +221,12 @@ await test('the text of GeoJSON data that is typed in is that change in its file
     );
     /* typed on, it is one change with what was typed before, as in a file: Undo takes the file back to what it was */
     await page.keyboard.type('1');
-    await page.locator('#menus [data-m="Edit"]').evaluate(menu => menu.click());
-    await page
-      .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Undo")') })
-      .first()
-      .evaluate(entry => entry.click());
+    await fromEdit(page, 'Undo', { caret: true });
     await onDisk(clone, DATA, now => now === was);
     equal(status(clone), [], 'what git says changed after Undo of what was typed');
+    /* the field follows once the document was read again */
     await page.waitForFunction(expected => document.querySelector('#doc textarea.typed')?.value === expected, was, {
-      timeout: SOON,
+      timeout: 3000,
     });
     /* the table shows what was typed */
     await over('"load": 82', '"load": 87');
