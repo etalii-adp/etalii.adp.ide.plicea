@@ -90,11 +90,14 @@ const PAUSE = 600;
 const fileAt = (item: Item): { owner: Item; path: string } | undefined =>
   item.pseudo ? { owner: ownerOf(item), path: fileOf(item) } : undefined;
 
-/* saves what was typed, unless it is saved already, is being saved, or waits for the person to choose */
+/* Saves what was typed, unless it is saved already or waits for the person to choose. What was typed while the text
+   before it is being saved is saved as soon as that is answered: whoever asks for it by then, the pause after the
+   last key or the person going elsewhere, has waited, and a pause more would leave the file without its end for as
+   long, with nobody typing a key that ends it. */
 function save(item: Item, typed: Typed): Promise<void> {
   clearTimeout(typed.timer);
   typed.timer = undefined;
-  if (typed.saving) return typed.saving;
+  if (typed.saving) return typed.saving.then(() => save(item, typed));
   if (typed.onDisk || typed.text === typed.saved) return Promise.resolve();
   const text = typed.text;
   typed.saving = project.content
@@ -132,8 +135,11 @@ function save(item: Item, typed: Typed): Promise<void> {
 export const saveTyped = (): Promise<unknown> =>
   Promise.all(
     [...typing].map(async ([id, typed]) => {
-      await typed.saving;
-      if (typed.timer) await save(itemOfTyped.get(id)!, typed);
+      /* a save that somebody asked for meanwhile starts when the one before it is answered, so it is waited for too */
+      for (;;)
+        if (typed.saving) await typed.saving;
+        else if (typed.timer) await save(itemOfTyped.get(id)!, typed);
+        else break;
     }),
   );
 const itemOfTyped = new Map<string, Item>();
