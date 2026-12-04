@@ -4,7 +4,7 @@
    again ends as what the file holds, and a file its tool cannot read (empty, not JSON, or JSON that is not what the
    tool reads) is an error that is repaired in its text. */
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
@@ -449,4 +449,28 @@ test('a layer whose data cannot be read, and one whose data is deleted, leave th
   assert.deepEqual(errors(MAP), []);
   assert.equal(await onDisk(MAP), was);
   assert.equal((await doc<MapDocument>(map)).layers[0]?.data, data.id);
+});
+
+test('a map whose file is read-only on disk is read and shows, is no error, and is not written by its tool, with the reason', async () => {
+  const { clone, project, item, doc, onDisk, typed } = await atlas();
+  const map = await item(MAP);
+  const was = await onDisk(MAP);
+  const shown = await doc<MapDocument>(map);
+  assert.equal(project.content.held(map)?.readOnly, false);
+  /* somebody marks the file as read-only, and the program hears that something is with it */
+  await chmod(join(clone.folder, MAP), 0o444);
+  await typed(MAP, was).catch(() => undefined);
+  await until('The map as one that is read-only', () => project.content.held(map)?.readOnly === true);
+  /* it is read as before, and is no error */
+  assert.deepEqual(await doc<MapDocument>(map), shown);
+  assert.deepEqual(
+    project.status.problems.filter(problem => problem.paths.includes(MAP)),
+    [],
+  );
+  /* what its tool writes is refused, with the reason, and nothing is written */
+  shown.layers[1]!.colour = 'green';
+  const no = await refused(project.content.write(map, structuredClone(shown)));
+  assert.deepEqual([no.code, no.message], ['read-only', `${MAP} is read-only on disk. Nothing was written.`]);
+  assert.equal(await onDisk(MAP), was);
+  assert.equal(clone.git('status', '--porcelain'), '');
 });

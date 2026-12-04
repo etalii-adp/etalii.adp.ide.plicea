@@ -4,7 +4,7 @@
 import { h, type VNode } from 'preact';
 import { $maybe, draw } from '../../common/dom';
 import { still } from '../../common/drag';
-import { byId, everyItem, lockedWhy } from '../model';
+import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
@@ -184,7 +184,7 @@ export function editor<T>(tool: {
     item,
     named,
     change: change(area, item),
-    locked: !!lockedWhy(item),
+    locked: !!lockedWhy(item) || !!unwritable(item),
   });
   const paint = (area: HTMLElement, item: Item): void => {
     const doc = project.content.doc<T>(item);
@@ -206,7 +206,7 @@ export function editor<T>(tool: {
         picked,
         named,
         open: openNow,
-        locked: !!lockedWhy(item),
+        locked: !!lockedWhy(item) || !!unwritable(item),
         change: change(area, item),
         up: higher(item),
         pick: element => {

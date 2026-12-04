@@ -3,7 +3,7 @@
    lost, and is what Undo takes back. A file an error disables is not saved, unless the error is repaired in its own
    text. */
 import assert from 'node:assert/strict';
-import { readFile, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -277,4 +277,35 @@ test('Undo takes a saved file back to what it was, Redo saves it again, and neit
   );
   await page.wire.call(History.method.undo, { projectId, entryId: entries[1].id });
   assert.equal((await onDisk('docs/guide.md')).toString(), '# Guide\n');
+});
+
+test('a file that is read-only on disk is read as one that is not written, a save of it is refused with the reason and writes nothing, and it is written once it is no longer read-only', async () => {
+  const { folder, git, read, save, file, saveFile, onDisk, history } = await shop();
+  const before = await read('note0000');
+  assert.deepEqual([before.readOnly, before.editable], [false, true]);
+  /* somebody marks the file as read-only, as `chmod a-w` and the Properties of a file on Windows do */
+  await chmod(join(folder, 'notes.md'), 0o444);
+  const fixed = await read('note0000');
+  assert.deepEqual(
+    [fixed.text, fixed.version, fixed.readOnly, fixed.editable],
+    [before.text, before.version, true, false],
+  );
+  const error = await refused(save('note0000', fixed.version, '# Notes\nfirst\nsecond, as I have it\n'));
+  assert.deepEqual([error.code, error.message], ['read-only', 'notes.md is read-only on disk. Nothing was written.']);
+  assert.equal((await onDisk('notes.md')).toString(), '# Notes\nfirst\nsecond\n');
+  assert.equal((await stat(join(folder, 'notes.md'))).mode & 0o777, 0o444);
+  assert.equal(git('status', '--porcelain'), '');
+  assert.deepEqual(await history(), ['', '', []]);
+  /* the same holds for a file beside the items */
+  await chmod(join(folder, 'readme.txt'), 0o444);
+  const beside = await file('root0000', 'readme.txt');
+  assert.deepEqual([beside.readOnly, beside.editable], [true, false]);
+  assert.equal((await refused(saveFile('root0000', 'readme.txt', beside.version, 'another\n'))).code, 'read-only');
+  assert.equal((await onDisk('readme.txt')).toString(), 'beside the items\n');
+  /* and it is written once it can be */
+  await chmod(join(folder, 'notes.md'), 0o644);
+  const free = await read('note0000');
+  assert.deepEqual([free.readOnly, free.editable], [false, true]);
+  await save('note0000', free.version, '# Notes\nfirst\nsecond, as I have it\n');
+  assert.equal((await onDisk('notes.md')).toString(), '# Notes\nfirst\nsecond, as I have it\n');
 });
