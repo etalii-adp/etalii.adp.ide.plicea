@@ -50,8 +50,10 @@ function moved<T>(list: T[], from: number, after: number | undefined): void {
 /* ---- the views ---- */
 
 /* The view a table is left in: the one it names, and its first where it names none or one that is gone. */
-export const activeView = (doc: Pick<KnowledgeTableDocument, 'activeView' | 'views'>): string | undefined =>
-  (doc.views.find(one => one.id === doc.activeView) ?? doc.views[0])?.id;
+export const activeView = (doc: {
+  readonly activeView?: string;
+  readonly views: readonly { readonly id: string }[];
+}): string | undefined => (doc.views.find(one => one.id === doc.activeView) ?? doc.views[0])?.id;
 /* writes the view the table is left in: the first view is the one a table without the key is in */
 function leaveIn(doc: KnowledgeTableDocument, id: string | undefined): void {
   if (id === undefined || doc.views[0]?.id === id) delete doc.activeView;
@@ -181,6 +183,19 @@ function listAt(view: TableView, path: readonly number[]): TableFilter[] | undef
   if (!path.length) return (view.filter ??= []);
   const group = filterAt(view, path);
   return isGroup(group) ? group.conditions : undefined;
+}
+/* The condition at a path of a view's filter, as the table has it now. A gesture changes one part of a condition, its
+   comparison or what it compares with, and keeps the other as the table has it at that moment: a part that is taken
+   from what was drawn is the one of a moment ago where two gestures follow each other faster than the table is
+   written. */
+export function conditionAt(
+  doc: KnowledgeTableDocument,
+  id: string,
+  at: readonly number[],
+): TableCondition | undefined {
+  const view = viewIn(doc, id);
+  const found = view && filterAt(view, at);
+  return found && !isGroup(found) ? found : undefined;
 }
 /* a view that has no condition has no filter */
 function tidy(view: TableView): void {

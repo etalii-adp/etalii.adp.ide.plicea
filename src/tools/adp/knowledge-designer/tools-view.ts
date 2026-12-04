@@ -2,6 +2,7 @@
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
 import { h, type VNode } from 'preact';
+import { toast } from '../../../common/popups';
 import { byId, everyItem, ofTool } from '../../../ide/model';
 import { project } from '../../../ide/storage';
 import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
@@ -18,6 +19,7 @@ import {
   TYPES,
   type TableShown,
 } from './tools-view.tsx';
+import { activeView, addView, deleteView, fresh, switchView } from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
 import type {
   KnowledgeTableDocument,
@@ -35,16 +37,20 @@ const emptyTable = (): KnowledgeTableDocument => ({
   views: [{ id: 'all', name: 'All' }],
   rows: [],
 });
-/* a name nothing of a list has yet: a word and a number */
-const fresh = (taken: readonly string[], word: string): string => {
-  let number = taken.length + 1;
-  while (taken.includes(word + number)) number++;
-  return word + number;
+/* The view that shows of a table that cannot be changed, by the id of its item: the view such a table is left in is
+   not written, so it is of the window. */
+const showing = new Map<string, string>();
+/* The place of the view of a table that shows: the view the table was left in, which the table keeps, and for a
+   table that cannot be changed the one that was last chosen in this window. */
+const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number => {
+  if (!doc) return 0;
+  const chosen = locked ? showing.get(item.id) : undefined;
+  const id = doc.views.some(one => one.id === chosen) ? chosen : activeView(doc);
+  return Math.max(
+    0,
+    doc.views.findIndex(one => one.id === id),
+  );
 };
-/* the view of each table that shows, by the id of its item */
-const showing = new Map<string, number>();
-const viewOf = (item: Item, doc: Doc | null | undefined): number =>
-  Math.min(showing.get(item.id) ?? 0, Math.max(0, (doc?.views.length ?? 1) - 1));
 
 /* the tables of the project: the items a relation can name rows of */
 const tables = (): readonly Item[] => ofTool('table');
@@ -93,18 +99,6 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
   }
   doc.rows.push(row);
   return `r.${id}`;
-}
-/* a view that is added: named by its number, with an id no view of the table has */
-function addView(doc: KnowledgeTableDocument): string {
-  const id = fresh(
-    doc.views.map(one => one.id),
-    'view',
-  );
-  const name = fresh(
-    doc.views.map(one => one.name),
-    'View ',
-  );
-  return `v.${doc.views.push({ id, name }) - 1}`;
 }
 /* an id for an option, made from its name: one no other option of the property has */
 function optionId(name: string, taken: readonly string[]): string {
@@ -247,20 +241,47 @@ export const view = editor<KnowledgeTableDocument>({
   /* a table nothing was written of yet shows as an empty one, which a row can be added to */
   View: (shown: Shown<KnowledgeTableDocument>): VNode => {
     const doc = shown.doc ?? emptyTable();
-    const element = /^v\.(\d+)$/.exec(shown.picked);
-    if (element) showing.set(shown.item.id, Number(element[1]));
-    const view = viewOf(shown.item, doc);
+    const view = viewOf(shown.item, doc, shown.locked);
+    /* An operation is tried on a copy first: one that is refused says why and nothing is written, and neither is one
+       that leaves the table as it is. */
+    const act: TableShown['act'] = (by, pick) => {
+      const after = structuredClone(doc) as KnowledgeTableDocument;
+      const outcome = by(after);
+      if (outcome.refused) toast(outcome.refused);
+      else if (JSON.stringify(after) !== JSON.stringify(doc))
+        void shown.change(table => void by(table), pick && (() => pick(after)));
+    };
     const table: TableShown = {
       ...shown,
       doc,
       view,
       names: namesOf(shown.item, doc),
       related: property => relatedTo(shown.item, doc, property),
+      act,
+      /* the view a table is left in is kept with it, so showing another view is a change as any other */
+      show: id => {
+        const at = doc.views.findIndex(one => one.id === id);
+        if (at < 0) return;
+        if (shown.locked) showing.set(shown.item.id, id);
+        if (shown.locked || activeView(doc) === id) shown.pick(`v.${at}`);
+        else
+          act(
+            table => switchView(table, id),
+            () => `v.${at}`,
+          );
+      },
       add: entry => {
+        if (entry === 'view') {
+          act(
+            table => addView(table),
+            after => `v.${after.views.length - 1}`,
+          );
+          return;
+        }
         let made = '';
         void shown.change(
           doc => {
-            made = entry === 'row' ? addRow(doc, view) : addView(doc);
+            made = addRow(doc, view);
           },
           () => made,
         );
@@ -280,7 +301,10 @@ export const view = editor<KnowledgeTableDocument>({
   ],
   add: (doc, { entry, item }) => {
     if (entry === 'row') return addRow(doc, viewOf(item, doc));
-    if (entry === 'view') return addView(doc);
+    if (entry === 'view') {
+      addView(doc);
+      return `v.${doc.views.length - 1}`;
+    }
     const type = entry as TablePropertyType;
     const id = fresh(
       doc.properties.map(property => property.id),
@@ -356,7 +380,7 @@ export const view = editor<KnowledgeTableDocument>({
     if (what === 'p') {
       const property = doc.properties.find(one => one.id === id);
       if (!property) return null;
-      const view = viewOf(item, doc);
+      const view = viewOf(item, doc, locked);
       const shows = doc.views[view];
       const sorted = shows?.sorts?.[0];
       const set = (by: (property: TableProperty) => void): void =>
@@ -589,16 +613,7 @@ export const view = editor<KnowledgeTableDocument>({
           ],
         ],
         /* a table keeps one view at least */
-        doc.views.length > 1 &&
-          removes(
-            'view',
-            () =>
-              void change(doc => {
-                doc.views.splice(at, 1);
-                showing.set(item.id, Math.max(0, at - 1));
-              }, ''),
-            locked,
-          ),
+        doc.views.length > 1 && removes('view', () => void change(doc => void deleteView(doc, view.id), ''), locked),
       ],
     };
   },

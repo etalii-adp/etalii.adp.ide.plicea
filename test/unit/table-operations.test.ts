@@ -275,6 +275,21 @@ test('setCondition: the comparison with its value in one step; the value of anot
   refused(doc => on.setCondition(doc, 'all', [0], 'is-empty'), GONE);
 });
 
+test('conditionAt: the condition at a path as the table has it now, and nothing for a group or for no condition', () => {
+  const doc = risks();
+  assert.deepEqual(on.conditionAt(doc, 'open', [0]), { property: 'handled', operator: 'is-not-checked' });
+  assert.deepEqual(on.conditionAt(doc, 'open', [1, 0]), { property: 'chance', operator: 'at-least', number: 3 });
+  assert.equal(on.conditionAt(doc, 'open', [1]), undefined);
+  assert.equal(on.conditionAt(doc, 'open', [2]), undefined);
+  assert.equal(on.conditionAt(doc, 'open', []), undefined);
+  assert.equal(on.conditionAt(doc, 'all', [0]), undefined);
+  assert.equal(on.conditionAt(doc, 'none', [0]), undefined);
+  /* it is of the table as it is now: a comparison that was set a moment ago is the one a value is set with next */
+  on.setCondition(doc, 'open', [1, 0], 'equals', { number: 3 });
+  on.setCondition(doc, 'open', [1, 0], on.conditionAt(doc, 'open', [1, 0])?.operator ?? 'at-least', { number: 4 });
+  assert.deepEqual(on.conditionAt(doc, 'open', [1, 0]), { property: 'chance', operator: 'equals', number: 4 });
+});
+
 test('removeCondition: a condition, or a group with its conditions', () => {
   const doc = risks();
   assert.deepEqual(on.removeCondition(doc, 'open', [1, 1, 0]), {});

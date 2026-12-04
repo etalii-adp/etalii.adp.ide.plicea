@@ -88,7 +88,12 @@ function relatedTitle(doc: Doc, property: Property, id: string, named: Named): s
 }
 /* a value as it reads: an option by its name, a related row by its title and an item by its name; a tick reads as
    nothing */
-function saidOf(doc: Doc, property: Property, value: DeepReadonly<TableValue> | undefined, named: Named): string[] {
+export function saidOf(
+  doc: Doc,
+  property: Property,
+  value: DeepReadonly<TableValue> | undefined,
+  named: Named,
+): string[] {
   switch (property.type) {
     case 'selection':
     case 'multipleSelection':

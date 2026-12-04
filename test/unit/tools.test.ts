@@ -178,6 +178,49 @@ function sourcesOutside(folder = 'src'): string[] {
   });
 }
 
+/* Spec 098, FR-028: the knowledge table keeps the look of the concept. Its styles name no colour and no font of their
+   own: a colour is one the IDE has, by its name, or follows the text it is in, and the font is the one of the page. */
+const NAMED_COLOURS =
+  'aqua|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gray|grey|green|indigo|ivory|khaki|lavender|lime|magenta|maroon|navy|olive|orange|orchid|pink|plum|purple|red|salmon|silver|tan|teal|tomato|turquoise|violet|white|yellow|\\w+(?:blue|green|red|gray|grey|white|pink|brown|yellow|orange|purple|cyan|turquoise|violet|magenta)';
+export const coloursAndFontsIn = (css: string): string[] => {
+  const found: string[] = [];
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, property, value] of plain.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
+    const said = `${property}: ${value.trim()}`;
+    if (/#[0-9a-f]{3,8}\b/i.test(value) || /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value))
+      found.push(said);
+    else if (new RegExp(`(?:^|[\\s,(])(?:${NAMED_COLOURS})(?:$|[\\s,)])`, 'i').test(value.replace(/var\([^)]*\)/g, '')))
+      found.push(said);
+    else if (property === 'font-family' || (property === 'font' && value.trim() !== 'inherit')) found.push(said);
+  }
+  return found;
+};
+test('the styles of the knowledge table name no colour value and no font: they use the ones the concept has', () => {
+  assert.deepEqual(coloursAndFontsIn(readFileSync(`${ROOT}/knowledge-designer/tools-view.css`, 'utf8')), []);
+  /* and the check finds one where there is one, in each of the ways a colour or a font is written */
+  assert.deepEqual(
+    coloursAndFontsIn(
+      [
+        '.a { color: #1e88e5; border: 1px solid var(--line); }',
+        '.b { background: rgb(1 2 3 / 50%); box-shadow: 0 0 0 1px var(--accent) }',
+        '.c { border-color: red; color: var(--red); }',
+        '.d { outline: 1px solid darkslateblue; fill: currentColor; }',
+        '.e { font-family: Inter, sans-serif; font: inherit; }',
+        '.f { font: 12px/1.4 Arial; background: color-mix(in srgb, currentColor 45%, transparent); }',
+        '/* color: #fff */',
+      ].join('\n'),
+    ),
+    [
+      'color: #1e88e5',
+      'background: rgb(1 2 3 / 50%)',
+      'border-color: red',
+      'outline: 1px solid darkslateblue',
+      'font-family: Inter, sans-serif',
+      'font: 12px/1.4 Arial',
+    ],
+  );
+});
+
 test('nothing outside the tools names the folder of one tool: what is of a tool is reached through what gathers them', () => {
   const sources = sourcesOutside();
   assert.ok(sources.length > 100, 'fewer sources were read than there are');
