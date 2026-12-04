@@ -9,6 +9,7 @@ import { chmod, copyFile, cp, lstat, mkdir, readdir, readFile, rm, rmdir, stat, 
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import { Refused } from '../src/storage/backend';
+import { besideOf } from './beside';
 import { partsOf } from './paths';
 import { renameSoon } from './rename';
 import { versionOf } from './text';
@@ -91,7 +92,7 @@ const under = (path: string, folder: string): boolean => path === folder || path
 let writes = 0;
 /* writes a file beside itself, with the rights the file had, and renames it over what was there */
 export async function writeWhole(file: string, bytes: Uint8Array): Promise<void> {
-  const beside = join(dirname(file), `.~${basename(file)}.${process.pid}-${++writes}.tmp`);
+  const beside = join(dirname(file), besideOf(basename(file), ++writes));
   const mode = (await stat(file).catch(() => null))?.mode;
   try {
     await writeFile(beside, bytes, { flag: 'wx' });

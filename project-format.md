@@ -59,6 +59,9 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `link` | For a link only: `repository`, `ref`, `root` (section 8) | For a link |
 | `children` | The elements of the level (section 4) | When it has any |
 | `canvas` | What is on the level's canvas: places, arrows and notes (section 5) | When it has any |
+| `from` | For a web page only: where its components come from, in words (section 12) | When it says something |
+| `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
+| `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
 The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in that tool's folder, with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
@@ -193,6 +196,7 @@ Each of these is an error of the files it names. A program shows it in the error
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
 | A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
 | A file its tool cannot read | That file |
+| A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
 
@@ -205,6 +209,8 @@ A text file's error is repaired in the text itself: the error panel opens such a
 The storage in the page writes the `.adp` and `.user.adp` of every folder of its projects in this form, and the File System view shows them. A unit test checks each against the schema of its kind.
 
 The four tables of the Smart Charging Strategy example, `risks.adp`, `technologies.adp`, `stakeholders.adp` and `milestones.adp` in `examples/smart-charging-strategy/knowledge/`, are files in the form of section 11, and a unit test holds that each is read and written again as the same bytes.
+
+The six web pages of the examples, Home, Outage map, My usage, Report an outage and Admin console in `examples/atlas-platform/portal/pages/` and the Sign-in page in `examples/components/identity-access/sign-in-page/`, are folders in the form of section 12: an `.adp` with a line for each section, a `page.html` and a `page.css`. A unit test holds that each is read and written again as the same bytes.
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
@@ -352,3 +358,173 @@ Each is an error as section 9 has it: in the error panel with what is wrong, the
 | The file holds git's conflict markers, or git lists it as unmerged | As for every file |
 
 What the definition calls findings of the content are no errors: a cell, a sort, a condition, a grouping or a freeze that names something that is gone, a value under another type's key, and a table without a title or without a view. The table opens without what is missing, and removes nothing by itself.
+
+## 12. A web page: a folder with its `.adp`, `page.html` and `page.css`
+
+### 12.1 The folder
+
+A web page is a folder element of the kind `adp/web-page` (section 4): its level enters it as `{ id, folder }`. The folder holds three files, and each says one thing:
+
+| File | Holds | Read by |
+| --- | --- | --- |
+| `.adp` | What identifies the page, where its components come from, and a line for each section with what is known of it beside its HTML (12.2) | Every program that reads a level, and the page tool |
+| `page.html` | What the page shows: its sections, as HTML (12.3) | A browser, and the page tool |
+| `page.css` | How the page looks, as CSS (12.4) | A browser, through the `link` of `page.html`, and the page tool |
+
+What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/storage/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/storage/disk/page-html.ts` reads `page.html`.
+
+### 12.2 `.adp`: the metadata of a page
+
+The settings of a folder element (section 3), with three keys of this kind after the keys every folder has:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `from` | Where the page's components come from, in words, as `"Design system @ develop"` | When it says something |
+| `components` | The names of the components that can be added to the page, as a list on the key's own line | When it has any |
+| `sections` | What is known of each section beside its HTML, a line a section | When it has any |
+
+One line of `sections` is one section. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The `id` of the section's element in `page.html`. It is how the line names its part of the HTML, and it stays when the part is moved | Always |
+| `name` | What the section is called | Always |
+| `type` | The kind of section: `nav`, `hero`, `cards`, `map`, `chart`, `form`, `table`, `footer`, `title` or `drop` | When it has one |
+| `component` | The id of the item of the project the section is, where its component is one of the project's own | When it is one |
+| `binding` | What its data comes from, in words | When it says something |
+| `refresh` | How often its data is read again, in words | When it says something |
+| `unbound` | `true` where the section needs a binding and has none | When `true` |
+
+```yaml
+id: 0zqjsr2fe75sn170ak47vidiq
+name: "Home"
+kind: adp/web-page@0.0.1
+from: "Design system @ develop"
+components: ["Header", "Card grid", "Map", "Chart", "Form", "Table", "Footer", "Live outage map"]
+sections:
+  - { id: header, name: "Header", type: nav, binding: "Static", refresh: "On load" }
+  - { id: hero, name: "Hero", type: hero, binding: "Static", refresh: "On load" }
+  - { id: cards, name: "Card grid", type: cards, binding: "Data analysis / Outage heatmap", refresh: "On load" }
+  - { id: footer, name: "Footer", type: footer, binding: "Static", refresh: "On load" }
+```
+
+Rules:
+
+- The order of the sections of a page is the order of their elements in `page.html`. The order of the lines of `sections` says nothing; a writer writes them in the order of the page.
+- An `id` **MUST** be on one line of `sections`, and **MUST** be the `id` of one section of `page.html` (12.7).
+- A section of `page.html` that no line names shows all the same (12.5).
+- What a union merge of git leaves is read as for every list of an `.adp` (section 7): `sections` more than once is one list, the same line twice is one line, and two different lines with one `id` are an error.
+
+### 12.3 `page.html`: what the page shows
+
+HTML, in UTF-8. A reader reads any HTML a browser reads, with the rules of the HTML Standard for what is not well formed.
+
+- **The sections of a page are the elements directly in `body`**, in their order, whichever element each is. `script`, `style`, `template`, `noscript`, `link`, `meta`, `base` and `title` directly in `body` are no sections. Text directly in `body`, outside every element, is no section and is not shown.
+- **A section is named by the `id` of its element.** A section without an `id` cannot be named by a line of the `.adp`.
+- **Two sections of one page MUST NOT have one `id`.**
+- **What is in `head` is not read**, the `link` to `page.css` included: the style sheet of a page is the `page.css` of its folder.
+
+A program that writes `page.html`, as the storage in the page does and as a program that makes a new page does, writes it in one form, so that a file in that form that is read and written again is the same bytes:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span><span>Outage map</span></div></section>
+<section id="hero"><div class="b-hero"><h2>Is the power on in your street?</h2><p>Check live outages, follow repairs and see when power is expected back.</p></div></section>
+</body>
+</html>
+```
+
+- LF line endings, ending in one newline.
+- `title` is the page's name when the file was written. Renaming a page of a real folder does not write `page.html`.
+- Every section is its element, whole, on one line, so that git merges two people's sections line by line.
+
+The program that serves a real folder writes no `page.html` of a page that is there (12.8).
+
+### 12.4 `page.css`: how the page looks
+
+CSS, in UTF-8. Every rule of it is of the page alone. The pages of the examples name their colours as the custom properties the page tool gives its sheet (`--page`, `--page-fg`, `--page-mut`, `--page-line`, `--page-soft`, `--page-brand`), each with the value of the light theme to fall back on, as `color: var(--page-brand, #1565c0)`: a browser that opens `page.html` shows the page in those values, and the page tool shows it in the theme of the IDE.
+
+A new page is given the style sheet the components of the examples are drawn with, so that `page.css` is never empty.
+
+### 12.5 What the page tool shows
+
+The page tool shows a page as its sections, one under the other, on its sheet, at the width that was chosen. For each section:
+
+- **Its element is built node by node** from `page.html`, from a closed list of elements and attributes. Nothing of `page.html` is handed to the browser as HTML.
+- **It is in a tree of its own** (a shadow tree), with the page's style sheet: a rule of `page.css` reaches the sections of the page and nothing of the IDE, and no rule of the IDE reaches a section.
+- **The frame around it is the tool's**: the mark of a section that is clicked, with its name, and the outline under the pointer.
+
+What is shown of the HTML:
+
+| Of `page.html` | Shown |
+| --- | --- |
+| Elements of text, of structure, of lists and of tables; `label`, `button`, `input`, `select`, `option` and `textarea`; `svg` with its shapes (`g`, `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`, `text`, `tspan`) | As they are |
+| `a` | As its text, without its `href`: a link is not followed |
+| `form` | What is in it, without the form: nothing is sent |
+| `img` | With a `src` that is a `data:` URL of a PNG, JPEG, GIF or WebP picture; otherwise as its `alt` |
+| `script`, `style`, `iframe`, `frame`, `object`, `embed`, `template`, `noscript`, `link`, `meta`, `base`, `audio`, `video`, `canvas`, `math`, and in `svg`: `use`, `image`, `foreignObject`, `a`, `script`, `style` | Not at all, with what is in them |
+| Any other element | What is in it, without the element |
+| The attributes `class`, `id`, `title`, `lang`, `dir`, `role`, `aria-*`, `colspan`, `rowspan`, `scope`, `for`, `type`, `value`, `placeholder`, `checked`, `selected`, `disabled`, `alt`, `width`, `height`, and of `svg` the attributes of geometry and of paint | As they are, without a value that holds `url(` |
+| `style` | The declarations of a closed list of properties (size, margin, padding, how a box is laid out, text and colour) whose value names nothing to load |
+| Any other attribute: `href`, `src`, `srcset`, `action`, every `on…`, `name`, and the rest | Not at all |
+
+What is taken of the CSS:
+
+| Of `page.css` | Taken |
+| --- | --- |
+| A rule for elements, classes and ids, also inside `@media`, `@supports` and `@layer`; `@keyframes` | As it is |
+| A rule for `:root`, `html` or `body` | Its custom properties and what text inherits (font, colour, line height, letter spacing, alignment), given to the box of each section |
+| `@import`, `@font-face`, `@namespace` | Not at all: nothing is loaded |
+| A declaration whose value holds `url(`, `image-set(`, `image(`, `src(`, `element(` or `cross-fade(` | Not at all |
+| A rule whose selector names `:host` | Not at all |
+
+A program **MUST NOT** run a script of a page, send a form of it, follow a link of it, or load anything it names, from the network or from the computer. The box of a section is the containing block of everything in it and clips it, so that nothing of a page covers anything of the IDE.
+
+A selector that names two sections at once, as `section + section`, matches nothing: each section is in a tree of its own.
+
+Of a section that a line of `sections` names, the Properties show its name, where its component is from (the item `component` names, or else `from`), its place among the sections, its binding and its refresh. Where `component` names an item that is not in the project, they say that the component is not found. Of a section no line names, they show its `id`, or else its element as `<section>`, as its name, and its place.
+
+### 12.6 One page, wherever its files are
+
+The page tool is handed one document, whoever holds the files:
+
+| Member | From |
+| --- | --- |
+| `sections`, each with `id`, `html` (its element as `page.html` has it), and `name`, `type`, `component`, `binding`, `refresh`, `unbound` | `page.html` for the first two, the line of `sections` with that `id` for the rest |
+| `components`, `from` | The `.adp` |
+| `css` | `page.css` |
+
+The storage in the page holds that document and writes the three files from it. The program that serves a real folder reads the three files into it. A page of the examples is the same three files in both.
+
+### 12.7 Errors
+
+Each is an error as section 9 has it: in the error panel with what is wrong, no page drawn from a part of it, the file opened as text from its row there, and gone when the file is repaired.
+
+| When | Message |
+| --- | --- |
+| `page.html` or `page.css` is not there | `"<name>" is a web page and its file, <path>, is not there.` |
+| `page.html` or `page.css` is empty: no bytes, or white space alone | `<path> cannot be read. It is empty.` |
+| `page.html` or `page.css` is no text, or is larger than what is opened | As for every file |
+| `page.html` ends inside a tag, a comment or a section that is not closed | `<path> cannot be read. It ends inside <what> that starts on line <n>.` |
+| Two sections of `page.html` have one `id` | `<path> cannot be read. The id "<id>" is on two sections, on lines <a> and <b>.` |
+| A line of `sections` names an `id` no section of `page.html` has | `<folder>/.adp names the section "<id>", which <folder>/page.html does not hold.` |
+| The `.adp` holds a key the form does not know, or two different lines of `sections` with one `id` | As for every `.adp` |
+| A file holds git's conflict markers, or git lists it as unmerged | As for every file |
+
+### 12.8 A real folder: a page is shown, and not changed
+
+What the program that serves a real folder does with a page:
+
+- The page tool writes none of the three files: the storage answers the document of a web page as one that is not written, with the reason "A web page is shown here, and not changed.", and refuses a write of it with that reason.
+- The Toolbox offers nothing for it, and the Properties of a section show its values without a way to change them.
+- Renaming, moving and deleting a page and giving it an icon are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
+- A new page is written in this form: its `.adp`, a `page.html` with no section, and its `page.css`.
+- `page.html` and `page.css` are files of the folder: they show in the File System view, and each opens as its text.

@@ -16,12 +16,18 @@ import {
 } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
 import { example } from '../../src/storage/backends/_example';
+import { data } from '../../src/storage/backends/_example/gen/data';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
+import { sectionLinesOf, writePageHtml } from '../../src/storage/disk/page';
+import { readPageHtml } from '../../src/storage/disk/page-html';
+import { readSettings } from '../../src/storage/disk/settings';
 import { readTable } from '../../src/storage/disk/table';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
+import { starter } from '../../src/tools/adp/web-page/tools-starter';
 import { named, opened, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */
@@ -658,4 +664,144 @@ test('a section that is a component of the project is called what that component
   const doc = project.content.doc<PageDocument>(shows)!;
   assert.equal(doc.sections.find(s => s.component === component.id)!.name, 'Grid map');
   assert.ok(doc.components.includes('Grid map') && !doc.components.includes('Live outage map'));
+});
+
+/* the three files of a web page as the storage shows them, each to the line end a file ends in */
+const PAGE_FILES = ['.adp', 'page.html', 'page.css'];
+async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<string, string>> {
+  for (const file of PAGE_FILES) project.content.file(item, file);
+  await soon();
+  /* the settings of a folder are given with their line end, and any other file without */
+  const whole = (text: string): string => (text.endsWith('\n') ? text : text + '\n');
+  return Object.fromEntries(PAGE_FILES.map(file => [file, whole(project.content.file(item, file)!.text ?? '')]));
+}
+const changedOf = (project: ProjectStorage, item: Item): string[] =>
+  project.git.changes.filter(change => change.item === item).flatMap(change => change.files.map(file => file.file));
+
+test('a web page shows as its three files, written from its document, and a change of it is one write, one step of Undo and the lines that changed', async () => {
+  const { project } = await page();
+  const home = named(project, 'Home');
+  const kept = (file: string): string => data.examples[`atlas-platform/portal/pages/home/${file}`];
+  const start = await filesOfPage(project, home);
+  for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
+  assert.deepEqual(changedOf(project, home), []);
+
+  /* a section is added, as the Toolbox adds one: second, with an id made of its name */
+  project.content.doc(home);
+  await soon();
+  const doc = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  const id = sectionIdOf('Card grid', doc);
+  assert.equal(id, 'card-grid');
+  const element = `<section id="${id}"><div>Card grid</div></section>`;
+  doc.sections.splice(1, 0, {
+    id,
+    type: 'drop',
+    name: 'Card grid',
+    html: element,
+    binding: 'Static',
+    refresh: 'On load',
+  });
+  await project.content.write(home, doc);
+  assert.equal(project.history.undoLabel, 'Edit Home');
+
+  const lines = (text: string): string[] => text.split('\n');
+  const now = await filesOfPage(project, home);
+  /* page.html has one line more, the element of the section, after the first section */
+  const at = lines(start['page.html']).findIndex(line => line.startsWith('<section ')) + 1;
+  assert.deepEqual(lines(now['page.html']), lines(start['page.html']).toSpliced(at, 0, element));
+  /* its .adp has one line more, the line of the section, at the same place among the lines */
+  const first = lines(start['.adp']).indexOf('sections:') + 2;
+  assert.deepEqual(
+    lines(now['.adp']),
+    lines(start['.adp']).toSpliced(
+      first,
+      0,
+      '  - { id: card-grid, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }',
+    ),
+  );
+  assert.equal(now['page.css'], start['page.css']);
+  /* and those two files are what git shows as changed, each with the line that was added */
+  assert.deepEqual(changedOf(project, home).sort(), ['.adp', 'page.html']);
+  const shown = await project.git.diff({ item: home, file: 'page.html' });
+  assert.equal(shown.before, start['page.html']);
+  assert.equal(shown.after, now['page.html']);
+
+  /* a second section of that name has another id, and a change of what a section is bound to is a change of the .adp
+     alone */
+  const again = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  assert.equal(sectionIdOf('Card grid', again), 'card-grid-2');
+  await project.history.undo();
+  assert.deepEqual(await filesOfPage(project, home), start);
+  assert.deepEqual(changedOf(project, home), []);
+  const bound = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  bound.sections[0].refresh = 'Every 60 s';
+  await project.content.write(home, bound);
+  assert.deepEqual(changedOf(project, home), ['.adp']);
+  const after = await filesOfPage(project, home);
+  assert.equal(after['page.html'], start['page.html']);
+  assert.notEqual(after['.adp'], start['.adp']);
+});
+
+test('a new web page of the showcase is a header and an empty section, in the three files of the form', async () => {
+  const { project } = await page();
+  const made = (await project.solution.add(named(project, 'Pages'), 'page')).item;
+  project.content.doc(made);
+  await soon();
+  const doc = project.content.doc<PageDocument>(made)!;
+  assert.deepEqual(
+    doc.sections.map(section => [section.id, section.name, section.type]),
+    [
+      ['header', 'Header', 'nav'],
+      ['empty-section', 'Empty section', 'drop'],
+    ],
+  );
+  assert.ok(doc.components.includes('Header') && doc.from.startsWith('Design system @ '));
+  const files = await filesOfPage(project, made);
+  /* page.html is read as the sections of the document, and written again it is the same bytes */
+  const read = readPageHtml(files['page.html']);
+  assert.ok('sections' in read);
+  assert.deepEqual(
+    read.sections.map(section => [section.id, section.html]),
+    doc.sections.map(section => [section.id, section.html]),
+  );
+  assert.equal(writePageHtml(made.name, doc), files['page.html']);
+  assert.match(files['page.html'], new RegExp(`<title>${made.name}</title>`));
+  assert.ok(!/ style="/.test(files['page.html']), 'a section of a new page has a look of its own');
+  /* its .adp says where the components come from, which there are, and a line a section */
+  const settings = readSettings(files['.adp']);
+  assert.ok('settings' in settings);
+  assert.deepEqual(
+    [settings.settings.from, settings.settings.components, settings.settings.sections],
+    [doc.from, doc.components, sectionLinesOf(doc)],
+  );
+  assert.equal(settings.settings.sections?.length, 2);
+  /* its style sheet is the one a new page starts with, and git has the three files as added */
+  assert.equal(files['page.css'], starter().css);
+  assert.deepEqual(changedOf(project, made).sort(), ['.adp', 'page.css', 'page.html']);
+});
+
+test('a web page nothing was written of, in a project that started from nothing, is a page without a section in the three files of the form', async () => {
+  const storage = new Storage(new InPage('empty', makeWorld(empty)));
+  await Promise.all([
+    storage.catalogue.load(),
+    storage.catalogue.loadIcons(),
+    storage.identity.load(),
+    storage.projects.load(),
+  ]);
+  const project = await opened(storage, storage.projects.list[0].id);
+  const area = (await project.solution.add(project.solution.root, 'area')).item;
+  const made = (await project.solution.add(area, 'page')).item;
+  project.content.doc(made);
+  await soon();
+  assert.equal(project.content.doc(made), null, 'nothing was written of it yet');
+  const files = await filesOfPage(project, made);
+  assert.equal(files['page.html'], writePageHtml(made.name, starter()));
+  assert.ok(!files['page.html'].includes('<section'));
+  assert.equal(files['page.css'], starter().css);
+  const settings = readSettings(files['.adp']);
+  assert.ok('settings' in settings);
+  assert.deepEqual(
+    [settings.settings.from, settings.settings.components, settings.settings.sections],
+    [undefined, undefined, undefined],
+  );
 });

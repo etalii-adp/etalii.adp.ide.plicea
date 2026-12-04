@@ -53,7 +53,7 @@ This file lists the 55 kinds of the catalogue (the `tools-kind.ts` of each folde
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| Web page | `adp/web-page@0.0.1` | A folder with `page.ded`, `page.html`, `page.css` | Designer |  |
+| Web page | `adp/web-page@0.0.1` | A folder with `page.html`, `page.css` | Designer |  |
 | Theme | `adp/web-theme@0.0.1` | One file, `*.theme.json` | Designer |  |
 
 ## Component

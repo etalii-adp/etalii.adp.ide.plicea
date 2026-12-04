@@ -349,6 +349,140 @@ test('what is read is handed on as a plain value for the schema of its kind', ()
   ]);
 });
 
+/* a web page, with everything the three keys of its kind can say */
+const page: Settings = {
+  header: ['# Shared settings of this folder. Committed with the project.'],
+  id: D,
+  name: 'Home',
+  kind: 'adp/web-page@0.0.1',
+  children: [],
+  canvas: [],
+  from: 'Design system @ develop',
+  components: ['Header', 'Card grid', 'Live outage map'],
+  sections: [
+    { id: 'header', name: 'Header', type: 'nav', binding: 'Static', refresh: 'On load' },
+    {
+      id: 'map',
+      name: 'Live "outage" map',
+      type: 'map',
+      component: A,
+      binding: 'Outages: live',
+      refresh: 'Every minute',
+    },
+    { id: 'usage', name: 'Chart', type: 'chart', unbound: true },
+    { id: '12', name: 'Aside' },
+  ],
+};
+const PAGE_LINES = [
+  '# Shared settings of this folder. Committed with the project.',
+  `id: ${D}`,
+  'name: "Home"',
+  'kind: adp/web-page@0.0.1',
+  'from: "Design system @ develop"',
+  'components: ["Header", "Card grid", "Live outage map"]',
+  'sections:',
+  '  - { id: header, name: "Header", type: nav, binding: "Static", refresh: "On load" }',
+  `  - { id: map, name: "Live \\"outage\\" map", type: map, component: ${A}, binding: "Outages: live", refresh: "Every minute" }`,
+  '  - { id: usage, name: "Chart", type: chart, unbound: true }',
+  '  - { id: "12", name: "Aside" }',
+  '',
+];
+
+test('the .adp of a web page says where its components come from, which they are, and a line a section, after the keys every folder has', () => {
+  const text = writeSettings(page);
+  assert.equal(text, PAGE_LINES.join('\n'));
+  assert.deepEqual(settingsOf(text), page);
+  assert.equal(writeSettings(settingsOf(text)), text);
+  /* after what a level lists, where a page has any of it */
+  const level = writeSettings({ ...page, children: [{ id: B, folder: 'parts' }], canvas: [{ place: B, x: 1, y: 2 }] });
+  assert.deepEqual(
+    level
+      .split('\n')
+      .filter(line => !line.startsWith('  '))
+      .slice(4, -1),
+    ['children:', 'canvas:', 'from: "Design system @ develop"', PAGE_LINES[5], 'sections:'],
+  );
+  assert.equal(writeSettings(settingsOf(level)), level);
+  /* each of the three is written only when it says something */
+  const least = { ...page, from: undefined, components: undefined, sections: undefined };
+  assert.equal(writeSettings(least), PAGE_LINES.slice(0, 4).join('\n') + '\n');
+  assert.equal(writeSettings({ ...page, from: '', components: [], sections: [] }), writeSettings(least));
+  const read = settingsOf(writeSettings(least));
+  assert.ok(!('from' in read) && !('components' in read) && !('sections' in read));
+  /* a line says what it has to say and no more: a binding that says nothing and an unbound that is not true are left out */
+  assert.equal(
+    writeSettings({
+      ...page,
+      sections: [{ id: 'a', name: 'A', type: undefined, binding: '', refresh: '', component: undefined }],
+    }).split('\n')[7],
+    '  - { id: a, name: "A" }',
+  );
+  assert.deepEqual(settingsOf(text.replace('unbound: true', 'unbound: false')).sections?.[2], {
+    id: 'usage',
+    name: 'Chart',
+    type: 'chart',
+  });
+  /* and all of it is handed on for the schema of the kind */
+  const whole = readSettings(text);
+  assert.ok('settings' in whole);
+  assert.deepEqual(Object.keys(whole.plain), ['id', 'name', 'kind', 'from', 'components', 'sections']);
+  assert.deepEqual(whole.plain.sections, page.sections);
+});
+
+test('a rename and an icon of a web page change their own line and leave the lines of its sections as they are', () => {
+  const text = writeSettings(page);
+  const renamed = writeSettings({ ...settingsOf(text), name: 'Start' });
+  assert.deepEqual(
+    renamed.split('\n').filter((line, at) => line !== PAGE_LINES[at]),
+    ['name: "Start"'],
+  );
+  const withIcon = writeSettings({ ...settingsOf(text), icon: 'home' }).split('\n');
+  assert.deepEqual(withIcon, [...PAGE_LINES.slice(0, 4), 'icon: home', ...PAGE_LINES.slice(4)]);
+});
+
+test('what a merge that keeps both sides leaves of the sections of a web page is read as the form says', () => {
+  const text = writeSettings(page);
+  const usage = PAGE_LINES[9];
+  /* the list twice is one list, and the same line twice is one line */
+  assert.deepEqual(settingsOf(text + 'sections:\n' + usage + '\n'), page);
+  assert.deepEqual(settingsOf(text.replace(usage, usage + '\n' + usage)), page);
+  assert.deepEqual(settingsOf(text + 'sections:\n  - { id: footer, name: "Footer", type: footer }\n').sections, [
+    ...page.sections!,
+    { id: 'footer', name: 'Footer', type: 'footer' },
+  ]);
+  /* two different lines with one id: nothing can tell which one is meant, and both are named by where they are */
+  assert.equal(
+    errorOf(text + '  - { id: usage, name: "Usage", type: chart, unbound: true }\n'),
+    'The section "usage" is there twice, on lines 10 and 12; take one of them out.',
+  );
+  assert.equal(
+    errorOf(text.replace(PAGE_LINES[7], PAGE_LINES[7] + '\n  - { id: header, name: "Header", type: nav }')),
+    'The section "header" is there twice, on lines 8 and 9; take one of them out.',
+  );
+  /* anything else twice is an error, as for every key */
+  assert.match(errorOf(text + 'from: "Elsewhere"\n'), /"from" twice/);
+  assert.match(errorOf(text + 'components: ["Footer"]\n'), /"components" twice/);
+});
+
+test('a line of a section that says what the form does not know is an error that names the line', () => {
+  const text = writeSettings(page);
+  assert.match(
+    errorOf(text.replace('type: nav, ', 'type: nav, colour: red, ')),
+    /^Line 8 has the key "colour", which its form does not know\.$/,
+  );
+  assert.match(
+    errorOf(text.replace('type: nav', 'type: banner')),
+    /^Line 8, type is none of nav, hero, cards, map, chart, form, table, footer, title and drop\.$/,
+  );
+  assert.match(errorOf(text.replace('name: "Header", ', '')), /neither an element nor something on the canvas/);
+  assert.match(errorOf(text.replace('unbound: true', 'unbound: yes')), /^Line 10, unbound is not true or false\.$/);
+  assert.match(errorOf(text.replace('type: nav', 'type: nav, type: hero')), /^Line 8 has the key "type" twice\.$/);
+  assert.match(errorOf(text.replace('from: "Design system @ develop"', 'from: [a]')), /from is not a single value/);
+  assert.match(errorOf(text.replace('"Card grid"', '{ a: 1 }')), /components, 2 is not a single value/);
+  /* a .user.adp holds nothing of a page */
+  assert.ok('error' in readUserSettings('sections:\n' + PAGE_LINES[7] + '\n'));
+});
+
 test('a name a folder cannot hold is refused with the reason', () => {
   for (const name of [
     'a/b',

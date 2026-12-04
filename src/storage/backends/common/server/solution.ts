@@ -30,7 +30,7 @@ import {
   unmark,
   writable,
 } from './project';
-import { starterOf } from './starters';
+import { keptStarterOf } from './starters';
 
 /* why a name cannot be given to an item; nothing is thrown when it can */
 function nameable(state: ProjectState, item: Item, name: string): void {
@@ -137,7 +137,7 @@ export function serveSolution(world: World): void {
       tellSolution(world, state, call, [item, parent]);
       /* it starts with what its tool starts a new item with, and an entity type gets a place in its model's document,
          under the others */
-      const starter = starterOf(kind.name, item.name);
+      const starter = keptStarterOf(kind.name, item.name);
       if (starter !== undefined) tellContent(world, state, call, [keepDocument(state, item.id, starter)]);
       if (kind.storedInside && kindOf(world, parent).tool === 'onto') {
         const doc = ontologyOf(world, state, parent);

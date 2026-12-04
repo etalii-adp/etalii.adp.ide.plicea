@@ -17,7 +17,7 @@ import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
-import { paints, paintsArrived, repaint, repaintArrived, repaintEverything } from './repaint';
+import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from './repaint';
 import { bindState, keep, settle, state } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
@@ -72,7 +72,7 @@ async function start(): Promise<void> {
   /* what somebody else changed shows as it is now */
   storage.onForeign(() => {
     settle();
-    repaintEverything();
+    repaintForeign();
   });
   /* an item a part named, or what it searched for, is there: the parts are drawn with it */
   paintsArrived(showArrivedInProps);

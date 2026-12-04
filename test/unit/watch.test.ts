@@ -8,7 +8,7 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import { ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
+import { Content, ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { byFolder, watch, type Timing, type Watcher } from '../../workspace/watch';
@@ -62,6 +62,9 @@ test('hints are handed on together a moment after the last one, and hints that k
   /* what git keeps for itself is no part of a project */
   by.hint('.git/index.lock');
   by.hint('.git');
+  /* and so is the file the program writes beside one it replaces, for the moment it is there */
+  by.hint('docs/.~guide.md.4711-12.tmp');
+  by.hint('.~notes.md.4711-13.tmp');
   assert.deepEqual(handed, [], 'A hint was handed on before the folder was left alone.');
   await wait(QUICK.settleMs * 3);
   assert.deepEqual(handed, [['docs/guide.md', 'notes.md']]);
@@ -77,10 +80,15 @@ test('hints are handed on together a moment after the last one, and hints that k
   await wait(QUICK.settleMs * 2);
   assert.deepEqual(handed.splice(1), [['first.md', 'second.md']]);
 
-  /* only git's own changed: nothing is read again */
+  /* only git's own changed, or the program's: nothing is read again */
   by.hint('.git/HEAD');
+  by.hint('side/.~memo.md.4711-14.tmp');
   await wait(QUICK.settleMs * 3);
   assert.equal(handed.length, 1);
+  /* a file somebody named like it, but not as the program names its own, is a file of the project */
+  by.hint('docs/.~guide.md.tmp');
+  await wait(QUICK.settleMs * 3);
+  assert.deepEqual(handed.splice(1), [['docs/.~guide.md.tmp']]);
 
   /* a hint every little while, for longer than a change may wait */
   const started = Date.now();
@@ -393,6 +401,30 @@ test('a change somebody makes in a terminal is told once and within two seconds,
   assert.ok(Math.max(...longest) < 2000);
   /* how long it took on this system, for research R11 */
   console.log(`a change in a terminal was told after ${longest.join(', ')} ms`);
+  close();
+});
+
+test('what a page saves is told once, as its own: the file the program writes beside it is no change of somebody else', async () => {
+  const { page, projectId, close } = await shop();
+  const guide = await page.wire.call(Content.method.read, { projectId, itemId: 'guid0000' });
+  const from = page.events.length;
+  const saved = await after(page, () =>
+    page.wire.call(Content.method.write, {
+      projectId,
+      itemId: 'guid0000',
+      baseVersion: guide.version,
+      text: '# Guide\n\nSaved in the page.\n',
+    }),
+  );
+  assert.deepEqual(saved.told, [{ store: 'Content', upserted: [], removed: [], stale: ['guid0000'] }]);
+  /* and it names the call that made it, so the page that saved does not take it for somebody else's */
+  assert.deepEqual(
+    page.events
+      .slice(from)
+      .filter(event => event.store === 'Content' || event.store === 'Solution')
+      .map(event => !!event.cause),
+    [true],
+  );
   close();
 });
 

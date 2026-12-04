@@ -7,7 +7,7 @@ import type { TextDocument } from '../../../documents';
 import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { answersOf, fits } from '../../../rules';
 import { escapeHtml } from '../../../text';
-import { starterOf } from './starters';
+import { keptStarterOf } from './starters';
 
 /* an element of a project that is to be made */
 export interface Planned {
@@ -104,7 +104,7 @@ export function planOf(
       make(parent, { name: element.name, kind: element.kind, icon: element.icon, file: element.file, accepts, level });
     if (same) made.accepts = [...new Set([...made.accepts, ...accepts])];
     /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
-    const starter = same ? undefined : starterOf(kind.name, made.name);
+    const starter = same ? undefined : keptStarterOf(kind.name, made.name);
     if (starter !== undefined) made.document = starter;
     for (const child of element.children) put(made, child);
   };

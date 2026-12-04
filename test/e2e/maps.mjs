@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, row, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -68,10 +68,7 @@ const properties = async page => {
   return page.locator('[data-panel="properties"]');
 };
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
-const typeIn = async (page, label, value) => {
-  await field(page, label).fill(value);
-  await field(page, label).press('Enter');
-};
+const typeIn = (page, label, value) => typeOver(field(page, label), value);
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
 /* the Toolbox tool window, and the entry of it that stands for something */
 const toolbox = async page => {

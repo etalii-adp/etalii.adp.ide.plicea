@@ -1,12 +1,12 @@
 /* A hosted service for the tests: the backend the pages carry, behind a real WebSocket on localhost. It serves one
    world to every connection, as a service would, and can be stopped and started again to show what a page does
-   meanwhile. */
+   meanwhile. The world is made of the example, or of what seeded makes of it. */
 import { build } from 'esbuild';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 
-export async function startService() {
+export async function startService(seeded = example => example) {
   const out = 'test/out/e2e/service.mjs';
   await build({
     stdin: {
@@ -23,7 +23,7 @@ export async function startService() {
     logLevel: 'warning',
   });
   const { makeWorld, example, serve } = await import(pathToFileURL(resolve(out)).href);
-  const world = makeWorld(example);
+  const world = makeWorld(seeded(example));
   const service = { world, connections: 0, url: '', port: 0, stop: async () => {}, start: async () => {} };
   let server = null;
   service.start = () =>

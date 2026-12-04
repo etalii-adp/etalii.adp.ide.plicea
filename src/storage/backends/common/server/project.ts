@@ -87,12 +87,15 @@ export const pathOf = (world: World, state: ProjectState, item: Item): string =>
     root: () => state.kept.solution!.path,
     rootIn: () => state.kept.solution!.root,
   });
+/* a web page: the one kind whose document is written to more files than one, its .adp among them */
+export const isPage = (kind: Kind): boolean => kind.tool === 'page';
 /* the files an item is stored in, as they show among the changes */
 export const filesOf = (world: World, state: ProjectState, item: Item): string[] => {
   const kind = kindOf(world, item);
   const parent = parentOf(state, item);
   if (kind.storedInside) return parent ? [kindOf(world, parent).storedFiles[0] ?? rules.SETTINGS_FILE] : [];
-  if (kind.storedFiles.length) return [...kind.storedFiles];
+  /* a web page is written to its .adp as well, from the same document (project-format.md, section 12) */
+  if (kind.storedFiles.length) return isPage(kind) ? [...kind.storedFiles, rules.SETTINGS_FILE] : [...kind.storedFiles];
   return item.container ? [rules.SETTINGS_FILE] : [disk(world, item)];
 };
 /* a kind's label as it reads inside a sentence */
@@ -148,12 +151,20 @@ export const gitOf = (state: ProjectState, item: Item): ItemGit => {
   }
   return tracked;
 };
-/* marks an item as changed, with the file that holds the change; an item that was added stays added */
-export function mark(world: World, state: ProjectState, item: Item, as: ChangeState = ChangeState.MODIFIED): void {
+/* marks an item as changed, with the file that holds the change, or with the files that are named where its change
+   is in other files than the first it is kept in; an item that was added stays added */
+export function mark(
+  world: World,
+  state: ProjectState,
+  item: Item,
+  as: ChangeState = ChangeState.MODIFIED,
+  changed?: readonly string[],
+): void {
   const tracked = gitOf(state, item);
   const root = ownRoot(state);
   if (tracked.state === ChangeState.UNSPECIFIED || as === ChangeState.ADDED) tracked.state = as;
-  const files = as === ChangeState.ADDED ? filesOf(world, state, item) : filesOf(world, state, item).slice(0, 1);
+  const files =
+    changed ?? (as === ChangeState.ADDED ? filesOf(world, state, item) : filesOf(world, state, item).slice(0, 1));
   let group = root.changes.find(change => change.itemId === item.id);
   if (!group) {
     group = create(ChangeGroupSchema, { itemId: item.id });

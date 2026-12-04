@@ -1,11 +1,12 @@
-/* The settings of a folder as its files hold them (project-format.md, sections 3 to 7): the shared `.adp` and a person's
-   own `.user.adp`, read from their text and written back. A file that is read and written with nothing changed is the
+/* The settings of a folder as its files hold them (project-format.md, sections 3 to 7, and 12.2 for what a web page
+   keeps there): the shared `.adp` and a person's own `.user.adp`, read from their text and written back. A file that is read and written with nothing changed is the
    same text, and a change rewrites only the lines it is about.
 
-   Everything a level lists is one line: a child, a place on the canvas, an arrow, a note. Git merges an `.adp` by
+   Everything a level lists is one line: a child, a place on the canvas, an arrow, a note, a section of a web page. Git
+   merges an `.adp` by
    keeping the lines of both sides, and a line that is whole by itself stays readable wherever such a merge puts it.
    Nothing here reads a disk. */
-import { isMap, isScalar, isSeq, parseDocument, type Node, type YAMLMap } from 'yaml';
+import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Node, type YAMLMap } from 'yaml';
 import { shortGuidOf } from '../ids';
 import { isAdpDocument } from '../rules';
 
@@ -50,6 +51,33 @@ export const isPlace = (line: CanvasLine): line is PlaceLine => 'place' in line;
 export const isFlow = (line: CanvasLine): line is FlowLine => 'from' in line;
 export const isNote = (line: CanvasLine): line is NoteLine => 'note' in line;
 
+/* What is known of a section of a web page beside its HTML, by the id of the section's element in page.html
+   (project-format.md, section 12.2). */
+export interface SectionLine {
+  id: string;
+  name: string;
+  type?: SectionType;
+  /* the id of the item of the project the section is, where its component is one of the project's own */
+  component?: string;
+  binding?: string;
+  refresh?: string;
+  /* the section needs a binding and has none */
+  unbound?: true;
+}
+export const SECTION_TYPES = [
+  'nav',
+  'hero',
+  'cards',
+  'map',
+  'chart',
+  'form',
+  'table',
+  'footer',
+  'title',
+  'drop',
+] as const;
+export type SectionType = (typeof SECTION_TYPES)[number];
+
 /* where a link leads: a repository ("." for the one the project is in), a branch or tag, and a root folder in it */
 export interface KeptLink {
   repository: string;
@@ -75,6 +103,11 @@ export interface Settings {
   children: Entry[];
   /* what is on the canvas, in the order it was put there */
   canvas: CanvasLine[];
+  /* of a web page alone: where its components come from, the components that can be added to it, and what is known
+     of its sections */
+  from?: string;
+  components?: string[];
+  sections?: SectionLine[];
 }
 export interface UserSettings {
   header: string[];
@@ -188,6 +221,24 @@ function noteOf(keys: [string, Node | null][], what: string): NoteLine {
     text: text(found.get('text'), `${what}, text`),
   };
 }
+const SECTION = ['id', 'name', 'type', 'component', 'binding', 'refresh', 'unbound'] as const;
+function sectionOf(keys: [string, Node | null][], what: string): SectionLine {
+  const found = once(keys, what, SECTION);
+  const section: SectionLine = {
+    id: text(found.get('id'), `${what}, id`),
+    name: text(found.get('name'), `${what}, name`),
+  };
+  if (found.has('type')) {
+    const type = text(found.get('type'), `${what}, type`);
+    if (!(SECTION_TYPES as readonly string[]).includes(type))
+      fail(`${what}, type is none of ${SECTION_TYPES.slice(0, -1).join(', ')} and ${SECTION_TYPES.at(-1)}.`);
+    section.type = type as SectionType;
+  }
+  for (const key of ['component', 'binding', 'refresh'] as const)
+    if (found.has(key)) section[key] = text(found.get(key), `${what}, ${key}`);
+  if (found.has('unbound') && flag(found.get('unbound'), `${what}, unbound`)) section.unbound = true;
+  return section;
+}
 const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /* What the lists of a file hold. A merge that keeps both sides can leave a list twice, a line under the other list, and
@@ -195,9 +246,17 @@ const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.strin
    - the same line twice is one;
    - a place of one element given twice is the last one, where the first was;
    - a note given twice with another text or box is two notes, the later one under an id made from what it holds;
-   - two different entries of one element are an error: nothing here can tell which one is meant. */
-function linesOf(lists: [string, Node | null][], user: boolean): { children: Entry[]; canvas: CanvasLine[] } {
+   - two different entries of one element are an error: nothing here can tell which one is meant;
+   - two different lines of one section of a web page are an error too, named by the lines of the file they are on. */
+function linesOf(
+  lists: [string, Node | null][],
+  user: boolean,
+  lineOf: (node: Node) => number,
+): { children: Entry[]; canvas: CanvasLine[]; sections: SectionLine[] } {
   const children: Entry[] = [];
+  const sections: SectionLine[] = [];
+  /* the sections by their ids, each with the line it is on */
+  const named = new Map<string, { section: SectionLine; line: number }>();
   /* the elements by their ids: a level may hold thousands, and each is looked up once */
   const entered = new Map<string, Entry>();
   const canvas: CanvasLine[] = [];
@@ -232,9 +291,20 @@ function linesOf(lists: [string, Node | null][], user: boolean): { children: Ent
         if (twins.some(other => same(other, line))) continue;
         const kept = twins.length ? { ...line, note: shortGuidOf(JSON.stringify(line)) } : line;
         if (!canvas.some(other => isNote(other) && other.note === kept.note)) canvas.push(kept);
+      } else if (has('id') && has('name')) {
+        const line = lineOf(item);
+        const section = sectionOf(keys, `Line ${line}`);
+        const earlier = named.get(section.id);
+        if (!earlier) {
+          named.set(section.id, { section, line });
+          sections.push(section);
+        } else if (!same(earlier.section, section))
+          fail(
+            `The section "${section.id}" is there twice, on lines ${earlier.line} and ${line}; take one of them out.`,
+          );
       } else fail(`${what} is neither an element nor something on the canvas.`);
     }
-  return { children, canvas };
+  return { children, canvas, sections };
 }
 
 function linkOf(node: Node | null | undefined): KeptLink {
@@ -245,9 +315,9 @@ function linkOf(node: Node | null | undefined): KeptLink {
   return link;
 }
 
-/* the root of a file's text, or why it is not YAML */
-function rootOf(source: string): Node | null {
-  const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
+/* the root of a file's text, or why it is not YAML; lines is told where the lines of the text start */
+function rootOf(source: string, lines: LineCounter): Node | null {
+  const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
   if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
   return document.contents as Node | null;
 }
@@ -261,24 +331,34 @@ const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> })
 };
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
-const LISTS = ['children', 'canvas'];
-const SHARED = ['id', 'name', 'kind', 'icon', 'view', 'showAllFiles', 'accepts', 'link'] as const;
-const split = (source: string): { keys: [string, Node | null][]; lists: [string, Node | null][] } => {
-  const pairs = pairsOf(rootOf(source), 'The file');
-  return { keys: pairs.filter(([key]) => !LISTS.includes(key)), lists: pairs.filter(([key]) => LISTS.includes(key)) };
+const LISTS = ['children', 'canvas', 'sections'];
+const SHARED = ['id', 'name', 'kind', 'icon', 'view', 'showAllFiles', 'accepts', 'link', 'from', 'components'] as const;
+/* the keys of a file's text, the lists it holds, and the line of the file something of it is on */
+const split = (
+  source: string,
+): { keys: [string, Node | null][]; lists: [string, Node | null][]; lineOf: (node: Node) => number } => {
+  const lines = new LineCounter();
+  const pairs = pairsOf(rootOf(source, lines), 'The file');
+  return {
+    keys: pairs.filter(([key]) => !LISTS.includes(key)),
+    lists: pairs.filter(([key]) => LISTS.includes(key)),
+    lineOf: node => lines.linePos(node.range?.[0] ?? 0).line,
+  };
 };
 
 /* what an .adp holds, from its text */
 export const readSettings = (source: string): Read<Settings> =>
   reading(() => {
-    const { keys: pairs, lists } = split(source);
+    const { keys: pairs, lists, lineOf } = split(source);
     const keys = once(pairs, 'The file', SHARED);
+    const { children, canvas, sections } = linesOf(lists, false, lineOf);
     const settings: Settings = {
       header: headerOf(source),
       id: text(keys.get('id'), 'id'),
       name: text(keys.get('name'), 'name'),
       kind: text(keys.get('kind'), 'kind'),
-      ...linesOf(lists, false),
+      children,
+      canvas,
     };
     if (keys.has('icon')) settings.icon = text(keys.get('icon'), 'icon');
     if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
@@ -286,16 +366,25 @@ export const readSettings = (source: string): Read<Settings> =>
     if (keys.has('accepts'))
       settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) => text(item, `accepts, ${at + 1}`));
     if (keys.has('link')) settings.link = linkOf(keys.get('link'));
+    if (keys.has('from')) settings.from = text(keys.get('from'), 'from');
+    if (keys.has('components'))
+      settings.components = list(keys.get('components'), 'components').map((item, at) =>
+        text(item, `components, ${at + 1}`),
+      );
+    if (sections.length) settings.sections = sections;
     return { settings, plain: plainOf(settings) };
   });
 
 /* what a .user.adp holds, from its text; a file with nothing in it holds nothing */
 export const readUserSettings = (source: string): Read<UserSettings> =>
   reading(() => {
-    const { keys: pairs, lists } = split(source);
+    const { keys: pairs, lists, lineOf } = split(source);
     const keys = once(pairs, 'The file', ['view', 'showAllFiles']);
     if (lists.some(([key]) => key !== 'canvas')) fail('A .user.adp lists no elements: they are in the .adp beside it.');
-    const settings: UserSettings = { header: headerOf(source), canvas: linesOf(lists, true).canvas as PlaceLine[] };
+    const settings: UserSettings = {
+      header: headerOf(source),
+      canvas: linesOf(lists, true, lineOf).canvas as PlaceLine[],
+    };
     if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
     if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
     return { settings, plain: plainOfUser(settings) };
@@ -312,6 +401,9 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   if (settings.link) plain.link = settings.link;
   if (settings.children.length) plain.children = settings.children;
   if (settings.canvas.length) plain.canvas = settings.canvas;
+  if (settings.from) plain.from = settings.from;
+  if (settings.components?.length) plain.components = settings.components;
+  if (settings.sections?.length) plain.sections = settings.sections;
   return plain;
 }
 export function plainOfUser(settings: UserSettings): Record<string, unknown> {
@@ -352,6 +444,16 @@ const canvasLine = (line: CanvasLine): string =>
       ? `  - { from: ${word(line.from)}, to: ${word(line.to)} }`
       : `  - { note: ${word(line.note)}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }, text: ${quoted(line.text)} }`;
 
+/* what is known of one section of a web page, on one line */
+const sectionLine = (section: SectionLine): string =>
+  `  - { id: ${word(section.id)}, name: ${quoted(section.name)}` +
+  (section.type ? `, type: ${section.type}` : '') +
+  (section.component ? `, component: ${word(section.component)}` : '') +
+  (section.binding ? `, binding: ${quoted(section.binding)}` : '') +
+  (section.refresh ? `, refresh: ${quoted(section.refresh)}` : '') +
+  (section.unbound ? ', unbound: true' : '') +
+  ' }';
+
 /* the text of an .adp */
 export function writeSettings(settings: Settings): string {
   const lines = [
@@ -371,6 +473,9 @@ export function writeSettings(settings: Settings): string {
   }
   if (settings.children.length) lines.push('children:', ...settings.children.map(entryLine));
   if (settings.canvas.length) lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  if (settings.from) lines.push(`from: ${quoted(settings.from)}`);
+  if (settings.components?.length) lines.push(`components: [${settings.components.map(quoted).join(', ')}]`);
+  if (settings.sections?.length) lines.push('sections:', ...settings.sections.map(sectionLine));
   return lines.join('\n') + '\n';
 }
 

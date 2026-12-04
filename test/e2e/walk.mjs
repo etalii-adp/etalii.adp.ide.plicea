@@ -5,7 +5,15 @@ import * as on from './page.mjs';
 /* what a page shows, region by region */
 const read = () => {
   const q = s => document.querySelector(s);
-  const html = e => (e ? e.outerHTML : null);
+  /* an element as its HTML; where something in it has a tree of its own, as the sections of a web page have, with
+     that tree in it, written as a template */
+  const html = e => {
+    if (!e) return null;
+    const trees = [...e.querySelectorAll('*')].flatMap(inner => inner.shadowRoot ?? []);
+    if (!trees.length) return e.outerHTML;
+    const end = `</${e.localName}>`;
+    return e.cloneNode(false).outerHTML.slice(0, -end.length) + e.getHTML({ shadowRoots: trees }) + end;
+  };
   const name = document.documentElement.dataset.page;
   const named = e =>
     `${e.id || e.getAttribute('aria-label') || e.className}=${e.type === 'checkbox' ? e.checked : e.value}`;

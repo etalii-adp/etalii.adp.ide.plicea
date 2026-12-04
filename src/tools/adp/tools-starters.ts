@@ -16,6 +16,7 @@ import { starter as requirements } from './knowledge-requirements/tools-starter'
 import { starter as hypecycle } from './knowledge-technology-radar/tools-starter';
 import { starter as timeline } from './knowledge-timeline/tools-starter';
 import { starter as wardley } from './knowledge-wardley-map/tools-starter';
+import { starter as page } from './web-page/tools-starter';
 
 export const STARTERS: Record<string, (name: string) => unknown> = {
   ontology,
@@ -34,4 +35,5 @@ export const STARTERS: Record<string, (name: string) => unknown> = {
   wardley,
   causalloop,
   requirements,
+  page,
 };

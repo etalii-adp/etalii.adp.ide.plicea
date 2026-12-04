@@ -107,12 +107,13 @@ const said = (check: ValidateFunction): string =>
   (check.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; ');
 
 /* what a folder of a tool can hold beside what every folder has: what it is opened in, how that looks, what it keeps,
-   what a new one starts with, what keeps it from reading a real file, the language of its files, and what the
-   Properties say of it */
+   what a new one starts with, what keeps it from reading a real file, the language of its files, what the Properties
+   say of it, and what makes what somebody else wrote safe to show */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
+  'tools-safe.ts',
   'tools-document.ts',
   'tools-starter.ts',
   'tools-reads.ts',

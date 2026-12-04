@@ -145,7 +145,7 @@ test('every text file of the examples is the same byte for byte when it is saved
     texts++;
     assert.equal(hex(text.saved(bytes, read.text)), hex(bytes), path);
   }
-  assert.ok(texts > 300, `${texts} text files of ${files.length} were saved`);
+  assert.ok(texts > 290, `${texts} text files of ${files.length} were saved`);
 });
 
 test('one edit in a file with Windows endings is that edit alone to git (SC-004)', async () => {

@@ -7,7 +7,7 @@ export const kind = {
   label: 'Web page',
   icon: 'window',
   colour: 'teal',
-  stored: ['page.ded', 'page.html', 'page.css'],
+  stored: ['page.html', 'page.css'],
   tool: 'page',
   word: 'Designer',
 } as const satisfies ToolKind;

@@ -1,4 +1,5 @@
-# What a portal page that nobody wrote yet is made of (otherwise), and how each kind of section looks.
+# What a portal page that nobody wrote yet is made of (otherwise), and what each kind of section shows: what is in its element in page.html. How it looks is
+# in the style sheet a new page starts with (src/tools/adp/web-page/tools-starter.ts).
 # {{name}} is the page's name, and a name under parts is the text that part has.
 # A section that names a component is that item of the project, and is called what the item is called.
 # unbound is the binding of a section that has no data yet; library is where the components a page can use come from: the ones of a kind under an item, and the
@@ -10,13 +11,13 @@ sections:
     name: Header
     binding: Static
     refresh: On load
-    html: <div class="b-nav" style="display:flex"><b>Atlas Energy</b><span>Home</span><span>Outage map</span><span>My usage</span><span>Report an
+    html: <div class="b-nav"><b>Atlas Energy</b><span>Home</span><span>Outage map</span><span>My usage</span><span>Report an
       outage</span><span class="fake">Sign in</span></div>
   hero:
     name: Hero
     binding: Static
     refresh: On load
-    html: <div class="b-hero" style="margin:-14px -20px"><h2>Is the power on in your street?</h2><p>Check live outages, follow repairs and see when power
+    html: <div class="b-hero"><h2>Is the power on in your street?</h2><p>Check live outages, follow repairs and see when power
       is expected back.</p><div class="rowf"><span class="fin">Postcode</span><span class="fake">Check</span></div></div>
   cards:
     name: Card grid
@@ -39,7 +40,7 @@ sections:
     name: Chart
     binding: Data analysis / Outage heatmap
     refresh: On load
-    html: <div class="pbars" style="margin-bottom:20px"><div style="height:62%"><span>Mon</span></div><div style="height:71%"><span>Tue</span></div><div
+    html: <div class="pbars"><div style="height:62%"><span>Mon</span></div><div style="height:71%"><span>Tue</span></div><div
       style="height:58%"><span>Wed</span></div><div style="height:80%"><span>Thu</span></div><div style="height:66%"><span>Fri</span></div><div
       style="height:92%"><span>Sat</span></div><div style="height:74%"><span>Sun</span></div></div>
   form:
@@ -48,7 +49,7 @@ sections:
     refresh: On load
     html: <div class="b-form"><label>Postcode<span class="fin">1234 AB</span></label><label>House number<span class="fin">12</span></label><label>What do
       you see?<span class="fin">No power in the whole street</span></label><label>Contact number<span class="fin">Optional</span></label></div><p
-      style="margin-top:12px"><span class="fake">{{button}}</span></p>
+      class="b-send"><span class="fake">{{button}}</span></p>
     parts:
       button: Send report
   table:

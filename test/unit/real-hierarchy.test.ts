@@ -10,7 +10,10 @@ import { fromBinary } from '@bufbuild/protobuf';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { writePageHtml } from '../../src/storage/disk/page';
+import { readPageHtml } from '../../src/storage/disk/page-html';
 import { shortGuidOf } from '../../src/storage/ids';
+import { starter as newPage } from '../../src/tools/adp/web-page/tools-starter';
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
@@ -226,6 +229,79 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   const map = await add('docs0000', 'mindmap');
   assert.match(await onDisk('docs/new-mind-map.mm'), /^\{\n {2}"root": \{\n {4}"text": "New mind map",[^]*\n\}\n$/);
   assert.ok((await items()).includes(`docs/new-mind-map.mm | New mind map | ${map.itemId}`));
+});
+
+/* a web page with what its .adp says of its components and its sections */
+const SECTIONS = [
+  '  - { id: header, name: "Header", type: nav, binding: "Static", refresh: "On load" }',
+  '  - { id: footer, name: "Footer", type: footer, binding: "Static", refresh: "On load" }',
+];
+const KEYS = `from: "Design system @ develop"\ncomponents: ["Header", "Footer"]\nsections:\n${SECTIONS.join('\n')}\n`;
+const landing = (name: string, more = ''): string =>
+  `${HEADER}id: page0000\nname: "${name}"\nkind: adp/web-page@0.0.1\n${more}${KEYS}`;
+const LANDING_HTML = writePageHtml('Landing', {
+  sections: [
+    { id: 'header', html: '<section id="header"><b>Shop</b></section>', name: 'Header', binding: '', refresh: '' },
+    { id: 'footer', html: '<section id="footer"><p>Contact</p></section>', name: 'Footer', binding: '', refresh: '' },
+  ],
+});
+
+test('Add makes a web page in the form: its .adp, a page.html with no section and the style sheet a new page starts with', async () => {
+  const { onDisk, items, add, lines } = await shop();
+  const page = await add('docs0000', 'page');
+  assert.equal(
+    await onDisk('docs/new-web-page/.adp'),
+    `${HEADER}id: ${page.itemId}\nname: "New web page"\nkind: adp/web-page@0.0.1\n`,
+  );
+  const html = await onDisk('docs/new-web-page/page.html');
+  assert.equal(html, writePageHtml('New web page', newPage()));
+  assert.deepEqual(readPageHtml(html), { sections: [] });
+  assert.match(html, /<title>New web page<\/title>/);
+  const css = await onDisk('docs/new-web-page/page.css');
+  assert.equal(css, newPage().css);
+  assert.ok(css.trim().length > 100, 'a new page has an empty style sheet');
+  assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${page.itemId}, folder: new-web-page }`);
+  assert.ok((await items()).includes(`docs/new-web-page | New web page | ${page.itemId}`));
+});
+
+test('a rename, an icon, a move and a delete of a web page work as for every folder, and keep what its .adp says of its components and sections', async () => {
+  const withPage = adp(
+    'docs0000',
+    'Docs',
+    'structure-area',
+    [
+      `id: guid0000, file: guide.md, name: "Guide", ${MD}`,
+      'id: deep0000, folder: deep',
+      'id: page0000, folder: landing',
+    ],
+    ['accepts: [adp/document-markdown, adp/structure-group, adp/data-pipeline]'],
+  );
+  const { onDisk, there, items, rename, setIcon, move, remove, undo } = await shop({
+    ...FILES,
+    'docs/.adp': withPage,
+    'side/.adp': adp('side0000', 'Side', 'structure-group', [], ['accepts: [adp/document-markdown, adp/web-page]']),
+    'docs/landing/.adp': landing('Landing'),
+    'docs/landing/page.html': LANDING_HTML,
+    'docs/landing/page.css': newPage().css,
+  });
+  assert.ok((await items()).includes('docs/landing | Landing | page0000'));
+
+  await rename('page0000', 'Start');
+  assert.equal(await onDisk('docs/start/.adp'), landing('Start'));
+  await setIcon('page0000', 'globe');
+  assert.equal(await onDisk('docs/start/.adp'), landing('Start', 'icon: globe\n'));
+  await move('page0000', 'side0000');
+  assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
+  /* its two files are what they were: nothing of a page is written but its .adp */
+  assert.equal(await onDisk('side/start/page.html'), LANDING_HTML);
+  assert.equal(await onDisk('side/start/page.css'), newPage().css);
+  assert.ok((await items()).includes('side/start | Start | page0000'));
+
+  await remove('page0000');
+  assert.equal(await there('side/start'), false);
+  await undo();
+  assert.equal(await onDisk('side/start/.adp'), landing('Start', 'icon: globe\n'));
+  assert.equal(await onDisk('side/start/page.html'), LANDING_HTML);
 });
 
 test('a file nobody entered at the path of one that was entered and moved is entered under an id of its own', async () => {

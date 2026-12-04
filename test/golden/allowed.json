@@ -210,5 +210,15 @@
     "by": 24,
     "recorded": "linux",
     "why": "a menu opens under its title in the title bar, and where a title is follows the widths of the system's own fonts: the stable state was recorded on Linux, and on a Mac a menu is up to 5 pixels beside where it was there, and on Windows up to 18"
+  },
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"tbody\"><div class=\"pgwrap\"><div class=\"pg\" id=\"pg\"",
+    "why": "a section of a web page is its element in page.html, built from a closed list and drawn in a tree of its own in the box of the section, where its HTML was handed to the browser inside the box; what gave a section its look in a style of its own is a class of page.css (spec 099, FR-012, FR-016). The look of the six pages is held to its record by test/e2e/page-look.mjs"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "(?<=<small>Web page</small>.*)title=\"[23] files in a folder\">[23] files in a folder",
+    "why": "a web page is kept as page.html and page.css beside its .adp, where it was kept as three files of the concept's own (spec 099, FR-012)"
   }
 ]

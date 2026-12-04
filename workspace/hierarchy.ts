@@ -33,7 +33,7 @@ import {
 import { readTable, stampTable } from '../src/storage/disk/table';
 import { newShortGuid } from '../src/storage/ids';
 import { inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
-import { asFolder, keptAs } from './create';
+import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { LINK, readOnly, SOLUTION, type DiskProject, type Node } from './project';
 import * as text from './text';
@@ -217,20 +217,28 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
   const path = join(parent.path, disked);
   const id = newShortGuid();
   /* what its tool starts a new one with, as its file keeps it */
-  const starter = keptAs(kind.name, starterOf(kind.name, name) ?? '');
+  const starter = folder ? '' : keptAs(kind.name, starterOf(kind.name, name) ?? '');
   const steps: Step[] = [];
   if (folder) {
-    const own: Settings = { header: [SHARED_HEADER], id, name, kind: kind.type, children: [], canvas: [] };
+    /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
+    const started = startedAs(kind, name);
+    const own: Settings = {
+      header: [SHARED_HEADER],
+      id,
+      name,
+      kind: kind.type,
+      children: [],
+      canvas: [],
+      ...started.keys,
+    };
     /* a group takes what its level takes, and a kind that names what it takes says so in its own .adp */
     if (kind.name === 'group' && sheet.settings.accepts) own.accepts = [...sheet.settings.accepts];
     else if (kind.takes.length)
       own.accepts = kind.takes.flatMap(taken => disk.kindNamed(taken)?.type ?? []).map(typeOf);
     steps.push({ do: 'folder', path });
     steps.push({ do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(own)), base: null });
-    /* the document of a kind that is kept as the files of a folder is the first of them */
-    kind.storedFiles.forEach((file, at) =>
-      steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(at ? '' : starter), base: null }),
-    );
+    for (const [file, starts] of started.files)
+      steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(starts), base: null });
     sheet.settings.children.push({ id, folder: disked });
   } else if (kind.storedSuffix === SETTINGS_FILE) {
     /* one new file that says what it is, and one new line that names it */

@@ -22,6 +22,7 @@ import type { Item } from '../../gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../gen/adp/storage/v1/status_pb';
 import { shortGuidOf } from '../../ids';
 import { slug } from '../../rules';
+import { STARTERS } from '../../../tools/adp/tools-starters';
 import type { ProjectState, World } from '../common/server/core';
 import { kindOf, parentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
@@ -123,27 +124,32 @@ const cutLine = (text: string): string => {
   return line.length > 90 ? line.slice(0, line.lastIndexOf(' ', 90)) + '…' : line;
 };
 
-/* one section of a portal page nobody wrote yet, as it will look on that page */
-function section(type: SectionType, item: Item): string {
+/* one section of a portal page nobody wrote yet, as page.html has it: an element with the id its line names it by,
+   around what the section shows on that page */
+function section(type: SectionType, item: Item, id: string): string {
   const sectionData = pages.sections[type];
-  return fill(fill(sectionData.html, sectionData.parts ?? {}), { name: item.name }, true);
+  const shows = fill(fill(sectionData.html, sectionData.parts ?? {}), { name: item.name }, true);
+  return `<section id="${id}">${shows}</section>`;
 }
 function pageDocument(state: ProjectState, item: Item): PageDocument {
   const sections = pages.otherwise.map((type): PageSection => {
     const sectionData = pages.sections[type];
     /* a section that is a component of the project is called what that item is called now */
     const component = sectionData.component ? state.items.get(idOf(state, sectionData.component)) : undefined;
+    /* its id is made of what its kind of section is called, which no other section of such a page is */
+    const id = slug(sectionData.name);
     return {
+      id,
       type,
       name: component?.name ?? sectionData.name,
       ...(component ? { component: component.id } : {}),
-      html: section(type, item),
-      unbound: false,
+      html: section(type, item, id),
       binding: sectionData.binding,
       refresh: sectionData.refresh,
     };
   });
-  return { sections, ...library(state, STARTED) };
+  /* with the style sheet a new page starts with */
+  return { sections, ...library(state, STARTED), css: (STARTERS.page(item.name) as PageDocument).css };
 }
 function formDocument(state: ProjectState, item: Item): FormDocument {
   const parts = { name: item.name, slug: slug(item.name) };

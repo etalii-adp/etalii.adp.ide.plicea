@@ -206,6 +206,23 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       await readFile(join(at, name), 'utf8'),
       name,
     );
+  /* a web page is the files of its folder too: it answers its page.html, and each of its two files as its text */
+  const pages = all.filter(item => item.kind === 'page' && !item.link);
+  assert.equal(pages.length, 5);
+  for (const item of pages) {
+    const files = join(folder, ...item.path.split('/'));
+    assert.equal(
+      (await page.wire.call(Content.method.read, { projectId, itemId: item.id })).text,
+      await readFile(join(files, 'page.html'), 'utf8'),
+      item.name,
+    );
+    for (const name of ['page.html', 'page.css'])
+      assert.equal(
+        (await page.wire.call(Content.method.readFile, { projectId, ownerId: item.id, path: name })).text,
+        await readFile(join(files, name), 'utf8'),
+        `${item.name}, ${name}`,
+      );
+  }
   /* every item of the example answers: text, or the words for why not */
   for (const item of all) {
     if (item.link) continue;

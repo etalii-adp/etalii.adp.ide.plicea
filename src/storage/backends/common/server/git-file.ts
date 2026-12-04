@@ -8,7 +8,7 @@ import { Refused } from '../../../backend';
 import { ChangeState, Git, GitCommitSchema, type FileRef, type GitCommit } from '../../../gen/adp/storage/v1/git_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
-import { startFile } from './files';
+import { startFile, writtenFile } from './files';
 import { behind, commitAt, headOf } from './graph';
 import { filesOf, itemOf, ownRoot, startText, subtree, textNow } from './project';
 
@@ -72,10 +72,21 @@ export function serveGitFiles(
     const touching = log
       .filter(commit => reached.has(commit.hash) && commit.touched.some(touched => within.has(touched.itemId)))
       .reverse();
-    const own = path === (filesOf(world, state, item)[0] ?? '');
-    const beside = own ? undefined : startFile(world, state, item, path);
-    const start = own ? textNow(world, item, startText(world, state, item)) : (beside?.text ?? '');
-    const text = own ? textNow(world, item, state.documents.get(item.id)?.text ?? start) : start;
+    /* a file that is written from the document of its item, as the page.html of a web page, is what the document
+       said when the project started and what it says now; the file a document is kept in is the document; and any
+       other file is as it started */
+    const started = startText(world, state, item);
+    const kept = state.documents.get(item.id)?.text;
+    const written = writtenFile(world, item, path, started);
+    const own = written === undefined && path === (filesOf(world, state, item)[0] ?? '');
+    const beside = own || written !== undefined ? undefined : startFile(world, state, item, path);
+    const start = written ?? (own ? textNow(world, item, started) : (beside?.text ?? ''));
+    const text =
+      written !== undefined
+        ? (writtenFile(world, item, path, kept ?? started) ?? start)
+        : own
+          ? textNow(world, item, kept ?? start)
+          : start;
     const change = root.changes.find(group => group.itemId === item.id)?.files.find(one => one.path === path)?.state;
     const fresh = !touching.length && (change === ChangeState.ADDED || change === ChangeState.UNVERSIONED);
     const changed = change !== undefined && change !== ChangeState.UNSPECIFIED;

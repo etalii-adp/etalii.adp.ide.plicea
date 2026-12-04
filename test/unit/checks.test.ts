@@ -129,6 +129,42 @@ test('the names of the example data are those of its projects, its people and th
   assert.ok(names.length > 120, 'fewer names are held to the example data than were');
 });
 
+test('one module of the form on disk reads HTML with a parser, and no page imports it', () => {
+  const reader = 'src/storage/disk/page-html.ts';
+  /* the parser is that module's alone */
+  assert.equal(find(reader, "import { parse, type ParserError } from 'parse5';").length, 0);
+  assert.equal(find(reader, "import type { HtmlSection } from './page';").length, 0);
+  assert.equal(find(reader, "import { readFileSync } from 'node:fs';").length, 1);
+  assert.match(
+    find('src/storage/disk/page.ts', "const a = 1;\nimport { parse } from 'parse5';")[0],
+    /^src\/storage\/disk\/page\.ts:2: the form of a project on disk imports parse5/,
+  );
+  assert.equal(find('src/storage/backends/common/server/files.ts', "import { parse } from 'parse5';").length, 0);
+  /* and whatever a page is built of does not import the module, as what it is, as a type or when it runs */
+  for (const [file, named] of [
+    ['src/storage/disk/page.ts', './page-html'],
+    ['src/storage/disk/project.ts', './page-html.ts'],
+    ['src/storage/backends/common/server/files.ts', '../../../disk/page-html'],
+    ['src/storage/stores/content.ts', '../disk/page-html'],
+    ['src/tools/adp/web-page/tools-view.ts', '../../../storage/disk/page-html'],
+  ]) {
+    assert.ok(
+      find(file, `const a = 1;\nimport { readPageHtml } from '${named}';`).some(finding =>
+        /:2: a page imports .*page-html.*, which reads HTML with a parser for Node; no page holds it$/.test(finding),
+      ),
+      file,
+    );
+    assert.ok(find(file, `import type { HtmlRead } from '${named}';`).length >= 1, 'a type of ' + named);
+    assert.ok(find(file, `const read = await import('${named}');`).length >= 1, 'when it runs, ' + named);
+  }
+  /* the module beside it is every page's to import */
+  assert.equal(
+    find('src/storage/backends/common/server/files.ts', "import { pageOf } from '../../../disk/page';").length,
+    0,
+  );
+  assert.equal(find('src/storage/disk/project.ts', "import { pageOf } from './page';").length, 0);
+});
+
 test('no page imports from the program, wherever the page is and however it imports', () => {
   for (const [file, named] of [
     ['src/ide/part.ts', '../../workspace/accounts'],
