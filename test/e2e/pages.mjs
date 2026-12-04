@@ -3,7 +3,8 @@
    opens with the page tool and shows what the showcase shows; looking at a page changes no file; a section that is a
    component of the project opens it; a page follows its page.html and its page.css; a page made to do harm runs and
    loads nothing; a page.html that is cut short is an error and no page, and is repaired as text; and a page of a
-   hundred sections opens and scrolls. */
+   hundred sections opens and scrolls. The scenarios of the specification's quickstart.md name the tests by a word of
+   their names: "opens", "nothing changes", "follows", "runs nothing" and "error". */
 import '../git-settings.mjs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -44,6 +45,7 @@ const SHOWN = 'A web page is shown here, and not changed.';
 const SOON = 2000;
 const LATEST = 5000;
 const USAGE = 'portal/pages/my-usage';
+const HOME = 'portal/pages/home';
 
 /* A program of its own, with the example open in a repository that holds the components beside it. change is what a
    test does to the files before they are committed. */
@@ -117,15 +119,14 @@ const watchEmpty = page =>
     }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
   });
 
-await test('each of the six pages of a clone opens with the page tool and shows what the showcase shows, at the three widths; a section that is clicked is marked and shows in the Properties without a way to change it; nothing of it changes a file; and page.html, page.css and a loose .html file open as text', async ({
+await test('each of the six pages of a clone opens with the page tool and shows what the showcase shows, at the three widths; a section that is clicked is marked and shows in the Properties as in the showcase, without a way to change it; and page.html, page.css and a loose .html file open as text', async ({
   another,
   errors,
 }) => {
-  const { program, repository, folder, git, page } = await atlas(another, errors, at =>
+  const { program, folder, git, page } = await atlas(another, errors, at =>
     writeFile(join(at, 'portal/loose.html'), '<!doctype html>\n<p>Loose</p>\n'),
   );
   try {
-    const before = await moments(repository);
     const showcase = await newPage(await another(), errors);
     await showcase.goto(site.url + 'ide/index.html?backend=browser');
     await showcase.waitForFunction(() => document.documentElement.classList.contains('ready'));
@@ -191,37 +192,8 @@ await test('each of the six pages of a clone opens with the page tool and shows 
           `how many fields of section ${at + 1} of ${one.name} can be changed`,
         );
       }
-      /* the Toolbox offers nothing for the page, and says why; so do the Properties of the page itself */
-      await page.locator('[data-tw="toolbox"]').click();
-      await page.locator('#toolbox .tx-lock').waitFor();
-      /* what a link brings says that first: nothing of it is changed here, whatever it is */
-      equal(
-        (await page.locator('#toolbox .tx-lock').innerText()).trim(),
-        one.linked ? `Read-only, from ${one.linked}` : SHOWN,
-        `why ${one.name} is not changed`,
-      );
-      equal(
-        await page.locator('#toolbox .tx-e:not(:disabled)').count(),
-        0,
-        `how many entries of the Toolbox can be added to ${one.name}`,
-      );
-      const entries = page.locator('#toolbox .tx-e');
-      if (await entries.count()) await entries.first().dblclick({ force: true });
-      equal(await page.locator('#doc .bk').count(), count, `how many sections ${one.name} has after the Toolbox`);
-      await row(page, one.name).click();
-      await (await properties(page)).locator('.pg-head b', { hasText: one.name }).first().waitFor();
-      assert(
-        (await said(page)).includes(one.linked ? `Access Read-only, from ${one.under[1]} ` : `Access ${SHOWN}`),
-        `the Properties of ${one.name} say: ${await said(page)}`,
-      );
     }
-
-    /* every page was opened, every section clicked and every width chosen: no file is another (SC-003) */
-    equal(status(git), [], 'what git says changed after looking at every page');
-    equal(git('status', '--porcelain', '--ignored'), '', 'what git says is there beside the project');
-    equal(await moments(repository), before, 'when each file was last changed');
-    await problems(page);
-    equal(await page.locator('[data-panel="problems"] .prb > button').count(), 0, 'how many problems there are');
+    equal(status(git), [], 'what git says changed after every page was opened beside the showcase');
 
     /* the two files of a page are text in the File System view, and so is an .html file that is of no page */
     await row(page, 'Pages').click({ button: 'right' });
@@ -254,6 +226,67 @@ await test('each of the six pages of a clone opens with the page tool and shows 
     equal((await shownText(page)).trimEnd(), '<!doctype html>\n<p>Loose</p>', 'a loose .html file, as text');
     equal(await page.locator('#doc .bk').count(), 0, 'how many sections a loose .html file shows');
     equal(status(git), [], 'what git says changed after the files were opened as text');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('nothing changes a page: with every page opened, every section clicked and every width chosen, the Toolbox offers nothing and says why, the Properties have no field, and git finds no file of the project changed', async ({
+  another,
+  errors,
+}) => {
+  const { program, repository, git, page } = await atlas(another, errors);
+  try {
+    const before = await moments(repository);
+    for (const one of PAGES) {
+      await openPage(page, one);
+      const count = await page.locator('#doc .bk').count();
+      for (const width of WIDTHS) {
+        await page.locator(`#pg-dev [data-w="${width}"]`).click();
+        await page.locator(`#pg-dev [data-w="${width}"].on`).waitFor();
+        for (let at = 0; at < count; at++) {
+          await page.locator('#doc .bk').nth(at).click();
+          await page.locator(`#doc .bk.on[data-el="${at}"]`).waitFor();
+          const name = await page.locator('#doc .bk.on .bl').innerText();
+          await (await properties(page)).locator('.pg-head b', { hasText: name }).first().waitFor();
+          equal(
+            await page.locator('[data-panel="properties"] .pgrid').locator('input, select, textarea, button').count(),
+            0,
+            `how many fields of section ${at + 1} of ${one.name} can be changed at ${width}`,
+          );
+        }
+      }
+      /* the Toolbox offers nothing for the page, and says why; so do the Properties of the page itself */
+      await page.locator('[data-tw="toolbox"]').click();
+      await page.locator('#toolbox .tx-lock').waitFor();
+      /* what a link brings says that first: nothing of it is changed here, whatever it is */
+      equal(
+        (await page.locator('#toolbox .tx-lock').innerText()).trim(),
+        one.linked ? `Read-only, from ${one.linked}` : SHOWN,
+        `why ${one.name} is not changed`,
+      );
+      equal(
+        await page.locator('#toolbox .tx-e:not(:disabled)').count(),
+        0,
+        `how many entries of the Toolbox can be added to ${one.name}`,
+      );
+      const entries = page.locator('#toolbox .tx-e');
+      if (await entries.count()) await entries.first().dblclick({ force: true });
+      equal(await page.locator('#doc .bk').count(), count, `how many sections ${one.name} has after the Toolbox`);
+      await row(page, one.name).click();
+      await (await properties(page)).locator('.pg-head b', { hasText: one.name }).first().waitFor();
+      assert(
+        (await said(page)).includes(one.linked ? `Access Read-only, from ${one.under[1]} ` : `Access ${SHOWN}`),
+        `the Properties of ${one.name} say: ${await said(page)}`,
+      );
+    }
+
+    /* every page was opened, every section clicked and every width chosen: no file is another (SC-003) */
+    equal(status(git), [], 'what git says changed after looking at every page');
+    equal(git('status', '--porcelain', '--ignored'), '', 'what git says is there beside the project');
+    equal(await moments(repository), before, 'when each file was last changed');
+    await problems(page);
+    equal(await page.locator('[data-panel="problems"] .prb > button').count(), 0, 'how many problems there are');
   } finally {
     await program.stop();
   }
@@ -311,41 +344,52 @@ await test('a page follows its files: a change of page.html and of page.css on d
 }) => {
   const { program, folder, page } = await atlas(another, errors);
   try {
-    await openPage(page, PAGES[2]);
+    await openPage(page, PAGES[0]);
     const sections = await page.locator('#doc .bk').count();
+    /* the heading of the hero, which is the second section of the page */
+    const HEADING = 'Is the power on in your street?';
     await watchEmpty(page);
-    const html = await text(folder, `${USAGE}/page.html`);
-    const css = await text(folder, `${USAGE}/page.css`);
-    assert(html.includes('<h2>My usage</h2>'), 'The page has no heading to change.');
+    const html = await text(folder, `${HOME}/page.html`);
+    const css = await text(folder, `${HOME}/page.css`);
+    assert(html.includes(`<h2>${HEADING}</h2>`), 'The hero of the page has no heading to change.');
     /* how long each change takes to show, in the order they were made; a file is written where it is, as an editor
        writes it */
     const took = { 'page.html': [], 'page.css': [] };
     for (let nth = 1; nth <= 10; nth++) {
       let started = Date.now();
-      await writeFile(join(folder, `${USAGE}/page.html`), html.replace('<h2>My usage</h2>', `<h2>My use ${nth}</h2>`));
+      await writeFile(
+        join(folder, `${HOME}/page.html`),
+        html.replace(`<h2>${HEADING}</h2>`, `<h2>Is the power on in street ${nth}?</h2>`),
+      );
       await page.waitForFunction(
         expected => {
           const tree = document.querySelectorAll('#doc .bk')[1]?.querySelector('.bx')?.shadowRoot;
           return tree?.querySelector('h2')?.textContent === expected;
         },
-        `My use ${nth}`,
+        `Is the power on in street ${nth}?`,
         { timeout: LATEST, polling: 20 },
       );
       took['page.html'].push(Date.now() - started);
       started = Date.now();
-      await writeFile(join(folder, `${USAGE}/page.css`), `${css}\nh2 { letter-spacing: ${nth}px; }\n`);
+      await writeFile(join(folder, `${HOME}/page.css`), `${css}\n.b-hero h2 { color: rgb(${nth}, 0, 0); }\n`);
       await page.waitForFunction(
         expected => {
           const tree = document.querySelectorAll('#doc .bk')[1]?.querySelector('.bx')?.shadowRoot;
           const heading = tree?.querySelector('h2');
-          return !!heading && getComputedStyle(heading).letterSpacing === expected;
+          return !!heading && getComputedStyle(heading).color === expected;
         },
-        `${nth}px`,
+        `rgb(${nth}, 0, 0)`,
         { timeout: LATEST, polling: 20 },
       );
       took['page.css'].push(Date.now() - started);
       equal(await page.locator('#doc .bk').count(), sections, `how many sections show after change ${nth}`);
     }
+    console.log(
+      '      ' +
+        Object.entries(took)
+          .map(([name, times]) => `${name}: ${times.join(', ')} ms`)
+          .join('; '),
+    );
     for (const [name, times] of Object.entries(took)) {
       const late = times.filter(time => time > SOON);
       assert(late.length <= 1, `A change of ${name} took ${times.join(', ')} ms to show.`);
@@ -355,12 +399,12 @@ await test('a page follows its files: a change of page.html and of page.css on d
     /* the page keeps the section that was marked while it follows, and the width that was chosen */
     await page.locator('#pg-dev [data-w="620"]').click();
     await page.locator('#doc .bk').nth(1).click();
-    await writeFile(join(folder, `${USAGE}/page.html`), html);
+    await writeFile(join(folder, `${HOME}/page.html`), html);
     await page.waitForFunction(
-      () =>
+      expected =>
         document.querySelectorAll('#doc .bk')[1]?.querySelector('.bx')?.shadowRoot?.querySelector('h2')?.textContent ===
-        'My usage',
-      undefined,
+        expected,
+      HEADING,
       { timeout: LATEST },
     );
     equal(
@@ -510,40 +554,46 @@ await test('a page of a clone that is made to do harm runs nothing and loads not
   }
 });
 
-await test('a page whose page.html is cut short is an error within two seconds and no page, opens as text from the Problems, and shows again within two seconds of its repair', async ({
+await test('a page whose page.html is cut short is an error within two seconds and no page, is repaired as text from the Problems, and shows again within two seconds of its repair', async ({
   another,
   errors,
 }) => {
   const { program, folder, git, page } = await atlas(another, errors);
   try {
-    await openPage(page, PAGES[2]);
+    await openPage(page, PAGES[0]);
     const sections = await page.locator('#doc .bk').count();
-    const whole = await text(folder, `${USAGE}/page.html`);
+    const whole = await text(folder, `${HOME}/page.html`);
     /* somebody leaves the file behind in the middle of a section */
-    const cut = whole.slice(
-      0,
-      whole.indexOf('<section id="chart">') + '<section id="chart"><div class="pbars">'.length,
-    );
+    const cut = whole.slice(0, whole.indexOf('<section id="hero">') + '<section id="hero"><div class="b-hero">'.length);
     await problems(page);
-    await writeFile(join(folder, `${USAGE}/page.html`), cut);
+    const broken = Date.now();
+    await writeFile(join(folder, `${HOME}/page.html`), cut);
     const line = page.locator('[data-panel="problems"] .prb > button', {
-      hasText: `${USAGE}/page.html cannot be read. It ends inside`,
+      hasText: `${HOME}/page.html cannot be read. It ends inside`,
     });
     await line.waitFor({ timeout: SOON });
+    const said = Date.now() - broken;
     await page.locator('#doc #unread').waitFor({ timeout: SOON });
     equal(await page.locator('#doc .bk').count(), 0, 'how many sections show of a page that cannot be read');
     equal(await page.locator('[data-panel="problems"] .prb > button').count(), 1, 'how many problems there are');
     /* the error opens the file as text, where it is put right as any text is */
     await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
     await page.locator('#tabs .on', { hasText: 'page.html' }).waitFor();
-    await page.locator('#doc .code.editing', { hasText: '<section id="chart">' }).waitFor();
+    await page.locator('#doc .code.editing', { hasText: '<section id="hero">' }).waitFor();
     await page.locator('#doc .code.editing').click();
     await page.keyboard.press('Control+a');
     const repaired = Date.now();
     await page.keyboard.insertText(whole);
-    await line.waitFor({ state: 'detached', timeout: SOON + 1000 });
-    equal(await text(folder, `${USAGE}/page.html`), whole, 'page.html after it was repaired as text');
-    await row(page, 'My usage').click();
+    /* what was typed is saved a moment later: the file is repaired once it is whole on disk */
+    while ((await text(folder, `${HOME}/page.html`)) !== whole) {
+      assert(Date.now() - repaired <= LATEST, 'What was typed is not saved.');
+      await new Promise(next => setTimeout(next, 25));
+    }
+    const saved = Date.now();
+    await line.waitFor({ state: 'detached', timeout: SOON });
+    console.log(`      The error: ${said} ms; gone ${Date.now() - saved} ms after the file was whole again`);
+    equal(await text(folder, `${HOME}/page.html`), whole, 'page.html after it was repaired as text');
+    await row(page, 'Home').click();
     await page.locator('#doc .bk').first().waitFor({ timeout: SOON });
     assert(Date.now() - repaired <= LATEST, `The page took ${Date.now() - repaired} ms to show after its repair.`);
     equal(await page.locator('#doc .bk').count(), sections, 'how many sections show after the repair');
@@ -551,15 +601,15 @@ await test('a page whose page.html is cut short is an error within two seconds a
 
     /* a file that is taken away is an error that names it, with nothing to open; the page shows when it is back */
     await problems(page);
-    const css = await text(folder, `${USAGE}/page.css`);
-    await rm(join(folder, `${USAGE}/page.css`));
+    const css = await text(folder, `${HOME}/page.css`);
+    await rm(join(folder, `${HOME}/page.css`));
     const gone = page.locator('[data-panel="problems"] .prb > button', {
-      hasText: `"My usage" is a web page and its file, ${USAGE}/page.css, is not there.`,
+      hasText: `"Home" is a web page and its file, ${HOME}/page.css, is not there.`,
     });
     await gone.waitFor({ timeout: SOON });
     await page.locator('#doc #unread').waitFor({ timeout: SOON });
     equal(await gone.locator('.btn.act').count(), 0, 'what the error of a file that is gone offers');
-    await writeFile(join(folder, `${USAGE}/page.css`), css);
+    await writeFile(join(folder, `${HOME}/page.css`), css);
     await gone.waitFor({ state: 'detached', timeout: SOON });
     await page.locator('#doc .bk').first().waitFor({ timeout: SOON });
     equal(await page.locator('#doc .bk').count(), sections, 'how many sections show once the file is back');
@@ -569,7 +619,7 @@ await test('a page whose page.html is cut short is an error within two seconds a
   }
 });
 
-await test('a page of a hundred sections opens, scrolls and marks a section while the IDE goes on answering', async ({
+await test('a page of a hundred sections is shown, scrolls and marks a section while the IDE goes on answering', async ({
   another,
   errors,
 }) => {
