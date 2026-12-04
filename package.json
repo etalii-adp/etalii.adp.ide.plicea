@@ -32,5 +32,9 @@
     "typescript": "7.0.2",
     "ws": "8.23.1",
     "yaml": "2.9.1"
+  },
+  "allowScripts": {
+    "@bufbuild/buf@1.75.0": true,
+    "esbuild@0.28.2": true
   }
 }
