@@ -12,7 +12,7 @@ import { act, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
 import type { Choice, DeepReadonly, Falsy, Item, Point, PropField, PropGroup, PropSheet } from '../types';
-import { Waiting } from './shared.tsx';
+import { Unread, Waiting } from './shared.tsx';
 
 /* A tool draws an item into the document area. It draws it under the item's id as its key: another item starts from
    nothing, and the same item drawn again keeps what is still there, with the focus and where it was scrolled to. */
@@ -165,6 +165,11 @@ export function editor<T>(tool: {
     const doc = project.content.doc<T>(item);
     if (doc === undefined) {
       waiting(area, item);
+      return;
+    }
+    /* a file that holds something its tool cannot read is not shown as a document nothing was written of */
+    if (doc === null && project.content.text(item)?.trim()) {
+      draw(area, h(Unread, { key: item.id }));
       return;
     }
     draw(

@@ -323,6 +323,14 @@ export const Nothing = ({ says, children }: { says: string; children?: Component
 
 /* what a tool shows while the document of its item is on its way: nothing yet */
 export const Waiting = (): VNode => <div class="tool"></div>;
+/* what a tool shows of a file it cannot read: that it cannot, and where that is put right */
+export const Unread = (): VNode => (
+  <div class="tool">
+    <div class="hint" id="unread">
+      This file cannot be read by its tool. The Problems say what is wrong with it, and open it as text.
+    </div>
+  </div>
+);
 
 /* how wide a month is at least for its name to be on the ruler, and how far apart the years it says are at least */
 const RULED = { month: 34, year: 44 };

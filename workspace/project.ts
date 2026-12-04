@@ -649,6 +649,29 @@ export class DiskProject {
         itemId: node.id,
       };
     else if (hasConflictMarkers(read.text)) node.wrong = conflictError(node.path, node.id);
+    else {
+      const why = this.unreadByTool(node, read.text);
+      if (why)
+        node.wrong = {
+          code: 'unreadable-document',
+          message: `${node.path} cannot be read by its tool. ${why}`,
+          paths: [node.path],
+          itemId: node.id,
+          asText: true,
+        };
+    }
+  }
+  /* What keeps the tool of an element from reading its file, where its tool reads real files: the document of a tool
+     that is not the text editor is JSON. A file that holds nothing is a document nothing was written of yet. */
+  private unreadByTool(node: Node, read: string): string | undefined {
+    const kind = this.kind(node);
+    if (!kind?.files || !kind.tool || kind.tool === 'code' || !read.trim()) return undefined;
+    try {
+      JSON.parse(read);
+      return undefined;
+    } catch (error) {
+      return `It is not JSON: ${error instanceof Error ? error.message : String(error)}`;
+    }
   }
   /* Reads an element and everything under it. The files of a level are looked at side by side, a few at a time: each
      is a question or two to the system, and a folder of ten thousand of them is read in the time the system takes to

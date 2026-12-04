@@ -246,12 +246,15 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       [kind.type, kind.storedSuffix, kind.storedFiles],
     );
   }
-  /* the code editor's own kinds stay as they are, and they are the ones that say so */
+  /* the kinds that say so are the code editor's own, which stay as they are, and the map view with its GeoJSON data */
   assert.deepEqual(
-    all.kinds.filter(kind => kind.files).map(kind => kind.tool),
-    all.kinds.filter(kind => kind.files).map(() => 'code'),
+    all.kinds
+      .filter(kind => kind.files && kind.tool !== 'code')
+      .map(kind => `${kind.name} in ${kind.tool}`)
+      .sort(),
+    ['geodata in geodata', 'geomap in geomap'],
   );
-  assert.ok(all.kinds.filter(kind => kind.files).length >= 8);
+  assert.ok(all.kinds.filter(kind => kind.files && kind.tool === 'code').length >= 8);
   assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));
   /* and a kind that says so keeps its tool whatever that is */
   const other = clone(CatalogueSnapshotSchema, all);

@@ -50,6 +50,8 @@ export class ContentStore {
   private readonly docs = new Map<string, Held>();
   private readonly files = new Map<string, FileText>();
   private readonly asked = new Set<string>();
+  /* the documents that changed again while they were being read again */
+  private readonly late = new Set<string>();
   private readonly arrivals = new Listeners();
   private arrived = false;
   /* done when the documents of the models that were being read are here */
@@ -156,15 +158,26 @@ export class ContentStore {
 
   /* Writes an item's document. touched names the item that shows as changed when it is not the one that holds the
      document, as an entity type inside its model. When somebody else wrote in between, it is refused and the document
-     is read again. */
+     is read again. A document that is a real file, which has a version, is written as a person would write it: one
+     thing to a line and a line end at its end, so that a change is the lines that changed and no other. */
   async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
+    const held = this.docs.get(item.id);
+    const text =
+      typeof doc === 'string' ? doc : held?.version ? JSON.stringify(doc, null, 2) + '\n' : JSON.stringify(doc);
     try {
-      return await this.call(Content.method.write, {
+      const written = await this.call(Content.method.write, {
         itemId: item.id,
-        baseRevision: this.docs.get(item.id)?.revision ?? 0,
-        text: typeof doc === 'string' ? doc : JSON.stringify(doc),
+        baseRevision: held?.revision ?? 0,
+        baseVersion: held?.version ?? '',
+        text,
         touchedId: touched?.id ?? '',
       });
+      /* What was written to a file is what is held, so nobody is shown the document from before it in between, and
+         what is written next is written on this. What was read meanwhile is no newer: it was asked before this was
+         answered. */
+      const now = this.docs.get(item.id) ?? held;
+      if (now && written.version) this.docs.set(item.id, { ...hold({ ...now, text }, true), version: written.version });
+      return written;
     } catch (error) {
       /* what was written on is no longer what is there: it is read again, and the page is told when it is */
       if (error instanceof Refused && error.code === 'conflict') {
@@ -247,16 +260,51 @@ export class ContentStore {
 
   private apply(event: Event): void {
     if (event.revision <= this.revision) return;
-    const gap = event.revision !== this.revision + 1;
+    /* Something that was told was missed where the number is not the next one. The first thing that is told has no
+       number before it: the store listens from before it reads a document, so nothing it holds is older than that,
+       whatever number the storage is at by then. */
+    const gap = this.revision !== 0 && event.revision !== this.revision + 1;
     const changes = fromBinary(ContentChangesSchema, event.changes);
     this.revision = event.revision;
     /* a file's text follows from the items, so any change may have changed it */
     this.files.clear();
     if (changes.allStale || gap) this.docs.clear();
-    else for (const id of changes.stale) this.docs.delete(id);
+    else for (const id of changes.stale) this.outdated(id);
     for (const doc of changes.written) this.keep(doc);
     this.show();
     this.refresh();
+  }
+  /* A document that is no longer what the storage holds is let go, and is read when somebody asks for it. One that
+     a tool reads from a real file goes on showing what it held until the file was read again, so that a tool does not
+     go blank for a moment each time its own file is written; the page is told when it is there. */
+  private outdated(id: string): void {
+    const held = this.docs.get(id);
+    if (!held?.version || !this.json(id)) {
+      this.docs.delete(id);
+      return;
+    }
+    /* what is on its way may be from before this change */
+    if (this.asked.has(id)) this.late.add(id);
+    else this.fetch(id, () => this.readAgain(id));
+  }
+  /* Reads a document that is held until what was read is what the storage holds: one that changed while it was being
+     read, by this page or by anybody, is read once more, so that what is held in the end is never an older one. A
+     change is told before the answer to what caused it, so what this page wrote itself is among them. */
+  private async readAgain(id: string): Promise<void> {
+    for (;;) {
+      this.late.delete(id);
+      let doc: Document;
+      try {
+        doc = await this.read(id);
+      } catch {
+        this.late.delete(id);
+        this.docs.delete(id);
+        return;
+      }
+      if (this.late.has(id)) continue;
+      this.keep(doc);
+      return;
+    }
   }
   private async reload(): Promise<void> {
     this.docs.clear();

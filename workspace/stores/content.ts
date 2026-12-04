@@ -35,13 +35,18 @@ const isSettings = (path: string): boolean => {
   return name === SETTINGS_FILE || name === USER_SETTINGS_FILE;
 };
 /* The error that keeps a file from being written as text. An error that is repaired in a file's own text does not: a
-   conflict is resolved in the file that holds it, and what is wrong in a settings file is put right in it. */
-export const lockedBy = (disk: DiskProject, path: string): DiskError | undefined =>
+   conflict is resolved in the file that holds it, what is wrong in a settings file is put right in it, and so is a
+   text its tool cannot read: by whoever opens it as text, and not by the tool, which would write over what it could
+   not read. */
+export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskError | undefined =>
   disk
     .errors()
     .find(
       error =>
-        error.paths.includes(path) && error.code !== 'conflict' && !(AS_TEXT.has(error.code) && isSettings(path)),
+        error.paths.includes(path) &&
+        error.code !== 'conflict' &&
+        !(error.asText && !byTool) &&
+        !(AS_TEXT.has(error.code) && isSettings(path)),
     );
 
 /* the file at a path from the project's root folder */
@@ -94,12 +99,13 @@ async function save(
   path: string,
   base: string,
   written: string,
+  byTool = false,
 ): Promise<{ version: string }> {
   const { disk } = opened;
   await disk.ready();
   const linked = disk.linkAt(path);
   if (linked) throw fromLink(linked);
-  const locked = lockedBy(disk, path);
+  const locked = lockedBy(disk, path, byTool);
   if (locked) throw new Refused('disabled', locked.message);
   if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');
   let bytes: Uint8Array;
@@ -123,7 +129,8 @@ async function save(
     call,
     `Edit ${path.split('/').pop()}`,
     [{ do: 'write', path, bytes: now, base: version }],
-    true,
+    /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
+    !byTool,
   );
   return { version: text.versionOf(now) };
 }
@@ -166,7 +173,10 @@ export function serveContent(workspace: Workspace): void {
     const node = await nodeOf(project.disk, request.itemId);
     const path = documentOf(project.disk, node);
     if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
-    return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text));
+    /* an element whose tool is not the text editor is written by that tool: its file as text is a file beside it */
+    const kind = project.disk.kind(node);
+    const byTool = !!kind?.files && !!kind.tool && kind.tool !== 'code';
+    return inTurn(project, () => save(workspace, project, call, path, request.baseVersion, request.text, byTool));
   });
 
   /* a file beside the items, a settings file among them */
