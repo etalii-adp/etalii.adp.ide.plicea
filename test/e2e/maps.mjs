@@ -267,7 +267,7 @@ await test('the text of GeoJSON data that is typed in is that change in its file
   }
 });
 
-await test('a map whose file is not what its tool reads says so in the Problems, shows no empty map, and is repaired as text', async ({
+await test('cannot read: a map whose file is not what its tool reads says so in the Problems, shows no empty map, and is repaired as text', async ({
   another,
   errors,
 }) => {
@@ -652,7 +652,7 @@ await test('GeoJSON data of a clone gets a point, a line and an area from the To
   }
 });
 
-await test('a mind map that is left empty, cut short, as JSON that is no mind map and with the markers of a conflict is each an error that names its file and what is wrong, shows no mind map, and is repaired as text; one whose file is gone is the error of a missing file', async ({
+await test('cannot read: a mind map that is left empty, cut short, as JSON that is no mind map and with the markers of a conflict is each an error that names its file and what is wrong, shows no mind map, and is repaired as text; one whose file is gone is the error of a missing file', async ({
   another,
   errors,
 }) => {
@@ -711,6 +711,162 @@ await test('a mind map that is left empty, cut short, as JSON that is no mind ma
     await expand(page, 'Explore').catch(() => undefined);
     await openTool(page, 'Charging options');
     await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+/* how long a change from outside may take to show: in at least nine of ten tries, and in every try */
+const FOLLOWS = 2000;
+const LATEST = 5000;
+/* Changes a file ten times as a terminal changes it, where it is, and times how long the document that is open takes
+   to show each change. change gives the file as it is after the nth change, and shows says in the page whether that
+   change is what shows. */
+async function followed(page, clone, path, what, change, shows) {
+  const whole = await text(clone, path);
+  const took = [];
+  for (let nth = 1; nth <= 10; nth++) {
+    const started = Date.now();
+    await writeFile(join(clone.folder, path), change(whole, nth));
+    await page.waitForFunction(shows, nth, { timeout: LATEST, polling: 20 }).catch(() => {
+      throw new Error(`Change ${nth} of ${what} does not show within ${LATEST} ms.`);
+    });
+    took.push(Date.now() - started);
+  }
+  console.log(`      ${what}: ${took.join(', ')} ms`);
+  assert(
+    took.filter(time => time > FOLLOWS).length <= 1,
+    `A change of ${what} from outside took ${took.join(', ')} ms to show.`,
+  );
+  await writeFile(join(clone.folder, path), whole);
+  return whole;
+}
+const OUTAGES = 'data-analysis/maps/open-outages.gmap';
+const SUBSTATIONS = 'data-analysis/map-data/substations.geojson';
+
+await test('from outside: a map view and GeoJSON data whose file a terminal changes ten times show each change within two seconds in at least nine and never later than five, the document is never gone in between, and a file that is broken on disk is in the Problems within two seconds', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Data analysis');
+    await expand(page, 'Maps');
+    await expand(page, 'Map data');
+    /* a map view: the name of its first layer */
+    await openTool(page, 'Open outages');
+    await page.locator('#doc .gm-map').waitFor();
+    await layersDraw(page, '3,8,4,2');
+    await page.evaluate(() => {
+      window.gone = 0;
+      new MutationObserver(() => {
+        if (!document.querySelector('#doc .gm-map')) window.gone++;
+      }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
+    });
+    const map = await followed(
+      page,
+      clone,
+      OUTAGES,
+      'a map view',
+      (whole, nth) => whole.replace('"name": "Open outages"', `"name": "Open outages ${nth}"`),
+      nth => document.querySelector('#doc #gm-layers .gm-called')?.textContent === `Open outages ${nth}`,
+    );
+    await page.locator('#doc #gm-layers .gm-called', { hasText: /^Open outages$/ }).waitFor({ timeout: LATEST });
+    equal(await page.evaluate(() => window.gone), 0, 'how often the map was gone while its file changed');
+    /* broken on disk, as a file that is cut short: it is an error within two seconds, and the map again once it is whole */
+    await page.locator('[data-tw="problems"]').first().click();
+    const broken = Date.now();
+    await writeFile(join(clone.folder, OUTAGES), map.slice(0, 60));
+    await problems(page)
+      .filter({ hasText: `${OUTAGES} cannot be read by its tool.` })
+      .waitFor({ timeout: FOLLOWS })
+      .catch(() => {
+        throw new Error(`A map view that is broken on disk is not in the Problems within ${FOLLOWS} ms.`);
+      });
+    console.log(`      a map view broken on disk is in the Problems after ${Date.now() - broken} ms`);
+    await writeFile(join(clone.folder, OUTAGES), map);
+    await problems(page)
+      .filter({ hasText: `${OUTAGES} cannot be read by its tool.` })
+      .waitFor({ state: 'detached', timeout: LATEST });
+    await page.locator('#tabs .tab', { hasText: 'Open outages' }).first().click();
+    await page.locator('#doc .gm-map').waitFor();
+    await layersDraw(page, '3,8,4,2');
+
+    /* GeoJSON data: a value of its first feature, in its table */
+    await openTool(page, 'Substations');
+    await page.locator('#doc td.num', { hasText: /^240$/ }).first().waitFor();
+    const data = await followed(
+      page,
+      clone,
+      SUBSTATIONS,
+      'GeoJSON data',
+      (whole, nth) => whole.replace('"capacity": 240,', `"capacity": ${1000 + nth},`),
+      nth => [...document.querySelectorAll('#doc td.num')].some(cell => cell.textContent.trim() === String(1000 + nth)),
+    );
+    await page.locator('#doc td.num', { hasText: /^240$/ }).first().waitFor({ timeout: LATEST });
+    const cut = Date.now();
+    await writeFile(join(clone.folder, SUBSTATIONS), data.slice(0, 80));
+    await problems(page)
+      .filter({ hasText: `${SUBSTATIONS} cannot be read by its tool.` })
+      .waitFor({ timeout: FOLLOWS })
+      .catch(() => {
+        throw new Error(`GeoJSON data that is broken on disk is not in the Problems within ${FOLLOWS} ms.`);
+      });
+    console.log(`      GeoJSON data broken on disk is in the Problems after ${Date.now() - cut} ms`);
+    await writeFile(join(clone.folder, SUBSTATIONS), data);
+    await problems(page)
+      .filter({ hasText: `${SUBSTATIONS} cannot be read by its tool.` })
+      .waitFor({ state: 'detached', timeout: LATEST });
+    equal(status(clone), [], 'what git says changed once the files are as they were');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('from outside: a mind map whose file a terminal changes ten times shows each change within two seconds in at least nine and never later than five, is never gone in between, and is in the Problems within two seconds when it is broken on disk', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await opened(another, errors, 'smart-charging-strategy');
+  try {
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Explore');
+    await openTool(page, 'Charging options');
+    await page.locator('#doc .km-mind [data-el="r"]', { hasText: 'Smart charging' }).waitFor();
+    await page.evaluate(() => {
+      window.gone = 0;
+      new MutationObserver(() => {
+        if (!document.querySelector('#doc .km-mind')) window.gone++;
+      }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
+    });
+    const whole = await followed(
+      page,
+      clone,
+      MIND,
+      'a mind map',
+      (file, nth) => file.replace('"text": "Smart charging"', `"text": "Smart charging ${nth}"`),
+      nth => document.querySelector('#doc .km-mind [data-el="r"]')?.textContent.trim() === `Smart charging ${nth}`,
+    );
+    await page
+      .locator('#doc .km-mind [data-el="r"]', { hasText: /^\s*Smart charging\s*$/ })
+      .waitFor({ timeout: LATEST });
+    equal(await page.evaluate(() => window.gone), 0, 'how often the mind map was gone while its file changed');
+    await page.locator('[data-tw="problems"]').first().click();
+    const broken = Date.now();
+    await writeFile(join(clone.folder, MIND), whole.slice(0, 150));
+    await problems(page)
+      .filter({ hasText: `${MIND} cannot be read by its tool.` })
+      .waitFor({ timeout: FOLLOWS })
+      .catch(() => {
+        throw new Error(`A mind map that is broken on disk is not in the Problems within ${FOLLOWS} ms.`);
+      });
+    console.log(`      a mind map broken on disk is in the Problems after ${Date.now() - broken} ms`);
+    await writeFile(join(clone.folder, MIND), whole);
+    await problems(page)
+      .filter({ hasText: `${MIND} cannot be read by its tool.` })
+      .waitFor({ state: 'detached', timeout: LATEST });
+    equal(status(clone), [], 'what git says changed once the mind map is as it was');
   } finally {
     await program.stop();
   }
