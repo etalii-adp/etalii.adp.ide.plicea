@@ -324,44 +324,56 @@
     "why": "the Atlas example has the drawing \"Platform sketch\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (spec 100, FR-037: the example drawings)"
   },
   {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Releases</span>",
+    "why": "the Atlas example has the knowledge table \"Releases\" in \"Delivery\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Release work</span>",
+    "why": "the Atlas example has the knowledge table \"Release work\" in \"Delivery\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Team</span>",
+    "why": "the Atlas example has the knowledge table \"Team\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
     "field": "panels\\.explorer\\.html",
-    "either": "(?:<div class=\"row[^\"]*\" data-id=\"ID\\+0\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Smart meter data flow</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+1\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Platform sketch</span></div>)?(?:<div class=\"row|</div></div></section>)",
-    "why": "the Explorer has a row for each of the two drawings: \"Smart meter data flow\" under \"Ingestion\", after \"Pipelines\" and what it holds, and \"Platform sketch\" as the last row of \"Documentation\" once that is open (spec 100, FR-037: the example drawings)"
+    "either": "(?:<div class=\"row[^\"]*\" data-id=\"ID\\+0\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Smart meter data flow</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+1\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Platform sketch</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+2\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Releases</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+3\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Release work</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+4\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Team</span></div>)*(?:<div class=\"row|</div></div></section>)",
+    "why": "the Explorer has a row for each of the two drawings: \"Smart meter data flow\" under \"Ingestion\", after \"Pipelines\" and what it holds, and \"Platform sketch\" as the last row of \"Documentation\" once that is open (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): a row for each of the three, the two of \"Delivery\" after \"Environments\" and what it holds, and \"Team\" after \"Platform sketch\"."
   },
   {
     "field": "app",
-    "either": "<small>Platform · 11 areas, 16[35] items · 4 linked repositories</small>",
-    "why": "the Atlas example holds two items more, which the list of projects counts: 165 where it said 163 (spec 100, FR-037: the example drawings)"
+    "either": "<small>Platform · 11 areas, 16[358] items · 4 linked repositories</small>",
+    "why": "the Atlas example holds two items more, which the list of projects counts: 165 where it said 163 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 168."
   },
   {
     "field": "doc",
-    "either": "<b class=\"[^\"]*\">Ingestion</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [23] items</div>|<b class=\"[^\"]*\">Documentation</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [45] items</div>",
-    "why": "on the canvas of the project the cards of \"Ingestion\" and \"Documentation\" count an item more each: 3 where it said 2, and 5 where it said 4 (spec 100, FR-037: the example drawings)"
+    "either": "<b class=\"[^\"]*\">Ingestion</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [23] items</div>|<b class=\"[^\"]*\">Documentation</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [456] items</div>|<b class=\"[^\"]*\">Delivery</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [24] items</div>",
+    "why": "on the canvas of the project the cards of \"Ingestion\" and \"Documentation\" count an item more each: 3 where it said 2, and 5 where it said 4 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" counts 4 where it said 2, and the one of \"Documentation\" 6."
   },
   {
     "field": "doc",
-    "either": "(?:<li><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg>(?:Smart meter data flow|Platform sketch)</li>)?</ul>",
-    "why": "and each of those cards lists its drawing as the last of what it holds (spec 100, FR-037: the example drawings)"
+    "either": "(?:<li><svg class=\"i c-(?:orange|yellow)\"[^>]*><path d=\"[^\"]*\"></path></svg>(?:Smart meter data flow|Platform sketch|Releases|Release work|Team)</li>)*(?:<li class=\"more\">and 1 more</li>)?</ul>",
+    "why": "and each of those cards lists its drawing as the last of what it holds (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" lists its two tables as the last of what it holds, and the one of \"Documentation\", which lists five, says \"and 1 more\" for \"Team\"."
   },
   {
     "field": "doc",
-    "either": "<path marker-end=\"url\\(#ar\\)\" d=\"M220 1[45]9C250 1[45]9 222 103\\.5 252 103\\.5\"></path>",
-    "why": "the card of \"Ingestion\" is a line higher with its drawing, so the arrow that leaves it at half its height starts 10 lower (spec 100, FR-037: the example drawings)"
+    "either": "<path marker-end=\"url\\(#ar\\)\" d=\"M220 1[45]9C250 1[45]9 222 103\\.5 252 103\\.5\"></path>|<path marker-end=\"url\\(#ar\\)\" d=\"M220 329C250 329 222 (?:329|348\\.5) 252 (?:329|348\\.5)\"></path>",
+    "why": "the card of \"Ingestion\" is a line higher with its drawing, so the arrow that leaves it at half its height starts 10 lower (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" is two lines higher, so the arrow that reaches it at half its height ends 19.5 lower."
   },
   {
     "field": "doc",
-    "either": ">Ingestion</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[23]</td>|>Documentation</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[45]</td>",
-    "why": "the canvas of the project shown as a table counts an item more in \"Ingestion\" and in \"Documentation\" (spec 100, FR-037: the example drawings)"
+    "either": ">Ingestion</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[23]</td>|>Documentation</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[456]</td>|>Delivery</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[24]</td>",
+    "why": "the canvas of the project shown as a table counts an item more in \"Ingestion\" and in \"Documentation\" (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): and counts two more in \"Delivery\" and one more in \"Documentation\"."
   },
   {
     "field": "doc",
-    "either": "(?:<div class=\"card[^\"]*\" data-id=\"ID\\+[01]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Smart meter data flow|Platform sketch)</b></div><div class=\"ck\">Scribbles</div><div class=\"th\"><svg[^>]*><path d=\"[^\"]*\"></path></svg></div></div>)?(?:<div class=\"note|</div></div><div class=\"cv-tl\">)",
-    "why": "the canvas of \"Ingestion\" and the one of \"Documentation\" have a card for their drawing, as the last of their cards (spec 100, FR-037: the example drawings)"
+    "either": "(?:<div class=\"card[^\"]*\" data-id=\"ID\\+[01]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Smart meter data flow|Platform sketch)</b></div><div class=\"ck\">Scribbles</div><div class=\"th\"><svg[^>]*><path d=\"[^\"]*\"></path></svg></div></div>|<div class=\"card[^\"]*\" data-id=\"ID\\+[234]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-yellow\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Releases|Release work|Team)</b></div><div class=\"ck\">Knowledge table</div><div class=\"th\">(?:(?!</div>).)*</div></div>)*(?:<div class=\"note|</div></div><div class=\"cv-tl\">)",
+    "why": "the canvas of \"Ingestion\" and the one of \"Documentation\" have a card for their drawing, as the last of their cards (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the canvas of \"Delivery\" and the one of \"Documentation\" have a card for each of their tables, after their other cards."
   },
   {
     "field": "doc",
-    "either": "aria-label=\"Canvas of (?:Ingestion|Documentation)\" style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
-    "why": "with a card more, the canvas of \"Ingestion\" and the one of \"Documentation\" fit what they hold into their room at another place, and the one of \"Ingestion\", which now holds three cards beside each other, a little smaller (spec 100, FR-037: the example drawings)"
+    "either": "aria-label=\"Canvas of (?:Ingestion|Documentation|Delivery)\" style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
+    "why": "with a card more, the canvas of \"Ingestion\" and the one of \"Documentation\" fit what they hold into their room at another place, and the one of \"Ingestion\", which now holds three cards beside each other, a little smaller (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the same holds for the canvas of \"Delivery\" and, with a card more, again for the one of \"Documentation\"."
   },
   {
     "step": "canvas: into a card|navigate: up one level",
@@ -378,8 +390,8 @@
   {
     "step": "menu: validate",
     "field": "popups\\.0",
-    "either": "Validated 16[46] items",
-    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings)"
+    "either": "Validated 16[469] items",
+    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 169 at that moment of the walk."
   },
   {
     "step": "login: sign in|projects: .*",

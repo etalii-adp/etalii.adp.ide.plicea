@@ -20,6 +20,7 @@ import { isPlainFile } from '../../src/storage/disk/level';
 import { readProject, writeProject, type Files, type Part } from '../../src/storage/disk/project';
 import { rootWarnings } from '../../src/storage/disk/root-files';
 import { readSettings } from '../../src/storage/disk/settings';
+import { readTable } from '../../src/storage/disk/table';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';
@@ -100,6 +101,72 @@ test('the examples hold their three Scribbles documents, each an element of its 
     assert.equal(typeOf(found[0].kind), 'adp/knowledge-scribbles');
     assert.equal(found[0].disk, path.slice(path.lastIndexOf('/') + 1));
     assert.equal(found[0].adp, true, `${name} is not kept as an .adp of its own`);
+  }
+});
+
+/* the knowledge tables of the examples: three in the project that opens and four in the knowledge management
+   example, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their seven knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, and a link names an element of its project', () => {
+  const tables: [string, string, string][] = [
+    [workspace.examples.opens, 'delivery/releases.adp', 'Releases'],
+    [workspace.examples.opens, 'delivery/release-work.adp', 'Release work'],
+    [workspace.examples.opens, 'documentation/team.adp', 'Team'],
+    [knowledge.project.folder, 'knowledge/technologies.adp', 'Technologies'],
+    [knowledge.project.folder, 'knowledge/stakeholders.adp', 'Stakeholders'],
+    [knowledge.project.folder, 'knowledge/milestones.adp', 'Milestones'],
+    [knowledge.project.folder, 'knowledge/risks.adp', 'Risks'],
+  ];
+  /* every knowledge table of the examples is in the list: none is there that this test does not read */
+  const kept = Object.entries(examples)
+    .filter(([, text]) => /^kind: adp\/knowledge-designer@/m.test(text))
+    .map(([path]) => path)
+    .sort();
+  assert.deepEqual(kept, tables.map(([folder, path]) => `${folder}/${path}`).sort());
+  for (const folder of new Set(tables.map(([of]) => of))) {
+    const elements = new Map<string, Part>();
+    everyPart(read(folder), part => elements.set(part.id, part));
+    /* the tables of this example, by their id */
+    const held = new Map(
+      tables
+        .filter(([of]) => of === folder)
+        .map(([, path, name]) => {
+          const table = readTable(examples[`${folder}/${path}`]);
+          assert.ok(!('error' in table), `examples/${folder}/${path} does not read as a table`);
+          const element = elements.get(table.identity.id);
+          assert.equal(element?.name, name, `examples/${folder}/${path} is not the element ${name} of its level`);
+          assert.equal(typeOf(element.kind), 'adp/knowledge-designer');
+          assert.equal(element.disk, path.slice(path.lastIndexOf('/') + 1));
+          assert.equal(element.adp, true, `${name} is not kept as an .adp of its own`);
+          return [table.identity.id, { name, table: table.table }] as const;
+        }),
+    );
+    for (const [id, { name, table }] of held) {
+      const typed = new Map(table.properties.map(property => [property.id, property]));
+      for (const property of table.properties) {
+        if (property.type !== 'relation') continue;
+        assert.ok(
+          held.has(property.target ?? id),
+          `"${property.name}" of ${name} names a table that is none of examples/${folder}`,
+        );
+      }
+      for (const row of table.rows) {
+        for (const cell of row.cells ?? []) {
+          const property = typed.get(cell.property);
+          assert.ok(property, `the row ${row.id} of ${name} has a cell of no property: ${cell.property}`);
+          const target = held.get(property.target ?? id)!;
+          for (const { row: named } of cell.rows ?? [])
+            assert.ok(
+              target.table.rows.some(one => one.id === named),
+              `"${property.name}" of the row ${row.id} of ${name} names the row ${named}, which ${target.name} does not hold`,
+            );
+          if (cell.item !== undefined)
+            assert.ok(
+              elements.has(cell.item),
+              `"${property.name}" of the row ${row.id} of ${name} names ${cell.item}, which is no element of examples/${folder}`,
+            );
+        }
+      }
+    }
   }
 });
 
