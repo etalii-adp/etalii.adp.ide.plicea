@@ -1,7 +1,7 @@
 /* What the project overview draws: who is signed in, and the rows of the list. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import type { ProjectInfo, UserInfo } from '../storage';
+import type { ProjectInfo, UserInfo, WorkspaceInfo } from '../storage';
 
 export const SignedIn = ({ user }: { user: UserInfo }): VNode => (
   <>
@@ -54,35 +54,111 @@ const ProjectRow = ({
   </button>
 );
 
-/* the rows that are shown, or why there are none; any says whether there is a project at all, and open gets the project
-   that was clicked */
+/* A workspace over its projects: its name, its folder, and the button of its menu. One with no menu is what holds the
+   projects in folders outside every workspace. */
+const WorkspaceHeader = ({
+  name,
+  folder,
+  id,
+  menu,
+}: {
+  name: string;
+  folder: string;
+  id: string;
+  menu?: (button: HTMLElement) => void;
+}): VNode => (
+  <div class="pj-ws" data-ws={id}>
+    {ico('folder')}
+    <b>{name}</b>
+    <small class="mono">{folder}</small>
+    {menu && (
+      <button class="tbtn pj-ws-more" aria-label={`Workspace ${name}`} onClick={event => menu(event.currentTarget)}>
+        {ico('more')}
+      </button>
+    )}
+  </div>
+);
+
+/* The rows that are shown, or why there are none; any says whether there is a project at all, and open gets the project
+   that was clicked. Where the person has workspaces the rows are under a header per workspace, and under one more for
+   the projects in folders outside them; whole says that nothing is left out, so that a workspace with nothing in it
+   shows as well. */
 export const ProjectRows = ({
   rows,
   any,
+  workspaces,
+  whole,
   open,
   asked,
+  menu,
 }: {
   rows: readonly ProjectInfo[];
   any: boolean;
+  workspaces: readonly WorkspaceInfo[];
+  whole: boolean;
   open: (id: string) => void;
   asked?: (project: ProjectInfo, event: MouseEvent) => void;
-}): VNode =>
-  rows.length ? (
+  menu: (workspace: WorkspaceInfo, button: HTMLElement) => void;
+}): VNode => {
+  const listed = (few: readonly ProjectInfo[]): VNode[] =>
+    few.map(row => <ProjectRow key={row.id} project={row} open={open} asked={asked} />);
+  const none = <div class="hint">{any ? 'No project matches that search.' : 'There are no projects yet.'}</div>;
+  if (!workspaces.length) return rows.length ? <>{listed(rows)}</> : none;
+  const outside = rows.filter(row => !workspaces.some(workspace => workspace.id === row.workspaceId));
+  return (
     <>
-      {rows.map(row => (
-        <ProjectRow key={row.id} project={row} open={open} asked={asked} />
-      ))}
+      {workspaces.map(workspace => {
+        const held = rows.filter(row => row.workspaceId === workspace.id);
+        return held.length || whole ? (
+          <section key={workspace.id}>
+            <WorkspaceHeader
+              id={workspace.id}
+              name={workspace.name}
+              folder={workspace.folder}
+              menu={button => menu(workspace, button)}
+            />
+            {held.length ? listed(held) : <div class="hint pj-ws-none">Nothing is in this workspace yet.</div>}
+          </section>
+        ) : null;
+      })}
+      {outside.length ? (
+        <section key="">
+          <WorkspaceHeader id="" name="Other folders" folder="" />
+          {listed(outside)}
+        </section>
+      ) : null}
+      {!rows.length && !whole ? none : null}
     </>
-  ) : (
-    <div class="hint">{any ? 'No project matches that search.' : 'There are no projects yet.'}</div>
   );
+};
+
+/* what "New Workspace" and "Rename" ask: the name, which is the one it has where it has one */
+export const WorkspaceName = ({ name }: { name: string }): VNode => (
+  <>
+    <label for="ws-name">Name</label>
+    <input class="in" id="ws-name" maxlength={60} autocomplete="off" spellcheck={false} value={name} />
+    <small class="dlg-hint">A workspace is a folder of your own that holds repositories.</small>
+  </>
+);
+/* what "Delete" of a workspace asks */
+export const WorkspaceGoes = ({ workspace }: { workspace: WorkspaceInfo }): VNode => (
+  <p id="ws-goes">
+    {workspace.repositories
+      ? `${workspace.name} holds ${workspace.repositories} ${workspace.repositories === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it, files and all.`
+      : `${workspace.name} holds nothing. Its folder is deleted.`}
+  </p>
+);
 
 /* What "Clone Repository" asks, as "Get from Version Control" of a JetBrains IDE does, with the branch or the tag and
    the root folder that name a project beside its repository. folder is where it is cloned when none is named, ready
    that an address is typed, busy that git is cloning, and refused why it was not cloned, which is git's own words
-   where git refused. */
+   where git refused. Where the person has more than one workspace, workspaces are those to choose from and chosen
+   the one it is cloned into. */
 export const CloneRepository = ({
   folder,
+  workspaces,
+  chosen,
+  choose,
   ready,
   busy,
   refused,
@@ -91,6 +167,9 @@ export const CloneRepository = ({
   cancel,
 }: {
   folder: string;
+  workspaces: readonly WorkspaceInfo[];
+  chosen: string;
+  choose: (id: string) => void;
   ready: boolean;
   busy: boolean;
   refused: string;
@@ -119,6 +198,18 @@ export const CloneRepository = ({
         onInput={event => typed(event.currentTarget.value)}
       />
       <small class="dlg-hint">The address of the repository, as git takes one in a terminal.</small>
+      {workspaces.length > 1 && (
+        <>
+          <label for="cl-ws">Workspace</label>
+          <select class="in" id="cl-ws" disabled={busy} onChange={event => choose(event.currentTarget.value)}>
+            {workspaces.map(workspace => (
+              <option key={workspace.id} value={workspace.id} selected={workspace.id === chosen}>
+                {workspace.name}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       <label for="cl-folder">Directory</label>
       <input
         class="in mono"

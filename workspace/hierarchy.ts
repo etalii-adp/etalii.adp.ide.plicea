@@ -279,7 +279,8 @@ export async function rename(
   if (name === found.name) return undefined;
 
   let disked = found.disk;
-  if (parent) {
+  /* in a project whose folders other things name, a name is changed and its file or folder stays where it is */
+  if (parent && !disk.as.managed) {
     const suffix = suffixOf(disk, node);
     const others = (await disk.names(parent.path)).filter(other => other !== found.disk);
     if (found.disk === slug(found.name) + suffix) disked = newDiskName(name, suffix, others);

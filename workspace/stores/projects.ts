@@ -2,8 +2,9 @@
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import type { MessageInitShape } from '@bufbuild/protobuf';
 import { homedir } from 'node:os';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
 import { projectWizard } from '../../src/storage/backends/common/catalogue';
@@ -11,11 +12,16 @@ import type { Call } from '../../src/storage/backends/common/server/core';
 import { projectName } from '../../src/storage/backends/common/server/wizard-plan';
 import { readSettings } from '../../src/storage/disk/settings';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { Projects, ProjectsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import {
+  Projects,
+  ProjectsSnapshotSchema,
+  type WorkspaceSchema,
+} from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../src/storage/ids';
 import { cloneFolderName, SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
+import type { DataFolder, DataUser, DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
 import { GitRefused, runGit } from '../git/run';
 import { refOf, repositoryOf, SOLUTION } from '../project';
@@ -139,7 +145,53 @@ export function serveProjects(workspace: Workspace): void {
   };
   workspace.listed = async (account, projectId) =>
     (await listOf(account)).projects.find(project => project.id === projectId);
-  const projectOf = async (listed: Listed) => ({
+  /* ---- the workspaces of who is signed in (spec 101, user story 3): folders of that person's own in the data
+     folder. A program without a data folder has none ---- */
+  type Held = DataWorkspace & { path: string };
+  interface Place {
+    data: DataFolder;
+    user: DataUser;
+    workspaces: Held[];
+  }
+  const placeOf = async (account: Account): Promise<Place | undefined> => {
+    const place = await workspace.users?.placeOf(account);
+    if (!place) return undefined;
+    const workspaces = (await place.data.workspaces(place.user)).map(one => ({
+      ...one,
+      path: place.data.folderOf(place.user, one),
+    }));
+    return { ...place, workspaces };
+  };
+  const within = (folder: string, path: string): boolean => path === folder || path.startsWith(folder + sep);
+  /* the workspace a folder is in, where it is in one of them */
+  const holding = (place: Place | undefined, path: string): Held | undefined =>
+    place?.workspaces.find(one => within(one.path, path));
+  const NO_WORKSPACES = (): Refused =>
+    new Refused('not-here', 'This program has no data folder, and so no workspaces.');
+  /* the workspace a call names, of the person's own alone; the first where it names none */
+  const chosen = (place: Place, id: string): Held => {
+    const found = id ? place.workspaces.find(one => one.id === id) : place.workspaces[0];
+    if (!found) throw new Refused('unknown', 'That workspace is not one of yours.');
+    return found;
+  };
+  const workspaceName = (place: Place, given: string, but?: Held): string => {
+    const name = given.trim().replace(/\s+/g, ' ');
+    if (!name) throw new Refused('incomplete', 'Enter a name for the workspace.');
+    if (place.workspaces.some(one => one !== but && one.name.toLowerCase() === name.toLowerCase()))
+      throw new Refused('taken', `You have a workspace called "${name}" already.`);
+    return name;
+  };
+  /* a clone or a new project whose folder is right in a workspace gets its repository file there, once */
+  const entered = async (account: Account, folder: string): Promise<void> => {
+    const place = await placeOf(account);
+    const held = place?.workspaces.find(one => one.path === dirname(folder));
+    if (!place || !held) return;
+    const named = await place.data.repositories(place.user, held);
+    if (!named.some(one => one.repository.folder === basename(folder)))
+      await place.data.addRepository(place.user, held, basename(folder), { folder: basename(folder) });
+  };
+  const projectOf = async (listed: Listed, place?: Place) => ({
+    workspaceId: holding(place, listed.repository)?.id ?? '',
     id: listed.id,
     name: listed.name,
     initials: initialsOf(listed.name),
@@ -168,21 +220,31 @@ export function serveProjects(workspace: Workspace): void {
   };
   /* The project the program was started on is in the list of whoever signs in, first: entered once for an account in
      a run of the program, so that a list somebody arranged since, or took the project off, stays as it is. */
-  const entered = new Map<string, Promise<unknown>>();
+  const startedFor = new Map<string, Promise<unknown>>();
   const withStarted = (account: Account): Promise<unknown> => {
     const { started } = workspace;
     if (!started) return Promise.resolve();
-    let once = entered.get(account.id);
-    if (!once) entered.set(account.id, (once = list(account, started)));
+    let once = startedFor.get(account.id);
+    if (!once) startedFor.set(account.id, (once = list(account, started)));
     return once;
   };
   const snapshot = async (account: Account) => {
     await withStarted(account);
     const kept = await listOf(account);
     const started = workspace.started?.id ?? '';
+    const place = await placeOf(account);
+    const workspaces: MessageInitShape<typeof WorkspaceSchema>[] = [];
+    for (const one of place?.workspaces ?? [])
+      workspaces.push({
+        id: one.id,
+        name: one.name,
+        folder: one.path,
+        repositories: await place!.data.repositoryCount(place!.user, one),
+      });
     return {
       revision,
-      projects: await Promise.all(kept.projects.map(projectOf)),
+      workspaces,
+      projects: await Promise.all(kept.projects.map(listed => projectOf(listed, place))),
       lastOpenedId: kept.lastOpenedId,
       folders: true,
       startedId: kept.projects.some(project => project.id === started) ? started : '',
@@ -205,8 +267,9 @@ export function serveProjects(workspace: Workspace): void {
     await withStarted(account);
     /* the project that was opened last is the first of the list */
     const listed = await list(account, at);
+    await entered(account, at.repository);
     await tell(account, call);
-    return { project: await projectOf(listed) };
+    return { project: await projectOf(listed, await placeOf(account)) };
   };
   server.on(Projects.method.add, (request, call) =>
     enter(accountOf(workspace, call), request.folder, request.root, call),
@@ -234,7 +297,9 @@ export function serveProjects(workspace: Workspace): void {
     }
     /* the errors that are known when it opens: all of them, unless the project is large */
     await opened.disk.ready();
-    return { project: { ...(await projectOf(listed)), errors: opened.disk.errors().length } };
+    return {
+      project: { ...(await projectOf(listed, await placeOf(account))), errors: opened.disk.errors().length },
+    };
   });
 
   /* ---- the New Project wizard: what it asks is the product's, and what it makes is written as files ---- */
@@ -243,9 +308,14 @@ export function serveProjects(workspace: Workspace): void {
   /* The folder a new project is made in, or a repository is cloned into: the one that was named, with ~ for the
      person's own folder, or one of the name that is given where none was, as the page shows it. It is empty or not
      there; for a new project what git keeps of a clone that holds nothing yet does not count. */
-  const folderFor = async (given: string, name: string, made: MadeIn): Promise<string> => {
+  const folderFor = async (
+    given: string,
+    name: string,
+    made: MadeIn,
+    base = join(homedir(), 'git'),
+  ): Promise<string> => {
     const asked = given.trim();
-    const path = asked ? fromHome(asked) : join(homedir(), 'git', name);
+    const path = asked ? fromHome(asked) : join(base, name);
     if (!isAbsolute(path))
       throw new Refused('not-a-folder', `${asked} is not a whole path. Enter the folder as your computer names it.`);
     const entry = await stat(path).catch(() => null);
@@ -265,9 +335,13 @@ export function serveProjects(workspace: Workspace): void {
     /* a copy of an example is of the storage in the page, which has the examples */
     if (request.exampleId) throw new Refused('invalid', 'That example is not here.');
     const { files } = newProject(wizard, workspace.catalogue, name, request);
-    const folder = await folderFor(request.path, slug(name), NEW_PROJECT);
-    /* a folder in a repository is of that repository, on the branch that is checked out there */
-    const inRepository = !!(await repositoryOf(folder));
+    /* where no folder is named it is one in the workspace that was chosen, or the person's first */
+    const place = await placeOf(account);
+    const into = place ? chosen(place, request.workspaceId) : undefined;
+    const folder = await folderFor(request.path, slug(name), NEW_PROJECT, into?.path);
+    /* a folder in a repository is of that repository, on the branch that is checked out there; one in a workspace is
+       a repository of its own, although the data folder around it is one too */
+    const inRepository = !holding(place, folder) && !!(await repositoryOf(folder));
     const branch = request.branch.trim() || 'main';
     if (!inRepository && !(await branchNamed(branch)))
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
@@ -289,7 +363,9 @@ export function serveProjects(workspace: Workspace): void {
     if (!from) throw new Refused('incomplete', 'Enter the address of the repository.');
     const at = request.ref.trim();
     rootAsked(request.root, 'the repository');
-    const folder = await folderFor(request.folder, cloneFolderName(from), CLONE);
+    const place = await placeOf(account);
+    const into = place ? chosen(place, request.workspaceId) : undefined;
+    const folder = await folderFor(request.folder, cloneFolderName(from), CLONE, into?.path);
     try {
       await runGit(homedir(), 'clone', from, folder, at);
     } catch (error) {
@@ -306,5 +382,48 @@ export function serveProjects(workspace: Workspace): void {
         );
       throw error;
     }
+  });
+
+  /* ---- making, renaming and deleting a workspace ---- */
+  server.on(Projects.method.createWorkspace, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const place = await placeOf(account);
+    if (!place) throw NO_WORKSPACES();
+    await place.data.addWorkspace(place.user, workspaceName(place, request.name));
+    await tell(account, call);
+    return snapshot(account);
+  });
+  server.on(Projects.method.renameWorkspace, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const place = await placeOf(account);
+    if (!place) throw NO_WORKSPACES();
+    const held = chosen(place, request.workspaceId || '-');
+    await place.data.renameWorkspace(place.user, held, workspaceName(place, request.name, held));
+    await tell(account, call);
+    return snapshot(account);
+  });
+  server.on(Projects.method.deleteWorkspace, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const place = await placeOf(account);
+    if (!place) throw NO_WORKSPACES();
+    const held = chosen(place, request.workspaceId || '-');
+    if (place.workspaces.length === 1) throw new Refused('last', `${held.name} is your only workspace, and stays.`);
+    const holds = await place.data.repositoryCount(place.user, held);
+    if (holds && !request.withRepositories)
+      throw new Refused(
+        'not-empty',
+        `${held.name} holds ${holds} ${holds === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it.`,
+      );
+    /* its projects leave the list before their folders go */
+    const kept = await listOf(account);
+    const gone = kept.projects.filter(project => within(held.path, project.repository));
+    if (gone.length) {
+      kept.projects = kept.projects.filter(project => !gone.includes(project));
+      if (gone.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = kept.projects[0]?.id ?? '';
+      await keep(account, kept);
+    }
+    await place.data.deleteWorkspace(place.user, held);
+    await tell(account, call);
+    return snapshot(account);
   });
 }

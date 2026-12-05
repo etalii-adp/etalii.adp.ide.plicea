@@ -4,6 +4,7 @@ import { Refused } from '../../src/storage/backend';
 import type { Call, Server } from '../../src/storage/backends/common/server/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
+import type { ProjectForm } from '../project';
 import type { Folders } from '../system';
 import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
@@ -53,6 +54,11 @@ export interface Workspace {
   /* whether the user portal is open: false until the administration portal is set up (spec 101, FR-010). A program
      that is given nothing to ask is open */
   open?: () => boolean;
+  /* who a commit of an account is by, where the program says so and not git: the administrator's, at the
+     administration portal (spec 101, FR-048) */
+  commitsAs?: (account: Account) => { name: string; email: string };
+  /* what its projects are where they are no solutions: the data folder, at the administration portal (spec 101) */
+  form?: ProjectForm;
   /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
   users?: Users;
 }

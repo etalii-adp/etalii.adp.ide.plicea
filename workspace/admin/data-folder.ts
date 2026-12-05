@@ -36,6 +36,24 @@ export const DEFAULT_WORKSPACE = 'Default';
 /* what the data folder's git never tracks: a person's own overrides, a preview, and every folder in a workspace,
    which is a clone with a git of its own (the folder contract, section 2) */
 export const IGNORED = ['.user.adp', 'preview.cache', '/users/*/*/*/', '/former/*/*/*/'] as const;
+
+/* the address the administrator's commits carry: one that is nobody's, since the administrator has none */
+export const administratorEmail = (name: string): string => `${slug(name) || 'administrator'}@administration.invalid`;
+
+/* The data folder as the one project of the administration portal (spec 101, FR-037, FR-045): its root is of the
+   portal's kind; every folder in a workspace is closed to it, which are the folders git of the data folder ignores,
+   so that nothing of a user's repository is an element, is read or is answered; and its users, workspaces and
+   repositories are added, deleted and moved by the calls of the portal, each leaving its folder where it is. */
+const IN_WORKSPACE = new Set([USERS_FOLDER, 'former']);
+export const DATA_PROJECT = {
+  rootKind: PORTAL_KIND.replace(/@.*$/, ''),
+  closed: (path: string, folder: boolean): boolean => {
+    const names = path.split('/').filter(Boolean);
+    return IN_WORKSPACE.has(names[0]) && (names.length > 4 || (folder && names.length === 4));
+  },
+  closedWords: 'What is in a folder of a workspace is its user’s, and is not read here.',
+  managed: true,
+} as const;
 export const ATTRIBUTES = '*.adp text eol=lf merge=union';
 const BRANCH = 'main';
 const FIRST_COMMIT = 'Set up the data folder';
@@ -141,14 +159,7 @@ export class DataFolder {
       try {
         await changing(root, async () => {
           await runGit(root, 'add', wrote);
-          await runGit(
-            root,
-            'commitAs',
-            message,
-            administrator,
-            `${slug(administrator) || 'administrator'}@administration.invalid`,
-            wrote,
-          );
+          await runGit(root, 'commitAs', message, administrator, administratorEmail(administrator), wrote);
         });
       } finally {
         await rm(message, { force: true });
@@ -296,6 +307,56 @@ export class DataFolder {
     await writeFile(join(this.path(parent), file), text, { flag: 'wx' });
     await this.enter(parent, { id, file });
     return { id, file };
+  }
+
+  /* How many repositories a workspace holds: those its files name, and every folder in it with a git of its own that
+     no file names (the folder contract, section 6). */
+  async repositoryCount(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): Promise<number> {
+    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const named = await this.repositories(user, workspace);
+    const folders = new Set(named.flatMap(one => one.repository.folder ?? []));
+    let loose = 0;
+    for (const entry of await readdir(at, { withFileTypes: true }).catch(() => []))
+      if (
+        entry.isDirectory() &&
+        !folders.has(entry.name) &&
+        (await stat(join(at, entry.name, '.git')).catch(() => null))
+      )
+        loose++;
+    return named.length + loose;
+  }
+
+  /* another name for a workspace: its folder keeps its name, so that every clone in it stays where it is */
+  async renameWorkspace(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'folder'>,
+    name: string,
+  ): Promise<void> {
+    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const settings = await settingsIn(at);
+    if (!settings || 'error' in settings)
+      throw new Error(`The file of the workspace ${workspace.folder} cannot be read.`);
+    if (settings.name === name) return;
+    await writeWhole(join(at, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, name })));
+  }
+
+  /* deletes a workspace: its folder with everything in it, the clones included, and its line in the user's file */
+  async deleteWorkspace(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'id' | 'folder'>,
+  ): Promise<void> {
+    const parent = join(this.path(USERS_FOLDER), user.folder);
+    await rm(join(parent, workspace.folder), { recursive: true, force: true, maxRetries: 5 });
+    const settings = await settingsIn(parent);
+    if (!settings || 'error' in settings) return;
+    const children = settings.children.filter(child => child.id !== workspace.id);
+    if (children.length !== settings.children.length)
+      await writeWhole(join(parent, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, children })));
+  }
+
+  /* the whole path of a workspace's folder */
+  folderOf(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): string {
+    return join(this.path(USERS_FOLDER), user.folder, workspace.folder);
   }
 
   /* a new workspace of a user: a folder with its .adp, entered in the user's file */

@@ -23,6 +23,10 @@ export const slug = (text: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/* a folder in a folder, as the computer that names the outer one writes it */
+export const folderIn = (folder: string, name: string): string =>
+  folder + (folder.includes('\\') && !folder.includes('/') ? '\\' : '/') + name;
+
 /* What the folder of a clone is called where the person names none: the last name of the address, without the ".git"
    a repository on a server ends with and without what no folder's name can hold, or the host where the address names
    nothing after it. */

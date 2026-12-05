@@ -380,5 +380,12 @@
     "field": "popups\\.0",
     "either": "Validated 16[46] items",
     "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "step": "login: sign in|projects: .*",
+    "field": "app",
+    "from": "<div id=\"pj-list\"><button class=\"pj-row\"",
+    "to": "<div id=\"pj-list\"><section><div class=\"pj-ws\" data-ws=\"default\">.*<b>Default</b><small class=\"mono\">~/git</small>",
+    "why": "the projects are under a header of their workspace, and the example's person has one, \"Default\" in ~/git: one header over the list (spec 101, FR-017 and FR-051: workspaces at the user portal)"
   }
 ]

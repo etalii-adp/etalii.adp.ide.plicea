@@ -1,14 +1,16 @@
 /* The program in a test: its storage with the folders of the system in a folder of the test, a window of a browser on
    it over a connection as a page has one, and an account made on it. No password here is anybody's: each is a text
    of the test. */
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Wire } from '../../src/storage/backends/common/wire/client';
 import { noFaults, pair } from '../../src/storage/backends/loopback/pair';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
+import { newShortGuid } from '../../src/storage/ids';
 import { StartCode, type Clock } from '../../workspace/accounts';
+import { DataFolder } from '../../workspace/admin/data-folder';
 import { attach, makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
 import type { Watcher } from '../../workspace/watch';
@@ -37,19 +39,35 @@ export const PASSWORD_COST = 2 ** 10;
 export const SILENT: Watcher = () => () => undefined;
 
 export async function program(
-  given: { watching?: Workspace['watching']; says?: (text: string) => void; started?: Workspace['started'] } = {},
-): Promise<{ workspace: Workspace; home: string; waited: number[] }> {
-  const home = await mkdtemp(join(tmpdir(), 'adp-workspace-'));
+  given: {
+    watching?: Workspace['watching'];
+    says?: (text: string) => void;
+    started?: Workspace['started'];
+    /* true for a program that is set up: it has a data folder, in which every account gets its folder (spec 101) */
+    dataFolder?: boolean;
+  } = {},
+): Promise<{ workspace: Workspace; home: string; waited: number[]; dataFolder: string }> {
+  const home = await realpath(await mkdtemp(join(tmpdir(), 'adp-workspace-')));
   const ticking = clock();
+  const { dataFolder: withData, ...rest } = given;
+  const dataFolder = join(home, 'data-folder');
+  const data = withData
+    ? await DataFolder.make(dataFolder, {
+        administrator: 'administrator',
+        scratch: join(home, 'data', 'admin', 'scratch'),
+        newId: newShortGuid,
+      })
+    : undefined;
   const workspace = await makeWorkspace({
     folders: { data: join(home, 'data'), settings: join(home, 'settings') },
     name: 'the computer',
     startCode: CODE,
     clock: ticking,
     passwordCost: PASSWORD_COST,
-    ...given,
+    ...(data ? { data: () => data } : {}),
+    ...rest,
   });
-  return { workspace, home, waited: ticking.waited };
+  return { workspace, home, waited: ticking.waited, dataFolder };
 }
 /* a window of a browser on the program: its connection, the token it holds, and what it was told */
 export interface Page {

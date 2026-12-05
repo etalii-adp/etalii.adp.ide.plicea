@@ -141,6 +141,19 @@ function word<W extends object>(words: W, given: keyof W): W[keyof W] {
 const TABLE = {
   /* which git this is */
   version: () => reads('--version'),
+  /* What the administration portal shows of a repository, and nothing else of it (spec 101, research R13): the names
+     of its remotes and the address of each, what is checked out by its branch or its tag, the last commit, and how
+     far it is ahead and behind. git's configuration is never read as text, and no credential is asked for. */
+  remotes: () => reads('remote'),
+  remoteAddress: (name: string, push: boolean) => reads('remote', 'get-url', ...(push ? ['--push'] : []), remote(name)),
+  headBranch: (): Row => ({ args: ['symbolic-ref', '--quiet', '--short', 'HEAD'], reads: true, answers: [1] }),
+  headTag: (): Row => ({ args: ['describe', '--tags', '--exact-match', 'HEAD'], reads: true, answers: [128] }),
+  lastCommit: (): Row => ({
+    args: ['log', '-1', '--format=%H%x1f%h%x1f%an%x1f%aI%x1f%s'],
+    reads: true,
+    answers: [128],
+  }),
+  aheadBehind: (upstream: string) => reads('rev-list', '--left-right', '--count', `HEAD...${ref(upstream)}`),
   /* finding the repository: its folder, where git keeps its own of this clone, and of every clone of it */
   where: () => reads('rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'),
   /* changes */
@@ -218,7 +231,7 @@ const TABLE = {
   /* A commit the program makes in a name it is given, of files it wrote itself in a repository of its own (spec 101:
      the data folder). The name and the address are config values of this one run, never options, and the commit is
      not signed: there is no person at a prompt for a key. */
-  commitAs: (messageFile: string, name: string, email: string, paths: readonly string[]): Row => ({
+  commitAs: (messageFile: string, name: string, email: string, paths: readonly string[], amend = false): Row => ({
     args: [
       '-c',
       `user.name=${person(name)}`,
@@ -230,9 +243,11 @@ const TABLE = {
       '--quiet',
       '-F',
       own(messageFile),
+      /* an amended commit is by who amends it, and may name no file: it then gets another message alone */
+      ...(amend ? ['--amend', '--reset-author'] : []),
       '--only',
       '--',
-      ...several(paths),
+      ...(amend ? paths.map(path) : several(paths)),
     ],
   }),
   /* rollback */

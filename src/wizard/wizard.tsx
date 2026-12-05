@@ -2,7 +2,14 @@
    key does is handed to it by wizard.ts. */
 import type { ComponentChild, VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import type { ProjectExampleInfo, RecipeAreaInfo, RecipeInfo, SolutionSizeInfo, WizardQuestionInfo } from '../storage';
+import type {
+  ProjectExampleInfo,
+  RecipeAreaInfo,
+  RecipeInfo,
+  SolutionSizeInfo,
+  WizardQuestionInfo,
+  WorkspaceInfo,
+} from '../storage';
 import { plural } from '../storage/text';
 
 /* one line of the hierarchy a project would start with */
@@ -372,12 +379,19 @@ export const Naming = ({
   branch,
   fixed,
   folder,
+  workspaces,
+  chosen,
+  choose,
   refused,
   icon,
   summary,
   asked,
   typed,
 }: {
+  /* the workspaces to choose from where the person has more than one, and the one it is made in */
+  workspaces: readonly WorkspaceInfo[];
+  chosen: string;
+  choose: (id: string) => void;
   name: string;
   path: string;
   branch: string;
@@ -406,6 +420,18 @@ export const Naming = ({
       <p class="wz-err" id="wz-err" role="alert" hidden={!refused}>
         {refused}
       </p>
+      {workspaces.length > 1 && (
+        <>
+          <label for="wz-ws">Workspace</label>
+          <select class="in" id="wz-ws" onChange={event => choose(event.currentTarget.value)}>
+            {workspaces.map(workspace => (
+              <option key={workspace.id} value={workspace.id} selected={workspace.id === chosen}>
+                {workspace.name}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       <label for="wz-path">Location</label>
       <input
         class="in mono"
