@@ -40,7 +40,6 @@ export const Repositories = ({
             <th>Checked out</th>
             <th>Last commit</th>
             <th>Size</th>
-            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -56,26 +55,30 @@ export const Repositories = ({
                 {ico('branch', 'c-orange')}
                 {row.name}
               </td>
-              <td class="mono">{row.checkedOut}</td>
+              <td class="mono au-ref" title={row.checkedOut}>
+                {row.checkedOut}
+              </td>
               <td class="au-commit" title={row.by ? `${row.commit} · ${row.by}` : row.commit}>
                 {row.commit}
                 {row.by && <span class="wait"> · {row.by}</span>}
               </td>
-              <td class={row.counting ? 'wait' : ''} data-size="">
-                {row.noSize || row.size}
-              </td>
               <td>
+                <span class={'au-size' + (row.counting ? ' wait' : '')} data-size="">
+                  {row.noSize || row.size}
+                </span>
                 {!row.noSize && (
                   <button
                     type="button"
-                    class="lnk"
+                    class="ib"
                     data-count=""
+                    title={row.counting ? 'Stop' : 'Calculate Size'}
+                    aria-label={row.counting ? 'Stop' : 'Calculate Size'}
                     onClick={event => {
                       event.stopPropagation();
                       (row.counting ? stop : calculate)(row.id);
                     }}
                   >
-                    {row.counting ? 'Stop' : 'Calculate Size'}
+                    {ico(row.counting ? 'x' : 'clock')}
                   </button>
                 )}
               </td>

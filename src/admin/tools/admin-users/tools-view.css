@@ -20,3 +20,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* what is checked out shortens where its name is long, and says the whole name when it is pointed at */
+.au .au-ref {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the size of a repository, with what counts it beside it */
+.au .au-size {
+  margin-right: 6px;
+}
+.au td .ib {
+  vertical-align: middle;
+}
