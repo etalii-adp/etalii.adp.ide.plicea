@@ -17,6 +17,25 @@
   touch-action: none;
   user-select: none;
 }
+/* the pointer shows the way to work: a cross where a pen draws, the arrow where Select marks */
+.sc.draw .sc-surface {
+  cursor: crosshair;
+}
+.sc.select .sc-surface {
+  cursor: default;
+}
 .sc.pan .sc-surface {
   cursor: grabbing;
+}
+/* the frame around the stroke that is marked: as thin at every zoom, and under no pointer */
+.sc-marked {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+#sc-live {
+  pointer-events: none;
 }

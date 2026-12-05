@@ -264,6 +264,17 @@
 .tx-e.drag {
   background: var(--sel);
 }
+/* a way to work: it is clicked and stays pressed, and is not dragged */
+.tx-w {
+  cursor: pointer;
+}
+.tx-w.on,
+.tx-w.on:hover {
+  background: var(--sel);
+}
+.tx-w:disabled {
+  cursor: default;
+}
 .tx-e .sq {
   width: 11px;
   height: 11px;

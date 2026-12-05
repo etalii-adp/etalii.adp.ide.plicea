@@ -16,7 +16,7 @@ export const colourOf = (colour: string | undefined): string => {
 };
 
 /* where an object is and how far it is turned about the middle of its box */
-const placed = (box: { x: number; y: number; width?: number; height?: number; rotation?: number }): string =>
+export const placed = (box: { x: number; y: number; width?: number; height?: number; rotation?: number }): string =>
   `translate(${said(box.x)} ${said(box.y)})` +
   (box.rotation ? ` rotate(${said(box.rotation)} ${said((box.width ?? 0) / 2)} ${said((box.height ?? 0) / 2)})` : '');
 

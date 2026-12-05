@@ -105,6 +105,11 @@ export const ICONS: Record<string, string> = {
     '<path d="M4.500 4.500h10v10h-10zM1.500 1.500h13M1.500 1.500v13M4.500 1.500v1.500M8 1.500v1.500M11.500 1.500v1.500M1.500 4.500h1.500M1.500 8h1.500M1.500 11.500h1.500M7 7.500h5M7 10h3"/>',
   resolve: '<path d="M2 3.500h3.500l2.500 4.500 2.500-4.500H14M8 8v5.500M5.500 11l2.500 2.500 2.500-2.500"/>',
   outdent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M4.500 6.300L2 8l2.500 1.700"/>',
+  /* what a drawing is drawn with */
+  pen: '<path d="M8 1.500l3 5.500-1.500 5h-3L5 7zM8 7v2.500M5.500 14.500h5"/>',
+  pencil: '<path d="M3 13l.5-3L11 2.500l2.500 2.500L6 12.500zM9.500 4l2.500 2.500M3.500 10l2.500 2.500"/>',
+  marker: '<path d="M10 1.500l4.500 4.500-6 6H5l-1.500 1.500-1-1L4 11V7.500zM7 4.500L11.500 9"/>',
+  highlighter: '<path d="M10.500 1.500l4 4-5.500 5.500-4-4zM5 7l-1.500 3.500 2 2L9 11M2 14.500h12"/>',
 };
 
 export const addIcons = (more: Record<string, string>): void => {

@@ -129,6 +129,27 @@
   max-width: 100%;
   color: var(--muted);
 }
+/* a palette: each colour a small square in that colour, the one that is picked with a ring around it */
+.pr .pswatch {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.pr .pswatch .sw {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--sw);
+  border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+}
+.pr .pswatch .sw.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pr .pswatch .sw:disabled {
+  opacity: 0.5;
+}
 .pr .btn {
   height: 22px;
   padding: 0 9px;

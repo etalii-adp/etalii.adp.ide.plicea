@@ -72,12 +72,14 @@ export function inspected(): PropSheet | null {
 }
 
 /* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
-   where it shows in their place, so what is added from it can be added to */
-export function inspect(sheet: PropSheet, again?: () => PropSheet | null): void {
+   where it shows in their place, so what is added from it can be added to. A sheet nobody clicked for, as the one a
+   tool shows when it opens, leaves the tool windows as they are: asked is false for it. */
+export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
   state.inspected = sheet;
   reads = again ? { of: sheet, again, fresh: true } : null;
   repaint('properties');
   if (
+    asked &&
     state.active.right !== 'properties' &&
     state.active.right !== 'toolbox' &&
     state.docks.properties === 'right' &&

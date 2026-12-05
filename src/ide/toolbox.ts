@@ -1,6 +1,7 @@
-/* The Toolbox tool window: what can be added to what the document area shows. Whatever draws the document area says
-   what it offers; an entry is added by a double click, by Enter, or by dragging it onto the document area, and what was
-   added is selected by the one that added it. */
+/* The Toolbox tool window: what can be added to what the document area shows, and the ways to work on it. Whatever
+   draws the document area says what it offers; an entry is added by a double click, by Enter, or by dragging it onto
+   the document area, and what was added is selected by the one that added it. A way to work is chosen by a click, by
+   Enter or by Space, and stays chosen until another is: it is not dragged and adds nothing. */
 import { h } from 'preact';
 import { $, draw, drop, raise, redraw } from '../common/dom';
 import { follow, still } from '../common/drag';
@@ -10,8 +11,16 @@ import { fromLink, linkOf, shownOnly } from './model';
 import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
 import type { Item, KindName, Point } from './types';
 
+/* The ways to work on what the document area shows, group by group: which of them is chosen, and what is told when
+   another is. The one who is told says what it offers anew, with the way that is chosen from then on. */
+export interface Ways {
+  readonly groups: readonly ToolboxGroup[];
+  readonly chosen: string;
+  readonly choose: (way: string) => void;
+}
 /* What the document area offers: what it adds to, the groups of what can be added, why nothing can be when that is so,
-   and how an entry is added, at a point of the page where it was dropped, or where it goes by itself. */
+   and how an entry is added, at a point of the page where it was dropped, or where it goes by itself; and the ways to
+   work on it, where it has any. */
 export interface Offer {
   readonly icon: string;
   readonly colour: string;
@@ -22,6 +31,7 @@ export interface Offer {
   /* onto what an entry is dragged, as the Toolbox says it: the canvas, the diagram, the page */
   readonly onto: string;
   readonly add: (entry: string, at?: Point) => void | Promise<void>;
+  readonly ways?: Ways;
 }
 
 let offer: Offer | null = null;
@@ -39,8 +49,8 @@ export const lockedBy = (item: Item): string => {
   const from = linkOf(item);
   return from?.link ? `Read-only, from ${fromLink(from)}` : shownOnly(item);
 };
-/* What an item offers, as it shows in a way (what) with something entries are dragged onto. Without groups it offers
-   nothing, and the Toolbox says so. */
+/* What an item offers, as it shows in a way (what) with something entries are dragged onto. Without groups and without
+   ways to work it offers nothing, and the Toolbox says so. */
 export const offerFor = (
   item: Item,
   what: string,
@@ -48,6 +58,7 @@ export const offerFor = (
   groups: readonly ToolboxGroup[] = [],
   add: Offer['add'] = () => undefined,
   locked = lockedBy(item),
+  ways?: Ways,
 ): Offer => ({
   icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon,
   colour: iconColour(item),
@@ -56,7 +67,8 @@ export const offerFor = (
   onto,
   groups,
   add,
-  locked: groups.some(group => group.entries.length) ? locked : '',
+  locked: [...groups, ...(ways?.groups ?? [])].some(group => group.entries.length) ? locked : '',
+  ways,
 });
 /* says what the tool of an item offers: it shows as the word of that tool */
 export const toolOffers = (
@@ -65,9 +77,10 @@ export const toolOffers = (
   groups: readonly ToolboxGroup[],
   add: Offer['add'],
   locked?: string,
+  ways?: Ways,
 ): void => {
   const tool = KINDS[item.kind].tool;
-  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked));
+  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked, ways));
 };
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
@@ -84,6 +97,12 @@ const entryOf = (id: string): ToolboxEntry | undefined =>
   offer?.groups.flatMap(group => group.entries).find(entry => entry.id === id);
 const add = (entry: string, at?: Point): void => {
   if (offer && !offer.locked && entryOf(entry)) void offer.add(entry, at);
+};
+/* another way to work is chosen: the one that offers the ways is told, and says what it offers from then on */
+const choose = (way: string): void => {
+  const ways = offer?.ways;
+  if (!ways || offer?.locked || way === ways.chosen) return;
+  if (ways.groups.some(group => group.entries.some(entry => entry.id === way))) ways.choose(way);
 };
 
 /* Drags an entry: once the pointer moved, the entry follows it, and the document area shows that it takes it while the
@@ -155,6 +174,8 @@ export function renderToolbox(): void {
         colour: current.colour,
         name: current.name,
         what: current.what,
+        ways: current.ways?.groups ?? [],
+        chosen: current.ways?.chosen ?? '',
         groups: current.groups,
         locked: current.locked ?? '',
         how: `Double-click to add, or drag onto ${current.onto}.`,
@@ -162,6 +183,7 @@ export function renderToolbox(): void {
       dragged,
       press,
       add: entry => add(entry),
+      choose,
     }),
   );
 }
