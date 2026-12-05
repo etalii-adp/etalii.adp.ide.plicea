@@ -12,7 +12,7 @@ export let project: ProjectStorage;
 /* Connects, and opens the project the visit remembers, or the one that was open last. False when there is none to
    open. */
 export async function openStorage(): Promise<boolean> {
-  storage = await connect();
+  storage = await connect(portal.inPage);
   await Promise.all([
     storage.catalogue.load(),
     storage.catalogue.loadIcons(),

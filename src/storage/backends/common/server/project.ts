@@ -326,6 +326,7 @@ export function step<T>(world: World, state: ProjectState, call: Call, label: st
   if (state.steps.length > STEPS) state.steps.shift();
   state.undone = [];
   tellHistory(world, state, call);
+  world.stepped(state, call);
   return result;
 }
 /* after something that cannot be taken back, such as a commit, the steps before it cannot be either */

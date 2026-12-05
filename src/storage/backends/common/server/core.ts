@@ -23,6 +23,7 @@ import {
 } from '../../../gen/adp/storage/v1/projects_pb';
 import type { Document } from '../../../gen/adp/storage/v1/content_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import type { Settings } from '../../../disk/settings';
 import { Connection } from './open-levels';
 import type { Seed } from './seed';
 
@@ -293,6 +294,15 @@ export class World {
      the next page */
   made: (id: string, bytes: Uint8Array) => void = () => {
     /* nothing carries it */
+  };
+  /* told after a command that can be taken back was carried out, taken back or done again: what is worked out from a
+     project beside its stores, as what the administration portal knows of its users, is told then */
+  stepped: (state: ProjectState, call: Call) => void = () => {
+    /* nothing is worked out from it */
+  };
+  /* what a level's .adp holds beside what every level's does, where a kind keeps more there */
+  settingsMore: (state: ProjectState, owner: Item, settings: Settings) => void = () => {
+    /* nothing more */
   };
   /* told when a project that was made here is gone with its workspace: what carried it lets go of it */
   unmade: (id: string) => void = () => {

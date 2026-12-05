@@ -52,7 +52,9 @@ async function start(): Promise<void> {
      is the user portal's, and on a port of its own this portal has none */
   let signedOut = (): void => undefined;
   startPage({ signedOut: () => signedOut() });
-  const { admin, identity } = await connect();
+  /* where no program served the page, as in the showcase, the storage is in the page and starts from the example data
+     folder (FR-050) */
+  const { admin, identity } = await connect('administration');
   /* the program opened the browser with its start code after the #, which is taken from the address at once */
   const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
   if (code) history.replaceState(null, '', location.pathname + location.search);
@@ -157,6 +159,7 @@ async function start(): Promise<void> {
     mounted = true;
     says({
       single: true,
+      inPage: 'administration',
       /* no Agent: nothing here is asked of one */
       panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'git'],
       canvas: false,

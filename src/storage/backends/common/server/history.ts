@@ -32,6 +32,7 @@ export function putBack(world: World, state: ProjectState, bytes: Uint8Array, ca
   });
   tellGit(world, next, call);
   tellStatus(world, next, call);
+  world.stepped(next, call);
   return next;
 }
 

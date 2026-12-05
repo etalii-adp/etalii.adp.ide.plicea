@@ -10,6 +10,7 @@ import { Projects, WorkspaceSchema, type Workspace } from '../../../gen/adp/stor
 import { Severity } from '../../../gen/adp/storage/v1/status_pb';
 import { Workbench } from '../../../gen/adp/storage/v1/workbench_pb';
 import { catalogue, icons } from '../catalogue';
+import { serveAdmin } from './admin';
 import { serveAgent, settleAgent } from './agent';
 import { serveContent } from './content';
 import { World } from './core';
@@ -23,7 +24,8 @@ import { serveStatus } from './status';
 import { wait } from '../wait';
 
 export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = []): World {
-  const world = new World(seed, catalogue(), icons(), kept);
+  /* a seed that is a data folder brings the kinds it is made of */
+  const world = new World(seed, seed.admin?.catalogue ?? catalogue(), icons(), kept);
   const { server } = world;
 
   server.on(Catalogue.method.read, () => world.catalogue);
@@ -159,6 +161,12 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   serveHistory(world);
   serveAgent(world);
   serveCreate(world);
+  /* The administration portal of the showcase (spec 101, FR-050): its world is a data folder, the administrator is
+     signed in, and the calls of the portal are answered from the seed. */
+  if (seed.admin) {
+    world.signedIn = true;
+    serveAdmin(world, seed.admin);
+  }
   /* what was kept while the agent was still answering */
   for (const id of world.opened()) settleAgent(world, world.project(id));
   return world;

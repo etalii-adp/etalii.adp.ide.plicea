@@ -6,7 +6,7 @@
   storage.open(id)     opens a project and gives its stores: solution, levels, content, git, status, workbench, history, agent
   visit, personal      what this browser keeps by itself, in local.ts */
 import { methodName, type Backend, type BackendState } from './backend';
-import { backendFor, BACKENDS, DEFAULT_BACKEND } from './backends';
+import { backendFor, BACKENDS, DEFAULT_BACKEND, type BackendName } from './backends';
 import { Git } from './gen/adp/storage/v1/git_pb';
 import { History } from './gen/adp/storage/v1/history_pb';
 import { Link } from './link';
@@ -172,7 +172,7 @@ export class Storage {
 
 /* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a
    hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
-export async function connect(): Promise<Storage> {
+export async function connect(inPage?: BackendName): Promise<Storage> {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
   const backend = asked.get('backend');
   const service = asked.get('service');
@@ -182,5 +182,8 @@ export async function connect(): Promise<Storage> {
   /* a page says on its first element which storage it starts with, where that is not the one in the page: the program
      that serves a real workspace built its pages so */
   const own = typeof document === 'undefined' ? '' : (document.documentElement.dataset.storage ?? '');
-  return new Storage(await backendFor(visit.get('backend') || own || DEFAULT_BACKEND, visit.get('service')));
+  /* a page that has a storage in the page of its own, as the administration portal has its example, starts with that
+     one wherever no program served it: the storage a visit asked for holds the example of the user portal */
+  const choice = inPage && !own ? inPage : visit.get('backend') || own || DEFAULT_BACKEND;
+  return new Storage(await backendFor(choice, visit.get('service')));
 }

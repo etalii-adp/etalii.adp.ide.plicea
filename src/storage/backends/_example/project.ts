@@ -7,7 +7,7 @@ import { readProject, type Files, type Folder, type Part } from '../../disk/proj
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
 import { isFlow, isNote, isPlace, type Settings } from '../../disk/settings';
 import type { PageDocument } from '../../documents';
-import type { Kind } from '../../gen/adp/storage/v1/catalogue_pb';
+import type { CatalogueSnapshot, Kind } from '../../gen/adp/storage/v1/catalogue_pb';
 import { ViewMode, type LevelSchema } from '../../gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../gen/adp/storage/v1/solution_pb';
 import { gitHashOf } from '../../ids';
@@ -49,17 +49,35 @@ export interface Started {
   files: Map<string, Map<string, string>>;
   /* how a level shows for everybody, as its .adp says it */
   views: Map<string, ViewMode>;
+  /* what the .adp of a folder holds, by the id of its item */
+  settings: Map<string, Settings>;
 }
 
-const CATALOGUE = catalogue();
-const KINDS = CATALOGUE.kinds;
-const byType = new Map(KINDS.map(kind => [kind.type.replace(/@.*$/, ''), kind]));
-const kindOf = (type: string, where: string): Kind => {
-  const kind = byType.get(type.replace(/@.*$/, ''));
+/* a catalogue as an example is read with it: its kinds, each by its type without a version, and what a level takes
+   that says nothing */
+interface Read {
+  kinds: readonly Kind[];
+  byType: Map<string, Kind>;
+  taken: string[];
+}
+const typeOf = (type: string): string => type.replace(/@.*$/, '');
+const kindIn = (of: Read, type: string, where: string): Kind => {
+  const kind = of.byType.get(typeOf(type));
   if (!kind) throw new Error(`${where}: no kind is called ${type}`);
   return kind;
 };
-const byName = (name: string): string => KINDS.find(kind => kind.name === name)?.type ?? name;
+export function readWith(given: CatalogueSnapshot): Read {
+  const of: Read = {
+    kinds: given.kinds,
+    byType: new Map(given.kinds.map(kind => [typeOf(kind.type), kind])),
+    taken: [],
+  };
+  const byName = (name: string): string => given.kinds.find(kind => kind.name === name)?.type ?? name;
+  of.taken = given.defaultAccepts.map(name => typeOf(kindIn(of, byName(name), 'the catalogue').type));
+  return of;
+}
+/* the catalogue of the user portal, which every example but the data folder is read with */
+const USER_PORTAL = readWith(catalogue());
 const viewOf = (settings: Settings): ViewMode =>
   settings.view === 'files' ? ViewMode.FILES : settings.view === 'logical' ? ViewMode.LOGICAL : ViewMode.UNSPECIFIED;
 
@@ -70,14 +88,10 @@ const under = (all: Record<string, string>, folder: string): Files =>
       .filter(([path]) => path.startsWith(folder + '/'))
       .map(([path, text]) => [path.slice(folder.length + 1), text]),
   );
-function read(all: Record<string, string>, folder: string): Part {
-  const project = readProject(
-    under(all, folder),
-    KINDS,
-    CATALOGUE.defaultAccepts.map(name => kindOf(byName(name), 'the catalogue').type.replace(/@.*$/, '')),
-  );
+function read(all: Record<string, string>, folder: string, of: Read, what = `examples/${folder}`): Part {
+  const project = readProject(folder ? under(all, folder) : new Map(Object.entries(all)), of.kinds, of.taken);
   if (project.errors.length || !project.root)
-    throw new Error(`examples/${folder}: ${project.errors.map(error => error.message).join(' ') || 'no project'}`);
+    throw new Error(`${what}: ${project.errors.map(error => error.message).join(' ') || 'no project'}`);
   return project.root;
 }
 
@@ -94,13 +108,16 @@ function moment(kept: string, asOf: string): string {
   return now.toISOString();
 }
 
-export function started(all: Record<string, string>, folder: string, around: Around): Started {
+/* With no folder, the files are those of the example itself, as the data folder's are. */
+export function started(all: Record<string, string>, folder: string, around: Around, of: Read = USER_PORTAL): Started {
+  const kindOf = (type: string, where: string): Kind => kindIn(of, type, where);
   const items: ItemInit[] = [];
   const levels: LevelInit[] = [];
   const modelled: { item: ItemInit; file: string }[] = [];
   const documents = new Map<string, string>();
   const files = new Map<string, Map<string, string>>();
   const views = new Map<string, ViewMode>();
+  const kept = new Map<string, Settings>();
 
   const adopt = (part: Part, parentId: string, where: string): string => {
     const linked = part.folder?.settings.link;
@@ -111,7 +128,7 @@ export function started(all: Record<string, string>, folder: string, around: Aro
       const root = linked.root ?? '';
       if (linked.repository !== '.' || !root.startsWith(around.inRepository + '/'))
         throw new Error(`${where}: a link of an example leads into ${around.inRepository} of its own repository`);
-      shown = read(all, root.slice(around.inRepository.length + 1));
+      shown = read(all, root.slice(around.inRepository.length + 1), of);
     }
     const kind = kindOf(shown.kind, where);
     const held: Folder | undefined = shown.folder;
@@ -156,6 +173,7 @@ export function started(all: Record<string, string>, folder: string, around: Aro
       return part.id;
     }
     files.set(part.id, beside);
+    kept.set(part.id, held.settings);
     if (kind.tool === 'page') {
       /* a web page is its .adp, its page.html and its page.css, and its document is what its tool is handed of the
          three */
@@ -189,8 +207,8 @@ export function started(all: Record<string, string>, folder: string, around: Aro
     if (kind.tool === 'onto') modelled.push({ item, file: documents.get(part.id) ?? '' });
     return part.id;
   };
-  const root = read(all, folder);
-  adopt(root, '', folder);
+  const root = folder ? read(all, folder, of) : read(all, folder, of, around.inRepository);
+  adopt(root, '', folder || around.inRepository);
   /* each ontology model carries its entity types as child items, so the hierarchy and the diagram show the same
      things */
   for (const { item: model, file } of modelled) {
@@ -210,7 +228,7 @@ export function started(all: Record<string, string>, folder: string, around: Aro
   for (const listed of items) if (!byName.has(listed.name!)) byName.set(listed.name!, listed.id!);
   return {
     path: folder,
-    root: around.inRepository + '/' + folder,
+    root: folder ? around.inRepository + '/' + folder : around.inRepository,
     items,
     levels,
     names,
@@ -218,5 +236,6 @@ export function started(all: Record<string, string>, folder: string, around: Aro
     documents,
     files,
     views,
+    settings: kept,
   };
 }

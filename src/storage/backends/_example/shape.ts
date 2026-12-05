@@ -246,6 +246,43 @@ export interface KnowledgeExampleData {
   documents: { otherwise: string };
 }
 
+/* admin.yaml: what the administration portal of the showcase is told beside the files of its data folder (spec 101,
+   FR-050): what no file of a data folder has. */
+export interface AdminSize {
+  bytes: number;
+  files: number;
+}
+export interface AdminRepositoryData {
+  /* the address of its one remote, or none */
+  remote: string;
+  checkedOut: string;
+  upstream: string;
+  ahead: number;
+  behind: number;
+  changedFiles: number;
+  branches: string[];
+  last: { hash: string; author: string; date: string; subject: string };
+  size: AdminSize;
+}
+export interface AdminData {
+  version: string;
+  dataFolder: string;
+  administrator: { name: string; initials: string };
+  /* the day the moments are of */
+  asOf: string;
+  /* how long a size takes to count, in milliseconds */
+  countMs: number;
+  /* by the folder of the user under users/ */
+  users: Record<string, { lastSignIn: string; openSignIns: number }>;
+  /* what is said of what is made here */
+  otherwise: { workspace: AdminSize; repository: AdminSize };
+  /* by the path of the clone from users/ */
+  repositories: Record<string, AdminRepositoryData>;
+  /* what git knows of the data folder, and the window as it opens the first time */
+  git: GitData;
+  workbench: WorkbenchData;
+}
+
 export interface Data {
   workspace: WorkspaceData;
   git: GitData;
@@ -262,8 +299,11 @@ export interface Data {
   code: CodeData;
   files: FilesData;
   knowledge: KnowledgeExampleData;
-  /* the text of every file under examples/, by its path from there */
+  admin: AdminData;
+  /* the text of every file under examples/ but those of the data folder, by its path from there */
   examples: Record<string, string>;
+  /* the text of every file of the example data folder, examples/administration, by its path from there */
+  administration: Record<string, string>;
   /* the web pages among them, each as the document its tool is handed, by the id of the page: a page is three files
      (project-format.md, section 12), and its HTML is read where the examples are read */
   examplePages: Record<string, PageDocument>;
