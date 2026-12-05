@@ -109,6 +109,8 @@ message UserFacts {
   string email = 8;
   string state = 9;
   string created = 10;
+  // The settings the user keeps that belong to no project, each as its text. None of them authenticates.
+  map<string, string> settings = 11;
 }
 
 message UsersSnapshot {

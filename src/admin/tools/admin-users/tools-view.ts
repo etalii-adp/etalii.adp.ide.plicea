@@ -6,22 +6,13 @@ import { byId } from '../../../common/ide/model';
 import { openDoc, pick } from '../../../common/ide/open';
 import { repaint } from '../../../common/ide/repaint';
 import { state } from '../../../common/ide/state';
-import { storage } from '../../../common/ide/storage';
 import type { Tool } from '../../../common/ide/tools/shared';
+import { factsOf, factsRead } from '../admin-user/tools-facts';
 import { Users, type UserRow } from './tools-view.tsx';
 
-/* what is known of the users is read once, and kept as the storage tells what changed; the table is drawn again when
-   it is there */
-let read: Promise<void> | null = null;
-const known = (): boolean => {
-  read ??= storage.admin.loadUsers().then(() => repaint('editor', 'properties'));
-  return storage.admin.users.size > 0;
-};
-
 export const view: Tool = (area, item) => {
-  const loaded = known();
   const rows = (item.children ?? []).map((user): UserRow => {
-    const facts = storage.admin.users.get(user.id);
+    const facts = factsOf(user);
     return {
       id: user.id,
       name: user.name,
@@ -45,7 +36,7 @@ export const view: Tool = (area, item) => {
       rows,
       selected: state.selected.id,
       /* the users that were deleted have no account, and so no state */
-      states: !loaded || !rows.length || rows.some(row => row.state),
+      states: !factsRead() || !rows.length || rows.some(row => row.state),
       pick: id =>
         of(id, user => {
           pick(user);

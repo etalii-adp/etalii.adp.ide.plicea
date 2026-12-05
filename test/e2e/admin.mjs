@@ -241,6 +241,39 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
   await signIn(theirs, lee);
   await onPage(theirs, 'projects');
 
+  /* a user opens as a form of what is known of it, and the Properties change its state and its email at once */
+  await row(page, lee.name).click();
+  await page.locator('#dm [data-dm="form"]').click();
+  equal(
+    await page.locator('#dm [data-dm]').evaluateAll(buttons => buttons.map(button => button.dataset.dm)),
+    ['text', 'table', 'form'],
+    'the ways a user shows in',
+  );
+  await becomes(
+    async () => [
+      await page.innerText('#au-name'),
+      await page.innerText('#au-email'),
+      await page.innerText('#au-state'),
+    ],
+    [lee.name, lee.email, 'Active'],
+    'the form of a user',
+  );
+  /* the window of the administrator is told of a sign-in, which changes no file */
+  await becomes(() => page.innerText('#au-open'), '1', 'the open sign-ins of a user that is signed in once');
+  await page.selectOption('[data-panel="properties"] [data-f="State"]', 'Locked out');
+  await said(page, `${lee.name} is locked out`);
+  await becomes(() => page.innerText('#au-state'), 'Locked out', 'the state in the form');
+  await page.selectOption('[data-panel="properties"] [data-f="State"]', 'Active');
+  await said(page, `${lee.name} can sign in again`);
+  lee.email = 'lee.park@example.test';
+  await page.fill('[data-panel="properties"] [data-f="Email"]', lee.email);
+  await page.locator('[data-panel="properties"] [data-f="Email"]').blur();
+  await becomes(() => page.innerText('#au-email'), lee.email, 'the email in the form');
+  await theirs.goto(program.url + 'login/');
+  await onPage(theirs, 'login');
+  await signIn(theirs, lee);
+  await onPage(theirs, 'projects');
+
   /* a new user, who signs in at the user portal with what the administrator typed */
   const eli = { name: 'Eli Roth', email: 'eli@example.test', password: newPassword() };
   await menuEntry(page, 'Users', 'New User…');
@@ -380,6 +413,15 @@ await test('a name changed in the Properties is a change until the administrator
     'the files git says changed after a user changed a setting',
   );
   await becomes(async () => (await changed(page)).length, filesBefore + 1, 'the files the Commit tool window lists');
+  /* and the form of the user says the setting */
+  await row(page, people[0].name).click();
+  /* the window shows a user in the way it was last shown in, which an earlier test left as Text */
+  await page.locator('#dm [data-dm="form"]').click();
+  await becomes(
+    () => page.locator('#doc .fl', { hasText: 'theme' }).locator('.au-fact').innerText(),
+    'light',
+    'the setting in the form of the user',
+  );
 });
 
 await browser.close();

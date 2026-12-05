@@ -55,6 +55,11 @@ export const unlock = (user: Item): void =>
     () => storage.admin.setAccount(user.id, { state: 'active' }),
     () => `${user.name} can sign in again`,
   );
+export const setEmail = (user: Item, email: string): void =>
+  void carry(
+    () => storage.admin.setAccount(user.id, { email: email.trim() }),
+    () => '',
+  );
 export function setPassword(user: Item): void {
   dialog('Set Password', h(NewPassword, { name: user.name }), 'Set Password', form => {
     void carry(

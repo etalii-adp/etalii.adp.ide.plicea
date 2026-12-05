@@ -29,6 +29,7 @@ export interface UserFacts {
   email: string;
   state: string;
   created: string;
+  settings: Record<string, string>;
 }
 const key = (email: string): string => email.trim().toLowerCase();
 /* the settings that say something: a text that is empty says nothing, and is not kept */
@@ -114,6 +115,7 @@ export class Users {
         email: user.account.email,
         state: user.account.state,
         created: user.account.created,
+        settings: Object.fromEntries(Object.entries(user.settings).map(([name, value]) => [name, String(value)])),
       });
     }
     return facts;

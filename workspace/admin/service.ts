@@ -213,6 +213,8 @@ export function makeAdmin(given: {
   const portal = (): { users: NonNullable<Workspace['users']>; user: Workspace; data: DataFolder } => {
     const user = given.users?.();
     if (!user?.users || !setUp.data) throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    /* what changes of a user without a file changing, as a sign-in, is told to the administrator's windows too */
+    user.users.changed = () => void inLine().catch(() => undefined);
     return { users: user.users, user, data: setUp.data };
   };
   const found = async (data: DataFolder, id: string): Promise<DataUser> => {

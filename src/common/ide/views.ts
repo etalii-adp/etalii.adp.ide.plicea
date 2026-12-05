@@ -30,6 +30,15 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
   resolve: ['Resolve conflicts', 'resolve'],
 };
 
+/* The ways a level with no tool of its own shows in: the text of its .adp, the table of what it holds, the ways the
+   page's tools add for its kind (portal.ts), and a canvas where the page has one. */
+const levelViews = (item: Item): readonly View[] => [
+  'text',
+  'table',
+  ...portal.views.showsOf(item.kind),
+  ...(portal.canvas ? (['canvas'] as const) : []),
+];
+
 /* The ways an item shows in, in the order of their buttons. What is no item is one thing: a folder of files its
    contents, a file its text, a comparison and a merge what they are. A level with no tool of its own is the text of
    its .adp, which every area and group has, a table of what it holds and a canvas; an item that is kept as the files
@@ -41,14 +50,7 @@ export function viewsOf(item: Item): readonly View[] {
   if (isMerge(item)) return ['resolve'];
   if (item.pseudo) return ['text'];
   const kind = KINDS[item.kind];
-  if (!kind.tool)
-    return item.children
-      ? portal.canvas
-        ? ['text', 'table', 'canvas']
-        : ['text', 'table']
-      : storedAsFiles(item)
-        ? ['table']
-        : [];
+  if (!kind.tool) return item.children ? levelViews(item) : storedAsFiles(item) ? ['table'] : [];
   if (kind.tool === 'code' && !kind.files) return ['text'];
   return portal.views.showsOf(item.kind);
 }

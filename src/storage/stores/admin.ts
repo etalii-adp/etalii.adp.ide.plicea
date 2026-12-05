@@ -36,6 +36,8 @@ export interface UserFacts {
   email: string;
   state: string;
   created: string;
+  /* the settings the user keeps that belong to no project, each as its text */
+  settings: Record<string, string>;
 }
 
 /* what a folder takes on disk, as far as it is counted */

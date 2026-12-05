@@ -9,3 +9,7 @@
   padding: 12px;
   color: var(--muted);
 }
+/* a fact of a user in its form */
+.au-fact {
+  overflow-wrap: anywhere;
+}

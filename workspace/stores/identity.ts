@@ -127,6 +127,8 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
     if (account) {
       await accounts.signOut(account);
       end(account, call);
+      /* one sign-in less of the user is open: the administrator's windows are told */
+      workspace.users?.changed();
     }
     return {};
   });

@@ -4,6 +4,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import { Search, Side } from '../../../common/ide/tools/shared.tsx';
+import { stateOf as stateWord, when } from '../admin-user/tools-facts';
 
 /* a user as its row shows it; a time is as the storage has it, in UTC, and empty where there is none */
 export interface UserRow {
@@ -19,12 +20,7 @@ export interface UserRow {
   repositories: number;
 }
 
-/* a time in UTC as a day and a time of day, as this browser writes them; nothing where there is none */
-const when = (time: string): string =>
-  time ? new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
-/* what the state column says: locked out, unable to sign in for want of a password, or active */
-const stateOf = (row: UserRow): string =>
-  row.state === 'locked' ? 'Locked out' : !row.state ? '' : row.canSignIn ? 'Active' : 'No password';
+const stateOf = (row: UserRow): string => stateWord(row.state, row.canSignIn);
 const holds = (row: UserRow, sought: string): boolean =>
   !sought || [row.name, row.email, stateOf(row)].some(text => text.toLowerCase().includes(sought));
 
