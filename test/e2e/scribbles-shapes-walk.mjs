@@ -225,6 +225,8 @@ export async function shapes(page, { read } = {}) {
     /* found by the search, as a person finds it among forty-eight */
     await panel(page, 'toolbox');
     await seek(page, name);
+    /* scrolled to where it is in sight, as a person scrolls a list that shares its side with the Properties */
+    await entry(page, primitive).scrollIntoViewIfNeeded();
     const from = await entry(page, primitive).boundingBox();
     if (!from) fail(`the search for "${name}" does not show ${primitive}`);
     const [toX, toY] = await at(...place);
@@ -319,6 +321,7 @@ export async function shapes(page, { read } = {}) {
   await shows('that the surface is zoomed in', async () => (await viewOf(page)).k > 1, true);
   [view, room] = [await viewOf(page), await roomOf(page)];
   await seek(page, 'ellipse');
+  await entry(page, 'basic/ellipse').scrollIntoViewIfNeeded();
   const from = await entry(page, 'basic/ellipse').boundingBox();
   const let_go = [room.x + room.width * 0.75, room.y + room.height * 0.8];
   await page.mouse.move(from.x + 40, from.y + from.height / 2);
@@ -476,6 +479,7 @@ export async function shapesOnly(page) {
   const open = await page.locator('#toolbox [data-entry^="shape:"]:not(:disabled)').count();
   if (open) fail(`${open} primitives can be added to a document that cannot be changed`);
   const were = await objectsOf(page);
+  await entries.first().scrollIntoViewIfNeeded();
   const [from, room] = [await entries.first().boundingBox(), await roomOf(page)];
   await page.mouse.move(from.x + 40, from.y + from.height / 2);
   await page.mouse.down();

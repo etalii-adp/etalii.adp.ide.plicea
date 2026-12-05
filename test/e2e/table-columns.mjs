@@ -494,6 +494,10 @@ export async function columnsOfRisks(page, { read }) {
     cells(table, 'chance'),
     { 'no-tariff': { text: '2' }, rebound: { text: '3' }, 'too-few': { text: '3' }, hype: { text: '4' } },
   ]);
+  /* The file has the texts a moment before the page has drawn them, and a cell that is drawn again shows what the
+     table holds: what is typed into the number cell in that moment is gone with it, and the table keeps "4". A
+     person types once the column shows as text, and so does the walk. */
+  await tool.locator('tbody tr[data-el="r.hype"] [data-c="chance"]:not(.num)').waitFor();
   await cell('hype', 'chance').fill('often');
   await cell('hype', 'chance').press('Enter');
   await cell('hype', 'chance').blur();

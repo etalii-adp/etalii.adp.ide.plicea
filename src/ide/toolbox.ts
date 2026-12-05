@@ -4,7 +4,7 @@
    Enter or by Space, and stays chosen until another is: it is not dragged and adds nothing. Where the one that
    offers asks for it, a field searches what can be added by its name. */
 import { h } from 'preact';
-import { $, draw, drop, raise, redraw } from '../common/dom';
+import { $, $maybe, draw, drop, raise, redraw } from '../common/dom';
 import { follow, still } from '../common/drag';
 import { body } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
@@ -42,6 +42,8 @@ let offer: Offer | null = null;
 let dragged: string | null = null;
 /* what is searched for among what can be added, as it was typed */
 let sought = '';
+/* what the Toolbox was last drawn for: the name of what is open and how it shows */
+let drawnFor = '';
 
 /* says what the document area offers from here on; nothing when it shows nothing to add to. What was searched for is
    kept for as long as what is offered is searched. */
@@ -211,4 +213,12 @@ export function renderToolbox(): void {
       },
     }),
   );
+  /* What is offered for something else starts at its top, where its first entries are: the list is not left where
+     the one before it was scrolled to. For the same thing it stays where the person scrolled it. */
+  const subject = current ? current.name + '\n' + current.what : '';
+  if (subject !== drawnFor) {
+    drawnFor = subject;
+    const list = $maybe('#toolbox');
+    if (list) list.scrollTop = 0;
+  }
 }

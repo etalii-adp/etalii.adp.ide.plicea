@@ -37,31 +37,60 @@ export interface StripeButton {
   icon: string;
   on: boolean;
 }
-/* a stripe holds the buttons of one dock, or of two docks one above the other; toggle gets the tool window whose button
-   was clicked */
+/* the buttons of the tool windows of one place, with what the place is called */
+export interface StripeGroup {
+  place: string;
+  title: string;
+  buttons: readonly StripeButton[];
+}
+/* A stripe, as a JetBrains IDE has it: at its top the buttons of the two groups of its side, the second under a line,
+   and at its bottom the buttons of the group of the bottom that is on its side. toggle gets the tool window whose
+   button was clicked, grab the one whose button is pressed, which may become a drag to another place, and more the
+   one whose button was clicked with the right button, which asks for its menu. */
 export const Stripe = ({
-  docks,
+  top,
+  split,
+  bottom,
   toggle,
+  grab,
+  more,
 }: {
-  docks: readonly (readonly StripeButton[])[];
+  top: StripeGroup;
+  split: StripeGroup;
+  bottom: StripeGroup;
   toggle: (id: string) => void;
-}): VNode => (
-  <>
-    {docks.map(buttons => (
-      <div>
-        {buttons.map(stripeButton => (
-          <button
-            key={stripeButton.id}
-            class={'sb' + (stripeButton.on ? ' on' : '')}
-            data-tw={stripeButton.id}
-            title={stripeButton.title}
-            aria-label={stripeButton.title}
-            onClick={() => toggle(stripeButton.id)}
-          >
-            {ico(stripeButton.icon)}
-          </button>
-        ))}
+  grab: (id: string, event: PointerEvent) => void;
+  more: (id: string, event: MouseEvent) => void;
+}): VNode => {
+  const group = (of: StripeGroup): VNode => (
+    <div class="st-g" data-place={of.place} aria-label={of.title}>
+      {of.buttons.map(stripeButton => (
+        <button
+          key={stripeButton.id}
+          class={'sb' + (stripeButton.on ? ' on' : '')}
+          data-tw={stripeButton.id}
+          title={stripeButton.title}
+          aria-label={stripeButton.title}
+          onClick={() => toggle(stripeButton.id)}
+          onPointerDown={event => grab(stripeButton.id, event)}
+          onContextMenu={event => {
+            event.preventDefault();
+            more(stripeButton.id, event);
+          }}
+        >
+          {ico(stripeButton.icon)}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <div class="st-up">
+        {group(top)}
+        <hr class={'st-sep' + (split.buttons.length ? '' : ' none')} />
+        {group(split)}
       </div>
-    ))}
-  </>
-);
+      {group(bottom)}
+    </>
+  );
+};

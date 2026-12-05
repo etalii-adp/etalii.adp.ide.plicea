@@ -3,6 +3,7 @@
 import { show } from './docks';
 import { asText, fileUnder, ROOT } from './model';
 import { repaint, repaintAll } from './repaint';
+import { PLACES_OF } from './places';
 import { state } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
@@ -80,9 +81,9 @@ export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked 
   repaint('properties');
   if (
     asked &&
-    state.active.right !== 'properties' &&
-    state.active.right !== 'toolbox' &&
-    state.docks.properties === 'right' &&
+    state.active[state.docks.properties] !== 'properties' &&
+    state.active[state.docks.properties] !== 'toolbox' &&
+    PLACES_OF.right.includes(state.docks.properties) &&
     innerWidth > 900
   )
     show('properties');

@@ -122,6 +122,40 @@ html {
   background: var(--accent);
   color: #fff;
 }
+/* the line between the two groups of a side, and the places a tool window that is dragged can go to */
+.st-sep {
+  width: 20px;
+  align-self: center;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.st-sep.none {
+  display: none;
+}
+.st-g {
+  border-radius: 6px;
+}
+.st-g:empty {
+  display: none;
+}
+.stripe.dropping .st-sep {
+  display: block;
+}
+.stripe.dropping .st-g {
+  display: flex;
+  min-height: 30px;
+  min-width: 30px;
+  outline: 1px dashed var(--border);
+}
+.stripe.dropping .st-g.over {
+  background: var(--hover);
+  outline: 1px solid var(--accent);
+}
+.sb.drag {
+  opacity: 0.5;
+  cursor: grabbing;
+}
 .mid {
   flex: 1;
   min-width: 0;
@@ -155,10 +189,40 @@ html {
   flex: none;
   border-top: 1px solid var(--border);
 }
-.split {
+#dock-left,
+#dock-right {
+  flex-direction: column;
+}
+/* one of the two groups of a side: they share it in halves until the splitter between them is dragged */
+.dock-g {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.dock.both > .dock-g:last-child {
+  border-top: 1px solid var(--border);
+}
+#dock-bottom.both > .dock-g:last-child {
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+.split,
+.split-in {
   flex: none;
   z-index: 3;
   touch-action: none;
+}
+.split-in {
+  height: 6px;
+  margin: -3px 0;
+  cursor: row-resize;
+}
+#dock-bottom > .split-in {
+  width: 6px;
+  height: auto;
+  margin: 0 -3px;
+  cursor: col-resize;
 }
 .split[data-split='left'],
 .split[data-split='right'] {
@@ -171,7 +235,8 @@ html {
   margin: -3px 0;
   cursor: row-resize;
 }
-.split:hover {
+.split:hover,
+.split-in:hover {
   background: var(--accent);
   opacity: 0.5;
 }

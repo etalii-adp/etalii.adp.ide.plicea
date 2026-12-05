@@ -17,7 +17,23 @@ const read = () => {
   const name = document.documentElement.dataset.page;
   const named = e =>
     `${e.id || e.getAttribute('aria-label') || e.className}=${e.type === 'checkbox' ? e.checked : e.value}`;
-  const fields = [...document.querySelectorAll('input,select,textarea')];
+  /* The fields of the page, in the order they are in it; those of the tool windows of one side are read tool window
+     by tool window, in the order the tool windows are listed in, whichever of the two groups of the side each is in.
+     So a tool window that is in another group is no difference in every field after it, in a trace that was recorded
+     before a side had groups as well: there a side had its tool windows in that order. */
+  const ORDER = ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'];
+  const rank = e => ORDER.indexOf(e.closest('[data-panel]')?.dataset.panel);
+  const every = [...document.querySelectorAll('input,select,textarea')];
+  const sides = new Set();
+  const fields = [];
+  for (const e of every) {
+    const side = e.closest('.dock');
+    if (!side) fields.push(e);
+    else if (!sides.has(side)) {
+      sides.add(side);
+      fields.push(...every.filter(other => other.closest('.dock') === side).sort((a, b) => rank(a) - rank(b)));
+    }
+  }
   /* the fields of the Commit part are read with it: what it lists is what git says, which may differ between two
      builds where nothing else does */
   const ofCommit = e => !!e.closest('[data-panel="commit"]');
@@ -361,7 +377,9 @@ export async function walk(page, base, { backend } = {}) {
   /* the Toolbox, and the notes of a canvas: what a note holds is kept with its level, by every backend alike */
   const entry = id => page.locator(`#toolbox [data-entry="${id}"]`);
   const note = () => page.locator('#doc .note');
-  await step('toolbox: of the canvas', () => stripe('toolbox'));
+  /* the Toolbox shows over the Properties: with the Properties out of sight it has the right side to itself, which is
+     how the walk saw it before a side had two groups */
+  await step('toolbox: of the canvas', () => stripe('properties'));
   await step('notes: select', async () => {
     const b = await note().first().boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height - 6);
@@ -677,7 +695,7 @@ export async function walk(page, base, { backend } = {}) {
   /* the docks, the search and the tabs */
   await step('docks: move a tool window', async () => {
     await panel('git').locator('[data-pm]').click();
-    await item('Right').click();
+    await item('Right Top').click();
   });
   await step('docks: hide one', () => panel('git').locator('[data-hide]').click());
   await step('docks: default layout', () => top('Window', 'Restore Default Layout'));

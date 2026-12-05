@@ -257,7 +257,7 @@ await test('nothing changes a page: with every page opened, every section clicke
         }
       }
       /* the Toolbox offers nothing for the page, and says why; so do the Properties of the page itself */
-      await page.locator('[data-tw="toolbox"]').click();
+      if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
       await page.locator('#toolbox .tx-lock').waitFor();
       /* what a link brings says that first: nothing of it is changed here, whatever it is */
       equal(

@@ -245,5 +245,74 @@
     "field": "titlebar|app",
     "either": "<img src=\"[^\"]*common/img/adp-icon\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">|<img class=\"mark-light\" src=\"[^\"]*common/img/adp-mark-light\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\"><img class=\"mark-dark\" src=\"[^\"]*common/img/adp-mark-dark\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">",
     "why": "the mark of ADP in the header of a page is the flat one, drawn in a light and a dark variant of which the theme shows one, where it was the bevelled icon of the site (the flat mark, 2026-12-05)"
+  },
+  {
+    "field": "stripes",
+    "both": "^<nav class=\"stripe\" id=\"stripe-l\" aria-label=\"Tool windows, left and bottom",
+    "why": "a stripe has the buttons of the two groups of its side, the second under a line, and at its end those of the group of the bottom on its side, where it had the buttons of a side in one row; a button can be dragged to another place and has a menu (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-left|place-left-(?:top|bottom)",
+    "why": "a tool window at the left is in one of the two groups of the left, where the left was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-right|place-right-(?:top|bottom)",
+    "why": "a tool window at the right is in one of the two groups of the right, where the right was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-bottom|place-bottom-(?:left|right)",
+    "why": "a tool window at the bottom is in one of the two groups of the bottom, where the bottom was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.(?:toolbox|properties)\\.hidden",
+    "from": "^true$",
+    "to": "^false$",
+    "why": "the Toolbox shows over the Properties, each in a group of the right of its own, so one of them shows where a tool window of the other's group had the right to itself (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.(?:toolbox|properties)\\.html",
+    "from": "^null$",
+    "to": "^<section class=\"panel\" data-panel=\"(?:toolbox|properties)\">",
+    "why": "what the Toolbox and the Properties show is there where the tool window did not show: each has a group of the right of its own (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "toolbox: of the canvas",
+    "field": "focus",
+    "either": "button#\\.sb(?: on)?",
+    "why": "the walk gives the Toolbox the right side to itself by putting the Properties out of sight, where it asked for the Toolbox in their place: the button it clicked is off afterwards and not on (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "properties: icon",
+    "field": "popups\\.0",
+    "either": "^<div class=\"menu ipick flip\" style=\"left: [\\d.]+px; top: [\\d.]+px;\">",
+    "why": "the Properties are the lower group of the right, so the field the icon picker opens beside is further down, and the picker with it (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "menu: View",
+    "field": "popups\\.0",
+    "either": "<span class=\"lead\">(?:<svg class=\"i \" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2\\.500 8\\.500L6 12l7\\.500-8\"></path></svg>)?</span><span>Properties</span>",
+    "why": "the View menu ticks the Properties, which show under the Problems where the Problems had their place (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "docks\\.1",
+    "from": "^true$",
+    "to": "^false$",
+    "why": "a side stays in sight while one of its two groups shows a tool window: the Git, moved to the right top, are hidden, and the Properties under them still show (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "doc",
+    "either": "style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
+    "why": "with the Properties still in sight at the right once the Git are hidden, the canvas has less room than it had with the right side gone, and fits its level into that (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "doc",
+    "either": "<span class=\"zl\" id=\"cv-z\">\\d+%</span>",
+    "why": "and the canvas says how far it is zoomed out to fit into the room the Properties leave it, where it showed its level at its own size (the tool windows in six places, 2026-12-05)"
   }
 ]

@@ -21,21 +21,21 @@ script: main.js
       <button class="tbtn" id="w-user" title="" style="padding:0 4px"></button>
     </header>
     <div class="ws">
-      <nav class="stripe" id="stripe-l" aria-label="Tool windows, left and bottom"></nav>
+      <nav class="stripe" id="stripe-l" aria-label="Tool windows, left and bottom left"></nav>
       <div class="mid">
         <div class="up">
-          <div class="dock" id="dock-left"></div><div class="split" data-split="left"></div>
+          <div class="dock" id="dock-left"><div class="dock-g" id="place-left-top"></div><div class="split-in" data-between="left"></div><div class="dock-g" id="place-left-bottom"></div></div><div class="split" data-split="left"></div>
           <main class="ed">
             <div class="tabbar"><div class="tabs" id="tabs"></div><div class="seg" id="dm"></div></div>
             <div class="crumbs"><div class="path" id="crumbs"></div><div class="side" id="crumb-side"></div></div>
             <div class="doc" id="doc"></div>
           </main>
-          <div class="split" data-split="right"></div><div class="dock" id="dock-right"></div>
+          <div class="split" data-split="right"></div><div class="dock" id="dock-right"><div class="dock-g" id="place-right-top"></div><div class="split-in" data-between="right"></div><div class="dock-g" id="place-right-bottom"></div></div>
         </div>
         <div class="split" data-split="bottom"></div>
-        <div class="dock" id="dock-bottom"></div>
+        <div class="dock" id="dock-bottom"><div class="dock-g" id="place-bottom-left"></div><div class="split-in" data-between="bottom"></div><div class="dock-g" id="place-bottom-right"></div></div>
       </div>
-      <nav class="stripe" id="stripe-r" aria-label="Tool windows, right"></nav>
+      <nav class="stripe" id="stripe-r" aria-label="Tool windows, right and bottom right"></nav>
     </div>
     <footer class="statusbar" id="status"></footer>
   </section>
