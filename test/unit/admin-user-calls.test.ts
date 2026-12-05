@@ -24,6 +24,14 @@ async function everything(folder: string): Promise<string> {
   return text;
 }
 
+/* waits until something holds, for as long as a telling may take */
+const until = async (holds: () => boolean, what: string): Promise<void> => {
+  for (let tries = 0; !holds(); tries++) {
+    assert.ok(tries < 200, what);
+    await new Promise(next => setTimeout(next, 10));
+  }
+};
+
 test('a new user has its folder and its first workspace, signs in at the user portal, and is taken back with Undo', async () => {
   const { root, folders, wire, signIn, add, facts, changed, file, undo, status } = await portal();
   const id = await add('Dana Lee', 'dana@example.test');
@@ -45,11 +53,26 @@ test('a new user has its folder and its first workspace, signs in at the user po
     workspaces: 1,
     repositories: 0,
     canSignIn: true,
+    /* what its file says of it, so that a table of the users reads no file of theirs */
+    name: 'Dana Lee',
+    email: 'dana@example.test',
+    state: 'active',
+    settings: {},
   });
+  assert.match((await facts(id))?.created ?? '', /^\d{4}-\d\d-\d\dT[\d:.]+Z$/, 'when it was made, as a time in UTC');
   assert.ok(changed().some(told => told.users.some(user => user.userId === id)));
   /* the user signs in, and that is when it was last seen */
-  await signIn('dana@example.test');
+  const there = await signIn('dana@example.test');
   assert.deepEqual([(await facts(id))?.lastSignIn, (await facts(id))?.openSignIns], [NOW, 1]);
+  /* the administrator's windows are told of a sign-in and of a sign-out, which change no file */
+  const open = (): number | undefined =>
+    changed()
+      .at(-1)
+      ?.users.find(user => user.userId === id)?.openSignIns;
+  await until(() => open() === 1, 'the sign-in is told');
+  await there.wire.call(Identity.method.signOut, {});
+  await until(() => open() === 0, 'the sign-out is told');
+  await signIn('dana@example.test');
   /* what authenticates is in neither folder git could carry, nor in an answer */
   const kept = await readFile(join(folders.data, 'accounts.yaml'), 'utf8');
   const hash = /hash: (\S+)/.exec(kept)![1];

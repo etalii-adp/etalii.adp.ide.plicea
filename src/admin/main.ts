@@ -15,13 +15,25 @@ import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
 import { startShell } from '../common/ide/shell';
+import { newUser, USER, userEntries, USERS, usersMenu } from './actions';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
 import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */
-const OF_PROJECTS = new Set(['New Item…', 'Open Project…', 'Link Repository…', 'Close Project', 'Move…']);
+const OF_PROJECTS = new Set([
+  'New Item…',
+  'Open Project…',
+  'Link Repository…',
+  'Close Project',
+  'Move…',
+  /* of an item in the Explorer: what the data folder holds is added, moved and deleted by the actions of this portal */
+  'New',
+  'Show in Canvas',
+  'Delete',
+  'Change Icon…',
+]);
 const NO_MENU = new Set(['Tools']);
 /* a menu without them, and without a line that is left at an end or beside another */
 const without = (entries: MenuEntry[]): MenuEntry[] =>
@@ -149,22 +161,30 @@ async function start(): Promise<void> {
       properties: { linkedOf, propertiesOf },
       languages: [],
       reads: {},
-      menus: menus => ({
-        ...Object.fromEntries(
-          Object.entries(menus)
-            .filter(([name]) => !NO_MENU.has(name))
-            .map(([name, entries]) => [name, without(entries)]),
-        ),
-        File: [
-          /* the user portal asks for the start code where an account is made: it goes along as it came */
-          {
-            label: 'Open User Portal',
-            action: () => location.assign(admin.userPortal + 'login/' + (code ? `#code=${code}` : '')),
-          },
-          '-',
-          ...without(menus.File),
-        ],
-      }),
+      menus: menus => {
+        /* the user portal asks for the start code where an account is made: it goes along as it came */
+        const userPortal: MenuEntry = {
+          label: 'Open User Portal',
+          action: () => location.assign(admin.userPortal + 'login/' + (code ? `#code=${code}` : '')),
+        };
+        const kept = Object.entries(menus)
+          .filter(([name]) => !NO_MENU.has(name))
+          .map(([name, entries]): [string, MenuEntry[]] => [
+            name,
+            name === 'File' ? [userPortal, '-', ...without(entries)] : without(entries),
+          ]);
+        /* what is done with a user, before the menu of git */
+        const git = kept.findIndex(([name]) => name === 'Git');
+        kept.splice(git < 0 ? kept.length : git, 0, ['Users', usersMenu()]);
+        return Object.fromEntries(kept);
+      },
+      itemMenu: (item, menu) => [
+        ...(item.pseudo ? [] : item.kind === USER ? [...userEntries(item), '-' as const] : []),
+        ...(!item.pseudo && item.kind === USERS
+          ? [{ label: 'New User…', icon: 'plus', action: newUser }, '-' as const]
+          : []),
+        ...(item.pseudo ? menu : without(menu)),
+      ],
       signedOut: () => location.reload(),
     });
     ownTheBrowser();

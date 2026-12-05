@@ -34,8 +34,9 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
-/* the folder with a folder for every tool */
+/* the folders with a folder for every tool: those of ADP, and those of the administration portal */
 const tools = 'tools/adp';
+const toolFolders = [tools, 'admin/tools'];
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
    and the example data (npm run generate). Neither is in the repository, so what an earlier state of the sources left
@@ -51,7 +52,7 @@ if (refused.length) {
 await rm(out, { recursive: true, force: true });
 /* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts; and neither
    have the tools, whose schemas and relations no page reads and whose style sheets are written as one below */
-const unloaded = [src + '/storage', src + '/tools'];
+const unloaded = [src + '/storage', src + '/tools', src + '/admin/tools'];
 await cp(src, out, {
   recursive: true,
   filter: file =>
@@ -80,15 +81,17 @@ for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own folder (tools-view.css); a page loads them as one sheet, folder by folder */
 const sheet = 'tools-view.css';
-const styled = (await readdir(`${src}/${tools}`, { recursive: true }))
-  .map(file => file.replaceAll('\\', '/'))
-  .filter(file => file.endsWith('/' + sheet))
-  .sort();
-await mkdir(`${out}/${tools}`, { recursive: true });
-await writeFile(
-  `${out}/${tools}/tools-views.css`,
-  (await Promise.all(styled.map(file => text(`${tools}/${file}`)))).join('\n'),
-);
+for (const folder of toolFolders) {
+  const styled = (await readdir(`${src}/${folder}`, { recursive: true }))
+    .map(file => file.replaceAll('\\', '/'))
+    .filter(file => file.endsWith('/' + sheet))
+    .sort();
+  await mkdir(`${out}/${folder}`, { recursive: true });
+  await writeFile(
+    `${out}/${folder}/tools-views.css`,
+    (await Promise.all(styled.map(file => text(`${folder}/${file}`)))).join('\n'),
+  );
+}
 
 /* A template file (.tsx) is written in JSX, which becomes calls of Preact. It has the name of its module, so a module
    is imported by its name alone and is looked for as a .ts file first, as TypeScript does; a template is imported with

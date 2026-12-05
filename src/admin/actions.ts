@@ -1,0 +1,121 @@
+/* What the administrator does with a user (spec 101, FR-022 to FR-026): "New User…", "Lock Out", "Unlock", "Set
+   Password…", "End Sign-ins" and "Delete…", in the menu of a user in the Explorer and in the menu "Users" of the
+   title bar. What asks for something asks it in a dialog; what cannot be taken back says so before it is done. */
+import { h } from 'preact';
+import { $ } from '../common/dom';
+import { dialog, toast, type MenuEntry } from '../common/popups';
+import { byId } from '../common/ide/model';
+import { openDoc } from '../common/ide/open';
+import { repaintEverything } from '../common/ide/repaint';
+import { settle, state } from '../common/ide/state';
+import { inTurn, refused, storage } from '../common/ide/storage';
+import type { Item } from '../common/ide/types';
+import { DeleteUser, NewPassword, NewUser } from './actions.tsx';
+
+export const USER = 'admin-user';
+export const USERS = 'admin-users';
+
+/* Carries out a call of the portal in its turn among the changes of the data folder, shows what came of it, and draws
+   the parts with it. The reason shows where it is refused. */
+async function carry<T>(call: () => Promise<T>, said: (done: T) => string): Promise<T | undefined> {
+  try {
+    const done = await inTurn(call);
+    await storage.admin.loadUsers();
+    settle();
+    repaintEverything();
+    const words = said(done);
+    if (words) toast(words);
+    return done;
+  } catch (error) {
+    refused(error);
+    return undefined;
+  }
+}
+const typed = (form: HTMLElement, id: string): string => $<HTMLInputElement>(id, form).value;
+
+export function newUser(): void {
+  dialog('New User', h(NewUser, null), 'Add User', form => {
+    const name = typed(form, '#nu-name').trim();
+    void carry(
+      () => storage.admin.addUser(name, typed(form, '#nu-email').trim(), typed(form, '#nu-pw')),
+      () => `Added ${name}`,
+    ).then(id => {
+      const made = id && byId(id);
+      if (made) openDoc(made);
+    });
+  });
+}
+export const lockOut = (user: Item): void =>
+  void carry(
+    () => storage.admin.setAccount(user.id, { state: 'locked' }),
+    () => `${user.name} is locked out`,
+  );
+export const unlock = (user: Item): void =>
+  void carry(
+    () => storage.admin.setAccount(user.id, { state: 'active' }),
+    () => `${user.name} can sign in again`,
+  );
+export const setEmail = (user: Item, email: string): void =>
+  void carry(
+    () => storage.admin.setAccount(user.id, { email: email.trim() }),
+    () => '',
+  );
+export function setPassword(user: Item): void {
+  dialog('Set Password', h(NewPassword, { name: user.name }), 'Set Password', form => {
+    void carry(
+      () => storage.admin.setUserPassword(user.id, typed(form, '#sp-pw')),
+      () => `${user.name} has a new password`,
+    );
+  });
+}
+export const endSignIns = (user: Item): void =>
+  void carry(
+    () => storage.admin.endSignIns(user.id),
+    ended =>
+      ended ? `Ended ${ended} sign-in${ended === 1 ? '' : 's'} of ${user.name}` : `${user.name} is not signed in`,
+  );
+export function deleteUser(user: Item): void {
+  const facts = storage.admin.users.get(user.id);
+  dialog(
+    'Delete ' + user.name,
+    h(DeleteUser, {
+      name: user.name,
+      email: facts?.email ?? '',
+      workspaces: facts?.workspaces ?? 0,
+      repositories: facts?.repositories ?? 0,
+    }),
+    'Delete',
+    form => {
+      const withData = $<HTMLInputElement>('#du-data', form).checked;
+      void carry(
+        () => storage.admin.deleteUser(user.id, withData),
+        () => (withData ? `Deleted ${user.name} and its data` : `Deleted ${user.name}; its data is kept`),
+      );
+    },
+  );
+}
+
+/* the actions for one user, as a menu has them: a user that is locked out is unlocked, any other is locked out */
+export function userEntries(user: Item): MenuEntry[] {
+  const locked = storage.admin.users.get(user.id)?.state === 'locked';
+  return [
+    locked
+      ? { label: 'Unlock', icon: 'user', action: () => unlock(user) }
+      : { label: 'Lock Out', icon: 'lock', action: () => lockOut(user) },
+    { label: 'Set Password…', action: () => setPassword(user) },
+    { label: 'End Sign-ins', action: () => endSignIns(user) },
+    '-',
+    { label: 'Delete…', action: () => deleteUser(user) },
+  ];
+}
+const NO_USER = 'Select a user first';
+/* the menu "Users" of the title bar: a new user, and the actions for the user that is selected */
+export function usersMenu(): MenuEntry[] {
+  const user = !state.selected.pseudo && state.selected.kind === USER ? state.selected : null;
+  const entries = user
+    ? userEntries(user)
+    : (['Lock Out', 'Set Password…', 'End Sign-ins', '-', 'Delete…'] as const).map((label): MenuEntry =>
+        label === '-' ? '-' : { label, disabled: NO_USER },
+      );
+  return [{ label: 'New User…', icon: 'plus', action: newUser }, '-', ...entries];
+}

@@ -31,6 +31,13 @@ export interface UserFacts {
   repositories: number;
   /* false for a user without a password, who cannot sign in until one is set */
   canSignIn: boolean;
+  /* what the user's file says of it: its name, its email, whether it is locked out, and when it was made */
+  name: string;
+  email: string;
+  state: string;
+  created: string;
+  /* the settings the user keeps that belong to no project, each as its text */
+  settings: Record<string, string>;
 }
 
 /* what a folder takes on disk, as far as it is counted */
