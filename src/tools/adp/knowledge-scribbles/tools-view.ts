@@ -1,12 +1,13 @@
 /* Diagram: Scribbles, a surface without an edge to draw on. The ways to work on it are in the Toolbox (tools-ways.ts):
-   Select and the five pens, and a connection line of each route; under them the Toolbox offers the primitives
-   (tools-primitives.ts) group by group, each with its drawing, to be dragged onto the surface or added by a double
-   click, and searches them by their name. With a pen or a line chosen the Properties show what it draws with, with
-   the area eraser how large its circle is, and with objects selected what they have in common; all are changed there,
-   the selection for all of it at once. A stroke or a line that is drawn, a shape that is added, a look that is
-   changed, a selection that is moved, scaled, turned or deleted, an end or the bend of a line that is put elsewhere,
-   and what one drag of an eraser took are each one command of the history, named by what it was done to. What is
-   selected is of the window: it is what the document area has marked. */
+   Select, the five pens and the two erasers, a connection line of each route, and a label and a memo; under them the
+   Toolbox offers the primitives (tools-primitives.ts) group by group, each with its drawing, to be dragged onto the
+   surface or added by a double click, and searches them by their name. With a pen or a line chosen the Properties
+   show what it draws with, with the area eraser how large its circle is, with a label or a memo how it is written,
+   and with objects selected what they have in common; all are changed there, the selection for all of it at once. A
+   stroke or a line that is drawn, a shape that is added, a label or a memo that is typed, what an object says once
+   it was typed anew, a look that is changed, a selection that is moved, scaled, turned or deleted, an end or the
+   bend of a line that is put elsewhere, and what one drag of an eraser took are each one command of the history,
+   named by what it was done to. What is selected is of the window: it is what the document area has marked. */
 import { $maybe } from '../../../common/dom';
 import { menu, toast } from '../../../common/popups';
 import { editEntries, takesEdits, type Edits } from '../../../ide/edits';
@@ -21,23 +22,30 @@ import { choice, editor, editSeveral, typed, type Shown, type Tool } from '../..
 import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
 import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide/types';
 import {
+  ALIGNS,
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  FONTS,
   LINE_ENDS,
   NO_FILL,
   PALETTE,
   PENS,
   ROUTES,
   SIZES,
+  TEXT_SIZES,
+  WEIGHTS,
+  type ScribblesAlign,
   type ScribblesDash,
   type ScribblesDocument,
+  type ScribblesFont,
   type ScribblesLineEnd,
   type ScribblesObject,
   type ScribblesPen,
   type ScribblesRoute,
+  type ScribblesWeight,
 } from './tools-document';
-import { colourOf, Sketch } from './tools-objects.tsx';
+import { colourOf, measure, Sketch } from './tools-objects.tsx';
 import { primitiveOf, primitivesBy, spelled } from './tools-primitives';
 import {
   addLine,
@@ -61,9 +69,9 @@ import {
   type SharedLook,
 } from './tools-operations';
 import { Scribbles, type Deed } from './tools-view.tsx';
-import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen } from './tools-ways';
-import { lineLookOf, lineWay, lookOf, SELECT, setEraserOf } from './tools-ways';
-import { setLineLookOf, setLookOf, sized, wayIcon, wayName, WAYS } from './tools-ways';
+import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen, isText } from './tools-ways';
+import { LABEL, lineLookOf, lineWay, lookOf, MEMO, SELECT, setEraserOf } from './tools-ways';
+import { setLineLookOf, setLookOf, setTextLookOf, sized, textLookOf, wayIcon, wayName, WAYS } from './tools-ways';
 
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
@@ -71,6 +79,8 @@ const DRAWN = 'Draw stroke';
 const JOINED = 'Draw line';
 const ERASED = 'Erase';
 const SHAPED = 'Add shape';
+const LABELLED = 'Add label';
+const MEMOED = 'Add memo';
 const LOOKED = 'Change';
 const DEEDS: Record<Deed, string> = {
   move: 'Move',
@@ -81,7 +91,7 @@ const DEEDS: Record<Deed, string> = {
 };
 /* what an object is called */
 const kindOf = (object: DeepReadonly<ScribblesObject>): string =>
-  object.type === 'text' ? (object.form === 'memo' ? 'memo' : 'text') : object.type;
+  object.type === 'text' ? (object.form === 'memo' ? 'memo' : 'label') : object.type;
 /* the objects of a document that are named, in its order */
 const namedIn = (
   doc: DeepReadonly<ScribblesDocument> | null | undefined,
@@ -110,6 +120,21 @@ export const ROUTE_NAMES: Record<ScribblesRoute, string> = {
   angled: 'Angled',
   rounded: 'Rounded',
 };
+/* what the fonts, the weights and the alignments of a text are called */
+export const FONT_NAMES: Record<ScribblesFont, string> = {
+  sans: 'Sans',
+  serif: 'Serif',
+  mono: 'Monospace',
+  hand: 'Handwritten',
+  rounded: 'Rounded',
+};
+const WEIGHT_NAMES: Record<ScribblesWeight, string> = {
+  light: 'Light',
+  normal: 'Normal',
+  semibold: 'Semibold',
+  bold: 'Bold',
+};
+const ALIGN_NAMES: Record<ScribblesAlign, string> = { left: 'Left', centre: 'Centre', right: 'Right' };
 /* what a line that is selected alone says of its ends, by how many of them are on a shape */
 const ATTACHED = ['Loose at both ends', 'On a shape at one end', 'Between two anchor points'] as const;
 const END_NAMES: Record<ScribblesLineEnd, string> = {
@@ -150,15 +175,22 @@ const valued = (value: string, set: (colour: string) => void): void => {
 const NO_FILL_SHOWN =
   'linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px))';
 /* The rows a look is shown and changed with: its pen type, its stroke type, its size, its colour, as one of the
-   palette or as a value, and the fill of a shape, which is one of them or none; of these the ones that what is shown
-   has (has). What several objects do not have the same has no value in look, and its row says that they differ. set
-   is told what was chosen, a key at a time. */
-function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: boolean): PropRow[] {
+   palette or as a value, the fill of a shape and the background of a memo, which is one of them or none, and of a
+   text its font, the size of its letters, its weight, whether it is italic, its alignment and, where it is the text
+   of a shape or a line, its colour; of these the ones that what is shown has (has). What several objects do not have
+   the same has no value in look, and its row says that they differ. set is told what was chosen, a key at a time.
+   Where everything that is shown is a text, what it is filled with is called its background. */
+function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: boolean, background = false): PropRow[] {
+  const fill = background ? 'Background' : 'Fill';
   const differs = (key: keyof Look): boolean => look[key] === undefined;
   const sizes =
     look.size === undefined || (SIZES as readonly number[]).includes(look.size)
       ? SIZES
       : [...SIZES, look.size].sort((a, b) => a - b);
+  const textSizes =
+    look.textSize === undefined || (TEXT_SIZES as readonly number[]).includes(look.textSize)
+      ? TEXT_SIZES
+      : [...TEXT_SIZES, look.textSize].sort((a, b) => a - b);
   const rows: Record<keyof Look, () => PropRow[]> = {
     pen: () => [
       [
@@ -269,11 +301,11 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
     ],
     fill: () => [
       [
-        'Fill',
+        fill,
         {
           swatch: look.fill ?? '',
           swatches: [
-            [NO_FILL, 'No fill', NO_FILL_SHOWN] as const,
+            [NO_FILL, `No ${fill.toLowerCase()}`, NO_FILL_SHOWN] as const,
             ...PALETTE.map(name => [name, named(name), colourOf(name)] as const),
           ],
           set: value => set({ fill: value }),
@@ -282,7 +314,7 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
         },
       ],
       [
-        'Fill value',
+        `${fill} value`,
         {
           ...typed(
             look.fill !== undefined && COLOUR_VALUE.test(look.fill) ? look.fill : '',
@@ -290,6 +322,97 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
             locked,
           ),
           differs: differs('fill'),
+        },
+      ],
+    ],
+    font: () => [
+      [
+        'Font',
+        {
+          ...choice(
+            look.font ?? '',
+            FONTS.map(font => [font, FONT_NAMES[font]] as const),
+            value => set({ font: value as ScribblesFont }),
+            locked,
+          ),
+          differs: differs('font'),
+        },
+      ],
+    ],
+    textSize: () => [
+      [
+        'Text size',
+        {
+          ...choice(
+            look.textSize === undefined ? '' : String(look.textSize),
+            textSizes.map(size => String(size)),
+            value => set({ textSize: Number(value) }),
+            locked,
+          ),
+          differs: differs('textSize'),
+        },
+      ],
+    ],
+    weight: () => [
+      [
+        'Weight',
+        {
+          ...choice(
+            look.weight ?? '',
+            WEIGHTS.map(weight => [weight, WEIGHT_NAMES[weight]] as const),
+            value => set({ weight: value as ScribblesWeight }),
+            locked,
+          ),
+          differs: differs('weight'),
+        },
+      ],
+    ],
+    italic: () => [
+      [
+        'Italic',
+        {
+          field: look.italic ? 'italic' : '',
+          set: value => set({ italic: !!value }),
+          tick: true,
+          lock: locked,
+          differs: differs('italic'),
+        },
+      ],
+    ],
+    align: () => [
+      [
+        'Alignment',
+        {
+          ...choice(
+            look.align ?? '',
+            ALIGNS.map(align => [align, ALIGN_NAMES[align]] as const),
+            value => set({ align: value as ScribblesAlign }),
+            locked,
+          ),
+          differs: differs('align'),
+        },
+      ],
+    ],
+    textColour: () => [
+      [
+        'Text colour',
+        {
+          swatch: look.textColour ?? '',
+          swatches: PALETTE.map(name => [name, named(name), colourOf(name)] as const),
+          set: value => set({ textColour: value }),
+          lock: locked,
+          differs: differs('textColour'),
+        },
+      ],
+      [
+        'Text colour value',
+        {
+          ...typed(
+            look.textColour !== undefined && COLOUR_VALUE.test(look.textColour) ? look.textColour : '',
+            value => valued(value, textColour => set({ textColour })),
+            locked,
+          ),
+          differs: differs('textColour'),
         },
       ],
     ],
@@ -323,13 +446,31 @@ const eraserSheet = (): PropSheet => ({
     ],
   ],
 });
-/* The sheet of the pen, of the connection line or of the area eraser that is chosen, as the Properties show it while
-   nothing is marked: what it draws or erases with next. A line is drawn with what is at its begin and at its end
-   beside the look of its line; its route is the way that is chosen. The stroke eraser has nothing to choose. */
+/* the sheet of the label or of the memo that is chosen: how a text is written next, a memo on its background */
+const textSheet = (way: typeof LABEL | typeof MEMO): PropSheet => {
+  const writesOtherwise = (to: Look): void => {
+    if (setTextLookOf(chosen, to)) repaint('editor');
+    repaint('properties');
+  };
+  const has: (keyof Look)[] = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
+  if (way === MEMO) has.push('fill');
+  return {
+    icon: wayIcon(way),
+    colour: 'green',
+    title: wayName(way),
+    subtitle: 'Writes next',
+    groups: [['Writes with', lookRows({ has, look: textLookOf(chosen, way) }, writesOtherwise, false, true)]],
+  };
+};
+/* The sheet of the pen, of the connection line, of the area eraser or of the label or memo that is chosen, as the
+   Properties show it while nothing is marked: what it draws, erases or writes with next. A line is drawn with what is
+   at its begin and at its end beside the look of its line; its route is the way that is chosen. The stroke eraser has
+   nothing to choose. */
 let penShown: PropSheet | null = null;
 const penSheet = (): PropSheet | null => {
   const { way } = chosen;
   if (way === AREA_ERASER) return eraserSheet();
+  if (isText(way)) return textSheet(way);
   if (!isPen(way) && !isLine(way)) return null;
   const drawsOtherwise = (to: Look): void => {
     if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) repaint('editor');
@@ -402,22 +543,23 @@ function select(shown: Shown<ScribblesDocument>, to: readonly string[]): void {
   shown.pick(to.join(SEPARATES));
 }
 /* Writes what adds objects to a drawing, as one command, and selects what was added once it is written; then is
-   told that it was. */
+   told that it was. Answers whether it was written. */
 function adds(
   shown: Shown<ScribblesDocument>,
   label: string,
   make: (doc: ScribblesDocument) => Added,
   then?: () => void,
-): void {
+): Promise<boolean> {
   let made: string[] = [];
-  void written(shown.item, label, drawing => {
+  return written(shown.item, label, drawing => {
     const added = make(drawing);
     made = added.ids;
     return added.doc;
   }).then(done => {
-    if (!done) return;
+    if (!done) return false;
     then?.();
     select(shown, made);
+    return true;
   });
 }
 
@@ -444,7 +586,7 @@ function addsOf(shown: Shown<ScribblesDocument>): (entry: string, at?: Point) =>
     const primitive = entry.startsWith(SHAPE) ? entry.slice(SHAPE.length) : '';
     const sight = onSurface(at);
     if (!primitiveOf(primitive) || !sight) return;
-    adds(shown, SHAPED, drawing => addShape(drawing, primitive, sight.place, sight.zoom));
+    void adds(shown, SHAPED, drawing => addShape(drawing, primitive, sight.place, sight.zoom));
   };
 }
 /* What a drawing that shows takes of the commands for what is selected in it, as it is when it is asked. Each is one
@@ -467,7 +609,7 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
   };
   /* writes what makes copies, and selects the copies once they are written */
   const copies = (label: string, make: (doc: ScribblesDocument) => Added, then?: () => void): void =>
-    adds(shown, label, make, then);
+    void adds(shown, label, make, then);
   const was = kept.get(COPIED_OF);
   const lines = was?.lines ?? [];
   const pasting = scribblesObjects(lines) ?? [];
@@ -575,12 +717,34 @@ const tool = editor<ScribblesDocument>({
       select: ids => shown.pick(ids.join(SEPARATES)),
       did: (what, ids, by) => written(shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
       asks: selectionMenu,
+      writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
+      /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
+         Select chosen, as a shape that is added is */
+      wrote: (memo, id, by) => {
+        const ids = [id];
+        return adds(shown, memo ? MEMOED : LABELLED, doc => by(doc, () => ids.pop() ?? newObjectId()));
+      },
+      /* what an object says once it was typed anew is one command: a label or a memo that says nothing is deleted,
+         and is selected no more */
+      reworded: (id, emptied, by) => {
+        const [object] = namedIn(shown.doc, [id]);
+        const what = !object ? 'text' : object.type === 'text' ? kindOf(object) : `text of ${kindOf(object)}`;
+        return written(shown.item, `${emptied ? 'Delete' : 'Edit'} ${what}`, by).then(done => {
+          if (done && emptied && object?.type === 'text')
+            shown.pick(
+              idsOf(shown.picked)
+                .filter(one => one !== id)
+                .join(SEPARATES),
+            );
+          return done;
+        });
+      },
     });
   },
   empty: () => ({ objects: [] }),
   /* What is selected shows what its objects have of a look in common, and is given another look there, all of it as
      one command (FR-030): a stroke alone what it was drawn with, several what any of them has, and where they differ
-     that they do. */
+     that they do. A text that is written otherwise is as large as it measures here afterwards. */
   sheet: (doc, element, { item, locked }) => {
     const ids = idsOf(element);
     const objects = namedIn(doc, ids);
@@ -593,10 +757,18 @@ const tool = editor<ScribblesDocument>({
     /* a line alone says what its ends are on, and has the icon of its route */
     const line = objects.length === 1 && one.type === 'line' ? one : undefined;
     const tied = line ? [line.from, line.to].filter(end => end.object !== undefined).length : 0;
+    /* a label and a memo alone have the icon of their way */
+    const text = objects.length === 1 && one.type === 'text' ? one : undefined;
     const what = called(objects);
     return {
-      icon: stroke ? wayIcon(stroke) : line ? wayIcon(lineWay(line.route ?? DEFAULTS.route)) : 'cursor',
-      colour: line ? 'blue' : 'orange',
+      icon: stroke
+        ? wayIcon(stroke)
+        : line
+          ? wayIcon(lineWay(line.route ?? DEFAULTS.route))
+          : text
+            ? wayIcon(text.form === 'memo' ? MEMO : LABEL)
+            : 'cursor',
+      colour: line ? 'blue' : text ? 'green' : 'orange',
       title: named(what),
       subtitle: stroke
         ? wayName(stroke)
@@ -606,7 +778,12 @@ const tool = editor<ScribblesDocument>({
       groups: [
         [
           stroke ? 'Drawn with' : 'Look',
-          lookRows(shared, to => void written(item, `${LOOKED} ${what}`, drawing => setLook(drawing, ids, to)), locked),
+          lookRows(
+            shared,
+            to => void written(item, `${LOOKED} ${what}`, drawing => setLook(drawing, ids, to, measure)),
+            locked,
+            objects.every(object => object.type === 'text'),
+          ),
         ],
       ],
     };

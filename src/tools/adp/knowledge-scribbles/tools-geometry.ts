@@ -2,8 +2,9 @@
    its points, the outline of a brush from its widths, its dash pattern), the box around what a drawing holds, and the
    view that shows all of it; and what selecting needs: what is under a place and what a frame touches, the frame of
    what is selected, and an object moved, turned and scaled; and what the erasers need: whether a stroke comes under
-   a circle that is dragged, and what is left of it. A place is in the units of the drawing, counted as the file
-   counts it. */
+   a circle that is dragged, and what is left of it. A label has no size in its file: what needs one is handed the
+   label as large as it measures (sizedBy), by what the caller measures a text with. A place is in the units of the
+   drawing, counted as the file counts it. */
 import type { DeepReadonly } from '../../../ide/types';
 import type { PlaneView } from '../../../ide/zoom';
 import {
@@ -17,6 +18,8 @@ import {
   type ScribblesPen,
   type ScribblesShape,
   type ScribblesStroke,
+  type ScribblesText,
+  type ScribblesWords,
 } from './tools-document';
 import { outlined, primitiveOf, type Side } from './tools-primitives';
 import { distanceTo, markOf, routed, type Route, type RouteEnd, type Vector } from './tools-routes';
@@ -472,9 +475,9 @@ function onForms(shape: DeepReadonly<ScribblesShape>, px: number, py: number, sl
   return false;
 }
 /* What is under a place of the surface, or no further from it than slack, the object that lies over the others
-   first: a stroke where its line is, as wide as it is drawn; a shape that has a fill and a text where their box is,
-   turned as they are; a shape that has no fill where its forms are drawn; a connection line where the line between
-   its ends is, with half its size. */
+   first: a stroke where its line is, as wide as it is drawn; a shape that has a fill or says something and a text
+   where their box is, turned as they are; a shape that has no fill and says nothing where its forms are drawn; a
+   connection line where the line between its ends is, with half its size. */
 export function under<T extends DeepReadonly<ScribblesObject>>(
   objects: readonly T[],
   x: number,
@@ -489,7 +492,7 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
     if (object.type !== 'stroke') {
       const [px, py] = within(object, x, y);
       const [width, height] = sizeOf(object);
-      const open = object.type === 'shape' && (object.fill ?? DEFAULTS.fill) === NO_FILL;
+      const open = object.type === 'shape' && (object.fill ?? DEFAULTS.fill) === NO_FILL && !object.text;
       /* the line of a shape lies on the sides of its box, half of it beyond them */
       const by = open ? slack + (object.size ?? DEFAULTS.size) / 2 : slack;
       if (px < -by || py < -by || px > width + by || py > height + by) return false;
@@ -1006,3 +1009,47 @@ export function left(
   keep(from, count - 1);
   return parts;
 }
+
+/* ---- texts (research R14) --------------------------------------------------------------------------------------- */
+
+/* What measures a text: how wide and how high what it says is, written as it says, in the units of the drawing; with
+   a width to wrap in, how high it is once its lines are broken to that width. The page measures where it draws, and
+   a test hands a measure of its own: a font of the system differs between two computers, so no size of a label is in
+   its file. */
+export type Measure = (words: DeepReadonly<ScribblesWords>, wrap?: number) => readonly [number, number];
+export const isLabel = (object: DeepReadonly<ScribblesObject>): object is DeepReadonly<ScribblesText> =>
+  object.type === 'text' && (object.form ?? DEFAULTS.form) === 'label';
+/* a label as large as it measures: the label with a box, which what selects, frames, turns and scales works on, and
+   which is never written */
+export function sized<T extends DeepReadonly<ScribblesText>>(label: T, measure: Measure): T {
+  const [width, height] = measure(label);
+  return { ...label, width: tenth(width), height: tenth(height) };
+}
+const SIZED = new WeakMap<Measure, WeakMap<object, object>>();
+/* The objects of a drawing with every label as large as it measures. An object that is no label is the object it
+   was, and a label that was measured before is the one it was made then, so what is drawn of it is not drawn again. */
+export function sizedBy<T extends DeepReadonly<ScribblesObject>>(objects: readonly T[], measure: Measure): T[] {
+  if (!objects.some(isLabel)) return objects as T[];
+  let made = SIZED.get(measure);
+  if (!made) SIZED.set(measure, (made = new WeakMap()));
+  return objects.map(object => {
+    if (!isLabel(object)) return object;
+    let label = made.get(object) as T | undefined;
+    if (!label) made.set(object, (label = sized(object, measure) as T));
+    return label;
+  });
+}
+/* A box at another size: its upper left corner stays where it is drawn, however the box is turned, and the box
+   grows away from it or shrinks towards it. A text starts at that corner, so one that says more or is written larger
+   begins where it began. At the size it has it is the box it was. */
+export function cornered<T extends Box & { rotation?: number }>(box: T, width: number, height: number): T {
+  const [wide, high] = [tenth(width), tenth(height)];
+  if (wide === box.width && high === box.height) return box;
+  const [dx, dy] = about((wide - box.width) / 2, (high - box.height) / 2, 0, 0, box.rotation ?? 0);
+  const [midX, midY] = [box.x + box.width / 2 + dx, box.y + box.height / 2 + dy];
+  return { ...box, x: tenth(midX - wide / 2), y: tenth(midY - high / 2), width: wide, height: high };
+}
+/* A box that is as high as it has to be, where that is higher than it is: its upper side stays where it is drawn,
+   however the box is turned, and the box grows away from it. */
+export const heightened = <T extends Box & { rotation?: number }>(box: T, height: number): T =>
+  tenth(height) > box.height ? cornered(box, box.width, height) : box;

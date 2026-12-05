@@ -534,26 +534,24 @@ test('a file that cannot be read as a drawing is an error in the words of the fo
   assert.equal((await level('knowledge')).length, 2);
 });
 
-test('a drawing that holds what its tool does not draw yet is a row of the Problems that names the object: it is disabled, shows as its text, and is a drawing again once the object is taken out', async () => {
+test('a drawing that holds a text is drawn; one that holds a shape of a primitive its tool has not is a row of the Problems that names the object: it is disabled, shows as its text, and is a drawing again once the object is taken out', async () => {
   const { folder, project, item, doc, typed, errors } = await shop();
   const PATH = 'knowledge/sketch.adp';
   const sketch = await item(PATH);
   const whole = await doc(sketch);
   const TEXT = '  - { id: k3x9p2aq7m, type: text, order: 3, x: 80, y: 60, text: "every 15 minutes" }';
   await typed(PATH, SKETCH + TEXT + '\n');
-  await until('The error of a drawing with a text', () => errors().length === 1);
-  const [error] = errors();
-  assert.equal(
-    error!.message,
-    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a text, which Scribbles does not draw yet.`,
-  );
-  assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: PATH }]);
-  /* its tool does not write over it: the shape would be kept, and nobody saw it */
-  const before = await moments(folder);
-  assert.equal((await refused(project.content.write(sketch, structuredClone(whole)))).code, 'disabled');
-  assert.deepEqual(await moments(folder), before);
+  await until('The drawing with a text', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 3);
+  assert.equal(errors().length, 0);
+  assert.deepEqual(project.content.doc<ScribblesDocument>(sketch)!.objects[2], {
+    id: 'k3x9p2aq7m',
+    type: 'text',
+    order: 3,
+    x: 80,
+    y: 60,
+    text: 'every 15 minutes',
+  });
   await typed(PATH, SKETCH);
-  await until('The error to be gone', () => errors().length === 0);
   await until('The drawing again', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 2);
   assert.deepEqual(project.content.doc(sketch), whole);
 
@@ -579,7 +577,16 @@ test('a drawing that holds what its tool does not draw yet is a row of the Probl
     errors()[0]!.message,
     `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape of the primitive "basic/blob", which Scribbles does not have.`,
   );
-  assert.equal(errors()[0]!.disables, true);
+  const [error] = errors();
+  assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: PATH }]);
+  /* its tool does not write over it: the shape would be kept, and nobody saw it */
+  const before = await moments(folder);
+  assert.equal((await refused(project.content.write(sketch, structuredClone(whole)))).code, 'disabled');
+  assert.deepEqual(await moments(folder), before);
+  await typed(PATH, SKETCH);
+  await until('The error to be gone', () => errors().length === 0);
+  await until('The drawing once more', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 2);
+  assert.deepEqual(project.content.doc(sketch), whole);
 });
 
 test('a project that holds a drawing and whose .gitattributes lacks the line of a document that is a file of its own is warned of it', async () => {

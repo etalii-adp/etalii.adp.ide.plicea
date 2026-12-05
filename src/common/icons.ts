@@ -114,6 +114,9 @@ export const ICONS: Record<string, string> = {
   eraser: '<path d="M9 2.500l4.500 4.500-5.500 5.500H4.500l-2-2zM5.500 6l4.500 4.500M8 12.500h5.500"/>',
   'eraser-area':
     '<path d="M8 2.500a5.500 5.500 0 015.500 5.500M13 10.500a5.500 5.500 0 01-2.500 2.400M8 13.500a5.500 5.500 0 01-5.500-5.500M3 5.500a5.500 5.500 0 012.500-2.400M6 10l4-4"/>',
+  /* a label and a memo of a drawing */
+  'text-label': '<path d="M3.500 5V3h9v2M8 3v10M6 13h4"/>',
+  'text-memo': '<path d="M2.500 3h11v10h-11zM5 6h6M5 8.500h6M5 11h3.500"/>',
   /* the four routes of a connection line */
   'line-straight': '<path d="M2.500 13.500l11-11M9.500 2.500h4v4"/>',
   'line-curve': '<path d="M2.500 13.500C2.500 6 13.500 10 13.500 2.500"/>',

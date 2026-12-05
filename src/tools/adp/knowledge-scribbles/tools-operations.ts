@@ -5,9 +5,11 @@
 import { newShortGuid } from '../../../storage/ids';
 import type { DeepReadonly } from '../../../ide/types';
 import {
+  ALIGNS,
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  FONTS,
   LINE_ENDS,
   NO_FILL,
   OBJECT_ID_LENGTH,
@@ -15,10 +17,14 @@ import {
   PENS,
   ROUTES,
   SIZE_RANGE,
+  TEXT_SIZE_RANGE,
+  WEIGHTS,
   WIDTH_RANGE,
+  type ScribblesAlign,
   type ScribblesDash,
   type ScribblesDocument,
   type ScribblesEnd,
+  type ScribblesFont,
   type ScribblesLine,
   type ScribblesLineEnd,
   type ScribblesObject,
@@ -26,26 +32,36 @@ import {
   type ScribblesRoute,
   type ScribblesShape,
   type ScribblesStroke,
+  type ScribblesText,
+  type ScribblesWeight,
 } from './tools-document';
 import {
   amongOf,
   anchorUnder,
   boxed,
+  cornered,
   frameOf,
+  heightened,
+  isLabel,
   left,
   moved,
   rubbed,
   scaledBy,
+  sized,
   stacked,
   tenth,
   turnedBy,
   type Among,
+  type Box,
+  type Measure,
   type Scaling,
 } from './tools-geometry';
 import { primitiveOf } from './tools-primitives';
 
-/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape is filled
-   with, which can be nothing; and of a connection line its route and what is drawn at its begin and at its end */
+/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
+   filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
+   and how a text is written, where the colour of a label and a memo is its colour and a shape's and a line's own
+   text has a colour apart from the one of its line */
 export interface Look {
   pen?: ScribblesPen;
   dash?: ScribblesDash;
@@ -55,7 +71,15 @@ export interface Look {
   route?: ScribblesRoute;
   begin?: ScribblesLineEnd;
   end?: ScribblesLineEnd;
+  font?: ScribblesFont;
+  textSize?: number;
+  weight?: ScribblesWeight;
+  italic?: boolean;
+  align?: ScribblesAlign;
+  textColour?: string;
 }
+/* how a text is written */
+export type TextLook = Pick<Look, 'font' | 'textSize' | 'weight' | 'italic' | 'align' | 'colour' | 'fill'>;
 /* what a connection line is drawn with */
 export type LineLook = Pick<Look, 'route' | 'begin' | 'end' | 'dash' | 'size' | 'colour'>;
 /* what a pen drew: the places it was at on the surface, x, y, x, y and so on, and for a brush how wide it was at
@@ -92,6 +116,15 @@ export function allowed(look: Look): Look {
   if (look.route !== undefined && ROUTES.includes(look.route)) said.route = look.route;
   if (look.begin !== undefined && LINE_ENDS.includes(look.begin)) said.begin = look.begin;
   if (look.end !== undefined && LINE_ENDS.includes(look.end)) said.end = look.end;
+  if (look.font !== undefined && FONTS.includes(look.font)) said.font = look.font;
+  if (look.textSize !== undefined && Number.isFinite(look.textSize)) {
+    const size = tenth(look.textSize);
+    if (size >= TEXT_SIZE_RANGE[0] && size <= TEXT_SIZE_RANGE[1]) said.textSize = size;
+  }
+  if (look.weight !== undefined && WEIGHTS.includes(look.weight)) said.weight = look.weight;
+  if (look.italic !== undefined && typeof look.italic === 'boolean') said.italic = look.italic;
+  if (look.align !== undefined && ALIGNS.includes(look.align)) said.align = look.align;
+  if (look.textColour !== undefined && isColour(look.textColour)) said.textColour = look.textColour;
   return said;
 }
 /* a stroke as its file holds it, in the order of its keys: what has its default is not said, and a brush alone has
@@ -221,47 +254,72 @@ function changed(
   return any ? { ...doc, objects } : doc;
 }
 
-/* what of a look an object of each type has: a stroke all of a line, a shape and a connection line no pen type, a
-   shape its fill beside it, and a text its colour */
-const LOOKS: Record<ScribblesObject['type'], readonly (keyof Look)[]> = {
+/* how a text is written, in the keys every text has */
+const WRITTEN = ['font', 'textSize', 'weight', 'italic', 'align'] as const;
+const LOOKS = {
   stroke: ['pen', 'dash', 'size', 'colour'],
   shape: ['dash', 'size', 'colour', 'fill'],
   line: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
-  text: ['colour'],
-};
-/* what a key of a look holds where the file does not say: a line begins as it ends, with nothing */
-const defaultOf = (key: keyof Look): Look[keyof Look] => DEFAULTS[key === 'begin' ? 'end' : key];
+  label: ['colour', ...WRITTEN],
+  memo: ['colour', 'fill', ...WRITTEN],
+} as const satisfies Record<string, readonly (keyof Look)[]>;
+/* What of a look an object has: a stroke all of a line, a shape and a connection line no pen type, a shape its fill
+   beside it, and a label and a memo their colour and how they are written, a memo its background beside them. A
+   shape and a line that carry a text have how it is written and its colour as well; without a text they have none
+   of it, as a file holds none of it then. */
+function looksOf(object: DeepReadonly<ScribblesObject>): readonly (keyof Look)[] {
+  if (object.type === 'text') return LOOKS[object.form ?? DEFAULTS.form];
+  if (object.type === 'stroke' || !object.text) return LOOKS[object.type];
+  return [...LOOKS[object.type], ...WRITTEN, 'textColour'];
+}
+/* What a key of a look holds where the file does not say: a line begins as it ends, with nothing; a text is upright
+   and written from the left, and the one a shape or a line carries from its middle, in the colour of ink. */
+function defaultOf(key: keyof Look, object: DeepReadonly<ScribblesObject>): Look[keyof Look] {
+  if (key === 'italic') return false;
+  if (key === 'align') return object.type === 'text' ? 'left' : 'centre';
+  if (key === 'textColour') return DEFAULTS.colour;
+  return DEFAULTS[key === 'begin' ? 'end' : key];
+}
 /* what the objects of a selection have of a look: the keys any of them has, and of each the value where all that
    have it have the same one, said or as its default. A key they differ in is named and has no value. */
 export interface SharedLook {
   has: (keyof Look)[];
   look: Look;
 }
-const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'] as const;
+const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill', ...WRITTEN, 'textColour'] as const;
 export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
   const named = new Set(ids);
-  const objects = doc.objects.filter(object => named.has(object.id));
-  const has = LOOK_KEYS.filter(key => objects.some(object => LOOKS[object.type].includes(key)));
+  const objects = doc.objects.filter(object => named.has(object.id)).map(object => ({ object, has: looksOf(object) }));
+  const has = LOOK_KEYS.filter(key => objects.some(each => each.has.includes(key)));
   const look: Record<string, unknown> = {};
   for (const key of has) {
     const values = new Set(
-      objects.filter(object => LOOKS[object.type].includes(key)).map(object => (object as Look)[key] ?? defaultOf(key)),
+      objects
+        .filter(each => each.has.includes(key))
+        .map(({ object }) => (object as Look)[key] ?? defaultOf(key, object)),
     );
     if (values.size === 1) [look[key]] = values;
   }
   return { has, look: look as Look };
 }
-/* The objects that are named get another pen type, stroke type, size, colour or fill (FR-014, FR-017, FR-030): each
-   what it has of them, and only what is said changes; their points, their box and their place in the order are
-   left. A stroke that is no brush any more has no widths. A value that is the default is not said. */
-export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Look): ScribblesDocument {
+/* The objects that are named get another pen type, stroke type, size, colour or fill, and a text another font, size
+   of its letters, weight, alignment, or is italic or upright (FR-014, FR-017, FR-030, FR-033): each what it has of
+   them, and only what is said changes; their points, their box and their place in the order are left. A stroke that
+   is no brush any more has no widths. A value that is the default is not said. A label and a memo that are written
+   otherwise are as large as measure says afterwards (rewritten). */
+export function setLook(
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  look: Look,
+  measure?: Measure,
+): ScribblesDocument {
   const to = allowed(look);
   if (!Object.keys(to).length) return doc;
   let among: Among | undefined;
   return changed(doc, ids, object => {
-    const has = LOOKS[object.type].filter(key => to[key] !== undefined);
+    const has = looksOf(object).filter(key => to[key] !== undefined);
     const was = object as Look;
-    if (has.every(key => (was[key] ?? defaultOf(key)) === to[key])) return object;
+    if (has.every(key => (was[key] ?? defaultOf(key, object)) === to[key])) return object;
     if (object.type === 'stroke') {
       const is: Look = {
         pen: object.pen ?? DEFAULTS.pen,
@@ -274,8 +332,9 @@ export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Lo
     }
     const next: Record<string, unknown> = { ...object };
     for (const key of has)
-      if (to[key] === defaultOf(key)) delete next[key];
+      if (to[key] === defaultOf(key, object)) delete next[key];
       else next[key] = to[key];
+    if (object.type === 'text') return rewritten(object, next as unknown as ScribblesText, measure);
     if (object.type !== 'line') return next as unknown as ScribblesObject;
     /* a line that is no curve any more has no bend, and a line that is written says where its ends are now */
     if ((next.route ?? DEFAULTS.route) !== 'curve') delete next.bend;
@@ -406,36 +465,66 @@ const together = (
   doc: ScribblesDocument,
   ids: readonly string[],
   by: (object: ScribblesObject) => ScribblesObject,
+  measure?: Measure,
 ): ScribblesDocument => {
   const named = new Set(ids);
   return changed(doc, ids, object => {
+    if (measure && isLabel(object)) return relabelled(object, by(sized(object, measure)) as ScribblesText, measure);
     const next = by(object);
+    /* a memo whose box is another one is as high as its text needs in it */
+    if (measure && next.type === 'text' && next !== object) return holding(next, measure);
     return object.type === 'line' && next.type === 'line' && next !== object ? held(object, next, named) : next;
   });
 };
+/* A label after it was moved, turned or scaled as large as it measures (research R14): where a scaling made its box
+   another size its letters are as much larger or smaller, by what its height was scaled by or, where that stayed, its
+   width, since a text is not stretched; never smaller or larger than a file holds. It lies about the middle the
+   change gave it, as large as it measures then, and says no size: a label is as large as its text. */
+function relabelled(label: ScribblesText, next: ScribblesText, measure: Measure): ScribblesText {
+  const [wide, high] = measure(label);
+  const [width, height] = [next.width ?? 0, next.height ?? 0];
+  const by = high > 0 && tenth(height) !== tenth(high) ? height / high : wide > 0 ? width / wide : 1;
+  const { width: _width, height: _height, textSize: was = DEFAULTS.textSize, ...rest } = next;
+  const textSize = tenth(Math.min(TEXT_SIZE_RANGE[1], Math.max(TEXT_SIZE_RANGE[0], was * by)));
+  const said = { ...rest, ...(textSize === DEFAULTS.textSize ? {} : { textSize }) };
+  let [x, y] = [next.x, next.y];
+  if (textSize !== was) {
+    const [toWidth, toHeight] = measure(said);
+    [x, y] = [tenth(next.x + width / 2 - toWidth / 2), tenth(next.y + height / 2 - toHeight / 2)];
+  }
+  const same = x === label.x && y === label.y && textSize === (label.textSize ?? DEFAULTS.textSize);
+  return same && (next.rotation ?? 0) === (label.rotation ?? 0) ? label : { ...said, x, y };
+}
 
 /* What is selected is moved by so much (FR-029): every named object, of any type, together. An end of a line that is
    on a shape that is not moved stays on it. */
 export const move = (doc: ScribblesDocument, ids: readonly string[], dx: number, dy: number): ScribblesDocument =>
   together(doc, ids, object => moved(object, dx, dy));
 
-/* What is selected is scaled together, as a handle of its frame asks (FR-029; scaling in tools-geometry.ts). */
-export const scale = (doc: ScribblesDocument, ids: readonly string[], by: Scaling): ScribblesDocument =>
-  together(doc, ids, object => scaledBy(object, by.across, by.down, by.about, by.turn));
+/* What is selected is scaled together, as a handle of its frame asks (FR-029; scaling in tools-geometry.ts). A
+   label is scaled as large as measure says it is, and has letters of another size afterwards; without a measure it
+   is a place that is scaled. */
+export const scale = (
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  by: Scaling,
+  measure?: Measure,
+): ScribblesDocument => together(doc, ids, object => scaledBy(object, by.across, by.down, by.about, by.turn), measure);
 
 /* in what steps a turn goes where steps are asked for, in degrees */
 const TURN_STEP = 15;
 /* What is selected is turned together about a place, by so many degrees clockwise (FR-029): in steps of fifteen
-   where that is asked, to the nearest of them. */
+   where that is asked, to the nearest of them. A label turns about the middle of what measure says it is. */
 export function turn(
   doc: ScribblesDocument,
   ids: readonly string[],
   degrees: number,
   about: readonly [number, number],
   steps = false,
+  measure?: Measure,
 ): ScribblesDocument {
   const by = steps ? Math.round(degrees / TURN_STEP) * TURN_STEP : tenth(degrees);
-  return by ? together(doc, ids, object => turnedBy(object, by, about)) : doc;
+  return by ? together(doc, ids, object => turnedBy(object, by, about), measure) : doc;
 }
 
 /* an end of a line as it is once the shape it was attached to is gone: loose, where its anchor point was then */
@@ -514,6 +603,113 @@ export function eraseArea(
     return strokes.slice(0, 1);
   });
   return cut ? { ...doc, objects: [...objects, ...added] } : doc;
+}
+
+/* ---- texts (research R14) --------------------------------------------------------------------------------------- */
+
+/* What was typed, as a file holds it: plain lines that end in a line feed, without what trails the last of them. A
+   text of spaces and line ends alone says nothing. */
+const typed = (text: string): string => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+/* how a label or a memo is written, of what a look says: what is the default is not said, and a label has no fill */
+function writtenAs(look: Look, memo: boolean): Partial<ScribblesText> {
+  const { font, textSize, weight, italic, align, colour, fill } = allowed(look);
+  return {
+    ...(memo && fill !== undefined && fill !== DEFAULTS.fill ? { fill } : {}),
+    ...(font !== undefined && font !== DEFAULTS.font ? { font } : {}),
+    ...(textSize !== undefined && textSize !== DEFAULTS.textSize ? { textSize } : {}),
+    ...(weight !== undefined && weight !== DEFAULTS.weight ? { weight } : {}),
+    ...(italic ? { italic: true as const } : {}),
+    ...(align !== undefined && align !== 'left' ? { align } : {}),
+    ...(colour !== undefined && colour !== DEFAULTS.colour ? { colour } : {}),
+  };
+}
+/* a memo as high as what it says needs, where that is higher than it is and somebody measures it */
+function holding(memo: ScribblesText, measure?: Measure): ScribblesText {
+  return measure && memo.width !== undefined && memo.height !== undefined
+    ? heightened(memo as ScribblesText & Box, measure(memo, memo.width)[1])
+    : memo;
+}
+/* A label or a memo after what it says or how it is written changed, by what the caller measures with: a memo is as
+   high as its text needs, and a label that is turned has the corner its first line starts at where it was drawn, so
+   that it begins where it began. Without a measure nobody knows how large it is, and it is as it says. */
+function rewritten(was: ScribblesText, next: ScribblesText, measure?: Measure): ScribblesText {
+  if (!measure) return next;
+  if (!isLabel(next)) return holding(next, measure);
+  if (!next.rotation) return next;
+  const [wide, high] = measure(was);
+  const [width, height] = measure(next);
+  const turned = { x: next.x, y: next.y, width: tenth(wide), height: tenth(high), rotation: next.rotation };
+  const { x, y } = cornered(turned, width, height);
+  return x === next.x && y === next.y ? next : { ...next, x, y };
+}
+/* A label is typed at a place (FR-032): it says what was typed, lies over all others with its corner there, and is
+   as large as its text, so it says no size. Of how it is written it says what is not the default. A text that says
+   nothing and a place that is none add nothing. */
+export function addLabel(
+  doc: ScribblesDocument,
+  [x, y]: readonly [number, number],
+  text: string,
+  look: TextLook = {},
+  make?: () => string,
+): Added {
+  const says = typed(text);
+  if (!says || !Number.isFinite(x) || !Number.isFinite(y)) return { doc, ids: [] };
+  const label: ScribblesText = {
+    id: objectId(doc.objects, make),
+    type: 'text',
+    order: orderOf(doc, false),
+    x: tenth(x),
+    y: tenth(y),
+    text: says,
+    ...writtenAs(look, false),
+  };
+  return { doc: { ...doc, objects: [...doc.objects, label] }, ids: [label.id] };
+}
+/* A memo is typed into a box that was drawn (FR-032): its text wraps in the box, and it has a background, which can
+   be none. Where what it says needs more lines than the box is high, the box is as high as they are, by what measure
+   says. A text that says nothing and a box without a place or a size add nothing. */
+export function addMemo(
+  doc: ScribblesDocument,
+  box: Box,
+  text: string,
+  look: TextLook = {},
+  make?: () => string,
+  measure?: Measure,
+): Added {
+  const says = typed(text);
+  const numbers = [box.x, box.y, box.width, box.height].every(value => Number.isFinite(value));
+  if (!says || !numbers || !(box.width > 0) || !(box.height > 0)) return { doc, ids: [] };
+  const memo: ScribblesText = holding(
+    {
+      id: objectId(doc.objects, make),
+      type: 'text',
+      order: orderOf(doc, false),
+      form: 'memo',
+      x: tenth(box.x),
+      y: tenth(box.y),
+      width: tenth(box.width),
+      height: tenth(box.height),
+      text: says,
+      ...writtenAs(look, true),
+    },
+    measure,
+  );
+  return { doc: { ...doc, objects: [...doc.objects, memo] }, ids: [memo.id] };
+}
+/* What an object says is changed (FR-034, FR-035). A label or a memo that is left saying nothing is taken out, a
+   memo is as high as its text needs afterwards, never lower than it was, and a label begins where it began. A shape and a connection line carry a
+   text of their own, and without it they have nothing of how it was written either, as their file holds none of it
+   then. A stroke carries no text. The text it had changes nothing. */
+export function setText(doc: ScribblesDocument, id: string, text: string, measure?: Measure): ScribblesDocument {
+  const says = typed(text);
+  const object = doc.objects.find(each => each.id === id);
+  if (!object || object.type === 'stroke' || (object.text ?? '') === says) return doc;
+  if (object.type === 'text')
+    return says ? changed(doc, [id], () => rewritten(object, { ...object, text: says }, measure)) : remove(doc, [id]);
+  const { text: _was, font, textSize, weight, italic, align, textColour, ...bare } = object;
+  const next = says ? { ...object, text: says } : bare;
+  const among = next.type === 'line' ? amongOf(doc.objects) : undefined;
+  return changed(doc, [id], () => (next.type === 'line' ? lineOf(settled(next, among!)) : next));
 }
 
 /* ---- copying (research R15) ------------------------------------------------------------------------------------ */
