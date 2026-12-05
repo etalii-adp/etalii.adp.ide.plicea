@@ -26,7 +26,10 @@ import type { Done, ProjectInfo } from './views';
 
 export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
-export { personal, visit } from './local';
+export { copied, personal, visit } from './local';
+export type { Copied } from './local';
+/* the objects of a drawing as the lines its file holds, and back: what is copied is kept as those (spec 100) */
+export { objectLines as scribblesLines, objectsOf as scribblesObjects } from './disk/scribbles';
 /* the call a refusal names where it offers "Push…": the page shows what goes out before it pushes */
 export const PUSH_ACTION = methodName(Git.method.push);
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';

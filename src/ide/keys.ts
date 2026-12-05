@@ -26,10 +26,20 @@ export const KEYS = {
   unshelveSilently: 'Ctrl+Alt+U',
   source: 'F4',
   diff: 'Ctrl+D',
+  /* the commands of the Edit menu for what is selected in the document that shows, where it takes them (edits.ts) */
+  cut: 'Ctrl+X',
+  copy: 'Ctrl+C',
+  paste: 'Ctrl+V',
+  duplicate: 'Ctrl+D',
+  selectAll: 'Ctrl+A',
+  toFront: 'Ctrl+Shift+Up',
+  forward: 'Ctrl+Up',
+  backward: 'Ctrl+Down',
+  toBack: 'Ctrl+Shift+Down',
 } as const;
 
 /* the keys a menu names otherwise than the keyboard does */
-const NAMED: Record<string, string> = { del: 'delete' };
+const NAMED: Record<string, string> = { del: 'delete', up: 'arrowup', down: 'arrowdown' };
 /* Whether a key press is that of a command: its key, with the keys it names held down. Ctrl is Command as well, as on a
    Mac, and a key held down beside the ones it names does not make it another press. */
 export const pressed = (event: KeyboardEvent, keys: string): boolean => {

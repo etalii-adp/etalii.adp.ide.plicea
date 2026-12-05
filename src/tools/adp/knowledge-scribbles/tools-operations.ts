@@ -1,8 +1,9 @@
-/* The operations of a drawing: one function a gesture, from a drawing to a drawing. None changes the drawing it is
-   handed: what it answers holds the objects that did not change as the objects they were, so what is drawn of them is
+/* The operations of a drawing (research R16): one function a gesture, from a drawing to a drawing. None changes the
+   drawing it is handed: what it answers holds the objects that did not change as the objects they were, so what is drawn of them is
    not drawn again, and a gesture that changes nothing answers the drawing it was given. An object is written as its
    file holds it: a key that has its default is not there. */
 import { newShortGuid } from '../../../storage/ids';
+import type { DeepReadonly } from '../../../ide/types';
 import {
   COLOUR_VALUE,
   DASHES,
@@ -14,10 +15,12 @@ import {
   WIDTH_RANGE,
   type ScribblesDash,
   type ScribblesDocument,
+  type ScribblesEnd,
+  type ScribblesObject,
   type ScribblesPen,
   type ScribblesStroke,
 } from './tools-document';
-import { boxed, tenth } from './tools-geometry';
+import { boxed, frameOf, moved, scaledBy, stacked, tenth, turnedBy, type Scaling } from './tools-geometry';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards */
 export interface Look {
@@ -134,25 +137,250 @@ export function addStroke(doc: ScribblesDocument, drawn: Drawn, make?: () => str
   return { ...doc, objects: [...doc.objects, stroke] };
 }
 
-/* The strokes that are named get another pen type, stroke type, size or colour: only what is said changes, and their
-   points, their box and their place in the order are left. A stroke that is no brush any more has no widths. */
+/* A drawing with its named objects as by makes them. The objects by leaves are the objects they were, and where it
+   leaves all of them the drawing is the one that was handed. */
+function changed(
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  by: (object: ScribblesObject) => ScribblesObject,
+): ScribblesDocument {
+  if (!ids.length) return doc;
+  const named = new Set(ids);
+  let any = false;
+  const objects = doc.objects.map(object => {
+    if (!named.has(object.id)) return object;
+    const next = by(object);
+    if (next !== object) any = true;
+    return next;
+  });
+  return any ? { ...doc, objects } : doc;
+}
+
+/* what of a look an object of each type has: a stroke all of it, a shape and a connection line no pen type, and a
+   text its colour */
+const LOOKS: Record<ScribblesObject['type'], readonly (keyof Look)[]> = {
+  stroke: ['pen', 'dash', 'size', 'colour'],
+  shape: ['dash', 'size', 'colour'],
+  line: ['dash', 'size', 'colour'],
+  text: ['colour'],
+};
+/* what the objects of a selection have of a look: the keys any of them has, and of each the value where all that
+   have it have the same one, said or as its default. A key they differ in is named and has no value. */
+export interface SharedLook {
+  has: (keyof Look)[];
+  look: Look;
+}
+const LOOK_KEYS = ['pen', 'dash', 'size', 'colour'] as const;
+export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
+  const named = new Set(ids);
+  const objects = doc.objects.filter(object => named.has(object.id));
+  const has = LOOK_KEYS.filter(key => objects.some(object => LOOKS[object.type].includes(key)));
+  const look: Record<string, unknown> = {};
+  for (const key of has) {
+    const values = new Set(
+      objects.filter(object => LOOKS[object.type].includes(key)).map(object => (object as Look)[key] ?? DEFAULTS[key]),
+    );
+    if (values.size === 1) [look[key]] = values;
+  }
+  return { has, look: look as Look };
+}
+/* The objects that are named get another pen type, stroke type, size or colour (FR-014, FR-030): each what it has of
+   them, and only what is said changes; their points, their box and their place in the order are left. A stroke that
+   is no brush any more has no widths. A value that is the default is not said. */
 export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Look): ScribblesDocument {
   const to = allowed(look);
-  if (!ids.length || !Object.keys(to).length) return doc;
-  const named = new Set(ids);
-  let changed = false;
-  const objects = doc.objects.map(object => {
-    if (object.type !== 'stroke' || !named.has(object.id)) return object;
-    const was: Required<Look> = {
-      pen: object.pen ?? DEFAULTS.pen,
-      dash: object.dash ?? DEFAULTS.dash,
-      size: object.size ?? DEFAULTS.size,
-      colour: object.colour ?? DEFAULTS.colour,
-    };
-    const is = { ...was, ...to };
-    if (is.pen === was.pen && is.dash === was.dash && is.size === was.size && is.colour === was.colour) return object;
-    changed = true;
-    return strokeOf(object, is, object.widths);
+  if (!Object.keys(to).length) return doc;
+  return changed(doc, ids, object => {
+    const has = LOOKS[object.type].filter(key => to[key] !== undefined);
+    const was = object as Look;
+    if (has.every(key => (was[key] ?? DEFAULTS[key]) === to[key])) return object;
+    if (object.type === 'stroke') {
+      const is: Look = {
+        pen: object.pen ?? DEFAULTS.pen,
+        dash: object.dash ?? DEFAULTS.dash,
+        size: object.size ?? DEFAULTS.size,
+        colour: object.colour ?? DEFAULTS.colour,
+        ...to,
+      };
+      return strokeOf(object, is, object.widths);
+    }
+    const next: Record<string, unknown> = { ...object };
+    for (const key of has)
+      if (to[key] === DEFAULTS[key]) delete next[key];
+      else next[key] = to[key];
+    return next as unknown as ScribblesObject;
   });
-  return changed ? { ...doc, objects } : doc;
 }
+
+/* What is selected is moved by so much (FR-029): every named object, of any type, together. */
+export const move = (doc: ScribblesDocument, ids: readonly string[], dx: number, dy: number): ScribblesDocument =>
+  changed(doc, ids, object => moved(object, dx, dy));
+
+/* What is selected is scaled together, as a handle of its frame asks (FR-029; scaling in tools-geometry.ts). */
+export const scale = (doc: ScribblesDocument, ids: readonly string[], by: Scaling): ScribblesDocument =>
+  changed(doc, ids, object => scaledBy(object, by.across, by.down, by.about, by.turn));
+
+/* in what steps a turn goes where steps are asked for, in degrees */
+const TURN_STEP = 15;
+/* What is selected is turned together about a place, by so many degrees clockwise (FR-029): in steps of fifteen
+   where that is asked, to the nearest of them. */
+export function turn(
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  degrees: number,
+  about: readonly [number, number],
+  steps = false,
+): ScribblesDocument {
+  const by = steps ? Math.round(degrees / TURN_STEP) * TURN_STEP : tenth(degrees);
+  return by ? changed(doc, ids, object => turnedBy(object, by, about)) : doc;
+}
+
+/* an end of a line as it is once the shape it was attached to is gone: loose, at the place it last had */
+const loosened = (end: ScribblesEnd, gone: ReadonlySet<string>): ScribblesEnd =>
+  end.object !== undefined && gone.has(end.object) ? { x: end.x, y: end.y } : end;
+/* The objects that are named are taken out (FR-031); the others are the objects they were, in their order. A line
+   that stays and was attached to a shape that goes has that end loose, in the same step: no end names a shape the
+   document does not hold. */
+export function remove(doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument {
+  const gone = new Set(ids);
+  if (!doc.objects.some(object => gone.has(object.id))) return doc;
+  const objects = doc.objects
+    .filter(object => !gone.has(object.id))
+    .map(object => {
+      if (object.type !== 'line') return object;
+      const from = loosened(object.from, gone);
+      const to = loosened(object.to, gone);
+      return from === object.from && to === object.to ? object : { ...object, from, to };
+    });
+  return { ...doc, objects };
+}
+
+/* ---- copying (research R15) ------------------------------------------------------------------------------------ */
+
+/* How objects are written as the lines a file holds, and read from such lines as a file's are, where an end of a
+   line that names a shape that is not among them is loose, and lines that are no objects are nothing. The form of a
+   project on disk has both (storage/disk/scribbles.ts); what works on a drawing is handed them, and knows no file. */
+export interface AsLines {
+  lines: (objects: readonly ScribblesObject[]) => string[];
+  objects: (lines: readonly string[]) => readonly ScribblesObject[] | undefined;
+}
+/* What is copied: the lines of the named objects as the file holds them, in the order the document has them in. */
+export const copied = (doc: ScribblesDocument, ids: readonly string[], as: AsLines): string[] => {
+  const named = new Set(ids);
+  return as.lines(doc.objects.filter(object => named.has(object.id)));
+};
+
+/* how far a paste puts its copies right of and under what they are copies of, a step */
+export const PASTE_STEP = 16;
+/* what a paste made: the drawing with the copies, and their ids, in the order of what was copied */
+export interface Pasted {
+  doc: ScribblesDocument;
+  ids: string[];
+}
+/* What was copied is pasted (FR-042): its lines are read as the reader reads a file, every object of them gets an id
+   no object of the document has and lies over everything, in the order they had among themselves, and a line stays
+   attached to a shape that was copied with it. The copies are so many steps of sixteen units right of and under what
+   they are copies of, or with their middle at a place where one is given, as for another document. Lines that are
+   not what a file holds paste nothing. */
+export function paste(
+  doc: ScribblesDocument,
+  lines: readonly string[],
+  as: AsLines,
+  where: { step?: number; about?: readonly [number, number] } = {},
+  make: () => string = newObjectId,
+): Pasted {
+  const read = as.objects(lines);
+  const frame = read && frameOf(read);
+  if (!read || !frame) return { doc, ids: [] };
+  const taken = new Set(doc.objects.map(object => object.id));
+  const ids = new Map<string, string>();
+  for (const { id } of read) {
+    let now = make();
+    while (taken.has(now)) now = make();
+    taken.add(now);
+    ids.set(id, now);
+  }
+  const first = orderOf(doc, false);
+  const orders = new Map(stacked(read).map((object, at) => [object.id, first + at]));
+  const far = PASTE_STEP * (where.step ?? 1);
+  const [dx, dy] = where.about
+    ? [where.about[0] - (frame.x + frame.width / 2), where.about[1] - (frame.y + frame.height / 2)]
+    : [far, far];
+  const end = (of: ScribblesEnd): ScribblesEnd =>
+    of.object === undefined ? of : { ...of, object: ids.get(of.object) };
+  const copies = read.map(object => {
+    const copy = { ...object, id: ids.get(object.id)!, order: orders.get(object.id)! };
+    return moved(copy.type === 'line' ? { ...copy, from: end(copy.from), to: end(copy.to) } : copy, dx, dy);
+  });
+  return { doc: { ...doc, objects: [...doc.objects, ...copies] }, ids: copies.map(copy => copy.id) };
+}
+
+/* What is cut: the lines a copy gives, and the drawing a removal leaves. */
+export const cut = (
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  as: AsLines,
+): { lines: string[]; doc: ScribblesDocument } => ({ lines: copied(doc, ids, as), doc: remove(doc, ids) });
+/* What is selected once more, a step beside itself: a copy that is pasted at once. */
+export const duplicate = (doc: ScribblesDocument, ids: readonly string[], as: AsLines, make?: () => string): Pasted =>
+  paste(doc, copied(doc, ids, as), as, {}, make);
+
+/* ---- the order of objects (research R3) ------------------------------------------------------------------------ */
+
+/* the objects of a drawing from the one that lies under all, and which of them are named */
+function lying(doc: ScribblesDocument, ids: readonly string[]): { stack: ScribblesObject[]; named: Set<string> } {
+  const has = new Set(ids);
+  const stack = stacked(doc.objects);
+  return { stack, named: new Set(stack.filter(object => has.has(object.id)).map(object => object.id)) };
+}
+/* a drawing whose objects have the numbers that are given for them; an object that has its number is the one it was */
+const numbered = (doc: ScribblesDocument, to: ReadonlyMap<string, number>): ScribblesDocument =>
+  changed(doc, [...to.keys()], object => {
+    const order = to.get(object.id);
+    return order === undefined || order === object.order ? object : { ...object, order };
+  });
+/* What is selected lies over everything, or under everything (FR-043): it gets the numbers after the highest of the
+   others, or before the lowest, in the order it had among itself, and no other object changes. What lies there
+   already is left. */
+function toEnd(doc: ScribblesDocument, ids: readonly string[], front: boolean): ScribblesDocument {
+  const { stack, named } = lying(doc, ids);
+  const rest = stack.filter(object => !named.has(object.id));
+  if (!named.size || !rest.length) return doc;
+  /* it is there where none of the others lies beyond the nearest of it */
+  const beyond = front ? stack.slice(-named.size) : stack.slice(0, named.size);
+  if (beyond.every(object => named.has(object.id))) return doc;
+  const edge = front ? rest[rest.length - 1].order + 1 : rest[0].order - named.size;
+  return numbered(
+    doc,
+    new Map(stack.filter(object => named.has(object.id)).map((object, at) => [object.id, edge + at])),
+  );
+}
+export const toFront = (doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument => toEnd(doc, ids, true);
+export const toBack = (doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument => toEnd(doc, ids, false);
+
+/* What is selected goes one step in the order (FR-043): each of it, and those of it that lie together as one, passes
+   the nearest object over it, or under it, and the two swap their numbers, so that the selection and what it passed
+   change and no other. Where two have one number, of which the id decides, the one that is to lie higher gets the
+   next number, and so do those over it that this reaches. What has nothing to pass is left. */
+function step(doc: ScribblesDocument, ids: readonly string[], up: boolean): ScribblesDocument {
+  const { stack, named } = lying(doc, ids);
+  if (!named.size || named.size === stack.length) return doc;
+  const numbers = stack.map(object => object.order);
+  const to = [...stack];
+  const pass = (at: number, by: number): void => {
+    if (named.has(to[at].id) && !named.has(to[at + by].id)) [to[at], to[at + by]] = [to[at + by], to[at]];
+  };
+  if (up) for (let at = to.length - 2; at >= 0; at--) pass(at, 1);
+  else for (let at = 1; at < to.length; at++) pass(at, -1);
+  if (to.every((object, at) => object === stack[at])) return doc;
+  const orders = new Map<string, number>();
+  let under: { order: number; id: string } | undefined;
+  to.forEach((object, at) => {
+    const lies = under && (numbers[at] < under.order || (numbers[at] === under.order && object.id < under.id));
+    under = { order: lies ? under!.order + 1 : numbers[at], id: object.id };
+    orders.set(object.id, under.order);
+  });
+  return numbered(doc, orders);
+}
+export const forward = (doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument => step(doc, ids, true);
+export const backward = (doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument => step(doc, ids, false);

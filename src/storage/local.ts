@@ -149,3 +149,51 @@ export const session = {
     ended.add(listener);
   },
 };
+
+const COPIED = 'adp-hosted-copied';
+/* What was copied in a tool: what it is of, the document it was copied from, the lines a file would hold of it, and
+   the document it was pasted into last and how often, so that another paste there goes a step further. */
+export interface Copied {
+  of: string;
+  from: string;
+  lines: string[];
+  into?: string;
+  times?: number;
+}
+const isCopied = (value: unknown): value is Copied => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { of, from, lines, into, times } = value as Record<string, unknown>;
+  return (
+    typeof of === 'string' &&
+    typeof from === 'string' &&
+    Array.isArray(lines) &&
+    lines.every(line => typeof line === 'string') &&
+    (into === undefined || typeof into === 'string') &&
+    (times === undefined || typeof times === 'number')
+  );
+};
+let copiedHere: Copied | null = null;
+/* What was copied, kept in the memory of the window and in the local storage of the browser, so that another tab of
+   the browser pastes it (spec 100, research R15). What the browser keeps is what was copied last in any tab, so it
+   is read first; where the browser keeps nothing, or what it keeps is no such thing, the window has what it copied
+   itself. */
+export const copied = {
+  get(of: string): Copied | null {
+    let found = copiedHere;
+    try {
+      const kept: unknown = JSON.parse(area('localStorage')?.getItem(COPIED) ?? 'null');
+      if (isCopied(kept)) found = kept;
+    } catch {
+      /* nothing that can be read is kept: what the window copied stands */
+    }
+    return found?.of === of ? found : null;
+  },
+  set(what: Copied): void {
+    copiedHere = what;
+    try {
+      area('localStorage')?.setItem(COPIED, JSON.stringify(what));
+    } catch {
+      /* nothing to keep it in: it is pasted in this window alone */
+    }
+  },
+};

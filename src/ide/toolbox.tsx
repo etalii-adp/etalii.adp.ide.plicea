@@ -12,6 +12,8 @@ export interface ToolboxEntry {
   readonly colour?: string;
   readonly square?: boolean;
   readonly key?: string;
+  /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
+  readonly hint?: string;
 }
 export interface ToolboxGroup {
   readonly title: string;
@@ -82,7 +84,10 @@ export const Toolbox = ({
                   data-way={entry.id}
                   aria-pressed={view.chosen === entry.id}
                   disabled={!!view.locked}
-                  title={view.locked || (entry.key ? `${entry.label} (${entry.key})` : entry.label)}
+                  title={
+                    view.locked ||
+                    (entry.key ? `${entry.label} (${entry.key})` : entry.label) + (entry.hint ? `. ${entry.hint}` : '')
+                  }
                   onClick={() => choose(entry.id)}
                 >
                   <Sign entry={entry} />

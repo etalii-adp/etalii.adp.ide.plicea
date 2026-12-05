@@ -1,6 +1,8 @@
 /* The geometry of a drawing: plain functions that know no page. What a stroke is drawn as (the smooth curve through
    its points, the outline of a brush from its widths, its dash pattern), the box around what a drawing holds, and the
-   view that shows all of it. A place is in the units of the drawing, counted as the file counts it. */
+   view that shows all of it; and what selecting needs: what is under a place and what a frame touches, the frame of
+   what is selected, and an object moved, turned and scaled. A place is in the units of the drawing, counted as the
+   file counts it. */
 import type { DeepReadonly } from '../../../ide/types';
 import type { PlaneView } from '../../../ide/zoom';
 import {
@@ -326,17 +328,28 @@ export function fitted(
 export const stacked = <T extends { order: number; id: string }>(objects: readonly T[]): T[] =>
   [...objects].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
+/* a place turned about another, in degrees clockwise as the surface counts them */
+function about(x: number, y: number, midX: number, midY: number, degrees: number): [number, number] {
+  if (!degrees) return [x, y];
+  const angle = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  return [midX + (x - midX) * cos - (y - midY) * sin, midY + (x - midX) * sin + (y - midY) * cos];
+}
+/* what has a box: a stroke, a shape and a text, of which a label has no size of its own */
+type WithBox = Exclude<DeepReadonly<ScribblesObject>, { type: 'line' }>;
+const sizeOf = (object: WithBox): [number, number] => [object.width ?? 0, object.height ?? 0];
+/* a place of the surface as an object with a box has it before it is turned, counted from the corner of its box */
+function within(object: WithBox, x: number, y: number): [number, number] {
+  const [width, height] = sizeOf(object);
+  const [px, py] = about(x, y, object.x + width / 2, object.y + height / 2, -(object.rotation ?? 0));
+  return [px - object.x, py - object.y];
+}
+
 /* How far a place of the surface lies from the line of a stroke, less half the width the stroke has there: nothing
    or less where the place is on what is drawn of it. The place is taken to where the stroke lies before it is
    turned. A brush is as wide as it is at the wider of the two places a part of its line lies between. */
 function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): number {
-  let [px, py] = [x - stroke.x, y - stroke.y];
-  if (stroke.rotation) {
-    const [midX, midY] = [stroke.width / 2, stroke.height / 2];
-    const angle = (-stroke.rotation * Math.PI) / 180;
-    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-    [px, py] = [midX + (px - midX) * cos - (py - midY) * sin, midY + (px - midX) * sin + (py - midY) * cos];
-  }
+  const [px, py] = within(stroke, x, y);
   const { points, widths } = stroke;
   const half = ((stroke.size ?? DEFAULTS.size) * PEN_LOOKS[stroke.pen ?? DEFAULTS.pen].times) / 2;
   const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
@@ -348,8 +361,9 @@ function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): nu
   }
   return nearest;
 }
-/* What is under a place of the surface: the stroke whose line is there or no further off than slack, the one that
-   lies over the others first. An object of a type that is not drawn yet is under nothing. */
+/* What is under a place of the surface, or no further from it than slack, the object that lies over the others
+   first: a stroke where its line is, as wide as it is drawn; a shape and a text where their box is, turned as they
+   are; a connection line where the line between its ends is, with half its size. */
 export function under<T extends DeepReadonly<ScribblesObject>>(
   objects: readonly T[],
   x: number,
@@ -358,10 +372,302 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
 ): T | undefined {
   const over = stacked(objects).reverse();
   return over.find(object => {
-    if (object.type !== 'stroke') return false;
+    if (object.type === 'line')
+      return (
+        off(x, y, object.from.x, object.from.y, object.to.x, object.to.y) <= (object.size ?? DEFAULTS.size) / 2 + slack
+      );
+    if (object.type !== 'stroke') {
+      const [px, py] = within(object, x, y);
+      const [width, height] = sizeOf(object);
+      return px >= -slack && py >= -slack && px <= width + slack && py <= height + slack;
+    }
     const box = boxOf(object);
     if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack)
       return false;
     return beside(object, x, y) <= slack;
   });
+}
+
+/* whether the line between two places passes through a box, or lies in it */
+function crosses(box: Box, fromX: number, fromY: number, toX: number, toY: number): boolean {
+  /* the part of the line that is between the sides of the box, as parts of its length (Liang and Barsky) */
+  let [enters, leaves] = [0, 1];
+  const [dx, dy] = [toX - fromX, toY - fromY];
+  for (const [by, to] of [
+    [-dx, fromX - box.x],
+    [dx, box.x + box.width - fromX],
+    [-dy, fromY - box.y],
+    [dy, box.y + box.height - fromY],
+  ]) {
+    if (!by) {
+      if (to < 0) return false;
+      continue;
+    }
+    const part = to / by;
+    if (by < 0) enters = Math.max(enters, part);
+    else leaves = Math.min(leaves, part);
+    if (enters > leaves) return false;
+  }
+  return true;
+}
+/* the four corners of the box of an object as it is turned, around it */
+function cornersOf(object: WithBox): [number, number][] {
+  const [width, height] = sizeOf(object);
+  const [midX, midY] = [object.x + width / 2, object.y + height / 2];
+  return (
+    [
+      [object.x, object.y],
+      [object.x + width, object.y],
+      [object.x + width, object.y + height],
+      [object.x, object.y + height],
+    ] as const
+  ).map(([x, y]) => about(x, y, midX, midY, object.rotation ?? 0));
+}
+/* What a frame touches (FR-028), in the order the objects are held in: a stroke whose line passes through the frame,
+   as wide as it is drawn; a shape and a text whose box, turned as it is, has a part in the frame; a connection line
+   that passes through it. */
+export function touched<T extends DeepReadonly<ScribblesObject>>(objects: readonly T[], frame: Box): T[] {
+  const grown = (by: number): Box => ({
+    x: frame.x - by,
+    y: frame.y - by,
+    width: frame.width + 2 * by,
+    height: frame.height + 2 * by,
+  });
+  return objects.filter(object => {
+    if (object.type === 'line')
+      return crosses(grown((object.size ?? DEFAULTS.size) / 2), object.from.x, object.from.y, object.to.x, object.to.y);
+    if (object.type === 'stroke') {
+      const [width, height] = sizeOf(object);
+      const [midX, midY] = [object.x + width / 2, object.y + height / 2];
+      const { points } = object;
+      const place = (at: number): [number, number] =>
+        about(object.x + points[at], object.y + points[at + 1], midX, midY, object.rotation ?? 0);
+      const box = grown(((object.size ?? DEFAULTS.size) * PEN_LOOKS[object.pen ?? DEFAULTS.pen].times) / 2);
+      let [fromX, fromY] = place(0);
+      if (points.length < 4) return crosses(box, fromX, fromY, fromX, fromY);
+      for (let at = 2; at + 1 < points.length; at += 2) {
+        const [toX, toY] = place(at);
+        if (crosses(box, fromX, fromY, toX, toY)) return true;
+        [fromX, fromY] = [toX, toY];
+      }
+      return false;
+    }
+    /* a box has a part in the frame where an edge of it passes through the frame, or the frame lies within it */
+    const corners = cornersOf(object);
+    if (corners.some(([x, y], at) => crosses(frame, x, y, ...corners[(at + 1) % 4]))) return true;
+    const [px, py] = within(object, frame.x, frame.y);
+    const [width, height] = sizeOf(object);
+    return px >= 0 && py >= 0 && px <= width && py <= height;
+  });
+}
+
+/* a box, and how far it is turned about its middle */
+export interface Frame extends Box {
+  rotation: number;
+}
+/* The frame of what is selected (research R13): for one object its box, turned as the object is, and for several the
+   box around them all as they are turned. It is the box and not the line that is drawn around it. A connection line
+   has the box around its two ends. Nothing has no frame. */
+export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[]): Frame | undefined {
+  if (!objects.length) return undefined;
+  const own = (object: DeepReadonly<ScribblesObject>): Frame => {
+    if (object.type !== 'line') {
+      const [width, height] = sizeOf(object);
+      return { x: object.x, y: object.y, width, height, rotation: object.rotation ?? 0 };
+    }
+    const [x, y] = [Math.min(object.from.x, object.to.x), Math.min(object.from.y, object.to.y)];
+    return {
+      x,
+      y,
+      width: Math.max(object.from.x, object.to.x) - x,
+      height: Math.max(object.from.y, object.to.y) - y,
+      rotation: 0,
+    };
+  };
+  if (objects.length === 1) return own(objects[0]);
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const object of objects) {
+    const { rotation, ...box } = own(object);
+    const around = turned(box, rotation);
+    left = Math.min(left, around.x);
+    top = Math.min(top, around.y);
+    right = Math.max(right, around.x + around.width);
+    bottom = Math.max(bottom, around.y + around.height);
+  }
+  return { x: tenth(left), y: tenth(top), width: tenth(right - left), height: tenth(bottom - top), rotation: 0 };
+}
+
+/* An object moved by so much (research R4): its corner is elsewhere and its points are the ones they were; a
+   connection line has both ends elsewhere, attached as they were. Moved by less than a tenth it is the object it
+   was. */
+export function moved<T extends DeepReadonly<ScribblesObject>>(object: T, dx: number, dy: number): T {
+  if (object.type === 'line') {
+    const [from, to] = [object.from, object.to].map(end => ({ ...end, x: tenth(end.x + dx), y: tenth(end.y + dy) }));
+    return from.x === object.from.x && from.y === object.from.y && to.x === object.to.x && to.y === object.to.y
+      ? object
+      : { ...object, from, to };
+  }
+  const [x, y] = [tenth(object.x + dx), tenth(object.y + dy)];
+  return x === object.x && y === object.y ? object : { ...object, x, y };
+}
+
+/* a turn as the file holds it: more than -180 and at most 180 degrees, in tenths */
+const turnOf = (degrees: number): number => {
+  const turn = tenth(degrees - 360 * Math.ceil((degrees - 180) / 360));
+  return turn <= -180 ? turn + 360 : turn;
+};
+/* An object turned about a place by so many degrees, clockwise (research R4): its middle goes around the place, and
+   it is turned as much about its middle, so that several that are turned about one place turn together. A turn that
+   comes to none is not said. A connection line has its ends, and the handle of its curve, turned. */
+export function turnedBy<T extends DeepReadonly<ScribblesObject>>(
+  object: T,
+  degrees: number,
+  [midX, midY]: readonly [number, number],
+): T {
+  /* a whole turn is none */
+  if (!turnOf(degrees)) return object;
+  if (object.type === 'line') {
+    const [from, to] = [object.from, object.to].map(end => {
+      const [x, y] = about(end.x, end.y, midX, midY, degrees);
+      return { ...end, x: tenth(x), y: tenth(y) };
+    });
+    const bend = object.bend && about(object.bend[0], object.bend[1], 0, 0, degrees).map(tenth);
+    return { ...object, from, to, ...(bend ? { bend } : {}) };
+  }
+  const [width, height] = sizeOf(object);
+  const [x, y] = about(object.x + width / 2, object.y + height / 2, midX, midY, degrees);
+  const { rotation: was = 0, ...rest } = object;
+  const rotation = turnOf(was + degrees);
+  return {
+    ...rest,
+    x: tenth(x - width / 2),
+    y: tenth(y - height / 2),
+    ...(rotation ? { rotation } : {}),
+  } as unknown as T;
+}
+
+/* a place scaled about another by so much across and so much down, in directions that are turned by so much */
+function scaledAbout(
+  x: number,
+  y: number,
+  midX: number,
+  midY: number,
+  across: number,
+  down: number,
+  turn: number,
+): [number, number] {
+  const [ownX, ownY] = about(x - midX, y - midY, 0, 0, -turn);
+  const [toX, toY] = about(ownX * across, ownY * down, 0, 0, turn);
+  return [midX + toX, midY + toY];
+}
+/* An object scaled about a place, by so much across and so much down (research R4): the middle of its box goes away
+   from the place or towards it, and its box is scaled. An object that is turned otherwise than the scaling is scaled
+   in its own directions, by what the scaling comes to along each of them, so it stays a box that is turned and is not
+   sheared. turn says how far the directions of the scaling are turned: the frame of one object is turned as the
+   object is, and scales it along its own sides. The points of a stroke are scaled with its box, in tenths and none
+   beyond it; the width of its line and the widths of a brush stay. A connection line has its ends and the handle of
+   its curve scaled. Scaled by one it is the object it was. */
+export function scaledBy<T extends DeepReadonly<ScribblesObject>>(
+  object: T,
+  across: number,
+  down: number,
+  [midX, midY]: readonly [number, number],
+  turn = 0,
+): T {
+  if (across === 1 && down === 1) return object;
+  if (object.type === 'line') {
+    const [from, to] = [object.from, object.to].map(end => {
+      const [x, y] = scaledAbout(end.x, end.y, midX, midY, across, down, turn);
+      return { ...end, x: tenth(x), y: tenth(y) };
+    });
+    const bend = object.bend && scaledAbout(object.bend[0], object.bend[1], 0, 0, across, down, turn).map(tenth);
+    return { ...object, from, to, ...(bend ? { bend } : {}) };
+  }
+  const [wide, high] = sizeOf(object);
+  const angle = (((object.rotation ?? 0) - turn) * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  /* how much longer the object's own two directions are after the scaling */
+  const [byWidth, byHeight] = [Math.hypot(across * cos, down * sin), Math.hypot(across * sin, down * cos)];
+  const [width, height] = [wide * byWidth, high * byHeight];
+  const [toX, toY] = scaledAbout(object.x + wide / 2, object.y + high / 2, midX, midY, across, down, turn);
+  const box = { x: tenth(toX - width / 2), y: tenth(toY - height / 2) };
+  const sized = 'width' in object ? { width: tenth(width), height: tenth(height) } : {};
+  if (object.type !== 'stroke') return { ...object, ...box, ...sized };
+  const points = object.points.map((value, at) =>
+    Math.min(tenth(at % 2 ? height : width), tenth(value * (at % 2 ? byHeight : byWidth))),
+  );
+  return { ...object, ...box, ...sized, points };
+}
+
+/* True where a place is within a frame as it is turned, or no further from it than by. */
+export function inFrame(frame: Frame, x: number, y: number, by = 0): boolean {
+  const [ownX, ownY] = about(x, y, frame.x + frame.width / 2, frame.y + frame.height / 2, -frame.rotation);
+  return (
+    ownX >= frame.x - by &&
+    ownX <= frame.x + frame.width + by &&
+    ownY >= frame.y - by &&
+    ownY <= frame.y + frame.height + by
+  );
+}
+
+/* The least a side of a frame is scaled to (research R13): eight units, or what it is where that is less. */
+const LEAST_SIDE = 8;
+/* By how much a frame is scaled, across and down, to come to a size: never to less than eight units a side, never
+   inside out, which a size less than nothing asks for, and a side of nothing as it is. */
+export function factors(frame: Box, width: number, height: number): [number, number] {
+  const by = (side: number, to: number): number => (side > 0 ? Math.max(Math.min(LEAST_SIDE, side), to) / side : 1);
+  return [by(frame.width, width), by(frame.height, height)];
+}
+
+/* The handles a frame is scaled by: its four corners and the middles of its four sides, named as the points of a
+   compass with the top as north. */
+export const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
+export type Handle = (typeof HANDLES)[number];
+/* where a handle is on a frame: as parts of its width and its height, from its top left corner */
+const AT: Record<Handle, readonly [number, number]> = {
+  nw: [0, 0],
+  n: [0.5, 0],
+  ne: [1, 0],
+  e: [1, 0.5],
+  se: [1, 1],
+  s: [0.5, 1],
+  sw: [0, 1],
+  w: [0, 0.5],
+};
+/* the place of a handle of a frame on the surface, as the frame is turned */
+export function handleAt(frame: Frame, handle: Handle): [number, number] {
+  const [partX, partY] = AT[handle];
+  return about(
+    frame.x + partX * frame.width,
+    frame.y + partY * frame.height,
+    frame.x + frame.width / 2,
+    frame.y + frame.height / 2,
+    frame.rotation,
+  );
+}
+/* a scaling: by how much across and down, about which place, in directions that are turned by so much */
+export interface Scaling {
+  across: number;
+  down: number;
+  about: [number, number];
+  turn: number;
+}
+/* The scaling a handle that is dragged to a place asks for (research R13): about the handle across from it, which
+   stays where it is, in the directions of the frame. A handle of a side scales that side's direction alone. A corner
+   keeps the proportions of the frame, by the larger of the two it is dragged to, unless free lets them go. It stops
+   as factors says. */
+export function scaling(frame: Frame, handle: Handle, [x, y]: readonly [number, number], free = false): Scaling {
+  const [partX, partY] = AT[handle];
+  /* the place as the frame has it before it is turned */
+  const [ownX, ownY] = about(x, y, frame.x + frame.width / 2, frame.y + frame.height / 2, -frame.rotation);
+  const [fixedX, fixedY] = [frame.x + (1 - partX) * frame.width, frame.y + (1 - partY) * frame.height];
+  const width = partX === 0.5 ? frame.width : partX ? ownX - fixedX : fixedX - ownX;
+  const height = partY === 0.5 ? frame.height : partY ? ownY - fixedY : fixedY - ownY;
+  let [across, down] = factors(frame, width, height);
+  if (partX !== 0.5 && partY !== 0.5 && !free) {
+    const both = !frame.width ? down : !frame.height ? across : Math.max(across, down);
+    [across, down] = [both, both];
+  }
+  const opposite = HANDLES[(HANDLES.indexOf(handle) + 4) % 8];
+  return { across, down, about: handleAt(frame, opposite), turn: frame.rotation };
 }

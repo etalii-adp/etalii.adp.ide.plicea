@@ -1,6 +1,8 @@
 /* The geometry of a drawing (src/tools/adp/knowledge-scribbles/tools-geometry.ts): the five pens as data, the stroke
    types as dash patterns of the width that is drawn, the smooth curve through the points of a stroke, the outline of a
-   brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in. */
+   brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in; and of
+   what is selected: what is under a place and what a frame touches, the frame of one object and of several, and an
+   object moved, turned about a place and scaled about a place, alone and with others. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DASHES, PENS, type ScribblesObject } from '../../src/tools/adp/knowledge-scribbles/tools-document';
@@ -10,15 +12,24 @@ import {
   boxOf,
   brushOutline,
   dashesOf,
+  factors,
   fitted,
+  frameOf,
+  handleAt,
+  inFrame,
   kept,
+  moved,
   PEN_LOOKS,
   said,
+  scaledBy,
+  scaling,
   simplified,
   smoothPath,
   stacked,
   toleranceAt,
+  touched,
   traced,
+  turnedBy,
   under,
   widthsOf,
 } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
@@ -397,4 +408,283 @@ test('the widths of a brush are those of the places that are kept, and between t
   assert.ok(Math.abs(corner - 1) < 1e-9);
   assert.ok(before < corner && before > corner - 0.1, `${before}`);
   assert.ok(after > corner && after < corner + 0.1, `${after}`);
+});
+
+/* objects of the other types, as the form reads them */
+const shape = (over: Record<string, unknown> & { id: string }): ScribblesObject =>
+  ({
+    type: 'shape',
+    order: 0,
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 40,
+    primitive: 'basic/rectangle',
+    ...over,
+  }) as ScribblesObject;
+const line = (id: string, from: [number, number], to: [number, number], over = {}): ScribblesObject =>
+  ({
+    id,
+    type: 'line',
+    order: 0,
+    from: { x: from[0], y: from[1] },
+    to: { x: to[0], y: to[1] },
+    ...over,
+  }) as ScribblesObject;
+const memo = (over: Record<string, unknown> & { id: string }): ScribblesObject =>
+  ({
+    type: 'text',
+    form: 'memo',
+    order: 0,
+    x: 0,
+    y: 0,
+    width: 80,
+    height: 60,
+    text: 'To do',
+    ...over,
+  }) as ScribblesObject;
+const boxKeys = (object: ScribblesObject): Record<string, number | undefined> => {
+  const { x, y, width, height, rotation } = object as {
+    x: number;
+    y: number;
+    width?: number;
+    height?: number;
+    rotation?: number;
+  };
+  return { x, y, width, height, rotation };
+};
+
+test('what is under a point is a shape and a memo by their box, turned as they are, and a line by how far it is from it; what lies highest first', () => {
+  const box = shape({ id: 'box', order: 1, x: 100, y: 100 });
+  /* inside the box, on its edge and beside it within the slack */
+  assert.equal(under([box], 150, 120, 0)?.id, 'box');
+  assert.equal(under([box], 100, 100, 0)?.id, 'box');
+  assert.equal(under([box], 99, 120, 0), undefined);
+  assert.equal(under([box], 97, 120, 3)?.id, 'box');
+  /* a quarter turn about its middle (150, 120): it stands 40 wide and 100 high */
+  const up = shape({ id: 'up', order: 1, x: 100, y: 100, rotation: 90 });
+  assert.equal(under([up], 150, 75, 0)?.id, 'up');
+  assert.equal(under([up], 150, 165, 0)?.id, 'up');
+  assert.equal(under([up], 105, 120, 0), undefined);
+  assert.equal(under([up], 195, 120, 0), undefined);
+  /* turned by 45 degrees its corner is not where it was, and its middle is */
+  const tilted = shape({ id: 'tilted', x: 100, y: 100, rotation: 45 });
+  assert.equal(under([tilted], 102, 102, 0), undefined);
+  assert.equal(under([tilted], 150, 120, 0)?.id, 'tilted');
+  /* a memo as a box, a line as its line with half its size and the slack */
+  assert.equal(under([memo({ id: 'memo', x: 10, y: 10 })], 50, 50, 0)?.id, 'memo');
+  const wire = line('wire', [0, 0], [100, 0], { size: 4 });
+  assert.equal(under([wire], 50, 2, 0)?.id, 'wire');
+  assert.equal(under([wire], 50, 2.5, 0), undefined);
+  assert.equal(under([wire], 50, 5, 3)?.id, 'wire');
+  /* a stroke over a shape is the one that is under the point, and the shape beside the stroke's line */
+  const over = stroke({ id: 'over', order: 2, x: 100, y: 120, width: 100, height: 0, points: [0, 0, 100, 0] });
+  assert.equal(under([box, over], 150, 120, 0)?.id, 'over');
+  assert.equal(under([box, over], 150, 130, 0)?.id, 'box');
+  assert.equal(under([over, { ...box, order: 3 } as ScribblesObject], 150, 120, 0)?.id, 'box');
+});
+
+test('a frame touches a stroke where its line passes through the frame, a box where the box as it is turned does, and answers them in the order they are held in', () => {
+  /* a line from corner to corner: the corners beside it hold none of it */
+  const slant = stroke({ id: 'slant', x: 0, y: 0, width: 100, height: 100, points: [0, 0, 100, 100], size: 1 });
+  const ids = (frame: { x: number; y: number; width: number; height: number }, of: ScribblesObject[]): string[] =>
+    touched(of, frame).map(object => object.id);
+  assert.deepEqual(ids({ x: 40, y: 40, width: 20, height: 20 }, [slant]), ['slant']);
+  assert.deepEqual(ids({ x: 70, y: 0, width: 30, height: 20 }, [slant]), []);
+  /* a frame that holds no point of the line and is crossed by it */
+  assert.deepEqual(ids({ x: 45, y: 0, width: 10, height: 100 }, [slant]), ['slant']);
+  /* a frame within a box touches it, as does one that holds it and one that crosses an edge */
+  const box = shape({ id: 'box', x: 200, y: 200 });
+  assert.deepEqual(ids({ x: 240, y: 210, width: 5, height: 5 }, [box]), ['box']);
+  assert.deepEqual(ids({ x: 0, y: 0, width: 1000, height: 1000 }, [slant, box]), ['slant', 'box']);
+  assert.deepEqual(ids({ x: 290, y: 190, width: 30, height: 20 }, [box]), ['box']);
+  assert.deepEqual(ids({ x: 301, y: 200, width: 30, height: 20 }, [box]), []);
+  /* turned by 45 degrees about (250, 220) its corner is not in the frame that held it, and its end is beyond the box */
+  const tilted = shape({ id: 'tilted', x: 200, y: 200, rotation: 45 });
+  assert.deepEqual(ids({ x: 200, y: 234, width: 6, height: 6 }, [box, tilted]), ['box']);
+  assert.deepEqual(ids({ x: 275, y: 245, width: 10, height: 10 }, [box, tilted]), ['tilted']);
+  /* a line where it passes, and the order of what is held, not of what lies over what */
+  const wire = line('wire', [0, 300], [100, 400]);
+  assert.deepEqual(ids({ x: 45, y: 345, width: 10, height: 10 }, [wire]), ['wire']);
+  assert.deepEqual(ids({ x: 80, y: 300, width: 20, height: 20 }, [wire]), []);
+  const high = { ...slant, id: 'high', order: 9 } as ScribblesObject;
+  assert.deepEqual(ids({ x: 0, y: 0, width: 1000, height: 1000 }, [high, box, wire]), ['high', 'box', 'wire']);
+});
+
+test('the frame of one object is its box, turned as it is, and the frame of several the box around them all', () => {
+  assert.equal(frameOf([]), undefined);
+  const box = shape({ id: 'box', x: 100, y: 100, rotation: 30 });
+  assert.deepEqual(frameOf([box]), { x: 100, y: 100, width: 100, height: 40, rotation: 30 });
+  /* the frame is the box and not the line around it */
+  const thick = stroke({ id: 'thick', x: 10, y: 20, width: 50, height: 0, points: [0, 0, 50, 0], size: 24 });
+  assert.deepEqual(frameOf([thick]), { x: 10, y: 20, width: 50, height: 0, rotation: 0 });
+  assert.deepEqual(frameOf([line('wire', [80, 10], [20, 50])]), { x: 20, y: 10, width: 60, height: 40, rotation: 0 });
+  /* several: around the boxes as they are turned; a quarter turn of 100 by 40 about (150, 120) is 40 by 100 */
+  const up = shape({ id: 'up', x: 100, y: 100, rotation: 90 });
+  assert.deepEqual(frameOf([up, thick]), { x: 10, y: 20, width: 160, height: 150, rotation: 0 });
+});
+
+test('an object that is moved has another corner and is otherwise the object it was; a line has its ends elsewhere', () => {
+  const drawn = stroke({ id: 'a', x: 10, y: 20, width: 30, height: 5, points: [0, 0, 30, 5], rotation: 15 });
+  const there = moved(drawn, 12.34, -40) as typeof drawn & { points: number[] };
+  assert.deepEqual(boxKeys(there), { x: 22.3, y: -20, width: 30, height: 5, rotation: 15 });
+  assert.equal(
+    there.points,
+    (drawn as { points: number[] }).points,
+    'the points of a stroke that is moved are written again',
+  );
+  const wire = line('wire', [0, 0], [10, 10], { bend: [3, 4], to: { object: 'box', anchor: 'left', x: 10, y: 10 } });
+  assert.deepEqual(moved(wire, 5, 5), {
+    ...wire,
+    from: { x: 5, y: 5 },
+    to: { object: 'box', anchor: 'left', x: 15, y: 15 },
+  });
+  /* moved by nothing it is the object it was */
+  assert.equal(moved(drawn, 0, 0), drawn);
+  assert.equal(moved(drawn, 0.04, -0.04), drawn);
+});
+
+test('an object is turned about a place: its middle goes around the place, and it is turned as much about its middle', () => {
+  const box = shape({ id: 'box', x: 100, y: 100 });
+  /* about its own middle (150, 120) its corner stays, and it is turned */
+  assert.deepEqual(boxKeys(turnedBy(box, 30, [150, 120])), { x: 100, y: 100, width: 100, height: 40, rotation: 30 });
+  /* a turn is counted from more than -180 to 180, and one that comes to nothing is not written */
+  assert.equal(boxKeys(turnedBy(shape({ id: 'b', rotation: 170 }), 20, [50, 20])).rotation, -170);
+  assert.equal(boxKeys(turnedBy(shape({ id: 'b', rotation: 90 }), 90, [50, 20])).rotation, 180);
+  assert.ok(!('rotation' in turnedBy(shape({ id: 'b', rotation: -30 }), 30, [50, 20])));
+  /* a quarter turn about (0, 0): the middle (150, 120) comes to (-120, 150), clockwise as the surface counts */
+  assert.deepEqual(boxKeys(turnedBy(box, 90, [0, 0])), { x: -170, y: 130, width: 100, height: 40, rotation: 90 });
+  /* the points of a stroke are left, and a line has its ends and its bend turned */
+  const drawn = stroke({ id: 'a', x: 0, y: 0, width: 10, height: 10 }) as ScribblesObject & { points: number[] };
+  assert.equal((turnedBy(drawn, 45, [5, 5]) as typeof drawn).points, drawn.points);
+  const wire = line('wire', [10, 0], [20, 0], { bend: [0, 5] });
+  assert.deepEqual(turnedBy(wire, 90, [0, 0]), { ...wire, from: { x: 0, y: 10 }, to: { x: 0, y: 20 }, bend: [-5, 0] });
+  assert.equal(turnedBy(box, 0, [0, 0]), box);
+});
+
+test('an object is scaled about a place: its box and the points of a stroke with it, in tenths; turned, it is scaled in its own directions and stays a box', () => {
+  const drawn = stroke({ id: 'a', x: 100, y: 100, width: 30, height: 10, points: [0, 0, 15, 10, 30, 3.3] });
+  /* twice as large about its top left corner */
+  const twice = scaledBy(drawn, 2, 2, [100, 100]) as ScribblesObject & { points: number[] };
+  assert.deepEqual(boxKeys(twice), { x: 100, y: 100, width: 60, height: 20, rotation: undefined });
+  assert.deepEqual(twice.points, [0, 0, 30, 20, 60, 6.6]);
+  /* about another place its corner moves away from it, and a width alone leaves the height */
+  const wider = scaledBy(drawn, 1.5, 1, [0, 0]) as ScribblesObject & { points: number[] };
+  assert.deepEqual(boxKeys(wider), { x: 150, y: 100, width: 45, height: 10, rotation: undefined });
+  assert.deepEqual(wider.points, [0, 0, 22.5, 10, 45, 3.3]);
+  /* no point lies beyond the box after the rounding */
+  const fine = scaledBy(
+    stroke({ id: 'f', width: 0.7, height: 0.7, points: [0, 0, 0.7, 0.7] }),
+    0.5,
+    0.5,
+    [0, 0],
+  ) as ScribblesObject & {
+    points: number[];
+    width: number;
+  };
+  assert.ok(Math.max(...fine.points) <= fine.width, JSON.stringify(fine));
+  /* a quarter turn: what the frame makes wider is its height, and it stays turned about a middle that moved */
+  const up = shape({ id: 'up', x: 100, y: 100, rotation: 90 });
+  assert.deepEqual(boxKeys(scaledBy(up, 2, 1, [150, 120])), { x: 100, y: 80, width: 100, height: 80, rotation: 90 });
+  assert.deepEqual(boxKeys(scaledBy(up, 2, 1, [0, 120])), { x: 250, y: 80, width: 100, height: 80, rotation: 90 });
+  /* turned by 45 degrees a width doubled is both sides by the root of 2.5, and no shear: it has a box and a turn */
+  const tilted = scaledBy(shape({ id: 't', x: 0, y: 0, width: 100, height: 100, rotation: 45 }), 2, 1, [50, 50]);
+  assert.deepEqual(boxKeys(tilted), { x: -29.1, y: -29.1, width: 158.1, height: 158.1, rotation: 45 });
+  /* a line has its ends and its bend scaled, and what is scaled by one is the object it was */
+  const wire = line('wire', [10, 10], [30, 20], { bend: [4, 6] });
+  assert.deepEqual(scaledBy(wire, 2, 0.5, [0, 0]), {
+    ...wire,
+    from: { x: 20, y: 5 },
+    to: { x: 60, y: 10 },
+    bend: [8, 3],
+  });
+  assert.equal(scaledBy(drawn, 1, 1, [7, 7]), drawn);
+  /* the width of a line and the widths of a brush are not scaled */
+  const brush = stroke({ id: 'br', pen: 'brush', size: 6, widths: [1, 2] } as Partial<ScribblesObject> & {
+    id: string;
+  });
+  const large = scaledBy(brush, 3, 3, [0, 0]) as ScribblesObject & { size: number; widths: number[] };
+  assert.deepEqual([large.size, large.widths], [6, [1, 2]]);
+});
+
+test('a scaling stops at eight units a side, never turns a frame inside out, and leaves a side of nothing as it is', () => {
+  const frame = { x: 0, y: 0, width: 100, height: 40 };
+  assert.deepEqual(factors(frame, 200, 20), [2, 0.5]);
+  assert.deepEqual(factors(frame, 4, 2), [0.08, 0.2]);
+  /* dragged past the other side */
+  assert.deepEqual(factors(frame, -50, -300), [0.08, 0.2]);
+  /* a side that is smaller than eight units is made larger and not smaller, and one of nothing is not scaled */
+  assert.deepEqual(factors({ x: 0, y: 0, width: 5, height: 0 }, 2, 90), [1, 1]);
+  assert.deepEqual(factors({ x: 0, y: 0, width: 5, height: 0 }, 10, 90), [2, 1]);
+});
+
+test('a turned object that is scaled along its own sides, as its own frame scales it, is that much wider and higher', () => {
+  /* a quarter turn: its own width stands upright, and a scaling in its directions makes that longer */
+  const up = shape({ id: 'up', x: 100, y: 100, rotation: 90 });
+  assert.deepEqual(boxKeys(scaledBy(up, 2, 1, [150, 120], 90)), {
+    x: 50,
+    y: 100,
+    width: 200,
+    height: 40,
+    rotation: 90,
+  });
+  /* turned by 30 degrees and scaled in directions turned as much, about its middle: no side follows the other */
+  const tilted = shape({ id: 't', x: 0, y: 0, width: 100, height: 40, rotation: 30 });
+  assert.deepEqual(boxKeys(scaledBy(tilted, 1.5, 0.5, [50, 20], 30)), {
+    x: -25,
+    y: 10,
+    width: 150,
+    height: 20,
+    rotation: 30,
+  });
+  /* a stroke has its points scaled along its own sides */
+  const drawn = stroke({ id: 'a', x: 0, y: 0, width: 20, height: 10, points: [0, 0, 20, 10], rotation: 45 });
+  const long = scaledBy(drawn, 3, 1, [10, 5], 45) as ScribblesObject & { points: number[] };
+  assert.deepEqual(
+    [boxKeys(long), long.points],
+    [{ x: -20, y: 0, width: 60, height: 10, rotation: 45 }, [0, 0, 60, 10]],
+  );
+});
+
+test('a handle that is dragged scales about the handle across from it: a side its own direction, a corner both in proportion unless they are let go', () => {
+  const frame = { x: 100, y: 100, width: 200, height: 100, rotation: 0 };
+  assert.deepEqual(handleAt(frame, 'nw'), [100, 100]);
+  assert.deepEqual(handleAt(frame, 'e'), [300, 150]);
+  assert.deepEqual(handleAt(frame, 's'), [200, 200]);
+  /* the right side dragged to 500: twice as wide, from the left side, and the height as it is whatever the pointer does */
+  assert.deepEqual(scaling(frame, 'e', [500, 999]), { across: 2, down: 1, about: [100, 150], turn: 0 });
+  assert.deepEqual(scaling(frame, 'n', [0, 150]), { across: 1, down: 0.5, about: [200, 200], turn: 0 });
+  /* a corner keeps the proportions, by the larger of the two; Shift lets them go */
+  assert.deepEqual(scaling(frame, 'se', [500, 220]), { across: 2, down: 2, about: [100, 100], turn: 0 });
+  assert.deepEqual(scaling(frame, 'se', [500, 220], true), { across: 2, down: 1.2, about: [100, 100], turn: 0 });
+  assert.deepEqual(scaling(frame, 'nw', [200, 150]), { across: 0.5, down: 0.5, about: [300, 200], turn: 0 });
+  /* past the side across from it, it stops at eight units and is not turned inside out */
+  assert.deepEqual(scaling(frame, 'w', [900, 150]), { across: 0.04, down: 1, about: [300, 150], turn: 0 });
+  assert.deepEqual(scaling(frame, 'se', [0, 0], true), { across: 0.04, down: 0.08, about: [100, 100], turn: 0 });
+  /* a line without a height is scaled by a corner along its length */
+  const flat = { x: 0, y: 0, width: 100, height: 0, rotation: 0 };
+  assert.deepEqual(scaling(flat, 'se', [150, 40]), { across: 1.5, down: 1.5, about: [0, 0], turn: 0 });
+  /* a frame that is turned by a quarter stands upright about (200, 150): its right side is at the bottom */
+  const up = { ...frame, rotation: 90 };
+  const [x, y] = handleAt(up, 'e');
+  assert.deepEqual([Math.round(x), Math.round(y)], [200, 250]);
+  const grown = scaling(up, 'e', [200, 350]);
+  assert.deepEqual([grown.across, grown.down, grown.about.map(Math.round), grown.turn], [1.5, 1, [200, 50], 90]);
+});
+
+test('a place is in a frame where it is within its box as the box is turned, or no further from it than is allowed', () => {
+  const frame = { x: 100, y: 100, width: 200, height: 100, rotation: 0 };
+  assert.ok(inFrame(frame, 100, 100));
+  assert.ok(inFrame(frame, 300, 200));
+  assert.ok(inFrame(frame, 150, 180));
+  assert.ok(!inFrame(frame, 99, 150));
+  assert.ok(!inFrame(frame, 200, 201));
+  assert.ok(inFrame(frame, 97, 150, 4));
+  assert.ok(!inFrame(frame, 95, 150, 4));
+  /* turned by a quarter about (200, 150) it stands upright, from 150 to 250 across and from 50 to 250 down */
+  const up = { ...frame, rotation: 90 };
+  assert.ok(inFrame(up, 200, 60));
+  assert.ok(inFrame(up, 160, 240));
+  assert.ok(!inFrame(up, 120, 150));
+  assert.ok(!inFrame(up, 290, 150));
 });

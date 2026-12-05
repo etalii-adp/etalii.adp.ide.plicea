@@ -27,7 +27,7 @@
 .sc.pan .sc-surface {
   cursor: grabbing;
 }
-/* the frame around the stroke that is marked: as thin at every zoom, and under no pointer */
+/* the frame around what is selected: as thin at every zoom, and under no pointer */
 .sc-marked {
   fill: none;
   stroke: var(--accent);
@@ -37,5 +37,48 @@
   pointer-events: none;
 }
 #sc-live {
+  pointer-events: none;
+}
+/* the handles of the frame: eight that scale, each with the pointer of its direction, and one over the frame, at the
+   end of a stem, that turns */
+.sc-handle {
+  fill: var(--editor);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+.sc-handle[data-handle='n'],
+.sc-handle[data-handle='s'] {
+  cursor: ns-resize;
+}
+.sc-handle[data-handle='e'],
+.sc-handle[data-handle='w'] {
+  cursor: ew-resize;
+}
+.sc-handle[data-handle='nw'],
+.sc-handle[data-handle='se'] {
+  cursor: nwse-resize;
+}
+.sc-handle[data-handle='ne'],
+.sc-handle[data-handle='sw'] {
+  cursor: nesw-resize;
+}
+.sc-stem {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* the frame that is drawn to select what it touches */
+.sc-band {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* what is selected while it is moved, scaled or turned takes no pointer */
+#sc-lifted {
   pointer-events: none;
 }

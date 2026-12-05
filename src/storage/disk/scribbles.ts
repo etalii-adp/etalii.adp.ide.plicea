@@ -527,6 +527,20 @@ function lineFor(object: ScribblesObject): string {
   return line;
 }
 
+/* The lines of some objects as a file holds them, for what is copied (research R15). */
+export const objectLines = (objects: readonly ScribblesObject[]): string[] => objects.map(lineFor);
+/* The objects of such lines, read as the lines of a file are: an end of a line that names a shape that is not among
+   them is loose where it last was. Nothing where a line is not what the writer writes, or holds what no object has. */
+export function objectsOf(lines: readonly string[]): readonly ScribblesObject[] | undefined {
+  if (lines.some(line => !OBJECT_LINE.test(line))) return undefined;
+  try {
+    return drawingOf(lines.map((line, at) => ({ object: lineOf(line, at + 1), line: at + 1 }))).objects;
+  } catch (error) {
+    if (error instanceof Unreadable) return undefined;
+    throw error;
+  }
+}
+
 /* the text of a drawing's file: what identifies it, and every object on a line of its own */
 export function writeScribbles(identity: DocumentIdentity, drawing: ScribblesDocument): string {
   const lines = identityLines(identity);

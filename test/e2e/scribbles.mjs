@@ -23,6 +23,7 @@ import {
   ways,
   waysOf,
 } from './scribbles-walk.mjs';
+import { selects, selectsOnly } from './scribbles-select-walk.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -37,6 +38,9 @@ const HAND = handFile(SKETCH_ID, 'Hand sketch');
 const EMPTY = `${LEVEL}/load-curve.adp`;
 const BLANK = 'id: load000000000000000000000\nname: "Load curve"\nkind: adp/knowledge-scribbles@0.0.1\n';
 const objectLines = now => now.split('\n').filter(line => line.startsWith('  - { id: '));
+/* a second document nothing was drawn in, for what is copied from the first */
+const OTHER = `${LEVEL}/sketch-pad.adp`;
+const OTHER_BLANK = 'id: pad0000000000000000000000\nname: "Sketch pad"\nkind: adp/knowledge-scribbles@0.0.1\n';
 /* The large drawing of the measurements (test/unit/large-drawing.ts; SC-005) as its file holds it: five thousand
    strokes with two hundred thousand points between them, the same in every run. */
 const LARGE = `${LEVEL}/large.adp`;
@@ -102,6 +106,25 @@ const toolbox = async page => {
   await page.locator('#toolbox').waitFor();
 };
 const problems = page => page.locator('[data-panel="problems"] .prb > button');
+/* watches the frames of the page from now on; what it gives says the longest time between two of them since it was
+   asked last */
+async function frames(page) {
+  await page.evaluate(() => {
+    const gaps = (window.gaps = { longest: 0, last: performance.now() });
+    const frame = now => {
+      gaps.longest = Math.max(gaps.longest, now - gaps.last);
+      gaps.last = now;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  return () =>
+    page.evaluate(() => {
+      const was = window.gaps.longest;
+      window.gaps.longest = 0;
+      return was;
+    });
+}
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
 
 await test('added: a Scribbles document that is added from the Toolbox is one new .adp and one line of its level, which git names and nothing else, and it opens as an empty surface at 100% with Text and Diagram as its views', async ({
@@ -239,6 +262,8 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
     await surface(page, { read: () => text(clone, SKETCH) });
     /* nothing that changes it is offered, and the Toolbox says why */
     await offersNothing(page, 'Read-only on disk');
+    /* what it holds is selected and copied, and nothing more */
+    await selectsOnly(page, { read: () => text(clone, SKETCH) });
     equal(await text(clone, SKETCH), HAND, 'the file of a read-only document after a drag and a click with a pen');
   } finally {
     await chmod(join(clone.folder, SKETCH), 0o644);
@@ -446,6 +471,67 @@ await test('draw: a stroke with each pen type, each stroke type, three sizes, a 
   }
 });
 
+await test("select: one object and several are selected, moved, scaled, turned, given another colour, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each a change of the lines of the file it is of and taken back; and the order is the file's, so it is as it was left after the program is started again", async ({
+  another,
+  errors,
+}) => {
+  /* the person stays signed in, so that the window is theirs after the restart */
+  let { program, clone, page } = await charging(
+    another,
+    errors,
+    async clone => {
+      await put(clone, EMPTY, BLANK);
+      await put(clone, OTHER, OTHER_BLANK);
+    },
+    { keep: true },
+  );
+  try {
+    await openTool(page, 'Load curve');
+    const level = await text(clone, `${LEVEL}/.adp`);
+    let left = '';
+    await selects(page, {
+      read: () => text(clone, EMPTY),
+      another: async () => {
+        await openTool(page, 'Sketch pad');
+        await page.locator('#doc #sc-surface').waitFor();
+      },
+      back: async () => {
+        /* what was pasted into the other document and taken back left its file as it was */
+        await onDisk(clone, OTHER, now => now === OTHER_BLANK);
+        await openTool(page, 'Load curve');
+        await page.locator('#doc #sc-surface').waitFor();
+      },
+      again: async () => {
+        /* the program is stopped and started again, and the project and the document are opened anew */
+        left = await text(clone, EMPTY);
+        const { home, port } = program;
+        await program.stop();
+        await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
+        program = await startProgram({ home, args: ['--port', String(port)] });
+        await open(page, program, 'projects/');
+        await onPage(page, 'projects');
+        await page.locator('.pj-row').first().dblclick();
+        await onPage(page, 'ide');
+        await expand(page, 'Smart Charging Strategy');
+        await expand(page, 'Explore');
+        await openTool(page, 'Load curve');
+        await page.locator('#doc #sc-surface').waitFor();
+      },
+    });
+    equal(await text(clone, EMPTY), left, 'the file after a restart');
+    equal(objectLines(left).length, 4, 'how many objects the file holds in the end');
+    equal(await text(clone, `${LEVEL}/.adp`), level, 'the .adp of the level after selecting, copying and ordering');
+    equal(
+      status(clone),
+      [`?? ${EMPTY}`, `?? ${OTHER}`],
+      'what git names after selecting, copying and ordering: the files of the two documents alone',
+    );
+    equal(await problems(page).count(), 0, 'how many errors selecting, copying and ordering is');
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('unfinished: a stroke that is being drawn when the window loses the focus, or when the document is left for its text, is one line of the file within a second', async ({
   another,
   errors,
@@ -531,22 +617,7 @@ await test('large: on a drawing of five thousand strokes a stroke follows the po
     await page.locator(`#sc[data-objects="${STROKES}"]`).waitFor({ timeout: 30000 });
     const opening = Date.now() - opened;
     equal(await page.locator('#sc').getAttribute('data-way'), 'pen', 'the way the large drawing opens with');
-    /* the longest time between two frames of the page, from now on */
-    await page.evaluate(() => {
-      const gaps = (window.gaps = { longest: 0, last: performance.now() });
-      const frame = now => {
-        gaps.longest = Math.max(gaps.longest, now - gaps.last);
-        gaps.last = now;
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-    });
-    const longest = () =>
-      page.evaluate(() => {
-        const was = window.gaps.longest;
-        window.gaps.longest = 0;
-        return was;
-      });
+    const longest = await frames(page);
     const room = await page.locator('#sc-surface').boundingBox();
     const places = Array.from({ length: 60 }, (_, at) => [room.x + 120 + at * 8, room.y + 200 + 60 * Math.sin(at / 5)]);
     await page.mouse.move(...places[0]);
@@ -597,6 +668,111 @@ await test('large: on a drawing of five thousand strokes a stroke follows the po
       `The page drew no frame for ${Math.round(drawing)} ms while the stroke was drawn, over ${ANSWERS} ms.`,
     );
     assert(writing <= WRITTEN, `The stroke was in the file after ${writing} ms, over ${WRITTEN} ms.`);
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('large selection: on a drawing of five thousand strokes a hundred objects and more are selected with a frame and move with the pointer, the page goes on answering meanwhile, and the move is the lines of those objects in the file and no other (SC-005)', async ({
+  another,
+  errors,
+}) => {
+  /* as for a stroke on the large drawing: how long the page may take to show the selection where the pointer came to,
+     and how long it may go without drawing a frame meanwhile; and within how long the file holds the move */
+  const [FOLLOWS, ANSWERS, WRITTEN] = [250, 400, 2000];
+  const large = largeFile();
+  const { program, clone, page } = await charging(another, errors, clone => {
+    return put(clone, LARGE, large).then(() => {
+      clone.git('add', '--all');
+      clone.git('commit', '--quiet', '-m', 'A large drawing');
+    });
+  });
+  try {
+    await openTool(page, 'Large');
+    await page.locator(`#sc[data-objects="${STROKES}"]`).waitFor({ timeout: 30000 });
+    const surface = page.locator('#sc-surface');
+    await surface.focus();
+    await page.keyboard.press('v');
+    await page.locator('#sc[data-way="select"]').waitFor();
+    const room = await surface.boundingBox();
+    /* a frame over the middle of what is in sight, three fifths of the room each way: the drawing shows at its
+       smallest zoom, at which that is some two hundred of its strokes */
+    const [left, top] = [room.x + room.width * 0.2, room.y + room.height * 0.2];
+    const [right, bottom] = [left + room.width * 0.6, top + room.height * 0.6];
+    await page.keyboard.down('Shift');
+    await page.mouse.move(left, top);
+    await page.mouse.down();
+    await page.mouse.move((left + right) / 2, (top + bottom) / 2, { steps: 4 });
+    await page.mouse.move(right, bottom, { steps: 4 });
+    const selecting = Date.now();
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+    await page.locator('#doc .sc-marked').waitFor({ timeout: 10000 });
+    const selected = (await page.locator('#doc .sc-marked').getAttribute('data-marks')).split(' ');
+    const framed = Date.now() - selecting;
+    assert(selected.length >= 100, `The frame selected ${selected.length} objects, fewer than a hundred.`);
+    /* the selection is dragged from the middle of its frame, place by place: its layer is where the pointer is a frame
+       or so after it came there */
+    const longest = await frames(page);
+    const [fromX, fromY] = [(left + right) / 2, (top + bottom) / 2];
+    await page.mouse.move(fromX, fromY);
+    await page.mouse.down();
+    await longest();
+    let [slowest, before] = [0, null];
+    for (let at = 1; at <= 40; at++) {
+      const moved = Date.now();
+      await page.mouse.move(fromX + at * 4, fromY + at * 2);
+      before = await page
+        .waitForFunction(
+          was => {
+            const placed = document.querySelector('#sc-lifted')?.getAttribute('transform');
+            return placed && placed !== was && placed;
+          },
+          before,
+          { timeout: 5000, polling: 'raf' },
+        )
+        .then(found => found.jsonValue());
+      slowest = Math.max(slowest, Date.now() - moved);
+    }
+    const moving = await longest();
+    equal(
+      await page.locator('#sc-lifted [data-el]').count(),
+      selected.length,
+      'how many objects are on the layer of what is moved',
+    );
+    /* let go: the move is one command, and the lines of the selected objects are the lines of the file that changed */
+    const let_ = Date.now();
+    await page.mouse.up();
+    const now = await onDisk(clone, LARGE, now => now !== large, WRITTEN + 2000);
+    const writing = Date.now() - let_;
+    await page.locator('#sc:not([data-lifted])').waitFor({ timeout: 10000 });
+    const shown = Date.now() - let_;
+    const settling = await longest();
+    console.log(
+      `      ${selected.length} of ${STROKES} objects: selected by a frame in ${framed} ms; the selection shows where the pointer came to within ${slowest} ms, and the longest frame while it moves is ${Math.round(moving)} ms; the move is in the file ${writing} ms after it was let go and in the document after ${shown} ms (longest frame ${Math.round(settling)} ms)`,
+    );
+    const [were, are] = [objectLines(large), objectLines(now)];
+    equal(are.length, were.length, 'how many objects the file holds after the move');
+    const changed = are.filter((line, at) => line !== were[at]).map(line => /^ {2}- \{ id: ([0-9a-z]+),/.exec(line)[1]);
+    equal(
+      [...changed].sort(),
+      [...selected].sort(),
+      'the objects whose lines changed, beside those that were selected',
+    );
+    equal(status(clone), [` M ${LARGE}`], 'what git says changed after a move on the large drawing');
+    equal(await page.locator('.toast').count(), 0, 'how many messages a move on the large drawing gives');
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, LARGE, now => now === large, 5000);
+    equal(status(clone), [], 'what git says changed after the move was taken back');
+    assert(
+      slowest <= FOLLOWS,
+      `The selection took ${slowest} ms to show where the pointer came to, over ${FOLLOWS} ms.`,
+    );
+    assert(
+      moving <= ANSWERS,
+      `The page drew no frame for ${Math.round(moving)} ms while the selection moved, over ${ANSWERS} ms.`,
+    );
+    assert(writing <= WRITTEN, `The move was in the file after ${writing} ms, over ${WRITTEN} ms.`);
   } finally {
     await program.stop();
   }

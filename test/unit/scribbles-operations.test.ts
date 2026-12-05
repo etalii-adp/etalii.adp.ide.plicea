@@ -1,12 +1,36 @@
 /* The operations of a drawing (src/tools/adp/knowledge-scribbles/tools-operations.ts): one function a gesture, from a
    drawing to a drawing. A stroke that is drawn gets an id no object of the document has, lies over all others, or
    under them when a highlighter drew it, and is kept as its box and its points counted from it. The look of a stroke
-   is changed and its points are left. A gesture that changes nothing gives the drawing it was given. */
+   is changed and its points are left. What is selected, of any types together, is moved, scaled, turned, given
+   another look and removed. What is selected is copied as the lines the file would hold, and pasted as new objects
+   beside what they are copies of; it is brought to the front, sent to the back and moved one step in the order. A
+   gesture that changes nothing gives the drawing it was given. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
-import type { ScribblesDocument, ScribblesStroke } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { addStroke, objectId, setLook } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
+import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import type {
+  ScribblesDocument,
+  ScribblesObject,
+  ScribblesStroke,
+} from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import {
+  addStroke,
+  backward,
+  copied,
+  cut,
+  duplicate,
+  forward,
+  move,
+  objectId,
+  paste,
+  remove,
+  scale,
+  setLook,
+  sharedLook,
+  toBack,
+  toFront,
+  turn,
+} from '../../src/tools/adp/knowledge-scribbles/tools-operations';
 
 const EMPTY: ScribblesDocument = { objects: [] };
 const KIND = 'adp/knowledge-scribbles@0.0.1';
@@ -181,4 +205,406 @@ test('a look that changes nothing gives the drawing it was given', () => {
   assert.equal(setLook(doc, [id], { size: 65 }), doc);
   assert.equal(setLook(doc, [id], { colour: 'mauve' }), doc);
   assert.equal(setLook(doc, [id], { colour: '#FF00AA' }), doc);
+});
+
+/* a drawing with one object of each type, as its file gives it back: a stroke, a shape that is turned, a connection
+   line from the shape to a place, a label and a memo */
+const MIXED: ScribblesDocument = written({
+  objects: [
+    { id: 'stroke0001', type: 'stroke', order: 1, x: 10, y: 10, width: 40, height: 20, points: [0, 0, 20, 20, 40, 5] },
+    {
+      id: 'shape00001',
+      type: 'shape',
+      order: 2,
+      x: 100,
+      y: 100,
+      width: 100,
+      height: 40,
+      rotation: 90,
+      primitive: 'basic/rounded-rectangle',
+      fill: 'blue',
+    },
+    {
+      id: 'line000001',
+      type: 'line',
+      order: 3,
+      from: { object: 'shape00001', anchor: 'right', x: 150, y: 170 },
+      to: { x: 300, y: 300 },
+      end: 'arrow',
+    },
+    { id: 'label00001', type: 'text', order: 4, x: 400, y: 20, text: 'North' },
+    { id: 'memo000001', type: 'text', order: 5, form: 'memo', x: 400, y: 100, width: 120, height: 80, text: 'To do' },
+  ],
+});
+const ALL = MIXED.objects.map(object => object.id);
+const byId = (doc: ScribblesDocument, id: string): ScribblesObject => doc.objects.find(object => object.id === id)!;
+const box = (doc: ScribblesDocument, id: string): (number | undefined)[] => {
+  const { x, y, width, height, rotation } = byId(doc, id) as ScribblesStroke;
+  return [x, y, width, height, rotation];
+};
+
+test('what is selected is moved together, of any types: each has another place, and its points, its turn, its place in the order and every other object are left', () => {
+  const there = move(MIXED, ['stroke0001', 'shape00001', 'line000001', 'memo000001'], 15, -7.5);
+  assert.deepEqual(box(there, 'stroke0001'), [25, 2.5, 40, 20, undefined]);
+  assert.deepEqual(box(there, 'shape00001'), [115, 92.5, 100, 40, 90]);
+  assert.deepEqual(box(there, 'memo000001'), [415, 92.5, 120, 80, undefined]);
+  const line = byId(there, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
+  assert.deepEqual(
+    [line.from, line.to],
+    [
+      { object: 'shape00001', anchor: 'right', x: 165, y: 162.5 },
+      { x: 315, y: 292.5 },
+    ],
+  );
+  assert.equal(
+    (byId(there, 'stroke0001') as ScribblesStroke).points,
+    (byId(MIXED, 'stroke0001') as ScribblesStroke).points,
+  );
+  assert.equal(byId(there, 'label00001'), byId(MIXED, 'label00001'), 'an object that was not named is another object');
+  assert.deepEqual(
+    there.objects.map(object => [object.id, object.order]),
+    MIXED.objects.map(object => [object.id, object.order]),
+  );
+  assert.deepEqual(written(there), there);
+  assert.equal(box(MIXED, 'stroke0001')[0], 10, 'the drawing that was handed is changed');
+});
+
+test('what is selected is scaled together about a place: a box and the points of a stroke with it, a turned shape along its own sides, a line by its ends', () => {
+  /* twice as wide and as high about (0, 0) */
+  const twice = scale(MIXED, ALL, { across: 2, down: 2, about: [0, 0], turn: 0 });
+  assert.deepEqual(box(twice, 'stroke0001'), [20, 20, 80, 40, undefined]);
+  assert.deepEqual((byId(twice, 'stroke0001') as ScribblesStroke).points, [0, 0, 40, 40, 80, 10]);
+  assert.deepEqual(box(twice, 'shape00001'), [200, 200, 200, 80, 90]);
+  assert.deepEqual(box(twice, 'memo000001'), [800, 200, 240, 160, undefined]);
+  /* a label has a place and no size of its own */
+  assert.deepEqual(box(twice, 'label00001'), [800, 40, undefined, undefined, undefined]);
+  const line = byId(twice, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
+  assert.deepEqual([line.from.x, line.from.y, line.to.x, line.to.y], [300, 340, 600, 600]);
+  assert.deepEqual(written(twice), twice);
+  /* wider alone: the shape, which stands upright, is made higher along its own sides, and is turned as it was */
+  const wider = scale(MIXED, ['shape00001'], { across: 2, down: 1, about: [150, 120], turn: 0 });
+  assert.deepEqual(box(wider, 'shape00001'), [100, 80, 100, 80, 90]);
+  /* by its own frame, which is turned as it is: its width */
+  const longer = scale(MIXED, ['shape00001'], { across: 2, down: 1, about: [150, 120], turn: 90 });
+  assert.deepEqual(box(longer, 'shape00001'), [50, 100, 200, 40, 90]);
+});
+
+test('what is selected is turned together about a place, each about its own middle as well, and in steps of fifteen degrees where asked', () => {
+  /* the shape about its own middle: it is turned further and stays where it is */
+  const more = turn(MIXED, ['shape00001'], 30, [150, 120]);
+  assert.deepEqual(box(more, 'shape00001'), [100, 100, 100, 40, 120]);
+  /* a quarter turn of two about (0, 0): the middle of the stroke (30, 20) comes to (-20, 30) */
+  const both = turn(MIXED, ['stroke0001', 'memo000001'], 90, [0, 0]);
+  assert.deepEqual(box(both, 'stroke0001'), [-40, 20, 40, 20, 90]);
+  assert.deepEqual(box(both, 'memo000001'), [-200, 420, 120, 80, 90]);
+  assert.equal(
+    (byId(both, 'stroke0001') as ScribblesStroke).points,
+    (byId(MIXED, 'stroke0001') as ScribblesStroke).points,
+  );
+  assert.deepEqual(written(both), both);
+  /* in steps: 52 degrees are 45, and 7 are none */
+  assert.equal(box(turn(MIXED, ['memo000001'], 52, [460, 140], true), 'memo000001')[4], 45);
+  assert.equal(turn(MIXED, ['memo000001'], 7, [460, 140], true), MIXED);
+  /* back to where it was it has no turn */
+  assert.ok(!('rotation' in byId(turn(MIXED, ['shape00001'], -90, [150, 120]), 'shape00001')));
+});
+
+test('a look is given to every selected object that has the property, and to no other', () => {
+  const looked = setLook(MIXED, ALL, { size: 6, dash: 'dashed', colour: 'red', pen: 'marker' });
+  const of = (id: string): Record<string, unknown> => {
+    const { pen, dash, size, colour } = byId(looked, id) as ScribblesStroke;
+    return { pen, dash, size, colour };
+  };
+  assert.deepEqual(of('stroke0001'), { pen: 'marker', dash: 'dashed', size: 6, colour: 'red' });
+  assert.deepEqual(of('shape00001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
+  assert.deepEqual(of('line000001'), { pen: undefined, dash: 'dashed', size: 6, colour: 'red' });
+  /* a text has a colour, and neither a line that is wide nor a stroke type */
+  assert.deepEqual(of('label00001'), { pen: undefined, dash: undefined, size: undefined, colour: 'red' });
+  assert.deepEqual(written(looked), looked);
+  /* what a shape has beside it is left, and a default is not said */
+  assert.equal((byId(looked, 'shape00001') as Extract<ScribblesObject, { type: 'shape' }>).fill, 'blue');
+  const plain = setLook(looked, ALL, { size: 2, dash: 'solid', colour: 'ink', pen: 'pen' });
+  for (const object of plain.objects)
+    for (const key of ['pen', 'dash', 'size', 'colour'])
+      assert.ok(!(key in object), `${key} is said of the ${object.type} that has its default`);
+  /* a pen type alone changes the strokes, and a drawing whose named objects have none is the drawing it was */
+  assert.equal(setLook(MIXED, ['shape00001', 'label00001'], { pen: 'brush' }), MIXED);
+});
+
+test('remove takes the named objects out, and the others are the objects they were, in their order; a line that was attached to a shape that goes has that end loose where it was', () => {
+  const left = remove(MIXED, ['shape00001', 'label00001']);
+  assert.deepEqual(
+    left.objects.map(object => object.id),
+    ['stroke0001', 'line000001', 'memo000001'],
+  );
+  for (const id of ['stroke0001', 'memo000001']) assert.equal(byId(left, id), byId(MIXED, id));
+  /* the line alone is another: its first end is loose at the place it last had, and nothing else of it changed */
+  const { from, ...rest } = byId(left, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
+  const { from: was, ...before } = byId(MIXED, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
+  assert.deepEqual(from, { x: 150, y: 170 });
+  assert.deepEqual(was, { object: 'shape00001', anchor: 'right', x: 150, y: 170 });
+  assert.deepEqual(rest, before);
+  assert.equal(MIXED.objects.length, 5, 'the drawing that was handed is changed');
+  /* what is left is a drawing the file holds as it is: no end names a shape that is gone */
+  assert.deepEqual(written(left), left);
+  /* a line that goes with its shape, and a line whose shape stays, are not touched */
+  assert.equal(byId(remove(MIXED, ['label00001']), 'line000001'), byId(MIXED, 'line000001'));
+  assert.deepEqual(
+    remove(MIXED, ['shape00001', 'line000001']).objects.map(object => object.id),
+    ['stroke0001', 'label00001', 'memo000001'],
+  );
+});
+
+test('a move of no distance, a scaling by one, a turn of nothing and nothing that is named give the drawing they were given', () => {
+  assert.equal(move(MIXED, ALL, 0, 0), MIXED);
+  assert.equal(move(MIXED, ALL, 0.04, 0.04), MIXED);
+  assert.equal(move(MIXED, [], 5, 5), MIXED);
+  assert.equal(move(MIXED, ['zzzzzzzzzz'], 5, 5), MIXED);
+  assert.equal(scale(MIXED, ALL, { across: 1, down: 1, about: [3, 3], turn: 0 }), MIXED);
+  assert.equal(scale(MIXED, [], { across: 2, down: 2, about: [3, 3], turn: 0 }), MIXED);
+  assert.equal(turn(MIXED, ALL, 0, [3, 3]), MIXED);
+  assert.equal(turn(MIXED, ALL, 360, [3, 3]), MIXED);
+  assert.equal(turn(MIXED, [], 90, [3, 3]), MIXED);
+  assert.equal(remove(MIXED, []), MIXED);
+  assert.equal(remove(MIXED, ['zzzzzzzzzz']), MIXED);
+});
+
+/* ---- copying (research R15) ------------------------------------------------------------------------------------ */
+
+type Line = Extract<ScribblesObject, { type: 'line' }>;
+/* objects as the lines of a file and back, as the form of a project on disk has them */
+const AS = { lines: objectLines, objects: objectsOf };
+/* the lines of the objects in the file of the drawing, by their ids */
+const linesOf = (doc: ScribblesDocument, ids: readonly string[]): string[] =>
+  writeScribbles(IDENTITY, doc)
+    .split('\n')
+    .filter(line => ids.some(id => line.startsWith(`  - { id: ${id}, `)));
+/* ids that are made one after another */
+const making = (...ids: string[]): (() => string) => {
+  let at = 0;
+  return () => ids[at++] ?? `made${String(at).padStart(6, '0')}`;
+};
+const orders = (doc: ScribblesDocument): Record<string, number> =>
+  Object.fromEntries(doc.objects.map(object => [object.id, object.order]));
+/* the objects of one drawing that are not the objects they were in another */
+const others = (doc: ScribblesDocument, was: ScribblesDocument): string[] =>
+  doc.objects.filter(object => object !== byId(was, object.id)).map(object => object.id);
+
+test('what is copied is the lines of the named objects as the file holds them, in the order the document has them in', () => {
+  assert.deepEqual(copied(MIXED, ['line000001', 'shape00001'], AS), linesOf(MIXED, ['shape00001', 'line000001']));
+  assert.equal(copied(MIXED, ['line000001', 'shape00001'], AS).length, 2);
+  assert.deepEqual(copied(MIXED, ALL, AS), linesOf(MIXED, ALL));
+  assert.deepEqual(copied(MIXED, [], AS), []);
+  assert.deepEqual(copied(MIXED, ['zzzzzzzzzz'], AS), []);
+});
+
+test('a paste makes new objects of what was copied, sixteen units right of and under what they are copies of, over everything, and says which they are', () => {
+  const lines = copied(MIXED, ['shape00001', 'line000001', 'stroke0001'], AS);
+  const { doc, ids } = paste(MIXED, lines, AS, {}, making('copy000001', 'copy000002', 'copy000003'));
+  /* the copies are named in the order of what was copied, and what was there is what it was */
+  assert.deepEqual(ids, ['copy000001', 'copy000002', 'copy000003']);
+  assert.deepEqual(
+    doc.objects.map(object => object.id),
+    [...ALL, ...ids],
+  );
+  for (const id of ALL) assert.equal(byId(doc, id), byId(MIXED, id));
+  assert.equal(MIXED.objects.length, 5, 'the drawing that was handed is changed');
+  /* each copy is what it is a copy of, with another id, a place in the order over everything, and moved */
+  const [stroke, shape, line] = ids.map(id => byId(doc, id));
+  assert.deepEqual(stroke, { ...byId(MIXED, 'stroke0001'), id: 'copy000001', order: 6, x: 26, y: 26 });
+  assert.deepEqual(shape, { ...byId(MIXED, 'shape00001'), id: 'copy000002', order: 7, x: 116, y: 116 });
+  /* a line that was copied with its shape is attached to the copy of the shape */
+  assert.deepEqual(line, {
+    ...byId(MIXED, 'line000001'),
+    id: 'copy000003',
+    order: 8,
+    from: { object: 'copy000002', anchor: 'right', x: 166, y: 186 },
+    to: { x: 316, y: 316 },
+  });
+  /* the drawing is one a file holds as it is */
+  assert.deepEqual(written(doc), doc);
+});
+
+test('a paste goes a step further each time, or about a place that is given; a line that is copied without its shape has that end loose', () => {
+  const lines = copied(MIXED, ['line000001', 'memo000001'], AS);
+  const twice = paste(MIXED, lines, AS, { step: 2 }, making('copy000001', 'copy000002'));
+  const [line, memo] = twice.ids.map(id => byId(twice.doc, id));
+  assert.deepEqual((line as Line).from, { x: 182, y: 202 });
+  assert.deepEqual((line as Line).to, { x: 332, y: 332 });
+  assert.deepEqual([memo.order, (memo as ScribblesStroke).x, (memo as ScribblesStroke).y], [7, 432, 132]);
+  assert.equal(line.order, 6);
+  assert.deepEqual(written(twice.doc), twice.doc);
+  /* about a place: the middle of the copies together is there. The line and the memo are within 150, 100 and 520,
+     300, whose middle is 335, 200 */
+  const there = paste(EMPTY, lines, AS, { about: [1000, 500] }, making('copy000001', 'copy000002'));
+  const [far, note] = there.ids.map(id => byId(there.doc, id));
+  assert.deepEqual((far as Line).from, { x: 815, y: 470 });
+  assert.deepEqual([(note as ScribblesStroke).x, (note as ScribblesStroke).y], [1065, 400]);
+  /* in a drawing without objects the copies keep the order they had among themselves, from 1 */
+  assert.deepEqual(orders(there.doc), { copy000001: 1, copy000002: 2 });
+});
+
+test('a paste gives every copy an id no object of the document has, and nothing that is no line of a file is pasted', () => {
+  const lines = copied(MIXED, ['stroke0001', 'label00001'], AS);
+  /* ids the document has, and one that was just given, are not given */
+  const { doc, ids } = paste(
+    MIXED,
+    lines,
+    AS,
+    {},
+    making('stroke0001', 'copy000001', 'copy000001', 'memo000001', 'copy000002'),
+  );
+  assert.deepEqual(ids, ['copy000001', 'copy000002']);
+  assert.equal(new Set(doc.objects.map(object => object.id)).size, 7);
+  for (const id of paste(MIXED, lines, AS).ids) assert.match(id, /^[0-9a-z]{10}$/);
+  /* nothing, and what is not what a file holds, change nothing */
+  for (const none of [[], ['  - { id: short, type: stroke }'], ['hello'], [lines[0], 'objects:']]) {
+    const pasted = paste(MIXED, none, AS);
+    assert.equal(pasted.doc, MIXED);
+    assert.deepEqual(pasted.ids, []);
+  }
+});
+
+test('a cut is what a copy gives and what a removal leaves; a duplicate is a copy that is pasted at once', () => {
+  const taken = cut(MIXED, ['shape00001', 'label00001'], AS);
+  assert.deepEqual(taken.lines, copied(MIXED, ['shape00001', 'label00001'], AS));
+  assert.deepEqual(taken.doc, remove(MIXED, ['shape00001', 'label00001']));
+  assert.equal(cut(MIXED, [], AS).doc, MIXED);
+  assert.deepEqual(cut(MIXED, ['zzzzzzzzzz'], AS), { lines: [], doc: MIXED });
+  /* what was cut is pasted as it was, its line to the shape with it */
+  const back = paste(
+    taken.doc,
+    cut(MIXED, ['shape00001', 'line000001'], AS).lines,
+    AS,
+    {},
+    making('copy000001', 'copy000002'),
+  );
+  assert.deepEqual((byId(back.doc, 'copy000002') as Line).from.object, 'copy000001');
+  const two = duplicate(MIXED, ['memo000001', 'stroke0001'], AS, making('copy000001', 'copy000002'));
+  assert.deepEqual(
+    two,
+    paste(MIXED, copied(MIXED, ['memo000001', 'stroke0001'], AS), AS, {}, making('copy000001', 'copy000002')),
+  );
+  assert.deepEqual(two.ids, ['copy000001', 'copy000002']);
+  assert.equal(duplicate(MIXED, [], AS).doc, MIXED);
+});
+
+/* ---- the order of objects (research R3) ------------------------------------------------------------------------ */
+
+test('to the front gives what is selected numbers above the highest of the others, and to the back numbers under the lowest, in the order it had among itself', () => {
+  /* the stroke lies at 1, the shape at 2, the line at 3, the label at 4 and the memo at 5 */
+  const front = toFront(MIXED, ['shape00001', 'stroke0001']);
+  assert.deepEqual(orders(front), { stroke0001: 6, shape00001: 7, line000001: 3, label00001: 4, memo000001: 5 });
+  assert.deepEqual(others(front, MIXED), ['stroke0001', 'shape00001']);
+  assert.deepEqual(
+    front.objects.map(object => object.id),
+    ALL,
+    'the objects are in another order in the document',
+  );
+  const back = toBack(MIXED, ['memo000001', 'line000001']);
+  assert.deepEqual(orders(back), { stroke0001: 1, shape00001: 2, line000001: -1, label00001: 4, memo000001: 0 });
+  assert.deepEqual(others(back, MIXED), ['line000001', 'memo000001']);
+  /* nothing but the number changes */
+  const { order: _now, ...rest } = byId(front, 'shape00001');
+  const { order: _was, ...before } = byId(MIXED, 'shape00001');
+  assert.deepEqual(rest, before);
+  assert.deepEqual(written(front), front);
+  assert.deepEqual(written(back), back);
+});
+
+test('what is at the front brought to the front, and what is at the back sent to the back, change nothing', () => {
+  assert.equal(toFront(MIXED, ['memo000001']), MIXED);
+  assert.equal(toFront(MIXED, ['memo000001', 'label00001']), MIXED);
+  assert.equal(toFront(MIXED, ALL), MIXED);
+  assert.equal(toFront(MIXED, []), MIXED);
+  assert.equal(toFront(MIXED, ['zzzzzzzzzz']), MIXED);
+  assert.equal(toBack(MIXED, ['stroke0001']), MIXED);
+  assert.equal(toBack(MIXED, ['shape00001', 'stroke0001']), MIXED);
+  assert.equal(toBack(MIXED, ALL), MIXED);
+  assert.equal(toBack(MIXED, []), MIXED);
+  assert.equal(forward(MIXED, ['memo000001']), MIXED);
+  assert.equal(forward(MIXED, ['label00001', 'memo000001']), MIXED);
+  assert.equal(forward(MIXED, ALL), MIXED);
+  assert.equal(forward(MIXED, []), MIXED);
+  assert.equal(backward(MIXED, ['stroke0001']), MIXED);
+  assert.equal(backward(MIXED, ['stroke0001', 'shape00001']), MIXED);
+  assert.equal(backward(MIXED, ALL), MIXED);
+  assert.equal(backward(MIXED, ['zzzzzzzzzz']), MIXED);
+});
+
+test('a step forward or backward swaps numbers with the nearest object over or under what is selected: the selection and what it passed change, and no other', () => {
+  const up = forward(MIXED, ['shape00001']);
+  assert.deepEqual(orders(up), { stroke0001: 1, shape00001: 3, line000001: 2, label00001: 4, memo000001: 5 });
+  assert.deepEqual(others(up, MIXED), ['shape00001', 'line000001']);
+  const down = backward(MIXED, ['label00001']);
+  assert.deepEqual(orders(down), { stroke0001: 1, shape00001: 2, line000001: 4, label00001: 3, memo000001: 5 });
+  assert.deepEqual(others(down, MIXED), ['line000001', 'label00001']);
+  /* several that lie together pass one object together, and keep their order among themselves */
+  const both = forward(MIXED, ['stroke0001', 'shape00001']);
+  assert.deepEqual(orders(both), { stroke0001: 2, shape00001: 3, line000001: 1, label00001: 4, memo000001: 5 });
+  /* several that lie apart each pass the object over them */
+  const apart = forward(MIXED, ['stroke0001', 'line000001']);
+  assert.deepEqual(orders(apart), { stroke0001: 2, shape00001: 1, line000001: 4, label00001: 3, memo000001: 5 });
+  /* one of them at the front already stays, and the other goes its step */
+  const one = forward(MIXED, ['stroke0001', 'memo000001']);
+  assert.deepEqual(orders(one), { stroke0001: 2, shape00001: 1, line000001: 3, label00001: 4, memo000001: 5 });
+  const under = backward(MIXED, ['shape00001', 'memo000001']);
+  assert.deepEqual(orders(under), { stroke0001: 2, shape00001: 1, line000001: 3, label00001: 5, memo000001: 4 });
+  /* a step forward and one backward again is the order there was */
+  assert.deepEqual(orders(backward(up, ['shape00001'])), orders(MIXED));
+  assert.deepEqual(written(apart), apart);
+});
+
+test('two objects with one number, of which the id decides, pass each other as any two', () => {
+  /* two people drew at the same time, and both strokes got the number after the highest */
+  const tied: ScribblesDocument = written({
+    objects: [
+      { id: 'aaaaaaaaaa', type: 'stroke', order: 1, x: 0, y: 0, width: 5, height: 5, points: [0, 0, 5, 5] },
+      { id: 'bbbbbbbbbb', type: 'stroke', order: 1, x: 0, y: 0, width: 5, height: 5, points: [0, 0, 5, 5] },
+      { id: 'cccccccccc', type: 'stroke', order: 2, x: 0, y: 0, width: 5, height: 5, points: [0, 0, 5, 5] },
+    ],
+  });
+  const lies = (doc: ScribblesDocument): string =>
+    [...doc.objects]
+      .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))
+      .map(object => object.id[0])
+      .join('');
+  assert.equal(lies(tied), 'abc');
+  assert.equal(lies(forward(tied, ['aaaaaaaaaa'])), 'bac');
+  assert.equal(lies(backward(tied, ['bbbbbbbbbb'])), 'bac');
+  assert.equal(lies(forward(tied, ['bbbbbbbbbb'])), 'acb');
+  assert.equal(lies(backward(tied, ['cccccccccc'])), 'acb');
+  assert.equal(lies(toFront(tied, ['aaaaaaaaaa'])), 'bca');
+  assert.equal(lies(toBack(tied, ['bbbbbbbbbb'])), 'bac');
+  assert.equal(toBack(tied, ['aaaaaaaaaa']), tied);
+  assert.equal(backward(tied, ['aaaaaaaaaa']), tied);
+});
+
+/* ---- what a selection has in common (FR-030) -------------------------------------------------------------------- */
+
+test('what the selected objects have of a look in common: a key none of them has is not named, and one they differ in has no value', () => {
+  /* a stroke alone has all of a look, as it is said or as its default */
+  assert.deepEqual(sharedLook(MIXED, ['stroke0001']), {
+    has: ['pen', 'dash', 'size', 'colour'],
+    look: { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' },
+  });
+  /* a shape and a connection line have no pen type, and a text its colour alone */
+  assert.deepEqual(sharedLook(MIXED, ['shape00001', 'line000001']), {
+    has: ['dash', 'size', 'colour'],
+    look: { dash: 'solid', size: 2, colour: 'ink' },
+  });
+  assert.deepEqual(sharedLook(MIXED, ['label00001', 'memo000001']), { has: ['colour'], look: { colour: 'ink' } });
+  /* together they have what any of them has, and the value where all that have it have the same */
+  const red = setLook(MIXED, ['shape00001', 'label00001'], { colour: 'red', size: 6 });
+  assert.deepEqual(sharedLook(red, ALL), {
+    has: ['pen', 'dash', 'size', 'colour'],
+    look: { pen: 'pen', dash: 'solid' },
+  });
+  assert.deepEqual(sharedLook(red, ['shape00001', 'label00001']), {
+    has: ['dash', 'size', 'colour'],
+    look: { dash: 'solid', size: 6, colour: 'red' },
+  });
+  /* nothing has nothing */
+  assert.deepEqual(sharedLook(MIXED, []), { has: [], look: {} });
+  assert.deepEqual(sharedLook(MIXED, ['zzzzzzzzzz']), { has: [], look: {} });
 });

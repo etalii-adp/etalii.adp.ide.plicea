@@ -12,6 +12,7 @@ import { levelOf, openAsText, openDoc } from './open';
 import { state } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
+import { takesEdits } from './edits';
 import { isMerge, mergeTool } from './tools/merge';
 import { contentsTool } from './tools/contents';
 import { offerFor, offers, renderToolbox } from './toolbox';
@@ -138,8 +139,10 @@ export function renderEditor(): void {
   state.canvasLevel = shownLevel;
   inTool = shownLevel ? null : item;
   leaveCanvas(level);
-  /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added */
+  /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added. It says as well
+     what it takes of the commands for what is selected in it; until it does, it takes none */
   offers(offerFor(item, level ? 'Canvas' : word));
+  takesEdits(null);
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
      nothing */
   if (level) renderCanvas(area, level);

@@ -67,13 +67,13 @@ export const handFile = (id, name) => `id: ${id}\nname: "${name}"\nkind: ${KIND}
 /* the objects from the one that lies under all to the one that lies over all: by their order */
 const STACKED = ['d000000004', ...GRID.map(stroke => stroke.id), 'd000000001', 'd000000002', 'd000000003'];
 
-const fail = what => {
+export const fail = what => {
   throw new Error(what);
 };
-const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
-const near = (one, other, by = 0.01) => Math.abs(one - other) <= by;
+export const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+export const near = (one, other, by = 0.01) => Math.abs(one - other) <= by;
 /* waits until the page shows something as it is expected, and says what it shows where it does not */
-async function shows(what, now, expected, within = 3000) {
+export async function shows(what, now, expected, within = 3000) {
   const until = Date.now() + within;
   for (;;) {
     const is = await now();
@@ -87,13 +87,13 @@ async function shows(what, now, expected, within = 3000) {
 }
 
 /* where the surface is and how far it is zoomed, as the page says it on the one element that carries both */
-const viewOf = page =>
+export const viewOf = page =>
   page.locator('#sc-plane').evaluate(plane => {
     const said = /^translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.e-]+)\)$/.exec(plane.getAttribute('transform'));
     return said ? { x: Number(said[1]), y: Number(said[2]), k: Number(said[3]) } : plane.getAttribute('transform');
   });
 const zoomSaid = async page => (await page.locator('#sc-z').textContent()).trim();
-const roomOf = page => page.locator('#sc-surface').boundingBox();
+export const roomOf = page => page.locator('#sc-surface').boundingBox();
 /* a view that is another one by what a gesture was to do to it */
 const viewIs = (what, is, expected) => {
   if (!near(is.x, expected.x, 0.6) || !near(is.y, expected.y, 0.6) || !near(is.k, expected.k, expected.k * 0.005))
@@ -402,9 +402,12 @@ export async function emptySurface(page) {
   await shows('how many objects an empty document draws', () => tool.locator('#sc').getAttribute('data-objects'), '0');
   await shows('where an empty document shows', () => viewOf(page), { x: 0, y: 0, k: 1 });
   await shows('what the controls say of an empty document', () => zoomSaid(page), '100%');
-  /* nothing but what follows a pen while it draws, which is nothing until it does */
-  if (await tool.locator('#sc-plane > :not(#sc-live)').count()) fail('an empty document draws something');
+  /* nothing but what follows a pen while it draws and the frame that is drawn to select with, which are nothing
+     until a gesture makes them */
+  if (await tool.locator('#sc-plane > :not(#sc-live):not(#sc-band)').count()) fail('an empty document draws something');
   if (await tool.locator('#sc-live').getAttribute('d')) fail('something follows a pen that does not draw');
+  if (Number(await tool.locator('#sc-band').getAttribute('width'))) fail('a frame is drawn that nobody draws');
+  if ((await tool.locator('#sc').getAttribute('data-selected')) !== '0') fail('an empty document has a selection');
 }
 
 /* the row of views of a Scribbles document: Text and Diagram, the Diagram the one it opens in */
@@ -426,7 +429,7 @@ export async function waysOf(page) {
 /* ---- drawing (spec 100, user story 1, step 2) ---- */
 
 /* a tool window of the page, brought up where it waits behind another */
-async function panel(page, name) {
+export async function panel(page, name) {
   if (await page.locator(`[data-panel="${name}"]`).isHidden()) await page.locator(`[data-tw="${name}"]`).click();
   await page.locator(`[data-panel="${name}"]`).waitFor();
 }
@@ -444,16 +447,16 @@ export async function chooseWay(page, way) {
   await shows('the way the Toolbox marks', () => pressed(page), [way]);
 }
 /* a field of the sheet the Properties show, by its label */
-const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`);
-const sheetOf = page =>
+export const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`);
+export const sheetOf = page =>
   page
     .locator('[data-panel="properties"] .pg-head')
     .innerText()
     .then(text => text.replace(/\s+/g, ' ').trim());
 const pointerOf = page => page.locator('#sc-surface').evaluate(surface => getComputedStyle(surface).cursor);
-const objectsOf = async page => Number(await page.locator('#sc').getAttribute('data-objects'));
+export const objectsOf = async page => Number(await page.locator('#sc').getAttribute('data-objects'));
 /* the strokes that are drawn, from the one under all to the one over all, each as the page draws it */
-const strokesOf = page =>
+export const strokesOf = page =>
   page.locator('#sc-plane > [data-el]').evaluateAll(list =>
     list.map(element => {
       const line = element.matches('path') ? element : null;
@@ -472,8 +475,8 @@ const strokesOf = page =>
     }),
   );
 /* the lines of the objects of a document's file */
-const linesOf = text => text.split('\n').filter(line => line.startsWith('  - { id: '));
-const idOf = line => /^ {2}- \{ id: ([0-9a-z]{10}), /.exec(line)?.[1];
+export const linesOf = text => text.split('\n').filter(line => line.startsWith('  - { id: '));
+export const idOf = line => /^ {2}- \{ id: ([0-9a-z]{10}), /.exec(line)?.[1];
 
 /* Drags the mouse over places of the surface, given in pixels from its top left corner; held is called while the
    button is still down. */
@@ -487,12 +490,13 @@ export async function drag(page, places, held) {
 }
 /* Watches what the surface draws from now on, and answers a check of it: no object was drawn more than once at any
    moment. A stroke that was let go shows as it waits to be written and then as the document holds it, and never as
-   both, which would draw a highlighter twice as dark for as long. */
+   both, which would draw a highlighter twice as dark for as long; and what is selected is drawn in its place or on
+   the layer it is moved on, and never on both. */
 export async function drawnOnce(page) {
   await page.evaluate(() => {
     window.drawnTwice = [];
     new MutationObserver(() => {
-      const ids = [...document.querySelectorAll('#sc-plane > [data-el]')].map(element => element.dataset.el);
+      const ids = [...document.querySelectorAll('#sc-plane [data-el]')].map(element => element.dataset.el);
       if (new Set(ids).size !== ids.length) window.drawnTwice.push(ids.join(' '));
     }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
   });
@@ -544,7 +548,10 @@ export async function ways(page, name) {
   if (head !== `${name} Diagram`) fail(`the Toolbox says it is for "${head}"`);
   if ((await pointerOf(page)) !== 'crosshair') fail(`the pointer of a pen is ${await pointerOf(page)}`);
   const titles = await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.title));
-  if (!same(titles.slice(0, 3), ['Select (V)', 'Pen (P)', 'Pencil'])) fail(`the ways say ${JSON.stringify(titles)}`);
+  /* a way says its key and, where a gesture of it is not to be seen, how it is made */
+  const select =
+    'Select (V). Click an object to select it, drag it to move it, and drag with Shift held to select with a frame';
+  if (!same(titles.slice(0, 3), [select, 'Pen (P)', 'Pencil'])) fail(`the ways say ${JSON.stringify(titles)}`);
 
   /* a click chooses, and only one is chosen */
   await chooseWay(page, 'marker');
