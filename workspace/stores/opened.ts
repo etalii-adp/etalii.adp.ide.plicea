@@ -89,6 +89,7 @@ export class OpenProjects {
       this.workspace.catalogue,
       this.workspace.links,
       this.workspace.watching?.timing,
+      this.workspace.form,
     );
     const changes = new Changes(
       join(this.workspace.folders.data, 'journal', projectId),

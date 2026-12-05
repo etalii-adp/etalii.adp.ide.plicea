@@ -66,6 +66,20 @@ const LOOKED_AT_ONCE = 2000;
 /* the kind the .adp of a link is of, and of a project's root folder */
 export const LINK = 'adp/structure-link';
 export const SOLUTION = 'adp/structure-solution';
+
+/* What a project is where it is not a solution of the user portal (spec 101: the data folder, which is the one
+   project of the administration portal). */
+export interface ProjectForm {
+  /* the kind its root is of, without its version: a solution's where none is named */
+  rootKind?: string;
+  /* Whether a path from its root is closed to it: a folder (folder is true) that is no element and whose files are
+     not read, or a file below such a folder, which is not answered, read or written. closedWords says why. */
+  closed?: (path: string, folder: boolean) => boolean;
+  closedWords?: string;
+  /* true where its elements are added, deleted and moved by calls of its own, and a rename leaves the folder where
+     it is: other things on the computer name that folder */
+  managed?: boolean;
+}
 /* what is under a link is read, and never written */
 export const READ_ONLY = 'read-only';
 
@@ -274,6 +288,8 @@ export class DiskProject {
     private readonly links?: Links,
     /* how long a change takes to settle, for a file that is being written (filled.ts) */
     readonly settles?: Settles,
+    /* what a project that is no solution of the user portal is: the data folder of the administration portal */
+    readonly as: ProjectForm = {},
   ) {
     this.roots = roots;
     this.kinds = catalogue.kinds;
@@ -292,15 +308,17 @@ export class DiskProject {
     catalogue: CatalogueSnapshot,
     links?: Links,
     settles?: Settles,
+    as: ProjectForm = {},
   ): Promise<DiskProject> {
     const roots = await Roots.of(folder);
     const real = await roots.resolve(folder, '');
-    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots, links, settles);
+    const project = new DiskProject(id, real, await whereOf(real), catalogue, roots, links, settles, as);
     const own = await project.settingsAt('');
-    if (!own || 'error' in own || typeOf(own.settings.kind) !== SOLUTION)
+    const rootKind = as.rootKind ?? SOLUTION;
+    if (!own || 'error' in own || typeOf(own.settings.kind) !== rootKind)
       throw new Refused(
         'no-project',
-        `${real} holds no project: ${!own ? `it has no ${SETTINGS_FILE} file` : 'error' in own ? `its ${SETTINGS_FILE} file cannot be read. ${own.error}` : `its ${SETTINGS_FILE} file is not that of a solution`}.`,
+        `${real} holds no project: ${!own ? `it has no ${SETTINGS_FILE} file` : 'error' in own ? `its ${SETTINGS_FILE} file cannot be read. ${own.error}` : `its ${SETTINGS_FILE} file is not that of ${rootKind === SOLUTION ? 'a solution' : 'this portal'}`}.`,
       );
     project.root = project.rootOf(own.settings);
     project.byId.set(project.root.id, project.root);
@@ -330,6 +348,7 @@ export class DiskProject {
   /* where a path from the project's root is on the computer; refused where it leads out of the project and of what
      its links lead to */
   absolute(path: string): Promise<string> {
+    if (this.as.closed?.(path, false)) return Promise.reject(new Refused('outside', this.as.closedWords ?? ''));
     const { folder, rest } = this.placed(path);
     return this.roots.resolve(folder, rest);
   }
@@ -530,6 +549,8 @@ export class DiskProject {
     for (const entry of entries.sort((a, b) => byText(a.name, b.name))) {
       /* git's own is never part of a project */
       if (entry.name === '.git') continue;
+      /* nor is a folder the project is closed to: it is no element, and its files are no files of this level */
+      if (entry.folder && this.as.closed?.(join(node.path, entry.name), true)) continue;
       if (!entry.folder) {
         /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
         if (isAdpDocument(entry.name)) {
@@ -643,6 +664,7 @@ export class DiskProject {
   private async loose(folder: string, under: string, into: string[]): Promise<void> {
     for (const entry of await this.listed(folder)) {
       if (entry.name === '.git') continue;
+      if (entry.folder && this.as.closed?.(join(folder, entry.name), true)) continue;
       if (entry.folder) await this.loose(join(folder, entry.name), join(under, entry.name), into);
       else into.push(join(under, entry.name));
     }

@@ -193,6 +193,7 @@ export async function start(
     clock,
     userPortal: () => listening.url,
     onReady: () => says(`The administration portal is set up. The user portal is open at ${listening.url}\n`),
+    says,
   });
   const portals = portalsOf(pages, () => setUp.ready, {
     user: socket => attach(workspace, socket),
@@ -236,6 +237,7 @@ export async function start(
     /* stopping lets go of the folders that are watched, too */
     close: async () => {
       workspace.opened.close();
+      admin.close();
       await Promise.all([listening.close(), adminListening?.close()]);
     },
   };
