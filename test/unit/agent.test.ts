@@ -178,7 +178,9 @@ test('taking a change back leaves the conversations as they are', async () => {
 });
 
 test('conversations are kept with the project, and a question that was kept without its answer is answered', async () => {
-  const world = makeWorld(quick(example, 10_000));
+  /* long enough that the question is kept before it is answered, and short: the timer of the answer holds the run of
+     this file open until it is done */
+  const world = makeWorld(quick(example, 1_000));
   const { project } = await page(world);
   const id = await project.agent.ask('What changed?');
   /* the page is left before the agent is done: what is kept has the question and no answer */

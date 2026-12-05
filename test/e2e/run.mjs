@@ -21,6 +21,11 @@ import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
+/* E2E_SHARD=k/n runs the k-th of n parts of the tests, every n-th test from the k-th on, so that n runners walk the
+   pages at once; each part reports on its own. The walks are compared with the one on memory, which a part walks
+   itself where it does not hold it. */
+const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
+let numbered = 0;
 const site = await serve(resolve('dist'));
 const browser = await chromium.launch();
 let failed = 0;
@@ -49,6 +54,7 @@ const assert = (ok, what) => {
 
 async function test(name, run) {
   if (only && !name.includes(only)) return;
+  if (numbered++ % shards !== shard - 1) return;
   ran++;
   const errors = [];
   const context = await newContext();
