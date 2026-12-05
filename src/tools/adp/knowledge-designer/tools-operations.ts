@@ -1181,3 +1181,52 @@ export function removeCalculation(doc: KnowledgeTableDocument, id: string, prope
   if (column) delete column.calculate;
   return DONE;
 }
+
+/* The table as the operations that are on their way to the storage leave it. What is done next, before they are
+   answered, is tried on it, so that an operation that builds on them, as taking away what was just added, is not taken
+   for one that changes nothing.
+
+   An operation is tried when it is asked for and done when its turn comes, and something else may have its turn in
+   between: an Undo that was asked for just before it. The table it is done on is another one then than the table it
+   was tried on. So once an operation is done, the table ahead is the table it was done on, with the operations that
+   still wait done on it, and no longer what was tried: without that, a box that was ticked, taken back by Undo and
+   ticked again while another tick was on its way was tried on a table in which it was still ticked, was taken for a
+   tick that changes nothing, and was lost. */
+export class Ahead<T> {
+  private table: T | undefined;
+  private readonly waiting: ((table: T) => unknown)[] = [];
+  /* the table ahead, while operations are on their way */
+  now(): T | undefined {
+    return this.table;
+  }
+  /* A table is ahead as somebody worked it out, and no longer once that is over, unless it is another by then. */
+  put(table: T): () => void {
+    this.table = table;
+    return () => {
+      if (this.table === table && !this.waiting.length) this.table = undefined;
+    };
+  }
+  /* An operation that was tried is on its way: tried is the table as trying left it. done is told when its turn
+     came, with the table the operation was done on; over when it was answered, or was not done at all. */
+  asked(by: (table: T) => unknown, tried: T): { done: (table: T) => void; over: () => void } {
+    this.table = tried;
+    this.waiting.push(by);
+    let mine = tried;
+    const left = (): void => {
+      const at = this.waiting.indexOf(by);
+      if (at >= 0) this.waiting.splice(at, 1);
+    };
+    return {
+      done: table => {
+        left();
+        mine = structuredClone(table);
+        for (const next of this.waiting) next(mine);
+        this.table = mine;
+      },
+      over: () => {
+        left();
+        if (this.table === mine && !this.waiting.length) this.table = undefined;
+      },
+    };
+  }
+}

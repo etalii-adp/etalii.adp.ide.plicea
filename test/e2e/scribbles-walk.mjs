@@ -94,6 +94,13 @@ export const viewOf = page =>
   });
 const zoomSaid = async page => (await page.locator('#sc-z').textContent()).trim();
 export const roomOf = page => page.locator('#sc-surface').boundingBox();
+/* What the page holds of a selector, read in one go. A locator's evaluateAll takes two steps, finding its elements
+   and then asking them, and the page may draw between the two: an element that was drawn anew by then is in the page
+   no longer, has no box, and is read as one at 0,0 that is nothing wide. A Scribbles document draws anew without a
+   gesture: what was moved is drawn on the layer of the move until the document holds the move, and in its place from
+   then on. So what is measured of a drawing is asked with this, which finds and asks in one step. */
+export const allOf = (page, selector, read) =>
+  page.evaluate(`(${read})([...document.querySelectorAll(${JSON.stringify(selector)})])`);
 /* a view that is another one by what a gesture was to do to it */
 const viewIs = (what, is, expected) => {
   if (!near(is.x, expected.x, 0.6) || !near(is.y, expected.y, 0.6) || !near(is.k, expected.k, expected.k * 0.005))
@@ -109,7 +116,7 @@ export async function handWritten(page) {
     () => tool.locator('#sc').getAttribute('data-objects'),
     String(HAND_LINES.length),
   );
-  const drawn = await tool.locator('#sc-plane > [data-el]').evaluateAll(list =>
+  const drawn = await allOf(page, '#doc .tool #sc-plane > [data-el]', list =>
     list.map(element => {
       const line = element.matches('path') ? element : null;
       const outline = element.querySelector(':scope > path, :scope > g > path');
@@ -457,7 +464,7 @@ const pointerOf = page => page.locator('#sc-surface').evaluate(surface => getCom
 export const objectsOf = async page => Number(await page.locator('#sc').getAttribute('data-objects'));
 /* the strokes that are drawn, from the one under all to the one over all, each as the page draws it */
 export const strokesOf = page =>
-  page.locator('#sc-plane > [data-el]').evaluateAll(list =>
+  allOf(page, '#sc-plane > [data-el]', list =>
     list.map(element => {
       const line = element.matches('path') ? element : null;
       const fill = element.querySelector('path[fill]:not([fill="none"])');
