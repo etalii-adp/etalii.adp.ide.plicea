@@ -716,6 +716,43 @@ await test('cannot read: a mind map that is left empty, cut short, as JSON that 
   }
 });
 
+await test('gone and back: a mind map that is opened in the moment its file is deleted shows the mind map once the file is there again, and one whose file comes back holding something else shows what it holds now', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await opened(another, errors, 'smart-charging-strategy');
+  try {
+    await expand(page, 'Smart Charging Strategy');
+    await expand(page, 'Explore');
+    await page.locator('[data-tw="problems"]').first().click();
+    const whole = await text(clone, MIND);
+    const missing = problems(page).filter({
+      hasText: `"Charging options" is entered in explore/.adp and its file, ${MIND}, is not there.`,
+    });
+    const root = page.locator('#doc .km-mind [data-el="r"]');
+    /* its file is deleted and it is opened before the program has said so: there is no file to read */
+    await rm(join(clone.folder, MIND));
+    await row(page, 'Charging options').dblclick();
+    await missing.waitFor({ timeout: 2000 });
+    equal(await countOf(page, '.km-mind'), 0, 'how many mind maps show for a file that is gone');
+    await writeFile(join(clone.folder, MIND), whole);
+    await missing.waitFor({ state: 'detached', timeout: 3000 });
+    await openTool(page, 'Charging options');
+    await root.filter({ hasText: 'Smart charging' }).waitFor();
+    equal(await countOf(page, '[data-el^="r."]'), 18, 'how many branches show once the file is there again');
+    /* deleted while it shows, and there again as another mind map: what shows is what the file holds now */
+    await rm(join(clone.folder, MIND));
+    await missing.waitFor({ timeout: 2000 });
+    await writeFile(join(clone.folder, MIND), whole.replace('Smart charging', 'Clever charging'));
+    await missing.waitFor({ state: 'detached', timeout: 3000 });
+    await openTool(page, 'Charging options');
+    await root.filter({ hasText: 'Clever charging' }).waitFor();
+    equal(await countOf(page, '[data-el^="r."]'), 18, 'how many branches show of the mind map that came back');
+  } finally {
+    await program.stop();
+  }
+});
+
 /* how long a change from outside may take to show: in at least nine of ten tries, and in every try */
 const FOLLOWS = 2000;
 const LATEST = 5000;

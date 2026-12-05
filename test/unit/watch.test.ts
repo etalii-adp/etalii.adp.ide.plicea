@@ -14,7 +14,7 @@ import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/stora
 import { byFolder, watch, type Timing, type Watcher } from '../../workspace/watch';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program, type Page } from './program';
-import { wait } from './support';
+import { refused, wait } from './support';
 
 /* a watcher a test speaks for: what it hints, how it fails, and whether it was stopped */
 function spoken(): {
@@ -401,6 +401,32 @@ test('a change somebody makes in a terminal is told once and within two seconds,
   assert.ok(Math.max(...longest) < 2000);
   /* how long it took on this system, for research R11 */
   console.log(`a change in a terminal was told after ${longest.join(', ')} ms`);
+  close();
+});
+
+test('a file that is deleted and is there again is told as an item and as a document that is another: whoever had it open holds it as it was, or as a file that is not there', async () => {
+  const { folder, page, projectId, close } = await shop();
+  const guide = join(folder, 'docs', 'guide.md');
+  const held = await page.wire.call(Content.method.read, { projectId, itemId: 'guid0000' });
+  const gone = await after(page, () => rm(guide));
+  assert.deepEqual(
+    gone.told.map(one => [one.store, one.upserted, one.removed]),
+    [['Solution', ['Docs'], ['guid0000']]],
+  );
+  /* asked for in that moment it is refused, and a page holds that */
+  assert.equal((await refused(page.wire.call(Content.method.read, { projectId, itemId: 'guid0000' }))).code, 'gone');
+  /* it is there again, and holds something else: its item is told, and that what was held of it is not what it is */
+  const back = await after(page, () => writeFile(guide, '# Guide\n\nWritten anew.\n'));
+  assert.deepEqual(back.told, [
+    { store: 'Solution', upserted: ['Docs', 'Guide'], removed: [], stale: [] },
+    { store: 'Content', upserted: [], removed: [], stale: ['guid0000'] },
+  ]);
+  const now = await page.wire.call(Content.method.read, { projectId, itemId: 'guid0000' });
+  assert.equal(now.text, '# Guide\n\nWritten anew.\n');
+  assert.notEqual(now.version, held.version);
+  /* a file that was never there is told as an item alone, as before */
+  const made = await after(page, () => writeFile(join(folder, 'docs', 'fresh.md'), '# Fresh\n'));
+  assert.deepEqual(made.told, [{ store: 'Solution', upserted: ['Docs', 'fresh'], removed: [], stale: [] }]);
   close();
 });
 
