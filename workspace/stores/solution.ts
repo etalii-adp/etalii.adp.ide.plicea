@@ -153,9 +153,16 @@ export function serveSolution(workspace: Workspace): void {
         return worked.answer;
       });
     };
+  /* a project whose elements are added, deleted and moved by calls of its own (the data folder: spec 101) */
+  const own = <T>(disk: DiskProject, done: T): T => {
+    if (disk.as.managed) throw new Refused('not-here', 'That is done with the actions of the administration portal.');
+    return done;
+  };
   server.on(
     Solution.method.add,
-    change(async (disk, request) => add(disk, await nodeOf(disk, request.parentId), request.kind), { itemId: '' }),
+    change(async (disk, request) => own(disk, add)(disk, await nodeOf(disk, request.parentId), request.kind), {
+      itemId: '',
+    }),
   );
   server.on(
     Solution.method.rename,
@@ -163,13 +170,18 @@ export function serveSolution(workspace: Workspace): void {
   );
   server.on(
     Solution.method.delete,
-    change(async (disk, request) => remove(disk, await nodeOf(disk, request.itemId)), { message: '' }),
+    change(async (disk, request) => own(disk, remove)(disk, await nodeOf(disk, request.itemId)), { message: '' }),
   );
   server.on(
     Solution.method.move,
     change(
       async (disk, request) =>
-        move(disk, await nodeOf(disk, request.itemId), await nodeOf(disk, request.parentId), request.beforeId),
+        own(disk, move)(
+          disk,
+          await nodeOf(disk, request.itemId),
+          await nodeOf(disk, request.parentId),
+          request.beforeId,
+        ),
       { message: '' },
     ),
   );
@@ -185,14 +197,16 @@ export function serveSolution(workspace: Workspace): void {
   );
   server.on(
     Solution.method.link,
-    change(async (disk, request) => link(disk, await nodeOf(disk, request.parentId), request), {
+    change(async (disk, request) => own(disk, link)(disk, await nodeOf(disk, request.parentId), request), {
       itemId: '',
       message: '',
     }),
   );
   server.on(
     Solution.method.setRef,
-    change(async (disk, request) => setRef(disk, await nodeOf(disk, request.itemId), request.ref), { message: '' }),
+    change(async (disk, request) => own(disk, setRef)(disk, await nodeOf(disk, request.itemId), request.ref), {
+      message: '',
+    }),
   );
   /* Updating a link changes no file of the project: its remote is asked, the work tree the program keeps of its
      branch is brought to where the branch stands now, and what is under the link is read again. */

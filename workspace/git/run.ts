@@ -231,7 +231,7 @@ const TABLE = {
   /* A commit the program makes in a name it is given, of files it wrote itself in a repository of its own (spec 101:
      the data folder). The name and the address are config values of this one run, never options, and the commit is
      not signed: there is no person at a prompt for a key. */
-  commitAs: (messageFile: string, name: string, email: string, paths: readonly string[]): Row => ({
+  commitAs: (messageFile: string, name: string, email: string, paths: readonly string[], amend = false): Row => ({
     args: [
       '-c',
       `user.name=${person(name)}`,
@@ -243,9 +243,11 @@ const TABLE = {
       '--quiet',
       '-F',
       own(messageFile),
+      /* an amended commit is by who amends it, and may name no file: it then gets another message alone */
+      ...(amend ? ['--amend', '--reset-author'] : []),
       '--only',
       '--',
-      ...several(paths),
+      ...(amend ? paths.map(path) : several(paths)),
     ],
   }),
   /* rollback */

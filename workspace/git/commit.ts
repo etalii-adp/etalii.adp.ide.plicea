@@ -19,7 +19,8 @@ const inRepository =
 /* Commits the changes that are named. A file git does not track is added first, which is how ticking one takes it
    with the commit; a file that has another name takes the name it had with it, so that the commit holds the move. The
    message goes to git in a file of the program's own, which is `scratch`, and never as an argument. An amended
-   commit may name no file: the last commit then gets another message and nothing else. */
+   commit may name no file: the last commit then gets another message and nothing else. The administration portal
+   says who its commits are by (spec 101, FR-048); every other commit is by who git says the person is. */
 export async function commit(
   repository: string,
   root: string,
@@ -27,6 +28,8 @@ export async function commit(
   message: string,
   amend: boolean,
   scratch: string,
+  /* who the commit is by, where the program says so; git's own answer, as in a terminal, where it does not */
+  by?: { name: string; email: string },
 ): Promise<void> {
   const named = inRepository(root);
   const unversioned = files.filter(file => file.state === ChangeState.UNVERSIONED).map(file => named(file.path));
@@ -37,7 +40,8 @@ export async function commit(
   try {
     await changing(repository, async () => {
       if (unversioned.length) await runGit(repository, 'add', unversioned);
-      await runGit(repository, 'commit', file, amend, paths);
+      if (by) await runGit(repository, 'commitAs', file, by.name, by.email, paths, amend);
+      else await runGit(repository, 'commit', file, amend, paths);
     });
   } finally {
     await rm(file, { force: true });

@@ -36,6 +36,24 @@ export const DEFAULT_WORKSPACE = 'Default';
 /* what the data folder's git never tracks: a person's own overrides, a preview, and every folder in a workspace,
    which is a clone with a git of its own (the folder contract, section 2) */
 export const IGNORED = ['.user.adp', 'preview.cache', '/users/*/*/*/', '/former/*/*/*/'] as const;
+
+/* the address the administrator's commits carry: one that is nobody's, since the administrator has none */
+export const administratorEmail = (name: string): string => `${slug(name) || 'administrator'}@administration.invalid`;
+
+/* The data folder as the one project of the administration portal (spec 101, FR-037, FR-045): its root is of the
+   portal's kind; every folder in a workspace is closed to it, which are the folders git of the data folder ignores,
+   so that nothing of a user's repository is an element, is read or is answered; and its users, workspaces and
+   repositories are added, deleted and moved by the calls of the portal, each leaving its folder where it is. */
+const IN_WORKSPACE = new Set([USERS_FOLDER, 'former']);
+export const DATA_PROJECT = {
+  rootKind: PORTAL_KIND.replace(/@.*$/, ''),
+  closed: (path: string, folder: boolean): boolean => {
+    const names = path.split('/').filter(Boolean);
+    return IN_WORKSPACE.has(names[0]) && (names.length > 4 || (folder && names.length === 4));
+  },
+  closedWords: 'What is in a folder of a workspace is its user’s, and is not read here.',
+  managed: true,
+} as const;
 export const ATTRIBUTES = '*.adp text eol=lf merge=union';
 const BRANCH = 'main';
 const FIRST_COMMIT = 'Set up the data folder';
@@ -141,14 +159,7 @@ export class DataFolder {
       try {
         await changing(root, async () => {
           await runGit(root, 'add', wrote);
-          await runGit(
-            root,
-            'commitAs',
-            message,
-            administrator,
-            `${slug(administrator) || 'administrator'}@administration.invalid`,
-            wrote,
-          );
+          await runGit(root, 'commitAs', message, administrator, administratorEmail(administrator), wrote);
         });
       } finally {
         await rm(message, { force: true });

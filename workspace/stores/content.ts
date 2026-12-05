@@ -73,6 +73,8 @@ export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskE
 
 /* the file at a path from the project's root folder */
 async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
+  /* what the project is closed to is refused, and not answered as a file that cannot be shown */
+  if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
   /* what a link brings is read, and never written */
   const linked = !!disk.linkAt(path);
   const readOnly = linked || !!disables(disk.errors(), path);
