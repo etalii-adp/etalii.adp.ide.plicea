@@ -13,9 +13,9 @@ interface KeptOntology {
 
 /* the tools whose document is text as it is */
 const TEXT = new Set(['code']);
-/* the tools whose document is its file as it is, to the line end it ends in: a knowledge table, which is an .adp of
-   its own and is read and written in the form of its file (src/storage/disk/table.ts) */
-const WHOLE = new Set(['table']);
+/* the tools whose document is its file as it is, to the line end it ends in: a knowledge table and a Scribbles
+   document, each an .adp of its own that is read and written in the form of its file (src/storage/disk/document.ts) */
+const WHOLE = new Set(['table', 'scribbles']);
 
 /* the text of a file, from what was put in it */
 export const fileOf = (text: string): string => (text ? text + '\n' : '');

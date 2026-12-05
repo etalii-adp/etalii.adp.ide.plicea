@@ -217,6 +217,8 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/storage/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
 
+A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
+
 A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
 
 ### 11.1 The document

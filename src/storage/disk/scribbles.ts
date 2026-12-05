@@ -345,16 +345,17 @@ function lineOf(line: string, at: number): ScribblesObject {
 /* the objects of a drawing as its lines gave them: the same line twice is one object, two different lines with one
    id are an error, and an end of a line that names what is not a shape of the drawing is loose where it last was */
 function drawingOf(read: { object: ScribblesObject; line: number }[]): ScribblesDocument {
-  const seen = new Map<string, { line: number; holds: string }>();
+  const seen = new Map<string, { line: number; object: ScribblesObject }>();
   const objects: ScribblesObject[] = [];
   for (const { object, line } of read) {
     const earlier = seen.get(object.id);
     if (earlier) {
-      if (earlier.holds !== written(object))
+      /* what the two hold is written out only here: a drawing of thousands of objects has no id twice */
+      if (earlier.object !== object && written(earlier.object) !== written(object))
         fail(`The object "${object.id}" is there twice, on lines ${earlier.line} and ${line}; take one of them out.`);
       continue;
     }
-    seen.set(object.id, { line, holds: written(object) });
+    seen.set(object.id, { line, object });
     objects.push(object);
   }
   const shapes = new Set(objects.filter(object => object.type === 'shape').map(object => object.id));

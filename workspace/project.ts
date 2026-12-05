@@ -511,7 +511,7 @@ export class DiskProject {
       const code = (error as NodeJS.ErrnoException).code;
       return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
     }
-    const read = text.read(bytes);
+    const read = text.read(bytes, path);
     if ('notText' in read) return { error: read.notText };
     if (hasConflictMarkers(read.text)) this.conflicted.add(path);
     else this.conflicted.delete(path);

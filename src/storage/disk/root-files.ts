@@ -49,7 +49,7 @@ export function rootWarnings(ignore: string | undefined, attributes: string | un
   const ofDocuments = documents ? lackingOf(givenBy(ADP_PATTERN)) : [];
   if (ofDocuments.length)
     warnings.push(
-      `${ATTRIBUTES_FILE} of the project does not hold the line "${ADP_PATTERN} ${SETTINGS_ATTRIBUTES.join(' ')}": two people who add to one knowledge table will get a conflict.`,
+      `${ATTRIBUTES_FILE} of the project does not hold the line "${ADP_PATTERN} ${SETTINGS_ATTRIBUTES.join(' ')}": two people who add to one document that is a file of its own will get a conflict.`,
     );
   return warnings;
 }

@@ -128,7 +128,7 @@ async function stamped(
 ): Promise<Step[]> {
   const bytes = await bytesAt(disk, node.path);
   if (!bytes) throw new Refused('gone', `${node.path} is no longer there.`);
-  const kept = text.read(bytes);
+  const kept = text.read(bytes, node.path);
   if ('notText' in kept) throw new Refused('disabled', `${node.path} cannot be read. ${kept.notText}`);
   const read = readDocument(kept.text);
   if ('error' in read) throw new Refused('disabled', `${node.path} cannot be read. ${read.error}`);
@@ -143,7 +143,7 @@ async function stamped(
     colour,
   });
   if (written === kept.text) return [];
-  return [{ do: 'write', path: at, bytes: text.saved(bytes, written), base: text.versionOf(bytes) }];
+  return [{ do: 'write', path: at, bytes: text.saved(bytes, written, node.path), base: text.versionOf(bytes) }];
 }
 /* takes an element out of the .adp of its level: its entry, its place on the canvas, and the arrows it is at an end
    of */

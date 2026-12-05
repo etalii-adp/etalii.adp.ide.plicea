@@ -1,10 +1,15 @@
 /* What of a file is text (research R8, R9): a file that reads as UTF-8, with or without a byte order mark, or as UTF-16
    with one, holds no NUL character and is at most 2 MB. Any other file is listed and never opened, and what is said of
-   it is why. A file's version is the SHA-256 of its bytes: it is another whenever the content is. */
+   it is why. A document that is an .adp of its own is read by its tool, and is read up to 16 MB. A file's version is
+   the SHA-256 of its bytes: it is another whenever the content is. */
 import { createHash } from 'node:crypto';
+import { isAdpDocument } from '../src/storage/rules';
 
 /* the most that is opened as text */
 export const LARGEST = 2 * 1024 * 1024;
+/* the most that is read of a document that is an .adp of its own: its tool reads it and no person reads it as text,
+   and a drawing of five thousand objects with two hundred thousand points is 3 MB (spec 100, SC-005) */
+export const LARGEST_DOCUMENT = 16 * 1024 * 1024;
 
 export type Encoding = 'utf-8' | 'utf-16le' | 'utf-16be';
 export interface Text {
@@ -40,14 +45,23 @@ function swapped(bytes: Uint8Array): Uint8Array {
 }
 
 export const TOO_LARGE = 'It is larger than 2 MB, which is the most that is opened as text.';
+export const TOO_LARGE_DOCUMENT = 'It is larger than 16 MB, which is the most that is read as a document.';
 export const NOT_TEXT = 'It is not text: it does not read as UTF-8, or as UTF-16 with a byte order mark.';
 
+/* the most the file at a path holds to be read, and what is said of one that holds more; a file whose path is not
+   said is a text */
+const limitOf = (path = ''): { most: number; said: string } =>
+  isAdpDocument(path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1))
+    ? { most: LARGEST_DOCUMENT, said: TOO_LARGE_DOCUMENT }
+    : { most: LARGEST, said: TOO_LARGE };
 /* the size of a file says enough where it is too large: its bytes are never read */
-export const tooLarge = (size: number): boolean => size > LARGEST;
+export const tooLarge = (size: number, path?: string): boolean => size > limitOf(path).most;
+/* what is said of a file at a path that is too large */
+export const tooLargeSaid = (path?: string): string => limitOf(path).said;
 
 /* a file's text as its bytes hold it, with the line endings it has */
-function decodedOf(bytes: Uint8Array): Read {
-  if (tooLarge(bytes.length)) return { notText: TOO_LARGE };
+function decodedOf(bytes: Uint8Array, path?: string): Read {
+  if (tooLarge(bytes.length, path)) return { notText: tooLargeSaid(path) };
   let encoding: Encoding = 'utf-8';
   let mark = true;
   let text: string | undefined;
@@ -66,8 +80,8 @@ function decodedOf(bytes: Uint8Array): Read {
   return { text, encoding, mark };
 }
 /* a file as a page is sent it: its text with \n at the end of every line, however the file ends them */
-export function read(bytes: Uint8Array): Read {
-  const raw = decodedOf(bytes);
+export function read(bytes: Uint8Array, path?: string): Read {
+  const raw = decodedOf(bytes, path);
   return 'notText' in raw ? raw : { ...raw, text: raw.text.replace(/\r\n?/g, '\n') };
 }
 
@@ -185,9 +199,10 @@ function encoded(written: string, encoding: Encoding, mark: boolean): Uint8Array
 /* A file as it is saved: bytes is the file as it is, and written the text of it as a page has it now, with \n at the
    end of every line. A line that was not edited keeps the ending it had, a line that was edited the ending of the
    line it was, and a new line gets the ending most lines of the file have. The last line has a newline where the
-   written text has one. The encoding and the byte order mark stay. */
-export function saved(bytes: Uint8Array, written: string): Uint8Array {
-  const was = decodedOf(bytes);
+   written text has one. The encoding and the byte order mark stay. The path says which file it is, for how large it
+   may be. */
+export function saved(bytes: Uint8Array, written: string, path?: string): Uint8Array {
+  const was = decodedOf(bytes, path);
   if ('notText' in was) throw new Error(`The file is not text, and is not saved as text. ${was.notText}`);
   const old = linesOf(was.text);
   const now = linesOf(written);

@@ -45,8 +45,8 @@ test('a file is text when it reads as UTF-8, or as UTF-16 with a byte order mark
     mark: false,
   });
 
-  const notText = (bytes: Uint8Array): string => {
-    const read = text.read(bytes);
+  const notText = (bytes: Uint8Array, path?: string): string => {
+    const read = text.read(bytes, path);
     return 'notText' in read ? read.notText : 'It read as text: ' + JSON.stringify(read.text.slice(0, 20));
   };
   /* UTF-16 without a mark holds a NUL for every letter of English */
@@ -64,6 +64,20 @@ test('a file is text when it reads as UTF-8, or as UTF-16 with a byte order mark
   assert.equal(notText(new Uint8Array(text.LARGEST + 1).fill(0x61)), text.TOO_LARGE);
   assert.equal(text.tooLarge(text.LARGEST), false);
   assert.equal(text.tooLarge(text.LARGEST + 1), true);
+  /* a document that is an .adp of its own is read by its tool and not as a text a person reads: it is read up to
+     16 MB, and the settings of a folder and what a person set for themselves are text as every text is */
+  const drawing = new Uint8Array(text.LARGEST + 1).fill(0x61);
+  assert.equal('text' in text.read(drawing, 'notes/sketch.adp'), true);
+  assert.equal(text.tooLarge(text.LARGEST_DOCUMENT, 'notes/sketch.adp'), false);
+  assert.equal(text.tooLarge(text.LARGEST_DOCUMENT + 1, 'sketch.adp'), true);
+  assert.equal(
+    notText(new Uint8Array(text.LARGEST_DOCUMENT + 1).fill(0x61), 'notes/sketch.adp'),
+    'It is larger than 16 MB, which is the most that is read as a document.',
+  );
+  for (const path of ['notes/.adp', '.user.adp', 'notes/sketch.md']) {
+    assert.equal(notText(drawing, path), text.TOO_LARGE, path);
+    assert.equal(text.tooLarge(text.LARGEST + 1, path), true, path);
+  }
 
   /* a version is of the bytes: the same for the same, another for a byte order mark */
   assert.equal(text.versionOf(bytesOf('a\n')), sha(bytesOf('a\n')));

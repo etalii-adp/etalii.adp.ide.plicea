@@ -6,32 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import { IDENTITY, largeDrawing, OBJECTS, POINTS } from './large-drawing';
 
-const OBJECTS = 5000;
-const POINTS = 40;
-const IDENTITY = { header: [], id: '5v0e2a6k1m9q3s7u4w8y0b2d4', name: 'Large', kind: 'adp/knowledge-scribbles@0.0.1' };
-/* a number that is the same in every run, so that the document is */
-let seed = 1;
-const next = (): number => (seed = (seed * 48271) % 2147483647) / 2147483647;
-const tenth = (value: number): number => Math.round(value * 10) / 10;
-const stroke = (at: number): ScribblesStroke => {
-  const [width, height] = [tenth(40 + next() * 400), tenth(20 + next() * 200)];
-  const points = Array.from({ length: POINTS }, (_, index) => [
-    index === POINTS - 1 ? width : tenth(next() * width),
-    index === POINTS - 1 ? height : tenth(next() * height),
-  ]).flat();
-  return {
-    id: 's' + String(at).padStart(9, '0'),
-    type: 'stroke',
-    order: at,
-    x: tenth(next() * 20000),
-    y: tenth(next() * 20000),
-    width,
-    height,
-    ...(at % 5 ? {} : { pen: 'marker' as const, colour: 'yellow' }),
-    points,
-  };
-};
 const timed = <T>(run: () => T): [T, number] => {
   const started = performance.now();
   const got = run();
@@ -44,9 +20,7 @@ const objectsOf = (text: string): ScribblesObject[] => {
 };
 
 test('a drawing of five thousand objects with two hundred thousand points is read, read again after one line changed, and written, each within its limit (SC-005)', () => {
-  const [text, wrote] = timed(() =>
-    writeScribbles(IDENTITY, { objects: Array.from({ length: OBJECTS }, (_, at) => stroke(at + 1)) }),
-  );
+  const [text, wrote] = timed(() => writeScribbles(IDENTITY, { objects: largeDrawing() }));
   assert.equal(text.split('\n').length, OBJECTS + 5);
   const lines = text.split('\n');
   /* a file whose every line is new to the reader: each stroke moved by a unit */
@@ -85,13 +59,18 @@ test('a drawing of five thousand objects with two hundred thousand points is rea
   const [third, reread] = timed(() => objectsOf(after));
   assert.equal(third.length, OBJECTS + 2);
   assert.equal(third[100], second[100]);
+  /* a file of which every line was read before, as it is read after every write of it and whenever its level is:
+     no line is read and no object is written out to see that none is there twice. The fastest of three, so that a
+     pause of the machine is not what is measured. */
+  const known = Math.min(...[1, 2, 3].map(() => timed(() => objectsOf(after))[1]));
 
   const kb = Math.round(text.length / 1024);
   console.log(
-    `large drawing of ${kb} kB: written new in ${wrote.toFixed(0)} ms; read new in ${cold.toFixed(0)} ms; read again after one added line in ${warm.toFixed(1)} ms; written after one gesture in ${firstWrite.toFixed(0)} ms the first time and ${nextWrite.toFixed(1)} ms after; read back in ${reread.toFixed(1)} ms`,
+    `large drawing of ${kb} kB: written new in ${wrote.toFixed(0)} ms; read new in ${cold.toFixed(0)} ms; read again after one added line in ${warm.toFixed(1)} ms; written after one gesture in ${firstWrite.toFixed(0)} ms the first time and ${nextWrite.toFixed(1)} ms after; read back in ${reread.toFixed(1)} ms, and once more in ${known.toFixed(1)} ms`,
   );
   assert.ok(cold < 4000, `Reading it new took ${cold.toFixed(0)} ms.`);
   assert.ok(warm < 400, `Reading it again after one line changed took ${warm.toFixed(0)} ms.`);
   assert.ok(nextWrite < 150, `Writing it after one gesture took ${nextWrite.toFixed(0)} ms.`);
   assert.ok(reread < 400, `Reading back what was written took ${reread.toFixed(0)} ms.`);
+  assert.ok(known < 40, `Reading a file whose every line was read before took ${known.toFixed(0)} ms.`);
 });

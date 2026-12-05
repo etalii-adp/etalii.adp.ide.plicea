@@ -6,7 +6,10 @@ import { test } from 'node:test';
 import { example } from '../../src/storage/backends/_example';
 import { entitiesOf, fileOf, keptOf, readOf, textOf } from '../../src/storage/backends/_example/kept';
 import { makeWorld } from '../../src/storage/backends/common/server';
+import { catalogue } from '../../src/storage/backends/common/catalogue';
 import { kindOf } from '../../src/storage/backends/common/server/project';
+import { starterOf } from '../../src/storage/backends/common/server/starters';
+import { SETTINGS_FILE } from '../../src/storage/rules';
 
 const nobody = (): string => '';
 
@@ -79,4 +82,16 @@ test('every document of the example is kept and read back as what its tool read'
   }
   for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc', 'code'])
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
+});
+
+test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {
+  const own = catalogue().kinds.filter(kind => kind.storedSuffix === SETTINGS_FILE && kind.tool);
+  assert.deepEqual(own.map(kind => kind.name).sort(), ['knowledgetable', 'scribbles']);
+  for (const kind of own) {
+    const starts = starterOf(kind.name, 'New one');
+    assert.ok(starts !== undefined, kind.name);
+    const file = `id: abcd0000\nname: "New one"\nkind: ${kind.type}\n${starts}`;
+    assert.equal(keptOf(kind.tool, file, nobody), file, kind.name);
+    assert.equal(readOf(kind.tool, file), file, kind.name);
+  }
 });
