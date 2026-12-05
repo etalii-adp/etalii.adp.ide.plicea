@@ -104,6 +104,15 @@ export class Users {
   userOf(account: Pick<Account, 'id'>): DataUser | undefined {
     return this.users.get(account.id);
   }
+  /* the data folder and the user an account is in it, read again where the user is not known yet; nothing where
+     there is no data folder, or the account has no folder in it */
+  async placeOf(account: Pick<Account, 'id'>): Promise<{ data: DataFolder; user: DataUser } | undefined> {
+    const data = this.data();
+    if (!data) return undefined;
+    if (!this.users.has(account.id)) await this.sync();
+    const user = this.users.get(account.id);
+    return user ? { data, user } : undefined;
+  }
 
   /* the settings of a user that belong to no project, as its file has them */
   async settingsOf(account: Account): Promise<KeptSettings> {

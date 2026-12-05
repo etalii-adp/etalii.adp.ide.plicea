@@ -6,8 +6,9 @@
    says it is. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { delimiter, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row, shownText } from './page.mjs';
 import {
@@ -372,6 +373,9 @@ const listed = page =>
     ),
   );
 
+/* the workspace a person starts with, in the data folder the program was set up on (spec 101, FR-016) */
+const firstWorkspace = (program, person = 'dana-lee') => join(program.data, 'data', 'users', person, 'default');
+
 await test('a repository is cloned from the project overview: what is refused is said in the dialog, a branch is checked out and its project opens, and a tag with a root folder names a project in a repository that holds more', async ({
   another,
   errors,
@@ -391,18 +395,20 @@ await test('a repository is cloned from the project overview: what is refused is
     two.git('add', '.');
     two.git('commit', '--quiet', '-m', 'After the tag');
 
-    /* the dialog: nothing to clone until an address is typed, and the folder it would be cloned into */
+    /* the dialog: nothing to clone until an address is typed, and the folder it would be cloned into, which is one
+       in the person's workspace: there is no folder to type */
+    const home = firstWorkspace(program);
     await page.click('button:text-is("Clone Repository")');
     equal(
       await asked(page),
-      { directory: '~/git/…', off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone (off)'] },
+      { directory: join(home, '…'), off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone (off)'] },
       'the dialog as it opens',
     );
     equal(await page.locator('.toast').count(), 0, 'messages beside the dialog');
     await page.fill('#cl-url', 'https://git.example.com/team/web-shop.git');
     equal(
       await asked(page),
-      { directory: '~/git/web-shop', off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone'] },
+      { directory: join(home, 'web-shop'), off: 0, no: '', busy: false, buttons: ['Cancel', 'Clone'] },
       'the dialog with an address',
     );
 
@@ -434,8 +440,9 @@ await test('a repository is cloned from the project overview: what is refused is
     await onPage(page, 'ide');
     await page.locator('#w-branch', { hasText: 'features/guide' }).waitFor();
     await row(page, 'Atlas Platform').waitFor();
-    const cloned = join(program.home, 'git', 'atlas-platform');
+    const cloned = join(home, 'atlas-platform');
     const terminal = gitIn(cloned);
+    assert(existsSync(join(home, 'atlas-platform.adp')), 'the clone has no repository file in its workspace');
     equal(terminal('remote', 'get-url', 'origin').trim(), atlas.folder, 'where the clone says it is from');
     equal(terminal('rev-parse', 'HEAD'), atlas.git('rev-parse', 'features/guide'), 'the commit that is checked out');
     equal(
@@ -451,7 +458,7 @@ await test('a repository is cloned from the project overview: what is refused is
     await page.goto(program.url + 'projects/');
     await onPage(page, 'projects');
     equal(await listed(page), [`Atlas Platform | ${cloned} | features/guide`], 'the list after a clone');
-    await clone(page, { url: atlas.folder, directory: '~/git/atlas-platform' });
+    await clone(page, { url: atlas.folder, directory: cloned });
     equal(
       await refusal(page),
       `${cloned} is not empty. A repository is cloned into an empty folder.`,
@@ -482,8 +489,102 @@ await test('a repository is cloned from the project overview: what is refused is
     await onPage(page, 'projects');
     equal(
       await listed(page),
-      [`Charging Plan | ${join(second, 'examples', 'charging')} | v1.0`, `Atlas Platform | ${cloned} | features/guide`],
+      [`Atlas Platform | ${cloned} | features/guide`, `Charging Plan | ${join(second, 'examples', 'charging')} | v1.0`],
       'the list after two clones',
+    );
+    /* the one in the workspace is under its header, and the one in a folder of the person's own choosing under one
+       for the folders outside every workspace */
+    equal(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('#pj-list section')].map(
+          section =>
+            section.querySelector('.pj-ws b').textContent + ': ' + section.querySelector('.pj-row b').textContent,
+        ),
+      ),
+      ['Default: Atlas Platform', 'Other folders: Charging Plan'],
+      'what each project is under',
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a workspace is made from the project overview and a repository is cloned into it, with its repository file; it is renamed, and deleted with what it holds', async ({
+  another,
+  errors,
+}) => {
+  const { program, page } = await overview(another, errors);
+  try {
+    const from = await makeClone(join(program.home, 'remote'), 'web-shop');
+    const home = firstWorkspace(program);
+    const headers = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('#pj-list section')].map(section =>
+          [
+            section.querySelector('.pj-ws b').textContent,
+            section.querySelector('.pj-ws small').textContent,
+            section.querySelectorAll('.pj-row').length,
+          ].join(' | '),
+        ),
+      );
+    const choose = async (workspace, entry) => {
+      await page.locator(`.pj-ws-more[aria-label="Workspace ${workspace}"]`).click();
+      await page.locator('.mi', { hasText: entry }).click();
+    };
+    equal(await headers(), [`Default | ${home} | 0`], 'the workspace a person starts with');
+
+    await choose('Default', 'New Workspace…');
+    await page.fill('#ws-name', 'Client work');
+    await page.click('.dlg .btn.pri');
+    await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
+    const client = join(dirname(home), 'client-work');
+    equal(await headers(), [`Default | ${home} | 0`, `Client work | ${client} | 0`], 'the workspaces after one more');
+    assert(existsSync(join(client, '.adp')), 'the new workspace has no folder with its .adp');
+
+    /* with two workspaces the dialog asks which, and offers a folder in the one that is chosen */
+    await page.click('button:text-is("Clone Repository")');
+    await page.fill('#cl-url', from.folder);
+    equal((await asked(page)).directory, join(home, 'web-shop'), 'the folder in the first workspace');
+    await page.selectOption('#cl-ws', { label: 'Client work' });
+    equal((await asked(page)).directory, join(client, 'web-shop'), 'the folder in the workspace that was chosen');
+    await page.click('#cl-ok');
+    await onPage(page, 'ide');
+    await row(page, 'Web Shop').waitFor();
+    equal(
+      gitIn(join(client, 'web-shop'))('rev-parse', 'HEAD'),
+      from.git('rev-parse', 'HEAD'),
+      'the commit of the clone',
+    );
+    assert(existsSync(join(client, 'web-shop.adp')), 'the clone has no repository file in its workspace');
+    assert(!existsSync(join(home, 'web-shop')), 'the clone is in the first workspace as well');
+
+    /* renamed, its folder stays where it is, and what is cloned into it with it */
+    await page.goto(program.url + 'projects/');
+    await onPage(page, 'projects');
+    await choose('Client work', 'Rename…');
+    await page.fill('#ws-name', 'Clients');
+    await page.click('.dlg .btn.pri');
+    await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor();
+    equal(await headers(), [`Default | ${home} | 0`, `Clients | ${client} | 1`], 'the workspaces after the rename');
+
+    /* deleted, it says what goes with it, and that is gone: the folder, the clone, and the project in the list */
+    await choose('Clients', 'Delete…');
+    equal(
+      await page.locator('#ws-goes').textContent(),
+      'Clients holds 1 repository. It is deleted with it, files and all.',
+      'what the dialog says is deleted',
+    );
+    await page.click('.dlg .btn.pri');
+    await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor({ state: 'detached' });
+    equal(await headers(), [`Default | ${home} | 0`], 'the workspaces after the delete');
+    equal(await projectNames(page), [], 'the list after the delete');
+    assert(!existsSync(client), 'the folder of the workspace that was deleted is there');
+    /* the last one stays */
+    await page.locator('.pj-ws-more').click();
+    equal(
+      await page.locator('.mi.dis', { hasText: 'Delete…' }).count(),
+      1,
+      'Delete of the only workspace, switched off',
     );
   } finally {
     await program.stop();
@@ -522,7 +623,13 @@ await test('while git clones the dialog says so and can be closed: the clone goe
     await page.locator('#cl-busy:not([hidden])').waitFor();
     equal(
       await asked(page),
-      { directory: '~/git/web-shop', off: 4, no: '', busy: true, buttons: ['Close', 'Cloning… (off)'] },
+      {
+        directory: join(firstWorkspace(program), 'web-shop'),
+        off: 4,
+        no: '',
+        busy: true,
+        buttons: ['Close', 'Cloning… (off)'],
+      },
       'the dialog while git clones',
     );
     equal(await projectNames(page), [], 'the list while git clones');
@@ -535,7 +642,7 @@ await test('while git clones the dialog says so and can be closed: the clone goe
     await onPage(page, 'ide');
     await row(page, 'Web Shop').waitFor();
     equal(
-      gitIn(join(program.home, 'git', 'web-shop'))('rev-parse', 'HEAD'),
+      gitIn(join(firstWorkspace(program), 'web-shop'))('rev-parse', 'HEAD'),
       from.git('rev-parse', 'HEAD'),
       'the commit of the clone',
     );

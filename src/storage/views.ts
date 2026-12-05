@@ -186,6 +186,15 @@ export interface ProjectInfo {
   readonly opened: string;
   readonly asset: boolean;
   readonly errors: number;
+  /* the workspace its repository is in; empty for one in a folder outside every workspace */
+  readonly workspaceId: string;
+}
+/* a workspace of who is signed in: a named folder of that person's own that holds repositories */
+export interface WorkspaceInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly folder: string;
+  readonly repositories: number;
 }
 
 export interface Commit {
@@ -458,6 +467,8 @@ export interface ProjectAnswers {
   readonly optionIds: readonly string[];
   readonly recipeIds: readonly string[];
   readonly exampleId?: string;
+  /* the workspace it is made in where no path is given; the person's first where none is named */
+  readonly workspaceId?: string;
 }
 
 /* one thing said in a conversation with the agent: by the user or by the agent, about which items, and for the agent

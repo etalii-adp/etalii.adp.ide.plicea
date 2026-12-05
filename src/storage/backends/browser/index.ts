@@ -58,6 +58,8 @@ const table = (database: IDBDatabase, mode: IDBTransactionMode): IDBObjectStore 
 class Browser extends InPage {
   private readonly marks = new Map<string, Marks>();
   private readonly waiting: Change[] = [];
+  /* the projects that are gone with their workspace since the last call was kept */
+  private readonly gone: string[] = [];
   private readonly channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(CHANNEL);
   /* the writes of this tab, one after the other, where the browser has no lock over the tabs */
   private queue: Promise<unknown> = Promise.resolve();
@@ -79,6 +81,7 @@ class Browser extends InPage {
     };
     /* what happens outside a call is kept as a call's changes are: alone, and after what another tab wrote was taken
        in */
+    world.unmade = id => this.gone.push(id);
     world.server.later = run => {
       void this.alone(async () => {
         await this.catchUp();
@@ -126,10 +129,15 @@ class Browser extends InPage {
   /* writes the projects the last call changed, and tells the other tabs of the changes they show */
   private async keep(): Promise<void> {
     const changed = this.waiting.splice(0);
-    if (!changed.length) return;
+    if (!changed.length && !this.gone.length) return;
     try {
       const store = table(this.database, 'readwrite');
+      for (const id of this.gone.splice(0)) {
+        this.marks.delete(id);
+        store.delete(this.prefix + id);
+      }
       for (const id of new Set(changed.map(change => change.id))) {
+        if (!this.world.projects.projects.some(project => project.id === id)) continue;
         const was = this.marks.get(id);
         const mine = changed.filter(change => change.id === id);
         const marks: Marks = {
