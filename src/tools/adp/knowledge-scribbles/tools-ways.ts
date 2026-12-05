@@ -1,14 +1,22 @@
-/* The ways to work on a drawing, as the Toolbox offers them, and what is chosen for what is drawn next: the way, and
-   for each pen the stroke type, the size and the colour it draws with. What is chosen is of the window: it is in no
-   file, and a window that is loaded again has the pen. */
+/* The ways to work on a drawing, as the Toolbox offers them, and what is chosen for what is drawn next: the way, for
+   each pen the stroke type, the size and the colour it draws with, and for a connection line what is at its begin and
+   at its end and how its line is drawn. What is chosen is of the window: it is in no file, and a window that is
+   loaded again has the pen. */
 import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
-import { PENS, SIZES, type ScribblesPen } from './tools-document';
-import { allowed, type Look } from './tools-operations';
+import { PENS, ROUTES, SIZES, type ScribblesPen, type ScribblesRoute } from './tools-document';
+import { allowed, type LineLook, type Look } from './tools-operations';
 
 /* the way in which nothing is drawn: what is clicked is marked */
 export const SELECT = 'select';
-export type Way = typeof SELECT | ScribblesPen;
+/* the ways in which a connection line is drawn: one for each route */
+const LINE = 'line:';
+export type LineWay = `line:${ScribblesRoute}`;
+export type Way = typeof SELECT | ScribblesPen | LineWay;
 export const isPen = (way: string): way is ScribblesPen => (PENS as readonly string[]).includes(way);
+export const isLine = (way: string): way is LineWay =>
+  way.startsWith(LINE) && (ROUTES as readonly string[]).includes(way.slice(LINE.length));
+export const lineWay = (route: ScribblesRoute): LineWay => `line:${route}`;
+export const routeOfWay = (way: LineWay): ScribblesRoute => way.slice(LINE.length) as ScribblesRoute;
 
 /* the ways as the Toolbox shows them, with the key that chooses one where it has one */
 export const WAYS: readonly ToolboxGroup[] = [
@@ -30,19 +38,40 @@ export const WAYS: readonly ToolboxGroup[] = [
       { id: 'highlighter', label: 'Highlighter', icon: 'highlighter', colour: 'orange' },
     ],
   },
+  {
+    title: 'Connect',
+    entries: [
+      {
+        id: lineWay('straight'),
+        label: 'Line',
+        icon: 'line-straight',
+        colour: 'blue',
+        key: 'L',
+        hint: 'Drag from one shape to another to connect them: an end that is let go on a shape stays on its nearest anchor point, and one that is let go beside every shape is loose',
+      },
+      { id: lineWay('curve'), label: 'Curved line', icon: 'line-curve', colour: 'blue' },
+      { id: lineWay('angled'), label: 'Angled line', icon: 'line-angled', colour: 'blue' },
+      { id: lineWay('rounded'), label: 'Rounded line', icon: 'line-rounded', colour: 'blue' },
+    ],
+  },
 ];
 /* the way a key chooses while the surface has the focus, by the key in lower case */
-export const WAY_KEYS: Readonly<Record<string, Way>> = { v: SELECT, p: 'pen' };
+export const WAY_KEYS: Readonly<Record<string, Way>> = { v: SELECT, p: 'pen', l: lineWay('straight') };
 /* what a way is called */
-export const wayName = (way: Way): string => WAYS[0].entries.find(entry => entry.id === way)?.label ?? way;
-export const wayIcon = (way: Way): string => WAYS[0].entries.find(entry => entry.id === way)?.icon ?? '';
+const wayOf = (way: Way): ToolboxGroup['entries'][number] | undefined =>
+  WAYS.flatMap(group => group.entries).find(entry => entry.id === way);
+export const wayName = (way: Way): string => wayOf(way)?.label ?? way;
+export const wayIcon = (way: Way): string => wayOf(way)?.icon ?? '';
 
 /* how a pen draws next: everything of a look but which pen, and but a fill, which a line has none of */
-type Drawing = Required<Omit<Look, 'pen' | 'fill'>>;
-/* what a window has chosen: the way, and how each pen draws */
+type Drawing = Required<Pick<Look, 'dash' | 'size' | 'colour'>>;
+/* how a connection line is drawn next: everything of its look but its route, which is the way that is chosen */
+type Joining = Required<Omit<LineLook, 'route'>>;
+/* what a window has chosen: the way, how each pen draws, and how a line is drawn */
 export interface Chosen {
   way: Way;
   looks: Record<ScribblesPen, Drawing>;
+  line: Joining;
 }
 /* what a window has before anything is chosen in it: the pen, and each pen as it is first picked up */
 export const unchosen = (): Chosen => ({
@@ -54,32 +83,58 @@ export const unchosen = (): Chosen => ({
     marker: { dash: 'solid', size: 4, colour: 'blue' },
     highlighter: { dash: 'solid', size: 6, colour: 'yellow' },
   },
+  line: { begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink' },
 });
 /* what this window has chosen */
 export const chosen = unchosen();
 
 /* another way is chosen; answers whether it is another one than was */
 export function chooseWay(of: Chosen, way: string): boolean {
-  if (way === of.way || (way !== SELECT && !isPen(way))) return false;
+  if (way === of.way || (way !== SELECT && !isPen(way) && !isLine(way))) return false;
   of.way = way;
   return true;
 }
 /* how a pen draws: which pen, and the look of its line */
-export type PenLook = Required<Omit<Look, 'fill'>>;
+export type PenLook = Required<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>>;
 export const lookOf = (of: Chosen, pen: ScribblesPen): PenLook => ({ pen, ...of.looks[pen] });
 /* A pen draws otherwise from here on: only what is said changes, and only to what a file may hold. Answers whether it
    draws otherwise than it did. */
 export function setLookOf(of: Chosen, pen: ScribblesPen, look: Omit<Look, 'pen'>): boolean {
-  const { pen: _, fill: _none, ...to } = allowed(look);
+  const { dash, size, colour } = allowed(look);
+  const to: Partial<Drawing> = {
+    ...(dash !== undefined ? { dash } : {}),
+    ...(size !== undefined ? { size } : {}),
+    ...(colour !== undefined ? { colour } : {}),
+  };
   const was = of.looks[pen];
   const is = { ...was, ...to };
   if (is.dash === was.dash && is.size === was.size && is.colour === was.colour) return false;
   of.looks[pen] = is;
   return true;
 }
-/* a pen draws a size wider (1) or narrower (-1), of the sizes that are offered; answers whether there was one */
-export function sized(of: Chosen, pen: ScribblesPen, by: 1 | -1): boolean {
-  const { size } = of.looks[pen];
+/* how a line is drawn next: the route of the way, and the look of a line */
+export const lineLookOf = (of: Chosen, way: LineWay): Required<LineLook> => ({ route: routeOfWay(way), ...of.line });
+/* A line is drawn otherwise from here on: only what is said changes, and only to what a file may hold. Its route is
+   the way that is chosen, and is not changed here. Answers whether it is drawn otherwise than it was. */
+export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolean {
+  const { begin, end, dash, size, colour } = allowed(look);
+  const was = of.line;
+  const is: Joining = {
+    begin: begin ?? was.begin,
+    end: end ?? was.end,
+    dash: dash ?? was.dash,
+    size: size ?? was.size,
+    colour: colour ?? was.colour,
+  };
+  if ((Object.keys(is) as (keyof Joining)[]).every(key => is[key] === was[key])) return false;
+  of.line = is;
+  return true;
+}
+/* a pen, or the line, draws a size wider (1) or narrower (-1), of the sizes that are offered; answers whether there
+   was one */
+export function sized(of: Chosen, way: ScribblesPen | LineWay, by: 1 | -1): boolean {
+  const { size } = isPen(way) ? of.looks[way] : of.line;
   const next = by > 0 ? SIZES.find(one => one > size) : [...SIZES].reverse().find(one => one < size);
-  return next !== undefined && setLookOf(of, pen, { size: next });
+  if (next === undefined) return false;
+  return isPen(way) ? setLookOf(of, way, { size: next }) : setLineLookOf(of, { size: next });
 }

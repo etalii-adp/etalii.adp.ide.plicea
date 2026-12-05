@@ -6,7 +6,7 @@ import type { ScribblesDocument, ScribblesObject, ScribblesType } from './tools-
 import { primitiveOf } from './tools-primitives';
 
 /* the types the tool draws */
-const DRAWN: readonly ScribblesType[] = ['stroke', 'shape'];
+const DRAWN: readonly ScribblesType[] = ['stroke', 'shape', 'line'];
 /* what an object of a type is called where it is refused */
 const CALLED: Record<ScribblesType, string> = {
   stroke: 'a stroke',

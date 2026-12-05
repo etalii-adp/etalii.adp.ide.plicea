@@ -11,24 +11,40 @@
    selection moves it, a handle scales it and the one over it turns it, on a layer of its own that is placed anew
    while nothing else is drawn again, and each is one write of the document when the pointer is let go. A drag from
    the empty surface moves the surface. The middle button moves the surface in every way, and so does a drag while
-   Space is held. */
+   Space is held.
+
+   With a connection line as the way a drag draws a line from where it starts to where it is let go: an end on a shape
+   is on the anchor point of it that is nearest, and an end beside every shape is loose. The anchor points of the
+   shape under the pointer show meanwhile. A line that is selected alone has a handle at each end, which puts that end
+   elsewhere, and a curve one on its line, which bends it. The line shows as it would be while it is drawn or changed,
+   and nothing else is drawn again. A line with an end on a shape that is moved, scaled or turned follows it while it
+   is. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Shown } from '../../../ide/tools/shared';
 import { ZoomBar } from '../../../ide/tools/shared.tsx';
 import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../ide/zoom';
-import type { ScribblesDocument, ScribblesObject, ScribblesStroke } from './tools-document';
+import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from './tools-document';
+import type { ScribblesObject, ScribblesShape } from './tools-document';
 import {
+  amongOf,
+  anchorsOf,
   boundsOf,
   dashesOf,
+  drawnAnew,
+  endAt,
+  endOn,
   fitted,
   frameOf,
   handleAt,
   HANDLES,
   inFrame,
+  overlaid,
   PEN_LOOKS,
+  routeOf,
   said,
   scaling,
+  shapeAt,
   smoothPath,
   tenth,
   toleranceAt,
@@ -36,11 +52,13 @@ import {
   traced,
   under,
   widthsOf,
+  type Among,
   type Frame,
   type Handle,
 } from './tools-geometry';
 import { colourOf, Objects } from './tools-objects.tsx';
-import { addStroke, move as moveBy, scale, turn, type Drawn } from './tools-operations';
+import { addLine, addStroke, move as moveBy, scale, setBend, setEnd, turn } from './tools-operations';
+import type { Drawn, LineLook } from './tools-operations';
 import { SELECT, WAY_KEYS, type PenLook, type Way } from './tools-ways';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
@@ -53,18 +71,21 @@ export interface Left {
   leave: (view: PlaneView) => void;
 }
 
-/* The way to work that is chosen, how its pen draws where it is one, and what is told: that a stroke was drawn, with
-   the id it is shown under until the document holds it, which answers whether it was written; that a key chose
-   another way; and that a key asked for a size wider or narrower. */
+/* The way to work that is chosen, how its pen draws where it is one and how its line is drawn where it is a
+   connection line, and what is told: that a stroke was drawn, or a line between two ends, with the id it is shown
+   under until the document holds it, which answers whether it was written; that a key chose another way; and that a
+   key asked for a size wider or narrower. */
 export interface Pens {
   way: Way;
   look: PenLook | null;
+  line: Required<LineLook> | null;
   drew: (drawn: Drawn, id: string) => Promise<boolean>;
+  joined: (from: ScribblesEnd, to: ScribblesEnd, look: LineLook, id: string) => Promise<boolean>;
   choose: (way: Way) => void;
   size: (by: 1 | -1) => void;
 }
 /* what is done to what is selected on the surface, as the history names it */
-export type Deed = 'move' | 'scale' | 'turn';
+export type Deed = 'move' | 'scale' | 'turn' | 'reconnect' | 'bend';
 /* What is selected, by the ids of its objects, and what is told: that other objects are selected, that something
    was done to the selection, as what it makes of the document, which answers whether it was written, and that the
    menu of the selection is asked for at a place of the page. What is selected is of the window. */
@@ -79,6 +100,10 @@ const CLICK = 4;
 /* how large a handle of the frame is, and how far over the frame the one that turns is, in pixels of the screen */
 const HANDLE = 9;
 const TURNS_OVER = 22;
+/* how large an anchor point shows, and how far beside a shape an end of a line still comes onto it, in pixels of the
+   screen */
+const ANCHOR = 4;
+const SNAP = 8;
 /* in what steps a turn goes while Shift is held, in degrees */
 const TURN_STEP = 15;
 /* how far an arrow key moves what is selected, and how far with Shift held */
@@ -108,19 +133,33 @@ function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
 /* A gesture on what is selected: the pointer that makes it, where on the surface and on the page it went down, and
    whether it went further than a click does. A move is of the selection, from an object of it or from within its
    frame; a scaling is by a handle of the frame as it was, and a turn about its middle; a frame is drawn to select
-   what it touches. */
+   what it touches. A line is drawn from the end it started at; an end of a line that is selected is put elsewhere,
+   and the bend of a curve is. */
 type Acting = { pointer: number; x: number; y: number; at: { x: number; y: number }; far: boolean } & (
   | { kind: 'move'; ids: readonly string[]; on: string }
   | { kind: 'scale'; ids: readonly string[]; frame: Frame; handle: Handle }
   | { kind: 'turn'; ids: readonly string[]; frame: Frame }
   | { kind: 'band' }
+  | { kind: 'join'; from: ScribblesEnd }
+  | { kind: 'end'; line: ScribblesLine; which: 'from' | 'to' }
+  | { kind: 'bend'; line: ScribblesLine }
 );
+/* the gestures that place the layer of the selection, and the ones that show a line as it would be */
+type Placing = Extract<Acting, { kind: 'move' | 'scale' | 'turn' }>;
+type Tying = Extract<Acting, { kind: 'join' | 'end' | 'bend' }>;
+const ties = (doing: Acting): doing is Tying => doing.kind === 'join' || doing.kind === 'end' || doing.kind === 'bend';
+/* a line as it would be, and the shape and the anchor point of it that its dragged end is on */
+interface Tied {
+  line: ScribblesLine;
+  on?: string;
+  anchor?: string;
+}
 /* What a move, a scaling or a turn comes to with the pointer at a place of the surface: how the layer of the
    selection is placed meanwhile, and what it is and makes of the document once the pointer is let go. A corner keeps
    the proportions unless Shift lets them go, and a turn goes in steps of fifteen degrees while Shift is held. A
    handle is dragged from where it was taken, wherever on it that was. */
 function changeOf(
-  doing: Exclude<Acting, { kind: 'band' }>,
+  doing: Placing,
   x: number,
   y: number,
   shift: boolean,
@@ -154,11 +193,13 @@ function changeOf(
   };
 }
 
-/* how far the line of an object reaches beyond its box: half of what a stroke is drawn as wide */
+/* how far the line of an object reaches beyond its box: half of what a stroke or a connection line is drawn as wide */
 const reachOf = (object: ScribblesObject): number =>
   object.type === 'stroke'
     ? ((object.size ?? 2) * PEN_LOOKS[object.pen ?? 'pen'].times * Math.max(1, ...(object.widths ?? []))) / 2
-    : 0;
+    : object.type === 'line'
+      ? (object.size ?? DEFAULTS.size) / 2
+      : 0;
 /* The frame of what is selected (research R13): around its box, as far from it as the line of a single stroke reaches
    and a little more, turned as the frame is, and as thin at every zoom. With handles it has eight that scale it, at
    its corners and the middles of its sides, and one over it that turns it, each as large at every zoom. */
@@ -219,6 +260,37 @@ const Framed = ({
   );
 };
 
+/* The handles of a line that is selected alone (FR-021, FR-022): one at each end, where the end is now, and for a
+   curve one on the middle of its line; each as large at every zoom. */
+const Ends = ({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: number }): VNode => {
+  const route = routeOf(line, among);
+  const r = said((HANDLE * 0.6) / zoom);
+  return (
+    <g id="sc-ends" data-of={line.id}>
+      {(line.route ?? DEFAULTS.route) === 'curve' ? (
+        <circle class="sc-handle" data-handle="bend" cx={said(route.middle[0])} cy={said(route.middle[1])} r={r} />
+      ) : null}
+      <circle class="sc-handle" data-handle="from" cx={said(route.begin.x)} cy={said(route.begin.y)} r={r} />
+      <circle class="sc-handle" data-handle="to" cx={said(route.end.x)} cy={said(route.end.y)} r={r} />
+    </g>
+  );
+};
+/* the anchor points of a shape, where they are now, each as large at every zoom: the one an end is on is marked */
+const Anchors = ({ shape, on, zoom }: { shape: ScribblesShape; on?: string; zoom: number }): VNode => (
+  <g id="sc-anchors" data-of={shape.id}>
+    {anchorsOf(shape).map(anchor => (
+      <circle
+        key={anchor.id}
+        class={`sc-anchor${anchor.id === on ? ' on' : ''}`}
+        data-anchor={anchor.id}
+        cx={said(anchor.x)}
+        cy={said(anchor.y)}
+        r={said(ANCHOR / zoom)}
+      />
+    ))}
+  </g>
+);
+
 export const Scribbles = ({
   item,
   doc,
@@ -227,7 +299,9 @@ export const Scribbles = ({
   locked,
   way,
   look,
+  line,
   drew,
+  joined,
   choose,
   size: sized,
   selected,
@@ -245,8 +319,8 @@ export const Scribbles = ({
   const [panning, pan] = useState(false);
   /* Space is held: a drag moves the surface and draws nothing */
   const [space, hold] = useState(false);
-  /* the strokes that were drawn and that the document does not hold yet: they show as they will be */
-  const [waiting, wait] = useState<readonly ScribblesStroke[]>([]);
+  /* the strokes and the lines that were drawn and that the document does not hold yet: they show as they will be */
+  const [waiting, wait] = useState<readonly ScribblesObject[]>([]);
   const at = useRef<PlaneView>({ x: 0, y: 0, k: 1 });
   const gesture = useRef<{ from: PlaneView; began: Pointers; now: Pointers } | null>(null);
   /* the stroke that is being drawn: its pointer, the places of the surface it was at and when, and where it is */
@@ -259,10 +333,26 @@ export const Scribbles = ({
   /* The objects that are drawn on a layer of their own while they are moved, scaled or turned, and how the layer is
      placed. Once the pointer is let go the layer stays as it is for as long as the document is the one the change was
      made of (until): the document that holds the change draws them where they are. */
-  const [lift, lifting] = useState<{ ids: ReadonlySet<string>; until?: ScribblesDocument['objects'] } | null>(null);
+  const [lift, lifting] = useState<{
+    ids: ReadonlySet<string>;
+    anew?: ReadonlySet<string>;
+    until?: ScribblesDocument['objects'];
+  } | null>(null);
   const placing = useRef('');
-  /* a pen draws where the document can be changed and Space is not held */
+  /* The lines that are neither as the layer is nor as they were while the layer is placed (anew of the layer): one
+     that goes along and has an end on a shape that stays, and one that stays and has an end on a shape that goes.
+     They are drawn again wherever the layer is placed, from what the change makes of them and of what is on the layer
+     (with), and nothing else is. */
+  const trailing = useRef<{ lines: ScribblesObject[]; with: ScribblesObject[] } | null>(null);
+  const [trail, trailed] = useState<readonly ScribblesObject[] | null>(null);
+  /* The line that shows as it would be: while it is drawn, and while an end or the bend of one is dragged. Once the
+     pointer is let go it stays for as long as the document is the one the change was made of (until). */
+  const [tied, tie] = useState<(Tied & { until?: ScribblesDocument['objects'] }) | null>(null);
+  /* the shape under the pointer while a line is the way: its anchor points show */
+  const [over, hover] = useState<string | undefined>(undefined);
+  /* a pen draws, and a line is drawn, where the document can be changed and Space is not held */
   const draws = !!look && !locked && !space;
+  const joins = !!line && !locked && !space;
 
   const size = (): { width: number; height: number } => {
     const box = room.current?.getBoundingClientRect();
@@ -337,15 +427,12 @@ export const Scribbles = ({
       if (pen.current) ending.current();
     };
   }, []);
-  /* a stroke the document holds by now is shown from the document */
+  /* a stroke or a line the document holds by now is shown from the document */
   useEffect(() => {
     if (!waiting.length) return;
     const held = new Set(objects.map(object => object.id));
-    if (waiting.some(stroke => held.has(stroke.id))) wait(list => list.filter(stroke => !held.has(stroke.id)));
+    if (waiting.some(one => held.has(one.id))) wait(list => list.filter(one => !held.has(one.id)));
   }, [objects]);
-  /* what is drawn: the objects of the document, and over them the strokes it does not hold yet. A stroke that it holds
-     by now is drawn from the document alone from that moment, and not once more until the list of those that wait
-     is brought up to date */
   /* what is selected, as the objects of it the document holds, in the document's order, and their frame */
   const chosen = selected.join(' ');
   const marked = useMemo(() => {
@@ -353,8 +440,9 @@ export const Scribbles = ({
     const has = new Set(selected);
     return objects.filter(object => has.has(object.id));
   }, [objects, chosen]);
-  const frame = useMemo(() => frameOf(marked), [marked]);
   const ids = useMemo(() => marked.map(object => object.id), [marked]);
+  /* a line that is selected alone: it has handles of its own */
+  const lone = marked.length === 1 && marked[0].type === 'line' ? marked[0] : null;
   /* the layer there is now: none once the document is another than the one its change was made of */
   const up = lift && (!lift.until || lift.until === objects) ? lift : null;
   useEffect(() => {
@@ -376,19 +464,32 @@ export const Scribbles = ({
     const [x, y, width, height] = to ?? [0, 0, 0, 0];
     for (const [name, value] of Object.entries({ x, y, width, height })) drawn.setAttribute(name, said(value));
   };
-  /* the gesture on what is selected is given up: the selection is where it was */
+  /* the gesture on what is selected is given up: the selection is where it was, and a line that was drawn is none */
   const letGo = (): void => {
     acting.current = null;
     placing.current = '';
     stretch();
     lifting(null);
+    tie(null);
   };
+  /* what is drawn: the objects of the document, and over them the strokes and the lines it does not hold yet. One
+     that it holds by now is drawn from the document alone from that moment, and not once more until the list of
+     those that wait is brought up to date */
   const shown = useMemo(() => {
     if (!waiting.length) return objects;
     const held = new Set(objects.map(object => object.id));
-    const still = waiting.filter(stroke => !held.has(stroke.id));
+    const still = waiting.filter(one => !held.has(one.id));
     return still.length ? [...objects, ...still] : objects;
   }, [objects, waiting]);
+  /* what an end of a line may be on: everything that is drawn, by its id */
+  const all = useMemo(() => amongOf(shown), [shown]);
+  /* the frame of what is selected: a line where its route is now */
+  const frame = useMemo(() => frameOf(marked, all), [marked, all]);
+  /* the line that shows as it would be now: none once the document is another than the one its change was made of */
+  const tying = tied && (!tied.until || tied.until === objects) ? tied : null;
+  useEffect(() => {
+    if (tied?.until && tied.until !== objects) tie(null);
+  }, [objects, tied]);
   /* a place of the page's surface as a place of the drawing */
   const onPlane = (x: number, y: number): [number, number] => [
     (x - at.current.x) / at.current.k,
@@ -404,6 +505,13 @@ export const Scribbles = ({
     const [x, y] = onPlane(where.x, where.y);
     const began = { pointer: event.pointerId, x, y, at: where, far: false };
     const handle = (event.target as Element | null)?.closest?.('[data-handle]')?.getAttribute('data-handle');
+    if (lone && !locked && (handle === 'from' || handle === 'to' || handle === 'bend')) {
+      acting.current =
+        handle === 'bend'
+          ? { ...began, kind: 'bend', line: lone }
+          : { ...began, kind: 'end', line: lone, which: handle };
+      return true;
+    }
     if (handle && frame && !locked) {
       acting.current =
         handle === 'turn'
@@ -435,8 +543,21 @@ export const Scribbles = ({
     const on = under(objects, x, y, CLICK / at.current.k);
     if (on) select(selected.includes(on.id) ? selected.filter(id => id !== on.id) : [...selected, on.id]);
   };
-  /* the gesture on what is selected goes on to where the pointer is: the layer of the selection is placed there, or
-     the frame that is drawn reaches there */
+  /* The line a gesture makes with the pointer at a place of the surface (FR-021, FR-022): the end that is dragged is
+     on the nearest anchor point of the shape that is there, or a little beside it, and loose where no shape is; the
+     bend of a curve is where the pointer is, counted from the middle between its ends. */
+  const lineAt = (doing: Tying, x: number, y: number): Tied | null => {
+    if (doing.kind === 'bend') {
+      const [from, to] = [endAt(doing.line.from, all), endAt(doing.line.to, all)];
+      return { line: { ...doing.line, bend: [tenth(x - (from.x + to.x) / 2), tenth(y - (from.y + to.y) / 2)] } };
+    }
+    const end = endOn(shown, x, y, SNAP / at.current.k);
+    const on = { on: end.object, anchor: end.anchor };
+    if (doing.kind === 'end') return { line: { ...doing.line, [doing.which]: end }, ...on };
+    return line ? { line: { id: '', type: 'line', order: 0, ...line, from: doing.from, to: end }, ...on } : null;
+  };
+  /* the gesture on what is selected goes on to where the pointer is: the layer of the selection is placed there, the
+     frame that is drawn reaches there, or the line shows as it would be */
   const goOn = (doing: Acting, event: PointerEvent, where: { x: number; y: number }): void => {
     if (!doing.far && Math.hypot(where.x - doing.at.x, where.y - doing.at.y) < CLICK) return;
     const [x, y] = onPlane(where.x, where.y);
@@ -445,11 +566,22 @@ export const Scribbles = ({
       stretch([Math.min(x, doing.x), Math.min(y, doing.y), Math.abs(x - doing.x), Math.abs(y - doing.y)]);
       return;
     }
+    if (ties(doing)) {
+      doing.far = true;
+      tie(lineAt(doing, x, y));
+      return;
+    }
     if (!doing.far) {
       doing.far = true;
-      lifting({ ids: new Set(doing.ids) });
+      const goes = new Set(doing.ids);
+      const anew = drawnAnew(shown, goes);
+      trailing.current = anew.length ? { lines: anew, with: shown.filter(object => goes.has(object.id)) } : null;
+      lifting({ ids: goes, anew: anew.length ? new Set(anew.map(one => one.id)) : undefined });
     }
-    place(changeOf(doing, x, y, event.shiftKey).placed);
+    const change = changeOf(doing, x, y, event.shiftKey);
+    place(change.placed);
+    const along = trailing.current;
+    if (along) trailed(change.by({ objects: [...along.with, ...along.lines] }).objects);
   };
   /* The gesture on what is selected ends where the pointer is let go: a click selects, a frame selects what it
      touches beside what is selected, and a move, a scaling or a turn is one command, during which the layer stays as
@@ -475,12 +607,45 @@ export const Scribbles = ({
       }
       return;
     }
+    if (ties(doing)) {
+      const to = doing.far ? lineAt(doing, x, y) : null;
+      if (!to) {
+        tie(null);
+        return;
+      }
+      if (doing.kind === 'join') {
+        /* the line shows as it will be until the document holds it; one that was not written is gone. The pointer
+           is over the shape the line ends on */
+        tie(null);
+        hover(to.on);
+        const added = addLine({ objects: shown }, doing.from, to.line.to, line ?? {});
+        const made = added.doc.objects[added.doc.objects.length - 1];
+        if (!added.ids.length || made?.type !== 'line') return;
+        const gone = (): void => wait(list => list.filter(one => one !== made));
+        wait(list => [...list, made]);
+        joined(doing.from, to.line.to, line ?? {}, made.id).then(written => {
+          if (!written) gone();
+        }, gone);
+        return;
+      }
+      const { id } = doing.line;
+      const { which } = doing.kind === 'end' ? doing : { which: 'to' as const };
+      const [end, bend] = [to.line[which], to.line.bend];
+      tie({ line: to.line, until: objects });
+      const undone = (): void => tie(null);
+      did(doing.kind === 'end' ? 'reconnect' : 'bend', [id], drawing =>
+        doing.kind === 'end' ? setEnd(drawing, id, which, end) : setBend(drawing, id, bend),
+      ).then(written => {
+        if (!written) undone();
+      }, undone);
+      return;
+    }
     if (!doing.far) {
       if (doing.kind === 'move') select(doing.on ? [doing.on] : []);
       return;
     }
     const { what, by } = changeOf(doing, x, y, event.shiftKey);
-    lifting(now => now && { ids: now.ids, until: objects });
+    lifting(now => now && { ...now, until: objects });
     const back = (): void => {
       placing.current = '';
       lifting(null);
@@ -534,6 +699,12 @@ export const Scribbles = ({
       follow();
       return;
     }
+    if (alone && joins) {
+      const [x, y] = onPlane(where.x, where.y);
+      const from = endOn(shown, x, y, SNAP / at.current.k);
+      acting.current = { pointer: event.pointerId, x, y, at: where, far: false, kind: 'join', from };
+      return;
+    }
     const selects = alone && way === SELECT && !space;
     if (selects && take(event, where)) return;
     clicked.current = selects
@@ -563,7 +734,14 @@ export const Scribbles = ({
       return;
     }
     const going = gesture.current;
-    if (!going?.now.has(event.pointerId)) return;
+    if (!going?.now.has(event.pointerId)) {
+      /* with a line as the way, the shape under a pointer that is not down shows where a line would start */
+      if (joins && !going && !event.buttons) {
+        const on = shapeAt(shown, ...onPlane(event.clientX - box.left, event.clientY - box.top), SNAP / at.current.k);
+        if (on?.id !== over) hover(on?.id);
+      }
+      return;
+    }
     going.now.set(event.pointerId, { x: event.clientX - box.left, y: event.clientY - box.top });
     leave(moved(going.from, going.began, going.now));
   };
@@ -630,38 +808,56 @@ export const Scribbles = ({
     }
   };
 
-  /* what is drawn in its place, and what is drawn on the layer of the selection while it is moved */
-  const [below, above] = useMemo(
-    () =>
-      up
-        ? [shown.filter(object => !up.ids.has(object.id)), shown.filter(object => up.ids.has(object.id))]
-        : [shown, NOTHING],
-    [shown, up],
-  );
-  const drawing = useMemo(() => <Objects objects={below} />, [below]);
-  const moving = useMemo(() => <Objects objects={above} />, [above]);
-  const framed = frame ? (
-    <Framed
-      frame={frame}
-      ids={ids.join(' ')}
-      reach={marked.length === 1 ? reachOf(marked[0] as ScribblesObject) : 0}
-      zoom={now.k}
-      handles={!up && !locked && way === SELECT}
-    />
-  ) : null;
+  /* What is drawn in its place, and what is drawn on the layer of the selection while it is moved. A line that is
+     drawn again meanwhile is in neither: one that follows the layer, and one that shows as it would be. */
+  const changing = tying?.line.id ?? '';
+  const [below, above] = useMemo(() => {
+    if (up) {
+      const apart = (object: ScribblesObject): boolean => !!up.anew?.has(object.id);
+      return [
+        shown.filter(object => !up.ids.has(object.id) && !apart(object)),
+        shown.filter(object => up.ids.has(object.id) && !apart(object)),
+      ];
+    }
+    return [changing ? shown.filter(object => object.id !== changing) : shown, NOTHING];
+  }, [shown, up, changing]);
+  const drawing = useMemo(() => <Objects objects={below} among={all} />, [below, all]);
+  const moving = useMemo(() => <Objects objects={above} among={all} />, [above, all]);
+  /* the lines that follow the layer, as the change makes them now, between what is on the layer as it makes that */
+  const follows = useMemo(() => {
+    if (!up?.anew || !trail) return null;
+    const lines = trail.filter(object => up.anew?.has(object.id));
+    return <Objects objects={lines} among={overlaid(amongOf(trail), all)} />;
+  }, [up, trail, all]);
+  const framed =
+    frame && !tying ? (
+      <Framed
+        frame={frame}
+        ids={ids.join(' ')}
+        reach={marked.length === 1 ? reachOf(marked[0] as ScribblesObject) : 0}
+        zoom={now.k}
+        handles={!up && !locked && way === SELECT && !lone}
+      />
+    ) : null;
+  /* the handles of a line that is selected alone, and the anchor points of the shape an end of a line would be on */
+  const ends =
+    lone && !up && !tying && !locked && way === SELECT ? <Ends line={lone} among={all} zoom={now.k} /> : null;
+  const anchored = tying ? tying.on : joins ? over : undefined;
+  const offers = anchored === undefined ? undefined : all.get(anchored);
   /* the stroke that is being drawn shows as its pen draws; a brush as a line of its size until it is one */
   const pens = look ? PEN_LOOKS[look.pen] : null;
   const wide = look && pens ? look.size * pens.times : 0;
   return (
     <div class="tool">
       <div
-        class={`sc${draws ? ' draw' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
+        class={`sc${draws || joins ? ' draw' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
         id="sc"
         data-objects={objects.length}
         data-way={way}
         data-waiting={waiting.length}
         data-selected={ids.length}
         data-lifted={up ? '' : undefined}
+        data-tied={tying ? '' : undefined}
       >
         <svg
           ref={room}
@@ -679,6 +875,7 @@ export const Scribbles = ({
             if (event.key === ' ') hold(false);
           }}
           onBlur={() => hold(false)}
+          onPointerLeave={() => hover(undefined)}
           onContextMenu={event => {
             /* the menu of the selection: with Select chosen an object under the pointer that is not selected is
                selected alone first, so the menu is of what the pointer is on */
@@ -694,6 +891,7 @@ export const Scribbles = ({
         >
           <g id="sc-plane" transform={`translate(${said(now.x)} ${said(now.y)}) scale(${now.k})`}>
             {drawing}
+            {follows ? <g id="sc-trailing">{follows}</g> : null}
             {up ? (
               <g id="sc-lifted" ref={lifted}>
                 {moving}
@@ -702,6 +900,15 @@ export const Scribbles = ({
             ) : (
               framed
             )}
+            {tying ? (
+              <g id="sc-tied">
+                <Objects objects={[tying.line]} among={all} />
+              </g>
+            ) : null}
+            {offers?.type === 'shape' ? (
+              <Anchors shape={offers as ScribblesShape} on={tying?.anchor} zoom={now.k} />
+            ) : null}
+            {ends}
             <path
               ref={live}
               id="sc-live"

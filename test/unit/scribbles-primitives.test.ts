@@ -5,10 +5,21 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
-import type { ScribblesDocument, ScribblesShape } from '../../src/tools/adp/knowledge-scribbles/tools-document';
-import { under } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
+import type {
+  ScribblesDocument,
+  ScribblesLine,
+  ScribblesShape,
+} from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { amongOf, endOn, routeOf, under } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
 import { shapeLook } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
-import { addShape, move, scale, setLook, turn } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
+import {
+  addLine,
+  addShape,
+  move,
+  scale,
+  setLook,
+  turn,
+} from '../../src/tools/adp/knowledge-scribbles/tools-operations';
 import {
   addPrimitive,
   anchorsAt,
@@ -444,6 +455,7 @@ test('a primitive that no file of the tool names, described here and handed to t
   assert.equal(primitiveOf(NAME), undefined);
   assert.equal(addShape(EMPTY, NAME, [200, 200]).doc, EMPTY);
   assert.ok(READS.scribbles(drawing(NAME)));
+  assert.deepEqual(endOn(drawing(NAME).objects, 40, 60, 0), { x: 40, y: 60 });
 
   addPrimitive(kite);
   try {
@@ -506,6 +518,24 @@ test('a primitive that no file of the tool names, described here and handed to t
       kite.anchors.map(anchor => anchor.id),
       [...SIDES],
     );
+    /* and a line is attached to it (FR-021): an end that is let go on the kite is on its anchor point that is nearest,
+       where the kite has that one, the line that is drawn from there says so, and its route begins there, also after
+       the kite is moved, which changes nothing of the line */
+    const on = endOn(doc.objects, 232, 190, 0);
+    assert.deepEqual(on, { object: 'a000000001', anchor: 'right', x: 240, y: 182 });
+    assert.deepEqual(endOn(doc.objects, 170, 250, 0), { object: 'a000000001', anchor: 'bottom', x: 200, y: 260 });
+    const tied = addLine(doc, on, { x: 400, y: 182 }, {}, () => 'a000000002');
+    assert.deepEqual(tied.ids, ['a000000002']);
+    const line = tied.doc.objects[1] as ScribblesLine;
+    assert.deepEqual([line.from, line.to], [on, { x: 400, y: 182 }]);
+    const begins = (drawn: ScribblesDocument): number[] => {
+      const { begin } = routeOf(drawn.objects[1] as ScribblesLine, amongOf(drawn.objects));
+      return [begin.x, begin.y];
+    };
+    assert.deepEqual(begins(tied.doc), [240, 182]);
+    const along = move(tied.doc, ids, 10, 20);
+    assert.equal(along.objects[1], line);
+    assert.deepEqual(begins(along), [250, 202]);
   } finally {
     removePrimitive(kite);
   }

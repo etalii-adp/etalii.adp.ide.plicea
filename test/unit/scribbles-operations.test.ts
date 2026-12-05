@@ -6,7 +6,9 @@
    beside what they are copies of; it is brought to the front, sent to the back and moved one step in the order. A
    gesture that changes nothing gives the drawing it was given. A shape of a primitive is added with its middle at a
    place, at the size the primitive is dropped at for the zoom that shows, and has a fill beside the look of its
-   line. */
+   line. A connection line is drawn between two ends, each on an anchor point of a shape or loose; an end is put
+   elsewhere; a line has a route, a begin, an end and, as a curve, a bend; and it stays on its shapes when they are
+   moved, comes loose when they are removed, and is copied with them or without. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
@@ -17,7 +19,9 @@ import type {
   ScribblesStroke,
 } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+import { amongOf, endAt, routeOf } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
 import {
+  addLine,
   addShape,
   addStroke,
   backward,
@@ -30,7 +34,11 @@ import {
   paste,
   remove,
   scale,
+  setBend,
+  setEnd,
+  setEnds,
   setLook,
+  setRoute,
   sharedLook,
   toBack,
   toFront,
@@ -595,8 +603,8 @@ test('what the selected objects have of a look in common: a key none of them has
   });
   /* a shape and a connection line have no pen type, and a text its colour alone */
   assert.deepEqual(sharedLook(MIXED, ['shape00001', 'line000001']), {
-    has: ['dash', 'size', 'colour', 'fill'],
-    look: { dash: 'solid', size: 2, colour: 'ink', fill: 'blue' },
+    has: ['route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'],
+    look: { route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink', fill: 'blue' },
   });
   /* a shape that says no fill has none, which is a value as any other */
   assert.deepEqual(sharedLook(addShape(EMPTY, 'basic/star', [0, 0], 1, () => 'a000000001').doc, ['a000000001']), {
@@ -607,8 +615,8 @@ test('what the selected objects have of a look in common: a key none of them has
   /* together they have what any of them has, and the value where all that have it have the same */
   const red = setLook(MIXED, ['shape00001', 'label00001'], { colour: 'red', size: 6 });
   assert.deepEqual(sharedLook(red, ALL), {
-    has: ['pen', 'dash', 'size', 'colour', 'fill'],
-    look: { pen: 'pen', dash: 'solid', fill: 'blue' },
+    has: ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'],
+    look: { pen: 'pen', route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', fill: 'blue' },
   });
   assert.deepEqual(sharedLook(red, ['shape00001', 'label00001']), {
     has: ['dash', 'size', 'colour', 'fill'],
@@ -736,4 +744,253 @@ test('a shape that was added moves, scales and turns as every object', () => {
   const twice = scale(doc, ids, { across: 2, down: 0.5, about: [240, 160], turn: 0 });
   assert.deepEqual(box(twice, 'a000000001'), [240, 160, 240, 40, undefined]);
   assert.equal((byId(twice, 'a000000001') as ScribblesShape).primitive, 'basic/rectangle');
+});
+
+/* ---- connection lines (research R11) --------------------------------------------------------------------------- */
+
+/* two shapes and a stroke, and the same with a line from the right of the one shape to the left of the other */
+const BOXES: ScribblesDocument = written({
+  objects: [
+    { id: 'left000001', type: 'shape', order: 1, x: 0, y: 0, width: 100, height: 60, primitive: 'basic/rectangle' },
+    { id: 'right00001', type: 'shape', order: 2, x: 300, y: 100, width: 100, height: 60, primitive: 'basic/rectangle' },
+    { id: 'stroke0002', type: 'stroke', order: 3, x: 0, y: 300, width: 10, height: 10, points: [0, 0, 10, 10] },
+  ],
+});
+const FROM = { object: 'left000001', anchor: 'right', x: 0, y: 0 };
+const TO = { object: 'right00001', anchor: 'left', x: 9, y: 9 };
+const JOINED = addLine(BOXES, FROM, TO, {}, () => 'line000002').doc;
+const LINE = 'line000002';
+const lineIn = (doc: ScribblesDocument, id = LINE): Line => byId(doc, id) as Line;
+
+test('a line is drawn between two anchor points: it names each shape and anchor, says where they are, lies over all others and says nothing of a look that is the default', () => {
+  const { doc, ids } = addLine(BOXES, FROM, TO, {}, () => 'line000002');
+  assert.deepEqual(ids, [LINE]);
+  assert.deepEqual(lineIn(doc), {
+    id: LINE,
+    type: 'line',
+    order: 4,
+    from: { object: 'left000001', anchor: 'right', x: 100, y: 30 },
+    to: { object: 'right00001', anchor: 'left', x: 300, y: 130 },
+  });
+  assert.deepEqual(written(doc), doc);
+  assert.equal(BOXES.objects.length, 3, 'the drawing that was handed is changed');
+  /* a look that is not the default is said, in the order the file has its keys in */
+  const look = { route: 'curve', begin: 'dot', end: 'arrow', size: 4, dash: 'dashed', colour: 'red' } as const;
+  const curve = lineIn(addLine(BOXES, { x: 10, y: 10 }, { x: 50, y: 80.04 }, look, () => LINE).doc);
+  assert.deepEqual(curve, {
+    id: LINE,
+    type: 'line',
+    order: 4,
+    route: 'curve',
+    from: { x: 10, y: 10 },
+    to: { x: 50, y: 80 },
+    begin: 'dot',
+    end: 'arrow',
+    size: 4,
+    dash: 'dashed',
+    colour: 'red',
+  });
+  assert.deepEqual(Object.keys(curve), [
+    'id',
+    'type',
+    'order',
+    'route',
+    'from',
+    'to',
+    'begin',
+    'end',
+    'size',
+    'dash',
+    'colour',
+  ]);
+  const plain = { route: 'straight', begin: 'none', end: 'none', size: 2, dash: 'solid', colour: 'ink' } as const;
+  assert.deepEqual(Object.keys(lineIn(addLine(BOXES, { x: 1, y: 1 }, { x: 5, y: 5 }, plain, () => LINE).doc)), [
+    'id',
+    'type',
+    'order',
+    'from',
+    'to',
+  ]);
+});
+
+test('an end of a line is on an anchor point of a shape or loose: never on a stroke, a line, itself, or what the drawing has not; and two ends at one place are no line', () => {
+  for (const end of [
+    { object: 'stroke0002', anchor: 'top', x: 5, y: 5 },
+    { object: 'zzzzzzzzzz', anchor: 'top', x: 5, y: 5 },
+    { object: 'left000001', anchor: 'nowhere', x: 5, y: 5 },
+    { object: LINE, anchor: 'top', x: 5, y: 5 },
+  ]) {
+    const { doc, ids } = addLine(JOINED, end, TO, {}, () => 'line000003');
+    assert.deepEqual(lineIn(doc, ids[0]).from, { x: 5, y: 5 }, JSON.stringify(end));
+    assert.deepEqual(written(doc), doc);
+    /* and an end that is put there afterwards is loose as well */
+    assert.deepEqual(lineIn(setEnd(JOINED, LINE, 'from', end)).from, { x: 5, y: 5 }, JSON.stringify(end));
+  }
+  for (const [from, to] of [
+    [
+      { x: 5, y: 5 },
+      { x: 5, y: 5 },
+    ],
+    [FROM, { ...FROM, x: 77 }],
+    [FROM, { x: 100, y: 30 }],
+    [
+      { x: Number.NaN, y: 0 },
+      { x: 1, y: 1 },
+    ],
+  ])
+    assert.deepEqual(addLine(BOXES, from, to), { doc: BOXES, ids: [] });
+});
+
+test('a shape that is moved, turned or scaled leaves its lines the objects they were, and they end on its anchor points where those are now', () => {
+  const there = move(JOINED, ['right00001'], 50, 20);
+  assert.equal(lineIn(there), lineIn(JOINED));
+  assert.deepEqual(others(there, JOINED), ['right00001']);
+  assert.deepEqual(routeOf(lineIn(there), amongOf(there.objects)).points, [100, 30, 350, 150]);
+  const turned = turn(JOINED, ['right00001'], 90, [350, 130]);
+  assert.equal(lineIn(turned), lineIn(JOINED));
+  assert.deepEqual(endAt(lineIn(turned).to, amongOf(turned.objects)), { x: 350, y: 80, leaves: [0, -1] });
+  const wider = scale(JOINED, ['right00001'], { across: 2, down: 1, about: [400, 100], turn: 0 });
+  assert.equal(lineIn(wider), lineIn(JOINED));
+  assert.deepEqual(endAt(lineIn(wider).to, amongOf(wider.objects)), { x: 200, y: 130, leaves: [-1, 0] });
+});
+
+test('an end of a line is let loose at a place and put on another anchor point; a line that is written says where both its ends are now', () => {
+  const loose = setEnd(JOINED, LINE, 'to', { x: 500, y: 500.26 });
+  assert.deepEqual(lineIn(loose).to, { x: 500, y: 500.3 });
+  assert.equal(lineIn(loose).from, lineIn(JOINED).from);
+  assert.deepEqual(others(loose, JOINED), [LINE]);
+  const back = setEnd(loose, LINE, 'to', { object: 'left000001', anchor: 'bottom', x: 0, y: 0 });
+  assert.deepEqual(lineIn(back).to, { object: 'left000001', anchor: 'bottom', x: 50, y: 60 });
+  assert.deepEqual(written(back), back);
+  /* where it was, onto the other end, of what is no line and of what is not there: nothing */
+  assert.equal(setEnd(back, LINE, 'to', { object: 'left000001', anchor: 'bottom', x: 1, y: 1 }), back);
+  assert.equal(setEnd(JOINED, LINE, 'to', FROM), JOINED);
+  assert.equal(setEnd(JOINED, 'left000001', 'to', { x: 1, y: 1 }), JOINED);
+  assert.equal(setEnd(JOINED, 'zzzzzzzzzz', 'to', { x: 1, y: 1 }), JOINED);
+  /* the other end is written where its anchor point is now, which is elsewhere since its shape was moved */
+  const moved = move(JOINED, ['left000001'], 10, 0);
+  assert.deepEqual(lineIn(moved).from, { object: 'left000001', anchor: 'right', x: 100, y: 30 });
+  assert.deepEqual(lineIn(setEnd(moved, LINE, 'to', { x: 500, y: 500 })).from, {
+    object: 'left000001',
+    anchor: 'right',
+    x: 110,
+    y: 30,
+  });
+  assert.deepEqual(lineIn(setLook(moved, [LINE], { colour: 'red' })).from.x, 110);
+});
+
+test('a line has a route, a begin and an end, for one and for several, and a curve a bend that no other route has', () => {
+  const look = { route: 'curve', begin: 'diamond', end: 'arrow', size: 4, dash: 'dotted', colour: 'blue' } as const;
+  const all = setLook(JOINED, [LINE], look);
+  assert.deepEqual(Object.keys(lineIn(all)), [
+    'id',
+    'type',
+    'order',
+    'route',
+    'from',
+    'to',
+    'begin',
+    'end',
+    'size',
+    'dash',
+    'colour',
+  ]);
+  assert.deepEqual(sharedLook(all, [LINE]).look, look);
+  assert.deepEqual(written(all), all);
+  assert.equal(setLook(all, [LINE], look), all);
+  /* each alone, and what is the default is not said */
+  assert.equal(lineIn(setRoute(JOINED, [LINE], 'angled')).route, 'angled');
+  assert.ok(!('route' in lineIn(setRoute(all, [LINE], 'straight'))));
+  const barred = lineIn(setEnds(all, [LINE], { end: 'bar' }));
+  assert.deepEqual([barred.begin, barred.end], ['diamond', 'bar']);
+  assert.ok(!('begin' in lineIn(setEnds(all, [LINE], { begin: 'none' }))));
+  assert.equal(setLook(JOINED, [LINE], { route: 'wavy' as never, end: 'hook' as never }), JOINED);
+  /* several: every line gets it, a shape has no route */
+  const two = addLine(JOINED, { x: 0, y: 200 }, { x: 90, y: 200 }, { end: 'arrow' }, () => 'line000003').doc;
+  const rounded = setRoute(two, [LINE, 'line000003', 'left000001'], 'rounded');
+  assert.deepEqual(others(rounded, two), [LINE, 'line000003']);
+  assert.deepEqual(sharedLook(rounded, [LINE, 'line000003']), {
+    has: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
+    look: { route: 'rounded', begin: 'none', dash: 'solid', size: 2, colour: 'ink' },
+  });
+  /* the bend of a curve: a place counted from the middle between its ends, in tenths */
+  const curve = setRoute(JOINED, [LINE], 'curve');
+  const bent = setBend(curve, LINE, [10.04, -30]);
+  assert.deepEqual(lineIn(bent).bend, [10, -30]);
+  assert.deepEqual(routeOf(lineIn(bent), amongOf(bent.objects)).middle, [210, 50]);
+  assert.deepEqual(written(bent), bent);
+  assert.equal(setBend(bent, LINE, [10, -30]), bent);
+  assert.ok(!('bend' in lineIn(setBend(bent, LINE))));
+  assert.equal(setBend(JOINED, LINE, [10, -30]), JOINED, 'a straight line has a bend');
+  assert.equal(setBend(curve, 'left000001', [10, -30]), curve);
+  /* a line that is no curve any more has none */
+  assert.ok(!('bend' in lineIn(setRoute(bent, [LINE], 'angled'))));
+  assert.deepEqual(lineIn(setLook(bent, [LINE], { colour: 'red' })).bend, [10, -30]);
+});
+
+test('a shape that is removed leaves its line with a loose end where its anchor point was then, also where the shape was moved since the line was written', () => {
+  const there = move(JOINED, ['right00001'], 50, 20);
+  const left = remove(there, ['right00001']);
+  assert.deepEqual(lineIn(left).to, { x: 350, y: 150 });
+  assert.equal(lineIn(left).from, lineIn(JOINED).from);
+  assert.deepEqual(written(left), left);
+});
+
+test('a line that is copied with its shapes stays on the copies, and one that is copied without them has loose ends where they are now', () => {
+  const there = move(JOINED, ['right00001'], 50, 20);
+  const all = paste(
+    there,
+    copied(there, ['left000001', 'right00001', LINE], AS),
+    AS,
+    {},
+    making('copy000001', 'copy000002', 'copy000003'),
+  );
+  const line = lineIn(all.doc, 'copy000003');
+  assert.deepEqual([line.from.object, line.to.object], ['copy000001', 'copy000002']);
+  assert.deepEqual(routeOf(line, amongOf(all.doc.objects)).points, [116, 46, 366, 166]);
+  assert.deepEqual([line.to.x, line.to.y], [366, 166]);
+  assert.deepEqual(written(all.doc), all.doc);
+  /* the line it is a copy of is as it was */
+  assert.equal(lineIn(all.doc), lineIn(JOINED));
+  const alone = paste(there, copied(there, [LINE], AS), AS, {}, making('copy000001'));
+  assert.deepEqual(
+    [lineIn(alone.doc, 'copy000001').from, lineIn(alone.doc, 'copy000001').to],
+    [
+      { x: 116, y: 46 },
+      { x: 366, y: 166 },
+    ],
+  );
+  /* with one of its shapes: that end stays on the copy, the other is loose */
+  const half = paste(there, copied(there, ['left000001', LINE], AS), AS, {}, making('copy000001', 'copy000002'));
+  assert.deepEqual(
+    [lineIn(half.doc, 'copy000002').from.object, lineIn(half.doc, 'copy000002').to],
+    ['copy000001', { x: 366, y: 166 }],
+  );
+});
+
+test('a line that is moved, scaled or turned takes its loose ends along, and an end that is on a shape that stays behind stays on it', () => {
+  /* both ends on shapes that stay: the line it was */
+  assert.equal(move(JOINED, [LINE], 10, 10), JOINED);
+  assert.equal(turn(JOINED, [LINE], 90, [0, 0]), JOINED);
+  assert.equal(scale(JOINED, [LINE], { across: 2, down: 2, about: [0, 0], turn: 0 }), JOINED);
+  const half = setEnd(JOINED, LINE, 'to', { x: 500, y: 500 });
+  const there = move(half, [LINE], 10, 10);
+  assert.deepEqual(lineIn(there).to, { x: 510, y: 510 });
+  assert.equal(lineIn(there).from, lineIn(half).from);
+  assert.deepEqual(lineIn(scale(half, [LINE], { across: 2, down: 2, about: [0, 0], turn: 0 })).to, {
+    x: 1000,
+    y: 1000,
+  });
+  assert.deepEqual(lineIn(turn(half, [LINE], 90, [0, 0])).to, { x: -500, y: 500 });
+  assert.equal(lineIn(turn(half, [LINE], 90, [0, 0])).from, lineIn(half).from);
+  /* with its shape: the end that is on it is written where the shape went */
+  const both = move(half, [LINE, 'left000001'], 10, 10);
+  assert.deepEqual(
+    [lineIn(both).from, lineIn(both).to],
+    [
+      { object: 'left000001', anchor: 'right', x: 110, y: 40 },
+      { x: 510, y: 510 },
+    ],
+  );
+  assert.deepEqual(written(both), both);
 });

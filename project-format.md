@@ -702,4 +702,4 @@ A line has no box: it is where its ends are.
 
 ### 13.10 What the tool draws
 
-The file holds every type of object. The tool of Scribbles draws strokes; until it draws shapes, connection lines and texts as well, a document that holds one of those is read by the form and not drawn in part: it is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is <a shape, a connection line or a text>, which Scribbles does not draw yet.` The file opens as text.
+The file holds every type of object. The tool of Scribbles draws strokes, shapes and connection lines; until it draws texts as well, a document that holds one is read by the form and not drawn in part: it is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a text, which Scribbles does not draw yet.` The file opens as text.

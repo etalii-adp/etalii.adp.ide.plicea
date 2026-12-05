@@ -8,12 +8,25 @@ import {
   COLOUR_VALUE,
   DEFAULTS,
   NO_FILL,
+  type ScribblesLine,
+  type ScribblesLineEnd,
   type ScribblesObject,
   type ScribblesShape,
   type ScribblesStroke,
 } from './tools-document';
-import { brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked } from './tools-geometry';
+import {
+  amongOf,
+  brushOutline,
+  dashesOf,
+  PEN_LOOKS,
+  routeOf,
+  said,
+  smoothPath,
+  stacked,
+  type Among,
+} from './tools-geometry';
 import { type Form, type Primitive, primitiveOf, type Stretched, stretched } from './tools-primitives';
+import { markOf, type Tip } from './tools-routes';
 
 /* the colours of the palette that are a colour the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
@@ -181,17 +194,101 @@ const Shape = ({ shape }: { shape: DeepReadonly<ScribblesShape> }): VNode | null
   );
 };
 
-/* one object as it is drawn; a type the tool does not draw yet is not handed to it (tools-reads.ts) */
-const drawn = (object: DeepReadonly<ScribblesObject>): VNode | null =>
-  object.type === 'stroke' ? <Stroke stroke={object} /> : object.type === 'shape' ? <Shape shape={object} /> : null;
-const Drawn = ({ object }: { object: DeepReadonly<ScribblesObject> }): VNode | null =>
-  useMemo(() => drawn(object), [object]);
-
-/* the objects of a drawing, from the one that lies under all to the one that lies over all */
-export const Objects = ({ objects }: { objects: readonly DeepReadonly<ScribblesObject>[] }): VNode => (
+/* What a connection line is drawn with (FR-020, FR-022, FR-023): its colour, the width of its line and its dash
+   pattern, the path of its route from where its ends are now, and what is drawn at its begin and at its end, each a
+   path that is put where the end is and turned the way the line points there. */
+export interface LineLook {
+  colour: string;
+  width: number;
+  dashes: string | undefined;
+  d: string;
+  marks: { at: 'begin' | 'end'; d: string; fill: string; placed: string }[];
+}
+export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
+  const colour = colourOf(line.colour);
+  const width = line.size ?? DEFAULTS.size;
+  const route = routeOf(line, among);
+  const marks: LineLook['marks'] = [];
+  const mark = (at: 'begin' | 'end', type: ScribblesLineEnd, tip: Tip): void => {
+    const of = markOf(type, width);
+    if (of)
+      marks.push({
+        at,
+        d: of.d,
+        fill: of.filled ? colour : NONE,
+        placed: `translate(${said(tip.x)} ${said(tip.y)}) rotate(${said(tip.angle)})`,
+      });
+  };
+  mark('begin', line.begin ?? DEFAULTS.end, route.begin);
+  mark('end', line.end ?? DEFAULTS.end, route.end);
+  return { colour, width, dashes: dashesOf(line.dash ?? DEFAULTS.dash, width, 'round'), d: route.d, marks };
+}
+/* a line as its look says: its route, which alone has the stroke type, and what is at its ends */
+export const LineDrawn = ({ look }: { look: LineLook }): VNode => (
   <>
-    {stacked(objects).map(object => (
-      <Drawn key={object.id} object={object} />
+    <path data-part="route" d={look.d} stroke-dasharray={look.dashes} />
+    {look.marks.map(mark => (
+      <path key={mark.at} data-part={mark.at} d={mark.d} fill={mark.fill} transform={mark.placed} />
     ))}
   </>
 );
+/* A connection line, between where its ends are now: an end that is on an anchor point of a shape is there however
+   the shape was moved, turned or scaled. */
+const Line = ({ line, among }: { line: DeepReadonly<ScribblesLine>; among: Among }): VNode => {
+  const look = lineLook(line, among);
+  return (
+    <g
+      data-el={line.id}
+      data-type="line"
+      data-route={line.route ?? DEFAULTS.route}
+      data-dash={line.dash ?? DEFAULTS.dash}
+      data-begin={line.begin ?? DEFAULTS.end}
+      data-end={line.end ?? DEFAULTS.end}
+      fill="none"
+      stroke={look.colour}
+      stroke-width={look.width}
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <LineDrawn look={look} />
+    </g>
+  );
+};
+
+/* one object as it is drawn; a type the tool does not draw yet is not handed to it (tools-reads.ts) */
+const drawn = (object: DeepReadonly<ScribblesObject>, among: Among): VNode | null =>
+  object.type === 'stroke' ? (
+    <Stroke stroke={object} />
+  ) : object.type === 'shape' ? (
+    <Shape shape={object} />
+  ) : object.type === 'line' ? (
+    <Line line={object} among={among} />
+  ) : null;
+/* An object is drawn again when it is another object than it was; a line also when a shape one of its ends is on is
+   another one, as its route starts from where that shape is. */
+const Drawn = ({ object, among }: { object: DeepReadonly<ScribblesObject>; among: Among }): VNode | null => {
+  const [from, to] =
+    object.type === 'line'
+      ? [object.from.object && among.get(object.from.object), object.to.object && among.get(object.to.object)]
+      : [undefined, undefined];
+  return useMemo(() => drawn(object, among), [object, from, to]);
+};
+
+/* The objects of a drawing, from the one that lies under all to the one that lies over all. among is the objects an
+   end of a line may be on, where those are more than the ones that are drawn here. */
+export const Objects = ({
+  objects,
+  among,
+}: {
+  objects: readonly DeepReadonly<ScribblesObject>[];
+  among?: Among;
+}): VNode => {
+  const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
+  return (
+    <>
+      {stacked(objects).map(object => (
+        <Drawn key={object.id} object={object} among={all} />
+      ))}
+    </>
+  );
+};

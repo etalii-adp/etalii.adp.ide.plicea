@@ -110,6 +110,11 @@ export const ICONS: Record<string, string> = {
   pencil: '<path d="M3 13l.5-3L11 2.500l2.500 2.500L6 12.500zM9.500 4l2.500 2.500M3.500 10l2.500 2.500"/>',
   marker: '<path d="M10 1.500l4.500 4.500-6 6H5l-1.500 1.500-1-1L4 11V7.500zM7 4.500L11.500 9"/>',
   highlighter: '<path d="M10.500 1.500l4 4-5.500 5.500-4-4zM5 7l-1.500 3.500 2 2L9 11M2 14.500h12"/>',
+  /* the four routes of a connection line */
+  'line-straight': '<path d="M2.500 13.500l11-11M9.500 2.500h4v4"/>',
+  'line-curve': '<path d="M2.500 13.500C2.500 6 13.500 10 13.500 2.500"/>',
+  'line-angled': '<path d="M2.500 13.500H8V2.500h5.500"/>',
+  'line-rounded': '<path d="M2.500 13.500H6a2 2 0 002-2v-7a2 2 0 012-2h3.500"/>',
 };
 
 export const addIcons = (more: Record<string, string>): void => {

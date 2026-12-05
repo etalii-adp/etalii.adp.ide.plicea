@@ -1,14 +1,20 @@
 /* The ways to work on a drawing and what is chosen for what is drawn next
-   (src/tools/adp/knowledge-scribbles/tools-ways.ts): Select and the five pens, of which a window has the pen until
-   another is chosen, and for each pen the stroke type, the size and the colour it draws with. */
+   (src/tools/adp/knowledge-scribbles/tools-ways.ts): Select and the five pens, and a connection line of each route,
+   of which a window has the pen until another is chosen; for each pen the stroke type, the size and the colour it
+   draws with, and for a line what is at its begin and at its end beside those. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PENS, SIZES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { PENS, ROUTES, SIZES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import {
   chooseWay,
+  isLine,
   isPen,
+  lineLookOf,
+  lineWay,
   lookOf,
+  routeOfWay,
   SELECT,
+  setLineLookOf,
   setLookOf,
   sized,
   unchosen,
@@ -16,25 +22,75 @@ import {
   WAYS,
 } from '../../src/tools/adp/knowledge-scribbles/tools-ways';
 
-test('the ways are Select and the five pens, in one group, each with a name and an icon', () => {
+test('the ways are Select and the five pens in one group and a connection line of each route in another, each with a name and an icon', () => {
   assert.deepEqual(
     WAYS.map(group => [group.title, group.entries.map(entry => entry.id)]),
-    [['Draw', [SELECT, ...PENS]]],
+    [
+      ['Draw', [SELECT, ...PENS]],
+      ['Connect', ['line:straight', 'line:curve', 'line:angled', 'line:rounded']],
+    ],
   );
-  for (const entry of WAYS[0].entries) assert.ok(entry.label && entry.icon, `${entry.id} has no name or no icon`);
+  const entries = WAYS.flatMap(group => group.entries);
+  for (const entry of entries) assert.ok(entry.label && entry.icon, `${entry.id} has no name or no icon`);
   assert.deepEqual(
-    WAYS[0].entries.map(entry => entry.label),
-    ['Select', 'Pen', 'Pencil', 'Brush', 'Marker', 'Highlighter'],
+    entries.map(entry => entry.label),
+    ['Select', 'Pen', 'Pencil', 'Brush', 'Marker', 'Highlighter', 'Line', 'Curved line', 'Angled line', 'Rounded line'],
   );
-  /* the keys: V and P, said beside the way they choose */
-  assert.deepEqual(WAY_KEYS, { v: SELECT, p: 'pen' });
+  assert.equal(new Set(entries.map(entry => entry.icon)).size, entries.length, 'two ways have one icon');
+  /* the keys: V, P and L, said beside the way they choose */
+  assert.deepEqual(WAY_KEYS, { v: SELECT, p: 'pen', l: 'line:straight' });
   assert.deepEqual(
-    WAYS[0].entries.filter(entry => entry.key).map(entry => [entry.id, entry.key]),
+    entries.filter(entry => entry.key).map(entry => [entry.id, entry.key]),
     [
       [SELECT, 'V'],
       ['pen', 'P'],
+      ['line:straight', 'L'],
     ],
   );
+  /* a line of every route is a way, by its route, and nothing else is one */
+  assert.deepEqual(
+    ROUTES.map(route => lineWay(route)),
+    WAYS[1].entries.map(entry => entry.id),
+  );
+  for (const route of ROUTES) assert.equal(routeOfWay(lineWay(route)), route);
+  assert.ok(ROUTES.every(route => isLine(lineWay(route)) && !isPen(lineWay(route))));
+  assert.ok(![SELECT, 'pen', 'line', 'line:', 'line:wavy'].some(isLine));
+});
+
+test('a connection line is drawn with what is at its begin and at its end, a stroke type, a size and a colour, which are those of every route and which the file may hold', () => {
+  const window = unchosen();
+  assert.equal(chooseWay(window, 'line:curve'), true);
+  assert.equal(window.way, 'line:curve');
+  assert.equal(chooseWay(window, 'line:wavy'), false);
+  assert.deepEqual(lineLookOf(window, 'line:curve'), {
+    route: 'curve',
+    begin: 'none',
+    end: 'arrow',
+    dash: 'solid',
+    size: 2,
+    colour: 'ink',
+  });
+  assert.equal(
+    setLineLookOf(window, { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, colour: '#00aaff' }),
+    true,
+  );
+  const drawn = { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, colour: '#00aaff' };
+  for (const route of ROUTES) assert.deepEqual(lineLookOf(window, lineWay(route)), { route, ...drawn });
+  /* the pens are as they were */
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  /* what the file may not hold is not taken, and what is there already changes nothing */
+  assert.equal(setLineLookOf(window, { end: 'feather' as never }), false);
+  assert.equal(setLineLookOf(window, { size: 0.1 }), false);
+  assert.equal(setLineLookOf(window, { colour: 'mauve' }), false);
+  assert.equal(setLineLookOf(window, { end: 'triangle' }), false);
+  assert.deepEqual(lineLookOf(window, 'line:straight'), { route: 'straight', ...drawn });
+  /* a size goes a step up and down as a pen's does */
+  assert.equal(sized(window, 'line:angled', 1), true);
+  assert.equal(lineLookOf(window, 'line:rounded').size, 6);
+  assert.equal(sized(window, 'line:angled', -1), true);
+  assert.equal(sized(window, 'line:angled', -1), true);
+  assert.equal(lineLookOf(window, 'line:straight').size, 3);
+  assert.equal(lookOf(window, 'pen').size, 2);
 });
 
 test('a window has the pen until another way is chosen, and a way that is none is not chosen', () => {

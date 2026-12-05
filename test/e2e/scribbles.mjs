@@ -23,6 +23,7 @@ import {
   ways,
   waysOf,
 } from './scribbles-walk.mjs';
+import { connects } from './scribbles-lines-walk.mjs';
 import { selects, selectsOnly } from './scribbles-select-walk.mjs';
 import { shapes, shapesOnly } from './scribbles-shapes-walk.mjs';
 
@@ -274,7 +275,7 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
   }
 });
 
-await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; a file with a connection line says that Scribbles does not draw it yet, and one with a shape of a primitive nobody has names the primitive', async ({
+await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; a file with a text says that Scribbles does not draw it yet, and one with a shape of a primitive nobody has names the primitive', async ({
   another,
   errors,
 }) => {
@@ -309,9 +310,9 @@ await test('cannot be read: a file cut short, with an unknown key and with two l
         `${SKETCH} cannot be read. The object "a000000001" is there twice, on lines 5 and ${HAND_LINES.length + 5}; take one of them out.`,
       ],
       [
-        'with a connection line',
-        HAND + '  - { id: k3x9p2aq7m, type: line, order: 200, from: { x: 80, y: 60 }, to: { x: 240, y: 140 } }\n',
-        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a connection line, which Scribbles does not draw yet.`,
+        'with a text',
+        HAND + '  - { id: k3x9p2aq7m, type: text, order: 200, x: 80, y: 60, text: "every 15 minutes" }\n',
+        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a text, which Scribbles does not draw yet.`,
       ],
       [
         'with a shape of a primitive nobody has',
@@ -582,6 +583,62 @@ await test('primitive: the Toolbox offers the primitives group by group and its 
       'a shape that was written into the file by hand, as it is drawn',
     );
     equal(await problems(page).count(), 0, 'how many errors a shape written by hand is');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('line: a line that is drawn between two shapes is one added line of the file, which names the shape and the anchor point of each end; its look, its route, an end that is dragged and the bend of a curve change that line alone; a shape that is moved, turned or scaled changes its own line alone, and its lines follow it; a shape that is deleted leaves its line with a loose end; and a line that somebody writes into the file shows within two seconds, on its shape where that is now', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await connects(page, { read: () => text(clone, EMPTY) });
+    equal(status(clone), [`?? ${EMPTY}`], 'what git names after lines were drawn: the file of the document alone');
+    equal(await problems(page).count(), 0, 'how many errors drawing lines is');
+    /* a line somebody writes into the file is drawn as the file says, and from where its shape is now: the place the
+       file says for an end that is on a shape is where it was when the line was last written */
+    const before = await text(clone, EMPTY);
+    const [, shape] = /\n {2}- \{ id: ([0-9a-z]{10}), type: shape, order: 1, x: 30, y: 30, /.exec(before) ?? [];
+    equal(typeof shape, 'string', 'that the first shape of the file is where the walk left it');
+    await put(
+      clone,
+      EMPTY,
+      before +
+        `  - { id: k3x9p2aq7m, type: line, order: 900, route: rounded, from: { object: ${shape}, anchor: left, x: 1, y: 2 }, to: { x: 20, y: 380 }, begin: bar, end: open-arrow, size: 3, dash: dash-dot, colour: purple }\n`,
+    );
+    const written = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');
+    await written.waitFor({ timeout: SHOWS });
+    equal(
+      await written.evaluate(line => ({
+        type: line.dataset.type,
+        route: line.dataset.route,
+        begin: line.dataset.begin,
+        end: line.dataset.end,
+        dash: line.dataset.dash,
+        colour: line.getAttribute('stroke'),
+        size: line.getAttribute('stroke-width'),
+        parts: [...line.children].map(part => [part.dataset.part, part.getAttribute('transform')?.split(' rotate')[0]]),
+      })),
+      {
+        type: 'line',
+        route: 'rounded',
+        begin: 'bar',
+        end: 'open-arrow',
+        dash: 'dash-dot',
+        colour: 'var(--purple)',
+        size: '3',
+        parts: [
+          ['route', undefined],
+          ['begin', 'translate(30 70)'],
+          ['end', 'translate(20 380)'],
+        ],
+      },
+      'a line that was written into the file by hand, as it is drawn',
+    );
+    equal(await problems(page).count(), 0, 'how many errors a line written by hand is');
   } finally {
     await program.stop();
   }

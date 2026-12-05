@@ -1,10 +1,11 @@
 /* Diagram: Scribbles, a surface without an edge to draw on. The ways to work on it are in the Toolbox (tools-ways.ts):
-   Select and the five pens; under them the Toolbox offers the primitives (tools-primitives.ts) group by group, each
-   with its drawing, to be dragged onto the surface or added by a double click, and searches them by their name. With
-   a pen chosen the Properties show what it draws with, and with objects selected what they have in common; both are
-   changed there, the selection for all of it at once. A stroke that is drawn, a shape that is added, a look that is
-   changed, and a selection that is moved, scaled, turned or deleted are each one command of the history, named by
-   what it was done to. What is selected is of the window: it is what the document area has marked. */
+   Select and the five pens, and a connection line of each route; under them the Toolbox offers the primitives
+   (tools-primitives.ts) group by group, each with its drawing, to be dragged onto the surface or added by a double
+   click, and searches them by their name. With a pen or a line chosen the Properties show what it draws with, and
+   with objects selected what they have in common; both are changed there, the selection for all of it at once. A
+   stroke or a line that is drawn, a shape that is added, a look that is changed, a selection that is moved, scaled,
+   turned or deleted, and an end or the bend of a line that is put elsewhere are each one command of the history,
+   named by what it was done to. What is selected is of the window: it is what the document area has marked. */
 import { $maybe } from '../../../common/dom';
 import { menu, toast } from '../../../common/popups';
 import { editEntries, takesEdits, type Edits } from '../../../ide/edits';
@@ -22,18 +23,23 @@ import {
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  LINE_ENDS,
   NO_FILL,
   PALETTE,
   PENS,
+  ROUTES,
   SIZES,
   type ScribblesDash,
   type ScribblesDocument,
+  type ScribblesLineEnd,
   type ScribblesObject,
   type ScribblesPen,
+  type ScribblesRoute,
 } from './tools-document';
 import { colourOf, Sketch } from './tools-objects.tsx';
 import { primitiveOf, primitivesBy, spelled } from './tools-primitives';
 import {
+  addLine,
   addShape,
   addStroke,
   backward,
@@ -54,14 +60,22 @@ import {
   type SharedLook,
 } from './tools-operations';
 import { Scribbles, type Deed } from './tools-view.tsx';
-import { chooseWay, chosen, isPen, lookOf, SELECT, setLookOf, sized, wayIcon, wayName, WAYS } from './tools-ways';
+import { chooseWay, chosen, isLine, isPen, lineLookOf, lineWay, lookOf, SELECT } from './tools-ways';
+import { setLineLookOf, setLookOf, sized, wayIcon, wayName, WAYS } from './tools-ways';
 
-/* what the history calls what is done to a drawing: a stroke that is drawn, and what is done to a selection, with what
-   the selection is */
+/* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
+   selection, with what the selection is */
 const DRAWN = 'Draw stroke';
+const JOINED = 'Draw line';
 const SHAPED = 'Add shape';
 const LOOKED = 'Change';
-const DEEDS: Record<Deed, string> = { move: 'Move', scale: 'Scale', turn: 'Turn' };
+const DEEDS: Record<Deed, string> = {
+  move: 'Move',
+  scale: 'Scale',
+  turn: 'Turn',
+  reconnect: 'Reconnect',
+  bend: 'Bend',
+};
 /* what an object is called */
 const kindOf = (object: DeepReadonly<ScribblesObject>): string =>
   object.type === 'text' ? (object.form === 'memo' ? 'memo' : 'text') : object.type;
@@ -86,6 +100,24 @@ const DASH_NAMES: Record<ScribblesDash, string> = {
   'dash-dot': 'Dash-dot',
 };
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
+/* what a route and what is drawn at an end of a line are called */
+export const ROUTE_NAMES: Record<ScribblesRoute, string> = {
+  straight: 'Straight',
+  curve: 'Curve',
+  angled: 'Angled',
+  rounded: 'Rounded',
+};
+/* what a line that is selected alone says of its ends, by how many of them are on a shape */
+const ATTACHED = ['Loose at both ends', 'On a shape at one end', 'Between two anchor points'] as const;
+const END_NAMES: Record<ScribblesLineEnd, string> = {
+  none: 'None',
+  arrow: 'Arrow',
+  'open-arrow': 'Open arrow',
+  triangle: 'Triangle',
+  dot: 'Dot',
+  diamond: 'Diamond',
+  bar: 'Bar',
+};
 
 /* Writes a drawing as one command: by makes it from the document as it is when its turn comes, and a drawing that is
    the one it was given is not written. The document area shows the document as it is afterwards. Answers whether it
@@ -136,6 +168,48 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
             locked,
           ),
           differs: differs('pen'),
+        },
+      ],
+    ],
+    route: () => [
+      [
+        'Route',
+        {
+          ...choice(
+            look.route ?? '',
+            ROUTES.map(route => [route, ROUTE_NAMES[route]] as const),
+            value => set({ route: value as ScribblesRoute }),
+            locked,
+          ),
+          differs: differs('route'),
+        },
+      ],
+    ],
+    begin: () => [
+      [
+        'Begin',
+        {
+          ...choice(
+            look.begin ?? '',
+            LINE_ENDS.map(end => [end, END_NAMES[end]] as const),
+            value => set({ begin: value as ScribblesLineEnd }),
+            locked,
+          ),
+          differs: differs('begin'),
+        },
+      ],
+    ],
+    end: () => [
+      [
+        'End',
+        {
+          ...choice(
+            look.end ?? '',
+            LINE_ENDS.map(end => [end, END_NAMES[end]] as const),
+            value => set({ end: value as ScribblesLineEnd }),
+            locked,
+          ),
+          differs: differs('end'),
         },
       ],
     ],
@@ -220,28 +294,31 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
   return has.flatMap(key => rows[key]());
 }
 
-/* the sheet of the pen that is chosen, as the Properties show it while nothing is marked */
+/* The sheet of the pen or of the connection line that is chosen, as the Properties show it while nothing is marked:
+   what it draws with next. A line is drawn with what is at its begin and at its end beside the look of its line; its
+   route is the way that is chosen. */
 let penShown: PropSheet | null = null;
 const penSheet = (): PropSheet | null => {
   const { way } = chosen;
-  if (!isPen(way)) return null;
+  if (!isPen(way) && !isLine(way)) return null;
   const drawsOtherwise = (to: Look): void => {
-    if (setLookOf(chosen, way, to)) repaint('editor');
+    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) repaint('editor');
     repaint('properties');
   };
+  const draws: SharedLook = isPen(way)
+    ? { has: ['dash', 'size', 'colour'], look: lookOf(chosen, way) }
+    : { has: ['begin', 'end', 'dash', 'size', 'colour'], look: lineLookOf(chosen, way) };
   return {
     icon: wayIcon(way),
-    colour: 'orange',
+    colour: isPen(way) ? 'orange' : 'blue',
     title: wayName(way),
     subtitle: 'Draws next',
-    groups: [
-      ['Draws with', lookRows({ has: ['dash', 'size', 'colour'], look: lookOf(chosen, way) }, drawsOtherwise, false)],
-    ],
+    groups: [['Draws with', lookRows(draws, drawsOtherwise, false)]],
   };
 };
-/* With a pen chosen on a document that is selected and can be changed, the Properties show what the pen draws with;
-   otherwise they show what they showed without it. The sheet brings no tool window up: a document that is opened
-   leaves the Problems, or whatever shows in the place of the Properties, where they show. */
+/* With a pen or a line chosen on a document that is selected and can be changed, the Properties show what it draws
+   with; otherwise they show what they showed without it. The sheet brings no tool window up: a document that is
+   opened leaves the Problems, or whatever shows in the place of the Properties, where they show. */
 function showPen(item: Item, locked: boolean): void {
   const sheet = locked || state.selected !== item ? null : penSheet();
   if (!sheet) {
@@ -445,14 +522,21 @@ const tool = editor<ScribblesDocument>({
       },
       way: chosen.way,
       look: isPen(chosen.way) ? lookOf(chosen, chosen.way) : null,
+      line: isLine(chosen.way) ? lineLookOf(chosen, chosen.way) : null,
       /* the stroke has the id it was shown under, unless the document got an object of that id meanwhile */
       drew: (drawn, id) => {
         const ids = [id];
         return written(shown.item, DRAWN, doc => addStroke(doc, drawn, () => ids.pop() ?? newObjectId()));
       },
+      /* and so has the line: the way stays the line, and nothing is selected, so the next one is drawn at once */
+      joined: (from, to, look, id) => {
+        const ids = [id];
+        return written(shown.item, JOINED, doc => addLine(doc, from, to, look, () => ids.pop() ?? newObjectId()).doc);
+      },
       choose,
       size: by => {
-        if (isPen(chosen.way) && sized(chosen, chosen.way, by)) repaint('editor', 'properties');
+        const { way } = chosen;
+        if ((isPen(way) || isLine(way)) && sized(chosen, way, by)) repaint('editor', 'properties');
       },
       /* what is selected is what the document area has marked: the ids of its objects, in one text */
       selected: idsOf(shown.picked),
@@ -474,12 +558,19 @@ const tool = editor<ScribblesDocument>({
     const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
     /* a shape alone is called by its primitive */
     const shape = objects.length === 1 && one.type === 'shape' ? primitiveOf(one.primitive)?.name : undefined;
+    /* a line alone says what its ends are on, and has the icon of its route */
+    const line = objects.length === 1 && one.type === 'line' ? one : undefined;
+    const tied = line ? [line.from, line.to].filter(end => end.object !== undefined).length : 0;
     const what = called(objects);
     return {
-      icon: stroke ? wayIcon(stroke) : 'cursor',
-      colour: 'orange',
+      icon: stroke ? wayIcon(stroke) : line ? wayIcon(lineWay(line.route ?? DEFAULTS.route)) : 'cursor',
+      colour: line ? 'blue' : 'orange',
       title: named(what),
-      subtitle: stroke ? wayName(stroke) : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
+      subtitle: stroke
+        ? wayName(stroke)
+        : line
+          ? ATTACHED[tied]
+          : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
       groups: [
         [
           stroke ? 'Drawn with' : 'Look',
@@ -491,7 +582,8 @@ const tool = editor<ScribblesDocument>({
 });
 
 /* Shows a document, and says what the Toolbox and the Properties have for it: the ways to work, of which one is
-   chosen, the primitives that are added to it, which the Toolbox searches, and with a pen chosen what it draws with.
+   chosen, the primitives that are added to it, which the Toolbox searches, and with a pen or a line chosen what it
+   draws with.
    A document that cannot be changed offers no way and adds nothing, and says why. */
 export const view: Tool = (area, item) => {
   const locked = lockedWhy(item) ?? unwritable(item) ?? '';

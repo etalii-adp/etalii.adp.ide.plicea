@@ -199,7 +199,7 @@ export async function shapes(page, { read } = {}) {
     ],
   ]);
   /* the ways to work are no part of what is searched: they stay */
-  if ((await page.locator('#toolbox [data-way]').count()) !== 6) fail('a search takes the ways to work away');
+  if ((await page.locator('#toolbox [data-way]').count()) !== 10) fail('a search takes the ways to work away');
   await seek(page, 'DATA');
   await shows('what the search finds for "DATA"', () => offeredOf(page), [['Flowchart', ['Data', 'Database']]]);
   if ((await search.evaluate(input => document.activeElement === input)) !== true)

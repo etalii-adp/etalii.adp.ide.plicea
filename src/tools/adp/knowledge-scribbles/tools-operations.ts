@@ -8,32 +8,54 @@ import {
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  LINE_ENDS,
   NO_FILL,
   OBJECT_ID_LENGTH,
   PALETTE,
   PENS,
+  ROUTES,
   SIZE_RANGE,
   WIDTH_RANGE,
   type ScribblesDash,
   type ScribblesDocument,
   type ScribblesEnd,
+  type ScribblesLine,
+  type ScribblesLineEnd,
   type ScribblesObject,
   type ScribblesPen,
+  type ScribblesRoute,
   type ScribblesShape,
   type ScribblesStroke,
 } from './tools-document';
-import { boxed, frameOf, moved, scaledBy, stacked, tenth, turnedBy, type Scaling } from './tools-geometry';
+import {
+  amongOf,
+  anchorUnder,
+  boxed,
+  frameOf,
+  moved,
+  scaledBy,
+  stacked,
+  tenth,
+  turnedBy,
+  type Among,
+  type Scaling,
+} from './tools-geometry';
 import { primitiveOf } from './tools-primitives';
 
-/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; and what a shape is filled
-   with, which can be nothing */
+/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape is filled
+   with, which can be nothing; and of a connection line its route and what is drawn at its begin and at its end */
 export interface Look {
   pen?: ScribblesPen;
   dash?: ScribblesDash;
   size?: number;
   colour?: string;
   fill?: string;
+  route?: ScribblesRoute;
+  begin?: ScribblesLineEnd;
+  end?: ScribblesLineEnd;
 }
+/* what a connection line is drawn with */
+export type LineLook = Pick<Look, 'route' | 'begin' | 'end' | 'dash' | 'size' | 'colour'>;
 /* what a pen drew: the places it was at on the surface, x, y, x, y and so on, and for a brush how wide it was at
    each, as a part of its size */
 export interface Drawn extends Look {
@@ -65,6 +87,9 @@ export function allowed(look: Look): Look {
   }
   if (look.colour !== undefined && isColour(look.colour)) said.colour = look.colour;
   if (look.fill !== undefined && (look.fill === NO_FILL || isColour(look.fill))) said.fill = look.fill;
+  if (look.route !== undefined && ROUTES.includes(look.route)) said.route = look.route;
+  if (look.begin !== undefined && LINE_ENDS.includes(look.begin)) said.begin = look.begin;
+  if (look.end !== undefined && LINE_ENDS.includes(look.end)) said.end = look.end;
   return said;
 }
 /* a stroke as its file holds it, in the order of its keys: what has its default is not said, and a brush alone has
@@ -199,16 +224,18 @@ function changed(
 const LOOKS: Record<ScribblesObject['type'], readonly (keyof Look)[]> = {
   stroke: ['pen', 'dash', 'size', 'colour'],
   shape: ['dash', 'size', 'colour', 'fill'],
-  line: ['dash', 'size', 'colour'],
+  line: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
   text: ['colour'],
 };
+/* what a key of a look holds where the file does not say: a line begins as it ends, with nothing */
+const defaultOf = (key: keyof Look): Look[keyof Look] => DEFAULTS[key === 'begin' ? 'end' : key];
 /* what the objects of a selection have of a look: the keys any of them has, and of each the value where all that
    have it have the same one, said or as its default. A key they differ in is named and has no value. */
 export interface SharedLook {
   has: (keyof Look)[];
   look: Look;
 }
-const LOOK_KEYS = ['pen', 'dash', 'size', 'colour', 'fill'] as const;
+const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'] as const;
 export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
   const named = new Set(ids);
   const objects = doc.objects.filter(object => named.has(object.id));
@@ -216,7 +243,7 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
   const look: Record<string, unknown> = {};
   for (const key of has) {
     const values = new Set(
-      objects.filter(object => LOOKS[object.type].includes(key)).map(object => (object as Look)[key] ?? DEFAULTS[key]),
+      objects.filter(object => LOOKS[object.type].includes(key)).map(object => (object as Look)[key] ?? defaultOf(key)),
     );
     if (values.size === 1) [look[key]] = values;
   }
@@ -228,10 +255,11 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
 export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Look): ScribblesDocument {
   const to = allowed(look);
   if (!Object.keys(to).length) return doc;
+  let among: Among | undefined;
   return changed(doc, ids, object => {
     const has = LOOKS[object.type].filter(key => to[key] !== undefined);
     const was = object as Look;
-    if (has.every(key => (was[key] ?? DEFAULTS[key]) === to[key])) return object;
+    if (has.every(key => (was[key] ?? defaultOf(key)) === to[key])) return object;
     if (object.type === 'stroke') {
       const is: Look = {
         pen: object.pen ?? DEFAULTS.pen,
@@ -244,19 +272,154 @@ export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Lo
     }
     const next: Record<string, unknown> = { ...object };
     for (const key of has)
-      if (to[key] === DEFAULTS[key]) delete next[key];
+      if (to[key] === defaultOf(key)) delete next[key];
       else next[key] = to[key];
-    return next as unknown as ScribblesObject;
+    if (object.type !== 'line') return next as unknown as ScribblesObject;
+    /* a line that is no curve any more has no bend, and a line that is written says where its ends are now */
+    if ((next.route ?? DEFAULTS.route) !== 'curve') delete next.bend;
+    return lineOf(settled(next as unknown as ScribblesLine, (among ??= amongOf(doc.objects))));
   });
 }
 
-/* What is selected is moved by so much (FR-029): every named object, of any type, together. */
+/* ---- connection lines (research R11) --------------------------------------------------------------------------- */
+
+/* An end of a line as a file holds it now: on an anchor point of a shape of the drawing it is attached, and says
+   where that anchor point is; anywhere else it is loose at its place. An end never names a line, a text, a stroke or
+   an object the drawing has not. */
+function endOf(end: DeepReadonly<ScribblesEnd>, among: Among): ScribblesEnd {
+  const anchor = anchorUnder(end, among);
+  return anchor
+    ? { object: end.object, anchor: end.anchor, x: anchor.x, y: anchor.y }
+    : { x: tenth(end.x), y: tenth(end.y) };
+}
+/* whether an end is anywhere: on an anchor point, or at a place that is two numbers */
+const somewhere = (end: DeepReadonly<ScribblesEnd>, among: Among): boolean =>
+  !!anchorUnder(end, among) || (Number.isFinite(end.x) && Number.isFinite(end.y));
+const sameEnd = (a: DeepReadonly<ScribblesEnd>, b: DeepReadonly<ScribblesEnd>): boolean =>
+  a.object === b.object && a.anchor === b.anchor && a.x === b.x && a.y === b.y;
+/* a line with its ends as a file holds them now; the line it was where they are that already */
+function settled<T extends DeepReadonly<ScribblesLine>>(line: T, among: Among): T {
+  const [from, to] = [endOf(line.from, among), endOf(line.to, among)];
+  return sameEnd(from, line.from) && sameEnd(to, line.to) ? line : { ...line, from, to };
+}
+/* a line as its file holds it, in the order of its keys: what has its default is not said */
+function lineOf(line: ScribblesLine): ScribblesLine {
+  const { id, type, order, route, from, to, begin, end, bend, size, dash, colour, ...words } = line;
+  return {
+    id,
+    type,
+    order,
+    ...(route !== undefined && route !== DEFAULTS.route ? { route } : {}),
+    from,
+    to,
+    ...(begin !== undefined && begin !== DEFAULTS.end ? { begin } : {}),
+    ...(end !== undefined && end !== DEFAULTS.end ? { end } : {}),
+    ...(bend ? { bend } : {}),
+    ...(size !== undefined && size !== DEFAULTS.size ? { size } : {}),
+    ...(dash !== undefined && dash !== DEFAULTS.dash ? { dash } : {}),
+    ...(colour !== undefined && colour !== DEFAULTS.colour ? { colour } : {}),
+    ...words,
+  };
+}
+/* A connection line is drawn between two ends (FR-020, FR-021): each on an anchor point of a shape, as
+   { object, anchor }, or loose at a place. It lies over all others and says of its look what is not the default. An
+   end that names anything but an anchor point of a shape of the drawing is loose where it is; a line cannot be on a
+   line, and so not on itself. Two ends at one place are no line, and add nothing. */
+export function addLine(
+  doc: ScribblesDocument,
+  from: DeepReadonly<ScribblesEnd>,
+  to: DeepReadonly<ScribblesEnd>,
+  look: LineLook = {},
+  make?: () => string,
+): Added {
+  const among = amongOf(doc.objects);
+  if (!somewhere(from, among) || !somewhere(to, among)) return { doc, ids: [] };
+  const ends = [endOf(from, among), endOf(to, among)];
+  if (ends[0].x === ends[1].x && ends[0].y === ends[1].y) return { doc, ids: [] };
+  const { route, begin, end, dash, size, colour } = allowed(look);
+  const line = lineOf({
+    id: objectId(doc.objects, make),
+    type: 'line',
+    order: orderOf(doc, false),
+    route,
+    from: ends[0],
+    to: ends[1],
+    begin,
+    end,
+    size,
+    dash,
+    colour,
+  });
+  return { doc: { ...doc, objects: [...doc.objects, line] }, ids: [line.id] };
+}
+/* An end of a line is put elsewhere (FR-021, FR-024): on an anchor point of a shape, where it is attached from then
+   on, or at a place, where it is loose. The other end is where it is now. An end that comes to where it was, or onto
+   the other end, changes nothing. */
+export function setEnd(
+  doc: ScribblesDocument,
+  id: string,
+  which: 'from' | 'to',
+  end: DeepReadonly<ScribblesEnd>,
+): ScribblesDocument {
+  const among = amongOf(doc.objects);
+  return changed(doc, [id], object => {
+    if (object.type !== 'line' || !somewhere(end, among)) return object;
+    const now = settled({ ...object, [which]: endOf(end, among) }, among);
+    if (now.from.x === now.to.x && now.from.y === now.to.y) return object;
+    return sameEnd(now.from, object.from) && sameEnd(now.to, object.to) ? object : now;
+  });
+}
+/* The handle of a curve is put elsewhere: its place counted from the middle between the ends of the line, or no
+   place, for a curve that bends as its ends say. A line that is no curve has no bend. */
+export function setBend(doc: ScribblesDocument, id: string, bend?: readonly [number, number]): ScribblesDocument {
+  const among = amongOf(doc.objects);
+  return changed(doc, [id], object => {
+    if (object.type !== 'line' || (object.route ?? DEFAULTS.route) !== 'curve') return object;
+    const to =
+      bend && Number.isFinite(bend[0]) && Number.isFinite(bend[1]) ? [tenth(bend[0]), tenth(bend[1])] : undefined;
+    if (to?.[0] === object.bend?.[0] && to?.[1] === object.bend?.[1]) return object;
+    const { bend: _was, ...rest } = object;
+    return lineOf(settled({ ...rest, ...(to ? { bend: [to[0], to[1]] as [number, number] } : {}) }, among));
+  });
+}
+/* the route of the named lines, and what is drawn at their begin and at their end: a look as every other */
+export const setRoute = (doc: ScribblesDocument, ids: readonly string[], route: ScribblesRoute): ScribblesDocument =>
+  setLook(doc, ids, { route });
+export const setEnds = (
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  ends: { begin?: ScribblesLineEnd; end?: ScribblesLineEnd },
+): ScribblesDocument => setLook(doc, ids, { begin: ends.begin, end: ends.end });
+
+/* A line that is moved, scaled or turned with what is selected: an end that is on a shape that is not selected stays
+   on it, as it was written; a loose end, and one whose shape goes along, is where the change put it. A line both of
+   whose ends stay is the line it was. */
+function held(line: ScribblesLine, next: ScribblesLine, named: ReadonlySet<string>): ScribblesLine {
+  const stays = (end: ScribblesEnd): boolean => end.object !== undefined && !named.has(end.object);
+  const [from, to] = [stays(line.from), stays(line.to)];
+  if (from && to) return line;
+  return from || to ? { ...next, from: from ? line.from : next.from, to: to ? line.to : next.to } : next;
+}
+const together = (
+  doc: ScribblesDocument,
+  ids: readonly string[],
+  by: (object: ScribblesObject) => ScribblesObject,
+): ScribblesDocument => {
+  const named = new Set(ids);
+  return changed(doc, ids, object => {
+    const next = by(object);
+    return object.type === 'line' && next.type === 'line' && next !== object ? held(object, next, named) : next;
+  });
+};
+
+/* What is selected is moved by so much (FR-029): every named object, of any type, together. An end of a line that is
+   on a shape that is not moved stays on it. */
 export const move = (doc: ScribblesDocument, ids: readonly string[], dx: number, dy: number): ScribblesDocument =>
-  changed(doc, ids, object => moved(object, dx, dy));
+  together(doc, ids, object => moved(object, dx, dy));
 
 /* What is selected is scaled together, as a handle of its frame asks (FR-029; scaling in tools-geometry.ts). */
 export const scale = (doc: ScribblesDocument, ids: readonly string[], by: Scaling): ScribblesDocument =>
-  changed(doc, ids, object => scaledBy(object, by.across, by.down, by.about, by.turn));
+  together(doc, ids, object => scaledBy(object, by.across, by.down, by.about, by.turn));
 
 /* in what steps a turn goes where steps are asked for, in degrees */
 const TURN_STEP = 15;
@@ -270,24 +433,28 @@ export function turn(
   steps = false,
 ): ScribblesDocument {
   const by = steps ? Math.round(degrees / TURN_STEP) * TURN_STEP : tenth(degrees);
-  return by ? changed(doc, ids, object => turnedBy(object, by, about)) : doc;
+  return by ? together(doc, ids, object => turnedBy(object, by, about)) : doc;
 }
 
-/* an end of a line as it is once the shape it was attached to is gone: loose, at the place it last had */
-const loosened = (end: ScribblesEnd, gone: ReadonlySet<string>): ScribblesEnd =>
-  end.object !== undefined && gone.has(end.object) ? { x: end.x, y: end.y } : end;
+/* an end of a line as it is once the shape it was attached to is gone: loose, where its anchor point was then */
+function loosened(end: ScribblesEnd, gone: ReadonlySet<string>, among: Among): ScribblesEnd {
+  if (end.object === undefined || !gone.has(end.object)) return end;
+  const { x, y } = anchorUnder(end, among) ?? end;
+  return { x, y };
+}
 /* The objects that are named are taken out (FR-031); the others are the objects they were, in their order. A line
    that stays and was attached to a shape that goes has that end loose, in the same step: no end names a shape the
    document does not hold. */
 export function remove(doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument {
   const gone = new Set(ids);
   if (!doc.objects.some(object => gone.has(object.id))) return doc;
+  const among = amongOf(doc.objects);
   const objects = doc.objects
     .filter(object => !gone.has(object.id))
     .map(object => {
       if (object.type !== 'line') return object;
-      const from = loosened(object.from, gone);
-      const to = loosened(object.to, gone);
+      const from = loosened(object.from, gone, among);
+      const to = loosened(object.to, gone, among);
       return from === object.from && to === object.to ? object : { ...object, from, to };
     });
   return { ...doc, objects };
@@ -302,10 +469,17 @@ export interface AsLines {
   lines: (objects: readonly ScribblesObject[]) => string[];
   objects: (lines: readonly string[]) => readonly ScribblesObject[] | undefined;
 }
-/* What is copied: the lines of the named objects as the file holds them, in the order the document has them in. */
+/* What is copied: the lines of the named objects as the file holds them, in the order the document has them in. A
+   connection line is copied with its ends where they are now, so an end whose shape is not copied with it is loose
+   there. */
 export const copied = (doc: ScribblesDocument, ids: readonly string[], as: AsLines): string[] => {
   const named = new Set(ids);
-  return as.lines(doc.objects.filter(object => named.has(object.id)));
+  const among = amongOf(doc.objects);
+  return as.lines(
+    doc.objects
+      .filter(object => named.has(object.id))
+      .map(object => (object.type === 'line' ? settled(object, among) : object)),
+  );
 };
 
 /* how far a paste puts its copies right of and under what they are copies of, a step */
