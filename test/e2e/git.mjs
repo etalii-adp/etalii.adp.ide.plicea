@@ -108,6 +108,21 @@ const rolled = page =>
       rows.map(one => `[${one.querySelector('input').checked ? 'x' : ' '}] ${one.querySelector('.nm').textContent}`),
     );
 
+/* What is kept of the settings of the people that belong to no project: one line of each person's own file in the
+   data folder (spec 101), and no file in the system's settings folder any more. */
+async function settingsOfPeople(program) {
+  equal(
+    (await filesUnder(program.settings)).filter(path => path.endsWith('settings.yaml')),
+    [],
+    'the settings files in the settings folder of the system',
+  );
+  const users = join(program.data, 'data', 'users');
+  const lines = [];
+  for (const file of (await filesUnder(users)).filter(path => /^[^/\\]+[/\\]\.adp$/.test(path.slice(users.length + 1))))
+    lines.push(...(await readFile(file, 'utf8')).split('\n').filter(line => line.startsWith('settings:')));
+  return lines;
+}
+
 await test('what git did in a terminal shows, and a commit takes the ticked files and no other', async ({
   another,
   errors,
@@ -688,9 +703,9 @@ await test('"Update Project" asks how, takes in what the remote has with the loc
     await confirm(page);
     await said(page).filter({ hasText: '1 file updated in 1 commit' }).waitFor();
     equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 2, 'the parents of the merge commit');
-    const settings = (await filesUnder(program.settings)).filter(path => path.endsWith('settings.yaml'));
+    const settings = await settingsOfPeople(program);
     equal(settings.length, 1, 'the files that hold the settings of the person');
-    assert(/^update: merge$/m.test(await readFile(settings[0], 'utf8')), 'The settings do not say how to update.');
+    assert(/\bupdate: merge\b/.test(settings[0]), 'The settings do not say how to update: ' + settings[0]);
     await page.click('#g-tab-close');
 
     await pushed('documentation/theirs.md', '# Theirs\n\nMore, and\n', 'Still more of theirs');
@@ -843,10 +858,10 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     same('main', 'main on the remote after the update and the push');
     equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 1, 'the parents of the commit that went');
     equal(await text(clone, 'documentation/theirs.md'), '# Theirs\n', 'what came in');
-    const settings = (await filesUnder(program.settings)).filter(path => path.endsWith('settings.yaml'));
+    const settings = await settingsOfPeople(program);
     assert(
-      /^pushRejected: rebase$/m.test(await readFile(settings[0], 'utf8')),
-      'The settings do not say how a rejected push updates.',
+      /\bpushRejected: rebase\b/.test(settings[0] ?? ''),
+      'The settings do not say how a rejected push updates: ' + settings[0],
     );
     await page.click('#g-tab-close');
 
