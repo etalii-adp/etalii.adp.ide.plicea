@@ -15,7 +15,7 @@ import {
 import type { Account } from '../accounts';
 import { readKept, writeKept } from '../system';
 import { initialsOf } from '../../src/storage/text';
-import { accountOf, type Workspace } from './shared';
+import { accountOf, codeChecked, type Workspace } from './shared';
 
 type Kept = MessageInitShape<typeof IdentityChangesSchema>['settings'];
 
@@ -26,11 +26,8 @@ const userOf = (account: Account): { id: string; name: string; email: string; in
   initials: initialsOf(account.name),
 });
 
-/* after a wrong start code the next one waits, as a wrong password does */
-const FIRST_WAIT_MS = 500;
-const LONGEST_WAIT_MS = 30_000;
-
-export function serveIdentity(workspace: Workspace): void {
+/* Serves Identity. creates is false for the administration portal, whose one account the set-up makes (spec 101). */
+export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
   let revision = 0;
   const file = (account: Account): string => join(workspace.folders.settings, 'accounts', account.id, 'settings.yaml');
@@ -47,25 +44,7 @@ export function serveIdentity(workspace: Workspace): void {
     };
   };
 
-  /* the code that only the person at the computer reads, asked for where an account is made or a password is set */
-  let wrongCodes = 0;
-  let coding: Promise<unknown> = Promise.resolve();
-  const withCode = (given: string): Promise<void> => {
-    const checked = coding.then(async () => {
-      if (wrongCodes) await clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (wrongCodes - 1), LONGEST_WAIT_MS));
-      if (startCode.matches(given)) {
-        wrongCodes = 0;
-        return;
-      }
-      wrongCodes++;
-      throw new Refused(
-        'start-code',
-        'The start code is not right. It is in the output of the program that was started on this computer.',
-      );
-    });
-    coding = checked.catch(() => undefined);
-    return checked;
-  };
+  const withCode = codeChecked(startCode, clock);
   /* ends what an account is signed in with, on every connection, and tells each of them but the one that asked for
      it, which knows */
   const end = (account: Account, call: Call): void => {
@@ -106,6 +85,7 @@ export function serveIdentity(workspace: Workspace): void {
   server.on(
     Identity.method.createAccount,
     async (request, call) => {
+      if (!creates) throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
       await withCode(request.startCode);
       return signIn(await accounts.create(request.name, request.email, request.password), request.keep, call);
     },

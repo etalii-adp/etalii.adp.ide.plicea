@@ -7,10 +7,21 @@ import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Socket } from '../src/storage/backends/common/wire/socket';
 
-/* a file of the built pages: what it is, and its bytes */
+/* a file of the built pages: what it is, and its bytes; status where it is answered as something other than found, as
+   the page of a portal that is not set up yet */
 export interface Page {
   type: string;
   body: Uint8Array;
+  status?: number;
+}
+/* What a listener serves (spec 101, research R5): the pages of a portal, and its storage behind a WebSocket at a path
+   of its own. One listener serves the user portal and the administration portal, or each has a listener. */
+export interface Portal {
+  /* the file of a path as this portal answers it, and nothing where it has no such page */
+  pages: (path: string) => Page | undefined;
+  /* where its storage is, as /storage */
+  storage: string;
+  attach: (socket: Socket) => void;
 }
 export interface Listening {
   port: number;
@@ -22,8 +33,9 @@ export interface Listening {
 /* the one address it listens on, and the names a browser on this computer can give it */
 export const ADDRESS = '127.0.0.1';
 const NAMES = [ADDRESS, 'localhost'];
-/* where the storage is, for a page the program serves */
+/* where the storage is, for a page the program serves: of the user portal, and of the administration portal */
 export const STORAGE_PATH = '/storage';
+export const ADMIN_STORAGE_PATH = '/admin/storage';
 export const DEFAULT_PORT = 4850;
 /* how many ports after the first are tried where none was asked for */
 const TRIED = 50;
@@ -70,13 +82,25 @@ function bind(server: HttpServer, port: number): Promise<boolean> {
   });
 }
 
-/* Starts listening: on the port that is asked for, or on the first free one from the usual port on. pages gives the
-   file of a path, and attach serves a connection of a page. */
+/* Starts listening: on the port that is asked for, or on the first free one from the usual port on. portals are what
+   it serves; a path is answered by the first of them that has it. Without them, pages gives the file of a path and
+   attach serves a connection of a page, as the one portal at /storage. */
 export async function listen(given: {
   port?: number;
-  pages: (path: string) => Page | undefined;
-  attach: (socket: Socket) => void;
+  portals?: readonly Portal[];
+  pages?: (path: string) => Page | undefined;
+  attach?: (socket: Socket) => void;
 }): Promise<Listening> {
+  const portals: readonly Portal[] =
+    given.portals ??
+    (given.pages && given.attach ? [{ pages: given.pages, storage: STORAGE_PATH, attach: given.attach }] : []);
+  const pageOf = (file: string): Page | undefined => {
+    for (const portal of portals) {
+      const page = portal.pages(file);
+      if (page) return page;
+    }
+    return undefined;
+  };
   let port = 0;
   const server = createServer((request, response) => {
     const answer = (status: number, text: string): void => {
@@ -85,9 +109,13 @@ export async function listen(given: {
     if (!ownHost(request.headers.host, port)) return answer(403, 'This address is not served here.');
     if (request.method !== 'GET' && request.method !== 'HEAD') return answer(405, 'Only pages are read here.');
     const file = fileOf(request.url ?? '/');
-    const page = file === null ? undefined : given.pages(file);
+    const page = file === null ? undefined : pageOf(file);
     if (!page) return answer(404, 'There is no such page.');
-    response.writeHead(200, { ...HEADERS, 'Content-Type': page.type, 'Content-Length': page.body.byteLength });
+    response.writeHead(page.status ?? 200, {
+      ...HEADERS,
+      'Content-Type': page.type,
+      'Content-Length': page.body.byteLength,
+    });
     response.end(request.method === 'HEAD' ? undefined : page.body);
   });
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 * 1024 });
@@ -97,7 +125,9 @@ export async function listen(given: {
     };
     const { host, origin } = request.headers;
     if (!ownOrigin(origin, host, port)) return refuse('403 Forbidden');
-    if (new URL(request.url ?? '/', 'http://x').pathname !== STORAGE_PATH) return refuse('404 Not Found');
+    const asked = new URL(request.url ?? '/', 'http://x').pathname;
+    const portal = portals.find(portal => portal.storage === asked);
+    if (!portal) return refuse('404 Not Found');
     sockets.handleUpgrade(request, raw, head, ws => {
       const socket: Socket = {
         send: data => {
@@ -108,7 +138,7 @@ export async function listen(given: {
         onmessage: null,
         onclose: null,
       };
-      given.attach(socket);
+      portal.attach(socket);
       ws.on('message', (data: Buffer) => socket.onmessage?.(new Uint8Array(data)));
       ws.on('close', () => socket.onclose?.());
       /* a connection that breaks is closed, and never takes the program down */

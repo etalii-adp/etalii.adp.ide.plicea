@@ -11,6 +11,7 @@ import { Git } from './gen/adp/storage/v1/git_pb';
 import { History } from './gen/adp/storage/v1/history_pb';
 import { Link } from './link';
 import { visit } from './local';
+import { AdminStore } from './stores/admin';
 import { AgentStore } from './stores/agent';
 import { CatalogueStore } from './stores/catalogue';
 import { ContentStore } from './stores/content';
@@ -129,6 +130,8 @@ export class Storage {
   readonly catalogue: CatalogueStore;
   readonly identity: IdentityStore;
   readonly projects: ProjectsStore;
+  /* what the administration portal has and no project has (spec 101) */
+  readonly admin: AdminStore;
   private readonly link: Link;
 
   constructor(backend: Backend) {
@@ -136,6 +139,7 @@ export class Storage {
     this.catalogue = new CatalogueStore(this.link);
     this.identity = new IdentityStore(this.link);
     this.projects = new ProjectsStore(this.link);
+    this.admin = new AdminStore(this.link);
   }
 
   /* opens a project and reads all of it; refused with the reason when it cannot be opened */

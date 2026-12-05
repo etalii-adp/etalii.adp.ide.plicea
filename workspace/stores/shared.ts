@@ -49,7 +49,15 @@ export interface Workspace {
   watching?: { watcher?: Watcher; timing?: Timing };
   /* writes a line of the program's own output; never a password, a sign-in or a file's content */
   says: (text: string) => void;
+  /* whether the user portal is open: false until the administration portal is set up (spec 101, FR-010). A program
+     that is given nothing to ask is open */
+  open?: () => boolean;
 }
+
+/* what every call of the user portal is refused with until the administration portal is set up */
+export const NOT_SET_UP = 'not-set-up';
+export const notSetUp = (): Refused =>
+  new Refused(NOT_SET_UP, 'This portal is not set up yet. Its administrator sets it up first.');
 
 /* the calls a connection is answered before anybody signed in over it (FR-050) */
 export const SIGNED_OUT = 'signed-out';
@@ -60,4 +68,30 @@ export function accountOf(workspace: Workspace, call: Call): Account {
   const account = workspace.accounts.byId(call.connection?.account ?? '');
   if (!account) throw signedOut();
   return account;
+}
+
+/* after a wrong start code the next one waits, as a wrong password does */
+const FIRST_WAIT_MS = 500;
+const LONGEST_WAIT_MS = 30_000;
+/* Checks the code that only the person at the computer reads, asked for where an account is made, a password is set
+   or the portal is set up: one check after the other, each wrong one making the next wait twice as long. */
+export function codeChecked(startCode: StartCode, clock: Clock): (given: string) => Promise<void> {
+  let wrongCodes = 0;
+  let coding: Promise<unknown> = Promise.resolve();
+  return given => {
+    const checked = coding.then(async () => {
+      if (wrongCodes) await clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (wrongCodes - 1), LONGEST_WAIT_MS));
+      if (startCode.matches(given)) {
+        wrongCodes = 0;
+        return;
+      }
+      wrongCodes++;
+      throw new Refused(
+        'start-code',
+        'The start code is not right. It is in the output of the program that was started on this computer.',
+      );
+    });
+    coding = checked.catch(() => undefined);
+    return checked;
+  };
 }

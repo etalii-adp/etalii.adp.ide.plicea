@@ -2,6 +2,7 @@
    common/, and the example data most of them start from is in _example/. Whatever is picked, the stores ask it the same
    calls; nothing else in the page knows which one it is. */
 import type { Backend } from '../backend';
+import { admin } from './admin';
 import { example } from './_example';
 import { browserBackend } from './browser';
 import { carried } from './common/carried';
@@ -12,10 +13,11 @@ import { memory } from './memory';
 import { Slow } from './slow';
 import { workspace } from './workspace';
 
-/* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted or
-   workspace. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
-   what a page starts with that the program on a person's computer served. */
-export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted', 'workspace'] as const;
+/* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted,
+   workspace or admin. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
+   what a page starts with that the program on a person's computer served, and admin what a page of its administration
+   portal starts with. */
+export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted', 'workspace', 'admin'] as const;
 export type BackendName = (typeof BACKENDS)[number];
 export const DEFAULT_BACKEND: BackendName = 'memory';
 
@@ -39,6 +41,8 @@ export async function backendFor(choice: string, service: string): Promise<Backe
       return hosted(service);
     case 'workspace':
       return workspace();
+    case 'admin':
+      return admin();
     default:
       return memory(example);
   }

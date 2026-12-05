@@ -1,5 +1,6 @@
 /* Puts a world together: a seed, the catalogue, and every call of the contract. */
 import { Refused } from '../../../backend';
+import { Admin, AdminState } from '../../../gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../../gen/adp/storage/v1/catalogue_pb';
 import { Identity, Way } from '../../../gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../../gen/adp/storage/v1/projects_pb';
@@ -69,6 +70,13 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   });
   /* a person's settings stay in the browser here: the page keeps its own copy, and nothing is told */
   server.on(Identity.method.setSettings, () => ({}));
+  /* the administration portal of the showcase is set up, and has nothing to set up (spec 101, FR-050) */
+  server.on(Admin.method.read, () => ({ state: AdminState.READY, dataFolder: 'data', userPortal: '../' }));
+  const noSetUp = (): never => {
+    throw new Refused('done', 'This portal is set up already.');
+  };
+  server.on(Admin.method.setUp, noSetUp);
+  server.on(Admin.method.chooseFolder, noSetUp);
 
   server.on(Projects.method.read, () => world.projects);
   /* a folder is on a computer, and this storage is in a page */

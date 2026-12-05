@@ -45,8 +45,9 @@ export const themed = sheet => {
 };
 
 /* A page as the program that serves a real workspace has it: the same page, saying on its first element that its
-   storage is where it came from (storage/index.ts reads it). */
-export const workspacePage = html => {
+   storage is where it came from (storage/index.ts reads it). A page of the administration portal says that its storage
+   is that portal's (storage: 'admin'). */
+export const workspacePage = (html, storage = 'workspace') => {
   if (!html.includes('<html lang="en" ')) throw new Error('A page starts with the html element of the frame.');
-  return html.replace('<html lang="en" ', '<html lang="en" data-storage="workspace" ');
+  return html.replace('<html lang="en" ', `<html lang="en" data-storage="${storage}" `);
 };

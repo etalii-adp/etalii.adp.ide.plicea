@@ -1,0 +1,57 @@
+// Admin: what the administration portal has and no project has. In this version: how far the program is set up, and
+// the set-up itself. The administrator signs in, signs out and sets a new password through Identity, answered for the
+// administration portal.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/common.proto";
+import "adp/storage/v1/identity.proto";
+
+service Admin {
+  rpc Read(ReadAdminRequest) returns (AdminSnapshot);
+  // Makes the administrator and takes the folder in which the data of all users is kept, and signs the administrator
+  // in. Refused with the code start-code without the code the backend showed where only the person at the computer
+  // reads it, with folder where the folder cannot be used, and with done where the portal is set up already.
+  rpc SetUp(SetUpRequest) returns (SignedIn);
+  // Names another data folder where the one that was chosen cannot be used any more. It needs the start code as the
+  // set-up does.
+  rpc ChooseFolder(ChooseFolderRequest) returns (Done);
+}
+
+message ReadAdminRequest {}
+
+// How far a program is set up.
+enum AdminState {
+  ADMIN_STATE_UNSPECIFIED = 0;
+  // No administrator yet: the set-up is all there is.
+  ADMIN_STATE_SET_UP = 1;
+  // An administrator, and a data folder that cannot be used: a folder has to be named.
+  ADMIN_STATE_FOLDER = 2;
+  // Set up: the user portal is open.
+  ADMIN_STATE_READY = 3;
+}
+
+message AdminSnapshot {
+  AdminState state = 1;
+  // The folder the set-up offers for the data of all users, as the computer names it.
+  string offered_folder = 2;
+  // Why the data folder cannot be used, in the state folder.
+  string folder_problem = 3;
+  // Told only to the administrator who is signed in: the data folder, and where the user portal is.
+  string data_folder = 4;
+  string user_portal = 5;
+}
+
+message SetUpRequest {
+  string name = 1;
+  string password = 2;
+  string start_code = 3;
+  string folder = 4;
+  bool keep = 5;
+}
+
+message ChooseFolderRequest {
+  string start_code = 1;
+  string folder = 2;
+}

@@ -11,7 +11,15 @@ import { steps } from './steps.mjs';
 const src = 'src';
 const out = 'dist';
 /* the script each page loads */
-const pages = ['splash/splash', 'login/login', 'projects/projects', 'wizard/wizard', 'ide/main'];
+const pages = [
+  'splash/splash',
+  'login/login',
+  'projects/projects',
+  'wizard/wizard',
+  'ide/main',
+  'admin/main',
+  'offline/offline',
+];
 /* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colours */
 const roots = {
   'index.html': '',
@@ -19,6 +27,10 @@ const roots = {
   'projects/index.html': '../',
   'wizard/index.html': '../',
   'ide/index.html': '../',
+  'admin/index.html': '../',
+  /* the page of a portal that is not set up is answered at every address of the portal, so what it loads is named
+     from the root of the program */
+  'offline/index.html': '/',
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
@@ -157,7 +169,8 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   const ending = path.slice(path.lastIndexOf('.') + 1);
   if (ending === 'map') continue;
   let body = await readFile(`${out}/${path}`);
-  if (ending === 'html') body = Buffer.from(workspacePage(body.toString('utf8')));
+  if (ending === 'html')
+    body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
 await rm(program, { recursive: true, force: true });

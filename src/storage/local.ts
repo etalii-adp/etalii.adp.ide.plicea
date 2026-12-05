@@ -111,7 +111,13 @@ export const personal = {
   },
 };
 
-const SESSION = 'adp-hosted-session';
+/* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can
+   be one address, and a sign-in of one is nothing to the other (spec 101). Such a page says on its first element that
+   its storage is the administration portal's. */
+const SESSION =
+  typeof document !== 'undefined' && document.documentElement.dataset.storage === 'admin'
+    ? 'adp-hosted-admin-session'
+    : 'adp-hosted-session';
 const ended = new Set<() => void>();
 /* The sign-in of a storage that has accounts: the token it gave, which the page sends with its hello from then on. It
    is kept for the tab, or for this browser where the person asked to stay signed in on this computer. The password is
