@@ -1,6 +1,7 @@
 /* The log, a commit and a file of a repository in a real workspace (FR-034, FR-035; research R11): the log a part at
    a time with its graph, a commit by itself, cherry-pick, revert and reset, and a file's difference, history and
    the commit of each of its lines. Each test makes a repository, and git in a terminal says what happened to it. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

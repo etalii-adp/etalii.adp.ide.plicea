@@ -1,6 +1,7 @@
 /* The stores of a real workspace beside the hierarchy and the files (FR-024 to FR-026, FR-049, SC-009; research R16,
    R19): the errors of a project's files with the files each disables, the settings of the levels as the files hold
    them, the window's state per account and project on this computer, and what is not connected, refused in words. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

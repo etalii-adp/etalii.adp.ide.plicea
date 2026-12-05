@@ -2,6 +2,7 @@
    it first and fills it a moment later. Read in that moment the file is empty, and what is made of an empty file is
    wrong. So a file that is empty and changed a moment ago is read again once the change has settled, and is empty only
    when it still is then. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

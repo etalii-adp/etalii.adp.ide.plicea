@@ -2,6 +2,7 @@
    handed on a moment after the last one; a change somebody makes in a terminal is told to the pages that hold its
    level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
    again every two seconds. */
+import './no-git';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';

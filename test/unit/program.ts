@@ -30,6 +30,10 @@ export const clock = (): Clock & { waited: number[] } => {
 };
 export const CODE = new StartCode(Buffer.from('a code of the test'));
 export const PASSWORD = 'a pass phrase of the test';
+/* Scrypt's cost for the accounts of a test: a thirty-second of the program's own. Every account a test makes is kept
+   with it, and at the program's cost each takes a tenth of a second of the processor and 32 MB, which on a computer
+   that runs many test files at once is what most of their time went to. accounts.test.ts keeps the program's cost. */
+export const PASSWORD_COST = 2 ** 10;
 
 /* a watcher that says nothing: a test that names what changed itself is told of it once */
 export const SILENT: Watcher = () => () => undefined;
@@ -59,6 +63,7 @@ export async function program(
     name: 'the computer',
     startCode: CODE,
     clock: ticking,
+    passwordCost: PASSWORD_COST,
     ...(data ? { data: () => data } : {}),
     ...rest,
   });

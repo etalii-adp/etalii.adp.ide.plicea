@@ -2,6 +2,7 @@
    rebase, a cherry-pick or an unshelved change left in conflict, the file resolved by a text and by either side, and
    what the repository is in the middle of continued and aborted. Each test makes a repository, and git in a terminal
    says what happened to it. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile, rename, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
