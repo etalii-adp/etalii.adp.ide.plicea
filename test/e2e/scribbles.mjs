@@ -11,6 +11,7 @@ import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, st
 import {
   chooseWay,
   drag,
+  drawnOnce,
   draws,
   emptySurface,
   HAND_LINES,
@@ -363,6 +364,7 @@ await test('first stroke: a new person adds Scribbles from the Toolbox, opens it
     actions++;
     await page.locator('#doc #sc-surface').waitFor();
     /* three: a drag draws */
+    const once = await drawnOnce(page);
     await drag(page, [
       [120, 120],
       [200, 180],
@@ -378,7 +380,8 @@ await test('first stroke: a new person adds Scribbles from the Toolbox, opens it
       ),
       `The file after a first stroke is: ${now}`,
     );
-    await page.locator('#sc[data-objects="1"]').waitFor();
+    await page.locator('#sc[data-objects="1"][data-waiting="0"]').waitFor();
+    await once('a first stroke');
     equal(await problems(page).count(), 0, 'how many errors a first stroke is');
     equal(await page.locator('.toast').count(), 0, 'how many messages a first stroke gives');
     equal(await page.locator('.dlg, dialog[open]').count(), 0, 'how many questions a first stroke asks');

@@ -198,7 +198,15 @@ export const Scribbles = ({
     const held = new Set(objects.map(object => object.id));
     if (waiting.some(stroke => held.has(stroke.id))) wait(list => list.filter(stroke => !held.has(stroke.id)));
   }, [objects]);
-  const shown = useMemo(() => (waiting.length ? [...objects, ...waiting] : objects), [objects, waiting]);
+  /* what is drawn: the objects of the document, and over them the strokes it does not hold yet. A stroke that it holds
+     by now is drawn from the document alone from that moment, and not once more until the list of those that wait
+     is brought up to date */
+  const shown = useMemo(() => {
+    if (!waiting.length) return objects;
+    const held = new Set(objects.map(object => object.id));
+    const still = waiting.filter(stroke => !held.has(stroke.id));
+    return still.length ? [...objects, ...still] : objects;
+  }, [objects, waiting]);
   /* a place of the page's surface as a place of the drawing */
   const onPlane = (x: number, y: number): [number, number] => [
     (x - at.current.x) / at.current.k,

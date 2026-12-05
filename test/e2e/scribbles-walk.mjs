@@ -485,6 +485,22 @@ export async function drag(page, places, held) {
   await held?.();
   await page.mouse.up();
 }
+/* Watches what the surface draws from now on, and answers a check of it: no object was drawn more than once at any
+   moment. A stroke that was let go shows as it waits to be written and then as the document holds it, and never as
+   both, which would draw a highlighter twice as dark for as long. */
+export async function drawnOnce(page) {
+  await page.evaluate(() => {
+    window.drawnTwice = [];
+    new MutationObserver(() => {
+      const ids = [...document.querySelectorAll('#sc-plane > [data-el]')].map(element => element.dataset.el);
+      if (new Set(ids).size !== ids.length) window.drawnTwice.push(ids.join(' '));
+    }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
+  });
+  return async what => {
+    const twice = await page.evaluate(() => window.drawnTwice);
+    if (twice.length) fail(`${what}: an object was drawn more than once at a moment: ${twice[0]}`);
+  };
+}
 /* one stroke more than there were, once the document holds it; answers the strokes */
 async function oneMore(page, were, what) {
   await shows(`how many objects the document holds after ${what}`, () => objectsOf(page), were + 1);
@@ -636,6 +652,7 @@ export async function draws(page, { read } = {}) {
   const text = async () => (read ? await read() : '');
   const began = await text();
   if (await objectsOf(page)) fail('the document holds something before anything is drawn');
+  const once = await drawnOnce(page);
   /* the lines of the file once it has as many as the document holds objects, within a second of the gesture */
   const written = async (count, what) =>
     read
@@ -1041,6 +1058,7 @@ export async function draws(page, { read } = {}) {
   await shows('how many objects are left after the last Undo', () => objectsOf(page), 0);
   if (read) await shows('the file at the end', () => read(), began, 1000);
   await page.keyboard.press('p');
+  await once('drawing, changing and taking back');
 }
 
 /* A stroke that is being drawn is not lost (FR-036): it ends where it is when the window loses the focus, and when the

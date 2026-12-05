@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
-import { drag, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
+import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
@@ -5912,6 +5912,7 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   await row(page, 'New scribbles').dblclick();
   actions++;
   await page.locator('#doc #sc-surface').waitFor();
+  const once = await drawnOnce(page);
   await drag(page, [
     [120, 120],
     [200, 180],
@@ -5920,10 +5921,13 @@ await test('scribbles: first stroke: a new person adds Scribbles from the Toolbo
   actions++;
   assert(actions === 3, `a first stroke takes ${actions} actions`);
   await page.locator('#sc[data-objects="1"]').waitFor();
+  /* the stroke is one stroke from the moment the document holds it, and was at every moment before */
   assert(
     (await page.locator('#sc-plane > [data-el][data-pen="pen"]').count()) === 1,
     'the first stroke is no pen stroke',
   );
+  await page.locator('#sc[data-waiting="0"]').waitFor();
+  await once('a first stroke');
   assert((await page.locator('.toast').count()) === 0, 'a first stroke gives a message');
   assert((await page.locator('.dlg, dialog[open]').count()) === 0, 'a first stroke asks a question');
   /* Text shows the stroke as the one line of the file it is */
