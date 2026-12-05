@@ -6,7 +6,8 @@
    the folders of the system pointed at that folder, so that the program finds no account, no project and no build.
    In a browser it does what the instructions say:
 
-   1. a repository of one's own that holds no project: the one command on its folder, the first account with the start
+   1. a repository of one's own that holds no project: the one command on its folder, the set-up of the
+      administration portal, the first account with the start
       code, "New Project" into a new folder of that repository, and the project open in the IDE. That is what SC-011
       times, from the clone of the instructions on, and it has to stay under five minutes;
    2. the example: the command on examples/atlas-platform, signing in, and Atlas Platform open in the IDE.
@@ -66,9 +67,12 @@ const start = (hosted, command) => {
     const read = chunk => {
       said += chunk;
       if (!/Stop with Ctrl\+C/.test(said)) return;
+      /* a program that was never set up says where it is set up, and nothing of the user portal yet */
       const url = /Open\s+(http:\/\/\S+)/.exec(said)?.[1];
+      const setUp = /Set up\s+(http:\/\/\S+)/.exec(said)?.[1];
       const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(said)?.[1];
-      if (url && startCode) done({ url, startCode, project: /^ {2}Project {5}(.*)$/m.exec(said)?.[1] ?? '' });
+      if ((url || setUp) && startCode)
+        done({ url, setUp, startCode, project: /^ {2}Project {5}(.*)$/m.exec(said)?.[1] ?? '' });
     };
     program.stdout.setEncoding('utf8').on('data', read);
     program.stderr.setEncoding('utf8').on('data', read);
@@ -140,8 +144,17 @@ try {
     start(hosted, `npm run workspace -- "${own}"`),
   );
   if (first.project) throw new Error(`The program says it opens ${first.project}, in a repository with no project.`);
-  await timed('the first account, "New Project", until the project is open in the IDE', async () => {
-    await page.goto(opens(first));
+  if (!first.setUp) throw new Error('A program that was never started does not say where it is set up.');
+  await timed('the set-up, the first account, "New Project", until the project is open in the IDE', async () => {
+    /* the set-up: a name and a password for the administrator, the start code from the address, the folder offered */
+    await page.goto(`${first.setUp}#code=${first.startCode}`);
+    await onPage(page, 'admin');
+    const administrator = newPassword();
+    await page.fill('#su-name', 'admin');
+    await page.fill('#su-pw', administrator);
+    await page.fill('#su-pw2', administrator);
+    await page.click('#setUpForm [type=submit]');
+    await page.click('#ad-portal');
     await onPage(page, 'login');
     /* the start code is in its field, from the address */
     await createAccount(page, person);

@@ -176,7 +176,7 @@ export async function start(
     says,
     open: () => setUp.ready,
   });
-  let listening: Listening;
+  let listening!: Listening;
   let adminListening: Listening | undefined;
   const admin = makeAdmin({
     setUp,
@@ -199,7 +199,8 @@ export async function start(
     if (parsed.adminPort) adminListening = await listen({ port: parsed.adminPort, portals: [portals.adminAlone] });
   } catch (error) {
     says((error instanceof Error ? error.message : String(error)) + '\n');
-    await listening!?.close();
+    /* the port of the administration portal was not to be had: the user portal, which listens by then, is let go */
+    await (listening as Listening | undefined)?.close();
     return null;
   }
   const adminUrl = (adminListening ?? listening).url + ADMIN;

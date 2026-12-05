@@ -41,23 +41,25 @@ Then, in a terminal (PowerShell on Windows, Terminal on macOS, a shell on Linux)
 
    The first time this installs what the build needs and builds the pages and the program. After that it starts at once, and after a pull that brought other sources it builds them again by itself, saying so.
 
-3. The program says where it is, which project it opens and what its start code is, and opens your browser there:
+3. The first time on a computer the program is not set up yet. It says where it is set up and what its start code is, and opens your browser there:
 
    ```text
    ADP workspace
-     Open        http://127.0.0.1:4850/
-     Project     C:\git\adp\etalii.adp · hosts/_experiments/hosted/examples/atlas-platform · develop
-     Start code  7K4M-2QXD   (asked for when an account is made or a password is set)
+     Set up      http://127.0.0.1:4850/admin/
+     Start code  7K4M-2QXD   (asked for when the portal is set up, an account is made or a password is set)
+     The user portal opens once the administration portal is set up.
      Stop with Ctrl+C
    ```
 
-   Where no browser opens, open the address of the `Open` line yourself and go on to signing in.
+   Where no browser opens, open the address of the `Set up` line yourself.
 
-4. Make your account: your name, an email and a password you choose. The start code is filled in already; where it is not, type the one the terminal shows. The account is of this computer alone: the email is where you sign in with, and nothing is sent to it or anywhere else.
+4. Set it up, once: a name and a password for the administrator, which you choose, and the data folder, which is filled in and can stay as it is. The start code is filled in already; where it is not, type the one the terminal shows. "Set Up" opens the user portal, and "Open the user portal" leads there.
 
-5. Atlas Platform opens in the IDE, from the files of the clone.
+5. Make your account: your name, an email and a password you choose. The account is of this computer alone: the email is where you sign in with, and nothing is sent to it or anywhere else.
 
-Ctrl+C in the terminal stops the program. The same command starts it again, and then the browser asks for your email and password.
+6. Atlas Platform opens in the IDE, from the files of the clone.
+
+Ctrl+C in the terminal stops the program. The same command starts it again. From then on it says `Open` with the address of the user portal, the project it opens and, in an `Admin` line, where the administration portal is, and the browser asks for your email and password.
 
 ### A repository of your own
 
@@ -80,6 +82,7 @@ npm run workspace -- C:\git\my-repository
 | Start | `src/index.html`, `src/splash/` | The splash screen, with the way in to the login page and a link to the About page of the ADP site |
 | Login | `src/login/` | Signing in to a workspace. An email with the password `42!` signs in. Single sign-on and a git provider can be tried as well: each asks, and answers that the workspace has not set it up, so neither leads further. Served by [the program](#the-program) the page offers the email and password only, with "Create your account" and "Forgot your password?" under the form |
 | Projects | `src/projects/` | The projects and assets (repositories that are linked into other projects) on this computer, and the way to the New Project wizard. With the example data only Atlas Platform opens, and every project the wizard made. Served by the program it lists the folders the person who is signed in opened as projects, and "Open" asks for a folder |
+| Admin | `src/admin/` | The administration portal of [the program](#the-program): its set-up, the administrator's sign-in, and that it is set up. The showcase has no program to set up, and what the page shows there comes with the later steps of its specification |
 | New Project | `src/wizard/` | The New Project wizard, a page of its own between the projects and the IDE |
 | IDE | `src/ide/` | The solution IDE: Explorer, document area with tools and a canvas, Properties, Agent, Problems, Commit and Git |
 
@@ -134,7 +137,10 @@ The sources are under `src/`, and `dist/` is what `npm run build` makes of them;
 | `common/img/` | `adp-mark-light.svg` and `adp-mark-dark.svg`, the ADP mark of this app: flat, two tones each (the theme's text colour and its green), one variant for the light theme and one for the dark. `.logo-slot` shows the one that fits the theme, and the browser tab picks by the browser's colour scheme |
 | `common/` | `page.html` (the frame every page is put in: the head, and what is around what a page shows), `boot.ts` (theme and direction, before the first paint), `pages.ts` (the pages and which one this is), `prefs.ts` (the theme, font size and density that were chosen), `dom.ts` (finding elements, and the ways a template reaches the page), `drag.ts` (following the pointer from a press until it is let go, how far it moves before that is a drag, and telling a second click), `icons.ts` (the icon set), `popups.ts`, `nav.ts` (going to another page), `page.ts` (what every page does when it starts), `reason.ts` (why the storage did not do something, in words), `away.ts` (what a page shows when the storage does not answer as it starts) |
 | `splash/` | `shapes.ts` (the four pictures), `cloud.ts` (the point cloud), `splash.ts`, `splash.css` |
-| `login/` | `login.ts`, `login.css` |
+| `common/sign-in/` | What the login page and the administration portal draw alike: `forms.tsx` (the field of the start code, the new password), `sign-in.css`, `say.ts` (what a step answers under its fields) |
+| `login/` | `login.ts` |
+| `admin/` | The administration portal: `main.ts` (what shows by the state of the program), `setup.tsx` (the set-up, the choice of a data folder, the sign-in), `admin.css` |
+| `offline/` | The one page the user portal answers before the program is set up |
 | `projects/` | `projects.ts`, `projects.css` |
 | `wizard/` | The New Project wizard: `wizard.ts`, `wizard.css` |
 | `*.tsx` | Beside the module of the same name, what that module draws: see [Templates](#templates) |
@@ -258,7 +264,7 @@ The unit tests hold the examples (`test/unit/examples-files.test.ts`): each read
 A clone is opened from the project overview: "Open" asks for the folder of the clone and, where the project is not at the clone's own root, for its root folder below it, and the row that makes opens in the IDE with a double click. "Clone Repository" makes the clone first: it asks for the address of a repository and the folder to clone it into, and opens the project. A copy of `examples/atlas-platform/` in a clone of its own is the showcase's project from real files.
 
 ```text
-npm run workspace -- [folder] [--root <folder in the repository>] [--port <number>] [--no-open]
+npm run workspace -- [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number>] [--no-open]
 ```
 
 [Start a real workspace](#start-a-real-workspace) has the steps for somebody new. The command builds the pages and the program where they are not built, and again where a file they are built from was written after them, as a pull, a checkout or a change by hand leaves it (`workspace/fresh.mjs`; the examples are not asked, because the program writes into the one it is started on), and starts `dist-workspace/adp-workspace.mjs`, one file with the pages inside it that needs Node.js 22 or newer and nothing else. The build reads the pages whatever their lines end with (`frame.mjs`), so a clone on Windows that has them with the line endings of that system builds what a clone on another system builds. The program says where it is and what its start code is, and opens the browser on the sign-in page. Started on a folder that holds a project (the folder itself, the `--root` that is named from the root of its repository, or the one folder below it that holds one) it says that project in a `Project` line, with its repository, its root folder and what is checked out, and whoever signs in or makes an account has it first in their list and open in the IDE; started on anything else it lists the projects:
@@ -266,12 +272,15 @@ npm run workspace -- [folder] [--root <folder in the repository>] [--port <numbe
 ```text
 ADP workspace
   Open        http://127.0.0.1:4850/
+  Admin       http://127.0.0.1:4850/admin/
   Start code  7K4M-2QXD   (asked for when an account is made or a password is set)
   Stop with Ctrl+C
 ```
 
 | It | How |
 |---|---|
+| Is set up before anybody uses it | The administration portal is the page `admin/` ([specs/101-hosted-admin-portal](../../../specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). A program that was never set up says `Set up` with that address in place of `Open`, and opens the browser there. The set-up asks for the administrator's name and password, the start code and the data folder, in which the data of all users is kept: a folder that is not there is made, an empty one is taken, one that is a data folder already is taken as it is, and any other is refused with the reason. Until then every page of the user portal answers one page that says the portal is not set up, with status 503, and every call of its storage is refused with `not-set-up`; set up, it is open without a restart. The administrator signs in with the name and the password, which are kept as an account's are and apart from every user's, in `admin/` of the system's data folder; `admin.yaml` there names the data folder. A data folder that is gone or cannot be read at a start closes the user portal until the administrator chose one again |
+| Has the administration portal on the user portal's port, or on its own | `--admin-port <number>` gives it a port of its own, which has to be another than `--port`. Then the user portal's port answers nothing under `admin/`, and the administration portal's nothing but its own pages. A sign-in of one portal is nobody's at the other |
 | Is reached from its own pages on the computer itself, and from nowhere else | It listens on `127.0.0.1` only, on port 4850 or the next free one. A request is answered only when its `Host` is the program's own address, and a WebSocket is let in only when its `Origin` is. It serves the built pages and nothing else, with headers that keep another site from framing them |
 | Shows nothing before somebody signed in | A connection is answered who is signed in and the calls of signing in. Every other call is refused with `signed-out`, and a page that is told so shows the sign-in page |
 | Has accounts of its own | An account is a name, an email and a password, one per email. The first is made when the program is first opened, further ones with "Create your account" on the sign-in page. Single sign-on and a git provider are not offered there |
