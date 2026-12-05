@@ -161,6 +161,13 @@ await test('a second start asks the administrator to sign in, and a new password
   assert(await shown(page, '#loginForm'), 'The administration portal does not ask for a sign-in.');
   assert(!(await shown(page, '#setUpForm')), 'The set-up shows a second time.');
   assert(!(await page.locator('#ad-folder').count()), 'The data folder shows to somebody who is not signed in.');
+  /* a sign-in the program no longer takes, as one kept from before, shows the sign-in of this page: the login page is
+     the user portal's */
+  await page.evaluate(() => localStorage.setItem('adp-hosted-admin-session', 'a token of another day'));
+  await page.reload();
+  await onPage(page, 'admin');
+  await page.waitForSelector('#loginForm');
+  assert(/\/admin\/$/.test(page.url()), 'A sign-in that ended leads away from the administration portal.');
 
   await page.fill('#lg-email', admin.name);
   await page.fill('#lg-pw', 'not the password');
