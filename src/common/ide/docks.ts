@@ -8,6 +8,7 @@ import { $, $$, clamp, draw, elementOf } from '../dom';
 import { follow, still } from '../drag';
 import { menu } from '../popups';
 import { Panel, Stripe, type StripeButton, type StripeGroup } from './docks.tsx';
+import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { keep, state } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
@@ -22,7 +23,9 @@ export const PANELS: Record<PanelId, [title: string, icon: string]> = {
   agent: ['Agent', 'bot'],
   git: ['Git', 'branch'],
 };
-export const panelIds = Object.keys(PANELS) as PanelId[];
+const everyPanel = Object.keys(PANELS) as PanelId[];
+/* the tool windows the page has (portal.ts) */
+export const panelIds = (): PanelId[] => everyPanel.filter(id => portal.panels.includes(id));
 const docks = Object.keys(PLACES_OF) as DockId[];
 /* how large the first group of a side is while both of its groups show, once the splitter between them was dragged;
    until then they share the side in halves */
@@ -55,7 +58,7 @@ const under = (id: PanelId, button: HTMLElement): void => {
 };
 /* the element of each tool window; it is made once, and moves from place to place with what was drawn in it */
 export const panelElements = Object.fromEntries(
-  panelIds.map(id => [
+  everyPanel.map(id => [
     id,
     elementOf(h(Panel, { id, title: PANELS[id][0], hide: () => toggle(id), more: button => under(id, button) })),
   ]),
@@ -119,7 +122,7 @@ export function layout(): void {
     $('#place-' + other).hidden = !low;
     $('#place-' + one).style.flex = up && low && first[dock] ? `0 0 ${first[dock]}px` : '';
   }
-  for (const id of panelIds) {
+  for (const id of panelIds()) {
     const place = state.docks[id];
     $('#place-' + place).append(panelElements[id]);
     panelElements[id].hidden = state.active[place] !== id;
@@ -127,7 +130,7 @@ export function layout(): void {
   const group = (place: PlaceId): StripeGroup => ({
     place,
     title: PLACE_NAMES[place],
-    buttons: panelIds
+    buttons: panelIds()
       .filter(id => state.docks[id] === place)
       .map((id): StripeButton => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: state.active[place] === id })),
   });
@@ -193,7 +196,7 @@ export function resetLayout(): void {
 /* puts the tool windows in their places, and wires the splitters: the ones beside a side, and the ones between the two
    groups of a side */
 export function mountDocks(): void {
-  for (const id of panelIds) $('#place-' + state.docks[id]).append(panelElements[id]);
+  for (const id of panelIds()) $('#place-' + state.docks[id]).append(panelElements[id]);
   $$('.split').forEach(split =>
     split.addEventListener('pointerdown', event => {
       const dock = split.dataset.split as DockId;

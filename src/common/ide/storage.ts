@@ -3,6 +3,7 @@
 import { reason } from '../reason';
 import { toast } from '../popups';
 import { connect, Refused, visit, type Done, type ProjectStorage, type Storage } from '../../storage';
+import { portal } from './portal';
 import { repaintEverything } from './repaint';
 
 export let storage: Storage;
@@ -18,16 +19,15 @@ export async function openStorage(): Promise<boolean> {
     storage.identity.load(),
     storage.projects.load(),
   ]);
-  for (const id of new Set([
-    visit.get('project'),
-    storage.projects.lastOpenedId,
-    ...storage.projects.list.map(project => project.id),
-  ])) {
+  /* a page that shows the one project of its storage remembers none */
+  const all = storage.projects.list.map(project => project.id);
+  const ids = portal.single ? all : [visit.get('project'), storage.projects.lastOpenedId, ...all];
+  for (const id of new Set(ids)) {
     if (!id) continue;
     try {
       /* the page reads the levels it shows beside the items the stores name, and waits for both (main.ts) */
       project = await storage.open(id, false);
-      visit.set('project', id);
+      if (!portal.single) visit.set('project', id);
       return true;
     } catch (error) {
       if (!(error instanceof Refused)) throw error;

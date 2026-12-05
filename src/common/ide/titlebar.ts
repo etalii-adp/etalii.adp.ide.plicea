@@ -17,6 +17,7 @@ import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
+import { portal } from './portal';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
@@ -51,6 +52,8 @@ const undo = (again = false): void => {
     });
 };
 const signOut = (): void => {
+  /* a page with a sign-in of its own shows that one; the others go to the login page */
+  if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
   void storage.identity.signOut().catch(() => undefined);
   go('login');
 };
@@ -117,7 +120,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
   ],
   View: [
     { heading: 'Tool windows' },
-    ...panelIds.map(id => ({
+    ...panelIds().map(id => ({
       label: PANELS[id][0],
       get checked() {
         return state.active[state.docks[id]] === id;
@@ -224,7 +227,8 @@ const menus = (): Record<string, MenuEntry[]> => ({
     { label: 'About ADP ' + storage.catalogue.product },
   ],
 });
-const MENU_NAMES = ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window', 'Help'];
+/* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts) */
+const shownMenus = (): Record<string, MenuEntry[]> => (portal.menus ? portal.menus(menus()) : menus());
 
 /* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {
@@ -296,17 +300,25 @@ export function mountTitlebar(): void {
   const { info } = project;
   const { user } = storage.identity;
   document.title = `${info.name} · ADP`;
-  draw($('#menus'), h(Menus, { names: MENU_NAMES, open: (name, button) => menuAt(button, menus()[name]) }));
+  draw(
+    $('#menus'),
+    h(Menus, { names: Object.keys(shownMenus()), open: (name, button) => menuAt(button, shownMenus()[name]) }),
+  );
   draw($('#burger'), ico('menu'));
   $('#burger').onclick = event => {
-    const all = menus();
+    const all = shownMenus();
     menuAt(at(event), [
-      ...MENU_NAMES.map(menuName => ({ label: menuName, submenu: all[menuName] })),
-      '-',
-      { heading: 'Go to' },
-      { label: 'Start', action: () => go('start') },
-      { label: 'Login', action: () => go('login') },
-      { label: 'Projects', action: () => go('projects') },
+      ...Object.keys(all).map(menuName => ({ label: menuName, submenu: all[menuName] })),
+      /* a page that shows one project has no other page to go to */
+      ...(portal.single
+        ? []
+        : ([
+            '-',
+            { heading: 'Go to' },
+            { label: 'Start', action: () => go('start') },
+            { label: 'Login', action: () => go('login') },
+            { label: 'Projects', action: () => go('projects') },
+          ] satisfies MenuEntry[])),
     ]);
   };
   /* another project opens in this window, when it can be opened here */
@@ -319,6 +331,7 @@ export function mountTitlebar(): void {
   };
   draw($('#w-proj'), h(ProjectLabel, { initials: info.initials, name: info.name }));
   $('#w-proj').onclick = event =>
+    !portal.single &&
     menuAt(at(event), [
       { heading: 'Open project' },
       { label: info.name, checked: true },
@@ -362,7 +375,9 @@ export function mountTitlebar(): void {
         ]
       : [];
   };
-  runButton();
+  /* a page that shows one project, which is no solution, has nothing to run */
+  if (portal.single) $('.runw').style.display = 'none';
+  if (!portal.single) runButton();
   /* what can be started is anywhere in the project: it is read before the menu lists it */
   $('#w-run').onclick = async event => {
     const button = at(event);
@@ -420,7 +435,7 @@ export function mountTitlebar(): void {
       [
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings…', icon: 'user' },
-        { label: 'Switch Project…', action: () => go('projects') },
+        ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
         '-',
         { label: 'Sign Out', action: signOut },
       ],

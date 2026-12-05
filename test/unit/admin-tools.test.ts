@@ -44,8 +44,10 @@ test('the administration portal has five kinds, each a folder with what its tool
   assert.deepEqual(
     readdirSync(ROOT, { withFileTypes: true })
       .filter(entry => entry.isFile())
-      .map(entry => entry.name),
-    ['tools-kinds.ts'],
+      .map(entry => entry.name)
+      .sort(),
+    /* what gathers the folders: the kinds for the catalogue, and for the page the views and what the Properties say */
+    ['tools-kinds.ts', 'tools-properties.ts', 'tools-views.ts'],
   );
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);

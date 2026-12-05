@@ -7,10 +7,10 @@ import { still } from '../../drag';
 import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
+import { portal } from '../portal';
 import { repaint } from '../repaint';
 import { state } from '../state';
 import { SETTINGS_FILE } from '../../../storage/rules';
-import { READS } from '../../../tools/adp/tools-reads';
 import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
@@ -176,9 +176,9 @@ export function unread(item: Item, doc: unknown): boolean {
   if (doc === null) return real || !!project.content.text(item)?.trim();
   if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) return false;
   /* a number or a text is JSON too, and no document of any tool */
-  if (typeof doc !== 'object') return !!READS[item.kind]?.(doc);
+  if (typeof doc !== 'object') return !!portal.reads[item.kind]?.(doc);
   let fault = refused.get(doc);
-  if (fault === undefined) refused.set(doc, (fault = !!READS[item.kind]?.(doc)));
+  if (fault === undefined) refused.set(doc, (fault = !!portal.reads[item.kind]?.(doc)));
   return fault;
 }
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as

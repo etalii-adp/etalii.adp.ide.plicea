@@ -60,8 +60,23 @@ await cp(src, out, {
     file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
 const text = file => readFile(`${src}/${file}`, 'utf8');
+/* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/, so what two pages
+   show alike is written once (the shell of the IDE page and the administration portal, spec 101). */
+const INCLUDE = /^<!-- include: (\S+) -->\r?\n/gm;
+const included = new Set();
+const whole = async file => {
+  const page = await text(file);
+  const parts = {};
+  for (const [, name] of page.matchAll(INCLUDE)) {
+    parts[name] = await text(name);
+    included.add(name);
+  }
+  return page.replace(INCLUDE, (_line, name) => parts[name]);
+};
 for (const [page, root] of Object.entries(roots))
-  await writeFile(`${out}/${page}`, framed(await text(frame), await text(page), root));
+  await writeFile(`${out}/${page}`, framed(await text(frame), await whole(page), root));
+/* what is included is in the pages, and is no file a page loads */
+for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own folder (tools-view.css); a page loads them as one sheet, folder by folder */
 const sheet = 'tools-view.css';
