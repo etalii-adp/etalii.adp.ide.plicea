@@ -177,7 +177,12 @@ export async function start(
     clock,
     says,
     open: () => setUp.ready,
+    data: () => setUp.data,
   });
+  /* what the computer had before the set-up is taken into the data folder when it is made, and what the users' files
+     say is the accounts' from the start */
+  setUp.fill = data => workspace.users!.takeIn(data);
+  await workspace.users!.sync();
   let listening!: Listening;
   let adminListening: Listening | undefined;
   const admin = makeAdmin({

@@ -65,6 +65,12 @@ function remote(value: string): string {
     throw invalid(`"${value}" is not a remote of this repository.`);
   return value;
 }
+/* who a commit of the program's own is by: a name or an address of one line, with nothing git reads as more */
+function person(value: string): string {
+  if (!value.trim() || value.length > 200 || /[\0-\x1f\x7f<>]/.test(value))
+    throw invalid('That is not a name a commit can be by.');
+  return value;
+}
 /* an address that holds a name and a password, or on the web a name alone, which is often a token */
 const HOLDS_SECRET = /^[a-z][a-z0-9+.-]*:\/\/[^\s/@:]*:[^\s/@]*@|^https?:\/\/[^\s/@:]+@/i;
 /* Where a repository is cloned from: an address as git takes one in a terminal, or a folder of this computer. A
@@ -209,6 +215,26 @@ const TABLE = {
   add: (paths: readonly string[]) => does('add', '--', ...several(paths)),
   commit: (messageFile: string, amend: boolean, paths: readonly string[]) =>
     does('commit', '-F', own(messageFile), ...(amend ? ['--amend'] : []), '--only', '--', ...paths.map(path)),
+  /* A commit the program makes in a name it is given, of files it wrote itself in a repository of its own (spec 101:
+     the data folder). The name and the address are config values of this one run, never options, and the commit is
+     not signed: there is no person at a prompt for a key. */
+  commitAs: (messageFile: string, name: string, email: string, paths: readonly string[]): Row => ({
+    args: [
+      '-c',
+      `user.name=${person(name)}`,
+      '-c',
+      `user.email=${person(email)}`,
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '--quiet',
+      '-F',
+      own(messageFile),
+      '--only',
+      '--',
+      ...several(paths),
+    ],
+  }),
   /* rollback */
   restore: (paths: readonly string[]) =>
     does('restore', '--source=HEAD', '--staged', '--worktree', '--', ...several(paths)),

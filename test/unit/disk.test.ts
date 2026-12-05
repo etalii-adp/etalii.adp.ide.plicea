@@ -1221,3 +1221,85 @@ test('the way from one folder of a repository to another, and where what is link
   assert.equal(pathOf(other, form), '../shared/design');
   assert.equal(pathOf({ name: 'Plain folder', parent: top }, form), '~/git/atlas-platform/plain-folder');
 });
+
+/* spec 101, the folder contract, sections 3 and 8: a user's .adp */
+const USER_FILE = [
+  `id: ${C}`,
+  'name: "Priya Nair"',
+  'kind: adp/admin-user@0.0.1',
+  'account: { email: "priya.nair@example.org", state: active, created: "2026-11-30T16:05:00Z" }',
+  'settings: { theme: dark, animation: false, update: merge }',
+  'children:',
+  `  - { id: ${A}, folder: default }`,
+  '',
+].join('\n');
+
+test("a user's .adp keeps the account and the settings one line each, after the kind, and reads back as written", () => {
+  const read = readSettings(USER_FILE);
+  assert.ok('settings' in read, 'error' in read ? read.error : '');
+  assert.deepEqual(read.settings.account, {
+    email: 'priya.nair@example.org',
+    state: 'active',
+    created: '2026-11-30T16:05:00Z',
+  });
+  assert.deepEqual(read.settings.settings, { theme: 'dark', animation: false, update: 'merge' });
+  assert.deepEqual(read.plain.account, read.settings.account);
+  assert.deepEqual(read.plain.settings, read.settings.settings);
+  assert.equal(writeSettings(read.settings), USER_FILE);
+  /* a state that changes is the one line of the account, and no other */
+  const locked = writeSettings({ ...read.settings, account: { ...read.settings.account!, state: 'locked' } });
+  const [was, is] = [USER_FILE.split('\n'), locked.split('\n')];
+  assert.deepEqual(
+    is.filter((line, at) => line !== was[at]),
+    ['account: { email: "priya.nair@example.org", state: locked, created: "2026-11-30T16:05:00Z" }'],
+  );
+  /* with an icon and a colour the two stand after them; settings that say nothing are no line */
+  const drawn = writeSettings({ ...read.settings, icon: 'user', colour: 'teal', settings: {} });
+  assert.deepEqual(drawn.split('\n').slice(2, 6), [
+    'kind: adp/admin-user@0.0.1',
+    'icon: user',
+    'colour: teal',
+    'account: { email: "priya.nair@example.org", state: active, created: "2026-11-30T16:05:00Z" }',
+  ]);
+  assert.ok(!drawn.includes('settings:'));
+});
+
+test('an account or the settings twice are one where the lines say the same, and an error that names both where they differ', () => {
+  const lines = USER_FILE.split('\n');
+  const twice = [...lines.slice(0, 5), lines[3], lines[4], ...lines.slice(5)].join('\n');
+  const same = readSettings(twice);
+  assert.ok('settings' in same, 'error' in same ? same.error : '');
+  assert.equal(writeSettings(same.settings), USER_FILE);
+  const other = lines[3].replace('active', 'locked');
+  assert.deepEqual(readSettings([...lines.slice(0, 4), other, ...lines.slice(4)].join('\n')), {
+    error: 'The account is there twice and differs, on lines 4 and 5; take one of them out.',
+  });
+  const dim = [...lines.slice(0, 5), 'settings: { theme: light }', ...lines.slice(5)].join('\n');
+  assert.deepEqual(readSettings(dim), {
+    error: 'The settings are there twice and differ, on lines 5 and 6; take one of them out.',
+  });
+});
+
+test('an account that lacks a key, has one too many or a state that is none is said in words', () => {
+  const withAccount = (account: string): string => USER_FILE.replace(/^account: .*$/m, `account: ${account}`);
+  const said = (account: string): string => {
+    const read = readSettings(withAccount(account));
+    return 'error' in read ? read.error : '';
+  };
+  assert.equal(
+    said('{ email: "a@example.org", state: active }'),
+    'The account of this user is not complete: created is empty.',
+  );
+  assert.equal(
+    said('{ email: "a@example.org", state: gone, created: "2026-11-30T16:05:00Z" }'),
+    'gone is no state of an account.',
+  );
+  assert.equal(
+    said('{ email: "a@example.org", state: active, created: "2026-11-30T16:05:00Z", password: "x" }'),
+    'account has the key "password", which its form does not know.',
+  );
+  assert.match(
+    (readSettings(USER_FILE.replace('theme: dark', 'theme: { a: 1 }')) as { error: string }).error,
+    /settings, theme is not a single value/,
+  );
+});

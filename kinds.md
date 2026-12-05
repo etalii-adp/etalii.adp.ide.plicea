@@ -128,3 +128,15 @@ This file lists the 56 kinds of the catalogue (the `tools-kind.ts` of each folde
 | Data store | `adp/platform-data-store@0.0.1` | One file, `*.store.yaml` | Designer |  |
 | Message channel | `adp/platform-channel@0.0.1` | One file, `*.channel.yaml` | Designer |  |
 | Platform service | `adp/platform-service@0.0.1` | One file, `*.service.yaml` | Designer |  |
+
+## The administration portal
+
+The administration portal has a catalogue of its own, of 5 kinds (the `tools-kind.ts` of each folder under `src/admin/tools/`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.
+
+| Kind | Type | Kept as | Takes |
+| --- | --- | --- | --- |
+| Administration | `adp/admin-portal@0.0.1` | A folder | Users |
+| Users | `adp/admin-users@0.0.1` | A folder | User |
+| User | `adp/admin-user@0.0.1` | A folder | Workspace |
+| Workspace | `adp/admin-workspace@0.0.1` | A folder | Repository |
+| Repository | `adp/admin-repository@0.0.1` | One file, `*.adp` |  |

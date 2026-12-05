@@ -1,0 +1,156 @@
+/* The users of the data folder and the accounts, held together (spec 101, research R3 and R8). What authenticates is
+   an account's, in the system's data folder; what anybody who reads the data folder may know of a user (the name, the
+   email, the state, the settings) is in the user's .adp there, and that file is where it is changed. sync brings the
+   accounts in line with the files, whoever wrote them: the administrator's command, the user's own change or a hand.
+
+   Until a data folder is chosen there is nothing to hold together, and every account signs in as before. */
+import { rm } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { parse } from 'yaml';
+import type { KeptSettings } from '../../src/storage/disk/settings';
+import { SETTINGS_FILE } from '../../src/storage/rules';
+import type { Account, Accounts } from '../accounts';
+import { readKept, type Folders } from '../system';
+import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataFolder, type DataUser, type Problem } from './data-folder';
+
+const LOCKED = 'This account is locked out. The administrator of this portal can let it in again.';
+const TWICE = 'Two users have the email of this account. Neither signs in until the administrator changed one.';
+const key = (email: string): string => email.trim().toLowerCase();
+/* the settings that say something: a text that is empty says nothing, and is not kept */
+const saying = (settings: Record<string, unknown>): KeptSettings =>
+  Object.fromEntries(
+    Object.entries(settings).filter(
+      ([, value]) =>
+        (typeof value === 'string' && value !== '') || typeof value === 'boolean' || typeof value === 'number',
+    ),
+  ) as KeptSettings;
+
+export class Users {
+  /* why an account does not sign in, by its id */
+  private readonly refused = new Map<string, string>();
+  /* the users as they were last read, by the id of their account */
+  private users = new Map<string, DataUser>();
+  /* what of the data folder's users is not as its form has it, as it was last read */
+  problems: Problem[] = [];
+
+  constructor(
+    private readonly accounts: Accounts,
+    private readonly data: () => DataFolder | undefined,
+    private readonly folders: Folders,
+  ) {
+    accounts.refusal = account => this.refused.get(account.id);
+  }
+
+  /* Reads the users and brings the accounts in line: a name and an email as the user's file has them, and who is
+     locked out. Answers the accounts that were locked out since the last time, whose sign-ins it ended, so that who
+     serves the pages can tell their windows. */
+  async sync(): Promise<Account[]> {
+    const data = this.data();
+    if (!data) return [];
+    const read = await data.read();
+    const problems = [...read.problems];
+    const refused = new Map<string, string>();
+    const users = new Map<string, DataUser>();
+    const fileOf = (user: DataUser): string => `${USERS_FOLDER}/${user.folder}/${SETTINGS_FILE}`;
+    for (const user of read.users) {
+      const account = this.accounts.byId(user.id);
+      if (!account) {
+        problems.push({
+          file: fileOf(user),
+          says: `${user.name} cannot sign in until a password is set.`,
+          warning: true,
+        });
+        continue;
+      }
+      users.set(user.id, user);
+      if (read.users.some(other => other !== user && key(other.account.email) === key(user.account.email)))
+        refused.set(user.id, TWICE);
+      else {
+        await this.accounts.change(user.id, { name: user.name, email: user.account.email }).catch(() => {
+          /* an account that is no user has the email: said below, as an account whose folder is gone */
+          refused.set(user.id, TWICE);
+        });
+        if (user.account.state === 'locked') refused.set(user.id, LOCKED);
+      }
+    }
+    for (const account of this.accounts.all)
+      if (!users.has(account.id))
+        problems.push({
+          file: `${USERS_FOLDER}/${SETTINGS_FILE}`,
+          says: `The folder of the user ${account.name} (${account.email}) is gone.`,
+        });
+    const ended: Account[] = [];
+    for (const [id, why] of refused) {
+      const account = this.accounts.byId(id);
+      if (!account || this.refused.has(id) || why !== LOCKED) continue;
+      await this.accounts.signOut(account);
+      ended.push(account);
+    }
+    this.refused.clear();
+    for (const [id, why] of refused) this.refused.set(id, why);
+    this.users = users;
+    this.problems = problems;
+    return ended;
+  }
+
+  /* an account that was made gets its folder, with the workspace every user starts with */
+  async created(account: Account): Promise<void> {
+    const data = this.data();
+    if (!data) return;
+    this.users.set(account.id, await data.addUser({ id: account.id, name: account.name, email: account.email }));
+  }
+
+  /* the user an account is, as it was last read */
+  userOf(account: Pick<Account, 'id'>): DataUser | undefined {
+    return this.users.get(account.id);
+  }
+
+  /* the settings of a user that belong to no project, as its file has them */
+  async settingsOf(account: Account): Promise<KeptSettings> {
+    await this.sync();
+    return this.users.get(account.id)?.settings ?? {};
+  }
+  /* writes them to the user's file, as its one line of settings */
+  async setSettings(account: Account, settings: Record<string, unknown>): Promise<void> {
+    const data = this.data();
+    await this.sync();
+    const user = this.users.get(account.id);
+    if (!data || !user) return;
+    const kept = { ...user, settings: saying(settings) };
+    await data.writeUser(kept);
+    this.users.set(account.id, kept);
+  }
+
+  /* What the computer had before the data folder was made (research R8): every account gets its folder and the
+     workspace "Default", its settings move from the system's settings folder into its file, and each clone its list
+     of projects names gets a repository file there that says where the clone is. No clone is moved, and the list
+     stays where it is. An account that has a folder already is left as it is. Answers whether anything was written. */
+  async takeIn(data: DataFolder): Promise<boolean> {
+    const there = new Set((await data.read()).users.map(user => user.id));
+    let wrote = false;
+    for (const account of this.accounts.all) {
+      if (there.has(account.id)) continue;
+      const settingsFile = join(this.folders.settings, 'accounts', account.id, 'settings.yaml');
+      const settings = await readKept(settingsFile);
+      const user = await data.addUser({
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        settings: saying((settings ? (parse(settings) as Record<string, unknown> | null) : null) ?? {}),
+      });
+      if (settings !== null) await rm(settingsFile, { force: true });
+      const [workspace] = (await data.workspaces(user)).filter(found => found.name === DEFAULT_WORKSPACE);
+      const list = await readKept(join(this.folders.data, 'accounts', account.id, 'projects.yaml'));
+      const projects =
+        ((list ? parse(list) : null) as { projects?: { repository?: unknown }[] } | null)?.projects ?? [];
+      const clones = new Set(
+        projects.flatMap(project => (typeof project.repository === 'string' ? project.repository : [])),
+      );
+      for (const clone of clones)
+        await data.addRepository(user, workspace, basename(clone) || clone, { outside: clone });
+      wrote = true;
+    }
+    await this.sync();
+    return wrote;
+  }
+}

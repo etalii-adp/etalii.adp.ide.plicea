@@ -18,6 +18,10 @@
    the file and merge (SC-004). And once the two each move the same object, which gives the error that names the object
    and both lines.
 
+   And the same for a data folder (spec 101): ten tries in which each of the two adds a user, which is a folder and a
+   line of users/.adp. And once the two each change another key of one user's account, which is one line: git keeps
+   both, and the file is an error that names the two lines.
+
    --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
    It exits with 0 when every round was good. */
 import { build } from 'esbuild';
@@ -781,8 +785,135 @@ if (union) {
   console.log(`${moved ? 'good' : 'NOT GOOD'}  two moves of one object: ${'error' in got ? got.error : 'no error'}`);
   for (const problem of said) console.log(`          ${problem}`);
 }
+/* ---- a data folder (spec 101, the folder contract, section 8) ----------------------------------------------- */
+
+/* Two administrators who each add a user to their clone of a data folder: each is a folder with its .adp and one line
+   of users/.adp, and git merges them without a conflict. Then each changes another key of the same user's account,
+   which is one line: git keeps both lines, and the file is an error that names both, for a person to take one out. */
+let users = !union;
+let accounts = !union;
+if (union) {
+  const USERS = 'adp/admin-users@0.0.1';
+  const USER = 'adp/admin-user@0.0.1';
+  /* both clones at what the other has, whatever the rounds before left */
+  must(clones.two, 'add', '--all');
+  git(clones.two, 'commit', '--quiet', '-m', 'What was left');
+  must(clones.two, 'push', '--quiet', origin, 'main');
+  must(clones.one, 'pull', '--quiet', '--no-edit', origin, 'main');
+  write(clones.one, 'users', {
+    header: [],
+    id: disk.newShortGuid(),
+    name: 'Users',
+    kind: USERS,
+    children: [],
+    canvas: [],
+  });
+  must(clones.one, 'add', '--all');
+  must(clones.one, 'commit', '--quiet', '-m', 'The users of a data folder');
+  must(clones.one, 'push', '--quiet', origin, 'main');
+  must(clones.two, 'pull', '--quiet', '--ff-only', origin, 'main');
+  const addUser = (clone, who, at) => {
+    const id = disk.newShortGuid();
+    const folder = `${who}-${at}`;
+    write(clone, `users/${folder}`, {
+      header: [],
+      id,
+      name: `${who} ${at}`,
+      kind: USER,
+      account: { email: `${folder}@example.test`, state: 'active', created: '2026-12-05T10:00:00Z' },
+      children: [],
+      canvas: [],
+    });
+    const level = read(clone, 'users');
+    level.children.push({ id, folder });
+    write(clone, 'users', level);
+    must(clone, 'add', '--all');
+    must(clone, 'commit', '--quiet', '-m', `The user ${folder}`);
+    return { id, folder };
+  };
+  let added = 0;
+  const said = [];
+  for (let at = 1; at <= TRIES; at++) {
+    const made = [addUser(clones.one, 'one', at), addUser(clones.two, 'two', at)];
+    must(clones.one, 'push', '--quiet', origin, 'main');
+    must(clones.two, 'fetch', '--quiet', 'origin');
+    const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
+    const text = readFileSync(join(clones.two, 'users', '.adp'), 'utf8');
+    const got = disk.readSettings(text);
+    const problems = [];
+    if (!merge.ok) problems.push('git ended the merge with a conflict');
+    if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
+    if ('error' in got) problems.push(`users/.adp reads as: ${got.error}`);
+    else
+      for (const user of made)
+        if (!got.settings.children.some(entry => entry.id === user.id && entry.folder === user.folder))
+          problems.push(`no user ${user.folder}`);
+    if (!merge.ok) {
+      must(clones.two, 'merge', '--abort');
+      must(clones.two, 'reset', '--quiet', '--hard', 'origin/main');
+    } else {
+      must(clones.two, 'push', '--quiet', origin, 'main');
+      must(clones.one, 'pull', '--quiet', '--ff-only', origin, 'main');
+    }
+    if (!problems.length) added++;
+    said.push(...problems.map(problem => `try ${at}: ${problem}`));
+  }
+  users = added === TRIES;
+  console.log(
+    `${users ? 'good' : 'NOT GOOD'}  ${added} of ${TRIES} tries in which each of two adds a user to a data folder`,
+  );
+  for (const problem of said) console.log(`          ${problem}`);
+
+  const wrong = [];
+  const changes = {
+    one: account => ({ ...account, state: 'locked' }),
+    two: account => ({ ...account, email: 'other@example.test' }),
+  };
+  for (const who of ['one', 'two']) {
+    const user = read(clones[who], 'users/one-1');
+    write(clones[who], 'users/one-1', { ...user, account: changes[who](user.account) });
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `The account of one-1, changed by ${who}`);
+  }
+  must(clones.one, 'push', '--quiet', origin, 'main');
+  must(clones.two, 'fetch', '--quiet', 'origin');
+  const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
+  const text = readFileSync(join(clones.two, 'users', 'one-1', '.adp'), 'utf8');
+  const got = disk.readSettings(text);
+  if (!merge.ok) wrong.push('git ended the merge with a conflict');
+  if (disk.hasConflictMarkers(text)) wrong.push('the file holds the markers of a conflict');
+  const found =
+    'error' in got
+      ? /^The account is there twice and differs, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
+      : null;
+  if (!found)
+    wrong.push(`the file reads as: ${'error' in got ? got.error : 'a user, with one of the two changes lost'}`);
+  else {
+    const lines = text.split('\n');
+    const both = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
+    if (!both.some(line => line.includes('state: locked'))) wrong.push('neither line is the lock-out');
+    if (!both.some(line => line.includes('other@example.test'))) wrong.push('neither line is the other email');
+    const repaired = disk.readSettings(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
+    if ('error' in repaired) wrong.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+  }
+  accounts = wrong.length === 0;
+  console.log(
+    `${accounts ? 'good' : 'NOT GOOD'}  two changes of one account: ${'error' in got ? got.error : 'no error'}`,
+  );
+  for (const problem of wrong) console.log(`          ${problem}`);
+}
 if (keep) console.log(`Kept: ${home}`);
 else rmSync(home, { recursive: true, force: true });
 process.exit(
-  good === rounds && tables === rounds && both === TRIES && same && drawings === TRIES && tied && moved ? 0 : 1,
+  good === rounds &&
+    tables === rounds &&
+    both === TRIES &&
+    same &&
+    drawings === TRIES &&
+    tied &&
+    moved &&
+    users &&
+    accounts
+    ? 0
+    : 1,
 );

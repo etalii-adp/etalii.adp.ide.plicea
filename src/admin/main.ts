@@ -2,7 +2,7 @@
    data folder alone, the sign-in of the administrator, or, signed in, that the portal is set up. The administrator's
    name and password are set here, with the start code of the program, before anything of a user is shown. */
 import { h, type ComponentChild } from 'preact';
-import { $, $$, draw, elementOf } from '../common/dom';
+import { $, $$, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
@@ -16,14 +16,18 @@ const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(select
 const refuse = (error: unknown): void => say($('#su-msg'), reason(error), 'bad');
 
 async function start(): Promise<void> {
-  startPage();
+  /* a sign-in that ended, here or in another window, shows the administrator's sign-in on this page: the login page
+     is the user portal's, and on a port of its own this portal has none */
+  let signedOut = (): void => undefined;
+  startPage({ signedOut: () => signedOut() });
   const { admin, identity } = await connect();
   /* the program opened the browser with its start code after the #, which is taken from the address at once */
   const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
   if (code) history.replaceState(null, '', location.pathname + location.search);
 
   const step = $('#ad-step');
-  const show = (what: ComponentChild): void => draw(step, what);
+  /* every step is drawn as new elements, so that what one step listened to is gone with it */
+  const show = (what: ComponentChild): void => step.replaceChildren(elementOf(h('div', null, what)));
   const submitted = (form: string, run: () => void): void =>
     $(form).addEventListener('submit', event => {
       event.preventDefault();
@@ -31,13 +35,23 @@ async function start(): Promise<void> {
     });
 
   /* shows what the state of the program asks for */
+  let showing = false;
   async function shown(): Promise<void> {
-    await Promise.all([admin.load(), identity.load()]);
+    showing = true;
+    try {
+      await Promise.all([admin.load(), identity.load()]);
+    } finally {
+      showing = false;
+    }
     if (admin.state === 'set-up') setUp();
     else if (!identity.signedIn) signIn();
     else if (admin.state === 'folder') folder();
     else ready();
   }
+  /* told while the state is being read, the reading shows what it found */
+  signedOut = () => {
+    if (!showing) void shown();
+  };
 
   function setUp(): void {
     show(h(SetUpForm, { offered: admin.offeredFolder }));
@@ -71,10 +85,7 @@ async function start(): Promise<void> {
   }
 
   function signIn(said = ''): void {
-    show(h(SignInForm, null));
-    step.append(elementOf(h(ResetPassword, { email: false })));
-    /* drawn again after a new password, the sign-in is the step that shows: the drawing does not know what was hidden */
-    for (const part of $$('.lg-step', step)) part.hidden = part.id !== 'loginForm';
+    show([h(SignInForm, null), h(ResetPassword, { email: false })]);
     field('#rs-code').value = code;
     const password = field('#lg-pw');
     const refused = $('#lg-err');

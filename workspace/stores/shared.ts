@@ -5,6 +5,7 @@ import type { Call, Server } from '../../src/storage/backends/common/server/core
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
 import type { Folders } from '../system';
+import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import type { Timing, Watcher } from '../watch';
 import type { OpenProjects } from './opened';
@@ -52,6 +53,8 @@ export interface Workspace {
   /* whether the user portal is open: false until the administration portal is set up (spec 101, FR-010). A program
      that is given nothing to ask is open */
   open?: () => boolean;
+  /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
+  users?: Users;
 }
 
 /* what every call of the user portal is refused with until the administration portal is set up */

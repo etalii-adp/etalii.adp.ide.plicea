@@ -1,0 +1,313 @@
+/* The data folder (spec 101, contracts/data-folder.md): the folder in which the data of all users is kept, as the
+   program makes, reads and adds to it. It is a project in the form every project has (project-format.md) and a git
+   repository of its own. What is written here is a change of that repository like any other, which the administrator
+   commits in the administration portal; the one commit the program makes itself is "Set up the data folder".
+
+   Nothing that authenticates is ever written here: a user's file holds the account's email, state and day, and the
+   settings that belong to no project. */
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { newDiskName } from '../../src/storage/disk/names';
+import { readRepository, writeRepository, type RepositoryDocument } from '../../src/storage/disk/repository';
+import {
+  readSettings,
+  SHARED_HEADER,
+  writeSettings,
+  type AccountLine,
+  type Entry,
+  type KeptSettings,
+  type Settings,
+} from '../../src/storage/disk/settings';
+import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/storage/disk/root-files';
+import { SETTINGS_FILE, slug } from '../../src/storage/rules';
+import { changing, runGit } from '../git/run';
+import { writeWhole } from '../write';
+
+const VERSION = '0.0.1';
+const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
+export const PORTAL_KIND = typed('portal');
+export const USERS_KIND = typed('users');
+export const USER_KIND = typed('user');
+export const WORKSPACE_KIND = typed('workspace');
+export const REPOSITORY_KIND = typed('repository');
+export const USERS_FOLDER = 'users';
+/* the first workspace of every user */
+export const DEFAULT_WORKSPACE = 'Default';
+/* what the data folder's git never tracks: a person's own overrides, a preview, and every folder in a workspace,
+   which is a clone with a git of its own (the folder contract, section 2) */
+export const IGNORED = ['.user.adp', 'preview.cache', '/users/*/*/*/', '/former/*/*/*/'] as const;
+export const ATTRIBUTES = '*.adp text eol=lf merge=union';
+const BRANCH = 'main';
+const FIRST_COMMIT = 'Set up the data folder';
+
+export interface DataUser {
+  /* the account's id */
+  id: string;
+  name: string;
+  /* the name of the user's folder, under users/ */
+  folder: string;
+  account: AccountLine;
+  settings: KeptSettings;
+}
+export interface DataWorkspace {
+  id: string;
+  name: string;
+  /* the name of its folder, in the user's folder */
+  folder: string;
+}
+/* something of the data folder that is not as its form has it: the file, by its path from the root, and what is
+   said of it; a warning where the rest of the file is used all the same */
+export interface Problem {
+  file: string;
+  says: string;
+  warning?: true;
+}
+export interface Making {
+  /* who the first commit is by */
+  administrator: string;
+  /* a folder of the program's own, for the message of that commit */
+  scratch: string;
+  newId: () => string;
+  /* this moment, as a time in UTC */
+  now?: () => string;
+}
+
+const textOf = (file: string): Promise<string | null> => readFile(file, 'utf8').catch(() => null);
+const isFolder = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null))?.isDirectory();
+const level = (id: string, name: string, kind: string, children: Entry[] = []): Settings => ({
+  header: [SHARED_HEADER],
+  id,
+  name,
+  kind,
+  children,
+  canvas: [],
+});
+/* what a folder's own .adp holds, or why it does not read */
+async function settingsIn(folder: string): Promise<Settings | { error: string } | null> {
+  const text = await textOf(join(folder, SETTINGS_FILE));
+  if (text === null) return null;
+  const read = readSettings(text);
+  return 'error' in read ? read : read.settings;
+}
+const sameEmail = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export class DataFolder {
+  private constructor(
+    readonly root: string,
+    private readonly newId: () => string,
+    private readonly now: () => string,
+  ) {}
+
+  /* a data folder that is there, to read and to add to */
+  static at(root: string, newId: () => string, now: () => string = () => new Date().toISOString()): DataFolder {
+    return new DataFolder(root, newId, now);
+  }
+
+  /* Makes a folder the data folder, or takes one that is: whatever of its root, its two files of git, its users'
+     folder and its repository is not there is written, and what was written is committed as the administrator's.
+     A file that is there is left as it is. fill adds what the computer had before the folder was made, and answers
+     whether it wrote anything. */
+  static async make(
+    root: string,
+    { administrator, scratch, newId, now }: Making,
+    fill: (data: DataFolder) => Promise<boolean> = () => Promise.resolve(false),
+  ): Promise<DataFolder> {
+    const data = DataFolder.at(root, newId, now);
+    await mkdir(join(root, USERS_FOLDER), { recursive: true });
+    const wrote: string[] = [];
+    const write = async (path: string, text: string): Promise<void> => {
+      await writeFile(join(root, ...path.split('/')), text, { flag: 'wx' });
+      wrote.push(path);
+    };
+    if ((await textOf(join(root, IGNORE_FILE))) === null) await write(IGNORE_FILE, IGNORED.join('\n') + '\n');
+    if ((await textOf(join(root, ATTRIBUTES_FILE))) === null) await write(ATTRIBUTES_FILE, ATTRIBUTES + '\n');
+    const users = await settingsIn(join(root, USERS_FOLDER));
+    const usersId = users && !('error' in users) ? users.id : newId();
+    if (!users) await write(`${USERS_FOLDER}/${SETTINGS_FILE}`, writeSettings(level(usersId, 'Users', USERS_KIND)));
+    if ((await textOf(join(root, SETTINGS_FILE))) === null)
+      await write(
+        SETTINGS_FILE,
+        writeSettings(level(newId(), 'Administration', PORTAL_KIND, [{ id: usersId, folder: USERS_FOLDER }])),
+      );
+    else
+      await data.enter('', { id: usersId, folder: USERS_FOLDER }).then(changed => changed && wrote.push(SETTINGS_FILE));
+    if (!(await isFolder(join(root, '.git')))) await runGit(root, 'init', BRANCH);
+    /* what the computer had before is taken in with the same commit: the users' folder as a whole */
+    if (await fill(data)) wrote.push(USERS_FOLDER);
+    if (wrote.length) {
+      await mkdir(scratch, { recursive: true, mode: 0o700 });
+      const message = join(scratch, `data-folder-${process.pid}.txt`);
+      await writeFile(message, FIRST_COMMIT + '\n', { mode: 0o600 });
+      try {
+        await changing(root, async () => {
+          await runGit(root, 'add', wrote);
+          await runGit(
+            root,
+            'commitAs',
+            message,
+            administrator,
+            `${slug(administrator) || 'administrator'}@administration.invalid`,
+            wrote,
+          );
+        });
+      } finally {
+        await rm(message, { force: true });
+      }
+    }
+    return data;
+  }
+
+  /* a folder of the data folder by its path from the root, with / between its folders */
+  private path(folder: string): string {
+    return folder ? join(this.root, ...folder.split('/')) : this.root;
+  }
+  /* Enters an element in the .adp of a folder, as one new line, where it is not entered. Answers whether the file was
+     written. */
+  private async enter(folder: string, entry: Entry): Promise<boolean> {
+    const settings = await settingsIn(this.path(folder));
+    if (!settings || 'error' in settings)
+      throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
+    if (settings.children.some(child => child.id === entry.id)) return false;
+    settings.children.push(entry);
+    await writeWhole(join(this.path(folder), SETTINGS_FILE), Buffer.from(writeSettings(settings)));
+    return true;
+  }
+  /* a name for a new folder in a folder: what the name gives as a name on disk, with a number where it is taken */
+  private async named(folder: string, name: string, otherwise: string): Promise<string> {
+    const taken = await readdir(this.path(folder)).catch(() => []);
+    return newDiskName(slug(name) || otherwise, '', taken);
+  }
+
+  /* The users of the data folder, in the order they are entered, and after them those nobody entered; with them what
+     is not as the form has it. A user whose file does not read, or lacks its account, is no user until it is put
+     right; two users of one email are both read, and said. */
+  async read(): Promise<{ users: DataUser[]; problems: Problem[] }> {
+    const users: DataUser[] = [];
+    const problems: Problem[] = [];
+    const at = this.path(USERS_FOLDER);
+    const listed = await settingsIn(at);
+    const entered = listed && !('error' in listed) ? listed.children.flatMap(child => child.folder ?? []) : [];
+    if (listed && 'error' in listed) problems.push({ file: `${USERS_FOLDER}/${SETTINGS_FILE}`, says: listed.error });
+    const onDisk = (await readdir(at, { withFileTypes: true }).catch(() => []))
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort();
+    for (const folder of [...new Set([...entered.filter(name => onDisk.includes(name)), ...onDisk])]) {
+      const file = `${USERS_FOLDER}/${folder}/${SETTINGS_FILE}`;
+      const settings = await settingsIn(join(at, folder));
+      if (!settings) continue;
+      if ('error' in settings) problems.push({ file, says: settings.error });
+      else if (settings.kind !== USER_KIND) problems.push({ file, says: `${settings.kind} is no user.` });
+      else if (!settings.account)
+        problems.push({ file, says: 'The account of this user is not complete: it has no account.' });
+      else
+        users.push({
+          id: settings.id,
+          name: settings.name,
+          folder,
+          account: settings.account,
+          settings: settings.settings ?? {},
+        });
+    }
+    for (const user of users) {
+      const twins = users.filter(other => sameEmail(other.account.email, user.account.email));
+      if (twins.length > 1)
+        problems.push({
+          file: `${USERS_FOLDER}/${user.folder}/${SETTINGS_FILE}`,
+          says: `Two users have the email ${user.account.email.trim().toLowerCase()}: ${twins.map(twin => twin.name).join(' and ')}.`,
+        });
+    }
+    return { users, problems };
+  }
+
+  /* A new user: its folder, with the account in its .adp, and the workspace every user starts with. */
+  async addUser(user: { id: string; name: string; email: string; settings?: KeptSettings }): Promise<DataUser> {
+    const folder = await this.named(USERS_FOLDER, user.name, 'user');
+    const account: AccountLine = { email: user.email, state: 'active', created: this.now() };
+    const at = join(this.path(USERS_FOLDER), folder);
+    await mkdir(at);
+    const settings = level(user.id, user.name, USER_KIND);
+    settings.account = account;
+    if (user.settings && Object.keys(user.settings).length) settings.settings = user.settings;
+    await writeFile(join(at, SETTINGS_FILE), writeSettings(settings), { flag: 'wx' });
+    await this.enter(USERS_FOLDER, { id: user.id, folder });
+    const made: DataUser = { id: user.id, name: user.name, folder, account, settings: user.settings ?? {} };
+    await this.addWorkspace(made, DEFAULT_WORKSPACE);
+    return made;
+  }
+
+  /* what is kept of a user, written to its file: the name, the account and the settings, each its own line */
+  async writeUser(user: DataUser): Promise<void> {
+    const at = join(this.path(USERS_FOLDER), user.folder);
+    const settings = await settingsIn(at);
+    if (!settings || 'error' in settings) throw new Error(`The file of ${user.name} cannot be read.`);
+    const text = writeSettings({ ...settings, name: user.name, account: user.account, settings: user.settings });
+    if (text !== writeSettings(settings)) await writeWhole(join(at, SETTINGS_FILE), Buffer.from(text));
+  }
+
+  /* the workspaces of a user, in the order they are entered */
+  async workspaces(user: Pick<DataUser, 'folder'>): Promise<DataWorkspace[]> {
+    const at = join(this.path(USERS_FOLDER), user.folder);
+    const settings = await settingsIn(at);
+    if (!settings || 'error' in settings) return [];
+    const found: DataWorkspace[] = [];
+    for (const child of settings.children) {
+      if (!child.folder) continue;
+      const own = await settingsIn(join(at, child.folder));
+      if (own && !('error' in own) && own.kind === WORKSPACE_KIND)
+        found.push({ id: own.id, name: own.name, folder: child.folder });
+    }
+    return found;
+  }
+
+  /* The repositories a workspace's files name: each with where its clone is. A file that does not read is left out
+     here, and is a row of the Problems where the folder is shown. */
+  async repositories(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'folder'>,
+  ): Promise<{ id: string; name: string; file: string; repository: RepositoryDocument }[]> {
+    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const settings = await settingsIn(at);
+    if (!settings || 'error' in settings) return [];
+    const found = [];
+    for (const child of settings.children) {
+      if (!child.file) continue;
+      const text = await textOf(join(at, child.file));
+      const read = text === null ? null : readRepository(text);
+      if (read && !('error' in read) && read.identity.kind === REPOSITORY_KIND)
+        found.push({ id: read.identity.id, name: read.identity.name, file: child.file, repository: read.repository });
+    }
+    return found;
+  }
+
+  /* A repository of a workspace: its file, which says the folder of the clone in the workspace or the whole path of
+     a clone outside the data folder, entered in the workspace's file. */
+  async addRepository(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'folder'>,
+    name: string,
+    where: { folder: string } | { outside: string },
+  ): Promise<{ id: string; file: string }> {
+    const parent = `${USERS_FOLDER}/${user.folder}/${workspace.folder}`;
+    const taken = await readdir(this.path(parent)).catch(() => []);
+    const file = newDiskName(slug(name) || 'repository', SETTINGS_FILE, taken);
+    const id = this.newId();
+    const text = writeRepository({ header: [], id, name, kind: REPOSITORY_KIND }, { ...where, added: this.now() });
+    await writeFile(join(this.path(parent), file), text, { flag: 'wx' });
+    await this.enter(parent, { id, file });
+    return { id, file };
+  }
+
+  /* a new workspace of a user: a folder with its .adp, entered in the user's file */
+  async addWorkspace(user: Pick<DataUser, 'folder'>, name: string): Promise<DataWorkspace> {
+    const parent = `${USERS_FOLDER}/${user.folder}`;
+    const folder = await this.named(parent, name, 'workspace');
+    const id = this.newId();
+    await mkdir(join(this.path(parent), folder));
+    await writeFile(join(this.path(parent), folder, SETTINGS_FILE), writeSettings(level(id, name, WORKSPACE_KIND)), {
+      flag: 'wx',
+    });
+    await this.enter(parent, { id, folder });
+    return { id, name, folder };
+  }
+}
