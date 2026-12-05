@@ -6,7 +6,7 @@
    error in the words of the form: the document is disabled, no command and no tool changes it, it is repaired as
    text, and the error is gone when it reads again. */
 import assert from 'node:assert/strict';
-import { chmod, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { chmod, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ScribblesDocument, ScribblesStroke } from '../../src/storage';
@@ -353,6 +353,32 @@ test('a drawing that was renamed, given an icon or moved while it is open takes 
   assert.ok(git('status', '--porcelain').length > 0);
 });
 
+test('a drawing that is at another path with another text, of which the program hears by the path it had first, is read again by the page that has it open', async () => {
+  const { folder, workspace, project, item, doc, onDisk } = await shop();
+  const sketch = await item('knowledge/sketch.adp');
+  await doc(sketch);
+  /* Somebody renames the drawing as Rename does: its file under another name, with the name it says, and the line of
+     its level. What watches the folder hears of a file in parts, and may name the path the drawing had before the
+     path it has now: by then the folder is read as it is, and the drawing is found where it is. */
+  const renamed = SKETCH.replace('name: "Sketch"', 'name: "Outline"');
+  assert.notEqual(renamed, SKETCH);
+  await rename(join(folder, 'knowledge/sketch.adp'), join(folder, 'knowledge/outline.adp'));
+  await writeFile(join(folder, 'knowledge/outline.adp'), renamed);
+  await writeFile(join(folder, 'knowledge/.adp'), KNOWLEDGE.replace('file: sketch.adp', 'file: outline.adp'));
+  await workspace.opened.changed(project.info.id, ['knowledge/sketch.adp']);
+  await workspace.opened.changed(project.info.id, ['knowledge/outline.adp', 'knowledge/.adp']);
+  const outline = await item('knowledge/outline.adp');
+  assert.equal(outline.id, sketch.id);
+  await until('The page holds the drawing as its file is now', () => project.content.text(outline) === renamed);
+  /* and what its tool writes next is written on the file as it is */
+  await project.content.settled(outline);
+  const drawing = await doc(outline);
+  drawing.objects.push(stroke('a000000005', 5, 100));
+  await project.content.write(outline, structuredClone(drawing));
+  assert.ok((await onDisk('knowledge/outline.adp')).endsWith(lineOf('a000000005', 5, 100) + '\n'));
+  assert.ok((await onDisk('knowledge/outline.adp')).startsWith('id: sket0000\nname: "Outline"\n'));
+});
+
 test('Move takes the file of a drawing to another level with its entry, and Delete takes both; Undo puts each back', async () => {
   const { git, project, item, onDisk, there, lines, staged, level } = await shop();
   await project.solution.move(await item('knowledge/sketch.adp'), await item('side'));
@@ -544,6 +570,39 @@ test('a project that holds a drawing and whose .gitattributes lacks the line of 
   /* with the line it is gone */
   await typed('.gitattributes', LINE + '\n');
   await until('The warning to be gone', () => warnings().length === 0);
+});
+
+test('a stroke that is drawn right after an Undo is drawn on what the Undo left: the document is settled before it is changed, and the write is not refused', async () => {
+  const { project, item, onDisk } = await shop();
+  const PATH = 'knowledge/sketch.adp';
+  const sketch = await item(PATH);
+  await until('The drawing', () => project.content.doc(sketch) != null);
+  const held = (): ScribblesDocument =>
+    structuredClone(project.content.doc<ScribblesDocument>(sketch)) as ScribblesDocument;
+  const holds = async (id: string): Promise<boolean> => (await onDisk(PATH)).includes(`id: ${id},`);
+  for (let round = 0; round < 10; round++) {
+    const [one, two] = [`b${String(round).padStart(9, '0')}`, `c${String(round).padStart(9, '0')}`];
+    await project.content.settled(sketch);
+    await project.content.write(sketch, { objects: [...held().objects, stroke(one, 100 + round, 60)] });
+    assert.ok(await holds(one), `The stroke ${one} is not in the file.`);
+    /* The Undo is answered once the file is as it was, which is before this page read the file again. What changes the
+       document next waits until it did (edit in src/ide/tools/shared.ts), and starts from the drawing without the
+       stroke: started from the one that is held at the answer, it would be written on a version of the file that is
+       no longer there, and be refused. */
+    await project.history.undo();
+    await project.content.settled(sketch);
+    const left = held();
+    assert.ok(
+      !left.objects.some(object => object.id === one),
+      `The drawing that is held once it is settled after the Undo still has the stroke ${one}.`,
+    );
+    await project.content.write(sketch, { objects: [...left.objects, stroke(two, 100 + round, 80)] });
+    assert.ok(await holds(two), `The stroke ${two} is not in the file.`);
+    assert.ok(!(await holds(one)), `The stroke ${one} is in the file after its Undo.`);
+  }
+  /* a document nobody is reading is settled at once, and so is one that was never asked for */
+  await project.content.settled(sketch);
+  await project.content.settled();
 });
 
 test('a drawing of five thousand objects in a real folder: one added stroke is in its file well within a second of the write of its tool, fifty times, and the fifty steps of history keep what is said here (SC-005, FR-038; research R6)', async t => {

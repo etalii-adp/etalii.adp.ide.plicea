@@ -91,9 +91,11 @@ export function added(
 /* A tool changes the document of an item: change gets a copy of the document as it is now and changes it, and the copy
    is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
    entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
-   after the other, with what takes a change back among them, so that each starts from what the one before it left. */
+   after the other, with what takes a change back among them, so that each starts from what the one before it left:
+   where that is a real file, which is read again after it was told to have changed, the edit waits until it was. */
 export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
   return inTurn(async () => {
+    await project.content.settled(holder);
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
@@ -110,6 +112,7 @@ export function editSeveral(
   label: string,
 ): Promise<boolean> {
   return inTurn(async () => {
+    await project.content.settled();
     const writes = made();
     if (!writes) return false;
     const written = await act(project.content.writeSeveral(writes, label));

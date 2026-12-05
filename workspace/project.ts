@@ -1294,6 +1294,12 @@ export class DiskProject {
         if (level.held.beside !== undefined && level.held.beside !== beside) differences.files = true;
         level.held.beside = beside;
       }
+      /* An element there was that is at another path now was renamed or moved, and its own file may say another
+         thing than the one whoever has it open holds. It is told whichever of its paths was named here: what watches
+         the folder hears of a file in parts, and may name the path the element had before the one it has now, and by
+         then the folder is read as it is. */
+      for (const node of fresh)
+        if (known.has(node.id) && !node.found.folder && !differences.stale.includes(node)) differences.stale.push(node);
       if (this.scanned)
         for (const node of fresh) {
           await this.heldOf(node);
