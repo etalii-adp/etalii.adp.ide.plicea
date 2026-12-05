@@ -3,7 +3,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { adminCatalogue } from '../../src/storage/backends/common/catalogue/admin';
 import { DEFAULT_ACCEPTS, KINDS, WORDS } from '../../src/storage/backends/common/catalogue/kinds';
+
+/* the kinds of the administration portal, which its own catalogue has */
+const ADMIN = adminCatalogue().kinds;
 
 const FILE = 'kinds.md';
 
@@ -65,6 +69,21 @@ function written(): string {
         `| ${kind.label} | ${code(kind.type!)} | ${keptAs(kind)} | ${opensIn(kind)} | ${(kind.takes ?? []).map(name => labelOf.get(name)).join(', ')} |`,
       );
   }
+  /* the kinds of the administration portal are a catalogue of their own (spec 101) */
+  const adminLabel = new Map(ADMIN.map(kind => [kind.name, kind.label]));
+  lines.push(
+    '',
+    '## The administration portal',
+    '',
+    `The administration portal has a catalogue of its own, of ${ADMIN.length} kinds (the \`tools-kind.ts\` of each folder under \`src/admin/tools/\`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.`,
+    '',
+    '| Kind | Type | Kept as | Takes |',
+    '| --- | --- | --- | --- |',
+  );
+  for (const kind of ADMIN)
+    lines.push(
+      `| ${kind.label} | ${code(kind.type)} | ${kind.storedSuffix ? 'One file, ' + code('*' + kind.storedSuffix) : 'A folder'} | ${kind.takes.map(name => adminLabel.get(name)).join(', ')} |`,
+    );
   return lines.join('\n') + '\n';
 }
 

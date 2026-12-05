@@ -4,6 +4,7 @@
    portal is open without a restart; and a second start asks the administrator to sign in. On two ports each portal
    answers its own alone. Every password is made for this run and typed only into the program on this computer. */
 import '../git-settings.mjs';
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -142,8 +143,29 @@ await test('the set-up: the code from the address, what is refused in words, and
   await page.click('#ad-portal');
   await onPage(page, 'login');
   equal(await page.inputValue('#cr-code'), program.startCode, 'the start code at the user portal');
+  /* the data folder is a repository of its own with one commit, by the administrator, of .adp files and git's two */
+  const git = (...args) => execFileSync('git', args, { cwd: offered, encoding: 'utf8' }).trim();
+  equal(git('log', '--format=%an|%s'), `${admin.name}|Set up the data folder`, 'the commits of the data folder');
+  equal(git('ls-files').split('\n').sort(), ['.adp', '.gitattributes', '.gitignore', 'users/.adp'], 'what git tracks');
+  equal(git('status', '--porcelain'), '', 'what is left to commit after the set-up');
   await createAccount(page, { name: 'Dana Lee', email: 'dana@example.test', password: newPassword() });
   await onPage(page, 'projects');
+  /* the account is a new folder of the data folder with its .adp and a workspace, which git names as a change */
+  equal(
+    git('status', '--porcelain', '--untracked-files=all').split('\n').sort(),
+    ['?? users/dana-lee/.adp', '?? users/dana-lee/default/.adp', 'M users/.adp'],
+    'what git says of the new account',
+  );
+  const own = await readFile(join(offered, 'users', 'dana-lee', '.adp'), 'utf8');
+  assert(
+    /^account: \{ email: "dana@example\.test", state: active, created: "[^"]+" \}$/m.test(own),
+    'No account line.',
+  );
+  equal(
+    await filesHolding(offered, ['hash:', 'salt:', 'sessions:']),
+    [],
+    'what authenticates, after an account was made',
+  );
 });
 
 await test('a second start asks the administrator to sign in, and a new password takes the start code', async ({
