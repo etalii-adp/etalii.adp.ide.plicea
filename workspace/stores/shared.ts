@@ -61,6 +61,11 @@ export interface Workspace {
   form?: ProjectForm;
   /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
   users?: Users;
+  /* tells the windows an account is signed in on that it is signed out, and takes the sign-in off their connections:
+     set by who answers Identity, for who ends sign-ins from elsewhere (the administrator, spec 101) */
+  signedOut?: (account: Account) => void;
+  /* told after files of one of its projects changed, whoever changed them (the administration portal, spec 101) */
+  touched?: (projectId: string) => Promise<void>;
 }
 
 /* what every call of the user portal is refused with until the administration portal is set up */

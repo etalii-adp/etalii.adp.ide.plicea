@@ -294,5 +294,6 @@ export class OpenProjects {
       this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
     if (differs.errors) this.tellStatus(opened, call);
+    await this.workspace.touched?.(projectId);
   }
 }

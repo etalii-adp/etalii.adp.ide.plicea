@@ -267,10 +267,11 @@ export const tokenOf = page =>
   }));
 
 /* A connection to the program as a page of it makes one: a WebSocket from the program's own address, with the calls
-   of the contract. The token is that of a sign-in the test made. */
+   of the contract. The token is that of a sign-in the test made. carried, where it is given, gets every message the
+   program sent over it, as its bytes. */
 let wire = null;
 export const ADMIN_STORAGE = '/admin/storage';
-export async function connection(program, token = '', origin = undefined, storage = '/storage') {
+export async function connection(program, token = '', origin = undefined, storage = '/storage', carried = undefined) {
   const out = 'test/out/e2e/program-wire.mjs';
   if (!wire) {
     await build({
@@ -313,7 +314,10 @@ export async function connection(program, token = '', origin = undefined, storag
         onclose: null,
       };
       ws.on('open', () => socket.onopen?.());
-      ws.on('message', data => socket.onmessage?.(new Uint8Array(data)));
+      ws.on('message', data => {
+        carried?.push(Buffer.from(data));
+        socket.onmessage?.(new Uint8Array(data));
+      });
       ws.on('close', () => socket.onclose?.());
       ws.on('error', () => socket.onclose?.());
       return socket;

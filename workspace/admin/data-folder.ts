@@ -21,7 +21,8 @@ import {
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/storage/disk/root-files';
 import { SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { changing, runGit } from '../git/run';
-import { writeWhole } from '../write';
+import { versionOf } from '../text';
+import { writeWhole, type Step } from '../write';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
@@ -31,6 +32,9 @@ export const USER_KIND = typed('user');
 export const WORKSPACE_KIND = typed('workspace');
 export const REPOSITORY_KIND = typed('repository');
 export const USERS_FOLDER = 'users';
+/* the users that were deleted with their data kept */
+export const FORMER_FOLDER = 'former';
+export const FORMER_NAME = 'Without a user';
 /* the first workspace of every user */
 export const DEFAULT_WORKSPACE = 'Default';
 /* what the data folder's git never tracks: a person's own overrides, a preview, and every folder in a workspace,
@@ -66,7 +70,21 @@ export interface DataUser {
   folder: string;
   account: AccountLine;
   settings: KeptSettings;
+  /* true for one that was deleted with its data kept: its folder is with the users without a user */
+  former?: boolean;
 }
+/* whose a workspace is: a user by its folder, or one that was deleted with its data kept */
+export type Owner = Pick<DataUser, 'folder'> & { former?: boolean };
+/* something of the data folder that is deleted for good, by its id */
+export type Deletable =
+  | { kind: 'former'; user: DataUser & { former: true } }
+  | { kind: 'workspace'; user: DataUser; workspace: DataWorkspace; last: boolean }
+  | {
+      kind: 'repository';
+      user: DataUser;
+      workspace: DataWorkspace;
+      repository: { id: string; name: string; file: string; repository: RepositoryDocument };
+    };
 export interface DataWorkspace {
   id: string;
   name: string;
@@ -247,6 +265,117 @@ export class DataFolder {
     return made;
   }
 
+  /* a folder's own .adp as it reads now, with the version of its bytes: what a step that writes it starts from */
+  private async kept(folder: string): Promise<{ settings: Settings; base: string }> {
+    const bytes = await readFile(join(this.path(folder), SETTINGS_FILE)).catch(() => null);
+    const read = bytes ? readSettings(bytes.toString('utf8')) : null;
+    if (!bytes || !read || 'error' in read)
+      throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
+    return { settings: read.settings, base: versionOf(bytes) };
+  }
+  private static written(folder: string, settings: Settings, base: string | null): Step {
+    return { do: 'write', path: `${folder}/${SETTINGS_FILE}`, bytes: Buffer.from(writeSettings(settings)), base };
+  }
+
+  /* The steps of a new user (spec 101, research R11), for a command of the data folder's history: its folder with the
+     account in its .adp, the workspace every user starts with, and its line among the users. */
+  async planUser(user: { id: string; name: string; email: string }): Promise<{ steps: Step[]; folder: string }> {
+    const folder = await this.named(USERS_FOLDER, user.name, 'user');
+    const at = `${USERS_FOLDER}/${folder}`;
+    const workspace = { id: this.newId(), folder: slug(DEFAULT_WORKSPACE) || 'workspace' };
+    const settings = level(user.id, user.name, USER_KIND, [workspace]);
+    settings.account = { email: user.email, state: 'active', created: this.now() };
+    const users = await this.kept(USERS_FOLDER);
+    return {
+      folder,
+      steps: [
+        { do: 'folder', path: at },
+        { do: 'folder', path: `${at}/${workspace.folder}` },
+        DataFolder.written(at, settings, null),
+        DataFolder.written(`${at}/${workspace.folder}`, level(workspace.id, DEFAULT_WORKSPACE, WORKSPACE_KIND), null),
+        DataFolder.written(
+          USERS_FOLDER,
+          { ...users.settings, children: [...users.settings.children, { id: user.id, folder }] },
+          users.base,
+        ),
+      ],
+    };
+  }
+
+  /* the step that gives a user another name, email or state: one write of its file, or none where nothing differs */
+  async planAccount(
+    user: DataUser,
+    to: { name?: string; email?: string; state?: AccountLine['state'] },
+  ): Promise<Step[]> {
+    const at = `${USERS_FOLDER}/${user.folder}`;
+    const { settings, base } = await this.kept(at);
+    const account = { ...user.account, ...(to.email === undefined ? {} : { email: to.email }) };
+    if (to.state) account.state = to.state;
+    const next = { ...settings, name: to.name ?? settings.name, account };
+    return writeSettings(next) === writeSettings(settings) ? [] : [DataFolder.written(at, next, base)];
+  }
+
+  /* The steps that take a user away with its data kept: its folder moves to the users without a user, which are made
+     with their .adp and entered in the root when first needed, and its line moves with it. */
+  async planFormer(user: Pick<DataUser, 'id' | 'folder'>): Promise<Step[]> {
+    const steps: Step[] = [];
+    const users = await this.kept(USERS_FOLDER);
+    const there = await isFolder(this.path(FORMER_FOLDER));
+    const folder = newDiskName(user.folder, '', await readdir(this.path(FORMER_FOLDER)).catch(() => []));
+    const entry = { id: user.id, folder };
+    if (there) {
+      const former = await this.kept(FORMER_FOLDER);
+      steps.push(
+        DataFolder.written(
+          FORMER_FOLDER,
+          { ...former.settings, children: [...former.settings.children, entry] },
+          former.base,
+        ),
+      );
+    } else {
+      const id = this.newId();
+      const root = await this.kept('');
+      steps.push(
+        { do: 'folder', path: FORMER_FOLDER },
+        DataFolder.written(FORMER_FOLDER, level(id, FORMER_NAME, USERS_KIND, [entry]), null),
+        {
+          do: 'write',
+          path: SETTINGS_FILE,
+          bytes: Buffer.from(
+            writeSettings({
+              ...root.settings,
+              children: [...root.settings.children, { id, folder: FORMER_FOLDER }],
+            }),
+          ),
+          base: root.base,
+        },
+      );
+    }
+    steps.push(
+      { do: 'rename', from: `${USERS_FOLDER}/${user.folder}`, to: `${FORMER_FOLDER}/${folder}` },
+      DataFolder.written(
+        USERS_FOLDER,
+        { ...users.settings, children: users.settings.children.filter(child => child.id !== user.id) },
+        users.base,
+      ),
+    );
+    return steps;
+  }
+
+  /* takes a user away with its data: its folder with everything in it, the clones included, and its line among the
+     users. Nothing brings it back. Answers the paths that changed. */
+  async deleteUser(user: Pick<DataUser, 'id' | 'folder'>): Promise<string[]> {
+    await rm(join(this.path(USERS_FOLDER), user.folder), { recursive: true, force: true, maxRetries: 5 });
+    const { settings } = await this.kept(USERS_FOLDER);
+    const children = settings.children.filter(child => child.id !== user.id);
+    if (children.length !== settings.children.length)
+      await writeWhole(
+        join(this.path(USERS_FOLDER), SETTINGS_FILE),
+        Buffer.from(writeSettings({ ...settings, children })),
+      );
+    return [`${USERS_FOLDER}/${user.folder}`, `${USERS_FOLDER}/${SETTINGS_FILE}`];
+  }
+
   /* what is kept of a user, written to its file: the name, the account and the settings, each its own line */
   async writeUser(user: DataUser): Promise<void> {
     const at = join(this.path(USERS_FOLDER), user.folder);
@@ -256,9 +385,84 @@ export class DataFolder {
     if (text !== writeSettings(settings)) await writeWhole(join(at, SETTINGS_FILE), Buffer.from(text));
   }
 
+  /* the folder of a user, or of one that was deleted with its data kept */
+  private home(user: Owner): string {
+    return join(this.path(user.former ? FORMER_FOLDER : USERS_FOLDER), user.folder);
+  }
+  /* the users that were deleted with their data kept, by the name of their folder */
+  async former(): Promise<(DataUser & { former: true })[]> {
+    const at = this.path(FORMER_FOLDER);
+    const found: (DataUser & { former: true })[] = [];
+    for (const entry of (await readdir(at, { withFileTypes: true }).catch(() => [])).sort((a, b) =>
+      a.name < b.name ? -1 : 1,
+    )) {
+      const settings = entry.isDirectory() ? await settingsIn(join(at, entry.name)) : null;
+      if (settings && !('error' in settings) && settings.kind === USER_KIND && settings.account)
+        found.push({
+          id: settings.id,
+          name: settings.name,
+          folder: entry.name,
+          account: settings.account,
+          settings: settings.settings ?? {},
+          former: true,
+        });
+    }
+    return found;
+  }
+
+  /* What an id is of, of what can be deleted for good (FR-036): a user that was deleted with its data kept, a
+     workspace, or a repository a workspace's file names. last says a workspace is the only one of a user. */
+  async deletable(id: string): Promise<Deletable | undefined> {
+    const former = await this.former();
+    const gone = former.find(user => user.id === id);
+    if (gone) return { kind: 'former', user: gone };
+    for (const user of [...(await this.read()).users, ...former]) {
+      const workspaces = await this.workspaces(user);
+      for (const workspace of workspaces) {
+        if (workspace.id === id) return { kind: 'workspace', user, workspace, last: workspaces.length === 1 };
+        const repository = (await this.repositories(user, workspace)).find(one => one.id === id);
+        if (repository) return { kind: 'repository', user, workspace, repository };
+      }
+    }
+    return undefined;
+  }
+  /* the whole path of a repository's clone: in its workspace's folder, or where its file says it is outside */
+  cloneOf(user: Owner, workspace: Pick<DataWorkspace, 'folder'>, repository: RepositoryDocument): string {
+    return repository.outside ?? join(this.home(user), workspace.folder, repository.folder ?? '');
+  }
+  /* Deletes for good, and answers the paths that changed, from the root: a user that was deleted with its data kept;
+     a workspace with every clone in it; or a repository: its file and its line, and its clone where that is in the
+     workspace. A clone outside the data folder is not the data folder's to delete, and stays. */
+  async deleteData(found: Deletable): Promise<string[]> {
+    const gone = { recursive: true, force: true, maxRetries: 5 } as const;
+    const without = async (folder: string, id: string): Promise<void> => {
+      const { settings } = await this.kept(folder);
+      const children = settings.children.filter(child => child.id !== id);
+      if (children.length !== settings.children.length)
+        await writeWhole(join(this.path(folder), SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, children })));
+    };
+    const home = `${found.user.former ? FORMER_FOLDER : USERS_FOLDER}/${found.user.folder}`;
+    if (found.kind === 'former') {
+      await rm(this.path(home), gone);
+      await without(FORMER_FOLDER, found.user.id);
+      return [home, `${FORMER_FOLDER}/${SETTINGS_FILE}`];
+    }
+    const at = `${home}/${found.workspace.folder}`;
+    if (found.kind === 'workspace') {
+      await rm(this.path(at), gone);
+      await without(home, found.workspace.id);
+      return [at, `${home}/${SETTINGS_FILE}`];
+    }
+    const { file, repository } = found.repository;
+    if (repository.folder) await rm(join(this.path(at), repository.folder), gone);
+    await rm(join(this.path(at), file), { force: true });
+    await without(at, found.repository.id);
+    return [`${at}/${file}`, `${at}/${SETTINGS_FILE}`, ...(repository.folder ? [`${at}/${repository.folder}`] : [])];
+  }
+
   /* the workspaces of a user, in the order they are entered */
-  async workspaces(user: Pick<DataUser, 'folder'>): Promise<DataWorkspace[]> {
-    const at = join(this.path(USERS_FOLDER), user.folder);
+  async workspaces(user: Owner): Promise<DataWorkspace[]> {
+    const at = join(this.home(user));
     const settings = await settingsIn(at);
     if (!settings || 'error' in settings) return [];
     const found: DataWorkspace[] = [];
@@ -274,10 +478,10 @@ export class DataFolder {
   /* The repositories a workspace's files name: each with where its clone is. A file that does not read is left out
      here, and is a row of the Problems where the folder is shown. */
   async repositories(
-    user: Pick<DataUser, 'folder'>,
+    user: Owner,
     workspace: Pick<DataWorkspace, 'folder'>,
   ): Promise<{ id: string; name: string; file: string; repository: RepositoryDocument }[]> {
-    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const at = join(this.home(user), workspace.folder);
     const settings = await settingsIn(at);
     if (!settings || 'error' in settings) return [];
     const found = [];
@@ -294,7 +498,7 @@ export class DataFolder {
   /* A repository of a workspace: its file, which says the folder of the clone in the workspace or the whole path of
      a clone outside the data folder, entered in the workspace's file. */
   async addRepository(
-    user: Pick<DataUser, 'folder'>,
+    user: Owner,
     workspace: Pick<DataWorkspace, 'folder'>,
     name: string,
     where: { folder: string } | { outside: string },
@@ -311,8 +515,8 @@ export class DataFolder {
 
   /* How many repositories a workspace holds: those its files name, and every folder in it with a git of its own that
      no file names (the folder contract, section 6). */
-  async repositoryCount(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): Promise<number> {
-    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+  async repositoryCount(user: Owner, workspace: Pick<DataWorkspace, 'folder'>): Promise<number> {
+    const at = join(this.home(user), workspace.folder);
     const named = await this.repositories(user, workspace);
     const folders = new Set(named.flatMap(one => one.repository.folder ?? []));
     let loose = 0;
@@ -327,12 +531,8 @@ export class DataFolder {
   }
 
   /* another name for a workspace: its folder keeps its name, so that every clone in it stays where it is */
-  async renameWorkspace(
-    user: Pick<DataUser, 'folder'>,
-    workspace: Pick<DataWorkspace, 'folder'>,
-    name: string,
-  ): Promise<void> {
-    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+  async renameWorkspace(user: Owner, workspace: Pick<DataWorkspace, 'folder'>, name: string): Promise<void> {
+    const at = join(this.home(user), workspace.folder);
     const settings = await settingsIn(at);
     if (!settings || 'error' in settings)
       throw new Error(`The file of the workspace ${workspace.folder} cannot be read.`);
@@ -341,11 +541,8 @@ export class DataFolder {
   }
 
   /* deletes a workspace: its folder with everything in it, the clones included, and its line in the user's file */
-  async deleteWorkspace(
-    user: Pick<DataUser, 'folder'>,
-    workspace: Pick<DataWorkspace, 'id' | 'folder'>,
-  ): Promise<void> {
-    const parent = join(this.path(USERS_FOLDER), user.folder);
+  async deleteWorkspace(user: Owner, workspace: Pick<DataWorkspace, 'id' | 'folder'>): Promise<void> {
+    const parent = join(this.home(user));
     await rm(join(parent, workspace.folder), { recursive: true, force: true, maxRetries: 5 });
     const settings = await settingsIn(parent);
     if (!settings || 'error' in settings) return;
@@ -355,12 +552,12 @@ export class DataFolder {
   }
 
   /* the whole path of a workspace's folder */
-  folderOf(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): string {
-    return join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+  folderOf(user: Owner, workspace: Pick<DataWorkspace, 'folder'>): string {
+    return join(this.home(user), workspace.folder);
   }
 
   /* a new workspace of a user: a folder with its .adp, entered in the user's file */
-  async addWorkspace(user: Pick<DataUser, 'folder'>, name: string): Promise<DataWorkspace> {
+  async addWorkspace(user: Owner, name: string): Promise<DataWorkspace> {
     const parent = `${USERS_FOLDER}/${user.folder}`;
     const folder = await this.named(parent, name, 'workspace');
     const id = this.newId();

@@ -192,6 +192,7 @@ export async function start(
     startCode,
     clock,
     userPortal: () => listening.url,
+    users: () => workspace,
     onReady: () => says(`The administration portal is set up. The user portal is open at ${listening.url}\n`),
     says,
   });
