@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
-import { checkBoundary, exampleNames, findingsIn } from '../../checks.mjs';
+import { checkBoundary, copiesIn, exampleNames, findingsIn } from '../../checks.mjs';
 import { BACKENDS } from '../../src/storage/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
@@ -198,6 +198,33 @@ test('a script draws through its template, and a template holds no state', () =>
   }
   for (const read of ['./model', './kinds', '../common/dom', './part.tsx'])
     assert.equal(find('src/ide/part.tsx', `import { a } from '${read}';`).length, 0, read);
+});
+
+test('the administration portal imports no page of the user portal: what both use is in a common folder', () => {
+  for (const from of ['../ide/main', '../projects/projects', '../login/login', '../wizard/wizard', '../../ide/part'])
+    assert.match(
+      find(
+        from.startsWith('../../') ? 'src/admin/tools/part.ts' : 'src/admin/part.ts',
+        `import { a } from '${from}';`,
+      )[0],
+      /^src\/admin\/(tools\/)?part\.ts:1: the administration portal imports .* of the user portal/,
+      from,
+    );
+  for (const from of ['../common/ide/shell', '../common/dom', './tools/tools-views', '../storage', '../tools/kind'])
+    assert.equal(find('src/admin/part.ts', `import { a } from '${from}';`).length, 0, from);
+  assert.equal(find('src/ide/main.ts', "import { a } from '../projects/part';").length, 0, 'a page of the user portal');
+});
+
+test('no file of the administration portal is a copy of a file of the user portal', () => {
+  const text = 'export const part = (a: number): number => {\n  return a + 1;\n};\n'.repeat(4);
+  const copy = '/* the same, said for the administration portal */\n' + text.replaceAll('\n', '\n\n');
+  assert.deepEqual(copiesIn({ 'src/ide/part.ts': text, 'src/admin/part.ts': copy }) as string[], [
+    'src/admin/part.ts: the text of src/ide/part.ts, comments aside; what both portals use is in a common folder',
+  ]);
+  assert.deepEqual(copiesIn({ 'src/ide/part.ts': text, 'src/admin/part.ts': text + 'export const b = 2;\n' }), []);
+  assert.deepEqual(copiesIn({ 'src/ide/part.ts': text, 'src/login/part.ts': text }), [], 'two of the user portal');
+  /* a file that says next to nothing is the same as another by chance */
+  assert.deepEqual(copiesIn({ 'src/ide/a.css': '.a {\n}\n', 'src/admin/a.css': '.a {\n}\n' }), []);
 });
 
 test('the pages as they are pass', async () => {

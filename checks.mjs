@@ -1,7 +1,8 @@
 /* What the build refuses before it builds: a page that reaches past the storage boundary, a page that imports from the
    program, a name of the example data anywhere but in the examples and its YAML files, a script that draws without a
    template, a template that holds state, a module of the form of a project on disk that leans on where it runs, and
-   a page that imports the reader of HTML. */
+   a page that imports the reader of HTML, and a file of the administration portal that is a page of the user portal's
+   or a copy of one. */
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -87,6 +88,26 @@ const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s
    of; a page imports nothing of it, so that no page holds what reads a disk or keeps an account (research R15). */
 const program = 'workspace';
 
+/* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
+   common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
+   portal, and no file there has the text of a file elsewhere, its comments and its blank space aside. */
+const admin = 'src/admin/';
+const USER_PAGES = ['src/ide/', 'src/projects/', 'src/login/', 'src/wizard/'];
+/* a text that short is the same as another by chance */
+const LEAST = 200;
+const said = text => bare(text).replace(/\s+/g, ' ').trim();
+/* the files of the administration portal that are a copy, from every file by its path and its text */
+export function copiesIn(texts) {
+  const found = [];
+  const elsewhere = new Map();
+  for (const [file, text] of Object.entries(texts)) if (!file.startsWith(admin)) elsewhere.set(said(text), file);
+  for (const [file, text] of Object.entries(texts)) {
+    const same = file.startsWith(admin) && said(text).length >= LEAST && elsewhere.get(said(text));
+    if (same) found.push(`${file}: the text of ${same}, comments aside; what both portals use is in a common folder`);
+  }
+  return found;
+}
+
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
   const found = [];
@@ -96,6 +117,10 @@ export function findingsIn(file, source, names) {
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
     if (reached === program || reached.startsWith(program + '/'))
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
+    if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
+      );
     if (reached.replace(/\.ts$/, '') === HTML_READER)
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
@@ -133,6 +158,8 @@ export function findingsIn(file, source, names) {
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
-  for (const file of await files(src)) found.push(...findingsIn(file, await readFile(file, 'utf8'), names));
-  return found;
+  const texts = {};
+  for (const file of await files(src)) texts[file] = await readFile(file, 'utf8');
+  for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
+  return [...found, ...copiesIn(texts)];
 }
