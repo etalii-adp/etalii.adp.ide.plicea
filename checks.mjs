@@ -40,10 +40,10 @@ const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids'
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML
    files */
 export async function exampleNames() {
-  const { workspace, git, knowledge, examples } = await exampleData();
+  const { workspace, git, knowledge, examples, administration } = await exampleData();
   const names = new Set([...workspace.projects.map(p => p.name), ...git.people, ...knowledge.project.git.people]);
   /* an item is named by the .adp of its folder, or by the entry of its file in the .adp of the folder it is in */
-  for (const [path, text] of Object.entries(examples)) {
+  for (const [path, text] of [...Object.entries(examples), ...Object.entries(administration)]) {
     if (path !== '.adp' && !path.endsWith('/.adp')) continue;
     const settings = parse(text, { uniqueKeys: false }) ?? {};
     for (const named of [settings, ...(settings.children ?? [])]) if (named.name) names.add(named.name);

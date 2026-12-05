@@ -2,6 +2,7 @@
    same parts (spec 101, FR-039 to FR-041); what differs between them is said here once, by the page, and asked here
    by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
    connect() reads it. */
+import type { connect } from '../../storage';
 import type { Language } from '../../tools/language';
 import type { MenuEntry } from '../popups';
 import type { KeptView, Tool } from './tools/shared';
@@ -14,6 +15,9 @@ export interface Portal {
   /* true where the page shows the one project its storage has, and has no other page for projects; without it the
      page opens the project the visit remembers, or the one that was open last */
   single?: boolean;
+  /* the storage in the page that the page starts with where no program served it, where that is not the example of
+     the user portal */
+  inPage?: Parameters<typeof connect>[0];
   /* the tool windows there are, in the order a menu names them */
   panels: readonly PanelId[];
   /* whether a level shows as a canvas */

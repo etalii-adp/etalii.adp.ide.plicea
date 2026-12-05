@@ -18,6 +18,7 @@ import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
+import { adminShowcase } from './admin-showcase-walk.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
@@ -6606,6 +6607,10 @@ await test('scribbles: themes: every object of an example drawing is drawn in th
     await themes(page, lines);
     if (i) await own.close();
   }
+});
+
+await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
+  await adminShowcase(await newPage(context, errors), site.url);
 });
 
 await browser.close();

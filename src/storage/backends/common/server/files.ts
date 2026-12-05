@@ -143,6 +143,7 @@ export function settingsOf(world: World, state: ProjectState, owner: Item): Sett
     settings.components = page.components;
     settings.sections = sectionLinesOf(page);
   }
+  world.settingsMore(state, owner, settings);
   return settings;
 }
 /* What the .user.adp of a folder holds: how one person has the level show where that is not how it shows for

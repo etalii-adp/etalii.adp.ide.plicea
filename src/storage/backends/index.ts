@@ -3,6 +3,7 @@
    calls; nothing else in the page knows which one it is. */
 import type { Backend } from '../backend';
 import { admin } from './admin';
+import { administration } from './administration';
 import { example } from './_example';
 import { browserBackend } from './browser';
 import { carried } from './common/carried';
@@ -14,10 +15,21 @@ import { Slow } from './slow';
 import { workspace } from './workspace';
 
 /* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted,
-   workspace or admin. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
-   what a page starts with that the program on a person's computer served, and admin what a page of its administration
-   portal starts with. */
-export const BACKENDS = ['memory', 'browser', 'loopback', 'empty', 'slow', 'hosted', 'workspace', 'admin'] as const;
+   workspace, admin or administration. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
+   what a page starts with that the program on a person's computer served, admin what a page of its administration
+   portal starts with, and administration what the administration portal of the showcase starts with: the example
+   data folder, in the page. */
+export const BACKENDS = [
+  'memory',
+  'browser',
+  'loopback',
+  'empty',
+  'slow',
+  'hosted',
+  'workspace',
+  'admin',
+  'administration',
+] as const;
 export type BackendName = (typeof BACKENDS)[number];
 export const DEFAULT_BACKEND: BackendName = 'memory';
 
@@ -43,6 +55,9 @@ export async function backendFor(choice: string, service: string): Promise<Backe
       return workspace();
     case 'admin':
       return admin();
+    /* the administration portal of the showcase: a world in the page that starts from the example data folder */
+    case 'administration':
+      return administration();
     default:
       return memory(example);
   }

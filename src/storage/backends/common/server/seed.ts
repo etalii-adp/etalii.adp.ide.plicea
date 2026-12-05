@@ -1,6 +1,9 @@
 /* What a backend in this page starts from: the workspace and its user, the projects, the state each project opens with,
    and the text of everything that was never written. The example data is one seed and the empty workspace another. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
+import type { AccountLine, KeptSettings } from '../../../disk/settings';
+import type { RepositoryDetailsSchema } from '../../../gen/adp/storage/v1/admin_pb';
+import type { CatalogueSnapshot } from '../../../gen/adp/storage/v1/catalogue_pb';
 import type { FileTextSchema } from '../../../gen/adp/storage/v1/content_pb';
 import type { UserSchema } from '../../../gen/adp/storage/v1/identity_pb';
 import type { KeptProjectSchema } from '../../../gen/adp/storage/v1/kept_pb';
@@ -35,6 +38,26 @@ export interface Example {
   view?(owner: Item): ViewMode;
 }
 
+/* What a seed says where it is a data folder, the one project of the administration portal (spec 101, FR-050): the
+   kinds a data folder is made of, and what no file of it has. Nothing of it authenticates. */
+export interface AdminSeed {
+  catalogue: CatalogueSnapshot;
+  /* where the data folder is said to be */
+  dataFolder: string;
+  /* how long a size takes to count, in milliseconds */
+  countMs: number;
+  /* the account and the settings a user starts with, by its id */
+  account(userId: string): { account: AccountLine; settings: KeptSettings } | undefined;
+  /* when a user last signed in and how many of its sign-ins are open, by its id */
+  signIns(userId: string): { last: string; open: number };
+  /* what git says of a repository, by where its clone is from the folder of the users; of one nothing is said of, a
+     repository without a commit */
+  repository(path: string): MessageInitShape<typeof RepositoryDetailsSchema>;
+  /* what a repository takes on disk, by the same path, and what a workspace takes beside its repositories */
+  repositorySize(path: string): { bytes: number; files: number };
+  workspaceSize: { bytes: number; files: number };
+}
+
 export interface Seed {
   /* changes when the data does, so state that was kept from an older seed is left behind */
   version: string;
@@ -59,6 +82,8 @@ export interface Seed {
   /* a repository to offer when one is linked in, and what a repository holds */
   suggestedLink: { repository: string; name: string; refs: string[] };
   repository(url: string): Repository;
+  /* where the seed is a data folder: what the administration portal is answered from */
+  admin?: AdminSeed;
   /* since when a fetch finds nothing new, and the environment things are started on */
   sinceFetch: string;
   environment: string;

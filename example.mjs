@@ -14,6 +14,8 @@ import { ownFiles } from './own-files.mjs';
 
 const dir = 'src/storage/backends/_example/';
 const examples = 'examples';
+/* the folder of the examples that is a data folder, as the administration portal of the showcase starts with it */
+const ADMINISTRATION = 'administration';
 
 /* every YAML file of a folder, by its name without the ending */
 async function folderData(folder) {
@@ -92,13 +94,22 @@ export async function pagesOf(texts) {
 }
 
 /* The example data: every YAML file of its folder, by its name without the ending, under the name of each folder in it
-   (but the one the build writes) the files of that folder, under examples the text of every file of the examples, and
-   under examplePages the web pages among them as their documents. */
+   (but the one the build writes) the files of that folder, under examples the text of every file of the examples but those of the data folder, which are
+   under administration, and under examplePages the web pages among them as their documents. */
 export async function exampleData() {
   const data = await folderData(dir);
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name)))
     if (entry.isDirectory() && entry.name !== 'gen') data[entry.name] = await folderData(dir + entry.name + '/');
-  data.examples = await filesUnder(examples);
+  /* the example data folder of the administration portal is no project of the user portal: its files are their own
+     (spec 101, FR-050) */
+  const all = await filesUnder(examples);
+  const inFolder = path => path.startsWith(ADMINISTRATION + '/');
+  data.examples = Object.fromEntries(Object.entries(all).filter(([path]) => !inFolder(path)));
+  data.administration = Object.fromEntries(
+    Object.entries(all)
+      .filter(([path]) => inFolder(path))
+      .map(([path, text]) => [path.slice(ADMINISTRATION.length + 1), text]),
+  );
   data.examplePages = await pagesOf(data.examples);
   return data;
 }

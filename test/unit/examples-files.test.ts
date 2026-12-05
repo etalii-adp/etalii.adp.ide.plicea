@@ -369,7 +369,13 @@ test("reading the examples for the build writes nothing into them, and reads the
   assert.equal(await snapshot(), before, 'example.mjs changed a file under examples/');
   /* what it read is what is there: the module the showcase starts from holds every such file as it is */
   const paths = await own();
-  assert.deepEqual(Object.keys(examples), paths);
+  /* the files of the data folder are read apart, by their paths from it (spec 101, FR-050) */
+  const DATA = 'administration/';
+  const read: Record<string, string> = {
+    ...examples,
+    ...Object.fromEntries(Object.entries(data.administration).map(([path, text]) => [DATA + path, text])),
+  };
+  assert.deepEqual(Object.keys(read).sort(), paths);
   for (const path of paths)
-    assert.equal(examples[path], readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n'), path);
+    assert.equal(read[path], readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n'), path);
 });
