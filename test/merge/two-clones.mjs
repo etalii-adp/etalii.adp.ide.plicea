@@ -24,6 +24,7 @@
 
    --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
    It exits with 0 when every round was good. */
+import '../temp-folder.mjs';
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
