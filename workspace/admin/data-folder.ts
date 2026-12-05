@@ -298,6 +298,56 @@ export class DataFolder {
     return { id, file };
   }
 
+  /* How many repositories a workspace holds: those its files name, and every folder in it with a git of its own that
+     no file names (the folder contract, section 6). */
+  async repositoryCount(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): Promise<number> {
+    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const named = await this.repositories(user, workspace);
+    const folders = new Set(named.flatMap(one => one.repository.folder ?? []));
+    let loose = 0;
+    for (const entry of await readdir(at, { withFileTypes: true }).catch(() => []))
+      if (
+        entry.isDirectory() &&
+        !folders.has(entry.name) &&
+        (await stat(join(at, entry.name, '.git')).catch(() => null))
+      )
+        loose++;
+    return named.length + loose;
+  }
+
+  /* another name for a workspace: its folder keeps its name, so that every clone in it stays where it is */
+  async renameWorkspace(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'folder'>,
+    name: string,
+  ): Promise<void> {
+    const at = join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+    const settings = await settingsIn(at);
+    if (!settings || 'error' in settings)
+      throw new Error(`The file of the workspace ${workspace.folder} cannot be read.`);
+    if (settings.name === name) return;
+    await writeWhole(join(at, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, name })));
+  }
+
+  /* deletes a workspace: its folder with everything in it, the clones included, and its line in the user's file */
+  async deleteWorkspace(
+    user: Pick<DataUser, 'folder'>,
+    workspace: Pick<DataWorkspace, 'id' | 'folder'>,
+  ): Promise<void> {
+    const parent = join(this.path(USERS_FOLDER), user.folder);
+    await rm(join(parent, workspace.folder), { recursive: true, force: true, maxRetries: 5 });
+    const settings = await settingsIn(parent);
+    if (!settings || 'error' in settings) return;
+    const children = settings.children.filter(child => child.id !== workspace.id);
+    if (children.length !== settings.children.length)
+      await writeWhole(join(parent, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, children })));
+  }
+
+  /* the whole path of a workspace's folder */
+  folderOf(user: Pick<DataUser, 'folder'>, workspace: Pick<DataWorkspace, 'folder'>): string {
+    return join(this.path(USERS_FOLDER), user.folder, workspace.folder);
+  }
+
   /* a new workspace of a user: a folder with its .adp, entered in the user's file */
   async addWorkspace(user: Pick<DataUser, 'folder'>, name: string): Promise<DataWorkspace> {
     const parent = `${USERS_FOLDER}/${user.folder}`;

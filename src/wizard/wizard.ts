@@ -12,7 +12,7 @@ import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { connect, visit, type RecipeElementInfo, type RecipeInfo } from '../storage';
-import { answersOf } from '../storage/rules';
+import { answersOf, folderIn } from '../storage/rules';
 import { plural } from '../storage/text';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 
@@ -47,12 +47,14 @@ const STEPS = [
 type StepId = (typeof STEPS)[number]['id'];
 
 /* the path a project gets when none is given: the storage makes the same of the name */
-const folderOf = (name: string): string =>
-  '~/git/' +
-  (name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'project');
+const folderOf = (name: string, workspace = '~/git'): string =>
+  folderIn(
+    workspace,
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'project',
+  );
 
 /* how long one step takes to turn into another, and at what pace; nothing turns for who asked for less motion */
 const TURN: KeyframeAnimationOptions = { duration: 260, easing: 'cubic-bezier(.3,0,.2,1)' };
@@ -78,6 +80,8 @@ async function start(): Promise<void> {
   let refused = '';
   let name = '';
   let path = '';
+  /* the workspace it is made in where no location is typed: the person's first until another is chosen */
+  let into = projects.workspaces[0]?.id ?? '';
   let branch = 'main';
   const options = new Set<string>();
   /* every recipe that is offered is kept, but the ones that were put aside */
@@ -195,7 +199,13 @@ async function start(): Promise<void> {
       path,
       branch: copied ? copied.branch : branch,
       fixed: !!copied,
-      folder: folderOf(name),
+      folder: folderOf(name, projects.workspaces.find(workspace => workspace.id === into)?.folder),
+      workspaces: projects.workspaces,
+      chosen: into,
+      choose: id => {
+        into = id;
+        render(false);
+      },
       refused,
       icon: copied ? copied.icon : size()!.icon,
       summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
@@ -330,6 +340,7 @@ async function start(): Promise<void> {
         name,
         path,
         branch,
+        workspaceId: into,
         sizeId,
         optionIds: [...options],
         recipeIds: kept().map(recipe => recipe.id),

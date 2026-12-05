@@ -31,5 +31,9 @@ export function carried(seed: Seed): World {
     made[id] = toText(bytes);
     visit.set('made', JSON.stringify({ [seed.version]: made }));
   };
+  world.unmade = id => {
+    delete made[id];
+    visit.set('made', JSON.stringify({ [seed.version]: made }));
+  };
   return world;
 }

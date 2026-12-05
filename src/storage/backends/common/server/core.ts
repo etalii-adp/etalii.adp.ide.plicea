@@ -15,7 +15,12 @@ import type { CatalogueSnapshot, IconsSnapshot, Kind } from '../../../gen/adp/st
 import { EventSchema, type Event } from '../../../gen/adp/storage/v1/envelope_pb';
 import type { HistoryEntry } from '../../../gen/adp/storage/v1/history_pb';
 import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1/kept_pb';
-import { ProjectsSnapshotSchema, type Project, type ProjectsSnapshot } from '../../../gen/adp/storage/v1/projects_pb';
+import {
+  ProjectsSnapshotSchema,
+  WorkspaceSchema,
+  type Project,
+  type ProjectsSnapshot,
+} from '../../../gen/adp/storage/v1/projects_pb';
 import type { Document } from '../../../gen/adp/storage/v1/content_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import { Connection } from './open-levels';
@@ -197,6 +202,10 @@ export interface ProjectState {
   historyRevision: number;
 }
 
+/* the workspace the example's person starts with, and the folder the example's projects are in */
+export const FIRST_WORKSPACE = 'default';
+export const FIRST_FOLDER = '~/git';
+
 export class World {
   readonly server = new Server();
   readonly kinds = new Map<string, Kind>();
@@ -216,8 +225,23 @@ export class World {
       projects: seed.projects,
       lastOpenedId: seed.lastOpenedId,
     });
+    /* the example's person has one workspace, which holds the projects of the example (spec 101, FR-050); a seed with
+       no project has none, as a backend with no workspaces */
+    if (this.projects.projects.length) {
+      this.projects.workspaces.push(
+        create(WorkspaceSchema, { id: FIRST_WORKSPACE, name: 'Default', folder: FIRST_FOLDER }),
+      );
+      for (const project of this.projects.projects) project.workspaceId = FIRST_WORKSPACE;
+      this.countWorkspaces();
+    }
     this.server.user = seed.user.name ?? '';
     for (const [id, bytes] of kept) this.adopt(id, bytes);
+  }
+
+  /* says of every workspace how many projects it holds */
+  countWorkspaces(): void {
+    for (const workspace of this.projects.workspaces)
+      workspace.repositories = this.projects.projects.filter(project => project.workspaceId === workspace.id).length;
   }
 
   /* answers a call on one project: what answers it is handed the project that its request names */
@@ -270,10 +294,28 @@ export class World {
   made: (id: string, bytes: Uint8Array) => void = () => {
     /* nothing carries it */
   };
-  /* a project that was made here is in the list of projects, before the ones the seed brought */
+  /* told when a project that was made here is gone with its workspace: what carried it lets go of it */
+  unmade: (id: string) => void = () => {
+    /* nothing carried it */
+  };
+  /* takes projects off the list and out of what is open, as where their workspace is deleted */
+  drop(ids: readonly string[]): void {
+    this.projects.projects = this.projects.projects.filter(project => !ids.includes(project.id));
+    if (ids.includes(this.projects.lastOpenedId)) this.projects.lastOpenedId = this.projects.projects[0]?.id ?? '';
+    for (const id of ids) {
+      this.open.delete(id);
+      this.unmade(id);
+    }
+    this.countWorkspaces();
+  }
+  /* a project that was made here is in the list of projects, before the ones the seed brought; one of a workspace
+     that is not here, as after the page was opened again, is in the first */
   private list(about: Project, id: string): void {
     if (about.id !== id || this.projects.projects.some(project => project.id === id)) return;
+    if (!this.projects.workspaces.some(workspace => workspace.id === about.workspaceId))
+      about.workspaceId = this.projects.workspaces[0]?.id ?? '';
     this.projects.projects.unshift(about);
+    this.countWorkspaces();
   }
   /* the projects that are open here */
   opened(): string[] {

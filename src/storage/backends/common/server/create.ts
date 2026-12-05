@@ -45,17 +45,27 @@ export function serveCreate(world: World): void {
     return wizard;
   };
   /* how the list of projects shows a project that is made here */
-  const listed = (name: string, path: string, branch: string, about: string): Project =>
-    create(ProjectSchema, {
+  const listed = (name: string, path: string, branch: string, about: string, workspaceId = ''): Project => {
+    /* where no path is named it is a folder in the workspace that was chosen, or the person's first */
+    const workspaces = world.projects.workspaces;
+    const into = workspaceId ? workspaces.find(one => one.id === workspaceId) : workspaces[0];
+    if (workspaceId && !into) throw new Refused('unknown', 'That workspace is not one of yours.');
+    const at = path.trim() || (into?.folder ?? '~/git') + '/' + slug(name);
+    const held = workspaces.find(
+      one => at.startsWith(one.folder + '/') && !at.slice(one.folder.length + 1).includes('/'),
+    );
+    return create(ProjectSchema, {
       id: newShortGuid(),
       name,
       initials: initialsOf(name),
       colour: BADGE_COLOURS[world.projects.projects.length % BADGE_COLOURS.length],
-      path: path.trim() || '~/git/' + slug(name),
+      path: at,
       branch,
       opened: 'Just now',
       about,
+      workspaceId: (path.trim() ? held : into)?.id ?? '',
     });
+  };
   /* lists a project that was made and opens it */
   const adopt = (kept: KeptProject, call: Call): { project: Project } => {
     const about = kept.made!;
@@ -67,9 +77,15 @@ export function serveCreate(world: World): void {
   };
   /* A copy of an example: everything the example opens with, under the name and at the place the copy was given. Its
      items keep the ids they have in the example, so what the example says of an item it says of the copy's as well. */
-  const copyOf = (example: Example, name: string, path: string, call: Call): { project: Project } => {
+  const copyOf = (
+    example: Example,
+    name: string,
+    path: string,
+    call: Call,
+    workspaceId: string,
+  ): { project: Project } => {
     const kept = create(KeptProjectSchema, example.opened());
-    const about = listed(name, path, kept.git?.roots[0]?.branch ?? 'main', example.summary);
+    const about = listed(name, path, kept.git?.roots[0]?.branch ?? 'main', example.summary, workspaceId);
     const root = kept.solution!.items.find(item => item.id === kept.solution!.rootId);
     if (root) root.name = name;
     kept.solution!.path = about.path.split('/').pop() || slug(name);
@@ -89,7 +105,7 @@ export function serveCreate(world: World): void {
     if (request.exampleId) {
       const example = world.seed.examples.find(example => example.id === request.exampleId);
       if (!example) throw new Refused('invalid', 'That example is not here.');
-      return copyOf(example, name, request.path, call);
+      return copyOf(example, name, request.path, call, request.workspaceId);
     }
     /* the hierarchy the recipes make, as the items of a project: each under the one that holds it */
     const plan = planOf(wizard, kind => world.kinds.get(kind), name, request);
@@ -124,7 +140,7 @@ export function serveCreate(world: World): void {
 
     const user = world.seed.user.name || 'You';
     const first = newGitHash();
-    const about = listed(name, request.path, request.branch.trim() || 'main', plan.about);
+    const about = listed(name, request.path, request.branch.trim() || 'main', plan.about, request.workspaceId);
     const levels = plan.root.children.filter(planned => planned.level).map(planned => itemOf.get(planned)!);
     return adopt(
       create(KeptProjectSchema, {
