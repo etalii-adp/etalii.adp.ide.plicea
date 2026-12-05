@@ -24,6 +24,11 @@ export interface UserFacts {
   workspaces: number;
   repositories: number;
   canSignIn: boolean;
+  /* what its file says of it */
+  name: string;
+  email: string;
+  state: string;
+  created: string;
 }
 const key = (email: string): string => email.trim().toLowerCase();
 /* the settings that say something: a text that is empty says nothing, and is not kept */
@@ -105,6 +110,10 @@ export class Users {
         workspaces: workspaces.length,
         repositories,
         canSignIn: !!account,
+        name: user.name,
+        email: user.account.email,
+        state: user.account.state,
+        created: user.account.created,
       });
     }
     return facts;

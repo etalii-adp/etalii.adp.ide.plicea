@@ -45,7 +45,12 @@ test('a new user has its folder and its first workspace, signs in at the user po
     workspaces: 1,
     repositories: 0,
     canSignIn: true,
+    /* what its file says of it, so that a table of the users reads no file of theirs */
+    name: 'Dana Lee',
+    email: 'dana@example.test',
+    state: 'active',
   });
+  assert.match((await facts(id))?.created ?? '', /^\d{4}-\d\d-\d\dT[\d:.]+Z$/, 'when it was made, as a time in UTC');
   assert.ok(changed().some(told => told.users.some(user => user.userId === id)));
   /* the user signs in, and that is when it was last seen */
   await signIn('dana@example.test');

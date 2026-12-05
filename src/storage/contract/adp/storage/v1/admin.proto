@@ -103,6 +103,12 @@ message UserFacts {
   uint32 repositories = 5;
   // Whether the user has a password: one that has none cannot sign in until the administrator set one.
   bool can_sign_in = 6;
+  // What the user's file says of it, so that a table of the users reads no file of theirs: its name, the email it
+  // signs in with, "active" or "locked", and when it was made, as a time in UTC.
+  string name = 7;
+  string email = 8;
+  string state = 9;
+  string created = 10;
 }
 
 message UsersSnapshot {
