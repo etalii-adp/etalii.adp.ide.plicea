@@ -8,10 +8,15 @@ import type { ScribblesObject, ScribblesStroke } from '../../src/storage/documen
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
 import { IDENTITY, largeDrawing, OBJECTS, POINTS } from './large-drawing';
 
+/* What a run made, and how long this process worked on it, in milliseconds. That is not the time that passed: the test
+   files run several at once, more of them than the machine has processors (run.mjs), and while a run waits for a
+   processor the clock goes on. What is held to a limit here is the work of reading and writing, which is the same
+   however many wait beside it. */
 const timed = <T>(run: () => T): [T, number] => {
-  const started = performance.now();
+  const started = process.cpuUsage();
   const got = run();
-  return [got, performance.now() - started];
+  const { user, system } = process.cpuUsage(started);
+  return [got, (user + system) / 1000];
 };
 const objectsOf = (text: string): ScribblesObject[] => {
   const read = readScribbles(text);
