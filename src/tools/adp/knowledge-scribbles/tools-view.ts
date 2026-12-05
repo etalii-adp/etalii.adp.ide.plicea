@@ -1,11 +1,12 @@
 /* Diagram: Scribbles, a surface without an edge to draw on. The ways to work on it are in the Toolbox (tools-ways.ts):
    Select and the five pens, and a connection line of each route; under them the Toolbox offers the primitives
    (tools-primitives.ts) group by group, each with its drawing, to be dragged onto the surface or added by a double
-   click, and searches them by their name. With a pen or a line chosen the Properties show what it draws with, and
-   with objects selected what they have in common; both are changed there, the selection for all of it at once. A
-   stroke or a line that is drawn, a shape that is added, a look that is changed, a selection that is moved, scaled,
-   turned or deleted, and an end or the bend of a line that is put elsewhere are each one command of the history,
-   named by what it was done to. What is selected is of the window: it is what the document area has marked. */
+   click, and searches them by their name. With a pen or a line chosen the Properties show what it draws with, with
+   the area eraser how large its circle is, and with objects selected what they have in common; all are changed there,
+   the selection for all of it at once. A stroke or a line that is drawn, a shape that is added, a look that is
+   changed, a selection that is moved, scaled, turned or deleted, an end or the bend of a line that is put elsewhere,
+   and what one drag of an eraser took are each one command of the history, named by what it was done to. What is
+   selected is of the window: it is what the document area has marked. */
 import { $maybe } from '../../../common/dom';
 import { menu, toast } from '../../../common/popups';
 import { editEntries, takesEdits, type Edits } from '../../../ide/edits';
@@ -60,13 +61,15 @@ import {
   type SharedLook,
 } from './tools-operations';
 import { Scribbles, type Deed } from './tools-view.tsx';
-import { chooseWay, chosen, isLine, isPen, lineLookOf, lineWay, lookOf, SELECT } from './tools-ways';
+import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen } from './tools-ways';
+import { lineLookOf, lineWay, lookOf, SELECT, setEraserOf } from './tools-ways';
 import { setLineLookOf, setLookOf, sized, wayIcon, wayName, WAYS } from './tools-ways';
 
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
 const DRAWN = 'Draw stroke';
 const JOINED = 'Draw line';
+const ERASED = 'Erase';
 const SHAPED = 'Add shape';
 const LOOKED = 'Change';
 const DEEDS: Record<Deed, string> = {
@@ -294,12 +297,39 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
   return has.flatMap(key => rows[key]());
 }
 
-/* The sheet of the pen or of the connection line that is chosen, as the Properties show it while nothing is marked:
-   what it draws with next. A line is drawn with what is at its begin and at its end beside the look of its line; its
-   route is the way that is chosen. */
+/* the sheet of the area eraser: how large its circle is, across, in pixels of the screen */
+const eraserSheet = (): PropSheet => ({
+  icon: wayIcon(AREA_ERASER),
+  colour: 'pink',
+  title: wayName(AREA_ERASER),
+  subtitle: 'Erases next',
+  groups: [
+    [
+      'Erases with',
+      [
+        [
+          'Size',
+          choice(
+            String(chosen.eraser),
+            ERASER_SIZES.map(size => [String(size), `${size} px`] as const),
+            value => {
+              if (setEraserOf(chosen, Number(value))) repaint('editor');
+              repaint('properties');
+            },
+            false,
+          ),
+        ],
+      ],
+    ],
+  ],
+});
+/* The sheet of the pen, of the connection line or of the area eraser that is chosen, as the Properties show it while
+   nothing is marked: what it draws or erases with next. A line is drawn with what is at its begin and at its end
+   beside the look of its line; its route is the way that is chosen. The stroke eraser has nothing to choose. */
 let penShown: PropSheet | null = null;
 const penSheet = (): PropSheet | null => {
   const { way } = chosen;
+  if (way === AREA_ERASER) return eraserSheet();
   if (!isPen(way) && !isLine(way)) return null;
   const drawsOtherwise = (to: Look): void => {
     if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) repaint('editor');
@@ -523,6 +553,7 @@ const tool = editor<ScribblesDocument>({
       way: chosen.way,
       look: isPen(chosen.way) ? lookOf(chosen, chosen.way) : null,
       line: isLine(chosen.way) ? lineLookOf(chosen, chosen.way) : null,
+      eraser: eraserOf(chosen, chosen.way),
       /* the stroke has the id it was shown under, unless the document got an object of that id meanwhile */
       drew: (drawn, id) => {
         const ids = [id];
@@ -533,10 +564,11 @@ const tool = editor<ScribblesDocument>({
         const ids = [id];
         return written(shown.item, JOINED, doc => addLine(doc, from, to, look, () => ids.pop() ?? newObjectId()).doc);
       },
+      /* what one drag of an eraser took is one command */
+      erased: by => written(shown.item, ERASED, by),
       choose,
       size: by => {
-        const { way } = chosen;
-        if ((isPen(way) || isLine(way)) && sized(chosen, way, by)) repaint('editor', 'properties');
+        if (sized(chosen, chosen.way, by)) repaint('editor', 'properties');
       },
       /* what is selected is what the document area has marked: the ids of its objects, in one text */
       selected: idsOf(shown.picked),

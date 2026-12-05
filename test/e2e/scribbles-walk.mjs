@@ -516,8 +516,9 @@ async function oneMore(page, were, what) {
   return strokesOf(page);
 }
 
-/* The ways to work on a drawing (FR-009): the Toolbox offers Select and the five pens in a group of their own and a
-   connection line of each route in another (scribbles-lines-walk.mjs), the one that is chosen is marked and the
+/* The ways to work on a drawing (FR-009): the Toolbox offers Select, the five pens and the two erasers
+   (scribbles-erasers-walk.mjs) in a group of their own and a connection line of each route in another
+   (scribbles-lines-walk.mjs), the one that is chosen is marked and the
    pointer shows it, a way is chosen by a click, by Enter and by its key, is not dragged and adds nothing; the
    Properties show what the chosen pen draws with, and the document with Select. */
 export async function ways(page, name) {
@@ -542,6 +543,8 @@ export async function ways(page, name) {
     'brush:Brush',
     'marker:Marker',
     'highlighter:Highlighter',
+    'eraser:Stroke eraser',
+    'area-eraser:Area eraser',
     '[Connect]',
     'line:straight:Line',
     'line:curve:Curved line',

@@ -8,7 +8,8 @@
    place, at the size the primitive is dropped at for the zoom that shows, and has a fill beside the look of its
    line. A connection line is drawn between two ends, each on an anchor point of a shape or loose; an end is put
    elsewhere; a line has a route, a begin, an end and, as a curve, a bend; and it stays on its shapes when they are
-   moved, comes loose when they are removed, and is copied with them or without. */
+   moved, comes loose when they are removed, and is copied with them or without. The stroke eraser takes every stroke
+   its circle came over, and the area eraser what was under it, of strokes alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
@@ -28,6 +29,8 @@ import {
   copied,
   cut,
   duplicate,
+  eraseArea,
+  eraseStrokes,
   forward,
   move,
   objectId,
@@ -993,4 +996,187 @@ test('a line that is moved, scaled or turned takes its loose ends along, and an 
     ],
   );
   assert.deepEqual(written(both), both);
+});
+
+/* ---- the erasers (research R12) --------------------------------------------------------------------------------- */
+
+/* a drawing as its file gives it back: a stroke across and one down that cross at 200, 100, one away from them, and
+   over the crossing a shape, a connection line, a label and a memo */
+const CROSSED: ScribblesDocument = written({
+  objects: [
+    {
+      id: 'across0001',
+      type: 'stroke',
+      order: 1,
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 0,
+      dash: 'dashed',
+      size: 4,
+      colour: 'red',
+      points: [0, 0, 200, 0],
+    },
+    { id: 'down000001', type: 'stroke', order: 2, x: 200, y: 0, width: 0, height: 200, points: [0, 0, 0, 200] },
+    { id: 'away000001', type: 'stroke', order: 3, x: 100, y: 300, width: 200, height: 0, points: [0, 0, 200, 0] },
+    {
+      id: 'shape00001',
+      type: 'shape',
+      order: 4,
+      x: 150,
+      y: 50,
+      width: 100,
+      height: 100,
+      primitive: 'basic/rectangle',
+      fill: 'blue',
+    },
+    { id: 'line000001', type: 'line', order: 5, from: { x: 100, y: 90 }, to: { x: 300, y: 110 } },
+    { id: 'label00001', type: 'text', order: 6, x: 190, y: 95, text: 'North' },
+    { id: 'memo000001', type: 'text', order: 7, form: 'memo', x: 180, y: 80, width: 40, height: 40, text: 'To do' },
+  ],
+});
+const idsOf = (doc: ScribblesDocument): string[] => doc.objects.map(object => object.id);
+/* ids as a drawing would make them, one after the other */
+const made = (...ids: string[]): (() => string) => {
+  const left = [...ids];
+  return () => left.shift() ?? 'none000000';
+};
+
+test('the stroke eraser takes every stroke its circle came over as a whole, and leaves every shape, line and text; a drag over no stroke gives the drawing it was given', () => {
+  /* through the crossing: the two strokes that cross, and nothing else of all that lies there */
+  const through = eraseStrokes(CROSSED, [190, 90, 210, 110], 4);
+  assert.deepEqual(idsOf(through), ['away000001', 'shape00001', 'line000001', 'label00001', 'memo000001']);
+  for (const id of idsOf(through)) assert.equal(byId(through, id), byId(CROSSED, id), id);
+  assert.deepEqual(written(through), through);
+  assert.equal(CROSSED.objects.length, 7, 'the drawing that was handed is changed');
+  /* one that is only touched at its width goes as a whole: the stroke across is 4 wide */
+  assert.deepEqual(idsOf(eraseStrokes(CROSSED, [120, 105], 4)), idsOf(CROSSED).slice(1));
+  assert.equal(eraseStrokes(CROSSED, [120, 107], 4), CROSSED);
+  /* a drag over a shape, a line and a text alone, over nothing, and one that is no path */
+  assert.equal(eraseStrokes(CROSSED, [160, 60, 170, 70], 4), CROSSED);
+  assert.equal(eraseStrokes(CROSSED, [0, 400, 50, 400], 4), CROSSED);
+  assert.equal(eraseStrokes(CROSSED, [], 4), CROSSED);
+  assert.equal(eraseStrokes(CROSSED, [200, Number.NaN], 4), CROSSED);
+  assert.equal(eraseStrokes(CROSSED, [200, 100], Number.NaN), CROSSED);
+  assert.equal(eraseStrokes(CROSSED, [120, 101], 0), CROSSED);
+});
+
+test('the area eraser takes what was under its circle: of the parts that are left of a stroke the first keeps its id and its line of the file, the others are added with new ids, and each has the look, the turn and the order of the stroke', () => {
+  /* down through the crossing, along the stroke that runs down: both strokes are left as two parts */
+  const cut = eraseArea(CROSSED, [200, 80, 200, 120], 4, made('part000001', 'part000002'));
+  assert.deepEqual(idsOf(cut), [...idsOf(CROSSED), 'part000001', 'part000002']);
+  assert.deepEqual(byId(cut, 'across0001'), {
+    id: 'across0001',
+    type: 'stroke',
+    order: 1,
+    x: 100,
+    y: 100,
+    width: 94,
+    height: 0,
+    dash: 'dashed',
+    size: 4,
+    colour: 'red',
+    points: [0, 0, 94, 0],
+  });
+  assert.deepEqual(byId(cut, 'part000001'), { ...byId(cut, 'across0001'), id: 'part000001', x: 206 });
+  assert.deepEqual(byId(cut, 'down000001'), {
+    id: 'down000001',
+    type: 'stroke',
+    order: 2,
+    x: 200,
+    y: 0,
+    width: 0,
+    height: 75,
+    points: [0, 0, 0, 75],
+  });
+  assert.deepEqual(byId(cut, 'part000002'), { ...byId(cut, 'down000001'), id: 'part000002', y: 125 });
+  /* everything else is the object it was, and the file holds what is left as it is */
+  for (const id of idsOf(CROSSED).slice(2)) assert.equal(byId(cut, id), byId(CROSSED, id), id);
+  assert.deepEqual(written(cut), cut);
+  assert.equal((byId(CROSSED, 'across0001') as ScribblesStroke).width, 200, 'the drawing that was handed is changed');
+  /* a new id is one no object of the drawing has, also not a part that was added before it */
+  const again = eraseArea(
+    CROSSED,
+    [200, 80, 200, 120],
+    4,
+    made('away000001', 'part000001', 'part000001', 'part000002'),
+  );
+  assert.deepEqual(idsOf(again).slice(-2), ['part000001', 'part000002']);
+});
+
+test('a stroke the area eraser takes whole leaves nothing, one it cuts in several places leaves as many strokes as there are parts, and a drag over no stroke gives the drawing it was given', () => {
+  /* all of the stroke that lies away: it is gone and nothing is added */
+  const whole = eraseArea(CROSSED, [90, 300, 310, 300], 4, made('part000001'));
+  assert.deepEqual(
+    idsOf(whole),
+    idsOf(CROSSED).filter(id => id !== 'away000001'),
+  );
+  for (const id of idsOf(whole)) assert.equal(byId(whole, id), byId(CROSSED, id), id);
+  /* in two places: three strokes, in the order of the line */
+  const twice = eraseArea(CROSSED, [150, 290, 150, 320, 250, 320, 250, 290], 4, made('part000001', 'part000002'));
+  assert.deepEqual(
+    ['away000001', 'part000001', 'part000002'].map(id => box(twice, id)),
+    [
+      [100, 300, 45, 0, undefined],
+      [155, 300, 90, 0, undefined],
+      [255, 300, 45, 0, undefined],
+    ],
+  );
+  assert.deepEqual(written(twice), twice);
+  /* over a shape, a line and a text alone, over nothing, and what is no path or no size */
+  assert.equal(eraseArea(CROSSED, [160, 60, 170, 70], 4), CROSSED);
+  assert.equal(eraseArea(CROSSED, [0, 400, 50, 400], 4), CROSSED);
+  assert.equal(eraseArea(CROSSED, [], 4), CROSSED);
+  assert.equal(eraseArea(CROSSED, [200, Number.NaN], 4), CROSSED);
+  assert.equal(eraseArea(CROSSED, [200, 100], 0), CROSSED);
+});
+
+test('what the area eraser leaves of a stroke that is turned is turned as it was, and of a brush has its widths', () => {
+  const doc = written({
+    objects: [
+      {
+        id: 'turned0001',
+        type: 'stroke',
+        order: 1,
+        x: 100,
+        y: 100,
+        width: 200,
+        height: 0,
+        rotation: 90,
+        points: [0, 0, 200, 0],
+      },
+      {
+        id: 'brush00001',
+        type: 'stroke',
+        order: 2,
+        x: 100,
+        y: 400,
+        width: 200,
+        height: 0,
+        pen: 'brush',
+        size: 10,
+        points: [0, 0, 200, 0],
+        widths: [0.4, 1.6],
+      },
+    ],
+  });
+  const cut = eraseArea(eraseArea(doc, [200, 100], 5, made('part000001')), [150, 400], 5, made('part000002'));
+  assert.deepEqual(
+    ['turned0001', 'part000001'].map(id => box(cut, id)),
+    [
+      [153, 47, 94, 0, 90],
+      [153, 153, 94, 0, 90],
+    ],
+  );
+  const [first, second] = ['brush00001', 'part000002'].map(id => byId(cut, id) as ScribblesStroke);
+  assert.deepEqual(
+    [first.points, first.widths],
+    [
+      [0, 0, 37, 0],
+      [0.4, 0.6],
+    ],
+  );
+  assert.deepEqual([second.x, second.points, second.widths], [163, [0, 0, 137, 0], [0.8, 1.6]]);
+  assert.deepEqual([second.pen, second.size, second.order], ['brush', 10, 2]);
+  assert.deepEqual(written(cut), cut);
 });

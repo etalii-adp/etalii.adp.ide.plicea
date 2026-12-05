@@ -18,7 +18,11 @@
    shape under the pointer show meanwhile. A line that is selected alone has a handle at each end, which puts that end
    elsewhere, and a curve one on its line, which bends it. The line shows as it would be while it is drawn or changed,
    and nothing else is drawn again. A line with an end on a shape that is moved, scaled or turned follows it while it
-   is. */
+   is.
+
+   With an eraser as the way its circle is under the pointer, as large on the screen at every zoom, and a drag
+   erases: the stroke eraser marks every stroke its circle comes over, which go when the pointer is let go, and the
+   area eraser takes what is under its circle as it goes. What one drag took is one write of the document. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Shown } from '../../../ide/tools/shared';
@@ -42,6 +46,7 @@ import {
   overlaid,
   PEN_LOOKS,
   routeOf,
+  rubbed,
   said,
   scaling,
   shapeAt,
@@ -57,9 +62,10 @@ import {
   type Handle,
 } from './tools-geometry';
 import { colourOf, Objects } from './tools-objects.tsx';
-import { addLine, addStroke, move as moveBy, scale, setBend, setEnd, turn } from './tools-operations';
+import { addLine, addStroke, eraseArea, eraseStrokes, move as moveBy } from './tools-operations';
+import { scale, setBend, setEnd, turn } from './tools-operations';
 import type { Drawn, LineLook } from './tools-operations';
-import { SELECT, WAY_KEYS, type PenLook, type Way } from './tools-ways';
+import { SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 const LIMITS = { least: 0.1, most: 8 } as const;
@@ -71,16 +77,19 @@ export interface Left {
   leave: (view: PlaneView) => void;
 }
 
-/* The way to work that is chosen, how its pen draws where it is one and how its line is drawn where it is a
-   connection line, and what is told: that a stroke was drawn, or a line between two ends, with the id it is shown
-   under until the document holds it, which answers whether it was written; that a key chose another way; and that a
-   key asked for a size wider or narrower. */
+/* The way to work that is chosen, how its pen draws where it is one, how its line is drawn where it is a connection
+   line and how it erases where it is an eraser, and what is told: that a stroke was drawn, or a line between two
+   ends, with the id it is shown under until the document holds it, which answers whether it was written; that an
+   eraser was dragged, as what it makes of the document; that a key chose another way; and that a key asked for a size
+   wider or narrower. */
 export interface Pens {
   way: Way;
   look: PenLook | null;
   line: Required<LineLook> | null;
+  eraser: Eraser | null;
   drew: (drawn: Drawn, id: string) => Promise<boolean>;
   joined: (from: ScribblesEnd, to: ScribblesEnd, look: LineLook, id: string) => Promise<boolean>;
+  erased: (by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
   choose: (way: Way) => void;
   size: (by: 1 | -1) => void;
 }
@@ -115,6 +124,24 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+/* An eraser that is dragged: its pointer and where it is on the page's surface; its path on the drawing, in
+   stretches that each have how far its circle reached there, which is another with another size and at another zoom;
+   and what it took so far: the drawing as it is without what the area eraser rubbed out, and the strokes the stroke
+   eraser came over. */
+interface Rubbing {
+  pointer: number;
+  at: { x: number; y: number };
+  runs: { path: number[]; radius: number }[];
+  left: ScribblesObject[];
+  marks: Set<string>;
+  took: boolean;
+}
+/* What a drag of an eraser makes of a drawing: each stretch of its path in turn (FR-025, FR-026). */
+const erasedBy =
+  (whole: boolean, runs: Rubbing['runs']) =>
+  (doc: ScribblesDocument): ScribblesDocument =>
+    runs.reduce((left, run) => (whole ? eraseStrokes : eraseArea)(left, run.path, run.radius), doc);
 
 /* a pointer that is down on the surface, by its id: where it is */
 type Pointers = Map<number, { x: number; y: number }>;
@@ -300,8 +327,10 @@ export const Scribbles = ({
   way,
   look,
   line,
+  eraser,
   drew,
   joined,
+  erased,
   choose,
   size: sized,
   selected,
@@ -313,6 +342,7 @@ export const Scribbles = ({
   const live = useRef<SVGPathElement>(null);
   const lifted = useRef<SVGGElement>(null);
   const band = useRef<SVGRectElement>(null);
+  const ring = useRef<SVGCircleElement>(null);
   const objects = (doc?.objects ?? NOTHING) as ScribblesDocument['objects'];
   /* where the surface was left; a document that shows for the first time has everything in sight */
   const [view, show] = useState<PlaneView | null>(() => left ?? null);
@@ -350,9 +380,22 @@ export const Scribbles = ({
   const [tied, tie] = useState<(Tied & { until?: ScribblesDocument['objects'] }) | null>(null);
   /* the shape under the pointer while a line is the way: its anchor points show */
   const [over, hover] = useState<string | undefined>(undefined);
-  /* a pen draws, and a line is drawn, where the document can be changed and Space is not held */
+  /* the eraser that is being dragged */
+  const rub = useRef<Rubbing | null>(null);
+  /* What shows of an erasing: the drawing as it is without what was rubbed out, and the strokes the stroke eraser
+     came over, which show faint. Once the pointer is let go it stays for as long as the document is the one the
+     change was made of (until). */
+  const [erasing, erase] = useState<{
+    objects: ScribblesObject[];
+    marks?: ReadonlySet<string>;
+    until?: ScribblesDocument['objects'];
+  } | null>(null);
+  /* where the pointer is on the page's surface, while it is over it: the circle of an eraser is there */
+  const spot = useRef<{ x: number; y: number } | null>(null);
+  /* a pen draws, a line is drawn and an eraser erases where the document can be changed and Space is not held */
   const draws = !!look && !locked && !space;
   const joins = !!line && !locked && !space;
+  const erases = !!eraser && !locked && !space;
 
   const size = (): { width: number; height: number } => {
     const box = room.current?.getBoundingClientRect();
@@ -412,19 +455,22 @@ export const Scribbles = ({
       if (!written) gone();
     }, gone);
   };
-  /* what ends a stroke is the stroke as it is drawn now, whenever it is asked for */
+  /* what ends a stroke is the stroke as it is drawn now, whenever it is asked for, and so is what ends an erasing */
   const ending = useRef(end);
   ending.current = end;
-  /* a stroke ends where it is when the window loses the focus, and when the document is left */
+  const wiping = useRef<() => void>(() => undefined);
+  /* a stroke and an erasing end where they are when the window loses the focus, and when the document is left */
   useEffect(() => {
     const lost = (): void => {
       if (pen.current) ending.current();
+      if (rub.current) wiping.current();
       hold(false);
     };
     addEventListener('blur', lost);
     return () => {
       removeEventListener('blur', lost);
       if (pen.current) ending.current();
+      if (rub.current) wiping.current();
     };
   }, []);
   /* a stroke or a line the document holds by now is shown from the document */
@@ -490,11 +536,88 @@ export const Scribbles = ({
   useEffect(() => {
     if (tied?.until && tied.until !== objects) tie(null);
   }, [objects, tied]);
+  /* what shows of an erasing now: nothing once the document is another than the one its change was made of */
+  const wiped = erasing && (!erasing.until || erasing.until === objects) ? erasing : null;
+  useEffect(() => {
+    if (erasing?.until && erasing.until !== objects) erase(null);
+  }, [objects, erasing]);
   /* a place of the page's surface as a place of the drawing */
   const onPlane = (x: number, y: number): [number, number] => [
     (x - at.current.x) / at.current.k,
     (y - at.current.y) / at.current.k,
   ];
+  /* puts the circle of the eraser where the pointer is, or out of sight where it is over the surface no more, without
+     drawing anything again */
+  const ringAt = (where: { x: number; y: number } | null): void => {
+    spot.current = where;
+    const circle = ring.current;
+    if (!circle) return;
+    if (!where) {
+      circle.setAttribute('display', 'none');
+      return;
+    }
+    const [x, y] = onPlane(where.x, where.y);
+    circle.setAttribute('cx', said(x));
+    circle.setAttribute('cy', said(y));
+    circle.removeAttribute('display');
+  };
+  /* The eraser goes on to a place of the page's surface (FR-025, FR-026): its circle is dragged there from where it
+     was, as large as it is now, and takes what it comes over on the way of what was left. A press takes what is under
+     the circle where it stands. Only what changes is drawn again. */
+  const rubTo = (doing: Rubbing, where: { x: number; y: number }, first = false): boolean => {
+    if (!eraser) return false;
+    const radius = eraser.size / 2 / at.current.k;
+    const to = onPlane(where.x, where.y);
+    const run = doing.runs[doing.runs.length - 1];
+    const from = first ? to : (run.path.slice(-2) as [number, number]);
+    doing.at = where;
+    if (first) run.path.push(...to);
+    else if (run.radius === radius) run.path.push(...to);
+    else doing.runs.push({ path: [...from, ...to], radius });
+    const stretch = first ? to : [...from, ...to];
+    if (eraser.whole) {
+      const before = doing.marks.size;
+      for (const object of doing.left)
+        if (object.type === 'stroke' && !doing.marks.has(object.id) && rubbed(object, stretch, radius))
+          doing.marks.add(object.id);
+      if (doing.marks.size === before) return false;
+    } else {
+      const left = eraseArea({ objects: doing.left }, stretch, radius).objects;
+      if (left === doing.left) return false;
+      doing.left = left;
+    }
+    doing.took = true;
+    return true;
+  };
+  /* shows what the eraser that is dragged took so far */
+  const showRubbed = (doing: Rubbing): void =>
+    erase({ objects: doing.left, marks: doing.marks.size ? new Set(doing.marks) : undefined });
+  /* the erasing that was being done is none: the drawing is as it was */
+  const giveUpRub = (): void => {
+    rub.current = null;
+    erase(null);
+  };
+  /* The erasing ends where it is: what one drag took is one command, during which the drawing shows without it until
+     the document holds the change. A drag that took nothing writes nothing. */
+  const endRub = (): void => {
+    const doing = rub.current;
+    rub.current = null;
+    if (!doing || !eraser) {
+      erase(null);
+      return;
+    }
+    if (!doing.took) {
+      erase(null);
+      return;
+    }
+    const left = eraser.whole ? doing.left.filter(object => !doing.marks.has(object.id)) : doing.left;
+    erase({ objects: left, until: objects });
+    const back = (): void => erase(null);
+    erased(erasedBy(eraser.whole, doing.runs)).then(written => {
+      if (!written) back();
+    }, back);
+  };
+  wiping.current = endRub;
 
   /* A press with Select chosen takes what is selected, where it is on it (FR-028, FR-029): a handle of the frame
      scales or turns; with Shift held a frame is drawn, or the object is added or taken out by a click; an object is
@@ -677,18 +800,35 @@ export const Scribbles = ({
        zoom and move the surface */
     const drawing = pen.current;
     const doing = acting.current;
-    if (drawing || doing) {
+    const rubbing = rub.current;
+    const busy = drawing ?? doing ?? rubbing;
+    if (busy) {
       if (drawing) giveUp();
-      else letGo();
+      else if (doing) letGo();
+      else giveUpRub();
       restart(
         new Map([
-          [(drawing ?? doing!).pointer, (drawing ?? doing!).at],
+          [busy.pointer, busy.at],
           [event.pointerId, where],
         ]),
       );
       return;
     }
     const alone = !gesture.current?.now.size && event.button === 0;
+    if (alone && erases && eraser) {
+      const began: Rubbing = {
+        pointer: event.pointerId,
+        at: where,
+        runs: [{ path: [], radius: eraser.size / 2 / at.current.k }],
+        left: shown,
+        marks: new Set(),
+        took: false,
+      };
+      rub.current = began;
+      ringAt(where);
+      if (rubTo(began, where, true)) showRubbed(began);
+      return;
+    }
     if (alone && draws) {
       pen.current = {
         pointer: event.pointerId,
@@ -716,6 +856,18 @@ export const Scribbles = ({
   };
   const move = (event: PointerEvent): void => {
     const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
+    if (erases) ringAt({ x: event.clientX - box.left, y: event.clientY - box.top });
+    else spot.current = { x: event.clientX - box.left, y: event.clientY - box.top };
+    const rubbing = rub.current;
+    if (rubbing?.pointer === event.pointerId) {
+      /* every place the browser has for the pointer since the last one it told, as a pen has them */
+      const between = event.getCoalescedEvents?.() ?? [];
+      let took = false;
+      for (const one of between.length ? between : [event])
+        took = rubTo(rubbing, { x: one.clientX - box.left, y: one.clientY - box.top }) || took;
+      if (took) showRubbed(rubbing);
+      return;
+    }
     const drawing = pen.current;
     if (drawing?.pointer === event.pointerId) {
       /* every place the browser has for the pointer since the last one it told, so a fast line is no polygon */
@@ -748,6 +900,10 @@ export const Scribbles = ({
   const release = (event: PointerEvent): void => {
     if (pen.current?.pointer === event.pointerId) {
       end();
+      return;
+    }
+    if (rub.current?.pointer === event.pointerId) {
+      endRub();
       return;
     }
     const doing = acting.current;
@@ -792,6 +948,7 @@ export const Scribbles = ({
       if (!event.repeat && !pen.current) hold(true);
     } else if (event.key === 'Escape') {
       if (pen.current) giveUp();
+      else if (rub.current) giveUpRub();
       else if (acting.current) letGo();
       else if (selected.length) select([]);
     } else if (locked) return;
@@ -819,8 +976,9 @@ export const Scribbles = ({
         shown.filter(object => up.ids.has(object.id) && !apart(object)),
       ];
     }
+    if (wiped) return [wiped.objects, NOTHING];
     return [changing ? shown.filter(object => object.id !== changing) : shown, NOTHING];
-  }, [shown, up, changing]);
+  }, [shown, up, changing, wiped]);
   const drawing = useMemo(() => <Objects objects={below} among={all} />, [below, all]);
   const moving = useMemo(() => <Objects objects={above} among={all} />, [above, all]);
   /* the lines that follow the layer, as the change makes them now, between what is on the layer as it makes that */
@@ -844,13 +1002,19 @@ export const Scribbles = ({
     lone && !up && !tying && !locked && way === SELECT ? <Ends line={lone} among={all} zoom={now.k} /> : null;
   const anchored = tying ? tying.on : joins ? over : undefined;
   const offers = anchored === undefined ? undefined : all.get(anchored);
+  /* the strokes the stroke eraser came over show faint until it is let go; they keep their place among the others */
+  const faint = wiped?.marks?.size
+    ? [...wiped.marks].map(id => `#sc-plane [data-el="${CSS.escape(id)}"]`).join(',') + '{opacity:0.25}'
+    : '';
+  /* the circle of the eraser, where the pointer is: as large on the screen at every zoom */
+  const [ringX, ringY] = spot.current ? onPlane(spot.current.x, spot.current.y) : [0, 0];
   /* the stroke that is being drawn shows as its pen draws; a brush as a line of its size until it is one */
   const pens = look ? PEN_LOOKS[look.pen] : null;
   const wide = look && pens ? look.size * pens.times : 0;
   return (
     <div class="tool">
       <div
-        class={`sc${draws || joins ? ' draw' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
+        class={`sc${draws || joins ? ' draw' : erases ? ' erase' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
         id="sc"
         data-objects={objects.length}
         data-way={way}
@@ -858,6 +1022,8 @@ export const Scribbles = ({
         data-selected={ids.length}
         data-lifted={up ? '' : undefined}
         data-tied={tying ? '' : undefined}
+        data-erasing={wiped ? '' : undefined}
+        data-rubbed={wiped?.marks?.size || undefined}
       >
         <svg
           ref={room}
@@ -875,7 +1041,10 @@ export const Scribbles = ({
             if (event.key === ' ') hold(false);
           }}
           onBlur={() => hold(false)}
-          onPointerLeave={() => hover(undefined)}
+          onPointerLeave={() => {
+            hover(undefined);
+            ringAt(null);
+          }}
           onContextMenu={event => {
             /* the menu of the selection: with Select chosen an object under the pointer that is not selected is
                selected alone first, so the menu is of what the pointer is on */
@@ -889,6 +1058,7 @@ export const Scribbles = ({
             asks(event.clientX, event.clientY);
           }}
         >
+          {faint ? <style id="sc-faint">{faint}</style> : null}
           <g id="sc-plane" transform={`translate(${said(now.x)} ${said(now.y)}) scale(${now.k})`}>
             {drawing}
             {follows ? <g id="sc-trailing">{follows}</g> : null}
@@ -921,6 +1091,18 @@ export const Scribbles = ({
               opacity={pens?.opacity === undefined || pens.opacity === 1 ? undefined : pens.opacity}
             />
             <rect ref={band} id="sc-band" class="sc-band" />
+            {erases && eraser ? (
+              <circle
+                ref={ring}
+                id="sc-eraser"
+                class="sc-eraser"
+                data-size={eraser.size}
+                cx={said(ringX)}
+                cy={said(ringY)}
+                r={said(eraser.size / 2 / now.k)}
+                display={spot.current ? undefined : 'none'}
+              />
+            ) : null}
           </g>
         </svg>
         <ZoomBar

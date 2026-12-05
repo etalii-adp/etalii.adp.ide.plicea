@@ -7,6 +7,7 @@ import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
+import { erases } from './scribbles-erasers-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
@@ -6314,6 +6315,12 @@ await test('scribbles: line: a line of every route is drawn between shapes, each
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await connects(page);
+});
+
+await test('scribbles: eraser: the stroke eraser takes every stroke its circle came over, as a whole, and shows them faint while it is dragged; the area eraser takes what is under its circle, as large as the Properties and the keys [ and ] say, and leaves the parts of a stroke as strokes; neither takes a shape or a line; a drag is one Erase of the history, and one that is given up or took nothing is none, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await erases(page);
 });
 
 await browser.close();

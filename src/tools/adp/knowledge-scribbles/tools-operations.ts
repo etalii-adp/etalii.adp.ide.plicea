@@ -32,7 +32,9 @@ import {
   anchorUnder,
   boxed,
   frameOf,
+  left,
   moved,
+  rubbed,
   scaledBy,
   stacked,
   tenth,
@@ -458,6 +460,60 @@ export function remove(doc: ScribblesDocument, ids: readonly string[]): Scribble
       return from === object.from && to === object.to ? object : { ...object, from, to };
     });
   return { ...doc, objects };
+}
+
+/* ---- the erasers (research R12) --------------------------------------------------------------------------------- */
+
+/* whether a drag of an eraser is one: places that are numbers, x, y, x, y and so on, and a circle that has a size */
+const dragged = (path: readonly number[], radius: number): boolean =>
+  path.length >= 2 && path.length % 2 === 0 && path.every(value => Number.isFinite(value)) && radius > 0;
+/* The stroke eraser was dragged (FR-025): every stroke its circle came over, as wide as the stroke is drawn, is taken
+   out as a whole. A shape, a connection line and a text stay (FR-027), and the others are the objects they were. A
+   drag that came over no stroke gives the drawing it was given. */
+export function eraseStrokes(doc: ScribblesDocument, path: readonly number[], radius: number): ScribblesDocument {
+  if (!dragged(path, radius)) return doc;
+  const objects = doc.objects.filter(object => object.type !== 'stroke' || !rubbed(object, path, radius));
+  return objects.length === doc.objects.length ? doc : { ...doc, objects };
+}
+/* The area eraser was dragged (FR-026): of every stroke what was under its circle is cut out. Of the parts that are
+   left of a stroke the first keeps its id, and so its line of the file, and the others are added after everything
+   with ids of their own; each has the look, the turn and the order of the stroke, and a box of its own. A stroke of
+   which nothing is left is taken out. A shape, a connection line and a text stay (FR-027), and a drag that came over
+   no stroke gives the drawing it was given. */
+export function eraseArea(
+  doc: ScribblesDocument,
+  path: readonly number[],
+  radius: number,
+  make?: () => string,
+): ScribblesDocument {
+  if (!dragged(path, radius)) return doc;
+  const added: ScribblesStroke[] = [];
+  let cut = false;
+  const objects = doc.objects.flatMap((object): ScribblesObject[] => {
+    if (object.type !== 'stroke') return [object];
+    const parts = left(object, path, radius);
+    if (!parts) return [object];
+    cut = true;
+    const strokes = parts.map((part, i) =>
+      strokeOf(
+        {
+          id: i ? objectId([...doc.objects, ...added], make) : object.id,
+          order: object.order,
+          x: part.x,
+          y: part.y,
+          width: part.width,
+          height: part.height,
+          rotation: object.rotation,
+          points: part.points,
+        },
+        object,
+        part.widths,
+      ),
+    );
+    added.push(...strokes.slice(1));
+    return strokes.slice(0, 1);
+  });
+  return cut ? { ...doc, objects: [...objects, ...added] } : doc;
 }
 
 /* ---- copying (research R15) ------------------------------------------------------------------------------------ */
