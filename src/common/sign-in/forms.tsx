@@ -1,7 +1,8 @@
-/* What the login page draws itself: the git providers that can confirm who you are, and what a workspace on a person's
-   own computer adds: making an account, and setting a new password. */
+/* The forms of signing in that the login page and the administration portal share (spec 101): the git providers that
+   can confirm who you are, and what a program on a person's own computer adds: making an account, and setting a new
+   password, each with the start code. */
 import type { VNode } from 'preact';
-import { ico } from '../common/icons.tsx';
+import { ico } from '../icons.tsx';
 
 /* choose gets the provider that was clicked */
 export const Providers = ({ names, choose }: { names: readonly string[]; choose: (name: string) => void }): VNode => (
@@ -16,7 +17,7 @@ export const Providers = ({ names, choose }: { names: readonly string[]; choose:
 );
 
 /* where the start code is, said under the field that asks for it */
-const CodeField = ({ id }: { id: string }): VNode => (
+export const CodeField = ({ id }: { id: string }): VNode => (
   <>
     <label for={id}>Start code</label>
     <input class="in mono" id={id} autocomplete="off" placeholder="XXXX-XXXX" aria-describedby={id + '-hint'} />
@@ -67,11 +68,16 @@ export const CreateAccount = ({ first }: { first: boolean }): VNode => (
   </form>
 );
 
-export const ResetPassword = (): VNode => (
+/* email is false where the account signs in with a name, as the administrator does */
+export const ResetPassword = ({ email }: { email: boolean }): VNode => (
   <form class="lg-step" id="resetForm" novalidate hidden>
     <h2>Set a new password</h2>
-    <label for="rs-email">Email</label>
-    <input class="in" id="rs-email" type="email" autocomplete="email" />
+    <label for="rs-email">{email ? 'Email' : 'Administrator name'}</label>
+    {email ? (
+      <input class="in" id="rs-email" type="email" autocomplete="email" />
+    ) : (
+      <input class="in" id="rs-email" autocomplete="username" />
+    )}
     <CodeField id="rs-code" />
     <label for="rs-pw">New password</label>
     <input class="in" id="rs-pw" type="password" autocomplete="new-password" />
