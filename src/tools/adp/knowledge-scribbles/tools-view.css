@@ -17,9 +17,21 @@
   touch-action: none;
   user-select: none;
 }
-/* the pointer shows the way to work: a cross where a pen draws, the arrow where Select marks */
+/* the pointer shows the way to work: a cross where a pen draws, the arrow where Select marks, and where an eraser
+   erases its circle alone */
 .sc.draw .sc-surface {
   cursor: crosshair;
+}
+.sc.erase .sc-surface {
+  cursor: none;
+}
+/* the circle of an eraser: as thin at every zoom, and under no pointer */
+.sc-eraser {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 .sc.select .sc-surface {
   cursor: default;

@@ -1,7 +1,7 @@
 /* The ways to work on a drawing, as the Toolbox offers them, and what is chosen for what is drawn next: the way, for
-   each pen the stroke type, the size and the colour it draws with, and for a connection line what is at its begin and
-   at its end and how its line is drawn. What is chosen is of the window: it is in no file, and a window that is
-   loaded again has the pen. */
+   each pen the stroke type, the size and the colour it draws with, for a connection line what is at its begin and at
+   its end and how its line is drawn, and for the area eraser how large its circle is. What is chosen is of the
+   window: it is in no file, and a window that is loaded again has the pen. */
 import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
 import { PENS, ROUTES, SIZES, type ScribblesPen, type ScribblesRoute } from './tools-document';
 import { allowed, type LineLook, type Look } from './tools-operations';
@@ -11,7 +11,15 @@ export const SELECT = 'select';
 /* the ways in which a connection line is drawn: one for each route */
 const LINE = 'line:';
 export type LineWay = `line:${ScribblesRoute}`;
-export type Way = typeof SELECT | ScribblesPen | LineWay;
+/* the two erasers (research R12): one that takes whole strokes, and one that takes what is under its circle */
+export const STROKE_ERASER = 'eraser';
+export const AREA_ERASER = 'area-eraser';
+export type EraserWay = typeof STROKE_ERASER | typeof AREA_ERASER;
+export const isEraser = (way: string): way is EraserWay => way === STROKE_ERASER || way === AREA_ERASER;
+/* how large the circle of the area eraser can be, across, in pixels of the screen: as large under the hand at every
+   zoom. The stroke eraser has the smallest. */
+export const ERASER_SIZES = [8, 16, 24, 40, 64, 96] as const;
+export type Way = typeof SELECT | ScribblesPen | EraserWay | LineWay;
 export const isPen = (way: string): way is ScribblesPen => (PENS as readonly string[]).includes(way);
 export const isLine = (way: string): way is LineWay =>
   way.startsWith(LINE) && (ROUTES as readonly string[]).includes(way.slice(LINE.length));
@@ -36,6 +44,21 @@ export const WAYS: readonly ToolboxGroup[] = [
       { id: 'brush', label: 'Brush', icon: 'brush', colour: 'orange' },
       { id: 'marker', label: 'Marker', icon: 'marker', colour: 'orange' },
       { id: 'highlighter', label: 'Highlighter', icon: 'highlighter', colour: 'orange' },
+      {
+        id: STROKE_ERASER,
+        label: 'Stroke eraser',
+        icon: 'eraser',
+        colour: 'pink',
+        key: 'E',
+        hint: 'Drag over strokes to take out each one it touches, as a whole',
+      },
+      {
+        id: AREA_ERASER,
+        label: 'Area eraser',
+        icon: 'eraser-area',
+        colour: 'pink',
+        hint: 'Drag over strokes to rub out what is under the circle; [ and ] make the circle smaller and larger',
+      },
     ],
   },
   {
@@ -56,7 +79,12 @@ export const WAYS: readonly ToolboxGroup[] = [
   },
 ];
 /* the way a key chooses while the surface has the focus, by the key in lower case */
-export const WAY_KEYS: Readonly<Record<string, Way>> = { v: SELECT, p: 'pen', l: lineWay('straight') };
+export const WAY_KEYS: Readonly<Record<string, Way>> = {
+  v: SELECT,
+  p: 'pen',
+  e: STROKE_ERASER,
+  l: lineWay('straight'),
+};
 /* what a way is called */
 const wayOf = (way: Way): ToolboxGroup['entries'][number] | undefined =>
   WAYS.flatMap(group => group.entries).find(entry => entry.id === way);
@@ -67,11 +95,12 @@ export const wayIcon = (way: Way): string => wayOf(way)?.icon ?? '';
 type Drawing = Required<Pick<Look, 'dash' | 'size' | 'colour'>>;
 /* how a connection line is drawn next: everything of its look but its route, which is the way that is chosen */
 type Joining = Required<Omit<LineLook, 'route'>>;
-/* what a window has chosen: the way, how each pen draws, and how a line is drawn */
+/* what a window has chosen: the way, how each pen draws, how a line is drawn, and how large the area eraser is */
 export interface Chosen {
   way: Way;
   looks: Record<ScribblesPen, Drawing>;
   line: Joining;
+  eraser: number;
 }
 /* what a window has before anything is chosen in it: the pen, and each pen as it is first picked up */
 export const unchosen = (): Chosen => ({
@@ -84,13 +113,14 @@ export const unchosen = (): Chosen => ({
     highlighter: { dash: 'solid', size: 6, colour: 'yellow' },
   },
   line: { begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink' },
+  eraser: 24,
 });
 /* what this window has chosen */
 export const chosen = unchosen();
 
 /* another way is chosen; answers whether it is another one than was */
 export function chooseWay(of: Chosen, way: string): boolean {
-  if (way === of.way || (way !== SELECT && !isPen(way) && !isLine(way))) return false;
+  if (way === of.way || (way !== SELECT && !isPen(way) && !isEraser(way) && !isLine(way))) return false;
   of.way = way;
   return true;
 }
@@ -130,9 +160,32 @@ export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolea
   of.line = is;
   return true;
 }
-/* a pen, or the line, draws a size wider (1) or narrower (-1), of the sizes that are offered; answers whether there
-   was one */
-export function sized(of: Chosen, way: ScribblesPen | LineWay, by: 1 | -1): boolean {
+/* An eraser as it erases: whether it takes strokes whole, and how large its circle is across, in pixels of the
+   screen. None for a way that is no eraser. */
+export interface Eraser {
+  whole: boolean;
+  size: number;
+}
+export const eraserOf = (of: Chosen, way: Way): Eraser | null =>
+  way === STROKE_ERASER
+    ? { whole: true, size: ERASER_SIZES[0] }
+    : way === AREA_ERASER
+      ? { whole: false, size: of.eraser }
+      : null;
+/* the area eraser is another size from here on, of the ones it can be; answers whether it is another than it was */
+export function setEraserOf(of: Chosen, size: number): boolean {
+  if (size === of.eraser || !(ERASER_SIZES as readonly number[]).includes(size)) return false;
+  of.eraser = size;
+  return true;
+}
+/* a pen, or the line, draws a size wider (1) or narrower (-1), of the sizes that are offered, and the circle of the
+   area eraser is one larger or smaller; answers whether there was one. Select and the stroke eraser have no size. */
+export function sized(of: Chosen, way: Way, by: 1 | -1): boolean {
+  if (way === AREA_ERASER) {
+    const next = ERASER_SIZES[ERASER_SIZES.indexOf(of.eraser as (typeof ERASER_SIZES)[number]) + by];
+    return next !== undefined && setEraserOf(of, next);
+  }
+  if (!isPen(way) && !isLine(way)) return false;
   const { size } = isPen(way) ? of.looks[way] : of.line;
   const next = by > 0 ? SIZES.find(one => one > size) : [...SIZES].reverse().find(one => one < size);
   if (next === undefined) return false;

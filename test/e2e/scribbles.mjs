@@ -23,6 +23,7 @@ import {
   ways,
   waysOf,
 } from './scribbles-walk.mjs';
+import { erases } from './scribbles-erasers-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects, selectsOnly } from './scribbles-select-walk.mjs';
 import { shapes, shapesOnly } from './scribbles-shapes-walk.mjs';
@@ -639,6 +640,28 @@ await test('line: a line that is drawn between two shapes is one added line of t
       'a line that was written into the file by hand, as it is drawn',
     );
     equal(await problems(page).count(), 0, 'how many errors a line written by hand is');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('eraser: a stroke that the stroke eraser takes is its line of the file gone, and no other line is another one; a stroke that the area eraser cuts is its own line changed, and each further part of it is one line added at the end; a shape and a line stay as they are; and a drag that is given up or took nothing leaves the file as it was', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await erases(page, { read: () => text(clone, EMPTY) });
+    equal(status(clone), [`?? ${EMPTY}`], 'what git names after strokes were erased: the file of the document alone');
+    equal(await problems(page).count(), 0, 'how many errors erasing is');
+    /* what the file holds is what the page would read again: every part of a stroke is a stroke of the file */
+    const kinds = objectLines(await text(clone, EMPTY)).map(line => / type: ([a-z]+), /.exec(line)?.[1]);
+    equal(
+      kinds,
+      ['stroke', 'stroke', 'stroke', 'stroke', 'shape', 'line', 'stroke', 'stroke', 'stroke'],
+      'the types of the objects of the file after the walk, in the order of its lines',
+    );
   } finally {
     await program.stop();
   }

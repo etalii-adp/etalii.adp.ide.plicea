@@ -2,7 +2,8 @@
    types as dash patterns of the width that is drawn, the smooth curve through the points of a stroke, the outline of a
    brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in; and of
    what is selected: what is under a place and what a frame touches, the frame of one object and of several, and an
-   object moved, turned about a place and scaled about a place, alone and with others. */
+   object moved, turned about a place and scaled about a place, alone and with others; and of the erasers: whether a
+   stroke comes under a circle that is dragged, and what is left of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -11,6 +12,7 @@ import {
   type ScribblesLine,
   type ScribblesObject,
   type ScribblesShape,
+  type ScribblesStroke,
 } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
 import {
@@ -31,10 +33,12 @@ import {
   handleAt,
   inFrame,
   kept,
+  left,
   moved,
   nearestAnchor,
   PEN_LOOKS,
   routeOf,
+  rubbed,
   said,
   scaledBy,
   scaling,
@@ -903,4 +907,107 @@ test('a line is clicked, framed and counted where its route is now: with its sha
     ['l2'],
   );
   assert.deepEqual(touched([stepped], { x: 140, y: 40, width: 20, height: 20 }), []);
+});
+
+/* ---- the erasers (research R12) --------------------------------------------------------------------------------- */
+
+/* a stroke of 200 from left to right, drawn by a pen of size 2: its line is 1 to either side */
+const across = (over: Record<string, unknown> = {}): ScribblesStroke =>
+  stroke({ id: 'k1', x: 100, y: 100, width: 200, height: 0, points: [0, 0, 200, 0], ...over }) as ScribblesStroke;
+
+test('a stroke comes under a circle that is dragged where its line, as wide as it is drawn and turned as it is, is no further from the path than the circle reaches', () => {
+  /* a circle that stands still: beside the line, and on it */
+  assert.equal(rubbed(across(), [150, 90], 5), false);
+  assert.equal(rubbed(across(), [150, 95], 5), true);
+  /* a circle that is dragged: across the line, along it beside it, and past its end */
+  assert.equal(rubbed(across(), [150, 80, 150, 120], 2), true);
+  assert.equal(rubbed(across(), [100, 90, 300, 90], 5), false);
+  assert.equal(rubbed(across(), [100, 95, 300, 95], 5), true);
+  assert.equal(rubbed(across(), [310, 100, 400, 100], 5), false);
+  assert.equal(rubbed(across(), [305, 100, 400, 100], 5), true);
+  /* a path of several parts touches where any of them does, and no path touches nothing */
+  assert.equal(rubbed(across(), [0, 0, 50, 50, 150, 98], 2), true);
+  assert.equal(rubbed(across(), [0, 0, 50, 50, 150, 90], 2), false);
+  assert.equal(rubbed(across(), [], 50), false);
+  /* as wide as it is drawn: a marker of size 4 is 10 wide, and a brush as wide as it is at that place */
+  assert.equal(rubbed(across({ pen: 'marker', size: 4 }), [150, 92], 4), true);
+  assert.equal(rubbed(across({ size: 4 }), [150, 92], 4), false);
+  const brush = across({ pen: 'brush', size: 10, widths: [0.4, 1.6] });
+  assert.equal(rubbed(brush, [150, 90], 4), true);
+  assert.equal(rubbed(across({ pen: 'brush', size: 10, widths: [0.4, 0.4] }), [150, 90], 4), false);
+  /* turned as it is: on its side about its middle the stroke runs down from 200, 0 */
+  const upright = across({ rotation: 90 });
+  assert.equal(rubbed(upright, [200, 30], 5), true);
+  assert.equal(rubbed(upright, [150, 100], 5), false);
+  /* a dot is one place, as wide as its pen */
+  const dot = stroke({ id: 'k2', x: 50, y: 50, width: 0, height: 0, points: [0, 0] }) as ScribblesStroke;
+  assert.equal(rubbed(dot, [52, 50], 2), true);
+  assert.equal(rubbed(dot, [60, 50], 2), false);
+});
+
+test('what is left of a stroke when what is under the circle is cut out is its parts, each with its own box and its points counted from that; nothing where all of it was under, and the stroke as it was where none of it was', () => {
+  /* none of it */
+  assert.equal(left(across(), [150, 90], 5), undefined);
+  assert.equal(left(across(), [], 5), undefined);
+  /* through its middle: two parts, cut where the line comes under the circle and leaves it */
+  assert.deepEqual(left(across(), [150, 80, 150, 120], 4), [
+    { x: 100, y: 100, width: 45, height: 0, points: [0, 0, 45, 0] },
+    { x: 155, y: 100, width: 145, height: 0, points: [0, 0, 145, 0] },
+  ]);
+  /* a circle that stands still beside the line takes what is under it, which is less than it is wide */
+  assert.deepEqual(left(across(), [150, 95], 5), [
+    { x: 100, y: 100, width: 46.7, height: 0, points: [0, 0, 46.7, 0] },
+    { x: 153.3, y: 100, width: 146.7, height: 0, points: [0, 0, 146.7, 0] },
+  ]);
+  /* over its end: one part */
+  assert.deepEqual(left(across(), [300, 100], 10), [{ x: 100, y: 100, width: 189, height: 0, points: [0, 0, 189, 0] }]);
+  assert.deepEqual(left(across(), [100, 100], 10), [{ x: 111, y: 100, width: 189, height: 0, points: [0, 0, 189, 0] }]);
+  /* along all of it: nothing */
+  assert.deepEqual(left(across(), [90, 100, 310, 100], 4), []);
+  /* in several places: as many parts as are left between them, and the path between the places takes nothing */
+  assert.deepEqual(left(across({ x: 0 }), [50, 90, 50, 110, 150, 110, 150, 90], 4), [
+    { x: 0, y: 100, width: 45, height: 0, points: [0, 0, 45, 0] },
+    { x: 55, y: 100, width: 90, height: 0, points: [0, 0, 90, 0] },
+    { x: 155, y: 100, width: 45, height: 0, points: [0, 0, 45, 0] },
+  ]);
+  /* a path that comes back over what it took takes it once: what is left is cut where the furthest of it reached */
+  assert.deepEqual(left(across(), [120, 100, 180, 100, 150, 100, 160, 100], 4), [
+    { x: 100, y: 100, width: 15, height: 0, points: [0, 0, 15, 0] },
+    { x: 185, y: 100, width: 115, height: 0, points: [0, 0, 115, 0] },
+  ]);
+  /* a part keeps the points it had between its ends: a corner that is cut out leaves the two lines to it */
+  const corner = stroke({ id: 'k3', x: 0, y: 0, width: 100, height: 100, points: [0, 0, 100, 0, 100, 100] });
+  assert.deepEqual(left(corner as ScribblesStroke, [100, 0], 9), [
+    { x: 0, y: 0, width: 90, height: 0, points: [0, 0, 90, 0] },
+    { x: 100, y: 10, width: 0, height: 90, points: [0, 0, 0, 90] },
+  ]);
+  const bent = stroke({ id: 'k4', x: 0, y: 0, width: 100, height: 100, points: [0, 0, 100, 0, 100, 100, 0, 100] });
+  assert.deepEqual(left(bent as ScribblesStroke, [50, 0], 9), [
+    { x: 0, y: 0, width: 40, height: 0, points: [0, 0, 40, 0] },
+    { x: 0, y: 0, width: 100, height: 100, points: [60, 0, 100, 0, 100, 100, 0, 100] },
+  ]);
+  /* what is left over at an end and is shorter than a tenth is nothing */
+  assert.deepEqual(left(across({ x: 0 }), [6.03, 100], 5), [
+    { x: 12, y: 100, width: 188, height: 0, points: [0, 0, 188, 0] },
+  ]);
+  /* a dot is under the circle or it is not */
+  const dot = stroke({ id: 'k2', x: 50, y: 50, width: 0, height: 0, points: [0, 0] }) as ScribblesStroke;
+  assert.deepEqual(left(dot, [52, 50], 2), []);
+  assert.equal(left(dot, [60, 50], 2), undefined);
+});
+
+test('a part of a brush has the widths of its points, and at a cut the width the brush had there; a part of a stroke that is turned lies where it was drawn', () => {
+  /* a brush of size 10 that grows from 0.4 to 1.6 of it: as wide as at the wider end of a part of its line */
+  const brush = across({ pen: 'brush', size: 10, widths: [0.4, 1.6] });
+  assert.deepEqual(left(brush, [150, 100], 5), [
+    { x: 100, y: 100, width: 37, height: 0, points: [0, 0, 37, 0], widths: [0.4, 0.6] },
+    { x: 163, y: 100, width: 137, height: 0, points: [0, 0, 137, 0], widths: [0.8, 1.6] },
+  ]);
+  /* on its side about its middle, 200, 100: the stroke runs down from 200, 0, and each part is turned about its own
+     middle, so its box is where the part would lie before it is turned */
+  assert.deepEqual(left(across({ rotation: 90 }), [200, 100], 9), [
+    { x: 155, y: 45, width: 90, height: 0, points: [0, 0, 90, 0] },
+    { x: 155, y: 155, width: 90, height: 0, points: [0, 0, 90, 0] },
+  ]);
+  assert.equal(left(across({ rotation: 90 }), [150, 100], 9), undefined);
 });

@@ -1,12 +1,17 @@
 /* The ways to work on a drawing and what is chosen for what is drawn next
-   (src/tools/adp/knowledge-scribbles/tools-ways.ts): Select and the five pens, and a connection line of each route,
-   of which a window has the pen until another is chosen; for each pen the stroke type, the size and the colour it
-   draws with, and for a line what is at its begin and at its end beside those. */
+   (src/tools/adp/knowledge-scribbles/tools-ways.ts): Select, the five pens and the two erasers, and a connection
+   line of each route, of which a window has the pen until another is chosen; for each pen the stroke type, the size
+   and the colour it draws with, for a line what is at its begin and at its end beside those, and for the area eraser
+   how large its circle is. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PENS, ROUTES, SIZES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import {
+  AREA_ERASER,
   chooseWay,
+  ERASER_SIZES,
+  eraserOf,
+  isEraser,
   isLine,
   isPen,
   lineLookOf,
@@ -14,19 +19,21 @@ import {
   lookOf,
   routeOfWay,
   SELECT,
+  setEraserOf,
   setLineLookOf,
   setLookOf,
   sized,
+  STROKE_ERASER,
   unchosen,
   WAY_KEYS,
   WAYS,
 } from '../../src/tools/adp/knowledge-scribbles/tools-ways';
 
-test('the ways are Select and the five pens in one group and a connection line of each route in another, each with a name and an icon', () => {
+test('the ways are Select, the five pens and the two erasers in one group and a connection line of each route in another, each with a name and an icon', () => {
   assert.deepEqual(
     WAYS.map(group => [group.title, group.entries.map(entry => entry.id)]),
     [
-      ['Draw', [SELECT, ...PENS]],
+      ['Draw', [SELECT, ...PENS, 'eraser', 'area-eraser']],
       ['Connect', ['line:straight', 'line:curve', 'line:angled', 'line:rounded']],
     ],
   );
@@ -34,16 +41,30 @@ test('the ways are Select and the five pens in one group and a connection line o
   for (const entry of entries) assert.ok(entry.label && entry.icon, `${entry.id} has no name or no icon`);
   assert.deepEqual(
     entries.map(entry => entry.label),
-    ['Select', 'Pen', 'Pencil', 'Brush', 'Marker', 'Highlighter', 'Line', 'Curved line', 'Angled line', 'Rounded line'],
+    [
+      'Select',
+      'Pen',
+      'Pencil',
+      'Brush',
+      'Marker',
+      'Highlighter',
+      'Stroke eraser',
+      'Area eraser',
+      'Line',
+      'Curved line',
+      'Angled line',
+      'Rounded line',
+    ],
   );
   assert.equal(new Set(entries.map(entry => entry.icon)).size, entries.length, 'two ways have one icon');
-  /* the keys: V, P and L, said beside the way they choose */
-  assert.deepEqual(WAY_KEYS, { v: SELECT, p: 'pen', l: 'line:straight' });
+  /* the keys: V, P, E and L, said beside the way they choose */
+  assert.deepEqual(WAY_KEYS, { v: SELECT, p: 'pen', e: 'eraser', l: 'line:straight' });
   assert.deepEqual(
     entries.filter(entry => entry.key).map(entry => [entry.id, entry.key]),
     [
       [SELECT, 'V'],
       ['pen', 'P'],
+      ['eraser', 'E'],
       ['line:straight', 'L'],
     ],
   );
@@ -147,4 +168,43 @@ test('a size goes a step up and a step down through the sizes that are offered, 
   setLookOf(window, 'pen', { size: 5 });
   sized(window, 'pen', -1);
   assert.equal(lookOf(window, 'pen').size, 4);
+});
+
+test('the two erasers are ways: the stroke eraser has a circle of one size, and the area eraser one of six that goes a step up and down and stops at the first and the last', () => {
+  assert.deepEqual([STROKE_ERASER, AREA_ERASER], ['eraser', 'area-eraser']);
+  assert.ok([STROKE_ERASER, AREA_ERASER].every(way => isEraser(way) && !isPen(way) && !isLine(way)));
+  assert.ok(![SELECT, 'pen', 'line:straight', 'erasers', ''].some(isEraser));
+  assert.deepEqual(ERASER_SIZES, [8, 16, 24, 40, 64, 96]);
+  const window = unchosen();
+  /* neither is the eraser of a way that is none */
+  assert.equal(eraserOf(window, SELECT), null);
+  assert.equal(eraserOf(window, 'pen'), null);
+  assert.equal(eraserOf(window, 'line:curve'), null);
+  /* the stroke eraser takes strokes whole, under a circle that is as small as the smallest */
+  assert.equal(chooseWay(window, STROKE_ERASER), true);
+  assert.equal(window.way, 'eraser');
+  assert.deepEqual(eraserOf(window, STROKE_ERASER), { whole: true, size: 8 });
+  assert.equal(sized(window, STROKE_ERASER, 1), false);
+  assert.deepEqual(eraserOf(window, STROKE_ERASER), { whole: true, size: 8 });
+  /* the area eraser starts at 24, and takes a size that is one of the six */
+  assert.equal(chooseWay(window, AREA_ERASER), true);
+  assert.deepEqual(eraserOf(window, AREA_ERASER), { whole: false, size: 24 });
+  assert.equal(setEraserOf(window, 64), true);
+  assert.equal(setEraserOf(window, 64), false, 'the size it has is taken again');
+  assert.equal(setEraserOf(window, 50), false);
+  assert.equal(setEraserOf(window, Number.NaN), false);
+  assert.equal(eraserOf(window, AREA_ERASER)?.size, 64);
+  const walked: number[] = [];
+  setEraserOf(window, 8);
+  assert.equal(sized(window, AREA_ERASER, -1), false);
+  do walked.push(eraserOf(window, AREA_ERASER)!.size);
+  while (sized(window, AREA_ERASER, 1));
+  assert.deepEqual(walked, [...ERASER_SIZES]);
+  assert.equal(sized(window, AREA_ERASER, 1), false);
+  assert.equal(sized(window, AREA_ERASER, -1), true);
+  assert.equal(eraserOf(window, AREA_ERASER)?.size, 64);
+  /* Select has no size, the pens are as they were, and another window has its own */
+  assert.equal(sized(window, SELECT, 1), false);
+  assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
+  assert.equal(eraserOf(unchosen(), AREA_ERASER)?.size, 24);
 });
