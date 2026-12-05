@@ -24,7 +24,7 @@ import { Accounts, StartCode, type Clock } from './accounts';
 import { Links } from './links';
 import { serveIdentity } from './stores/identity';
 import { serveProjects } from './stores/projects';
-import { signedOut, type Workspace } from './stores/shared';
+import { notSetUp, signedOut, type Workspace } from './stores/shared';
 import type { Folders } from './system';
 
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
@@ -46,6 +46,7 @@ export async function makeWorkspace(given: {
   says?: (text: string) => void;
   watching?: Workspace['watching'];
   started?: Workspace['started'];
+  open?: Workspace['open'];
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -61,6 +62,7 @@ export async function makeWorkspace(given: {
     listed: () => Promise.resolve(undefined),
     watching: given.watching,
     started: given.started,
+    open: given.open,
     says:
       given.says ??
       (() => {
@@ -92,6 +94,8 @@ export function attach(workspace: Workspace, socket: Socket): void {
       connection.account = workspace.accounts.who(hello.session)?.id ?? '';
     },
     allow: (method, connection) => {
+      /* until the administration portal is set up, nothing of the user portal is answered (spec 101, FR-010) */
+      if (workspace.open && !workspace.open()) throw notSetUp();
       if (!WITHOUT_SIGN_IN.has(method) && !workspace.accounts.byId(connection.account)) throw signedOut();
     },
   });

@@ -65,6 +65,23 @@ const sha256 = (text: string): string => createHash('sha256').update(text).diges
 const same = (a: Buffer, b: Buffer): boolean => a.length === b.length && timingSafeEqual(a, b);
 const key = (email: string): string => email.trim().toLowerCase();
 
+/* What an account signs in with: an email for a person of the user portal, and a name for the administrator of the
+   administration portal (spec 101, research R4). valid says whether a text is one, and enter what is said where it is
+   not. */
+export interface SignInName {
+  valid: (text: string) => boolean;
+  enter: string;
+  /* what the name is called where an account has it already, or has not */
+  taken: (text: string) => string;
+  none: (text: string) => string;
+}
+export const EMAIL: SignInName = {
+  valid: text => /^[^@\s]+@[^@\s]+$/.test(text),
+  enter: 'Enter your email address.',
+  taken: text => `There is an account for ${text} on this computer already.`,
+  none: text => `There is no account for ${text || 'that email'} on this computer.`,
+};
+
 /* A code only the person at the computer reads: the program shows it in its own output. It is compared in constant
    time, and without its dashes and in either case, as a person types it. */
 export class StartCode {
@@ -93,11 +110,12 @@ export class Accounts {
     private readonly file: string,
     private readonly sessions: string,
     private readonly clock: Clock,
+    private readonly naming: SignInName,
   ) {}
 
   /* the accounts as the data folder has them */
-  static async open(data: string, clock: Clock = CLOCK): Promise<Accounts> {
-    const accounts = new Accounts(join(data, 'accounts.yaml'), join(data, 'sessions.yaml'), clock);
+  static async open(data: string, clock: Clock = CLOCK, naming: SignInName = EMAIL): Promise<Accounts> {
+    const accounts = new Accounts(join(data, 'accounts.yaml'), join(data, 'sessions.yaml'), clock, naming);
     const read = async <T>(file: string): Promise<T | null> => {
       const text = await readKept(file);
       return (text ? parse(text) : null) as T | null;
@@ -120,10 +138,10 @@ export class Accounts {
   async create(name: string, email: string, password: string): Promise<Account> {
     const given = { name: name.trim(), email: email.trim() };
     if (!given.name) throw new Refused('incomplete', 'Enter your name.');
-    if (!/^[^@\s]+@[^@\s]+$/.test(given.email)) throw new Refused('incomplete', 'Enter your email address.');
+    if (!this.naming.valid(given.email)) throw new Refused('incomplete', this.naming.enter);
     if (!password) throw new Refused('incomplete', 'Enter a password.');
     if (this.accounts.some(account => key(account.email) === key(given.email)))
-      throw new Refused('taken', `There is an account for ${given.email} on this computer already.`);
+      throw new Refused('taken', this.naming.taken(given.email));
     const account: Account = { id: randomBytes(12).toString('hex'), ...given, ...(await this.kept(password)) };
     this.accounts.push(account);
     await this.write(this.file);
@@ -166,8 +184,7 @@ export class Accounts {
   /* a new password for the account of an email; every sign-in of the account ends, and nothing else of it changes */
   async setPassword(email: string, password: string): Promise<Account> {
     const account = this.accounts.find(account => key(account.email) === key(email));
-    if (!account)
-      throw new Refused('wrong', `There is no account for ${email.trim() || 'that email'} on this computer.`);
+    if (!account) throw new Refused('wrong', this.naming.none(email.trim()));
     if (!password) throw new Refused('incomplete', 'Enter a new password.');
     Object.assign(account, await this.kept(password));
     this.tries.delete(key(email));

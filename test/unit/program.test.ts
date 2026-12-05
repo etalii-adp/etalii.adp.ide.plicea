@@ -9,7 +9,8 @@ import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { fileOf, listen, ownHost, ownOrigin, type Page } from '../../workspace/http';
-import { banner, firstAddress, opener, parse, start } from '../../workspace/main';
+import { banner, firstAddress, opener, parse, portalsOf, setUpAddress, setUpBanner, start } from '../../workspace/main';
+import { setUpIn } from './set-up';
 import { startedOn } from '../../workspace/stores/projects';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program } from './program';
@@ -48,13 +49,24 @@ const connect = (port: number, path: string, headers: Record<string, string>): P
   });
 
 test('the arguments: a folder, a root folder, a port, and whether the browser opens', () => {
-  assert.deepEqual(parse([]), { folder: '', root: '', port: 0, open: true });
+  assert.deepEqual(parse([]), { folder: '', root: '', port: 0, adminPort: 0, open: true });
   assert.deepEqual(parse(['clone', '--root', 'examples/atlas', '--port', '5000', '--no-open']), {
     folder: 'clone',
     root: 'examples/atlas',
     port: 5000,
+    adminPort: 0,
     open: false,
   });
+  /* the administration portal on a port of its own, which is another than the user portal's (spec 101, FR-003) */
+  assert.deepEqual(parse(['--port', '5000', '--admin-port', '5001']), {
+    folder: '',
+    root: '',
+    port: 5000,
+    adminPort: 5001,
+    open: true,
+  });
+  assert.ok('error' in parse(['--port', '5000', '--admin-port', '5000']));
+  assert.ok('error' in parse(['--admin-port', 'eighty']));
   for (const wrong of [['--port'], ['--port', 'eighty'], ['--port', '0'], ['--port', '70000'], ['--loud'], ['a', 'b']])
     assert.ok('error' in parse(wrong), wrong.join(' '));
   assert.ok('error' in parse(['--root', '--no-open']));
@@ -62,13 +74,37 @@ test('the arguments: a folder, a root folder, a port, and whether the browser op
 
 test('what it writes is where it is and its start code, and the browser opens on the sign-in page with the code', () => {
   const written = banner('http://127.0.0.1:4850/', 'ABCD-EFGH');
-  assert.match(written, /^ADP workspace\n {2}Open {8}http:\/\/127\.0\.0\.1:4850\/\n {2}Start code {2}ABCD-EFGH /);
+  assert.match(
+    written,
+    /^ADP workspace\n {2}Open {8}http:\/\/127\.0\.0\.1:4850\/\n {2}Admin {7}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
+  );
+  /* the administration portal on a port of its own is said where it is */
+  assert.match(
+    banner('http://127.0.0.1:4850/', 'ABCD-EFGH', '', 'http://127.0.0.1:4851/admin/'),
+    /Admin {7}http:\/\/127\.0\.0\.1:4851\/admin\/\n/,
+  );
+  /* not set up, it says where it is set up and that the user portal waits, and the browser opens the set-up */
+  const waiting = setUpBanner('http://127.0.0.1:4850/admin/', 'ABCD-EFGH');
+  assert.match(
+    waiting,
+    /^ADP workspace\n {2}Set up {6}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
+  );
+  assert.match(waiting, /The user portal opens once the administration portal is set up\.\n {2}Stop with Ctrl\+C\n$/);
+  assert.doesNotMatch(waiting, /Open|Project/);
+  assert.match(
+    setUpBanner('http://127.0.0.1:4850/admin/', 'ABCD-EFGH', 'C:\\git\\shop · main'),
+    /\n {2}Set up .*\n {2}Project {5}C:\\git\\shop · main\n {2}Start code/,
+  );
+  assert.equal(
+    setUpAddress('http://127.0.0.1:4850/admin/', 'ABCD-EFGH'),
+    'http://127.0.0.1:4850/admin/#code=ABCD-EFGH',
+  );
   assert.match(written, /Stop with Ctrl\+C\n$/);
   assert.doesNotMatch(written, /Project/);
   /* the project it was started on is said between the two, and by nothing where it was started on none */
   assert.match(
     banner('http://127.0.0.1:4850/', 'ABCD-EFGH', '/home/dana/shop · design · main'),
-    /4850\/\n {2}Project {5}\/home\/dana\/shop · design · main\n {2}Start code {2}ABCD-EFGH /,
+    /admin\/\n {2}Project {5}\/home\/dana\/shop · design · main\n {2}Start code {2}ABCD-EFGH /,
   );
   /* the code is after the #, which a browser sends to nobody */
   assert.equal(firstAddress('http://127.0.0.1:4850/', 'ABCD-EFGH'), 'http://127.0.0.1:4850/login/#code=ABCD-EFGH');
@@ -133,6 +169,71 @@ test('it serves its pages to its own address, and refuses another host, another 
   }
 });
 
+test("one listener serves both portals, or each has its own, and neither answers what is the other's", async () => {
+  const files = (path: string): Page | undefined =>
+    ['index.html', 'login/index.html', 'admin/index.html', 'offline/index.html', 'common/boot.js'].includes(path)
+      ? { type: 'text/html; charset=utf-8', body: Buffer.from(`<p>${path}</p>`) }
+      : undefined;
+  const served: string[] = [];
+  let open = false;
+  const portals = portalsOf(files, () => open, {
+    user: () => served.push('user'),
+    admin: () => served.push('admin'),
+  });
+  const page = (port: number): Record<string, string> => ({
+    Host: `127.0.0.1:${port}`,
+    Origin: `http://127.0.0.1:${port}`,
+  });
+
+  /* on one port: every page, and the storage of each portal at its own path */
+  const one = await listen({ portals: [portals.user, portals.admin] });
+  try {
+    const own = { Host: `127.0.0.1:${one.port}` };
+    /* not set up, every page of the user portal is the one that says so, and the administration portal answers */
+    for (const path of ['/', '/login/']) {
+      const answer = await ask(one.port, path, own);
+      assert.equal(answer.status, 503, path);
+      assert.equal(answer.body, '<p>offline/index.html</p>', path);
+    }
+    assert.equal((await ask(one.port, '/common/boot.js', own)).status, 200);
+    assert.equal((await ask(one.port, '/admin/', own)).body, '<p>admin/index.html</p>');
+    open = true;
+    assert.equal((await ask(one.port, '/login/', own)).body, '<p>login/index.html</p>');
+    assert.equal(await connect(one.port, '/storage', page(one.port)), 'open');
+    assert.equal(await connect(one.port, '/admin/storage', page(one.port)), 'open');
+    assert.deepEqual(served, ['user', 'admin']);
+    /* the checks of host and origin hold for the administration portal too (FR-004) */
+    assert.equal((await ask(one.port, '/admin/', { Host: `evil.example:${one.port}` })).status, 403);
+    assert.equal(await connect(one.port, '/admin/storage', { ...page(one.port), Origin: 'http://evil.example' }), 403);
+  } finally {
+    await one.close();
+  }
+
+  /* on two ports: each answers its own alone (FR-003, SC-006) */
+  served.length = 0;
+  const user = await listen({ portals: [portals.user] });
+  const admin = await listen({ portals: [portals.adminAlone] });
+  try {
+    const ofUser = { Host: `127.0.0.1:${user.port}` };
+    const ofAdmin = { Host: `127.0.0.1:${admin.port}` };
+    assert.equal((await ask(user.port, '/login/', ofUser)).status, 200);
+    assert.equal((await ask(user.port, '/admin/', ofUser)).status, 404);
+    assert.equal(await connect(user.port, '/admin/storage', page(user.port)), 404);
+    assert.equal((await ask(admin.port, '/admin/', ofAdmin)).status, 200);
+    /* what its pages load is there, and no page of the user portal */
+    assert.equal((await ask(admin.port, '/common/boot.js', ofAdmin)).status, 200);
+    for (const path of ['/', '/login/', '/offline/'])
+      assert.equal((await ask(admin.port, path, ofAdmin)).status, 404, path);
+    assert.equal(await connect(admin.port, '/storage', page(admin.port)), 404);
+    assert.equal(await connect(admin.port, '/admin/storage', page(admin.port)), 'open');
+    assert.equal(await connect(user.port, '/storage', page(user.port)), 'open');
+    assert.deepEqual(served, ['admin', 'user']);
+  } finally {
+    await user.close();
+    await admin.close();
+  }
+});
+
 test('it listens on the computer itself, on the next free port where the usual one is taken', async () => {
   const first = await listen({ pages, attach: () => undefined });
   const second = await listen({ pages, attach: () => undefined });
@@ -151,8 +252,18 @@ test('started, it says where it is and opens the browser there, and what cannot 
   const home = await mkdtemp(join(tmpdir(), 'adp-program-'));
   const said: string[] = [];
   const opened: string[] = [];
+  const folders = { data: join(home, 'data'), settings: join(home, 'settings') };
+  /* never set up, it says where it is set up, and opens the browser there with the code (spec 101, FR-007) */
+  const fresh = await start([home], pages, text => said.push(text), { folders, open: address => opened.push(address) });
+  assert.ok(fresh);
+  await fresh.close();
+  assert.deepEqual(said, [setUpBanner(fresh.admin, fresh.startCode)]);
+  assert.equal(fresh.admin, `${fresh.url}admin/`);
+  assert.deepEqual(opened, [`${fresh.url}admin/#code=${fresh.startCode}`]);
+  said.length = opened.length = 0;
+  await setUpIn(folders);
   const started = await start([home], pages, text => said.push(text), {
-    folders: { data: join(home, 'data'), settings: join(home, 'settings') },
+    folders,
     open: address => opened.push(address),
   });
   assert.ok(started);

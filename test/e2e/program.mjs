@@ -43,11 +43,16 @@ export function systemOf(home) {
 /* a folder of the test that the program takes for the person's own */
 export const newHome = async () => realpath(await mkdtemp(join(tmpdir(), 'adp-program-')));
 
-/* Starts the program and waits until it said where it is. home is given to start it again on what it kept, and env
-   what it finds around it beside what a test's home is. run is a script that starts the program in the place of the
+/* what the administrator of a test's program signs in with: a text of the test, and nobody's password */
+export const ADMIN = { name: 'administrator', password: 'pw-of-the-test-administrator' };
+
+/* Starts the program and waits until it said where it is. A program that was never set up is set up at once, as its
+   administrator would at the administration portal (spec 101), so that the user portal a test works on is open;
+   setUp: false leaves it as it started, for a test of the set-up itself. home is given to start it again on what it
+   kept, and env what it finds around it beside what a test's home is. run is a script that starts the program in the place of the
    program itself, as "npm run workspace" does, and within how long it may take to say where it is, in milliseconds:
    such a script may build first. */
-export async function startProgram({ home, args = [], env = {}, run, within = 15000 } = {}) {
+export async function startProgram({ home, args = [], env = {}, run, within = 15000, setUp = true } = {}) {
   if (!run && !existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
   home ??= await newHome();
   const system = systemOf(home);
@@ -72,11 +77,24 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
     setTimeout(() => failed(new Error('The program did not start in time: ' + output)), within).unref();
   });
   await said;
-  const url = /Open\s+(http:\/\/\S+)/.exec(output)?.[1];
+  /* set up, it says where the user portal and the administration portal are; not set up, where it is set up */
+  const admin = /(?:Admin|Set up)\s+(http:\/\/\S+)/.exec(output)?.[1];
+  const wasSetUp = /Open\s+http/.test(output);
+  /* not set up, the user portal is where --port says, or where the set-up is */
+  const asked = args.includes('--port') ? `http://127.0.0.1:${args[args.indexOf('--port') + 1]}/` : undefined;
+  const url = /Open\s+(http:\/\/\S+)/.exec(output)?.[1] ?? asked ?? admin?.replace(/admin\/$/, '');
   const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(output)?.[1];
-  if (!url || !startCode) throw new Error('The program did not say where it is: ' + output);
+  if (!url || !admin || !startCode) throw new Error('The program did not say where it is: ' + output);
+  if (!wasSetUp && setUp) {
+    const { wire, Admin } = await connection({ port: Number(new URL(admin).port) }, '', undefined, ADMIN_STORAGE);
+    await wire.call(Admin.method.setUp, { ...ADMIN, startCode, folder: join(system.data, 'data') });
+    wire.close();
+  }
   return {
     url,
+    /* the address of the administration portal, and whether the program said it was set up when it started */
+    admin,
+    wasSetUp,
     port: Number(new URL(url).port),
     startCode,
     home,
@@ -250,7 +268,8 @@ export const tokenOf = page =>
 /* A connection to the program as a page of it makes one: a WebSocket from the program's own address, with the calls
    of the contract. The token is that of a sign-in the test made. */
 let wire = null;
-export async function connection(program, token = '', origin = undefined) {
+export const ADMIN_STORAGE = '/admin/storage';
+export async function connection(program, token = '', origin = undefined, storage = '/storage') {
   const out = 'test/out/e2e/program-wire.mjs';
   if (!wire) {
     await build({
@@ -258,6 +277,7 @@ export async function connection(program, token = '', origin = undefined) {
         contents: `export { Wire } from './src/storage/backends/common/wire/client';
           export { Refused } from './src/storage/backend';
           export { Identity } from './src/storage/gen/adp/storage/v1/identity_pb';
+          export { Admin, AdminState } from './src/storage/gen/adp/storage/v1/admin_pb';
           export { Projects } from './src/storage/gen/adp/storage/v1/projects_pb';
           export { Solution } from './src/storage/gen/adp/storage/v1/solution_pb';
           export { Content } from './src/storage/gen/adp/storage/v1/content_pb';
@@ -276,11 +296,11 @@ export async function connection(program, token = '', origin = undefined) {
     });
     wire = await import(pathToFileURL(resolve(out)).href);
   }
-  const { Wire, Refused, Identity, Projects, Solution, Content, Status, Git } = wire;
+  const { Wire, Refused, Identity, Admin, AdminState, Projects, Solution, Content, Status, Git } = wire;
   const made = new Wire(
     'test',
     () => {
-      const ws = new WebSocket(`ws://127.0.0.1:${program.port}/storage`, {
+      const ws = new WebSocket(`ws://127.0.0.1:${program.port}${storage}`, {
         origin: origin ?? `http://127.0.0.1:${program.port}`,
       });
       ws.binaryType = 'nodebuffer';
@@ -299,7 +319,7 @@ export async function connection(program, token = '', origin = undefined) {
     },
     { limitMs: 5000, retryMs: [50], pingMs: 0, session: () => token },
   );
-  return { wire: made, Refused, Identity, Projects, Solution, Content, Status, Git };
+  return { wire: made, Refused, Identity, Admin, AdminState, Projects, Solution, Content, Status, Git };
 }
 
 /* runs the tests of one file, each on a browser of its own, and says how they went */

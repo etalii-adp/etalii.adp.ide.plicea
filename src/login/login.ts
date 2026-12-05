@@ -8,17 +8,10 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { connect, visit } from '../storage';
-import { AccountLinks, CreateAccount, Providers, ResetPassword } from './login.tsx';
+import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
+import { say } from '../common/sign-in/say';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
-
-/* what a step answers; kind says whether it is waiting or refusing */
-function say(target: HTMLElement, text: string, kind: '' | 'wait' | 'bad' = ''): void {
-  target.textContent = text;
-  target.classList.toggle('wait', kind === 'wait');
-  target.classList.toggle('bad', kind === 'bad');
-  target.hidden = !text;
-}
 
 async function start(): Promise<void> {
   startPage();
@@ -151,7 +144,10 @@ async function start(): Promise<void> {
     }
     field('#lg-ws').readOnly = true;
     $('#loginForm').append(elementOf(h(AccountLinks, null)));
-    $('.lg').append(elementOf(h(CreateAccount, { first: !identity.accounts })), elementOf(h(ResetPassword, null)));
+    $('.lg').append(
+      elementOf(h(CreateAccount, { first: !identity.accounts })),
+      elementOf(h(ResetPassword, { email: true })),
+    );
     /* the program opened the browser with its start code after the #, which is taken from the address at once */
     const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
     if (code) history.replaceState(null, '', location.pathname + location.search);

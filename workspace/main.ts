@@ -5,8 +5,11 @@ import { spawn } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { resolve } from 'node:path';
+import { newShortGuid } from '../src/storage/ids';
 import { StartCode } from './accounts';
-import { listen, type Listening, type Page } from './http';
+import { attachAdmin, makeAdmin } from './admin/service';
+import { SetUp } from './admin/setup';
+import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, type Portal } from './http';
 import { refOf } from './project';
 import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
@@ -19,19 +22,21 @@ export interface Arguments {
   root: string;
   /* the port to listen on; 0 for the usual one, or the next that is free */
   port: number;
+  /* the port of the administration portal; 0 where it is on the port of the user portal */
+  adminPort: number;
   /* whether the browser is opened */
   open: boolean;
 }
 
-export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--no-open]`;
+export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number>] [--no-open]`;
 
 /* the arguments as they were given, or the words for what is wrong with them */
 export function parse(given: readonly string[]): Arguments | { error: string } {
-  const parsed: Arguments = { folder: '', root: '', port: 0, open: true };
+  const parsed: Arguments = { folder: '', root: '', port: 0, adminPort: 0, open: true };
   for (let i = 0; i < given.length; i++) {
     const argument = given[i];
     if (argument === '--no-open') parsed.open = false;
-    else if (argument === '--root' || argument === '--port') {
+    else if (argument === '--root' || argument === '--port' || argument === '--admin-port') {
       const value = given[++i];
       if (value === undefined || value.startsWith('--')) return { error: `${argument} needs a value.` };
       if (argument === '--root') parsed.root = value;
@@ -39,30 +44,91 @@ export function parse(given: readonly string[]): Arguments | { error: string } {
         const port = Number(value);
         if (!Number.isInteger(port) || port < 1 || port > 65535)
           return { error: `${value} is not a port. A port is a number from 1 to 65535.` };
-        parsed.port = port;
+        if (argument === '--port') parsed.port = port;
+        else parsed.adminPort = port;
       }
     } else if (argument.startsWith('--')) return { error: `${argument} is not an argument of the program.` };
     else if (parsed.folder) return { error: `One folder is opened, and ${parsed.folder} and ${argument} are two.` };
     else parsed.folder = argument;
   }
+  if (parsed.adminPort && parsed.adminPort === parsed.port)
+    return {
+      error: `The administration portal is on the port of the user portal unless it is given another: leave --admin-port out, or name another port than ${parsed.port}.`,
+    };
   return parsed;
 }
 
 /* what the program writes when it has started, and nothing more unless something fails; project is the project it
    was started on, by its repository, its root folder and what is checked out, and nothing where it lists them */
-export const banner = (url: string, startCode: string, project = ''): string =>
+export const banner = (url: string, startCode: string, project = '', admin = `${url}${ADMIN}`): string =>
   [
     'ADP workspace',
     `  Open        ${url}`,
+    `  Admin       ${admin}`,
     ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when an account is made or a password is set)`,
     '  Stop with Ctrl+C',
     '',
   ].join('\n');
 
+/* what it writes while the administration portal is not set up: where that is done, and that the user portal waits
+   (spec 101, contracts/admin-service.md, section 1) */
+export const setUpBanner = (admin: string, startCode: string, project = ''): string =>
+  [
+    'ADP workspace',
+    `  Set up      ${admin}`,
+    /* the project it was started on, which opens for whoever signs in once the portal is set up */
+    ...(project ? [`  Project     ${project}`] : []),
+    `  Start code  ${startCode}   (asked for when the portal is set up, an account is made or a password is set)`,
+    '  The user portal opens once the administration portal is set up.',
+    '  Stop with Ctrl+C',
+    '',
+  ].join('\n');
+
+/* where the pages of the administration portal are, and the page a portal that is not set up answers with */
+export const ADMIN = 'admin/';
+export const OFFLINE = 'offline/index.html';
+const isPage = (file: string): boolean => file.endsWith('.html');
+
+/* The two portals of the program, from the files of its pages (research R5, R6). The user portal has every page but
+   those under admin/, and until the program is set up each of its pages is the one that says so. The administration
+   portal has the pages under admin/ and what they load; alone on a port, it has no page of the user portal. */
+export function portalsOf(
+  pages: (path: string) => Page | undefined,
+  open: () => boolean,
+  attach: { user: Portal['attach']; admin: Portal['attach'] },
+): { user: Portal; admin: Portal; adminAlone: Portal } {
+  return {
+    user: {
+      pages: file => {
+        if (file.startsWith(ADMIN)) return undefined;
+        if (isPage(file) && !open()) {
+          const offline = pages(OFFLINE);
+          return offline && { ...offline, status: 503 };
+        }
+        return pages(file);
+      },
+      storage: STORAGE_PATH,
+      attach: attach.user,
+    },
+    admin: {
+      pages: file => (file.startsWith(ADMIN) ? pages(file) : undefined),
+      storage: ADMIN_STORAGE_PATH,
+      attach: attach.admin,
+    },
+    adminAlone: {
+      pages: file => (file.startsWith(ADMIN) || !isPage(file) ? pages(file) : undefined),
+      storage: ADMIN_STORAGE_PATH,
+      attach: attach.admin,
+    },
+  };
+}
+
 /* The address the browser is opened on: the sign-in page, with the start code after the #, which a browser sends to
    nobody. */
 export const firstAddress = (url: string, startCode: string): string => `${url}login/#code=${startCode}`;
+/* and while the program is not set up: the set-up, with the start code the same way */
+export const setUpAddress = (admin: string, startCode: string): string => `${admin}#code=${startCode}`;
 
 /* how a system opens an address in the person's browser: a program and its arguments, with no shell in between */
 export function opener(platform: string, address: string): { command: string; args: string[] } {
@@ -73,6 +139,8 @@ export function opener(platform: string, address: string): { command: string; ar
 
 export interface Started extends Listening {
   startCode: string;
+  /* the address of the administration portal, ending in / */
+  admin: string;
 }
 
 /* Starts the program with the arguments it was given. says writes a line of its output; folders and open are given by
@@ -98,29 +166,55 @@ export async function start(
   if (on && 'said' in on) says(on.said + '\n');
   const started = on && !('said' in on) ? on : undefined;
   const startCode = new StartCode();
+  const folders = with_.folders ?? foldersOf({ platform: process.platform, home: homedir(), env: process.env });
+  const clock = { now: () => Date.now(), wait: (ms: number) => new Promise<void>(done => setTimeout(done, ms)) };
+  const setUp = await SetUp.open(folders, clock, newShortGuid);
   const workspace = await makeWorkspace({
     started,
-    folders: with_.folders ?? foldersOf({ platform: process.platform, home: homedir(), env: process.env }),
+    folders,
     name: hostname(),
     startCode,
+    clock,
     says,
+    open: () => setUp.ready,
   });
-  let listening: Listening;
+  let listening!: Listening;
+  let adminListening: Listening | undefined;
+  const admin = makeAdmin({
+    setUp,
+    folders,
+    name: hostname(),
+    startCode,
+    clock,
+    userPortal: () => listening.url,
+    onReady: () => says(`The administration portal is set up. The user portal is open at ${listening.url}\n`),
+  });
+  const portals = portalsOf(pages, () => setUp.ready, {
+    user: socket => attach(workspace, socket),
+    admin: socket => attachAdmin(admin, socket),
+  });
   try {
-    listening = await listen({ port: parsed.port, pages, attach: socket => attach(workspace, socket) });
+    listening = await listen({
+      port: parsed.port,
+      portals: parsed.adminPort ? [portals.user] : [portals.user, portals.admin],
+    });
+    if (parsed.adminPort) adminListening = await listen({ port: parsed.adminPort, portals: [portals.adminAlone] });
   } catch (error) {
     says((error instanceof Error ? error.message : String(error)) + '\n');
+    /* the port of the administration portal was not to be had: the user portal, which listens by then, is let go */
+    await (listening as Listening | undefined)?.close();
     return null;
   }
+  const adminUrl = (adminListening ?? listening).url + ADMIN;
+  const project =
+    started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
   says(
-    banner(
-      listening.url,
-      startCode.text,
-      started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · '),
-    ),
+    setUp.ready
+      ? banner(listening.url, startCode.text, project, adminUrl)
+      : setUpBanner(adminUrl, startCode.text, project),
   );
   if (parsed.open) {
-    const address = firstAddress(listening.url, startCode.text);
+    const address = setUp.ready ? firstAddress(listening.url, startCode.text) : setUpAddress(adminUrl, startCode.text);
     if (with_.open) with_.open(address);
     else {
       const { command, args } = opener(process.platform, address);
@@ -133,10 +227,11 @@ export async function start(
   return {
     ...listening,
     startCode: startCode.text,
+    admin: adminUrl,
     /* stopping lets go of the folders that are watched, too */
     close: async () => {
       workspace.opened.close();
-      await listening.close();
+      await Promise.all([listening.close(), adminListening?.close()]);
     },
   };
 }
