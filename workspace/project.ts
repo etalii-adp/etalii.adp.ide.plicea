@@ -48,7 +48,7 @@ import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
 import { shortGuidOf } from '../src/storage/ids';
 import { diskOf, isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
 import { READS } from '../src/tools/adp/tools-reads';
-import { filled, readFilled, type Settles } from './filled';
+import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
 import * as text from './text';
@@ -275,6 +275,9 @@ export class DiskProject {
   private scanned?: Promise<void>;
   private levelsOnce?: Promise<void>;
   private known = '';
+  /* when each file of the project changed that was found holding something: a file that is being emptied is told by
+     it from one that was left empty (filled.ts) */
+  readonly heldAt: Whole = new Map();
   root!: Node;
 
   private constructor(
@@ -505,13 +508,17 @@ export class DiskProject {
     if (settings.colour) found.colour = settings.colour;
     return { id: settings.id, path: '', found };
   }
+  /* the bytes of a file of the project, read once it is filled or has been still (filled.ts) */
+  readFilled(file: string): Promise<Uint8Array> {
+    return readFilled(file, this.settles, undefined, this.heldAt);
+  }
   /* the .adp of a folder as it reads; nothing where the folder has none */
   private async settingsAt(folder: string): Promise<Read<Settings> | undefined> {
     const path = settingsPath(folder);
     let read: string;
     try {
       /* an .adp that is being written is read once it is filled (filled.ts) */
-      read = Buffer.from(await readFilled(await this.absolute(path), this.settles)).toString('utf8');
+      read = Buffer.from(await this.readFilled(await this.absolute(path))).toString('utf8');
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
@@ -525,7 +532,7 @@ export class DiskProject {
   private async documentAt(path: string): Promise<DocumentRead> {
     let bytes: Uint8Array;
     try {
-      bytes = await readFilled(await this.absolute(path), this.settles);
+      bytes = await this.readFilled(await this.absolute(path));
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
@@ -752,7 +759,7 @@ export class DiskProject {
         return;
       }
       /* a file of the page that is being written is read once it is filled (filled.ts) */
-      const bytes = await readFilled(file, this.settles).catch(() => null);
+      const bytes = await this.readFilled(file).catch(() => null);
       const read = bytes ? text.read(bytes) : { notText: 'It is no longer there.' };
       if ('notText' in read) node.wrong = unread(path, read.notText, false);
       else if (hasConflictMarkers(read.text)) node.wrong = conflictError(path, node.id);
@@ -797,25 +804,32 @@ export class DiskProject {
     });
     let looked: Looked;
     try {
-      looked = await filled<Looked>(async () => {
-        const opened = await open(file).catch(() => null);
-        try {
-          const about = await opened?.stat();
-          const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
-          /* what is wrong with a file that is an .adp of its own is said where its level is read */
-          if (seen === node.seen || node.found.adp) return unasked(seen);
-          if (!opened || !about?.isFile() || text.tooLarge(about.size)) return unasked(seen);
-          const bytes = new Uint8Array(about.size);
-          const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
-          return {
-            size: bytesRead,
-            changedMs: about.mtimeMs,
-            read: { seen, read: text.read(bytes.subarray(0, bytesRead)) },
-          };
-        } finally {
-          await opened?.close();
-        }
-      }, this.settles);
+      looked = await filled<Looked>(
+        async () => {
+          const opened = await open(file).catch(() => null);
+          try {
+            const about = await opened?.stat();
+            const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
+            /* what is wrong with a file that is an .adp of its own is said where its level is read */
+            if (seen === node.seen || node.found.adp) return unasked(seen);
+            if (!opened || !about?.isFile() || text.tooLarge(about.size)) return unasked(seen);
+            const bytes = new Uint8Array(about.size);
+            const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
+            /* a file the system said holds something, and that is empty when it is read, is being emptied */
+            if (about.size && !bytesRead) this.heldAt.set(file, about.mtimeMs);
+            return {
+              size: bytesRead,
+              changedMs: about.mtimeMs,
+              read: { seen, read: text.read(bytes.subarray(0, bytesRead)) },
+            };
+          } finally {
+            await opened?.close();
+          }
+        },
+        this.settles,
+        undefined,
+        { whole: this.heldAt, file },
+      );
     } catch {
       return;
     }
