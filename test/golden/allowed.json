@@ -314,5 +314,71 @@
     "field": "doc",
     "either": "<span class=\"zl\" id=\"cv-z\">\\d+%</span>",
     "why": "and the canvas says how far it is zoomed out to fit into the room the Properties leave it, where it showed its level at its own size (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Smart meter data flow</span>",
+    "why": "the Atlas example has the drawing \"Smart meter data flow\" in \"Ingestion\", which shows in the Explorer from the first step; its id is not counted, so every item after it has the number it had (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Platform sketch</span>",
+    "why": "the Atlas example has the drawing \"Platform sketch\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "panels\\.explorer\\.html",
+    "either": "(?:<div class=\"row[^\"]*\" data-id=\"ID\\+0\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Smart meter data flow</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+1\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Platform sketch</span></div>)?(?:<div class=\"row|</div></div></section>)",
+    "why": "the Explorer has a row for each of the two drawings: \"Smart meter data flow\" under \"Ingestion\", after \"Pipelines\" and what it holds, and \"Platform sketch\" as the last row of \"Documentation\" once that is open (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "app",
+    "either": "<small>Platform · 11 areas, 16[35] items · 4 linked repositories</small>",
+    "why": "the Atlas example holds two items more, which the list of projects counts: 165 where it said 163 (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": "<b class=\"[^\"]*\">Ingestion</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [23] items</div>|<b class=\"[^\"]*\">Documentation</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [45] items</div>",
+    "why": "on the canvas of the project the cards of \"Ingestion\" and \"Documentation\" count an item more each: 3 where it said 2, and 5 where it said 4 (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": "(?:<li><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg>(?:Smart meter data flow|Platform sketch)</li>)?</ul>",
+    "why": "and each of those cards lists its drawing as the last of what it holds (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": "<path marker-end=\"url\\(#ar\\)\" d=\"M220 1[45]9C250 1[45]9 222 103\\.5 252 103\\.5\"></path>",
+    "why": "the card of \"Ingestion\" is a line higher with its drawing, so the arrow that leaves it at half its height starts 10 lower (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": ">Ingestion</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[23]</td>|>Documentation</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[45]</td>",
+    "why": "the canvas of the project shown as a table counts an item more in \"Ingestion\" and in \"Documentation\" (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": "(?:<div class=\"card[^\"]*\" data-id=\"ID\\+[01]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Smart meter data flow|Platform sketch)</b></div><div class=\"ck\">Scribbles</div><div class=\"th\"><svg[^>]*><path d=\"[^\"]*\"></path></svg></div></div>)?(?:<div class=\"note|</div></div><div class=\"cv-tl\">)",
+    "why": "the canvas of \"Ingestion\" and the one of \"Documentation\" have a card for their drawing, as the last of their cards (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "field": "doc",
+    "either": "aria-label=\"Canvas of (?:Ingestion|Documentation)\" style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
+    "why": "with a card more, the canvas of \"Ingestion\" and the one of \"Documentation\" fit what they hold into their room at another place, and the one of \"Ingestion\", which now holds three cards beside each other, a little smaller (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "step": "canvas: into a card|navigate: up one level",
+    "field": "doc",
+    "either": "<span class=\"zl\" id=\"cv-z\">\\d+%</span>",
+    "why": "and the canvas of \"Ingestion\" says how far it is zoomed out to fit its three cards, where two fitted at their own size (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "step": "menu: of a group",
+    "field": "popups\\.0",
+    "why": "the Explorer holds a row more, so it is scrolled to another place by the time the walk opens the menu of \"Pipelines\", and the menu opens where that row then is: 18 lower (spec 100, FR-037: the example drawings)",
+    "either": "top: (?:292|310)px;"
+  },
+  {
+    "step": "menu: validate",
+    "field": "popups\\.0",
+    "either": "Validated 16[46] items",
+    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings)"
   }
 ]

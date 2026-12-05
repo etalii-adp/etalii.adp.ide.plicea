@@ -165,12 +165,22 @@ test('Move takes an item to another level, tells both levels, and says in words 
   const sent = (name: string): Sent => change.upserted.find(item => item.id === id(name))!;
   assert.equal(sent('Customer sync').parentId, id('Ingestion'));
   assert.equal(sent('Customer sync').path.split('/').length, 2);
-  assert.deepEqual(sent('Ingestion').children, [id('Sources'), id('Customer sync'), id('Pipelines')]);
+  assert.deepEqual(sent('Ingestion').children, [
+    id('Sources'),
+    id('Customer sync'),
+    id('Pipelines'),
+    id('Smart meter data flow'),
+  ]);
   assert.deepEqual([sent('Pipelines').children.length, sent('Pipelines').childCount], [3, 3]);
   assert.equal(change.removed.length, 0);
   /* within its level it goes to another place */
   assert.equal((await move('Customer sync', 'Ingestion')).message, '');
-  assert.deepEqual(told()[0].upserted[0].children, [id('Sources'), id('Pipelines'), id('Customer sync')]);
+  assert.deepEqual(told()[0].upserted[0].children, [
+    id('Sources'),
+    id('Pipelines'),
+    id('Smart meter data flow'),
+    id('Customer sync'),
+  ]);
   assert.equal((await move('Customer sync', 'Ingestion')).message, '');
   assert.equal(told().length, 0);
 
@@ -291,7 +301,7 @@ test('who holds a level open is counted, and the storage is told when nobody hol
   await backend.call(Solution.method.rename, { projectId, itemId: pipelines.id, name: 'Flows' });
   await project.solution.expand(ingestion, ROWS);
   assert.deepEqual(backend.since('Solution.Expand'), [pipelines.id, ingestion.id]);
-  assert.deepEqual(names(ingestion), ['Sources', 'Flows']);
+  assert.deepEqual(names(ingestion), ['Sources', 'Flows', 'Smart meter data flow']);
 });
 
 test('an item somebody names and what a search finds are asked for once, and a part that drew without them is told when they are here', async () => {
@@ -367,7 +377,7 @@ test('an item that is moved shows in the level it went to, and one that goes to 
   await soon();
   assert.equal(sync.parent, ingestion);
   assert.ok(names(ingestion).includes('Customer sync') && !names(pipelines).includes('Customer sync'));
-  assert.deepEqual([pipelines.childCount, ingestion.childCount], [3, 3]);
+  assert.deepEqual([pipelines.childCount, ingestion.childCount], [3, 4]);
   assert.ok(
     names(there).includes('Customer sync'),
     'the page that holds the level open does not show what came into it',

@@ -9,3 +9,4 @@ children:
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }
   - { id: 6iiqr7kmko730v4ro5wmc3l92, folder: runbooks }
   - { id: al6ym3wmob5tx1bao4kzrrxio, folder: decisions }
+  - { id: 7q2m9x4k0c5v8b1n6z3w0s4d2, file: platform-sketch.adp }

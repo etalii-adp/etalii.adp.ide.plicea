@@ -5,7 +5,7 @@
 import { fileOf, keptOf } from '../../src/storage/backends/_example/kept';
 import type { World, ProjectState } from '../../src/storage/backends/common/server/core';
 import { settingsOf, startFile, userSettingsOf, writtenFile } from '../../src/storage/backends/common/server/files';
-import { childrenOf, disk, kindOf, startText } from '../../src/storage/backends/common/server/project';
+import { childrenOf, disk, keptAsAdp, kindOf, startText } from '../../src/storage/backends/common/server/project';
 import { isPlainFile } from '../../src/storage/disk/level';
 import type { Folder, Part } from '../../src/storage/disk/project';
 import { newAttributesFile, newIgnoreFile, ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/storage/disk/root-files';
@@ -33,6 +33,8 @@ export function projectOf(world: World, state: ProjectState, moment: (at: string
       entered: true,
     };
     if (item.icon) part.icon = item.icon;
+    /* a document that is an .adp of its own is entered by its file alone */
+    if (keptAsAdp(kind)) part.adp = true;
     if (!item.container && !kind.storedFiles.length) {
       part.text = text(item);
       return part;

@@ -8,6 +8,7 @@ import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
+import { EXAMPLE_DRAWINGS, heldBy, opensWhole, themes } from './scribbles-examples-walk.mjs';
 import { writes } from './scribbles-texts-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
@@ -1612,7 +1613,7 @@ await test('canvas: the back and forward buttons of the mouse lead through what 
     );
   }
   assert(
-    (await selectedRow(page)) === 'Ingestion' && (await page.locator('#doc .card').count()) === 2,
+    (await selectedRow(page)) === 'Ingestion' && (await page.locator('#doc .card').count()) === 3,
     'a step back does not show the canvas with its cards and select its item',
   );
   /* over another part of the page the buttons lead nowhere */
@@ -6328,6 +6329,45 @@ await test('scribbles: text: a label is typed where the surface is clicked and a
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await writes(page);
+});
+
+/* an example drawing, open in the showcase: of the Atlas example the showcase opens with, or of the knowledge example */
+const exampleDrawing = async (page, [example, level, , name]) => {
+  if (example === 'atlas-platform') {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    assert(
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Atlas Platform',
+      'the showcase does not open with the Atlas example',
+    );
+    await expand(page, level);
+  } else await charging(page, '?backend=browser');
+  await openTool(page, name);
+};
+await test('scribbles: examples: the three drawings of the examples open in the showcase without an error, each under its level in the Explorer, and each draws as many objects as its file holds, of every type the file has', async (context, errors) => {
+  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+  for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
+    const own = i ? await newContext() : context;
+    const page = await newPage(own, errors);
+    await exampleDrawing(page, drawing);
+    const lines = await heldBy(drawing[0], drawing[2]);
+    assert(lines.length >= 12, `${drawing[3]} holds ${lines.length} objects`);
+    await opensWhole(page, lines);
+    if (i) await own.close();
+  }
+});
+
+await test('scribbles: themes: every object of an example drawing is drawn in the colours of the palette its file names, as the light and the dark theme have them, and none of them is the colour of the surface; a stroke made in the dark theme is read in the light one and the other way round, and its file names its colour', async (context, errors) => {
+  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+  for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
+    const own = i ? await newContext() : context;
+    const page = await newPage(own, errors);
+    await exampleDrawing(page, drawing);
+    const lines = await heldBy(drawing[0], drawing[2]);
+    await opensWhole(page, lines);
+    await themes(page, lines);
+    if (i) await own.close();
+  }
 });
 
 await browser.close();

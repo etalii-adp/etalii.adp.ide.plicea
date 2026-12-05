@@ -18,6 +18,7 @@ type Rule = {
   near?: string;
   by?: number;
   recorded?: string;
+  item?: string;
 };
 type Found = { step: number; label: string; field?: string; a?: string; b?: string; side?: string; meant: Rule[] };
 const step = (label: string, fields: Record<string, unknown>): Record<string, unknown> => ({ label, ...fields });
@@ -199,10 +200,13 @@ test('the entries that are kept say what they are about, how, and why', () => {
   const rules = JSON.parse(readFileSync('test/golden/allowed.json', 'utf8')) as Rule[];
   assert.ok(rules.length > 0);
   for (const rule of rules) {
-    const ways = (['both', 'from', 'either', 'added', 'near'] as const).filter(way => rule[way] !== undefined);
+    const ways = (['both', 'from', 'either', 'added', 'near', 'item'] as const).filter(way => rule[way] !== undefined);
     assert.equal(ways.length, 1, `${rule.why}: an entry says what is meant in one way`);
-    /* an entry about a step that is new names the step, and one about fields the fields */
-    if (ways[0] !== 'added') assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
+    /* an entry about a step that is new names the step, one about an item that is new the item, and one about fields
+       the fields */
+    if (ways[0] !== 'added' && ways[0] !== 'item') assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
+    /* the pattern of an item that is new has the id of the item as its first group */
+    if (ways[0] === 'item') assert.match(rule.item!, /\(ID\\d\+\)/, rule.why);
     assert.doesNotThrow(() => new RegExp(rule[ways[0]]!), rule.why);
     /* one that says what a field was says what it is as well */
     if (ways[0] === 'from') assert.doesNotThrow(() => new RegExp(rule.to!), rule.why);
@@ -218,12 +222,78 @@ test('the entries that are kept say what they are about, how, and why', () => {
         .sort(),
       (ways[0] === 'added'
         ? ['added', 'why']
-        : ways[0] === 'near'
-          ? ['field', 'near', 'by', 'recorded', 'why']
-          : ways[0] === 'from'
-            ? ['field', 'from', 'to', 'why']
-            : ['field', ways[0], 'why']
+        : ways[0] === 'item'
+          ? ['item', 'why']
+          : ways[0] === 'near'
+            ? ['field', 'near', 'by', 'recorded', 'why']
+            : ways[0] === 'from'
+              ? ['field', 'from', 'to', 'why']
+              : ['field', ways[0], 'why']
       ).sort(),
     );
   }
+});
+
+test('an item only the second walk has, which an entry names, does not shift the number of every id after it', () => {
+  /* the ids of a walk are numbered in the order they show, the hashes of its commits with them: an item the examples
+     gained would be a difference in every id and hash after it */
+  const row = (id: string, name: string): string => `<div class="row" data-id="${id}"><span>${name}</span></div>`;
+  const a = [
+    step('open', { explorer: row('ID0', 'Ingestion') + row('ID1', 'Schemas'), status: 'ID ID1', git: 'HASH2' }),
+    step('next', { doc: '<b data-id="ID3">Portal</b> of ID1 at HASH2' }),
+  ];
+  const b = [
+    step('open', {
+      explorer: row('ID0', 'Ingestion') + row('ID1', 'Flow') + row('ID2', 'Schemas'),
+      status: 'ID ID2',
+      git: 'HASH3',
+    }),
+    step('next', { doc: '<b data-id="ID4">Portal</b> of ID2 at HASH3' }),
+  ];
+  assert.deepEqual(
+    found([], a, b).map(one => one.field),
+    ['explorer', 'status', 'git', 'doc'],
+  );
+  const gained: Rule = { item: 'data-id="(ID\\d+)"><span>Flow</span>', why: 'the example gained a drawing' };
+  const shown: Rule = {
+    field: 'explorer',
+    either: '(?:<div class="row" data-id="ID\\+\\d+"><span>Flow</span></div>)?<div class="row" data-id="ID1">',
+    why: 'the row of the drawing',
+  };
+  /* with the item named, what is left is the row itself, under an id that says it is a new one */
+  const [left, ...rest] = found([gained], a, b);
+  assert.deepEqual(rest, []);
+  assert.deepEqual([left.field, left.meant], ['explorer', []]);
+  assert.equal(left.b, row('ID0', 'Ingestion') + row('ID+0', 'Flow') + row('ID1', 'Schemas'));
+  /* which an entry about that field explains as any other difference */
+  assert.deepEqual(
+    found([gained, shown], a, b).map(one => [one.field, one.meant]),
+    [['explorer', [shown]]],
+  );
+  /* an item that is not there shifts nothing, and another item that is new is still a difference */
+  const absent: Rule = { item: 'data-id="(ID\\d+)"><span>Sketch</span>', why: 'not there' };
+  assert.equal(found([absent], a, b).length, 4);
+  assert.deepEqual(found([gained, absent, shown], a, a), []);
+  const more = [
+    step('open', {
+      explorer: row('ID0', 'Ingestion') + row('ID1', 'Flow') + row('ID2', 'Schemas') + row('ID3', 'More'),
+      status: 'ID ID2',
+      git: 'HASH4',
+    }),
+    step('next', { doc: '<b data-id="ID5">Portal</b> of ID2 at HASH4' }),
+  ];
+  assert.deepEqual(
+    found([gained, shown], a, more).map(one => [one.field, one.meant.length]),
+    [
+      ['explorer', 0],
+      ['git', 0],
+      ['doc', 0],
+    ],
+  );
+  /* two items that are named are both taken out of the numbering, in the order their entries are listed */
+  const second: Rule = { item: 'data-id="(ID\\d+)"><span>More</span>', why: 'and another' };
+  assert.deepEqual(
+    found([gained, second], a, more).map(one => [one.field, one.b]),
+    [['explorer', row('ID0', 'Ingestion') + row('ID+0', 'Flow') + row('ID1', 'Schemas') + row('ID+1', 'More')]],
+  );
 });

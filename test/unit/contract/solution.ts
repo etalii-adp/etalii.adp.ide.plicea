@@ -59,7 +59,7 @@ export function solutionContract(backend: string, open: () => Promise<Subject>):
     const ingestion = children.find(item => item.name === 'Ingestion')!;
     assert.deepEqual(
       [ingestion.container, ingestion.children, ingestion.childCount, ingestion.path],
-      [true, [], 2, 'ingestion'],
+      [true, [], 3, 'ingestion'],
     );
     /* a level that holds nothing says so, and an item that holds none is no level */
     for (const item of children)
@@ -82,7 +82,10 @@ export function solutionContract(backend: string, open: () => Promise<Subject>):
     assert.deepEqual((await since()).flat(), []);
 
     const ingestion = await call(Solution.method.expand, { projectId, itemId: id('Ingestion') });
-    assert.deepEqual([ingestion.itemId, sentNames(ingestion)], [id('Ingestion'), ['Sources', 'Pipelines']]);
+    assert.deepEqual(
+      [ingestion.itemId, sentNames(ingestion)],
+      [id('Ingestion'), ['Sources', 'Pipelines', 'Smart meter data flow']],
+    );
     const pipelines = await call(Solution.method.expand, { projectId, itemId: id('Pipelines') });
     assert.equal(pipelines.items.length, 4);
     assert.ok(
@@ -104,7 +107,7 @@ export function solutionContract(backend: string, open: () => Promise<Subject>):
     await rename(id('Ingestion'), 'Intake');
     assert.deepEqual(
       (await since()).map(items => items.map(item => [item.name, item.children, item.childCount])),
-      [[['Intake', [], 2]]],
+      [[['Intake', [], 3]]],
     );
     /* an item that does not hold items is no level */
     await assert.rejects(call(Solution.method.expand, { projectId, itemId: id('Architecture overview') }), {

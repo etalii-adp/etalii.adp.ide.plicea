@@ -83,6 +83,26 @@ test('an example that is read is written again as the same files, byte for byte'
   for (const folder of ROOTS) same(writeProject(read(folder)), under(folder), `examples/${folder}`);
 });
 
+/* the drawings of the examples (spec 100, FR-037): each a file of its level, read as a Scribbles document */
+test('the examples hold their three Scribbles documents, each an element of its level under its own name', () => {
+  const drawings: [string, string, string][] = [
+    [workspace.examples.opens, 'documentation/platform-sketch.adp', 'Platform sketch'],
+    [workspace.examples.opens, 'ingestion/smart-meter-data-flow.adp', 'Smart meter data flow'],
+    [knowledge.project.folder, 'explore/charging-day.adp', 'Charging day'],
+  ];
+  for (const [folder, path, name] of drawings) {
+    assert.ok(examples[`${folder}/${path}`], `examples/${folder}/${path} is not a file of the examples`);
+    const found: Part[] = [];
+    everyPart(read(folder), part => {
+      if (part.name === name) found.push(part);
+    });
+    assert.equal(found.length, 1, `examples/${folder} has no one element named ${name}`);
+    assert.equal(typeOf(found[0].kind), 'adp/knowledge-scribbles');
+    assert.equal(found[0].disk, path.slice(path.lastIndexOf('/') + 1));
+    assert.equal(found[0].adp, true, `${name} is not kept as an .adp of its own`);
+  }
+});
+
 test('every .adp of the examples is what the schema of its kind allows, and every id is of one element', () => {
   const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(
     JSON.parse(readFileSync('src/tools/adp/tools-settings-all-schemas.json', 'utf8')),

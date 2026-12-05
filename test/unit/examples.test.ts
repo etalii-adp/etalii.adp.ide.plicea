@@ -241,12 +241,12 @@ test('a copy of the project that opens is that project under a name of its own: 
   assert.deepEqual(await read(untouched, items(untouched)[model]), before);
 });
 
-test('a copy of the knowledge management example has its ten tools in four areas, each with a document, and their links tie them all together', async () => {
+test('a copy of the knowledge management example has its ten tools in four areas, each with a document, and their links tie them all together; its drawing is beside them', async () => {
   const storage = await page();
   const made = await storage.projects.create(copy('Smart Charging Strategy', 'knowledge'));
   assert.equal(made.branch, 'main');
   assert.equal(made.about, storage.catalogue.examples[1].summary);
-  assert.match(made.about, /^Knowledge management · 14 items in 4 areas$/);
+  assert.match(made.about, /^Knowledge management · 15 items in 4 areas$/);
   const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.equal(root.name, 'Smart Charging Strategy');
@@ -260,7 +260,13 @@ test('a copy of the knowledge management example has its ten tools in four areas
       ['Read me first', 'doc'],
     ],
   );
-  const tools = root.children!.flatMap(area => area.children ?? []);
+  /* a drawing holds no link and nothing leads to it: it is an item of "Explore" beside the tools that are tied */
+  const drawings = root.children!.flatMap(area => area.children ?? []).filter(item => item.kind === 'scribbles');
+  assert.deepEqual(
+    drawings.map(drawing => [drawing.name, drawing.parent?.name]),
+    [['Charging day', 'Explore']],
+  );
+  const tools = root.children!.flatMap(area => area.children ?? []).filter(item => item.kind !== 'scribbles');
   assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), TOOLS.map(tool => tool[2]).sort());
   /* what is known is in the tables of the first area, and every other tool is there once */
   assert.deepEqual(

@@ -69,7 +69,8 @@ export const knowledge: Example = {
   document(state, item, world) {
     const tool = kindOf(world, item).tool;
     const text = READING.document(state, item, world);
-    if (!text || tool === 'doc') return text;
+    /* a text and a drawing name no item, and neither is JSON: each is given as its file holds it */
+    if (!text || tool === 'doc' || tool === 'scribbles') return text;
     return tool === 'table' ? tabled(text, state) : naming(text, 'link', state);
   },
 };

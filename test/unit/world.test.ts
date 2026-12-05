@@ -52,7 +52,9 @@ test('every store reads', async () => {
   for (const x of solution.items) {
     const doc = await backend.call(Content.method.read, { projectId, itemId: x.id });
     const tool = catalogue.kinds.find(k => k.name === x.kind)!.tool;
-    if (tool && tool !== 'code' && tool !== 'entity') assert.doesNotThrow(() => JSON.parse(doc.text), x.name);
+    /* a drawing is read in the form of its file, as text and an entity type are */
+    if (tool && tool !== 'code' && tool !== 'entity' && tool !== 'scribbles')
+      assert.doesNotThrow(() => JSON.parse(doc.text), x.name);
   }
 });
 
@@ -60,7 +62,7 @@ test('validation counts the items as the project page does', async () => {
   const { backend, projectId } = await open();
   assert.equal(
     (await backend.call(Status.method.validate, { projectId })).message,
-    'Validated 163 items: 2 errors, 3 warnings, 3 notes',
+    'Validated 165 items: 2 errors, 3 warnings, 3 notes',
   );
   assert.equal(
     (await backend.call(Status.method.run, { projectId, scope: RunScope.TEST_SUITES })).message,
