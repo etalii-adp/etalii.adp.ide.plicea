@@ -2,6 +2,7 @@
    on disk and only what was edited in it, is refused over a file that changed since it was read, with neither text
    lost, and is what Undo takes back. A file an error disables is not saved, unless the error is repaired in its own
    text. */
+import './no-git';
 import assert from 'node:assert/strict';
 import { chmod, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

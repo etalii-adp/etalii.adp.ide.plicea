@@ -53,11 +53,13 @@ export async function makeWorkspace(given: {
   data?: () => DataFolder | undefined;
   /* this moment as a time in UTC, where a test says so */
   now?: () => string;
+  /* scrypt's cost for a password that is kept: only a test hands in another than the one accounts.ts has */
+  passwordCost?: number;
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
     server: new Server(),
-    accounts: await Accounts.open(given.folders.data, clock),
+    accounts: await Accounts.open(given.folders.data, clock, undefined, given.passwordCost),
     startCode: given.startCode ?? new StartCode(),
     folders: given.folders,
     name: given.name,

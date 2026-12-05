@@ -21,6 +21,11 @@ import { viewsOfRisks } from './table-views.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
+/* E2E_SHARD=k/n runs the k-th of n parts of the tests, every n-th test from the k-th on, so that n runners walk the
+   pages at once; each part reports on its own. The walks are compared with the one on memory, which a part walks
+   itself where it does not hold it. */
+const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
+let numbered = 0;
 const site = await serve(resolve('dist'));
 const browser = await chromium.launch();
 let failed = 0;
@@ -49,6 +54,7 @@ const assert = (ok, what) => {
 
 async function test(name, run) {
   if (only && !name.includes(only)) return;
+  if (numbered++ % shards !== shard - 1) return;
   ran++;
   const errors = [];
   const context = await newContext();
@@ -4754,6 +4760,87 @@ await test('editing: the relations between knowledge tables are worked with, as 
   await openTool(page, 'Risks');
   /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the showcase holds */
   await relationsOfRisks(page, {});
+});
+
+/* the knowledge tables of the project that opens (Peter, 2026-12-05): two in "Delivery" and one in "Documentation" */
+await test('knowledge tables: "Releases", "Release work" and "Team" of the project that opens show the properties, the rows and the views their files hold, a row shows each value as its type asks, a relation leads to the table its rows are of in another level, and a link opens the item it names', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  const shownRows = () =>
+    page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
+  const columns = () => page.locator('#doc thead th[data-el]').allInnerTexts();
+  const views = () => page.locator('#doc .km-view').allInnerTexts();
+  const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
+  const shows = async (name, expected) => {
+    const now = { columns: (await columns()).join(), rows: (await shownRows()).join(), views: (await views()).join() };
+    assert(
+      JSON.stringify(now) === JSON.stringify(expected),
+      `${name} shows ${JSON.stringify(now)} where ${JSON.stringify(expected)} was expected`,
+    );
+  };
+  await expand(page, 'Delivery');
+  await openTool(page, 'Releases');
+  await shows('Releases', {
+    columns: 'Release,Date,State,Brings,Comes after,Checked with,Goes out through',
+    rows: '0.7.0,0.8.0,0.9.0,1.0.0',
+    views: 'All releases,Still to come',
+  });
+  await showView(page, 1);
+  assert(
+    (await shownRows()).join() === '0.9.0,1.0.0' && (await sum('name')) === 'Count 2',
+    `the view of what is still to come shows: ${await shownRows()}`,
+  );
+  await openTool(page, 'Release work');
+  await shows('Release work', {
+    columns: 'Name,For,State,Area,Owner,Days left,Reviewed,Where',
+    rows: [
+      'Release pipelines to staging and production',
+      'Outage map page',
+      'Tariff classes in the ontology',
+      'Smart meter readings of 2025 in Bronze',
+      'Backtest of the load forecast',
+      'Load test at four times the readings',
+      'Report an outage from the portal',
+      'The triage agent sorts what is reported',
+    ].join(),
+    views: 'All work,Still open,By state',
+  });
+  assert(
+    (await sum('name')) === 'Count 8' && (await sum('days')) === 'Sum 32' && (await sum('reviewed')) === 'Checked 2',
+    `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
+  );
+  /* a row shows each value as the type of its property asks, and its relations name a row of a table in the same
+     level and one of a table in another level */
+  const backtest = page.locator('#doc [data-el="r.backtest"]');
+  const related = (line, to) => line.locator('td', { has: page.locator(`[data-rel="${to}"]`) }).locator('.km-rel');
+  assert(
+    (await backtest.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'Blocked' &&
+      (await backtest.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-red'))) &&
+      (await backtest.locator('.t-multipleSelection .pill').allInnerTexts()).join() === 'AI,Data analysis' &&
+      !(await backtest.locator('.t-checkbox input').isChecked()) &&
+      (await related(backtest, 'r-0-9').innerText()) === '0.9.0' &&
+      (await related(backtest, 'priya').innerText()) === 'Priya Nair' &&
+      (await backtest.locator('.kl').getAttribute('title')) === 'Open Forecast backtest 2025',
+    'a row of "Release work" does not show each of its values as the type of its property asks',
+  );
+  /* its owner leads to "Team", which is in "Documentation" */
+  await related(backtest, 'priya').click();
+  await page.locator('#tabs .on', { hasText: 'Team' }).waitFor();
+  await shows('Team', {
+    columns: 'Name,Role,Works on,With the team since,Knows best',
+    rows: 'Priya Nair,Jonas Weber,Mei Tanaka,Sam Rivera',
+    views: 'Everyone,By role',
+  });
+  assert((await selectedRow(page)) === 'Team', `the Explorer has ${await selectedRow(page)} selected`);
+  /* and what a person knows best is an item of the project, which the link opens */
+  await page.locator('#doc [data-el="r.sam"] .kl').click();
+  await page.locator('#tabs .on', { hasText: 'Outage map' }).waitFor();
+  /* none of the three is an error in the Problems */
+  if (await page.locator('[data-panel="problems"]').isHidden())
+    await page.locator('[data-tw="problems"]').first().click();
+  const problems = await page.locator('[data-panel="problems"]').innerText();
+  assert(!/Releases|Release work|Team/.test(problems), `the Problems name a table: ${problems}`);
 });
 
 await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {

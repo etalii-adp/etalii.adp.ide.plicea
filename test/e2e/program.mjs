@@ -2,6 +2,7 @@
    the system pointed at a folder the test owns, so that nothing of the person who runs the tests is read or written.
    Beside it: a clone to open, what a person types on the sign-in page, and a connection that speaks to the program as
    a page does. */
+import '../temp-folder.mjs';
 import { build } from 'esbuild';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';

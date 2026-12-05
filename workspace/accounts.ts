@@ -115,11 +115,19 @@ export class Accounts {
     private readonly sessions: string,
     private readonly clock: Clock,
     private readonly naming: SignInName,
+    private readonly cost: number,
   ) {}
 
-  /* the accounts as the data folder has them */
-  static async open(data: string, clock: Clock = CLOCK, naming: SignInName = EMAIL): Promise<Accounts> {
-    const accounts = new Accounts(join(data, 'accounts.yaml'), join(data, 'sessions.yaml'), clock, naming);
+  /* The accounts as the data folder has them. cost is scrypt's for a password that is kept from now on; a test of the
+     program hands in a smaller one, so that making an account does not take a tenth of a second of the processor. An
+     account is held against the cost it was kept with, so the two never mix. */
+  static async open(
+    data: string,
+    clock: Clock = CLOCK,
+    naming: SignInName = EMAIL,
+    cost: number = COST,
+  ): Promise<Accounts> {
+    const accounts = new Accounts(join(data, 'accounts.yaml'), join(data, 'sessions.yaml'), clock, naming, cost);
     const read = async <T>(file: string): Promise<T | null> => {
       const text = await readKept(file);
       return (text ? parse(text) : null) as T | null;
@@ -275,9 +283,9 @@ export class Accounts {
   private async kept(password: string): Promise<Pick<Account, 'hash' | 'salt' | 'cost' | 'blockSize' | 'parallel'>> {
     const salt = randomBytes(16);
     return {
-      hash: (await made(password, salt, COST, BLOCK_SIZE, PARALLEL)).toString('hex'),
+      hash: (await made(password, salt, this.cost, BLOCK_SIZE, PARALLEL)).toString('hex'),
       salt: salt.toString('hex'),
-      cost: COST,
+      cost: this.cost,
       blockSize: BLOCK_SIZE,
       parallel: PARALLEL,
     };

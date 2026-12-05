@@ -2,6 +2,7 @@
    R10): an add, a rename, a move, a delete and an icon change the files and the .adp of the folder together. A new
    entry is the last line and no other line is rewritten; an element keeps its id through a rename and a move, which
    git sees as one rename; an .adp is not written where nothing in it changed; and Undo takes each back. */
+import './no-git';
 import assert from 'node:assert/strict';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

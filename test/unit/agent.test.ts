@@ -112,7 +112,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 165 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 168 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
@@ -178,7 +178,9 @@ test('taking a change back leaves the conversations as they are', async () => {
 });
 
 test('conversations are kept with the project, and a question that was kept without its answer is answered', async () => {
-  const world = makeWorld(quick(example, 10_000));
+  /* long enough that the question is kept before it is answered, and short: the timer of the answer holds the run of
+     this file open until it is done */
+  const world = makeWorld(quick(example, 1_000));
   const { project } = await page(world);
   const id = await project.agent.ask('What changed?');
   /* the page is left before the agent is done: what is kept has the question and no answer */

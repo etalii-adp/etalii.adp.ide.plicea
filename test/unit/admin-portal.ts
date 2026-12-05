@@ -19,7 +19,7 @@ import { attachAdmin, makeAdmin } from '../../workspace/admin/service';
 import { SetUp } from '../../workspace/admin/setup';
 import { makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
-import { clock, CODE, page, PASSWORD, SILENT, told, type Page } from './program';
+import { clock, CODE, page, PASSWORD, PASSWORD_COST, SILENT, told, type Page } from './program';
 import { ADMIN } from './set-up';
 
 export const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
@@ -70,6 +70,7 @@ export async function portal() {
     data: () => setUp.data,
     watching: { watcher: SILENT },
     now: () => NOW,
+    passwordCost: PASSWORD_COST,
   });
   const projectId = (await wire.call(Projects.method.read, {})).projects[0].id;
   await wire.call(Projects.method.open, { projectId });

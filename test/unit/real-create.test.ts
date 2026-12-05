@@ -1,6 +1,7 @@
 /* The New Project wizard in a real workspace (FR-017, FR-023; research R19): what it makes of its answers is written
    as the folders and files of a project into an empty folder, with the .gitignore and .gitattributes of its root and
    a repository of its own where the folder is in none. Nothing is written where it is refused. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
