@@ -19,10 +19,25 @@ import { renderProblems } from '../common/ide/problems';
 import { mountProps, renderProps, showArrivedInProps } from '../common/ide/properties';
 import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from '../common/ide/repaint';
 import { PLACES_OF } from '../common/ide/places';
+import { says } from '../common/ide/portal';
 import { bindState, keep, settle, state } from '../common/ide/state';
 import { openStorage, project, storage } from '../common/ide/storage';
 import { mountTitlebar, renderStatus, renderTitle } from '../common/ide/titlebar';
 import { saveTyped } from '../common/ide/tools/code';
+import { LANGUAGES } from '../tools/adp/tools-languages';
+import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
+import { READS } from '../tools/adp/tools-reads';
+import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from '../tools/adp/tools-views';
+
+/* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
+says({
+  panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'],
+  canvas: true,
+  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+  properties: { linkedOf, propertiesOf },
+  languages: LANGUAGES,
+  reads: READS,
+});
 
 async function start(): Promise<void> {
   startPage();

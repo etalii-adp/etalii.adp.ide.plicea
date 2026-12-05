@@ -1,7 +1,6 @@
 /* The Properties tool window: a property grid for the selected item or the selected part of a tool. */
 import { h } from 'preact';
 import { draw } from '../dom';
-import { linkedOf, propertiesOf } from '../../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
 import { iconColour, KINDS } from './kinds';
@@ -20,6 +19,7 @@ import {
   unwritable,
 } from './model';
 import { inspected } from './open';
+import { portal } from './portal';
 import { Properties } from './properties.tsx';
 import { repaint, repaintAll } from './repaint';
 import { state } from './state';
@@ -120,7 +120,7 @@ function nodeProps(item: Item): PropSheet {
   /* a link says it of itself, and what is under one says where it comes from */
   const linked: PropGroup | false =
     level === item
-      ? linkedOf(item)
+      ? portal.properties.linkedOf(item)
       : !!level?.link && [
           'Linked repository',
           [
@@ -148,7 +148,7 @@ function nodeProps(item: Item): PropSheet {
     colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
-    groups: [general, propertiesOf(item), storage, linked, git, problems],
+    groups: [general, portal.properties.propertiesOf(item), storage, linked, git, problems],
   };
 }
 

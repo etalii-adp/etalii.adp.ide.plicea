@@ -1,7 +1,6 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { h } from 'preact';
 import { $, $maybe, draw } from '../dom';
-import { ownTextOf, showsOf, textFileOf, viewOf as toolOf } from '../../tools/adp/tools-views';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
@@ -9,6 +8,7 @@ import { holdLevels } from './levels';
 import { SETTINGS_FILE } from '../../storage/rules';
 import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
 import { levelOf, openAsText, openDoc } from './open';
+import { portal } from './portal';
 import { state } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
@@ -87,19 +87,24 @@ export function renderEditor(): void {
   /* An item that shows as the text of a file it has, which is the file the File System view shows under it: a level
      as the .adp every area and group has, and an item whose tool names one of the files it is kept as, as a web page
      its page.html. */
-  const named = isBox(item) ? SETTINGS_FILE : textFileOf(item.kind);
+  const named = isBox(item) ? SETTINGS_FILE : portal.views.textFileOf(item.kind);
   const ownFile = shows === 'text' && !item.pseudo && named ? fileUnder(item, named) : null;
   /* What draws it: the view of its tool, where its kind opens in one. A kind that opens as text and whose own tool
      does not read real files is shown by the editor of a file, as the text it is; and an item that shows as text
      beside the way of its tool is shown as the text that is kept of it, unless its tool shows its text itself. */
-  const asText = shows === 'text' && !item.pseudo && !ownFile && showsOf(item.kind).length > 1 && !ownTextOf(item.kind);
+  const asText =
+    shows === 'text' &&
+    !item.pseudo &&
+    !ownFile &&
+    portal.views.showsOf(item.kind).length > 1 &&
+    !portal.views.ownTextOf(item.kind);
   const view = !kindTool
     ? undefined
     : asText
       ? textTool
       : kindTool === 'code' && !KINDS[item.kind].files
         ? fileTool
-        : toolOf(item.kind);
+        : portal.views.viewOf(item.kind);
   /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */
   const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
   const word = item.entries

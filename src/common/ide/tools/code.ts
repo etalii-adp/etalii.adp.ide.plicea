@@ -2,7 +2,6 @@
    view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool). */
 import { h } from 'preact';
 import { draw, escapeHtml } from '../../dom';
-import { LANGUAGES } from '../../../tools/adp/tools-languages';
 import type { Language } from '../../../tools/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../storage';
@@ -10,6 +9,7 @@ import { inFull } from '../../../storage/text';
 import { showCommit, showHistory } from '../git';
 import { KEYS } from '../keys';
 import { binary, disk, fileOf, ownerOf } from '../model';
+import { portal } from '../portal';
 import { repaint } from '../repaint';
 import { state as shownNow } from '../state';
 import { project, refused } from '../storage';
@@ -60,7 +60,7 @@ export function highlight(source: string, language?: Language): string {
 
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 const languageOf = (name: string, said = ''): Language | undefined =>
-  LANGUAGES.find(language => language.endings.some(ending => name.endsWith(ending))) ??
+  portal.languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
   (said === 'settings' ? SETTINGS : undefined);
 
 /* ---- typing in a file (spec 096, FR-018, FR-020) ----------------------------------------------------------------- */
