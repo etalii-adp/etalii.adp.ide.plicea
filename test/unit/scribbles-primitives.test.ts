@@ -2,8 +2,16 @@
    src/tools/adp/knowledge-scribbles/tools-primitives.ts and one file a group beside it): what the tool offers, and
    the rules every description keeps, so that one more is one more description and nothing else. */
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import type { ScribblesDocument, ScribblesShape } from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { under } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
+import { shapeLook } from '../../src/tools/adp/knowledge-scribbles/tools-objects.tsx';
+import { addShape, move, scale, setLook, turn } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
 import {
+  addPrimitive,
+  anchorsAt,
   type Form,
   GROUP_NAMES,
   outlined,
@@ -14,10 +22,12 @@ import {
   primitiveOf,
   primitives,
   primitivesBy,
+  removePrimitive,
   SIDES,
   spelled,
   stretched,
 } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+import { READS } from '../../src/tools/adp/tools-reads';
 
 /* what research R10 lists, group by group */
 const LISTED: Record<string, string[]> = {
@@ -402,4 +412,105 @@ test('the outline of every form of every primitive lies in the box of its shape,
             );
         }
       }
+});
+
+test('a primitive that no file of the tool names, described here and handed to the tool, is offered, dropped, coloured, drawn, clicked, moved, written and read back, with no other change (SC-006)', () => {
+  /* a kite: its outline and the stick down its middle */
+  const kite: Primitive = {
+    id: 'kite',
+    name: 'Kite',
+    group: 'basic',
+    width: 80,
+    height: 120,
+    forms: [
+      { is: 'polygon', points: [50, 0, 100, 35, 50, 100, 0, 35] },
+      { is: 'line', x1: 50, y1: 0, x2: 50, y2: 100 },
+    ],
+    anchors: anchorsAt([0.5, 0], [1, 0.35], [0.5, 1], [0, 0.35]),
+    text: { x: 0.3, y: 0.2, width: 0.4, height: 0.3 },
+  };
+  const NAME = 'basic/kite';
+  const EMPTY: ScribblesDocument = { objects: [] };
+  const shape = (doc: ScribblesDocument): ScribblesShape => doc.objects[0] as ScribblesShape;
+  const drawing = (name: string): ScribblesDocument => ({
+    objects: [{ id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 80, height: 120, primitive: name }],
+  });
+  /* no file of the tool names it */
+  const FOLDER = 'src/tools/adp/knowledge-scribbles';
+  for (const file of readdirSync(FOLDER))
+    assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
+  /* and before it is handed to the tool there is none: not offered, not dropped, not read */
+  const [were, basics] = [primitives().length, primitivesBy()[0].primitives.length];
+  assert.equal(primitiveOf(NAME), undefined);
+  assert.equal(addShape(EMPTY, NAME, [200, 200]).doc, EMPTY);
+  assert.ok(READS.scribbles(drawing(NAME)));
+
+  addPrimitive(kite);
+  try {
+    /* offered: in its group, after the ones the group had, under its name */
+    assert.equal(primitives().length, were + 1);
+    const [basic] = primitivesBy();
+    assert.deepEqual([basic.group, basic.title, basic.primitives.length], ['basic', 'Basic shapes', basics + 1]);
+    assert.equal(basic.primitives[basics], kite);
+    assert.equal(primitiveOf(NAME), kite);
+    /* dropped: its middle where it is let go, at its size, and at half of it at 200% */
+    const { doc, ids } = addShape(EMPTY, NAME, [200, 200], 1, () => 'a000000001');
+    assert.deepEqual(shape(doc), {
+      id: 'a000000001',
+      type: 'shape',
+      order: 1,
+      x: 160,
+      y: 140,
+      width: 80,
+      height: 120,
+      primitive: NAME,
+    });
+    assert.deepEqual(ids, ['a000000001']);
+    const small = shape(addShape(EMPTY, NAME, [200, 200], 2).doc);
+    assert.deepEqual([small.width, small.height], [40, 60]);
+    /* coloured, and drawn: its forms at its size, the outline with its fill and the stick with none */
+    const looked = setLook(doc, ids, { fill: 'teal', colour: 'purple', size: 4, dash: 'dashed' });
+    assert.deepEqual(shapeLook(shape(looked)), {
+      colour: 'var(--purple)',
+      width: 4,
+      dashes: shapeLook({ ...shape(looked), primitive: 'basic/rectangle' })!.dashes,
+      forms: [
+        { form: { is: 'polygon', points: '40,0 80,42 40,120 0,42' }, fill: 'var(--teal)' },
+        { form: { is: 'line', x1: 40, y1: 0, x2: 40, y2: 120 }, fill: 'none' },
+      ],
+    });
+    assert.ok(shapeLook(shape(looked))!.dashes);
+    /* clicked: with no fill on its outline and on its stick, and not beside them; with a fill anywhere in its box */
+    assert.equal(under(doc.objects, 160, 182, 0)?.id, 'a000000001');
+    assert.equal(under(doc.objects, 200, 200, 0)?.id, 'a000000001');
+    assert.equal(under(doc.objects, 180, 200, 0), undefined);
+    assert.equal(under(looked.objects, 180, 200, 0)?.id, 'a000000001');
+    /* moved, scaled and turned as every object */
+    const moved = shape(move(doc, ids, 10, 20));
+    assert.deepEqual([moved.x, moved.y, moved.primitive], [170, 160, NAME]);
+    const scaled = shape(scale(doc, ids, { across: 2, down: 2, about: [160, 140], turn: 0 }));
+    assert.deepEqual([scaled.x, scaled.y, scaled.width, scaled.height], [160, 140, 160, 240]);
+    assert.equal(shape(turn(doc, ids, 90, [200, 200])).rotation, 90);
+    /* written and read back, by the file's form and by the tool */
+    const read = readScribbles(
+      writeScribbles(
+        { header: [], id: '0000000000000000000000001', name: 'Sketch', kind: 'adp/knowledge-scribbles@0.0.1' },
+        looked,
+      ),
+    );
+    assert.ok('drawing' in read, 'error' in read ? read.error : '');
+    assert.deepEqual(read.drawing, looked);
+    assert.equal(READS.scribbles(read.drawing), undefined);
+    /* it has what a connection line is attached to: an anchor point on each of its sides */
+    assert.deepEqual(
+      kite.anchors.map(anchor => anchor.id),
+      [...SIDES],
+    );
+  } finally {
+    removePrimitive(kite);
+  }
+  /* taken out again the tool is as it was */
+  assert.equal(primitives().length, were);
+  assert.equal(primitiveOf(NAME), undefined);
+  assert.ok(READS.scribbles(drawing(NAME)));
 });
