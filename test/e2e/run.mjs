@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
+import { emptySurface, surface, waysOf } from './scribbles-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
@@ -5823,6 +5824,66 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
   } finally {
     await context.close();
   }
+});
+
+/* ---- Scribbles (spec 100): what a clone shows of a document (test/e2e/scribbles.mjs), in the showcase ---- */
+
+/* a Scribbles document that is added to "Explore" of the knowledge example from the Toolbox, named and opened */
+const scribbled = async (page, name) => {
+  await charging(page, '?backend=browser');
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'kind:scribbles').dblclick();
+  await row(page, 'New scribbles').waitFor();
+  await rename(page, 'New scribbles', name);
+  await row(page, name).waitFor();
+  await openTool(page, name);
+};
+await test('scribbles: added: a Scribbles document that is added from the Toolbox opens as an empty surface at 100%, with Text and Diagram as its views, and Text shows what identifies it and no objects', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await emptySurface(page);
+  await waysOf(page);
+  assert((await page.locator('.toast').count()) === 0, 'a new Scribbles document gives a message');
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'kind: adp/knowledge-scribbles@0.0.1' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /^id: [0-9a-z]+\nname: "Load curve"\nkind: adp\/knowledge-scribbles@0\.0\.1\n?$/.test(text),
+    `the text of a new Scribbles document is: ${text}`,
+  );
+  assert((await page.locator('#doc #sc-surface').count()) === 0, 'the surface shows beside the text');
+  await page.locator('[data-dm="diagram"]').click();
+  await emptySurface(page);
+});
+
+await test('scribbles: surface: the wheel, the controls, a drag with the left and the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the showcase
+     has no document with strokes until a pen draws one */
+  await scribbled(page, 'Load curve');
+  await surface(page, {
+    leave: async () => {
+      await openTool(page, 'Charging options');
+      await openTool(page, 'Load curve');
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+  });
+  /* the text of the document says nothing of where its surface is */
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'kind: adp/knowledge-scribbles@0.0.1' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /^id: [0-9a-z]+\nname: "Load curve"\nkind: adp\/knowledge-scribbles@0\.0\.1\n?$/.test(text),
+    `the text of a document whose surface was zoomed and moved is: ${text}`,
+  );
 });
 
 await browser.close();

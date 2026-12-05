@@ -116,31 +116,33 @@ export const Scribbles = ({ item, doc, left, leave: kept }: Shown<ScribblesDocum
 
   const drawing = useMemo(() => <Objects objects={objects} />, [objects]);
   return (
-    <div class={`sc${panning ? ' pan' : ''}`} id="sc" data-objects={objects.length}>
-      <svg
-        ref={room}
-        class="sc-surface"
-        id="sc-surface"
-        tabIndex={0}
-        aria-label={`${item.name}, a drawing`}
-        onPointerDown={press}
-        onPointerMove={move}
-        onPointerUp={release}
-        onPointerCancel={release}
-        onLostPointerCapture={release}
-      >
-        <g id="sc-plane" transform={`translate(${said(now.x)} ${said(now.y)}) scale(${now.k})`}>
-          {drawing}
-        </g>
-      </svg>
-      <ZoomBar
-        id="sc"
-        out={now.k > LIMITS.least ? () => zoom(1 / ZOOM_STEP) : undefined}
-        into={now.k < LIMITS.most ? () => zoom(ZOOM_STEP) : undefined}
-        fit={() => leave(whole())}
-        says={`${Math.round(now.k * 100)}%`}
-        fits="Show the whole drawing"
-      />
+    <div class="tool">
+      <div class={`sc${panning ? ' pan' : ''}`} id="sc" data-objects={objects.length}>
+        <svg
+          ref={room}
+          class="sc-surface"
+          id="sc-surface"
+          tabIndex={0}
+          aria-label={`${item.name}, a drawing`}
+          onPointerDown={press}
+          onPointerMove={move}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onLostPointerCapture={release}
+        >
+          <g id="sc-plane" transform={`translate(${said(now.x)} ${said(now.y)}) scale(${now.k})`}>
+            {drawing}
+          </g>
+        </svg>
+        <ZoomBar
+          id="sc"
+          out={now.k > LIMITS.least ? () => zoom(1 / ZOOM_STEP) : undefined}
+          into={now.k < LIMITS.most ? () => zoom(ZOOM_STEP) : undefined}
+          fit={() => leave(whole())}
+          says={`${Math.round(now.k * 100)}%`}
+          fits="Show the whole drawing"
+        />
+      </div>
     </div>
   );
 };
