@@ -424,6 +424,125 @@ await test('a name changed in the Properties is a change until the administrator
   );
 });
 
+await test('a workspace is the table of its repositories, a repository a form of its git details, each with its size', async ({
+  another,
+  errors,
+}) => {
+  /* Dana has two workspaces and three repositories; one has a commit and a remote whose address holds a token */
+  const dana = people[0];
+  const mine = await connection(program, dana.session);
+  const create = async (name, workspaceId = '') =>
+    (
+      await mine.wire.call(mine.Projects.method.create, {
+        name,
+        sizeId: 'web',
+        optionIds: [],
+        recipeIds: ['docs'],
+        workspaceId,
+      })
+    ).project.repository;
+  const shop = await create('Web Shop');
+  await create('Field Notes');
+  const research = (await mine.wire.call(mine.Projects.method.createWorkspace, { name: 'Research' })).workspaces.find(
+    workspace => workspace.name === 'Research',
+  );
+  const lab = await create('Lab', research.id);
+  mine.wire.close();
+  const inShop = (...args) => execFileSync('git', args, { cwd: shop, encoding: 'utf8' }).trim();
+  const token = 'tkn-' + newPassword();
+  inShop('remote', 'add', 'origin', `https://dana:${token}@example.test/shop.git`);
+  inShop('add', '-A');
+  inShop('-c', 'user.name=Dana Fox', '-c', 'user.email=dana@example.test', 'commit', '-m', 'The shop');
+
+  const page = await signedIn(another, errors);
+  await showCommit(page);
+  await expand(page, dana.name);
+  await row(page, 'Research').waitFor();
+  const status = () => git('status', '--porcelain');
+  const before = status();
+
+  /* a workspace: its repositories, what is checked out in each, and its last commit */
+  await row(page, 'Default').click();
+  const line = name => page.locator('#doc tbody tr', { hasText: name });
+  const cell = (name, at) => line(name).locator('td').nth(at).innerText();
+  await becomes(
+    () => page.locator('#doc tbody tr td:first-child').allInnerTexts(),
+    ['web-shop', 'field-notes'],
+    'the repositories of the workspace',
+  );
+  await becomes(
+    async () => (await cell('web-shop', 2)).startsWith('The shop · Dana Fox, '),
+    true,
+    'the last commit, with who made it and when',
+  );
+  await becomes(() => cell('field-notes', 2), 'No commit yet', 'a repository without a commit');
+  equal(await cell('web-shop', 3), 'Not calculated', 'a size nobody asked for');
+  /* its size is counted when it is asked for, in the row; it shows with its files, and is no change of git */
+  await line('web-shop').locator('[data-count]').click();
+  await becomes(
+    async () => /^[\d.]+ (bytes|KB|MB) in [\d,]+ files?$/.test(await cell('web-shop', 3)),
+    true,
+    'the size',
+  );
+  await line('web-shop').click();
+  await becomes(
+    async () => /Counted/.test(await page.locator('[data-panel="properties"] .pb').innerText()),
+    true,
+    'when it was counted, in the Properties',
+  );
+  /* the workspace is counted from the menu of its item, with everything in it */
+  await fromMenu(page, 'Default', 'Calculate Size');
+  await row(page, 'Default').click();
+  await becomes(
+    async () =>
+      /Size\s+[\d.]+ (bytes|KB|MB) in [\d,]+ files/.test(
+        await page.locator('[data-panel="properties"] .pb').innerText(),
+      ),
+    true,
+    'the size of the workspace in the Properties',
+  );
+  equal(status(), before, 'what git says changed after sizes were counted');
+
+  /* a repository: what git says of it, with the address of its remote without what signs in */
+  await expand(page, 'Default');
+  await row(page, 'web-shop').click();
+  await becomes(() => page.innerText('#ar-subject'), 'The shop', 'the last commit of the repository');
+  equal(await page.innerText('#ar-author'), 'Dana Fox', 'who made it');
+  equal(await page.innerText('#ar-changed'), '0', 'its changed files');
+  const form = await page.locator('#doc').innerText();
+  assert(form.includes('example.test/shop.git'), 'The address of the remote does not show: ' + form);
+  assert(!form.includes(token), 'The token of the address of a remote shows.');
+  assert(/[\d.]+ (bytes|KB|MB) in [\d,]+ files/.test(await page.innerText('#ar-size')), 'The size is not in the form.');
+  /* nothing of what the repository holds is an element of the Explorer */
+  assert(!(await row(page, 'web-shop').locator('.tw svg').count()), 'A repository opens into what it holds.');
+
+  /* a repository is deleted for good, asked once more with what goes */
+  assert(existsSync(lab), 'A repository has no folder.');
+  await expand(page, 'Research');
+  await fromMenu(page, 'lab', 'Delete…');
+  equal(
+    await page.innerText('#dd-goes'),
+    `The repository lab of ${dana.name}, with everything in its folder.`,
+    'what goes with a repository',
+  );
+  assert(/cannot be brought back/.test(await page.innerText('#dd-says')), 'It does not say that it cannot be undone.');
+  await page.click('.dlg .btn.pri');
+  await said(page, 'Deleted lab');
+  await becomes(() => existsSync(lab), false, 'the folder of the repository');
+  await becomes(async () => (await rows(page)).includes('lab'), false, 'the repository in the Explorer');
+  /* and so is a workspace */
+  await fromMenu(page, 'Research', 'Delete…');
+  equal(
+    await page.innerText('#dd-goes'),
+    `The workspace Research of ${dana.name}, with 0 repositories and everything in them.`,
+    'what goes with a workspace',
+  );
+  await page.click('.dlg .btn.pri');
+  await said(page, 'Deleted Research');
+  await becomes(async () => (await rows(page)).includes('Research'), false, 'the workspace in the Explorer');
+  assert(existsSync(shop), 'A repository of another workspace went with it.');
+});
+
 await browser.close();
 await program.stop();
 process.exit(done('tests of the administration portal'));
