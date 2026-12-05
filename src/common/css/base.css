@@ -228,6 +228,24 @@ textarea.in {
 .logo-slot img {
   display: block;
 }
+/* the mark's variant for the theme: dark is the default, light when chosen or when the browser prefers it */
+.logo-slot .mark-light {
+  display: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .logo-slot .mark-light {
+    display: block;
+  }
+  :root:not([data-theme='dark']) .logo-slot .mark-dark {
+    display: none;
+  }
+}
+:root[data-theme='light'] .logo-slot .mark-light {
+  display: block;
+}
+:root[data-theme='light'] .logo-slot .mark-dark {
+  display: none;
+}
 .avatar {
   width: 24px;
   height: 24px;

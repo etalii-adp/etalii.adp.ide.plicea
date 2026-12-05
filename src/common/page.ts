@@ -13,7 +13,7 @@ function mountMark(): void {
   $$('.logo-slot').forEach(slot => {
     draw(slot, h(Mark, { size: slot.dataset.size ?? '24' }));
   });
-  document.head.append(elementOf(h(MarkAsPageIcon, null)));
+  for (const scheme of ['light', 'dark'] as const) document.head.append(elementOf(h(MarkAsPageIcon, { scheme })));
 }
 
 export function startPage(): void {
