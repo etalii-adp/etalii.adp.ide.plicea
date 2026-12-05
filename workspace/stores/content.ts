@@ -15,7 +15,6 @@ import { readPageHtml } from '../../src/storage/disk/page-html';
 import { readSettings } from '../../src/storage/disk/settings';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
-import { readFilled } from '../filled';
 import { OUTSIDE, partsOf } from '../paths';
 import { READ_ONLY, readOnly as fromLink, type DiskProject, type Node } from '../project';
 import * as text from '../text';
@@ -99,7 +98,7 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   if (text.tooLarge(about.size, path))
     return { text: '', version: '', notText: text.tooLargeSaid(path), readOnly, editable: false };
   /* a file that is being written is read once it is filled (filled.ts) */
-  const bytes = await readFilled(file, disk.settles);
+  const bytes = await disk.readFilled(file);
   const read = text.read(bytes, path);
   const version = text.versionOf(bytes);
   if ('notText' in read) return { text: '', version, notText: read.notText, readOnly, editable: false };
