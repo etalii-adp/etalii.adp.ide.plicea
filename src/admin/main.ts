@@ -1,5 +1,6 @@
 /* The administration portal (spec 101). By what the storage says of the program it shows the set-up, the choice of a
-   data folder alone, the sign-in of the administrator, or, signed in, that the portal is set up. The administrator's
+   data folder alone, the sign-in of the administrator, or, signed in, the data folder in the shell the IDE page is
+   drawn by: the same layout, tool windows and parts, with the tools of this portal (portal.ts). The administrator's
    name and password are set here, with the start code of the program, before anything of a user is shown. */
 import { h, type ComponentChild } from 'preact';
 import { $, $$, elementOf } from '../common/dom';
@@ -10,7 +11,23 @@ import { reason } from '../common/reason';
 import { ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
 import { connect } from '../storage';
-import { FolderForm, Ready, SetUpForm, SignInForm } from './setup.tsx';
+import type { MenuEntry } from '../common/popups';
+import { ownTheBrowser } from '../common/ide/browser';
+import { says } from '../common/ide/portal';
+import { startShell } from '../common/ide/shell';
+import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
+import { linkedOf, propertiesOf } from './tools/tools-properties';
+import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
+
+/* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
+   that hold nothing else */
+const OF_PROJECTS = new Set(['New Item…', 'Open Project…', 'Link Repository…', 'Close Project', 'Move…']);
+const NO_MENU = new Set(['Tools']);
+/* a menu without them, and without a line that is left at an end or beside another */
+const without = (entries: MenuEntry[]): MenuEntry[] =>
+  entries
+    .filter(entry => !entry || entry === '-' || !('label' in entry) || !OF_PROJECTS.has(entry.label))
+    .filter((entry, at, left) => entry !== '-' || (at > 0 && at < left.length - 1 && left[at - 1] !== '-'));
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
 const refuse = (error: unknown): void => say($('#su-msg'), reason(error), 'bad');
@@ -25,6 +42,8 @@ async function start(): Promise<void> {
   const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
   if (code) history.replaceState(null, '', location.pathname + location.search);
 
+  /* the shell is in the page beside the steps, and out of sight until it is mounted */
+  $('#v-ide').hidden = true;
   const step = $('#ad-step');
   /* every step is drawn as new elements, so that what one step listened to is gone with it */
   const show = (what: ComponentChild): void => step.replaceChildren(elementOf(h('div', null, what)));
@@ -46,11 +65,12 @@ async function start(): Promise<void> {
     if (admin.state === 'set-up') setUp();
     else if (!identity.signedIn) signIn();
     else if (admin.state === 'folder') folder();
-    else ready();
+    else await ready();
   }
   /* told while the state is being read, the reading shows what it found */
   signedOut = () => {
-    if (!showing) void shown();
+    if (mounted) location.reload();
+    else if (!showing) void shown();
   };
 
   function setUp(): void {
@@ -114,11 +134,46 @@ async function start(): Promise<void> {
     field('#lg-email').focus();
   }
 
-  function ready(): void {
-    /* the user portal asks for the start code where an account is made: it goes along as it came, after the # */
-    const portal = admin.userPortal + 'login/' + (code ? `#code=${code}` : '');
-    show(h(Ready, { name: identity.user.name, folder: admin.dataFolder, portal }));
-    $('#ad-out').addEventListener('click', () => void identity.signOut().then(shown));
+  /* Signed in and set up: the shell takes the place of the steps, once. What it shows stays as it is while the
+     administrator is signed in; a sign-in that ended loads the page again, which shows the sign-in. */
+  let mounted = false;
+  async function ready(): Promise<void> {
+    if (mounted) return;
+    mounted = true;
+    says({
+      single: true,
+      /* no Agent: nothing here is asked of one */
+      panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'git'],
+      canvas: false,
+      views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+      properties: { linkedOf, propertiesOf },
+      languages: [],
+      reads: {},
+      menus: menus => ({
+        ...Object.fromEntries(
+          Object.entries(menus)
+            .filter(([name]) => !NO_MENU.has(name))
+            .map(([name, entries]) => [name, without(entries)]),
+        ),
+        File: [
+          /* the user portal asks for the start code where an account is made: it goes along as it came */
+          {
+            label: 'Open User Portal',
+            action: () => location.assign(admin.userPortal + 'login/' + (code ? `#code=${code}` : '')),
+          },
+          '-',
+          ...without(menus.File),
+        ],
+      }),
+      signedOut: () => location.reload(),
+    });
+    ownTheBrowser();
+    /* the parts measure where they are drawn, so the shell is in sight while it is mounted */
+    $('#v-admin').hidden = true;
+    $('#v-ide').hidden = false;
+    if (!(await startShell())) throw new Error('The data folder cannot be opened.');
+    /* where the data is, on the widget that names what is open */
+    $('#w-proj').title = admin.dataFolder;
   }
 
   await shown();

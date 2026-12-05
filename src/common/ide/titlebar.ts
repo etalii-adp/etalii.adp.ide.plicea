@@ -52,6 +52,8 @@ const undo = (again = false): void => {
     });
 };
 const signOut = (): void => {
+  /* a page with a sign-in of its own shows that one; the others go to the login page */
+  if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
   void storage.identity.signOut().catch(() => undefined);
   go('login');
 };
@@ -307,11 +309,16 @@ export function mountTitlebar(): void {
     const all = shownMenus();
     menuAt(at(event), [
       ...Object.keys(all).map(menuName => ({ label: menuName, submenu: all[menuName] })),
-      '-',
-      { heading: 'Go to' },
-      { label: 'Start', action: () => go('start') },
-      { label: 'Login', action: () => go('login') },
-      { label: 'Projects', action: () => go('projects') },
+      /* a page that shows one project has no other page to go to */
+      ...(portal.single
+        ? []
+        : ([
+            '-',
+            { heading: 'Go to' },
+            { label: 'Start', action: () => go('start') },
+            { label: 'Login', action: () => go('login') },
+            { label: 'Projects', action: () => go('projects') },
+          ] satisfies MenuEntry[])),
     ]);
   };
   /* another project opens in this window, when it can be opened here */
@@ -324,6 +331,7 @@ export function mountTitlebar(): void {
   };
   draw($('#w-proj'), h(ProjectLabel, { initials: info.initials, name: info.name }));
   $('#w-proj').onclick = event =>
+    !portal.single &&
     menuAt(at(event), [
       { heading: 'Open project' },
       { label: info.name, checked: true },
@@ -367,7 +375,9 @@ export function mountTitlebar(): void {
         ]
       : [];
   };
-  runButton();
+  /* a page that shows one project, which is no solution, has nothing to run */
+  if (portal.single) $('.runw').style.display = 'none';
+  if (!portal.single) runButton();
   /* what can be started is anywhere in the project: it is read before the menu lists it */
   $('#w-run').onclick = async event => {
     const button = at(event);
@@ -425,7 +435,7 @@ export function mountTitlebar(): void {
       [
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings…', icon: 'user' },
-        { label: 'Switch Project…', action: () => go('projects') },
+        ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
         '-',
         { label: 'Sign Out', action: signOut },
       ],

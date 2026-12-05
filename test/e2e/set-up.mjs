@@ -10,6 +10,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import {
+  adminOpen,
+  menuEntry,
   ADMIN_STORAGE,
   assert,
   connection,
@@ -126,9 +128,8 @@ await test('the set-up: the code from the address, what is refused in words, and
   equal((await offline(await (await another()).newPage(), program.url + 'login/')).status, 503, 'still not open');
 
   await fill(page, { ...admin, folder: offered });
-  await page.waitForSelector('#readyStep');
-  equal(await page.textContent('#ad-name'), admin.name, 'who is signed in');
-  equal(await page.textContent('#ad-folder'), offered, 'the data folder');
+  equal(await adminOpen(page), offered, 'the data folder');
+  equal(await page.getAttribute('#w-user', 'title'), admin.name, 'who is signed in');
   assert(/kind: adp\/admin-portal@0\.0\.1/.test(await readFile(join(offered, '.adp'), 'utf8')), 'No data folder.');
   assert(/The user portal is open at http/.test(program.output()), 'The program does not say the user portal is open.');
   /* the password is in no file of the program as it was typed, and nothing that authenticates is in the data folder */
@@ -140,7 +141,7 @@ await test('the set-up: the code from the address, what is refused in words, and
   );
 
   /* the user portal is open without a restart, and the way there carries the start code for the first account */
-  await page.click('#ad-portal');
+  await menuEntry(page, 'File', 'Open User Portal');
   await onPage(page, 'login');
   equal(await page.inputValue('#cr-code'), program.startCode, 'the start code at the user portal');
   /* the data folder is a repository of its own with one commit, by the administrator, of .adp files and git's two */
@@ -182,7 +183,7 @@ await test('a second start asks the administrator to sign in, and a new password
   await onPage(page, 'admin');
   assert(await shown(page, '#loginForm'), 'The administration portal does not ask for a sign-in.');
   assert(!(await shown(page, '#setUpForm')), 'The set-up shows a second time.');
-  assert(!(await page.locator('#ad-folder').count()), 'The data folder shows to somebody who is not signed in.');
+  assert(!(await shown(page, '#v-ide')), 'The data folder shows to somebody who is not signed in.');
   /* a sign-in the program no longer takes, as one kept from before, shows the sign-in of this page: the login page is
      the user portal's */
   await page.evaluate(() => localStorage.setItem('adp-hosted-admin-session', 'a token of another day'));
@@ -208,8 +209,8 @@ await test('a second start asks the administrator to sign in, and a new password
   await page.fill('#lg-email', admin.name);
   await page.fill('#lg-pw', admin.password);
   await page.click('#loginForm [type=submit]');
-  await page.waitForSelector('#readyStep');
-  await page.click('#ad-out');
+  await adminOpen(page);
+  await menuEntry(page, 'File', 'Sign Out');
   await page.waitForSelector('#loginForm');
 });
 
@@ -249,15 +250,12 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
   await own.fill('#lg-email', admin.name);
   await own.fill('#lg-pw', admin.password);
   await own.click('#loginForm [type=submit]');
-  await own.waitForSelector('#readyStep');
-  equal(
-    await own.getAttribute('#ad-portal', 'href'),
-    `http://127.0.0.1:${userPort}/login/`,
-    'where the user portal is',
-  );
+  await adminOpen(own);
+  const token = await own.evaluate(() => localStorage.getItem('adp-hosted-admin-session'));
+  await menuEntry(own, 'File', 'Open User Portal');
+  await own.waitForURL(`http://127.0.0.1:${userPort}/login/`);
 
   /* the administrator's sign-in is nobody's at the user portal, and a user's nobody's here */
-  const token = await own.evaluate(() => localStorage.getItem('adp-hosted-admin-session'));
   assert(token, 'The administrator holds no sign-in.');
   const user = await connection({ port: userPort }, token);
   equal((await user.wire.call(user.Identity.method.read, {})).signedIn, false, 'the administrator at the user portal');

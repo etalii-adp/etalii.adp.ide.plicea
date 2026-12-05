@@ -19,16 +19,15 @@ export async function openStorage(): Promise<boolean> {
     storage.identity.load(),
     storage.projects.load(),
   ]);
-  /* a page that shows one project opens that one and remembers none */
-  const ids = portal.project
-    ? [portal.project]
-    : [visit.get('project'), storage.projects.lastOpenedId, ...storage.projects.list.map(project => project.id)];
+  /* a page that shows the one project of its storage remembers none */
+  const all = storage.projects.list.map(project => project.id);
+  const ids = portal.single ? all : [visit.get('project'), storage.projects.lastOpenedId, ...all];
   for (const id of new Set(ids)) {
     if (!id) continue;
     try {
       /* the page reads the levels it shows beside the items the stores name, and waits for both (main.ts) */
       project = await storage.open(id, false);
-      if (!portal.project) visit.set('project', id);
+      if (!portal.single) visit.set('project', id);
       return true;
     } catch (error) {
       if (!(error instanceof Refused)) throw error;

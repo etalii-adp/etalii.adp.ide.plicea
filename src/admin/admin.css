@@ -1,18 +1,5 @@
-/* The administration portal: its set-up, its sign-in, and what it says once it is set up. */
+/* The administration portal: its set-up and its sign-in. */
 
 .ad {
   width: min(420px, 100%);
-}
-.ad-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 12px;
-  margin: 4px 0 12px;
-}
-.ad-facts dt {
-  color: var(--muted);
-}
-.ad-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }

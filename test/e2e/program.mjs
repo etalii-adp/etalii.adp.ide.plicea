@@ -218,6 +218,18 @@ export const open = async (page, program, path) => {
   await page.goto(program.url + path);
 };
 
+/* The administration portal with its administrator signed in: the data folder shows in the shell of the IDE page, whose
+   project widget says where the folder is once every part is mounted. Gives that folder. */
+export async function adminOpen(page) {
+  await page.waitForSelector('#v-ide:not([hidden]) #w-proj[title]');
+  return page.getAttribute('#w-proj', 'title');
+}
+/* an entry of a menu of the title bar, there and at the IDE page */
+export async function menuEntry(page, menu, entry) {
+  await page.locator(`#menus [data-m="${menu}"]`).click();
+  await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) }).click();
+}
+
 /* what a person does on the sign-in page */
 export async function createAccount(page, { name, email, password, code, keep = false }) {
   if (!(await page.locator('#createForm').isVisible())) await page.click('[data-step=createForm]');

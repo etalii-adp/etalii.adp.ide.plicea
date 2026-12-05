@@ -11,9 +11,9 @@ import type { DocMode, Item, PanelId, PropGroup } from './types';
 type Shown = Exclude<DocMode, 'editor'>;
 
 export interface Portal {
-  /* the one project the page opens, by its id; without it the page opens the project the visit remembers, or the one
-     that was open last */
-  project?: string;
+  /* true where the page shows the one project its storage has, and has no other page for projects; without it the
+     page opens the project the visit remembers, or the one that was open last */
+  single?: boolean;
   /* the tool windows there are, in the order a menu names them */
   panels: readonly PanelId[];
   /* whether a level shows as a canvas */
@@ -39,6 +39,9 @@ export interface Portal {
   /* the menus of the title bar as this page has them, from the ones the shell knows: a page leaves out or adds what
      is of it alone. Without it they are the shell's. */
   menus?: (menus: Record<string, MenuEntry[]>) => Record<string, MenuEntry[]>;
+  /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
+     the login page */
+  signedOut?: () => void;
 }
 
 /* what the page said; a part asks it when it draws, which is after the page said it */
