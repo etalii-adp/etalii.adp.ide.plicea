@@ -3,102 +3,18 @@
    command of the data folder's history; a lock-out holds at once, committed or not; and nothing that authenticates is
    in the data folder or in an answer. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, readFile, realpath } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fromBinary } from '@bufbuild/protobuf';
-import { Refused } from '../../src/storage/backend';
-import { Wire } from '../../src/storage/backends/common/wire/client';
-import { noFaults, pair } from '../../src/storage/backends/loopback/pair';
-import { Admin, UsersChangedSchema, UserState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
-import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
-import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
-import { Identity, IdentityChangesSchema } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Admin, UserState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
+import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { readSettings } from '../../src/storage/disk/settings';
-import { newShortGuid } from '../../src/storage/ids';
-import { attachAdmin, makeAdmin } from '../../workspace/admin/service';
-import { SetUp } from '../../workspace/admin/setup';
-import { makeWorkspace } from '../../workspace/service';
-import type { Workspace } from '../../workspace/stores/shared';
-import { clock, CODE, page, PASSWORD, SILENT, told, type Page } from './program';
+import { NOW, portal, refused } from './admin-portal';
+import { PASSWORD } from './program';
 import { ADMIN } from './set-up';
 
-const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
-  let caught: unknown;
-  await run.catch((error: unknown) => (caught = error));
-  assert.ok(caught instanceof Refused, `refused with ${code}: ${String(caught)}`);
-  assert.equal(caught.code, code);
-  return caught;
-};
 const OTHER = 'another pass phrase of the test';
-const NOW = '2026-12-05T10:00:00.000Z';
-
-/* a program that is set up, with the administrator signed in at the administration portal and the data folder open */
-async function portal() {
-  const home = await realpath(await mkdtemp(join(tmpdir(), 'adp-admin-users-')));
-  const folders = { data: join(home, 'system', 'data'), settings: join(home, 'system', 'settings') };
-  const ticking = clock();
-  const setUp = await SetUp.open(folders, ticking, newShortGuid);
-  let workspace: Workspace | undefined;
-  const admin = makeAdmin({
-    setUp,
-    folders,
-    name: 'the computer',
-    startCode: CODE,
-    clock: ticking,
-    userPortal: () => 'http://127.0.0.1:4850/',
-    watching: { watcher: SILENT },
-    users: () => workspace,
-  });
-  const events: Event[] = [];
-  const held = { token: '' };
-  const wire = new Wire(
-    'test',
-    () => {
-      const [near, far] = pair(noFaults(), () => false);
-      attachAdmin(admin, far);
-      return near;
-    },
-    { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => held.token },
-  );
-  wire.watch(event => events.push(event));
-  const root = join(home, 'data');
-  held.token = (await wire.call(Admin.method.setUp, { ...ADMIN, startCode: CODE.text, folder: root })).session;
-  workspace = await makeWorkspace({
-    folders,
-    name: 'the computer',
-    startCode: CODE,
-    clock: ticking,
-    data: () => setUp.data,
-    watching: { watcher: SILENT },
-    now: () => NOW,
-  });
-  const projectId = (await wire.call(Projects.method.read, {})).projects[0].id;
-  await wire.call(Projects.method.open, { projectId });
-  /* a window of the user portal that signs in, or is refused */
-  const signIn = async (email: string, password = PASSWORD): Promise<Page> => {
-    const made = page(workspace);
-    made.token = (await made.wire.call(Identity.method.signIn, { email, password, keep: false })).session;
-    return made;
-  };
-  const signedIn = async (window: Page): Promise<boolean> =>
-    (await window.wire.call(Identity.method.read, {})).signedIn;
-  const signedOut = (window: Page): boolean =>
-    told(window.events, 'Identity').some(event => fromBinary(IdentityChangesSchema, event.changes).signedOut);
-  const add = async (name: string, email: string): Promise<string> =>
-    (await wire.call(Admin.method.addUser, { name, email, password: PASSWORD })).userId;
-  const facts = async (userId: string) =>
-    (await wire.call(Admin.method.readUsers, {})).users.find(user => user.userId === userId);
-  const changed = () => told(events, 'Admin').map(event => fromBinary(UsersChangedSchema, event.changes));
-  const file = (...path: string[]): Promise<string> => readFile(join(root, ...path), 'utf8');
-  const undo = () => wire.call(History.method.undo, { projectId, entryId: '' });
-  const status = (): string => execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
-  return { home, folders, root, wire, projectId, signIn, signedIn, signedOut, add, facts, changed, file, undo, status };
-}
 /* every file under a folder, as one text */
 async function everything(folder: string): Promise<string> {
   let text = '';

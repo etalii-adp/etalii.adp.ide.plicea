@@ -2,7 +2,15 @@
    itself, and what is done with a user that is no change of a file alone. The administrator signs in through the
    identity store. */
 import { fromBinary } from '@bufbuild/protobuf';
-import { Admin, AdminState, UsersChangedSchema, UserState } from '../gen/adp/storage/v1/admin_pb';
+import {
+  Admin,
+  AdminChangesSchema,
+  AdminState,
+  CheckedOutKind,
+  SizeState,
+  UserState,
+  type Size,
+} from '../gen/adp/storage/v1/admin_pb';
 import type { Link } from '../link';
 import { session } from '../local';
 
@@ -25,7 +33,48 @@ export interface UserFacts {
   canSignIn: boolean;
 }
 
+/* what a folder takes on disk, as far as it is counted */
+export interface SizeInfo {
+  /* gone: its folder is not there, or went while it was counted */
+  state: 'counting' | 'done' | 'stopped' | 'gone';
+  bytes: number;
+  files: number;
+  /* when the count ended, as a time in UTC; empty while it is counted */
+  at: string;
+}
+const SIZE_STATES: Record<number, SizeInfo['state']> = {
+  [SizeState.COUNTING]: 'counting',
+  [SizeState.DONE]: 'done',
+  [SizeState.STOPPED]: 'stopped',
+  [SizeState.GONE]: 'gone',
+};
+const CHECKED_OUT: Record<number, 'branch' | 'tag' | 'commit'> = {
+  [CheckedOutKind.BRANCH]: 'branch',
+  [CheckedOutKind.TAG]: 'tag',
+  [CheckedOutKind.COMMIT]: 'commit',
+};
+/* the details of git of a repository, with every address as it is shown: without what authenticates */
+export type RepositoryInfo =
+  /* the folder is not there or holds no repository; where the clone is, where that is outside the data folder */
+  | { repository: false; outside: string }
+  | {
+      repository: true;
+      outside: string;
+      remotes: { name: string; fetch: string; push: string }[];
+      checkedOut: { kind: 'branch' | 'tag' | 'commit'; name: string };
+      /* none in a repository that has no commit yet */
+      lastCommit: { hash: string; author: string; date: string; subject: string } | undefined;
+      upstream: string;
+      ahead: number;
+      behind: number;
+      changedFiles: number;
+      branches: string[];
+    };
+
 export class AdminStore {
+  /* every size that is known, by the id of the repository or the workspace, once loadSizes read them */
+  readonly sizes = new Map<string, SizeInfo>();
+  private sizesRead = false;
   /* what is known of each user, by its id, once loadUsers read it; kept as the backend tells what changed */
   readonly users = new Map<string, UserFacts>();
   private usersRevision = 0;
@@ -45,17 +94,20 @@ export class AdminStore {
       'Admin',
       '',
       event => {
-        if (!this.usersRead || event.revision <= this.usersRevision) return;
+        if (!(this.usersRead || this.sizesRead) || event.revision <= this.usersRevision) return;
         if (event.revision > this.usersRevision + 1) {
-          link.busy(this.loadUsers());
+          link.busy(this.reread());
           return;
         }
         this.usersRevision = event.revision;
-        const told = fromBinary(UsersChangedSchema, event.changes);
-        for (const { userId, ...facts } of told.users) this.users.set(userId, facts);
-        for (const id of told.gone) this.users.delete(id);
+        const told = fromBinary(AdminChangesSchema, event.changes);
+        if (this.usersRead) {
+          for (const { userId, ...facts } of told.users?.users ?? []) this.users.set(userId, facts);
+          for (const id of told.users?.gone ?? []) this.users.delete(id);
+        }
+        if (this.sizesRead && told.size?.size) this.took(told.size.size);
       },
-      () => (this.usersRead ? this.loadUsers() : Promise.resolve()),
+      () => this.reread(),
     );
   }
 
@@ -78,6 +130,60 @@ export class AdminStore {
   async chooseFolder(startCode: string, folder: string): Promise<void> {
     await this.link.call(Admin.method.chooseFolder, { startCode, folder });
     await this.load();
+  }
+
+  private took(size: Size): void {
+    this.sizes.set(size.id, {
+      state: SIZE_STATES[size.state] ?? 'gone',
+      bytes: Number(size.bytes),
+      files: Number(size.files),
+      at: size.at,
+    });
+  }
+  /* what was read is read again, after a gap in what was told */
+  private async reread(): Promise<void> {
+    if (this.usersRead) await this.loadUsers();
+    if (this.sizesRead) await this.loadSizes();
+  }
+  /* reads every size that is known */
+  async loadSizes(): Promise<void> {
+    const read = await this.link.call(Admin.method.readSizes, {});
+    this.sizes.clear();
+    for (const size of read.sizes) this.took(size);
+    this.usersRevision = read.revision;
+    this.sizesRead = true;
+  }
+  /* counts what the folder of a repository or a workspace takes on disk; how far it is arrives in sizes */
+  async calculateSize(id: string): Promise<void> {
+    if (!this.sizesRead) await this.loadSizes();
+    await this.link.call(Admin.method.calculateSize, { id });
+  }
+  async stopSize(id: string): Promise<void> {
+    await this.link.call(Admin.method.stopSize, { id });
+  }
+  /* the details of git of a repository, by the id of its item */
+  async repository(repositoryId: string): Promise<RepositoryInfo> {
+    const read = await this.link.call(Admin.method.readRepository, { repositoryId });
+    if (!read.repository) return { repository: false, outside: read.outside };
+    return {
+      repository: true,
+      outside: read.outside,
+      remotes: read.remotes.map(({ name, fetch, push }) => ({ name, fetch, push })),
+      checkedOut: { kind: CHECKED_OUT[read.checkedOutKind] ?? 'commit', name: read.checkedOut },
+      lastCommit: read.lastHash
+        ? { hash: read.lastHash, author: read.lastAuthor, date: read.lastDate, subject: read.lastSubject }
+        : undefined,
+      upstream: read.upstream,
+      ahead: read.ahead,
+      behind: read.behind,
+      changedFiles: read.changedFiles,
+      branches: [...read.branches],
+    };
+  }
+  /* deletes a workspace, a repository or a user that was deleted with its data kept, for good */
+  async deleteData(id: string): Promise<void> {
+    await this.link.call(Admin.method.deleteData, { id });
+    this.sizes.delete(id);
   }
 
   /* reads what is known of every user */

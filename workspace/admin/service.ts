@@ -9,7 +9,14 @@ import { Server } from '../../src/storage/backends/common/server/core';
 import { serveOn } from '../../src/storage/backends/common/wire/service';
 import type { Socket } from '../../src/storage/backends/common/wire/socket';
 import { methodName, Refused } from '../../src/storage/backend';
-import { Admin, AdminState, UsersChangedSchema, UserState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
+import {
+  Admin,
+  AdminChangesSchema,
+  AdminState,
+  CheckedOutKind,
+  SizeState,
+  UserState,
+} from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
@@ -29,7 +36,9 @@ import { serveSolution } from '../stores/solution';
 import { serveStatus } from '../stores/status';
 import { administratorEmail, DATA_PROJECT, type DataFolder, type DataUser } from './data-folder';
 import type { Folders } from '../system';
+import { detailsOf } from './repository';
 import type { SetUp } from './setup';
+import { Sizes, type Size } from './sizes';
 import type { Step } from '../write';
 import type { Call } from '../../src/storage/backends/common/server/core';
 
@@ -49,6 +58,8 @@ const STATES = { 'set-up': AdminState.SET_UP, folder: AdminState.FOLDER, ready: 
 export interface AdminPortal {
   server: Server;
   setUp: SetUp;
+  /* the sizes that were counted since the program started */
+  sizes: Sizes;
   /* stops watching the data folder, when the program stops */
   close: () => void;
 }
@@ -221,8 +232,8 @@ export function makeAdmin(given: {
       const now = new Set(users.map(user => user.userId));
       const gone = [...(known ?? [])].filter(id => !now.has(id));
       known = now;
-      server.emit('Admin', '', ++usersRevision, call, UsersChangedSchema, connection =>
-        accounts.byId(connection.account) ? { users, gone } : null,
+      server.emit('Admin', '', ++usersRevision, call, AdminChangesSchema, connection =>
+        accounts.byId(connection.account) ? { users: { users, gone } } : null,
       );
     });
     telling = told.catch(() => undefined);
@@ -325,7 +336,113 @@ export function makeAdmin(given: {
     await inLine(call);
     return {};
   });
-  return { server, setUp, close: () => workspace.opened.close() };
+
+  /* Sizes and the details of git (research R12, R13), and what is deleted for good (FR-036). */
+  const SIZE_STATES = {
+    counting: SizeState.COUNTING,
+    done: SizeState.DONE,
+    stopped: SizeState.STOPPED,
+    gone: SizeState.GONE,
+  } as const;
+  const sizeOf = (id: string, size: Size) => ({
+    id,
+    state: SIZE_STATES[size.state],
+    bytes: BigInt(size.bytes),
+    files: BigInt(size.files),
+    at: size.at,
+  });
+  const sizes = new Sizes({
+    told: (id, size) =>
+      server.emit('Admin', '', ++usersRevision, { id: '', user: '' }, AdminChangesSchema, connection =>
+        accounts.byId(connection.account) ? { size: { size: sizeOf(id, size) } } : null,
+      ),
+  });
+  const nothing = (): Refused => new Refused('unknown', 'That is not in the data folder.');
+  const dataFolder = (): DataFolder => {
+    if (!setUp.data) throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    return setUp.data;
+  };
+  const KINDS = { branch: CheckedOutKind.BRANCH, tag: CheckedOutKind.TAG, commit: CheckedOutKind.COMMIT } as const;
+  server.on(
+    Admin.method.readRepository,
+    async request => {
+      const data = dataFolder();
+      const found = await data.deletable(request.repositoryId);
+      if (found?.kind !== 'repository') throw nothing();
+      const outside = found.repository.repository.outside ?? '';
+      const details = await detailsOf(data.cloneOf(found.user, found.workspace, found.repository.repository));
+      if (!details.repository) return { repository: false, outside };
+      return {
+        repository: true,
+        remotes: details.remotes.map(remote => ({ ...remote })),
+        checkedOutKind: KINDS[details.checkedOut.kind],
+        checkedOut: details.checkedOut.name,
+        lastHash: details.lastCommit?.hash ?? '',
+        lastAuthor: details.lastCommit?.author ?? '',
+        lastDate: details.lastCommit?.date ?? '',
+        lastSubject: details.lastCommit?.subject ?? '',
+        upstream: details.upstream,
+        ahead: details.ahead,
+        behind: details.behind,
+        changedFiles: details.changedFiles,
+        branches: [...details.branches],
+        outside,
+      };
+    },
+    true,
+  );
+  server.on(Admin.method.calculateSize, async request => {
+    const data = dataFolder();
+    const found = await data.deletable(request.id);
+    if (!found || found.kind === 'former') throw nothing();
+    if (found.kind === 'repository' && found.repository.repository.outside)
+      throw new Refused('outside', 'This repository is outside the data folder, and its size is not counted here.');
+    sizes.start(
+      request.id,
+      found.kind === 'workspace'
+        ? data.folderOf(found.user, found.workspace)
+        : data.cloneOf(found.user, found.workspace, found.repository.repository),
+    );
+    return {};
+  });
+  server.on(Admin.method.stopSize, request => {
+    sizes.stop(request.id);
+    return {};
+  });
+  server.on(
+    Admin.method.readSizes,
+    () => ({ revision: usersRevision, sizes: [...sizes.all()].map(([id, size]) => sizeOf(id, size)) }),
+    true,
+  );
+  server.on(Admin.method.deleteData, async (request, call) => {
+    const data = dataFolder();
+    const found = await data.deletable(request.id);
+    if (!found) throw nothing();
+    if (found.kind === 'workspace' && found.last && !found.user.former)
+      throw new Refused(
+        'in-use',
+        `${found.workspace.name} is the last workspace of ${found.user.name}, and a user has one at least.`,
+      );
+    /* the sizes of what goes are known no more */
+    const ids = [request.id];
+    const workspaces =
+      found.kind === 'former' ? await data.workspaces(found.user) : found.kind === 'workspace' ? [found.workspace] : [];
+    for (const workspace of workspaces) {
+      ids.push(workspace.id);
+      for (const repository of await data.repositories(found.user, workspace)) ids.push(repository.id);
+    }
+    const opened = await workspace.opened.of(call, DATA_PROJECT_ID);
+    const paths = await inTurn(opened, () => data.deleteData(found));
+    for (const id of ids) sizes.forget(id);
+    if (found.kind === 'former') {
+      const there = given.users?.();
+      await there?.accounts.remove(found.user.id);
+      await there?.users?.forget(found.user.id);
+    }
+    await workspace.opened.changed(DATA_PROJECT_ID, paths, call);
+    return {};
+  });
+  return { server, setUp, sizes, close: () => workspace.opened.close() };
 }
 
 /* serves a page of the administration portal over its connection */
