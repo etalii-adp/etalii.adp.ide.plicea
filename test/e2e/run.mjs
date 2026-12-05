@@ -8,6 +8,7 @@ import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
+import { shapes } from './scribbles-shapes-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
@@ -6003,6 +6004,12 @@ await test('scribbles: select: one object and several are selected, moved, scale
   for (const name of ['Cut', 'Copy', 'Paste', 'Duplicate', 'Select All'])
     assert((await menuItem(page, name).count()) === 0, `the Edit menu of a level has "${name}"`);
   await page.keyboard.press('Escape');
+});
+
+await test('scribbles: primitive: the Toolbox offers the primitives group by group and its search finds one by its name; one of every group is dragged to where it is let go, one added by a double click and one at another zoom; a shape is filled, given no fill, another line colour, size and stroke type, moved, scaled and turned, each taken back and done again, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await shapes(page);
 });
 
 await browser.close();

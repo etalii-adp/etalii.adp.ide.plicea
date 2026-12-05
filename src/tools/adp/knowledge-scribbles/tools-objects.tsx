@@ -4,8 +4,16 @@
 import type { VNode } from 'preact';
 import { useMemo } from 'preact/hooks';
 import type { DeepReadonly } from '../../../ide/types';
-import { COLOUR_VALUE, DEFAULTS, type ScribblesObject, type ScribblesStroke } from './tools-document';
+import {
+  COLOUR_VALUE,
+  DEFAULTS,
+  NO_FILL,
+  type ScribblesObject,
+  type ScribblesShape,
+  type ScribblesStroke,
+} from './tools-document';
 import { brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked } from './tools-geometry';
+import { type Form, type Primitive, primitiveOf, type Stretched, stretched } from './tools-primitives';
 
 /* the colours of the palette that are a colour the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
@@ -77,9 +85,105 @@ const Stroke = ({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }): VNode =>
   );
 };
 
+/* How a shape looks: the forms of its primitive at the size of its box, each with what it is filled with, and the
+   line all of them are drawn with. A form is brought to the size by its numbers and not by a scale of what is drawn,
+   so the line is as wide at every size. Nothing for a shape of a primitive the tool has not, which is not handed to it
+   (tools-reads.ts). */
+export interface ShapeLook {
+  colour: string;
+  width: number;
+  dashes: string | undefined;
+  forms: { form: Stretched; fill: string }[];
+}
+const NONE = 'none';
+/* what a form is filled with: the fill of its shape, which can be none, the colour of its line, or nothing */
+const filled = (form: DeepReadonly<Form>, fill: string, colour: string): string =>
+  form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? colour : fill;
+export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
+  const primitive = primitiveOf(shape.primitive);
+  if (!primitive) return undefined;
+  const width = shape.size ?? DEFAULTS.size;
+  const colour = colourOf(shape.colour);
+  const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colourOf(shape.fill);
+  return {
+    colour,
+    width,
+    dashes: dashesOf(shape.dash ?? DEFAULTS.dash, width, 'round'),
+    forms: primitive.forms.map(form => ({
+      form: stretched(form as Form, shape.width, shape.height),
+      fill: filled(form, fill, colour),
+    })),
+  };
+}
+/* a form as the SVG has it */
+const formed = (form: Stretched, fill: string): VNode => {
+  switch (form.is) {
+    case 'path':
+      return <path d={form.d} fill={fill} />;
+    case 'rect':
+      return <rect x={form.x} y={form.y} width={form.width} height={form.height} rx={form.rx} fill={fill} />;
+    case 'ellipse':
+      return <ellipse cx={form.cx} cy={form.cy} rx={form.rx} ry={form.ry} fill={fill} />;
+    case 'polygon':
+      return <polygon points={form.points} fill={fill} />;
+    case 'line':
+      return <line x1={form.x1} y1={form.y1} x2={form.x2} y2={form.y2} />;
+  }
+};
+/* how large a primitive is drawn where the Toolbox offers it, at most: so wide and so high */
+const SKETCH = [22, 16] as const;
+/* A primitive as the Toolbox shows it (FR-015): its forms, as large as fits with the proportions it is dropped with,
+   in the colour of the text beside it. What a shape fills is not filled, and what is filled with the line is. */
+export const Sketch = ({ primitive }: { primitive: Primitive }): VNode => {
+  const by = Math.min(SKETCH[0] / primitive.width, SKETCH[1] / primitive.height);
+  const [width, height] = [primitive.width * by, primitive.height * by];
+  return (
+    <svg
+      class="sc-sketch"
+      viewBox={`-1 -1 ${SKETCH[0] + 2} ${SKETCH[1] + 2}`}
+      width={SKETCH[0] + 2}
+      height={SKETCH[1] + 2}
+      aria-hidden="true"
+    >
+      <g
+        transform={`translate(${said((SKETCH[0] - width) / 2)} ${said((SKETCH[1] - height) / 2)})`}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        {primitive.forms.map(form => formed(stretched(form, width, height), filled(form, NONE, 'currentColor')))}
+      </g>
+    </svg>
+  );
+};
+
+/* A shape: the forms of its primitive, turned as the shape is. */
+const Shape = ({ shape }: { shape: DeepReadonly<ScribblesShape> }): VNode | null => {
+  const look = shapeLook(shape);
+  if (!look) return null;
+  return (
+    <g
+      data-el={shape.id}
+      data-type="shape"
+      data-primitive={shape.primitive}
+      data-dash={shape.dash ?? DEFAULTS.dash}
+      transform={placed(shape)}
+      stroke={look.colour}
+      stroke-width={look.width}
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-dasharray={look.dashes}
+    >
+      {look.forms.map(part => formed(part.form, part.fill))}
+    </g>
+  );
+};
+
 /* one object as it is drawn; a type the tool does not draw yet is not handed to it (tools-reads.ts) */
 const drawn = (object: DeepReadonly<ScribblesObject>): VNode | null =>
-  object.type === 'stroke' ? <Stroke stroke={object} /> : null;
+  object.type === 'stroke' ? <Stroke stroke={object} /> : object.type === 'shape' ? <Shape shape={object} /> : null;
 const Drawn = ({ object }: { object: DeepReadonly<ScribblesObject> }): VNode | null =>
   useMemo(() => drawn(object), [object]);
 

@@ -7,12 +7,15 @@ import type { DeepReadonly } from '../../../ide/types';
 import type { PlaneView } from '../../../ide/zoom';
 import {
   DEFAULTS,
+  NO_FILL,
   WIDTH_RANGE,
   type ScribblesDash,
   type ScribblesObject,
   type ScribblesPen,
+  type ScribblesShape,
   type ScribblesStroke,
 } from './tools-document';
+import { outlined, primitiveOf } from './tools-primitives';
 
 export interface Box {
   x: number;
@@ -361,9 +364,31 @@ function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): nu
   }
   return nearest;
 }
+/* True where a place, as a shape has it before it is turned, is on what is drawn of the shape when it has no fill, or
+   no further from it than slack: on a line of one of its forms, as wide as the line is drawn, or within a form that
+   is filled with the line. A shape of a primitive the tool has not is its box. */
+function onForms(shape: DeepReadonly<ScribblesShape>, px: number, py: number, slack: number): boolean {
+  const primitive = primitiveOf(shape.primitive);
+  if (!primitive) return true;
+  const reach = (shape.size ?? DEFAULTS.size) / 2 + slack;
+  for (const form of primitive.forms)
+    for (const { points, closed } of outlined(form, shape.width, shape.height)) {
+      const last = points.length - 2;
+      /* whether a line to the right of the place crosses the outline an odd number of times: the place is within */
+      let within = false;
+      for (let at = closed ? 0 : 2, from = closed ? last : 0; at <= last; from = at, at += 2) {
+        const [fromX, fromY, toX, toY] = [points[from], points[from + 1], points[at], points[at + 1]];
+        if (off(px, py, fromX, fromY, toX, toY) <= reach) return true;
+        if (fromY > py !== toY > py && px < fromX + ((py - fromY) / (toY - fromY)) * (toX - fromX)) within = !within;
+      }
+      if (within && closed && form.is !== 'line' && form.paint === 'line') return true;
+    }
+  return false;
+}
 /* What is under a place of the surface, or no further from it than slack, the object that lies over the others
-   first: a stroke where its line is, as wide as it is drawn; a shape and a text where their box is, turned as they
-   are; a connection line where the line between its ends is, with half its size. */
+   first: a stroke where its line is, as wide as it is drawn; a shape that has a fill and a text where their box is,
+   turned as they are; a shape that has no fill where its forms are drawn; a connection line where the line between
+   its ends is, with half its size. */
 export function under<T extends DeepReadonly<ScribblesObject>>(
   objects: readonly T[],
   x: number,
@@ -379,7 +404,11 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
     if (object.type !== 'stroke') {
       const [px, py] = within(object, x, y);
       const [width, height] = sizeOf(object);
-      return px >= -slack && py >= -slack && px <= width + slack && py <= height + slack;
+      const open = object.type === 'shape' && (object.fill ?? DEFAULTS.fill) === NO_FILL;
+      /* the line of a shape lies on the sides of its box, half of it beyond them */
+      const by = open ? slack + (object.size ?? DEFAULTS.size) / 2 : slack;
+      if (px < -by || py < -by || px > width + by || py > height + by) return false;
+      return !open || onForms(object, px, py, slack);
     }
     const box = boxOf(object);
     if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack)

@@ -24,6 +24,7 @@ import {
   waysOf,
 } from './scribbles-walk.mjs';
 import { selects, selectsOnly } from './scribbles-select-walk.mjs';
+import { shapes, shapesOnly } from './scribbles-shapes-walk.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -264,6 +265,8 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
     await offersNothing(page, 'Read-only on disk');
     /* what it holds is selected and copied, and nothing more */
     await selectsOnly(page, { read: () => text(clone, SKETCH) });
+    /* the Toolbox shows the primitives, and adds none */
+    await shapesOnly(page);
     equal(await text(clone, SKETCH), HAND, 'the file of a read-only document after a drag and a click with a pen');
   } finally {
     await chmod(join(clone.folder, SKETCH), 0o644);
@@ -271,7 +274,7 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
   }
 });
 
-await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; a file with a shape says that Scribbles does not draw it yet', async ({
+await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; a file with a connection line says that Scribbles does not draw it yet, and one with a shape of a primitive nobody has names the primitive', async ({
   another,
   errors,
 }) => {
@@ -306,10 +309,15 @@ await test('cannot be read: a file cut short, with an unknown key and with two l
         `${SKETCH} cannot be read. The object "a000000001" is there twice, on lines 5 and ${HAND_LINES.length + 5}; take one of them out.`,
       ],
       [
-        'with a shape',
+        'with a connection line',
+        HAND + '  - { id: k3x9p2aq7m, type: line, order: 200, from: { x: 80, y: 60 }, to: { x: 240, y: 140 } }\n',
+        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a connection line, which Scribbles does not draw yet.`,
+      ],
+      [
+        'with a shape of a primitive nobody has',
         HAND +
-          '  - { id: k3x9p2aq7m, type: shape, order: 200, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle }\n',
-        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape, which Scribbles does not draw yet.`,
+          '  - { id: k3x9p2aq7m, type: shape, order: 200, x: 80, y: 60, width: 160, height: 80, primitive: basic/blob }\n',
+        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape of the primitive "basic/blob", which Scribbles does not have.`,
       ],
     ]) {
       assert(broken !== HAND, `The file that is ${what} is the file as it was.`);
@@ -527,6 +535,53 @@ await test("select: one object and several are selected, moved, scaled, turned, 
       'what git names after selecting, copying and ordering: the files of the two documents alone',
     );
     equal(await problems(page).count(), 0, 'how many errors selecting, copying and ordering is');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('primitive: the Toolbox offers the primitives group by group and its search finds one by its name; a primitive of every group that is dragged to where it is let go is one added line of the file, and so is one added by a double click; a fill, no fill, another line colour, size and stroke type, a move, a scaling and a turn change that line alone, and each is taken back; a shape that is written into the file by hand shows within two seconds', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await shapes(page, { read: () => text(clone, EMPTY) });
+    equal(status(clone), [`?? ${EMPTY}`], 'what git names after primitives were added: the file of the document alone');
+    equal(await problems(page).count(), 0, 'how many errors adding primitives is');
+    /* a shape somebody writes into the file is drawn as the file says: its primitive, its box, its fill and its line */
+    const before = await text(clone, EMPTY);
+    await put(
+      clone,
+      EMPTY,
+      before +
+        '  - { id: k3x9p2aq7m, type: shape, order: 900, x: 300, y: 300, width: 100, height: 50, rotation: 30, primitive: flowchart/terminator, fill: teal, size: 4, dash: dotted, colour: purple }\n',
+    );
+    const written = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');
+    await written.waitFor({ timeout: SHOWS });
+    equal(
+      await written.evaluate(shape => ({
+        type: shape.dataset.type,
+        primitive: shape.dataset.primitive,
+        placed: shape.getAttribute('transform'),
+        colour: shape.getAttribute('stroke'),
+        size: shape.getAttribute('stroke-width'),
+        dash: shape.dataset.dash,
+        forms: [...shape.children].map(form => [form.tagName, form.getAttribute('fill'), form.getAttribute('rx')]),
+      })),
+      {
+        type: 'shape',
+        primitive: 'flowchart/terminator',
+        placed: 'translate(300 300) rotate(30 50 25)',
+        colour: 'var(--purple)',
+        size: '4',
+        dash: 'dotted',
+        forms: [['rect', 'var(--teal)', '25']],
+      },
+      'a shape that was written into the file by hand, as it is drawn',
+    );
+    equal(await problems(page).count(), 0, 'how many errors a shape written by hand is');
   } finally {
     await program.stop();
   }

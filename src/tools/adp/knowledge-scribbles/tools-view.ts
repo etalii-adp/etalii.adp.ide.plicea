@@ -1,8 +1,10 @@
 /* Diagram: Scribbles, a surface without an edge to draw on. The ways to work on it are in the Toolbox (tools-ways.ts):
-   Select and the five pens. With a pen chosen the Properties show what it draws with, and with objects selected what
-   they have in common; both are changed there, the selection for all of it at once. A stroke that is drawn, a look
-   that is changed, and a selection that is moved, scaled, turned or deleted are each one command of the history,
-   named by what it was done to. What is selected is of the window: it is what the document area has marked. */
+   Select and the five pens; under them the Toolbox offers the primitives (tools-primitives.ts) group by group, each
+   with its drawing, to be dragged onto the surface or added by a double click, and searches them by their name. With
+   a pen chosen the Properties show what it draws with, and with objects selected what they have in common; both are
+   changed there, the selection for all of it at once. A stroke that is drawn, a shape that is added, a look that is
+   changed, and a selection that is moved, scaled, turned or deleted are each one command of the history, named by
+   what it was done to. What is selected is of the window: it is what the document area has marked. */
 import { $maybe } from '../../../common/dom';
 import { menu, toast } from '../../../common/popups';
 import { editEntries, takesEdits, type Edits } from '../../../ide/edits';
@@ -14,11 +16,13 @@ import { project } from '../../../ide/storage';
 import { copied as kept, scribblesLines, scribblesObjects } from '../../../storage';
 import { toolOffers } from '../../../ide/toolbox';
 import { choice, editor, editSeveral, typed, type Shown, type Tool } from '../../../ide/tools/shared';
-import type { DeepReadonly, Item, PropRow, PropSheet } from '../../../ide/types';
+import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
+import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide/types';
 import {
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  NO_FILL,
   PALETTE,
   PENS,
   SIZES,
@@ -27,8 +31,10 @@ import {
   type ScribblesObject,
   type ScribblesPen,
 } from './tools-document';
-import { colourOf } from './tools-objects.tsx';
+import { colourOf, Sketch } from './tools-objects.tsx';
+import { primitiveOf, primitivesBy, spelled } from './tools-primitives';
 import {
+  addShape,
   addStroke,
   backward,
   copied,
@@ -42,9 +48,9 @@ import {
   sharedLook,
   toBack,
   toFront,
+  type Added,
   type AsLines,
   type Look,
-  type Pasted,
   type SharedLook,
 } from './tools-operations';
 import { Scribbles, type Deed } from './tools-view.tsx';
@@ -53,6 +59,7 @@ import { chooseWay, chosen, isPen, lookOf, SELECT, setLookOf, sized, wayIcon, wa
 /* what the history calls what is done to a drawing: a stroke that is drawn, and what is done to a selection, with what
    the selection is */
 const DRAWN = 'Draw stroke';
+const SHAPED = 'Add shape';
 const LOOKED = 'Change';
 const DEEDS: Record<Deed, string> = { move: 'Move', scale: 'Scale', turn: 'Turn' };
 /* what an object is called */
@@ -95,9 +102,22 @@ const written = (item: Item, label: string, by: (doc: ScribblesDocument) => Scri
     return done;
   });
 
-/* The rows a look is shown and changed with: its pen type, its stroke type, its size, and its colour, as one of the
-   palette or as a value; of these the ones that what is shown has (has). What several objects do not have the same
-   has no value in look, and its row says that they differ. set is told what was chosen, a key at a time. */
+/* a colour that is typed as its value: told where it is one, and said how one is written where it is not */
+const valued = (value: string, set: (colour: string) => void): void => {
+  const colour = value.toLowerCase();
+  if (COLOUR_VALUE.test(colour)) set(colour);
+  else {
+    if (value) toast('A colour value is written as #rrggbb, as #1a7f5c.');
+    repaint('properties');
+  }
+};
+/* what no fill is shown as among the colours of a fill: a square with a line through it */
+const NO_FILL_SHOWN =
+  'linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px))';
+/* The rows a look is shown and changed with: its pen type, its stroke type, its size, its colour, as one of the
+   palette or as a value, and the fill of a shape, which is one of them or none; of these the ones that what is shown
+   has (has). What several objects do not have the same has no value in look, and its row says that they differ. set
+   is told what was chosen, a key at a time. */
 function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: boolean): PropRow[] {
   const differs = (key: keyof Look): boolean => look[key] === undefined;
   const sizes =
@@ -163,17 +183,36 @@ function lookRows({ has, look }: SharedLook, set: (to: Look) => void, locked: bo
         {
           ...typed(
             look.colour !== undefined && COLOUR_VALUE.test(look.colour) ? look.colour : '',
-            value => {
-              const colour = value.toLowerCase();
-              if (COLOUR_VALUE.test(colour)) set({ colour });
-              else {
-                if (value) toast('A colour value is written as #rrggbb, as #1a7f5c.');
-                repaint('properties');
-              }
-            },
+            value => valued(value, colour => set({ colour })),
             locked,
           ),
           differs: differs('colour'),
+        },
+      ],
+    ],
+    fill: () => [
+      [
+        'Fill',
+        {
+          swatch: look.fill ?? '',
+          swatches: [
+            [NO_FILL, 'No fill', NO_FILL_SHOWN] as const,
+            ...PALETTE.map(name => [name, named(name), colourOf(name)] as const),
+          ],
+          set: value => set({ fill: value }),
+          lock: locked,
+          differs: differs('fill'),
+        },
+      ],
+      [
+        'Fill value',
+        {
+          ...typed(
+            look.fill !== undefined && COLOUR_VALUE.test(look.fill) ? look.fill : '',
+            value => valued(value, fill => set({ fill })),
+            locked,
+          ),
+          differs: differs('fill'),
         },
       ],
     ],
@@ -234,16 +273,72 @@ const AS: AsLines = { lines: scribblesLines, objects: scribblesObjects };
 /* what a drawing copies and pastes, among everything a window may have copied */
 const COPIED_OF = 'scribbles';
 const NOTHING_SELECTED = 'Nothing is selected';
-/* the middle of what is in sight of the drawing that shows, as a place of its surface */
-function middleInSight(): [number, number] | undefined {
+/* A place of the surface of the drawing that shows, and the zoom it shows at: where a point of the page is on it, or
+   without one the middle of what is in sight. */
+function onSurface(at?: Point): { place: [number, number]; zoom: number } | undefined {
   const room = $maybe('#doc #sc-surface');
   const placed = /^translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.e-]+)\)$/.exec(
     $maybe('#doc #sc-plane')?.getAttribute('transform') ?? '',
   );
   if (!room || !placed) return undefined;
-  const { width, height } = room.getBoundingClientRect();
+  const { left, top, width, height } = room.getBoundingClientRect();
   const [x, y, k] = placed.slice(1).map(Number);
-  return [(width / 2 - x) / k, (height / 2 - y) / k];
+  const [px, py] = at ? [at.x - left, at.y - top] : [width / 2, height / 2];
+  return { place: [(px - x) / k, (py - y) / k], zoom: k };
+}
+/* the middle of what is in sight of the drawing that shows, as a place of its surface */
+const middleInSight = (): [number, number] | undefined => onSurface()?.place;
+
+/* what is selected from here on: Select is chosen for it, so that it is moved and not drawn over */
+function select(shown: Shown<ScribblesDocument>, to: readonly string[]): void {
+  choose(SELECT);
+  shown.pick(to.join(SEPARATES));
+}
+/* Writes what adds objects to a drawing, as one command, and selects what was added once it is written; then is
+   told that it was. */
+function adds(
+  shown: Shown<ScribblesDocument>,
+  label: string,
+  make: (doc: ScribblesDocument) => Added,
+  then?: () => void,
+): void {
+  let made: string[] = [];
+  void written(shown.item, label, drawing => {
+    const added = make(drawing);
+    made = added.ids;
+    return added.doc;
+  }).then(done => {
+    if (!done) return;
+    then?.();
+    select(shown, made);
+  });
+}
+
+/* ---- the primitives the Toolbox offers (FR-015, FR-016) --------------------------------------------------------- */
+
+/* what an entry of the Toolbox that is a primitive is called: the name a shape has for it, after what says it is one */
+const SHAPE = 'shape:';
+/* the primitives the tool has as the Toolbox offers them, group by group, each with its drawing and its name */
+const primitiveGroups = (): ToolboxGroup[] =>
+  primitivesBy().map(group => ({
+    title: group.title,
+    entries: group.primitives.map(primitive => ({
+      id: SHAPE + spelled(primitive),
+      label: primitive.name,
+      drawing: Sketch({ primitive }),
+    })),
+  }));
+/* What adds an entry of the Toolbox to the drawing that shows, as it is drawn now: a shape of the primitive, with its
+   middle where it was let go, or in the middle of what is in sight where it was added by a double click or by Enter,
+   as large on the screen at every zoom. It is selected afterwards. */
+let adding: ((entry: string, at?: Point) => void) | null = null;
+function addsOf(shown: Shown<ScribblesDocument>): (entry: string, at?: Point) => void {
+  return (entry, at) => {
+    const primitive = entry.startsWith(SHAPE) ? entry.slice(SHAPE.length) : '';
+    const sight = onSurface(at);
+    if (!primitiveOf(primitive) || !sight) return;
+    adds(shown, SHAPED, drawing => addShape(drawing, primitive, sight.place, sight.zoom));
+  };
 }
 /* What a drawing that shows takes of the commands for what is selected in it, as it is when it is asked. Each is one
    command of the history, named by what it was done to. What is copied is kept as the lines the file would hold,
@@ -256,10 +351,6 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
   const objects = namedIn(doc, idsOf(shown.picked));
   const ids = objects.map(object => object.id);
   const what = called(objects);
-  const select = (to: readonly string[]): void => {
-    choose(SELECT);
-    shown.pick(to.join(SEPARATES));
-  };
   /* a command for what is selected, in a document that can be changed */
   const changes = (run: () => void): (() => void) | string => why || (ids.length ? run : NOTHING_SELECTED);
   const ordered = (label: string, by: (doc: ScribblesDocument, ids: readonly string[]) => ScribblesDocument) =>
@@ -268,18 +359,8 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
     if (doc) kept.set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
   };
   /* writes what makes copies, and selects the copies once they are written */
-  const copies = (label: string, make: (doc: ScribblesDocument) => Pasted, then?: () => void): void => {
-    let made: string[] = [];
-    void written(item, label, drawing => {
-      const pasted = make(drawing);
-      made = pasted.ids;
-      return pasted.doc;
-    }).then(done => {
-      if (!done) return;
-      then?.();
-      select(made);
-    });
-  };
+  const copies = (label: string, make: (doc: ScribblesDocument) => Added, then?: () => void): void =>
+    adds(shown, label, make, then);
   const was = kept.get(COPIED_OF);
   const lines = was?.lines ?? [];
   const pasting = scribblesObjects(lines) ?? [];
@@ -313,7 +394,13 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
             );
           }),
     duplicate: changes(() => copies(`Duplicate ${what}`, drawing => duplicate(drawing, ids, AS))),
-    selectAll: doc?.objects.length ? () => select(doc.objects.map(object => object.id)) : 'The drawing holds nothing',
+    selectAll: doc?.objects.length
+      ? () =>
+          select(
+            shown,
+            doc.objects.map(object => object.id),
+          )
+      : 'The drawing holds nothing',
     toFront: ordered('Bring to front', toFront),
     forward: ordered('Bring forward', forward),
     backward: ordered('Send backward', backward),
@@ -345,8 +432,10 @@ const tool = editor<ScribblesDocument>({
   /* where the surface of a document was left is of the window, by the id of the document: it is kept with the
      window's own state, as the view of a level is, and not in the document's file */
   View: shown => {
-    /* the document that is drawn takes the commands for what is selected in it, as it is drawn now */
+    /* the document that is drawn takes the commands for what is selected in it, as it is drawn now, and what the
+       Toolbox adds */
     takesEdits(() => editsOf(shown));
+    adding = addsOf(shown);
     return Scribbles({
       ...shown,
       left: state.views[shown.item.id],
@@ -383,12 +472,14 @@ const tool = editor<ScribblesDocument>({
     const shared = sharedLook(doc, ids);
     const [one] = objects;
     const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
+    /* a shape alone is called by its primitive */
+    const shape = objects.length === 1 && one.type === 'shape' ? primitiveOf(one.primitive)?.name : undefined;
     const what = called(objects);
     return {
       icon: stroke ? wayIcon(stroke) : 'cursor',
       colour: 'orange',
       title: named(what),
-      subtitle: stroke ? wayName(stroke) : objects.length === 1 ? 'Selected' : 'Selected together',
+      subtitle: stroke ? wayName(stroke) : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
       groups: [
         [
           stroke ? 'Drawn with' : 'Look',
@@ -400,13 +491,24 @@ const tool = editor<ScribblesDocument>({
 });
 
 /* Shows a document, and says what the Toolbox and the Properties have for it: the ways to work, of which one is
-   chosen, and with a pen chosen what it draws with. A document that cannot be changed offers no way, and says why. */
+   chosen, the primitives that are added to it, which the Toolbox searches, and with a pen chosen what it draws with.
+   A document that cannot be changed offers no way and adds nothing, and says why. */
 export const view: Tool = (area, item) => {
   const locked = lockedWhy(item) ?? unwritable(item) ?? '';
   /* before the document is drawn: with the sheet of a pen in the Properties no stroke is marked */
   showPen(item, !!locked);
+  /* what the Toolbox adds is added to the document that is drawn, once it is */
+  adding = null;
   tool(area, item);
-  toolOffers(item, '', [], () => undefined, locked, { groups: WAYS, chosen: chosen.way, choose });
+  toolOffers(
+    item,
+    'the surface',
+    primitiveGroups(),
+    (entry, at) => adding?.(entry, at),
+    locked,
+    { groups: WAYS, chosen: chosen.way, choose },
+    'Search shapes',
+  );
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */

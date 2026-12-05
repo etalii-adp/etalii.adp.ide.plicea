@@ -454,21 +454,21 @@ const boxKeys = (object: ScribblesObject): Record<string, number | undefined> =>
   return { x, y, width, height, rotation };
 };
 
-test('what is under a point is a shape and a memo by their box, turned as they are, and a line by how far it is from it; what lies highest first', () => {
-  const box = shape({ id: 'box', order: 1, x: 100, y: 100 });
+test('what is under a point is a shape that has a fill and a memo by their box, turned as they are, and a line by how far it is from it; what lies highest first', () => {
+  const box = shape({ id: 'box', order: 1, x: 100, y: 100, fill: 'yellow' });
   /* inside the box, on its edge and beside it within the slack */
   assert.equal(under([box], 150, 120, 0)?.id, 'box');
   assert.equal(under([box], 100, 100, 0)?.id, 'box');
   assert.equal(under([box], 99, 120, 0), undefined);
   assert.equal(under([box], 97, 120, 3)?.id, 'box');
   /* a quarter turn about its middle (150, 120): it stands 40 wide and 100 high */
-  const up = shape({ id: 'up', order: 1, x: 100, y: 100, rotation: 90 });
+  const up = shape({ id: 'up', order: 1, x: 100, y: 100, rotation: 90, fill: 'yellow' });
   assert.equal(under([up], 150, 75, 0)?.id, 'up');
   assert.equal(under([up], 150, 165, 0)?.id, 'up');
   assert.equal(under([up], 105, 120, 0), undefined);
   assert.equal(under([up], 195, 120, 0), undefined);
   /* turned by 45 degrees its corner is not where it was, and its middle is */
-  const tilted = shape({ id: 'tilted', x: 100, y: 100, rotation: 45 });
+  const tilted = shape({ id: 'tilted', x: 100, y: 100, rotation: 45, fill: '#12ab34' });
   assert.equal(under([tilted], 102, 102, 0), undefined);
   assert.equal(under([tilted], 150, 120, 0)?.id, 'tilted');
   /* a memo as a box, a line as its line with half its size and the slack */
@@ -482,6 +482,63 @@ test('what is under a point is a shape and a memo by their box, turned as they a
   assert.equal(under([box, over], 150, 120, 0)?.id, 'over');
   assert.equal(under([box, over], 150, 130, 0)?.id, 'box');
   assert.equal(under([over, { ...box, order: 3 } as ScribblesObject], 150, 120, 0)?.id, 'box');
+});
+
+test('a shape with no fill is under a point where a line of its forms is, as wide as it is drawn, and where a form is filled with its line', () => {
+  /* a rectangle of 100 by 40 with a line of 2: on its sides, half the line to both sides of them, and not within */
+  const box = shape({ id: 'box', order: 1, x: 100, y: 100 });
+  assert.equal(under([box], 150, 120, 0), undefined);
+  assert.equal(under([box], 150, 100, 0)?.id, 'box');
+  assert.equal(under([box], 150, 101, 0)?.id, 'box');
+  assert.equal(under([box], 150, 101.5, 0), undefined);
+  assert.equal(under([box], 150, 99, 0)?.id, 'box');
+  assert.equal(under([box], 150, 98.5, 0), undefined);
+  assert.equal(under([box], 200, 120, 0)?.id, 'box');
+  assert.equal(under([box], 150, 140, 0)?.id, 'box');
+  /* with the slack on both sides of the line */
+  assert.equal(under([box], 150, 96, 3)?.id, 'box');
+  assert.equal(under([box], 150, 95.5, 3), undefined);
+  assert.equal(under([box], 150, 104, 3)?.id, 'box');
+  assert.equal(under([box], 150, 105, 3), undefined);
+  /* a wider line is under more */
+  assert.equal(under([{ ...box, size: 8 } as ScribblesObject], 150, 104, 0)?.id, 'box');
+  /* said to have none it is as one that says nothing */
+  assert.equal(under([{ ...box, fill: 'none' } as ScribblesObject], 150, 120, 0), undefined);
+  /* a quarter turn about its middle (150, 120): its sides are where it stands, 40 wide and 100 high */
+  const up = shape({ id: 'up', order: 1, x: 100, y: 100, rotation: 90 });
+  assert.equal(under([up], 130, 120, 0)?.id, 'up');
+  assert.equal(under([up], 150, 170, 0)?.id, 'up');
+  assert.equal(under([up], 150, 120, 0), undefined);
+  assert.equal(under([up], 100, 120, 0), undefined);
+
+  /* an ellipse: on its line, and neither at its middle nor in the corner of its box */
+  const round = shape({ id: 'round', x: 100, y: 100, primitive: 'basic/ellipse' });
+  assert.equal(under([round], 100, 120, 0)?.id, 'round');
+  assert.equal(under([round], 200, 120, 0)?.id, 'round');
+  assert.equal(under([round], 150, 100, 0)?.id, 'round');
+  assert.equal(under([round], 150, 120, 0), undefined);
+  assert.equal(under([round], 101, 101, 0), undefined);
+  /* with a fill it is its box, the corner where nothing is drawn too */
+  assert.equal(under([{ ...round, fill: 'blue' } as ScribblesObject], 150, 120, 0)?.id, 'round');
+  assert.equal(under([{ ...round, fill: 'blue' } as ScribblesObject], 101, 101, 0)?.id, 'round');
+
+  /* a warning of 100 by 100: its triangle, the line in it from (50, 36) to (50, 68), and the dot about (50, 82),
+     which is filled with the line whatever the fill */
+  const warning = shape({ id: 'warning', x: 0, y: 0, height: 100, primitive: 'symbols/warning' });
+  assert.equal(under([warning], 50, 50, 0)?.id, 'warning');
+  assert.equal(under([warning], 50, 82, 0)?.id, 'warning');
+  assert.equal(under([warning], 52, 83, 0)?.id, 'warning');
+  assert.equal(under([warning], 25, 50, 0)?.id, 'warning');
+  assert.equal(under([warning], 30, 80, 0), undefined);
+  assert.equal(under([warning], 60, 50, 0), undefined);
+  assert.equal(under([warning], 2, 2, 0), undefined);
+
+  /* what lies under a shape with no fill is under the point within it */
+  const below = shape({ id: 'below', order: 0, x: 90, y: 90, width: 120, height: 60, fill: 'grey' });
+  assert.equal(under([below, box], 150, 120, 0)?.id, 'below');
+  assert.equal(under([below, box], 150, 100, 0)?.id, 'box');
+  /* a shape of a primitive the tool has not is not drawn, and is its box */
+  assert.equal(under([shape({ id: 'blob', x: 100, y: 100, primitive: 'basic/blob' })], 150, 120, 0)?.id, 'blob');
 });
 
 test('a frame touches a stroke where its line passes through the frame, a box where the box as it is turned does, and answers them in the order they are held in', () => {

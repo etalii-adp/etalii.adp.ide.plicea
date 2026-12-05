@@ -5,6 +5,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import {
+  addPrimitive,
+  primitiveOf,
+  primitives,
+  removePrimitive,
+  spelled,
+} from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
 import { KINDS } from '../../src/tools/adp/tools-kinds';
 import { READS } from '../../src/tools/adp/tools-reads';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
@@ -40,14 +47,41 @@ test('every kind whose tool reads real files that are JSON says what its tool re
 
 test('Scribbles reads a drawing of the objects it draws, and names the first object it does not draw yet', () => {
   const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
-  const shape = { id: 'a000000002', type: 'shape', order: 2, x: 0, y: 0, width: 9, height: 9, primitive: 'basic/x' };
+  const shape = { id: 'a000000002', type: 'shape', order: 2, x: 0, y: 0, width: 9, height: 9, primitive: 'basic/star' };
+  const line = { id: 'a000000004', type: 'line', order: 4, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } };
   assert.equal(READS.scribbles({ objects: [] }), undefined);
   assert.equal(READS.scribbles({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
   assert.equal(STARTERS.scribbles('One') && READS.scribbles(STARTERS.scribbles('One')), undefined);
+  assert.equal(READS.scribbles({ objects: [stroke, shape] }), undefined);
   assert.equal(
-    READS.scribbles({ objects: [stroke, shape] }),
-    'the object "a000000002" is a shape, which Scribbles does not draw yet',
+    READS.scribbles({ objects: [stroke, shape, line, { ...line, id: 'a000000005', type: 'text' }] }),
+    'the object "a000000004" is a connection line, which Scribbles does not draw yet',
   );
+});
+
+test('Scribbles reads a shape of a primitive it has, and names the first shape of one it has not', () => {
+  const shape = { id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 9, height: 9 };
+  for (const primitive of primitives())
+    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: spelled(primitive) }] }), undefined);
+  assert.equal(
+    READS.scribbles({
+      objects: [
+        { ...shape, primitive: 'basic/star' },
+        { ...shape, id: 'a000000002', primitive: 'basic/blob' },
+        { ...shape, id: 'a000000003', primitive: 'shapes/star' },
+      ],
+    }),
+    'the object "a000000002" is a shape of the primitive "basic/blob", which Scribbles does not have',
+  );
+  /* one that is handed to the tool is read from then on, and no longer once it is taken out again */
+  const blob = { ...primitiveOf('basic/star')!, id: 'blob', name: 'Blob' };
+  addPrimitive(blob);
+  try {
+    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }), undefined);
+  } finally {
+    removePrimitive(blob);
+  }
+  assert.ok(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }));
 });
 
 test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {

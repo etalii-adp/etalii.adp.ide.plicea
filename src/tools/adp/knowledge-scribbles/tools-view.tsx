@@ -40,8 +40,8 @@ import {
   type Handle,
 } from './tools-geometry';
 import { colourOf, Objects } from './tools-objects.tsx';
-import { addStroke, move as moveBy, scale, turn, type Drawn, type Look } from './tools-operations';
-import { SELECT, WAY_KEYS, type Way } from './tools-ways';
+import { addStroke, move as moveBy, scale, turn, type Drawn } from './tools-operations';
+import { SELECT, WAY_KEYS, type PenLook, type Way } from './tools-ways';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 const LIMITS = { least: 0.1, most: 8 } as const;
@@ -58,7 +58,7 @@ export interface Left {
    another way; and that a key asked for a size wider or narrower. */
 export interface Pens {
   way: Way;
-  look: Required<Look> | null;
+  look: PenLook | null;
   drew: (drawn: Drawn, id: string) => Promise<boolean>;
   choose: (way: Way) => void;
   size: (by: 1 | -1) => void;
