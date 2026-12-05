@@ -852,13 +852,31 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       !!parse(await text(clone, TABLE))
         .rows.find(row => row.id === id)
         ?.cells?.find(cell => cell.property === 'chosen')?.checked;
+    /* The boxes row by row, as the file holds them and as the page shows them. A tick that is not in the file was
+       seen three times on the build machine and never where it could be looked at, so the test says where it went:
+       whether the page shows it, whether another row got it, and whether it is there three seconds later. */
+    const boxes = async () => ({
+      file: parse(await text(clone, TABLE)).rows.map(
+        row => `${row.id}: ${!!row.cells?.find(cell => cell.property === 'chosen')?.checked}`,
+      ),
+      page: await page.evaluate(() =>
+        [...document.querySelectorAll('#doc tbody tr')].map(
+          row => `${row.dataset.el}: ${row.querySelector('[data-c="chosen"]')?.checked}`,
+        ),
+      ),
+    });
     const holds = async (id, is, what) => {
       const until = Date.now() + SOON;
       while ((await chosen(id)) !== is) {
-        assert(
-          Date.now() < until,
-          `${what} is not in the file within ${SOON} ms. The page says: ${JSON.stringify(await page.locator('.toast').allInnerTexts())}`,
-        );
+        if (Date.now() >= until) {
+          const says = JSON.stringify(await page.locator('.toast').allInnerTexts());
+          const then = JSON.stringify(await boxes());
+          await new Promise(next => setTimeout(next, 3000));
+          assert(
+            false,
+            `${what} is not in the file within ${SOON} ms. The page says: ${says}. The boxes then: ${then}. Three seconds later: ${JSON.stringify(await boxes())}`,
+          );
+        }
         await new Promise(next => setTimeout(next, 25));
       }
     };

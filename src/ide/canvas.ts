@@ -150,6 +150,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
   const places = layoutOf(sharedLevel);
   const fromPlace = places[levels.indexOf(fromBranch)];
   const toPlace = places[levels.indexOf(toBranch)];
+  /* a tab that is no item, as the difference of a file, has no place on the canvas of a level: there is no way to go
+     from it or to it, and what is shown next shows at once */
+  if (!fromPlace || !toPlace) return null;
   const dx = toPlace.x - fromPlace.x;
   const dy = toPlace.y - fromPlace.y;
   const distance = Math.hypot(dx, dy) || 1;
