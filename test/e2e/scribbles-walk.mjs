@@ -216,9 +216,10 @@ export async function handWritten(page) {
 }
 
 /* The surface of the document written by hand: it opens with everything in sight, the wheel zooms around the
-   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the left or the middle
-   button and two fingers move it, and where it was left is kept for the document in this window and is not in its
-   file. leave shows another document and this one again; again loads the page again and shows it. */
+   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the middle button, a drag
+   with the left one while Select is chosen and two fingers move it, and where it was left is kept for the document
+   in this window and is not in its file. leave shows another document and this one again; again loads the page
+   again and shows it. */
 export async function surface(page, { read, leave, again }) {
   const tool = page.locator('#doc .tool');
   const was = read ? await read() : undefined;
@@ -307,7 +308,9 @@ export async function surface(page, { read, leave, again }) {
   await tool.locator('#sc-fit').click();
   viewIs('Fit after the limits', await viewOf(page), first);
 
-  /* ---- a drag moves the surface: with the left button, and with the middle one ---- */
+  /* ---- a drag moves the surface: with the left button where Select is chosen, and with the middle one ---- */
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('v');
   for (const [button, byX, byY] of [
     ['left', 90, 40],
     ['middle', -60, 70],
@@ -399,7 +402,9 @@ export async function emptySurface(page) {
   await shows('how many objects an empty document draws', () => tool.locator('#sc').getAttribute('data-objects'), '0');
   await shows('where an empty document shows', () => viewOf(page), { x: 0, y: 0, k: 1 });
   await shows('what the controls say of an empty document', () => zoomSaid(page), '100%');
-  if (await tool.locator('#sc-plane > *').count()) fail('an empty document draws something');
+  /* nothing but what follows a pen while it draws, which is nothing until it does */
+  if (await tool.locator('#sc-plane > :not(#sc-live)').count()) fail('an empty document draws something');
+  if (await tool.locator('#sc-live').getAttribute('d')) fail('something follows a pen that does not draw');
 }
 
 /* the row of views of a Scribbles document: Text and Diagram, the Diagram the one it opens in */
@@ -416,4 +421,715 @@ export async function waysOf(page) {
     ])
   )
     fail(`the row of views of a Scribbles document is ${JSON.stringify(ways)}`);
+}
+
+/* ---- drawing (spec 100, user story 1, step 2) ---- */
+
+/* a tool window of the page, brought up where it waits behind another */
+async function panel(page, name) {
+  if (await page.locator(`[data-panel="${name}"]`).isHidden()) await page.locator(`[data-tw="${name}"]`).click();
+  await page.locator(`[data-panel="${name}"]`).waitFor();
+}
+/* the way to work that is chosen, as the surface says it */
+export const wayOf = page => page.locator('#sc').getAttribute('data-way');
+const pressed = page =>
+  page
+    .locator('#toolbox [data-way]')
+    .evaluateAll(list => list.filter(way => way.getAttribute('aria-pressed') === 'true').map(way => way.dataset.way));
+/* chooses a way in the Toolbox, by a click */
+export async function chooseWay(page, way) {
+  await panel(page, 'toolbox');
+  await page.locator(`#toolbox [data-way="${way}"]`).click();
+  await shows('the way the surface has after a click in the Toolbox', () => wayOf(page), way);
+  await shows('the way the Toolbox marks', () => pressed(page), [way]);
+}
+/* a field of the sheet the Properties show, by its label */
+const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`);
+const sheetOf = page =>
+  page
+    .locator('[data-panel="properties"] .pg-head')
+    .innerText()
+    .then(text => text.replace(/\s+/g, ' ').trim());
+const pointerOf = page => page.locator('#sc-surface').evaluate(surface => getComputedStyle(surface).cursor);
+const objectsOf = async page => Number(await page.locator('#sc').getAttribute('data-objects'));
+/* the strokes that are drawn, from the one under all to the one over all, each as the page draws it */
+const strokesOf = page =>
+  page.locator('#sc-plane > [data-el]').evaluateAll(list =>
+    list.map(element => {
+      const line = element.matches('path') ? element : null;
+      const fill = element.querySelector('path[fill]:not([fill="none"])');
+      const box = element.getBoundingClientRect();
+      return {
+        id: element.dataset.el,
+        pen: element.dataset.pen,
+        dash: element.dataset.dash,
+        colour: line ? line.getAttribute('stroke') : fill?.getAttribute('fill'),
+        width: line ? Number(line.getAttribute('stroke-width')) : undefined,
+        dashes: line?.getAttribute('stroke-dasharray') ?? null,
+        outline: !line,
+        box: [box.left, box.top, box.right, box.bottom].map(Math.round),
+      };
+    }),
+  );
+/* the lines of the objects of a document's file */
+const linesOf = text => text.split('\n').filter(line => line.startsWith('  - { id: '));
+const idOf = line => /^ {2}- \{ id: ([0-9a-z]{10}), /.exec(line)?.[1];
+
+/* Drags the mouse over places of the surface, given in pixels from its top left corner; held is called while the
+   button is still down. */
+export async function drag(page, places, held) {
+  const room = await roomOf(page);
+  await page.mouse.move(room.x + places[0][0], room.y + places[0][1]);
+  await page.mouse.down();
+  for (const [x, y] of places.slice(1)) await page.mouse.move(room.x + x, room.y + y, { steps: 3 });
+  await held?.();
+  await page.mouse.up();
+}
+/* one stroke more than there were, once the document holds it; answers the strokes */
+async function oneMore(page, were, what) {
+  await shows(`how many objects the document holds after ${what}`, () => objectsOf(page), were + 1);
+  await shows(
+    `how many strokes wait to be written after ${what}`,
+    () => page.locator('#sc').getAttribute('data-waiting'),
+    '0',
+  );
+  return strokesOf(page);
+}
+
+/* The ways to work on a drawing (FR-009): the Toolbox offers Select and the five pens in a group of their own, the
+   one that is chosen is marked and the pointer shows it, a way is chosen by a click, by Enter and by its key, is not
+   dragged and adds nothing; the Properties show what the chosen pen draws with, and the document with Select. */
+export async function ways(page, name) {
+  const tool = page.locator('#doc .tool');
+  await panel(page, 'toolbox');
+  /* a document opens with the pen chosen */
+  await shows('the way a document opens with', () => wayOf(page), 'pen');
+  const offered = await page
+    .locator('#toolbox')
+    .evaluate(box =>
+      [...box.children].map(child =>
+        child.matches('.tx-g')
+          ? `[${child.textContent.trim()}]`
+          : `${child.dataset.way ?? child.dataset.entry ?? child.className}:${child.textContent.trim()}`,
+      ),
+    );
+  const expected = [
+    '[Draw]',
+    'select:Select',
+    'pen:Pen',
+    'pencil:Pencil',
+    'brush:Brush',
+    'marker:Marker',
+    'highlighter:Highlighter',
+  ];
+  if (!same(offered, expected)) fail(`the Toolbox of a Scribbles document offers ${JSON.stringify(offered)}`);
+  await shows('the way the Toolbox marks at first', () => pressed(page), ['pen']);
+  const head = (await page.locator('.tx-for').innerText()).replace(/\s+/g, ' ').trim();
+  if (head !== `${name} Diagram`) fail(`the Toolbox says it is for "${head}"`);
+  if ((await pointerOf(page)) !== 'crosshair') fail(`the pointer of a pen is ${await pointerOf(page)}`);
+  const titles = await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.title));
+  if (!same(titles.slice(0, 3), ['Select (V)', 'Pen (P)', 'Pencil'])) fail(`the ways say ${JSON.stringify(titles)}`);
+
+  /* a click chooses, and only one is chosen */
+  await chooseWay(page, 'marker');
+  if ((await pointerOf(page)) !== 'crosshair') fail(`the pointer of a marker is ${await pointerOf(page)}`);
+  /* Enter chooses the way that has the focus */
+  await page.locator('#toolbox [data-way="select"]').focus();
+  await page.keyboard.press('Enter');
+  await shows('the way after Enter on Select', () => wayOf(page), 'select');
+  await shows('the way the Toolbox marks after Enter', () => pressed(page), ['select']);
+  if ((await pointerOf(page)) !== 'default') fail(`the pointer of Select is ${await pointerOf(page)}`);
+  /* a way is not dragged: nothing follows the pointer, nothing is added, and no other way is chosen */
+  const were = await objectsOf(page);
+  const room = await roomOf(page);
+  const from = await page.locator('#toolbox [data-way="brush"]').boundingBox();
+  await page.mouse.move(from.x + 20, from.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 30, from.y + 30, { steps: 3 });
+  await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2, { steps: 4 });
+  if (await page.locator('.tx-ghost').count()) fail('a way to work is dragged from the Toolbox');
+  if (await page.locator('#doc.tx-over').count()) fail('the document area shows that it takes a way to work');
+  await page.mouse.up();
+  await page.locator('#toolbox [data-way="brush"]').dblclick();
+  await shows('the way after a double click on Brush', () => wayOf(page), 'brush');
+  if ((await objectsOf(page)) !== were) fail('a way to work added something to the document');
+  if (await page.locator('.toast').count()) fail('choosing a way gives a message');
+
+  /* the keys, while the surface has the focus: V and P */
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('v');
+  await shows('the way after V', () => wayOf(page), 'select');
+  await page.keyboard.press('p');
+  await shows('the way after P', () => wayOf(page), 'pen');
+  await shows('the way the Toolbox marks after P', () => pressed(page), ['pen']);
+
+  /* the Properties show what the chosen pen draws with, and the document with Select */
+  await panel(page, 'properties');
+  await shows('the sheet of the Properties with the pen chosen', () => sheetOf(page), 'Pen Draws next');
+  const rows = await page
+    .locator('[data-panel="properties"] .pr')
+    .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
+  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value']))
+    fail(`the sheet of a pen has the rows ${JSON.stringify(rows)}`);
+  const choices = async label =>
+    field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
+  if (!same(await choices('Stroke type'), ['Solid', 'Dashed', 'Dotted', 'Dash-dot']))
+    fail(`the stroke types are ${JSON.stringify(await choices('Stroke type'))}`);
+  if (!same(await choices('Size'), ['1', '2', '3', '4', '6', '8', '12', '16', '24']))
+    fail(`the sizes are ${JSON.stringify(await choices('Size'))}`);
+  const palette = await field(page, 'Colour')
+    .locator('.sw')
+    .evaluateAll(list => list.map(swatch => [swatch.dataset.sw, swatch.getAttribute('aria-pressed')]));
+  if (
+    !same(
+      palette,
+      COLOURS.map(colour => [colour, String(colour === 'ink')]),
+    )
+  )
+    fail(`the palette of a pen is ${JSON.stringify(palette)}`);
+  /* every colour of the palette shows as a colour of its own, and none as the ground of the sheet */
+  const shown = await field(page, 'Colour')
+    .locator('.sw')
+    .evaluateAll(list => list.map(swatch => getComputedStyle(swatch).backgroundColor));
+  if (new Set(shown).size !== COLOURS.length || shown.some(colour => !/^(rgb|color|oklch)/.test(colour)))
+    fail(`the palette shows as ${JSON.stringify(shown)}`);
+  /* [ and ] make the pen a size narrower and wider */
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press(']');
+  await shows('the size after ]', () => field(page, 'Size').inputValue(), '3');
+  await page.keyboard.press('[');
+  await page.keyboard.press('[');
+  await shows('the size after [ twice', () => field(page, 'Size').inputValue(), '1');
+  await page.keyboard.press('[');
+  await shows('the size after [ at the smallest', () => field(page, 'Size').inputValue(), '1');
+  await page.keyboard.press(']');
+  /* each pen has what it draws with: the highlighter is yellow, and the pen is as it was left */
+  await chooseWay(page, 'highlighter');
+  await panel(page, 'properties');
+  await shows('the sheet with the highlighter chosen', () => sheetOf(page), 'Highlighter Draws next');
+  await shows(
+    'the colour of the highlighter',
+    () => field(page, 'Colour').locator('.sw.on').getAttribute('data-sw'),
+    'yellow',
+  );
+  await chooseWay(page, 'pen');
+  await panel(page, 'properties');
+  await shows('the size of the pen after another pen was chosen', () => field(page, 'Size').inputValue(), '2');
+  /* with Select the Properties show the document */
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('v');
+  await shows('the name the Properties show with Select', () => page.locator('#p-name').inputValue(), name);
+  await page.keyboard.press('p');
+  await shows('the sheet after P', () => sheetOf(page), 'Pen Draws next');
+  if (await page.locator('.toast').count()) fail('choosing a way gives a message');
+}
+
+/* Draws (FR-010 to FR-014): a stroke follows the pointer and stays where it was drawn, as one object of the document;
+   each pen type, each stroke type, three sizes, a colour of the palette and a colour by its value; a dot; Space and a
+   drag move the surface and draw nothing; Escape gives a stroke up; a stroke drawn zoomed in is kept in the units of
+   the drawing; one finger draws and two zoom and move; the look of a stroke is changed afterwards; and Undo takes
+   each back. read gives the file of the document where it is one: each stroke is one added line of it within a
+   second. The document holds nothing when the walk starts, and nothing when it ends. */
+export async function draws(page, { read } = {}) {
+  const tool = page.locator('#doc .tool');
+  const live = () => tool.locator('#sc-live').getAttribute('d');
+  const text = async () => (read ? await read() : '');
+  const began = await text();
+  if (await objectsOf(page)) fail('the document holds something before anything is drawn');
+  /* the lines of the file once it has as many as the document holds objects, within a second of the gesture */
+  const written = async (count, what) =>
+    read
+      ? shows(
+          `the lines of the file after ${what}`,
+          async () => linesOf(await read()),
+          lines => lines.length === count,
+          1000,
+        )
+      : [];
+  await tool.locator('#sc-fit').click();
+  await shows('the zoom the walk draws at', () => zoomSaid(page), '100%');
+  const room = await roomOf(page);
+
+  /* ---- a stroke follows the pointer, and stays where it was drawn ---- */
+  await chooseWay(page, 'pen');
+  let following;
+  await drag(
+    page,
+    [
+      [100, 100],
+      [160, 140],
+      [220, 100],
+      [280, 150],
+    ],
+    async () => {
+      following = await tool.locator('#sc-live').evaluate(path => {
+        const box = path.getBoundingClientRect();
+        return { d: path.getAttribute('d'), box: [box.left, box.top, box.right, box.bottom].map(Math.round) };
+      });
+      if (await objectsOf(page)) fail('a stroke is in the document before the pointer is let go');
+    },
+  );
+  if (!/^M[\d.]+ [\d.]+Q/.test(following.d)) fail(`what follows the pointer is drawn as "${following.d}"`);
+  let strokes = await oneMore(page, 0, 'a drag with the pen');
+  if ((await live()) !== '') fail(`what followed the pointer still shows: ${await live()}`);
+  const [first] = strokes;
+  if (!same([first.pen, first.dash, first.colour, first.width], ['pen', 'solid', 'var(--fg)', 2]))
+    fail(`the first stroke is drawn as ${JSON.stringify(first)}`);
+  if (first.box.some((edge, at) => Math.abs(edge - following.box[at]) > 3))
+    fail(`the stroke is at ${first.box} where it was drawn at ${following.box}`);
+  const expected = [room.x + 100, room.y + 100, room.x + 280, room.y + 150];
+  if (first.box.some((edge, at) => Math.abs(edge - expected[at]) > 4))
+    fail(`the stroke is at ${first.box} where the pointer went over ${expected.map(Math.round)}`);
+  let lines = await written(1, 'the first stroke');
+  if (read) {
+    const said =
+      /^ {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: ([\d.]+), y: ([\d.]+), width: ([\d.]+), height: ([\d.]+), points: \[([\d., ]+)\] \}$/.exec(
+        lines[0],
+      );
+    if (!said) fail(`the line of the first stroke is: ${lines[0]}`);
+    const numbers = said[5].split(', ');
+    if (numbers.length % 2 || numbers.length < 4 || numbers.length > 40)
+      fail(`a stroke over four places is kept as ${numbers.length / 2} points`);
+    if (numbers.some(number => !/^\d+(\.\d)?$/.test(number))) fail(`a point is finer than a tenth: ${said[5]}`);
+    if (!near(Number(said[3]), 180, 2) || !near(Number(said[4]), 50, 2))
+      fail(`the box of the first stroke is ${said[3]} by ${said[4]}`);
+    if ((await read()).replace(lines[0] + '\n', '').replace('objects:\n', '') !== began)
+      fail('the first stroke changed more of the file than its own line');
+  }
+  if (await page.locator('.toast').count())
+    fail(`drawing gives a message: ${await page.locator('.toast').innerText()}`);
+
+  /* ---- each pen type ---- */
+  const drawn = [first];
+  let at = 0;
+  const line = async (what, check) => {
+    at++;
+    const y = 170 + at * 14;
+    await tool.locator('#sc-surface').hover({ position: { x: 5, y: 5 } });
+    await drag(page, [
+      [80, y],
+      [200, y + 6],
+      [330, y],
+    ]);
+    strokes = await oneMore(page, drawn.length, what);
+    const known = new Set(drawn.map(stroke => stroke.id));
+    const made = strokes.find(stroke => !known.has(stroke.id));
+    drawn.push(made);
+    lines = await written(drawn.length, what);
+    const said = lines.find(one => idOf(one) === made.id) ?? '';
+    if (read && !said) fail(`the file has no line for the stroke of ${what}: ${made.id}`);
+    check(made, said, strokes);
+    return made;
+  };
+  for (const pen of ['pencil', 'brush', 'marker', 'highlighter']) {
+    await chooseWay(page, pen);
+    await line(`a drag with the ${pen}`, (made, said, all) => {
+      if (made.pen !== pen) fail(`a stroke drawn with the ${pen} is a ${made.pen}`);
+      if (read && !said.includes(`, pen: ${pen}, `)) fail(`the line of a ${pen} stroke: ${said}`);
+      if (pen === 'brush') {
+        if (!made.outline) fail('a brush stroke is no outline');
+        if (read && !/, widths: \[[\d., ]+\] \}$/.test(said)) fail(`a brush stroke has no widths: ${said}`);
+      } else if (read && said.includes('widths')) fail(`a ${pen} stroke has widths: ${said}`);
+      /* a highlighter lies under everything, and every other stroke over everything */
+      const place = all.findIndex(stroke => stroke.id === made.id);
+      if (pen === 'highlighter' ? place !== 0 : place !== all.length - 1)
+        fail(`a ${pen} stroke lies at ${place} of ${all.length}`);
+      if (pen === 'highlighter' && read && !said.includes(', order: 0, ')) fail(`the order of a highlighter: ${said}`);
+    });
+  }
+  /* ---- each stroke type, three sizes, a colour of the palette and a colour by its value ---- */
+  await chooseWay(page, 'pen');
+  await panel(page, 'properties');
+  for (const dash of ['dashed', 'dotted', 'dash-dot']) {
+    await field(page, 'Stroke type').selectOption(dash);
+    await line(`a ${dash} stroke`, (made, said) => {
+      if (made.dash !== dash || !made.dashes) fail(`a ${dash} stroke is drawn as ${JSON.stringify(made)}`);
+      if (read && !said.includes(`, dash: ${dash}, `)) fail(`the line of a ${dash} stroke: ${said}`);
+    });
+  }
+  await field(page, 'Stroke type').selectOption('solid');
+  for (const size of [1, 8, 24]) {
+    await field(page, 'Size').selectOption(String(size));
+    await line(`a stroke of size ${size}`, (made, said) => {
+      if (made.width !== size || made.dashes) fail(`a stroke of size ${size} is drawn as ${JSON.stringify(made)}`);
+      if (read && !said.includes(`, size: ${size}, `)) fail(`the line of a stroke of size ${size}: ${said}`);
+    });
+  }
+  await field(page, 'Size').selectOption('2');
+  await field(page, 'Colour').locator('[data-sw="red"]').click();
+  await shows(
+    'the colour that is picked',
+    () => field(page, 'Colour').locator('.sw.on').getAttribute('data-sw'),
+    'red',
+  );
+  await line('a red stroke', (made, said) => {
+    if (made.colour !== 'var(--red)') fail(`a red stroke is drawn in ${made.colour}`);
+    if (read && !said.includes(', colour: red, ')) fail(`the line of a red stroke: ${said}`);
+  });
+  await field(page, 'Colour value').fill('#12AB9F');
+  await page.keyboard.press('Enter');
+  await shows('the colour value the pen has', () => field(page, 'Colour value').inputValue(), '#12ab9f');
+  if (await field(page, 'Colour').locator('.sw.on').count()) fail('a colour by its value picks one of the palette');
+  await line('a stroke in a colour by its value', (made, said) => {
+    if (made.colour !== '#12ab9f') fail(`a stroke in #12ab9f is drawn in ${made.colour}`);
+    if (read && !said.includes(', colour: "#12ab9f", ')) fail(`the line of a stroke in a colour by value: ${said}`);
+  });
+  /* a value that is no colour is not taken, and says how one is written */
+  await field(page, 'Colour value').fill('teal-ish');
+  await page.keyboard.press('Enter');
+  await page.locator('.toast', { hasText: '#rrggbb' }).waitFor();
+  await shows('the colour value after one that is none', () => field(page, 'Colour value').inputValue(), '#12ab9f');
+  await field(page, 'Colour').locator('[data-sw="ink"]').click();
+  await shows(
+    'the colour that is picked again',
+    () => field(page, 'Colour').locator('.sw.on').getAttribute('data-sw'),
+    'ink',
+  );
+
+  /* ---- a click is a dot ---- */
+  const before = drawn.length;
+  await page.mouse.click(room.x + 420, room.y + 90);
+  strokes = await oneMore(page, before, 'a click with the pen');
+  const dot = strokes.find(stroke => !drawn.some(one => one.id === stroke.id));
+  drawn.push(dot);
+  lines = await written(drawn.length, 'a dot');
+  if (read && !/, width: 0, height: 0, points: \[0, 0\] \}$/.test(lines.find(one => idOf(one) === dot.id)))
+    fail(`the line of a dot: ${lines.find(one => idOf(one) === dot.id)}`);
+
+  /* ---- Space and a drag move the surface and draw nothing; so does the middle button ---- */
+  const held = await viewOf(page);
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.down(' ');
+  await shows('the pointer while Space is held', () => pointerOf(page), 'grab');
+  await drag(page, [
+    [300, 300],
+    [360, 330],
+  ]);
+  await page.keyboard.up(' ');
+  viewIs('a drag while Space is held', await viewOf(page), { x: held.x + 60, y: held.y + 30, k: held.k });
+  await shows('the pointer after Space', () => pointerOf(page), 'crosshair');
+  await page.mouse.move(room.x + 300, room.y + 300);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(room.x + 240, room.y + 270, { steps: 3 });
+  await page.mouse.up({ button: 'middle' });
+  viewIs('a drag with the middle button with a pen chosen', await viewOf(page), held);
+  if ((await objectsOf(page)) !== drawn.length) fail('moving the surface drew something');
+
+  /* ---- Escape gives up the stroke that is being drawn ---- */
+  await drag(
+    page,
+    [
+      [300, 320],
+      [380, 340],
+    ],
+    () => page.keyboard.press('Escape'),
+  );
+  if ((await live()) !== '') fail('a stroke that was given up still shows');
+  await page.waitForTimeout(300);
+  if ((await objectsOf(page)) !== drawn.length) fail('a stroke that was given up with Escape is in the document');
+
+  /* ---- zoomed in, a stroke is kept in the units of the drawing ---- */
+  await tool.locator('#sc-in').click();
+  const zoomed = await viewOf(page);
+  await line('a stroke drawn zoomed in', (made, said) => {
+    if (!read) return;
+    const box = /, x: ([-\d.]+), y: ([-\d.]+), width: ([\d.]+), height: ([\d.]+), /.exec(said);
+    /* 250 pixels of the screen across, at the zoom */
+    if (!near(Number(box[3]), 250 / zoomed.k, 2)) fail(`a stroke of 250 px at ${zoomed.k} is ${box[3]} wide`);
+    if (!near(Number(box[1]), (80 - zoomed.x) / zoomed.k, 2))
+      fail(`a stroke from 80 px at ${zoomed.k} is at ${box[1]}`);
+  });
+  await tool.locator('#sc-out').click();
+
+  /* ---- a touch screen: one finger draws, two fingers zoom and move and draw nothing ---- */
+  const touch = (events, places) =>
+    tool.locator('#sc-surface').evaluate(
+      (surface, { events, places }) => {
+        const box = surface.getBoundingClientRect();
+        for (const [type, pointerId, place] of events) {
+          const [x, y] = places[place];
+          surface.dispatchEvent(
+            new PointerEvent(type, {
+              pointerId,
+              pointerType: 'touch',
+              isPrimary: pointerId === 21,
+              button: type === 'pointermove' ? -1 : 0,
+              buttons: type === 'pointerup' ? 0 : 1,
+              clientX: box.left + x,
+              clientY: box.top + y,
+              bubbles: true,
+              cancelable: true,
+            }),
+          );
+        }
+      },
+      { events, places },
+    );
+  const finger = { a: [90, 400], b: [200, 420], c: [320, 400], d: [420, 440] };
+  await touch(
+    [
+      ['pointerdown', 21, 'a'],
+      ['pointermove', 21, 'b'],
+      ['pointermove', 21, 'c'],
+      ['pointerup', 21, 'c'],
+    ],
+    finger,
+  );
+  strokes = await oneMore(page, drawn.length, 'a drag with one finger');
+  drawn.push(strokes.find(stroke => !drawn.some(one => one.id === stroke.id)));
+  lines = await written(drawn.length, 'a stroke of a finger');
+  const pinched = await viewOf(page);
+  await touch(
+    [
+      ['pointerdown', 21, 'a'],
+      ['pointermove', 21, 'b'],
+      ['pointerdown', 22, 'c'],
+      ['pointermove', 22, 'd'],
+      ['pointerup', 22, 'd'],
+      ['pointerup', 21, 'b'],
+    ],
+    finger,
+  );
+  const after = await viewOf(page);
+  const apart = Math.hypot(420 - 200, 440 - 420) / Math.hypot(320 - 200, 400 - 420);
+  if (!near(after.k, pinched.k * apart, pinched.k * apart * 0.01))
+    fail(`two fingers that go ${apart.toFixed(2)} times as far apart zoom from ${pinched.k} to ${after.k}`);
+  if ((await live()) !== '') fail('a stroke that a second finger gave up still shows');
+  await page.waitForTimeout(300);
+  if ((await objectsOf(page)) !== drawn.length) fail('two fingers drew something');
+  await tool.locator('#sc-fit').click();
+
+  /* ---- the look of a stroke is changed afterwards: Select marks it, and the Properties change it ---- */
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('v');
+  await shows('the way after V', () => wayOf(page), 'select');
+  const fitted = await viewOf(page);
+  const target = (await strokesOf(page)).find(stroke => stroke.id === first.id);
+  /* the first stroke went through the place 160, 140 of the drawing */
+  const [hitX, hitY] = [room.x + fitted.x + 160 * fitted.k, room.y + fitted.y + 140 * fitted.k];
+  await page.mouse.click(hitX, hitY + 2);
+  await shows('the stroke that is marked', () => tool.locator('.sc-marked').getAttribute('data-marks'), first.id);
+  await panel(page, 'properties');
+  await shows('the sheet of a marked stroke', () => sheetOf(page), 'Stroke Pen');
+  const rows = await page
+    .locator('[data-panel="properties"] .pr')
+    .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
+  if (!same(rows, ['Pen type', 'Stroke type', 'Size', 'Colour', 'Colour value']))
+    fail(`the sheet of a stroke has the rows ${JSON.stringify(rows)}`);
+  const others = (await text()).split('\n').filter(one => idOf(one) !== first.id);
+  const looked = async (label, set, what, check) => {
+    await set();
+    const is = await shows(
+      `the first stroke after ${what}`,
+      async () => (await strokesOf(page)).find(stroke => stroke.id === first.id),
+      check,
+    );
+    await shows(
+      `the stroke that is marked after ${what}`,
+      () => tool.locator('.sc-marked').getAttribute('data-marks'),
+      first.id,
+    );
+    return is;
+  };
+  await looked(
+    'Pen type',
+    () => field(page, 'Pen type').selectOption('marker'),
+    'another pen type',
+    is => is?.pen === 'marker' && is.width === 5,
+  );
+  await shows('the sheet of the stroke as a marker', () => sheetOf(page), 'Stroke Marker');
+  await looked(
+    'Stroke type',
+    () => field(page, 'Stroke type').selectOption('dotted'),
+    'another stroke type',
+    is => is?.dash === 'dotted',
+  );
+  await looked(
+    'Size',
+    () => field(page, 'Size').selectOption('8'),
+    'another size',
+    is => is?.width === 20,
+  );
+  await looked(
+    'Colour',
+    () => field(page, 'Colour').locator('[data-sw="green"]').click(),
+    'another colour',
+    is => is?.colour === 'var(--green)',
+  );
+  if (read) {
+    const now = await shows(
+      'the line of the stroke that was given another look',
+      async () => (await read()).split('\n').find(one => idOf(one) === first.id),
+      one => /, pen: marker, dash: dotted, size: 8, colour: green, points: \[/.test(one ?? ''),
+      1000,
+    );
+    /* its place, its box and its points are as they were, and no other line differs */
+    const cut = one => one.replace(/, (pen|dash|size|colour): [^,]+/g, '');
+    if (cut(now) !== cut(lines.find(one => idOf(one) === first.id))) fail(`a look changed more than the look: ${now}`);
+    if (
+      !same(
+        (await read()).split('\n').filter(one => idOf(one) !== first.id),
+        others,
+      )
+    )
+      fail('a look that was changed changed another line of the file');
+  }
+  /* it lies where it lay: the look of a stroke does not change its place in the order */
+  const places = (await strokesOf(page)).map(stroke => stroke.id);
+  if (
+    !same(
+      places,
+      strokes.map(stroke => stroke.id),
+    )
+  )
+    fail('a look that was changed changed which stroke lies over which');
+  /* a click on the empty surface marks nothing, and the Properties show the document again */
+  await page.mouse.click(room.x + room.width - 30, room.y + 30);
+  await shows('how many strokes are marked after a click beside them', () => tool.locator('.sc-marked').count(), 0);
+  await page.locator('#p-name').waitFor();
+  if (target.box.some(edge => !Number.isFinite(edge))) fail('the first stroke has no box');
+
+  /* ---- Undo takes back each look and each stroke, and Redo brings one back; the history says what each was ---- */
+  await tool.locator('#sc-surface').focus();
+  const said = what =>
+    page
+      .locator('.toast', { hasText: what })
+      .first()
+      .waitFor({ timeout: 3000 })
+      .catch(() => fail(`the history does not say "${what}"`));
+  for (const [what, check] of [
+    ['the colour', is => is?.colour === 'var(--fg)'],
+    ['the size', is => is?.width === 5],
+    ['the stroke type', is => is?.dash === 'solid'],
+    ['the pen type', is => is?.pen === 'pen' && is.width === 2],
+  ]) {
+    await page.keyboard.press('Control+z');
+    await said('Undid: Change stroke');
+    await shows(
+      `the first stroke after Undo of ${what}`,
+      async () => (await strokesOf(page)).find(stroke => stroke.id === first.id),
+      check,
+    );
+  }
+  if (read)
+    await shows(
+      'the file after the looks were taken back',
+      async () => linesOf(await read()),
+      now => same(now, lines),
+      1000,
+    );
+  for (let left = drawn.length - 1; left >= 0; left--) {
+    await page.keyboard.press('Control+z');
+    await said('Undid: Draw stroke');
+    await shows(`how many objects are left after Undo`, () => objectsOf(page), left);
+  }
+  if (await tool.locator('#sc-plane > [data-el]').count()) fail('something is drawn after every stroke was taken back');
+  if (read) await shows('the file after everything was taken back', () => read(), began, 1000);
+  await page.keyboard.press('Control+y');
+  await said('Redid: Draw stroke');
+  await shows('how many objects there are after Redo', () => objectsOf(page), 1);
+  const again = await strokesOf(page);
+  if (again[0].id !== first.id || again[0].colour !== 'var(--fg)') fail(`Redo brings back ${JSON.stringify(again[0])}`);
+  if (read)
+    await shows(
+      'the file after Redo',
+      async () => linesOf(await read()),
+      now => same(now, [lines.find(one => idOf(one) === first.id)]) || now.length === 1,
+      1000,
+    );
+  await page.keyboard.press('Control+z');
+  await shows('how many objects are left after the last Undo', () => objectsOf(page), 0);
+  if (read) await shows('the file at the end', () => read(), began, 1000);
+  await page.keyboard.press('p');
+}
+
+/* A stroke that is being drawn is not lost (FR-036): it ends where it is when the window loses the focus, and when the
+   document is left for another of its views, and is one stroke of the document, written as any other; letting the
+   button go afterwards draws nothing more. read gives the file of the document where there is one. */
+export async function unfinished(page, { read } = {}) {
+  const tool = page.locator('#doc .tool');
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('p');
+  const were = await objectsOf(page);
+  const room = await roomOf(page);
+  const begin = async y => {
+    await page.mouse.move(room.x + 120, room.y + y);
+    await page.mouse.down();
+    await page.mouse.move(room.x + 200, room.y + y + 30, { steps: 4 });
+    await page.mouse.move(room.x + 280, room.y + y, { steps: 4 });
+    if (!(await tool.locator('#sc-live').getAttribute('d'))) fail('no line shows while a stroke is drawn');
+  };
+  /* the window loses the focus with the button down */
+  await begin(120);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  const [stroke] = (await oneMore(page, were, 'the window lost the focus')).slice(-1);
+  if (stroke.pen !== 'pen') fail(`the stroke the window left is ${JSON.stringify(stroke)}`);
+  if (await tool.locator('#sc-live').getAttribute('d'))
+    fail('a line is still being drawn after the window lost the focus');
+  await page.mouse.move(room.x + 330, room.y + 190, { steps: 3 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  if ((await objectsOf(page)) !== were + 1) fail('letting the button go after the window lost the focus drew a stroke');
+  if (read)
+    await shows(
+      'how many lines the file has after the window lost the focus',
+      async () => linesOf(await read()).length,
+      were + 1,
+      1000,
+    );
+  /* the document is left for its text with the button down */
+  await begin(240);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .code').waitFor();
+  await page.mouse.up();
+  if (read)
+    await shows(
+      'how many lines the file has after the document was left',
+      async () => linesOf(await read()).length,
+      were + 2,
+      1000,
+    );
+  await page.locator('[data-dm="diagram"]').click();
+  await tool.locator('#sc-surface').waitFor();
+  await shows(
+    'how many objects the document holds after it was left with a stroke begun',
+    () => objectsOf(page),
+    were + 2,
+  );
+  if (await page.locator('.toast').count())
+    fail(`a stroke that was left says: ${await page.locator('.toast').allInnerTexts()}`);
+}
+
+/* A document that cannot be changed (the edge case of a read-only document): the Toolbox says why and offers no way
+   to work, the pointer is the hand, and a drag moves the surface and draws nothing. */
+export async function offersNothing(page, why) {
+  const tool = page.locator('#doc .tool');
+  await panel(page, 'toolbox');
+  await shows(
+    'why the Toolbox offers nothing',
+    async () => (await page.locator('#toolbox .tx-lock').innerText()).trim(),
+    why,
+  );
+  const open = await page.locator('#toolbox [data-way]:not(:disabled)').count();
+  if (open) fail(`${open} ways to work are offered on a document that cannot be changed`);
+  if ((await pointerOf(page)) !== 'grab')
+    fail(`the pointer on a document that cannot be changed is ${await pointerOf(page)}`);
+  const [were, from] = [await objectsOf(page), await viewOf(page)];
+  await drag(page, [
+    [200, 200],
+    [260, 230],
+  ]);
+  viewIs('a drag on a document that cannot be changed', await viewOf(page), {
+    x: from.x + 60,
+    y: from.y + 30,
+    k: from.k,
+  });
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('p');
+  await page.mouse.click((await roomOf(page)).x + 50, (await roomOf(page)).y + 50);
+  await page.waitForTimeout(300);
+  if ((await objectsOf(page)) !== were) fail('something was drawn on a document that cannot be changed');
+  if (await tool.locator('#sc-live').getAttribute('d'))
+    fail('a stroke follows the pointer on a document that cannot be changed');
+  await tool.locator('#sc-fit').click();
 }

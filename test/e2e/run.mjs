@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
-import { emptySurface, surface, waysOf } from './scribbles-walk.mjs';
+import { drag, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
@@ -5884,6 +5884,84 @@ await test('scribbles: surface: the wheel, the controls, a drag with the left an
     /^id: [0-9a-z]+\nname: "Load curve"\nkind: adp\/knowledge-scribbles@0\.0\.1\n?$/.test(text),
     `the text of a document whose surface was zoomed and moved is: ${text}`,
   );
+});
+
+await test('scribbles: ways: the Toolbox offers Select and the five pens as ways to work, of which the one that is chosen is marked and shown by the pointer; a way is chosen by a click, Enter and its key, is not dragged and adds nothing; the Properties show what the chosen pen draws with, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await ways(page, 'Load curve');
+  /* a level, which has no ways to work, offers what it offered, and names none */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'kind:scribbles').waitFor();
+  assert((await page.locator('#toolbox [data-way]').count()) === 0, 'the Toolbox of a level names ways to work');
+  assert((await page.locator('#toolbox .tx-note').count()) === 1, 'the Toolbox of a level does not say how to add');
+});
+
+await test('scribbles: first stroke: a new person adds Scribbles from the Toolbox, opens it and drags: three actions, with no error, question or setting on the way', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  let actions = 0;
+  await entry(page, 'kind:scribbles').dblclick();
+  actions++;
+  await row(page, 'New scribbles').waitFor();
+  await row(page, 'New scribbles').dblclick();
+  actions++;
+  await page.locator('#doc #sc-surface').waitFor();
+  await drag(page, [
+    [120, 120],
+    [200, 180],
+    [300, 130],
+  ]);
+  actions++;
+  assert(actions === 3, `a first stroke takes ${actions} actions`);
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  assert(
+    (await page.locator('#sc-plane > [data-el][data-pen="pen"]').count()) === 1,
+    'the first stroke is no pen stroke',
+  );
+  assert((await page.locator('.toast').count()) === 0, 'a first stroke gives a message');
+  assert((await page.locator('.dlg, dialog[open]').count()) === 0, 'a first stroke asks a question');
+  /* Text shows the stroke as the one line of the file it is */
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'type: stroke' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /\nobjects:\n {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n?$/.test(
+      text,
+    ),
+    `the text of a document after a first stroke is: ${text}`,
+  );
+});
+
+await test('scribbles: draw: a stroke with each pen type, each stroke type, three sizes, a colour of the palette and one by its value; a dot, Space, Escape, a zoom and fingers; a look that is changed afterwards; and Undo, which takes each back, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await draws(page);
+  /* the Edit menu names what Undo takes back, and takes it back */
+  await drag(page, [
+    [100, 100],
+    [220, 160],
+  ]);
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(!(await menuItem(page, 'Undo').evaluate(item => item.classList.contains('dis'))), 'Undo is not offered');
+  await menuItem(page, 'Undo').click();
+  await page.locator('#sc[data-objects="0"]').waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(!(await menuItem(page, 'Redo').evaluate(item => item.classList.contains('dis'))), 'Redo is not offered');
+  await menuItem(page, 'Redo').click();
+  await page.locator('#sc[data-objects="1"]').waitFor();
+});
+
+await test('scribbles: unfinished: a stroke that is being drawn when the window loses the focus, or when the document is left for its text, is a stroke of the document, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await unfinished(page);
 });
 
 await browser.close();

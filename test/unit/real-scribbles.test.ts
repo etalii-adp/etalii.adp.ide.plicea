@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import type { ScribblesDocument, ScribblesStroke } from '../../src/storage';
 import { Refused } from '../../src/storage/backend';
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import { addStroke, setLook } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { Opened } from '../../workspace/stores/opened';
 import type { Done } from '../../workspace/write';
@@ -603,6 +604,82 @@ test('a stroke that is drawn right after an Undo is drawn on what the Undo left:
   /* a document nobody is reading is settled at once, and so is one that was never asked for */
   await project.content.settled(sketch);
   await project.content.settled();
+});
+
+test('a stroke that a pen draws is one command, "Draw stroke", and a look that is changed one, "Change stroke": each is one line of the file, Undo and Redo take it back and bring it again under the id it had, a second window draws on what the first drew, a line a terminal adds is drawn over, and a program that is started again has all of it (FR-036, FR-038, FR-039)', async () => {
+  const { folder, git, project, item, onDisk, lines, typed, second } = await shop();
+  const PATH = 'knowledge/sketch.adp';
+  const sketch = await item(PATH);
+  await until('The drawing', () => project.content.doc(sketch) != null);
+  /* what a window holds of the drawing, which no operation changes */
+  const held = (of = project, at = sketch): ScribblesDocument =>
+    of.content.doc<ScribblesDocument>(at) as ScribblesDocument;
+  /* the ids of what a window holds of it: none while it is not there yet */
+  const ids = (of = project, at = sketch): string[] =>
+    of.content.doc<ScribblesDocument>(at)?.objects.map(object => object.id) ?? [];
+  /* as the tool writes: the drawing an operation gives, as one command with the name the history calls it */
+  const drawn = async (
+    by: (doc: ScribblesDocument) => ScribblesDocument,
+    label: string,
+    of = project,
+    at = sketch,
+  ): Promise<void> => {
+    await of.content.settled(at);
+    const doc = held(of, at);
+    const next = by(doc);
+    assert.notEqual(next, doc, `${label} changed nothing.`);
+    await of.content.writeSeveral([{ item: at, doc: next }], label);
+  };
+  /* a stroke of a marker: one line after the lines that are there, over the strokes that are there */
+  await drawn(doc => addStroke(doc, { points: [5, 60, 25, 64, 45, 60], pen: 'marker', colour: 'blue' }), 'Draw stroke');
+  const [, , first] = held().objects as ScribblesStroke[];
+  assert.match(first.id, /^[0-9a-z]{10}$/);
+  assert.deepEqual([first.order, first.pen, first.colour], [3, 'marker', 'blue']);
+  const line = `  - { id: ${first.id}, type: stroke, order: 3, x: 5, y: 60, width: 40, height: 4, pen: marker, colour: blue, points: [0, 0, 20, 4, 40, 0] }`;
+  assert.deepEqual(lines(PATH), ['+' + line]);
+  assert.equal(project.history.undoLabel, 'Draw stroke');
+  /* Undo takes the line out, and Redo brings the stroke back as it was, under its id */
+  await project.history.undo();
+  assert.equal(await onDisk(PATH), SKETCH);
+  assert.equal(git('status', '--porcelain'), '');
+  assert.equal(project.history.redoLabel, 'Draw stroke');
+  await until('The drawing without the stroke', () => ids().length === 2);
+  await project.history.redo();
+  assert.deepEqual(lines(PATH), ['+' + line]);
+  await until('The stroke again', () => ids()[2] === first.id);
+  /* another look is that line written anew, which git says is the one added line still, and a command of its own */
+  await drawn(doc => setLook(doc, [first.id], { dash: 'dashed', size: 8 }), 'Change stroke');
+  const looked = line.replace('pen: marker, ', 'pen: marker, dash: dashed, size: 8, ');
+  assert.deepEqual(lines(PATH), ['+' + looked]);
+  assert.equal(project.history.undoLabel, 'Change stroke');
+  await project.history.undo();
+  assert.deepEqual(lines(PATH), ['+' + line]);
+  assert.equal(project.history.undoLabel, 'Draw stroke');
+  await project.history.redo();
+  await until('The look again', () => (held().objects[2] as ScribblesStroke).size === 8);
+  /* a second window sees the stroke, and what it draws lies over it; a highlighter of the first lies under all */
+  const other = await second();
+  const theirs = await other.item(PATH);
+  await until('The stroke in the second window', () => ids(other.project, theirs)[2] === first.id);
+  await drawn(doc => addStroke(doc, { points: [5, 80, 45, 80] }), 'Draw stroke', other.project, theirs);
+  await until('The stroke of the second window', () => ids().length === 4);
+  await drawn(doc => addStroke(doc, { points: [5, 90, 45, 90], pen: 'highlighter' }), 'Draw stroke');
+  await until('The stroke of the first window in the second', () => ids(other.project, theirs).length === 5);
+  assert.deepEqual(
+    held(other.project, theirs).objects.map(object => object.order),
+    [1, 2, 3, 4, 0],
+  );
+  /* a line that somebody adds in a terminal is in the drawing, and the next stroke is drawn over it */
+  await typed(PATH, (await onDisk(PATH)) + lineOf('z000000009', 40, 120) + '\n');
+  await until('The stroke that was added in a terminal', () => ids().includes('z000000009'));
+  await drawn(doc => addStroke(doc, { points: [5, 130, 45, 130], pen: 'pencil' }), 'Draw stroke');
+  assert.equal(held().objects[6].order, 41);
+  assert.equal(git('status', '--porcelain'), ' M knowledge/sketch.adp\n');
+  /* nothing waits to be saved: a program that is started on the folder has every stroke, and the files of the folder
+     are the ones there were */
+  const again = await on(folder, git);
+  assert.deepEqual(await again.doc(await again.item(PATH)), held());
+  assert.equal((await again.doc(await again.item(PATH))).objects.length, 7);
 });
 
 test('a drawing of five thousand objects in a real folder: one added stroke is in its file well within a second of the write of its tool, fifty times, and the fifty steps of history keep what is said here (SC-005, FR-038; research R6)', async t => {
