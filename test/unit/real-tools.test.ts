@@ -13,6 +13,7 @@ import {
   type Item,
   type MapDocument,
   type MindMapDocument,
+  type MindNode,
   type ProjectStorage,
   type Writable,
 } from '../../src/storage';
@@ -511,4 +512,92 @@ test('a map whose file is read-only on disk is read and shows, is no error, and 
   assert.deepEqual([no.code, no.message], ['read-only', `${MAP} is read-only on disk. Nothing was written.`]);
   assert.equal(await onDisk(MAP), was);
   assert.equal(clone.git('status', '--porcelain'), '');
+});
+
+/* a mind map of three thousand branches: thirty under its topic, nine under each of those, and ten under each of
+   those */
+function largeMind(): MindMapDocument {
+  const under = (name: string, count: number, each?: (name: string) => MindNode[]): MindNode[] =>
+    Array.from({ length: count }, (_, at) => {
+      const text = `${name}${at + 1}`;
+      return each ? { text, children: each(`${text}.`) } : { text };
+    });
+  return {
+    root: {
+      text: 'Three thousand branches',
+      children: under('Branch ', 30, a => under(a, 9, b => under(b, 10))),
+    },
+  };
+}
+const branches = (node: MindNode): number =>
+  (node.children ?? []).reduce((count, child) => count + 1 + branches(child), 0);
+
+test('a mind map of three thousand branches in a real folder is written, read and changed, each within its limit, a changed branch is its line of the file, and a call that reads the hierarchy is answered meanwhile (spec 097, FR-007)', async t => {
+  const { clone, project, item, doc, onDisk, second } = await opened('smart-charging-strategy');
+  const mind = await item(MIND);
+  await doc<MindMapDocument>(mind);
+  const large = largeMind();
+  assert.equal(branches(large.root), 3000);
+  /* how long something takes, from now until it is there */
+  const timed = async <T>(what: Promise<T>): Promise<[T, number]> => {
+    const started = performance.now();
+    return [await what, performance.now() - started];
+  };
+  /* written whole, as a map that is pasted is, while the window reads the hierarchy as well */
+  const [[, written], [links, first]] = await Promise.all([
+    timed(project.content.write(mind, structuredClone(large))),
+    timed(project.solution.find({ links: true })),
+  ]);
+  const whole = await onDisk(MIND);
+  assert.equal(whole.split('\n').filter(line => line.includes('"text": "Branch ')).length, 3000);
+  /* read by a window that did not have it, which reads the hierarchy as well */
+  const other = await second();
+  const theirs = await other.item(MIND);
+  const [[shown, read], [all, next]] = await Promise.all([
+    timed(other.doc<MindMapDocument>(theirs)),
+    timed(other.project.solution.find({})),
+  ]);
+  assert.equal(branches(shown.root), 3000);
+  assert.ok(all.some(found => found.id === mind.id) && links.every(found => found.id !== mind.id));
+  /* a branch is renamed twenty times, each another one: the whole document is handed to the storage, and the file
+     has one other line */
+  const STEPS = 20;
+  const took: number[] = [];
+  let last = 0;
+  let before = whole.split('\n');
+  for (let at = 0; at < STEPS; at++) {
+    const now = structuredClone(project.content.doc<MindMapDocument>(mind)) as Writable<MindMapDocument>;
+    now.root.children![at]!.children![at % 9]!.children![at % 10]!.text = `Renamed ${at + 1}`;
+    if (at) took.push((await timed(project.content.write(mind, now)))[1]);
+    else {
+      const [[, change], [, meanwhile]] = await Promise.all([
+        timed(project.content.write(mind, now)),
+        timed(project.solution.find({ kinds: [mind.kind] })),
+      ]);
+      took.push(change);
+      last = meanwhile;
+    }
+    const after = (await onDisk(MIND)).split('\n');
+    assert.equal(after.length, before.length);
+    const other = after.filter((line, row) => line !== before[row]);
+    assert.deepEqual(other, [`${/^ */.exec(other[0] ?? '')![0]}"text": "Renamed ${at + 1}"`]);
+    before = after;
+  }
+  assert.equal(clone.git('status', '--porcelain'), ` M ${MIND}\n`);
+  const sorted = [...took].sort((a, b) => a - b);
+  const [median, slowest] = [sorted[STEPS / 2]!, sorted[STEPS - 1]!];
+  const asked = Math.max(first, next, last);
+  t.diagnostic(
+    `a mind map of 3000 branches, ${Math.round(whole.length / 1024)} kB, in a real folder: written whole in ${written.toFixed(0)} ms; read by a second window in ${read.toFixed(0)} ms; one renamed branch written in ${median.toFixed(0)} ms (the slowest of ${STEPS}: ${slowest.toFixed(0)} ms); a call that reads the hierarchy meanwhile answered in ${asked.toFixed(0)} ms at the most`,
+  );
+  /* the second of FR-007 is from the change until the file holds it; the limits leave room for a machine that is
+     slower than the one this was measured on */
+  assert.ok(median < 500, `One renamed branch took ${median.toFixed(0)} ms.`);
+  assert.ok(slowest < 1000, `The slowest renamed branch took ${slowest.toFixed(0)} ms.`);
+  assert.ok(written < 2000 && read < 2000, `Written whole in ${written.toFixed(0)} ms, read in ${read.toFixed(0)} ms.`);
+  assert.ok(asked < 1000, `A call that reads the hierarchy took ${asked.toFixed(0)} ms.`);
+  /* Undo takes the last change back */
+  await project.history.undo();
+  assert.ok((await onDisk(MIND)).includes(`"text": "Renamed ${STEPS - 1}"`));
+  assert.ok(!(await onDisk(MIND)).includes(`"text": "Renamed ${STEPS}"`));
 });

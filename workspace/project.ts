@@ -1100,8 +1100,12 @@ export class DiskProject {
     }
     return node;
   }
+  /* The files there were and are gone. One of them that is there again is a file that was not there before to this
+     reading, and is another file to whoever had it open: a page holds it as it was, or as a file that is not there. */
+  private readonly left = new Set<string>();
   private forget(node: Node): void {
     if (this.byId.get(node.id) === node) this.byId.delete(node.id);
+    if (!node.found.folder) this.left.add(node.id);
     if (this.mounts.get(node.path) === node) this.mounts.delete(node.path);
     for (const child of node.held?.children ?? []) this.forget(child);
   }
@@ -1298,14 +1302,21 @@ export class DiskProject {
          thing than the one whoever has it open holds. It is told whichever of its paths was named here: what watches
          the folder hears of a file in parts, and may name the path the element had before the one it has now, and by
          then the folder is read as it is. */
-      for (const node of fresh)
-        if (known.has(node.id) && !node.found.folder && !differences.stale.includes(node)) differences.stale.push(node);
+      /* So is an element that was gone and is there again, with the folder it is in or by itself: it is told as an
+         item, and whoever held its file, or held that there was none, is told that the file is another. */
+      const thereAgain = (node: Node): void => {
+        const back = this.left.delete(node.id);
+        if ((back || known.has(node.id)) && !node.found.folder && !differences.stale.includes(node))
+          differences.stale.push(node);
+      };
+      for (const node of fresh) thereAgain(node);
       if (this.scanned)
         for (const node of fresh) {
           await this.heldOf(node);
           await this.check(node);
           const under = [...(node.held?.children ?? [])];
           for (let at = 0; at < under.length; at++) {
+            if (this.left.has(under[at].id)) thereAgain(under[at]);
             await this.heldOf(under[at]);
             await this.check(under[at]);
             under.push(...(under[at].held?.children ?? []));
