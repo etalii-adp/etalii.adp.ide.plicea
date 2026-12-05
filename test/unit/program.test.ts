@@ -90,7 +90,11 @@ test('what it writes is where it is and its start code, and the browser opens on
     /^ADP workspace\n {2}Set up {6}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
   );
   assert.match(waiting, /The user portal opens once the administration portal is set up\.\n {2}Stop with Ctrl\+C\n$/);
-  assert.doesNotMatch(waiting, /Open/);
+  assert.doesNotMatch(waiting, /Open|Project/);
+  assert.match(
+    setUpBanner('http://127.0.0.1:4850/admin/', 'ABCD-EFGH', 'C:\\git\\shop · main'),
+    /\n {2}Set up .*\n {2}Project {5}C:\\git\\shop · main\n {2}Start code/,
+  );
   assert.equal(
     setUpAddress('http://127.0.0.1:4850/admin/', 'ABCD-EFGH'),
     'http://127.0.0.1:4850/admin/#code=ABCD-EFGH',

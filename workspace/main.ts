@@ -73,10 +73,12 @@ export const banner = (url: string, startCode: string, project = '', admin = `${
 
 /* what it writes while the administration portal is not set up: where that is done, and that the user portal waits
    (spec 101, contracts/admin-service.md, section 1) */
-export const setUpBanner = (admin: string, startCode: string): string =>
+export const setUpBanner = (admin: string, startCode: string, project = ''): string =>
   [
     'ADP workspace',
     `  Set up      ${admin}`,
+    /* the project it was started on, which opens for whoever signs in once the portal is set up */
+    ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when the portal is set up, an account is made or a password is set)`,
     '  The user portal opens once the administration portal is set up.',
     '  Stop with Ctrl+C',
@@ -204,15 +206,12 @@ export async function start(
     return null;
   }
   const adminUrl = (adminListening ?? listening).url + ADMIN;
+  const project =
+    started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
   says(
     setUp.ready
-      ? banner(
-          listening.url,
-          startCode.text,
-          started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · '),
-          adminUrl,
-        )
-      : setUpBanner(adminUrl, startCode.text),
+      ? banner(listening.url, startCode.text, project, adminUrl)
+      : setUpBanner(adminUrl, startCode.text, project),
   );
   if (parsed.open) {
     const address = setUp.ready ? firstAddress(listening.url, startCode.text) : setUpAddress(adminUrl, startCode.text);

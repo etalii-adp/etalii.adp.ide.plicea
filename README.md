@@ -41,11 +41,12 @@ Then, in a terminal (PowerShell on Windows, Terminal on macOS, a shell on Linux)
 
    The first time this installs what the build needs and builds the pages and the program. After that it starts at once, and after a pull that brought other sources it builds them again by itself, saying so.
 
-3. The first time on a computer the program is not set up yet. It says where it is set up and what its start code is, and opens your browser there:
+3. The first time on a computer the program is not set up yet. It says where it is set up, which project it opens afterwards and what its start code is, and opens your browser there:
 
    ```text
    ADP workspace
      Set up      http://127.0.0.1:4850/admin/
+     Project     C:\git\adp\etalii.adp · hosts/_experiments/hosted/examples/atlas-platform · develop
      Start code  7K4M-2QXD   (asked for when the portal is set up, an account is made or a password is set)
      The user portal opens once the administration portal is set up.
      Stop with Ctrl+C
