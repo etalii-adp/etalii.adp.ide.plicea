@@ -8,6 +8,7 @@
    loose end; and a line is copied without its shapes and with them. Where the document is a file, read gives what the
    file holds: a line that is drawn is one added line, and a shape that is moved changes its own line alone. */
 import {
+  allOf,
   chooseWay,
   drawnOnce,
   fail,
@@ -42,7 +43,7 @@ const tenth = value => Math.round(value * 10) / 10 || 0;
 
 /* the shapes that are drawn, each where the document has it: its box and how far it is turned */
 const shapesOf = page =>
-  page.locator('#sc-plane [data-el][data-type="shape"]').evaluateAll(list =>
+  allOf(page, '#sc-plane [data-el][data-type="shape"]', list =>
     list.map(element => {
       const placed = element.getAttribute('transform') ?? '';
       const [, x, y] = /^translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(placed) ?? [];
@@ -63,7 +64,7 @@ const shapesOf = page =>
    is at its ends, its look, where its two ends are, and the middle of its line. The line that shows while one is
    drawn is none of them: it has no id yet. */
 const drawnLines = page =>
-  page.locator('#sc-plane [data-el][data-type="line"]').evaluateAll(list =>
+  allOf(page, '#sc-plane [data-el][data-type="line"]', list =>
     list
       .filter(element => element.dataset.el)
       .map(element => {

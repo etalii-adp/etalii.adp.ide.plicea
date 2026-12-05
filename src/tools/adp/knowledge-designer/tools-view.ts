@@ -16,6 +16,7 @@ import {
   addRowNamed,
   addRow as newRow,
   addView,
+  Ahead,
   changePropertyType,
   deleteProperty,
   deleteRows,
@@ -162,7 +163,12 @@ function tried(doc: Doc, by: (table: KnowledgeTableDocument) => Outcome): Knowle
   return attempted(doc, by).after;
 }
 /* the table of an item as the operations that are on their way to the storage leave it, while there are any */
-const ahead = new Map<string, Doc>();
+const aheads = new Map<string, Ahead<KnowledgeTableDocument>>();
+const aheadOf = (id: string): Ahead<KnowledgeTableDocument> => {
+  const ahead = aheads.get(id) ?? new Ahead<KnowledgeTableDocument>();
+  aheads.set(id, ahead);
+  return ahead;
+};
 /* The same, with whether the operation was refused. */
 function attempted(
   doc: Doc,
@@ -286,14 +292,23 @@ export const view = editor<KnowledgeTableDocument>({
        the table as they leave it, so that one that builds on them, as taking away what was just added, is not
        taken for one that changes nothing. */
     const id = shown.item.id;
-    const now = (): Doc => ahead.get(id) ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
+    const ahead = aheadOf(id);
+    const now = (): Doc => ahead.now() ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
     const does: TableShown['does'] = (by, pick) => {
       const { after, refused } = attempted(now(), by);
       if (after) {
-        ahead.set(id, after);
+        /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
+           between, as an Undo, and what is done next is tried on what this was done on (Ahead). */
+        const asked = ahead.asked(by, after);
         void shown
-          .change(table => void by(table), pick && (() => pick(after)))
-          .then(() => void (ahead.get(id) === after && ahead.delete(id)));
+          .change(
+            table => {
+              void by(table);
+              asked.done(table);
+            },
+            pick && (() => pick(after)),
+          )
+          .then(asked.over, asked.over);
       }
       return !refused;
     };
@@ -327,7 +342,7 @@ export const view = editor<KnowledgeTableDocument>({
       const mine = attempted(here, related);
       if (mine.refused) return undefined;
       /* what is done in this table next, before this is answered, is tried on the table with the row related */
-      if (mine.after) ahead.set(id, mine.after);
+      const over = mine.after ? ahead.put(mine.after) : undefined;
       const madeRow = made;
       void editSeveral(() => {
         /* worked out again on the two tables as they are when its turn comes */
@@ -345,7 +360,7 @@ export const view = editor<KnowledgeTableDocument>({
           { item: shown.item, doc: mine2 },
         ];
       }, `Add ${title.trim()} to ${other.name}`).then(() => {
-        if (ahead.get(id) === mine.after) ahead.delete(id);
+        over?.();
         shown.pick(shown.picked);
       });
       return madeRow;

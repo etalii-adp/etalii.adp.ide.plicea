@@ -6,6 +6,7 @@
    and turned; and each is taken back and done again. Where the document is a file, read gives what the file holds: a
    primitive that is dropped is one added line, and a change of a shape is a change of its line alone. */
 import {
+  allOf,
   drawnOnce,
   fail,
   field,
@@ -48,7 +49,7 @@ const EMPTY = [540, 330];
    drawn: its place, its size and how far it is turned, in the units of the drawing, its line and what its forms are
    filled with */
 const shapesOf = page =>
-  page.locator('#sc-plane [data-el][data-type="shape"]').evaluateAll(list =>
+  allOf(page, '#sc-plane [data-el][data-type="shape"]', list =>
     list.map(element => {
       const placed = element.getAttribute('transform') ?? '';
       const [, x, y] = /^translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(placed) ?? [];

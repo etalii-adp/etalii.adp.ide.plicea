@@ -6,6 +6,7 @@
    again; and each is taken back and done again. Where the document is a file, read gives what the file holds, and
    after each gesture it differs in the lines data-model.md names for it. */
 import {
+  allOf,
   chooseWay,
   drag,
   drawnOnce,
@@ -26,7 +27,7 @@ import {
 /* the objects that are drawn, from the one under all to the one over all, each where the document has it: its place,
    its size and how far it is turned, in the units of the drawing, whatever the zoom and wherever it is drawn */
 const drawnOf = page =>
-  page.locator('#sc-plane [data-el]').evaluateAll(list =>
+  allOf(page, '#sc-plane [data-el]', list =>
     list.map(element => {
       const placed = element.getAttribute('transform') ?? '';
       const [, x, y] = /^translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(placed) ?? [];
