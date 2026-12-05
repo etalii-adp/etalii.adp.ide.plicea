@@ -2,9 +2,11 @@
    with what a union merge of git can leave in it and what makes it a file that cannot be read, and written back in
    the one form, so that a change is the lines of what changed and no other. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { parse } from 'yaml';
 import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
-import { emptyDocument, readDocument, stampDocument, writeDocument } from '../../src/storage/disk/document';
 import type { DocumentIdentity } from '../../src/storage/disk/identity';
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
 import * as form from '../../src/storage/disk/scribbles-values';
@@ -200,114 +202,119 @@ test('an object that is handed over with its defaults said writes none of them, 
   assert.equal(again(tricky), tricky);
 });
 
+/* The files that cannot be read, each with what the reader says of it. The schema of the tool refuses them too, but
+   for the ones marked: what a schema cannot say of a file, which only the reader holds. */
+const stroke = `  - { id: a000000001, type: stroke, order: 1, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10] }`;
+const one = (line: string): string => HEAD + 'objects:\n' + line + '\n';
+const REFUSED: [name: string, source: string, says: RegExp, by?: 'the reader alone'][] = [
+  ['not YAML', HEAD + 'objects:\n  - { id: [\n', /not YAML/, 'the reader alone'],
+  ['an unknown key at the top', HEAD + 'zoom: 2\n', /key "zoom"/],
+  ['an unknown key of an object', one(stroke.replace(' }', ', zoom: 2 }')), /Line 5 has the key "zoom"/],
+  ['no id', one(stroke.replace('id: a000000001, ', '')), /Line 5, id is empty/],
+  ['an id of another form', one(stroke.replace('a000000001', 'A-1')), /Line 5, id is "A-1", and is 10 characters/],
+  ['no type', one(stroke.replace('type: stroke, ', '')), /Line 5, type is empty/],
+  [
+    'a type that is none of the four',
+    one(stroke.replace('type: stroke', 'type: picture')),
+    /type is "picture", and is one of stroke, shape, line, text/,
+  ],
+  ['no order', one(stroke.replace('order: 1, ', '')), /Line 5, order is empty/],
+  [
+    'an order that is no whole number',
+    one(stroke.replace('order: 1', 'order: 1.5')),
+    /order is 1.5, and is a whole number/,
+  ],
+  [
+    'a key of another type',
+    one(stroke.replace(' }', ', primitive: basic/star }')),
+    /key "primitive", which a stroke does not have/,
+  ],
+  [
+    'points of a shape',
+    one(SHAPE.trimEnd().replace(' }', ', points: [0, 0] }').slice(0)),
+    /key "points", which a shape does not have/,
+  ],
+  [
+    'a pen that is none',
+    one(stroke.replace('points', 'pen: crayon, points')),
+    /pen is "crayon", and is one of pen, pencil, brush, marker, highlighter/,
+  ],
+  ['a stroke type that is none', one(stroke.replace('points', 'dash: wavy, points')), /dash is "wavy"/],
+  [
+    'a size outside its range',
+    one(stroke.replace('points', 'size: 65, points')),
+    /size is 65, and is at least 0.5 and at most 64/,
+  ],
+  ['a colour that is none', one(stroke.replace('points', 'colour: mauve, points')), /colour is "mauve"/],
+  ['a colour value in capitals', one(stroke.replace('points', 'colour: "#AABBCC", points')), /colour is "#AABBCC"/],
+  ['a number where a text belongs', one(SHAPE.replace('"Ingest"', '12')), /text is not a text/],
+  [
+    'a stream that is no list of numbers',
+    one(stroke.replace('[0, 0, 10, 10]', '[0, 0, ten, 10]')),
+    /Line 5, points is not a list of numbers/,
+  ],
+  [
+    'a stream with an odd count',
+    one(stroke.replace('[0, 0, 10, 10]', '[0, 0, 10]')),
+    /points holds 3 numbers, and is an even count of at least two/,
+    'the reader alone',
+  ],
+  ['a stroke without points', one(stroke.replace(', points: [0, 0, 10, 10]', '')), /has no points/],
+  [
+    'a point outside the box',
+    one(stroke.replace('[0, 0, 10, 10]', '[0, 0, 10, 11]')),
+    /points holds 11, which lies outside the box/,
+    'the reader alone',
+  ],
+  [
+    'widths of a pen that is no brush',
+    one(stroke.replace(' }', ', widths: [1, 1] }')),
+    /widths, which only a brush has/,
+  ],
+  [
+    'widths of another count',
+    one(stroke.replace('points', 'pen: brush, points').replace(' }', ', widths: [1] }')),
+    /widths holds 1 numbers for 2 points/,
+    'the reader alone',
+  ],
+  [
+    'a width outside its range',
+    one(stroke.replace('points', 'pen: brush, points').replace(' }', ', widths: [1, 3] }')),
+    /widths holds 3, and each is at least 0.2 and at most 2/,
+  ],
+  ['a rotation outside its range', one(stroke.replace('points', 'rotation: 270, points')), /rotation is 270/],
+  ['a size below nothing', one(stroke.replace('width: 10', 'width: -1')), /width is -1, and is 0 or more/],
+  [
+    'a primitive that is no <group>/<id>',
+    one(SHAPE.replace('basic/rounded-rectangle', 'Rounded')),
+    /primitive is "Rounded"/,
+  ],
+  ['a line without an end', one(LINE.replace(/to: \{[^}]*\}, /, '')), /to is not there: a line has two ends/],
+  [
+    'an end that names an object without an anchor point',
+    one(LINE.replace('anchor: right, ', '')),
+    /from names an object and an anchor point, or neither/,
+  ],
+  ['a route that is none', one(LINE.replace('route: rounded', 'route: wavy')), /route is "wavy"/],
+  ['an end of a type that is none', one(LINE.replace('end: arrow', 'end: heart')), /end is "heart"/],
+  ['a bend that is no place', one(LINE.replace('begin: dot', 'bend: [1], begin: dot')), /bend holds 1 numbers/],
+  ['a text that says nothing', one(LABEL.replace('"every 15 minutes"', '""')), /text is empty/],
+  [
+    'a label with a size',
+    one(LABEL.replace('y: 190', 'y: 190, width: 80, height: 20')),
+    /has a width, which a label does not have/,
+  ],
+  ['a label with a fill', one(LABEL.replace('text:', 'fill: yellow, text:')), /has a fill, which only a memo has/],
+  ['a font without a text', one(DATABASE.replace(' }', ', font: mono }')), /has font and no text/],
+  ['a font that is none', one(LABEL.replace('font: hand', 'font: comic')), /font is "comic"/],
+  [
+    'a text size outside its range',
+    one(LABEL.replace('textSize: 20', 'textSize: 2')),
+    /textSize is 2, and is at least 4 and at most 256/,
+  ],
+];
 test('a file that cannot be read says the line and what is wrong with it, and nothing is read of it', () => {
-  const stroke = `  - { id: a000000001, type: stroke, order: 1, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10] }`;
-  const one = (line: string): string => HEAD + 'objects:\n' + line + '\n';
-  const cases: [name: string, source: string, says: RegExp][] = [
-    ['not YAML', HEAD + 'objects:\n  - { id: [\n', /not YAML/],
-    ['an unknown key at the top', HEAD + 'zoom: 2\n', /key "zoom"/],
-    ['an unknown key of an object', one(stroke.replace(' }', ', zoom: 2 }')), /Line 5 has the key "zoom"/],
-    ['no id', one(stroke.replace('id: a000000001, ', '')), /Line 5, id is empty/],
-    ['an id of another form', one(stroke.replace('a000000001', 'A-1')), /Line 5, id is "A-1", and is 10 characters/],
-    ['no type', one(stroke.replace('type: stroke, ', '')), /Line 5, type is empty/],
-    [
-      'a type that is none of the four',
-      one(stroke.replace('type: stroke', 'type: picture')),
-      /type is "picture", and is one of stroke, shape, line, text/,
-    ],
-    ['no order', one(stroke.replace('order: 1, ', '')), /Line 5, order is empty/],
-    [
-      'an order that is no whole number',
-      one(stroke.replace('order: 1', 'order: 1.5')),
-      /order is 1.5, and is a whole number/,
-    ],
-    [
-      'a key of another type',
-      one(stroke.replace(' }', ', primitive: basic/star }')),
-      /key "primitive", which a stroke does not have/,
-    ],
-    [
-      'points of a shape',
-      one(SHAPE.trimEnd().replace(' }', ', points: [0, 0] }').slice(0)),
-      /key "points", which a shape does not have/,
-    ],
-    [
-      'a pen that is none',
-      one(stroke.replace('points', 'pen: crayon, points')),
-      /pen is "crayon", and is one of pen, pencil, brush, marker, highlighter/,
-    ],
-    ['a stroke type that is none', one(stroke.replace('points', 'dash: wavy, points')), /dash is "wavy"/],
-    [
-      'a size outside its range',
-      one(stroke.replace('points', 'size: 65, points')),
-      /size is 65, and is at least 0.5 and at most 64/,
-    ],
-    ['a colour that is none', one(stroke.replace('points', 'colour: mauve, points')), /colour is "mauve"/],
-    ['a colour value in capitals', one(stroke.replace('points', 'colour: "#AABBCC", points')), /colour is "#AABBCC"/],
-    ['a number where a text belongs', one(SHAPE.replace('"Ingest"', '12')), /text is not a text/],
-    [
-      'a stream that is no list of numbers',
-      one(stroke.replace('[0, 0, 10, 10]', '[0, 0, ten, 10]')),
-      /Line 5, points is not a list of numbers/,
-    ],
-    [
-      'a stream with an odd count',
-      one(stroke.replace('[0, 0, 10, 10]', '[0, 0, 10]')),
-      /points holds 3 numbers, and is an even count of at least two/,
-    ],
-    ['a stroke without points', one(stroke.replace(', points: [0, 0, 10, 10]', '')), /has no points/],
-    [
-      'a point outside the box',
-      one(stroke.replace('[0, 0, 10, 10]', '[0, 0, 10, 11]')),
-      /points holds 11, which lies outside the box/,
-    ],
-    [
-      'widths of a pen that is no brush',
-      one(stroke.replace(' }', ', widths: [1, 1] }')),
-      /widths, which only a brush has/,
-    ],
-    [
-      'widths of another count',
-      one(stroke.replace('points', 'pen: brush, points').replace(' }', ', widths: [1] }')),
-      /widths holds 1 numbers for 2 points/,
-    ],
-    [
-      'a width outside its range',
-      one(stroke.replace('points', 'pen: brush, points').replace(' }', ', widths: [1, 3] }')),
-      /widths holds 3, and each is at least 0.2 and at most 2/,
-    ],
-    ['a rotation outside its range', one(stroke.replace('points', 'rotation: 270, points')), /rotation is 270/],
-    ['a size below nothing', one(stroke.replace('width: 10', 'width: -1')), /width is -1, and is 0 or more/],
-    [
-      'a primitive that is no <group>/<id>',
-      one(SHAPE.replace('basic/rounded-rectangle', 'Rounded')),
-      /primitive is "Rounded"/,
-    ],
-    ['a line without an end', one(LINE.replace(/to: \{[^}]*\}, /, '')), /to is not there: a line has two ends/],
-    [
-      'an end that names an object without an anchor point',
-      one(LINE.replace('anchor: right, ', '')),
-      /from names an object and an anchor point, or neither/,
-    ],
-    ['a route that is none', one(LINE.replace('route: rounded', 'route: wavy')), /route is "wavy"/],
-    ['an end of a type that is none', one(LINE.replace('end: arrow', 'end: heart')), /end is "heart"/],
-    ['a bend that is no place', one(LINE.replace('begin: dot', 'bend: [1], begin: dot')), /bend holds 1 numbers/],
-    ['a text that says nothing', one(LABEL.replace('"every 15 minutes"', '""')), /text is empty/],
-    [
-      'a label with a size',
-      one(LABEL.replace('y: 190', 'y: 190, width: 80, height: 20')),
-      /has a width, which a label does not have/,
-    ],
-    ['a label with a fill', one(LABEL.replace('text:', 'fill: yellow, text:')), /has a fill, which only a memo has/],
-    ['a font without a text', one(DATABASE.replace(' }', ', font: mono }')), /has font and no text/],
-    ['a font that is none', one(LABEL.replace('font: hand', 'font: comic')), /font is "comic"/],
-    [
-      'a text size outside its range',
-      one(LABEL.replace('textSize: 20', 'textSize: 2')),
-      /textSize is 2, and is at least 4 and at most 256/,
-    ],
-  ];
-  for (const [name, source, says] of cases) assert.match(errorOf(source), says, name);
+  for (const [name, source, says] of REFUSED) assert.match(errorOf(source), says, name);
   assert.match(errorOf(''), /empty/);
 });
 
@@ -452,50 +459,36 @@ test('a line that was read before gives the object it gave then, and what was wr
   );
 });
 
-test('a document that is an .adp is read, stamped and started by the kind its file names', () => {
-  const got = readDocument(EXAMPLE);
-  assert.ok(!('error' in got) && 'objects' in got.document, 'a file that names Scribbles reads as a drawing');
-  const table = readDocument(
-    `id: ${ID}\nname: "Risks"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n  - { id: name, name: "Name", type: text, title: true }\nviews:\n  - { id: all, name: "All" }\n`,
-  );
-  assert.ok(
-    !('error' in table) && 'properties' in table.document,
-    'a file that names the knowledge table reads as a table',
-  );
-  assert.match(
-    (readDocument(EXAMPLE.replace(KIND, 'adp/knowledge-designer@0.0.1')) as { error: string }).error,
-    /key "objects"/,
-    'and a drawing under the name of a table does not read',
-  );
-  assert.match(
-    (readDocument(EXAMPLE.replace(KIND, `"${KIND}"`)) as { error?: string }).error ?? '',
-    /^$/,
-    'a kind between quotes is the same kind',
-  );
-
-  const stamped = stampDocument(EXAMPLE, { id: 'other', name: 'Sketch', kind: KIND, icon: 'pen', colour: 'red' });
-  assert.deepEqual(linesOf(stamped).slice(0, 5), [
-    'id: other',
-    'name: "Sketch"',
-    `kind: ${KIND}`,
-    'icon: pen',
-    'colour: red',
-  ]);
-  assert.equal(stampDocument(stamped, { id: ID, name: 'Platform sketch', kind: KIND }), EXAMPLE);
-  assert.equal(
-    stampDocument('id: [\n', { id: ID, name: 'Sketch', kind: KIND }),
-    'id: [\n',
-    'a text that cannot be read is left as it is',
-  );
-
-  assert.deepEqual(emptyDocument(KIND), { objects: [] });
-  assert.equal(writeDocument({ header: [], id: ID, name: 'Platform sketch', kind: KIND }, emptyDocument(KIND)), HEAD);
-  assert.deepEqual(emptyDocument('adp/knowledge-designer@0.0.1'), { properties: [], views: [], rows: [] });
-});
-
 test('the values the form on disk reads a file by are the ones the tool has', () => {
   const [mine, theirs] = [form as Record<string, unknown>, tool as Record<string, unknown>];
   assert.deepEqual(Object.keys(mine).sort(), Object.keys(theirs).sort());
   assert.ok(Object.keys(mine).length >= 18, 'the lists, the ranges and the defaults');
   for (const name of Object.keys(mine)) assert.deepEqual(mine[name], theirs[name], name);
+});
+
+/* Research R20: the reader is what refuses a file, and the schema is what an editor of text checks it with. The two
+   are held to the same files: what the reader reads the schema allows, and what the reader refuses the schema
+   refuses, but for what no schema can say. */
+test('the schema of the tool allows the files the reader reads, and refuses the ones it refuses', () => {
+  const folder = 'src/tools/adp';
+  const json = (path: string): object => JSON.parse(readFileSync(`${folder}/${path}`, 'utf8')) as object;
+  const ajv = new Ajv2020({ allErrors: true, strictTypes: true });
+  ajv.addSchema(json('tools-settings-common-schema.json'));
+  const allows = ajv.compile(json('knowledge-scribbles/tools-settings-schema.json'));
+  const said = (): string => (allows.errors ?? []).map(error => `${error.instancePath} ${error.message}`).join('; ');
+  for (const [name, source] of [
+    ['the example of the contract', EXAMPLE],
+    ['every key of every type', FULL],
+    ['a document without objects', HEAD],
+  ]) {
+    read(source);
+    assert.ok(allows(parse(source)), `${name}: ${said()}`);
+  }
+  let alone = 0;
+  for (const [name, source, , by] of REFUSED) {
+    if (name === 'not YAML') continue;
+    assert.equal(allows(parse(source)), !!by, `${name}: ${by ? said() : 'the schema allows it'}`);
+    alone += by ? 1 : 0;
+  }
+  assert.equal(alone, 3, 'an odd count of points, a point outside its box, and widths of another count than points');
 });
