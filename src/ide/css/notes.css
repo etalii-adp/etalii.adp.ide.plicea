@@ -264,6 +264,25 @@
 .tx-e.drag {
   background: var(--sel);
 }
+/* an entry with a drawing of its own, in the colour of its name */
+.tx-d {
+  display: flex;
+  flex: none;
+  color: var(--muted);
+}
+.tx-e:hover .tx-d {
+  color: var(--fg);
+}
+/* the field that searches what can be added */
+.tx-q {
+  padding: 0 8px 6px 12px;
+  flex: none;
+  display: flex;
+}
+.tx-q .in {
+  flex: 1;
+  height: 26px;
+}
 /* a way to work: it is clicked and stays pressed, and is not dragged */
 .tx-w {
   cursor: pointer;

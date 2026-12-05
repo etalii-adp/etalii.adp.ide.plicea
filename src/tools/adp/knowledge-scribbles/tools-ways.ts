@@ -37,8 +37,8 @@ export const WAY_KEYS: Readonly<Record<string, Way>> = { v: SELECT, p: 'pen' };
 export const wayName = (way: Way): string => WAYS[0].entries.find(entry => entry.id === way)?.label ?? way;
 export const wayIcon = (way: Way): string => WAYS[0].entries.find(entry => entry.id === way)?.icon ?? '';
 
-/* how a pen draws next: everything of a look but which pen */
-type Drawing = Required<Omit<Look, 'pen'>>;
+/* how a pen draws next: everything of a look but which pen, and but a fill, which a line has none of */
+type Drawing = Required<Omit<Look, 'pen' | 'fill'>>;
 /* what a window has chosen: the way, and how each pen draws */
 export interface Chosen {
   way: Way;
@@ -64,12 +64,13 @@ export function chooseWay(of: Chosen, way: string): boolean {
   of.way = way;
   return true;
 }
-/* how a pen draws */
-export const lookOf = (of: Chosen, pen: ScribblesPen): Required<Look> => ({ pen, ...of.looks[pen] });
+/* how a pen draws: which pen, and the look of its line */
+export type PenLook = Required<Omit<Look, 'fill'>>;
+export const lookOf = (of: Chosen, pen: ScribblesPen): PenLook => ({ pen, ...of.looks[pen] });
 /* A pen draws otherwise from here on: only what is said changes, and only to what a file may hold. Answers whether it
    draws otherwise than it did. */
 export function setLookOf(of: Chosen, pen: ScribblesPen, look: Omit<Look, 'pen'>): boolean {
-  const { pen: _, ...to } = allowed(look);
+  const { pen: _, fill: _none, ...to } = allowed(look);
   const was = of.looks[pen];
   const is = { ...was, ...to };
   if (is.dash === was.dash && is.size === was.size && is.colour === was.colour) return false;

@@ -4,16 +4,21 @@
    is changed and its points are left. What is selected, of any types together, is moved, scaled, turned, given
    another look and removed. What is selected is copied as the lines the file would hold, and pasted as new objects
    beside what they are copies of; it is brought to the front, sent to the back and moved one step in the order. A
-   gesture that changes nothing gives the drawing it was given. */
+   gesture that changes nothing gives the drawing it was given. A shape of a primitive is added with its middle at a
+   place, at the size the primitive is dropped at for the zoom that shows, and has a fill beside the look of its
+   line. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
 import type {
   ScribblesDocument,
   ScribblesObject,
+  ScribblesShape,
   ScribblesStroke,
 } from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
 import {
+  addShape,
   addStroke,
   backward,
   copied,
@@ -590,21 +595,145 @@ test('what the selected objects have of a look in common: a key none of them has
   });
   /* a shape and a connection line have no pen type, and a text its colour alone */
   assert.deepEqual(sharedLook(MIXED, ['shape00001', 'line000001']), {
-    has: ['dash', 'size', 'colour'],
-    look: { dash: 'solid', size: 2, colour: 'ink' },
+    has: ['dash', 'size', 'colour', 'fill'],
+    look: { dash: 'solid', size: 2, colour: 'ink', fill: 'blue' },
+  });
+  /* a shape that says no fill has none, which is a value as any other */
+  assert.deepEqual(sharedLook(addShape(EMPTY, 'basic/star', [0, 0], 1, () => 'a000000001').doc, ['a000000001']), {
+    has: ['dash', 'size', 'colour', 'fill'],
+    look: { dash: 'solid', size: 2, colour: 'ink', fill: 'none' },
   });
   assert.deepEqual(sharedLook(MIXED, ['label00001', 'memo000001']), { has: ['colour'], look: { colour: 'ink' } });
   /* together they have what any of them has, and the value where all that have it have the same */
   const red = setLook(MIXED, ['shape00001', 'label00001'], { colour: 'red', size: 6 });
   assert.deepEqual(sharedLook(red, ALL), {
-    has: ['pen', 'dash', 'size', 'colour'],
-    look: { pen: 'pen', dash: 'solid' },
+    has: ['pen', 'dash', 'size', 'colour', 'fill'],
+    look: { pen: 'pen', dash: 'solid', fill: 'blue' },
   });
   assert.deepEqual(sharedLook(red, ['shape00001', 'label00001']), {
-    has: ['dash', 'size', 'colour'],
-    look: { dash: 'solid', size: 6, colour: 'red' },
+    has: ['dash', 'size', 'colour', 'fill'],
+    look: { dash: 'solid', size: 6, colour: 'red', fill: 'blue' },
   });
   /* nothing has nothing */
   assert.deepEqual(sharedLook(MIXED, []), { has: [], look: {} });
   assert.deepEqual(sharedLook(MIXED, ['zzzzzzzzzz']), { has: [], look: {} });
+});
+
+const shapes = (doc: ScribblesDocument): ScribblesShape[] =>
+  doc.objects.filter((object): object is ScribblesShape => object.type === 'shape');
+
+test('a shape of a primitive is added with its middle at a place, at the size the primitive is dropped at, over all others, and is said to be what was added', () => {
+  const added = addShape(EMPTY, 'basic/rectangle', [300, 200], 1, () => 'a000000001');
+  /* a rectangle is dropped at 120 by 80; what has its default is not said */
+  assert.deepEqual(added, {
+    doc: {
+      objects: [
+        {
+          id: 'a000000001',
+          type: 'shape',
+          order: 1,
+          x: 240,
+          y: 160,
+          width: 120,
+          height: 80,
+          primitive: 'basic/rectangle',
+        },
+      ],
+    },
+    ids: ['a000000001'],
+  });
+  assert.deepEqual(written(added.doc), added.doc);
+  /* over all others, a highlighter's stroke and what was brought to the front too, with an id none of them has */
+  const drawn = addStroke(addStroke(EMPTY, { points: [0, 0, 9, 9] }), { points: [0, 0, 9, 9], pen: 'highlighter' });
+  const taken = drawn.objects.map(object => object.id);
+  const ids = [...taken, 'b000000002'];
+  const over = addShape(drawn, 'symbols/heart', [10.26, 20.24], 1, () => ids.shift()!);
+  assert.deepEqual(over.ids, ['b000000002']);
+  assert.deepEqual(over.doc.objects.slice(0, 2), drawn.objects);
+  assert.equal(over.doc.objects[0], drawn.objects[0]);
+  const [heart] = shapes(over.doc);
+  assert.equal(heart.order, Math.max(...drawn.objects.map(object => object.order)) + 1);
+  /* a heart is dropped at 90 by 80, and a place is kept in tenths */
+  assert.deepEqual([heart.x, heart.y, heart.width, heart.height], [-34.7, -19.8, 90, 80]);
+  /* an id of its own where none is handed */
+  assert.match(addShape(EMPTY, 'basic/star', [0, 0]).ids[0], /^[0-9a-z]{10}$/);
+});
+
+test('a shape is added at the size its primitive is dropped at divided by the zoom that shows, so it is as large on the screen at every zoom', () => {
+  const sized = (zoom: number): number[] => {
+    const [shape] = shapes(addShape(EMPTY, 'basic/rectangle', [300, 200], zoom).doc);
+    return [shape.x, shape.y, shape.width, shape.height];
+  };
+  assert.deepEqual(sized(2), [270, 180, 60, 40]);
+  assert.deepEqual(sized(0.5), [180, 120, 240, 160]);
+  assert.deepEqual(sized(0.25), [60, 40, 480, 320]);
+  /* a size is kept in tenths */
+  assert.deepEqual(sized(3).slice(2), [40, 26.7]);
+  /* a zoom that is none is as 100% */
+  for (const zoom of [0, -1, NaN, Infinity]) assert.deepEqual(sized(zoom), [240, 160, 120, 80]);
+});
+
+test('a shape of a primitive the tool has not, and one at a place that is none, are not added', () => {
+  assert.deepEqual(addShape(MIXED, 'basic/blob', [0, 0]), { doc: MIXED, ids: [] });
+  assert.equal(addShape(MIXED, 'basic/blob', [0, 0]).doc, MIXED);
+  assert.equal(addShape(MIXED, 'rectangle', [0, 0]).doc, MIXED);
+  assert.equal(addShape(MIXED, 'basic/star', [NaN, 0]).doc, MIXED);
+  assert.equal(addShape(MIXED, 'basic/star', [0, Infinity]).doc, MIXED);
+});
+
+test('every primitive the tool has is added as a shape that its file gives back', () => {
+  let doc = EMPTY;
+  for (const [at, primitive] of primitives().entries()) doc = addShape(doc, spelled(primitive), [at * 150, 0]).doc;
+  assert.equal(doc.objects.length, primitives().length);
+  assert.deepEqual(
+    shapes(doc).map(shape => [shape.primitive, shape.width, shape.height, shape.order]),
+    primitives().map((primitive, at) => [spelled(primitive), primitive.width, primitive.height, at + 1]),
+  );
+  assert.deepEqual(written(doc), doc);
+});
+
+test('a shape is given a fill, which can be none, beside the colour, the size and the stroke type of its line; a stroke has no fill', () => {
+  const { doc, ids } = addShape(MIXED, 'flowchart/decision', [300, 300], 1, () => 'a000000001');
+  const looked = setLook(doc, ids, { fill: 'yellow', colour: 'red', size: 6, dash: 'dotted' });
+  const of = (in_: ScribblesDocument, id = 'a000000001'): Record<string, unknown> => {
+    const { fill, colour, size, dash } = byId(in_, id) as ScribblesShape;
+    return { fill, colour, size, dash };
+  };
+  assert.deepEqual(of(looked), { fill: 'yellow', colour: 'red', size: 6, dash: 'dotted' });
+  assert.deepEqual(written(looked), looked);
+  /* its box, its primitive and its place in the order are left, and so is every other object */
+  const {
+    fill: _fill,
+    colour: _colour,
+    size: _size,
+    dash: _dash,
+    ...rest
+  } = byId(looked, 'a000000001') as ScribblesShape;
+  assert.deepEqual(rest, byId(doc, 'a000000001'));
+  for (const id of ALL) assert.equal(byId(looked, id), byId(doc, id));
+  /* a value of its own, and none again: what has its default is not said */
+  assert.equal(of(setLook(looked, ids, { fill: '#12ab34' })).fill, '#12ab34');
+  const none = setLook(looked, ids, { fill: 'none' });
+  assert.ok(!('fill' in byId(none, 'a000000001')));
+  assert.deepEqual(of(none), { fill: undefined, colour: 'red', size: 6, dash: 'dotted' });
+  /* a fill that is no colour, and the fill it has, change nothing */
+  assert.equal(setLook(looked, ids, { fill: 'mauve' }), looked);
+  assert.equal(setLook(looked, ids, { fill: '#FF00AA' }), looked);
+  assert.equal(setLook(looked, ids, { fill: 'yellow' }), looked);
+  assert.equal(setLook(doc, ids, { fill: 'none' }), doc);
+  /* a fill is given to the shapes of a selection and to nothing else of it */
+  const all = setLook(doc, [...ALL, ...ids], { fill: 'green' });
+  assert.equal(of(all).fill, 'green');
+  assert.equal(of(all, 'shape00001').fill, 'green');
+  for (const id of ['stroke0001', 'line000001', 'label00001', 'memo000001']) assert.equal(byId(all, id), byId(doc, id));
+  assert.equal(setLook(doc, ['stroke0001', 'line000001'], { fill: 'green' }), doc);
+});
+
+test('a shape that was added moves, scales and turns as every object', () => {
+  const { doc, ids } = addShape(EMPTY, 'basic/rectangle', [300, 200], 1, () => 'a000000001');
+  assert.deepEqual(box(move(doc, ids, 10, -5), 'a000000001'), [250, 155, 120, 80, undefined]);
+  assert.deepEqual(box(turn(doc, ids, 90, [300, 200]), 'a000000001'), [240, 160, 120, 80, 90]);
+  const twice = scale(doc, ids, { across: 2, down: 0.5, about: [240, 160], turn: 0 });
+  assert.deepEqual(box(twice, 'a000000001'), [240, 160, 240, 40, undefined]);
+  assert.equal((byId(twice, 'a000000001') as ScribblesShape).primitive, 'basic/rectangle');
 });

@@ -1,16 +1,19 @@
 /* What the Toolbox tool window looks like: what the document area shows, and under it the ways to work on it, where it
-   has any, and what can be added there, group by group. */
+   has any, and what can be added there, group by group, with a field that searches it where the one that offers it
+   asks for one. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
-/* something that can be added, or a way to work: an icon in a colour, or with square a small square of that colour, as
-   the steps of a diagram have; key is the key that chooses a way */
+/* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
+   the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
+   a way */
 export interface ToolboxEntry {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
   readonly colour?: string;
   readonly square?: boolean;
+  readonly drawing?: VNode;
   readonly key?: string;
   /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
   readonly hint?: string;
@@ -20,7 +23,9 @@ export interface ToolboxGroup {
   readonly entries: readonly ToolboxEntry[];
 }
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
-   it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes */
+   it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search
+   is what its search field says it searches, where it has one, sought what was typed there, and groups what that
+   left of what can be added. */
 export interface ToolboxView {
   readonly icon: string;
   readonly colour: string;
@@ -31,10 +36,14 @@ export interface ToolboxView {
   readonly groups: readonly ToolboxGroup[];
   readonly locked: string;
   readonly how: string;
+  readonly search: string;
+  readonly sought: string;
 }
 
 const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
-  entry.square || !entry.icon ? (
+  entry.drawing ? (
+    <span class="tx-d">{entry.drawing}</span>
+  ) : entry.square || !entry.icon ? (
     <span class={'sq c-' + (entry.colour ?? 'muted')}></span>
   ) : (
     ico(entry.icon, 'c-' + (entry.colour ?? 'muted'))
@@ -42,19 +51,22 @@ const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
 
 /* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or
    chosen with Enter; dragged is the entry that is being dragged. choose gets the way that was clicked, or chosen with
-   Enter or Space: a way is a button that stays pressed, is not dragged and adds nothing. */
+   Enter or Space: a way is a button that stays pressed, is not dragged and adds nothing. seek gets what is typed in
+   the search field. */
 export const Toolbox = ({
   view,
   dragged,
   press,
   add,
   choose,
+  seek,
 }: {
   view: ToolboxView | null;
   dragged: string | null;
   press: (event: PointerEvent, entry: string) => void;
   add: (entry: string) => void;
   choose: (way: string) => void;
+  seek: (text: string) => void;
 }): VNode =>
   view ? (
     <>
@@ -63,6 +75,19 @@ export const Toolbox = ({
         <b>{view.name}</b>
         <small>{view.what}</small>
       </div>
+      {view.search ? (
+        <div class="tx-q">
+          <input
+            class="in"
+            id="tx-q"
+            type="search"
+            value={view.sought}
+            placeholder={view.search}
+            aria-label={view.search}
+            onInput={event => seek(event.currentTarget.value)}
+          />
+        </div>
+      ) : null}
       <div class="tx" id="toolbox">
         {view.locked ? (
           <div class="tx-lock">
@@ -129,6 +154,8 @@ export const Toolbox = ({
           ) : (
             <div class="tx-note">{view.how}</div>
           )
+        ) : view.sought ? (
+          <div class="tx-note">{`Nothing here is called "${view.sought}".`}</div>
         ) : view.ways.some(group => group.entries.length) ? (
           ''
         ) : (

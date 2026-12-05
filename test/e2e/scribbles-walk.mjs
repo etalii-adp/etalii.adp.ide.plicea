@@ -542,7 +542,9 @@ export async function ways(page, name) {
     'marker:Marker',
     'highlighter:Highlighter',
   ];
-  if (!same(offered, expected)) fail(`the Toolbox of a Scribbles document offers ${JSON.stringify(offered)}`);
+  /* under the ways are the primitives, group by group (scribbles-shapes-walk.mjs) */
+  if (!same(offered.slice(0, expected.length), expected) || offered[expected.length] !== '[Basic shapes]')
+    fail(`the Toolbox of a Scribbles document offers ${JSON.stringify(offered.slice(0, expected.length + 1))}`);
   await shows('the way the Toolbox marks at first', () => pressed(page), ['pen']);
   const head = (await page.locator('.tx-for').innerText()).replace(/\s+/g, ' ').trim();
   if (head !== `${name} Diagram`) fail(`the Toolbox says it is for "${head}"`);

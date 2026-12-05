@@ -1,7 +1,8 @@
 /* The Toolbox tool window: what can be added to what the document area shows, and the ways to work on it. Whatever
    draws the document area says what it offers; an entry is added by a double click, by Enter, or by dragging it onto
    the document area, and what was added is selected by the one that added it. A way to work is chosen by a click, by
-   Enter or by Space, and stays chosen until another is: it is not dragged and adds nothing. */
+   Enter or by Space, and stays chosen until another is: it is not dragged and adds nothing. Where the one that
+   offers asks for it, a field searches what can be added by its name. */
 import { h } from 'preact';
 import { $, draw, drop, raise, redraw } from '../common/dom';
 import { follow, still } from '../common/drag';
@@ -32,15 +33,30 @@ export interface Offer {
   readonly onto: string;
   readonly add: (entry: string, at?: Point) => void | Promise<void>;
   readonly ways?: Ways;
+  /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
+  readonly search?: string;
 }
 
 let offer: Offer | null = null;
 /* the entry that is being dragged */
 let dragged: string | null = null;
+/* what is searched for among what can be added, as it was typed */
+let sought = '';
 
-/* says what the document area offers from here on; nothing when it shows nothing to add to */
+/* says what the document area offers from here on; nothing when it shows nothing to add to. What was searched for is
+   kept for as long as what is offered is searched. */
 export function offers(what: Offer | null): void {
   offer = what;
+  if (!what?.search) sought = '';
+}
+/* The groups of what can be added that a search leaves: the entries whose name holds what is searched for, in
+   whatever case, and the groups that have one. A search for nothing leaves all. */
+export function found(groups: readonly ToolboxGroup[], text: string): readonly ToolboxGroup[] {
+  const words = text.trim().toLowerCase();
+  if (!words) return groups;
+  return groups
+    .map(group => ({ ...group, entries: group.entries.filter(entry => entry.label.toLowerCase().includes(words)) }))
+    .filter(group => group.entries.length);
 }
 
 /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows its
@@ -59,6 +75,7 @@ export const offerFor = (
   add: Offer['add'] = () => undefined,
   locked = lockedBy(item),
   ways?: Ways,
+  search?: string,
 ): Offer => ({
   icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || KINDS[item.kind].icon,
   colour: iconColour(item),
@@ -69,6 +86,7 @@ export const offerFor = (
   add,
   locked: [...groups, ...(ways?.groups ?? [])].some(group => group.entries.length) ? locked : '',
   ways,
+  search,
 });
 /* says what the tool of an item offers: it shows as the word of that tool */
 export const toolOffers = (
@@ -78,9 +96,10 @@ export const toolOffers = (
   add: Offer['add'],
   locked?: string,
   ways?: Ways,
+  search?: string,
 ): void => {
   const tool = KINDS[item.kind].tool;
-  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked, ways));
+  offers(offerFor(item, tool ? WORD[tool] : '', onto, groups, add, locked, ways, search));
 };
 /* the kinds of item a level takes, as entries */
 export const kindEntries = (kinds: readonly KindName[]): ToolboxEntry[] =>
@@ -176,14 +195,20 @@ export function renderToolbox(): void {
         what: current.what,
         ways: current.ways?.groups ?? [],
         chosen: current.ways?.chosen ?? '',
-        groups: current.groups,
+        groups: current.search ? found(current.groups, sought) : current.groups,
         locked: current.locked ?? '',
         how: `Double-click to add, or drag onto ${current.onto}.`,
+        search: current.search ?? '',
+        sought: current.search ? sought.trim() : '',
       },
       dragged,
       press,
       add: entry => add(entry),
       choose,
+      seek: text => {
+        sought = text;
+        renderToolbox();
+      },
     }),
   );
 }

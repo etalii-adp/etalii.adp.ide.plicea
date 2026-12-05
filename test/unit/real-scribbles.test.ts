@@ -539,14 +539,13 @@ test('a drawing that holds what its tool does not draw yet is a row of the Probl
   const PATH = 'knowledge/sketch.adp';
   const sketch = await item(PATH);
   const whole = await doc(sketch);
-  const SHAPE =
-    '  - { id: k3x9p2aq7m, type: shape, order: 3, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle }';
-  await typed(PATH, SKETCH + SHAPE + '\n');
-  await until('The error of a drawing with a shape', () => errors().length === 1);
+  const LINE = '  - { id: k3x9p2aq7m, type: line, order: 3, from: { x: 80, y: 60 }, to: { x: 240, y: 140 } }';
+  await typed(PATH, SKETCH + LINE + '\n');
+  await until('The error of a drawing with a connection line', () => errors().length === 1);
   const [error] = errors();
   assert.equal(
     error!.message,
-    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape, which Scribbles does not draw yet.`,
+    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a connection line, which Scribbles does not draw yet.`,
   );
   assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: PATH }]);
   /* its tool does not write over it: the shape would be kept, and nobody saw it */
@@ -557,6 +556,30 @@ test('a drawing that holds what its tool does not draw yet is a row of the Probl
   await until('The error to be gone', () => errors().length === 0);
   await until('The drawing again', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 2);
   assert.deepEqual(project.content.doc(sketch), whole);
+
+  /* a shape of a primitive the tool has is drawn; one of a primitive it has not is such a row, which names it */
+  const shaped = (primitive: string): string =>
+    `${SKETCH}  - { id: k3x9p2aq7m, type: shape, order: 3, x: 80, y: 60, width: 160, height: 80, primitive: ${primitive} }\n`;
+  await typed(PATH, shaped('basic/rounded-rectangle'));
+  await until('The drawing with a shape', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 3);
+  assert.equal(errors().length, 0);
+  assert.deepEqual(project.content.doc<ScribblesDocument>(sketch)!.objects[2], {
+    id: 'k3x9p2aq7m',
+    type: 'shape',
+    order: 3,
+    x: 80,
+    y: 60,
+    width: 160,
+    height: 80,
+    primitive: 'basic/rounded-rectangle',
+  });
+  await typed(PATH, shaped('basic/blob'));
+  await until('The error of a shape of a primitive nobody has', () => errors().length === 1);
+  assert.equal(
+    errors()[0]!.message,
+    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape of the primitive "basic/blob", which Scribbles does not have.`,
+  );
+  assert.equal(errors()[0]!.disables, true);
 });
 
 test('a project that holds a drawing and whose .gitattributes lacks the line of a document that is a file of its own is warned of it', async () => {

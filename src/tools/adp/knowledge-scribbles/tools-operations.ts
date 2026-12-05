@@ -8,6 +8,7 @@ import {
   COLOUR_VALUE,
   DASHES,
   DEFAULTS,
+  NO_FILL,
   OBJECT_ID_LENGTH,
   PALETTE,
   PENS,
@@ -18,16 +19,20 @@ import {
   type ScribblesEnd,
   type ScribblesObject,
   type ScribblesPen,
+  type ScribblesShape,
   type ScribblesStroke,
 } from './tools-document';
 import { boxed, frameOf, moved, scaledBy, stacked, tenth, turnedBy, type Scaling } from './tools-geometry';
+import { primitiveOf } from './tools-primitives';
 
-/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards */
+/* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; and what a shape is filled
+   with, which can be nothing */
 export interface Look {
   pen?: ScribblesPen;
   dash?: ScribblesDash;
   size?: number;
   colour?: string;
+  fill?: string;
 }
 /* what a pen drew: the places it was at on the surface, x, y, x, y and so on, and for a brush how wide it was at
    each, as a part of its size */
@@ -46,6 +51,9 @@ export function objectId(objects: readonly { id: string }[], make: () => string 
   return id;
 }
 
+/* a colour a file may hold: one of the palette, or a value */
+const isColour = (colour: string): boolean =>
+  (PALETTE as readonly string[]).includes(colour) || COLOUR_VALUE.test(colour);
 /* what of a look a file may hold; a key that holds anything else is as if it was not said */
 export function allowed(look: Look): Look {
   const said: Look = {};
@@ -55,11 +63,8 @@ export function allowed(look: Look): Look {
     const size = tenth(look.size);
     if (size >= SIZE_RANGE[0] && size <= SIZE_RANGE[1]) said.size = size;
   }
-  if (
-    look.colour !== undefined &&
-    ((PALETTE as readonly string[]).includes(look.colour) || COLOUR_VALUE.test(look.colour))
-  )
-    said.colour = look.colour;
+  if (look.colour !== undefined && isColour(look.colour)) said.colour = look.colour;
+  if (look.fill !== undefined && (look.fill === NO_FILL || isColour(look.fill))) said.fill = look.fill;
   return said;
 }
 /* a stroke as its file holds it, in the order of its keys: what has its default is not said, and a brush alone has
@@ -137,6 +142,39 @@ export function addStroke(doc: ScribblesDocument, drawn: Drawn, make?: () => str
   return { ...doc, objects: [...doc.objects, stroke] };
 }
 
+/* what adding made: the drawing with what was added, and the ids of that, which is then what is selected */
+export interface Added {
+  doc: ScribblesDocument;
+  ids: string[];
+}
+/* A shape of a primitive is added (FR-016): with its middle at a place, at the size its primitive is dropped at
+   divided by the zoom that shows, so that it is as large on the screen at every zoom, and over all others. It says
+   nothing of its look: it has no fill and the line every object starts with. A primitive the tool has not, and a
+   place that is none, add nothing. */
+export function addShape(
+  doc: ScribblesDocument,
+  primitive: string,
+  [x, y]: readonly [number, number],
+  zoom = 1,
+  make?: () => string,
+): Added {
+  const of = primitiveOf(primitive);
+  if (!of || !Number.isFinite(x) || !Number.isFinite(y)) return { doc, ids: [] };
+  const shown = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+  const [width, height] = [tenth(of.width / shown), tenth(of.height / shown)];
+  const shape: ScribblesShape = {
+    id: objectId(doc.objects, make),
+    type: 'shape',
+    order: orderOf(doc, false),
+    x: tenth(x - width / 2),
+    y: tenth(y - height / 2),
+    width,
+    height,
+    primitive,
+  };
+  return { doc: { ...doc, objects: [...doc.objects, shape] }, ids: [shape.id] };
+}
+
 /* A drawing with its named objects as by makes them. The objects by leaves are the objects they were, and where it
    leaves all of them the drawing is the one that was handed. */
 function changed(
@@ -156,11 +194,11 @@ function changed(
   return any ? { ...doc, objects } : doc;
 }
 
-/* what of a look an object of each type has: a stroke all of it, a shape and a connection line no pen type, and a
-   text its colour */
+/* what of a look an object of each type has: a stroke all of a line, a shape and a connection line no pen type, a
+   shape its fill beside it, and a text its colour */
 const LOOKS: Record<ScribblesObject['type'], readonly (keyof Look)[]> = {
   stroke: ['pen', 'dash', 'size', 'colour'],
-  shape: ['dash', 'size', 'colour'],
+  shape: ['dash', 'size', 'colour', 'fill'],
   line: ['dash', 'size', 'colour'],
   text: ['colour'],
 };
@@ -170,7 +208,7 @@ export interface SharedLook {
   has: (keyof Look)[];
   look: Look;
 }
-const LOOK_KEYS = ['pen', 'dash', 'size', 'colour'] as const;
+const LOOK_KEYS = ['pen', 'dash', 'size', 'colour', 'fill'] as const;
 export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
   const named = new Set(ids);
   const objects = doc.objects.filter(object => named.has(object.id));
@@ -184,9 +222,9 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
   }
   return { has, look: look as Look };
 }
-/* The objects that are named get another pen type, stroke type, size or colour (FR-014, FR-030): each what it has of
-   them, and only what is said changes; their points, their box and their place in the order are left. A stroke that
-   is no brush any more has no widths. A value that is the default is not said. */
+/* The objects that are named get another pen type, stroke type, size, colour or fill (FR-014, FR-017, FR-030): each
+   what it has of them, and only what is said changes; their points, their box and their place in the order are
+   left. A stroke that is no brush any more has no widths. A value that is the default is not said. */
 export function setLook(doc: ScribblesDocument, ids: readonly string[], look: Look): ScribblesDocument {
   const to = allowed(look);
   if (!Object.keys(to).length) return doc;
