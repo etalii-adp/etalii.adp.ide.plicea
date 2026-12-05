@@ -1635,3 +1635,118 @@ test('calculate and removeCalculation: what the line under a column shows is kep
   refused(other => on.calculate(other, 'all', 'gone', 'count-all'), GONE);
   refused(other => on.removeCalculation(other, 'gone', 'chance'), GONE);
 });
+
+/* The table ahead: what an operation is tried on while others are on their way to the storage. */
+const boxes = (ticked: readonly string[]): KnowledgeTableDocument => ({
+  properties: [
+    { id: 'name', name: 'Name', type: 'text', title: true },
+    { id: 'chosen', name: 'Chosen', type: 'checkbox' },
+  ],
+  views: [{ id: 'all', name: 'All' }],
+  /* a box that is not ticked has no cell, and a row without a cell has no list of them */
+  rows: ['hydrogen', 'batteries', 'forecasting'].map(id =>
+    ticked.includes(id) ? { id, cells: [{ property: 'chosen', checked: true }] } : { id },
+  ),
+});
+const tick =
+  (row: string, checked: boolean) =>
+  (table: KnowledgeTableDocument): on.Outcome =>
+    on.setChecked(table, [row], 'chosen', checked);
+/* tries an operation on a table as the tool does: the table it leaves, or nothing where it changes nothing */
+const triedOn = (
+  table: KnowledgeTableDocument,
+  by: (table: KnowledgeTableDocument) => on.Outcome,
+): KnowledgeTableDocument | undefined => {
+  const after = structuredClone(table);
+  by(after);
+  return JSON.stringify(after) === JSON.stringify(table) ? undefined : after;
+};
+/* the turn of an operation: it is done on the table as it is by then, which the table ahead is told */
+const turn = (
+  table: KnowledgeTableDocument,
+  by: (table: KnowledgeTableDocument) => on.Outcome,
+  asked: { done: (table: KnowledgeTableDocument) => void },
+): KnowledgeTableDocument => {
+  const now = structuredClone(table);
+  by(now);
+  asked.done(now);
+  return now;
+};
+const tickedOf = (table: KnowledgeTableDocument | undefined): string[] =>
+  (table?.rows ?? [])
+    .filter(row => row.cells?.some(cell => cell.property === 'chosen' && cell.checked))
+    .map(row => row.id);
+
+test('the table ahead is the table as the operations on their way leave it, and none once they are answered', () => {
+  const ahead = new on.Ahead<KnowledgeTableDocument>();
+  assert.equal(ahead.now(), undefined);
+  const held = boxes([]);
+  const first = tick('hydrogen', true);
+  const asked = ahead.asked(first, triedOn(held, first)!);
+  assert.deepEqual(tickedOf(ahead.now()), ['hydrogen']);
+  /* taking away what was just added is no operation that changes nothing */
+  assert.ok(triedOn(ahead.now()!, tick('hydrogen', false)));
+  assert.equal(triedOn(held, tick('hydrogen', false)), undefined);
+  turn(held, first, asked);
+  assert.deepEqual(tickedOf(ahead.now()), ['hydrogen'], 'while it is written');
+  asked.over();
+  assert.equal(ahead.now(), undefined);
+});
+
+test('a box that was ticked, taken back by Undo and ticked again while another tick is on its way is ticked: the table ahead is the one the Undo left', () => {
+  const ahead = new on.Ahead<KnowledgeTableDocument>();
+  /* hydrogen is ticked and held so; Undo is asked for, and at once the box of another row */
+  const held = boxes(['hydrogen']);
+  const other = tick('batteries', true);
+  const asked = ahead.asked(other, triedOn(held, other)!);
+  assert.deepEqual(tickedOf(ahead.now()), ['hydrogen', 'batteries'], 'as it was tried: the Undo is not done yet');
+  /* the Undo has its turn first and leaves hydrogen not ticked; then the tick of the other row is done on that */
+  const undone = boxes([]);
+  const written = turn(undone, other, asked);
+  assert.deepEqual(tickedOf(written), ['batteries']);
+  assert.deepEqual(tickedOf(ahead.now()), ['batteries'], 'the table ahead once the tick had its turn');
+  /* hydrogen is ticked again before the other tick is answered */
+  const again = triedOn(ahead.now()!, tick('hydrogen', true));
+  assert.ok(again, 'the tick of hydrogen changes the table ahead');
+  assert.deepEqual(tickedOf(again), ['hydrogen', 'batteries']);
+  asked.over();
+  assert.equal(ahead.now(), undefined);
+});
+
+test('the operations that still wait are done on the table an operation before them was done on', () => {
+  const ahead = new on.Ahead<KnowledgeTableDocument>();
+  const held = boxes(['hydrogen']);
+  const [second, third] = [tick('batteries', true), tick('forecasting', true)];
+  const one = ahead.asked(second, triedOn(held, second)!);
+  const two = ahead.asked(third, triedOn(ahead.now()!, third)!);
+  assert.deepEqual(tickedOf(ahead.now()), ['hydrogen', 'batteries', 'forecasting']);
+  /* an Undo had its turn before both */
+  const afterSecond = turn(boxes([]), second, one);
+  assert.deepEqual(tickedOf(ahead.now()), ['batteries', 'forecasting'], 'the third is done on what the second left');
+  one.over();
+  assert.deepEqual(tickedOf(ahead.now()), ['batteries', 'forecasting'], 'the third is still on its way');
+  turn(afterSecond, third, two);
+  assert.deepEqual(tickedOf(ahead.now()), ['batteries', 'forecasting']);
+  two.over();
+  assert.equal(ahead.now(), undefined);
+});
+
+test('a table that somebody put ahead is ahead until that is over, and an operation that was not done leaves none', () => {
+  const ahead = new on.Ahead<KnowledgeTableDocument>();
+  const put = boxes(['batteries']);
+  const over = ahead.put(put);
+  assert.equal(ahead.now(), put);
+  over();
+  assert.equal(ahead.now(), undefined);
+  /* an operation whose turn never came */
+  const never = ahead.asked(tick('hydrogen', true), boxes(['hydrogen']));
+  never.over();
+  assert.equal(ahead.now(), undefined);
+  /* what was put ahead stays while an operation asked after it waits */
+  const stays = ahead.put(put);
+  const waits = ahead.asked(tick('hydrogen', true), boxes(['hydrogen', 'batteries']));
+  stays();
+  assert.deepEqual(tickedOf(ahead.now()), ['hydrogen', 'batteries']);
+  waits.over();
+  assert.equal(ahead.now(), undefined);
+});
