@@ -2,6 +2,7 @@
    repository is cloned into a folder the person names, with the branch or the tag that was asked checked out, and the
    project in its root folder is entered in the person's list. Where git refuses nothing is left behind, and an
    address with a password in it is not taken. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

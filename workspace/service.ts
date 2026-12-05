@@ -51,11 +51,13 @@ export async function makeWorkspace(given: {
   open?: Workspace['open'];
   /* the data folder, once one is chosen (spec 101): given, the users in it and the accounts are held together */
   data?: () => DataFolder | undefined;
+  /* scrypt's cost for a password that is kept: only a test hands in another than the one accounts.ts has */
+  passwordCost?: number;
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
     server: new Server(),
-    accounts: await Accounts.open(given.folders.data, clock),
+    accounts: await Accounts.open(given.folders.data, clock, undefined, given.passwordCost),
     startCode: given.startCode ?? new StartCode(),
     folders: given.folders,
     name: given.name,

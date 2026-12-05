@@ -1,5 +1,6 @@
 /* What of a file is text, and what the program answers of a file (FR-010, FR-011; research R8, R9): text with its
    version, any other file with why it is not opened and nothing of it, and nothing on disk changed by any of it. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, symlink } from 'node:fs/promises';

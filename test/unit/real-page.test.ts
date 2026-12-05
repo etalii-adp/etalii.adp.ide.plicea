@@ -1,6 +1,7 @@
 /* A web page in a real workspace (spec 099, phase 2): a page of a clone opens with the page tool, which is handed
    what its three files hold: the sections of `page.html`, what the page's `.adp` says of them, and the text of
    `page.css`. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -3,6 +3,7 @@
    those read them, what a tool writes is the lines that changed in the file, a document that changes while it is read
    again ends as what the file holds, and a file its tool cannot read (empty, not JSON, or JSON that is not what the
    tool reads) is an error that is repaired in its text. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

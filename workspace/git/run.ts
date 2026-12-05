@@ -340,6 +340,15 @@ const ELSEWHERE = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR
 /* how much git may write before it is stopped: a file at a commit can be large */
 const MOST = 512 * 1024 * 1024;
 
+/* What carries out a row: git itself, or in a test that is not about git, a runner of the test's own, which is given
+   the row by its name and the values that were checked, and answers as git would or refuses as git does. */
+export type GitRunner = (within: string, name: GitRow, values: readonly unknown[]) => Promise<Ran>;
+let runner: GitRunner | undefined;
+/* a test hands in the runner that carries out every row from now on; nothing hands git back */
+export function useGitRunner(given: GitRunner): void {
+  runner = given;
+}
+
 /* Runs one row of the table in a folder: the repository's root, or the folder a repository is made in. A row that is
    not in the table is refused, as is a value that is not what its row takes. */
 export function runGit<N extends GitRow>(
@@ -354,6 +363,11 @@ export function runGit<N extends GitRow>(
   } catch (error) {
     return Promise.reject(error);
   }
+  return runner ? runner(within, name, values) : execute(within, row);
+}
+
+/* runs git itself */
+function execute(within: string, row: Row): Promise<Ran> {
   const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LITERAL_PATHSPECS: '1' };
   for (const key of ELSEWHERE) delete env[key];
   if (row.reads) env.GIT_OPTIONAL_LOCKS = '0';

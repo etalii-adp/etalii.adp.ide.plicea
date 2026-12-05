@@ -4,6 +4,7 @@
    when it is repaired; and Link, a new branch or tag, and Update. In what git says a repository a link reads from a
    clone the program keeps is a root of its own (FR-041): with its branch, its log, its commits and their differences,
    and Update, and with nothing else. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';

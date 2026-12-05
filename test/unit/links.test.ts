@@ -1,6 +1,7 @@
 /* Following a link (FR-026, FR-039, FR-047; research R12): the project's own repository as it is checked out, with
    nothing cloned; a branch or a tag of it, or of another repository, from a clone in the data folder with one work
    tree for each; and a link that cannot be followed, or that leads back to its own project, refused in words. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readdir, readFile, stat, symlink, writeFile } from 'node:fs/promises';
