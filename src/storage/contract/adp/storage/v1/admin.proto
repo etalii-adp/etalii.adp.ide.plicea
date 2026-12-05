@@ -1,6 +1,8 @@
-// Admin: what the administration portal has and no project has. In this version: how far the program is set up, and
-// the set-up itself. The administrator signs in, signs out and sets a new password through Identity, answered for the
-// administration portal.
+// Admin: what the administration portal has and no project has: how far the program is set up, the set-up itself, and
+// what is done with a user that is no change of a file alone. The administrator signs in, signs out and sets a new
+// password through Identity, answered for the administration portal.
+//
+// No answer and no event here holds a password, what is kept of one, a sign-in or a token.
 syntax = "proto3";
 
 package adp.storage.v1;
@@ -17,6 +19,23 @@ service Admin {
   // Names another data folder where the one that was chosen cannot be used any more. It needs the start code as the
   // set-up does.
   rpc ChooseFolder(ChooseFolderRequest) returns (Done);
+  // What the files of the data folder do not say of its users. A user's name, email and state are in its file, and are
+  // read as the items of the data folder are.
+  rpc ReadUsers(ReadUsersRequest) returns (UsersSnapshot);
+  // A new user, with its folder and the workspace every user starts with: a command of the data folder's history.
+  // Refused with incomplete where a name, an email or a password that will do is missing, and with taken where a user
+  // has the email.
+  rpc AddUser(AddUserRequest) returns (AddedUser);
+  // Another name, email or state for a user: a command of the data folder's history. A lock-out holds at once,
+  // committed or not: the user's sign-ins end. Refused with unknown and taken.
+  rpc SetAccount(SetAccountRequest) returns (Done);
+  // Another password for a user, which also lets a user sign in whose password was never set. Not undone.
+  rpc SetUserPassword(SetUserPasswordRequest) returns (Done);
+  // Ends every sign-in of a user, in every window and browser.
+  rpc EndSignIns(EndSignInsRequest) returns (EndedSignIns);
+  // Takes a user away. With its data kept, its folder moves to the users without a user, as a command of the data
+  // folder's history; with its data, the folder and the account are gone for good.
+  rpc DeleteUser(DeleteUserRequest) returns (Done);
 }
 
 message ReadAdminRequest {}
@@ -54,4 +73,76 @@ message SetUpRequest {
 message ChooseFolderRequest {
   string start_code = 1;
   string folder = 2;
+}
+
+message ReadUsersRequest {}
+
+// What is known of a user beside its file.
+message UserFacts {
+  string user_id = 1;
+  // When the user last signed in, as a time in UTC; empty where it never did since this was kept.
+  string last_sign_in = 2;
+  // How many sign-ins of the user are good now.
+  uint32 open_sign_ins = 3;
+  uint32 workspaces = 4;
+  uint32 repositories = 5;
+  // Whether the user has a password: one that has none cannot sign in until the administrator set one.
+  bool can_sign_in = 6;
+}
+
+message UsersSnapshot {
+  uint32 revision = 1;
+  repeated UserFacts users = 2;
+}
+
+// The event of the store "Admin": the users something changed of, as ReadUsers answers them, and the ids of the users
+// that are no more.
+message UsersChanged {
+  repeated UserFacts users = 1;
+  repeated string gone = 2;
+}
+
+message AddUserRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message AddedUser {
+  // The id of the new user, which is the id of its item in the data folder.
+  string user_id = 1;
+}
+
+// The state of a user's account.
+enum UserState {
+  USER_STATE_UNSPECIFIED = 0;
+  USER_STATE_ACTIVE = 1;
+  USER_STATE_LOCKED = 2;
+}
+
+message SetAccountRequest {
+  string user_id = 1;
+  // What is given changes; what is left out stays.
+  optional string name = 2;
+  optional string email = 3;
+  optional UserState state = 4;
+}
+
+message SetUserPasswordRequest {
+  string user_id = 1;
+  string password = 2;
+}
+
+message EndSignInsRequest {
+  string user_id = 1;
+}
+
+message EndedSignIns {
+  uint32 ended = 1;
+}
+
+message DeleteUserRequest {
+  string user_id = 1;
+  // Whether the user's workspaces and repositories go too. They are kept otherwise, without a user.
+  bool with_data = 2;
 }

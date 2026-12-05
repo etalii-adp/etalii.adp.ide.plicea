@@ -21,7 +21,8 @@ import {
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/storage/disk/root-files';
 import { SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { changing, runGit } from '../git/run';
-import { writeWhole } from '../write';
+import { versionOf } from '../text';
+import { writeWhole, type Step } from '../write';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
@@ -31,6 +32,9 @@ export const USER_KIND = typed('user');
 export const WORKSPACE_KIND = typed('workspace');
 export const REPOSITORY_KIND = typed('repository');
 export const USERS_FOLDER = 'users';
+/* the users that were deleted with their data kept */
+export const FORMER_FOLDER = 'former';
+export const FORMER_NAME = 'Without a user';
 /* the first workspace of every user */
 export const DEFAULT_WORKSPACE = 'Default';
 /* what the data folder's git never tracks: a person's own overrides, a preview, and every folder in a workspace,
@@ -245,6 +249,117 @@ export class DataFolder {
     const made: DataUser = { id: user.id, name: user.name, folder, account, settings: user.settings ?? {} };
     await this.addWorkspace(made, DEFAULT_WORKSPACE);
     return made;
+  }
+
+  /* a folder's own .adp as it reads now, with the version of its bytes: what a step that writes it starts from */
+  private async kept(folder: string): Promise<{ settings: Settings; base: string }> {
+    const bytes = await readFile(join(this.path(folder), SETTINGS_FILE)).catch(() => null);
+    const read = bytes ? readSettings(bytes.toString('utf8')) : null;
+    if (!bytes || !read || 'error' in read)
+      throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
+    return { settings: read.settings, base: versionOf(bytes) };
+  }
+  private static written(folder: string, settings: Settings, base: string | null): Step {
+    return { do: 'write', path: `${folder}/${SETTINGS_FILE}`, bytes: Buffer.from(writeSettings(settings)), base };
+  }
+
+  /* The steps of a new user (spec 101, research R11), for a command of the data folder's history: its folder with the
+     account in its .adp, the workspace every user starts with, and its line among the users. */
+  async planUser(user: { id: string; name: string; email: string }): Promise<{ steps: Step[]; folder: string }> {
+    const folder = await this.named(USERS_FOLDER, user.name, 'user');
+    const at = `${USERS_FOLDER}/${folder}`;
+    const workspace = { id: this.newId(), folder: slug(DEFAULT_WORKSPACE) || 'workspace' };
+    const settings = level(user.id, user.name, USER_KIND, [workspace]);
+    settings.account = { email: user.email, state: 'active', created: this.now() };
+    const users = await this.kept(USERS_FOLDER);
+    return {
+      folder,
+      steps: [
+        { do: 'folder', path: at },
+        { do: 'folder', path: `${at}/${workspace.folder}` },
+        DataFolder.written(at, settings, null),
+        DataFolder.written(`${at}/${workspace.folder}`, level(workspace.id, DEFAULT_WORKSPACE, WORKSPACE_KIND), null),
+        DataFolder.written(
+          USERS_FOLDER,
+          { ...users.settings, children: [...users.settings.children, { id: user.id, folder }] },
+          users.base,
+        ),
+      ],
+    };
+  }
+
+  /* the step that gives a user another name, email or state: one write of its file, or none where nothing differs */
+  async planAccount(
+    user: DataUser,
+    to: { name?: string; email?: string; state?: AccountLine['state'] },
+  ): Promise<Step[]> {
+    const at = `${USERS_FOLDER}/${user.folder}`;
+    const { settings, base } = await this.kept(at);
+    const account = { ...user.account, ...(to.email === undefined ? {} : { email: to.email }) };
+    if (to.state) account.state = to.state;
+    const next = { ...settings, name: to.name ?? settings.name, account };
+    return writeSettings(next) === writeSettings(settings) ? [] : [DataFolder.written(at, next, base)];
+  }
+
+  /* The steps that take a user away with its data kept: its folder moves to the users without a user, which are made
+     with their .adp and entered in the root when first needed, and its line moves with it. */
+  async planFormer(user: Pick<DataUser, 'id' | 'folder'>): Promise<Step[]> {
+    const steps: Step[] = [];
+    const users = await this.kept(USERS_FOLDER);
+    const there = await isFolder(this.path(FORMER_FOLDER));
+    const folder = newDiskName(user.folder, '', await readdir(this.path(FORMER_FOLDER)).catch(() => []));
+    const entry = { id: user.id, folder };
+    if (there) {
+      const former = await this.kept(FORMER_FOLDER);
+      steps.push(
+        DataFolder.written(
+          FORMER_FOLDER,
+          { ...former.settings, children: [...former.settings.children, entry] },
+          former.base,
+        ),
+      );
+    } else {
+      const id = this.newId();
+      const root = await this.kept('');
+      steps.push(
+        { do: 'folder', path: FORMER_FOLDER },
+        DataFolder.written(FORMER_FOLDER, level(id, FORMER_NAME, USERS_KIND, [entry]), null),
+        {
+          do: 'write',
+          path: SETTINGS_FILE,
+          bytes: Buffer.from(
+            writeSettings({
+              ...root.settings,
+              children: [...root.settings.children, { id, folder: FORMER_FOLDER }],
+            }),
+          ),
+          base: root.base,
+        },
+      );
+    }
+    steps.push(
+      { do: 'rename', from: `${USERS_FOLDER}/${user.folder}`, to: `${FORMER_FOLDER}/${folder}` },
+      DataFolder.written(
+        USERS_FOLDER,
+        { ...users.settings, children: users.settings.children.filter(child => child.id !== user.id) },
+        users.base,
+      ),
+    );
+    return steps;
+  }
+
+  /* takes a user away with its data: its folder with everything in it, the clones included, and its line among the
+     users. Nothing brings it back. Answers the paths that changed. */
+  async deleteUser(user: Pick<DataUser, 'id' | 'folder'>): Promise<string[]> {
+    await rm(join(this.path(USERS_FOLDER), user.folder), { recursive: true, force: true, maxRetries: 5 });
+    const { settings } = await this.kept(USERS_FOLDER);
+    const children = settings.children.filter(child => child.id !== user.id);
+    if (children.length !== settings.children.length)
+      await writeWhole(
+        join(this.path(USERS_FOLDER), SETTINGS_FILE),
+        Buffer.from(writeSettings({ ...settings, children })),
+      );
+    return [`${USERS_FOLDER}/${user.folder}`, `${USERS_FOLDER}/${SETTINGS_FILE}`];
   }
 
   /* what is kept of a user, written to its file: the name, the account and the settings, each its own line */

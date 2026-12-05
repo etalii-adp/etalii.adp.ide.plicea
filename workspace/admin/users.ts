@@ -6,15 +6,25 @@
    Until a data folder is chosen there is nothing to hold together, and every account signs in as before. */
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { parse } from 'yaml';
+import { parse, stringify } from 'yaml';
 import type { KeptSettings } from '../../src/storage/disk/settings';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import type { Account, Accounts } from '../accounts';
-import { readKept, type Folders } from '../system';
+import { readKept, writeKept, type Folders } from '../system';
 import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataFolder, type DataUser, type Problem } from './data-folder';
 
 const LOCKED = 'This account is locked out. The administrator of this portal can let it in again.';
 const TWICE = 'Two users have the email of this account. Neither signs in until the administrator changed one.';
+const GONE = 'This account is no user of this portal any more.';
+/* what is known of a user beside its file, for the administrator */
+export interface UserFacts {
+  userId: string;
+  lastSignIn: string;
+  openSignIns: number;
+  workspaces: number;
+  repositories: number;
+  canSignIn: boolean;
+}
 const key = (email: string): string => email.trim().toLowerCase();
 /* the settings that say something: a text that is empty says nothing, and is not kept */
 const saying = (settings: Record<string, unknown>): KeptSettings =>
@@ -32,17 +42,77 @@ export class Users {
   private users = new Map<string, DataUser>();
   /* what of the data folder's users is not as its form has it, as it was last read */
   problems: Problem[] = [];
+  /* when each user last signed in, by its id: kept in seen.yaml of the system's data folder, never in the data
+     folder, which git would carry */
+  private seen: Record<string, string> | undefined;
+  /* told when something of a user changed that no file says: a sign-in */
+  changed: () => void = () => undefined;
 
   constructor(
     private readonly accounts: Accounts,
     private readonly data: () => DataFolder | undefined,
     private readonly folders: Folders,
+    private readonly now: () => string = () => new Date().toISOString(),
   ) {
     accounts.refusal = account => this.refused.get(account.id);
   }
 
-  /* Reads the users and brings the accounts in line: a name and an email as the user's file has them, and who is
-     locked out. Answers the accounts that were locked out since the last time, whose sign-ins it ended, so that who
+  private get seenFile(): string {
+    return join(this.folders.data, 'seen.yaml');
+  }
+  private async lastSeen(): Promise<Record<string, string>> {
+    if (!this.seen) {
+      const text = await readKept(this.seenFile);
+      const read = ((text ? parse(text) : null) as { seen?: Record<string, unknown> } | null)?.seen ?? {};
+      this.seen = Object.fromEntries(
+        Object.entries(read).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      );
+    }
+    return this.seen;
+  }
+  /* an account signed in: when, for the administrator to see */
+  async signedIn(account: Pick<Account, 'id'>): Promise<void> {
+    if (!this.data()) return;
+    const seen = await this.lastSeen();
+    seen[account.id] = this.now();
+    await writeKept(this.seenFile, stringify({ seen }));
+    this.changed();
+  }
+  /* a user that is no more is not remembered */
+  async forget(id: string): Promise<void> {
+    const seen = await this.lastSeen();
+    if (!(id in seen)) return;
+    delete seen[id];
+    await writeKept(this.seenFile, stringify({ seen }));
+  }
+
+  /* What is known of every user of the data folder beside its file, in the order the folder has them. Nothing of it
+     authenticates. */
+  async facts(): Promise<UserFacts[]> {
+    const data = this.data();
+    if (!data) return [];
+    const seen = await this.lastSeen();
+    const facts: UserFacts[] = [];
+    for (const user of (await data.read()).users) {
+      const workspaces = await data.workspaces(user);
+      let repositories = 0;
+      for (const workspace of workspaces) repositories += await data.repositoryCount(user, workspace);
+      const account = this.accounts.byId(user.id);
+      facts.push({
+        userId: user.id,
+        lastSignIn: seen[user.id] ?? '',
+        openSignIns: account ? this.accounts.signInsOf(account) : 0,
+        workspaces: workspaces.length,
+        repositories,
+        canSignIn: !!account,
+      });
+    }
+    return facts;
+  }
+
+  /* Reads the users and brings the accounts in line: a name and an email as the user's file has them, who is locked
+     out, and who is no user any more: an account whose folder is gone, or is with the users that were deleted.
+     Answers the accounts that were locked out or went since the last time, whose sign-ins it ended, so that who
      serves the pages can tell their windows. */
   async sync(): Promise<Account[]> {
     const data = this.data();
@@ -74,15 +144,17 @@ export class Users {
       }
     }
     for (const account of this.accounts.all)
-      if (!users.has(account.id))
+      if (!users.has(account.id)) {
+        refused.set(account.id, GONE);
         problems.push({
           file: `${USERS_FOLDER}/${SETTINGS_FILE}`,
           says: `The folder of the user ${account.name} (${account.email}) is gone.`,
         });
+      }
     const ended: Account[] = [];
     for (const [id, why] of refused) {
       const account = this.accounts.byId(id);
-      if (!account || this.refused.has(id) || why !== LOCKED) continue;
+      if (!account || this.refused.has(id) || why === TWICE) continue;
       await this.accounts.signOut(account);
       ended.push(account);
     }
@@ -98,6 +170,7 @@ export class Users {
     const data = this.data();
     if (!data) return;
     this.users.set(account.id, await data.addUser({ id: account.id, name: account.name, email: account.email }));
+    this.refused.delete(account.id);
   }
 
   /* the user an account is, as it was last read */

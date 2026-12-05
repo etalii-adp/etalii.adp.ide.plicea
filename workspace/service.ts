@@ -51,6 +51,8 @@ export async function makeWorkspace(given: {
   open?: Workspace['open'];
   /* the data folder, once one is chosen (spec 101): given, the users in it and the accounts are held together */
   data?: () => DataFolder | undefined;
+  /* this moment as a time in UTC, where a test says so */
+  now?: () => string;
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -75,7 +77,7 @@ export async function makeWorkspace(given: {
       }),
   };
   workspace.opened = new OpenProjects(workspace);
-  if (given.data) workspace.users = new Users(workspace.accounts, given.data, given.folders);
+  if (given.data) workspace.users = new Users(workspace.accounts, given.data, given.folders, given.now);
   const drawn = icons();
   workspace.server.on(Catalogue.method.read, () => workspace.catalogue);
   workspace.server.on(Catalogue.method.readIcons, () => drawn);

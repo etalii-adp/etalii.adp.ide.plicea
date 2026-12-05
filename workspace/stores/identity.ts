@@ -64,6 +64,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   ): Promise<MessageInitShape<typeof SignedInSchema>> => {
     const session = await accounts.signIn(account, keep);
     if (call.connection) call.connection.account = account.id;
+    await workspace.users?.signedIn(account);
     return { user: userOf(account), session, settings: await settingsOf(account) };
   };
 
@@ -80,6 +81,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       settings: account ? await settingsOf(account) : undefined,
     };
   });
+  workspace.signedOut = account => end(account, { id: '', user: '' });
   /* what the users' files say now is the accounts' before anybody is checked: who was locked out since is signed
      out in every window */
   const inLine = async (call: Call): Promise<void> => {

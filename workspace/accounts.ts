@@ -215,6 +215,38 @@ export class Accounts {
     return account;
   }
 
+  /* A password for an account by its id, as the administrator sets it for a user (spec 101): every sign-in of the
+     account ends. Where no account has the id, as for a user whose folder was put in the data folder by hand, the
+     account is made with the id, the name and the email given. */
+  async setPasswordOf(id: string, password: string, as: { name: string; email: string }): Promise<Account> {
+    if (!password) throw new Refused('incomplete', 'Enter a new password.');
+    let account = this.byId(id);
+    if (account) Object.assign(account, await this.kept(password));
+    else {
+      if (this.accounts.some(other => key(other.email) === key(as.email)))
+        throw new Refused('taken', this.naming.taken(as.email));
+      account = { id, name: as.name.trim(), email: as.email.trim(), ...(await this.kept(password)) };
+      this.accounts.push(account);
+    }
+    this.tries.delete(key(account.email));
+    this.signIns = this.signIns.filter(signIn => signIn.accountId !== id);
+    await Promise.all([this.write(this.file), this.write(this.sessions)]);
+    return account;
+  }
+  /* an account is no more, with every sign-in of it */
+  async remove(id: string): Promise<void> {
+    const account = this.byId(id);
+    if (!account) return;
+    this.accounts = this.accounts.filter(other => other !== account);
+    this.signIns = this.signIns.filter(signIn => signIn.accountId !== id);
+    this.tries.delete(key(account.email));
+    await Promise.all([this.write(this.file), this.write(this.sessions)]);
+  }
+  /* how many sign-ins of an account are good now */
+  signInsOf(account: Pick<Account, 'id'>): number {
+    return this.signIns.filter(signIn => signIn.accountId === account.id && signIn.until > this.clock.now()).length;
+  }
+
   /* signs an account in: the token the page holds from then on */
   async signIn(account: Account, keep: boolean): Promise<string> {
     const token = randomBytes(32).toString('base64url');
@@ -232,10 +264,12 @@ export class Accounts {
     return account && !this.refusal(account) ? account : undefined;
   }
   /* ends every sign-in of an account, in every window and browser */
-  async signOut(account: Account): Promise<void> {
+  async signOut(account: Account): Promise<number> {
     const kept = this.signIns.some(signIn => signIn.accountId === account.id && signIn.kept);
+    const ended = this.signInsOf(account);
     this.signIns = this.signIns.filter(signIn => signIn.accountId !== account.id);
     if (kept) await this.write(this.sessions);
+    return ended;
   }
 
   private async kept(password: string): Promise<Pick<Account, 'hash' | 'salt' | 'cost' | 'blockSize' | 'parallel'>> {
