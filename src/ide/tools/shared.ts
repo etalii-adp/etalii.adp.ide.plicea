@@ -4,10 +4,12 @@
 import { h, type VNode } from 'preact';
 import { $maybe, draw } from '../../common/dom';
 import { still } from '../../common/drag';
+import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
+import { SETTINGS_FILE } from '../../storage/rules';
 import { READS } from '../../tools/adp/tools-reads';
 import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
@@ -164,11 +166,12 @@ export interface Adding {
 const refused = new WeakMap<object, boolean>();
 /* True where the tool of an item cannot read its file. A real file, which has a version, is read by its tool when it
    holds a document and the tool's own folder refuses nothing of it (tools-reads.ts): an empty file is none. In the
-   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread. */
+   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
+   a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
 export function unread(item: Item, doc: unknown): boolean {
   const real = !!project.content.state(item)?.version;
   if (doc === null) return real || !!project.content.text(item)?.trim();
-  if (!real) return false;
+  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) return false;
   /* a number or a text is JSON too, and no document of any tool */
   if (typeof doc !== 'object') return !!READS[item.kind]?.(doc);
   let fault = refused.get(doc);

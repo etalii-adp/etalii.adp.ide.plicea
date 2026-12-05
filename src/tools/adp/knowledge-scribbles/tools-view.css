@@ -1,0 +1,22 @@
+/* What Scribbles draws inside the document area: a surface without an edge, and the bar that zooms it (the bar itself
+   is the one of a level's canvas, ide/css/canvas.css). */
+.sc {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--editor);
+}
+.sc-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  cursor: grab;
+  /* the surface zooms and moves itself: the browser scrolls and zooms nothing under a finger */
+  touch-action: none;
+  user-select: none;
+}
+.sc.pan .sc-surface {
+  cursor: grabbing;
+}

@@ -15,6 +15,7 @@ export type * from './knowledge-designer/tools-document';
 export type * from './knowledge-hype-cycle-graph/tools-document';
 export type * from './knowledge-mind-map/tools-document';
 export type * from './knowledge-requirements/tools-document';
+export type * from './knowledge-scribbles/tools-document';
 export type * from './knowledge-technology-radar/tools-document';
 export type * from './knowledge-timeline/tools-document';
 export type * from './knowledge-wardley-map/tools-document';

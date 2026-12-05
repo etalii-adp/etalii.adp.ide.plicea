@@ -3,7 +3,7 @@ id: 0bi8o9am0axw43r5kmxiutm9x
 name: "Ingestion"
 kind: adp/structure-area@0.0.1
 icon: inbox
-accepts: [adp/structure-group, adp/data-pipeline, adp/data-source]
+accepts: [adp/structure-group, adp/data-pipeline, adp/data-source, adp/knowledge-scribbles]
 children:
   - { id: 2y00e8a9m54d4v1t4f11t8cgv, folder: sources }
   - { id: 0iblxuegyh64humvcb8h9ras4, folder: pipelines }

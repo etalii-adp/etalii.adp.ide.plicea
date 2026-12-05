@@ -31,7 +31,7 @@ import {
   type Entry,
   type Settings,
 } from '../src/storage/disk/settings';
-import { readTable, stampTable } from '../src/storage/disk/table';
+import { readDocument, stampDocument } from '../src/storage/disk/document';
 import { newShortGuid } from '../src/storage/ids';
 import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
 import { asFolder, keptAs, startedAs } from './create';
@@ -130,12 +130,12 @@ async function stamped(
   if (!bytes) throw new Refused('gone', `${node.path} is no longer there.`);
   const kept = text.read(bytes);
   if ('notText' in kept) throw new Refused('disabled', `${node.path} cannot be read. ${kept.notText}`);
-  const read = readTable(kept.text);
+  const read = readDocument(kept.text);
   if ('error' in read) throw new Refused('disabled', `${node.path} cannot be read. ${read.error}`);
   const { identity } = read;
   const icon = 'icon' in now ? now.icon : identity.icon;
   const colour = 'colour' in now ? now.colour : identity.colour;
-  const written = stampTable(kept.text, {
+  const written = stampDocument(kept.text, {
     id: identity.id,
     name: now.name ?? identity.name,
     kind: identity.kind,
@@ -246,7 +246,7 @@ export async function add(disk: DiskProject, parent: Node, kindName: string): Pr
     sheet.settings.children.push({ id, folder: disked });
   } else if (kind.storedSuffix === SETTINGS_FILE) {
     /* one new file that says what it is, and one new line that names it */
-    const own = stampTable(starter, { id, name, kind: kind.type });
+    const own = stampDocument(starter, { id, name, kind: kind.type });
     steps.push({ do: 'write', path, bytes: text.fresh(own), base: null });
     sheet.settings.children.push({ id, file: disked });
   } else {

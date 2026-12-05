@@ -13,6 +13,7 @@ import { starter as knowledgetable } from './knowledge-designer/tools-starter';
 import { starter as hypegraph } from './knowledge-hype-cycle-graph/tools-starter';
 import { starter as mindmap } from './knowledge-mind-map/tools-starter';
 import { starter as requirements } from './knowledge-requirements/tools-starter';
+import { starter as scribbles } from './knowledge-scribbles/tools-starter';
 import { starter as hypecycle } from './knowledge-technology-radar/tools-starter';
 import { starter as timeline } from './knowledge-timeline/tools-starter';
 import { starter as wardley } from './knowledge-wardley-map/tools-starter';
@@ -30,6 +31,7 @@ export const STARTERS: Record<string, (name: string) => unknown> = {
   depgraph,
   knowledgebase,
   knowledgetable,
+  scribbles,
   hypegraph,
   hypecycle,
   wardley,

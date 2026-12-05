@@ -106,7 +106,7 @@ test('the agent answers from the project as it is', async () => {
   assert.match(await ask('Can we release?'), /The run button starts Deploy to staging\./);
   assert.match(
     await ask('Add something', ingestion),
-    /^Ingestion takes 3 kinds of item: Group, Data pipeline, Data source\./,
+    /^Ingestion takes 4 kinds of item: Group, Data pipeline, Data source, Scribbles\./,
   );
   assert.match(
     await ask('Tell me about this', pipeline),

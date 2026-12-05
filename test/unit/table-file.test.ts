@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../../src/storage/documents';
-import { readTable, stampTable, writeTable, type TableIdentity } from '../../src/storage/disk/table';
+import { stampDocument as stampTable } from '../../src/storage/disk/document';
+import { readTable, writeTable, type TableIdentity } from '../../src/storage/disk/table';
 
 const ID = 'cj8pkwig2c0z648oyjl1ljawa';
 const KIND = 'adp/knowledge-designer@0.0.1';

@@ -46,6 +46,7 @@
         "adp/knowledge-dependency-graph@0.0.1",
         "adp/knowledge-base@0.0.1",
         "adp/knowledge-designer@0.0.1",
+        "adp/knowledge-scribbles@0.0.1",
         "adp/knowledge-technology-radar@0.0.1",
         "adp/knowledge-hype-cycle-graph@0.0.1",
         "adp/knowledge-wardley-map@0.0.1",
@@ -541,6 +542,18 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "adp/knowledge-scribbles@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "knowledge-scribbles/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "adp/knowledge-technology-radar@0.0.1"
           }
         }
@@ -789,6 +802,7 @@
             "adp/knowledge-dependency-graph",
             "adp/knowledge-base",
             "adp/knowledge-designer",
+            "adp/knowledge-scribbles",
             "adp/knowledge-technology-radar",
             "adp/knowledge-hype-cycle-graph",
             "adp/knowledge-wardley-map",
@@ -1310,6 +1324,7 @@
               "adp/knowledge-dependency-graph",
               "adp/knowledge-base",
               "adp/knowledge-designer",
+              "adp/knowledge-scribbles",
               "adp/knowledge-technology-radar",
               "adp/knowledge-hype-cycle-graph",
               "adp/knowledge-wardley-map",
@@ -2463,6 +2478,524 @@
             "type": "object",
             "required": [
               "id"
+            ]
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "knowledge-scribbles": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://etalii.net/adp/tools/adp/knowledge-scribbles/tools-settings-schema.json",
+      "title": "Scribbles",
+      "description": "What the .adp file of a Scribbles document says of the element: its id, name, kind, icon and the colour of its icon. A Scribbles document is kept as one file, <name>.adp, which holds the objects on its surface after them, each one line (project-format.md); it has no folder of its own. What a file holds beyond what a schema can say, as the count of a stroke's points, is what the reader of the file refuses.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/knowledge-scribbles@0.0.1"
+        },
+        "objects": {
+          "description": "The objects on the surface, one to a line: a stroke, a shape, a connection line or a text.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "order"
+            ],
+            "properties": {
+              "id": {
+                "description": "The object's id, its own within the document.",
+                "type": "string",
+                "pattern": "^[0-9a-z]{10}$"
+              },
+              "type": {
+                "enum": [
+                  "stroke",
+                  "shape",
+                  "line",
+                  "text"
+                ]
+              },
+              "order": {
+                "description": "An object with a higher one lies over an object with a lower one; of two with the same the one whose id sorts later lies over the other.",
+                "type": "integer"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0
+              },
+              "rotation": {
+                "description": "How far it is turned about the middle of its box, in degrees clockwise.",
+                "type": "number",
+                "exclusiveMinimum": -180,
+                "maximum": 180
+              },
+              "pen": {
+                "enum": [
+                  "pen",
+                  "pencil",
+                  "brush",
+                  "marker",
+                  "highlighter"
+                ]
+              },
+              "dash": {
+                "enum": [
+                  "solid",
+                  "dashed",
+                  "dotted",
+                  "dash-dot"
+                ]
+              },
+              "size": {
+                "description": "The width of a line, in the units of the drawing.",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 64
+              },
+              "colour": {
+                "type": "string",
+                "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
+              },
+              "fill": {
+                "type": "string",
+                "pattern": "^(none|ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
+              },
+              "points": {
+                "description": "The places the pen was at, x, y, x, y and so on, counted from the top left corner of the box.",
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "widths": {
+                "description": "For a brush: the width at each point, as a part of its size.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 2
+                }
+              },
+              "primitive": {
+                "description": "The primitive a shape is made of, as <group>/<id>.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "route": {
+                "enum": [
+                  "straight",
+                  "curve",
+                  "angled",
+                  "rounded"
+                ]
+              },
+              "from": {
+                "type": "object",
+                "properties": {
+                  "object": {
+                    "type": "string",
+                    "pattern": "^[0-9a-z]{10}$"
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "dependentRequired": {
+                  "object": [
+                    "anchor"
+                  ],
+                  "anchor": [
+                    "object"
+                  ]
+                },
+                "additionalProperties": false
+              },
+              "to": {
+                "type": "object",
+                "properties": {
+                  "object": {
+                    "type": "string",
+                    "pattern": "^[0-9a-z]{10}$"
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "dependentRequired": {
+                  "object": [
+                    "anchor"
+                  ],
+                  "anchor": [
+                    "object"
+                  ]
+                },
+                "additionalProperties": false
+              },
+              "begin": {
+                "enum": [
+                  "none",
+                  "arrow",
+                  "open-arrow",
+                  "triangle",
+                  "dot",
+                  "diamond",
+                  "bar"
+                ]
+              },
+              "end": {
+                "enum": [
+                  "none",
+                  "arrow",
+                  "open-arrow",
+                  "triangle",
+                  "dot",
+                  "diamond",
+                  "bar"
+                ]
+              },
+              "bend": {
+                "description": "The handle of a curve, counted from the middle between its ends.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "form": {
+                "enum": [
+                  "label",
+                  "memo"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "font": {
+                "enum": [
+                  "sans",
+                  "serif",
+                  "mono",
+                  "hand",
+                  "rounded"
+                ]
+              },
+              "textSize": {
+                "type": "number",
+                "minimum": 4,
+                "maximum": 256
+              },
+              "weight": {
+                "enum": [
+                  "light",
+                  "normal",
+                  "semibold",
+                  "bold"
+                ]
+              },
+              "italic": {
+                "const": true
+              },
+              "align": {
+                "enum": [
+                  "left",
+                  "centre",
+                  "right"
+                ]
+              },
+              "textColour": {
+                "type": "string",
+                "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
+              }
+            },
+            "dependentRequired": {
+              "font": [
+                "text"
+              ],
+              "textSize": [
+                "text"
+              ],
+              "weight": [
+                "text"
+              ],
+              "italic": [
+                "text"
+              ],
+              "align": [
+                "text"
+              ],
+              "textColour": [
+                "text"
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "stroke"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height",
+                    "points"
+                  ],
+                  "propertyNames": {
+                    "enum": [
+                      "id",
+                      "type",
+                      "order",
+                      "x",
+                      "y",
+                      "width",
+                      "height",
+                      "rotation",
+                      "pen",
+                      "dash",
+                      "size",
+                      "colour",
+                      "points",
+                      "widths"
+                    ]
+                  },
+                  "if": {
+                    "properties": {
+                      "pen": {
+                        "const": "brush"
+                      }
+                    },
+                    "required": [
+                      "pen"
+                    ]
+                  },
+                  "else": {
+                    "not": {
+                      "required": [
+                        "widths"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "shape"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height",
+                    "primitive"
+                  ],
+                  "propertyNames": {
+                    "enum": [
+                      "id",
+                      "type",
+                      "order",
+                      "x",
+                      "y",
+                      "width",
+                      "height",
+                      "rotation",
+                      "primitive",
+                      "fill",
+                      "size",
+                      "dash",
+                      "colour",
+                      "text",
+                      "font",
+                      "textSize",
+                      "weight",
+                      "italic",
+                      "align",
+                      "textColour"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "line"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "propertyNames": {
+                    "enum": [
+                      "id",
+                      "type",
+                      "order",
+                      "route",
+                      "from",
+                      "to",
+                      "begin",
+                      "end",
+                      "bend",
+                      "size",
+                      "dash",
+                      "colour",
+                      "text",
+                      "font",
+                      "textSize",
+                      "weight",
+                      "italic",
+                      "align",
+                      "textColour"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "text"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "x",
+                    "y",
+                    "text"
+                  ],
+                  "propertyNames": {
+                    "enum": [
+                      "id",
+                      "type",
+                      "order",
+                      "x",
+                      "y",
+                      "width",
+                      "height",
+                      "rotation",
+                      "form",
+                      "fill",
+                      "text",
+                      "font",
+                      "textSize",
+                      "weight",
+                      "italic",
+                      "align",
+                      "colour"
+                    ]
+                  },
+                  "if": {
+                    "properties": {
+                      "form": {
+                        "const": "memo"
+                      }
+                    },
+                    "required": [
+                      "form"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "width",
+                      "height"
+                    ]
+                  },
+                  "else": {
+                    "allOf": [
+                      {
+                        "not": {
+                          "required": [
+                            "width"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "height"
+                          ]
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "fill"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
             ]
           }
         }

@@ -4,8 +4,8 @@
    of the entity types. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { readTable, writeTable, type TableIdentity } from '../disk/table';
-import type { EntityContent, KnowledgeTableDocument, OntologyDocument } from '../documents';
+import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../disk/document';
+import type { EntityContent, OntologyDocument } from '../documents';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
@@ -25,7 +25,7 @@ interface Held extends FileState {
   form: Form;
   parsed: unknown;
   /* what an .adp of its own says the item is: what the tool writes is put under it */
-  identity?: TableIdentity;
+  identity?: DocumentIdentity;
 }
 /* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
 const unread = (error: unknown): FileState => ({
@@ -37,7 +37,7 @@ const unread = (error: unknown): FileState => ({
 
 const hold = (doc: { revision: number; text: string } & Partial<FileState>, form: Form): Held => {
   let parsed: unknown = null;
-  let identity: TableIdentity | undefined;
+  let identity: DocumentIdentity | undefined;
   if (form === 'json' && doc.text)
     try {
       parsed = JSON.parse(doc.text);
@@ -45,9 +45,9 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
       /* not a document a tool can read: it shows as empty */
     }
   if (form === 'adp') {
-    /* a file that cannot be read whole is no table: nothing of it is shown, and nothing is written over it */
-    const read = readTable(doc.text);
-    if (!('error' in read)) ({ identity, table: parsed } = read);
+    /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
+    const read = readDocument(doc.text);
+    if (!('error' in read)) ({ identity, document: parsed } = read);
   }
   return {
     revision: doc.revision,
@@ -246,7 +246,7 @@ export class ContentStore {
       typeof doc === 'string'
         ? doc
         : form === 'adp'
-          ? writeTable(held!.identity!, doc as KnowledgeTableDocument)
+          ? writeDocument(held!.identity!, doc as AdpDocument)
           : held?.version
             ? JSON.stringify(doc, null, 2) + '\n'
             : JSON.stringify(doc);

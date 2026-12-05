@@ -3,7 +3,7 @@
 import { clone, create, toBinary, type DescMessage, type MessageShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Kind } from '../../../gen/adp/storage/v1/catalogue_pb';
-import { stampTable, writeTable } from '../../../disk/table';
+import { emptyDocument, stampDocument, writeDocument } from '../../../disk/document';
 import { ContentChangesSchema, DocumentSchema, type Document } from '../../../gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,
@@ -280,7 +280,7 @@ export const startText = (world: World, state: ProjectState, item: Item): string
     : world.seed.document(state, item, world);
 /* A document that is an .adp of its own holds what identifies it (project-format.md, section 11). Here the item says
    what that is, so the text of such a document is given with the id, name, kind, icon and colour the item has now, whatever
-   it was written with; one nothing was written of yet is a table with nothing in it. */
+   it was written with; one nothing was written of yet is a document of its kind with nothing in it. */
 export const keptAsAdp = (kind: Kind): boolean => kind.storedSuffix === rules.SETTINGS_FILE;
 export function textNow(world: World, item: Item, text: string): string {
   const kind = kindOf(world, item);
@@ -293,8 +293,8 @@ export function textNow(world: World, item: Item, text: string): string {
     colour: item.colour || undefined,
   };
   return text
-    ? stampTable(text, identity)
-    : writeTable({ header: [], ...identity }, { properties: [], views: [], rows: [] });
+    ? stampDocument(text, identity)
+    : writeDocument({ header: [], ...identity }, emptyDocument(identity.kind));
 }
 /* a document as it is told and answered: one that is an .adp of its own with what its item is now */
 export function documentNow(world: World, state: ProjectState, doc: Document): Document {

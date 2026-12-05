@@ -267,13 +267,20 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     );
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map, the knowledge table and the web page */
+     the mind map, the knowledge table, Scribbles and the web page */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
       .map(kind => `${kind.name} in ${kind.tool}`)
       .sort(),
-    ['geodata in geodata', 'geomap in geomap', 'knowledgetable in table', 'mindmap in mind', 'page in page'],
+    [
+      'geodata in geodata',
+      'geomap in geomap',
+      'knowledgetable in table',
+      'mindmap in mind',
+      'page in page',
+      'scribbles in scribbles',
+    ],
   );
   assert.ok(all.kinds.filter(kind => kind.files && kind.tool === 'code').length >= 8);
   assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));
