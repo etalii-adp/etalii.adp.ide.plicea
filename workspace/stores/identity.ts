@@ -31,9 +31,12 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
   let revision = 0;
   const file = (account: Account): string => join(workspace.folders.settings, 'accounts', account.id, 'settings.yaml');
+  /* with a data folder the settings are in the user's .adp there (spec 101, FR-014); without one, where they were */
   const settingsOf = async (account: Account): Promise<Kept> => {
-    const text = await readKept(file(account));
-    const kept = (text ? parse(text) : null) as Partial<Settings> | null;
+    const text = workspace.users ? null : await readKept(file(account));
+    const kept = (
+      workspace.users ? await workspace.users.settingsOf(account) : text ? parse(text) : null
+    ) as Partial<Settings> | null;
     return {
       theme: kept?.theme === 'dark' || kept?.theme === 'light' ? kept.theme : '',
       fontSize: typeof kept?.fontSize === 'string' ? kept.fontSize : '',
@@ -77,9 +80,17 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       settings: account ? await settingsOf(account) : undefined,
     };
   });
+  /* what the users' files say now is the accounts' before anybody is checked: who was locked out since is signed
+     out in every window */
+  const inLine = async (call: Call): Promise<void> => {
+    for (const account of (await workspace.users?.sync()) ?? []) end(account, call);
+  };
   server.on(
     Identity.method.signIn,
-    async (request, call) => signIn(await accounts.check(request.email, request.password), request.keep, call),
+    async (request, call) => {
+      await inLine(call);
+      return signIn(await accounts.check(request.email, request.password), request.keep, call);
+    },
     true,
   );
   server.on(
@@ -87,7 +98,10 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
     async (request, call) => {
       if (!creates) throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
       await withCode(request.startCode);
-      return signIn(await accounts.create(request.name, request.email, request.password), request.keep, call);
+      await inLine(call);
+      const account = await accounts.create(request.name, request.email, request.password);
+      await workspace.users?.created(account);
+      return signIn(account, request.keep, call);
     },
     true,
   );
@@ -134,7 +148,8 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       /* how a rejected push updates before it pushes again without asking; left out where it asks */
       ...(pushRejected === 'merge' || pushRejected === 'rebase' ? { pushRejected } : {}),
     };
-    await writeKept(file(account), stringify(kept));
+    if (workspace.users) await workspace.users.setSettings(account, kept);
+    else await writeKept(file(account), stringify(kept));
     server.emit('Identity', '', ++revision, call, IdentityChangesSchema, connection =>
       connection.account === account.id ? { settings: kept } : null,
     );

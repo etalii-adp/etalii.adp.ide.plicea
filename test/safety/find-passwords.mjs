@@ -4,7 +4,7 @@
    program's whole output, the repository, what the browser keeps and every address it asked for are read for each
    password that was typed, and for the token of the sign-in. Every password is made for this run. */
 import { readFile, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { chromium } from 'playwright';
 import {
   assert,
@@ -132,10 +132,14 @@ if (token && !kept.join('\n').includes(token))
 /* nothing was written into the repository at all, and what the program keeps only the user reads */
 const changed = clone.git('status', '--porcelain', '--ignored').trim();
 if (changed) found.push('The repository changed: ' + changed);
+/* the data folder is no file of the program's own: it holds what anybody who may read it may know of a user, and is
+   a repository that is copied and pushed (spec 101, research R3). It was searched above like every other file */
+const dataFolder = join(program.data, 'data') + sep;
 if (process.platform !== 'win32')
   for (const folder of [program.data, program.settings])
     for (const file of await filesUnder(folder))
-      if (((await stat(file)).mode & 0o077) !== 0) found.push(`${file} can be read by somebody else.`);
+      if (!file.startsWith(dataFolder) && ((await stat(file)).mode & 0o077) !== 0)
+        found.push(`${file} can be read by somebody else.`);
 const files = [...(await filesUnder(program.data)), ...(await filesUnder(program.settings))];
 if (files.length < 3)
   found.push(`Only ${files.length} files are kept, where the accounts, a list and settings were expected.`);

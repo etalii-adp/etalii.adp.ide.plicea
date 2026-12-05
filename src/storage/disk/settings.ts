@@ -86,6 +86,17 @@ export interface KeptLink {
   root?: string;
 }
 export type View = 'logical' | 'files';
+/* The account of a user, in the user's .adp of a data folder (spec 101, the folder contract, section 3): what the
+   user signs in with, whether the user may, and when the account was made. Nothing that authenticates is here. */
+export const ACCOUNT_STATES = ['active', 'locked'] as const;
+export type AccountState = (typeof ACCOUNT_STATES)[number];
+export interface AccountLine {
+  email: string;
+  state: AccountState;
+  created: string;
+}
+/* a user's settings that belong to no project, by the names the Identity service has for them */
+export type KeptSettings = Record<string, string | boolean | number>;
 /* the line of comment a settings file starts with when a program makes it */
 export const SHARED_HEADER = '# Shared settings of this folder. Committed with the project.';
 export const USER_HEADER = '# Your personal overrides for this folder. Ignored by git, so they stay on this computer.';
@@ -111,6 +122,9 @@ export interface Settings {
   from?: string;
   components?: string[];
   sections?: SectionLine[];
+  /* of a user of a data folder alone: the account, and the settings that belong to no project */
+  account?: AccountLine;
+  settings?: KeptSettings;
 }
 export interface UserSettings {
   header: string[];
@@ -327,6 +341,32 @@ function linkOf(node: Node | null | undefined): KeptLink {
   return link;
 }
 
+function accountOf(node: Node | null | undefined): AccountLine {
+  const keys = once(pairsOf(node, 'account'), 'account', ['email', 'state', 'created']);
+  const part = (key: string): string => {
+    try {
+      return text(keys.get(key), key);
+    } catch (error) {
+      if (error instanceof Unreadable) fail(`The account of this user is not complete: ${error.message}`);
+      throw error;
+    }
+  };
+  const [email, state, created] = [part('email'), part('state'), part('created')];
+  if (!(ACCOUNT_STATES as readonly string[]).includes(state)) fail(`${state} is no state of an account.`);
+  return { email, state: state as AccountState, created };
+}
+function keptSettingsOf(node: Node | null | undefined): KeptSettings {
+  const kept: KeptSettings = {};
+  for (const [key, value] of pairsOf(node, 'settings')) {
+    if (Object.hasOwn(kept, key)) fail(`settings has the key "${key}" twice.`);
+    const said = scalar(value, `settings, ${key}`);
+    if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number')
+      fail(`settings, ${key} is not a text, a number or true or false.`);
+    kept[key] = said as string | boolean | number;
+  }
+  return kept;
+}
+
 /* the root of a file's text, or why it is not YAML; lines is told where the lines of the text start */
 function rootOf(source: string, lines: LineCounter): Node | null {
   const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
@@ -344,6 +384,9 @@ const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> })
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['children', 'canvas', 'sections'];
+/* the keys that are one line each and that a merge which keeps both sides can leave twice (spec 101, the folder
+   contract, section 8): the same twice is one, and two that differ are an error that names both */
+const ONE_LINE: Record<string, string> = { account: 'The account is', settings: 'The settings are' };
 const SHARED = [
   'id',
   'name',
@@ -356,13 +399,29 @@ const SHARED = [
   'link',
   'from',
   'components',
+  'account',
+  'settings',
 ] as const;
 /* the keys of a file's text, the lists it holds, and the line of the file something of it is on */
 const split = (
   source: string,
 ): { keys: [string, Node | null][]; lists: [string, Node | null][]; lineOf: (node: Node) => number } => {
   const lines = new LineCounter();
-  const pairs = pairsOf(rootOf(source, lines), 'The file');
+  const lineOf = (node: Node | null): number => lines.linePos(node?.range?.[0] ?? 0).line;
+  const first = new Map<string, Node | null>();
+  const pairs = pairsOf(rootOf(source, lines), 'The file').filter(([key, value]) => {
+    if (!Object.hasOwn(ONE_LINE, key)) return true;
+    if (!first.has(key)) {
+      first.set(key, value);
+      return true;
+    }
+    const earlier = first.get(key) ?? null;
+    if (JSON.stringify(earlier?.toJSON()) !== JSON.stringify(value?.toJSON()))
+      fail(
+        `${ONE_LINE[key]} there twice and differ${key === 'account' ? 's' : ''}, on lines ${lineOf(earlier)} and ${lineOf(value)}; take one of them out.`,
+      );
+    return false;
+  });
   return {
     keys: pairs.filter(([key]) => !LISTS.includes(key)),
     lists: pairs.filter(([key]) => LISTS.includes(key)),
@@ -397,6 +456,8 @@ export const readSettings = (source: string): Read<Settings> =>
         text(item, `components, ${at + 1}`),
       );
     if (sections.length) settings.sections = sections;
+    if (keys.has('account')) settings.account = accountOf(keys.get('account'));
+    if (keys.has('settings')) settings.settings = keptSettingsOf(keys.get('settings'));
     return { settings, plain: plainOf(settings) };
   });
 
@@ -430,6 +491,8 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   if (settings.from) plain.from = settings.from;
   if (settings.components?.length) plain.components = settings.components;
   if (settings.sections?.length) plain.sections = settings.sections;
+  if (settings.account) plain.account = settings.account;
+  if (settings.settings && Object.keys(settings.settings).length) plain.settings = settings.settings;
   return plain;
 }
 export function plainOfUser(settings: UserSettings): Record<string, unknown> {
@@ -490,6 +553,16 @@ export function writeSettings(settings: Settings): string {
   ];
   if (settings.icon) lines.push(`icon: ${word(settings.icon)}`);
   if (settings.colour) lines.push(`colour: ${word(settings.colour)}`);
+  if (settings.account)
+    lines.push(
+      `account: { email: ${quoted(settings.account.email)}, state: ${settings.account.state}, created: ${quoted(settings.account.created)} }`,
+    );
+  if (settings.settings && Object.keys(settings.settings).length)
+    lines.push(
+      `settings: { ${Object.entries(settings.settings)
+        .map(([key, value]) => `${word(key)}: ${typeof value === 'string' ? word(value) : value}`)
+        .join(', ')} }`,
+    );
   if (settings.view && settings.view !== 'logical') lines.push(`view: ${settings.view}`);
   if (settings.showAllFiles) lines.push('showAllFiles: true');
   if (settings.accepts) lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);

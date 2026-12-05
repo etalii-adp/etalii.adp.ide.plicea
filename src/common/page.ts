@@ -16,15 +16,18 @@ function mountMark(): void {
   for (const scheme of ['light', 'dark'] as const) document.head.append(elementOf(h(MarkAsPageIcon, { scheme })));
 }
 
-export function startPage(): void {
+export function startPage(with_: { signedOut?: () => void } = {}): void {
   mountMark();
   wireNav();
   wirePopups();
   /* a storage that has accounts says when nobody is signed in any more, here or because of another window: the page
-     that shows then is the sign-in page */
-  session.onEnded(() => {
-    if (here !== 'login') go('login');
-  });
+     that shows then is the sign-in page, or what a page with a sign-in of its own shows for it */
+  session.onEnded(
+    with_.signedOut ??
+      (() => {
+        if (here !== 'login') go('login');
+      }),
+  );
   /* the settings the storage keeps of a person are the ones the page shows, once they are here */
   personal.onTaken(applyPrefs);
   /* a button with data-go goes to that page; one with data-nyi names something that is not there yet */

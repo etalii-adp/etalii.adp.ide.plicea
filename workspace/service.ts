@@ -26,6 +26,8 @@ import { serveIdentity } from './stores/identity';
 import { serveProjects } from './stores/projects';
 import { notSetUp, signedOut, type Workspace } from './stores/shared';
 import type { Folders } from './system';
+import type { DataFolder } from './admin/data-folder';
+import { Users } from './admin/users';
 
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
   [
@@ -47,6 +49,8 @@ export async function makeWorkspace(given: {
   watching?: Workspace['watching'];
   started?: Workspace['started'];
   open?: Workspace['open'];
+  /* the data folder, once one is chosen (spec 101): given, the users in it and the accounts are held together */
+  data?: () => DataFolder | undefined;
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -63,6 +67,7 @@ export async function makeWorkspace(given: {
     watching: given.watching,
     started: given.started,
     open: given.open,
+    users: undefined,
     says:
       given.says ??
       (() => {
@@ -70,6 +75,7 @@ export async function makeWorkspace(given: {
       }),
   };
   workspace.opened = new OpenProjects(workspace);
+  if (given.data) workspace.users = new Users(workspace.accounts, given.data, given.folders);
   const drawn = icons();
   workspace.server.on(Catalogue.method.read, () => workspace.catalogue);
   workspace.server.on(Catalogue.method.readIcons, () => drawn);

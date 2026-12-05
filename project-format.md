@@ -8,7 +8,7 @@ The modules under `src/storage/disk/` read and write this form, and know neither
 
 A project is one folder, its **root folder**, in a git repository, at a branch or a tag. The root folder **MAY** be the repository's own root or any folder below it. Everything of a project is inside its root folder.
 
-The root folder **MUST** hold a file named `.adp` whose `kind` is `adp/structure-solution@0.0.1`.
+The root folder **MUST** hold a file named `.adp` whose `kind` is `adp/structure-solution@0.0.1`, or, for the one project that is the data folder of an administration portal (section 14), `adp/admin-portal@0.0.1`.
 
 ```text
 atlas-platform/                     the root folder
@@ -200,6 +200,8 @@ Each of these is an error of the files it names. A program shows it in the error
 | A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
+| In a data folder (section 14): a user's `.adp` without its account or with an account that lacks a key or names a state that is none, two users with one email, two `account` or two `settings` lines that differ | The user's `.adp`, and the user: it does not sign in until the file is right |
+| In a data folder: a repository file with both or neither of `folder` and `outside`, or whose folder is gone | That file |
 
 What the root folder lacks for git, a `.gitignore` or a `.gitattributes` without the lines of section 7, is a warning: it is in the error panel and disables nothing. A project that holds a document that is an `.adp` of its own, and whose `.gitattributes` does not give `*.adp` the attributes `text`, `eol=lf` and `merge=union`, gets that warning too, naming the line `*.adp text eol=lf merge=union`.
 
@@ -709,3 +711,123 @@ A line has no box: it is where its ends are.
 The file holds every type of object, and the tool of Scribbles draws every type: strokes, shapes, connection lines and texts. A shape names its primitive, and the tool has the primitives it was built with: a document with a shape of a primitive the tool does not have is read by the form and not drawn in part. It is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a shape of the primitive "<primitive>", which Scribbles does not have.` The file opens as text.
 
 The `fill` of a memo that is a colour of the palette is drawn as a tint of that colour on the surface, so that what the memo says is read on it in both themes; a `fill` that is a value is drawn as that value.
+
+## 14. A data folder: the project of an administration portal
+
+The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](../../../specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own kind and elements of four more kinds, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
+
+### 14.1 The folder
+
+```text
+<data folder>/                      a git repository of its own
+├── .adp                            kind adp/admin-portal@0.0.1
+├── .gitignore
+├── .gitattributes
+├── users/
+│   ├── .adp                        kind adp/admin-users@0.0.1
+│   └── priya-nair/                 a user
+│       ├── .adp                    kind adp/admin-user@0.0.1: the account and the settings
+│       └── default/                a workspace
+│           ├── .adp                kind adp/admin-workspace@0.0.1
+│           ├── atlas-platform.adp  kind adp/admin-repository@0.0.1
+│           └── atlas-platform/     the clone; ignored by the data folder's git
+└── former/                         users that were deleted with their data kept; there once one was
+    └── .adp                        kind adp/admin-users@0.0.1, name "Without a user"
+```
+
+The root folder **MUST** hold an `.adp` whose kind is `adp/admin-portal@0.0.1`. A folder whose root `.adp` is of another kind is no data folder.
+
+### 14.2 `.gitignore` and `.gitattributes`
+
+`.gitattributes` **MUST** hold `*.adp text eol=lf merge=union`.
+
+`.gitignore` **MUST** hold these lines:
+
+```text
+.user.adp
+preview.cache
+/users/*/*/*/
+/former/*/*/*/
+```
+
+The last two name every folder in a workspace. The data folder's git **MUST NOT** track a file below such a folder, and a program **MUST NOT** add one, as a file or as a submodule.
+
+### 14.3 A user's `.adp`
+
+The keys of a level's `.adp` (`id`, `name`, `kind`, `icon`, `colour`, `view`, `showAllFiles`, `children`), and after `kind` and what is chosen of `icon` and `colour` two keys of its own, each one line in flow style:
+
+```yaml
+id: 0a1b2c3d4e5f6a7b8c9d0e1f2
+name: "Priya Nair"
+kind: adp/admin-user@0.0.1
+account: { email: "priya.nair@example.org", state: active, created: "2026-11-30T16:05:00Z" }
+settings: { theme: dark, updateMethod: merge }
+children:
+  - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: default }
+```
+
+| Key | Holds |
+| --- | --- |
+| `account.email` | What the user signs in with. **MUST** be an email address, and **MUST** differ from that of every other user under `users/`, whatever its case |
+| `account.state` | `active` or `locked` |
+| `account.created` | When the account was made, as a time in UTC |
+| `settings` | The user's settings that belong to no project, by the names the Identity service has for them; written when one is set |
+
+The `id` is the account's id. The file **MUST NOT** hold a password, anything made of one, a sign-in, a token or a key; a key the schema does not know is an error, as in every `.adp`.
+
+A user's folder is named as `rules.ts` makes a name of the user's name (`slug`), with a number after it where the name is taken. It keeps its name when the user's name changes.
+
+### 14.4 A workspace's `.adp`
+
+The keys of a level's `.adp` and no other. Its children are its repositories:
+
+```yaml
+id: 0c5f1d3e8a9b47d2a6e0f1b2c
+name: "Default"
+kind: adp/admin-workspace@0.0.1
+children:
+  - { id: cj8pkwig2c0z648oyjl1ljawa, file: atlas-platform.adp }
+```
+
+### 14.5 A repository's file
+
+A document that is an `.adp` of its own (section 11): the keys that identify it, and then:
+
+```yaml
+id: cj8pkwig2c0z648oyjl1ljawa
+name: "atlas-platform"
+kind: adp/admin-repository@0.0.1
+folder: atlas-platform
+added: "2026-12-01T09:12:00Z"
+```
+
+| Key | Holds |
+| --- | --- |
+| `folder` | The name of the clone's folder, in the workspace's folder. A name, never a path |
+| `outside` | In place of `folder`: the whole path of a clone that is outside the data folder |
+| `added` | When it was added, as a time in UTC |
+
+Exactly one of `folder` and `outside` **MUST** be there. The file **MUST NOT** hold an address of a remote: what git says of the repository is asked of git.
+
+### 14.6 What is on disk and not in a file
+
+- A folder in a workspace that holds a `.git` and that no repository file names is a repository all the same. A program enters it, with a file of its own, the next time it writes in that workspace for any change, and **MUST NOT** write only to enter it.
+- A repository file whose folder is gone is an error that names it (14.7).
+- A folder under `users/` without an `.adp` is no user. It shows in the File System view and nowhere else.
+
+### 14.7 Errors
+
+Each is a row of the Problems that names the file, and the element cannot be changed with its tool until it is right, as for every `.adp`.
+
+| What is wrong | What is said |
+| --- | --- |
+| A user's `.adp` without `account`, or with an `account` that lacks a key | "The account of this user is not complete: …" |
+| Two users with one email | "Two users have the email …: … and …" Neither signs in until one is changed |
+| A state that is neither `active` nor `locked` | "… is no state of an account." |
+| A repository file with both or neither of `folder` and `outside` | "A repository is in a folder of its workspace, or outside the data folder." |
+| A repository file whose folder is gone | "The folder … of this repository is gone." |
+| A user under `users/` whose id no account has | A warning: "… cannot sign in until a password is set." |
+
+### 14.8 Merging
+
+Every list entry is one line and `account` and `settings` are one line each, so git's union merge reads as section 7 says. Two `account` lines or two `settings` lines that differ are an error that names both.

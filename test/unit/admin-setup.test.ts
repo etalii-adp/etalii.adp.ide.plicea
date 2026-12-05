@@ -86,11 +86,11 @@ test('the set-up makes the administrator and the data folder together, and a lat
   /* the data folder is a folder whose root says it is one, with an id of its own */
   assert.match(
     await readFile(join(data, '.adp'), 'utf8'),
-    /^id: [0-9a-z]{25}\nname: "Administration"\nkind: adp\/admin-portal@0\.0\.1\n$/,
+    /^# .*\nid: [0-9a-z]{25}\nname: "Administration"\nkind: adp\/admin-portal@0\.0\.1\nchildren:\n {2}- \{ id: [0-9a-z]{25}, folder: users \}\n$/,
   );
   /* what authenticates is in the system's folder, and nothing of it in the data folder (research R3) */
   assert.deepEqual((await readdir(folders.data)).sort(), ['admin', 'admin.yaml']);
-  assert.deepEqual(await readdir(data), ['.adp']);
+  assert.deepEqual((await readdir(data)).sort(), ['.adp', '.git', '.gitattributes', '.gitignore', 'users']);
   assert.doesNotMatch(await readFile(join(folders.data, 'admin', 'accounts.yaml'), 'utf8'), /a password/);
   /* a second set-up is refused */
   await refused(setUp.setUp('other', 'a password', data), 'done', /set up already/);

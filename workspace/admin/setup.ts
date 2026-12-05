@@ -2,18 +2,18 @@
    holds the data of all users. The administrator is the one account of accounts of its own, kept under admin/ of the
    system's data folder; admin.yaml beside it names the data folder. Neither is in a repository, and neither is in the
    data folder. Until both are there and the folder can be used, the user portal is not open. */
-import { access, constants, mkdir, readdir, readFile, stat } from 'node:fs/promises';
-import { isAbsolute, join } from 'node:path';
+import { access, constants, readdir, readFile, stat } from 'node:fs/promises';
+import { dirname, isAbsolute, join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
 import { readSettings } from '../../src/storage/disk/settings';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { Accounts, type Account, type Clock, type SignInName } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';
+import { DataFolder } from './data-folder';
 
 /* the kind of the root of a data folder (contracts/data-folder.md, section 1) */
 export const PORTAL = 'adp/admin-portal';
-const PORTAL_VERSION = '0.0.1';
 
 /* what the administrator signs in with: a name, as a person types one */
 export const ADMIN_NAME: SignInName = {
@@ -26,9 +26,6 @@ export const ADMIN_NAME: SignInName = {
 export type SetUpState = 'set-up' | 'folder' | 'ready';
 
 const folderRefused = (why: string): Refused => new Refused('folder', why);
-
-/* the settings of the root of a data folder that is made */
-const rootSettings = (id: string): string => `id: ${id}\nname: "Administration"\nkind: ${PORTAL}@${PORTAL_VERSION}\n`;
 
 /* Whether a folder can hold the data of all users, and what it is then: not there yet, empty, or a data folder already.
    Anything else is refused in words (contracts/admin-service.md, SetUp). */
@@ -58,6 +55,10 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
 export class SetUp {
   private folder = '';
   private problem = '';
+  private held?: DataFolder;
+  /* what is taken into a data folder when it is made: what the computer had before (research R8). Whoever holds the
+     accounts of the user portal says it; it answers whether it wrote anything */
+  fill: (data: DataFolder) => Promise<boolean> = () => Promise.resolve(false);
 
   private constructor(
     private readonly file: string,
@@ -91,6 +92,10 @@ export class SetUp {
   get dataFolder(): string {
     return this.folder;
   }
+  /* the data folder, to read and to add to, once one is chosen and can be used */
+  get data(): DataFolder | undefined {
+    return this.held;
+  }
   /* why the data folder that was chosen cannot be used, where it cannot */
   get folderProblem(): string {
     return this.problem;
@@ -102,26 +107,33 @@ export class SetUp {
       const { holds } = await folderFor(folder);
       if (holds !== 'data') throw folderRefused(`${folder} is no data folder any more.`);
       this.folder = folder;
+      this.held = DataFolder.at(folder, this.newId);
       this.problem = '';
     } catch (error) {
       this.folder = '';
+      this.held = undefined;
       this.problem = error instanceof Refused ? error.message : `${folder} cannot be read.`;
     }
   }
 
-  /* makes a folder the data folder: its root's settings where it holds none, and its name in admin.yaml */
-  private async choose(given: string): Promise<void> {
-    const { folder, holds } = await folderFor(given);
-    if (holds === 'nothing') {
-      try {
-        await mkdir(folder, { recursive: true });
-        await writeKept(join(folder, SETTINGS_FILE), rootSettings(this.newId()));
-      } catch (error) {
-        throw folderRefused(`${folder} cannot be made: ${error instanceof Error ? error.message : String(error)}`);
-      }
+  /* makes a folder the data folder: what it lacks of one is written and committed in the administrator's name
+     (data-folder.ts), and admin.yaml names it */
+  private async choose(given: string, administrator: string): Promise<void> {
+    const { folder } = await folderFor(given);
+    let data: DataFolder;
+    try {
+      data = await DataFolder.make(
+        folder,
+        { administrator, scratch: join(dirname(this.file), 'admin', 'scratch'), newId: this.newId },
+        made => this.fill(made),
+      );
+    } catch (error) {
+      if (error instanceof Refused) throw error;
+      throw folderRefused(`${folder} cannot be made: ${error instanceof Error ? error.message : String(error)}`);
     }
     await writeKept(this.file, stringify({ dataFolder: folder }));
     this.folder = folder;
+    this.held = data;
     this.problem = '';
   }
 
@@ -132,7 +144,7 @@ export class SetUp {
     if (!ADMIN_NAME.valid(name.trim())) throw new Refused('incomplete', ADMIN_NAME.enter);
     if (!password) throw new Refused('incomplete', 'Enter a password.');
     await folderFor(folder);
-    await this.choose(folder);
+    await this.choose(folder, name.trim());
     return this.accounts.create(name, name, password);
   }
 
@@ -140,6 +152,6 @@ export class SetUp {
   async chooseFolder(folder: string): Promise<void> {
     if (this.state !== 'folder')
       throw new Refused('done', 'The data folder of this portal is chosen, and can be used.');
-    await this.choose(folder);
+    await this.choose(folder, this.accounts.all[0]?.name ?? 'administrator');
   }
 }
