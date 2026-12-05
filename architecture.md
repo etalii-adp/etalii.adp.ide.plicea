@@ -13,6 +13,7 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
   - [The backends](#the-backends)
   - [A call over the wire](#a-call-over-the-wire)
   - [The program](#the-program)
+  - [The administration portal](#the-administration-portal)
   - [A tool's folder](#a-tools-folder)
 - [Type hierarchies](#type-hierarchies)
   - [Kinds by how they are kept](#kinds-by-how-they-are-kept)
@@ -61,7 +62,7 @@ flowchart LR
 
 ### The pages
 
-Five pages, each a module of its own built by `build.mjs`, with what they share as chunks under `common/chunks/`. The start page loads no storage.
+Five pages of the user portal, each a module of its own built by `build.mjs`, with what they share as chunks under `common/chunks/`. The start page loads no storage. The sixth page, `admin/`, is the administration portal: it leads to the user portal and is led to from no page of it ([The administration portal](#the-administration-portal)).
 
 ```mermaid
 flowchart LR
@@ -365,6 +366,59 @@ flowchart TB
   diskProject & write --> fs
   gitP --> run --> gitBin
 ```
+
+### The administration portal
+
+The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on the port of the user portal or on the one `--admin-port` names, with the data folder as its one project. In the showcase the backend `administration` answers the same calls in the page, from the example data folder.
+
+```mermaid
+flowchart TB
+  subgraph pageA["The page (src/admin/)"]
+    mainA["main.ts<br/>what shows by the state of the program,<br/>says what the page is, mounts the shell"]
+    setupA["setup.tsx<br/>set-up · data folder · sign-in"]
+    actionsA["actions.ts · actions.tsx<br/>New User · Lock Out · Set Password ·<br/>End Sign-ins · Delete"]
+    toolsA["tools/<br/>admin-portal · admin-users · admin-user ·<br/>admin-workspace · admin-repository"]
+    shellA["common/ide/<br/>portal.ts · shell.ts · the parts"]
+    signA["common/sign-in/"]
+  end
+
+  storeA["storage/stores/admin.ts<br/>AdminStore"]
+
+  subgraph programA["The program (workspace/admin/)"]
+    serviceA["service.ts<br/>makeAdmin · attachAdmin"]
+    setUp["setup.ts<br/>SetUp: the administrator, admin.yaml"]
+    dataFolder["data-folder.ts<br/>DataFolder"]
+    usersA["users.ts<br/>Users: accounts and files held together"]
+    repoA["repository.ts<br/>what git says, addresses cleaned"]
+    sizesA["sizes.ts<br/>counted on request"]
+  end
+
+  subgraph inPageA["The showcase (in the page)"]
+    backendA["backends/administration/"]
+    serveA["common/server/admin.ts<br/>serveAdmin"]
+    seedA["_example/admin.ts · admin.yaml"]
+    exampleA[("examples/administration/")]
+  end
+
+  kept[("the system's data folder<br/>admin/: the administrator's account, admin.yaml<br/>what is kept of passwords and sign-ins")]
+  folder[("the data folder<br/>a git repository: .adp files alone")]
+  clones[("the repositories of the users")]
+
+  mainA --> setupA & shellA
+  setupA --> signA
+  shellA --> toolsA & actionsA
+  toolsA & actionsA & setupA --> storeA
+  storeA -- "/admin/storage" --> serviceA
+  storeA -- "no program" --> backendA
+  serviceA --> setUp & dataFolder & usersA & repoA & sizesA
+  setUp & usersA --> kept
+  dataFolder & usersA --> folder
+  repoA -- "git, for what is shown" --> clones
+  sizesA -- "sizes of files" --> clones
+  backendA --> serveA --> seedA --> exampleA
+```
+
+What authenticates is in the system's data folder alone, and no arrow leads from it to the page: no call of `Admin` answers it, and nothing of it is written into the data folder (`test/safety/admin-secrets.mjs`). Of a user's repository git is asked for what is shown and the sizes of its files are counted; no file of it is read.
 
 ### A tool's folder
 
