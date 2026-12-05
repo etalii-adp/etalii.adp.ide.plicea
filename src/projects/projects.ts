@@ -5,10 +5,10 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { dialog, menu, toast } from '../common/popups';
-import { connect, visit } from '../storage';
-import { cloneFolderName } from '../storage/rules';
-import { CloneRepository, OpenFolder, ProjectRows, SignedIn } from './projects.tsx';
+import { dialog, menu, menuAt, toast } from '../common/popups';
+import { connect, visit, type WorkspaceInfo } from '../storage';
+import { cloneFolderName, folderIn } from '../storage/rules';
+import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 
 async function start(): Promise<void> {
   startPage();
@@ -43,7 +43,46 @@ async function start(): Promise<void> {
     $('#pj-n1').textContent = String(projects.list.length);
     $('#pj-n2').textContent = String(projects.list.filter(project => project.asset).length);
     $$('[data-pf]').forEach(button => button.classList.toggle('on', button.dataset.pf === list));
-    draw($('#pj-list'), h(ProjectRows, { rows, any: projects.list.length > 0, open, asked }));
+    draw(
+      $('#pj-list'),
+      h(ProjectRows, {
+        rows,
+        any: projects.list.length > 0,
+        workspaces: projects.workspaces,
+        whole: list === 'all' && !query,
+        open,
+        asked,
+        menu: workspaceMenu,
+      }),
+    );
+  }
+  /* What is done to a workspace, from the button of its header. Each is asked of the storage, and what it refuses is
+     said. */
+  const said = (error: unknown): void => toast(reason(error));
+  const named = (title: string, ok: string, name: string, done: (name: string) => Promise<void>): void =>
+    dialog(title, h(WorkspaceName, { name }), ok, form => {
+      done($<HTMLInputElement>('#ws-name', form).value).then(renderProjects, said);
+    });
+  function workspaceMenu(workspace: WorkspaceInfo, button: HTMLElement): void {
+    menuAt(button, [
+      {
+        label: 'New Workspace…',
+        action: () => named('New Workspace', 'Create', '', name => projects.createWorkspace(name)),
+      },
+      {
+        label: 'Rename…',
+        action: () =>
+          named('Rename Workspace', 'Rename', workspace.name, name => projects.renameWorkspace(workspace.id, name)),
+      },
+      {
+        label: 'Delete…',
+        disabled: projects.workspaces.length === 1 && `${workspace.name} is your only workspace, and stays.`,
+        action: () =>
+          dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
+            projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
+          }),
+      },
+    ]);
   }
   /* A storage that opens folders of the computer it runs on: "Open" asks for one, and a project can be taken off the
      list again, which touches none of its files. */
@@ -81,9 +120,20 @@ async function start(): Promise<void> {
     delete clones.dataset.nyi;
     clones.onclick = () => {
       let [address, busy, refused] = ['', false, ''];
+      /* the workspace it is cloned into where no directory is typed: the person's first until another is chosen */
+      let into = projects.workspaces[0]?.id ?? '';
       const view = (): ComponentChild =>
         h(CloneRepository, {
-          folder: '~/git/' + (address.trim() ? cloneFolderName(address) : '…'),
+          folder: folderIn(
+            projects.workspaces.find(workspace => workspace.id === into)?.folder ?? '~/git',
+            address.trim() ? cloneFolderName(address) : '…',
+          ),
+          workspaces: projects.workspaces,
+          chosen: into,
+          choose: id => {
+            into = id;
+            again();
+          },
           ready: !!address.trim(),
           busy,
           refused,
@@ -95,7 +145,7 @@ async function start(): Promise<void> {
             const value = (id: string): string => $<HTMLInputElement>(id, asked).value.trim();
             [busy, refused] = [true, ''];
             again();
-            projects.clone(address.trim(), value('#cl-folder'), value('#cl-ref'), value('#cl-root')).then(
+            projects.clone(address.trim(), value('#cl-folder'), value('#cl-ref'), value('#cl-root'), into).then(
               project => {
                 if (asked.isConnected) {
                   drop(asked);

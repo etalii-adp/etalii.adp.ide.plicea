@@ -148,6 +148,74 @@ await test('projects: a project that is double-clicked is gone to once', async (
   assert(asked.length === 1, 'the page asked for where it goes more than once: ' + asked.join(', '));
 });
 
+/* workspaces at the user portal (spec 101, user story 3): the example's person has one, over its projects */
+await test('projects: the projects are under their workspace, and a workspace is made, renamed and deleted', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  const headers = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#pj-list section')].map(section => [
+        section.querySelector('.pj-ws b').textContent,
+        section.querySelector('.pj-ws small').textContent,
+        section.querySelectorAll('.pj-row').length,
+      ]),
+    );
+  const rows = await page.locator('.pj-row').count();
+  const said = JSON.stringify(await headers());
+  assert(
+    said === JSON.stringify([['Default', '~/git', rows]]),
+    'the one workspace of the example is not over its projects: ' + said,
+  );
+  const choose = async (workspace, entry) => {
+    await page.locator(`.pj-ws-more[aria-label="Workspace ${workspace}"]`).click();
+    await page.locator('.mi', { hasText: entry }).click();
+  };
+  /* the only workspace stays */
+  await page.locator('.pj-ws-more').click();
+  assert(await page.locator('.mi.dis', { hasText: 'Delete…' }).count(), 'the only workspace can be deleted');
+  await page.locator('.mi', { hasText: 'New Workspace…' }).click();
+  await page.fill('#ws-name', 'Client work');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
+  const two = JSON.stringify(await headers());
+  assert(
+    two ===
+      JSON.stringify([
+        ['Default', '~/git', rows],
+        ['Client work', '~/client-work', 0],
+      ]),
+    'the new workspace is not listed with its folder: ' + two,
+  );
+  assert(
+    (await page.locator('section', { hasText: 'Client work' }).locator('.hint').textContent()) ===
+      'Nothing is in this workspace yet.',
+    'an empty workspace does not say that it is empty',
+  );
+  /* a name another workspace has is refused in words */
+  await choose('Client work', 'Rename…');
+  await page.fill('#ws-name', 'default');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.toast', { hasText: 'You have a workspace called "default" already.' }).waitFor();
+  await choose('Client work', 'Rename…');
+  assert((await page.inputValue('#ws-name')) === 'Client work', 'Rename does not start from the name it has');
+  await page.fill('#ws-name', 'Clients');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor();
+  /* a search leaves out the workspaces that hold no match */
+  await page.fill('#pj-q', 'atlas');
+  assert((await headers()).length === 1, 'a workspace with no match shows under a search');
+  await page.fill('#pj-q', '');
+  await choose('Clients', 'Delete…');
+  assert(
+    (await page.locator('#ws-goes').textContent()) === 'Clients holds nothing. Its folder is deleted.',
+    'the dialog does not say what is deleted',
+  );
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor({ state: 'detached' });
+  assert(JSON.stringify(await headers()) === said, 'the workspaces are not as they were');
+});
+
 await test('a page that is sent elsewhere while it is on its way to the next one has no error', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'projects/index.html');

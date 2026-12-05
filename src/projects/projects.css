@@ -173,3 +173,34 @@
     display: none;
   }
 }
+/* a workspace over its projects: its name, its folder and the button of its menu */
+.pj-ws {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pj-ws b {
+  color: var(--text);
+  font-weight: 600;
+}
+.pj-ws small {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pj-ws-more {
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.pj-ws-more:hover,
+.pj-ws-more.open {
+  background: var(--hover);
+}
+.pj-ws-none {
+  padding: 6px 10px;
+}

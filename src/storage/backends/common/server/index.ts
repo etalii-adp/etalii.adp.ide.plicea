@@ -1,16 +1,19 @@
 /* Puts a world together: a seed, the catalogue, and every call of the contract. */
+import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { Admin, AdminState } from '../../../gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../../gen/adp/storage/v1/catalogue_pb';
+import { newShortGuid } from '../../../ids';
+import { slug } from '../../../rules';
 import { Identity, Way } from '../../../gen/adp/storage/v1/identity_pb';
-import { Projects } from '../../../gen/adp/storage/v1/projects_pb';
+import { Projects, WorkspaceSchema, type Workspace } from '../../../gen/adp/storage/v1/projects_pb';
 import { Severity } from '../../../gen/adp/storage/v1/status_pb';
 import { Workbench } from '../../../gen/adp/storage/v1/workbench_pb';
 import { catalogue, icons } from '../catalogue';
 import { serveAgent, settleAgent } from './agent';
 import { serveContent } from './content';
 import { World } from './core';
-import { serveCreate } from './create';
+import { serveCreate, tellProjects } from './create';
 import { serveGit } from './git';
 import { serveHistory } from './history';
 import { serveLevels } from './levels';
@@ -88,6 +91,50 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   });
   server.on(Projects.method.forget, () => {
     throw new Refused('not-here', 'The projects of this workspace are its own, and stay in the list.');
+  });
+  /* The workspaces of the example's person are of this page: one is made, renamed and deleted as the program does it
+     on a computer, and lasts as long as the page (spec 101, FR-050). */
+  const workspaceOf = (id: string): Workspace => {
+    const found = world.projects.workspaces.find(one => one.id === id);
+    if (!found) throw new Refused('unknown', 'That workspace is not one of yours.');
+    return found;
+  };
+  const workspaceName = (given: string, but?: Workspace): string => {
+    const name = given.trim().replace(/\s+/g, ' ');
+    if (!name) throw new Refused('incomplete', 'Enter a name for the workspace.');
+    if (world.projects.workspaces.some(one => one !== but && one.name.toLowerCase() === name.toLowerCase()))
+      throw new Refused('taken', `You have a workspace called "${name}" already.`);
+    return name;
+  };
+  server.on(Projects.method.createWorkspace, (request, call) => {
+    const name = workspaceName(request.name);
+    const folders = new Set(world.projects.workspaces.map(one => one.folder));
+    let folder = '~/' + (slug(name) || 'workspace');
+    for (let more = 2; folders.has(folder); more++) folder = `~/${slug(name) || 'workspace'}-${more}`;
+    world.projects.workspaces.push(create(WorkspaceSchema, { id: newShortGuid(), name, folder }));
+    tellProjects(world, call);
+    return world.projects;
+  });
+  server.on(Projects.method.renameWorkspace, (request, call) => {
+    const held = workspaceOf(request.workspaceId);
+    held.name = workspaceName(request.name, held);
+    tellProjects(world, call);
+    return world.projects;
+  });
+  server.on(Projects.method.deleteWorkspace, (request, call) => {
+    const held = workspaceOf(request.workspaceId);
+    if (world.projects.workspaces.length === 1)
+      throw new Refused('last', `${held.name} is your only workspace, and stays.`);
+    const gone = world.projects.projects.filter(project => project.workspaceId === held.id);
+    if (gone.length && !request.withRepositories)
+      throw new Refused(
+        'not-empty',
+        `${held.name} holds ${gone.length} ${gone.length === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it.`,
+      );
+    world.projects.workspaces = world.projects.workspaces.filter(one => one !== held);
+    world.drop(gone.map(project => project.id));
+    tellProjects(world, call);
+    return world.projects;
   });
   world.on(Projects.method.open, (state, request) => {
     const project = world.projects.projects.find(project => project.id === request.projectId)!;
