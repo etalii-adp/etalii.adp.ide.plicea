@@ -1,28 +1,31 @@
-/* What the Toolbox tool window looks like: what the document area shows, and under it what can be added there, group by
-   group. */
+/* What the Toolbox tool window looks like: what the document area shows, and under it the ways to work on it, where it
+   has any, and what can be added there, group by group. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 
-/* something that can be added: an icon in a colour, or with square a small square of that colour, as the steps of a
-   diagram have */
+/* something that can be added, or a way to work: an icon in a colour, or with square a small square of that colour, as
+   the steps of a diagram have; key is the key that chooses a way */
 export interface ToolboxEntry {
   readonly id: string;
   readonly label: string;
   readonly icon?: string;
   readonly colour?: string;
   readonly square?: boolean;
+  readonly key?: string;
 }
 export interface ToolboxGroup {
   readonly title: string;
   readonly entries: readonly ToolboxEntry[];
 }
-/* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; locked says why nothing
-   can be added, and how says how adding goes */
+/* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
+   it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes */
 export interface ToolboxView {
   readonly icon: string;
   readonly colour: string;
   readonly name: string;
   readonly what: string;
+  readonly ways: readonly ToolboxGroup[];
+  readonly chosen: string;
   readonly groups: readonly ToolboxGroup[];
   readonly locked: string;
   readonly how: string;
@@ -36,17 +39,20 @@ const Sign = ({ entry }: { entry: ToolboxEntry }): VNode =>
   );
 
 /* press gets the pointer that went down on an entry, to drag it by; add gets the entry that was double-clicked, or
-   chosen with Enter; dragged is the entry that is being dragged */
+   chosen with Enter; dragged is the entry that is being dragged. choose gets the way that was clicked, or chosen with
+   Enter or Space: a way is a button that stays pressed, is not dragged and adds nothing. */
 export const Toolbox = ({
   view,
   dragged,
   press,
   add,
+  choose,
 }: {
   view: ToolboxView | null;
   dragged: string | null;
   press: (event: PointerEvent, entry: string) => void;
   add: (entry: string) => void;
+  choose: (way: string) => void;
 }): VNode =>
   view ? (
     <>
@@ -64,6 +70,27 @@ export const Toolbox = ({
         ) : (
           ''
         )}
+        {view.ways
+          .filter(group => group.entries.length)
+          .map(group => (
+            <>
+              <div class="tx-g">{group.title}</div>
+              {group.entries.map(entry => (
+                <button
+                  key={'way:' + entry.id}
+                  class={'tx-e tx-w' + (view.chosen === entry.id ? ' on' : '')}
+                  data-way={entry.id}
+                  aria-pressed={view.chosen === entry.id}
+                  disabled={!!view.locked}
+                  title={view.locked || (entry.key ? `${entry.label} (${entry.key})` : entry.label)}
+                  onClick={() => choose(entry.id)}
+                >
+                  <Sign entry={entry} />
+                  <span>{entry.label}</span>
+                </button>
+              ))}
+            </>
+          ))}
         {view.groups
           .filter(group => group.entries.length)
           .map(group => (
@@ -97,6 +124,8 @@ export const Toolbox = ({
           ) : (
             <div class="tx-note">{view.how}</div>
           )
+        ) : view.ways.some(group => group.entries.length) ? (
+          ''
         ) : (
           <div class="tx-note">{`Nothing can be added to ${view.name} here.`}</div>
         )}

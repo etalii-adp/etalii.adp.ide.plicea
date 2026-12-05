@@ -3,7 +3,14 @@
    view that shows all of it. A place is in the units of the drawing, counted as the file counts it. */
 import type { DeepReadonly } from '../../../ide/types';
 import type { PlaneView } from '../../../ide/zoom';
-import type { ScribblesDash, ScribblesObject, ScribblesPen } from './tools-document';
+import {
+  DEFAULTS,
+  WIDTH_RANGE,
+  type ScribblesDash,
+  type ScribblesObject,
+  type ScribblesPen,
+  type ScribblesStroke,
+} from './tools-document';
 
 export interface Box {
   x: number;
@@ -68,6 +75,154 @@ function side(places: readonly [number, number][]): string {
   return `${path}L${at(x, y)}`;
 }
 
+/* a number as the file holds a place, a size and a point: a tenth at most, and never less than nothing as nothing */
+export const tenth = (value: number): number => Math.round(value * 10) / 10 || 0;
+
+/* how far a place may lie from the line that is kept: half a pixel at the zoom a stroke is drawn at */
+export const toleranceAt = (zoom: number): number => 0.5 / zoom;
+/* how far a place lies from the line between two others, and from the one place where the two are one */
+function off(x: number, y: number, fromX: number, fromY: number, toX: number, toY: number): number {
+  const [dx, dy] = [toX - fromX, toY - fromY];
+  const long = dx * dx + dy * dy;
+  if (!long) return Math.hypot(x - fromX, y - fromY);
+  const along = Math.max(0, Math.min(1, ((x - fromX) * dx + (y - fromY) * dy) / long));
+  return Math.hypot(x - fromX - along * dx, y - fromY - along * dy);
+}
+/* The places of a pointer that are kept, by where they are among them (Ramer, Douglas and Peucker): the first and
+   the last, and between two that are kept the one that lies furthest from the line between them, where that is
+   further than the tolerance, and so on between those. A place the pointer stayed at is one place. It asks itself
+   nothing: a line of very many places is worked through as a list of what is left to look at. */
+export function kept(points: readonly number[], tolerance: number): number[] {
+  const places: number[] = [];
+  for (let i = 0; i < points.length / 2; i++) {
+    const before = places[places.length - 1];
+    if (before === undefined || points[2 * before] !== points[2 * i] || points[2 * before + 1] !== points[2 * i + 1])
+      places.push(i);
+  }
+  if (places.length < 3) return places;
+  const keeps = new Uint8Array(places.length);
+  keeps[0] = keeps[places.length - 1] = 1;
+  const left: [number, number][] = [[0, places.length - 1]];
+  while (left.length) {
+    const [from, to] = left.pop()!;
+    const [a, b] = [places[from], places[to]];
+    let [furthest, at] = [tolerance, -1];
+    for (let i = from + 1; i < to; i++) {
+      const place = places[i];
+      const far = off(
+        points[2 * place],
+        points[2 * place + 1],
+        points[2 * a],
+        points[2 * a + 1],
+        points[2 * b],
+        points[2 * b + 1],
+      );
+      if (far > furthest) [furthest, at] = [far, i];
+    }
+    if (at < 0) continue;
+    keeps[at] = 1;
+    left.push([from, at], [at, to]);
+  }
+  return places.filter((_, i) => keeps[i]);
+}
+/* the places of a pointer made fewer, as kept says */
+export const simplified = (points: readonly number[], tolerance: number): number[] =>
+  kept(points, tolerance).flatMap(place => [points[2 * place], points[2 * place + 1]]);
+
+/* A stroke as it is kept, so that it stays as it was drawn: the places kept says, and beside each of them at which
+   the curve that is drawn through them (smoothPath) would leave the line of the pointer by more than the tolerance,
+   a place close before it and one close after it on that line, so that the curve turns there as sharply as the
+   pointer did. A line that turns gently gets none. widths, where a brush drew, has the width at each place of the
+   pointer; the answer has it at each place that is kept, and beside a turn in proportion to how far it is. */
+export function traced(
+  points: readonly number[],
+  tolerance: number,
+  widths?: readonly number[],
+): { points: number[]; widths?: number[] } {
+  const places = kept(points, tolerance);
+  const count = places.length;
+  const at = (place: number): [number, number] => [points[2 * places[place]], points[2 * places[place] + 1]];
+  const wide = (place: number): number => widths?.[places[place]] ?? 1;
+  const out: number[] = [];
+  const outWide: number[] = [];
+  const put = (x: number, y: number, width: number): void => {
+    out.push(x, y);
+    outWide.push(width);
+  };
+  for (let i = 0; i < count; i++) {
+    const [x, y] = at(i);
+    if (i === 0 || i === count - 1) {
+      put(x, y, wide(i));
+      continue;
+    }
+    const [[fromX, fromY], [toX, toY]] = [at(i - 1), at(i + 1)];
+    const [before, after] = [Math.hypot(x - fromX, y - fromY), Math.hypot(toX - x, toY - y)];
+    /* where the curve passes this place: halfway from where its part begins, the first place or the middle of the
+       line before, to the middle of the line after, bent towards the place */
+    const [startX, startY] = i === 1 ? [fromX, fromY] : [(fromX + x) / 2, (fromY + y) / 2];
+    const [passX, passY] = [0.25 * startX + 0.5 * x + 0.125 * (x + toX), 0.25 * startY + 0.5 * y + 0.125 * (y + toY)];
+    const leaves = Math.min(off(passX, passY, fromX, fromY, x, y), off(passX, passY, x, y, toX, toY));
+    if (!(leaves > tolerance)) {
+      put(x, y, wide(i));
+      continue;
+    }
+    const [inX, inY, outX, outY] = [(x - fromX) / before, (y - fromY) / before, (toX - x) / after, (toY - y) / after];
+    const turn = Math.hypot(outX - inX, outY - inY);
+    const near = Math.min(before / 2, after / 2, (4 * tolerance) / turn);
+    put(x - near * inX, y - near * inY, wide(i) + ((wide(i - 1) - wide(i)) * near) / before);
+    put(x, y, wide(i));
+    put(x + near * outX, y + near * outY, wide(i) + ((wide(i + 1) - wide(i)) * near) / after);
+  }
+  return widths ? { points: out, widths: outWide } : { points: out };
+}
+
+/* The smallest box around places of the surface, and the places counted from its top left corner, as the file holds a
+   stroke: each a tenth at most, none less than nothing and none beyond the box. */
+export function boxed(points: readonly number[]): Box & { points: number[] } {
+  let [left, top] = [Infinity, Infinity];
+  for (let i = 0; i < points.length; i += 2) {
+    left = Math.min(left, points[i]);
+    top = Math.min(top, points[i + 1]);
+  }
+  const [x, y] = [tenth(left), tenth(top)];
+  const counted = points.map((value, i) => Math.max(0, tenth(value - (i % 2 ? y : x))));
+  let [width, height] = [0, 0];
+  for (let i = 0; i < counted.length; i += 2) {
+    width = Math.max(width, counted[i]);
+    height = Math.max(height, counted[i + 1]);
+  }
+  return { x, y, width, height, points: counted };
+}
+
+/* how wide a brush is where it rests, as a part of its size, and how fast it is at its narrowest, in pixels of the
+   screen a millisecond */
+const AT_REST = 1.6;
+const FASTEST = 1.5;
+/* The width of a brush at each of its places, as a part of its size: wide where it was drawn slowly and narrow where
+   it was drawn fast, as a brush that is pressed and one that is swept, and never another width at once. times is
+   when the pointer was at each place, in milliseconds; how fast is counted on the screen, so at the zoom. A dot, and
+   a line nobody timed, are as wide as the size. */
+export function widthsOf(points: readonly number[], times: readonly number[], zoom: number): number[] {
+  const count = points.length / 2;
+  if (count < 2 || times.length !== count) return Array.from({ length: count }, () => 1);
+  const [least, most] = WIDTH_RANGE;
+  const widths: number[] = [];
+  for (let i = 1; i < count; i++) {
+    const took = times[i] - times[i - 1];
+    const before = widths[widths.length - 1];
+    /* two places at one moment say nothing of how fast */
+    if (!(took > 0)) {
+      widths.push(before ?? 1);
+      continue;
+    }
+    const fast = (Math.hypot(points[2 * i] - points[2 * i - 2], points[2 * i + 1] - points[2 * i - 1]) * zoom) / took;
+    const wide = Math.max(least, Math.min(most, AT_REST - ((AT_REST - least) * fast) / FASTEST));
+    widths.push(before === undefined ? wide : (before + wide) / 2);
+  }
+  /* the first place is as wide as the line that leaves it */
+  return [widths[0], ...widths].map(width => Math.max(least, Math.min(most, tenth(width))));
+}
+
 /* The outline of a brush, as the path of an SVG that is filled: at each point the line is as wide as the size times
    the width of that point, with round ends. A brush without widths is as wide as its size throughout. */
 export function brushOutline(points: readonly number[], widths: readonly number[] | undefined, size: number): string {
@@ -113,7 +268,9 @@ function turned(box: Box, rotation: number): Box {
 const reach = (object: DeepReadonly<ScribblesObject>): number =>
   object.type === 'text'
     ? 0
-    : ((object.size ?? 2) * (object.type === 'stroke' ? PEN_LOOKS[object.pen ?? 'pen'].times : 1)) / 2;
+    : ((object.size ?? 2) *
+        (object.type === 'stroke' ? PEN_LOOKS[object.pen ?? 'pen'].times * Math.max(1, ...(object.widths ?? [])) : 1)) /
+      2;
 
 /* the box an object takes on the surface, with its line and as it is turned */
 export function boxOf(object: DeepReadonly<ScribblesObject>): Box {
@@ -168,3 +325,43 @@ export function fitted(
    that have the same by their id */
 export const stacked = <T extends { order: number; id: string }>(objects: readonly T[]): T[] =>
   [...objects].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+/* How far a place of the surface lies from the line of a stroke, less half the width the stroke has there: nothing
+   or less where the place is on what is drawn of it. The place is taken to where the stroke lies before it is
+   turned. A brush is as wide as it is at the wider of the two places a part of its line lies between. */
+function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): number {
+  let [px, py] = [x - stroke.x, y - stroke.y];
+  if (stroke.rotation) {
+    const [midX, midY] = [stroke.width / 2, stroke.height / 2];
+    const angle = (-stroke.rotation * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    [px, py] = [midX + (px - midX) * cos - (py - midY) * sin, midY + (px - midX) * sin + (py - midY) * cos];
+  }
+  const { points, widths } = stroke;
+  const half = ((stroke.size ?? DEFAULTS.size) * PEN_LOOKS[stroke.pen ?? DEFAULTS.pen].times) / 2;
+  const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
+  if (points.length < 4) return Math.hypot(px - points[0], py - points[1]) - half * wide(0);
+  let nearest = Infinity;
+  for (let i = 0; i + 3 < points.length; i += 2) {
+    const far = off(px, py, points[i], points[i + 1], points[i + 2], points[i + 3]);
+    nearest = Math.min(nearest, far - half * Math.max(wide(i / 2), wide(i / 2 + 1)));
+  }
+  return nearest;
+}
+/* What is under a place of the surface: the stroke whose line is there or no further off than slack, the one that
+   lies over the others first. An object of a type that is not drawn yet is under nothing. */
+export function under<T extends DeepReadonly<ScribblesObject>>(
+  objects: readonly T[],
+  x: number,
+  y: number,
+  slack: number,
+): T | undefined {
+  const over = stacked(objects).reverse();
+  return over.find(object => {
+    if (object.type !== 'stroke') return false;
+    const box = boxOf(object);
+    if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack)
+      return false;
+    return beside(object, x, y) <= slack;
+  });
+}

@@ -4,7 +4,17 @@ import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import { iconColour, KINDS } from './kinds';
 import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
-import type { Item, PropAction, PropControl, PropField, PropGroup, PropMany, PropSheet, ViewMode } from './types';
+import type {
+  Item,
+  PropAction,
+  PropControl,
+  PropField,
+  PropGroup,
+  PropMany,
+  PropSheet,
+  PropSwatches,
+  ViewMode,
+} from './types';
 
 /* what the controls of a sheet ask for; the name and the icon get their element, for what was typed and for where the
    icon picker goes */
@@ -97,6 +107,23 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
     )}
   </span>
 );
+/* a palette: each colour a button in that colour, of which the one that is picked stays pressed */
+const Swatches = ({ control, label }: { control: PropSwatches; label: string }): VNode => (
+  <span class="pswatch" data-f={label} role="group" aria-label={label}>
+    {control.swatches.map(([value, name, css]) => (
+      <button
+        class={'sw' + (control.swatch === value ? ' on' : '')}
+        data-sw={value}
+        title={name}
+        aria-label={name}
+        aria-pressed={control.swatch === value}
+        disabled={control.lock}
+        style={`--sw:${css}`}
+        onClick={() => control.set(value)}
+      />
+    ))}
+  </span>
+);
 const Action = ({ control }: { control: PropAction }): VNode => (
   <span>
     <button class="btn" data-act={control.action} onClick={control.run}>
@@ -120,6 +147,7 @@ const Control = ({
 }): VNode => {
   if ('field' in control) return <Field control={control} label={label} />;
   if ('many' in control) return <Many control={control} label={label} />;
+  if ('swatch' in control) return <Swatches control={control} label={label} />;
   if ('action' in control) return <Action control={control} />;
   if ('name' in control)
     return (

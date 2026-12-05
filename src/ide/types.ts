@@ -61,6 +61,15 @@ export interface PropMany {
   remove: (value: string) => void;
   lock?: boolean;
 }
+/* One of a palette, each shown in its colour: what is kept, what it is called, and the colour as a style has it.
+   swatch is the one that is picked; one that is none of them picks none. */
+export type Swatch = readonly [value: string, label: string, css: string];
+export interface PropSwatches {
+  swatch: string;
+  swatches: readonly Swatch[];
+  set: (value: string) => void;
+  lock?: boolean;
+}
 /* something that is done to a part of a tool, as taking it away */
 export interface PropAction {
   action: string;
@@ -76,6 +85,7 @@ export type PropControl =
   | { ref: 1 }
   | PropField
   | PropMany
+  | PropSwatches
   | PropAction;
 export type PropRow = [label: string, value: string | PropControl, red?: boolean | number];
 export type PropGroup = [title: string, rows: PropRow[]];

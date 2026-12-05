@@ -240,5 +240,10 @@
     "field": "popups\\.\\d+",
     "either": "<div class=\"msep\"></div>(?:<div class=\"ip-colours\" role=\"group\" aria-label=\"Colour of the icon\"><span>Colour</span>(?:<button class=\"ib(?: on)?\" data-colour=\"[a-z]+\" title=\"[^\"]*\" aria-label=\"[^\"]*\"><i class=\"c-[a-z]+\"></i></button>){8}</div><div class=\"msep\"></div>)?<button class=\"mi\" data-ic=\"\">",
     "why": "the icon picker offers the eight colours an icon is drawn in, in a row above the way back to the icon of the kind (the colour of an icon, 2026-12-04)"
+  },
+  {
+    "field": "titlebar|app",
+    "either": "<img src=\"[^\"]*common/img/adp-icon\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">|<img class=\"mark-light\" src=\"[^\"]*common/img/adp-mark-light\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\"><img class=\"mark-dark\" src=\"[^\"]*common/img/adp-mark-dark\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">",
+    "why": "the mark of ADP in the header of a page is the flat one, drawn in a light and a dark variant of which the theme shows one, where it was the bevelled icon of the site (the flat mark, 2026-12-05)"
   }
 ]

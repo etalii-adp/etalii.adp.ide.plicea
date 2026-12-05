@@ -7,8 +7,22 @@ import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row, typed } from './page.mjs';
-import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { emptySurface, HAND_LINES, handFile, handWritten, surface, waysOf } from './scribbles-walk.mjs';
+import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
+import {
+  chooseWay,
+  drag,
+  drawnOnce,
+  draws,
+  emptySurface,
+  HAND_LINES,
+  handFile,
+  handWritten,
+  offersNothing,
+  surface,
+  unfinished,
+  ways,
+  waysOf,
+} from './scribbles-walk.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -19,15 +33,42 @@ const LEVEL = 'explore';
 const SKETCH = `${LEVEL}/hand-sketch.adp`;
 const SKETCH_ID = 'hand000000000000000000000';
 const HAND = handFile(SKETCH_ID, 'Hand sketch');
+/* a document nothing was drawn in yet, as the program writes one that is added */
+const EMPTY = `${LEVEL}/load-curve.adp`;
+const BLANK = 'id: load000000000000000000000\nname: "Load curve"\nkind: adp/knowledge-scribbles@0.0.1\n';
+const objectLines = now => now.split('\n').filter(line => line.startsWith('  - { id: '));
+/* The large drawing of the measurements (test/unit/large-drawing.ts; SC-005) as its file holds it: five thousand
+   strokes with two hundred thousand points between them, the same in every run. */
+const LARGE = `${LEVEL}/large.adp`;
+const STROKES = 5000;
+function largeFile() {
+  const tenth = value => Math.round(value * 10) / 10;
+  let seed = 1;
+  const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const lines = [];
+  for (let at = 1; at <= STROKES; at++) {
+    const [width, height] = [tenth(40 + next() * 400), tenth(20 + next() * 200)];
+    const points = Array.from({ length: 40 }, (_, index) => [
+      index === 39 ? width : tenth(next() * width),
+      index === 39 ? height : tenth(next() * height),
+    ]).flat();
+    const [x, y] = [tenth(next() * 20000), tenth(next() * 20000)];
+    const look = at % 5 ? '' : 'pen: marker, colour: yellow, ';
+    lines.push(
+      `  - { id: s${String(at).padStart(9, '0')}, type: stroke, order: ${at}, x: ${x}, y: ${y}, width: ${width}, height: ${height}, ${look}points: [${points.join(', ')}] }`,
+    );
+  }
+  return `id: 5v0e2a6k1m9q3s7u4w8y0b2d4\nname: "Large"\nkind: adp/knowledge-scribbles@0.0.1\nobjects:\n${lines.join('\n')}\n`;
+}
 
 /* a program of its own with a clone of the Smart Charging Strategy example open in the IDE, its level "Explore" in
    sight; before puts files into the clone before the project is opened */
-async function charging(another, errors, before) {
+async function charging(another, errors, before, person = {}) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'smart-charging-strategy');
   await before?.(clone);
   const page = await newPage(await another(), errors);
-  await inIde(page, program, clone.folder);
+  await inIde(page, program, clone.folder, person);
   await expand(page, 'Smart Charging Strategy');
   await expand(page, 'Explore');
   return { program, clone, page };
@@ -196,6 +237,9 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
     await handWritten(page);
     equal(await problems(page).count(), 0, 'how many errors a read-only document is');
     await surface(page, { read: () => text(clone, SKETCH) });
+    /* nothing that changes it is offered, and the Toolbox says why */
+    await offersNothing(page, 'Read-only on disk');
+    equal(await text(clone, SKETCH), HAND, 'the file of a read-only document after a drag and a click with a pen');
   } finally {
     await chmod(join(clone.folder, SKETCH), 0o644);
     await program.stop();
@@ -273,6 +317,286 @@ await test('cannot be read: a file cut short, with an unknown key and with two l
         `how many objects show once the file that was ${what} is repaired`,
       );
     }
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('ways: the Toolbox offers Select and the five pens, of which the one that is chosen is marked and shown by the pointer; a way is chosen by a click, Enter and its key, is not dragged and adds nothing; the Properties show what the chosen pen draws with', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await emptySurface(page);
+    await ways(page, 'Load curve');
+    /* which way is chosen, and what a pen draws with, is in no file */
+    equal(await text(clone, EMPTY), BLANK, 'the file of the document after ways were chosen');
+    equal(status(clone), [`?? ${EMPTY}`], 'what git says changed after ways were chosen');
+    /* a level, which has no ways to work, offers what it offered, and names none */
+    await row(page, 'Explore').dblclick();
+    await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+    await toolbox(page);
+    await page.locator('#toolbox [data-entry="kind:scribbles"]').waitFor();
+    equal(await page.locator('#toolbox [data-way]').count(), 0, 'how many ways to work the Toolbox of a level names');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('first stroke: a new person adds Scribbles from the Toolbox, opens it and drags: three actions, after which the stroke is one line of the new file within a second, with no error, question or setting on the way', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    await row(page, 'Explore').dblclick();
+    await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+    await toolbox(page);
+    let actions = 0;
+    /* one: the Toolbox adds it */
+    await page.locator('#toolbox [data-entry="kind:scribbles"]').dblclick();
+    actions++;
+    await row(page, 'New scribbles').waitFor({ timeout: SHOWS });
+    /* two: it is opened */
+    await row(page, 'New scribbles').dblclick();
+    actions++;
+    await page.locator('#doc #sc-surface').waitFor();
+    /* three: a drag draws */
+    const once = await drawnOnce(page);
+    await drag(page, [
+      [120, 120],
+      [200, 180],
+      [300, 130],
+    ]);
+    actions++;
+    equal(actions, 3, 'how many actions a first stroke takes');
+    const file = `${LEVEL}/new-scribbles.adp`;
+    const now = await onDisk(clone, file, now => objectLines(now).length === 1);
+    assert(
+      /^id: [0-9a-z]{25}\nname: "New scribbles"\nkind: adp\/knowledge-scribbles@0\.0\.1\nobjects:\n {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n$/.test(
+        now,
+      ),
+      `The file after a first stroke is: ${now}`,
+    );
+    await page.locator('#sc[data-objects="1"][data-waiting="0"]').waitFor();
+    await once('a first stroke');
+    equal(await problems(page).count(), 0, 'how many errors a first stroke is');
+    equal(await page.locator('.toast').count(), 0, 'how many messages a first stroke gives');
+    equal(await page.locator('.dlg, dialog[open]').count(), 0, 'how many questions a first stroke asks');
+    equal(status(clone), [` M ${LEVEL}/.adp`, `?? ${file}`], 'what git says changed after a first stroke');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('draw: a stroke with each pen type, each stroke type, three sizes, a colour of the palette and one by its value is one added line each within a second; a dot, Space, Escape, a zoom and fingers; a look changed afterwards changes that line alone; Undo takes each back until the clone is as it was; and the program started again shows what was drawn', async ({
+  another,
+  errors,
+}) => {
+  /* the person stays signed in, so that a window that is opened after the restart is theirs */
+  let { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK), { keep: true });
+  try {
+    await openTool(page, 'Load curve');
+    await draws(page, { read: () => text(clone, EMPTY) });
+    equal(await text(clone, EMPTY), BLANK, 'the file after everything was taken back');
+    equal(status(clone), [`?? ${EMPTY}`], 'what git names after drawing: the file of the document alone');
+    equal(await problems(page).count(), 0, 'how many errors drawing is');
+    /* two strokes, the second with the tab left the moment the pointer was let go: neither is lost */
+    await chooseWay(page, 'marker');
+    await drag(page, [
+      [100, 100],
+      [220, 160],
+    ]);
+    await chooseWay(page, 'brush');
+    await drag(page, [
+      [100, 220],
+      [180, 260],
+      [260, 220],
+    ]);
+    await row(page, 'Charging options').dblclick();
+    const drawn = await onDisk(clone, EMPTY, now => objectLines(now).length === 2);
+    assert(
+      /, pen: marker, /.test(objectLines(drawn)[0]) && /, pen: brush, .*widths: \[/.test(objectLines(drawn)[1]),
+      drawn,
+    );
+    /* the program is stopped and started again: a page that is opened then shows what was drawn */
+    const { home, port } = program;
+    await program.stop();
+    await page.locator('#status', { hasText: 'Storage offline' }).waitFor({ timeout: 15000 });
+    program = await startProgram({ home, args: ['--port', String(port)] });
+    const second = await page.context().newPage();
+    await open(second, program, 'projects/');
+    await onPage(second, 'projects');
+    await second.locator('.pj-row').first().dblclick();
+    await onPage(second, 'ide');
+    await expand(second, 'Smart Charging Strategy');
+    await expand(second, 'Explore');
+    await openTool(second, 'Load curve');
+    await second.locator('#sc[data-objects="2"]').waitFor({ timeout: SHOWS });
+    equal(
+      await second.locator('#sc-plane > [data-el]').evaluateAll(list => list.map(element => element.dataset.pen)),
+      ['marker', 'brush'],
+      'the pens of the strokes that show after a restart',
+    );
+    equal(await text(clone, EMPTY), drawn, 'the file after a restart');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('unfinished: a stroke that is being drawn when the window loses the focus, or when the document is left for its text, is one line of the file within a second', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await unfinished(page, { read: () => text(clone, EMPTY) });
+    equal(objectLines(await text(clone, EMPTY)).length, 2, 'how many strokes the file holds');
+    equal(
+      status(clone),
+      [`?? ${EMPTY}`],
+      'what git names after strokes that were left: the file of the document alone',
+    );
+    equal(await problems(page).count(), 0, 'how many errors a stroke that was left is');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('two windows: a stroke that is drawn in one window shows in the other within two seconds, and each window draws on what the other drew', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK), { keep: true });
+  try {
+    await openTool(page, 'Load curve');
+    const other = await page.context().newPage();
+    await open(other, program, 'projects/');
+    await onPage(other, 'projects');
+    await other.locator('.pj-row').first().dblclick();
+    await onPage(other, 'ide');
+    await expand(other, 'Smart Charging Strategy');
+    await expand(other, 'Explore');
+    await openTool(other, 'Load curve');
+    await drag(page, [
+      [100, 100],
+      [240, 150],
+    ]);
+    await other.locator('#sc[data-objects="1"]').waitFor({ timeout: SHOWS });
+    await drag(other, [
+      [100, 200],
+      [240, 250],
+    ]);
+    await page.locator('#sc[data-objects="2"]').waitFor({ timeout: SHOWS });
+    await drag(page, [
+      [100, 300],
+      [240, 350],
+    ]);
+    await other.locator('#sc[data-objects="3"]').waitFor({ timeout: SHOWS });
+    const now = await onDisk(clone, EMPTY, now => objectLines(now).length === 3);
+    equal(
+      objectLines(now).map(line => /order: (-?\d+)/.exec(line)[1]),
+      ['1', '2', '3'],
+      'the order of the strokes two windows drew in turn',
+    );
+    equal(await page.locator('.toast').count(), 0, 'how many messages the first window gives');
+    equal(await other.locator('.toast').count(), 0, 'how many messages the second window gives');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('large: on a drawing of five thousand strokes a stroke follows the pointer, the page goes on answering while it is drawn, and the stroke is one added line of the file within a second', async ({
+  another,
+  errors,
+}) => {
+  /* how long the page may take to show a place the pointer came to, how long it may go without drawing a frame while
+     a stroke is drawn, and within how long the file holds the stroke: the last is FR-038, the others are set from what
+     was measured, with room for a slower machine */
+  const [FOLLOWS, ANSWERS, WRITTEN] = [250, 400, 1000];
+  const large = largeFile();
+  const { program, clone, page } = await charging(another, errors, clone => {
+    /* the drawing is of the clone as it was committed: what git says afterwards is the stroke alone */
+    return put(clone, LARGE, large).then(() => {
+      clone.git('add', '--all');
+      clone.git('commit', '--quiet', '-m', 'A large drawing');
+    });
+  });
+  try {
+    const opened = Date.now();
+    await openTool(page, 'Large');
+    await page.locator(`#sc[data-objects="${STROKES}"]`).waitFor({ timeout: 30000 });
+    const opening = Date.now() - opened;
+    equal(await page.locator('#sc').getAttribute('data-way'), 'pen', 'the way the large drawing opens with');
+    /* the longest time between two frames of the page, from now on */
+    await page.evaluate(() => {
+      const gaps = (window.gaps = { longest: 0, last: performance.now() });
+      const frame = now => {
+        gaps.longest = Math.max(gaps.longest, now - gaps.last);
+        gaps.last = now;
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    const longest = () =>
+      page.evaluate(() => {
+        const was = window.gaps.longest;
+        window.gaps.longest = 0;
+        return was;
+      });
+    const room = await page.locator('#sc-surface').boundingBox();
+    const places = Array.from({ length: 60 }, (_, at) => [room.x + 120 + at * 8, room.y + 200 + 60 * Math.sin(at / 5)]);
+    await page.mouse.move(...places[0]);
+    await page.mouse.down();
+    await longest();
+    /* the line that is being drawn is longer with every place the pointer comes to, a frame or so after it came */
+    let [slowest, before] = [0, ''];
+    for (const place of places.slice(1)) {
+      const moved = Date.now();
+      await page.mouse.move(...place);
+      const line = await page
+        .waitForFunction(
+          was =>
+            document.querySelector('#sc-live')?.getAttribute('d') !== was &&
+            document.querySelector('#sc-live')?.getAttribute('d'),
+          before,
+          { timeout: 5000, polling: 'raf' },
+        )
+        .then(found => found.jsonValue());
+      slowest = Math.max(slowest, Date.now() - moved);
+      assert(line.length > before.length, 'The line that is drawn is no longer after the pointer moved.');
+      before = line;
+    }
+    const drawing = await longest();
+    /* let go: the file holds the stroke as one added line, and nothing else of the clone changed */
+    const let_ = Date.now();
+    await page.mouse.up();
+    const now = await onDisk(clone, LARGE, now => now.length > large.length, WRITTEN + 1000);
+    const writing = Date.now() - let_;
+    await page.locator(`#sc[data-objects="${STROKES + 1}"][data-waiting="0"]`).waitFor({ timeout: 10000 });
+    const shown = Date.now() - let_;
+    const settling = await longest();
+    console.log(
+      `      a drawing of ${Math.round(large.length / 1024)} kB: opened in ${opening} ms; a place of the pointer shows within ${slowest} ms, and the longest frame while drawing is ${Math.round(drawing)} ms; the stroke is in the file ${writing} ms after it was let go and in the document after ${shown} ms (longest frame ${Math.round(settling)} ms)`,
+    );
+    assert(now.startsWith(large), 'The lines of the large drawing are not the lines they were.');
+    equal(objectLines(now).length, STROKES + 1, 'how many objects the file holds after the stroke');
+    assert(
+      /^ {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 5001, /.test(now.slice(large.length)),
+      `The stroke is not the last line of the file, over all others: ${now.slice(large.length, large.length + 120)}`,
+    );
+    equal(status(clone), [` M ${LARGE}`], 'what git says changed after a stroke on the large drawing');
+    equal(changedLines(clone, LARGE).length, 1, 'how many lines of the large drawing changed');
+    equal(await page.locator('.toast').count(), 0, 'how many messages a stroke on the large drawing gives');
+    assert(slowest <= FOLLOWS, `A place of the pointer took ${slowest} ms to show, over ${FOLLOWS} ms.`);
+    assert(
+      drawing <= ANSWERS,
+      `The page drew no frame for ${Math.round(drawing)} ms while the stroke was drawn, over ${ANSWERS} ms.`,
+    );
+    assert(writing <= WRITTEN, `The stroke was in the file after ${writing} ms, over ${WRITTEN} ms.`);
   } finally {
     await program.stop();
   }
