@@ -2249,6 +2249,89 @@ const dragTo = async (page, id, to) => {
   await page.mouse.up();
 };
 
+await test('git: with motion, a changed file that is double-clicked shows its difference whatever shows in the document area: the canvas of the project, the canvas of a level, an item in its tool or another difference, and what showed is gone back to', (_context, errors) =>
+  withMotion(errors, async page => {
+    /* the Explorer and the Commit tool window are at the same place: one shows at a time */
+    const toolWindow = async id => {
+      if (await page.locator(`[data-panel="${id}"]`).isHidden())
+        await page.locator(`[data-tw="${id}"]`).first().click();
+      await page.locator(`[data-panel="${id}"]`).waitFor();
+    };
+    await toolWindow('commit');
+    const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+    /* the tab that is on, and what the document area draws of a difference: the lines of both sides, or nothing
+       where it draws none */
+    const drawn = () =>
+      page.evaluate(() => ({
+        tab: document.querySelector('#tabs .on').textContent.trim(),
+        lines: document.querySelector('#doc > .diff tbody')?.textContent ?? null,
+      }));
+    const still = async () => {
+      await page.locator('.zoom-from').waitFor({ state: 'detached' });
+      await page.waitForFunction(() => !document.querySelector('#doc > :first-child')?.getAnimations().length);
+    };
+    /* A double click on a changed file, and the lines the document area draws then. From the canvas of the project
+       they are whatever the difference has; from anywhere else they are the lines it had from there, and not the
+       lines of what showed before. */
+    const differenceOf = async (name, from, lines) => {
+      await toolWindow('commit');
+      await file(name).dblclick();
+      const there = now => now.tab === `Diff: ${name}` && !!now.lines && (lines === undefined || now.lines === lines);
+      const until = Date.now() + 2000;
+      let now = await drawn();
+      while (!there(now) && Date.now() < until) {
+        await page.waitForTimeout(25);
+        now = await drawn();
+      }
+      assert(
+        there(now),
+        `a double click on ${name} while ${from} shows: the tab that is on is "${now.tab}" and the document area draws ${now.lines === null ? 'no difference' : now.lines === lines || lines === undefined ? 'its difference' : 'the lines of another difference'}`,
+      );
+      await still();
+      return now.lines;
+    };
+    const toProject = async () => {
+      await page.locator('#crumbs button').first().click();
+      await page.locator('#doc .card').first().waitFor();
+      await still();
+    };
+    /* from the canvas of the project, which is where the page starts: what each of two differences draws */
+    const pipeline = await differenceOf('pipeline.did', 'the canvas of the project');
+    await toProject();
+    assert((await drawn()).lines === null, 'a difference still shows over the canvas of the project');
+    const sql = await differenceOf('transform.sql', 'the canvas of the project');
+    assert(sql !== pipeline, 'the difference of transform.sql has the lines of the one of pipeline.did');
+    /* from another difference */
+    await differenceOf('pipeline.did', 'another difference', pipeline);
+    /* from an item in its tool */
+    await toolWindow('explorer');
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+    await row(page, 'Customer sync').dblclick();
+    await page.locator('#doc > .tool:not(.diff)').waitFor();
+    await still();
+    assert((await showing(page)) === 'Customer sync as editor', `the document area shows ${await showing(page)}`);
+    await differenceOf('transform.sql', 'an item in its tool', sql);
+    /* from the canvas of a level */
+    await toolWindow('explorer');
+    await row(page, 'Ontology').click();
+    await page.locator('#doc .card').first().waitFor();
+    await still();
+    assert((await showing(page)) === 'Ontology as canvas', `the document area shows ${await showing(page)}`);
+    await differenceOf('pipeline.did', 'the canvas of a level', pipeline);
+    /* and back from a difference: to the tab of the item in its tool, to the other difference, and to the canvas of
+       the project */
+    await page.locator('#tabs .tab', { hasText: 'Customer sync' }).click();
+    await page.locator('#doc > .tool:not(.diff)').waitFor();
+    await still();
+    assert((await showing(page)) === 'Customer sync as editor', `the document area shows ${await showing(page)}`);
+    await page.locator('#tabs .tab', { hasText: 'Diff: transform.sql' }).click();
+    await page.waitForFunction(lines => document.querySelector('#doc > .diff tbody')?.textContent === lines, sql);
+    await still();
+    await toProject();
+    assert((await drawn()).lines === null, 'a difference still shows over the canvas of the project');
+  }));
+
 await test('tool windows: every side has two groups that show together, and a tool window moves to another place by its menu or by dragging its button, as in a JetBrains IDE', async (context, errors) => {
   const page = await newPage(context, errors);
   const equal = (actual, expected, what) =>
