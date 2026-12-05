@@ -57,7 +57,7 @@ export const Repositories = ({
                 {row.name}
               </td>
               <td class="mono">{row.checkedOut}</td>
-              <td>
+              <td class="au-commit" title={row.by ? `${row.commit} · ${row.by}` : row.commit}>
                 {row.commit}
                 {row.by && <span class="wait"> · {row.by}</span>}
               </td>

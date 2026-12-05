@@ -13,3 +13,10 @@
 .au-fact {
   overflow-wrap: anywhere;
 }
+/* the last commit of a repository gives way to the columns beside it: a narrow table shortens it and never scrolls */
+.au .au-commit {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
