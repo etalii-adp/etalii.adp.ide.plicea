@@ -78,7 +78,25 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
-/* what is selected while it is moved, scaled or turned takes no pointer */
-#sc-lifted {
+/* what is selected while it is moved, scaled or turned takes no pointer, and neither does a line that follows it or
+   one that shows as it would be */
+#sc-lifted,
+#sc-trailing,
+#sc-tied {
   pointer-events: none;
+}
+/* the handles of a line that is selected alone: one at each end and, on a curve, one on its line */
+#sc-ends .sc-handle {
+  cursor: move;
+}
+/* the anchor points of the shape an end of a line would be on: the one it would be on is filled */
+.sc-anchor {
+  fill: var(--editor);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.sc-anchor.on {
+  fill: var(--accent);
 }

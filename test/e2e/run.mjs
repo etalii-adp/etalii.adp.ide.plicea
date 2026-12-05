@@ -7,6 +7,7 @@ import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
+import { connects } from './scribbles-lines-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
 import { startService } from './service.mjs';
@@ -6307,6 +6308,12 @@ await test('scribbles: primitive: the Toolbox offers the primitives group by gro
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await shapes(page);
+});
+
+await test('scribbles: line: a line of every route is drawn between shapes, each end on the nearest anchor point of the shape it is let go on or loose beside every shape; its begin, end, size, stroke type, colour and route are changed, for one and for two at once; a shape is moved, turned and scaled with its lines following; an end is dragged loose and onto another shape, a curve is bent, a shape is deleted from under its line, and a line is copied without and with its shapes, each taken back, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await connects(page);
 });
 
 await browser.close();

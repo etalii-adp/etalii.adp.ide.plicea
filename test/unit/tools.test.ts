@@ -110,8 +110,9 @@ const said = (check: ValidateFunction): string =>
    what a new one starts with, what keeps it from reading a real file, the language of its files, what the Properties
    say of it, what makes what somebody else wrote safe to show, what changes its document, one function a gesture,
    and what it shows of its document; and where what it is opened in is too much for one file, the parts that is
-   drawn with and how its columns are, or the objects it draws, their geometry and the ways to work on them; and
-   where it has primitives, what one is, the list of them, and their descriptions, one file a group */
+   drawn with and how its columns are, or the objects it draws, their geometry, the routes of its lines and the ways
+   to work on them; and where it has primitives, what one is, the list of them, and their descriptions, one file a
+   group */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
@@ -119,6 +120,7 @@ const OWN = [
   'tools-parts.tsx',
   'tools-objects.tsx',
   'tools-geometry.ts',
+  'tools-routes.ts',
   'tools-ways.ts',
   'tools-primitive.ts',
   'tools-primitives.ts',

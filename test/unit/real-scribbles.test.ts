@@ -539,13 +539,13 @@ test('a drawing that holds what its tool does not draw yet is a row of the Probl
   const PATH = 'knowledge/sketch.adp';
   const sketch = await item(PATH);
   const whole = await doc(sketch);
-  const LINE = '  - { id: k3x9p2aq7m, type: line, order: 3, from: { x: 80, y: 60 }, to: { x: 240, y: 140 } }';
-  await typed(PATH, SKETCH + LINE + '\n');
-  await until('The error of a drawing with a connection line', () => errors().length === 1);
+  const TEXT = '  - { id: k3x9p2aq7m, type: text, order: 3, x: 80, y: 60, text: "every 15 minutes" }';
+  await typed(PATH, SKETCH + TEXT + '\n');
+  await until('The error of a drawing with a text', () => errors().length === 1);
   const [error] = errors();
   assert.equal(
     error!.message,
-    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a connection line, which Scribbles does not draw yet.`,
+    `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a text, which Scribbles does not draw yet.`,
   );
   assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: PATH }]);
   /* its tool does not write over it: the shape would be kept, and nobody saw it */

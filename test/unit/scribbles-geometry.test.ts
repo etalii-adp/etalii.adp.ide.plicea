@@ -5,13 +5,26 @@
    object moved, turned about a place and scaled about a place, alone and with others. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DASHES, PENS, type ScribblesObject } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import {
+  DASHES,
+  PENS,
+  type ScribblesLine,
+  type ScribblesObject,
+  type ScribblesShape,
+} from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+import {
+  amongOf,
+  anchorOf,
+  anchorsOf,
   boundsOf,
   boxed,
   boxOf,
   brushOutline,
   dashesOf,
+  drawnAnew,
+  endAt,
+  endOn,
   factors,
   fitted,
   frameOf,
@@ -19,10 +32,13 @@ import {
   inFrame,
   kept,
   moved,
+  nearestAnchor,
   PEN_LOOKS,
+  routeOf,
   said,
   scaledBy,
   scaling,
+  shapeAt,
   simplified,
   smoothPath,
   stacked,
@@ -744,4 +760,147 @@ test('a place is in a frame where it is within its box as the box is turned, or 
   assert.ok(inFrame(up, 160, 240));
   assert.ok(!inFrame(up, 120, 150));
   assert.ok(!inFrame(up, 290, 150));
+});
+
+/* ---- anchor points and the ends of a line (research R11) -------------------------------------------------------- */
+
+const box = (over: Record<string, unknown> & { id: string }): ScribblesShape => shape(over) as ScribblesShape;
+
+test('the anchor points of a shape are where its primitive has them in its box, however large, and turned as the shape is, each leaving as its side is turned', () => {
+  const plain = box({ id: 's1', x: 100, y: 100, width: 200, height: 100 });
+  assert.deepEqual(anchorsOf(plain), [
+    { id: 'top', x: 200, y: 100, leaves: [0, -1] },
+    { id: 'right', x: 300, y: 150, leaves: [1, 0] },
+    { id: 'bottom', x: 200, y: 200, leaves: [0, 1] },
+    { id: 'left', x: 100, y: 150, leaves: [-1, 0] },
+  ]);
+  /* a quarter turn: what was the top is at the right, and leaves to the right */
+  const upright = box({ id: 's1', x: 100, y: 100, width: 200, height: 100, rotation: 90 });
+  assert.deepEqual(anchorOf(upright, 'top'), { id: 'top', x: 250, y: 150, leaves: [1, 0] });
+  assert.deepEqual(anchorOf(upright, 'left'), { id: 'left', x: 200, y: 50, leaves: [0, -1] });
+  const slanted = anchorOf(box({ id: 's1', x: 100, y: 100, width: 200, height: 100, rotation: 45 }), 'right')!;
+  assert.deepEqual([slanted.x, slanted.y], [270.7, 220.7]);
+  assert.ok(Math.abs(slanted.leaves[0] - Math.SQRT1_2) < 1e-6 && Math.abs(slanted.leaves[1] - Math.SQRT1_2) < 1e-6);
+  /* every primitive: each of its anchor points at its part of the box */
+  for (const primitive of primitives()) {
+    const of = box({ id: 's1', x: 10, y: 20, width: 300, height: 200, primitive: spelled(primitive) });
+    assert.deepEqual(
+      anchorsOf(of).map(anchor => [anchor.id, anchor.x, anchor.y]),
+      primitive.anchors.map(anchor =>
+        [anchor.id, 10 + anchor.x * 300, 20 + anchor.y * 200].map(value =>
+          typeof value === 'number' ? Math.round(value * 10) / 10 : value,
+        ),
+      ),
+      spelled(primitive),
+    );
+  }
+  assert.equal(anchorOf(plain, 'nowhere'), undefined);
+  assert.deepEqual(anchorsOf(box({ id: 's1', primitive: 'basic/blob' })), []);
+  /* the one that is nearest to a place */
+  assert.equal(nearestAnchor(plain, 290, 160)?.id, 'right');
+  assert.equal(nearestAnchor(plain, 0, 0)?.id, 'left');
+  assert.equal(nearestAnchor(upright, 290, 160)?.id, 'top');
+  assert.equal(nearestAnchor(box({ id: 's1', primitive: 'basic/blob' }), 0, 0), undefined);
+});
+
+test('an end of a line is on its anchor point where that is now, and where it last was when it is loose or its shape or anchor point is not there', () => {
+  const among = amongOf([box({ id: 's1', x: 100, y: 100, width: 200, height: 100 }), stroke({ id: 'k1' })]);
+  assert.deepEqual(endAt({ object: 's1', anchor: 'right', x: 7, y: 7 }, among), { x: 300, y: 150, leaves: [1, 0] });
+  assert.deepEqual(endAt({ x: 7, y: 7 }, among), { x: 7, y: 7 });
+  for (const end of [
+    { object: 'gone', anchor: 'right', x: 7, y: 7 },
+    { object: 's1', anchor: 'nowhere', x: 7, y: 7 },
+    { object: 'k1', anchor: 'top', x: 7, y: 7 },
+  ])
+    assert.deepEqual(endAt(end, among), { x: 7, y: 7 });
+});
+
+test('the end a place makes is on the nearest anchor point of the shape that lies over the others there, within its box as it is turned or a little beside it, and loose at the place where no shape is', () => {
+  const low = box({ id: 's1', order: 1, x: 100, y: 100, width: 200, height: 100 });
+  const high = box({ id: 's2', order: 2, x: 250, y: 150, width: 200, height: 100, fill: 'none' });
+  const drawn = [low, high, stroke({ id: 'k1', order: 3 }), line('l1', [0, 300], [500, 300], { order: 4 })];
+  /* within the box of one shape: its anchor point that is nearest, where that is now */
+  assert.deepEqual(endOn(drawn, 120, 160, 0), { object: 's1', anchor: 'left', x: 100, y: 150 });
+  assert.deepEqual(endOn(drawn, 190, 110, 0), { object: 's1', anchor: 'top', x: 200, y: 100 });
+  /* where two shapes lie the one that lies over the other, in its middle as well where it has no fill */
+  assert.deepEqual(endOn(drawn, 280, 190, 0), { object: 's2', anchor: 'left', x: 250, y: 200 });
+  assert.equal(shapeAt(drawn, 280, 190, 0)?.id, 's2');
+  assert.equal(shapeAt([high, low], 280, 190, 0)?.id, 's2');
+  /* a little beside the box, and no further */
+  assert.deepEqual(endOn(drawn, 96, 110, 5), { object: 's1', anchor: 'left', x: 100, y: 150 });
+  assert.deepEqual(endOn(drawn, 94, 110, 5), { x: 94, y: 110 });
+  /* on a stroke, on a line and on nothing the end is loose, at a tenth of a unit */
+  assert.deepEqual(endOn(drawn, 5.04, 5.06, 5), { x: 5, y: 5.1 });
+  assert.deepEqual(endOn(drawn, 50, 300, 5), { x: 50, y: 300 });
+  assert.equal(shapeAt(drawn, 50, 300, 5), undefined);
+  assert.deepEqual(endOn([], 1, 2, 5), { x: 1, y: 2 });
+  /* a shape that is turned is where it is drawn: on its side it takes other places than it did */
+  const upright = box({ id: 's3', x: 100, y: 100, width: 200, height: 100, rotation: 90 });
+  assert.deepEqual(endOn([upright], 160, 60, 0), { object: 's3', anchor: 'left', x: 200, y: 50 });
+  assert.deepEqual(endOn([upright], 110, 150, 0), { x: 110, y: 150 });
+  /* a shape of a primitive the tool has not has no anchor point: an end is on what lies under it, or loose */
+  const blob = box({ id: 's4', order: 9, x: 100, y: 100, width: 200, height: 100, primitive: 'basic/blob' });
+  assert.deepEqual(endOn([low, blob], 120, 160, 0), { object: 's1', anchor: 'left', x: 100, y: 150 });
+  assert.deepEqual(endOn([blob], 120, 160, 0), { x: 120, y: 160 });
+});
+
+test('the lines that are drawn anew while objects are moved are the ones that go along with an end on a shape that stays, and the ones that stay with an end on a shape that goes', () => {
+  const on = (object: string): { object: string; anchor: string; x: number; y: number } => ({
+    object,
+    anchor: 'left',
+    x: 0,
+    y: 0,
+  });
+  const drawn = [
+    box({ id: 'goes' }),
+    box({ id: 'stays' }),
+    line('loose', [0, 0], [9, 9]),
+    line('between', [0, 0], [9, 9], { from: on('goes'), to: on('stays') }),
+    line('toGoing', [0, 0], [9, 9], { to: on('goes') }),
+    line('toStaying', [0, 0], [9, 9], { to: on('stays') }),
+    line('toNothing', [0, 0], [9, 9], { to: on('gone') }),
+    stroke({ id: 'k1' }),
+  ];
+  const anew = (...goes: string[]): string[] => drawnAnew(drawn, new Set(goes)).map(object => object.id);
+  /* a shape goes: every line that is on it and stays */
+  assert.deepEqual(anew('goes'), ['between', 'toGoing']);
+  /* a line goes with it: one that is on it alone is as the others that go, one that is on a shape that stays is not */
+  assert.deepEqual(anew('goes', 'toGoing', 'between', 'loose', 'k1'), ['between']);
+  /* a line goes alone: it is drawn anew where an end of it is on a shape, which stays, or names one */
+  assert.deepEqual(anew('toStaying', 'loose', 'toNothing'), ['toStaying', 'toNothing']);
+  /* both shapes go with the line between them, and nothing is */
+  assert.deepEqual(anew('goes', 'stays', 'between'), ['toGoing', 'toStaying']);
+  assert.deepEqual(anew('goes', 'stays', 'between', 'toGoing', 'toStaying'), []);
+  assert.deepEqual(anew(), []);
+});
+
+test('a line is clicked, framed and counted where its route is now: with its shape where that was moved to, around its corners, and short of nothing', () => {
+  /* a line that was written while its shape was elsewhere: its end still says 0, 0 */
+  const far = box({ id: 's1', x: 400, y: 300, width: 100, height: 40 });
+  const joined = line('l1', [0, 0], [0, 100], { from: { object: 's1', anchor: 'left', x: 0, y: 0 }, end: 'arrow' });
+  const all = [far, joined];
+  const route = routeOf(joined as ScribblesLine, amongOf(all));
+  assert.deepEqual(route.points, [400, 320, 0, 100]);
+  /* the arrow keeps the line short of its end, and the route is whole */
+  assert.notEqual(route.d, 'M400 320L0 100');
+  assert.equal(under([joined], 200, 210, 3, amongOf(all))?.id, 'l1');
+  assert.equal(under(all, 200, 210, 3)?.id, 'l1');
+  assert.equal(under(all, 0, 50, 3), undefined, 'a line is clicked where it was last written');
+  assert.deepEqual(
+    touched(all, { x: 190, y: 200, width: 20, height: 20 }).map(object => object.id),
+    ['l1'],
+  );
+  assert.deepEqual(touched(all, { x: -10, y: 40, width: 20, height: 20 }), []);
+  assert.deepEqual(boundsOf(all), { x: -1, y: 99, width: 502, height: 242 });
+  assert.deepEqual(frameOf([joined], amongOf(all)), { x: 0, y: 100, width: 400, height: 220, rotation: 0 });
+  /* a line at right angles is where its corners are, and not between its ends */
+  const stepped = line('l2', [0, 0], [200, 100], { route: 'angled' });
+  assert.equal(under([stepped], 100, 30, 3)?.id, 'l2');
+  assert.equal(under([stepped], 50, 30, 3), undefined);
+  assert.equal(under([stepped], 150, 0, 3), undefined);
+  assert.deepEqual(
+    touched([stepped], { x: 90, y: 40, width: 20, height: 20 }).map(object => object.id),
+    ['l2'],
+  );
+  assert.deepEqual(touched([stepped], { x: 140, y: 40, width: 20, height: 20 }), []);
 });

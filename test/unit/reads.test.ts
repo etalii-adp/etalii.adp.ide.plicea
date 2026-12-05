@@ -52,10 +52,11 @@ test('Scribbles reads a drawing of the objects it draws, and names the first obj
   assert.equal(READS.scribbles({ objects: [] }), undefined);
   assert.equal(READS.scribbles({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
   assert.equal(STARTERS.scribbles('One') && READS.scribbles(STARTERS.scribbles('One')), undefined);
-  assert.equal(READS.scribbles({ objects: [stroke, shape] }), undefined);
+  assert.equal(READS.scribbles({ objects: [stroke, shape, line] }), undefined);
+  const text = { id: 'a000000005', type: 'text', order: 5, x: 0, y: 0, text: 'a' };
   assert.equal(
-    READS.scribbles({ objects: [stroke, shape, line, { ...line, id: 'a000000005', type: 'text' }] }),
-    'the object "a000000004" is a connection line, which Scribbles does not draw yet',
+    READS.scribbles({ objects: [stroke, shape, line, text, { ...text, id: 'a000000006' }] }),
+    'the object "a000000005" is a text, which Scribbles does not draw yet',
   );
 });
 

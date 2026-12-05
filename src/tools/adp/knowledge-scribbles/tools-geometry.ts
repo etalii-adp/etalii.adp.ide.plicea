@@ -10,12 +10,15 @@ import {
   NO_FILL,
   WIDTH_RANGE,
   type ScribblesDash,
+  type ScribblesEnd,
+  type ScribblesLine,
   type ScribblesObject,
   type ScribblesPen,
   type ScribblesShape,
   type ScribblesStroke,
 } from './tools-document';
-import { outlined, primitiveOf } from './tools-primitives';
+import { outlined, primitiveOf, type Side } from './tools-primitives';
+import { distanceTo, markOf, routed, type Route, type RouteEnd, type Vector } from './tools-routes';
 
 export interface Box {
   x: number;
@@ -277,14 +280,95 @@ const reach = (object: DeepReadonly<ScribblesObject>): number =>
         (object.type === 'stroke' ? PEN_LOOKS[object.pen ?? 'pen'].times * Math.max(1, ...(object.widths ?? [])) : 1)) /
       2;
 
+/* ---- anchor points and the ends of a line (research R11) -------------------------------------------------------- */
+
+/* the objects of a drawing by their id: what an end of a line names is looked up in it */
+export interface Among {
+  get(id: string): DeepReadonly<ScribblesObject> | undefined;
+}
+export const amongOf = (objects: readonly DeepReadonly<ScribblesObject>[]): Among =>
+  new Map(objects.map(object => [object.id, object]));
+/* some objects as they are meanwhile, over the drawing they are of: an object is the one of them where it is one */
+export const overlaid = (meanwhile: Among, drawing: Among): Among => ({
+  get: id => meanwhile.get(id) ?? drawing.get(id),
+});
+
+/* an anchor point of a shape on the surface: its id, where it is, and the direction a line leaves it in */
+export interface AnchorAt {
+  id: string;
+  x: number;
+  y: number;
+  leaves: Vector;
+}
+const WAYS: Readonly<Record<Side, Vector>> = { top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
+const exact = (value: number): number => Math.round(value * 1e6) / 1e6 || 0;
+/* The anchor points of a shape where they are now: each at its part of the box of the shape, however large that is,
+   and turned about the middle as the shape is, with the direction of its side turned as much. A shape of a primitive
+   the tool has not has none. */
+export function anchorsOf(shape: DeepReadonly<ScribblesShape>): AnchorAt[] {
+  const primitive = primitiveOf(shape.primitive);
+  if (!primitive) return [];
+  const [midX, midY, turn] = [shape.x + shape.width / 2, shape.y + shape.height / 2, shape.rotation ?? 0];
+  return primitive.anchors.map(anchor => {
+    const [x, y] = about(shape.x + anchor.x * shape.width, shape.y + anchor.y * shape.height, midX, midY, turn);
+    const [dx, dy] = about(...WAYS[anchor.leaves], 0, 0, turn);
+    return { id: anchor.id, x: tenth(x), y: tenth(y), leaves: [exact(dx), exact(dy)] };
+  });
+}
+export const anchorOf = (shape: DeepReadonly<ScribblesShape>, id: string): AnchorAt | undefined =>
+  anchorsOf(shape).find(anchor => anchor.id === id);
+/* the anchor point of a shape that is nearest to a place */
+export function nearestAnchor(shape: DeepReadonly<ScribblesShape>, x: number, y: number): AnchorAt | undefined {
+  let nearest: AnchorAt | undefined;
+  let far = Infinity;
+  for (const anchor of anchorsOf(shape)) {
+    const off = Math.hypot(anchor.x - x, anchor.y - y);
+    if (off < far) [nearest, far] = [anchor, off];
+  }
+  return nearest;
+}
+/* the anchor point an end of a line is on now, where it names a shape of the drawing and an anchor point it has */
+export function anchorUnder(end: DeepReadonly<ScribblesEnd>, among: Among): AnchorAt | undefined {
+  if (end.object === undefined || end.anchor === undefined) return undefined;
+  const shape = among.get(end.object);
+  return shape?.type === 'shape' ? anchorOf(shape, end.anchor) : undefined;
+}
+/* Where an end of a line is now: on its anchor point, however its shape was moved, turned or scaled since the line
+   was written, leaving in the direction of that anchor point; and at the place it last had where it is loose, or
+   where its shape or its anchor point is not there. */
+export function endAt(end: DeepReadonly<ScribblesEnd>, among: Among): RouteEnd {
+  const anchor = anchorUnder(end, among);
+  return anchor ? { x: anchor.x, y: anchor.y, leaves: anchor.leaves } : { x: end.x, y: end.y };
+}
+/* the route of a line in a drawing: from where its ends are now, drawn short of an end by what its mark needs */
+export function routeOf(line: DeepReadonly<ScribblesLine>, among: Among): Route {
+  const size = line.size ?? DEFAULTS.size;
+  return routed(line.route ?? DEFAULTS.route, endAt(line.from, among), endAt(line.to, among), {
+    bend: line.bend,
+    backBegin: markOf(line.begin ?? DEFAULTS.end, size)?.back,
+    backEnd: markOf(line.end ?? DEFAULTS.end, size)?.back,
+  });
+}
+/* the two ends of a line as they were last written, as a line of points */
+const endsOf = (line: DeepReadonly<ScribblesLine>): number[] => [line.from.x, line.from.y, line.to.x, line.to.y];
+/* the box around a line of points */
+function around(points: readonly number[]): Box {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let at = 0; at + 1 < points.length; at += 2) {
+    left = Math.min(left, points[at]);
+    right = Math.max(right, points[at]);
+    top = Math.min(top, points[at + 1]);
+    bottom = Math.max(bottom, points[at + 1]);
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 /* the box an object takes on the surface, with its line and as it is turned */
-export function boxOf(object: DeepReadonly<ScribblesObject>): Box {
+export function boxOf(object: DeepReadonly<ScribblesObject>, among?: Among): Box {
   const beyond = reach(object);
   let box: Box;
-  if (object.type === 'line') {
-    const [x, y] = [Math.min(object.from.x, object.to.x), Math.min(object.from.y, object.to.y)];
-    box = { x, y, width: Math.max(object.from.x, object.to.x) - x, height: Math.max(object.from.y, object.to.y) - y };
-  } else
+  if (object.type === 'line') box = around(among ? routeOf(object, among).points : endsOf(object));
+  else
     box = turned(
       { x: object.x, y: object.y, width: object.width ?? 0, height: object.height ?? 0 },
       object.rotation ?? 0,
@@ -295,8 +379,9 @@ export function boxOf(object: DeepReadonly<ScribblesObject>): Box {
 export function boundsOf(objects: readonly DeepReadonly<ScribblesObject>[]): Box | undefined {
   if (!objects.length) return undefined;
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  const among = amongOf(objects);
   for (const object of objects) {
-    const box = boxOf(object);
+    const box = boxOf(object, among);
     left = Math.min(left, box.x);
     top = Math.min(top, box.y);
     right = Math.max(right, box.x + box.width);
@@ -394,13 +479,12 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
   x: number,
   y: number,
   slack: number,
+  among: Among = amongOf(objects),
 ): T | undefined {
   const over = stacked(objects).reverse();
   return over.find(object => {
     if (object.type === 'line')
-      return (
-        off(x, y, object.from.x, object.from.y, object.to.x, object.to.y) <= (object.size ?? DEFAULTS.size) / 2 + slack
-      );
+      return distanceTo(routeOf(object, among).points, x, y) <= (object.size ?? DEFAULTS.size) / 2 + slack;
     if (object.type !== 'stroke') {
       const [px, py] = within(object, x, y);
       const [width, height] = sizeOf(object);
@@ -414,6 +498,55 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
     if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack)
       return false;
     return beside(object, x, y) <= slack;
+  });
+}
+
+/* The shape an end of a line would be on at a place of the surface (FR-021): of the shapes that have an anchor point
+   the one that lies over the others whose box, turned as it is, holds the place or is no further from it than slack.
+   The whole box counts, also of a shape that has no fill: a line is let go on a shape, not on its outline. */
+export function shapeAt<T extends DeepReadonly<ScribblesObject>>(
+  objects: readonly T[],
+  x: number,
+  y: number,
+  slack: number,
+): (T & DeepReadonly<ScribblesShape>) | undefined {
+  let over: (T & DeepReadonly<ScribblesShape>) | undefined;
+  for (const object of objects) {
+    if (object.type !== 'shape') continue;
+    if (over && (object.order < over.order || (object.order === over.order && object.id < over.id))) continue;
+    const [px, py] = within(object, x, y);
+    if (px < -slack || py < -slack || px > object.width + slack || py > object.height + slack) continue;
+    if (primitiveOf(object.primitive)?.anchors.length) over = object as T & DeepReadonly<ScribblesShape>;
+  }
+  return over;
+}
+/* The end a place of the surface makes: on the anchor point that is nearest to it of the shape that is there, saying
+   where that anchor point is now, and loose at the place where no shape is. */
+export function endOn(
+  objects: readonly DeepReadonly<ScribblesObject>[],
+  x: number,
+  y: number,
+  slack: number,
+): ScribblesEnd {
+  const shape = shapeAt(objects, x, y, slack);
+  const anchor = shape && nearestAnchor(shape, x, y);
+  return shape && anchor
+    ? { object: shape.id, anchor: anchor.id, x: anchor.x, y: anchor.y }
+    : { x: tenth(x), y: tenth(y) };
+}
+
+/* The lines that are neither where they were nor as the others that go while the named objects are moved, scaled or
+   turned together (FR-022): a line that goes and has an end on a shape that stays, which keeps that end there, and a
+   line that stays and has an end on a shape that goes, which follows it. An end that names a shape the drawing has
+   not is as one on a shape that stays. */
+export function drawnAnew<T extends DeepReadonly<ScribblesObject>>(
+  objects: readonly T[],
+  goes: ReadonlySet<string>,
+): T[] {
+  return objects.filter(object => {
+    if (object.type !== 'line') return false;
+    const along = goes.has(object.id);
+    return [object.from, object.to].some(end => end.object !== undefined && goes.has(end.object) !== along);
   });
 }
 
@@ -455,7 +588,11 @@ function cornersOf(object: WithBox): [number, number][] {
 /* What a frame touches (FR-028), in the order the objects are held in: a stroke whose line passes through the frame,
    as wide as it is drawn; a shape and a text whose box, turned as it is, has a part in the frame; a connection line
    that passes through it. */
-export function touched<T extends DeepReadonly<ScribblesObject>>(objects: readonly T[], frame: Box): T[] {
+export function touched<T extends DeepReadonly<ScribblesObject>>(
+  objects: readonly T[],
+  frame: Box,
+  among: Among = amongOf(objects),
+): T[] {
   const grown = (by: number): Box => ({
     x: frame.x - by,
     y: frame.y - by,
@@ -463,8 +600,13 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(objects: readon
     height: frame.height + 2 * by,
   });
   return objects.filter(object => {
-    if (object.type === 'line')
-      return crosses(grown((object.size ?? DEFAULTS.size) / 2), object.from.x, object.from.y, object.to.x, object.to.y);
+    if (object.type === 'line') {
+      const { points } = routeOf(object, among);
+      const box = grown((object.size ?? DEFAULTS.size) / 2);
+      for (let at = 0; at + 3 < points.length; at += 2)
+        if (crosses(box, points[at], points[at + 1], points[at + 2], points[at + 3])) return true;
+      return false;
+    }
     if (object.type === 'stroke') {
       const [width, height] = sizeOf(object);
       const [midX, midY] = [object.x + width / 2, object.y + height / 2];
@@ -496,22 +638,16 @@ export interface Frame extends Box {
 }
 /* The frame of what is selected (research R13): for one object its box, turned as the object is, and for several the
    box around them all as they are turned. It is the box and not the line that is drawn around it. A connection line
-   has the box around its two ends. Nothing has no frame. */
-export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[]): Frame | undefined {
+   has the box around its route where the drawing it is of is handed, with its ends where their anchor points are
+   now, and around its two ends as they were last written otherwise. Nothing has no frame. */
+export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[], among?: Among): Frame | undefined {
   if (!objects.length) return undefined;
   const own = (object: DeepReadonly<ScribblesObject>): Frame => {
     if (object.type !== 'line') {
       const [width, height] = sizeOf(object);
       return { x: object.x, y: object.y, width, height, rotation: object.rotation ?? 0 };
     }
-    const [x, y] = [Math.min(object.from.x, object.to.x), Math.min(object.from.y, object.to.y)];
-    return {
-      x,
-      y,
-      width: Math.max(object.from.x, object.to.x) - x,
-      height: Math.max(object.from.y, object.to.y) - y,
-      rotation: 0,
-    };
+    return { ...around(among ? routeOf(object, among).points : endsOf(object)), rotation: 0 };
   };
   if (objects.length === 1) return own(objects[0]);
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];

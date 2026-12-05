@@ -516,9 +516,10 @@ async function oneMore(page, were, what) {
   return strokesOf(page);
 }
 
-/* The ways to work on a drawing (FR-009): the Toolbox offers Select and the five pens in a group of their own, the
-   one that is chosen is marked and the pointer shows it, a way is chosen by a click, by Enter and by its key, is not
-   dragged and adds nothing; the Properties show what the chosen pen draws with, and the document with Select. */
+/* The ways to work on a drawing (FR-009): the Toolbox offers Select and the five pens in a group of their own and a
+   connection line of each route in another (scribbles-lines-walk.mjs), the one that is chosen is marked and the
+   pointer shows it, a way is chosen by a click, by Enter and by its key, is not dragged and adds nothing; the
+   Properties show what the chosen pen draws with, and the document with Select. */
 export async function ways(page, name) {
   const tool = page.locator('#doc .tool');
   await panel(page, 'toolbox');
@@ -541,6 +542,11 @@ export async function ways(page, name) {
     'brush:Brush',
     'marker:Marker',
     'highlighter:Highlighter',
+    '[Connect]',
+    'line:straight:Line',
+    'line:curve:Curved line',
+    'line:angled:Angled line',
+    'line:rounded:Rounded line',
   ];
   /* under the ways are the primitives, group by group (scribbles-shapes-walk.mjs) */
   if (!same(offered.slice(0, expected.length), expected) || offered[expected.length] !== '[Basic shapes]')
