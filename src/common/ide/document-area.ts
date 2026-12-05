@@ -107,7 +107,7 @@ export function renderEditor(): void {
         : portal.views.viewOf(item.kind);
   /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
      shows what it holds */
-  const ofLevel = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
+  const ofLevel = !item.pseudo && !kindTool ? portal.views.viewOf(item.kind) : undefined;
   /* it is the table itself where its kind adds no way to show in, and else what draws the ways it adds */
   const levelView =
     ofLevel && (shows === 'table' ? !portal.views.showsOf(item.kind).length : shows !== 'text') ? ofLevel : undefined;

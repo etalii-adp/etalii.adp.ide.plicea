@@ -10,10 +10,12 @@ import { repaintEverything } from '../common/ide/repaint';
 import { settle, state } from '../common/ide/state';
 import { inTurn, refused, storage } from '../common/ide/storage';
 import type { Item } from '../common/ide/types';
-import { DeleteUser, NewPassword, NewUser } from './actions.tsx';
+import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
 
 export const USER = 'admin-user';
 export const USERS = 'admin-users';
+export const WORKSPACE = 'admin-workspace';
+export const REPOSITORY = 'admin-repository';
 
 /* Carries out a call of the portal in its turn among the changes of the data folder, shows what came of it, and draws
    the parts with it. The reason shows where it is refused. */
@@ -95,8 +97,32 @@ export function deleteUser(user: Item): void {
   );
 }
 
+/* a user that was deleted with its data kept: it has no account, so the program knows nothing of it as a user */
+export const isFormer = (user: Item): boolean => user.kind === USER && !storage.admin.users.has(user.id);
+const count = (many: number, one: string, more: string): string => `${many} ${many === 1 ? one : more}`;
+/* what goes with a workspace, a repository or a former user, as the dialog says it */
+function goes(item: Item): string {
+  const owner = item.kind === REPOSITORY ? item.parent?.parent : item.parent;
+  const of = owner && owner.kind === USER ? ` of ${owner.name}` : '';
+  if (item.kind === REPOSITORY) return `The repository ${item.name}${of}, with everything in its folder.`;
+  const held = item.childCount ?? item.children?.length ?? 0;
+  if (item.kind === WORKSPACE)
+    return `The workspace ${item.name}${of}, with ${count(held, 'repository', 'repositories')} and everything in them.`;
+  return `What was kept of ${item.name}: ${count(held, 'workspace', 'workspaces')} and every repository in them.`;
+}
+/* "Delete…" of a workspace, a repository or a former user (FR-036): asked once more, with what goes */
+export function deleteData(item: Item): void {
+  dialog('Delete ' + item.name, h(DeleteData, { goes: goes(item) }), 'Delete', () => {
+    void carry(
+      () => storage.admin.deleteData(item.id),
+      () => `Deleted ${item.name}`,
+    );
+  });
+}
+
 /* the actions for one user, as a menu has them: a user that is locked out is unlocked, any other is locked out */
 export function userEntries(user: Item): MenuEntry[] {
+  if (isFormer(user)) return [{ label: 'Delete…', action: () => deleteData(user) }];
   const locked = storage.admin.users.get(user.id)?.state === 'locked';
   return [
     locked

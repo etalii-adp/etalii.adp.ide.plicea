@@ -14,9 +14,12 @@ import { connect } from '../storage';
 import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
+import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
-import { newUser, USER, userEntries, USERS, usersMenu } from './actions';
+import { storage } from '../common/ide/storage';
+import { deleteData, newUser, REPOSITORY, USER, userEntries, USERS, usersMenu, WORKSPACE } from './actions';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
+import { calculate } from './tools/admin-repository/tools-facts';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
 import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
 
@@ -178,13 +181,22 @@ async function start(): Promise<void> {
         kept.splice(git < 0 ? kept.length : git, 0, ['Users', usersMenu()]);
         return Object.fromEntries(kept);
       },
-      itemMenu: (item, menu) => [
-        ...(item.pseudo ? [] : item.kind === USER ? [...userEntries(item), '-' as const] : []),
-        ...(!item.pseudo && item.kind === USERS
-          ? [{ label: 'New User…', icon: 'plus', action: newUser }, '-' as const]
-          : []),
-        ...(item.pseudo ? menu : without(menu)),
-      ],
+      itemMenu: (item, menu) => {
+        if (item.pseudo) return menu;
+        const own: MenuEntry[] =
+          item.kind === USER
+            ? userEntries(item)
+            : item.kind === USERS
+              ? [{ label: 'New User…', icon: 'plus', action: newUser }]
+              : item.kind === WORKSPACE || item.kind === REPOSITORY
+                ? [
+                    { label: 'Calculate Size', icon: 'clock', action: () => calculate(item) },
+                    '-',
+                    { label: 'Delete…', action: () => deleteData(item) },
+                  ]
+                : [];
+        return [...own, own.length ? '-' : null, ...without(menu)];
+      },
       signedOut: () => location.reload(),
     });
     ownTheBrowser();
@@ -192,6 +204,9 @@ async function start(): Promise<void> {
     $('#v-admin').hidden = true;
     $('#v-ide').hidden = false;
     if (!(await startShell())) throw new Error('The data folder cannot be opened.');
+    /* what the program knows of the users and of the sizes is read with the page, and kept as it is told */
+    await Promise.all([storage.admin.loadUsers(), storage.admin.loadSizes()]);
+    repaint('explorer', 'editor', 'properties');
     /* where the data is, on the widget that names what is open */
     $('#w-proj').title = admin.dataFolder;
   }

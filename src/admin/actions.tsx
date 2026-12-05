@@ -62,3 +62,14 @@ export const DeleteUser = ({
     </>
   );
 };
+
+/* Deleting a workspace, a repository or a user that was deleted with its data kept: what goes, and that it cannot be
+   brought back. */
+export const DeleteData = ({ goes }: { goes: string }): VNode => (
+  <>
+    <p id="dd-goes">{goes}</p>
+    <p class="hint bad" id="dd-says">
+      It is deleted from the disk. It cannot be brought back, and Undo does not take this back.
+    </p>
+  </>
+);

@@ -4,8 +4,10 @@
    named here has a table of its own in the place of that one, or a way more to show in beside the two. */
 import type { KeptView, Tool } from '../../common/ide/tools/shared';
 import type { DocMode } from '../../common/ide/types';
+import * as repository from './admin-repository/tools-view';
 import * as user from './admin-user/tools-view';
 import * as users from './admin-users/tools-view';
+import * as workspace from './admin-workspace/tools-view';
 
 interface Shows {
   view: Tool;
@@ -18,7 +20,12 @@ interface Shows {
 /* what the folder of a tool says of how it shows; a level names its table alone, as it shows as that and as Text */
 const level = (view: Tool): Shows => ({ view, shows: [] });
 
-const VIEWS: Record<string, Shows> = { 'admin-users': level(users.view), 'admin-user': user };
+const VIEWS: Record<string, Shows> = {
+  'admin-users': level(users.view),
+  'admin-user': user,
+  'admin-workspace': level(workspace.view),
+  'admin-repository': repository,
+};
 
 const of = (kind: string): Shows | undefined => (Object.hasOwn(VIEWS, kind) ? VIEWS[kind] : undefined);
 export const viewOf = (kind: string): Tool | undefined => of(kind)?.view;

@@ -50,7 +50,11 @@ export function viewsOf(item: Item): readonly View[] {
   if (isMerge(item)) return ['resolve'];
   if (item.pseudo) return ['text'];
   const kind = KINDS[item.kind];
-  if (!kind.tool) return item.children ? levelViews(item) : storedAsFiles(item) ? ['table'] : [];
+  if (!kind.tool) {
+    /* what is no level and opens in no tool of the catalogue shows in the ways the page's tools say for its kind */
+    const own = portal.views.showsOf(item.kind);
+    return item.children ? levelViews(item) : own.length ? own : storedAsFiles(item) ? ['table'] : [];
+  }
   if (kind.tool === 'code' && !kind.files) return ['text'];
   return portal.views.showsOf(item.kind);
 }
