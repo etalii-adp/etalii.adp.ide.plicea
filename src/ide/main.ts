@@ -18,6 +18,7 @@ import { bindModel, readLinkedRepos, ROOT } from './model';
 import { renderProblems } from './problems';
 import { mountProps, renderProps, showArrivedInProps } from './properties';
 import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from './repaint';
+import { PLACES_OF } from './places';
 import { bindState, keep, settle, state } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
@@ -87,11 +88,8 @@ async function start(): Promise<void> {
   });
 
   /* a narrow window starts with fewer tool windows open */
-  if (innerWidth < 1000) state.active.right = null;
-  if (innerWidth < 700) {
-    state.active.left = null;
-    state.active.bottom = null;
-  }
+  if (innerWidth < 1000) for (const place of PLACES_OF.right) state.active[place] = null;
+  if (innerWidth < 700) for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) state.active[place] = null;
   if (!state.tabs.length) state.tabs = [ROOT];
 
   repaint('title', 'problems', 'commit', 'git', 'agent');

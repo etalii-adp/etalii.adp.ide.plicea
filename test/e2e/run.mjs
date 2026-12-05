@@ -2135,22 +2135,277 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
 });
 
+/* the tool windows and their places: where each one is, by the place it is in, and which of them show */
+const placed = page =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('[data-panel]')]
+      .map(
+        panel =>
+          panel.dataset.panel +
+          ': ' +
+          panel.parentElement.id.replace('place-', '') +
+          (panel.offsetParent ? '' : ', hidden'),
+      )
+      .sort(),
+  );
+/* the buttons of a stripe, group by group, with a star at the ones whose tool window shows */
+const striped = (page, side) =>
+  page
+    .locator(`#stripe-${side} .st-g`)
+    .evaluateAll(groups =>
+      groups
+        .map(
+          group =>
+            group.dataset.place +
+            ':' +
+            [...group.querySelectorAll('.sb')]
+              .map(b => ' ' + b.dataset.tw + (b.classList.contains('on') ? '*' : ''))
+              .join(''),
+        )
+        .join(' | '),
+    );
+const stripeButton = (page, id) => page.locator(`.stripe .sb[data-tw="${id}"]`);
+const middleOf = async locator => middle(await locator.boundingBox());
+/* drags a button of a stripe to where the buttons of a place are, or to a point of the page */
+const dragTo = async (page, id, to) => {
+  const [x, y] = await middleOf(stripeButton(page, id));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 6, y + 6, { steps: 2 });
+  const [toX, toY] = Array.isArray(to) ? to : await middleOf(page.locator(`.stripe [data-place="${to}"]`));
+  await page.mouse.move(toX, toY, { steps: 4 });
+  await page.mouse.up();
+};
+
+await test('tool windows: every side has two groups that show together, and a tool window moves to another place by its menu or by dragging its button, as in a JetBrains IDE', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`,
+    );
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  /* a new window: the Toolbox over the Properties at the right, and the stripes say which group a button is of */
+  equal(
+    await placed(page),
+    [
+      'agent: right-top, hidden',
+      'commit: left-top, hidden',
+      'explorer: left-top',
+      'git: bottom-left',
+      'problems: right-top, hidden',
+      'properties: right-bottom',
+      'toolbox: right-top',
+    ],
+    'where the tool windows of a new window are',
+  );
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+    ],
+    'the stripes of a new window',
+  );
+  /* a line parts the two groups of a side on its stripe, where the second one has a button */
+  equal(
+    [await page.locator('#stripe-l .st-sep').isVisible(), await page.locator('#stripe-r .st-sep').isVisible()],
+    [false, true],
+    'the line between the groups of the left and of the right stripe',
+  );
+  const boxOf = id => page.locator(`[data-panel="${id}"]`).boundingBox();
+  const [toolboxBox, propertiesBox] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    toolboxBox.x === propertiesBox.x &&
+      toolboxBox.width === propertiesBox.width &&
+      Math.abs(toolboxBox.y + toolboxBox.height - propertiesBox.y) <= 2 &&
+      Math.abs(toolboxBox.height - propertiesBox.height) <= 2,
+    `the Toolbox is not over the Properties, each with half of the side: ${JSON.stringify([toolboxBox, propertiesBox])}`,
+  );
+  /* a button shows its tool window in place of the one its own group shows: the other group stays as it is */
+  await stripeButton(page, 'problems').click();
+  equal(
+    await striped(page, 'r'),
+    'right-top: toolbox problems* agent | right-bottom: properties* | bottom-right:',
+    'the right stripe once the Problems show',
+  );
+  assert(
+    (await page.locator('[data-panel="properties"]').isVisible()) &&
+      (await page.locator('[data-panel="toolbox"]').isHidden()),
+    'the Problems did not take the place of the Toolbox alone',
+  );
+  await stripeButton(page, 'toolbox').click();
+  /* the splitter between the two groups gives one what it takes from the other */
+  const [splitX, splitY] = await middleOf(page.locator('[data-between="right"]'));
+  await page.mouse.move(splitX, splitY);
+  await page.mouse.down();
+  await page.mouse.move(splitX, splitY - 100, { steps: 4 });
+  await page.mouse.up();
+  const [smaller, larger] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    Math.abs(smaller.height - toolboxBox.height + 100) <= 1 &&
+      Math.abs(larger.height - propertiesBox.height - 100) <= 1,
+    `the splitter between the Toolbox and the Properties did not give one the hundred it took from the other: ${[smaller.height - toolboxBox.height, larger.height - propertiesBox.height]}`,
+  );
+  /* the menu of a tool window names the six places, with a tick at the one it is in */
+  await page.locator('[data-panel="properties"] [data-pm]').click();
+  equal(
+    await page
+      .locator('body > .menu')
+      .first()
+      .evaluate(menu => [
+        menu.querySelector('.mhead')?.textContent,
+        ...[...menu.querySelectorAll('.mi')].map(
+          line =>
+            (line.querySelector('.lead')?.childElementCount ? '✓ ' : '') +
+            line.querySelector(':scope > span:not(.lead)')?.textContent,
+        ),
+      ]),
+    [
+      'Move Properties to',
+      'Left Top',
+      'Left Bottom',
+      'Bottom Left',
+      'Bottom Right',
+      'Right Top',
+      '✓ Right Bottom',
+      'Hide',
+    ],
+    'the menu of the Properties',
+  );
+  /* to the second group of the left: the Explorer and the Properties show there together, and the right side has the
+     Toolbox alone, at the height of the side */
+  await menuItem(page, 'Left Bottom').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: | bottom-right:',
+    ],
+    'the stripes once the Properties moved to the left',
+  );
+  const [explorerBox, movedBox, aloneBox] = [
+    await boxOf('explorer'),
+    await boxOf('properties'),
+    await boxOf('toolbox'),
+  ];
+  assert(
+    explorerBox.x === movedBox.x && Math.abs(explorerBox.y + explorerBox.height - movedBox.y) <= 2,
+    `the Properties are not under the Explorer: ${JSON.stringify([explorerBox, movedBox])}`,
+  );
+  assert(
+    Math.abs(aloneBox.height - (toolboxBox.height + propertiesBox.height)) <= 2 &&
+      (await page.locator('[data-between="right"]').isHidden()),
+    `the Toolbox does not have the right side alone: ${aloneBox.height}`,
+  );
+  equal(
+    [await page.locator('#stripe-l .st-sep').isVisible(), await page.locator('#stripe-r .st-sep').isVisible()],
+    [true, false],
+    'the line between the groups of the stripes once the Properties moved',
+  );
+  /* a button that is dragged shows where it can go, and goes to the place it is let go over: the Git to the right
+     half of the bottom; the Problems then go to the left half, so the bottom shows two side by side */
+  const [gitX, gitY] = await middleOf(stripeButton(page, 'git'));
+  await page.mouse.move(gitX, gitY);
+  await page.mouse.down();
+  await page.mouse.move(gitX + 6, gitY - 6, { steps: 2 });
+  assert(
+    (await page.locator('#stripe-r.dropping [data-place="bottom-right"]').isVisible()) &&
+      (await page.locator('#stripe-l.dropping [data-place="left-bottom"]').isVisible()),
+    'the stripes do not show the places a tool window can be dragged to',
+  );
+  const [dropX, dropY] = await middleOf(page.locator('#stripe-r [data-place="bottom-right"]'));
+  await page.mouse.move(dropX, dropY, { steps: 4 });
+  await page.locator('#stripe-r [data-place="bottom-right"].over').waitFor();
+  await page.mouse.up();
+  assert((await page.locator('.stripe.dropping, .st-g.over, .sb.drag').count()) === 0, 'a drag that ended still shows');
+  /* the button of a tool window has the same menu under the right button, also while its tool window does not show */
+  await stripeButton(page, 'problems').click({ button: 'right' });
+  equal(
+    await page
+      .locator('body > .menu')
+      .first()
+      .evaluate(menu => [
+        menu.querySelector('.mhead')?.textContent,
+        [...menu.querySelectorAll('.mi')].pop().querySelector(':scope > span:not(.lead)')?.textContent,
+      ]),
+    ['Move Problems to', 'Show'],
+    'the menu of the button of the Problems',
+  );
+  await menuItem(page, 'Bottom Left').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
+      'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+    ],
+    'the stripes once the Git and the Problems moved',
+  );
+  const [problemsBox, gitBox] = [await boxOf('problems'), await boxOf('git')];
+  assert(
+    problemsBox.y === gitBox.y && Math.abs(problemsBox.x + problemsBox.width - gitBox.x) <= 2,
+    `the Problems are not beside the Git at the bottom: ${JSON.stringify([problemsBox, gitBox])}`,
+  );
+  /* a button that is dragged and let go over no place stays, and the drag is not a click on it */
+  await dragTo(page, 'toolbox', [700, 400]);
+  equal(
+    await striped(page, 'r'),
+    'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+    'the right stripe after a drag to nowhere',
+  );
+  assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'a drag to nowhere hid the tool window');
+  /* a click still shows and hides */
+  await stripeButton(page, 'toolbox').click();
+  assert(await page.locator('#dock-right').isHidden(), 'a side of which nothing shows is still there');
+  await stripeButton(page, 'toolbox').click();
+  /* the places are kept with the window */
+  const before = await placed(page);
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  equal(await placed(page), before, 'where the tool windows are after a reload');
+  /* and the layout a new window has comes back when asked for */
+  await page.locator('#menus [data-m="Window"]').click();
+  await menuItem(page, 'Restore Default Layout').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+    ],
+    'the stripes of the default layout',
+  );
+  /* with the sizes a new window has: the groups of a side share it in halves again */
+  const [againX, againY] = await middleOf(page.locator('[data-between="right"]'));
+  await page.mouse.move(againX, againY);
+  await page.mouse.down();
+  await page.mouse.move(againX, againY + 80, { steps: 4 });
+  await page.mouse.up();
+  assert(
+    (await boxOf('toolbox')).height - (await boxOf('properties')).height > 150,
+    'the splitter between the Toolbox and the Properties did not move a second time',
+  );
+  await page.locator('#menus [data-m="Window"]').click();
+  await menuItem(page, 'Restore Default Layout').click();
+  const [againTop, againLow] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    Math.abs(againTop.height - againLow.height) <= 2,
+    `the default layout does not give the groups of the right their halves back: ${againTop.height} and ${againLow.height}`,
+  );
+});
+
 await test('toolbox: the canvas offers a note and the items its level takes, added by a double click or by dragging, and what was added is selected', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
-  /* the Toolbox is a tool window of the right dock, beside the Properties, which show until it is asked for */
+  /* the Toolbox is a tool window of the right dock, where it shows over the Properties */
   assert(
     (await page.locator('#stripe-r [data-tw="toolbox"]').count()) === 1 &&
-      (await page.locator('[data-panel="toolbox"]').isHidden()) &&
-      (await page.locator('[data-panel="properties"]').isVisible()),
-    'the Toolbox is not a tool window of the right dock that waits behind the Properties',
+      (await page.locator('#dock-right [data-panel="toolbox"]').isVisible()) &&
+      (await page.locator('#dock-right [data-panel="properties"]').isVisible()),
+    'the Toolbox is not a tool window of the right dock that shows with the Properties',
   );
   await toolbox(page);
-  assert(
-    (await page.locator('#dock-right [data-panel="toolbox"]').isVisible()) &&
-      (await page.locator('[data-panel="properties"]').isHidden()),
-    'the Toolbox does not show in the right dock',
-  );
   assert(
     (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group',
     `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
@@ -2308,7 +2563,7 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await page.locator('#doc .dg svg > path').count()) === lines + 1,
     'a step that was dropped somewhere was connected to another',
   );
-  await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
   assert(
     await page
       .locator('.pg-head')
@@ -2660,7 +2915,7 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   );
   await page.keyboard.press('Escape');
   /* the Properties have who, when and what of the selected note */
-  await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
   const sheet = await page.locator('[data-panel="properties"]').innerText();
   assert(
     /^Note\s+On Atlas Platform/.test(sheet.replace(/^Properties\s*/, '')) &&
@@ -5902,6 +6157,48 @@ await test('scribbles: ways: the Toolbox offers Select and the five pens as ways
   await entry(page, 'kind:scribbles').waitFor();
   assert((await page.locator('#toolbox [data-way]').count()) === 0, 'the Toolbox of a level names ways to work');
   assert((await page.locator('#toolbox .tx-note').count()) === 1, 'the Toolbox of a level does not say how to add');
+});
+
+await test('toolbox: what the Toolbox offers for another document starts at its top, and where it was scrolled to is kept while the document is the same', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  /* a person scrolls the Toolbox of a level down to Scribbles, which is among the last of what it takes, adds one and
+     opens it: the ways to work, which are the first thing its Toolbox offers, are in sight */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  const scrolled = () => page.locator('#toolbox').evaluate(list => Math.round(list.scrollTop));
+  const inSight = locator =>
+    locator.evaluate(one => {
+      const [box, list] = [one.getBoundingClientRect(), document.querySelector('#toolbox').getBoundingClientRect()];
+      return box.top >= list.top && box.bottom <= list.bottom;
+    });
+  await entry(page, 'kind:scribbles').scrollIntoViewIfNeeded();
+  assert(
+    (await scrolled()) > 0,
+    'the Toolbox of a level shows Scribbles without being scrolled: the test shows nothing',
+  );
+  await entry(page, 'kind:scribbles').dblclick();
+  await row(page, 'New scribbles').waitFor();
+  await openTool(page, 'New scribbles');
+  await page.locator('#toolbox [data-way="select"]').waitFor();
+  assert((await scrolled()) === 0, `the Toolbox of a document that was opened is scrolled down by ${await scrolled()}`);
+  assert(
+    await inSight(page.locator('#toolbox [data-way="pen"]')),
+    'the pen is not in sight in the Toolbox of a new drawing',
+  );
+  /* a shape far down that is added leaves the list where the person scrolled it to */
+  const last = page.locator('#toolbox [data-entry^="shape:"]').last();
+  await last.scrollIntoViewIfNeeded();
+  const down = await scrolled();
+  assert(down > 0, 'the last shape shows without scrolling: the test shows nothing');
+  await last.dblclick();
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  assert((await scrolled()) === down, `adding a shape moved the list from ${down} to ${await scrolled()}`);
+  /* and the level it came from starts at its top again */
+  await page.locator('#tabs .tab', { hasText: 'Explore' }).click();
+  await entry(page, 'kind:scribbles').waitFor();
+  assert((await scrolled()) === 0, `the Toolbox of the level is scrolled down by ${await scrolled()}`);
 });
 
 await test('scribbles: first stroke: a new person adds Scribbles from the Toolbox, opens it and drags: three actions, with no error, question or setting on the way', async (context, errors) => {

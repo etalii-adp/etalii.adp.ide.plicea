@@ -1,12 +1,16 @@
-/* Docks and tool windows: every panel can be shown, hidden and moved to another dock. */
+/* Docks and tool windows, laid out as a JetBrains IDE lays them out: tool windows are docked at the left, the right and
+   the bottom, and every side has two groups, of which each shows one tool window. So a side shows two at once: one
+   above the other at the left and the right, and one beside the other at the bottom. A tool window is shown and
+   hidden by its button on a stripe, and moved to another place by the menu of its header or by dragging its button
+   to where the buttons of that place are. */
 import { h } from 'preact';
 import { $, $$, clamp, draw, elementOf } from '../common/dom';
-import { follow } from '../common/drag';
+import { follow, still } from '../common/drag';
 import { menu } from '../common/popups';
-import { Panel, Stripe, type StripeButton } from './docks.tsx';
-import { defaultLayout, keep, state } from './state';
-import type { DockId, PanelId } from './types';
-import { capital } from '../storage/text';
+import { Panel, Stripe, type StripeButton, type StripeGroup } from './docks.tsx';
+import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
+import { keep, state } from './state';
+import type { DockId, PanelId, PlaceId } from './types';
 
 /* the tool windows: title and icon */
 export const PANELS: Record<PanelId, [title: string, icon: string]> = {
@@ -19,76 +23,161 @@ export const PANELS: Record<PanelId, [title: string, icon: string]> = {
   git: ['Git', 'branch'],
 };
 export const panelIds = Object.keys(PANELS) as PanelId[];
-const docks: readonly DockId[] = ['left', 'right', 'bottom'];
+const docks = Object.keys(PLACES_OF) as DockId[];
+/* how large the first group of a side is while both of its groups show, once the splitter between them was dragged;
+   until then they share the side in halves */
+const first: Partial<Record<DockId, number>> = {};
+/* how small a group may be made, in pixels */
+const LEAST = 80;
 
-/* the menu of a tool window, under its button: the dock it goes to, or out of sight */
-const whereTo = (id: PanelId, button: HTMLElement): void => {
-  const rect = button.getBoundingClientRect();
+/* the menu of a tool window, in its header and on its button of a stripe: the place it goes to, and in or out of
+   sight */
+const whereTo = (id: PanelId, x: number, y: number): void => {
+  const shown = state.active[state.docks[id]] === id;
   menu(
     [
       { heading: 'Move ' + PANELS[id][0] + ' to' },
-      ...docks.map(dock => ({
-        label: capital(dock),
-        checked: state.docks[id] === dock,
-        action: () => move(id, dock),
+      ...PLACES.map(place => ({
+        label: PLACE_NAMES[place],
+        checked: state.docks[id] === place,
+        action: () => move(id, place),
       })),
       '-',
-      { label: 'Hide', action: () => toggle(id) },
+      { label: shown ? 'Hide' : 'Show', action: () => toggle(id) },
     ],
-    rect.left - 120,
-    rect.bottom + 3,
+    x,
+    y,
   );
 };
-/* the element of each tool window; it is made once, and moves from dock to dock with what was drawn in it */
+const under = (id: PanelId, button: HTMLElement): void => {
+  const rect = button.getBoundingClientRect();
+  whereTo(id, rect.left - 120, rect.bottom + 3);
+};
+/* the element of each tool window; it is made once, and moves from place to place with what was drawn in it */
 export const panelElements = Object.fromEntries(
   panelIds.map(id => [
     id,
-    elementOf(h(Panel, { id, title: PANELS[id][0], hide: () => toggle(id), more: button => whereTo(id, button) })),
+    elementOf(h(Panel, { id, title: PANELS[id][0], hide: () => toggle(id), more: button => under(id, button) })),
   ]),
 ) as Record<PanelId, HTMLElement>;
 /* where a tool window draws its content */
 export const body = (id: PanelId): HTMLElement => $('.pb', panelElements[id]);
 
-/* shows the docks that have a tool window to show, with every tool window in the dock it belongs to */
+/* a button of a stripe that was dragged is not clicked as well */
+let dragged = false;
+/* A button of a stripe is pressed: once the pointer goes further than a click does, the tool window is dragged, the
+   stripes show the places it can go to, and it goes to the one it is let go over. */
+function grab(id: PanelId, event: PointerEvent): void {
+  if (event.button !== 0) return;
+  const button = event.currentTarget as HTMLElement;
+  let over: HTMLElement | null = null;
+  let dragging = false;
+  const mark = (to: HTMLElement | null): void => {
+    over?.classList.remove('over');
+    over = to;
+    over?.classList.add('over');
+  };
+  const done = (): void => {
+    mark(null);
+    button.classList.remove('drag');
+    for (const stripe of $$('.stripe')) stripe.classList.remove('dropping');
+  };
+  follow(event, button, {
+    move: (dx, dy, moved) => {
+      if (!dragging && still(dx, dy)) return;
+      if (!dragging) {
+        dragging = true;
+        button.classList.add('drag');
+        for (const stripe of $$('.stripe')) stripe.classList.add('dropping');
+      }
+      const under = document.elementFromPoint(moved.clientX, moved.clientY)?.closest<HTMLElement>('[data-place]');
+      if (under !== over) mark(under ?? null);
+    },
+    up: () => {
+      const place = over?.dataset.place as PlaceId | undefined;
+      done();
+      if (!dragging) return;
+      dragged = true;
+      setTimeout(() => (dragged = false));
+      if (place) move(id, place);
+    },
+    cancel: done,
+  });
+}
+
+/* shows the sides that have a tool window to show, with every tool window in the place it belongs to */
 export function layout(): void {
   for (const dock of docks) {
-    $('#dock-' + dock).hidden = !state.active[dock];
-    $(`[data-split="${dock}"]`).hidden = !state.active[dock];
+    const [one, other] = PLACES_OF[dock];
+    const [up, low] = [!!state.active[one], !!state.active[other]];
+    const box = $('#dock-' + dock);
+    box.hidden = !up && !low;
+    box.classList.toggle('both', up && low);
+    $(`[data-split="${dock}"]`).hidden = !up && !low;
+    $(`[data-between="${dock}"]`).hidden = !(up && low);
+    $('#place-' + one).hidden = !up;
+    $('#place-' + other).hidden = !low;
+    $('#place-' + one).style.flex = up && low && first[dock] ? `0 0 ${first[dock]}px` : '';
   }
   for (const id of panelIds) {
-    const side = state.docks[id];
-    $('#dock-' + side).append(panelElements[id]);
-    panelElements[id].hidden = state.active[side] !== id;
+    const place = state.docks[id];
+    $('#place-' + place).append(panelElements[id]);
+    panelElements[id].hidden = state.active[place] !== id;
   }
-  const buttons = (dock: DockId): StripeButton[] =>
-    panelIds
-      .filter(i => state.docks[i] === dock)
-      .map(id => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: state.active[dock] === id }));
-  const toggled = (id: string): void => toggle(id as PanelId);
-  draw($('#stripe-l'), h(Stripe, { docks: [buttons('left'), buttons('bottom')], toggle: toggled }));
-  draw($('#stripe-r'), h(Stripe, { docks: [buttons('right')], toggle: toggled }));
+  const group = (place: PlaceId): StripeGroup => ({
+    place,
+    title: PLACE_NAMES[place],
+    buttons: panelIds
+      .filter(id => state.docks[id] === place)
+      .map((id): StripeButton => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: state.active[place] === id })),
+  });
+  const toggled = (id: string): void => {
+    if (!dragged) toggle(id as PanelId);
+  };
+  const grabbed = (id: string, event: PointerEvent): void => grab(id as PanelId, event);
+  const asked = (id: string, event: MouseEvent): void => whereTo(id as PanelId, event.clientX, event.clientY);
+  /* a stripe has the two groups of its side at its top, and at its bottom the group of the bottom that is on its side */
+  draw(
+    $('#stripe-l'),
+    h(Stripe, {
+      top: group('left-top'),
+      split: group('left-bottom'),
+      bottom: group('bottom-left'),
+      toggle: toggled,
+      grab: grabbed,
+      more: asked,
+    }),
+  );
+  draw(
+    $('#stripe-r'),
+    h(Stripe, {
+      top: group('right-top'),
+      split: group('right-bottom'),
+      bottom: group('bottom-right'),
+      toggle: toggled,
+      grab: grabbed,
+      more: asked,
+    }),
+  );
   requestAnimationFrame(() => state.fitCanvas?.(true));
   keep();
 }
 export function toggle(id: PanelId): void {
-  const dock = state.docks[id];
-  state.active[dock] = state.active[dock] === id ? null : id;
+  const place = state.docks[id];
+  state.active[place] = state.active[place] === id ? null : id;
   layout();
 }
 export function show(id: PanelId): void {
   state.active[state.docks[id]] = id;
   layout();
 }
-/* moves a tool window to another dock and shows it there; the dock it leaves shows another of its own */
-function move(id: PanelId, dock: DockId): void {
-  const before = state.docks[id];
-  if (before === dock) return;
-  state.docks[id] = dock;
-  if (state.active[before] === id) state.active[before] = panelIds.find(i => state.docks[i] === before) || null;
-  state.active[dock] = id;
+/* moves a tool window to another place and shows it there; the place it leaves shows another of its own */
+export function move(id: PanelId, place: PlaceId): void {
+  if (state.docks[id] === place) return;
+  moveTo(state.docks, state.active, id, place);
   layout();
 }
-/* puts every tool window back where a new window has it, in docks of the size they start with */
+/* puts every tool window back where a new window has it, in sides and groups of the size they start with */
 export function resetLayout(): void {
   const [dock, act] = defaultLayout();
   state.docks = dock;
@@ -96,13 +185,15 @@ export function resetLayout(): void {
   for (const side of docks) {
     $('#dock-' + side).style.width = '';
     $('#dock-' + side).style.height = '';
+    delete first[side];
   }
   layout();
 }
 
-/* puts the tool windows in their docks, and wires the splitters */
+/* puts the tool windows in their places, and wires the splitters: the ones beside a side, and the ones between the two
+   groups of a side */
 export function mountDocks(): void {
-  for (const id of panelIds) $('#dock-' + state.docks[id]).append(panelElements[id]);
+  for (const id of panelIds) $('#place-' + state.docks[id]).append(panelElements[id]);
   $$('.split').forEach(split =>
     split.addEventListener('pointerdown', event => {
       const dock = split.dataset.split as DockId;
@@ -114,6 +205,20 @@ export function mountDocks(): void {
           if (dock === 'left') box.style.width = clamp(width + dx, 180, 640) + 'px';
           if (dock === 'right') box.style.width = clamp(width - dx, 200, 640) + 'px';
           if (dock === 'bottom') box.style.height = clamp(height - dy, 110, 620) + 'px';
+        },
+      });
+    }),
+  );
+  $$('.split-in').forEach(split =>
+    split.addEventListener('pointerdown', event => {
+      const dock = split.dataset.between as DockId;
+      const across = dock === 'bottom';
+      const [box, group] = [$('#dock-' + dock), $('#place-' + PLACES_OF[dock][0])];
+      const [was, whole] = across ? [group.offsetWidth, box.offsetWidth] : [group.offsetHeight, box.offsetHeight];
+      follow(event, split, {
+        move: (dx, dy) => {
+          first[dock] = clamp(was + (across ? dx : dy), LEAST, Math.max(LEAST, whole - LEAST));
+          group.style.flex = `0 0 ${first[dock]}px`;
         },
       });
     }),

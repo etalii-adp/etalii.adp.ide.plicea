@@ -2,8 +2,9 @@
    state the workbench store kept, and is handed back to that store a moment after it changed. */
 import { personal, type WindowState } from '../storage';
 import { alive, byId, nearest, ROOT } from './model';
+import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
-import type { DockId, DocMode, Item, PanelId, PropSheet, Severity, View } from './types';
+import type { DocMode, Item, PropSheet, Severity, View } from './types';
 
 export interface State {
   /* the selected item, and the item the document area shows */
@@ -33,9 +34,9 @@ export interface State {
   commitMessage?: string;
   /* which severities the Problems show */
   shownSeverities: Record<Severity, boolean>;
-  /* where each tool window is docked, and which one each dock shows */
-  docks: Record<PanelId, DockId>;
-  active: Record<DockId, PanelId | null>;
+  /* the place each tool window is docked at, and which one each place shows */
+  docks: Docked;
+  active: Shown;
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
   /* The log: the repository whose commits show, which is every one (EVERY_ROOT), the project's own (nothing) or a
@@ -58,23 +59,10 @@ export interface State {
   showsConversations: boolean;
 }
 
-/* the layout a new window starts with, to go back to */
 /* what the log's repository is where it is every one: no id of a link is this */
 export const EVERY_ROOT = '*';
-const DOCKS: Record<PanelId, DockId> = {
-  explorer: 'left',
-  commit: 'left',
-  properties: 'right',
-  toolbox: 'right',
-  problems: 'right',
-  agent: 'right',
-  git: 'bottom',
-};
-const ACTIVE: Record<DockId, PanelId | null> = { left: 'explorer', right: 'properties', bottom: 'git' };
-export const defaultLayout = (): [State['docks'], State['active']] => [{ ...DOCKS }, { ...ACTIVE }];
 
 const severities: readonly Severity[] = ['error', 'warning', 'info'];
-const docks: readonly DockId[] = ['left', 'right', 'bottom'];
 
 export const state = {} as State;
 
@@ -83,11 +71,7 @@ export const state = {} as State;
 export function bindState(): void {
   const saved = project.workbench.state;
   const item = (id: string): Item | undefined => project.solution.byId(id);
-  const [dock, act] = defaultLayout();
-  for (const id of Object.keys(dock) as PanelId[])
-    if (docks.includes(saved.docks[id] as DockId)) dock[id] = saved.docks[id] as DockId;
-  for (const side of docks)
-    if (side in saved.active) act[side] = (saved.active[side] in dock ? saved.active[side] : null) as PanelId | null;
+  const [dock, act] = layoutFrom(saved.docks, saved.active);
   Object.assign(state, {
     selected: item(saved.selectedId) ?? ROOT,
     document: item(saved.documentId) ?? ROOT,
@@ -135,7 +119,7 @@ export function windowState(): WindowState {
     views: { ...state.views },
     ownViews: [...state.ownViews],
     docks: { ...state.docks },
-    active: Object.fromEntries(docks.map(dock => [dock, state.active[dock] ?? ''])),
+    active: Object.fromEntries(PLACES.map(place => [place, state.active[place] ?? ''])),
     hiddenSeverities: severities.filter(severity => !state.shownSeverities[severity]),
     git: { branch: state.git.branch ?? '', user: state.git.user ?? '', days: state.git.days ?? 0 },
     runTargetId: state.runTarget?.id ?? '',
