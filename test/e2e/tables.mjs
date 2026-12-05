@@ -3,12 +3,23 @@
    nothing else, a change in a terminal shows, what was changed is there when the program is started again, and a
    file its tool cannot read says so and is repaired as text. */
 import '../git-settings.mjs';
-import { chmod, readdir, readFile, writeFile } from 'node:fs/promises';
+import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { parse } from 'yaml';
 import { expand, row, typed, typeOver } from './page.mjs';
-import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
+import {
+  assert,
+  cloneOfExample,
+  equal,
+  filesUnder,
+  inIde,
+  newPage,
+  onPage,
+  open,
+  runner,
+  startProgram,
+} from './program.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
@@ -48,14 +59,16 @@ async function onDisk(clone, path, is, within = SOON) {
 }
 /* Waits until the program has carried out every command it began. A file holds a change a moment before the
    command that made it is done, and a command the program was stopped in the middle of is taken back when the project
-   is opened again: so a test that stops the program waits for this first. */
+   is opened again: so a test that stops the program waits for this first. The program removes the folder of a command
+   that was taken back or made one with the next while this looks, so the folders are read one by one and a folder
+   that is gone holds nothing: a scan of them all at once ends with an error when it meets one. */
 async function carriedOut(program, within = 3000) {
   const until = Date.now() + within;
   for (;;) {
-    const journals = (await readdir(program.home, { recursive: true })).filter(name => name.endsWith('journal.json'));
+    const journals = (await filesUnder(program.home)).filter(name => name.endsWith('journal.json'));
     const states = await Promise.all(
       journals.map(name =>
-        readFile(join(program.home, name), 'utf8').then(
+        readFile(name, 'utf8').then(
           journal => JSON.parse(journal).state,
           () => 'gone',
         ),
