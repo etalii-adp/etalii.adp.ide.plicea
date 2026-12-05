@@ -11,6 +11,7 @@ import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { askNewBranch, openBranches } from './branches';
 import { askCommit, rollbackSelected } from './commit';
+import { editEntries, editKey } from './edits';
 import { askPush, askUpdate, updateProject } from './git';
 import { KEYS, pressed } from './keys';
 import { KINDS } from './kinds';
@@ -64,6 +65,13 @@ const GIT = {
 /* the settings as a menu has them, under the name it gives them */
 const settings = (label: string): MenuEntry => ({ label, shortcut: KEYS.settings });
 
+/* the commands for what is selected in the document that shows, where it takes them: under a line of their own, and
+   nothing where it takes none */
+const selectionEdits = (): MenuEntry[] => {
+  const entries = editEntries(['cut', 'copy', 'paste', 'duplicate', 'selectAll']);
+  return entries.length ? ['-', ...entries] : [];
+};
+
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
@@ -89,6 +97,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       disabled: project.history.redoLabel ? null : 'Nothing to redo',
       action: () => undo(true),
     },
+    ...selectionEdits(),
     '-',
     {
       label: 'Rename…',
@@ -427,7 +436,8 @@ export function mountTitlebar(): void {
   storage.onState(renderStatus);
 
   /* Alt+C shows the open item in the next of its ways; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
-     field, where they belong to the typing */
+     field, where they belong to the typing. The keys of the commands for what is selected in the document that shows
+     are that document's while the keys are pressed in it, where it takes them */
   addEventListener('keydown', event => {
     const target = event.target;
     const typing =
@@ -438,6 +448,8 @@ export function mountTitlebar(): void {
     if (pressed(event, KEYS.flip)) {
       event.preventDefault();
       next();
+    } else if (!event.altKey && !typing && target instanceof Element && target.closest('#doc') && editKey(event)) {
+      event.preventDefault();
     } else if (pressed(event, KEYS.push)) {
       /* before the key of the commit, which it is with one key more held down */
       event.preventDefault();

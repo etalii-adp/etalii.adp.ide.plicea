@@ -15,7 +15,14 @@ export const WAYS: readonly ToolboxGroup[] = [
   {
     title: 'Draw',
     entries: [
-      { id: SELECT, label: 'Select', icon: 'cursor', colour: 'muted', key: 'V' },
+      {
+        id: SELECT,
+        label: 'Select',
+        icon: 'cursor',
+        colour: 'muted',
+        key: 'V',
+        hint: 'Click an object to select it, drag it to move it, and drag with Shift held to select with a frame',
+      },
       { id: 'pen', label: 'Pen', icon: 'pen', colour: 'orange', key: 'P' },
       { id: 'pencil', label: 'Pencil', icon: 'pencil', colour: 'orange' },
       { id: 'brush', label: 'Brush', icon: 'brush', colour: 'orange' },

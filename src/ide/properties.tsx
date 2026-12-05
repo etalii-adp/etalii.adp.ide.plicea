@@ -26,7 +26,10 @@ export interface PropActions {
   ref: (ref: string) => void;
 }
 
-/* a field of a part of a tool: what was typed or chosen is told once the field is left or Enter is pressed */
+/* what a field says where the things it is of do not have the same */
+const DIFFERS = 'Differs';
+/* a field of a part of a tool: what was typed or chosen is told once the field is left or Enter is pressed. One of
+   several things that differ holds nothing and says so: a list names it as what is chosen, without offering it */
 const Field = ({ control, label }: { control: PropField; label: string }): VNode => (
   <span>
     {control.tick ? (
@@ -43,10 +46,16 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         class="in"
         data-f={label}
         aria-label={label}
-        value={control.field}
+        value={control.differs ? '' : control.field}
         disabled={control.lock}
+        data-differs={control.differs ? '' : undefined}
         onChange={event => control.set(event.currentTarget.value)}
       >
+        {control.differs ? (
+          <option value="" disabled hidden>
+            {DIFFERS}
+          </option>
+        ) : null}
         {control.options.map(([value, name]) => (
           <option value={value}>{name}</option>
         ))}
@@ -66,7 +75,9 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         class="in"
         data-f={label}
         aria-label={label}
-        value={control.field}
+        value={control.differs ? '' : control.field}
+        placeholder={control.differs ? DIFFERS : undefined}
+        data-differs={control.differs ? '' : undefined}
         disabled={control.lock}
         onChange={event => control.set(event.currentTarget.value.trim())}
       />
@@ -107,16 +118,24 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
     )}
   </span>
 );
-/* a palette: each colour a button in that colour, of which the one that is picked stays pressed */
+/* a palette: each colour a button in that colour, of which the one that is picked stays pressed; none is where the
+   things it is of differ, which it says */
 const Swatches = ({ control, label }: { control: PropSwatches; label: string }): VNode => (
-  <span class="pswatch" data-f={label} role="group" aria-label={label}>
+  <span
+    class="pswatch"
+    data-f={label}
+    role="group"
+    aria-label={control.differs ? `${label}: ${DIFFERS.toLowerCase()}` : label}
+    title={control.differs ? DIFFERS : undefined}
+    data-differs={control.differs ? '' : undefined}
+  >
     {control.swatches.map(([value, name, css]) => (
       <button
-        class={'sw' + (control.swatch === value ? ' on' : '')}
+        class={'sw' + (!control.differs && control.swatch === value ? ' on' : '')}
         data-sw={value}
         title={name}
         aria-label={name}
-        aria-pressed={control.swatch === value}
+        aria-pressed={!control.differs && control.swatch === value}
         disabled={control.lock}
         style={`--sw:${css}`}
         onClick={() => control.set(value)}

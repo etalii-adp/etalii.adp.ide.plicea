@@ -44,7 +44,9 @@ export type {
 /* something to choose: what is kept, and what it is called */
 export type Choice = readonly [value: string, label: string];
 /* A field of a part of a tool that can be changed: a text, a longer one (long), a tick (tick, where a text that is
-   not empty is a tick), or one of a list (options). set is told what it holds once it was changed. */
+   not empty is a tick), or one of a list (options). set is told what it holds once it was changed. A field of
+   several things that do not have the same (differs) holds nothing and says that they differ, until one is set for
+   all of them. */
 export interface PropField {
   field: string;
   set: (value: string) => void;
@@ -52,6 +54,7 @@ export interface PropField {
   long?: boolean;
   tick?: boolean;
   lock?: boolean;
+  differs?: boolean;
 }
 /* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
 export interface PropMany {
@@ -62,13 +65,15 @@ export interface PropMany {
   lock?: boolean;
 }
 /* One of a palette, each shown in its colour: what is kept, what it is called, and the colour as a style has it.
-   swatch is the one that is picked; one that is none of them picks none. */
+   swatch is the one that is picked; one that is none of them picks none. A palette of several things that do not
+   have the same colour (differs) picks none and says that they differ. */
 export type Swatch = readonly [value: string, label: string, css: string];
 export interface PropSwatches {
   swatch: string;
   swatches: readonly Swatch[];
   set: (value: string) => void;
   lock?: boolean;
+  differs?: boolean;
 }
 /* something that is done to a part of a tool, as taking it away */
 export interface PropAction {

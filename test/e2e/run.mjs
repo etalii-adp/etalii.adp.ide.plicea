@@ -7,6 +7,7 @@ import { harmfulPage } from './harm.mjs';
 import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
+import { selects } from './scribbles-select-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
 import { relationsOfRisks } from './table-relations.mjs';
@@ -5831,6 +5832,9 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
 /* a Scribbles document that is added to "Explore" of the knowledge example from the Toolbox, named and opened */
 const scribbled = async (page, name) => {
   await charging(page, '?backend=browser');
+  await addScribbles(page, name);
+};
+const addScribbles = async (page, name) => {
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
@@ -5966,6 +5970,39 @@ await test('scribbles: unfinished: a stroke that is being drawn when the window 
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await unfinished(page);
+});
+
+await test('scribbles: select: one object and several are selected, moved, scaled, turned, given another colour, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each taken back; the Edit menu names the commands with their keys, and the order is kept when the page is loaded again, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Sketch');
+  await addScribbles(page, 'Load curve');
+  await selects(page, {
+    another: async () => {
+      await openTool(page, 'Sketch');
+      await page.locator('#tabs .on', { hasText: 'Sketch' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+    back: async () => {
+      await openTool(page, 'Load curve');
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+  });
+  /* a level takes none of the commands of a drawing: its Edit menu is as it was */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  await menuItem(page, 'Undo').waitFor();
+  for (const name of ['Cut', 'Copy', 'Paste', 'Duplicate', 'Select All'])
+    assert((await menuItem(page, name).count()) === 0, `the Edit menu of a level has "${name}"`);
+  await page.keyboard.press('Escape');
 });
 
 await browser.close();
