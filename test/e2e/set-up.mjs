@@ -9,11 +9,13 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { row } from './page.mjs';
 import {
   adminOpen,
   menuEntry,
   ADMIN_STORAGE,
   assert,
+  cloneOfExample,
   connection,
   createAccount,
   equal,
@@ -277,6 +279,42 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
     error => String(error),
   );
   assert(taken && /is in use on this computer/.test(taken), 'A port that is in use is not said: ' + taken);
+});
+
+await test('from an empty computer to an open project, by what the console and the pages say alone, in under three minutes', async ({
+  another,
+  errors,
+}) => {
+  /* what somebody else has: a repository with a project in it, somewhere the program is not */
+  const remote = await cloneOfExample(join(await newHome(), 'remote'), 'atlas-platform');
+  const started = Date.now();
+  const first = await startProgram({ setUp: false });
+  try {
+    const page = await newPage(await another(), errors);
+    /* the console names one address and one code: the set-up, which offers its folder */
+    await page.goto(`${first.admin}#code=${first.startCode}`);
+    await onPage(page, 'admin');
+    await fill(page, { ...admin });
+    await adminOpen(page);
+    /* the administration portal names the way on, and the user portal asks for an account with the code it carries */
+    await menuEntry(page, 'File', 'Open User Portal');
+    await onPage(page, 'login');
+    await createAccount(page, { name: 'Dana Lee', email: 'dana@example.test', password: newPassword() });
+    await onPage(page, 'projects');
+    /* the project overview offers a clone, into a folder it names itself: only the address is typed */
+    await page.click('button:text-is("Clone Repository")');
+    await page.fill('#cl-url', remote.folder);
+    await page.click('#cl-ok');
+    await onPage(page, 'ide');
+    await page.locator('#w-proj', { hasText: 'Atlas Platform' }).waitFor();
+    await row(page, 'Atlas Platform').waitFor();
+    const took = Date.now() - started;
+    assert(took < 180_000, `The way to an open project took ${Math.round(took / 1000)} s.`);
+    const said = /\b(?:error|exception|warning|cannot|failed)\b.*/i.exec(first.output());
+    assert(!said, 'The console says on the way: ' + said?.[0]);
+  } finally {
+    await first.stop();
+  }
 });
 
 await browser.close();
