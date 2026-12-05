@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../own-files.mjs';
 import { harmfulPage } from './harm.mjs';
-import { expand, row, shownText } from './page.mjs';
+import { expand, fromEdit, row, shownText } from './page.mjs';
 import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -602,6 +602,81 @@ await test('a page of a clone that is made to do harm runs nothing and loads not
     await page.locator('#doc .bk .bl:text-is("Live outage map")').waitFor({ state: 'attached' });
     equal(await around(), before, 'the IDE around the page');
     equal(status(git), [], 'what git says changed');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a page shows as text beside its designer, and the text is its page.html: what is typed there is saved to that file, the designer shows it, and Undo takes it back', async ({
+  another,
+  errors,
+}) => {
+  const { program, folder, git, page } = await atlas(another, errors);
+  try {
+    await openPage(page, PAGES[0]);
+    const row_ = () =>
+      page
+        .locator('#dm button')
+        .evaluateAll(list =>
+          list.map(button => button.dataset.dm + (button.classList.contains('on') ? '*' : '')).join(),
+        );
+    equal(await row_(), 'text,designer*', 'the ways a web page shows in');
+    await page.locator('#dm [data-dm="text"]').click();
+    await page.locator('#doc .code.editing').waitFor();
+    const was = await text(folder, `${HOME}/page.html`);
+    equal((await shownText(page)).trimEnd(), was.trimEnd(), 'the text a web page shows as');
+    equal((await page.locator('#tabs .on').innerText()).trim(), 'Home', 'the tab the text of a page is in');
+    equal(await page.locator('#doc .bk').count(), 0, 'how many sections show beside the text of a page');
+    equal(await row_(), 'text*,designer', 'the way a web page shows in once Text is chosen');
+
+    /* a heading is typed over in the file, and the designer shows the page with it */
+    const HEADING = 'Is the power on in your street?';
+    const field = page.locator('#doc textarea.typed');
+    await field.focus();
+    await field.evaluate((area, heading) => {
+      const at = area.value.indexOf(heading);
+      area.setSelectionRange(at, at + heading.length);
+    }, HEADING);
+    await page.keyboard.type('Is the power on?');
+    const typed = was.replace(HEADING, 'Is the power on?');
+    const started = Date.now();
+    while ((await text(folder, `${HOME}/page.html`)) !== typed) {
+      assert(Date.now() - started <= LATEST, 'What was typed in the text of a page is not saved.');
+      await new Promise(next => setTimeout(next, 25));
+    }
+    equal(
+      status(git),
+      [` M ${PROJECT}/${HOME}/page.html`],
+      'what git says changed after the text of a page was typed in',
+    );
+    await page.locator('#dm [data-dm="designer"]').click();
+    await page.locator('#doc .bk').first().waitFor({ timeout: SOON });
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('#doc .bk .bx')].some(
+          box => box.shadowRoot?.querySelector('h2')?.textContent === 'Is the power on?',
+        ),
+      null,
+      { timeout: SOON },
+    );
+    assert((await page.locator('#doc textarea.typed').count()) === 0, 'The text of a page shows over its designer.');
+
+    /* Undo takes back what was typed, in the file and in the designer */
+    await fromEdit(page, 'Undo');
+    const undone = Date.now();
+    while ((await text(folder, `${HOME}/page.html`)) !== was) {
+      assert(Date.now() - undone <= LATEST, 'Undo does not take back what was typed in the text of a page.');
+      await new Promise(next => setTimeout(next, 25));
+    }
+    await page.waitForFunction(
+      heading =>
+        [...document.querySelectorAll('#doc .bk .bx')].some(
+          box => box.shadowRoot?.querySelector('h2')?.textContent === heading,
+        ),
+      HEADING,
+      { timeout: SOON },
+    );
+    equal(status(git), [], 'what git says changed after Undo');
   } finally {
     await program.stop();
   }

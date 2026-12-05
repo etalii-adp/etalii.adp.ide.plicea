@@ -116,6 +116,7 @@ async function shop(files: Record<string, string> = FILES) {
   const move = (itemId: string, parentId: string, beforeId = '') =>
     call(Solution.method.move, { projectId, itemId, parentId, beforeId });
   const setIcon = (itemId: string, icon: string) => call(Solution.method.setIcon, { projectId, itemId, icon });
+  const setColour = (itemId: string, colour: string) => call(Solution.method.setColour, { projectId, itemId, colour });
   return {
     folder,
     git,
@@ -136,6 +137,7 @@ async function shop(files: Record<string, string> = FILES) {
     remove,
     move,
     setIcon,
+    setColour,
   };
 }
 /* the names of the items a page was told are new or another since a moment, and how many it was told are gone */
@@ -677,6 +679,71 @@ test('SetIcon keeps the icon of a file in its entry and of a folder in its own .
   await setIcon(FRESH, 'leaf');
   assert.ok(lines('docs/.adp').includes('+' + entry(FRESH, 'fresh.md', 'fresh', ', icon: leaf')));
   assert.ok((await items()).includes(`docs/fresh.md | fresh | ${FRESH}`));
+});
+
+test("SetColour keeps the colour of an icon where the icon is kept, a file's in its entry and a folder's in its own .adp, beside an icon or without one; without a colour the icon has the colour of its kind again, and a colour that is none of the eight is refused", async () => {
+  const { folder, git, page, projectId, items, lines, staged, history, setIcon, setColour, rename, move, undo } =
+    await shop();
+
+  assert.equal((await setColour('note0000', 'red')).message, 'Colour saved in .adp');
+  assert.deepEqual(lines('.adp'), [
+    '-' + entry('note0000', 'notes.md', 'Notes'),
+    '+' + entry('note0000', 'notes.md', 'Notes', ', colour: red'),
+  ]);
+  assert.deepEqual(staged(), ['M  .adp']);
+  assert.deepEqual(await history(), ['Change the colour of Notes', '', ['Change the colour of Notes']]);
+  /* the page is told of the item with its colour */
+  const told = (await hierarchy(page.wire, projectId)).items.find(item => item.id === 'note0000');
+  assert.equal(told?.colour, 'red');
+  /* an icon beside it, a rename, and a move to another level, where it is entered anew, keep it */
+  await setIcon('note0000', 'star');
+  assert.ok(lines('.adp').includes('+' + entry('note0000', 'notes.md', 'Notes', ', icon: star, colour: red')));
+  await rename('note0000', 'Memos');
+  assert.ok(
+    lines('.adp').some(line =>
+      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, colour: red \}$/.test(line),
+    ),
+    lines('.adp').join('\n'),
+  );
+  await move('note0000', 'side0000');
+  assert.ok(
+    lines('side/.adp').some(line =>
+      /^\+ {2}- \{ id: note0000, file: [\w.-]+, name: "Memos", .*, icon: star, colour: red \}$/.test(line),
+    ),
+    lines('side/.adp').join('\n'),
+  );
+  await undo();
+  await undo();
+  await undo();
+  assert.equal((await setColour('note0000', '')).message, 'Colour saved in .adp');
+  assert.equal(git('status', '--porcelain'), '');
+  await undo();
+  await undo();
+
+  assert.equal((await setColour('docs0000', 'teal')).message, 'Colour saved in docs/.adp');
+  assert.ok(lines('docs/.adp').includes('+colour: teal'), lines('docs/.adp').join('\n'));
+  assert.equal(lines('.adp').length, 0);
+  await setColour('docs0000', '');
+  assert.ok(!lines('docs/.adp').includes('+colour: teal'), 'The colour of a folder is not taken off.');
+  await undo();
+  await undo();
+  assert.equal((await setColour('root0000', 'purple')).message, 'Colour saved in .adp');
+  assert.deepEqual(lines('.adp'), ['+colour: purple']);
+  await undo();
+
+  /* the colour it has already: nothing is written, and nothing is a command */
+  const before = await moments(folder);
+  const commands = await history();
+  await setColour('docs0000', '');
+  assert.deepEqual(await moments(folder), before);
+  assert.deepEqual(await history(), commands);
+  /* a colour no icon is drawn in is refused, and nothing is written */
+  await assert.rejects(
+    setColour('note0000', 'pink'),
+    /An icon cannot be pink\. It is one of blue, green, red, yellow, purple, orange, teal, muted\./,
+  );
+  assert.deepEqual(await moments(folder), before);
+  assert.ok((await items()).some(line => line.includes('note0000')));
 });
 
 test('what an error touches is not changed: the item it disables, and the level whose .adp it is in', async () => {

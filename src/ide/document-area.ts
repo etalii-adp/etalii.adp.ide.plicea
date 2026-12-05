@@ -1,15 +1,16 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { h } from 'preact';
 import { $, $maybe, draw } from '../common/dom';
-import { ownTextOf, showsOf, viewOf as toolOf } from '../tools/adp/tools-views';
+import { ownTextOf, showsOf, textFileOf, viewOf as toolOf } from '../tools/adp/tools-views';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
-import { byId, crumbsOf, disabledBy, isBox, ROOT, storedAsFiles } from './model';
+import { SETTINGS_FILE } from '../storage/rules';
+import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
 import { levelOf, openAsText, openDoc } from './open';
 import { state } from './state';
-import { codeTool } from './tools/code';
+import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
 import { isMerge, mergeTool } from './tools/merge';
 import { contentsTool } from './tools/contents';
@@ -82,10 +83,15 @@ export function renderEditor(): void {
   const views = viewsOf(item);
   const shows = viewOf(item);
   const kindTool = KINDS[item.kind].tool;
+  /* An item that shows as the text of a file it has, which is the file the File System view shows under it: a level
+     as the .adp every area and group has, and an item whose tool names one of the files it is kept as, as a web page
+     its page.html. */
+  const named = isBox(item) ? SETTINGS_FILE : textFileOf(item.kind);
+  const ownFile = shows === 'text' && !item.pseudo && named ? fileUnder(item, named) : null;
   /* What draws it: the view of its tool, where its kind opens in one. A kind that opens as text and whose own tool
      does not read real files is shown by the editor of a file, as the text it is; and an item that shows as text
      beside the way of its tool is shown as the text that is kept of it, unless its tool shows its text itself. */
-  const asText = shows === 'text' && !item.pseudo && showsOf(item.kind).length > 1 && !ownTextOf(item.kind);
+  const asText = shows === 'text' && !item.pseudo && !ownFile && showsOf(item.kind).length > 1 && !ownTextOf(item.kind);
   const view = !kindTool
     ? undefined
     : asText
@@ -101,7 +107,7 @@ export function renderEditor(): void {
       ? 'Diff'
       : isMerge(item)
         ? 'Merge'
-        : item.pseudo
+        : item.pseudo || ownFile
           ? 'Editor'
           : isBox(item) || asFolder
             ? 'Contents'
@@ -141,6 +147,7 @@ export function renderEditor(): void {
   else if (isDiff(item)) diffTool(area, item);
   else if (isMerge(item)) mergeTool(area, item);
   else if (item.pseudo) fileTool(area, item);
+  else if (ownFile) fileAs(area, ownFile, item);
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item);
   else draw(area, null);

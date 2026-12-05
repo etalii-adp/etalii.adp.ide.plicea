@@ -84,6 +84,19 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
+    "colour": {
+      "description": "The colour the icon of an element is drawn in. Without one the icon has the colour of its kind.",
+      "enum": [
+        "blue",
+        "green",
+        "red",
+        "yellow",
+        "purple",
+        "orange",
+        "teal",
+        "muted"
+      ]
+    },
     "fileName": {
       "description": "The name of one file, without a folder before it.",
       "type": "string",
@@ -258,6 +271,9 @@
         },
         "icon": {
           "$ref": "#/$defs/icon"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
         }
       },
       "required": [
@@ -271,6 +287,9 @@
           "file"
         ],
         "icon": [
+          "file"
+        ],
+        "colour": [
           "file"
         ]
       },
@@ -317,6 +336,11 @@
                 "required": [
                   "icon"
                 ]
+              },
+              {
+                "required": [
+                  "colour"
+                ]
               }
             ]
           }
@@ -362,7 +386,7 @@
       "additionalProperties": false
     },
     "element": {
-      "description": "What every element keeps: its id, its name, its kind, and its icon when that is not the icon of its kind.",
+      "description": "What every element keeps: its id, its name, its kind, its icon when that is not the icon of its kind, and the colour of its icon when that is not the colour of its kind.",
       "type": "object",
       "properties": {
         "id": {
@@ -376,6 +400,9 @@
         },
         "icon": {
           "$ref": "#/$defs/icon"
+        },
+        "colour": {
+          "$ref": "#/$defs/colour"
         }
       },
       "required": [

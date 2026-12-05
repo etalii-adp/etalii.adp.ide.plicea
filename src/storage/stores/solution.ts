@@ -316,6 +316,10 @@ export class SolutionStore {
   setIcon(item: Item, icon: string): Promise<Done> {
     return this.call(Solution.method.setIcon, { itemId: item.id, icon });
   }
+  /* an empty colour gives the icon of the item the colour of its kind again */
+  setColour(item: Item, colour: string): Promise<Done> {
+    return this.call(Solution.method.setColour, { itemId: item.id, colour });
+  }
   /* a link to the project in a folder of a repository, at a branch or a tag of it */
   async linkRepository(
     parent: Item,
@@ -510,6 +514,7 @@ export class SolutionStore {
       live.name = item.name;
       live.kind = item.kind;
       live.icon = item.icon || undefined;
+      live.colour = item.colour || undefined;
       live.fresh = item.fresh || undefined;
       live.accepts = item.accepts.length ? item.accepts : undefined;
       live.link = item.link

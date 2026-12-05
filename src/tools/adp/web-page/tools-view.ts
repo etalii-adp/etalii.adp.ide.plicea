@@ -10,6 +10,7 @@ import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide
 import { Page } from './tools-view.tsx';
 import { added, edit, unread, unreadable, waiting, type Tool } from '../../../ide/tools/shared';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
+import { kind } from './tools-kind';
 import { starter } from './tools-starter';
 
 type Section = PageDocument['sections'][number];
@@ -213,4 +214,6 @@ export const view: Tool = (area, item) => {
 };
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
-export const shows = ['designer'] as const;
+export const shows = ['text', 'designer'] as const;
+/* as text it is its page.html, the file its sections are in */
+export const textFile = kind.stored[0];

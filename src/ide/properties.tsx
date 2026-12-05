@@ -2,7 +2,7 @@
    with a text or a control. */
 import type { VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import { AS_CHECKED_OUT, modeOf, refsOf, showAll } from './model';
 import type { Item, PropAction, PropControl, PropField, PropGroup, PropMany, PropSheet, ViewMode } from './types';
 
@@ -144,7 +144,7 @@ const Control = ({
           disabled={control.lock}
           onClick={event => on.icon(event.currentTarget)}
         >
-          {ico(item.icon || KINDS[item.kind].icon, 'c-' + KINDS[item.kind].colour)}
+          {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
           {item.icon ? 'Custom' : 'Default'}
         </button>
       </span>

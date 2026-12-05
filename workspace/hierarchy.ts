@@ -4,8 +4,9 @@
 
    - An element keeps its id through a rename and a move, and its file or folder is renamed, never copied: git sees one
      rename.
-   - A file that is an .adp of its own (a knowledge table) says its id, name, kind and icon itself, as a folder does in
-     its .adp: its entry names its file and nothing else, and a rename and an icon are written in the file.
+   - A file that is an .adp of its own (a knowledge table) says its id, name, kind, icon and the colour of its icon
+     itself, as a folder does in its .adp: its entry names its file and nothing else, and a rename, an icon and a
+     colour are written in the file.
    - A new entry is the last line of its list, and no other line is rewritten.
    - An .adp is written only where the command changes what it holds. The elements of that level nobody entered are
      entered with it then, each under the id it goes by and in the place it shows at, so a window that shows one keeps
@@ -32,7 +33,7 @@ import {
 } from '../src/storage/disk/settings';
 import { readTable, stampTable } from '../src/storage/disk/table';
 import { newShortGuid } from '../src/storage/ids';
-import { inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
+import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import { LINK, readOnly, SOLUTION, type DiskProject, type Node } from './project';
@@ -94,6 +95,7 @@ function entryFor(node: Node, disk = node.found.disk): Entry {
   if (found.adp) return { id, file: disk };
   const entry: Entry = { id, file: disk, name: found.name, kind: found.kind };
   if (found.icon) entry.icon = found.icon;
+  if (found.colour) entry.colour = found.colour;
   return entry;
 }
 const entryOf = (sheet: Sheet, node: Node): Entry | undefined =>
@@ -121,7 +123,7 @@ export async function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Pr
 async function stamped(
   disk: DiskProject,
   node: Node,
-  now: { name?: string; icon?: string },
+  now: { name?: string; icon?: string; colour?: string },
   at = node.path,
 ): Promise<Step[]> {
   const bytes = await bytesAt(disk, node.path);
@@ -132,11 +134,13 @@ async function stamped(
   if ('error' in read) throw new Refused('disabled', `${node.path} cannot be read. ${read.error}`);
   const { identity } = read;
   const icon = 'icon' in now ? now.icon : identity.icon;
+  const colour = 'colour' in now ? now.colour : identity.colour;
   const written = stampTable(kept.text, {
     id: identity.id,
     name: now.name ?? identity.name,
     kind: identity.kind,
     icon,
+    colour,
   });
   if (written === kept.text) return [];
   return [{ do: 'write', path: at, bytes: text.saved(bytes, written), base: text.versionOf(bytes) }];
@@ -407,6 +411,34 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
   if (icon) entry.icon = icon;
   else delete entry.icon;
   return { label, steps: written(sheet), answer: { message: `Icon saved in ${sheet.path}` } };
+}
+
+/* The colour the icon of an element is drawn in, kept where its icon is: a folder's in its own .adp, a file's in its
+   entry, and that of a file that is an .adp of its own in that file. Without one its icon has the colour of its kind
+   again. */
+export async function setColour(disk: DiskProject, node: Node, colour: string): Promise<Worked<{ message: string }>> {
+  if (colour && !(ICON_COLOURS as readonly string[]).includes(colour))
+    throw invalid(`An icon cannot be ${colour}. It is one of ${ICON_COLOURS.join(', ')}.`);
+  const { found, parent } = own(node);
+  untouched(disk, ...filesOf(node));
+  const label = `Change the colour of ${found.name}`;
+  if (found.own || !parent) {
+    const sheet = await sheetOf(disk, node);
+    if (colour) sheet.settings.colour = colour;
+    else delete sheet.settings.colour;
+    return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+  }
+  if (found.adp)
+    return {
+      label,
+      steps: await stamped(disk, node, { colour }),
+      answer: { message: `Colour saved in ${node.path}` },
+    };
+  const sheet = await sheetOf(disk, parent);
+  const entry = entryOf(sheet, node)!;
+  if (colour) entry.colour = colour;
+  else delete entry.colour;
+  return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
 }
 
 /* A link as the last of a level (project-format.md, section 8): a folder with an .adp of the kind of a link, which

@@ -23,6 +23,8 @@ service Solution {
   rpc Delete(DeleteItemRequest) returns (Done);
   rpc Move(MoveItemRequest) returns (Done);
   rpc SetIcon(SetIconRequest) returns (Done);
+  // The colour the icon of an item is drawn in: one of blue, green, red, yellow, purple, orange, teal and muted.
+  rpc SetColour(SetColourRequest) returns (Done);
   rpc Link(LinkRepositoryRequest) returns (ItemAdded);
   rpc SetRef(SetRefRequest) returns (Done);
   rpc UpdateLink(UpdateLinkRequest) returns (Done);
@@ -79,6 +81,8 @@ message Item {
   bool entered = 17;
   // The id of the link it is read through, for an item that is in a linked project.
   string from_link = 18;
+  // A colour chosen for the icon of this item, in place of the colour of its kind.
+  string colour = 19;
 }
 
 // The children of one item, each as a whole.
@@ -178,6 +182,13 @@ message SetIconRequest {
   string item_id = 2;
   // Empty takes the icon of the item's kind again.
   string icon = 3;
+}
+
+message SetColourRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // Empty takes the colour of the item's kind again. A colour that is none of the eight is refused as invalid.
+  string colour = 3;
 }
 
 message LinkRepositoryRequest {

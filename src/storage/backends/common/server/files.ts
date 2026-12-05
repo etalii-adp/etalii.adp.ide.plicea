@@ -35,6 +35,7 @@ function entryOf(world: World, child: Item): Entry[] {
   if (keptAsAdp(kind)) return [{ id: child.id, file: disk(world, child) }];
   const entry: Entry = { id: child.id, file: disk(world, child), name: child.name, kind: kind.type };
   if (child.icon) entry.icon = child.icon;
+  if (child.colour) entry.colour = child.colour;
   return [entry];
 }
 const placed = (places: readonly Place[]): PlaceLine[] =>
@@ -100,6 +101,7 @@ export function settingsOf(world: World, state: ProjectState, owner: Item): Sett
     canvas: [],
   };
   if (owner.icon) settings.icon = owner.icon;
+  if (owner.colour) settings.colour = owner.colour;
   if (owner.link?.root) {
     /* in the hierarchy it is of the kind the linked project's root is; its own file says that it is a link */
     settings.kind = kinds.find(kind => typeOf(kind.type) === LINK)?.type ?? LINK;

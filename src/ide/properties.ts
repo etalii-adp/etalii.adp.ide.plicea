@@ -4,7 +4,7 @@ import { draw } from '../common/dom';
 import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
 import { body } from './docks';
 import { iconPick, setMode } from './explorer';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import {
   embedded,
   fileOf,
@@ -145,7 +145,7 @@ function nodeProps(item: Item): PropSheet {
   ];
   return {
     icon: item.icon || KINDS[item.kind].icon,
-    colour: KINDS[item.kind].colour,
+    colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
     groups: [general, propertiesOf(item), storage, linked, git, problems],

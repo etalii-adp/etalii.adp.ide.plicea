@@ -24,6 +24,7 @@ import {
   fail,
   flag,
   headerOf,
+  iconColour,
   list as listed,
   number,
   once,
@@ -44,6 +45,8 @@ export interface TableIdentity {
   /* its kind as the file names it, with its version */
   kind: string;
   icon?: string;
+  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  colour?: string;
 }
 /* what a file read as: what identifies the table and the table; or why it cannot be read */
 export type TableRead = { identity: TableIdentity; table: KnowledgeTableDocument } | { error: string };
@@ -311,7 +314,7 @@ function rowOf(keys: Keys, what: string): TableRow {
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['properties', 'views', 'rows'];
-const IDENTITY = ['id', 'name', 'kind', 'icon', 'activeView'] as const;
+const IDENTITY = ['id', 'name', 'kind', 'icon', 'colour', 'activeView'] as const;
 type Listed = 'property' | 'view' | 'row';
 
 /* What a table's file holds, from its text. A merge that keeps both sides can leave a list twice, a line under
@@ -338,6 +341,7 @@ export function readTable(source: string): TableRead {
       kind: text(keys.get('kind'), 'kind'),
     };
     if (keys.has('icon')) identity.icon = text(keys.get('icon'), 'icon');
+    if (keys.has('colour')) identity.colour = iconColour(keys.get('colour'), 'colour');
     const table: KnowledgeTableDocument = { properties: [], views: [], rows: [] };
     const seen: Record<Listed, Map<string, { line: number; holds: string }>> = {
       property: new Map(),
@@ -466,6 +470,7 @@ export function writeTable(identity: TableIdentity, table: KnowledgeTableDocumen
     `kind: ${word(identity.kind)}`,
   ];
   if (identity.icon) lines.push(`icon: ${word(identity.icon)}`);
+  if (identity.colour) lines.push(`colour: ${word(identity.colour)}`);
   if (table.activeView && table.activeView !== table.views[0]?.id) lines.push(`activeView: ${word(table.activeView)}`);
   lines.push('properties:', ...table.properties.map(property => '  - ' + propertyLine(property)));
   lines.push('views:', ...table.views.map(view => '  - ' + viewLine(view)));
@@ -473,12 +478,14 @@ export function writeTable(identity: TableIdentity, table: KnowledgeTableDocumen
   return lines.join('\n') + '\n';
 }
 
-/* The text of a table's file with what identifies it as it is now: its id, name, kind and icon, where the icon is
-   given as nothing for a table that has none. A text that cannot be read is left as it is. */
+/* The text of a table's file with what identifies it as it is now: its id, name, kind, icon and the colour of its
+   icon, where the icon and the colour are given as nothing for a table that has none. A text that cannot be read is
+   left as it is. */
 export function stampTable(source: string, now: Omit<TableIdentity, 'header'>): string {
   const read = readTable(source);
   if ('error' in read) return source;
   const identity: TableIdentity = { header: read.identity.header, id: now.id, name: now.name, kind: now.kind };
   if (now.icon) identity.icon = now.icon;
+  if (now.colour) identity.colour = now.colour;
   return writeTable(identity, read.table);
 }

@@ -34,6 +34,8 @@ export interface Found {
   /* its kind as its .adp names it, with its version; empty when nothing says it */
   kind: string;
   icon?: string;
+  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  colour?: string;
   /* its name on disk, in the level's folder */
   disk: string;
   folder: boolean;
@@ -41,7 +43,8 @@ export interface Found {
   entered: boolean;
   /* a folder element's own settings */
   own?: Settings;
-  /* true for a file that is an .adp of its own: its id, name, kind and icon are in it, and its entry names its file */
+  /* true for a file that is an .adp of its own: its id, name, kind, icon and colour are in it, and its entry names
+     its file */
   adp?: true;
 }
 export interface Level {
@@ -128,7 +131,8 @@ export function readLevel(
       continue;
     }
     used.add(disk);
-    /* a document that is an .adp of its own holds its name, kind and icon itself, as a folder's own .adp does */
+    /* a document that is an .adp of its own holds its name, kind, icon and colour itself, as a folder's own .adp
+       does */
     if (entry.file && entry.name === undefined) {
       const read = listed.document;
       const named =
@@ -166,6 +170,7 @@ export function readLevel(
         name: identity.name,
         kind: identity.kind,
         icon: identity.icon,
+        colour: identity.colour,
         disk,
         folder: false,
         entered: true,
@@ -180,6 +185,7 @@ export function readLevel(
         name: entry.name ?? disk,
         kind: entry.kind ?? '',
         icon: entry.icon,
+        colour: entry.colour,
         disk,
         folder: false,
         entered: true,
@@ -214,6 +220,7 @@ export function readLevel(
       name: child.name,
       kind: child.kind,
       icon: child.icon,
+      colour: child.colour,
       disk,
       folder: true,
       entered: true,
@@ -245,6 +252,7 @@ export function readLevel(
         name: child.name,
         kind: child.kind,
         icon: child.icon,
+        colour: child.colour,
         disk: listed.name,
         folder: true,
         entered: true,
@@ -269,6 +277,7 @@ export function readLevel(
           name: identity.name,
           kind: identity.kind,
           icon: identity.icon,
+          colour: identity.colour,
           disk: listed.name,
           folder: false,
           entered: true,

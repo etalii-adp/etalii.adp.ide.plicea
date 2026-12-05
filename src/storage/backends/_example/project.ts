@@ -134,6 +134,7 @@ export function started(all: Record<string, string>, folder: string, around: Aro
       parentId,
       container: !!held && (!kind.storedFiles.length || held.parts.length > 0),
       icon: part.icon ?? shown.icon ?? '',
+      colour: part.colour ?? shown.colour ?? '',
       accepts: (held?.settings.accepts ?? []).map(type => kindOf(type, where).name),
       file: !parentId || part.disk === diskOf(element) ? '' : part.disk,
       files: [...beside.keys()].filter(

@@ -4,7 +4,7 @@
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../common/icons.tsx';
-import { KINDS } from '../kinds';
+import { iconColour, KINDS } from '../kinds';
 import type { Item } from '../types';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
@@ -307,7 +307,7 @@ export const Leads = ({
         open(to);
       }}
     >
-      {ico(to.icon || KINDS[to.kind].icon, 'c-' + KINDS[to.kind].colour)}
+      {ico(to.icon || KINDS[to.kind].icon, 'c-' + iconColour(to))}
       {short ? '' : <span>{to.name}</span>}
     </button>
   ) : (

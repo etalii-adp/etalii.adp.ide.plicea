@@ -235,7 +235,7 @@ test('a page whose files cannot be read as one page is an error in the words of 
     [HTML, inSection, `${HTML} cannot be read. ${wordsOf(inSection)}`, HTML],
     [HTML, twice, `${HTML} cannot be read. ${wordsOf(twice)}`, HTML],
     [HTML, without, `${ADP} names the section "chart", which ${HTML} does not hold.`, ADP],
-    [ADP, was[ADP] + 'colour: red\n', /^portal\/pages\/my-usage\/\.adp cannot be read\. /, ADP],
+    [ADP, was[ADP] + 'shape: round\n', /^portal\/pages\/my-usage\/\.adp cannot be read\. /, ADP],
     [HTML, sides(was[HTML]!), `${HTML} holds a conflict that is not resolved.`, HTML],
     [CSS, sides(was[CSS]!), `${CSS} holds a conflict that is not resolved.`, CSS],
   ];

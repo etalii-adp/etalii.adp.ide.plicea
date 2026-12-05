@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { ico } from '../common/icons.tsx';
 import type { Commit, Vcs } from '../storage';
 import type { UpdateMethod } from '../storage/local';
-import { KINDS } from './kinds';
+import { iconColour, KINDS } from './kinds';
 import { Sash } from './sash.tsx';
 import type { Item } from './types';
 
@@ -310,7 +310,7 @@ export const Git = ({
             <>
               {node ? (
                 <div>
-                  {ico(node.icon || KINDS[node.kind].icon, 'c-' + KINDS[node.kind].colour)}
+                  {ico(node.icon || KINDS[node.kind].icon, 'c-' + iconColour(node))}
                   <span class={'nm v' + vcs}>{node.name}</span>
                 </div>
               ) : (

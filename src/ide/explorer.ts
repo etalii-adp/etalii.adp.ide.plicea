@@ -4,7 +4,7 @@ import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, raise, redraw } from '../common/dom';
 import { reason } from '../common/reason';
 import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../common/popups';
-import { SETTINGS_FILE } from '../storage/rules';
+import { ICON_COLOURS, SETTINGS_FILE } from '../storage/rules';
 import { body, panelElements, show } from './docks';
 import {
   Explorer,
@@ -20,7 +20,7 @@ import { askCommit, rollback } from './commit';
 import { showHistory } from './git';
 import type { Rolled } from './commit.tsx';
 import { KEYS, pressed } from './keys';
-import { acceptsOf, inSentence, KINDS } from './kinds';
+import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import {
   AS_CHECKED_OUT,
@@ -374,7 +374,7 @@ async function remove(item: Item): Promise<void> {
 }
 
 /* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or
-   domain */
+   domain, and under them the colours an icon is drawn in */
 export function iconPick(item: Item, atX: number, atY: number): void {
   closePopup();
   const { general, byDomain, all: groups, count } = storage.catalogue.icons;
@@ -403,6 +403,14 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       if (done) repaintAll();
     });
   };
+  /* the colour of the kind is no colour of the item's own: nothing is kept of it */
+  const colour = (chosen: string): void => {
+    closePopup();
+    if (chosen === iconColour(item)) return;
+    void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen)).then(done => {
+      if (done) repaintAll();
+    });
+  };
   /* another search starts at the top of what it finds */
   const searched = (): void => {
     over = null;
@@ -418,6 +426,9 @@ export function iconPick(item: Item, atX: number, atY: number): void {
       domains: byDomain,
       found: found(),
       current,
+      colours: ICON_COLOURS,
+      colour: iconColour(item),
+      ofKind: KINDS[item.kind].colour,
       query,
       only,
       note: over ?? 'Current: ' + nameOf(current),
@@ -441,6 +452,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
           if (first) choose(first.name);
         },
         choose,
+        colour,
       },
     });
   const popup: HTMLElement = raise(view());

@@ -278,100 +278,111 @@ function laidOut(text: string): string {
    laid, what shows is the document of an item whose tool shows it in another way as well. */
 export const codeTool =
   (of?: Language, laid = false): Tool =>
-  (area, item) => {
-    const isBinary = binary(item);
-    /* a binary file has no text to ask for; of anything else the text may still be on its way */
-    const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
-    /* a file that is not text, is too large or could not be read says so, and nothing of it is shown */
-    const state = item.pseudo ? file : project.content.state(item);
-    const kept = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
-    const text = laid && kept && !state?.version ? laidOut(kept) : kept;
-    const why = isBinary ? '' : state?.notText;
-    const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
-    /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
-    for (const [id, other] of typing)
-      if (id !== item.id && !other.timer && !other.saving && !other.onDisk) {
-        typing.delete(id);
-        itemOfTyped.delete(id);
-      }
-    const typed =
-      isBinary || why ? undefined : typedIn(item, state && text !== undefined ? { ...state, text } : undefined);
-    if (typed) {
-      /* not over another tab: a text can be saved after the person went elsewhere */
-      const again = (): void => {
-        if (area.isConnected && shownNow.document.id === item.id) codeTool(of, laid)(area, item);
-      };
-      typed.draw = again;
-      const onDisk = typed.onDisk;
-      draw(
-        area,
-        h(CodeEditor, {
-          key: item.id,
-          text: typed.text,
-          lines: highlight(typed.text || ' ', language),
-          blame: blameOf(item, typed.text),
-          menu: (event: MouseEvent) => beside(item, event),
-          onDisk: onDisk
-            ? {
-                name: item.pseudo ? item.name : disk(item),
-                difference: onDisk.shown ? difference(onDisk.text, typed.text) : null,
-                show: () => {
-                  onDisk.shown = !onDisk.shown;
-                  again();
-                },
-                load: () => {
-                  typed.text = typed.saved = onDisk.text;
-                  typed.base = onDisk.version;
-                  typed.onDisk = undefined;
-                  again();
-                },
-                keep: () => {
-                  typed.base = onDisk.version;
-                  typed.onDisk = undefined;
-                  void save(item, typed);
-                  again();
-                },
-              }
-            : null,
-          type: (now: string) => {
-            typed.text = now;
-            clearTimeout(typed.timer);
-            typed.timer = setTimeout(() => void save(item, typed), PAUSE);
-            again();
-          },
-          press: (event: KeyboardEvent) => {
-            if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
-            event.preventDefault();
-            /* typed as a key types it, so that the field's own undo takes it back */
-            document.execCommand('insertText', false, indentOf(typed.text));
-          },
-          leave: () => void save(item, typed),
-        }),
-      );
-      /* A field somebody typed in keeps what it holds while it is drawn again (common/dom.ts). Where the text followed
-         its file meanwhile, as after Undo, the field is given the text: or the next key would bring back what the
-         file no longer holds. */
-      const field = typed.followed ? area.querySelector<HTMLTextAreaElement>('textarea.typed') : null;
-      typed.followed = false;
-      if (field && field.value !== typed.text) {
-        const at = Math.min(field.selectionStart, typed.text.length);
-        field.value = typed.text;
-        field.setSelectionRange(at, at);
-      }
-      return;
+  (area, item) =>
+    show(area, item, item, of, laid);
+/* A file an item has, shown as that item in the way that is its text: the .adp of a level. It is the file the File
+   System view shows, typed in and saved as there. */
+export const fileTool = (area: HTMLElement, file: Item, as: Item): void => show(area, file, as, undefined, false);
+
+/* whether an area shows a text that is typed in, or what is asked of one that changed on disk */
+const typedShows = (area: HTMLElement): boolean => !!area.querySelector('textarea.typed, .on-disk');
+
+/* shows the text of an item, or of a file, in the tab of an item (as) */
+function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined, laid: boolean): void {
+  const isBinary = binary(item);
+  /* a binary file has no text to ask for; of anything else the text may still be on its way */
+  const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
+  /* a file that is not text, is too large or could not be read says so, and nothing of it is shown */
+  const state = item.pseudo ? file : project.content.state(item);
+  const kept = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
+  const text = laid && kept && !state?.version ? laidOut(kept) : kept;
+  const why = isBinary ? '' : state?.notText;
+  const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
+  /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
+  for (const [id, other] of typing)
+    if (id !== item.id && !other.timer && !other.saving && !other.onDisk) {
+      typing.delete(id);
+      itemOfTyped.delete(id);
     }
+  const typed =
+    isBinary || why ? undefined : typedIn(item, state && text !== undefined ? { ...state, text } : undefined);
+  if (typed) {
+    /* not over another tab, and not over another way the item shows in: a text can be saved after the person went
+         elsewhere */
+    const again = (): void => {
+      if (area.isConnected && shownNow.document.id === as.id && typedShows(area)) show(area, item, as, of, laid);
+    };
+    typed.draw = again;
+    const onDisk = typed.onDisk;
     draw(
       area,
-      h(Code, {
+      h(CodeEditor, {
         key: item.id,
-        unshown: isBinary
-          ? `${item.name} is a binary file, so there is no text to show.`
-          : why
-            ? `${item.pseudo ? item.name : disk(item)} is not opened. ${why}`
-            : null,
-        lines: isBinary || why || text === undefined ? undefined : highlight(text || ' ', language),
-        blame: isBinary || why ? null : blameOf(item, text),
+        text: typed.text,
+        lines: highlight(typed.text || ' ', language),
+        blame: blameOf(item, typed.text),
         menu: (event: MouseEvent) => beside(item, event),
+        onDisk: onDisk
+          ? {
+              name: item.pseudo ? item.name : disk(item),
+              difference: onDisk.shown ? difference(onDisk.text, typed.text) : null,
+              show: () => {
+                onDisk.shown = !onDisk.shown;
+                again();
+              },
+              load: () => {
+                typed.text = typed.saved = onDisk.text;
+                typed.base = onDisk.version;
+                typed.onDisk = undefined;
+                again();
+              },
+              keep: () => {
+                typed.base = onDisk.version;
+                typed.onDisk = undefined;
+                void save(item, typed);
+                again();
+              },
+            }
+          : null,
+        type: (now: string) => {
+          typed.text = now;
+          clearTimeout(typed.timer);
+          typed.timer = setTimeout(() => void save(item, typed), PAUSE);
+          again();
+        },
+        press: (event: KeyboardEvent) => {
+          if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+          event.preventDefault();
+          /* typed as a key types it, so that the field's own undo takes it back */
+          document.execCommand('insertText', false, indentOf(typed.text));
+        },
+        leave: () => void save(item, typed),
       }),
     );
-  };
+    /* A field somebody typed in keeps what it holds while it is drawn again (common/dom.ts). Where the text followed
+         its file meanwhile, as after Undo, the field is given the text: or the next key would bring back what the
+         file no longer holds. */
+    const field = typed.followed ? area.querySelector<HTMLTextAreaElement>('textarea.typed') : null;
+    typed.followed = false;
+    if (field && field.value !== typed.text) {
+      const at = Math.min(field.selectionStart, typed.text.length);
+      field.value = typed.text;
+      field.setSelectionRange(at, at);
+    }
+    return;
+  }
+  draw(
+    area,
+    h(Code, {
+      key: item.id,
+      unshown: isBinary
+        ? `${item.name} is a binary file, so there is no text to show.`
+        : why
+          ? `${item.pseudo ? item.name : disk(item)} is not opened. ${why}`
+          : null,
+      lines: isBinary || why || text === undefined ? undefined : highlight(text || ' ', language),
+      blame: isBinary || why ? null : blameOf(item, text),
+      menu: (event: MouseEvent) => beside(item, event),
+    }),
+  );
+}

@@ -235,5 +235,10 @@
     "field": "doc",
     "both": "^<div class=\"doc\" id=\"doc\"><div class=\"(?:cv\" tabindex=\"0\" aria-label=\"Canvas of Asset model\"|tool\"><div class=\"code\" tabindex=\"0\"><div>\\{</div><div>  <span class=\"s\">\"entities\"</span>)",
     "why": "an ontology model has no canvas of its own any more, as its diagram shows the same entity types (the row of views, 2026-12-04): the step of the walk that showed that canvas shows the model in its other view, as the text that is kept of it"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<div class=\"msep\"></div>(?:<div class=\"ip-colours\" role=\"group\" aria-label=\"Colour of the icon\"><span>Colour</span>(?:<button class=\"ib(?: on)?\" data-colour=\"[a-z]+\" title=\"[^\"]*\" aria-label=\"[^\"]*\"><i class=\"c-[a-z]+\"></i></button>){8}</div><div class=\"msep\"></div>)?<button class=\"mi\" data-ic=\"\">",
+    "why": "the icon picker offers the eight colours an icon is drawn in, in a row above the way back to the icon of the kind (the colour of an icon, 2026-12-04)"
   }
 ]

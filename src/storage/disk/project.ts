@@ -25,13 +25,15 @@ export interface Part {
   /* its kind as an .adp names it, with its version */
   kind: string;
   icon?: string;
+  /* the colour its icon is drawn in, where that is not the colour of its kind */
+  colour?: string;
   /* its name on disk, in the folder of its level */
   disk: string;
   /* false for a file no .adp enters */
   entered: boolean;
   /* the text of a file element */
   text?: string;
-  /* true for a file element that is an .adp of its own, which holds its id, name, kind and icon itself */
+  /* true for a file element that is an .adp of its own, which holds its id, name, kind, icon and colour itself */
   adp?: true;
   /* what a folder element holds */
   folder?: Folder;
@@ -136,6 +138,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         const at = join(path, item.disk);
         const part: Part = { id: item.id, name: item.name, kind: item.kind, disk: item.disk, entered: item.entered };
         if (item.icon) part.icon = item.icon;
+        if (item.colour) part.colour = item.colour;
         if (item.adp) part.adp = true;
         if (item.folder) {
           if (item.own) part.folder = folderOf(at, item.own);
@@ -178,6 +181,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
     folder: folderOf('', settings),
   };
   if (settings.icon) root.icon = settings.icon;
+  if (settings.colour) root.colour = settings.colour;
   errors.push(...duplicateIds(carried));
   return { root, errors };
 }
@@ -189,6 +193,7 @@ function entryOf(part: Part): Entry {
   if (part.adp) return { id: part.id, file: part.disk };
   const entry: Entry = { id: part.id, file: part.disk, name: part.name, kind: part.kind };
   if (part.icon) entry.icon = part.icon;
+  if (part.colour) entry.colour = part.colour;
   return entry;
 }
 
@@ -205,7 +210,13 @@ export function writeProject(root: Part): Map<string, string> {
         files.set(
           path,
           part.adp
-            ? stampTable(part.text, { id: part.id, name: part.name, kind: part.kind, icon: part.icon })
+            ? stampTable(part.text, {
+                id: part.id,
+                name: part.name,
+                kind: part.kind,
+                icon: part.icon,
+                colour: part.colour,
+              })
             : part.text,
         );
       return;
@@ -219,6 +230,8 @@ export function writeProject(root: Part): Map<string, string> {
     };
     if (part.icon) settings.icon = part.icon;
     else delete settings.icon;
+    if (part.colour) settings.colour = part.colour;
+    else delete settings.colour;
     files.set(settingsPath(path), writeSettings(settings));
     if (folder.user) files.set(userSettingsPath(path), writeUserSettings(folder.user));
     for (const [name, text] of folder.beside) files.set(join(path, name), text);

@@ -53,6 +53,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The element's name, as the person gave it | Always |
 | `kind` | The element's kind with its version, as `adp/structure-group@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
 | `showAllFiles` | Whether the files git ignores show too | When `true` |
 | `accepts` | The kinds the level takes, as a list on the key's own line | When the level says so itself |
@@ -99,10 +100,10 @@ children:
 
 | Form | For | Keys |
 | --- | --- | --- |
-| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind and icon are in its own `.adp` |
-| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, and `icon` when chosen |
+| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon and the colour of its icon are in its own `.adp` |
+| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, and `icon` and `colour` when chosen |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
-| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind and icon are in the file itself |
+| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the colour of its icon are in the file itself |
 
 Rules:
 
@@ -226,6 +227,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `name` | The table's name, as the person gave it | Always |
 | `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
 | `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
 | `activeView` | The id of the view the table was last left in | When it is not the first view |
 | `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
 | `views` | The views, in the order of the tabs (11.3) | Always: a table has a view |
@@ -314,13 +316,13 @@ A value that no longer fits its property's type, as after a change of type that 
 - A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
 - A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
 - A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its kind.
-- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line. Moving it moves its file and its entry. Deleting it deletes both.
+- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a colour its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
 
 ### 11.6 Where it differs from the definition
 
 | The definition | This file | Why |
 | --- | --- | --- |
-| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon` of an `.adp` of the concept | The file is an element of a level of the concept |
+| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon`, `colour` of an `.adp` of the concept | The file is an element of a level of the concept |
 | A mapping of several lines for every entry | One line an entry, in flow style | A union merge keeps a line whole |
 | `target` is a link `$<document-id>@<file name>`; a related row is a link to the row | `target` is the id of the item that holds the table; a related row is the row's id | An item's id does not change when it is renamed or moved |
 | Nine types | And `link`, with the cell key `item` | The concept's link to an item is kept |
@@ -525,6 +527,6 @@ What the program that serves a real folder does with a page:
 
 - The page tool writes none of the three files: the storage answers the document of a web page as one that is not written, with the reason "A web page is shown here, and not changed.", and refuses a write of it with that reason.
 - The Toolbox offers nothing for it, and the Properties of a section show its values without a way to change them.
-- Renaming, moving and deleting a page and giving it an icon are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
+- Renaming, moving and deleting a page and giving it an icon or its icon a colour are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
 - A new page is written in this form: its `.adp`, a `page.html` with no section, and its `page.css`.
 - `page.html` and `page.css` are files of the folder: they show in the File System view, and each opens as its text.

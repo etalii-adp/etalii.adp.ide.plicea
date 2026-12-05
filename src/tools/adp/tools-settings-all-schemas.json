@@ -817,6 +817,19 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
+        "colour": {
+          "description": "The colour the icon of an element is drawn in. Without one the icon has the colour of its kind.",
+          "enum": [
+            "blue",
+            "green",
+            "red",
+            "yellow",
+            "purple",
+            "orange",
+            "teal",
+            "muted"
+          ]
+        },
         "fileName": {
           "description": "The name of one file, without a folder before it.",
           "type": "string",
@@ -991,6 +1004,9 @@
             },
             "icon": {
               "$ref": "#/$defs/icon"
+            },
+            "colour": {
+              "$ref": "#/$defs/colour"
             }
           },
           "required": [
@@ -1004,6 +1020,9 @@
               "file"
             ],
             "icon": [
+              "file"
+            ],
+            "colour": [
               "file"
             ]
           },
@@ -1050,6 +1069,11 @@
                     "required": [
                       "icon"
                     ]
+                  },
+                  {
+                    "required": [
+                      "colour"
+                    ]
                   }
                 ]
               }
@@ -1095,7 +1119,7 @@
           "additionalProperties": false
         },
         "element": {
-          "description": "What every element keeps: its id, its name, its kind, and its icon when that is not the icon of its kind.",
+          "description": "What every element keeps: its id, its name, its kind, its icon when that is not the icon of its kind, and the colour of its icon when that is not the colour of its kind.",
           "type": "object",
           "properties": {
             "id": {
@@ -1109,6 +1133,9 @@
             },
             "icon": {
               "$ref": "#/$defs/icon"
+            },
+            "colour": {
+              "$ref": "#/$defs/colour"
             }
           },
           "required": [
@@ -2391,7 +2418,7 @@
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "$id": "https://etalii.net/adp/tools/adp/knowledge-designer/tools-settings-schema.json",
       "title": "Knowledge table",
-      "description": "What the .adp file of a knowledge table says of the element: its id, name, kind and icon. A knowledge table is kept as one file, <name>.adp, which holds its properties, views and rows after them (project-format.md); it has no folder of its own.",
+      "description": "What the .adp file of a knowledge table says of the element: its id, name, kind, icon and the colour of its icon. A knowledge table is kept as one file, <name>.adp, which holds its properties, views and rows after them (project-format.md); it has no folder of its own.",
       "type": "object",
       "allOf": [
         {
@@ -2625,6 +2652,9 @@
         },
         "icon": {
           "$ref": "../tools-settings-common-schema.json#/$defs/icon"
+        },
+        "colour": {
+          "$ref": "../tools-settings-common-schema.json#/$defs/colour"
         }
       },
       "required": [
