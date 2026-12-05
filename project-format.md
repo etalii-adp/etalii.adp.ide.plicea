@@ -196,7 +196,7 @@ Each of these is an error of the files it names. A program shows it in the error
 | An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
 | A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
-| A file its tool cannot read, and a document that is an `.adp` of its own that holds what its tool does not read yet (13.10) | That file |
+| A file its tool cannot read, and a document that is an `.adp` of its own that holds what its tool does not have (13.10) | That file |
 | A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
@@ -669,6 +669,10 @@ A line has no box: it is where its ends are.
 | `colour` | For a label and a memo: the colour of the text | `ink` |
 
 - For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColour` **MUST NOT** be written without `text`.
+- A font names a kind of letters and no font file: a text is drawn with a font of that kind that the system it is read on has. So a text may be a little wider or narrower where it is read than where it was written.
+- The box of a label is as large as what it says where it is drawn: its `x` and `y` are the top left corner of that box before turning, and a label with a `rotation` is turned about the middle of it. A reader **MUST NOT** write a label because it measures otherwise than where it was written.
+- A writer that changes what a memo says, how it is written or how wide its box is writes a `height` that holds what it says where it is written: the box is made higher when its text needs more, and is not made lower when its text needs less. A reader draws a memo whose text is higher than its `height` with all of its text, and **MUST NOT** write the memo for that.
+- The text of a shape is wrapped in the part of its box its primitive has for a text; the text of a line lies at the middle of its route. Neither has a place or a size of its own, and `textSize` stays what it is when the object is scaled.
 
 ### 13.8 Reading
 
@@ -702,4 +706,6 @@ A line has no box: it is where its ends are.
 
 ### 13.10 What the tool draws
 
-The file holds every type of object. The tool of Scribbles draws strokes, shapes and connection lines; until it draws texts as well, a document that holds one is read by the form and not drawn in part: it is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a text, which Scribbles does not draw yet.` The file opens as text.
+The file holds every type of object, and the tool of Scribbles draws every type: strokes, shapes, connection lines and texts. A shape names its primitive, and the tool has the primitives it was built with: a document with a shape of a primitive the tool does not have is read by the form and not drawn in part. It is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a shape of the primitive "<primitive>", which Scribbles does not have.` The file opens as text.
+
+The `fill` of a memo that is a colour of the palette is drawn as a tint of that colour on the surface, so that what the memo says is read on it in both themes; a `fill` that is a value is drawn as that value.

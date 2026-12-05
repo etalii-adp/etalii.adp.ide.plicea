@@ -27,6 +27,7 @@ import { erases } from './scribbles-erasers-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects, selectsOnly } from './scribbles-select-walk.mjs';
 import { shapes, shapesOnly } from './scribbles-shapes-walk.mjs';
+import { writes } from './scribbles-texts-walk.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -276,7 +277,7 @@ await test('read-only: a document whose file is read-only on disk shows, zooms a
   }
 });
 
-await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; a file with a text says that Scribbles does not draw it yet, and one with a shape of a primitive nobody has names the primitive', async ({
+await test('cannot be read: a file cut short, with an unknown key and with two lines for one object is each a row in the Problems within two seconds, draws nothing, and is repaired as text; and a file with a shape of a primitive nobody has names the primitive', async ({
   another,
   errors,
 }) => {
@@ -309,11 +310,6 @@ await test('cannot be read: a file cut short, with an unknown key and with two l
         'with two lines for one object',
         HAND + first.replace('x: 20', 'x: 25') + '\n',
         `${SKETCH} cannot be read. The object "a000000001" is there twice, on lines 5 and ${HAND_LINES.length + 5}; take one of them out.`,
-      ],
-      [
-        'with a text',
-        HAND + '  - { id: k3x9p2aq7m, type: text, order: 200, x: 80, y: 60, text: "every 15 minutes" }\n',
-        `${SKETCH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a text, which Scribbles does not draw yet.`,
       ],
       [
         'with a shape of a primitive nobody has',
@@ -663,6 +659,147 @@ await test('eraser: a stroke that the stroke eraser takes is its line of the fil
       'the types of the objects of the file after the walk, in the order of its lines',
     );
   } finally {
+    await program.stop();
+  }
+});
+
+await test('text: a label and a memo that are typed are one added line of the file each once they are left, and nothing is written while they are typed; a look chosen afterwards, a text typed into again and the text of a shape and of a line change that line alone; a label has no size in its file; and a label and a memo that somebody writes into the file show within two seconds, and the file stays as it was written', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await writes(page, { read: () => text(clone, EMPTY) });
+    equal(status(clone), [`?? ${EMPTY}`], 'what git names after texts were typed: the file of the document alone');
+    equal(await problems(page).count(), 0, 'how many errors typing texts is');
+    const before = await text(clone, EMPTY);
+    const lines = objectLines(before);
+    equal(
+      lines.map(line => / type: ([a-z]+), /.exec(line)?.[1]),
+      ['text', 'text', 'text', 'shape', 'line'],
+      'the types of the objects of the file after the walk, in the order of its lines',
+    );
+    /* a label is as large as what it says where it is read: its file says no size, and a memo's says its box */
+    const sizes = lines
+      .filter(line => line.includes(' type: text, '))
+      .map(line => / width: [0-9.]+, height: /.test(line));
+    equal(sizes, [false, true, true], 'which texts of the file say a size: the two memos, and the label not');
+    /* a label and a memo somebody writes into the file are drawn as the file says, which stays as it was written */
+    const byHand =
+      before +
+      '  - { id: k3x9p2aq7m, type: text, order: 900, x: 40, y: 320, text: "every 15 minutes", font: mono, weight: bold, colour: purple }\n' +
+      '  - { id: m7qa2p9x3k, type: text, order: 901, x: 60, y: 150, width: 120, height: 60, rotation: 10, form: memo, fill: none, text: "ask\\nthe grid", align: centre }\n';
+    await put(clone, EMPTY, byHand);
+    const label = page.locator('#sc-plane [data-el="k3x9p2aq7m"]');
+    await label.waitFor({ timeout: SHOWS });
+    const drawn = text =>
+      text.evaluate(drawing => {
+        const words = drawing.querySelector('.sc-text');
+        const holder = drawing.querySelector('foreignObject');
+        return {
+          type: drawing.dataset.type,
+          form: drawing.dataset.form,
+          says: words.textContent,
+          font: words.dataset.font,
+          align: words.dataset.align,
+          weight: getComputedStyle(words).fontWeight,
+          wraps: words.classList.contains('wraps'),
+          box: [Number(holder.getAttribute('width')) > 1, Number(holder.getAttribute('height')) > 1],
+          at: drawing.getAttribute('transform').split(' rotate')[0],
+        };
+      });
+    equal(
+      await drawn(label),
+      {
+        type: 'text',
+        form: 'label',
+        says: 'every 15 minutes',
+        font: 'mono',
+        align: 'left',
+        weight: '700',
+        wraps: false,
+        box: [true, true],
+        at: 'translate(40 320)',
+      },
+      'a label that was written into the file by hand, as it is drawn',
+    );
+    equal(
+      await drawn(page.locator('#sc-plane [data-el="m7qa2p9x3k"]')),
+      {
+        type: 'text',
+        form: 'memo',
+        says: 'ask\nthe grid',
+        font: 'sans',
+        align: 'centre',
+        weight: '400',
+        wraps: true,
+        box: [true, true],
+        at: 'translate(60 150)',
+      },
+      'a memo that was written into the file by hand, as it is drawn',
+    );
+    equal(await page.locator('#sc').getAttribute('data-objects'), '7', 'how many objects show with the two texts');
+    /* reading them measured the label, and wrote nothing: a second later the file is what was written */
+    await page.waitForTimeout(1200);
+    equal(await text(clone, EMPTY), byHand, 'the file a second after two texts were written into it by hand');
+    equal(await problems(page).count(), 0, 'how many errors texts written by hand are');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('read-only text: the texts of a document whose file is read-only on disk are drawn, and with Select chosen a double click and Enter type into none of them', async ({
+  another,
+  errors,
+}) => {
+  const WRITTEN =
+    OTHER_BLANK +
+    'objects:\n' +
+    '  - { id: k3x9p2aq7m, type: text, order: 1, x: 40, y: 40, text: "every 15 minutes", textSize: 24 }\n' +
+    '  - { id: m7qa2p9x3k, type: text, order: 2, x: 40, y: 120, width: 160, height: 80, form: memo, fill: yellow, text: "ask the grid" }\n' +
+    '  - { id: s4wd8n1c6v, type: shape, order: 3, x: 260, y: 40, width: 160, height: 80, primitive: basic/rectangle, fill: blue, text: "meter" }\n';
+  const { program, clone, page } = await charging(another, errors, async clone => {
+    await put(clone, EMPTY, BLANK);
+    await put(clone, OTHER, WRITTEN);
+    await chmod(join(clone.folder, OTHER), 0o444);
+  });
+  try {
+    /* Select is chosen where a way can be chosen, and is what the window has chosen for the next document too */
+    await openTool(page, 'Load curve');
+    await chooseWay(page, 'select');
+    await openTool(page, 'Sketch pad');
+    const sc = page.locator('#doc #sc');
+    await page.locator('#sc-plane [data-el="s4wd8n1c6v"]').waitFor({ timeout: SHOWS });
+    equal(await sc.getAttribute('data-objects'), '3', 'how many objects of a read-only document show');
+    equal(await sc.getAttribute('data-way'), 'select', 'the way the window has chosen');
+    equal(await problems(page).count(), 0, 'how many errors a read-only document with texts is');
+    equal(
+      await page.locator('#sc-plane [data-el] .sc-text').allTextContents(),
+      ['every 15 minutes', 'ask the grid', 'meter'],
+      'what the texts of a read-only document say',
+    );
+    const typedIn = async () =>
+      (await sc.getAttribute('data-typing')) !== null || (await page.locator('#doc .sc-text.typed').count()) > 0;
+    for (const id of ['k3x9p2aq7m', 'm7qa2p9x3k', 's4wd8n1c6v']) {
+      const box = await page.locator(`#sc-plane [data-el="${id}"]`).boundingBox();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.dblclick(x, y);
+      await page.waitForTimeout(250);
+      assert(!(await typedIn()), `A double click types into the object ${id} of a document that cannot be changed.`);
+      /* it is selected by the click, and Enter types into it as little */
+      equal(
+        await page.locator('#doc .sc-marked').getAttribute('data-marks'),
+        id,
+        'what a click on a read-only document selects',
+      );
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+      assert(!(await typedIn()), `Enter types into the object ${id} of a document that cannot be changed.`);
+    }
+    equal(await text(clone, OTHER), WRITTEN, 'the file of a read-only document after double clicks and Enter');
+  } finally {
+    await chmod(join(clone.folder, OTHER), 0o644);
     await program.stop();
   }
 });

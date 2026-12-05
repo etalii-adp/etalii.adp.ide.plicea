@@ -1,10 +1,11 @@
 /* The ways to work on a drawing, as the Toolbox offers them, and what is chosen for what is drawn next: the way, for
    each pen the stroke type, the size and the colour it draws with, for a connection line what is at its begin and at
-   its end and how its line is drawn, and for the area eraser how large its circle is. What is chosen is of the
-   window: it is in no file, and a window that is loaded again has the pen. */
+   its end and how its line is drawn, for the area eraser how large its circle is, and for a label and a memo how
+   they are written. What is chosen is of the window: it is in no file, and a window that is loaded again has the
+   pen. */
 import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
-import { PENS, ROUTES, SIZES, type ScribblesPen, type ScribblesRoute } from './tools-document';
-import { allowed, type LineLook, type Look } from './tools-operations';
+import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from './tools-document';
+import { allowed, type LineLook, type Look, type TextLook } from './tools-operations';
 
 /* the way in which nothing is drawn: what is clicked is marked */
 export const SELECT = 'select';
@@ -19,7 +20,12 @@ export const isEraser = (way: string): way is EraserWay => way === STROKE_ERASER
 /* how large the circle of the area eraser can be, across, in pixels of the screen: as large under the hand at every
    zoom. The stroke eraser has the smallest. */
 export const ERASER_SIZES = [8, 16, 24, 40, 64, 96] as const;
-export type Way = typeof SELECT | ScribblesPen | EraserWay | LineWay;
+/* the two ways in which a text is typed (research R14): a label where the surface is clicked, a memo in a box */
+export const LABEL = 'label';
+export const MEMO = 'memo';
+export type TextWay = typeof LABEL | typeof MEMO;
+export const isText = (way: string): way is TextWay => way === LABEL || way === MEMO;
+export type Way = typeof SELECT | ScribblesPen | EraserWay | LineWay | TextWay;
 export const isPen = (way: string): way is ScribblesPen => (PENS as readonly string[]).includes(way);
 export const isLine = (way: string): way is LineWay =>
   way.startsWith(LINE) && (ROUTES as readonly string[]).includes(way.slice(LINE.length));
@@ -77,6 +83,26 @@ export const WAYS: readonly ToolboxGroup[] = [
       { id: lineWay('rounded'), label: 'Rounded line', icon: 'line-rounded', colour: 'blue' },
     ],
   },
+  {
+    title: 'Write',
+    entries: [
+      {
+        id: LABEL,
+        label: 'Label',
+        icon: 'text-label',
+        colour: 'green',
+        key: 'T',
+        hint: 'Click the surface and type: Enter starts a new line, and Escape or a click elsewhere ends the text. A double click on a text, a shape or a line types into it',
+      },
+      {
+        id: MEMO,
+        label: 'Memo',
+        icon: 'text-memo',
+        colour: 'green',
+        hint: 'Drag a box and type: what is typed wraps inside the box',
+      },
+    ],
+  },
 ];
 /* the way a key chooses while the surface has the focus, by the key in lower case */
 export const WAY_KEYS: Readonly<Record<string, Way>> = {
@@ -84,6 +110,7 @@ export const WAY_KEYS: Readonly<Record<string, Way>> = {
   p: 'pen',
   e: STROKE_ERASER,
   l: lineWay('straight'),
+  t: LABEL,
 };
 /* what a way is called */
 const wayOf = (way: Way): ToolboxGroup['entries'][number] | undefined =>
@@ -95,12 +122,16 @@ export const wayIcon = (way: Way): string => wayOf(way)?.icon ?? '';
 type Drawing = Required<Pick<Look, 'dash' | 'size' | 'colour'>>;
 /* how a connection line is drawn next: everything of its look but its route, which is the way that is chosen */
 type Joining = Required<Omit<LineLook, 'route'>>;
-/* what a window has chosen: the way, how each pen draws, how a line is drawn, and how large the area eraser is */
+/* how a text is written next: a label and a memo alike, and the background of a memo, which a label has none of */
+type Writing = Required<TextLook>;
+/* what a window has chosen: the way, how each pen draws, how a line is drawn, how large the area eraser is, and how
+   a text is written */
 export interface Chosen {
   way: Way;
   looks: Record<ScribblesPen, Drawing>;
   line: Joining;
   eraser: number;
+  text: Writing;
 }
 /* what a window has before anything is chosen in it: the pen, and each pen as it is first picked up */
 export const unchosen = (): Chosen => ({
@@ -114,13 +145,14 @@ export const unchosen = (): Chosen => ({
   },
   line: { begin: 'none', end: 'arrow', dash: 'solid', size: 2, colour: 'ink' },
   eraser: 24,
+  text: { font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left', colour: 'ink', fill: 'yellow' },
 });
 /* what this window has chosen */
 export const chosen = unchosen();
 
 /* another way is chosen; answers whether it is another one than was */
 export function chooseWay(of: Chosen, way: string): boolean {
-  if (way === of.way || (way !== SELECT && !isPen(way) && !isEraser(way) && !isLine(way))) return false;
+  if (way === of.way || (way !== SELECT && !isPen(way) && !isEraser(way) && !isLine(way) && !isText(way))) return false;
   of.way = way;
   return true;
 }
@@ -178,12 +210,42 @@ export function setEraserOf(of: Chosen, size: number): boolean {
   of.eraser = size;
   return true;
 }
-/* a pen, or the line, draws a size wider (1) or narrower (-1), of the sizes that are offered, and the circle of the
-   area eraser is one larger or smaller; answers whether there was one. Select and the stroke eraser have no size. */
+/* how a label or a memo is written next: a memo on its background, a label on none */
+export function textLookOf(of: Chosen, way: TextWay): TextLook {
+  const { fill, ...written } = of.text;
+  return way === MEMO ? { ...written, fill } : written;
+}
+/* A text is written otherwise from here on, a label and a memo alike: only what is said changes, and only to what a
+   file may hold. Answers whether it is written otherwise than it was. */
+export function setTextLookOf(of: Chosen, look: TextLook): boolean {
+  const { font, textSize, weight, italic, align, colour, fill } = allowed(look);
+  const was = of.text;
+  const is: Writing = {
+    font: font ?? was.font,
+    textSize: textSize ?? was.textSize,
+    weight: weight ?? was.weight,
+    italic: italic ?? was.italic,
+    align: align ?? was.align,
+    colour: colour ?? was.colour,
+    fill: fill ?? was.fill,
+  };
+  if ((Object.keys(is) as (keyof Writing)[]).every(key => is[key] === was[key])) return false;
+  of.text = is;
+  return true;
+}
+/* a pen, or the line, draws a size wider (1) or narrower (-1), of the sizes that are offered, the circle of the area
+   eraser is one larger or smaller, and the letters of a text are; answers whether there was one. Select and the
+   stroke eraser have no size. */
 export function sized(of: Chosen, way: Way, by: 1 | -1): boolean {
   if (way === AREA_ERASER) {
     const next = ERASER_SIZES[ERASER_SIZES.indexOf(of.eraser as (typeof ERASER_SIZES)[number]) + by];
     return next !== undefined && setEraserOf(of, next);
+  }
+  if (isText(way)) {
+    const { textSize } = of.text;
+    const next =
+      by > 0 ? TEXT_SIZES.find(one => one > textSize) : [...TEXT_SIZES].reverse().find(one => one < textSize);
+    return next !== undefined && setTextLookOf(of, { textSize: next });
   }
   if (!isPen(way) && !isLine(way)) return false;
   const { size } = isPen(way) ? of.looks[way] : of.line;

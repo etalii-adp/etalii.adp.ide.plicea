@@ -22,14 +22,21 @@
 
    With an eraser as the way its circle is under the pointer, as large on the screen at every zoom, and a drag
    erases: the stroke eraser marks every stroke its circle comes over, which go when the pointer is let go, and the
-   area eraser takes what is under its circle as it goes. What one drag took is one write of the document. */
+   area eraser takes what is under its circle as it goes. What one drag took is one write of the document.
+
+   With a label as the way a click starts a text where it is, and with a memo a drag draws the box of one; a click on
+   a label or a memo with either types into that. With Select a double click on a text, a shape or a line, or Enter
+   while it is selected alone, types into it where it is drawn (tools-objects.tsx): the browser edits it there, and
+   nothing is written meanwhile. Escape, a press beside it and the focus going elsewhere leave it, and what it says
+   then is one write of the document. A label is as large as it measures here (sizedBy): what is clicked, framed,
+   scaled and turned is the label with that size, which is in no file. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Shown } from '../../../ide/tools/shared';
 import { ZoomBar } from '../../../ide/tools/shared.tsx';
 import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../ide/zoom';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from './tools-document';
-import type { ScribblesObject, ScribblesShape } from './tools-document';
+import type { ScribblesObject, ScribblesShape, ScribblesText } from './tools-document';
 import {
   amongOf,
   anchorsOf,
@@ -50,6 +57,7 @@ import {
   said,
   scaling,
   shapeAt,
+  sizedBy,
   smoothPath,
   tenth,
   toleranceAt,
@@ -61,11 +69,11 @@ import {
   type Frame,
   type Handle,
 } from './tools-geometry';
-import { colourOf, Objects } from './tools-objects.tsx';
-import { addLine, addStroke, eraseArea, eraseStrokes, move as moveBy } from './tools-operations';
-import { scale, setBend, setEnd, turn } from './tools-operations';
-import type { Drawn, LineLook } from './tools-operations';
-import { SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
+import { colourOf, measure, Objects, type Typed } from './tools-objects.tsx';
+import { addLabel, addLine, addMemo, addStroke, eraseArea, eraseStrokes, move as moveBy } from './tools-operations';
+import { scale, setBend, setEnd, setText, turn } from './tools-operations';
+import type { Added, Drawn, LineLook, TextLook } from './tools-operations';
+import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 const LIMITS = { least: 0.1, most: 8 } as const;
@@ -93,6 +101,14 @@ export interface Pens {
   choose: (way: Way) => void;
   size: (by: 1 | -1) => void;
 }
+/* How a text is written where a label or a memo is the way, and what is told: that a label or a memo was typed, as
+   what adds it under the id it is shown with until the document holds it, and that what an object says was typed
+   anew, and whether it says nothing now, as what that makes of the document. Each answers whether it was written. */
+export interface Texts {
+  writes: TextLook | null;
+  wrote: (memo: boolean, id: string, by: (doc: ScribblesDocument, make: () => string) => Added) => Promise<boolean>;
+  reworded: (id: string, emptied: boolean, by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
+}
 /* what is done to what is selected on the surface, as the history names it */
 export type Deed = 'move' | 'scale' | 'turn' | 'reconnect' | 'bend';
 /* What is selected, by the ids of its objects, and what is told: that other objects are selected, that something
@@ -113,6 +129,10 @@ const TURNS_OVER = 22;
    screen */
 const ANCHOR = 4;
 const SNAP = 8;
+/* how large the box of a memo is that was clicked and not dragged, and how small a drag still is a click for it, in
+   pixels of the screen */
+const MEMO_BOX = [200, 120] as const;
+const MEMO_LEAST = 8;
 /* in what steps a turn goes while Shift is held, in degrees */
 const TURN_STEP = 15;
 /* how far an arrow key moves what is selected, and how far with Shift held */
@@ -161,8 +181,10 @@ function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
    whether it went further than a click does. A move is of the selection, from an object of it or from within its
    frame; a scaling is by a handle of the frame as it was, and a turn about its middle; a frame is drawn to select
    what it touches. A line is drawn from the end it started at; an end of a line that is selected is put elsewhere,
-   and the bend of a curve is. */
+   and the bend of a curve is. A label is clicked, and the box of a memo is drawn. */
 type Acting = { pointer: number; x: number; y: number; at: { x: number; y: number }; far: boolean } & (
+  | { kind: 'label' }
+  | { kind: 'memo' }
   | { kind: 'move'; ids: readonly string[]; on: string }
   | { kind: 'scale'; ids: readonly string[]; frame: Frame; handle: Handle }
   | { kind: 'turn'; ids: readonly string[]; frame: Frame }
@@ -173,6 +195,8 @@ type Acting = { pointer: number; x: number; y: number; at: { x: number; y: numbe
 );
 /* the gestures that place the layer of the selection, and the ones that show a line as it would be */
 type Placing = Extract<Acting, { kind: 'move' | 'scale' | 'turn' }>;
+type Writing = Extract<Acting, { kind: 'label' | 'memo' }>;
+const begins = (doing: Acting): doing is Writing => doing.kind === 'label' || doing.kind === 'memo';
 type Tying = Extract<Acting, { kind: 'join' | 'end' | 'bend' }>;
 const ties = (doing: Acting): doing is Tying => doing.kind === 'join' || doing.kind === 'end' || doing.kind === 'bend';
 /* a line as it would be, and the shape and the anchor point of it that its dragged end is on */
@@ -205,7 +229,7 @@ function changeOf(
     return {
       placed: `rotate(${by} ${said(midX)} ${said(midY)})`,
       what: 'turn',
-      by: doc => turn(doc, ids, by, [midX, midY], shift),
+      by: doc => turn(doc, ids, by, [midX, midY], shift, measure),
     };
   }
   const [fromX, fromY] = handleAt(frame, doing.handle);
@@ -216,7 +240,7 @@ function changeOf(
       `translate(${aboutX} ${aboutY}) rotate(${to.turn}) scale(${to.across} ${to.down}) ` +
       `rotate(${-to.turn}) translate(${-aboutX} ${-aboutY})`,
     what: 'scale',
-    by: doc => scale(doc, ids, to),
+    by: doc => scale(doc, ids, to, measure),
   };
 }
 
@@ -337,13 +361,18 @@ export const Scribbles = ({
   select,
   did,
   asks,
-}: Shown<ScribblesDocument> & Left & Pens & Selects): VNode => {
+  writes,
+  wrote,
+  reworded,
+}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts): VNode => {
   const room = useRef<SVGSVGElement>(null);
   const live = useRef<SVGPathElement>(null);
   const lifted = useRef<SVGGElement>(null);
   const band = useRef<SVGRectElement>(null);
   const ring = useRef<SVGCircleElement>(null);
-  const objects = (doc?.objects ?? NOTHING) as ScribblesDocument['objects'];
+  /* the objects of the document, a label as large as it measures here */
+  const held = (doc?.objects ?? NOTHING) as ScribblesDocument['objects'];
+  const objects = useMemo(() => sizedBy(held, measure), [held]);
   /* where the surface was left; a document that shows for the first time has everything in sight */
   const [view, show] = useState<PlaneView | null>(() => left ?? null);
   const [panning, pan] = useState(false);
@@ -390,12 +419,25 @@ export const Scribbles = ({
     marks?: ReadonlySet<string>;
     until?: ScribblesDocument['objects'];
   } | null>(null);
+  /* The text that is typed in place (FR-034): the object it is the text of, as it is drawn meanwhile, which for a
+     label or a memo that is new is one the document does not hold and is written with the look it was started with;
+     and what the element that is typed in is told. */
+  const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
+  /* What an object says since it was typed anew, or that it is gone since it says nothing, for as long as the
+     document is the one the change was made of (until): the document that holds the change draws it. */
+  const [retold, retell] = useState<{
+    id: string;
+    object: ScribblesObject | null;
+    until: ScribblesDocument['objects'];
+  } | null>(null);
   /* where the pointer is on the page's surface, while it is over it: the circle of an eraser is there */
   const spot = useRef<{ x: number; y: number } | null>(null);
   /* a pen draws, a line is drawn and an eraser erases where the document can be changed and Space is not held */
   const draws = !!look && !locked && !space;
   const joins = !!line && !locked && !space;
   const erases = !!eraser && !locked && !space;
+  /* a label or a memo is typed where one is the way */
+  const types = !!writes && !locked && !space;
 
   const size = (): { width: number; height: number } => {
     const box = room.current?.getBoundingClientRect();
@@ -479,13 +521,24 @@ export const Scribbles = ({
     const held = new Set(objects.map(object => object.id));
     if (waiting.some(one => held.has(one.id))) wait(list => list.filter(one => !held.has(one.id)));
   }, [objects]);
+  /* what an object says since it was typed anew, until the document says it */
+  const saying = retold && retold.until === objects ? retold : null;
+  useEffect(() => {
+    if (retold && retold.until !== objects) retell(null);
+  }, [objects, retold]);
+  /* the objects as they are now: the one that was typed anew as it says since */
+  const current = useMemo(() => {
+    if (!saying) return objects;
+    const { id, object } = saying;
+    return object ? objects.map(one => (one.id === id ? object : one)) : objects.filter(one => one.id !== id);
+  }, [objects, saying]);
   /* what is selected, as the objects of it the document holds, in the document's order, and their frame */
   const chosen = selected.join(' ');
   const marked = useMemo(() => {
     if (!selected.length) return NOTHING;
     const has = new Set(selected);
-    return objects.filter(object => has.has(object.id));
-  }, [objects, chosen]);
+    return current.filter(object => has.has(object.id));
+  }, [current, chosen]);
   const ids = useMemo(() => marked.map(object => object.id), [marked]);
   /* a line that is selected alone: it has handles of its own */
   const lone = marked.length === 1 && marked[0].type === 'line' ? marked[0] : null;
@@ -522,11 +575,11 @@ export const Scribbles = ({
      that it holds by now is drawn from the document alone from that moment, and not once more until the list of
      those that wait is brought up to date */
   const shown = useMemo(() => {
-    if (!waiting.length) return objects;
-    const held = new Set(objects.map(object => object.id));
-    const still = waiting.filter(one => !held.has(one.id));
-    return still.length ? [...objects, ...still] : objects;
-  }, [objects, waiting]);
+    if (!waiting.length) return current;
+    const has = new Set(current.map(object => object.id));
+    const still = waiting.filter(one => !has.has(one.id));
+    return still.length ? [...current, ...sizedBy(still, measure)] : current;
+  }, [current, waiting]);
   /* what an end of a line may be on: everything that is drawn, by its id */
   const all = useMemo(() => amongOf(shown), [shown]);
   /* the frame of what is selected: a line where its route is now */
@@ -619,6 +672,89 @@ export const Scribbles = ({
   };
   wiping.current = endRub;
 
+  /* An object is typed into where it is drawn, with the caret at a place of the page or at the end of what it says;
+     with the look a label or a memo that is new is written with, it is one the document does not hold yet. An object
+     of the document is selected alone meanwhile, so the Properties show how what it says is written. */
+  const leaving = useRef<(text: string, nowhere: boolean) => void>(() => undefined);
+  const typeInto = (object: ScribblesObject, at?: { x: number; y: number }, fresh?: TextLook): void => {
+    if (!fresh && (selected.length !== 1 || selected[0] !== object.id)) select([object.id]);
+    type({ object, fresh, typed: { id: object.id, at, done: (text, nowhere) => leaving.current(text, nowhere) } });
+  };
+  /* A label that is new, where the surface was clicked: the middle of its first line is there. A memo that is new, in
+     the box that was drawn, or as large as one is on the screen where the surface was only clicked. Both say nothing
+     yet, are written as the way writes, and have an id no object that shows has. */
+  const begin = (doing: Writing, x: number, y: number): void => {
+    if (!writes) return;
+    const among = { objects: shown };
+    let added: Added;
+    if (doing.kind === 'label') added = addLabel(among, [x, y], '-', writes);
+    else {
+      const k = at.current.k;
+      const drawn = Math.abs(x - doing.x) >= MEMO_LEAST / k && Math.abs(y - doing.y) >= MEMO_LEAST / k;
+      const box = drawn
+        ? {
+            x: Math.min(x, doing.x),
+            y: Math.min(y, doing.y),
+            width: Math.abs(x - doing.x),
+            height: Math.abs(y - doing.y),
+          }
+        : { x: doing.x, y: doing.y, width: MEMO_BOX[0] / k, height: MEMO_BOX[1] / k };
+      added = addMemo(among, box, '-', writes);
+    }
+    const made = added.doc.objects[added.doc.objects.length - 1];
+    if (!added.ids.length || made?.type !== 'text') return;
+    const empty: ScribblesText = { ...made, text: '' };
+    if (doing.kind === 'label') empty.y = tenth(empty.y - measure(empty)[1] / 2);
+    typeInto(empty, undefined, writes);
+  };
+  /* The text that was typed is left (FR-034): what it says then is one command, and nothing where it says what it
+     said. A label or a memo that is new is added, and shows as it will be until the document holds it; one that says
+     nothing is none. An object that was typed into says what was typed from here on, and a label or a memo that says
+     nothing is gone. The surface has the focus again where it went nowhere, so the keys are its own. */
+  leaving.current = (text, nowhere) => {
+    const was = typing;
+    if (!was) return;
+    type(null);
+    if (nowhere) room.current?.focus({ preventScroll: true });
+    const { object, fresh } = was;
+    if (fresh) {
+      if (object.type !== 'text') return;
+      const memo = object.form === 'memo';
+      const by = (drawing: ScribblesDocument, make: () => string): Added =>
+        memo
+          ? addMemo(
+              drawing,
+              { x: object.x, y: object.y, width: object.width ?? 0, height: object.height ?? 0 },
+              text,
+              fresh,
+              make,
+              measure,
+            )
+          : addLabel(drawing, [object.x, object.y], text, fresh, make);
+      const added = by({ objects: shown }, () => object.id);
+      const made = added.doc.objects[added.doc.objects.length - 1];
+      if (!added.ids.length || !made) return;
+      const gone = (): void => wait(list => list.filter(one => one !== made));
+      wait(list => [...list, made]);
+      wrote(memo, made.id, by).then(written => {
+        if (!written) gone();
+      }, gone);
+      return;
+    }
+    const { id } = object;
+    const before = { objects: held };
+    const after = setText(before, id, text, measure);
+    if (after === before) return;
+    const now = after.objects.find(one => one.id === id);
+    retell({ id, object: now ? sizedBy([now], measure)[0] : null, until: objects });
+    const back = (): void => retell(null);
+    /* it says nothing now where it is gone, or is a shape or a line that carries no text any more */
+    const emptied = !now || (now.type !== 'stroke' && !now.text);
+    reworded(id, emptied, drawing => setText(drawing, id, text, measure)).then(written => {
+      if (!written) back();
+    }, back);
+  };
+
   /* A press with Select chosen takes what is selected, where it is on it (FR-028, FR-029): a handle of the frame
      scales or turns; with Shift held a frame is drawn, or the object is added or taken out by a click; an object is
      selected alone, unless it is selected already, and is moved with the selection; and a place within the frame
@@ -648,7 +784,7 @@ export const Scribbles = ({
     }
     if (locked || event.ctrlKey || event.metaKey) return false;
     const slack = CLICK / at.current.k;
-    const on = under(objects, x, y, slack);
+    const on = under(current, x, y, slack);
     if (on) {
       const among = selected.includes(on.id);
       if (!among) select([on.id]);
@@ -663,7 +799,7 @@ export const Scribbles = ({
   };
   /* the object under a place is added to what is selected, or taken out of it */
   const toggle = (x: number, y: number): void => {
-    const on = under(objects, x, y, CLICK / at.current.k);
+    const on = under(current, x, y, CLICK / at.current.k);
     if (on) select(selected.includes(on.id) ? selected.filter(id => id !== on.id) : [...selected, on.id]);
   };
   /* The line a gesture makes with the pointer at a place of the surface (FR-021, FR-022): the end that is dragged is
@@ -684,9 +820,13 @@ export const Scribbles = ({
   const goOn = (doing: Acting, event: PointerEvent, where: { x: number; y: number }): void => {
     if (!doing.far && Math.hypot(where.x - doing.at.x, where.y - doing.at.y) < CLICK) return;
     const [x, y] = onPlane(where.x, where.y);
-    if (doing.kind === 'band') {
+    if (doing.kind === 'band' || doing.kind === 'memo') {
       doing.far = true;
       stretch([Math.min(x, doing.x), Math.min(y, doing.y), Math.abs(x - doing.x), Math.abs(y - doing.y)]);
+      return;
+    }
+    if (doing.kind === 'label') {
+      doing.far = true;
       return;
     }
     if (ties(doing)) {
@@ -716,11 +856,20 @@ export const Scribbles = ({
     }
     acting.current = null;
     const [x, y] = onPlane(where.x, where.y);
+    if (begins(doing)) {
+      /* a click on a label or a memo types into that; anywhere else a label starts where it was clicked, and a memo
+         in the box that was drawn. A label that was dragged from is none. */
+      stretch();
+      const on = doing.far ? undefined : under(current, x, y, CLICK / at.current.k);
+      if (on?.type === 'text') typeInto(on, { x: event.clientX, y: event.clientY });
+      else if (doing.kind === 'memo' || !doing.far) begin(doing, x, y);
+      return;
+    }
     if (doing.kind === 'band') {
       stretch();
       if (!doing.far) toggle(x, y);
       else {
-        const within = touched(objects, {
+        const within = touched(current, {
           x: Math.min(x, doing.x),
           y: Math.min(y, doing.y),
           width: Math.abs(x - doing.x),
@@ -796,6 +945,8 @@ export const Scribbles = ({
     }
     const box = surface.getBoundingClientRect();
     const where = { x: event.clientX - box.left, y: event.clientY - box.top };
+    /* a press beside the text that is typed leaves it, as the surface has the focus now, and is nothing more */
+    if (typing) return;
     /* a second pointer while a stroke is drawn, or while what is selected is moved: that is given up, and the two
        zoom and move the surface */
     const drawing = pen.current;
@@ -843,6 +994,11 @@ export const Scribbles = ({
       const [x, y] = onPlane(where.x, where.y);
       const from = endOn(shown, x, y, SNAP / at.current.k);
       acting.current = { pointer: event.pointerId, x, y, at: where, far: false, kind: 'join', from };
+      return;
+    }
+    if (alone && types) {
+      const [x, y] = onPlane(where.x, where.y);
+      acting.current = { pointer: event.pointerId, x, y, at: where, far: false, kind: way === MEMO ? 'memo' : 'label' };
       return;
     }
     const selects = alone && way === SELECT && !space;
@@ -927,7 +1083,7 @@ export const Scribbles = ({
       const [x, y] = onPlane(is.x, is.y);
       if (click.adds) toggle(x, y);
       else {
-        const on = under(objects, x, y, CLICK / at.current.k)?.id;
+        const on = under(current, x, y, CLICK / at.current.k)?.id;
         if (on || selected.length) select(on ? [on] : []);
       }
     }
@@ -940,6 +1096,8 @@ export const Scribbles = ({
      selected an arrow moves it by one unit, by ten with Shift held. The keys of the Edit menu's commands, Delete
      among them, are answered where the menu's are (ide/edits.ts) */
   const key = (event: KeyboardEvent): void => {
+    /* a key that is pressed in the text that is typed is that text's */
+    if (event.target !== event.currentTarget) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const to = WAY_KEYS[event.key.toLowerCase()];
     const arrow = ARROWS[event.key];
@@ -952,7 +1110,11 @@ export const Scribbles = ({
       else if (acting.current) letGo();
       else if (selected.length) select([]);
     } else if (locked) return;
-    else if (arrow && ids.length && way === SELECT) {
+    else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke') {
+      /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
+      event.preventDefault();
+      typeInto(marked[0]);
+    } else if (arrow && ids.length && way === SELECT) {
       event.preventDefault();
       const far = event.shiftKey ? NUDGE_FAR : NUDGE;
       void did('move', ids, doc => moveBy(doc, ids, arrow[0] * far, arrow[1] * far));
@@ -979,7 +1141,14 @@ export const Scribbles = ({
     if (wiped) return [wiped.objects, NOTHING];
     return [changing ? shown.filter(object => object.id !== changing) : shown, NOTHING];
   }, [shown, up, changing, wiped]);
-  const drawing = useMemo(() => <Objects objects={below} among={all} />, [below, all]);
+  /* the object that is typed into is drawn as the element the browser edits; one that is new is drawn over all */
+  const into = typing && !typing.fresh ? typing.typed : undefined;
+  const drawing = useMemo(() => <Objects objects={below} among={all} typed={into} />, [below, all, into]);
+  const fresh = useMemo(
+    () =>
+      typing?.fresh ? <Objects objects={sizedBy([typing.object], measure)} among={all} typed={typing.typed} /> : null,
+    [typing, all],
+  );
   const moving = useMemo(() => <Objects objects={above} among={all} />, [above, all]);
   /* the lines that follow the layer, as the change makes them now, between what is on the layer as it makes that */
   const follows = useMemo(() => {
@@ -988,7 +1157,7 @@ export const Scribbles = ({
     return <Objects objects={lines} among={overlaid(amongOf(trail), all)} />;
   }, [up, trail, all]);
   const framed =
-    frame && !tying ? (
+    frame && !tying && !typing ? (
       <Framed
         frame={frame}
         ids={ids.join(' ')}
@@ -999,7 +1168,9 @@ export const Scribbles = ({
     ) : null;
   /* the handles of a line that is selected alone, and the anchor points of the shape an end of a line would be on */
   const ends =
-    lone && !up && !tying && !locked && way === SELECT ? <Ends line={lone} among={all} zoom={now.k} /> : null;
+    lone && !up && !tying && !typing && !locked && way === SELECT ? (
+      <Ends line={lone} among={all} zoom={now.k} />
+    ) : null;
   const anchored = tying ? tying.on : joins ? over : undefined;
   const offers = anchored === undefined ? undefined : all.get(anchored);
   /* the strokes the stroke eraser came over show faint until it is let go; they keep their place among the others */
@@ -1014,7 +1185,7 @@ export const Scribbles = ({
   return (
     <div class="tool">
       <div
-        class={`sc${draws || joins ? ' draw' : erases ? ' erase' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
+        class={`sc${draws || joins || (types && way === MEMO) ? ' draw' : types ? ' write' : erases ? ' erase' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
         id="sc"
         data-objects={objects.length}
         data-way={way}
@@ -1024,6 +1195,7 @@ export const Scribbles = ({
         data-tied={tying ? '' : undefined}
         data-erasing={wiped ? '' : undefined}
         data-rubbed={wiped?.marks?.size || undefined}
+        data-typing={typing ? typing.typed.id : undefined}
       >
         <svg
           ref={room}
@@ -1040,6 +1212,16 @@ export const Scribbles = ({
           onKeyUp={event => {
             if (event.key === ' ') hold(false);
           }}
+          onDblClick={event => {
+            /* with Select chosen a double click on a text, a shape or a line types into it, with the caret where it
+               was clicked (FR-034, FR-035); a shape that has no fill and says nothing yet also where nothing of it
+               is drawn, within its box */
+            if (locked || typing || way !== SELECT || space) return;
+            const box = event.currentTarget.getBoundingClientRect();
+            const [x, y] = onPlane(event.clientX - box.left, event.clientY - box.top);
+            const on = under(current, x, y, CLICK / at.current.k) ?? shapeAt(current, x, y, 0);
+            if (on && on.type !== 'stroke') typeInto(on, { x: event.clientX, y: event.clientY });
+          }}
           onBlur={() => hold(false)}
           onPointerLeave={() => {
             hover(undefined);
@@ -1052,7 +1234,7 @@ export const Scribbles = ({
             const box = event.currentTarget.getBoundingClientRect();
             const on =
               way === SELECT
-                ? under(objects, ...onPlane(event.clientX - box.left, event.clientY - box.top), CLICK / at.current.k)
+                ? under(current, ...onPlane(event.clientX - box.left, event.clientY - box.top), CLICK / at.current.k)
                 : undefined;
             if (on && !selected.includes(on.id)) select([on.id]);
             asks(event.clientX, event.clientY);
@@ -1078,6 +1260,7 @@ export const Scribbles = ({
             {offers?.type === 'shape' ? (
               <Anchors shape={offers as ScribblesShape} on={tying?.anchor} zoom={now.k} />
             ) : null}
+            {fresh ? <g id="sc-typing">{fresh}</g> : null}
             {ends}
             <path
               ref={live}

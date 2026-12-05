@@ -9,7 +9,10 @@
    line. A connection line is drawn between two ends, each on an anchor point of a shape or loose; an end is put
    elsewhere; a line has a route, a begin, an end and, as a curve, a bend; and it stays on its shapes when they are
    moved, comes loose when they are removed, and is copied with them or without. The stroke eraser takes every stroke
-   its circle came over, and the area eraser what was under it, of strokes alone. */
+   its circle came over, and the area eraser what was under it, of strokes alone. A label is added at a place and a
+   memo in a box; what one says is changed, and one that says nothing is gone; a shape and a line carry a text of
+   their own; a text has a font, a size, a weight, italic, an alignment and a colour; and a label that is scaled has
+   another size of its letters, measured by what the caller hands. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
@@ -18,11 +21,14 @@ import type {
   ScribblesObject,
   ScribblesShape,
   ScribblesStroke,
+  ScribblesText,
 } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
-import { amongOf, endAt, routeOf } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
+import { amongOf, endAt, routeOf, type Measure } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
 import {
+  addLabel,
   addLine,
+  addMemo,
   addShape,
   addStroke,
   backward,
@@ -42,6 +48,7 @@ import {
   setEnds,
   setLook,
   setRoute,
+  setText,
   sharedLook,
   toBack,
   toFront,
@@ -614,16 +621,59 @@ test('what the selected objects have of a look in common: a key none of them has
     has: ['dash', 'size', 'colour', 'fill'],
     look: { dash: 'solid', size: 2, colour: 'ink', fill: 'none' },
   });
-  assert.deepEqual(sharedLook(MIXED, ['label00001', 'memo000001']), { has: ['colour'], look: { colour: 'ink' } });
+  /* a text has its colour and how it is written, and a memo its background beside them */
+  assert.deepEqual(sharedLook(MIXED, ['label00001']), {
+    has: ['colour', 'font', 'textSize', 'weight', 'italic', 'align'],
+    look: { colour: 'ink', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
+  });
+  assert.deepEqual(sharedLook(MIXED, ['label00001', 'memo000001']), {
+    has: ['colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
+    look: { colour: 'ink', fill: 'none', font: 'sans', textSize: 16, weight: 'normal', italic: false, align: 'left' },
+  });
   /* together they have what any of them has, and the value where all that have it have the same */
   const red = setLook(MIXED, ['shape00001', 'label00001'], { colour: 'red', size: 6 });
   assert.deepEqual(sharedLook(red, ALL), {
-    has: ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill'],
-    look: { pen: 'pen', route: 'straight', begin: 'none', end: 'arrow', dash: 'solid', fill: 'blue' },
+    has: [
+      'pen',
+      'route',
+      'begin',
+      'end',
+      'dash',
+      'size',
+      'colour',
+      'fill',
+      'font',
+      'textSize',
+      'weight',
+      'italic',
+      'align',
+    ],
+    look: {
+      pen: 'pen',
+      route: 'straight',
+      begin: 'none',
+      end: 'arrow',
+      dash: 'solid',
+      font: 'sans',
+      textSize: 16,
+      weight: 'normal',
+      italic: false,
+      align: 'left',
+    },
   });
   assert.deepEqual(sharedLook(red, ['shape00001', 'label00001']), {
-    has: ['dash', 'size', 'colour', 'fill'],
-    look: { dash: 'solid', size: 6, colour: 'red', fill: 'blue' },
+    has: ['dash', 'size', 'colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align'],
+    look: {
+      dash: 'solid',
+      size: 6,
+      colour: 'red',
+      fill: 'blue',
+      font: 'sans',
+      textSize: 16,
+      weight: 'normal',
+      italic: false,
+      align: 'left',
+    },
   });
   /* nothing has nothing */
   assert.deepEqual(sharedLook(MIXED, []), { has: [], look: {} });
@@ -732,11 +782,12 @@ test('a shape is given a fill, which can be none, beside the colour, the size an
   assert.equal(setLook(looked, ids, { fill: '#FF00AA' }), looked);
   assert.equal(setLook(looked, ids, { fill: 'yellow' }), looked);
   assert.equal(setLook(doc, ids, { fill: 'none' }), doc);
-  /* a fill is given to the shapes of a selection and to nothing else of it */
+  /* a fill is given to the shapes of a selection and to the memos, whose background it is, and to nothing else of it */
   const all = setLook(doc, [...ALL, ...ids], { fill: 'green' });
   assert.equal(of(all).fill, 'green');
   assert.equal(of(all, 'shape00001').fill, 'green');
-  for (const id of ['stroke0001', 'line000001', 'label00001', 'memo000001']) assert.equal(byId(all, id), byId(doc, id));
+  assert.equal(of(all, 'memo000001').fill, 'green');
+  for (const id of ['stroke0001', 'line000001', 'label00001']) assert.equal(byId(all, id), byId(doc, id));
   assert.equal(setLook(doc, ['stroke0001', 'line000001'], { fill: 'green' }), doc);
 });
 
@@ -1179,4 +1230,397 @@ test('what the area eraser leaves of a stroke that is turned is turned as it was
   assert.deepEqual([second.x, second.points, second.widths], [163, [0, 0, 137, 0], [0.8, 1.6]]);
   assert.deepEqual([second.pen, second.size, second.order], ['brush', 10, 2]);
   assert.deepEqual(written(cut), cut);
+});
+
+/* ---- texts (research R14) --------------------------------------------------------------------------------------- */
+
+const texts = (doc: ScribblesDocument): ScribblesText[] =>
+  doc.objects.filter((object): object is ScribblesText => object.type === 'text');
+/* what measures a text in these tests: every letter half as wide as the letters are high, a line a fifth higher than
+   they are, and a text that wraps broken after as many letters as its width holds */
+/* where a text is and how large its box is */
+const boxed = (text: ScribblesText): (number | undefined)[] => [text.x, text.y, text.width, text.height];
+const MEASURE: Measure = (words, wrap) => {
+  const size = words.textSize ?? 16;
+  const most = wrap === undefined ? Infinity : Math.max(1, Math.floor(wrap / (size / 2)));
+  const lines = (words.text ?? '').split('\n').flatMap(line => {
+    const parts: string[] = [];
+    for (let at = 0; at === 0 || at < line.length; at += most) parts.push(line.slice(at, at + most));
+    return parts;
+  });
+  return [Math.max(...lines.map(line => line.length)) * (size / 2), lines.length * size * 1.2];
+};
+
+test('a label is added at a place and a memo in a box, over all others: each says what was typed, and of how it is written what is not the default', () => {
+  const label = addLabel(MIXED, [100.04, 50.26], 'North\nand south', {}, () => 'label00002');
+  assert.deepEqual(label.ids, ['label00002']);
+  assert.deepEqual(byId(label.doc, 'label00002'), {
+    id: 'label00002',
+    type: 'text',
+    order: 6,
+    x: 100,
+    y: 50.3,
+    text: 'North\nand south',
+  });
+  assert.equal(byId(label.doc, 'memo000001'), byId(MIXED, 'memo000001'), 'another object is another object');
+  const memo = addMemo(label.doc, { x: 10.04, y: 20, width: 160, height: 80.06 }, 'To do', {}, () => 'memo000002');
+  assert.deepEqual(byId(memo.doc, 'memo000002'), {
+    id: 'memo000002',
+    type: 'text',
+    order: 7,
+    form: 'memo',
+    x: 10,
+    y: 20,
+    width: 160,
+    height: 80.1,
+    text: 'To do',
+  });
+  assert.deepEqual(written(memo.doc), memo.doc);
+  /* how it is written, where that is not what a text has by itself; a label has no background */
+  const look = {
+    font: 'hand',
+    textSize: 24.04,
+    weight: 'bold',
+    italic: true,
+    align: 'centre',
+    colour: 'red',
+    fill: 'yellow',
+    size: 6,
+  } as const;
+  const said = addLabel(EMPTY, [0, 0], 'Loud', look, () => 'label00003').doc.objects[0];
+  assert.deepEqual(said, {
+    id: 'label00003',
+    type: 'text',
+    order: 1,
+    x: 0,
+    y: 0,
+    text: 'Loud',
+    font: 'hand',
+    textSize: 24,
+    weight: 'bold',
+    italic: true,
+    align: 'centre',
+    colour: 'red',
+  });
+  const note = addMemo(EMPTY, { x: 0, y: 0, width: 100, height: 50 }, 'Note', look, () => 'memo000003').doc.objects[0];
+  assert.deepEqual(note, {
+    ...said,
+    id: 'memo000003',
+    form: 'memo',
+    width: 100,
+    height: 50,
+    text: 'Note',
+    fill: 'yellow',
+  });
+  const plain = {
+    font: 'sans',
+    textSize: 16,
+    weight: 'normal',
+    italic: false,
+    align: 'left',
+    colour: 'ink',
+    fill: 'none',
+  } as const;
+  assert.deepEqual(Object.keys(addLabel(EMPTY, [0, 0], 'Quiet', plain).doc.objects[0]).sort(), [
+    'id',
+    'order',
+    'text',
+    'type',
+    'x',
+    'y',
+  ]);
+  assert.equal('fill' in addMemo(EMPTY, { x: 0, y: 0, width: 9, height: 9 }, 'Quiet', plain).doc.objects[0], false);
+  for (const doc of [memo.doc, { objects: [said] }, { objects: [note] }]) assert.deepEqual(written(doc), doc);
+});
+
+test('what is typed is kept as plain lines, without what trails it; a text that says nothing, a place that is none and a box without a size add nothing', () => {
+  const [typed] = texts(addLabel(EMPTY, [0, 0], '  one\r\ntwo\rthree \n\n  ').doc);
+  assert.equal(typed.text, '  one\ntwo\nthree');
+  for (const nothing of ['', '   ', '\n \n', '\t']) {
+    assert.equal(addLabel(MIXED, [0, 0], nothing).doc, MIXED);
+    assert.deepEqual(addLabel(MIXED, [0, 0], nothing).ids, []);
+    assert.equal(addMemo(MIXED, { x: 0, y: 0, width: 10, height: 10 }, nothing).doc, MIXED);
+  }
+  assert.equal(addLabel(MIXED, [Number.NaN, 0], 'a').doc, MIXED);
+  assert.equal(addLabel(MIXED, [0, Infinity], 'a').doc, MIXED);
+  for (const box of [
+    { x: 0, y: 0, width: 0, height: 10 },
+    { x: 0, y: 0, width: 10, height: -1 },
+    { x: Number.NaN, y: 0, width: 10, height: 10 },
+  ])
+    assert.equal(addMemo(MIXED, box, 'a').doc, MIXED);
+  /* an id no object of the drawing has */
+  const ids = ['label00001', 'memo000001', 'fresh00001'];
+  assert.deepEqual(addLabel(MIXED, [0, 0], 'a', {}, () => ids.shift()!).ids, ['fresh00001']);
+});
+
+test('a memo is as high as what it says needs, measured by what the caller hands: never lower than it was drawn, and higher where its text wraps over more lines', () => {
+  /* 40 wide holds five letters of 16 a line; a line is 19.2 high */
+  const made = (text: string, height: number): ScribblesText =>
+    texts(addMemo(EMPTY, { x: 10, y: 10, width: 40, height }, text, {}, undefined, MEASURE).doc)[0];
+  assert.equal(made('abcde', 60).height, 60);
+  assert.equal(made('abcdefghijkl', 20).height, 57.6);
+  assert.equal(made('abcdefghijkl', 100).height, 100);
+  /* without a measure it is as it was drawn */
+  assert.equal(texts(addMemo(EMPTY, { x: 0, y: 0, width: 40, height: 20 }, 'abcdefghijkl').doc)[0].height, 20);
+  /* what is typed into it later makes it higher, and its corner stays where it is; less text leaves it as high */
+  const doc = { objects: [made('abcde', 20)] };
+  const more = texts(setText(doc, doc.objects[0].id, 'abcdefghijklmnop', MEASURE))[0];
+  assert.deepEqual([more.x, more.y, more.width, more.height], [10, 10, 40, 76.8]);
+  const less = texts(setText({ objects: [more] }, more.id, 'ab', MEASURE))[0];
+  assert.deepEqual([less.x, less.y, less.width, less.height, less.text], [10, 10, 40, 76.8, 'ab']);
+  /* a memo that is turned grows away from its upper side, which stays where it is drawn: turned a quarter, to its left */
+  const turned = { objects: [{ ...made('abcde', 20), rotation: 90 } as ScribblesText] };
+  const grown = texts(setText(turned, turned.objects[0].id, 'abcdefghij', MEASURE))[0];
+  assert.deepEqual([grown.x, grown.y, grown.width, grown.height, grown.rotation], [0.8, 0.8, 40, 38.4, 90]);
+});
+
+test('what a label or a memo says is changed, and one that says nothing is gone; the same text and an object that is not there change nothing', () => {
+  const edited = setText(MIXED, 'label00001', 'South');
+  assert.deepEqual(byId(edited, 'label00001'), {
+    id: 'label00001',
+    type: 'text',
+    order: 4,
+    x: 400,
+    y: 20,
+    text: 'South',
+  });
+  assert.deepEqual(
+    edited.objects.filter(object => object.id !== 'label00001'),
+    MIXED.objects.filter(object => object.id !== 'label00001'),
+  );
+  assert.equal(byId(edited, 'memo000001'), byId(MIXED, 'memo000001'));
+  assert.equal(setText(MIXED, 'label00001', 'North'), MIXED);
+  assert.equal(setText(MIXED, 'label00001', 'North  \n'), MIXED);
+  assert.equal(setText(MIXED, 'zzzzzzzzzz', 'a'), MIXED);
+  /* a stroke carries no text */
+  assert.equal(setText(MIXED, 'stroke0001', 'a'), MIXED);
+  for (const id of ['label00001', 'memo000001']) {
+    const gone = setText(MIXED, id, ' \n ');
+    assert.deepEqual(
+      gone.objects,
+      MIXED.objects.filter(object => object.id !== id),
+    );
+    assert.deepEqual(written(gone), gone);
+  }
+  assert.deepEqual(written(edited), edited);
+});
+
+test('a shape and a line carry a text of their own, typed later: it is kept with the object, and taken away with how it was written', () => {
+  const named = setText(setText(MIXED, 'shape00001', 'Ingest\nall'), 'line000001', 'every 15 minutes');
+  const shape = byId(named, 'shape00001') as ScribblesShape;
+  assert.deepEqual(shape, { ...(byId(MIXED, 'shape00001') as ScribblesShape), text: 'Ingest\nall' });
+  const line = byId(named, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
+  assert.equal(line.text, 'every 15 minutes');
+  /* a line that is written says where its ends are now */
+  assert.deepEqual(line.from, { object: 'shape00001', anchor: 'right', x: 150, y: 170 });
+  assert.deepEqual(written(named), named);
+  /* it goes along: the object is moved, turned and scaled with it, and copied with it */
+  const moved = move(named, ['shape00001'], 10, 10);
+  assert.equal((byId(moved, 'shape00001') as ScribblesShape).text, 'Ingest\nall');
+  /* how it is written is the object's, in the keys of a text; its colour is apart from the colour of the line */
+  const styled = setLook(named, ['shape00001', 'line000001'], {
+    font: 'mono',
+    textSize: 12,
+    textColour: 'red',
+    align: 'left',
+  });
+  const { font, textSize, textColour, align, colour } = byId(styled, 'shape00001') as ScribblesShape;
+  assert.deepEqual([font, textSize, textColour, align, colour], ['mono', 12, 'red', 'left', undefined]);
+  assert.equal((byId(styled, 'line000001') as ScribblesShape).textColour, 'red');
+  assert.deepEqual(written(styled), styled);
+  /* without its text the object is as it was before it had one */
+  const bare = setText(setText(styled, 'shape00001', ''), 'line000001', '  ');
+  assert.deepEqual(byId(bare, 'shape00001'), byId(MIXED, 'shape00001'));
+  assert.deepEqual(byId(bare, 'line000001'), byId(MIXED, 'line000001'));
+  assert.deepEqual(written(bare), bare);
+  assert.equal(setText(MIXED, 'shape00001', ''), MIXED);
+});
+
+test('a text has a font, a size of its letters, a weight, italic, an alignment and a colour, for one and for several: what is the default is not said, and what a file may not hold is not taken', () => {
+  const loud = setLook(MIXED, ['label00001', 'memo000001'], {
+    font: 'serif',
+    textSize: 31.96,
+    weight: 'semibold',
+    italic: true,
+    align: 'right',
+    colour: 'blue',
+    fill: 'yellow',
+  });
+  const label = byId(loud, 'label00001') as ScribblesText;
+  assert.deepEqual(label, {
+    id: 'label00001',
+    type: 'text',
+    order: 4,
+    x: 400,
+    y: 20,
+    text: 'North',
+    font: 'serif',
+    textSize: 32,
+    weight: 'semibold',
+    italic: true,
+    align: 'right',
+    colour: 'blue',
+  });
+  const memo = byId(loud, 'memo000001') as ScribblesText;
+  assert.deepEqual([memo.font, memo.italic, memo.fill, memo.width], ['serif', true, 'yellow', 120]);
+  assert.deepEqual(written(loud), loud);
+  assert.deepEqual(sharedLook(loud, ['label00001', 'memo000001']).look, {
+    colour: 'blue',
+    fill: 'yellow',
+    font: 'serif',
+    textSize: 32,
+    weight: 'semibold',
+    italic: true,
+    align: 'right',
+  });
+  /* back to what a text has by itself: the keys are gone */
+  const quiet = setLook(loud, ['label00001', 'memo000001'], {
+    font: 'sans',
+    textSize: 16,
+    weight: 'normal',
+    italic: false,
+    align: 'left',
+    colour: 'ink',
+    fill: 'none',
+  });
+  assert.deepEqual(quiet.objects, MIXED.objects);
+  /* the same look again changes nothing */
+  assert.equal(setLook(loud, ['label00001'], { font: 'serif', italic: true }), loud);
+  /* what a file may not hold */
+  for (const look of [
+    { font: 'comic' },
+    { textSize: 3 },
+    { textSize: 257 },
+    { weight: 'heavy' },
+    { align: 'middle' },
+    { textSize: Number.NaN },
+  ])
+    assert.equal(setLook(MIXED, ['label00001'], look as never), MIXED);
+  /* a shape and a line that say nothing have no text to write otherwise, and a stroke never has */
+  assert.equal(
+    setLook(MIXED, ['shape00001', 'line000001', 'stroke0001'], { font: 'mono', italic: true, textColour: 'red' }),
+    MIXED,
+  );
+  assert.deepEqual(sharedLook(MIXED, ['shape00001']).has, ['dash', 'size', 'colour', 'fill']);
+  /* a shape with a text has the keys of a text, with its own alignment and colour where it says none */
+  const named = setText(MIXED, 'shape00001', 'Ingest');
+  assert.deepEqual(sharedLook(named, ['shape00001']), {
+    has: ['dash', 'size', 'colour', 'fill', 'font', 'textSize', 'weight', 'italic', 'align', 'textColour'],
+    look: {
+      dash: 'solid',
+      size: 2,
+      colour: 'ink',
+      fill: 'blue',
+      font: 'sans',
+      textSize: 16,
+      weight: 'normal',
+      italic: false,
+      align: 'centre',
+      textColour: 'ink',
+    },
+  });
+  /* a label is written from the left and a shape's own text in the middle: together they have no alignment in common */
+  assert.equal('align' in sharedLook(named, ['shape00001', 'label00001']).look, false);
+  assert.equal(setLook(named, ['shape00001'], { align: 'centre' }), named);
+  assert.equal(
+    (byId(setLook(named, ['label00001'], { align: 'centre' }), 'label00001') as ScribblesText).align,
+    'centre',
+  );
+});
+
+test('a label that is scaled has letters of another size, between the smallest and the largest a file holds, and stays where the scaling puts what it measures; a memo has another box and the letters it had', () => {
+  /* "North" at 16 measures 40 by 19.2 */
+  const about: [number, number] = [400, 20];
+  const twice = scale(MIXED, ['label00001', 'memo000001'], { across: 2, down: 2, about, turn: 0 }, MEASURE);
+  const label = byId(twice, 'label00001') as ScribblesText;
+  assert.deepEqual(label, { id: 'label00001', type: 'text', order: 4, x: 400, y: 20, text: 'North', textSize: 32 });
+  const memo = byId(twice, 'memo000001') as ScribblesText;
+  assert.deepEqual([memo.x, memo.y, memo.width, memo.height, memo.textSize], [400, 180, 240, 160, undefined]);
+  assert.deepEqual(written(twice), twice);
+  /* about its lower right corner: the corner stays, and the label is where its new size puts it */
+  const smaller = byId(
+    scale(MIXED, ['label00001'], { across: 0.5, down: 0.5, about: [440, 39.2], turn: 0 }, MEASURE),
+    'label00001',
+  ) as ScribblesText;
+  assert.deepEqual([smaller.x, smaller.y, smaller.textSize], [420, 29.6, 8]);
+  /* a side alone scales the letters as much: a text is not stretched */
+  const wider = byId(
+    scale(MIXED, ['label00001'], { across: 1.5, down: 1, about, turn: 0 }, MEASURE),
+    'label00001',
+  ) as ScribblesText;
+  assert.deepEqual([wider.x, wider.y, wider.textSize], [400, 15.2, 24]);
+  /* no smaller than 4 and no larger than 256 */
+  const most = byId(
+    scale(MIXED, ['label00001'], { across: 100, down: 100, about, turn: 0 }, MEASURE),
+    'label00001',
+  ) as ScribblesText;
+  assert.equal(most.textSize, 256);
+  const least = byId(
+    scale(MIXED, ['label00001'], { across: 0.01, down: 0.01, about, turn: 0 }, MEASURE),
+    'label00001',
+  ) as ScribblesText;
+  assert.equal(least.textSize, 4);
+  /* back at its default the size is not said */
+  const back = scale(twice, ['label00001'], { across: 0.5, down: 0.5, about, turn: 0 }, MEASURE);
+  assert.deepEqual(byId(back, 'label00001'), byId(MIXED, 'label00001'));
+  for (const doc of [twice, back])
+    assert.equal('width' in byId(doc, 'label00001'), false, 'a label has a size in its file');
+});
+
+test('a label is turned about the middle of what it measures, and with others about the place they are turned about', () => {
+  /* "North" at 16 measures 40 by 19.2: its middle is at 420, 29.6 */
+  const own = byId(turn(MIXED, ['label00001'], 90, [420, 29.6], false, MEASURE), 'label00001') as ScribblesText;
+  assert.deepEqual(own, { id: 'label00001', type: 'text', order: 4, x: 400, y: 20, text: 'North', rotation: 90 });
+  const round = byId(turn(MIXED, ['label00001'], 180, [400, 20], false, MEASURE), 'label00001') as ScribblesText;
+  assert.deepEqual([round.x, round.y, round.rotation], [360, 0.8, 180]);
+  assert.equal('width' in round, false);
+  for (const turned of [own, round]) assert.deepEqual(written({ objects: [turned] }), { objects: [turned] });
+});
+
+test('a memo whose letters get larger or whose box gets narrower is as high as its text needs afterwards, by what the caller measures with, and without a measure it is the box it was', () => {
+  const doc = addMemo(EMPTY, { x: 0, y: 0, width: 40, height: 40 }, 'abcde', {}, () => 'memo000009', MEASURE).doc;
+  assert.deepEqual(boxed(texts(doc)[0]), [0, 0, 40, 40]);
+  /* twice as large letters: two fit on a line, so there are three lines of 38.4 */
+  const larger = texts(setLook(doc, ['memo000009'], { textSize: 32 }, MEASURE))[0];
+  assert.deepEqual([larger.textSize, ...boxed(larger)], [32, 0, 0, 40, 115.2]);
+  assert.deepEqual(boxed(texts(setLook(doc, ['memo000009'], { textSize: 32 }))[0]), [0, 0, 40, 40]);
+  /* what leaves its lines as they are leaves its box */
+  assert.deepEqual(
+    boxed(texts(setLook(doc, ['memo000009'], { colour: 'red', weight: 'bold' }, MEASURE))[0]),
+    [0, 0, 40, 40],
+  );
+  /* half as wide: two letters fit on a line, so there are three lines of 19.2 */
+  const narrow = { across: 0.5, down: 1, about: [0, 0] as [number, number], turn: 0 };
+  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], narrow, MEASURE))[0]), [0, 0, 20, 57.6]);
+  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], narrow))[0]), [0, 0, 20, 40]);
+  /* and never lower than its text: a memo that is made lower than its one line is as high as that */
+  const low = { across: 1, down: 0.25, about: [0, 0] as [number, number], turn: 0 };
+  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], low, MEASURE))[0]), [0, 0, 40, 19.2]);
+});
+
+test('a label that is turned keeps the corner its first line starts at where it is drawn when it says more or is written larger, and one that is not turned its place', () => {
+  const upright = addLabel(EMPTY, [0, 0], 'ab', {}, () => 'label00009').doc;
+  assert.deepEqual(boxed(texts(setText(upright, 'label00009', 'abcd', MEASURE))[0]).slice(0, 2), [0, 0]);
+  assert.deepEqual(boxed(texts(setLook(upright, ['label00009'], { textSize: 32 }, MEASURE))[0]).slice(0, 2), [0, 0]);
+  /* turned a quarter about the middle of its 16 by 19.2: its corner is drawn at 17.6, 1.6 */
+  const turned: ScribblesDocument = { objects: [{ ...texts(upright)[0], rotation: 90 }] };
+  const more = texts(setText(turned, 'label00009', 'abcd', MEASURE))[0];
+  assert.deepEqual([more.text, more.x, more.y, more.rotation], ['abcd', -8, 8, 90]);
+  assert.ok(!('width' in more) && !('height' in more));
+  const larger = texts(setLook(turned, ['label00009'], { textSize: 32 }, MEASURE))[0];
+  assert.deepEqual([larger.textSize, larger.x, larger.y, larger.rotation], [32, -17.6, -1.6, 90]);
+  /* without a measure nobody knows how large it is, and it stays where it says */
+  assert.deepEqual(
+    [texts(setText(turned, 'label00009', 'abcd'))[0].x, texts(setText(turned, 'label00009', 'abcd'))[0].y],
+    [0, 0],
+  );
+  /* what leaves its size leaves its place */
+  assert.deepEqual(
+    [
+      texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE))[0].x,
+      texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE))[0].y,
+    ],
+    [0, 0],
+  );
 });

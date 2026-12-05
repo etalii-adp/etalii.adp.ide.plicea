@@ -256,10 +256,7 @@ export async function connects(page, { read } = {}) {
     'line:rounded:Rounded line',
   ];
   const first = offered.indexOf('[Connect]');
-  if (
-    !same(offered.slice(first, first + connect.length), connect) ||
-    offered[first + connect.length] !== '[Basic shapes]'
-  )
+  if (!same(offered.slice(first, first + connect.length), connect) || offered[first + connect.length] !== '[Write]')
     fail(`the Toolbox offers the lines as ${JSON.stringify(offered.slice(0, 14))}`);
   const hint = await page.locator('#toolbox [data-way="line:straight"]').getAttribute('title');
   if (!hint?.startsWith('Line (L). Drag from one shape to another to connect them')) fail(`the line says: ${hint}`);

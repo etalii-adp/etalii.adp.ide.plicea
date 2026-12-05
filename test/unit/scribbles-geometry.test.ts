@@ -2,8 +2,9 @@
    types as dash patterns of the width that is drawn, the smooth curve through the points of a stroke, the outline of a
    brush, the box around what a drawing holds, the view that has it in sight, and the order objects lie in; and of
    what is selected: what is under a place and what a frame touches, the frame of one object and of several, and an
-   object moved, turned about a place and scaled about a place, alone and with others; and of the erasers: whether a
-   stroke comes under a circle that is dragged, and what is left of it. */
+   object moved, turned about a place and scaled about a place, alone and with others; of the erasers: whether a
+   stroke comes under a circle that is dragged, and what is left of it; and of texts: a label as large as it measures,
+   and a box at another size with its corner where it was. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -23,6 +24,7 @@ import {
   boxed,
   boxOf,
   brushOutline,
+  cornered,
   dashesOf,
   drawnAnew,
   endAt,
@@ -31,7 +33,9 @@ import {
   fitted,
   frameOf,
   handleAt,
+  heightened,
   inFrame,
+  isLabel,
   kept,
   left,
   moved,
@@ -44,6 +48,8 @@ import {
   scaling,
   shapeAt,
   simplified,
+  sized,
+  sizedBy,
   smoothPath,
   stacked,
   toleranceAt,
@@ -52,6 +58,7 @@ import {
   turnedBy,
   under,
   widthsOf,
+  type Measure,
 } from '../../src/tools/adp/knowledge-scribbles/tools-geometry';
 
 const LIMITS = { least: 0.1, most: 8 };
@@ -1010,4 +1017,86 @@ test('a part of a brush has the widths of its points, and at a cut the width the
     { x: 155, y: 155, width: 90, height: 0, points: [0, 0, 90, 0] },
   ]);
   assert.equal(left(across({ rotation: 90 }), [150, 100], 9), undefined);
+});
+
+test('a label is as large as it measures, by what the caller measures with: it is clicked and framed by that, measured once, and its own object says no size', () => {
+  const measure: Measure = words => [(words.text ?? '').length * 8, 20];
+  const label = { id: 'label00001', type: 'text', order: 1, x: 10, y: 10, text: 'abc' } as ScribblesObject;
+  const memo = {
+    id: 'memo000001',
+    type: 'text',
+    form: 'memo',
+    order: 2,
+    x: 100,
+    y: 100,
+    width: 50,
+    height: 30,
+    text: 'abcdefgh',
+  } as ScribblesObject;
+  const line = stroke({ id: 'stroke0001', x: 200, y: 200 });
+  assert.deepEqual([label, memo, line].map(isLabel), [true, false, false]);
+  assert.deepEqual(sized(label as never, measure), { ...label, width: 24, height: 20 });
+  const all = [line, label, memo];
+  const once = sizedBy(all, measure);
+  assert.deepEqual(once, [line, { ...label, width: 24, height: 20 }, memo]);
+  /* what is no label is the object it was, and the label itself says no size */
+  assert.equal(once[0], line);
+  assert.equal(once[2], memo);
+  assert.ok(!('width' in label) && !('height' in label));
+  /* a label that was measured is the one that was made of it then, and a list without one the list it was */
+  assert.equal(sizedBy([label], measure)[0], once[1]);
+  const none = [line, memo];
+  assert.equal(sizedBy(none, measure), none);
+  /* another measure measures anew */
+  const wider: Measure = words => [(words.text ?? '').length * 10, 20];
+  assert.deepEqual(sizedBy([label], wider)[0], { ...label, width: 30, height: 20 });
+  assert.equal(sizedBy([label], measure)[0], once[1]);
+  /* what selects works on the label as large as it measures: without a size there is nothing to click */
+  assert.equal(under(once, 30, 25, 0)?.id, 'label00001');
+  assert.equal(under(all, 30, 25, 0), undefined);
+  assert.deepEqual(frameOf([once[1]]), { x: 10, y: 10, width: 24, height: 20, rotation: 0 });
+  assert.deepEqual(
+    touched(once, { x: 20, y: 20, width: 5, height: 5 }).map(object => object.id),
+    ['label00001'],
+  );
+});
+
+test('a box at another size keeps its upper left corner where it is drawn, however it is turned; one that is heightened is never lower than it was', () => {
+  const box = { x: 0, y: 0, width: 40, height: 20 };
+  assert.deepEqual(cornered(box, 60, 30), { x: 0, y: 0, width: 60, height: 30 });
+  assert.deepEqual(cornered(box, 10, 5), { x: 0, y: 0, width: 10, height: 5 });
+  assert.equal(cornered(box, 40, 20), box);
+  /* turned a quarter its corner is drawn at 30, -10: the larger box has its middle 30 down and 15 left of there */
+  assert.deepEqual(cornered({ ...box, rotation: 90 }, 60, 30), { x: -15, y: 5, width: 60, height: 30, rotation: 90 });
+  /* turned half its corner is drawn at 40, 20 */
+  assert.deepEqual(cornered({ ...box, rotation: 180 }, 60, 30), {
+    x: -20,
+    y: -10,
+    width: 60,
+    height: 30,
+    rotation: 180,
+  });
+  assert.equal(heightened(box, 20), box);
+  assert.equal(heightened(box, 10), box);
+  assert.deepEqual(heightened(box, 30.04), { x: 0, y: 0, width: 40, height: 30 });
+  assert.deepEqual(heightened({ ...box, rotation: 90 }, 30), cornered({ ...box, rotation: 90 }, 40, 30));
+});
+
+test('a shape with no fill that says something is under a point anywhere within its box, as its text is there, and one that says nothing where its forms are drawn alone', () => {
+  const open = {
+    id: 'shape00001',
+    type: 'shape',
+    order: 1,
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 60,
+    primitive: 'basic/rectangle',
+  } as ScribblesObject;
+  assert.equal(under([open], 50, 30, 2), undefined);
+  assert.equal(under([open], 1, 30, 2)?.id, 'shape00001');
+  const says = { ...open, text: 'Meter' } as ScribblesObject;
+  assert.equal(under([says], 50, 30, 2)?.id, 'shape00001');
+  assert.equal(under([says], 1, 30, 2)?.id, 'shape00001');
+  assert.equal(under([says], 110, 30, 2), undefined);
 });

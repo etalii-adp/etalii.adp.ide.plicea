@@ -8,6 +8,7 @@ import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
+import { writes } from './scribbles-texts-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
@@ -6321,6 +6322,12 @@ await test('scribbles: eraser: the stroke eraser takes every stroke its circle c
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await erases(page);
+});
+
+await test('scribbles: text: a label is typed where the surface is clicked and a memo in a box that is drawn, where what it says wraps; nothing is written while a text is typed, and leaving it is one command; its font, size, weight, slant, alignment and colour are chosen afterwards; a double click and Enter type into it again; a label that says nothing is gone; a shape and a line carry a text that goes where they go; no eraser takes a text, and no other site is asked for anything, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await writes(page);
 });
 
 await browser.close();
