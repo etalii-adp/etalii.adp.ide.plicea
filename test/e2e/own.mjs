@@ -132,7 +132,7 @@ await test('another account on the same computer has its own list and settings, 
   equal(await theme(first), '', 'the theme of the second account in the browser of the first');
 });
 
-await test('no repository holds a list or a setting: they are in the folders of the system, one of each per account', async () => {
+await test("no repository of a project holds a list or a setting: a list is in the system's folders, and the settings in the user's file of the data folder", async () => {
   equal(clone.git('status', '--porcelain', '--ignored').trim(), '', 'what git says changed in the clone');
   const accounts = await readFile(join(program.data, 'accounts.yaml'), 'utf8');
   const ids = [...accounts.matchAll(/^\s*- id: (\w+)$/gm)].map(match => match[1]);
@@ -145,10 +145,14 @@ await test('no repository holds a list or a setting: they are in the folders of 
     second.includes(clone.folder) && !second.includes('examples/charging'),
     "The second account's list is not its own.",
   );
+  /* the settings are one line of the user's .adp in the data folder (spec 101, FR-014), which holds no list */
+  const own = await readFile(join(program.data, 'data', 'users', 'dana-lee', '.adp'), 'utf8');
   assert(
-    /^theme: light$/m.test(await readFile(join(program.settings, 'accounts', ids[0], 'settings.yaml'), 'utf8')),
-    'The theme is not kept.',
+    own.includes(`id: ${ids[0]}\n`) || own.includes(`id: "${ids[0]}"\n`),
+    "The user's file is of another account.",
   );
+  assert(/^settings: \{ theme: light[,} ]/m.test(own), 'The theme is not kept.');
+  assert(!own.includes(clone.folder), "The user's file holds the list of projects.");
   /* the clone's path is in no file of the clone, and no setting is */
   equal(
     await filesHolding(clone.folder, [clone.folder, 'theme: light', dana.email]),

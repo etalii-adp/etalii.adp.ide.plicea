@@ -132,7 +132,11 @@ await test('the set-up: the code from the address, what is refused in words, and
   assert(/The user portal is open at http/.test(program.output()), 'The program does not say the user portal is open.');
   /* the password is in no file of the program as it was typed, and nothing that authenticates is in the data folder */
   equal(await filesHolding(home, [admin.password]), [], 'files that hold the password');
-  equal(await filesHolding(offered, ['hash', 'salt']), [], 'files of the data folder that hold what authenticates');
+  equal(
+    await filesHolding(offered, ['hash:', 'salt:', 'sessions:']),
+    [],
+    'files of the data folder that hold what authenticates',
+  );
 
   /* the user portal is open without a restart, and the way there carries the start code for the first account */
   await page.click('#ad-portal');

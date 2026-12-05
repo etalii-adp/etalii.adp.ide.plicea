@@ -5,12 +5,13 @@
    was kept this way, and says what is wrong with it in that form's words. Nothing here reads a disk. */
 import type { KnowledgeTableDocument, ScribblesDocument } from '../documents';
 import type { DocumentIdentity } from './identity';
+import { readRepository, writeRepository, type RepositoryDocument } from './repository';
 import { readScribbles, writeScribbles } from './scribbles';
 import { readTable, writeTable } from './table';
 
 export type { DocumentIdentity } from './identity';
 /* what such a file holds beside what identifies it */
-export type AdpDocument = KnowledgeTableDocument | ScribblesDocument;
+export type AdpDocument = KnowledgeTableDocument | ScribblesDocument | RepositoryDocument;
 /* what a file read as: what identifies the document and the document; or why it cannot be read */
 export type DocumentRead = { identity: DocumentIdentity; document: AdpDocument } | { error: string };
 
@@ -36,8 +37,21 @@ const SCRIBBLES: Form = {
   write: (identity, document) => writeScribbles(identity, document as ScribblesDocument),
   empty: () => ({ objects: [] }),
 };
+/* a repository of a data folder (spec 101): where its clone is, and when it was added */
+const REPOSITORY: Form = {
+  read: source => {
+    const read = readRepository(source);
+    return 'error' in read ? read : { identity: read.identity, document: read.repository };
+  },
+  write: (identity, document) => writeRepository(identity, document as RepositoryDocument),
+  empty: () => ({ added: '' }),
+};
 /* the forms, by the type of the kind a file names */
-const FORMS: Record<string, Form> = { 'adp/knowledge-designer': TABLE, 'adp/knowledge-scribbles': SCRIBBLES };
+const FORMS: Record<string, Form> = {
+  'adp/knowledge-designer': TABLE,
+  'adp/knowledge-scribbles': SCRIBBLES,
+  'adp/admin-repository': REPOSITORY,
+};
 
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;

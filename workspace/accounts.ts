@@ -105,6 +105,10 @@ export class Accounts {
   private readonly tries = new Map<string, number>();
   private readonly trying = new Map<string, Promise<unknown>>();
   private writing: Promise<void> = Promise.resolve();
+  /* Why an account does not sign in although its password is right, where something outside says so: the lock-out of
+     a user of the data folder (spec 101). It is asked after the password was found right, so that it says nothing to
+     who does not know it. */
+  refusal: (account: Account) => string | undefined = () => undefined;
 
   private constructor(
     private readonly file: string,
@@ -133,6 +137,22 @@ export class Accounts {
   }
   byId(id: string): Account | undefined {
     return this.accounts.find(account => account.id === id);
+  }
+  /* every account, in the order they were made */
+  get all(): readonly Account[] {
+    return this.accounts;
+  }
+  /* Another name or another sign-in name for an account, as the user's file of the data folder has them (spec 101,
+     research R3). One that another account has is refused with `taken`, and nothing changes. */
+  async change(id: string, to: { name: string; email: string }): Promise<void> {
+    const account = this.byId(id);
+    const given = { name: to.name.trim(), email: to.email.trim() };
+    if (!account || (account.name === given.name && account.email === given.email)) return;
+    if (this.accounts.some(other => other !== account && key(other.email) === key(given.email)))
+      throw new Refused('taken', this.naming.taken(given.email));
+    this.tries.delete(key(account.email));
+    Object.assign(account, given);
+    await this.write(this.file);
   }
 
   async create(name: string, email: string, password: string): Promise<Account> {
@@ -173,6 +193,8 @@ export class Accounts {
     );
     if (account && right) {
       this.tries.delete(of);
+      const refused = this.refusal(account);
+      if (refused) throw new Refused('locked', refused);
       return account;
     }
     this.tries.delete(of);
@@ -206,7 +228,8 @@ export class Accounts {
     const hash = Buffer.from(sha256(token), 'hex');
     const signIn = this.signIns.find(signIn => same(Buffer.from(signIn.hash, 'hex'), hash));
     if (!signIn || signIn.until <= this.clock.now()) return undefined;
-    return this.byId(signIn.accountId);
+    const account = this.byId(signIn.accountId);
+    return account && !this.refusal(account) ? account : undefined;
   }
   /* ends every sign-in of an account, in every window and browser */
   async signOut(account: Account): Promise<void> {
