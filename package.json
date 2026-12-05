@@ -9,6 +9,8 @@
     "format": "prettier --write .",
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",
+    "test:unit:fast": "node test/unit/run.mjs --fast",
+    "test:unit:slow": "node test/unit/run.mjs --slow",
     "test:e2e": "node test/e2e/run.mjs && npm run test:looks",
     "test:looks": "node test/e2e/table-look.mjs && node test/e2e/page-look.mjs",
     "test:merge": "node test/merge/two-clones.mjs",

@@ -2,6 +2,7 @@
    project's root as git says it, what a terminal's git did shown by itself, changelists per account and project,
    Commit and Rollback of the files that are named and of no other, the shelf, fetching and updating from a remote,
    and pushing to one. Each test makes a repository, and git in a terminal says what happened to it. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

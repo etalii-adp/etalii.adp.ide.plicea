@@ -5,6 +5,7 @@
    the lines that changed, as one command, on the file as it was read. A file that cannot be read as a table is an
    error in the words of the form: the table is disabled, no command and no tool changes it, it is repaired as text,
    and the error is gone when it reads again. */
+import './no-git';
 import assert from 'node:assert/strict';
 import { chmod, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

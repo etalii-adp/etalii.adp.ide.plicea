@@ -2,6 +2,7 @@
    elements (FR-027, FR-028; contracts/storage-contract.md, `SetIgnored`): git itself says what it ignores, the line
    that is written names one file or one folder of the project and nothing else, it is a command that Undo takes back,
    and git in a terminal says the same afterwards. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -1,5 +1,6 @@
 /* The contract tests (research R20): the same expectations held against the storage in the page and against the
    program on a clone of the Atlas example, and the two compared with each other. */
+// tag: real git
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

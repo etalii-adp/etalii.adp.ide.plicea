@@ -1,6 +1,7 @@
 /* The settings of the levels of a real workspace, written (FR-017, FR-022, FR-023, FR-025; project-format.md, sections
    5 and 6): what a person sets for themselves goes to the .user.adp of the level, which git ignores and which is no
    command; a note goes to its .adp as one line, is a command, and is taken back by Undo. */
+import './no-git';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
