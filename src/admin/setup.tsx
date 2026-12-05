@@ -75,28 +75,3 @@ export const SignInForm = (): VNode => (
     </div>
   </form>
 );
-
-/* signed in, and set up: where the data is, and that the user portal is open */
-export const Ready = ({ name, folder, portal }: { name: string; folder: string; portal: string }): VNode => (
-  <div class="lg-step" id="readyStep">
-    <h2>This portal is set up</h2>
-    <dl class="ad-facts">
-      <dt>Administrator</dt>
-      <dd id="ad-name">{name}</dd>
-      <dt>Data folder</dt>
-      <dd class="mono" id="ad-folder">
-        {folder}
-      </dd>
-      <dt>User portal</dt>
-      <dd>
-        <a id="ad-portal" href={portal}>
-          Open the user portal
-        </a>
-        , where everybody makes an account and signs in
-      </dd>
-    </dl>
-    <button class="btn" type="button" id="ad-out">
-      Sign Out
-    </button>
-  </div>
-);

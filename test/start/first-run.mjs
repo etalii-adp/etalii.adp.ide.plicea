@@ -23,7 +23,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { row } from '../e2e/page.mjs';
-import { committed, createAccount, newPage, newPassword, onPage, ready, signIn, systemOf } from '../e2e/program.mjs';
+import {
+  adminOpen,
+  committed,
+  createAccount,
+  menuEntry,
+  newPage,
+  newPassword,
+  onPage,
+  ready,
+  signIn,
+  systemOf,
+} from '../e2e/program.mjs';
 import { openEveryRow, settled } from '../e2e/tree.mjs';
 
 const given = process.argv.slice(2);
@@ -154,7 +165,8 @@ try {
     await page.fill('#su-pw', administrator);
     await page.fill('#su-pw2', administrator);
     await page.click('#setUpForm [type=submit]');
-    await page.click('#ad-portal');
+    await adminOpen(page);
+    await menuEntry(page, 'File', 'Open User Portal');
     await onPage(page, 'login');
     /* the start code is in its field, from the address */
     await createAccount(page, person);

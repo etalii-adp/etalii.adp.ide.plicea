@@ -2,9 +2,9 @@
    list, and the row is in the order of how much a way is of use: the text at the left, and at the right the way an
    item opens in. A level shows as a canvas, and as the text of the .adp it has; a document shows as a canvas only
    where it holds items of its own and its tool says so. */
-import { keptOf, ownTextOf, showsOf } from '../../tools/adp/tools-views';
 import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
+import { portal } from './portal';
 import { repaint } from './repaint';
 import { state } from './state';
 import { project } from './storage';
@@ -41,9 +41,16 @@ export function viewsOf(item: Item): readonly View[] {
   if (isMerge(item)) return ['resolve'];
   if (item.pseudo) return ['text'];
   const kind = KINDS[item.kind];
-  if (!kind.tool) return item.children ? ['text', 'table', 'canvas'] : storedAsFiles(item) ? ['table'] : [];
+  if (!kind.tool)
+    return item.children
+      ? portal.canvas
+        ? ['text', 'table', 'canvas']
+        : ['text', 'table']
+      : storedAsFiles(item)
+        ? ['table']
+        : [];
   if (kind.tool === 'code' && !kind.files) return ['text'];
-  return showsOf(item.kind);
+  return portal.views.showsOf(item.kind);
 }
 
 /* The way an item shows in: the one that was chosen for it in this window, where it is still one of its ways; or else
@@ -53,7 +60,7 @@ export function viewOf(item: Item): View | undefined {
   const views = viewsOf(item);
   const chosen = item.pseudo ? undefined : state.documentModes[item.id];
   if (chosen && chosen !== 'editor' && views.includes(chosen)) return chosen;
-  const kept = item.pseudo ? undefined : keptOf(item.kind);
+  const kept = item.pseudo ? undefined : portal.views.keptOf(item.kind);
   if (kept) {
     const of = kept.of(project.content.doc(item));
     if (of !== 'editor' && views.includes(of)) return of;
@@ -69,11 +76,12 @@ export function choose(view: View): void {
   const item = state.document;
   const was = viewOf(item);
   if (item.pseudo || !viewsOf(item).includes(view) || was === view) return;
-  const kept = keptOf(item.kind);
+  const kept = portal.views.keptOf(item.kind);
   /* what the Properties show of the item stays where its tool draws both ways: a canvas and the text that is kept
      are drawn by something else, which knows nothing of an element that was marked */
   const ofTool = (one: View | undefined): boolean =>
-    one !== 'canvas' && (one !== 'text' || ownTextOf(item.kind) || showsOf(item.kind).length < 2);
+    one !== 'canvas' &&
+    (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind).length < 2);
   if (!ofTool(was) || !ofTool(view)) state.inspected = null;
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
     delete state.documentModes[item.id];

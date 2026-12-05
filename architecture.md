@@ -131,7 +131,7 @@ flowchart TB
 
 ### The IDE page
 
-`ide/main.ts` alone touches the page as it loads and mounts every part. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
+`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
 
 ```mermaid
 flowchart TB

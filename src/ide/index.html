@@ -4,38 +4,4 @@ title: ADP
 styles: ../common/css/popups.css ../common/ide/css/shell.css ../common/ide/css/explorer.css ../common/ide/css/document.css ../common/ide/css/tools.css ../common/ide/css/knowledge.css ../tools/adp/tools-views.css ../common/ide/css/canvas.css ../common/ide/css/notes.css ../common/ide/css/panels.css ../common/ide/css/agent.css ../common/ide/css/git.css
 script: main.js
 -->
-  <section class="view" id="v-ide">
-    <header class="titlebar">
-      <button class="ib" id="burger" title="Main menu"></button>
-      <span class="logo-slot" data-size="22" style="margin:0 4px"></span>
-      <nav class="menus" id="menus"></nav>
-      <button class="tbtn" id="w-proj"></button>
-      <button class="tbtn" id="w-branch"></button>
-      <button class="sync" id="w-pull" title="Update Project… (Ctrl+T)"></button>
-      <button class="sync" id="w-push" title="Push… (Ctrl+Shift+K)"></button>
-      <button class="ib hide-s" id="w-fetch" title="Fetch all remotes"></button>
-      <span class="sp"></span>
-      <span class="runw"><button class="tbtn" id="w-run" style="height:24px"></button><button class="ib c-green" id="w-go" title="Run"></button></span>
-      <button class="ib" id="w-search" title="Search everywhere"></button>
-      <button class="ib" id="w-gear" title="IDE settings"></button>
-      <button class="tbtn" id="w-user" title="" style="padding:0 4px"></button>
-    </header>
-    <div class="ws">
-      <nav class="stripe" id="stripe-l" aria-label="Tool windows, left and bottom left"></nav>
-      <div class="mid">
-        <div class="up">
-          <div class="dock" id="dock-left"><div class="dock-g" id="place-left-top"></div><div class="split-in" data-between="left"></div><div class="dock-g" id="place-left-bottom"></div></div><div class="split" data-split="left"></div>
-          <main class="ed">
-            <div class="tabbar"><div class="tabs" id="tabs"></div><div class="seg" id="dm"></div></div>
-            <div class="crumbs"><div class="path" id="crumbs"></div><div class="side" id="crumb-side"></div></div>
-            <div class="doc" id="doc"></div>
-          </main>
-          <div class="split" data-split="right"></div><div class="dock" id="dock-right"><div class="dock-g" id="place-right-top"></div><div class="split-in" data-between="right"></div><div class="dock-g" id="place-right-bottom"></div></div>
-        </div>
-        <div class="split" data-split="bottom"></div>
-        <div class="dock" id="dock-bottom"><div class="dock-g" id="place-bottom-left"></div><div class="split-in" data-between="bottom"></div><div class="dock-g" id="place-bottom-right"></div></div>
-      </div>
-      <nav class="stripe" id="stripe-r" aria-label="Tool windows, right and bottom right"></nav>
-    </div>
-    <footer class="statusbar" id="status"></footer>
-  </section>
+<!-- include: common/ide/shell.html -->
