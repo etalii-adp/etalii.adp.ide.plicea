@@ -8,7 +8,7 @@ import { follow } from '../../../common/drag';
 import { $ } from '../../../common/dom';
 import { ico } from '../../../common/icons.tsx';
 import { dialog, type MenuEntry } from '../../../common/popups';
-import type { DeepReadonly } from '../../../ide/types';
+import type { DeepReadonly } from '../../../common/ide/types';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from './tools-document';
 import {
   addCondition,

@@ -2,7 +2,7 @@
    what a move does. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { defaultLayout, layoutFrom, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from '../../src/ide/places';
+import { defaultLayout, layoutFrom, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from '../../src/common/ide/places';
 
 test('places: every side has two places, six in all, each with the name a JetBrains IDE gives it', () => {
   assert.deepEqual(PLACES, ['left-top', 'left-bottom', 'bottom-left', 'bottom-right', 'right-top', 'right-bottom']);

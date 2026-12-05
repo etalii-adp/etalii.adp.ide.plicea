@@ -1,6 +1,6 @@
 /* Diagram: Wardley maps. */
-import type { Choice } from '../../../ide/types';
-import { choice, editor, leads, removes, typed } from '../../../ide/tools/shared';
+import type { Choice } from '../../../common/ide/types';
+import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import { placeAt, STAGES, stageOf, Wardley } from './tools-view.tsx';
 import type { WardleyDocument } from './tools-document';
 

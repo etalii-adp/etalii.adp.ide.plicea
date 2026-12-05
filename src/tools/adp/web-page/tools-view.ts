@@ -1,14 +1,14 @@
 /* Designer: portal pages, shown as they will look. */
 import { h } from 'preact';
 import { $$, draw, escapeHtml } from '../../../common/dom';
-import { byId } from '../../../ide/model';
-import { inspect, openDoc, uninspect } from '../../../ide/open';
-import { state } from '../../../ide/state';
-import { project } from '../../../ide/storage';
-import { toolOffers } from '../../../ide/toolbox';
-import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide/types';
+import { byId } from '../../../common/ide/model';
+import { inspect, openDoc, uninspect } from '../../../common/ide/open';
+import { state } from '../../../common/ide/state';
+import { project } from '../../../common/ide/storage';
+import { toolOffers } from '../../../common/ide/toolbox';
+import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../common/ide/types';
 import { Page } from './tools-view.tsx';
-import { added, edit, unread, unreadable, waiting, type Tool } from '../../../ide/tools/shared';
+import { added, edit, unread, unreadable, waiting, type Tool } from '../../../common/ide/tools/shared';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
 import { kind } from './tools-kind';
 import { starter } from './tools-starter';

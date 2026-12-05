@@ -3,10 +3,10 @@
    link names an item. */
 import { h, type VNode } from 'preact';
 import { dialog, toast } from '../../../common/popups';
-import { byId, everyItem, lockedWhy, ofTool, unwritable } from '../../../ide/model';
-import { project } from '../../../ide/storage';
-import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../ide/types';
-import { choice, editor, editSeveral, removes, typed, type Shown } from '../../../ide/tools/shared';
+import { byId, everyItem, lockedWhy, ofTool, unwritable } from '../../../common/ide/model';
+import { project } from '../../../common/ide/storage';
+import type { Choice, DeepReadonly, Item, PropControl, PropRow } from '../../../common/ide/types';
+import { choice, editor, editSeveral, removes, typed, type Shown } from '../../../common/ide/tools/shared';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './tools-parts.tsx';
 import { linkableFrom } from './tools-cells.tsx';
 import { conditionOf, filterIn, setValue, Table } from './tools-view.tsx';

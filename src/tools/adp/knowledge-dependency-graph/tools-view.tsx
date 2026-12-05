@@ -1,9 +1,9 @@
 /* What the diagram of a dependency graph looks like: what needs nothing at the top, and everything else under what it
    needs, with an arrow from what is needed to what needs it. */
 import type { VNode } from 'preact';
-import type { DeepReadonly } from '../../../ide/types';
-import type { Shown } from '../../../ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../ide/tools/shared.tsx';
+import type { DeepReadonly } from '../../../common/ide/types';
+import type { Shown } from '../../../common/ide/tools/shared';
+import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/ide/tools/shared.tsx';
 import type { DependencyDocument, DependencyState } from './tools-document';
 
 /* what each state is called, and its colour */

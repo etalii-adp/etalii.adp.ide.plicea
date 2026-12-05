@@ -69,7 +69,7 @@ flowchart LR
   login["Login<br/>login/"]
   projects["Projects<br/>projects/"]
   wizard["New Project<br/>wizard/"]
-  ide["IDE<br/>ide/"]
+  ide["IDE<br/>common/ide/"]
   about(["About page of the ADP site"])
 
   start --> login
@@ -131,7 +131,7 @@ flowchart TB
 
 ### The IDE page
 
-`ide/main.ts` alone touches the page as it loads and mounts every part. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `ide/tools/`.
+`ide/main.ts` alone touches the page as it loads and mounts every part. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
 
 ```mermaid
 flowchart TB
@@ -154,7 +154,7 @@ flowchart TB
   subgraph center["Document area"]
     docarea["document-area.ts · trail.ts · open.ts"]
     canvas["canvas.ts · notes.ts · markdown.ts · note-text.ts<br/>a level as cards, arrows and notes"]
-    shared["ide/tools/<br/>flow · form · check · code · contents · diff · merge ·<br/>graph · map · geo · shared"]
+    shared["common/ide/tools/<br/>flow · form · check · code · contents · diff · merge ·<br/>graph · map · geo · shared"]
     own["src/tools/adp/&lt;tool&gt;/tools-view.ts<br/>mind map, timeline, Wardley map, …"]
   end
 
@@ -508,7 +508,7 @@ flowchart LR
 
 ### Kinds by the tool they open in
 
-A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a tool from `ide/tools/`, and the others have a view of their own.
+A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a tool from `common/ide/tools/`, and the others have a view of their own.
 
 ```mermaid
 flowchart LR
@@ -518,18 +518,18 @@ flowchart LR
   kind --> designer["Designer"]
   kind --> editor["Editor"]
 
-  diagram --> dFlow["flow (ide/tools/flow)<br/>Data pipeline · Release pipeline"]
+  diagram --> dFlow["flow (common/ide/tools/flow)<br/>Data pipeline · Release pipeline"]
   diagram --> dOnto["onto<br/>Ontology model"]
-  diagram --> dGraph["graphview (ide/tools/graph)<br/>Graph view"]
-  diagram --> dMap["geomap (ide/tools/map)<br/>Map view"]
+  diagram --> dGraph["graphview (common/ide/tools/graph)<br/>Graph view"]
+  diagram --> dMap["geomap (common/ide/tools/map)<br/>Map view"]
   diagram --> dKn["mind · timeline · deps · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
 
-  designer --> gForm["form (ide/tools/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
-  designer --> gCheck["check (ide/tools/check)<br/>Evaluation set · Test suite · Validation procedure"]
+  designer --> gForm["form (common/ide/tools/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
+  designer --> gCheck["check (common/ide/tools/check)<br/>Evaluation set · Test suite · Validation procedure"]
   designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
 
-  editor --> eCode["code (ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
-  editor --> eGq["graphquery (ide/tools/code + graph)<br/>Graph query"]
+  editor --> eCode["code (common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
+  editor --> eGq["graphquery (common/ide/tools/code + graph)<br/>Graph query"]
   editor --> eDoc["doc<br/>Document"]
 ```
 

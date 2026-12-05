@@ -2,8 +2,8 @@
    graph of the example with its views and its queries. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { place } from '../../src/ide/tools/graph-layout';
-import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/ide/tools/graph-query';
+import { place } from '../../src/common/ide/tools/graph-layout';
+import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/common/ide/tools/graph-query';
 import { example as seed } from '../../src/storage/backends/_example';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import { documentsOf } from './support';

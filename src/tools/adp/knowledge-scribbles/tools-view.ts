@@ -10,17 +10,17 @@
    named by what it was done to. What is selected is of the window: it is what the document area has marked. */
 import { $maybe } from '../../../common/dom';
 import { menu, toast } from '../../../common/popups';
-import { editEntries, takesEdits, type Edits } from '../../../ide/edits';
-import { lockedWhy, unwritable } from '../../../ide/model';
-import { inspect, uninspect } from '../../../ide/open';
-import { repaint } from '../../../ide/repaint';
-import { keep, state } from '../../../ide/state';
-import { project } from '../../../ide/storage';
+import { editEntries, takesEdits, type Edits } from '../../../common/ide/edits';
+import { lockedWhy, unwritable } from '../../../common/ide/model';
+import { inspect, uninspect } from '../../../common/ide/open';
+import { repaint } from '../../../common/ide/repaint';
+import { keep, state } from '../../../common/ide/state';
+import { project } from '../../../common/ide/storage';
 import { copied as kept, scribblesLines, scribblesObjects } from '../../../storage';
-import { toolOffers } from '../../../ide/toolbox';
-import { choice, editor, editSeveral, typed, type Shown, type Tool } from '../../../ide/tools/shared';
-import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
-import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../ide/types';
+import { toolOffers } from '../../../common/ide/toolbox';
+import { choice, editor, editSeveral, typed, type Shown, type Tool } from '../../../common/ide/tools/shared';
+import type { ToolboxGroup } from '../../../common/ide/toolbox.tsx';
+import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../common/ide/types';
 import {
   ALIGNS,
   COLOUR_VALUE,

@@ -1,8 +1,8 @@
 /* Diagram: graph views. A view shows what its query finds in the knowledge graph it is in. A node that is clicked shows
    in the Properties as the graph has it; the graph itself is where it is changed. */
 import { h, type VNode } from 'preact';
-import { editor, type Shown } from '../../../ide/tools/shared';
-import { asked, readSheet } from '../../../ide/tools/graph';
+import { editor, type Shown } from '../../../common/ide/tools/shared';
+import { asked, readSheet } from '../../../common/ide/tools/graph';
 import type { GraphViewDocument } from './tools-document';
 import { GraphView } from './tools-view.tsx';
 

@@ -32,9 +32,9 @@
    scaled and turned is the label with that size, which is in no file. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Shown } from '../../../ide/tools/shared';
-import { ZoomBar } from '../../../ide/tools/shared.tsx';
-import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../ide/zoom';
+import type { Shown } from '../../../common/ide/tools/shared';
+import { ZoomBar } from '../../../common/ide/tools/shared.tsx';
+import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../common/ide/zoom';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from './tools-document';
 import type { ScribblesObject, ScribblesShape, ScribblesText } from './tools-document';
 import {
@@ -1094,7 +1094,7 @@ export const Scribbles = ({
   /* the keys of the surface, while it has the focus: a way, a size, Space to move the surface, and Escape, which gives
      up the stroke that is being drawn or the gesture on what is selected, or selects nothing. With something
      selected an arrow moves it by one unit, by ten with Shift held. The keys of the Edit menu's commands, Delete
-     among them, are answered where the menu's are (ide/edits.ts) */
+     among them, are answered where the menu's are (common/ide/edits.ts) */
   const key = (event: KeyboardEvent): void => {
     /* a key that is pressed in the text that is typed is that text's */
     if (event.target !== event.currentTarget) return;

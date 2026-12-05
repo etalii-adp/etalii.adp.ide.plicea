@@ -1,7 +1,7 @@
 /* Designer: hierarchical requirements. */
-import type { DeepReadonly } from '../../../ide/types';
+import type { DeepReadonly } from '../../../common/ide/types';
 import { Requirements } from './tools-view.tsx';
-import { choice, editor, leads, removes, typed } from '../../../ide/tools/shared';
+import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import type { Requirement, RequirementsDocument } from './tools-document';
 
 /* the requirement a path names: the places from the top down, with dots between them */

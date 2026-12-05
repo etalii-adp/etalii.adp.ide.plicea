@@ -1,7 +1,7 @@
 /* Designer: knowledge bases. */
-import type { PropRow } from '../../../ide/types';
+import type { PropRow } from '../../../common/ide/types';
 import { Knowledge } from './tools-view.tsx';
-import { editor, leads, removes, typed } from '../../../ide/tools/shared';
+import { editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import type { KnowledgeDocument } from './tools-document';
 
 export const view = editor<KnowledgeDocument>({

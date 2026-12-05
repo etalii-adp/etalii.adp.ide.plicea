@@ -8,7 +8,7 @@
    it from the view's own list, so [1, 0] is the first of the second, and [] the list of the view itself. A key is
    written only where it differs from its default, and a list only where it holds something, as the file of a table
    has it. */
-import type { DeepReadonly } from '../../../ide/types';
+import type { DeepReadonly } from '../../../common/ide/types';
 import { slug } from '../../../storage/rules';
 import type {
   KnowledgeTableDocument,
