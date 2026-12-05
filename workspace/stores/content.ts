@@ -94,10 +94,11 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   if (!about) throw new Refused('gone', `${path} is no longer there.`);
   if (about.isDirectory()) throw new Refused('invalid', `${path} is a folder.`);
   /* a file that is too large is not read to say so */
-  if (text.tooLarge(about.size)) return { text: '', version: '', notText: text.TOO_LARGE, readOnly, editable: false };
+  if (text.tooLarge(about.size, path))
+    return { text: '', version: '', notText: text.tooLargeSaid(path), readOnly, editable: false };
   /* a file that is being written is read once it is filled (filled.ts) */
   const bytes = await readFilled(file, disk.settles);
-  const read = text.read(bytes);
+  const read = text.read(bytes, path);
   const version = text.versionOf(bytes);
   if ('notText' in read) return { text: '', version, notText: read.notText, readOnly, editable: false };
   /* a file that is read-only on disk is read like any other, and says that it is not written */
@@ -185,10 +186,10 @@ async function saving(
   const version = text.versionOf(bytes);
   if (version !== base)
     throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);
-  const read = text.read(bytes);
+  const read = text.read(bytes, path);
   if ('notText' in read) throw new Refused('invalid', `${path} is not saved as text. ${read.notText}`);
-  const now = text.saved(bytes, written);
-  if (text.tooLarge(now.length)) throw new Refused('invalid', `${path} is not saved. ${text.TOO_LARGE}`);
+  const now = text.saved(bytes, written, path);
+  if (text.tooLarge(now.length, path)) throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
   if (Buffer.compare(now, bytes) === 0) return { version };
   return { version: text.versionOf(now), step: { do: 'write', path, bytes: now, base: version } };
 }

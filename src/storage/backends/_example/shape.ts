@@ -49,6 +49,7 @@ export type KindName =
   | 'depgraph'
   | 'knowledgebase'
   | 'knowledgetable'
+  | 'scribbles'
   | 'hypegraph'
   | 'hypecycle'
   | 'wardley'

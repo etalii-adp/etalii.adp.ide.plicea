@@ -33,6 +33,7 @@ import * as knowledgetable from './knowledge-designer/tools-view';
 import * as hypegraph from './knowledge-hype-cycle-graph/tools-view';
 import * as mindmap from './knowledge-mind-map/tools-view';
 import * as requirements from './knowledge-requirements/tools-view';
+import * as scribbles from './knowledge-scribbles/tools-view';
 import * as hypecycle from './knowledge-technology-radar/tools-view';
 import * as timeline from './knowledge-timeline/tools-view';
 import * as wardley from './knowledge-wardley-map/tools-view';
@@ -96,6 +97,7 @@ const VIEWS: Record<Opening, Shows> = {
   depgraph,
   knowledgebase,
   knowledgetable,
+  scribbles,
   hypecycle,
   hypegraph,
   wardley,

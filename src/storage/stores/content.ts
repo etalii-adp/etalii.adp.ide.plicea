@@ -4,8 +4,8 @@
    of the entity types. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { readTable, writeTable, type TableIdentity } from '../disk/table';
-import type { EntityContent, KnowledgeTableDocument, OntologyDocument } from '../documents';
+import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../disk/document';
+import type { EntityContent, OntologyDocument } from '../documents';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
@@ -25,7 +25,7 @@ interface Held extends FileState {
   form: Form;
   parsed: unknown;
   /* what an .adp of its own says the item is: what the tool writes is put under it */
-  identity?: TableIdentity;
+  identity?: DocumentIdentity;
 }
 /* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
 const unread = (error: unknown): FileState => ({
@@ -37,7 +37,7 @@ const unread = (error: unknown): FileState => ({
 
 const hold = (doc: { revision: number; text: string } & Partial<FileState>, form: Form): Held => {
   let parsed: unknown = null;
-  let identity: TableIdentity | undefined;
+  let identity: DocumentIdentity | undefined;
   if (form === 'json' && doc.text)
     try {
       parsed = JSON.parse(doc.text);
@@ -45,9 +45,9 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
       /* not a document a tool can read: it shows as empty */
     }
   if (form === 'adp') {
-    /* a file that cannot be read whole is no table: nothing of it is shown, and nothing is written over it */
-    const read = readTable(doc.text);
-    if (!('error' in read)) ({ identity, table: parsed } = read);
+    /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
+    const read = readDocument(doc.text);
+    if (!('error' in read)) ({ identity, document: parsed } = read);
   }
   return {
     revision: doc.revision,
@@ -68,6 +68,8 @@ export class ContentStore {
   private readonly docs = new Map<string, Held>();
   private readonly files = new Map<string, FileText>();
   private readonly asked = new Set<string>();
+  /* what is on its way, by what was asked: done when it is here or could not be read */
+  private readonly onItsWay = new Map<string, Promise<void>>();
   /* the documents that changed again while they were being read again */
   private readonly late = new Set<string>();
   private readonly arrivals = new Listeners();
@@ -129,6 +131,20 @@ export class ContentStore {
       ),
     );
     return undefined;
+  }
+  /* Done when the document of an item is no longer on its way: neither asked for and not here yet, nor being read
+     again. A change of a real file is told before the file was read again, and what takes a change back is answered
+     before that too: until then the document that is held is the one from before, and what is written on it is
+     refused as written on what changed meanwhile. So what changes a document waits for this first. Without an item it
+     is done when no document is on its way. */
+  async settled(item?: Item): Promise<void> {
+    /* a file beside the items is asked by its owner and its path, a document by its item */
+    const reading = (): Promise<void>[] =>
+      item
+        ? [this.onItsWay.get(item.id)].filter(one => one !== undefined)
+        : [...this.onItsWay].filter(([key]) => !key.includes('/')).map(([, one]) => one);
+    /* what is read again may be told once more meanwhile; a storage that goes on failing is not waited for forever */
+    for (let times = 0, now = reading(); now.length && times < 8; times++, now = reading()) await Promise.all(now);
   }
   /* what an item's document is beside its text: why it is not opened, and whether an error keeps it from being
      changed; undefined while it is on its way */
@@ -246,7 +262,7 @@ export class ContentStore {
       typeof doc === 'string'
         ? doc
         : form === 'adp'
-          ? writeTable(held!.identity!, doc as KnowledgeTableDocument)
+          ? writeDocument(held!.identity!, doc as AdpDocument)
           : held?.version
             ? JSON.stringify(doc, null, 2) + '\n'
             : JSON.stringify(doc);
@@ -330,10 +346,11 @@ export class ContentStore {
   private fetch(key: string, run: () => Promise<void>): void {
     if (this.asked.has(key)) return;
     this.asked.add(key);
-    run()
+    const here = run()
       .catch(() => undefined)
       .finally(() => {
         this.asked.delete(key);
+        this.onItsWay.delete(key);
         if (this.arrived) return;
         this.arrived = true;
         queueMicrotask(() => {
@@ -341,6 +358,7 @@ export class ContentStore {
           this.arrivals.tell();
         });
       });
+    this.onItsWay.set(key, here);
   }
 
   private apply(event: Event): void {

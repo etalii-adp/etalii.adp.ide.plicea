@@ -30,7 +30,7 @@ import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/storage/disk/page';
 import { readPageHtml } from '../src/storage/disk/page-html';
 import { takenBy } from '../src/storage/disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/storage/disk/root-files';
-import { readTable, type TableRead } from '../src/storage/disk/table';
+import { readDocument, type DocumentRead } from '../src/storage/disk/document';
 import {
   isFlow,
   isNote,
@@ -502,8 +502,8 @@ export class DiskProject {
     else this.conflicted.delete(path);
     return readSettings(read);
   }
-  /* a file that is an .adp of its own as it reads: a knowledge table, with what identifies it */
-  private async documentAt(path: string): Promise<TableRead> {
+  /* a file that is an .adp of its own as it reads: the document of its kind, with what identifies it */
+  private async documentAt(path: string): Promise<DocumentRead> {
     let bytes: Uint8Array;
     try {
       bytes = await readFilled(await this.absolute(path), this.settles);
@@ -511,11 +511,11 @@ export class DiskProject {
       const code = (error as NodeJS.ErrnoException).code;
       return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
     }
-    const read = text.read(bytes);
+    const read = text.read(bytes, path);
     if ('notText' in read) return { error: read.notText };
     if (hasConflictMarkers(read.text)) this.conflicted.add(path);
     else this.conflicted.delete(path);
-    return readTable(read.text);
+    return readDocument(read.text);
   }
   /* the level of a folder element, read from disk; was is the level as it was read before, whose elements stay the
      ones they were where they are still there */
@@ -532,13 +532,25 @@ export class DiskProject {
       if (entry.name === '.git') continue;
       if (!entry.folder) {
         /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
-        if (isAdpDocument(entry.name))
-          listing.push({
-            name: entry.name,
-            folder: false,
-            document: await this.documentAt(join(node.path, entry.name)),
-          });
-        else listing.push({ name: entry.name, folder: false });
+        if (isAdpDocument(entry.name)) {
+          const path = join(node.path, entry.name);
+          const document = await this.documentAt(path);
+          listing.push({ name: entry.name, folder: false, document });
+          /* a document its file reads as and its tool does not read whole is an error of its own: it is named by
+             what identifies it, and repaired as text */
+          const fault =
+            'error' in document
+              ? undefined
+              : READS[this.byType.get(typeOf(document.identity.kind))?.name ?? '']?.(document.document);
+          if (fault && !('error' in document))
+            errors.push({
+              code: 'unreadable-document',
+              message: `${path} cannot be read by its tool. It is not what its tool reads: ${fault}.`,
+              paths: [path],
+              itemId: document.identity.id,
+              asText: true,
+            });
+        } else listing.push({ name: entry.name, folder: false });
         continue;
       }
       const own = await this.settingsAt(join(node.path, entry.name));
@@ -1282,6 +1294,12 @@ export class DiskProject {
         if (level.held.beside !== undefined && level.held.beside !== beside) differences.files = true;
         level.held.beside = beside;
       }
+      /* An element there was that is at another path now was renamed or moved, and its own file may say another
+         thing than the one whoever has it open holds. It is told whichever of its paths was named here: what watches
+         the folder hears of a file in parts, and may name the path the element had before the one it has now, and by
+         then the folder is read as it is. */
+      for (const node of fresh)
+        if (known.has(node.id) && !node.found.folder && !differences.stale.includes(node)) differences.stale.push(node);
       if (this.scanned)
         for (const node of fresh) {
           await this.heldOf(node);

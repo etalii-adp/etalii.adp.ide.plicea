@@ -1,22 +1,21 @@
 /* What a new item starts with, by its kind: the small document its tool has for it (tools-starter.ts in the folder of
    the tool). A kind without one starts with nothing, and its tool says so itself. */
 import { STARTERS } from '../../../../tools/adp/tools-starters';
-import type { KnowledgeTableDocument } from '../../../documents';
-import { writeTable } from '../../../disk/table';
+import { writeDocument, type AdpDocument } from '../../../disk/document';
 import { SETTINGS_FILE } from '../../../rules';
 import { KINDS } from '../catalogue/kinds';
 
-/* the kinds that are kept as an .adp of their own */
-const OWN_ADP = new Set(KINDS.filter(kind => kind.storedSuffix === SETTINGS_FILE).map(kind => kind.name));
+/* the kinds that are kept as an .adp of their own, with the type a file names each by */
+const OWN_ADP = new Map(KINDS.filter(kind => kind.storedSuffix === SETTINGS_FILE).map(kind => [kind.name, kind.type]));
 
 /* The text a new item of a kind starts with, when its tool has one. A kind that is kept as an .adp of its own starts
-   with the text of that file, with the name it is given; its id and its kind are put in it where the item is kept,
-   because only there it has them. */
+   with the text of that file, in the form of its kind and with the name it is given; its id is put in it where the
+   item is kept, because only there it has one. */
 export const starterOf = (kind: string, name: string): string | undefined =>
   !Object.hasOwn(STARTERS, kind)
     ? undefined
     : OWN_ADP.has(kind)
-      ? writeTable({ header: [], id: '', name, kind: '' }, STARTERS[kind](name) as KnowledgeTableDocument)
+      ? writeDocument({ header: [], id: '', name, kind: OWN_ADP.get(kind)! }, STARTERS[kind](name) as AdpDocument)
       : JSON.stringify(STARTERS[kind](name));
 
 /* a web page, by the name of its kind */

@@ -7,6 +7,7 @@ import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
 import { Arrow, LevelHead, ZoomBar } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
+import { ZOOM_STEP } from './zoom';
 
 /* the small picture on the card of an item, by its tool */
 const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
@@ -271,8 +272,8 @@ export const Canvas = ({
     </div>
     <ZoomBar
       id="cv"
-      out={() => on.zoom(1 / 1.2)}
-      into={() => on.zoom(1.2)}
+      out={() => on.zoom(1 / ZOOM_STEP)}
+      into={() => on.zoom(ZOOM_STEP)}
       fit={on.fit}
       says={`${Math.round(view.k * 100)}%`}
     >

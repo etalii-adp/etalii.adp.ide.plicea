@@ -825,6 +825,66 @@ await test('rows and cells: every gesture on a cell of every type, of the keys o
   }
 });
 
+await test('right after an Undo: a box that is ticked the moment an Undo was asked for is written on what the Undo left, and is not refused as written on a file that changed', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors);
+  try {
+    await openTool(page, 'Technologies');
+    await rowsShow(page, 8);
+    const was = await text(clone, TABLE);
+    const box = id => page.locator(`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`);
+    const chosen = async id =>
+      !!parse(await text(clone, TABLE))
+        .rows.find(row => row.id === id)
+        ?.cells?.find(cell => cell.property === 'chosen')?.checked;
+    const holds = async (id, is, what) => {
+      const until = Date.now() + SOON;
+      while ((await chosen(id)) !== is) {
+        assert(
+          Date.now() < until,
+          `${what} is not in the file within ${SOON} ms. The page says: ${JSON.stringify(await page.locator('.toast').allInnerTexts())}`,
+        );
+        await new Promise(next => setTimeout(next, 25));
+      }
+    };
+    const [first, second] = ['hydrogen', 'batteries'];
+    const ticked = await chosen(second);
+    for (let round = 1; round <= 10; round++) {
+      const before = await chosen(first);
+      /* a box is ticked as the other of what it shows: the page shows what the file holds before it is pressed */
+      for (const [id, is] of [
+        [first, before],
+        [second, await chosen(second)],
+      ])
+        await page.waitForFunction(
+          ([selector, checked]) => document.querySelector(selector)?.checked === checked,
+          [`#doc tbody tr[data-el="r.${id}"] [data-c="chosen"]`, is],
+          { timeout: SHOWS },
+        );
+      await box(first).click();
+      await holds(first, !before, `Round ${round}: the box of the first row`);
+      /* Undo, and without waiting for anything the box of another row: the file is read again after the Undo was
+         answered, and the tick is made on what was read then */
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await page.keyboard.press('Control+z');
+      await box(second).click();
+      await holds(second, round % 2 ? !ticked : ticked, `Round ${round}: the box that was ticked right after an Undo`);
+      await holds(first, before, `Round ${round}: the Undo of the first box`);
+      equal(
+        (await page.locator('.toast').allInnerTexts()).filter(says => /changed on disk|Nothing was written/.test(says)),
+        [],
+        `what the page says was refused in round ${round}`,
+      );
+    }
+    /* ten ticks of the second box leave it as it was, and the file with it */
+    await onDisk(clone, TABLE, now => now === was, 3000);
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('relations: a row made from a cell is one line in each of the two files and one step of Undo, and a new relation, a relation that is edited, rows deleted that others relate to, a related row that is gone and the rows nested under their parents leave in the files what the definition of the designer says', async ({
   another,
   errors,

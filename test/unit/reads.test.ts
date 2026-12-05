@@ -27,9 +27,27 @@ function filesUnder(folder: string): string[] {
 /* a document as a tool writes it to a real file */
 const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
 
+/* The kinds that are an .adp of their own whose tool does not read everything the form on disk reads: Scribbles, whose
+   file holds every type of object from the start while its tool draws them one after the other (spec 100). */
+const IN_PART = ['scribbles'];
+
 test('every kind whose tool reads real files that are JSON says what its tool reads, and no other kind does', () => {
-  assert.deepEqual(Object.keys(READS).sort(), REAL.map(kind => kind.name).sort());
+  assert.deepEqual(Object.keys(READS).sort(), [...REAL.map(kind => kind.name), ...IN_PART].sort());
   assert.deepEqual(REAL.map(kind => kind.name).sort(), ['geodata', 'geomap', 'mindmap']);
+  for (const name of IN_PART)
+    assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
+});
+
+test('Scribbles reads a drawing of the objects it draws, and names the first object it does not draw yet', () => {
+  const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
+  const shape = { id: 'a000000002', type: 'shape', order: 2, x: 0, y: 0, width: 9, height: 9, primitive: 'basic/x' };
+  assert.equal(READS.scribbles({ objects: [] }), undefined);
+  assert.equal(READS.scribbles({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
+  assert.equal(STARTERS.scribbles('One') && READS.scribbles(STARTERS.scribbles('One')), undefined);
+  assert.equal(
+    READS.scribbles({ objects: [stroke, shape] }),
+    'the object "a000000002" is a shape, which Scribbles does not draw yet',
+  );
 });
 
 test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {

@@ -3,7 +3,7 @@
    on disk; a program on a real folder reads one level at a time with level.ts. Nothing here reads a disk. */
 import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
 import { duplicateIds, join, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
-import { kindByEnding, readLevel, type KindOnDisk, type Listed } from './level';
+import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
 import {
   readSettings,
   readUserSettings,
@@ -13,7 +13,7 @@ import {
   type Settings,
   type UserSettings,
 } from './settings';
-import { readTable, stampTable } from './table';
+import { readDocument, stampDocument } from './document';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */
 export type Files = ReadonlyMap<string, string>;
@@ -77,7 +77,7 @@ export const plainFiles = (
   takes?: readonly string[],
 ): string[] => {
   const taken = takenBy(settings, kinds, takes);
-  return names.filter(name => !!kindByEnding(name, kinds, taken));
+  return names.filter(name => kindsByEnding(name, kinds, taken).length > 0);
 };
 
 /* the names a folder holds, each a file or a folder, from the paths of the files */
@@ -120,7 +120,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
       folder
         ? { name, folder, own: own(join(path, name)) }
         : isAdpDocument(name)
-          ? { name, folder, document: readTable(files.get(join(path, name)) ?? '') }
+          ? { name, folder, document: readDocument(files.get(join(path, name)) ?? '') }
           : { name, folder },
     );
     const level = readLevel(path, settings, listing, kinds, takenBy(settings, kinds, takes));
@@ -210,7 +210,7 @@ export function writeProject(root: Part): Map<string, string> {
         files.set(
           path,
           part.adp
-            ? stampTable(part.text, {
+            ? stampDocument(part.text, {
                 id: part.id,
                 name: part.name,
                 kind: part.kind,

@@ -1,5 +1,5 @@
 /* The file of a knowledge table (project-format.md, section 11): one `<name>.adp` that holds what identifies the table
-   and everything in it, read from its text and written back. Every property, view and row is one line, so that git,
+   (identity.ts) and everything in it, read from its text and written back. Every property, view and row is one line, so that git,
    which merges an `.adp` by keeping the lines of both sides, leaves lines that are each whole. A table is written in
    one form: a file in that form that is read and written again is the same text, and a change differs in the lines of
    what changed and in no other. Nothing here reads a disk. */
@@ -20,34 +20,11 @@ import type {
   TableSort,
   TableView,
 } from '../documents';
-import {
-  fail,
-  flag,
-  headerOf,
-  iconColour,
-  list as listed,
-  number,
-  once,
-  pairsOf,
-  quoted,
-  scalar,
-  text,
-  Unreadable,
-  word,
-} from './settings';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
+import { fail, flag, list as listed, number, once, pairsOf, quoted, scalar, text, Unreadable, word } from './settings';
 
-/* what identifies a table, as the first lines of its file hold it */
-export interface TableIdentity {
-  /* the lines of comment before the first key, each with its # */
-  header: string[];
-  id: string;
-  name: string;
-  /* its kind as the file names it, with its version */
-  kind: string;
-  icon?: string;
-  /* the colour its icon is drawn in, where that is not the colour of its kind */
-  colour?: string;
-}
+/* what identifies a table: what identifies every document that is an .adp of its own */
+export type TableIdentity = DocumentIdentity;
 /* what a file read as: what identifies the table and the table; or why it cannot be read */
 export type TableRead = { identity: TableIdentity; table: KnowledgeTableDocument } | { error: string };
 
@@ -314,7 +291,8 @@ function rowOf(keys: Keys, what: string): TableRow {
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
 const LISTS = ['properties', 'views', 'rows'];
-const IDENTITY = ['id', 'name', 'kind', 'icon', 'colour', 'activeView'] as const;
+/* the keys that are there once: what identifies the table, and the view it was last left in */
+const ONCE = [...IDENTITY, 'activeView'];
 type Listed = 'property' | 'view' | 'row';
 
 /* What a table's file holds, from its text. A merge that keeps both sides can leave a list twice, a line under
@@ -332,16 +310,9 @@ export function readTable(source: string): TableRead {
     const keys = once(
       pairs.filter(([key]) => !LISTS.includes(key)),
       'The file',
-      IDENTITY,
+      ONCE,
     );
-    const identity: TableIdentity = {
-      header: headerOf(source),
-      id: text(keys.get('id'), 'id'),
-      name: text(keys.get('name'), 'name'),
-      kind: text(keys.get('kind'), 'kind'),
-    };
-    if (keys.has('icon')) identity.icon = text(keys.get('icon'), 'icon');
-    if (keys.has('colour')) identity.colour = iconColour(keys.get('colour'), 'colour');
+    const identity = identityOf(keys, source);
     const table: KnowledgeTableDocument = { properties: [], views: [], rows: [] };
     const seen: Record<Listed, Map<string, { line: number; holds: string }>> = {
       property: new Map(),
@@ -463,29 +434,10 @@ const rowLine = (row: TableRow): string =>
 
 /* the text of a table's file: what identifies it, and every property, view and row on a line of its own */
 export function writeTable(identity: TableIdentity, table: KnowledgeTableDocument): string {
-  const lines = [
-    ...identity.header,
-    `id: ${word(identity.id)}`,
-    `name: ${quoted(identity.name)}`,
-    `kind: ${word(identity.kind)}`,
-  ];
-  if (identity.icon) lines.push(`icon: ${word(identity.icon)}`);
-  if (identity.colour) lines.push(`colour: ${word(identity.colour)}`);
+  const lines = identityLines(identity);
   if (table.activeView && table.activeView !== table.views[0]?.id) lines.push(`activeView: ${word(table.activeView)}`);
   lines.push('properties:', ...table.properties.map(property => '  - ' + propertyLine(property)));
   lines.push('views:', ...table.views.map(view => '  - ' + viewLine(view)));
   if (table.rows.length) lines.push('rows:', ...table.rows.map(row => '  - ' + rowLine(row)));
   return lines.join('\n') + '\n';
-}
-
-/* The text of a table's file with what identifies it as it is now: its id, name, kind, icon and the colour of its
-   icon, where the icon and the colour are given as nothing for a table that has none. A text that cannot be read is
-   left as it is. */
-export function stampTable(source: string, now: Omit<TableIdentity, 'header'>): string {
-  const read = readTable(source);
-  if ('error' in read) return source;
-  const identity: TableIdentity = { header: read.identity.header, id: now.id, name: now.name, kind: now.kind };
-  if (now.icon) identity.icon = now.icon;
-  if (now.colour) identity.colour = now.colour;
-  return writeTable(identity, read.table);
 }

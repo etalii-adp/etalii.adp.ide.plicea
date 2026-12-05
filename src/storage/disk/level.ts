@@ -6,7 +6,7 @@ import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
-import type { TableRead } from './table';
+import type { DocumentIdentity } from './identity';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */
@@ -25,7 +25,7 @@ export interface Listed {
   name: string;
   folder: boolean;
   own?: Read<Settings>;
-  document?: TableRead;
+  document?: { identity: DocumentIdentity } | { error: string };
 }
 /* an element of a level as its files give it */
 export interface Found {
@@ -69,13 +69,14 @@ export const isPlainFile = (found: { kind: string }): boolean => typeOf(found.ki
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignore', '.gitattributes']);
 const byName = (a: { disk: string }, b: { disk: string }): number => (a.disk < b.disk ? -1 : a.disk > b.disk ? 1 : 0);
 
-/* the kind a file nobody entered is of: the one kind the level takes whose ending the file has, where the longest
-   ending decides; none when no kind or more than one fits */
-export function kindByEnding(
+/* the kinds a file nobody entered can be of: the kinds the level takes whose ending the file has, where the longest
+   ending decides. More than one is kept with one ending where each is a document that is an .adp of its own, whose
+   file names its kind. */
+export function kindsByEnding(
   file: string,
   kinds: readonly KindOnDisk[],
   takes?: readonly string[],
-): KindOnDisk | undefined {
+): readonly KindOnDisk[] {
   const fits = kinds.filter(
     kind =>
       kind.storedSuffix &&
@@ -84,7 +85,15 @@ export function kindByEnding(
       (!takes || takes.includes(typeOf(kind.type))),
   );
   const longest = Math.max(0, ...fits.map(kind => kind.storedSuffix.length));
-  const best = fits.filter(kind => kind.storedSuffix.length === longest);
+  return fits.filter(kind => kind.storedSuffix.length === longest);
+}
+/* the kind a file nobody entered is of by its ending alone: none when no kind or more than one fits */
+export function kindByEnding(
+  file: string,
+  kinds: readonly KindOnDisk[],
+  takes?: readonly string[],
+): KindOnDisk | undefined {
+  const best = kindsByEnding(file, kinds, takes);
   return best.length === 1 ? best[0] : undefined;
 }
 
@@ -261,16 +270,17 @@ export function readLevel(
       carried.push({ id: child.id, settings: settingsPath(path), path, name: child.name });
       continue;
     }
-    const kind = OWN.has(listed.name) || kept.has(listed.name) ? undefined : kindByEnding(listed.name, kinds, taken);
-    if (!kind) {
+    const fits = OWN.has(listed.name) || kept.has(listed.name) ? [] : kindsByEnding(listed.name, kinds, taken);
+    if (!fits.length) {
       beside.push(listed.name);
       continue;
     }
-    /* an .adp of its own that nobody entered is an element by the id it holds, as a folder with an .adp is; one that
-       does not read as what its ending says is a file beside the elements, and an error where it cannot be read */
+    /* an .adp of its own that nobody entered is an element by the id it holds, as a folder with an .adp is, of the
+       kind it names; one that names no kind the level takes that is kept this way is a file beside the elements, and
+       an error where it cannot be read */
     if (isAdpDocument(listed.name)) {
       const read = listed.document;
-      if (read && !('error' in read) && typeOf(read.identity.kind) === typeOf(kind.type)) {
+      if (read && !('error' in read) && fits.some(kind => typeOf(kind.type) === typeOf(read.identity.kind))) {
         const { identity } = read;
         loose.push({
           id: identity.id,
@@ -293,6 +303,11 @@ export function readLevel(
           paths: [path],
           asText: true,
         });
+      beside.push(listed.name);
+      continue;
+    }
+    const [kind] = fits;
+    if (fits.length > 1) {
       beside.push(listed.name);
       continue;
     }

@@ -3,7 +3,7 @@ id: 412udvm22k0yc8b4i2md7ny14
 name: "Documentation"
 kind: adp/structure-area@0.0.1
 icon: book
-accepts: [adp/document-markdown, adp/structure-group]
+accepts: [adp/document-markdown, adp/knowledge-scribbles, adp/structure-group]
 children:
   - { id: eys6us22wtg3n0km9fv9smb7q, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }

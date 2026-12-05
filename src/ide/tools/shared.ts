@@ -4,10 +4,12 @@
 import { h, type VNode } from 'preact';
 import { $maybe, draw } from '../../common/dom';
 import { still } from '../../common/drag';
+import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
 import { repaint } from '../repaint';
 import { state } from '../state';
+import { SETTINGS_FILE } from '../../storage/rules';
 import { READS } from '../../tools/adp/tools-reads';
 import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
@@ -89,9 +91,11 @@ export function added(
 /* A tool changes the document of an item: change gets a copy of the document as it is now and changes it, and the copy
    is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
    entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
-   after the other, with what takes a change back among them, so that each starts from what the one before it left. */
+   after the other, with what takes a change back among them, so that each starts from what the one before it left:
+   where that is a real file, which is read again after it was told to have changed, the edit waits until it was. */
 export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
   return inTurn(async () => {
+    await project.content.settled(holder);
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
@@ -108,6 +112,7 @@ export function editSeveral(
   label: string,
 ): Promise<boolean> {
   return inTurn(async () => {
+    await project.content.settled();
     const writes = made();
     if (!writes) return false;
     const written = await act(project.content.writeSeveral(writes, label));
@@ -164,11 +169,12 @@ export interface Adding {
 const refused = new WeakMap<object, boolean>();
 /* True where the tool of an item cannot read its file. A real file, which has a version, is read by its tool when it
    holds a document and the tool's own folder refuses nothing of it (tools-reads.ts): an empty file is none. In the
-   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread. */
+   showcase a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
+   a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
 export function unread(item: Item, doc: unknown): boolean {
   const real = !!project.content.state(item)?.version;
   if (doc === null) return real || !!project.content.text(item)?.trim();
-  if (!real) return false;
+  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) return false;
   /* a number or a text is JSON too, and no document of any tool */
   if (typeof doc !== 'object') return !!READS[item.kind]?.(doc);
   let fault = refused.get(doc);

@@ -27,6 +27,7 @@ export type ToolName =
   | 'hype'
   | 'hypegraph'
   | 'table'
+  | 'scribbles'
   | 'wardley'
   | 'loops'
   | 'reqs';

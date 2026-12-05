@@ -265,6 +265,7 @@ export const AREAS: Area[] = [
       'depgraph',
       'knowledgebase',
       'knowledgetable',
+      'scribbles',
       'hypecycle',
       'hypegraph',
       'wardley',

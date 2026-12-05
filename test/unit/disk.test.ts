@@ -980,7 +980,7 @@ test('a new project ignores what one person set for themselves and merges its se
   assert.equal(held.length, 1);
   assert.equal(
     held[0],
-    '.gitattributes of the project does not hold the line "*.adp text eol=lf merge=union": two people who add to one knowledge table will get a conflict.',
+    '.gitattributes of the project does not hold the line "*.adp text eol=lf merge=union": two people who add to one document that is a file of its own will get a conflict.',
   );
 });
 

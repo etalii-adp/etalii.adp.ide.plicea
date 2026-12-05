@@ -28,6 +28,7 @@ import { act, project, refused } from './storage';
 import { kindEntries, kindOf, offerFor, offers } from './toolbox';
 import { curve, curveLeft } from './tools/shared';
 import type { Item, KindName, Point, View } from './types';
+import { wheelFactor, zoomedAround } from './zoom';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of
@@ -436,12 +437,7 @@ function zoom(canvas: Live, factor: number, aroundX?: number, aroundY?: number):
   const surface = $('.cv', canvas.area);
   const x = aroundX ?? surface.clientWidth / 2;
   const y = aroundY ?? surface.clientHeight / 2;
-  const scale = clamp(canvas.view.k * factor, 0.25, 2);
-  canvas.view = {
-    k: scale,
-    x: x - ((x - canvas.view.x) * scale) / canvas.view.k,
-    y: y - ((y - canvas.view.y) * scale) / canvas.view.k,
-  };
+  canvas.view = zoomedAround(canvas.view, factor, x, y);
   state.ownViews.add(canvas.level.id);
   apply(canvas);
 }
@@ -457,7 +453,7 @@ const on: CanvasActions = {
     if (hit(event, 'textarea')) return;
     event.preventDefault();
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    zoom(canvas, Math.exp(-event.deltaY * 0.0015), event.clientX - rect.left, event.clientY - rect.top);
+    zoom(canvas, wheelFactor(event), event.clientX - rect.left, event.clientY - rect.top);
   },
   press: event => {
     const canvas = live;

@@ -1,6 +1,6 @@
 # The form of a project on disk
 
-A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](../../../specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](../../../specs/098-hosted-knowledge-designer/contracts/table-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
+A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](../../../specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](../../../specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
 The modules under `src/storage/disk/` read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
@@ -145,7 +145,7 @@ A YAML document with the same rules of writing. Its keys: `view` and `showAllFil
 
 ## 7. Merging
 
-`.adp` files are merged with git's own `union` merge: where two sides changed the same place, the lines of both are kept. Two people who each change a level therefore merge without a conflict, and so do two people who each change a document that is an `.adp` of its own. This section says what a merge can leave in the settings of a folder; what it can leave in a knowledge table is in section 11.
+`.adp` files are merged with git's own `union` merge: where two sides changed the same place, the lines of both are kept. Two people who each change a level therefore merge without a conflict, and so do two people who each change a document that is an `.adp` of its own. This section says what a merge can leave in the settings of a folder; what it can leave in a knowledge table is in 11.7, and what it can leave in a Scribbles document in 13.8.
 
 A union merge can leave what neither side wrote: a list twice, an entry under the other list, the lines between two changes twice. Since every line is whole by itself, all of it can be read. A reader **MUST** read it as follows, and a writer **MUST** write the file clean at its next change:
 
@@ -191,12 +191,12 @@ Each of these is an error of the files it names. A program shows it in the error
 | An `id` that two elements carry | The `.adp` files that carry it, and the two elements |
 | A folder entry whose `id` is not the one in the folder's `.adp` | Both `.adp` files |
 | The entry of a document that is an `.adp` of its own whose `id` is not the one in that file | The level's `.adp` and the document |
-| A document that is an `.adp` of its own that cannot be read (section 11), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
+| A document that is an `.adp` of its own that cannot be read (sections 11 and 13), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
 | An entry whose file or folder is gone | The `.adp` that holds it |
 | An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
 | A kind no tool knows, or a version of it that is newer than the tool | The element |
 | A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
-| A file its tool cannot read | That file |
+| A file its tool cannot read, and a document that is an `.adp` of its own that holds what its tool does not read yet (13.10) | That file |
 | A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
 | A link that cannot be followed, or that leads back to its own project | The link |
 | A name that section 4 refuses, found on disk | The element |
@@ -215,7 +215,11 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A knowledge table is one file, `<name>.adp`, in the folder of its level, beside the other documents. It holds what identifies the table and everything in it: its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/storage/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+
+A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
+
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
 
 ### 11.1 The document
 
@@ -530,3 +534,172 @@ What the program that serves a real folder does with a page:
 - Renaming, moving and deleting a page and giving it an icon or its icon a colour are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
 - A new page is written in this form: its `.adp`, a `page.html` with no section, and its `page.css`.
 - `page.html` and `page.css` are files of the folder: they show in the File System view, and each opens as its text.
+
+## 13. A Scribbles document: a drawing that is an `.adp` of its own
+
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/storage/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/storage/disk/scribbles-values.ts`.
+
+### 13.1 The file, and how a level names it
+
+- A Scribbles document is one file, `<name>.adp`, in the folder of its level, beside the other documents. `<name>` is made of the document's name as every file name of an element is (section 4), and **MUST NOT** be empty: a file named `.adp` is the settings of a folder.
+- The `.adp` of the level enters the document as one line of `children` with its id and its file and nothing else, as it enters a knowledge table (section 11):
+
+```yaml
+children:
+  - { id: 5v0e2a6k1m9q3s7u4w8y0b2d4, file: platform-sketch.adp }
+```
+
+- The document's name, kind, icon and the colour of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
+- A file `<name>.adp` in the folder of a level that no entry names, that reads as a Scribbles document, and whose kind the level takes is an element of the level, after the entered ones.
+- The root folder's `.gitattributes` **MUST** hold the line `*.adp text eol=lf merge=union`, as for every document that is an `.adp` of its own.
+- Which reader reads a document that is an `.adp` of its own is said by the `kind` its file names. A file whose `kind` is not one that is kept that way is the error of 13.8.
+
+### 13.2 The document
+
+A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, ending in one newline, as every `.adp`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The document's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
+| `name` | The document's name, as the person gave it | Always |
+| `kind` | `adp/knowledge-scribbles` with its version, as `adp/knowledge-scribbles@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind | When chosen |
+| `objects` | The objects on the surface (13.3 to 13.7), each one line | When it has any |
+
+Every line of the file is whole by itself: a key with its value, the key `objects:`, or one object between braces, with everything of that object on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
+
+```yaml
+id: 5v0e2a6k1m9q3s7u4w8y0b2d4
+name: "Platform sketch"
+kind: adp/knowledge-scribbles@0.0.1
+objects:
+  - { id: k3x9p2aq7m, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }
+  - { id: 8hd2nq0c5t, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }
+  - { id: w4r7j1zb9e, type: line, order: 3, route: rounded, from: { object: k3x9p2aq7m, anchor: right, x: 240, y: 100 }, to: { object: 8hd2nq0c5t, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }
+  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
+  - { id: c5m8v1xk4g, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }
+```
+
+### 13.3 What every object has
+
+One line of `objects`. Its keys, in the order they are written; the keys of its type (13.4 to 13.7) follow them.
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The object's id: ten characters of `0-9a-z`, its own within the document | Always |
+| `type` | `stroke`, `shape`, `line` or `text` | Always |
+| `order` | A whole number, which may be negative. An object with a higher one lies over an object with a lower one; of two with the same number the one whose id sorts later lies over the other | Always |
+| `x`, `y` | The top left corner of its box before turning, in the units of the drawing | For a stroke, a shape and a text |
+| `width`, `height` | The size of its box, each 0 or more | For a stroke, a shape and a memo |
+| `rotation` | How far it is turned about the middle of its box, in degrees clockwise, more than -180 and at most 180 | When it is not 0, for a stroke, a shape and a text |
+
+- One unit of the drawing is one pixel at a zoom of 100%. A place, a size, a point and a rotation **MUST** be written with at most one decimal, in their shortest form: `12`, `12.5`, `-3`, never `12.0` or `1e2`.
+- The order of the lines in the file says nothing: a reader **MUST** take which object lies over which from `order` and `id` alone.
+- A **colour** is one of `ink`, `grey`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `purple`, `pink` and `brown`, or a value `"#rrggbb"` in lower case between double quotes. `ink` is the colour of text in the theme that shows. Where a key holds a fill it **MAY** also be `none`.
+- A **stroke type** (`dash`) is `solid`, `dashed`, `dotted` or `dash-dot`.
+- A **size** (`size`) is the width of a line in the units of the drawing: a number of at least 0.5 and at most 64.
+
+### 13.4 A stroke
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `pen` | `pen`, `pencil`, `brush`, `marker` or `highlighter` | `pen` |
+| `dash` | A stroke type | `solid` |
+| `size` | A size | `2` |
+| `colour` | A colour | `ink` |
+| `points` | The places the pen was at, in the order they were drawn: a list of numbers `[x, y, x, y, …]`, counted from the top left corner of the box, each at least 0 and at most the box's width or height. An even count of at least two numbers | Always written |
+| `widths` | For a brush: the width at each point as a part of `size`, a list of as many numbers as there are points, each at least 0.2 and at most 2 | A brush without it is drawn at `size` throughout; **MUST NOT** be written for another pen |
+
+- `points` and `widths` are the streams of a stroke. A stream **MUST** be a list of numbers in flow style on the object's line and nothing else.
+- A stroke of one point is a dot; its box has no width and no height.
+- The box of a stroke is the smallest that holds its points.
+
+### 13.5 A shape
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `primitive` | The primitive it is made of, as `<group>/<id>` (`basic/rounded-rectangle`) | Always written |
+| `fill` | A colour, or `none` | `none` |
+| `size` | The width of its line | `2` |
+| `dash` | The stroke type of its line | `solid` |
+| `colour` | The colour of its line | `ink` |
+| The keys of a text of its own (13.7.1) | The text typed into it | No text |
+
+- A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](../../../specs/100-hosted-scribbles/data-model.md)).
+
+### 13.6 A connection line
+
+A line has no box: it is where its ends are.
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `route` | `straight`, `curve`, `angled` or `rounded` | `straight` |
+| `from`, `to` | Its two ends. An end that is attached is `{ object: <id of a shape>, anchor: <id of an anchor point of its primitive>, x, y }`; an end that is loose is `{ x, y }` | Always written |
+| `begin`, `end` | What is drawn at `from` and at `to`: `none`, `arrow`, `open-arrow`, `triangle`, `dot`, `diamond` or `bar` | `none` |
+| `bend` | For a curve whose handle was moved: `[x, y]`, the place of the handle counted from the middle between the two ends | A curve without it leaves each end in the direction of its anchor |
+| `size` | Its thickness | `2` |
+| `dash` | Its stroke type | `solid` |
+| `colour` | Its colour | `ink` |
+| The keys of a text of its own (13.7.1) | The text typed onto it, drawn at the middle of its route | No text |
+
+- The place of an attached end is worked out from its shape and its anchor point wherever the line is drawn. Its `x` and `y` are where the end was when the line was last written; a writer **MUST NOT** write a line anew because a shape it is attached to was moved, turned or scaled.
+- An end that names an object that is not in the document, an object that is not a shape, or an anchor point its primitive does not have is read as loose at its `x` and `y`. It is no error, and the line is written with a loose end at its next change.
+- A line **MUST NOT** be attached to itself or to another line.
+
+### 13.7 A text
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `form` | `label`, which grows with what it says and has no `width` and `height`, or `memo`, which wraps what it says inside its box | `label` |
+| `fill` | For a memo: the colour of its background, or `none` | `none`; **MUST NOT** be written for a label |
+| The keys of 13.7.1 | What it says and how | `text` is always written |
+
+#### 13.7.1 The keys of a text, also of a shape's and a line's own
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `text` | What it says, between double quotes, with a line end as `\n`. Never empty: an object without a text has no `text` | |
+| `font` | `sans`, `serif`, `mono`, `hand` or `rounded` | `sans` |
+| `textSize` | The height of its letters in the units of the drawing: a number of at least 4 and at most 256 | `16` |
+| `weight` | `light`, `normal`, `semibold` or `bold` | `normal` |
+| `italic` | `true` | Not italic |
+| `align` | `left`, `centre` or `right` | `left` for a label and a memo, `centre` for a shape's and a line's own |
+| `textColour` | For a shape's and a line's own text: its colour | `ink` |
+| `colour` | For a label and a memo: the colour of the text | `ink` |
+
+- For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColour` **MUST NOT** be written without `text`.
+
+### 13.8 Reading
+
+- A reader **MUST** read the file whole or not at all: a document **MUST NOT** be drawn from a file of which a part could not be read.
+- Each of these is the error "a document that is an `.adp` of its own that cannot be read" of section 9. It disables the file: its tool does not open it and nothing writes it, and it is repaired as text. The message names the line and what is wrong with it:
+  - a file that is not YAML, or whose first keys are not those of 13.2;
+  - a key no table of this section names, at the top or in an object;
+  - an object without an `id`, a `type` or an `order`, or with a `type` that is not one of the four;
+  - a key that an object of its type does not have, as `points` of a shape;
+  - a value that is not what its key holds: a pen, a stroke type, a route, an end, a font, a weight or a colour that is not of its list, a number where a text belongs, a size outside its range;
+  - a stream that is not a list of numbers, that has an odd count, or `widths` with another count than there are points;
+  - a shape whose primitive the reader does not know;
+  - a `kind` whose version is newer than the reader's.
+- What a merge with git can leave, and how it is read:
+  - **The same line twice**, as when both sides made the same change: read as one object. The file is written with one at its next change.
+  - **Two different lines with one `id`**, as when two people moved the same shape: an error that names the object by its id and both lines. A person repairs it by taking one line out.
+  - **Two objects with the same `order`**: no error; the id decides (13.3).
+  - **The key `objects:` twice**: read as one list.
+  - **A line attached to a shape that the other side deleted**: the end is loose (13.6).
+- A file in another layout of YAML that holds what this section says, as one written by hand in block style, **MUST** be read, and is written in the form of 13.9 at its next change.
+
+### 13.9 Writing
+
+- A writer writes a document in one form, the form of this section. A file in that form that is read and written again **MUST** be the same text, byte for byte, and a document that was not changed **MUST NOT** be written at all.
+- A change differs from the file before in the lines of what changed alone: a changed object is its line written anew in its place, an added object is one line added after the last, a deleted object is its line taken out.
+- A key is written only when the tables above say so, in their order: `id`, `type`, `order`, the box, `rotation`, then the keys of the type in the order of its table, with the streams last on a stroke's line.
+- In flow style a mapping is `{ key: value, key: value }` and a list `[a, b, c]`, with one space after each comma and inside the braces, and none inside the brackets, as every `.adp` of the concept is written.
+- What a person sets for themselves alone **MUST NOT** be written: the zoom and the place the surface was left at, what is selected, and what is chosen for the next object.
+- A program that makes a Scribbles document writes the identity lines and no `objects`.
+- Renaming a document changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon or a colour changes that line. Moving it moves its file and its entry. Deleting it deletes both.
+
+### 13.10 What the tool draws
+
+The file holds every type of object. The tool of Scribbles draws strokes; until it draws shapes, connection lines and texts as well, a document that holds one of those is read by the form and not drawn in part: it is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is <a shape, a connection line or a text>, which Scribbles does not draw yet.` The file opens as text.

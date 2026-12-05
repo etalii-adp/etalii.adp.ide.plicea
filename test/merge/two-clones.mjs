@@ -12,6 +12,10 @@
    And once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an
    error that names the row and the two lines.
 
+   And the same for a Scribbles document, which is one file `<name>.adp` with every object on a line of its own: ten
+   tries in which each of the two adds a stroke and a shape to the same drawing, which is what spec 100 counts
+   (SC-003). And once the two each move the same object, which gives the error that names the object and both lines.
+
    --without-union leaves merge=union out of .gitattributes: the control, which shows what git does by itself.
    It exits with 0 when every round was good. */
 import { build } from 'esbuild';
@@ -34,6 +38,7 @@ await build({
       "export * from './src/storage/disk/settings';",
       "export * from './src/storage/disk/root-files';",
       "export * from './src/storage/disk/table';",
+      "export { readScribbles, writeScribbles } from './src/storage/disk/scribbles';",
       "export { readLevel } from './src/storage/disk/level';",
       "export { hasConflictMarkers } from './src/storage/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",
@@ -54,10 +59,12 @@ const disk = await import(pathToFileURL(bundle).href);
 const QUERY = 'adp/analysis-query@0.0.1';
 const GROUP = 'adp/structure-group@0.0.1';
 const TABLE = 'adp/knowledge-designer@0.0.1';
+const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';
 const KINDS = [
   { name: 'code', type: QUERY, storedSuffix: '.sql', storedFiles: [], storedInside: false },
   { name: 'group', type: GROUP, storedSuffix: '', storedFiles: [], storedInside: false },
   { name: 'knowledgetable', type: TABLE, storedSuffix: '.adp', storedFiles: [], storedInside: false },
+  { name: 'scribbles', type: SCRIBBLES, storedSuffix: '.adp', storedFiles: [], storedInside: false },
 ];
 
 const home = mkdtempSync(join(tmpdir(), 'adp-merge-'));
@@ -272,6 +279,67 @@ const TABLE_CASES = [
   ['one renames the table and gives it an icon, the other adds a row', ['rename'], ['row']],
 ];
 
+/* ---- a Scribbles document in a clone, read and written as the program does ------------------------------------- */
+
+const SKETCHES = 'sketches';
+const BOARD = 'board.adp';
+const drawingText = clone => readFileSync(join(clone, SKETCHES, BOARD), 'utf8');
+const readDrawing = clone => {
+  const got = disk.readScribbles(drawingText(clone));
+  if ('error' in got) throw new Error(`${SKETCHES}/${BOARD} of ${clone} cannot be read: ${got.error}`);
+  return got;
+};
+const writeDrawing = (clone, { identity, drawing }) =>
+  writeFileSync(join(clone, SKETCHES, BOARD), disk.writeScribbles(identity, drawing));
+/* the id of what a person draws in a round: ten characters, as an object has them */
+const drawnId = (type, who, round) => `${type}${who}${String(round).padStart(6, '0')}`;
+/* what one person draws in a round: each returns what the merged drawing must hold */
+const drawn = {
+  stroke(clone, who, round) {
+    const kept = readDrawing(clone);
+    const id = drawnId('s', who, round);
+    const points = [0, 4.1, 22.5, 0, 61, 9.2, 98.4 + round, 2];
+    kept.drawing.objects.push({
+      id,
+      type: 'stroke',
+      order: kept.drawing.objects.length + 1,
+      x: 10 * round,
+      y: who === 'one' ? 20 : 220,
+      width: 98.4 + round,
+      height: 9.2,
+      pen: who === 'one' ? 'marker' : 'brush',
+      colour: who === 'one' ? 'yellow' : '#ff00aa',
+      points,
+      ...(who === 'one' ? {} : { widths: [0.5, 1, 1.6, 0.4] }),
+    });
+    writeDrawing(clone, kept);
+    return ({ drawing }) =>
+      drawing.objects.some(object => object.id === id && object.points?.join() === points.join())
+        ? []
+        : [`no stroke ${id}`];
+  },
+  shape(clone, who, round) {
+    const kept = readDrawing(clone);
+    const id = drawnId('h', who, round);
+    const text = `Of ${who}: round ${round}, "quoted"`;
+    kept.drawing.objects.push({
+      id,
+      type: 'shape',
+      order: kept.drawing.objects.length + 1,
+      x: 10 * round,
+      y: who === 'one' ? 60 : 260,
+      width: 160,
+      height: 80,
+      primitive: who === 'one' ? 'basic/rounded-rectangle' : 'flowchart/database',
+      fill: 'blue',
+      text,
+    });
+    writeDrawing(clone, kept);
+    return ({ drawing }) =>
+      drawing.objects.some(object => object.id === id && object.text === text) ? [] : [`no shape ${id}`];
+  },
+};
+
 /* ---- the repository and its two clones ------------------------------------------------------------------------ */
 
 const origin = join(home, 'origin.git');
@@ -320,6 +388,21 @@ for (const [who, lineEnds] of [
       ],
       views: [{ id: 'all', name: 'All' }],
       rows: [{ id: 'first', cells: [{ property: 'name', text: 'The first risk' }] }],
+    },
+  });
+  /* and a level with one Scribbles document, which is a file that says what it is too */
+  const sketches = group(disk.newShortGuid(), 'Sketches');
+  const board = disk.newShortGuid();
+  sketches.children.push({ id: board, file: BOARD });
+  root.children.push({ id: sketches.id, folder: SKETCHES });
+  write(clone, '.', root);
+  write(clone, SKETCHES, sketches);
+  writeDrawing(clone, {
+    identity: { header: [], id: board, name: 'Board', kind: SCRIBBLES },
+    drawing: {
+      objects: [
+        { id: 'first00001', type: 'stroke', order: 1, x: 0, y: 0, width: 40, height: 10, points: [0, 0, 40, 10] },
+      ],
     },
   });
   must(clone, 'checkout', '--quiet', '-B', 'main');
@@ -519,6 +602,117 @@ if (union) {
   console.log(`${same ? 'good' : 'NOT GOOD'}  two changes of one row: ${'error' in got ? got.error : 'no error'}`);
   for (const problem of said) console.log(`          ${problem}`);
 }
+
+/* ---- the same for one Scribbles document ----------------------------------------------------------------------- */
+
+/* what the folder of the drawing holds, as the reader of a level is handed it */
+const drawingListing = clone =>
+  readdirSync(join(clone, SKETCHES), { withFileTypes: true }).map(entry => ({
+    name: entry.name,
+    folder: entry.isDirectory(),
+    ...(entry.name === BOARD ? { document: disk.readScribbles(drawingText(clone)) } : {}),
+  }));
+/* One try on the drawing: each clone draws a stroke and a shape, each commits, and one merges the other. It answers
+   whether the merge ended without a conflict and the drawing holds all four. */
+function drawingRound(round) {
+  const [pushes, merges] = round % 2 ? ['one', 'two'] : ['two', 'one'];
+  const before = readDrawing(clones[merges]).drawing.objects.length;
+  const expected = [];
+  for (const who of [pushes, merges]) {
+    for (const step of ['stroke', 'shape']) expected.push(drawn[step](clones[who], who, round));
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `Drawing try ${round}: a stroke and a shape`);
+  }
+  must(clones[pushes], 'push', '--quiet', origin, 'main');
+  must(clones[merges], 'fetch', '--quiet', 'origin');
+  const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
+  const problems = [];
+  const text = drawingText(clones[merges]);
+  if (!merge.ok) problems.push('git ended the merge with a conflict');
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
+  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
+  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  const got = disk.readScribbles(text);
+  if ('error' in got) problems.push(`the merged drawing cannot be read: ${got.error}`);
+  else {
+    for (const check of expected) problems.push(...check(got));
+    if (got.drawing.objects.length !== before + 4)
+      problems.push(`it holds ${got.drawing.objects.length} objects, and held ${before} before the four`);
+    /* its level still enters it, by the id the file says */
+    const level = disk.readLevel(SKETCHES, read(clones[merges], SKETCHES), drawingListing(clones[merges]), KINDS);
+    problems.push(...level.errors.map(error => error.message));
+    if (!level.items.some(item => item.adp && item.id === got.identity.id)) problems.push('the drawing is no element');
+    /* written by the program at its next change, the file is clean, and holds the same */
+    const clean = disk.readScribbles(disk.writeScribbles(got.identity, got.drawing));
+    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got))
+      problems.push('written again, it reads as something else');
+  }
+  if (!merge.ok) must(clones[merges], 'merge', '--abort');
+  else {
+    must(clones[merges], 'push', '--quiet', origin, 'main');
+    must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
+  }
+  const size = 'drawing' in got ? `${got.drawing.objects.length} objects` : '';
+  console.log(`${problems.length ? 'NOT GOOD' : 'good'}  try ${round}: ${merges} merged ${pushes}; ${size}`);
+  for (const problem of problems) console.log(`          ${problem}`);
+  if (!merge.ok) must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  return problems.length === 0;
+}
+/* what spec 100 counts (SC-003): two clones that each add a stroke and a shape to one drawing, ten tries, each on
+   what the try before left */
+let drawings = 0;
+console.log(
+  `${TRIES} tries in which each adds a stroke and a shape to one Scribbles document, ` +
+    `${union ? 'with' : 'WITHOUT'} merge=union for *.adp`,
+);
+for (let round = 1; round <= TRIES; round++) if (drawingRound(round)) drawings++;
+console.log(
+  `${drawings} of ${TRIES} merges of a stroke and a shape each ended without a conflict, and the drawing holds all four.`,
+);
+
+/* Two people who each move the same object: no merge can say where it is. With merge=union git keeps both lines, and
+   the drawing is an error that names the object and the two lines, for a person to take one out. */
+let moved = !union;
+if (union) {
+  const said = [];
+  for (const [who, x] of [
+    ['one', 111],
+    ['two', 222],
+  ]) {
+    const kept = readDrawing(clones[who]);
+    kept.drawing.objects[0] = { ...kept.drawing.objects[0], x };
+    writeDrawing(clones[who], kept);
+    must(clones[who], 'add', '--all');
+    must(clones[who], 'commit', '--quiet', '-m', `The first object, moved by ${who}`);
+  }
+  must(clones.one, 'push', '--quiet', origin, 'main');
+  must(clones.two, 'fetch', '--quiet', 'origin');
+  const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
+  const text = drawingText(clones.two);
+  const got = disk.readScribbles(text);
+  if (!merge.ok) said.push('git ended the merge with a conflict');
+  if (disk.hasConflictMarkers(text)) said.push('the file holds the markers of a conflict');
+  const found =
+    'error' in got
+      ? /^The object "first00001" is there twice, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
+      : null;
+  if (!found)
+    said.push(`the drawing reads as: ${'error' in got ? got.error : 'a drawing, with one of the two moves lost'}`);
+  else {
+    const lines = text.split('\n');
+    const [a, b] = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
+    for (const x of [111, 222])
+      if (![a, b].some(line => line.includes(`x: ${x},`))) said.push(`neither line is the move to ${x}`);
+    /* with one of the two taken out, it is a drawing again */
+    const repaired = disk.readScribbles(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
+    if ('error' in repaired) said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    else if (repaired.drawing.objects[0].x !== 222 && repaired.drawing.objects[0].x !== 111)
+      said.push('with one line taken out the object is at neither place');
+  }
+  moved = said.length === 0;
+  console.log(`${moved ? 'good' : 'NOT GOOD'}  two moves of one object: ${'error' in got ? got.error : 'no error'}`);
+  for (const problem of said) console.log(`          ${problem}`);
+}
 if (keep) console.log(`Kept: ${home}`);
 else rmSync(home, { recursive: true, force: true });
-process.exit(good === rounds && tables === rounds && both === TRIES && same ? 0 : 1);
+process.exit(good === rounds && tables === rounds && both === TRIES && same && drawings === TRIES && moved ? 0 : 1);

@@ -40,6 +40,7 @@ export const kind = {
     'depgraph',
     'knowledgebase',
     'knowledgetable',
+    'scribbles',
     'hypecycle',
     'hypegraph',
     'wardley',

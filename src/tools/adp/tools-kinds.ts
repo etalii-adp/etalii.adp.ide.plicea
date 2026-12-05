@@ -37,6 +37,7 @@ import { kind as knowledgetable } from './knowledge-designer/tools-kind';
 import { kind as hypegraph } from './knowledge-hype-cycle-graph/tools-kind';
 import { kind as mindmap } from './knowledge-mind-map/tools-kind';
 import { kind as requirements } from './knowledge-requirements/tools-kind';
+import { kind as scribbles } from './knowledge-scribbles/tools-kind';
 import { kind as hypecycle } from './knowledge-technology-radar/tools-kind';
 import { kind as timeline } from './knowledge-timeline/tools-kind';
 import { kind as wardley } from './knowledge-wardley-map/tools-kind';
@@ -97,6 +98,7 @@ export const KINDS = [
   depgraph,
   knowledgebase,
   knowledgetable,
+  scribbles,
   hypecycle,
   hypegraph,
   wardley,
