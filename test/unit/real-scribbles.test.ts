@@ -618,7 +618,7 @@ test('a stroke that is drawn right after an Undo is drawn on what the Undo left:
     await project.content.write(sketch, { objects: [...held().objects, stroke(one, 100 + round, 60)] });
     assert.ok(await holds(one), `The stroke ${one} is not in the file.`);
     /* The Undo is answered once the file is as it was, which is before this page read the file again. What changes the
-       document next waits until it did (edit in src/ide/tools/shared.ts), and starts from the drawing without the
+       document next waits until it did (edit in src/common/ide/tools/shared.ts), and starts from the drawing without the
        stroke: started from the one that is held at the answer, it would be written on a version of the file that is
        no longer there, and be refused. */
     await project.history.undo();

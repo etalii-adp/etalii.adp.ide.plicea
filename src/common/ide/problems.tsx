@@ -1,0 +1,77 @@
+/* What the Problems tool window looks like: a button per severity that shows or hides its problems, and the
+   problems. */
+import type { VNode } from 'preact';
+import { ico } from '../icons.tsx';
+import { crumbsOf } from './model';
+import type { Problem, Severity, SeverityFilter } from './types';
+
+const severities: readonly Severity[] = ['error', 'warning', 'info'];
+/* icon and colour of each severity */
+const look: Record<Severity, [icon: string, colour: string]> = {
+  error: ['error', 'red'],
+  warning: ['warning', 'yellow'],
+  info: ['info', 'blue'],
+};
+
+/* shown says which severities show; a problem is named by its place among the ones that were found. A problem of the
+   project's files names the files it touches, and offers what repairs it. */
+export const Problems = ({
+  found,
+  shown,
+  toggle,
+  open,
+  act,
+}: {
+  found: readonly Problem[];
+  shown: SeverityFilter;
+  toggle: (severity: Severity) => void;
+  open: (problem: number) => void;
+  act: (problem: number) => void;
+}): VNode => (
+  <>
+    <div class="prb-bar">
+      {severities.map(severity => (
+        <button data-s={severity} class={shown[severity] ? 'on' : ''} onClick={() => toggle(severity)}>
+          {ico(look[severity][0], 'c-' + look[severity][1])}
+          {`${found.filter(problem => problem.severity === severity).length} ${severity === 'info' ? 'notes' : severity + 's'}`}
+        </button>
+      ))}
+    </div>
+    <div class="prb">
+      {found.map((problem, i) =>
+        shown[problem.severity] ? (
+          <button data-i={i} onClick={() => open(i)}>
+            {ico(look[problem.severity][0], 'c-' + look[problem.severity][1])}
+            <span>
+              {problem.message}
+              <small>
+                {crumbsOf(problem.item)
+                  .slice(1)
+                  .map(crumb => crumb.name)
+                  .join(' › ')}
+              </small>
+              {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
+            </span>
+            {problem.action ? (
+              /* a button in a button is none: it is a part of the row that takes the click for itself */
+              <span
+                class="btn act"
+                role="button"
+                onClick={event => {
+                  event.stopPropagation();
+                  act(i);
+                }}
+              >
+                {problem.action.label}
+              </span>
+            ) : (
+              ''
+            )}
+          </button>
+        ) : (
+          ''
+        ),
+      )}
+    </div>
+  </>
+);

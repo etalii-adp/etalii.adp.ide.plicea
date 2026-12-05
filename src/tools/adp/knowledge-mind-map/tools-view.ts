@@ -1,7 +1,7 @@
 /* Diagram: mind maps. */
-import type { DeepReadonly } from '../../../ide/types';
+import type { DeepReadonly } from '../../../common/ide/types';
 import { MindMap } from './tools-view.tsx';
-import { editor, leads, removes, typed } from '../../../ide/tools/shared';
+import { editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import type { MindMapDocument, MindNode } from './tools-document';
 
 /* the node a path names: the places of the branches from the central topic down, with dots between them */

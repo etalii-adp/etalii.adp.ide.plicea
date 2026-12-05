@@ -2,8 +2,8 @@
    distances and areas, the language a layer is filtered in, and the GeoJSON data and the map views of the example. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../src/ide/tools/geo';
-import { keep, loaded, parse } from '../../src/ide/tools/geo-filter';
+import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../src/common/ide/tools/geo';
+import { keep, loaded, parse } from '../../src/common/ide/tools/geo-filter';
 import { example } from '../../src/storage/backends/_example';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { GeoFeature, Position } from '../../src/storage';

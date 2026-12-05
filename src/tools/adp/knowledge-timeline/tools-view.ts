@@ -1,6 +1,6 @@
 /* Diagram: timelines. An element lasts from one month to another, a moment is in one month, and a relation leads from
    one of them to another. */
-import type { Choice, PropRow } from '../../../ide/types';
+import type { Choice, PropRow } from '../../../common/ide/types';
 import {
   choice,
   editor,
@@ -11,7 +11,7 @@ import {
   monthText,
   removes,
   typed,
-} from '../../../ide/tools/shared';
+} from '../../../common/ide/tools/shared';
 import { lasts, placeAt, Timeline } from './tools-view.tsx';
 import type { TimelineDocument } from './tools-document';
 

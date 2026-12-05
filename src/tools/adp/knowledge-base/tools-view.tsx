@@ -2,8 +2,8 @@
    entry. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
-import type { Shown } from '../../../ide/tools/shared';
-import { Leads, Nothing } from '../../../ide/tools/shared.tsx';
+import type { Shown } from '../../../common/ide/tools/shared';
+import { Leads, Nothing } from '../../../common/ide/tools/shared.tsx';
 import type { KnowledgeDocument } from './tools-document';
 
 /* the colour a value of a property that is chosen from a few gets: the same value the same colour, wherever it is */

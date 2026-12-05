@@ -2,7 +2,7 @@
    "Values" and "Views"): what a row has for a property, the rows the filter of a view keeps and a search finds, in the
    order its sorts give, the groups of its grouping, and its columns. Nothing here changes a table: a sort, a
    condition, a grouping or a column that names a property that is gone is left out, and stays where it is. */
-import type { DeepReadonly } from '../../../ide/types';
+import type { DeepReadonly } from '../../../common/ide/types';
 import type {
   KnowledgeTableDocument,
   TableCalculation,

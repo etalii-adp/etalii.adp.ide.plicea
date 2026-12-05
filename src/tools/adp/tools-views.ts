@@ -1,8 +1,8 @@
 /* The view of every tool of ADP: what the document area draws an item of a kind with, and the ways the tool shows it,
    each from the folder of its tool. Every kind that opens in a tool, as its tools-kind.ts says, has them here: the
    type check holds that. */
-import type { KeptView, Tool } from '../../ide/tools/shared';
-import type { DocMode } from '../../ide/types';
+import type { KeptView, Tool } from '../../common/ide/tools/shared';
+import type { DocMode } from '../../common/ide/types';
 import type { KINDS } from './tools-kinds';
 import * as agent from './ai-agent/tools-view';
 import * as evalset from './ai-evaluation-set/tools-view';

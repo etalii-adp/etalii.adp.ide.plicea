@@ -3,7 +3,7 @@
    its end and how its line is drawn, for the area eraser how large its circle is, and for a label and a memo how
    they are written. What is chosen is of the window: it is in no file, and a window that is loaded again has the
    pen. */
-import type { ToolboxGroup } from '../../../ide/toolbox.tsx';
+import type { ToolboxGroup } from '../../../common/ide/toolbox.tsx';
 import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from './tools-document';
 import { allowed, type LineLook, type Look, type TextLook } from './tools-operations';
 

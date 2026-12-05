@@ -1,9 +1,9 @@
 /* Editor: graph queries. A query is run on the knowledge graph it is in, and shows what it finds. A node of what was
    found that is clicked shows in the Properties as the graph has it. */
 import { h, type VNode } from 'preact';
-import { highlight } from '../../../ide/tools/code';
-import { editor, type KeptView, type Shown } from '../../../ide/tools/shared';
-import { asked, readSheet } from '../../../ide/tools/graph';
+import { highlight } from '../../../common/ide/tools/code';
+import { editor, type KeptView, type Shown } from '../../../common/ide/tools/shared';
+import { asked, readSheet } from '../../../common/ide/tools/graph';
 import type { GraphQueryDocument } from './tools-document';
 import { language } from './tools-language';
 import { GraphQuery } from './tools-view.tsx';
