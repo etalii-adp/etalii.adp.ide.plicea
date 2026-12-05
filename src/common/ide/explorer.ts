@@ -46,6 +46,7 @@ import {
   storedAsFiles,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
+import { portal } from './portal';
 import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
@@ -529,7 +530,10 @@ function gitOfFile(item: Item): MenuEntry[] {
   ];
 }
 /* the context menu of an item: what it offers depends on the item */
-export function contextMenu(item: Item): MenuEntry[] {
+/* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
+export const contextMenu = (item: Item): MenuEntry[] =>
+  portal.itemMenu ? portal.itemMenu(item, shellMenu(item)) : shellMenu(item);
+function shellMenu(item: Item): MenuEntry[] {
   if (item.pseudo)
     return [
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },

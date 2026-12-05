@@ -39,6 +39,8 @@ export interface Portal {
   /* the menus of the title bar as this page has them, from the ones the shell knows: a page leaves out or adds what
      is of it alone. Without it they are the shell's. */
   menus?: (menus: Record<string, MenuEntry[]>) => Record<string, MenuEntry[]>;
+  /* the menu of an item in the Explorer as this page has it, from the one the shell knows */
+  itemMenu?: (item: Item, menu: MenuEntry[]) => MenuEntry[];
   /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
      the login page */
   signedOut?: () => void;

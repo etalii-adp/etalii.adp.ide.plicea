@@ -6,6 +6,7 @@
    this run and typed only into the program on this computer. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -21,6 +22,7 @@ import {
   newPassword,
   onPage,
   runner,
+  signIn,
   startProgram,
 } from './program.mjs';
 
@@ -87,6 +89,14 @@ const showCommit = async page => {
   await commit(page).waitFor();
 };
 /* the name of what is selected, typed into the Properties */
+/* an entry of the menu of an item in the Explorer */
+const fromMenu = async (page, name, entry) => {
+  if (name === 'Users' && entry === 'New User…') await row(page, 'Users').click({ button: 'right' });
+  else await row(page, name).click({ button: 'right' });
+  await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) }).click();
+};
+/* waits for what the page says in passing */
+const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
 const rename = async (page, name) => {
   await page.fill('#p-name', name);
   await page.locator('#p-name').blur();
@@ -104,7 +114,7 @@ await test('the data folder shows in the layout of the IDE page, without the Age
   );
   equal(
     await page.locator('#menus [data-m]').allTextContents(),
-    ['File', 'Edit', 'View', 'Navigate', 'Git', 'Window', 'Help'],
+    ['File', 'Edit', 'View', 'Navigate', 'Users', 'Git', 'Window', 'Help'],
     'the menus',
   );
   /* the logical view: the users under "Users", by their names */
@@ -188,6 +198,131 @@ await test('"Users" is a table of every user with what is known of it, searched 
   await becomes(() => page.inputValue('#p-name'), 'Sam Rivers', 'the user the Properties show');
   equal(await page.locator('#doc tbody tr.on td:first-child').innerText(), 'Sam Rivers', 'the row that is marked');
   equal(await page.locator('#tabs .tab.on, #tabs .on').first().innerText(), 'Users', 'the document that shows');
+});
+
+await test('the administrator adds, locks out, unlocks and deletes a user, and sets a password, from the menus', async ({
+  another,
+  errors,
+}) => {
+  const page = await signedIn(another, errors);
+  const lee = people[1];
+  /* Lee is signed in at the user portal, in a browser of its own */
+  const theirs = await newPage(await another(), errors);
+  await theirs.goto(program.url + 'login/');
+  await onPage(theirs, 'login');
+  await signIn(theirs, lee);
+  await onPage(theirs, 'projects');
+
+  /* locked out from the menu of the user in the Explorer: the window of the user is at the sign-in within two
+     seconds, before anything is committed, and a sign-in is refused with the words of the lock-out */
+  const commits = Number(git('rev-list', '--count', 'HEAD'));
+  await fromMenu(page, lee.name, 'Lock Out');
+  await said(page, `${lee.name} is locked out`);
+  await theirs.waitForURL(/\/login\//, { timeout: SOON });
+  equal(Number(git('rev-list', '--count', 'HEAD')), commits, 'the commits after a lock-out');
+  await onPage(theirs, 'login');
+  await signIn(theirs, lee);
+  await theirs.waitForSelector('#lg-err.bad:not([hidden])');
+  equal(
+    await theirs.textContent('#lg-err'),
+    'This account is locked out. The administrator of this portal can let it in again.',
+    'what a sign-in of a user that is locked out is refused with',
+  );
+  await row(page, 'Users').click();
+  await becomes(
+    () => page.locator('#doc tbody tr', { hasText: lee.name }).locator('td').nth(2).innerText(),
+    'Locked out',
+    'the state of the user in the table',
+  );
+  /* unlocked from the menu "Users" of the title bar, for the user that is selected */
+  await row(page, lee.name).click();
+  await menuEntry(page, 'Users', 'Unlock');
+  await said(page, `${lee.name} can sign in again`);
+  await signIn(theirs, lee);
+  await onPage(theirs, 'projects');
+
+  /* a new user, who signs in at the user portal with what the administrator typed */
+  const eli = { name: 'Eli Roth', email: 'eli@example.test', password: newPassword() };
+  await menuEntry(page, 'Users', 'New User…');
+  await page.fill('#nu-name', eli.name);
+  await page.fill('#nu-email', eli.email);
+  await page.fill('#nu-pw', eli.password);
+  await page.click('.dlg .btn.pri');
+  await said(page, `Added ${eli.name}`);
+  await row(page, eli.name).waitFor();
+  const signs = async person => {
+    const wire = await connection(program);
+    const signed = await wire.wire
+      .call(wire.Identity.method.signIn, { email: person.email, password: person.password })
+      .then(
+        () => true,
+        error => error.message,
+      );
+    wire.wire.close();
+    return signed;
+  };
+  equal(await signs(eli), true, 'the sign-in of the new user');
+  /* an email another user has is refused in words, and nobody is added */
+  await fromMenu(page, 'Users', 'New User…');
+  await page.fill('#nu-name', 'Eli the second');
+  await page.fill('#nu-email', eli.email.toUpperCase());
+  await page.fill('#nu-pw', newPassword());
+  await page.click('.dlg .btn.pri');
+  await said(page, `A user has the email ${eli.email.toUpperCase()} already.`);
+  assert(!(await rows(page)).includes('Eli the second'), 'A user with an email that is taken was added.');
+
+  /* a password set by the administrator: the old one is refused, the new one signs in */
+  const old = eli.password;
+  eli.password = newPassword();
+  await fromMenu(page, eli.name, 'Set Password…');
+  await page.fill('#sp-pw', eli.password);
+  await page.click('.dlg .btn.pri');
+  await said(page, `${eli.name} has a new password`);
+  equal(await signs({ ...eli, password: old }), 'The email or the password is not right.', 'the old password');
+  equal(await signs(eli), true, 'the new password');
+  await fromMenu(page, eli.name, 'End Sign-ins');
+  /* the sign-in before the new password ended with it: the one after it is the one there is */
+  await said(page, `Ended 1 sign-in of ${eli.name}`);
+
+  /* deleted with its data kept: it says what the user has, the user is under "Without a user", and signs in no more */
+  const folderOf = name => join(folder, 'users', name.toLowerCase().replaceAll(' ', '-'));
+  await fromMenu(page, eli.name, 'Delete…');
+  equal(
+    await page.innerText('#du-who'),
+    `${eli.name} (${eli.email}) has 1 workspace and 0 repositories. The user can no longer sign in.`,
+    'what the dialog says of the user',
+  );
+  assert(!(await page.isChecked('#du-data')), 'The data of a user is deleted unless asked otherwise.');
+  await page.click('.dlg .btn.pri');
+  await said(page, `Deleted ${eli.name}; its data is kept`);
+  await row(page, 'Without a user').waitFor();
+  await expand(page, 'Without a user');
+  await row(page, eli.name).waitFor();
+  assert(!existsSync(folderOf(eli.name)), 'The folder of a user that was deleted is still among the users.');
+  assert(existsSync(join(folder, 'former', 'eli-roth')), 'The data of a user that was deleted and kept is gone.');
+  equal(await signs(eli), 'This account is no user of this portal any more.', 'the sign-in of a deleted user');
+
+  /* deleted with its data: the dialog says that it cannot be brought back, and the folder is gone from the disk */
+  const kim = { name: 'Kim Tran' };
+  await menuEntry(page, 'Users', 'New User…');
+  await page.fill('#nu-name', kim.name);
+  await page.fill('#nu-email', 'kim@example.test');
+  await page.fill('#nu-pw', newPassword());
+  await page.click('.dlg .btn.pri');
+  await said(page, `Added ${kim.name}`);
+  assert(existsSync(folderOf(kim.name)), 'A new user has no folder.');
+  await fromMenu(page, kim.name, 'Delete…');
+  await page.check('#du-data');
+  equal(
+    await page.innerText('#du-says'),
+    'The workspaces and repositories are deleted from the disk. They cannot be brought back.',
+    'what the dialog says once the data goes too',
+  );
+  await page.click('.dlg .btn.pri');
+  await said(page, `Deleted ${kim.name} and its data`);
+  await becomes(() => existsSync(folderOf(kim.name)), false, 'the folder of the user on the disk');
+  assert(!existsSync(join(folder, 'former', 'kim-tran')), 'The data of a user that was deleted with it is kept.');
+  await becomes(async () => (await rows(page)).includes(kim.name), false, 'the user in the Explorer');
 });
 
 await test('a name changed in the Properties is a change until the administrator commits it, and Undo takes it back', async ({
