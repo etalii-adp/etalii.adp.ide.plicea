@@ -9,6 +9,7 @@
    the file holds: a text that is typed is one line added, and one that is typed into again or written otherwise is
    its own line changed. */
 import {
+  allOf,
   chooseWay,
   drawnOnce,
   fail,
@@ -95,7 +96,7 @@ export async function writes(page, { read } = {}) {
   /* the texts that are drawn: what each says and how it is written, with its box in units of the drawing */
   const texts = async () => {
     const [view, room] = [await viewOf(page), await roomOf(page)];
-    const found = await page.locator('#sc-plane [data-el] .sc-text').evaluateAll(list =>
+    const found = await allOf(page, '#sc-plane [data-el] .sc-text', list =>
       list.map(words => {
         const of = words.closest('[data-el]');
         const [box, style] = [words.getBoundingClientRect(), getComputedStyle(words)];
@@ -592,7 +593,12 @@ export async function writes(page, { read } = {}) {
   const shape = (await idsOf()).find(id => ![label, memo, small].includes(id));
   const shapeBox = async () => {
     const [view, room] = [await viewOf(page), await roomOf(page)];
-    const rect = await tool.locator(`#sc-plane [data-el="${shape}"] > :first-child`).boundingBox();
+    const [rect] = await allOf(page, `#doc .tool #sc-plane [data-el="${shape}"] > :first-child`, list =>
+      list.map(first => {
+        const box = first.getBoundingClientRect();
+        return { x: box.left, y: box.top, width: box.width, height: box.height };
+      }),
+    );
     return [
       (rect.x - room.x - view.x) / view.k,
       (rect.y - room.y - view.y) / view.k,

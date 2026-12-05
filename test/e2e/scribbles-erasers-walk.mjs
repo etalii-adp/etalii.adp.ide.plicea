@@ -8,6 +8,7 @@
    the file holds: a stroke that is taken is its line gone, a stroke that is cut is its own line changed, and each
    further part of it is one line added at the end. */
 import {
+  allOf,
   chooseWay,
   drawnOnce,
   fail,
@@ -81,7 +82,7 @@ export async function erases(page, { read } = {}) {
   /* what is drawn, from the one under all to the one over all: its id, its type and its box, in units of the drawing */
   const drawn = async () => {
     const [view, room] = [await viewOf(page), await roomOf(page)];
-    const boxes = await page.locator('#sc-plane [data-el]').evaluateAll(list =>
+    const boxes = await allOf(page, '#sc-plane [data-el]', list =>
       list.map(element => {
         const box = (
           element.matches('path') ? element : (element.querySelector('path') ?? element)
