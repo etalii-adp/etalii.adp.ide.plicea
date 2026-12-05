@@ -144,6 +144,52 @@ await test('the data folder shows in the layout of the IDE page, without the Age
   await row(page, 'Users').waitFor();
 });
 
+await test('"Users" is a table of every user with what is known of it, searched beside the breadcrumbs', async ({
+  another,
+  errors,
+}) => {
+  const page = await signedIn(another, errors);
+  await row(page, 'Users').click();
+  const cells = () =>
+    page
+      .locator('#doc tbody tr')
+      .evaluateAll(lines => lines.map(line => [...line.querySelectorAll('td')].map(cell => cell.textContent.trim())));
+  equal(
+    await page.locator('#doc thead th').allTextContents(),
+    ['Name', 'Email', 'State', 'Made', 'Last sign-in', 'Workspaces', 'Repositories'],
+    'the columns',
+  );
+  /* each made an account, which signed it in; each has the workspace every user starts with */
+  await becomes(
+    async () =>
+      (await cells()).map(([name, email, state, , seen, workspaces, repositories]) => [
+        name,
+        email,
+        state,
+        seen !== 'Never',
+        workspaces,
+        repositories,
+      ]),
+    people.map(person => [person.name, person.email, 'Active', true, '1', '0']),
+    'the rows',
+  );
+  /* the administrator is no user, and is in no row */
+  assert(!(await page.locator('#doc tbody').innerText()).includes(ADMIN.name), 'The administrator is a row.');
+
+  /* the field beside the breadcrumbs keeps the rows that hold what is typed, in a name or an email */
+  await page.fill('#crumb-side input', 'LEE@');
+  await becomes(async () => (await cells()).map(cell => cell[0]), ['Lee Park'], 'the rows that hold "LEE@"');
+  await page.fill('#crumb-side input', 'nobody of that name');
+  await becomes(() => page.locator('#doc .au-none').innerText(), 'No user holds what is searched for.', 'no row');
+  await page.fill('#crumb-side input', '');
+
+  /* a row that is clicked is selected: the Properties show the user, and the table stays */
+  await page.locator('#doc tbody tr', { hasText: 'Sam Rivers' }).click();
+  await becomes(() => page.inputValue('#p-name'), 'Sam Rivers', 'the user the Properties show');
+  equal(await page.locator('#doc tbody tr.on td:first-child').innerText(), 'Sam Rivers', 'the row that is marked');
+  equal(await page.locator('#tabs .tab.on, #tabs .on').first().innerText(), 'Users', 'the document that shows');
+});
+
 await test('a name changed in the Properties is a change until the administrator commits it, and Undo takes it back', async ({
   another,
   errors,

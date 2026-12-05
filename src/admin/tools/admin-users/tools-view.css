@@ -1,0 +1,11 @@
+/* The table of the users. */
+.au .num {
+  text-align: right;
+}
+.au-locked {
+  color: var(--red);
+}
+.au-none {
+  padding: 12px;
+  color: var(--muted);
+}

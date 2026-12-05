@@ -105,6 +105,9 @@ export function renderEditor(): void {
       : kindTool === 'code' && !KINDS[item.kind].files
         ? fileTool
         : portal.views.viewOf(item.kind);
+  /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
+     shows what it holds */
+  const levelView = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
   /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */
   const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
   const word = item.entries
@@ -156,6 +159,7 @@ export function renderEditor(): void {
   else if (isMerge(item)) mergeTool(area, item);
   else if (item.pseudo) fileTool(area, item);
   else if (ownFile) fileAs(area, ownFile, item);
+  else if (levelView) levelView(area, item);
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item);
   else draw(area, null);
