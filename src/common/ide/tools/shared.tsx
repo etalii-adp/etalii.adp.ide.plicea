@@ -124,11 +124,19 @@ const Zoomed = createContext(1);
    diagram over time (ruled) has its ruler at the bottom of the room, and the bar stays over it. opens is where the
    diagram shows at first and after Fit: with its middle in the middle. Without a diagram there is nothing to zoom,
    and no bar. */
-/* Drags the plane of a surface along with the pointer: a press that moves further than a click does scrolls the room by
-   as much, and the click that letting go would give is not one. A field takes the pointer itself. */
-function pan(event: PointerEvent, surface: HTMLElement): void {
+/* how far the plane of a diagram was dragged from where it opens, for as long as the page is there: a plane is not
+   scrolled but moved, as the canvas of a level is, so that it goes as far as the pointer takes it, also where the
+   whole diagram is in sight */
+const shifts = new Map<string, { x: number; y: number }>();
+const movedOf = (of: string): { x: number; y: number } => shifts.get(of) ?? { x: 0, y: 0 };
+const shifted = (of: string): string => `${movedOf(of).x}px ${movedOf(of).y}px`;
+/* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
+   by as much, and the click that letting go would give is not one. A field takes the pointer itself. */
+function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
   if (event.button !== 0 || (event.target as Element).closest('input,textarea,select')) return;
-  const [x, y, left, top] = [event.clientX, event.clientY, surface.scrollLeft, surface.scrollTop];
+  const [x, y] = [event.clientX, event.clientY];
+  const plane = surface.querySelector<HTMLElement>(':scope > .pl');
+  const from = movedOf(of);
   let panning = false;
   const move = (moved: PointerEvent): void => {
     const [dx, dy] = [moved.clientX - x, moved.clientY - y];
@@ -138,8 +146,8 @@ function pan(event: PointerEvent, surface: HTMLElement): void {
       surface.setPointerCapture(event.pointerId);
       surface.classList.add('panning');
     }
-    surface.scrollLeft = left - dx;
-    surface.scrollTop = top - dy;
+    shifts.set(of, { x: from.x + dx, y: from.y + dy });
+    if (plane) plane.style.translate = shifted(of);
   };
   const up = (): void => {
     surface.removeEventListener('pointermove', move);
@@ -208,12 +216,24 @@ export const Surface = ({
     if (!surface) return;
     const held = next.current;
     next.current = null;
+    const planed = plane ? surface.querySelector<HTMLElement>(':scope > .pl') : null;
     if (held === 'opens') {
       delete surface.dataset.middle;
+      if (planed) {
+        shifts.delete(of);
+        planed.style.translate = shifted(of);
+      }
       opens(surface);
     } else if (held) {
       const on = surface.querySelector('.dg')?.getBoundingClientRect();
-      if (on) {
+      if (on && planed) {
+        const was = movedOf(of);
+        shifts.set(of, {
+          x: was.x - (on.left + held.onX * zoom - held.x),
+          y: was.y - (on.top + held.onY * zoom - held.y),
+        });
+        planed.style.translate = shifted(of);
+      } else if (on) {
         surface.scrollLeft += on.left + held.onX * zoom - held.x;
         surface.scrollTop += on.top + held.onY * zoom - held.y;
       }
@@ -241,9 +261,17 @@ export const Surface = ({
           event.preventDefault();
           to(zoom * Math.exp(-event.deltaY * ZOOM.wheel), event.clientX, event.clientY);
         }}
-        onPointerDown={plane ? event => pan(event, event.currentTarget) : undefined}
+        onPointerDown={plane ? event => pan(event, event.currentTarget, of) : undefined}
       >
-        <Zoomed.Provider value={zoom}>{children}</Zoomed.Provider>
+        <Zoomed.Provider value={zoom}>
+          {plane ? (
+            <div class="pl" style={{ translate: shifted(of) }}>
+              {children}
+            </div>
+          ) : (
+            children
+          )}
+        </Zoomed.Provider>
       </div>
       {clear ? (
         <ZoomBar

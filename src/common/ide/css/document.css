@@ -237,9 +237,16 @@
   flex: none;
   margin: auto;
 }
-/* a surface that is a plane is dragged along by the pointer, and nothing on it is selected as text meanwhile */
+/* a surface that is a plane is dragged along by the pointer, and nothing on it is selected as text meanwhile; it is
+   not scrolled but moved, as the canvas of a level is, so it goes as far as the pointer takes it */
 .surf.pans {
   user-select: none;
+  overflow: hidden;
+}
+.surf > .pl {
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
 .surf.panning {
   cursor: grabbing;
