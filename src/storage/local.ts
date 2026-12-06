@@ -19,6 +19,8 @@ export interface Personal {
   pushRejected?: UpdateMethod;
   /* the short name this browser last joined a collaboration with (spec 102, FR-036) */
   collaborateName?: string;
+  /* the links this browser was disconnected from, by their code, which it does not join by again (FR-032) */
+  disconnectedFrom?: string[];
 }
 
 /* what a visit remembers from one page to the next */

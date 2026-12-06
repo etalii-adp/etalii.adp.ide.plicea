@@ -37,6 +37,8 @@ function close(tab: Item): void {
   if (!item) return;
   const i = state.tabs.indexOf(item);
   state.tabs.splice(i, 1);
+  /* a shared document that is closed is no longer shared (FR-034) */
+  if (hostings.of(item)) void hostings.stop(item);
   if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
   else renderEditor();
 }
@@ -50,6 +52,8 @@ let counted = '';
    buttons is taken away for the whole page (browser.ts), and with it the mouse events of such a button: a browser gives
    no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
 export function mountDocumentArea(): void {
+  /* leaving the page, by closing the tab or the window or going elsewhere, ends every collaboration of it (FR-034) */
+  addEventListener('pagehide', () => void hostings.stopAll());
   /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
   hostings.watchAll(() => {
     const now = state.tabs.map(sharedBy).join();

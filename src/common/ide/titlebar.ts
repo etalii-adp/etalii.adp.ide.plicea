@@ -243,6 +243,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Close All Tabs',
       action: () => {
         state.tabs = [];
+        void hostings.stopAll();
         openDoc(ROOT);
       },
     },

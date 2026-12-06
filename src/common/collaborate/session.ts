@@ -12,7 +12,7 @@ import {
   type ScribblesDocument,
 } from '../../storage/collaborate/host';
 import { linkTo, randomCode } from '../../storage/collaborate/link';
-import type { Crumb } from '../../storage/collaborate/protocol';
+import type { Crumb, EndedWhy } from '../../storage/collaborate/protocol';
 import type { Item } from '../ide/types';
 
 /* the kind of item a collaboration shares: a Scribbles drawing (FR-001) */
@@ -110,6 +110,11 @@ export class Hosting {
      that was renamed or moved sends its new breadcrumb. */
   private arrived(): void {
     const now = this.page.now(this.item);
+    /* the drawing was deleted: the collaboration ends, and the guests are told why (FR-034) */
+    if (!now) {
+      void this.stop('deleted');
+      return;
+    }
     if (now && (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id)) {
       this.item = now;
       this.collaboration.trailChanged();
@@ -130,10 +135,10 @@ export class Hosting {
     });
   }
 
-  async stop(): Promise<void> {
+  async stop(why?: EndedWhy): Promise<void> {
     this.unarrive();
     clearInterval(this.ticking);
-    await this.collaboration.stop();
+    await this.collaboration.stop(why);
   }
 }
 
