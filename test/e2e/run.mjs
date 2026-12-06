@@ -6877,6 +6877,18 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
   await page.locator('#w-gear').click();
   await menuItem(page, 'Keymap…').click();
   await page.locator('.st-page.on[data-page="Keymap"]').waitFor();
+  /* no password manager takes the search for a name: the credential of the TURN server is one to make, not to fill */
+  equal(
+    await page
+      .evaluate(() =>
+        ['#st-q', '#set-turn-name', '#set-turn-secret'].map(at =>
+          document.querySelector(at)?.getAttribute('autocomplete'),
+        ),
+      )
+      .then(list => list.join(' ')),
+    'off off new-password',
+    'what the fields of the dialog let a browser fill in',
+  );
   /* a key is recorded as it is pressed, kept in the project */
   await page.locator('.st-seg [data-level="project"]').click();
   await page.locator('[id="st-keymap.commit"]').click();

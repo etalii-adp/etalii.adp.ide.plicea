@@ -44,6 +44,8 @@ export const CollaborationSettings = (shown: CollaborationShown): VNode => (
         placeholder="Name"
         aria-label="Name at the TURN server"
         autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
       />
       <input
         class="in"
@@ -52,7 +54,9 @@ export const CollaborationSettings = (shown: CollaborationShown): VNode => (
         value={shown.turnSecret}
         placeholder="Credential"
         aria-label="Credential at the TURN server"
-        autocomplete="off"
+        autocomplete="new-password"
+        data-1p-ignore
+        data-lpignore="true"
       />
     </div>
   </div>
@@ -176,6 +180,10 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
           class="in"
           id="st-q"
           type="search"
+          name="settings-search"
+          autocomplete="off"
+          data-1p-ignore
+          data-lpignore="true"
           placeholder="Search settings"
           aria-label="Search settings"
           value={shown.sought}
