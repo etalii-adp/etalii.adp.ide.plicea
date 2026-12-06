@@ -1,6 +1,7 @@
 /* What the plain text editor looks like: the text as highlighted lines. */
 import type { VNode } from 'preact';
 import type { DifferenceLine } from './difference';
+import { SkeletonLines } from '../skeleton.tsx';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are
    handed to the element as that. */
@@ -134,7 +135,7 @@ export const Code = ({
     {unshown !== null ? (
       <div class="hint">{unshown}</div>
     ) : lines === undefined ? (
-      ''
+      <SkeletonLines />
     ) : blame ? (
       <div key="annotated" class="code annotated" tabindex={0} onContextMenu={menu}>
         <BlameColumn blame={blame} />

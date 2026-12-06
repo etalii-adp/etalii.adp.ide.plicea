@@ -146,9 +146,10 @@ await test('what a link brings is read-only and says where it comes from, and a 
     await row(page, 'Theme tokens').click({ button: 'right' });
     const rename = menuItem(page, 'Rename…');
     assert(await rename.evaluate(one => one.classList.contains('dis')), 'An item under a link can be renamed.');
+    /* the line keeps its key at its end, and says why it is out of use in its title */
     assert(
-      (await rename.textContent()).includes(`Read-only, from Design system @ ${BRANCH}`),
-      `Rename… says of an item under a link: ${await rename.textContent()}`,
+      ((await rename.getAttribute('title')) ?? '').includes(`Read-only, from Design system @ ${BRANCH}`),
+      `Rename… says of an item under a link: ${await rename.getAttribute('title')}`,
     );
     await page.keyboard.press('Escape');
     equal(git('status', '--porcelain'), '', 'what git says changed after looking at a link');
