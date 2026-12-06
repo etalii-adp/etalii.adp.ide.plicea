@@ -29,6 +29,10 @@
   --lime: #a3c94a;
   --pink: #f07bb6;
   --brown: #b98a63;
+  /* three more colours, for the avatars of a collaboration (spec 102) */
+  --amber: #f0a33c;
+  --cyan: #3fc1e0;
+  --indigo: #8c8ff7;
   --kw: #cf8e6d;
   --str: #6aab73;
   --num: #2aacb8;
@@ -76,6 +80,9 @@
   --lime: #5f8f0e;
   --pink: #d6409f;
   --brown: #8a5a2b;
+  --amber: #a86500;
+  --cyan: #0a7d9e;
+  --indigo: #4b4fd6;
   --kw: #0033b3;
   --str: #067d17;
   --num: #1750eb;

@@ -2,6 +2,7 @@
    to it, how a tool changes a document, and the tool that shows a document with what the Properties, the Toolbox and
    the pointer change of it. */
 import { h, type VNode } from 'preact';
+import { changedShared } from '../../collaborate/hosted';
 import { $maybe, draw } from '../../dom';
 import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
@@ -87,6 +88,8 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
     await project.content.settled(holder);
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
+    /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
+    if (holder === item && (await changedShared(item, doc, 'Change'))) return repaint('explorer', 'properties');
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
     repaint('explorer', 'properties');
   });
@@ -104,6 +107,11 @@ export function editSeveral(
     await project.content.settled();
     const writes = made();
     if (!writes) return false;
+    /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
+    if (writes.length === 1 && (await changedShared(writes[0].item, writes[0].doc, label))) {
+      repaint('explorer', 'properties');
+      return true;
+    }
     const written = await act(project.content.writeSeveral(writes, label));
     repaint('explorer', 'properties');
     return !!written;

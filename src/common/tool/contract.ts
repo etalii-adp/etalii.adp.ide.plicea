@@ -245,6 +245,55 @@ export interface HostAccounts {
   setEmail(user: Item, email: string): void;
 }
 
+/* A participant of a collaboration as a tool draws it (spec 102, contracts/tool-contract.md): its short name, its
+   avatar's figure (an icon name) and colour (a colour of the palette, by its name), where its pointer is and what it
+   has selected, in the drawing's units and by object ids, the object it is drawing or moving meanwhile, in the tool's
+   own form, its view (the middle and the zoom), and whom it follows. */
+export interface Collaborator {
+  readonly id: string;
+  readonly name: string;
+  readonly figure: string;
+  readonly colour: string;
+  readonly me: boolean;
+  readonly away: boolean;
+  readonly looks: boolean;
+  readonly pointer?: Point;
+  readonly selection: readonly string[];
+  readonly live?: unknown;
+  readonly view?: { x: number; y: number; zoom: number };
+  readonly follows?: string;
+}
+/* what the others are doing in the document an item shows, while it is shared */
+export interface Presence {
+  readonly others: readonly Collaborator[];
+  readonly me: Collaborator;
+  /* whom this page follows, and the view it is to take */
+  readonly following?: { id: string; view?: { x: number; y: number; zoom: number } };
+  /* true where this page may only look */
+  readonly looks: boolean;
+}
+/* what a tool reports of what this page is doing, where its document is shared; null takes a thing away */
+export interface Doing {
+  pointer?: Point | null;
+  selection?: readonly string[];
+  view?: { x: number; y: number; zoom: number };
+  live?: unknown | null;
+}
+/* a document shared with others while it shows (spec 102) */
+export interface HostCollaborate {
+  /* the entry "Collaborate" for the context menu of a document's canvas; null where the page offers none */
+  offer(item: Item): MenuEntry | null;
+  /* what the others are doing; null where the document is not shared */
+  presence(item: Item): Presence | null;
+  /* what this page is doing; sent where the document is shared, and nothing otherwise */
+  report(item: Item, what: Doing): void;
+  /* follows a participant, or stops following */
+  follow(item: Item, id: string | null): void;
+  /* calls back whenever the presence of an item changes, and when it starts or stops being shared; answers how to
+     stop */
+  watch(item: Item, changed: () => void): () => void;
+}
+
 export interface ToolHost {
   readonly stores: HostStores;
   readonly window: HostWindow;
@@ -260,6 +309,7 @@ export interface ToolHost {
   readonly ui: HostUi;
   readonly clipboard: HostClipboard;
   readonly accounts: HostAccounts;
+  readonly collaborate: HostCollaborate;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

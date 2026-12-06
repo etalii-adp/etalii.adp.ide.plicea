@@ -1,5 +1,6 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { h } from 'preact';
+import { hostings } from '../collaborate/hosted';
 import { $, $maybe, draw } from '../dom';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
@@ -39,11 +40,23 @@ function close(tab: Item): void {
   if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
   else renderEditor();
 }
+/* how many take part in a document that is shared with others, and 0 for one that is not (spec 102) */
+const sharedBy = (item: Item): number => hostings.of(item)?.collaboration.roster().length ?? 0;
+/* what the tabs said of the documents that are shared when they were drawn */
+let counted = '';
+
 /* The back and forward buttons of a mouse step along the trail while the pointer is over the document area, a canvas or
    a tool alike: back shows what showed before, forward what was stepped back from. The browser's own answer to those
    buttons is taken away for the whole page (browser.ts), and with it the mouse events of such a button: a browser gives
    no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
 export function mountDocumentArea(): void {
+  /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
+  hostings.watchAll(() => {
+    const now = state.tabs.map(sharedBy).join();
+    if (now === counted) return;
+    counted = now;
+    renderEditor();
+  });
   $('#doc').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
     const to = step(event.button === 3 ? -1 : 1);
@@ -129,7 +142,8 @@ export function renderEditor(): void {
                 ? WORD[kindTool]
                 : '';
   visited(item, shows ?? 'editor');
-  draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close }));
+  counted = state.tabs.map(sharedBy).join();
+  draw($('#tabs'), h(Tabs, { tabs: state.tabs, open: item, show, close, shared: sharedBy }));
   draw($('#dm'), h(Modes, { views, shows, choose }));
   $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);

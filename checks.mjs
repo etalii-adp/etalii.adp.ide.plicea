@@ -45,6 +45,11 @@ const OPEN = new Set([
   'storage/text',
   /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
   'storage/disk/scribbles',
+  /* a collaboration of a drawing, which the page hosts and draws (spec 102); its connection is loaded by the page */
+  'storage/collaborate/host',
+  'storage/collaborate/link',
+  'storage/collaborate/protocol',
+  'storage/collaborate/channel',
 ]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML

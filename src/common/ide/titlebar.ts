@@ -1,9 +1,10 @@
 /* The title bar (menus, project and branch widgets, update and push, run, settings) and the status bar. */
 import { h } from 'preact';
 import { $, draw } from '../dom';
+import { hostings } from '../collaborate/hosted';
 import { ico } from '../icons.tsx';
 import { go } from '../nav';
-import { menu, menuAt, type MenuEntry } from '../popups';
+import { menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../storage';
 import { fullScreen, isFullScreen } from './browser';
@@ -43,6 +44,15 @@ const fetched = (): void => git(project.git.fetch());
    text that was typed in and not saved yet is saved first, so that it is the last change, and it has its turn after
    the edits that are on their way, which are the changes before it. */
 const undo = (again = false): void => {
+  /* while a shared document shows, the host's own steps in it are taken back by its collaboration (spec 102) */
+  const sharing = hostings.of(state.document);
+  if (sharing) {
+    void sharing.collaboration.hostUndo(again).then(why => {
+      if (why) toast(why);
+      repaintEverything();
+    });
+    return;
+  }
   void saveTyped()
     .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
     .then(done => {
@@ -52,7 +62,15 @@ const undo = (again = false): void => {
       }
     });
 };
+/* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the
+   project's */
+const undoLabels = (): { undo: string; redo: string } =>
+  hostings.of(state.document)?.collaboration.hostLabels() ?? {
+    undo: project.history.undoLabel,
+    redo: project.history.redoLabel,
+  };
 const signOut = (): void => {
+  void hostings.stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
   if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
   void storage.identity.signOut().catch(() => undefined);
@@ -92,13 +110,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
     {
       label: 'Undo',
       shortcut: KEYS.undo,
-      disabled: project.history.undoLabel ? null : 'Nothing to undo',
+      disabled: undoLabels().undo ? null : 'Nothing to undo',
       action: () => undo(),
     },
     {
       label: 'Redo',
       shortcut: KEYS.redo,
-      disabled: project.history.redoLabel ? null : 'Nothing to redo',
+      disabled: undoLabels().redo ? null : 'Nothing to redo',
       action: () => undo(true),
     },
     ...selectionEdits(),

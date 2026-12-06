@@ -1,0 +1,207 @@
+/* The collaborations the host's page runs (spec 102): at most one a document (FR-004), each a HostCollaboration of the
+   storage with what it needs of the page: the document as the content store holds it, a way to write it for the
+   collaboration, which keeps no command of the history (research R8), and the breadcrumb of the document. A change
+   of the document that the collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here
+   draws: the panel (panel.ts) and the presence a tool draws (presence.ts) read it. */
+import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../storage/collaborate/channel';
+import {
+  DEFAULT_LINK_MINUTES,
+  HostCollaboration,
+  type HostSide,
+  type Link,
+  type ScribblesDocument,
+} from '../../storage/collaborate/host';
+import { linkTo, randomCode } from '../../storage/collaborate/link';
+import type { Crumb } from '../../storage/collaborate/protocol';
+import type { Item } from '../ide/types';
+
+/* the kind of item a collaboration shares: a Scribbles drawing (FR-001) */
+export const SHARED_KIND = 'scribbles';
+/* the kind a drawing's file names, with its version, as its identity is written to a guest */
+const FILE_KIND = 'adp/knowledge-scribbles@0.0.1';
+/* how often the host looks at who is away */
+const TICK_MS = 5_000;
+
+/* what a collaboration needs of the page that hosts it */
+export interface Page {
+  /* the document of an item as the page holds it: undefined while it is on its way */
+  doc(item: Item): ScribblesDocument | null | undefined;
+  /* writes it for a collaboration, as no command of the history */
+  write(item: Item, doc: ScribblesDocument): Promise<void>;
+  /* the item as it is now, which a rename or a move changed */
+  now(item: Item): Item | undefined;
+  /* tells the page that a document it holds may have changed; answers how to stop */
+  onArrive(listener: () => void): () => void;
+  /* draws the document again, once it changed */
+  repaint(): void;
+  /* a wire into a room; the connection is loaded once it is first asked for */
+  wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
+  /* the address of the shared view */
+  sharedView(): string;
+}
+
+/* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */
+export function trailOf(item: Item): Crumb[] {
+  const path: Crumb[] = [];
+  for (let at: Item | null = item; at; at = at.parent)
+    path.unshift({
+      name: at.name,
+      kind: at.kind,
+      ...(at.icon ? { icon: at.icon } : {}),
+      ...(at.colour ? { colour: at.colour } : {}),
+    });
+  return path;
+}
+
+/* One collaboration of a document: the storage's collaboration, whom this page follows, and what stops it. */
+export class Hosting {
+  readonly collaboration: HostCollaboration;
+  /* the participant this page follows, or null */
+  following: string | null = null;
+  /* the drawing as it was last seen, so that what changed otherwise is known */
+  private seen: ScribblesDocument | undefined;
+  private readonly unarrive: () => void;
+  private readonly ticking: ReturnType<typeof setInterval>;
+
+  constructor(
+    private item: Item,
+    name: string,
+    private readonly page: Page,
+    wire: Wire,
+    room: string,
+  ) {
+    const side: HostSide = {
+      drawing: () => {
+        const doc = this.page.doc(this.item);
+        if (doc === undefined) return undefined;
+        const drawing = doc ?? { objects: [] };
+        this.seen = drawing;
+        return { identity: this.identity(), drawing };
+      },
+      write: async drawing => {
+        this.seen = drawing;
+        await this.page.write(this.item, drawing);
+        this.page.repaint();
+      },
+      trail: () => trailOf(this.item),
+    };
+    this.collaboration = new HostCollaboration(wire, side, name, room);
+    this.seen = this.page.doc(item) ?? undefined;
+    this.unarrive = this.page.onArrive(() => this.arrived());
+    this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
+    /* the look at who is away keeps no program running by itself */
+    (this.ticking as { unref?: () => void }).unref?.();
+  }
+
+  private identity() {
+    return { header: [], id: this.item.id, name: this.item.name, kind: FILE_KIND };
+  }
+
+  /* The page read something anew: a document that another changed meanwhile is sent as it is now, and a document
+     that was renamed or moved sends its new breadcrumb. */
+  private arrived(): void {
+    const now = this.page.now(this.item);
+    if (now && (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id)) {
+      this.item = now;
+      this.collaboration.trailChanged();
+    } else if (now) this.item = now;
+    const doc = this.page.doc(this.item);
+    if (!doc || !this.seen || doc === this.seen) return;
+    const before = this.seen;
+    this.seen = doc;
+    this.collaboration.outside(before, doc);
+  }
+
+  /* the link of a link of the collaboration, as the host gives it */
+  address(link: Link): string {
+    return linkTo(this.page.sharedView(), {
+      room: this.collaboration.room,
+      link: link.code,
+      host: this.collaboration.hostKey,
+    });
+  }
+
+  async stop(): Promise<void> {
+    this.unarrive();
+    clearInterval(this.ticking);
+    await this.collaboration.stop();
+  }
+}
+
+/* The collaborations of a page, by the id of the document each shares, and what is told when one starts or stops. */
+export class Hostings {
+  private readonly running = new Map<string, Hosting>();
+  private readonly listeners = new Map<string, Set<() => void>>();
+  private readonly everyone = new Set<() => void>();
+
+  constructor(private readonly page: Page) {}
+
+  of(item: Item | string): Hosting | undefined {
+    const hosting = this.running.get(typeof item === 'string' ? item : item.id);
+    return hosting?.collaboration.running ? hosting : undefined;
+  }
+
+  /* starts sharing a document, with its first link (FR-002); answers the collaboration and the link */
+  async start(
+    item: Item,
+    choice: { name: string; access: 'edit' | 'look'; minutes?: number },
+    connecting?: Connecting,
+  ): Promise<{ hosting: Hosting; link: string }> {
+    const before = this.of(item);
+    if (before) return { hosting: before, link: before.address(before.collaboration.links[0]) };
+    const room = randomCode();
+    const wire = await this.page.wire(room, connecting ?? DEFAULT_CONNECTING);
+    /* a start asked twice while the first was connecting starts once */
+    const meanwhile = this.of(item);
+    if (meanwhile) {
+      await wire.close();
+      return { hosting: meanwhile, link: meanwhile.address(meanwhile.collaboration.links[0]) };
+    }
+    const hosting = new Hosting(item, choice.name, this.page, wire, room);
+    this.running.set(item.id, hosting);
+    const told = hosting.collaboration.watch(() => {
+      if (!hosting.collaboration.running) {
+        told();
+        if (this.running.get(item.id) === hosting) this.running.delete(item.id);
+      }
+      this.tell(item.id);
+    });
+    await hosting.collaboration.ready;
+    const first = hosting.collaboration.addLink(choice.access, choice.minutes ?? DEFAULT_LINK_MINUTES);
+    this.tell(item.id);
+    return { hosting, link: hosting.address(first) };
+  }
+
+  /* stops sharing a document */
+  async stop(item: Item | string): Promise<void> {
+    const id = typeof item === 'string' ? item : item.id;
+    const hosting = this.running.get(id);
+    if (!hosting) return;
+    this.running.delete(id);
+    await hosting.stop();
+    this.tell(id);
+  }
+  /* stops every collaboration of the page, as when the page is left or the person signs out (FR-034) */
+  async stopAll(): Promise<void> {
+    await Promise.all([...this.running.keys()].map(id => this.stop(id)));
+  }
+
+  /* calls back whenever a document starts or stops being shared, or what is done in it changed */
+  watch(item: Item, changed: () => void): () => void {
+    const all = this.listeners.get(item.id) ?? new Set();
+    this.listeners.set(item.id, all);
+    all.add(changed);
+    return () => all.delete(changed);
+  }
+  /* calls back whenever any document starts or stops being shared, or what is done in one changed */
+  watchAll(changed: () => void): () => void {
+    this.everyone.add(changed);
+    return () => this.everyone.delete(changed);
+  }
+  private tell(id: string): void {
+    for (const listener of this.listeners.get(id) ?? []) listener();
+    for (const listener of this.everyone) listener();
+  }
+}
+
+export { DEFAULT_CONNECTING };

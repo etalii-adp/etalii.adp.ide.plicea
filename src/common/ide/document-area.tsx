@@ -16,17 +16,25 @@ export const Tabs = ({
   open,
   show,
   close,
+  shared,
 }: {
   tabs: readonly Item[];
   open: Item;
   show: (item: Item) => void;
   close: (item: Item) => void;
+  /* how many take part in a document that is shared with others (spec 102), and 0 for one that is not */
+  shared: (item: Item) => number;
 }): VNode => (
   <>
     {tabs.map(tab => (
       <button key={tab.id} class={'tab' + (tab === open ? ' on' : '')} data-id={tab.id} onClick={() => show(tab)}>
         {ico(tabIcon(tab), tabColour(tab))}
         <span class={tab.vcs ? 'nm v' + tab.vcs : ''}>{tab.name}</span>
+        {shared(tab) ? (
+          <span class="co-shared" data-shared={shared(tab)} title={`Shared, ${shared(tab)} taking part`}>
+            {ico('people')}
+          </span>
+        ) : null}
         <span
           class="x"
           title="Close"

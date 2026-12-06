@@ -72,6 +72,7 @@ import { scale, setBend, setEnd, setText, turn } from './tools-operations';
 import type { Added, Drawn, LineLook, TextLook } from './tools-operations';
 import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
 import { ZOOM_STEP, ZoomBar, wheelFactor, zoomedAround, type PlaneView, type Shown } from '../../../common/tool/kit';
+import { PointerMark, PresenceRow, SelectionFrame, type Collaborator, type Presence } from '../../../common/tool/kit';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 const LIMITS = { least: 0.1, most: 8 } as const;
@@ -117,6 +118,19 @@ export interface Selects {
   select: (ids: readonly string[]) => void;
   did: (what: Deed, ids: readonly string[], by: (doc: ScribblesDocument) => ScribblesDocument) => Promise<boolean>;
   asks: (x: number, y: number) => void;
+}
+/* What the others are doing while the drawing is shared (spec 102): asked anew whenever it is drawn, and told when it
+   changed; what this page does is reported, and following one of the others takes that one's view. */
+export interface Together {
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: {
+    pointer?: { x: number; y: number } | null;
+    selection?: readonly string[];
+    view?: { x: number; y: number; zoom: number };
+    live?: ScribblesObject | null;
+  }) => void;
+  followOne: (id: string | null) => void;
 }
 /* how far the pointer may move, in pixels of the screen, for a press and a release to be a click */
 const CLICK = 4;
@@ -340,6 +354,39 @@ const Anchors = ({ shape, on, zoom }: { shape: ScribblesShape; on?: string; zoom
   </g>
 );
 
+/* What the others are doing on the drawing (FR-014 to FR-016): the object each is drawing, faint, the frame of what
+   each has selected, and each pointer with its name, in the colour of its avatar. */
+const Others = ({
+  others,
+  objects,
+  among,
+  k,
+}: {
+  others: readonly Collaborator[];
+  objects: readonly ScribblesObject[];
+  among: Parameters<typeof Objects>[0]['among'];
+  k: number;
+}): VNode => (
+  <g id="co-others">
+    {others.map(who =>
+      who.live ? (
+        <g class="co-live" data-id={who.id}>
+          <Objects objects={[who.live as ScribblesObject]} among={among} />
+        </g>
+      ) : null,
+    )}
+    {others.map(who => {
+      const box = who.selection.length
+        ? boundsOf(objects.filter(object => who.selection.includes(object.id)))
+        : undefined;
+      return box ? <SelectionFrame who={who} box={box} k={k} /> : null;
+    })}
+    {others.map(who => (
+      <PointerMark who={who} k={k} />
+    ))}
+  </g>
+);
+
 export const Scribbles = ({
   item,
   doc,
@@ -362,7 +409,17 @@ export const Scribbles = ({
   writes,
   wrote,
   reworded,
-}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts): VNode => {
+  presence,
+  watch,
+  report,
+  followOne,
+}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts & Together): VNode => {
+  /* drawn again whenever what the others are doing changed */
+  const [, again] = useState(0);
+  useEffect(() => watch(() => again(times => times + 1)), [item.id]);
+  const together = presence();
+  const sharing = useRef(false);
+  sharing.current = !!together;
   const room = useRef<SVGSVGElement>(null);
   const live = useRef<SVGPathElement>(null);
   const lifted = useRef<SVGGElement>(null);
@@ -444,6 +501,7 @@ export const Scribbles = ({
   const whole = (): PlaneView => fitted(boundsOf(objects), size(), LIMITS);
   /* shows the surface as a person zoomed or moved it, and keeps that for the document */
   const leave = (to: PlaneView): void => {
+    if (together?.following) followOne(null);
     left_(to);
     show(to);
   };
@@ -471,8 +529,35 @@ export const Scribbles = ({
   const now = view ?? { x: 0, y: 0, k: 1 };
   at.current = now;
 
+  /* following another: its view is taken, its middle in the middle and at its zoom (FR-027) */
+  const followed = together?.following?.view;
+  useLayoutEffect(() => {
+    if (!followed) return;
+    const { width, height } = size();
+    show({ x: width / 2 - followed.x * followed.zoom, y: height / 2 - followed.y * followed.zoom, k: followed.zoom });
+  }, [followed?.x, followed?.y, followed?.zoom]);
+  /* where this page's view is, and what it has selected, while the drawing is shared */
+  useEffect(() => {
+    if (!together) return;
+    const { width, height } = size();
+    report({ view: { x: (width / 2 - now.x) / now.k, y: (height / 2 - now.y) / now.k, zoom: now.k } });
+  }, [!!together, now.x, now.y, now.k]);
+  useEffect(() => {
+    if (together) report({ selection: selected });
+  }, [!!together, selected.join(' ')]);
+
   /* shows the stroke that is being drawn as far as it is, without drawing anything else again */
-  const follow = (): void => live.current?.setAttribute('d', pen.current ? smoothPath(pen.current.points) : '');
+  const follow = (): void => {
+    live.current?.setAttribute('d', pen.current ? smoothPath(pen.current.points) : '');
+    /* the others see the stroke grow while it is drawn (FR-015) */
+    if (sharing.current)
+      report({
+        live:
+          pen.current && look
+            ? (addStroke({ objects: [] }, { ...look, points: pen.current.points }).objects[0] ?? null)
+            : null,
+      });
+  };
   /* the stroke that was being drawn is not one */
   const giveUp = (): void => {
     pen.current = null;
@@ -1202,7 +1287,14 @@ export const Scribbles = ({
           tabIndex={0}
           aria-label={`${item.name}, a drawing`}
           onPointerDown={press}
-          onPointerMove={move}
+          onPointerMove={event => {
+            if (together) {
+              const box = event.currentTarget.getBoundingClientRect();
+              const [x, y] = onPlane(event.clientX - box.left, event.clientY - box.top);
+              report({ pointer: { x, y } });
+            }
+            move(event);
+          }}
           onPointerUp={release}
           onPointerCancel={release}
           onLostPointerCapture={release}
@@ -1222,6 +1314,7 @@ export const Scribbles = ({
           }}
           onBlur={() => hold(false)}
           onPointerLeave={() => {
+            if (together) report({ pointer: null });
             hover(undefined);
             ringAt(null);
           }}
@@ -1272,6 +1365,7 @@ export const Scribbles = ({
               opacity={pens?.opacity === undefined || pens.opacity === 1 ? undefined : pens.opacity}
             />
             <rect ref={band} id="sc-band" class="sc-band" />
+            {together ? <Others others={together.others} objects={current} among={all} k={now.k} /> : null}
             {erases && eraser ? (
               <circle
                 ref={ring}
@@ -1286,6 +1380,7 @@ export const Scribbles = ({
             ) : null}
           </g>
         </svg>
+        {together ? <PresenceRow presence={together} follow={followOne} /> : null}
         <ZoomBar
           id="sc"
           out={now.k > LIMITS.least ? () => zoom(1 / ZOOM_STEP) : undefined}

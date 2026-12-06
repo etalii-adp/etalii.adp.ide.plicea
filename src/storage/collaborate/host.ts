@@ -75,7 +75,6 @@ const MESSAGES = {
 };
 
 export class HostCollaboration {
-  readonly room = randomCode();
   readonly links: Link[] = [];
   private readonly participants = new Map<string, Kept>();
   private readonly avatars = new Avatars();
@@ -94,6 +93,8 @@ export class HostCollaboration {
     private readonly wire: Wire,
     private readonly side: HostSide,
     name: string,
+    /* the room the pages meet in, which the wire was made for */
+    readonly room: string = randomCode(),
   ) {
     this.steps = new Steps(id => this.participants.get(id)?.name ?? 'someone');
     wire.onMessage((message, from) => this.heard(message, from));
@@ -482,3 +483,4 @@ export class HostCollaboration {
 }
 
 export { PROTOCOL_VERSION };
+export type { ScribblesDocument };
