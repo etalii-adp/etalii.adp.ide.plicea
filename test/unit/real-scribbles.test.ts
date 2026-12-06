@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { chmod, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { ScribblesDocument, ScribblesStroke } from '../../src/storage';
+import type { Item, ScribblesDocument, ScribblesStroke } from '../../src/storage';
 import { Refused } from '../../src/storage/backend';
 import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
 import { addStroke, setLook } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
@@ -770,4 +770,25 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
   /* Undo takes the last stroke back, and the file is the one before it */
   await project.history.undo();
   assert.equal((await onDisk(PATH)).split('\n').length, LARGE.split('\n').length + STEPS - 1);
+});
+
+test('a write for a collaboration is written as any other and is no command of the history: Undo still takes back what the person did before, in another document (spec 102, FR-018, FR-020; research R8)', async () => {
+  const { project, item, onDisk } = await shop();
+  const [sketch, plan] = [await item('knowledge/sketch.adp'), await item('knowledge/plan.adp')];
+  await until('The drawings', () => project.content.doc(sketch) != null && project.content.doc(plan) != null);
+  const held = (at: Item): ScribblesDocument => project.content.doc<ScribblesDocument>(at) as ScribblesDocument;
+  /* the person draws in the plan, then a collaboration writes the sketch */
+  await project.content.write(plan, { objects: [...held(plan).objects, stroke('b000000001', 3, 60)] });
+  assert.equal(project.history.undoLabel, 'Edit plan.adp');
+  await project.content.write(
+    sketch,
+    { objects: [...held(sketch).objects, stroke('c000000001', 3, 70)] },
+    undefined,
+    true,
+  );
+  assert.match(await onDisk('knowledge/sketch.adp'), /c000000001/);
+  assert.equal(project.history.undoLabel, 'Edit plan.adp');
+  await project.history.undo();
+  assert.doesNotMatch(await onDisk('knowledge/plan.adp'), /b000000001/);
+  assert.match(await onDisk('knowledge/sketch.adp'), /c000000001/);
 });

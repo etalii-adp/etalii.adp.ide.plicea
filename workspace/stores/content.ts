@@ -208,6 +208,7 @@ async function save(
   base: string,
   written: string,
   byTool = false,
+  collaborated = false,
 ): Promise<{ version: string }> {
   const { version, step } = await saving(opened, path, base, written, byTool);
   if (step)
@@ -219,6 +220,7 @@ async function save(
       [step],
       /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
       !byTool,
+      !collaborated,
     );
   return { version };
 }
@@ -292,7 +294,16 @@ export function serveContent(workspace: Workspace): void {
     const kind = project.disk.kind(node);
     if (kind && SHOWN_FROM_TEXT.has(kind.name) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
     return inTurn(project, () =>
-      save(workspace, project, call, path, request.baseVersion, request.text, byTool && !request.typed),
+      save(
+        workspace,
+        project,
+        call,
+        path,
+        request.baseVersion,
+        request.text,
+        byTool && !request.typed,
+        request.collaborated,
+      ),
     );
   });
 

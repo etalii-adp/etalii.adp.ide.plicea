@@ -541,6 +541,21 @@ export function objectsOf(lines: readonly string[]): readonly ScribblesObject[] 
   }
 }
 
+/* One object from its line, as a line of a file is read, and nothing done to the ends of a line, which may name a
+   shape the line does not hold: what a guest of a collaboration sends (spec 102). Nothing where the line is not what
+   the writer writes, or holds what no object has. */
+export function objectOfLine(line: string): ScribblesObject | undefined {
+  if (!OBJECT_LINE.test(line)) return undefined;
+  try {
+    return lineOf(line, 1);
+  } catch (error) {
+    if (error instanceof Unreadable) return undefined;
+    throw error;
+  }
+}
+/* the line an object is written as in a file */
+export const lineOfObject = (object: ScribblesObject): string => lineFor(object);
+
 /* the text of a drawing's file: what identifies it, and every object on a line of its own */
 export function writeScribbles(identity: DocumentIdentity, drawing: ScribblesDocument): string {
   const lines = identityLines(identity);

@@ -118,9 +118,12 @@ export async function carryOut(
   label: string,
   steps: readonly Step[],
   typed = false,
+  kept = true,
 ): Promise<Done> {
   const done = await opened.changes.carryOut(label, steps);
-  await opened.commands.did(opened, accountOf(workspace, call).id, call.id, done, typed);
+  /* a write for a collaboration is no command of the person's: the collaboration keeps its steps (spec 102, R8) */
+  if (kept) await opened.commands.did(opened, accountOf(workspace, call).id, call.id, done, typed);
+  else await opened.changes.forget(done);
   tellHistory(workspace, opened, call);
   await workspace.opened.changed(opened.disk.id, done.touched, call);
   return done;

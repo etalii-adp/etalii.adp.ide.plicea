@@ -79,6 +79,9 @@ message WriteContentRequest {
   // It is written as the text of a file is, and not as a tool writes: one change with what was typed before it, and
   // also where the tool cannot read the document, which is put right in its text.
   bool typed = 7;
+  // True where the write is of a shared document, made for a collaboration (spec 102): it is written as any other,
+  // and kept as no command of the history, since the collaboration keeps the steps of each participant itself.
+  bool collaborated = 8;
 }
 
 message WriteFileRequest {

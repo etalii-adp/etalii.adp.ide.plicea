@@ -6,7 +6,7 @@ import { ChangeState } from '../../../gen/adp/storage/v1/git_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
 import { startFile, writtenFiles } from './files';
-import { documentOf, itemOf, mark, step, tellContent, tellGit, writable } from './project';
+import { documentOf, itemOf, mark, sealHistory, step, tellContent, tellGit, writable } from './project';
 import { keepDocument } from './solution';
 
 export function serveContent(world: World): void {
@@ -32,6 +32,15 @@ export function serveContent(world: World): void {
     const item = itemOf(state, request.itemId);
     writable(state, item);
     current(state, item, request.baseRevision);
+    /* A write for a collaboration is kept as no step (spec 102, research R8). The history in the page takes the whole
+       project back to a picture, which would take the shared document back with it, so the steps before it can no
+       longer be taken back either, as after a commit. */
+    if (request.collaborated) {
+      tellContent(world, state, call, [keep(world, state, item, request.text, request.touchedId)]);
+      tellGit(world, state, call);
+      sealHistory(world, state, call);
+      return {};
+    }
     return step(world, state, call, `Edit ${item.name}`, () => {
       tellContent(world, state, call, [keep(world, state, item, request.text, request.touchedId)]);
       tellGit(world, state, call);
