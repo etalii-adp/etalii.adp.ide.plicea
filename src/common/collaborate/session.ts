@@ -40,6 +40,15 @@ export interface Page {
   sharedView(): string;
 }
 
+/* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
+   there and not on the public relays, with no STUN server, as on one network (research R11). Settings of a person
+   name them otherwise in phase 5. */
+export const RELAY_PARAMETER = 'collaborate-relay';
+export function connectingOf(search: string): Connecting | undefined {
+  const relay = new URLSearchParams(search).get(RELAY_PARAMETER);
+  return relay && /^wss?:\/\/[^\s]+$/.test(relay) ? { ownRelays: [relay], stun: [] } : undefined;
+}
+
 /* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */
 export function trailOf(item: Item): Crumb[] {
   const path: Crumb[] = [];

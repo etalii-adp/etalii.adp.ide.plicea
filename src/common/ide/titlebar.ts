@@ -435,12 +435,17 @@ export function mountTitlebar(): void {
       ['24px', 'Default'],
       ['28px', 'Comfortable'],
     ];
+    const themes: MenuEntry[] = [
+      { heading: 'Theme' },
+      { label: 'Dark', checked: theme === 'dark', action: () => setTheme('dark') },
+      { label: 'Light', checked: theme === 'light', action: () => setTheme('light') },
+      { label: 'Follow the system', checked: !theme, action: () => setTheme(null) },
+    ];
+    /* the shared view of a collaboration offers the theme alone (spec 102, FR-008) */
+    if (portal.guest) return menu(themes, rect.right - 210, rect.bottom + 3);
     menu(
       [
-        { heading: 'Theme' },
-        { label: 'Dark', checked: theme === 'dark', action: () => setTheme('dark') },
-        { label: 'Light', checked: theme === 'light', action: () => setTheme('light') },
-        { label: 'Follow the system', checked: !theme, action: () => setTheme(null) },
+        ...themes,
         { heading: 'Font size' },
         ...sizes.map(([value, label]) => ({ label, checked: fontSize === value, action: () => setVar('--fs', value) })),
         { heading: 'Density' },

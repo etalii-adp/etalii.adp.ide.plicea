@@ -12,7 +12,7 @@ import { SHARED_KIND, type Hostings } from './session';
 const REPORT_MS = 33;
 
 /* a participant as a tool draws it, with what it is doing */
-function collaborator(one: Participant, doing: Reported | undefined, me: string): Collaborator {
+export function collaborator(one: Participant, doing: Reported | undefined, me: string): Collaborator {
   return {
     id: one.id,
     name: one.name,
@@ -30,7 +30,7 @@ function collaborator(one: Participant, doing: Reported | undefined, me: string)
 }
 
 /* what a tool reports, as the protocol sends it */
-function reported(what: Doing): Reported {
+export function reported(what: Doing): Reported {
   const doing: Reported = {};
   if (what.pointer !== undefined) doing.pointer = what.pointer && { x: what.pointer.x, y: what.pointer.y };
   if (what.selection !== undefined) doing.selection = [...what.selection];

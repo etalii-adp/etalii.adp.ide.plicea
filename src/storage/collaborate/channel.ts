@@ -49,7 +49,7 @@ export function roomConfig(room: string, connecting: Connecting) {
     password: room,
     identity: 'none' as const,
     maxUsers: MOST_USERS,
-    rtcConfig: { iceServers: [{ urls: [...connecting.stun] }] },
+    rtcConfig: { iceServers: connecting.stun.length ? [{ urls: [...connecting.stun] }] : [] },
     ...(connecting.turn ? { turnConfig: [{ ...connecting.turn }] } : {}),
   };
 }

@@ -31,6 +31,9 @@ export const BACKENDS = [
   'administration',
 ] as const;
 export type BackendName = (typeof BACKENDS)[number];
+/* the backends that no visit asks for, which a page makes itself: guest, the drawing a collaboration shares, made by
+   the shared view from what the host sends (spec 102) */
+export const MADE_BY_PAGES = ['guest'] as const;
 export const DEFAULT_BACKEND: BackendName = 'memory';
 
 /* the backend a choice names; what follows a colon in the choice says how a slow one behaves */
