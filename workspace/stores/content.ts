@@ -24,6 +24,7 @@ import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import type { Workspace } from './shared';
 import { nodeOf } from './solution';
+import { SHOWN_FROM_TEXT, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
@@ -255,6 +256,9 @@ export function serveContent(workspace: Workspace): void {
       const kind = disk.kind(node);
       /* a web page is three files, and no file is its document as the tool reads it */
       if (kind && isPage(kind)) return { itemId: node.id, revision: 1, ...(await pageAt(disk, node)) };
+      /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
+      if (kind && SHOWN_FROM_TEXT.has(kind.name))
+        return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
       return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
     },
     true,
@@ -284,6 +288,9 @@ export function serveContent(workspace: Workspace): void {
        own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
        is repaired there by a person. */
     const { path, byTool } = writtenTo(project.disk, node);
+    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
+    const kind = project.disk.kind(node);
+    if (kind && SHOWN_FROM_TEXT.has(kind.name) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
     return inTurn(project, () =>
       save(workspace, project, call, path, request.baseVersion, request.text, byTool && !request.typed),
     );

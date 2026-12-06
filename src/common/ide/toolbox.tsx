@@ -21,6 +21,8 @@ export interface ToolboxEntry {
 export interface ToolboxGroup {
   readonly title: string;
   readonly entries: readonly ToolboxEntry[];
+  /* a group that shows folded until it is opened, as the less used ones of a large Toolbox do */
+  readonly folded?: boolean;
 }
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
    it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search
@@ -60,6 +62,8 @@ export const Toolbox = ({
   add,
   choose,
   seek,
+  shut,
+  fold,
 }: {
   view: ToolboxView | null;
   dragged: string | null;
@@ -67,6 +71,9 @@ export const Toolbox = ({
   add: (entry: string) => void;
   choose: (way: string) => void;
   seek: (text: string) => void;
+  /* whether a group shows folded, and folding or opening it */
+  shut: (group: ToolboxGroup) => boolean;
+  fold: (group: ToolboxGroup) => void;
 }): VNode =>
   view ? (
     <>
@@ -101,8 +108,8 @@ export const Toolbox = ({
           .filter(group => group.entries.length)
           .map(group => (
             <>
-              <div class="tx-g">{group.title}</div>
-              {group.entries.map(entry => (
+              <GroupHead group={group} shut={shut(group)} fold={fold} />
+              {(shut(group) ? [] : group.entries).map(entry => (
                 <button
                   key={'way:' + entry.id}
                   class={'tx-e tx-w' + (view.chosen === entry.id ? ' on' : '')}
@@ -125,8 +132,8 @@ export const Toolbox = ({
           .filter(group => group.entries.length)
           .map(group => (
             <>
-              <div class="tx-g">{group.title}</div>
-              {group.entries.map(entry => (
+              <GroupHead group={group} shut={shut(group)} fold={fold} />
+              {(shut(group) ? [] : group.entries).map(entry => (
                 <button
                   key={entry.id}
                   class={'tx-e' + (dragged === entry.id ? ' drag' : '')}
@@ -168,6 +175,22 @@ export const Toolbox = ({
       <div class="tx-note">Nothing is open.</div>
     </div>
   );
+
+/* the head of a group: its title, which folds and opens it */
+const GroupHead = ({
+  group,
+  shut,
+  fold,
+}: {
+  group: ToolboxGroup;
+  shut: boolean;
+  fold: (group: ToolboxGroup) => void;
+}): VNode => (
+  <button class={'tx-g' + (shut ? ' shut' : '')} aria-expanded={!shut} onClick={() => fold(group)}>
+    {ico('chev')}
+    {group.title}
+  </button>
+);
 
 /* what is dragged from the Toolbox, as it follows the pointer; taken says that it is over a place that takes it */
 export const Ghost = ({ entry, taken, x, y }: { entry: ToolboxEntry; taken: boolean; x: number; y: number }): VNode => (

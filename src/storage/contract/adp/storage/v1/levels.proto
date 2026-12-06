@@ -12,6 +12,11 @@ service Levels {
   rpc SetShowAll(SetShowAllRequest) returns (Done);
   rpc SetLayout(SetLayoutRequest) returns (Done);
   rpc ResetLayout(ResetLayoutRequest) returns (Done);
+  // Makes the user's own layout the one everyone gets: a change to the level's .adp file, which can be taken back.
+  rpc ShareLayout(ShareLayoutRequest) returns (Done);
+  // Adds, changes or removes an arrow between two children of a level: a change to its .adp file, which can be taken
+  // back.
+  rpc SetFlow(SetFlowRequest) returns (Done);
   rpc AddNote(AddNoteRequest) returns (NoteAdded);
   rpc ChangeNote(ChangeNoteRequest) returns (Done);
   rpc RemoveNote(RemoveNoteRequest) returns (Done);
@@ -91,6 +96,22 @@ message SetLayoutRequest {
 message ResetLayoutRequest {
   string project_id = 1;
   string item_id = 2;
+}
+
+message ShareLayoutRequest {
+  string project_id = 1;
+  string item_id = 2;
+}
+
+// The arrow that was (from_was, to_was; both empty to add one) and the arrow it is from now on (from_id, to_id; both
+// empty to remove it), by the ids of children of the level.
+message SetFlowRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string from_was = 3;
+  string to_was = 4;
+  string from_id = 5;
+  string to_id = 6;
 }
 
 // The backend says who adds the note, and when.

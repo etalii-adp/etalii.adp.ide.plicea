@@ -157,10 +157,11 @@ export const lockedWhy = (item: Item): string | null => {
 /* Why the document of an item is not changed where the item itself can be: the storage read it as one that is not
    written, and neither a link nor an error is why. The storage says why where it shows a document and does not change
    it, as a web page of a real workspace; where it gives no reason the file itself is read-only on disk. It is said of
-   a document that was read; nothing is asked for it. */
+   a document that was read; nothing is asked for it. A document the storage shows from its text is not changed by its
+   tool even where its text can be typed in. */
 export const unwritable = (item: Item): string | null => {
   const held = project.content.held(item);
-  return held?.version && held.readOnly && !readOnlyBy(item) && !disabledBy(item)
+  return held?.version && (held.readOnly || held.notWritten) && !readOnlyBy(item) && !disabledBy(item)
     ? held.notWritten || 'Read-only on disk'
     : null;
 };

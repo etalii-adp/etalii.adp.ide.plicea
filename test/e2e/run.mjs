@@ -1375,6 +1375,113 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
   );
 });
 
+await test('canvas: the Relation tool draws an arrow from one item to another, an end of a selected arrow is dragged to another item, and Delete takes it away', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+  const card = name => page.locator('#doc .card', { has: page.locator(`.ch b:text-is("${name}")`) });
+  const idOf = name => card(name).getAttribute('data-id');
+  const middle = async name => {
+    const box = await card(name).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const arrows = () => page.locator('#cv-hits path').evaluateAll(list => list.map(p => p.dataset.arrow));
+  const drag = async (from, to) => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(from[0] + 20, from[1] + 20, { steps: 3 });
+    await page.mouse.move(...to, { steps: 6 });
+    await page.mouse.up();
+  };
+  const [documentation, quality, delivery] = [
+    await idOf('Documentation'),
+    await idOf('Quality'),
+    await idOf('Delivery'),
+  ];
+  const before = await arrows();
+  assert(!before.includes(`${documentation}>${quality}`), 'the canvas has the arrow before it is drawn');
+  /* the Relation tool: a drag from one card to another draws an arrow, which is selected */
+  await page.locator('#toolbox [data-way="relation"]').click();
+  await page.locator('#doc .cv.relating').waitFor();
+  await drag(await middle('Documentation'), await middle('Quality'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${quality}`,
+  );
+  assert((await arrows()).length === before.length + 1, 'drawing an arrow added another number of arrows');
+  await page.locator('#doc .cv-end[data-end="to"]').waitFor();
+  /* the end of the selected arrow is dragged to another card */
+  const end = await page.locator('#doc .cv-end[data-end="to"]').boundingBox();
+  await drag([end.x + end.width / 2, end.y + end.height / 2], await middle('Delivery'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${delivery}`,
+  );
+  assert(!(await arrows()).includes(`${documentation}>${quality}`), 'the arrow that was changed is still there');
+  /* back to Select: a click on an arrow selects it, and Delete takes it away */
+  await page.locator('#toolbox [data-way="select"]').click();
+  await page.locator('#doc .cv.relating').waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
+  /* a point of the arrow, on its line, where no card lies over it */
+  const [x, y] = await page.locator(`#cv-hits path[data-arrow="${documentation}>${delivery}"]`).evaluate(path => {
+    const length = path.getTotalLength();
+    for (let i = 1; i < 20; i++) {
+      const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
+      if (document.elementFromPoint(at.x, at.y) === path) return [at.x, at.y];
+    }
+    return [0, 0];
+  });
+  await page.mouse.click(x, y);
+  await page.locator('#doc .cv-end').first().waitFor();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(n => document.querySelectorAll('#cv-hits path').length === n, before.length);
+  assert(
+    (await arrows()).join() === before.join(),
+    'the arrows are not as they were once the one that was drawn is deleted',
+  );
+});
+
+await test('canvas: Update shared layout makes the own layout of a person the shared one, which Revert to shared layout then goes back to', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const drag = async (name, dx, dy) => {
+    const [x, y] = (await cardsAt(page))[name];
+    await page.mouse.move(x + 30, y + 12);
+    await page.mouse.down();
+    await page.mouse.move(x + 30 + dx, y + 12 + dy, { steps: 4 });
+    await page.mouse.up();
+    await page.locator('#cv-share').waitFor();
+  };
+  await drag('Ontology', 60, 40);
+  const own = await cardsAt(page);
+  assert(
+    (await page.locator('#cv-reset').innerText()).trim() === 'Revert to shared layout' &&
+      (await page.locator('#cv-share').innerText()).trim() === 'Update shared layout',
+    'the note of an own layout does not offer Revert to shared layout and Update shared layout',
+  );
+  await page.locator('#cv-share').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Update shared layout moved a card');
+  assert(!allAt(was, await cardsAt(page)), 'the card went back where it was before');
+  /* a second move is a person's own again, and the way back leads to the layout that was shared */
+  await drag('Schemas', 50, 30);
+  await page.locator('#cv-reset').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Revert to shared layout does not go back to the layout that was shared');
+  /* moving between levels animated is in the View menu too, and the button at the bottom right says the same */
+  const pressed = () => page.locator('#cv-an').getAttribute('aria-pressed');
+  const before = await pressed();
+  await page.locator('#menus [data-m="View"]').click();
+  await page
+    .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Animate Moving Between Levels")') })
+    .click();
+  await page.waitForFunction(was => document.querySelector('#cv-an')?.getAttribute('aria-pressed') !== was, before);
+  assert((await pressed()) !== before, 'Animate Moving Between Levels of the View menu does not change the button');
+});
+
 await test('canvas: the plane moves with the pointer and zooms around it, and Fit shows every card again', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
@@ -1987,7 +2094,8 @@ const toolbox = async page => {
   await page.locator('#toolbox').waitFor();
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
-const offered = page => page.locator('#toolbox .tx-e').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
+const offered = page =>
+  page.locator('#toolbox .tx-e:not(.tx-w)').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
 const offeredFor = page =>
   page
     .locator('.tx-for')
@@ -2410,7 +2518,7 @@ await test('tool windows: every side has two groups that show together, and a to
       Math.abs(larger.height - propertiesBox.height - 100) <= 1,
     `the splitter between the Toolbox and the Properties did not give one the hundred it took from the other: ${[smaller.height - toolboxBox.height, larger.height - propertiesBox.height]}`,
   );
-  /* the menu of a tool window names the six places, with a tick at the one it is in */
+  /* the menu of a tool window names the six places, each with its icon, and the one it is in cannot be chosen */
   await page.locator('[data-panel="properties"] [data-pm]').click();
   equal(
     await page
@@ -2420,18 +2528,19 @@ await test('tool windows: every side has two groups that show together, and a to
         menu.querySelector('.mhead')?.textContent,
         ...[...menu.querySelectorAll('.mi')].map(
           line =>
-            (line.querySelector('.lead')?.childElementCount ? '✓ ' : '') +
-            line.querySelector(':scope > span:not(.lead)')?.textContent,
+            (line.querySelector('.lead')?.childElementCount ? '▣ ' : '') +
+            line.querySelector(':scope > span:not(.lead)')?.textContent +
+            (line.classList.contains('dis') ? ' (here)' : ''),
         ),
       ]),
     [
       'Move Properties to',
-      'Left Top',
-      'Left Bottom',
-      'Bottom Left',
-      'Bottom Right',
-      'Right Top',
-      '✓ Right Bottom',
+      '▣ Left Top',
+      '▣ Left Bottom',
+      '▣ Bottom Left',
+      '▣ Bottom Right',
+      '▣ Right Top',
+      '▣ Right Bottom (here)',
       'Hide',
     ],
     'the menu of the Properties',
@@ -2666,6 +2775,47 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelectorAll('#doc .note').length === 2);
   assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
+});
+
+await test('pipeline: the wheel zooms the diagram of a pipeline around the pointer, the pointer drags it along, and a click on a step still selects it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Meter readings to Bronze').dblclick();
+  await page.locator('#doc .surf.pans .dn').first().waitFor();
+  const surface = page.locator('#doc .surf');
+  const now = () =>
+    surface.evaluate(room => ({ zoom: Number(room.dataset.zoom), left: room.scrollLeft, top: room.scrollTop }));
+  const box = await surface.boundingBox();
+  const before = await now();
+  /* the wheel without Ctrl zooms, as on the canvas of a level */
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -200);
+  await page.waitForFunction(was => Number(document.querySelector('#doc .surf').dataset.zoom) > was, before.zoom);
+  const zoomed = await now();
+  /* a press beside the steps that moves drags the diagram along */
+  await page.mouse.move(box.x + 30, box.y + box.height - 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 230, box.y + box.height - 30, { steps: 6 });
+  await page.mouse.up();
+  const dragged = await now();
+  assert(
+    Math.abs(zoomed.left - dragged.left - 200) <= 2 || (zoomed.left < 200 && dragged.left === 0),
+    `dragging the diagram does not move it along with the pointer: from ${zoomed.left} to ${dragged.left}`,
+  );
+  assert((await page.evaluate(() => String(getSelection()))) === '', 'dragging the diagram selects its text');
+  /* a drag that starts on a step moves the diagram and selects nothing; a click on it selects it */
+  const step = page.locator('#doc .dn').nth(1);
+  const at = await step.boundingBox();
+  await page.mouse.move(at.x + 20, at.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 80, at.y + 10, { steps: 4 });
+  await page.mouse.up();
+  assert((await page.locator('#doc .dn.on').count()) === 0, 'a drag that started on a step selected it');
+  await step.click();
+  await page.locator('#doc .dn.on').waitFor();
 });
 
 await test('toolbox: every tool offers what can be added to it, and adds it where it was dropped or where it belongs, selected', async (context, errors) => {
@@ -5931,8 +6081,8 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await page.locator('#cv-up').click();
   await page.locator('#doc .card').first().waitFor();
   assert(
-    (await head()).says === 'Plan' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
-    `Up of a diagram does not lead to the canvas of its level: ${JSON.stringify(await head())}`,
+    (await head()).says === '' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
+    `Up of a diagram does not lead to the canvas of its level, or that canvas has a header beside its button: ${JSON.stringify(await head())}`,
   );
   /* a table is no diagram: it has no such header, its search is behind the magnifier of its bar of views and not
      beside the breadcrumbs, and the bar is as high as the rows over it */
@@ -6393,12 +6543,17 @@ await test('scribbles: ways: the Toolbox offers Select and the five pens as ways
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await ways(page, 'Load curve');
-  /* a level, which has no ways to work, offers what it offered, and names none */
+  /* a level offers what it offered, and its own ways to work, Select and Relation, with Select chosen: the way that
+     was chosen in Scribbles stays there */
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
   await entry(page, 'kind:scribbles').waitFor();
-  assert((await page.locator('#toolbox [data-way]').count()) === 0, 'the Toolbox of a level names ways to work');
+  assert(
+    (await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join())) ===
+      'select,relation' && (await page.locator('#toolbox [data-way="select"].on').count()) === 1,
+    'the Toolbox of a level does not name its own ways to work, with Select chosen',
+  );
   assert((await page.locator('#toolbox .tx-note').count()) === 1, 'the Toolbox of a level does not say how to add');
 });
 

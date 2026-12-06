@@ -137,8 +137,12 @@
   color: var(--dim);
   user-select: none;
 }
-/* a text that is typed in: the field lies over the highlighted lines, as large as they are and with the same letters,
-   and shows only its caret and what is selected */
+/* what is selected of a text is marked behind its letters, which keep their colours, as in a JetBrains IDE */
+.code ::selection {
+  background: var(--sel-text);
+}
+/* a text that is typed in: the field lies under the highlighted lines, as large as they are and with the same letters,
+   and shows only its caret and what is selected, behind the letters; the lines let the pointer through to it */
 .code.editing {
   scroll-padding: 20px 16px 20px 74px;
 }
@@ -151,9 +155,17 @@
 }
 .code.editing .lines {
   display: block;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+/* the numbers beside the text are not typed in: a right click on them asks what a right click on the text asks */
+.code.editing .lines div::before {
+  pointer-events: auto;
 }
 .code.editing .typed {
   position: absolute;
+  z-index: 0;
   inset: 0 0 0 58px;
   width: calc(100% - 58px);
   height: 100%;
@@ -172,7 +184,7 @@
   white-space: pre;
 }
 .code.editing .typed::selection {
-  background: var(--sel);
+  background: var(--sel-text);
   color: transparent;
 }
 /* the annotations of a text: a column before its lines that stays where it is while the text is scrolled sideways, a

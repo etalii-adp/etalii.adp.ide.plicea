@@ -91,6 +91,16 @@ async function shop(files: Record<string, string> = FILES) {
     setLayout: (itemId: string, places: { itemId: string; x: number; y: number }[]) =>
       call(Levels.method.setLayout, { projectId, itemId, places }),
     resetLayout: (itemId: string) => call(Levels.method.resetLayout, { projectId, itemId }),
+    shareLayout: (itemId: string) => call(Levels.method.shareLayout, { projectId, itemId }),
+    setFlow: (itemId: string, was: string[], now: string[]) =>
+      call(Levels.method.setFlow, {
+        projectId,
+        itemId,
+        fromWas: was[0] ?? '',
+        toWas: was[1] ?? '',
+        fromId: now[0] ?? '',
+        toId: now[1] ?? '',
+      }),
     addNote: (itemId: string, text: string, more: { colour?: string; box?: Record<string, number> } = {}) =>
       call(Levels.method.addNote, { projectId, itemId, text, ...more }),
     changeNote: (
@@ -208,6 +218,50 @@ test('whether the files git ignores show, and the places a person gave the eleme
   assert.equal(await onDisk('.adp'), ROOT);
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
+});
+
+test('Update shared layout moves the places a person gave the elements from the .user.adp to the .adp, as a command that Undo takes back', async () => {
+  const { onDisk, level, history, undo, setLayout, shareLayout } = await shop();
+  const places = async (): Promise<[string, number, number][]> =>
+    ((await level('root0000'))?.layout ?? []).map(place => [place.itemId, place.x, place.y]);
+  /* nothing of their own: nothing to share, and nothing is done */
+  assert.equal((await shareLayout('root0000')).message, '');
+  assert.equal(await onDisk('.adp'), ROOT);
+  await setLayout('root0000', [{ itemId: 'docs0000', x: 1, y: 2 }]);
+  const own = await onDisk('.user.adp');
+  assert.match((await shareLayout('root0000')).message, /now the shared one/);
+  /* the place line stays where it was, before the note, with the place the person gave it */
+  assert.equal(await onDisk('.adp'), ROOT.replace('place: docs0000, x: 10, y: 20', 'place: docs0000, x: 1, y: 2'));
+  assert.equal(await onDisk('.user.adp'), USER);
+  assert.deepEqual((await level('root0000'))?.ownLayout, []);
+  assert.deepEqual(await places(), [['docs0000', 1, 2]]);
+  assert.deepEqual((await history())[2], ['Share the layout of Shop']);
+  await undo();
+  assert.equal(await onDisk('.adp'), ROOT);
+  assert.equal(await onDisk('.user.adp'), own);
+  assert.deepEqual(await places(), [['docs0000', 10, 20]]);
+});
+
+test('an arrow between two elements is one line of the .adp of their level, added, changed and removed as commands that Undo takes back', async () => {
+  const { onDisk, history, undo, setFlow } = await shop();
+  await setFlow('root0000', [], ['docs0000', 'wide0000']);
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: wide0000 }\n');
+  await setFlow('root0000', ['docs0000', 'wide0000'], ['docs0000', 'note0000']);
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: note0000 }\n');
+  /* an arrow to itself, to something that is not on the canvas, twice the same, or one that is not there are refused */
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'docs0000']), /another item than it starts at/);
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'guid0000']), /from an item of the canvas/);
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'note0000']), /already/);
+  await assert.rejects(setFlow('root0000', ['wide0000', 'docs0000'], []), /no longer there/);
+  assert.equal((await setFlow('root0000', ['docs0000', 'note0000'], [])).message, 'Arrow deleted');
+  assert.equal(await onDisk('.adp'), ROOT);
+  assert.deepEqual((await history())[2], [
+    'Add an arrow from Docs to Wide',
+    'Change the arrow from Docs to Wide',
+    'Delete the arrow from Docs to Notes',
+  ]);
+  await undo();
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: note0000 }\n');
 });
 
 test('a note is one line of the .adp of its level, added, changed and removed as commands that Undo takes back', async () => {

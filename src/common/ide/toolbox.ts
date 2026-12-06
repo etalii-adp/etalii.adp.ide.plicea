@@ -185,6 +185,9 @@ function press(event: PointerEvent, id: string): void {
   addEventListener('keydown', key, true);
 }
 
+/* the groups, by their title, that were folded or opened by hand: the other way than they show by themselves */
+const toggled = new Set<string>();
+
 export function renderToolbox(): void {
   const current = offer;
   draw(
@@ -209,6 +212,12 @@ export function renderToolbox(): void {
       choose,
       seek: text => {
         sought = text;
+        renderToolbox();
+      },
+      /* what is searched for shows whatever is folded */
+      shut: group => !sought.trim() && (toggled.has(group.title) ? !group.folded : !!group.folded),
+      fold: group => {
+        if (!toggled.delete(group.title)) toggled.add(group.title);
         renderToolbox();
       },
     }),

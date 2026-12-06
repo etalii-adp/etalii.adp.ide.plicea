@@ -7,6 +7,7 @@ import { menu, menuAt, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../storage';
 import { fullScreen, isFullScreen } from './browser';
+import { toggleAnimated } from './canvas';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename } from './explorer';
 import { askNewBranch, openBranches } from './branches';
@@ -129,6 +130,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
     })),
     '-',
     { label: 'Next View of the Document', shortcut: KEYS.flip, action: next },
+    {
+      label: 'Animate Moving Between Levels',
+      get checked() {
+        return state.animated;
+      },
+      action: toggleAnimated,
+    },
     { label: 'Restore Default Layout', action: resetLayout },
     '-',
     {

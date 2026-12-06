@@ -169,6 +169,12 @@ export async function shapes(page, { read } = {}) {
 
   /* ---- the Toolbox offers the primitives group by group, each with its drawing and its name (FR-015) ---- */
   await panel(page, 'toolbox');
+  /* the groups of primitives besides Basic shapes show folded until they are opened; the ways to work show open */
+  const shut = page.locator('#toolbox .tx-g.shut');
+  const folded = await shut.evaluateAll(heads => heads.map(head => head.textContent.trim()));
+  if (!same(folded, ['Arrows', 'Flowchart', 'Callouts', 'People and devices', 'Symbols']))
+    fail(`the Toolbox shows ${JSON.stringify(folded)} folded`);
+  while (await shut.count()) await shut.first().click();
   const offered = await offeredOf(page);
   if (
     !same(
@@ -472,11 +478,12 @@ export async function shapes(page, { read } = {}) {
   if (errors) fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
 }
 
-/* On a document that cannot be changed the Toolbox shows the primitives and adds none of them. */
+/* On a document that cannot be changed the Toolbox shows the primitives and adds none of them: the ten basic shapes,
+   and the other groups folded, as on any document. */
 export async function shapesOnly(page) {
   await panel(page, 'toolbox');
   const entries = page.locator('#toolbox [data-entry^="shape:"]');
-  await shows('how many primitives a document that cannot be changed is shown', () => entries.count(), 48);
+  await shows('how many primitives a document that cannot be changed is shown', () => entries.count(), 10);
   const open = await page.locator('#toolbox [data-entry^="shape:"]:not(:disabled)').count();
   if (open) fail(`${open} primitives can be added to a document that cannot be changed`);
   const were = await objectsOf(page);

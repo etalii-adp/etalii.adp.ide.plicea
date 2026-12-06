@@ -4,7 +4,7 @@ import { $, $$, $maybe, clamp, draw, elementOf, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { menu } from '../popups';
 import { personal } from '../../storage';
-import { Canvas, Picture, type CanvasActions } from './canvas.tsx';
+import { Canvas, Picture, type Arrows, type CanvasActions } from './canvas.tsx';
 import { contextMenu } from './explorer';
 import { acceptsOf } from './kinds';
 import { byId, crumbsOf, inside, unread } from './model';
@@ -25,7 +25,8 @@ import { openDoc, pick } from './open';
 import { repaint, repaintAll } from './repaint';
 import { keep, state } from './state';
 import { act, project, refused } from './storage';
-import { kindEntries, kindOf, offerFor, offers } from './toolbox';
+import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
+import type { ToolboxGroup } from './toolbox.tsx';
 import { curve, curveLeft } from './tools/shared';
 import type { Item, KindName, Point, View } from './types';
 import { wheelFactor, zoomedAround } from './zoom';
@@ -315,49 +316,74 @@ interface Live {
   places: Point[];
   view: View;
   panning: boolean;
-  paths: string[];
+  edges: Edge[];
+  /* the arrow that is picked, by its key, and the curve of the arrow that is being drawn or changed */
+  picked: string | null;
+  band: string | null;
 }
+/* whether a press on a card draws an arrow from it, as the Toolbox chose; it stays chosen from canvas to canvas */
+let relating = false;
 /* none while the document area shows something else; a canvas that is drawn afresh is another one */
 let live: Live | null = null;
 
+/* An arrow as it is drawn: the pair it joins by their places among the items, the key it is known by, its curve, and
+   where it starts and ends on the plane. */
+interface Edge {
+  key: string;
+  from: number;
+  to: number;
+  d: string;
+  start: Point;
+  end: Point;
+}
+const keyOf = (from: Item, to: Item): string => `${from.id}>${to.id}`;
+/* the curve of an arrow from one box of the plane to another, and where it starts and ends */
+function curveBetween(from: Point, fromSize: Size, to: Point, toSize: Size): Pick<Edge, 'd' | 'start' | 'end'> {
+  if (Math.abs(from.x - to.x) < 140) {
+    const downward = to.y > from.y;
+    const x1 = from.x + fromSize.width / 2;
+    const y1 = from.y + (downward ? fromSize.height : 0);
+    const x2 = to.x + toSize.width / 2;
+    const y2 = to.y + (downward ? -3 : toSize.height + 3);
+    const dy = (y2 - y1) / 2;
+    return {
+      d: `M${x1} ${y1}C${x1} ${y1 + dy} ${x2} ${y2 - dy} ${x2} ${y2}`,
+      start: { x: x1, y: y1 },
+      end: { x: x2, y: y2 },
+    };
+  }
+  if (to.x < from.x) {
+    const start = { x: from.x, y: from.y + fromSize.height / 2 };
+    const end = { x: to.x + toSize.width + 3, y: to.y + toSize.height / 2 };
+    return { d: curveLeft(start.x, start.y, end.x, end.y), start, end };
+  }
+  const start = { x: from.x + fromSize.width, y: from.y + fromSize.height / 2 };
+  const end = { x: to.x - 3, y: to.y + toSize.height / 2 };
+  return { d: curve(start.x, start.y, end.x, end.y), start, end };
+}
+interface Size {
+  width: number;
+  height: number;
+}
+const sizeOf = (card: HTMLElement): Size => ({ width: card.offsetWidth, height: card.offsetHeight });
+
 /* the arrows: the relations of a model between its entity types, or the flows of a level between its children, from
    card to card as large as the cards are on the page */
-function edges({ area, level, items, places }: Live): string[] {
+function edges({ area, level, items, places }: Live): Edge[] {
   const cards = $$('.card', area);
-  const pairs = (level.relations ?? level.flows ?? [])
+  return (level.relations ?? level.flows ?? [])
     .filter(rel => items.includes(rel[0]) && items.includes(rel[1]))
-    .map((rel): [number, number] => [items.indexOf(rel[0]), items.indexOf(rel[1])]);
-  return pairs
-    .filter(([fromIndex, toIndex]) => cards[fromIndex] && cards[toIndex])
-    .map(([fromIndex, toIndex]) => {
-      const fromCard = cards[fromIndex];
-      const toCard = cards[toIndex];
-      const fromPlace = places[fromIndex];
-      const toPlace = places[toIndex];
-      if (Math.abs(fromPlace.x - toPlace.x) < 140) {
-        const downward = toPlace.y > fromPlace.y;
-        const x1 = fromPlace.x + fromCard.offsetWidth / 2;
-        const y1 = fromPlace.y + (downward ? fromCard.offsetHeight : 0);
-        const x2 = toPlace.x + toCard.offsetWidth / 2;
-        const y2 = toPlace.y + (downward ? -3 : toCard.offsetHeight + 3);
-        const dy = (y2 - y1) / 2;
-        return `M${x1} ${y1}C${x1} ${y1 + dy} ${x2} ${y2 - dy} ${x2} ${y2}`;
-      }
-      return toPlace.x < fromPlace.x
-        ? curveLeft(
-            fromPlace.x,
-            fromPlace.y + fromCard.offsetHeight / 2,
-            toPlace.x + toCard.offsetWidth + 3,
-            toPlace.y + toCard.offsetHeight / 2,
-          )
-        : curve(
-            fromPlace.x + fromCard.offsetWidth,
-            fromPlace.y + fromCard.offsetHeight / 2,
-            toPlace.x - 3,
-            toPlace.y + toCard.offsetHeight / 2,
-          );
-    });
+    .map((rel): [number, number] => [items.indexOf(rel[0]), items.indexOf(rel[1])])
+    .filter(([from, to]) => cards[from] && cards[to])
+    .map(([from, to]) => ({
+      key: keyOf(items[from], items[to]),
+      from,
+      to,
+      ...curveBetween(places[from], sizeOf(cards[from]), places[to], sizeOf(cards[to])),
+    }));
 }
+/* whether the arrows of a level are its own to draw and change: those of a model are the relations of its document */
+const editable = (level: Item): boolean => !level.relations && !lockedBy(level);
 
 /* Draws the canvas as it is now. The arrows follow from how large the cards turned out, so when they differ from the
    ones that were drawn, it is drawn once more with them. */
@@ -374,7 +400,8 @@ function paint(): void {
         at: canvas.places,
         view: canvas.view,
         panning: canvas.panning,
-        paths: canvas.paths,
+        arrows: arrowsOf(canvas),
+        relating: relating && editable(canvas.level),
         selected: noteSelected() ? null : state.selected,
         notes: noteViews(),
         colours: noteColours(),
@@ -384,11 +411,24 @@ function paint(): void {
       }),
     );
   show();
-  const paths = edges(canvas);
-  if (paths.join('|') !== canvas.paths.join('|')) {
-    canvas.paths = paths;
+  const now = edges(canvas);
+  const drawn = (list: Edge[]): string => list.map(edge => edge.key + edge.d).join('|');
+  if (drawn(now) !== drawn(canvas.edges)) {
+    canvas.edges = now;
+    if (canvas.picked && !now.some(edge => edge.key === canvas.picked)) canvas.picked = null;
     show();
   }
+}
+/* the arrows as the canvas draws them: the picked one with its ends, and the one that is being drawn */
+function arrowsOf(canvas: Live): Arrows {
+  const picked = canvas.edges.find(edge => edge.key === canvas.picked);
+  return {
+    shown: canvas.edges.map(({ key, d }) => ({ key, d })),
+    picked: picked?.key ?? null,
+    ends: picked && !canvas.band ? [picked.start, picked.end] : null,
+    band: canvas.band,
+    editable: editable(canvas.level),
+  };
 }
 
 /* shows the plane as it was moved or zoomed, and keeps that for the level */
@@ -445,9 +485,80 @@ function zoom(canvas: Live, factor: number, aroundX?: number, aroundY?: number):
   apply(canvas);
 }
 
+/* Draws an arrow from a card, or one end of an arrow to another card: the curve follows the pointer from the card that
+   stays (anchor), and is let go over the card it leads to (moving 'to') or starts at (moving 'from'). Let go over
+   another card, the arrow is added, or was is changed into it; let go elsewhere, nothing changes. A press that hardly
+   moves on a card selects it, as a click does. */
+function relate(
+  event: PointerEvent,
+  canvas: Live,
+  surface: HTMLElement,
+  anchor: number,
+  moving: 'from' | 'to',
+  was: readonly [Item, Item] | null,
+): void {
+  let moved = false;
+  const cardAt = (x: number, y: number): number => {
+    const card = document.elementFromPoint(x, y)?.closest<HTMLElement>('.card');
+    return card && canvas.area.contains(card) ? Number(card.dataset.i) : -1;
+  };
+  const move = (dx: number, dy: number, at: PointerEvent): void | false => {
+    if (live !== canvas) return false;
+    if (!moved && still(dx, dy)) return;
+    moved = true;
+    const rect = surface.getBoundingClientRect();
+    const point = {
+      x: (at.clientX - rect.left - canvas.view.x) / canvas.view.k,
+      y: (at.clientY - rect.top - canvas.view.y) / canvas.view.k,
+    };
+    const size = sizeOf($$('.card', canvas.area)[anchor]);
+    const none = { width: 0, height: 0 };
+    canvas.band = (
+      moving === 'to'
+        ? curveBetween(canvas.places[anchor], size, point, none)
+        : curveBetween(point, none, canvas.places[anchor], size)
+    ).d;
+    paint();
+  };
+  const up = (at: PointerEvent): void => {
+    if (live !== canvas) return;
+    canvas.band = null;
+    if (!moved) {
+      paint();
+      const item = canvas.items[anchor];
+      if (!was && item) {
+        if (clicks.second(item.id)) openDoc(item, item.children ? 'canvas' : 'editor');
+        else pick(item);
+      }
+      return;
+    }
+    const other = cardAt(at.clientX, at.clientY);
+    if (other < 0 || other === anchor) {
+      paint();
+      return;
+    }
+    const pair =
+      moving === 'to' ? [canvas.items[anchor], canvas.items[other]] : [canvas.items[other], canvas.items[anchor]];
+    canvas.picked = keyOf(pair[0], pair[1]);
+    paint();
+    const before = was ? ([was[0].id, was[1].id] as const) : null;
+    void act(project.levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(() => {
+      if (live === canvas) paint();
+    });
+  };
+  follow(event, surface, { move, up });
+}
+
 /* the clicks on the cards, to tell a double click */
 const clicks = new Clicks();
 /* what the pointer, the wheel, the keys and the buttons do on the canvas that shows */
+/* moving between levels animated or not: the button at the bottom right of the canvas and the View menu say the same */
+export function toggleAnimated(): void {
+  state.animated = !state.animated;
+  paint();
+  personal.set({ anim: state.animated });
+}
+
 const on: CanvasActions = {
   wheel: event => {
     const canvas = live;
@@ -470,8 +581,34 @@ const on: CanvasActions = {
       return;
     }
     const surface = event.currentTarget as HTMLElement;
+    /* an end of the arrow that is picked is dragged to another card; an arrow is picked by a click on it */
+    const end = hit(event, '.cv-end');
+    const picked = canvas.edges.find(edge => edge.key === canvas.picked);
+    if (end && picked) {
+      const was = [canvas.items[picked.from], canvas.items[picked.to]] as const;
+      if (end.dataset.end === 'to') relate(event, canvas, surface, picked.from, 'to', was);
+      else relate(event, canvas, surface, picked.to, 'from', was);
+      return;
+    }
+    const arrow = hit(event, '.hit');
+    if (arrow) {
+      canvas.picked = arrow.dataset.arrow ?? null;
+      if (noteSelected()) selectNote(null);
+      paint();
+      surface.focus();
+      return;
+    }
+    if (canvas.picked) {
+      canvas.picked = null;
+      paint();
+    }
     const card = hit(event, '.card');
     const i = card ? Number(card.dataset.i) : -1;
+    /* with the relation tool chosen, an arrow is drawn from the card that is pressed */
+    if (card && relating && editable(canvas.level)) {
+      relate(event, canvas, surface, i, 'to', null);
+      return;
+    }
     const start: Point = card ? { ...canvas.places[i] } : { x: canvas.view.x, y: canvas.view.y };
     let moved = false;
     const move = (dx: number, dy: number): void | false => {
@@ -530,6 +667,21 @@ const on: CanvasActions = {
     /* a key in a field or on a button of a note is that field's or that button's */
     if (!level || (event.target !== event.currentTarget && hit(event, 'input,textarea,button'))) return;
     if (noteKey(event)) return;
+    /* the arrow that is picked: Delete takes it away, Escape lets go of it */
+    const canvas = live!;
+    const picked = canvas.edges.find(edge => edge.key === canvas.picked);
+    if (picked && (event.key === 'Delete' || event.key === 'Backspace')) {
+      event.preventDefault();
+      canvas.picked = null;
+      const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
+      void act(project.levels.setFlow(level, was, null)).then(() => paint());
+      return;
+    }
+    if (picked && event.key === 'Escape') {
+      canvas.picked = null;
+      paint();
+      return;
+    }
     if (event.key === 'Enter' && state.selected !== state.document && inside(state.selected, level))
       openDoc(state.selected, state.selected.children ? 'canvas' : 'editor');
     if (event.key === 'Backspace' && level.parent) openDoc(level.parent, 'canvas');
@@ -538,11 +690,7 @@ const on: CanvasActions = {
     const level = live?.level;
     if (level?.parent) openDoc(level.parent, 'canvas');
   },
-  animate: () => {
-    state.animated = !state.animated;
-    paint();
-    personal.set({ anim: state.animated });
-  },
+  animate: () => toggleAnimated(),
   zoom: by => {
     if (live) zoom(live, by);
   },
@@ -560,7 +708,38 @@ const on: CanvasActions = {
         repaint('editor');
       }, refused);
   },
+  share: () => {
+    const level = live?.level;
+    if (level) void act(project.levels.shareLayout(level)).then(() => repaint('editor'));
+  },
 };
+
+/* the ways to work on a canvas whose arrows are its own: select and move, or draw arrows between its items */
+const CANVAS_WAYS: readonly ToolboxGroup[] = [
+  {
+    title: 'Tools',
+    entries: [
+      {
+        id: 'select',
+        label: 'Select',
+        icon: 'cursor',
+        colour: 'muted',
+        hint: 'Click an item or an arrow to select it, drag an item to move it, and drag the canvas to move around',
+      },
+      {
+        id: 'relation',
+        label: 'Relation',
+        icon: 'relation',
+        colour: 'blue',
+        hint: 'Drag from one item to another to draw an arrow between them; drag an end of a selected arrow to another item to change it',
+      },
+    ],
+  },
+];
+function chooseWay(way: string): void {
+  relating = way === 'relation';
+  repaint('editor');
+}
 
 /* Draws the canvas of a level afresh: the cards where the layout has them, and the plane where it was left, or so that
    every card fits. */
@@ -573,7 +752,9 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
     places: layoutOf(level).map(point => ({ ...point })),
     view: kept ?? { x: 0, y: 0, k: 1 },
     panning: false,
-    paths: [],
+    edges: [],
+    picked: null,
+    band: null,
   });
   showNotes({
     level,
@@ -601,6 +782,10 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
         { title: 'Items', entries: kindEntries(acceptsOf(level)) },
       ],
       (entry, at) => (entry === 'note' ? addNote(at) : addToCanvas(kindOf(entry), at)),
+      undefined,
+      editable(level)
+        ? { groups: CANVAS_WAYS, chosen: relating ? 'relation' : 'select', choose: chooseWay }
+        : undefined,
     ),
   );
   /* a view the user set by hand is left alone when only the window changed */

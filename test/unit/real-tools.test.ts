@@ -5,6 +5,7 @@
    tool reads) is an error that is repaired in its text. */
 // tag: real git
 import assert from 'node:assert/strict';
+import { SHOWN_WORDS } from '../../workspace/stores/catalogue';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -144,9 +145,16 @@ test('a map view and its GeoJSON data are served with their own tools on real fi
     [storage.catalogue.kind(map.kind).tool, storage.catalogue.kind(data.kind).tool],
     ['geomap', 'geodata'],
   );
-  /* a kind whose tool is not enabled for real files is the text editor's still */
+  /* a kind whose tool is not enabled for real files is the text editor's still, but for the ones shown from their
+     text: a schema shows in its own tool, read-only, which says why, and its text can be typed in */
+  const notebook = await item('data-analysis/queries/peak-load-by-feeder.sql');
+  assert.equal(storage.catalogue.kind(notebook.kind).tool, 'code');
   const schema = await item('schemas/api-schemas/outage-report.schema.json');
-  assert.equal(storage.catalogue.kind(schema.kind).tool, 'code');
+  assert.equal(storage.catalogue.kind(schema.kind).tool, 'schema');
+  await doc(schema);
+  const held = project.content.held(schema)!;
+  assert.deepEqual([held.editable, held.notWritten], [true, SHOWN_WORDS]);
+  await assert.rejects(project.content.write(schema, { fields: [] }), /read-only/);
   const shown = await doc<MapDocument>(map);
   assert.deepEqual(
     shown.layers.map(layer => layer.name),

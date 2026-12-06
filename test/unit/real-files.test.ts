@@ -11,7 +11,7 @@ import { catalogue } from '../../src/storage/backends/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { realCatalogue } from '../../workspace/stores/catalogue';
+import { realCatalogue, SHOWN_FROM_TEXT } from '../../workspace/stores/catalogue';
 import * as text from '../../workspace/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
@@ -268,13 +268,14 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     }
     assert.ok(made, kind.name);
     assert.ok(!made.takes.some(name => inside.includes(name)), `${kind.name} takes a kind that does not show`);
-    const expected = kind.files
-      ? kind.tool
-      : kind.storedFiles.length
-        ? ''
-        : kind.tool || kind.name === 'file'
-          ? 'code'
-          : '';
+    const expected =
+      kind.files || SHOWN_FROM_TEXT.has(kind.name)
+        ? kind.tool
+        : kind.storedFiles.length
+          ? ''
+          : kind.tool || kind.name === 'file'
+            ? 'code'
+            : '';
     assert.equal(made.tool, expected, kind.name);
     assert.deepEqual(
       [made.type, made.storedSuffix, made.storedFiles],

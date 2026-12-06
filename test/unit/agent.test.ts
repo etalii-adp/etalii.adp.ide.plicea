@@ -100,7 +100,7 @@ test('the agent answers from the project as it is', async () => {
   assert.match(await ask('Who changed what lately?'), /^The last 5 commits on develop:/);
   assert.match(
     await ask('Where is the outage map?'),
-    /^23 items have that in their names:\n• Outage map, web page in Pages\n• Live outage map, TypeScript component in Components\n/,
+    /^24 items have that in their names:\n• Outage map, web page in Pages\n• Live outage map, TypeScript component in Components\n/,
   );
   assert.match(await ask('Where is the zeppelin?'), /^Nothing in .+ has "zeppelin" in its name\.$/);
   assert.match(await ask('Can we release?'), /The run button starts Deploy to staging\./);
@@ -112,7 +112,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 168 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 169 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);

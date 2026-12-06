@@ -12,6 +12,8 @@
   --on-accent: #fff;
   --link: #6b9bfa;
   --sel: #2e436e;
+  /* what is selected of a text, behind its letters, which keep their colours: the editor of a JetBrains IDE */
+  --sel-text: #214283;
   --hover: #393b40;
   --pop: #2b2d30;
   --popb: #43454a;
@@ -58,6 +60,7 @@
   --accent: #3574f0;
   --link: #315fbd;
   --sel: #d4e2ff;
+  --sel-text: #a6d2ff;
   --hover: #ebecf0;
   --pop: #fff;
   --popb: #d3d5db;

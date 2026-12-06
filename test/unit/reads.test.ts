@@ -104,8 +104,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
       assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
     }
   }
-  /* the ten documents the specification counts */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 10);
+  /* the ten documents the specification counts, and the mind map of the Atlas Platform */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 11);
 });
 
 test('what a new document of such a kind starts with is read by its tool', () => {

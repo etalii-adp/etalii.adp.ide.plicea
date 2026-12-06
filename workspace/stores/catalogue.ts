@@ -10,6 +10,21 @@ import {
   type CatalogueSnapshot,
 } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 
+/* The kinds whose tool shows here what their text holds, and changes nothing: their document is the JSON their tool
+   reads, so it is drawn from the file as it is on disk, read-only, and its text is a way it shows in as well. What
+   changes such an item is its text, in its file. */
+export const SHOWN_FROM_TEXT: ReadonlySet<string> = new Set([
+  'kgraph',
+  'graphview',
+  'graphquery',
+  'pipeline',
+  'schema',
+  'ontology',
+  'agent',
+  'model',
+]);
+export const SHOWN_WORDS = 'Shown from its text here, read-only. Its file is changed as text.';
+
 /* the tool that shows text, and the kind of a file that is of no other */
 const TEXT = 'code';
 const PLAIN_FILE = 'adp/structure-file';
@@ -21,7 +36,7 @@ export function realCatalogue(all: CatalogueSnapshot = catalogue()): CatalogueSn
     .map(kind => {
       const made = clone(KindSchema, kind);
       made.takes = kind.takes.filter(name => !inside.has(name));
-      if (kind.files) return made;
+      if (kind.files || SHOWN_FROM_TEXT.has(kind.name)) return made;
       if (kind.storedFiles.length) made.tool = '';
       /* a file of no kind a tool here knows is shown as text where it is text */
       else if (kind.tool || kind.type.replace(/@.*$/, '') === PLAIN_FILE) made.tool = TEXT;

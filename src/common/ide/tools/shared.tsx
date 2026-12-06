@@ -4,6 +4,7 @@
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../tool/icon.tsx';
+import { still } from '../../drag';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -45,14 +46,15 @@ export const Search = ({
   </label>
 );
 
-/* The header at the top left of a canvas and of a diagram: the name of what shows, and before it the button that leads
-   a level higher. up is what that button does; without it there is nothing higher, and the button says so. */
-export const LevelHead = ({ name, up }: { name: string; up?: () => void }): VNode => (
+/* The header at the top left of a canvas and of a diagram: the button that leads a level higher, and after it the name
+   of what shows where one is given (the document canvas gives none: its name is in the tab and the crumbs). up is what
+   that button does; without it there is nothing higher, and the button says so. */
+export const LevelHead = ({ name, up }: { name?: string; up?: () => void }): VNode => (
   <div class="cv-tl">
     <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
       {ico('up')}
     </button>
-    <span>{name}</span>
+    {name ? <span>{name}</span> : ''}
   </div>
 );
 
@@ -122,14 +124,51 @@ const Zoomed = createContext(1);
    diagram over time (ruled) has its ruler at the bottom of the room, and the bar stays over it. opens is where the
    diagram shows at first and after Fit: with its middle in the middle. Without a diagram there is nothing to zoom,
    and no bar. */
+/* Drags the plane of a surface along with the pointer: a press that moves further than a click does scrolls the room by
+   as much, and the click that letting go would give is not one. A field takes the pointer itself. */
+function pan(event: PointerEvent, surface: HTMLElement): void {
+  if (event.button !== 0 || (event.target as Element).closest('input,textarea,select')) return;
+  const [x, y, left, top] = [event.clientX, event.clientY, surface.scrollLeft, surface.scrollTop];
+  let panning = false;
+  const move = (moved: PointerEvent): void => {
+    const [dx, dy] = [moved.clientX - x, moved.clientY - y];
+    if (!panning) {
+      if (still(dx, dy)) return;
+      panning = true;
+      surface.setPointerCapture(event.pointerId);
+      surface.classList.add('panning');
+    }
+    surface.scrollLeft = left - dx;
+    surface.scrollTop = top - dy;
+  };
+  const up = (): void => {
+    surface.removeEventListener('pointermove', move);
+    surface.removeEventListener('pointerup', up);
+    surface.removeEventListener('pointercancel', up);
+    if (!panning) return;
+    surface.classList.remove('panning');
+    /* the click after a drag is not a click on what the pointer was let go over */
+    const swallow = (click: Event): void => click.stopPropagation();
+    window.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+  };
+  surface.addEventListener('pointermove', move);
+  surface.addEventListener('pointerup', up);
+  surface.addEventListener('pointercancel', up);
+}
+
 export const Surface = ({
   of,
   ruled,
+  plane,
   opens = middle,
   children,
 }: {
   of: string;
   ruled?: boolean;
+  /* a diagram that is moved and zoomed as the canvas of a level is: the wheel zooms around the pointer without Ctrl,
+     and the plane is dragged along by the pointer, from anywhere on it; a press that hardly moves stays a click */
+  plane?: boolean;
   opens?: (surface: HTMLElement | null) => void;
   children: ComponentChildren;
 }): VNode => {
@@ -193,15 +232,16 @@ export const Surface = ({
   return (
     <>
       <div
-        class={'surf' + (ruled ? ' km-ruled' : '')}
+        class={'surf' + (ruled ? ' km-ruled' : '') + (plane ? ' pans' : '')}
         ref={room}
         data-zoom={zoom}
         style={`--zoom:${zoom}`}
         onWheel={event => {
-          if (!event.ctrlKey && !event.metaKey) return;
+          if (!plane && !event.ctrlKey && !event.metaKey) return;
           event.preventDefault();
           to(zoom * Math.exp(-event.deltaY * ZOOM.wheel), event.clientX, event.clientY);
         }}
+        onPointerDown={plane ? event => pan(event, event.currentTarget) : undefined}
       >
         <Zoomed.Provider value={zoom}>{children}</Zoomed.Provider>
       </div>
@@ -280,6 +320,10 @@ export const Arrow = (): VNode => (
   <defs>
     <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0L8 4L0 8z" style="fill:var(--muted);stroke:none" />
+    </marker>
+    {/* the head of an arrow that is picked or being drawn */}
+    <marker id="ar-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4L0 8z" style="fill:var(--accent);stroke:none" />
     </marker>
   </defs>
 );

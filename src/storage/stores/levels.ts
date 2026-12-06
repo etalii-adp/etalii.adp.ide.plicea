@@ -78,6 +78,20 @@ export class LevelsStore {
   resetLayout(level: Item): Promise<Done> {
     return this.call(Levels.method.resetLayout, { itemId: level.id });
   }
+  /* adds an arrow between two children of a level (was is null), changes one, or removes one (now is null) */
+  setFlow(level: Item, was: readonly [string, string] | null, now: readonly [string, string] | null): Promise<Done> {
+    return this.call(Levels.method.setFlow, {
+      itemId: level.id,
+      fromWas: was?.[0] ?? '',
+      toWas: was?.[1] ?? '',
+      fromId: now?.[0] ?? '',
+      toId: now?.[1] ?? '',
+    });
+  }
+  /* makes the user's own layout the shared one, in the level's .adp file */
+  shareLayout(level: Item): Promise<Done> {
+    return this.call(Levels.method.shareLayout, { itemId: level.id });
+  }
 
   /* puts a note on the canvas of a level; the backend says who added it and when */
   async addNote(level: Item, box: NoteBox, colour = '', text = ''): Promise<NoteAdded> {

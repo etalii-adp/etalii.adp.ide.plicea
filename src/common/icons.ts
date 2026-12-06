@@ -68,6 +68,22 @@ export const ICONS: Record<string, string> = {
   info: circle(8, 8, 6.2) + '<path d="M8 7.500v4M8 5h.01"/>',
   down: '<path d="M8 2.500v10M4 9l4 4 4-4"/>',
   up: '<path d="M8 13.500v-10M4 7l4-4 4 4"/>',
+  /* a relation between two items of a canvas: two boxes and an arrow from one to the other */
+  relation: '<path d="M1.500 2.500h5v4h-5zM9.500 9.500h5v4h-5zM4 6.500v4.500h4M6.500 9.500L8 11l-1.500 1.500"/>',
+  cursor: '<path d="M3.500 2l9 5-4 1.200-1.500 4.300z"/>',
+  /* the six places of a tool window, as the menu that moves one shows them: the window, with the place filled */
+  'place-left-top':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="3" y="4" width="3" height="4" fill="currentColor" stroke="none"/>',
+  'place-left-bottom':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="3" y="8" width="3" height="4" fill="currentColor" stroke="none"/>',
+  'place-bottom-left':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="3" y="10" width="5" height="2" fill="currentColor" stroke="none"/>',
+  'place-bottom-right':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="8" y="10" width="5" height="2" fill="currentColor" stroke="none"/>',
+  'place-right-top':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="10" y="4" width="3" height="4" fill="currentColor" stroke="none"/>',
+  'place-right-bottom':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="10" y="8" width="3" height="4" fill="currentColor" stroke="none"/>',
   /* "Update Project" and "Push" as a JetBrains IDE draws them: an arrow that comes in from the upper right, and one
      that goes out to it */
   update: '<path d="M12 4l-7.500 7.500M4.500 6v5.500H10"/>',

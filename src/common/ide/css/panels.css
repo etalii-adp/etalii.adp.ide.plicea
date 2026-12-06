@@ -433,3 +433,26 @@
   margin-top: 10px;
   color: var(--muted);
 }
+
+/* the head of a group of the Toolbox folds and opens it, with its arrow turned down while it is open */
+button.tx-g {
+  width: 100%;
+  gap: 4px;
+  padding-left: 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+button.tx-g:hover {
+  color: var(--fg);
+}
+.tx-g .i {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.1s;
+  transform: rotate(90deg);
+}
+.tx-g.shut .i {
+  transform: none;
+}
