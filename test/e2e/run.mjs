@@ -2281,6 +2281,41 @@ await test('git: the difference of a file is a tab of the editor, its history a 
     widths[1] === 60 && widths[2] === 60 && Math.abs(widths[0] - widths[3]) <= 1 && widths[0] > 150,
     `Side by side the columns are ${widths.join(', ')} wide: the texts share what the numbers leave.`,
   );
+  /* a line that is wider than its side is moved across by a scrollbar under each side, and both go together: by a
+     scrollbar, and by the wheel with Shift over the texts */
+  const across = () =>
+    page.locator('#doc .diff').evaluate(shown => ({
+      bars: [...shown.querySelectorAll('.ac-bar')].map(bar => bar.scrollLeft),
+      wider: [...shown.querySelectorAll('.ac-bar')].every(bar => bar.scrollWidth > bar.clientWidth),
+      moved: [...shown.querySelectorAll('tbody tr:first-child .ac')].map(text =>
+        Math.round(text.getBoundingClientRect().left - text.parentElement.getBoundingClientRect().left),
+      ),
+    }));
+  const atStart = await across();
+  assert(
+    atStart.bars.length === 2 && atStart.wider && atStart.bars.every(left => left === 0),
+    `side by side there are not two scrollbars that can move a long line across: ${JSON.stringify(atStart)}`,
+  );
+  await page
+    .locator('#doc .diff .ac-bar')
+    .first()
+    .evaluate(bar => (bar.scrollLeft = 80));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 80),
+  );
+  const scrolled = await across();
+  assert(
+    scrolled.moved.every((left, at) => left === atStart.moved[at] - 80),
+    `the scrollbar under one side does not move both texts across: ${JSON.stringify([atStart, scrolled])}`,
+  );
+  const body = await page.locator('#doc .diff-body').boundingBox();
+  await page.mouse.move(body.x + body.width / 4, body.y + 40);
+  await page.keyboard.down('Shift');
+  await page.mouse.wheel(0, -40);
+  await page.keyboard.up('Shift');
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 40),
+  );
   await page.selectOption('#df-view', 'unified');
   await views(
     { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
@@ -2780,7 +2815,7 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
 });
 
-await test('pipeline: the wheel zooms the diagram of a pipeline around the pointer, the pointer drags it along, and a click on a step still selects it', async (context, errors) => {
+await test('pipeline: the wheel zooms the diagram of a pipeline around the pointer, the pointer drags it along as far as it goes, and a click on a step still selects it', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
@@ -2789,26 +2824,44 @@ await test('pipeline: the wheel zooms the diagram of a pipeline around the point
   await row(page, 'Meter readings to Bronze').dblclick();
   await page.locator('#doc .surf.pans .dn').first().waitFor();
   const surface = page.locator('#doc .surf');
+  /* how far it is zoomed, and where the diagram is on the page */
   const now = () =>
-    surface.evaluate(room => ({ zoom: Number(room.dataset.zoom), left: room.scrollLeft, top: room.scrollTop }));
+    surface.evaluate(room => {
+      const on = room.querySelector('.dg').getBoundingClientRect();
+      return { zoom: Number(room.dataset.zoom), left: on.left, top: on.top };
+    });
   const box = await surface.boundingBox();
   const before = await now();
-  /* the wheel without Ctrl zooms, as on the canvas of a level */
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  /* the wheel without Ctrl zooms, as on the canvas of a level, around the pointer: the point of the diagram under the
+     pointer stays under it */
+  const [px, py] = [box.x + box.width / 2 + 40, box.y + box.height / 2 + 10];
+  await page.mouse.move(px, py);
   await page.mouse.wheel(0, -200);
   await page.waitForFunction(was => Number(document.querySelector('#doc .surf').dataset.zoom) > was, before.zoom);
   const zoomed = await now();
-  /* a press beside the steps that moves drags the diagram along */
+  const [onX, onY] = [(px - before.left) / before.zoom, (py - before.top) / before.zoom];
+  assert(
+    Math.abs(zoomed.left + onX * zoomed.zoom - px) <= 2 && Math.abs(zoomed.top + onY * zoomed.zoom - py) <= 2,
+    `zooming with the wheel does not keep the point under the pointer where it is: ${JSON.stringify([before, zoomed])}`,
+  );
+  /* a press beside the steps that moves drags the diagram along, as far as the pointer goes, also where the whole
+     diagram is in sight, as the canvas of a level does */
   await page.mouse.move(box.x + 30, box.y + box.height - 30);
   await page.mouse.down();
-  await page.mouse.move(box.x + 230, box.y + box.height - 30, { steps: 6 });
+  await page.mouse.move(box.x + 230, box.y + box.height - 90, { steps: 6 });
   await page.mouse.up();
   const dragged = await now();
   assert(
-    Math.abs(zoomed.left - dragged.left - 200) <= 2 || (zoomed.left < 200 && dragged.left === 0),
-    `dragging the diagram does not move it along with the pointer: from ${zoomed.left} to ${dragged.left}`,
+    Math.abs(dragged.left - zoomed.left - 200) <= 2 && Math.abs(dragged.top - zoomed.top + 60) <= 2,
+    `dragging the diagram does not move it along with the pointer: ${JSON.stringify([zoomed, dragged])}`,
   );
   assert((await page.evaluate(() => String(getSelection()))) === '', 'dragging the diagram selects its text');
+  /* Fit shows the whole diagram again, in the middle */
+  await page.locator('#dg-fit').click();
+  await page.waitForFunction(() => {
+    const [room, dg] = ['#doc .surf', '#doc .dg'].map(s => document.querySelector(s).getBoundingClientRect());
+    return dg.left >= room.left && dg.right <= room.right && dg.top >= room.top && dg.bottom <= room.bottom;
+  });
   /* a drag that starts on a step moves the diagram and selects nothing; a click on it selects it */
   const step = page.locator('#doc .dn').nth(1);
   const at = await step.boundingBox();

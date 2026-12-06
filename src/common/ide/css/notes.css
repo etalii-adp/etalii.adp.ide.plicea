@@ -286,15 +286,19 @@
 /* A way to work: it is clicked and stays pressed, and is not dragged. Two are beside each other, so that the ways of
    every group are in sight together in a Toolbox that shares its side with another tool window; in a Toolbox that
    is narrow each has a row of its own. */
-.tx-w {
+.tx-w,
+.tx-2 {
   display: inline-flex;
   width: 50%;
   vertical-align: top;
   padding-right: 6px;
+}
+.tx-w {
   cursor: pointer;
 }
 @container (max-width: 239px) {
-  .tx-w {
+  .tx-w,
+  .tx-2 {
     display: flex;
     width: 100%;
   }

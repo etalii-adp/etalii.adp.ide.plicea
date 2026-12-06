@@ -3,6 +3,7 @@
    is typed in, and theirs on the right. */
 import type { VNode } from 'preact';
 import { ico } from '../../icons.tsx';
+import { Across } from './across.tsx';
 
 /* a file of "Conflicts": what it is known by, its name, where the item it is of is, and what each side did to it, in a
    word */
@@ -162,7 +163,9 @@ const Pane = ({
   );
   const line = (block: MergeBlock, first: boolean, number: number | '', text: string): VNode => (
     <div class={'mg-l' + (number === '' ? ' none' : '')}>
-      <span class="tx">{text}</span>
+      <span class="tx">
+        <span class="ac">{text}</span>
+      </span>
       <span class="no">{number}</span>
       {block.kind && block.waits && first ? does(block) : <span class="do" />}
     </div>
@@ -189,6 +192,8 @@ const Pane = ({
           </div>
         ))}
       </div>
+      {/* moves the text of both sides across, together with the scrollbar under the other side */}
+      <Across group="merge" room=".merge" />
     </div>
   );
 };

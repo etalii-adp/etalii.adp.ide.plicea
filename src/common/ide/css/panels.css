@@ -270,12 +270,13 @@
   padding: 4px 0;
   outline: none;
 }
-/* a changelist, an item with changes in it, and a file of that item */
+/* a changelist, an item with changes in it, and a file of that item, spaced as the rows of the Explorer are: a level
+   further in by 16px, and 4px between the arrow, the tick, the icon and the name */
 .cm-l,
 .cm-g {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 24px;
   padding: 0 10px 0 6px;
   white-space: nowrap;
@@ -341,9 +342,9 @@
 .cm-f {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: 24px;
-  padding: 0 10px 0 60px;
+  padding: 0 10px 0 58px;
   white-space: nowrap;
   cursor: default;
   user-select: none;
@@ -352,6 +353,10 @@
 .cm-g:hover,
 .cm-l:hover {
   background: var(--hover);
+}
+.cm-list input[type='checkbox'] {
+  flex: none;
+  margin: 0 2px 0 0;
 }
 .cm-list .sel {
   background: var(--sel);

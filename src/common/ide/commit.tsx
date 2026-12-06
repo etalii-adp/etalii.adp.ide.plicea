@@ -143,7 +143,10 @@ const whereOf = (item: Item): string =>
 const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): VNode =>
   file ? (
     <>
-      {ico('file', 'c-muted')}
+      {/* a file has the icon of the document, area, group or folder it is a file of, as that has in the Explorer */}
+      {group
+        ? ico(group.item.icon || KINDS[group.item.kind].icon, 'c-' + iconColour(group.item))
+        : ico('file', 'c-muted')}
       <span class={'mono nm v' + file.vcs} title={file.was ? `Was ${file.was}` : undefined}>
         {file.file}
       </span>

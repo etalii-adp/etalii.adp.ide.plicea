@@ -571,6 +571,8 @@ const primitiveGroups = (): ToolboxGroup[] =>
   primitivesBy().map(group => ({
     title: group.title,
     folded: !OPEN_GROUPS.includes(group.group),
+    /* two beside each other, as the ways to work above them are */
+    two: true,
     entries: group.primitives.map(primitive => ({
       id: SHAPE + spelled(primitive),
       label: primitive.name,

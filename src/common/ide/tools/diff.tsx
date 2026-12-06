@@ -2,6 +2,7 @@
    and both texts side by side or as one. */
 import type { VNode } from 'preact';
 import { ico } from '../../icons.tsx';
+import { Across } from './across.tsx';
 
 /* A line of the viewer. Side by side it is a line of each text, or of one alone; unified it is a line of one. kind
    says what it is: the same in both, changed, added, or deleted; at is the difference it is of, counted from 0. */
@@ -35,8 +36,9 @@ type Line = { number: number; text: string } | undefined;
 const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
   <td class={'no' + (line ? ' ' + kind : ' none')}>{line?.number ?? ''}</td>
 );
+/* side by side a text is moved across by the scrollbar under its side, in a span of its own */
 const Text = ({ line, kind }: { line: Line; kind: string }): VNode => (
-  <td class={'tx' + (line ? ' ' + kind : ' none')}>{line?.text ?? ''}</td>
+  <td class={'tx' + (line ? ' ' + kind : ' none')}>{line ? <span class="ac">{line.text}</span> : ''}</td>
 );
 /* the first row of a difference is found by its number: between two differences is a line both texts have */
 const first = (rows: readonly DiffRow[], at: number): boolean => at === 0 || !rows[at - 1].kind;
@@ -111,6 +113,14 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
             )}
           </tbody>
         </table>
+      </div>
+    )}
+    {/* side by side, a scrollbar under each text moves both across, as far as the widest line needs */}
+    {shown.words || shown.unified ? null : (
+      <div class="ac-row diff-across">
+        <Across group="diff" room=".diff" />
+        <span />
+        <Across group="diff" room=".diff" />
       </div>
     )}
   </div>

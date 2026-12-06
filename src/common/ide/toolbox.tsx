@@ -23,6 +23,9 @@ export interface ToolboxGroup {
   readonly entries: readonly ToolboxEntry[];
   /* a group that shows folded until it is opened, as the less used ones of a large Toolbox do */
   readonly folded?: boolean;
+  /* a group whose entries are two beside each other, as the ways to work are, and each on a row of its own in a
+     Toolbox that is narrow */
+  readonly two?: boolean;
 }
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
    it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search
@@ -136,7 +139,7 @@ export const Toolbox = ({
               {(shut(group) ? [] : group.entries).map(entry => (
                 <button
                   key={entry.id}
-                  class={'tx-e' + (dragged === entry.id ? ' drag' : '')}
+                  class={'tx-e' + (group.two ? ' tx-2' : '') + (dragged === entry.id ? ' drag' : '')}
                   data-entry={entry.id}
                   disabled={!!view.locked}
                   title={view.locked || view.how}
