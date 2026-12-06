@@ -3,7 +3,7 @@
    from here as well (src/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe } from '../dom';
 import { still } from '../drag';
-import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from '../ide/types';
+import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from './types';
 
 /* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
    person who opens the document sees it as it was left. of reads it from a document, and set puts it into one. */

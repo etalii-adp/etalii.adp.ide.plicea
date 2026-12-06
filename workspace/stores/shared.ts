@@ -42,7 +42,7 @@ export interface Workspace {
   collaborate?: {
     relays: readonly string[];
     stun: readonly string[];
-    turn?: { url: string; username: string; credential: string };
+    turn?: { url: string; username: string; credential: string; secret?: string };
   };
   sharedView?: string;
   clock: Clock;

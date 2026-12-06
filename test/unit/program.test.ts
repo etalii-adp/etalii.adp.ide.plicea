@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
 import { request } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { deploymentOf, ON_THIS_COMPUTER, reachable } from '../../workspace/deployment';
-import { fileOf, listen, ownHost, ownOrigin, type Page } from '../../workspace/http';
+import { deploymentOf, ON_THIS_COMPUTER, reachable, turnFor, TURN_HOURS } from '../../workspace/deployment';
+import { CONTENT_SECURITY_POLICY, fileOf, listen, ownHost, ownOrigin, type Page } from '../../workspace/http';
 import { banner, firstAddress, opener, parse, portalsOf, setUpAddress, setUpBanner, start } from '../../workspace/main';
 import { setUpIn } from './set-up';
 import { startedOn } from '../../workspace/stores/projects';
@@ -52,12 +53,13 @@ const connect = (port: number, path: string, headers: Record<string, string>): P
   });
 
 test('the arguments: a folder, a root folder, a port, and whether the browser opens', () => {
-  assert.deepEqual(parse([]), { folder: '', root: '', port: 0, adminPort: 0, open: true });
+  assert.deepEqual(parse([]), { folder: '', root: '', port: 0, adminPort: 0, adminOnUserPort: false, open: true });
   assert.deepEqual(parse(['clone', '--root', 'examples/atlas', '--port', '5000', '--no-open']), {
     folder: 'clone',
     root: 'examples/atlas',
     port: 5000,
     adminPort: 0,
+    adminOnUserPort: false,
     open: false,
   });
   /* the administration portal on a port of its own, which is another than the user portal's (spec 101, FR-003) */
@@ -66,8 +68,12 @@ test('the arguments: a folder, a root folder, a port, and whether the browser op
     root: '',
     port: 5000,
     adminPort: 5001,
+    adminOnUserPort: false,
     open: true,
   });
+  /* or on the user portal's, and so of its origin, where that is asked for by name */
+  assert.equal((parse(['--admin-on-user-port']) as { adminOnUserPort: boolean }).adminOnUserPort, true);
+  assert.ok('error' in parse(['--admin-on-user-port', '--admin-port', '5001']));
   assert.ok('error' in parse(['--port', '5000', '--admin-port', '5000']));
   assert.ok('error' in parse(['--admin-port', 'eighty']));
   for (const wrong of [['--port'], ['--port', 'eighty'], ['--port', '0'], ['--port', '70000'], ['--loud'], ['a', 'b']])
@@ -97,6 +103,11 @@ test('what it writes is where it is and its start code, and the browser opens on
   assert.match(
     setUpBanner('http://127.0.0.1:4850/admin/', 'ABCD-EFGH', 'C:\\git\\shop · main'),
     /\n {2}Set up .*\n {2}Project {5}C:\\git\\shop · main\n {2}Start code/,
+  );
+  /* where the user portal will be, on another port, is said beside it */
+  assert.match(
+    setUpBanner('http://127.0.0.1:4851/admin/', 'ABCD-EFGH', '', 'http://127.0.0.1:4850/'),
+    /\n {2}Set up {6}http:\/\/127\.0\.0\.1:4851\/admin\/\n {2}Users {7}http:\/\/127\.0\.0\.1:4850\/\n {2}Start code/,
   );
   assert.equal(
     setUpAddress('http://127.0.0.1:4850/admin/', 'ABCD-EFGH'),
@@ -160,6 +171,7 @@ test('a deployment is read from the environment, with this computer alone as wha
     ['ADP_COLLABORATE_STUN', 'stun.example.org:3478'],
     ['ADP_COLLABORATE_TURN', 'turn.example.org name secret'],
     ['ADP_COLLABORATE_TURN', 'turn:turn.example.org name secret more'],
+    ['ADP_COLLABORATE_TURN_SECRET', 'shared'],
   ] as const) {
     const read = deploymentOf({ [name]: value });
     assert.ok('error' in read && read.error.startsWith(name), `${name}=${value}`);
@@ -177,6 +189,30 @@ test('a deployment names the relays, STUN servers and TURN server of a collabora
     relays: ['wss://relay.example.org', 'wss://other.example.org'],
     stun: ['stun:stun.example.org:3478'],
     turn: { url: 'turn:turn.example.org:3478', username: 'ada', credential: 's3cret' },
+  });
+});
+
+test('with a secret it shares with its TURN server, each person is given a TURN credential of their own that ends', () => {
+  const read = deploymentOf({
+    ADP_COLLABORATE_TURN: 'turn:turn.example.org:3478',
+    ADP_COLLABORATE_TURN_SECRET: 'shared secret',
+  });
+  assert.ok(!('error' in read));
+  assert.equal(read.collaborate.turn?.url, 'turn:turn.example.org:3478');
+  const now = Date.UTC(2026, 11, 6, 12);
+  const made = turnFor(read.collaborate.turn, 'dana', now)!;
+  /* the name is when it ends, in seconds, and whom it is for; the credential is its HMAC-SHA1 under the secret */
+  assert.equal(made.username, `${now / 1000 + TURN_HOURS * 3600}:dana`);
+  assert.equal(made.credential, createHmac('sha1', 'shared secret').update(made.username).digest('base64'));
+  assert.notEqual(turnFor(read.collaborate.turn, 'lee', now)!.credential, made.credential);
+  /* with a secret, the server is named by its address alone */
+  const both = deploymentOf({ ADP_COLLABORATE_TURN: 'turn:t.example.org a b', ADP_COLLABORATE_TURN_SECRET: 's' });
+  assert.ok('error' in both && both.error.startsWith('ADP_COLLABORATE_TURN '));
+  /* and a credential that the deployment names is told as it is */
+  assert.deepEqual(turnFor({ url: 'turn:t.example.org', username: 'ada', credential: 'c' }, 'dana'), {
+    url: 'turn:t.example.org',
+    username: 'ada',
+    credential: 'c',
   });
 });
 
@@ -212,7 +248,10 @@ test('it serves its pages to its own address, and refuses another host, another 
     assert.equal(start.body, '<p>index.html</p>');
     /* no other site may frame a page */
     assert.equal(start.headers['x-frame-options'], 'DENY');
-    assert.equal(start.headers['content-security-policy'], "frame-ancestors 'none'");
+    /* and a page runs scripts of the program alone, inline ones none, and is framed by nobody */
+    assert.equal(start.headers['content-security-policy'], CONTENT_SECURITY_POLICY);
+    for (const rule of ["script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'none'"])
+      assert.ok(CONTENT_SECURITY_POLICY.split('; ').includes(rule), rule);
     assert.equal((await ask(port, '/login/', { Host: `localhost:${port}` })).body, '<p>login/index.html</p>');
     /* a name that was pointed at this computer */
     assert.equal((await ask(port, '/', { Host: `evil.example:${port}` })).status, 403);
@@ -323,9 +362,12 @@ test('started, it says where it is and opens the browser there, and what cannot 
   const fresh = await start([home], pages, text => said.push(text), { folders, open: address => opened.push(address) });
   assert.ok(fresh);
   await fresh.close();
-  assert.deepEqual(said, [setUpBanner(fresh.admin, fresh.startCode)]);
-  assert.equal(fresh.admin, `${fresh.url}admin/`);
-  assert.deepEqual(opened, [`${fresh.url}admin/#code=${fresh.startCode}`]);
+  assert.deepEqual(said, [setUpBanner(fresh.admin, fresh.startCode, '', fresh.url)]);
+  /* the administration portal is of another origin than the user portal: a port of its own, after the user portal's */
+  assert.notEqual(new URL(fresh.admin).origin, new URL(fresh.url).origin);
+  assert.ok(Number(new URL(fresh.admin).port) > fresh.port);
+  assert.equal(new URL(fresh.admin).pathname, '/admin/');
+  assert.deepEqual(opened, [`${fresh.admin}#code=${fresh.startCode}`]);
   said.length = opened.length = 0;
   await setUpIn(folders);
   const started = await start([home], pages, text => said.push(text), {
@@ -334,7 +376,7 @@ test('started, it says where it is and opens the browser there, and what cannot 
   });
   assert.ok(started);
   try {
-    assert.deepEqual(said, [banner(started.url, started.startCode)]);
+    assert.deepEqual(said, [banner(started.url, started.startCode, '', started.admin)]);
     assert.deepEqual(opened, [`${started.url}login/#code=${started.startCode}`]);
     assert.match(started.startCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   } finally {
@@ -359,7 +401,7 @@ test('started, it says where it is and opens the browser there, and what cannot 
     });
     assert.ok(on);
     await on.close();
-    assert.deepEqual(said, [banner(on.url, on.startCode, project)]);
+    assert.deepEqual(said, [banner(on.url, on.startCode, project, on.admin)]);
   }
   /* a root folder that holds no project is said, and the program lists the projects */
   said.length = 0;
@@ -369,7 +411,7 @@ test('started, it says where it is and opens the browser there, and what cannot 
   assert.ok(none);
   await none.close();
   assert.match(said[0], /nowhere holds no project: it has no \.adp file\.\n$/);
-  assert.equal(said[1], banner(none.url, none.startCode));
+  assert.equal(said[1], banner(none.url, none.startCode, '', none.admin));
   /* what cannot be started says why, and starts nothing */
   said.length = 0;
   assert.equal(await start(['--loud'], pages, text => said.push(text)), null);

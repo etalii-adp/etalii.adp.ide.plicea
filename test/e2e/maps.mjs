@@ -416,9 +416,23 @@ const perLayer = () => {
     .map((_, at) => [...drawn].filter(el => el.startsWith(`f.${at}.`)).length)
     .join();
 };
+/* a function with an argument, never a text of code: the program's pages evaluate no text (their
+   Content-Security-Policy has no unsafe-eval), and Playwright runs a text of code in the page as code */
 const layersDraw = (page, expected, within = 3000) =>
   page
-    .waitForFunction(`(${perLayer})() === ${JSON.stringify(expected)}`, undefined, { timeout: within })
+    .waitForFunction(
+      wanted => {
+        const drawn = new Set(
+          [...document.querySelectorAll('#doc .gm-map [data-el^="f."]')].map(one => one.dataset.el),
+        );
+        const counts = [...document.querySelectorAll('#doc #gm-layers .gm-layer')]
+          .map((_, at) => [...drawn].filter(el => el.startsWith(`f.${at}.`)).length)
+          .join();
+        return counts === wanted;
+      },
+      expected,
+      { timeout: within },
+    )
     .catch(async () => equal(await page.evaluate(perLayer), expected, 'how many features each layer draws'));
 const layerNames = async page => (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join();
 const problems = page => page.locator('[data-panel="problems"] .prb > button');

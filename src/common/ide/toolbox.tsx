@@ -4,29 +4,8 @@
 import type { VNode } from 'preact';
 import { ico } from '../icons.tsx';
 
-/* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
-   the steps of a diagram have, or a drawing of its own, as a primitive of a drawing has; key is the key that chooses
-   a way */
-export interface ToolboxEntry {
-  readonly id: string;
-  readonly label: string;
-  readonly icon?: string;
-  readonly colour?: string;
-  readonly square?: boolean;
-  readonly drawing?: VNode;
-  readonly key?: string;
-  /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
-  readonly hint?: string;
-}
-export interface ToolboxGroup {
-  readonly title: string;
-  readonly entries: readonly ToolboxEntry[];
-  /* a group that shows folded until it is opened, as the less used ones of a large Toolbox do */
-  readonly folded?: boolean;
-  /* a group whose entries are two beside each other, as the ways to work are, and each on a row of its own in a
-     Toolbox that is narrow */
-  readonly two?: boolean;
-}
+import type { ToolboxEntry, ToolboxGroup } from '../tool/types';
+export type { ToolboxEntry, ToolboxGroup };
 /* what the Toolbox shows: what it adds to, by its icon, its name and the word for how it shows; the ways to work on
    it and the one that is chosen; locked says why nothing can be added or chosen, and how says how adding goes. search
    is what its search field says it searches, where it has one, sought what was typed there, and groups what that

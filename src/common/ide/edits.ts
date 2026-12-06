@@ -6,23 +6,8 @@
 import type { MenuEntry } from '../popups';
 import { KEYS, pressed } from './keys';
 
-/* the commands, in the order a menu has them, and what each is called; its key is KEYS of its name, as the Keymap has
-   it now. Of two keys of which one is the other with Shift held as well, the one with Shift comes first, as that is
-   the press the other one is too */
-export const EDITS = [
-  ['cut', 'Cut'],
-  ['copy', 'Copy'],
-  ['paste', 'Paste'],
-  ['duplicate', 'Duplicate'],
-  ['selectAll', 'Select All'],
-  ['toFront', 'Bring to Front'],
-  ['forward', 'Bring Forward'],
-  ['toBack', 'Send to Back'],
-  ['backward', 'Send Backward'],
-  ['remove', 'Delete'],
-] as const;
-export type EditCommand = (typeof EDITS)[number][0];
-export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
+import { EDITS, type EditCommand, type Edits } from '../tool/types';
+export { EDITS, type EditCommand, type Edits };
 
 /* what the document that shows takes, asked whenever a menu opens or a key is pressed, so it is what is true then */
 let taken: (() => Edits) | null = null;

@@ -35,7 +35,7 @@ export const view: Tool = (area, item) => {
       pick: id =>
         of(id, repository => {
           host.open.pick(repository);
-          host.window.repaint('editor');
+          host.window.redraw();
         }),
       open: id => of(id, host.open.openDoc),
       calculate: id => of(id, calculate),

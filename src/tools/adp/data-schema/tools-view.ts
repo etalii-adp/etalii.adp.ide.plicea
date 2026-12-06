@@ -2,8 +2,10 @@
 import { h } from 'preact';
 import { Schema } from './tools-view.tsx';
 import type { SchemaDocument, SchemaField } from './tools-document';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { $$, draw, type DeepReadonly, type Item, type Tool } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { toolbox: capability('toolbox') } as const;
 
 const jsonType: Record<string, string> = {
   int: 'integer',
@@ -72,7 +74,7 @@ export const view: Tool = (area, schemaItem) => {
     change(schema => {
       schema.fields.push(['newField', type, false, '', '']);
     }).then(() => {
-      host.window.repaint('editor');
+      host.window.redraw();
       const added = $$<HTMLInputElement>('input[data-c="0"]', area).pop();
       added?.focus();
       added?.select();
@@ -80,7 +82,7 @@ export const view: Tool = (area, schemaItem) => {
   /* as text it is read, and nothing is added to it */
   const asText = host.window.shownAs(schemaItem) === 'text';
   if (!asText)
-    host.toolbox.offers(
+    needs.toolbox.offers(
       schemaItem,
       'the designer',
       [
@@ -122,7 +124,7 @@ export const view: Tool = (area, schemaItem) => {
         remove: at => {
           void change(schema => {
             schema.fields.splice(at, 1);
-          }).then(() => host.window.repaint('editor'));
+          }).then(() => host.window.redraw());
         },
         add: () => void add('string'),
         open: host.open.openNow,

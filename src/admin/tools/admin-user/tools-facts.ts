@@ -4,7 +4,7 @@ import { type Item } from '../../../common/tool/kit';
 let read: Promise<void> | null = null;
 /* the facts of a user; none until they were read, and none of a user that was deleted, which has no account */
 export function factsOf(user: Item) {
-  read ??= host.stores.storage.admin.loadUsers().then(() => host.window.repaint('editor', 'properties'));
+  read ??= host.stores.storage.admin.loadUsers().then(() => host.window.redraw({ sheet: true }));
   return host.stores.storage.admin.users.get(user.id);
 }
 /* whether the facts were read: until then nothing is said of a user that is not known */

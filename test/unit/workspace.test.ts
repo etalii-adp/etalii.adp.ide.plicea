@@ -267,6 +267,11 @@ test("how a person's collaborations connect is kept with the account, and the de
     turn: { url: 'turn:turn.company.example:3478', username: 'company', credential: 'c' },
   };
   workspace.sharedView = 'https://ide.example.org/collaborate/';
+  /* before anybody signs in, the deployment's TURN credential is told to nobody (second review, recommendation 3) */
+  const anybody = page(workspace);
+  const before = await anybody.wire.call(Identity.method.read, {});
+  assert.equal(before.collaborateDefaults, undefined);
+  anybody.wire.close();
   const here = await account(workspace, 'Dana Lee', 'dana@example.test', true);
   const read = await here.wire.call(Identity.method.read, {});
   assert.deepEqual(read.collaborateDefaults?.relays, ['wss://relay.company.example']);

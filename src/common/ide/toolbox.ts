@@ -10,15 +10,10 @@ import { body } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
 import { fromLink, linkOf, shownOnly } from './model';
 import { Ghost, Toolbox, type ToolboxEntry, type ToolboxGroup } from './toolbox.tsx';
+import type { Ways } from '../tool/types';
+export type { Ways };
 import type { Item, KindName, Point } from './types';
 
-/* The ways to work on what the document area shows, group by group: which of them is chosen, and what is told when
-   another is. The one who is told says what it offers anew, with the way that is chosen from then on. */
-export interface Ways {
-  readonly groups: readonly ToolboxGroup[];
-  readonly chosen: string;
-  readonly choose: (way: string) => void;
-}
 /* What the document area offers: what it adds to, the groups of what can be added, why nothing can be when that is so,
    and how an entry is added, at a point of the page where it was dropped, or where it goes by itself; and the ways to
    work on it, where it has any. */

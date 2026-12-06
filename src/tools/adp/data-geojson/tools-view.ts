@@ -3,8 +3,10 @@
 import { h, type VNode } from 'preact';
 import type { GeoDocument, GeoFeature, Geometry, Position } from './tools-document';
 import { GeoData } from './tools-view.tsx';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { boxOf, type Shown, toolBy, type Tool } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { map: capability('map') } as const;
 
 /* Adds a feature to a collection, in the middle of what it has, and says what it is called as an element: a point, a
    line through it or an area around it. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -74,7 +76,7 @@ export const view: Tool = toolBy(() =>
     ],
     add: (doc, { entry }) => addFeature(doc, entry as 'point' | 'line' | 'area'),
     sheet: (doc, element, sheets) =>
-      element.startsWith('f.') ? host.map.featureSheet(doc, element.slice(2), sheets) : null,
+      element.startsWith('f.') ? needs.map.featureSheet(doc, element.slice(2), sheets) : null,
   }),
 );
 

@@ -5,7 +5,7 @@ import { collaboratePanel } from '../collaborate/panel';
 import { hostings } from '../collaborate/hosted';
 import { collaborateOf } from '../collaborate/presence';
 import { ico } from '../tool/icon.tsx';
-import type { HostAccounts, ToolHost } from '../tool/contract';
+import type { HostAccounts, ToolCapabilities, ToolHost } from '../tool/contract';
 import { provideHost } from '../tool/host';
 import { copied } from '../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
@@ -58,7 +58,11 @@ export const toolHost: ToolHost = {
     refused,
   },
   window: {
-    repaint,
+    /* a tool says what it shows changed; the page knows which of its parts show it */
+    redraw: ({ view = true, sheet = false } = {}) => {
+      const parts = [...(view ? (['editor'] as const) : []), ...(sheet ? (['properties'] as const) : [])];
+      if (parts.length) repaint(...parts);
+    },
     selected: () => state.selected,
     document: () => state.document,
     inspected: () => state.inspected,
@@ -77,13 +81,17 @@ export const toolHost: ToolHost = {
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
     acceptsOf,
   },
-  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
-  edits: { takes: takesEdits, entries: editEntries },
   documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads },
   tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
+  ui: { menu, toast, dialog, popup, closePopup },
+};
+
+/* what the page offers some tools besides; each is asked for by name (capability, src/common/tool/host.ts) */
+export const toolCapabilities: ToolCapabilities = {
+  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
+  edits: { takes: takesEdits, entries: editEntries },
   graph: { asked, nodeSheet, readSheet },
   map: { featureSheet, geoItems, readLayers },
-  ui: { menu, toast, dialog, popup, closePopup },
   clipboard: copied,
   get accounts() {
     return portal.accounts ?? noAccounts;
@@ -95,4 +103,4 @@ export const toolHost: ToolHost = {
 };
 
 /* the page provides its host; the shell does it before it draws a tool */
-export const provideToolHost = (): void => provideHost(toolHost);
+export const provideToolHost = (): void => provideHost(toolHost, toolCapabilities);

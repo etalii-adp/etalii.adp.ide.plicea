@@ -4,6 +4,7 @@
    person's own computer: it listens on 127.0.0.1, answers 127.0.0.1 and localhost on its port alone, and keeps its
    data in the folders the system has for a program. A proxy in front of it, as when it runs in a container of one
    person's, names the address it is reached at and the origin its pages come from. */
+import { createHmac } from 'node:crypto';
 import { isAbsolute } from 'node:path';
 import { isIP } from 'node:net';
 import type { Folders } from './system';
@@ -24,11 +25,30 @@ export interface Deployment {
   collaborate: Collaborating;
 }
 
-/* the signalling relays, STUN servers and TURN server of a collaboration */
+/* the signalling relays, STUN servers and TURN server of a collaboration: the TURN server with a name and credential
+   that hold until they are changed, or with the secret it shares with the program, from which a credential that
+   holds for TURN_HOURS is made for each person who signs in (the second architecture review, recommendation 3) */
 export interface Collaborating {
   relays: readonly string[];
   stun: readonly string[];
-  turn?: { url: string; username: string; credential: string };
+  turn?: { url: string; username: string; credential: string; secret?: string };
+}
+
+/* how long a TURN credential made from the shared secret holds */
+export const TURN_HOURS = 12;
+/* The TURN server a person is told of: as the deployment names it, or with a name and credential of the person's own
+   that end after TURN_HOURS, in the form TURN servers check against the secret they share (a name that is the moment
+   it ends, in seconds, and who it is for; a credential that is the HMAC-SHA1 of the name, in base64), as coturn's
+   use-auth-secret does. */
+export function turnFor(
+  turn: Collaborating['turn'],
+  who: string,
+  now = Date.now(),
+): { url: string; username: string; credential: string } | undefined {
+  if (!turn) return undefined;
+  if (!turn.secret) return { url: turn.url, username: turn.username, credential: turn.credential };
+  const username = `${Math.floor(now / 1000) + TURN_HOURS * 3600}:${who}`;
+  return { url: turn.url, username, credential: createHmac('sha1', turn.secret).update(username).digest('base64') };
 }
 
 export const LOOPBACK = '127.0.0.1';
@@ -46,6 +66,7 @@ export const VARIABLES = {
   relays: 'ADP_COLLABORATE_RELAYS',
   stun: 'ADP_COLLABORATE_STUN',
   turn: 'ADP_COLLABORATE_TURN',
+  turnSecret: 'ADP_COLLABORATE_TURN_SECRET',
 } as const;
 
 const listOf = (text: string | undefined): string[] =>
@@ -113,7 +134,19 @@ function collaboratingOf(env: Record<string, string | undefined>): Collaborating
         error: `${VARIABLES.stun} names "${server}", which is no STUN server, as stun:stun.example.org:3478 is.`,
       };
   const turnText = env[VARIABLES.turn]?.trim();
-  if (!turnText) return { relays, stun };
+  const secret = env[VARIABLES.turnSecret]?.trim();
+  if (!turnText) {
+    if (secret) return { error: `${VARIABLES.turnSecret} is set, and ${VARIABLES.turn} names no TURN server for it.` };
+    return { relays, stun };
+  }
+  /* with a shared secret, the TURN server is named by its address alone: each person gets a credential of their own */
+  if (secret) {
+    if (!/^turns?:[^\s]+$/.test(turnText))
+      return {
+        error: `${VARIABLES.turn} is "${turnText}", which is no TURN server: with ${VARIABLES.turnSecret}, give its address alone, as turn:turn.example.org:3478 is.`,
+      };
+    return { relays, stun, turn: { url: turnText, username: '', credential: '', secret } };
+  }
   const [url = '', username = '', credential = '', ...more] = turnText.split(/\s+/);
   if (!/^turns?:[^\s]+$/.test(url) || more.length)
     return {

@@ -376,9 +376,18 @@ export function gitContext(workspace: Workspace) {
     return [followed.root, named.slice(link.path.length + 1)].filter(Boolean).join('/');
   };
   /* The state as it is now, of a repository git can be asked of. What is another since it was read last is something
-     git did in a terminal, and is told: a watcher that says so a moment later finds nothing new to tell. */
+     git did in a terminal, and is told: a watcher that says so a moment later finds nothing new to tell. A command
+     acts on what the files are at this moment, also where nobody said yet that one changed, so git is asked. */
   const now = async (opened: Opened): Promise<RootRead> => {
     const state = await opened.git.refresh();
+    if (state.unavailable) throw new Refused('unavailable', state.unavailable);
+    return state;
+  };
+  /* The state for a call that only reads: as it was last read where git's own files say that git did nothing since,
+     and read again, and told, where they say it did. Several windows that ask after one change are answered by what
+     that change read: a start of git each is what made them slow (record of spec 101, section 6). */
+  const seen = async (opened: Opened): Promise<RootRead> => {
+    const state = await opened.git.seen();
     if (state.unavailable) throw new Refused('unavailable', state.unavailable);
     return state;
   };
@@ -434,6 +443,7 @@ export function gitContext(workspace: Workspace) {
     fileUnder,
     inLinked,
     now,
+    seen,
     named,
     byGit,
     namedBy,

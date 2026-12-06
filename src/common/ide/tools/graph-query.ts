@@ -219,17 +219,8 @@ interface Match {
   nodes: string[];
   edges: number[];
 }
-/* a cell of what a query found: what it shows, and the node it is of */
-export interface Cell {
-  value: GraphValue | '';
-  node?: string;
-}
-/* What a query found: a table, and the nodes its rows are made of, by their ids. */
-export interface Found {
-  columns: string[];
-  rows: Cell[][];
-  nodes: string[];
-}
+import type { Cell, Found } from '../../tool/types';
+export type { Cell, Found };
 /* no more ways than this are followed, so a query that fits everything still answers */
 const MOST = 20000;
 

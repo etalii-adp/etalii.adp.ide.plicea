@@ -370,7 +370,7 @@ flowchart TB
 
 ### The administration portal
 
-The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on the port of the user portal or on the one `--admin-port` names, with the data folder as its one project. In the showcase the backend `administration` answers the same calls in the page, from the example data folder.
+The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the showcase the backend `administration` answers the same calls in the page, from the example data folder.
 
 ```mermaid
 flowchart TB
@@ -458,13 +458,13 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
-  view & props --> host["src/common/tool/host.ts<br/>ToolHost: stores, window, open, items, documents, tools, ui …"]
+  view & props --> host["src/common/tool/host.ts<br/>ToolHost: stores, window, open, items, catalogue, documents, tools, ui<br/>capability(): toolbox, edits, graph, map, clipboard, accounts, collaborate"]
   view & props --> kit["src/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
-  host & kit --> contract["src/common/tool/contract.ts<br/>the types of both directions"]
+  host & kit --> contract["src/common/tool/contract.ts and types.ts<br/>the types of both directions, its own words"]
   toolHost["src/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
 ```
 
-A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for everything it asks of the page, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
+A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
 ### A collaboration
 
