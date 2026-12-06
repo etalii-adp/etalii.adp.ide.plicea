@@ -37,10 +37,11 @@ export const MenuLine = ({
     >
       <span class="lead">{item.checked ? ico('check') : item.icon ? ico(item.icon) : ''}</span>
       <span>{item.label}</span>
-      {why ? (
-        <span class="why">{why}</span>
-      ) : item.shortcut ? (
+      {/* the shortcut of a line stays at its end where the line is out of use too; why it is, is then its title */}
+      {item.shortcut ? (
         <kbd>{item.shortcut}</kbd>
+      ) : why ? (
+        <span class="why">{why}</span>
       ) : item.hint ? (
         <span class="mi-hint">{item.hint}</span>
       ) : (
