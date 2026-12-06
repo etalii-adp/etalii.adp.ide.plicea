@@ -1459,9 +1459,11 @@ await test('canvas: Update shared layout makes the own layout of a person the sh
   await drag('Ontology', 60, 40);
   const own = await cardsAt(page);
   assert(
-    (await page.locator('#cv-reset').innerText()).trim() === 'Revert to shared layout' &&
-      (await page.locator('#cv-share').innerText()).trim() === 'Update shared layout',
-    'the note of an own layout does not offer Revert to shared layout and Update shared layout',
+    (await page.locator('#cv-note').innerText()).trim() ===
+      'Your own layout, saved in .user.adp. Revert to or Update shared layout.' &&
+      (await page.locator('#cv-reset').innerText()).trim() === 'Revert' &&
+      (await page.locator('#cv-share').innerText()).trim() === 'Update',
+    'the note of an own layout does not read: Your own layout, saved in .user.adp. Revert to or Update shared layout.',
   );
   await page.locator('#cv-share').click();
   await page.locator('#cv-note').waitFor({ state: 'hidden' });

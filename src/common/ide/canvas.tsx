@@ -311,12 +311,14 @@ export const Canvas = ({
       {level.own ? (
         <>
           {'Your own layout, saved in .user.adp. '}
-          <button id="cv-reset" onClick={on.shared}>
-            Revert to shared layout
-          </button>{' '}
-          <button id="cv-share" onClick={on.share}>
-            Update shared layout
+          <button id="cv-reset" aria-label="Revert to shared layout" onClick={on.shared}>
+            Revert
           </button>
+          {' to or '}
+          <button id="cv-share" aria-label="Update shared layout" onClick={on.share}>
+            Update
+          </button>
+          {' shared layout.'}
         </>
       ) : (
         ''
