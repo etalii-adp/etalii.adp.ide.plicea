@@ -2658,6 +2658,31 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
       },
       '"Conflicts" after a file was accepted from their side',
     );
+    /* a file that comes into conflict while "Conflicts" is open is there with what each side did to it, as one is
+       that git names a moment after the others when a merge stops (record of spec 101, section 6); nobody clicks */
+    clone.git('checkout', '--merge', '--', DOCUMENT);
+    await conflicting(
+      page,
+      {
+        words: 'Merging: 3 files in conflict',
+        files: [
+          ' architecture-overview.md | Modified | Modified',
+          '*release-notes.md | Modified | Modified',
+          ' transform.sql | Modified | Modified',
+        ],
+      },
+      '"Conflicts" after a file came into conflict while it was open',
+    );
+    await page.locator('#cf-files tr', { hasText: 'architecture-overview.md' }).click();
+    await page.click('#cf-theirs');
+    await conflicting(
+      page,
+      {
+        words: 'Merging: 2 files in conflict',
+        files: ['*release-notes.md | Modified | Modified', ' transform.sql | Modified | Modified'],
+      },
+      '"Conflicts" after that file was accepted from their side again',
+    );
     await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click();
     await page.click('#cf-yours');
     await said(page)

@@ -22,6 +22,7 @@ import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { provideToolHost } from './tool-host';
 import { saveTyped } from './tools/code';
+import { conflictsFollow } from './tools/merge';
 import { dropSkeleton, showSkeleton } from './skeleton';
 
 /* False when there is no project to open: the page says where to go then. */
@@ -66,6 +67,7 @@ export async function startShell(): Promise<boolean> {
     () => {
       keep();
       if (agent) agentFollowsSelection();
+      conflictsFollow();
     },
   );
 
