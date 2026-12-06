@@ -608,6 +608,29 @@ export async function ways(page, name) {
   await shows('the way after P', () => wayOf(page), 'pen');
   await shows('the way the Toolbox marks after P', () => pressed(page), ['pen']);
 
+  /* Shift held while the pointer is over the drawing chooses Select until it is let go, and then the pen again */
+  const over = await roomOf(page);
+  await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2);
+  await page.keyboard.down('Shift');
+  await shows('the way while Shift is held over the drawing', () => wayOf(page), 'select');
+  await shows('the way the Toolbox marks while Shift is held', () => pressed(page), ['select']);
+  await page.keyboard.up('Shift');
+  await shows('the way after Shift is let go', () => wayOf(page), 'pen');
+  /* a way chosen in the Toolbox while Shift is held stays chosen */
+  await page.keyboard.down('Shift');
+  await shows('the way while Shift is held again', () => wayOf(page), 'select');
+  await page.locator('#toolbox [data-way="marker"]').click();
+  await page.keyboard.up('Shift');
+  await shows('the way chosen in the Toolbox while Shift was held', () => wayOf(page), 'marker');
+  /* with the pointer elsewhere Shift chooses nothing */
+  await page.keyboard.down('Shift');
+  await page.waitForTimeout(100);
+  if ((await wayOf(page)) !== 'marker') fail('Shift held with the pointer away from the drawing chose another way');
+  await page.keyboard.up('Shift');
+  await tool.locator('#sc-surface').focus();
+  await page.keyboard.press('p');
+  await shows('the way after P again', () => wayOf(page), 'pen');
+
   /* the Properties show what the chosen pen draws with, and the document with Select */
   await panel(page, 'properties');
   await shows('the sheet of the Properties with the pen chosen', () => sheetOf(page), 'Pen Draws next');

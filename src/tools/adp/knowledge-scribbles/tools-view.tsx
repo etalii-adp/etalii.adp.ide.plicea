@@ -478,6 +478,48 @@ export const Scribbles = ({
      label or a memo that is new is one the document does not hold and is written with the look it was started with;
      and what the element that is typed in is told. */
   const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
+  /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, and letting it go
+     chooses the way that was chosen before again; a way chosen in the Toolbox meanwhile stays chosen. A gesture that
+     is going on when Shift is let go ends first. */
+  const pointed = useRef(false);
+  const shifted = useRef<{ back: Way; going: boolean } | null>(null);
+  const latest = useRef({ way, locked, typing: false, choose });
+  latest.current = { way, locked, typing: !!typing, choose };
+  const unshift = (): void => {
+    const was = shifted.current;
+    if (!was || acting.current || pen.current || rub.current) return;
+    shifted.current = null;
+    if (latest.current.way === SELECT) latest.current.choose(was.back);
+  };
+  useEffect(() => {
+    const down = (event: KeyboardEvent): void => {
+      const { way: chosenWay, locked: still, typing: writing, choose: chooses } = latest.current;
+      if (event.key !== 'Shift' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!pointed.current || still || writing) return;
+      if (chosenWay === SELECT || shifted.current || pen.current || rub.current || acting.current) return;
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
+        return;
+      shifted.current = { back: chosenWay, going: true };
+      chooses(SELECT);
+    };
+    const up = (event: KeyboardEvent): void => {
+      if (event.key !== 'Shift' || !shifted.current) return;
+      shifted.current.going = false;
+      unshift();
+    };
+    const away = (): void => {
+      if (shifted.current) shifted.current.going = false;
+      unshift();
+    };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('blur', away);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+      window.removeEventListener('blur', away);
+    };
+  }, []);
   /* What an object says since it was typed anew, or that it is gone since it says nothing, for as long as the
      document is the one the change was made of (until): the document that holds the change draws it. */
   const [retold, retell] = useState<{
@@ -1137,6 +1179,7 @@ export const Scribbles = ({
     leave(moved(going.from, going.began, going.now));
   };
   const release = (event: PointerEvent): void => {
+    if (shifted.current && !shifted.current.going) queueMicrotask(unshift);
     if (pen.current?.pointer === event.pointerId) {
       end();
       return;
@@ -1313,7 +1356,11 @@ export const Scribbles = ({
             if (on && on.type !== 'stroke') typeInto(on, { x: event.clientX, y: event.clientY });
           }}
           onBlur={() => hold(false)}
+          onPointerEnter={() => {
+            pointed.current = true;
+          }}
           onPointerLeave={() => {
+            pointed.current = false;
             if (together) report({ pointer: null });
             hover(undefined);
             ringAt(null);
