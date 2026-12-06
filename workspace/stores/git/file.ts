@@ -7,7 +7,7 @@ import { SHORT, commitOf, pathOf } from './context';
 import type { GitContext } from './steps';
 
 export function serveFile(context: GitContext): void {
-  const { server, project, linkedBy, inLinked, now, byGit, fileOfLinked } = context;
+  const { server, project, linkedBy, inLinked, seen, byGit, fileOfLinked } = context;
 
   /* The file a page names, by its path from the repository's folder: an item that is a file, a file in an item that
      is a folder, or a path from the project's root folder with no item, as for a file whose item is gone. */
@@ -33,7 +33,7 @@ export function serveFile(context: GitContext): void {
             diffOf(tree, file, request.from.trim(), request.to.trim(), previous, commit, linked.followed.root),
           );
         }
-        const state = await now(opened);
+        const state = await seen(opened);
         const file = await fileIn(opened, request.file);
         const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
         return byGit(() =>
@@ -58,7 +58,7 @@ export function serveFile(context: GitContext): void {
     async (request, call) => {
       const opened = await project(request, call);
       const linked = await linkedBy(opened, request.root);
-      const state = linked ? undefined : await now(opened);
+      const state = linked ? undefined : await seen(opened);
       const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
       if (state && !state.head) return {};
       const part = await byGit(() =>
@@ -81,7 +81,7 @@ export function serveFile(context: GitContext): void {
     async (request, call) => {
       const opened = await project(request, call);
       const linked = await linkedBy(opened, request.root);
-      if (!linked) await now(opened);
+      if (!linked) await seen(opened);
       const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
       const lines = await byGit(() => annotate(linked ? linked.followed.tree : opened.git.repository, file));
       return { lines: lines.map(line => ({ ...line, hash: line.hash.slice(0, SHORT) })) };

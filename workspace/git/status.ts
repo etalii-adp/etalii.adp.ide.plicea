@@ -7,13 +7,13 @@
    What is read here is only read: the rows it runs take no lock and run nothing of the repository, so that a page
    that is open changes nothing git keeps. */
 import { watch as watchFolder } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import { ChangeState, Operation, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../src/storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../watch';
 import { parseIgnored } from './ignore';
-import { changesOf, gitMissing, GitRefused, runGit } from './run';
+import { changesOf, gitMissing, GitRefused, gitTrace, gitWrites, runGit } from './run';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -197,24 +197,116 @@ async function fetchedOf(common: string, now: Date): Promise<string> {
   return 'Fetched ' + (/^(Today|Yesterday)/.test(when) ? when[0].toLowerCase() + when.slice(1) : when);
 }
 
+/* What a root keeps of its repository from one read of its state to the next, so that git is started for what may
+   have changed and for nothing else: a start of git is what a read costs, about 70 ms each on Windows (record of spec
+   101, section 6). As an IDE does it: where the repository is does not change while it is one, the branches and tags
+   are in files that say when they changed, and a commit keeps its message. */
+export interface Kept {
+  folders?: GitFolders;
+  /* the branches and tags as git last said them, and what the files it keeps them in said then */
+  refs?: RefRead[];
+  refsMark?: string;
+  /* the commit whose message was read, and that message */
+  head?: string;
+  lastMessage?: string;
+  /* what git's own files said when the last read began (ownMarkOf) */
+  ownMark?: string;
+}
+const forget = (kept: Kept): void => {
+  for (const name of Object.keys(kept) as (keyof Kept)[]) delete kept[name];
+};
+
+/* how a file is now, without reading it: when it was written, how long it is and which file it is */
+const aboutFile = async (file: string): Promise<string> => {
+  const about = await stat(file).catch(() => null);
+  return about ? `${about.mtimeMs} ${about.size} ${about.ino}` : '-';
+};
+/* What the files say that git keeps its branches and tags in: every branch and tag that has a file of its own with
+   what it points at, the one file the others are packed into, and the configuration, which says what a branch
+   follows. The same words mean the same branches and tags. A repository that keeps them as a reftable has no such
+   files, and says nothing: git is asked every time. */
+async function refsMarkOf(folders: GitFolders): Promise<string | undefined> {
+  if (await stat(join(folders.common, 'reftable')).catch(() => null)) return undefined;
+  const refs = join(folders.common, 'refs');
+  const entries = await readdir(refs, { recursive: true, withFileTypes: true }).catch(() => []);
+  const loose = await Promise.all(
+    entries
+      .filter(entry => entry.isFile() && !entry.name.endsWith('.lock'))
+      .map(entry => join(entry.parentPath, entry.name))
+      .sort()
+      .map(async file => `${file.slice(refs.length)} ${(await readFile(file, 'utf8').catch(() => '-')).trim()}`),
+  );
+  const [packed, config, own] = await Promise.all([
+    aboutFile(join(folders.common, 'packed-refs')),
+    aboutFile(join(folders.common, 'config')),
+    aboutFile(join(folders.own, 'config.worktree')),
+  ]);
+  return [packed, config, own, ...loose].join('\n');
+}
+/* What git's own files say of everything git does to a repository: what is checked out (HEAD), what it was told of
+   the files (the index), what it is in the middle of, when the remotes were asked, and the branches and tags. The
+   same words mean git did nothing since; a file of the project that changed is no file of git's own, and is not in
+   them. Nothing where the branches and tags are in no files. */
+export async function ownMarkOf(
+  folders: GitFolders,
+  refsMark?: Promise<string | undefined>,
+): Promise<string | undefined> {
+  const [refs, head, ...files] = await Promise.all([
+    refsMark ?? refsMarkOf(folders),
+    readFile(join(folders.own, 'HEAD'), 'utf8').catch(() => '-'),
+    aboutFile(join(folders.own, 'index')),
+    aboutFile(join(folders.common, 'FETCH_HEAD')),
+    ...MIDDLE.map(([name]) => aboutFile(join(folders.own, name))),
+  ]);
+  return refs === undefined ? undefined : [head.trim(), ...files, refs].join('\n');
+}
+/* the branches and tags: as they were kept where the files say nothing changed, and from git where they do. What the
+   files say is read before git is asked, so that a change in between is found the next time. */
+async function refsOf(
+  repository: string,
+  kept: Kept | undefined,
+  marked: Promise<string | undefined>,
+): Promise<RefRead[]> {
+  const mark = kept && (await marked);
+  if (kept?.refs && mark !== undefined && mark === kept.refsMark) return kept.refs;
+  const refs = parseRefs((await runGit(repository, 'refs')).out);
+  if (kept) Object.assign(kept, { refs, refsMark: mark });
+  return refs;
+}
+
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
-   folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. */
-export async function readRoot(repository: string, root: string, now = new Date()): Promise<RootRead> {
+   folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
+   was kept of the read before, it asks git only for what may be another by now, and says the same. */
+export async function readRoot(repository: string, root: string, now = new Date(), kept?: Kept): Promise<RootRead> {
   const missing = await gitMissing();
   if (missing) return unavailable(missing);
+  const known = kept?.folders;
   try {
-    const folders = await foldersOf(repository);
-    if (!folders) return unavailable(NO_REPOSITORY);
-    const [status, ignored, refs, operation, fetched] = await Promise.all([
-      runGit(repository, 'status', root).then(ran => parseStatus(ran.out)),
-      runGit(repository, 'ignored', root).then(ran => parseIgnored(ran.out)),
-      runGit(repository, 'refs').then(ran => parseRefs(ran.out)),
+    const folders = known ?? (await foldersOf(repository));
+    if (!folders) {
+      if (kept) forget(kept);
+      return unavailable(NO_REPOSITORY);
+    }
+    /* what git's own files say is read before git is asked anything, so that what git does meanwhile is found */
+    const refsMark = kept ? refsMarkOf(folders) : Promise.resolve(undefined);
+    if (kept) Object.assign(kept, { folders, ownMark: await ownMarkOf(folders, refsMark) });
+    /* one run says what changed and what is ignored: an entry of the one is no entry of the other */
+    const [ran, refs, operation, fetched] = await Promise.all([
+      runGit(repository, 'status', root),
+      refsOf(repository, kept, refsMark),
       operationOf(folders.own),
       fetchedOf(folders.common, now),
     ]);
+    const status = parseStatus(ran.out);
+    const ignored = parseIgnored(ran.out);
     /* the commit that is checked out, whatever it changed: its message is the last field of the one commit read */
-    const last = status.head ? (await runGit(repository, 'log', 1, 0, status.head, '')).out : '';
-    const lastMessage = last.slice(last.lastIndexOf('\x1f') + 1).replace(/[\0\n]+$/, '');
+    let lastMessage = '';
+    if (status.head && kept?.head === status.head) lastMessage = kept.lastMessage ?? '';
+    else if (status.head) {
+      const last = (await runGit(repository, 'log', 1, 0, status.head, '')).out;
+      lastMessage = last.slice(last.lastIndexOf('\x1f') + 1).replace(/[\0\n]+$/, '');
+      if (kept) Object.assign(kept, { head: status.head, lastMessage });
+    }
     const inside = root ? root + '/' : '';
     const within = (path: string | undefined): string | undefined =>
       path?.startsWith(inside) ? path.slice(inside.length) : undefined;
@@ -243,8 +335,11 @@ export async function readRoot(repository: string, root: string, now = new Date(
       unavailable: '',
     };
   } catch (error) {
-    if (error instanceof GitRefused) return unavailable(error.words);
-    throw error;
+    if (!(error instanceof GitRefused)) throw error;
+    if (kept) forget(kept);
+    /* git refused where the repository was known to be: it may be no repository any more, which is asked */
+    if (known) return readRoot(repository, root, now, kept);
+    return unavailable(error.words);
   }
 }
 
@@ -268,6 +363,10 @@ export class WatchedRoot {
   private readonly stops: (() => void)[] = [];
   /* how many changes the program had made of the repository when a state began to be read */
   private readonly readAt = new WeakMap<RootRead, number>();
+  /* how many things the program had had git do when the read that is going on began, where it was doing none */
+  private beganAfter?: number;
+  /* what is kept from one read to the next */
+  private readonly kept: Kept = {};
 
   constructor(
     readonly repository: string,
@@ -282,6 +381,31 @@ export class WatchedRoot {
      read before that is not told as the state any more; read now where it never was */
   state(): Promise<RootRead> {
     return this.running ?? this.current ?? this.refresh(false);
+  }
+  /* The state for what only reads and changes nothing: as it was last read where git's own files say that git did
+     nothing since that read began, and read again where they say it did, as after a commit in a terminal. A file of
+     the project that changed is said by whoever watches the project's files, who asks for a read (refresh). */
+  async seen(): Promise<RootRead> {
+    /* a read that is going on began before this was asked: whether git did something since it began is what git's
+       files say once it is there, and several that ask meanwhile start nothing more */
+    if (this.running) await this.running.catch(() => undefined);
+    if (!this.current || !(await this.unchanged())) return this.refresh();
+    gitTrace?.('seen: git did nothing since the last read');
+    return this.current;
+  }
+  /* The state after something the program had git do, for the command that had it done: the read that is going on
+     where it began after git was done, or is followed by another, and a read of its own otherwise. The files a
+     command touched ask for a read as well, a moment before the command does: the two are one start of git, where
+     they were two one after the other. */
+  settled(): Promise<RootRead> {
+    const writes = gitWrites();
+    if (this.running && (this.stale || (!writes.going && this.beganAfter === writes.begun))) return this.running;
+    return this.refresh(false);
+  }
+  /* whether git's own files say what they said when the last read began */
+  private async unchanged(): Promise<boolean> {
+    const { folders, ownMark } = this.kept;
+    return !!folders && ownMark !== undefined && (await ownMarkOf(folders)) === ownMark;
   }
   /* Reads the state again. Several that ask while it is read are answered by one more read. tell says whether a
      difference is told: a command that changed the repository tells of it itself, with the call that caused it. */
@@ -303,8 +427,11 @@ export class WatchedRoot {
       let read: RootRead;
       do {
         this.stale = false;
+        gitTrace?.('read begins');
+        const writes = gitWrites();
+        this.beganAfter = writes.going ? undefined : writes.begun;
         const at = changesOf(this.repository);
-        read = await readRoot(this.repository, this.root);
+        read = await readRoot(this.repository, this.root, new Date(), this.kept);
         this.readAt.set(read, at);
       } while (this.stale);
       const now = JSON.stringify(read);
@@ -314,6 +441,7 @@ export class WatchedRoot {
       this.telling = false;
       this.current = Promise.resolve(read);
       if (!this.watched && !read.unavailable) await this.watch();
+      gitTrace?.(`read ends: ${differs ? 'another state' : 'the same state'}${differs && tell ? ', told' : ''}`);
       if (differs && tell && !this.stopped) this.told();
       return read;
     } finally {
@@ -326,7 +454,10 @@ export class WatchedRoot {
     if (this.settle !== undefined) clearTimeout(this.settle);
     this.settle = setTimeout(() => {
       this.settle = undefined;
-      void this.refresh().catch(() => undefined);
+      gitTrace?.('watcher settled');
+      /* the watcher says a file of git's own was written, which git also does where it changes nothing, and which a
+         command of the program did that read the state itself afterwards: git is asked where its files say more */
+      void this.seen().catch(() => undefined);
     }, SETTLE_MS);
     this.settle.unref?.();
   }
@@ -334,7 +465,7 @@ export class WatchedRoot {
      replaced, and the folders of the branches and tags under it. The objects are not watched: nothing of the state
      is read from them alone. */
   private async watch(): Promise<void> {
-    const folders = await foldersOf(this.repository).catch(() => null);
+    const folders = this.kept.folders ?? (await foldersOf(this.repository).catch(() => null));
     if (!folders || this.stopped) return;
     this.watched = true;
     for (const folder of new Set([folders.own, folders.common])) {
@@ -351,6 +482,7 @@ export class WatchedRoot {
       }
       try {
         const watching = watchFolder(folder, { persistent: false }, (_event, name) => {
+          gitTrace?.(`watcher: ${name ?? '(no name)'}`);
           /* a lock is git in the middle of writing: what it writes is hinted when it is there */
           if (name === null || !String(name).endsWith('.lock')) this.hint();
         });

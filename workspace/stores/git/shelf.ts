@@ -44,7 +44,7 @@ export function serveShelf(context: GitContext): void {
       const shelved = await setAside(opened, account, files, name);
       if (!shelved) throw new Refused('invalid', 'There is nothing to shelve in these files.');
       await workspace.opened.changed(disk.id, shelved.files.flatMap(pathsOf), call);
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       return { message: `Shelved ${plural(shelved.files.length, 'file')} as ${name}` };
     });
@@ -59,7 +59,7 @@ export function serveShelf(context: GitContext): void {
       /* nothing came back: git's words of the first file say why */
       if (!done.applied.length) throw new Refused(BY_GIT, done.failed[0]?.words ?? 'Nothing was unshelved.');
       await workspace.opened.changed(disk.id, done.applied.flatMap(pathsOf), call);
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       return { message: `Unshelved ${plural(done.applied.length, 'file')}${cameBack(done)}` };
     });

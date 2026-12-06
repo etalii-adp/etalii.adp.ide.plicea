@@ -15,6 +15,7 @@
    - What git says when it refuses is what the page shows, with an address that holds a name and a password cut to its
      host. */
 import { execFile } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
 import { Refused } from '../../src/storage/backend';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
@@ -157,10 +158,18 @@ const TABLE = {
   /* finding the repository: its folder, where git keeps its own of this clone, and of every clone of it */
   where: () => reads('rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'),
   /* changes */
+  /* changes, and with them what is ignored: a file by its path, and a folder that is ignored as a whole once */
   status: (root: string) =>
-    reads('status', '--porcelain=v2', '-z', '--branch', '--untracked-files=all', '--', folder(root)),
-  /* ignored files */
-  ignored: (within: string) => reads('status', '--porcelain=v2', '-z', '--ignored=matching', '--', folder(within)),
+    reads(
+      'status',
+      '--porcelain=v2',
+      '-z',
+      '--branch',
+      '--untracked-files=all',
+      '--ignored=matching',
+      '--',
+      folder(root),
+    ),
   checkIgnore: (paths: readonly string[]): Row => ({
     args: ['check-ignore', '-z', '--stdin'],
     reads: true,
@@ -343,7 +352,33 @@ const MOST = 512 * 1024 * 1024;
 /* What carries out a row: git itself, or in a test that is not about git, a runner of the test's own, which is given
    the row by its name and the values that were checked, and answers as git would or refuses as git does. */
 export type GitRunner = (within: string, name: GitRow, values: readonly unknown[]) => Promise<Ran>;
+/* Where the environment names a file with ADP_GIT_TRACE, every start of git is written there with how long it took,
+   and what the watcher of a repository's state heard and did: for finding out where the time between a change and
+   the page showing it goes on a computer where it is long. Nothing is written otherwise. */
+const traceTo = process.env.ADP_GIT_TRACE;
+export const gitTrace: ((said: string) => void) | undefined = traceTo
+  ? said => {
+      try {
+        appendFileSync(traceTo, `${Date.now()} ${said}\n`);
+      } catch {
+        /* a trace that cannot be written stops nothing */
+      }
+    }
+  : undefined;
+
+/* How many rows that do something the program began and ended, in whatever repository: what was read of a repository
+   began after everything the program had git do where none was going on then and none began since. */
+const writes = { begun: 0, ended: 0 };
+export const gitWrites = (): { begun: number; going: number } => ({
+  begun: writes.begun,
+  going: writes.begun - writes.ended,
+});
+
 let runner: GitRunner | undefined;
+const starts: Record<string, number> = {};
+/* how many times git itself was started for each row since the program began: a start is what a read of git costs,
+   on Windows above all, and a test counts them */
+export const gitStarts = (): Readonly<Record<string, number>> => starts;
 /* a test hands in the runner that carries out every row from now on; nothing hands git back */
 export function useGitRunner(given: GitRunner): void {
   runner = given;
@@ -363,7 +398,14 @@ export function runGit<N extends GitRow>(
   } catch (error) {
     return Promise.reject(error);
   }
-  return runner ? runner(within, name, values) : execute(within, row);
+  if (runner) return runner(within, name, values);
+  starts[name] = (starts[name] ?? 0) + 1;
+  const began = Date.now();
+  if (!row.reads) writes.begun++;
+  return execute(within, row).finally(() => {
+    if (!row.reads) writes.ended++;
+    gitTrace?.(`git ${name} ${Date.now() - began} ms`);
+  });
 }
 
 /* runs git itself */

@@ -6,13 +6,13 @@ import { commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 
 export function servePush(context: GitContext): void {
-  const { server, project, own, now, byGit, pushing, send } = context;
+  const { server, project, own, seen, byGit, pushing, send } = context;
   /* "Push Commits": what a push would send, commit by commit with the files of the project each changed */
   server.on(Git.method.outgoing, async (request, call) => {
     const opened = await project(request, call);
     await own(opened, request.root);
     const { disk, git } = opened;
-    const state = await now(opened);
+    const state = await seen(opened);
     const target = pushing(state);
     const going = await byGit(() => outgoing(git.repository, state, target, git.root));
     await disk.levelsRead();

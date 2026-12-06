@@ -158,7 +158,7 @@ export function gitSteps(context: GitBase) {
     };
     const told = async (): Promise<RootRead> => {
       await workspace.opened.changed(disk.id, touched, call);
-      const state = await git.refresh(false);
+      const state = await git.settled();
       await tell(opened, call);
       return state;
     };
@@ -262,7 +262,7 @@ export function gitSteps(context: GitBase) {
       /* what may be another in the files by now is everything between the two branches */
       for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
         for (const path of pathsOf(file)) touched.add(path);
-      const state = await git.refresh(false);
+      const state = await git.settled();
       if (!MIDDLE[state.operation]) {
         /* git refused: everything is as it was, and its own words say why */
         await back();
@@ -276,7 +276,7 @@ export function gitSteps(context: GitBase) {
       };
     }
 
-    const after = await git.refresh(false);
+    const after = await git.settled();
     const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
     for (const file of files) for (const path of pathsOf(file)) touched.add(path);
     const cameBackAs = await back();
@@ -316,7 +316,7 @@ export function gitSteps(context: GitBase) {
       await byGit(() => push(git.repository, state, target, force));
     } catch (error) {
       if (!(error instanceof Refused) || error.code !== BY_GIT || force) {
-        await git.refresh(false);
+        await git.settled();
         await tell(opened, call);
         throw error;
       }
@@ -324,7 +324,7 @@ export function gitSteps(context: GitBase) {
         () => true,
         () => false,
       );
-      const after = await git.refresh(false);
+      const after = await git.settled();
       await tell(opened, call);
       const there = fetched && after.refs.some(ref => ref.kind === RefKind.REMOTE && ref.name === tracking);
       const behind = there ? await missing(git.repository, after, target).catch(() => 0) : 0;
@@ -336,7 +336,7 @@ export function gitSteps(context: GitBase) {
         methodName(Git.method.update),
       );
     }
-    await git.refresh(false);
+    await git.settled();
     await tell(opened, call);
     return {
       message: force
