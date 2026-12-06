@@ -259,6 +259,40 @@ test('the settings of a person are kept by the program for the account, and told
   for (const { wire } of [here, there, lee, other]) wire.close();
 });
 
+test("how a person's collaborations connect is kept with the account, and the deployment's defaults and shared view are told", async () => {
+  const { workspace } = await program();
+  workspace.collaborate = {
+    relays: ['wss://relay.company.example'],
+    stun: [],
+    turn: { url: 'turn:turn.company.example:3478', username: 'company', credential: 'c' },
+  };
+  workspace.sharedView = 'https://ide.example.org/collaborate/';
+  const here = await account(workspace, 'Dana Lee', 'dana@example.test', true);
+  const read = await here.wire.call(Identity.method.read, {});
+  assert.deepEqual(read.collaborateDefaults?.relays, ['wss://relay.company.example']);
+  assert.equal(read.collaborateDefaults?.turnUrl, 'turn:turn.company.example:3478');
+  assert.equal(read.sharedView, 'https://ide.example.org/collaborate/');
+  const collaborate = {
+    relays: ['wss://mine.example'],
+    stun: ['stun:mine.example:3478'],
+    turnUrl: 'turns:mine.example:5349',
+    turnUsername: 'dana',
+    turnCredential: 'secret',
+  };
+  await here.wire.call(Identity.method.setSettings, { settings: { theme: 'dark', collaborate } });
+  const kept = (await here.wire.call(Identity.method.read, {})).settings?.collaborate;
+  assert.deepEqual(
+    [kept?.relays, kept?.stun, kept?.turnUrl, kept?.turnUsername, kept?.turnCredential],
+    [['wss://mine.example'], ['stun:mine.example:3478'], 'turns:mine.example:5349', 'dana', 'secret'],
+  );
+  /* nothing set is nothing kept: the defaults hold */
+  await here.wire.call(Identity.method.setSettings, {
+    settings: { theme: 'dark', collaborate: { relays: [], stun: [] } },
+  });
+  assert.equal((await here.wire.call(Identity.method.read, {})).settings?.collaborate, undefined);
+  here.wire.close();
+});
+
 test("a setting a person changes in a page is kept by the program once somebody is signed in, and the program's copy wins", async () => {
   const { workspace, home } = await program();
   const kept = (): Promise<string[]> => readdir(join(home, 'settings', 'accounts')).catch(() => []);

@@ -37,6 +37,14 @@ export interface Workspace {
   folders: Folders;
   /* what the Workspace field of the sign-in page shows: the computer's name */
   name: string;
+  /* how a collaboration connects where a person set nothing, and the address of the shared view its links open
+     (spec 102, R11): from the deployment */
+  collaborate?: {
+    relays: readonly string[];
+    stun: readonly string[];
+    turn?: { url: string; username: string; credential: string };
+  };
+  sharedView?: string;
   clock: Clock;
   /* the kinds of item as a real workspace has them (research R8) */
   catalogue: CatalogueSnapshot;

@@ -52,6 +52,18 @@ message Settings {
   // How a push that was rejected updates the project before it pushes again without asking, "merge" or "rebase": what
   // was chosen when "Push Rejected" was told to remember it. Empty asks every time.
   string push_rejected = 6;
+  // How a collaboration on a drawing connects (spec 102, FR-044); not there where the defaults are used.
+  Collaborating collaborate = 7;
+}
+
+// How the pages of a collaboration find each other: the signalling relays, the STUN servers and a TURN server. Each
+// list that is empty, and a TURN server without an address, leaves the default in place.
+message Collaborating {
+  repeated string relays = 1;
+  repeated string stun = 2;
+  string turn_url = 3;
+  string turn_username = 4;
+  string turn_credential = 5;
 }
 
 message IdentitySnapshot {
@@ -69,6 +81,10 @@ message IdentitySnapshot {
   bool fixed_workspace = 7;
   // The signed-in person's settings, where the backend keeps them; without it the page's own copy stands.
   Settings settings = 8;
+  // How a collaboration connects where the person set nothing: the defaults of this deployment, where it has its own.
+  Collaborating collaborate_defaults = 9;
+  // The address of the shared view a link of a collaboration opens, where this deployment serves its own.
+  string shared_view = 10;
 }
 
 message SignInRequest {

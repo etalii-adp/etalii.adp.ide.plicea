@@ -13,7 +13,7 @@ import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, ty
 import { refOf } from './where';
 import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
-import { deploymentOf, reachable } from './deployment';
+import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
 
 export interface Arguments {
@@ -188,6 +188,9 @@ export async function start(
     says,
     open: () => setUp.ready,
     data: () => setUp.data,
+    collaborate: deployment.collaborate,
+    /* the shared view of a collaboration: the program's own where others reach it, else the published page (R11) */
+    sharedView: deployment.publicUrl ? `${deployment.publicUrl}collaborate/` : PUBLISHED_SHARED_VIEW,
   });
   /* what the computer had before the set-up is taken into the data folder when it is made, and what the users' files
      say is the accounts' from the start */

@@ -19,9 +19,22 @@ export interface Deployment {
   publicUrl?: string;
   /* the folders of its data and its settings, where they are not the system's */
   folders: Partial<Folders>;
+  /* how a collaboration on a drawing connects where a person set nothing (spec 102, R11): each list empty and no
+     TURN server where the variables say nothing, and then the page's own defaults hold */
+  collaborate: Collaborating;
+}
+
+/* the signalling relays, STUN servers and TURN server of a collaboration */
+export interface Collaborating {
+  relays: readonly string[];
+  stun: readonly string[];
+  turn?: { url: string; username: string; credential: string };
 }
 
 export const LOOPBACK = '127.0.0.1';
+/* the shared view of a collaboration as it is published, which serves the guests of a program that others cannot
+   reach (spec 102, R11) */
+export const PUBLISHED_SHARED_VIEW = 'https://etalii.net/adp/experiment/hosting/collaborate/';
 /* the variables it reads, by what they say */
 export const VARIABLES = {
   address: 'ADP_BIND_ADDRESS',
@@ -30,6 +43,9 @@ export const VARIABLES = {
   publicUrl: 'ADP_PUBLIC_URL',
   data: 'ADP_DATA_FOLDER',
   settings: 'ADP_SETTINGS_FOLDER',
+  relays: 'ADP_COLLABORATE_RELAYS',
+  stun: 'ADP_COLLABORATE_STUN',
+  turn: 'ADP_COLLABORATE_TURN',
 } as const;
 
 const listOf = (text: string | undefined): string[] =>
@@ -70,12 +86,50 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
     if (!isAbsolute(folder)) return { error: `${VARIABLES[name]} is "${folder}", which is no whole path.` };
     folders[name] = folder;
   }
-  const deployment: Deployment = { address, hosts: [...new Set(hosts)], origins: [...new Set(origins)], folders };
+  const collaborate = collaboratingOf(env);
+  if ('error' in collaborate) return collaborate;
+  const deployment: Deployment = {
+    address,
+    hosts: [...new Set(hosts)],
+    origins: [...new Set(origins)],
+    folders,
+    collaborate,
+  };
   return publicUrl ? { ...deployment, publicUrl } : deployment;
 }
 
+/* What a collaboration connects through, from the environment: ADP_COLLABORATE_RELAYS the signalling relays (wss://
+   addresses), ADP_COLLABORATE_STUN the STUN servers (stun: addresses), each separated by commas, and
+   ADP_COLLABORATE_TURN one TURN server as its address, the name and the credential, separated by spaces. */
+function collaboratingOf(env: Record<string, string | undefined>): Collaborating | { error: string } {
+  const relays = listOf(env[VARIABLES.relays]);
+  for (const relay of relays)
+    if (!/^wss?:\/\/[^\s/]+/.test(relay) || !URL.canParse(relay))
+      return { error: `${VARIABLES.relays} names "${relay}", which is no relay, as wss://relay.example.org is.` };
+  const stun = listOf(env[VARIABLES.stun]);
+  for (const server of stun)
+    if (!/^stuns?:[^\s]+$/.test(server))
+      return {
+        error: `${VARIABLES.stun} names "${server}", which is no STUN server, as stun:stun.example.org:3478 is.`,
+      };
+  const turnText = env[VARIABLES.turn]?.trim();
+  if (!turnText) return { relays, stun };
+  const [url = '', username = '', credential = '', ...more] = turnText.split(/\s+/);
+  if (!/^turns?:[^\s]+$/.test(url) || more.length)
+    return {
+      error: `${VARIABLES.turn} is "${url}…", which is no TURN server: give its address, the name and the credential, separated by spaces, as turn:turn.example.org:3478 name secret.`,
+    };
+  return { relays, stun, turn: { url, username, credential } };
+}
+
 /* what it is on a person's own computer */
-export const ON_THIS_COMPUTER: Deployment = { address: LOOPBACK, hosts: [], origins: [], folders: {} };
+export const ON_THIS_COMPUTER: Deployment = {
+  address: LOOPBACK,
+  hosts: [],
+  origins: [],
+  folders: {},
+  collaborate: { relays: [], stun: [] },
+};
 
 /* whether it can be reached from elsewhere than this computer: then a proxy in front of it says who is signed in */
 export const reachable = (deployment: Deployment): boolean =>

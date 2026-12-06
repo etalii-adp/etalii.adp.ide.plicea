@@ -152,3 +152,36 @@
   margin-left: 4px;
   color: var(--accent);
 }
+.set-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.set-section label {
+  margin-top: 6px;
+}
+.set-section .in {
+  width: 100%;
+  box-sizing: border-box;
+}
+.set-section h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.set-about {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.set-section textarea {
+  resize: vertical;
+  height: auto;
+  min-height: 44px;
+  padding: 4px 8px;
+}
+.set-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}

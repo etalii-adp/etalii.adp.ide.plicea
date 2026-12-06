@@ -93,6 +93,37 @@ async function test(name, run) {
   }
 }
 
+await test('collaborate: the relays set in the Settings dialog are kept, and a link carries them to its guests', async () => {
+  const page = await pageOf('settings', { width: 1440, height: 900 });
+  await page.goto(`${site.url}ide/index.html?backend=browser`);
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.locator('#menus [data-m="File"]').click();
+  await page.locator('body > .menu > .mi', { hasText: 'Settings…' }).click();
+  await page.locator('#set-relays').fill('wss://relay.example.org\nnot-a-relay');
+  await page.locator('#set-stun').fill('stun:stun.example.org:3478');
+  await page.locator('.dlg button.pri', { hasText: 'Save' }).click();
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await page.keyboard.press('Control+Alt+s');
+  if ((await page.locator('#set-relays').inputValue()) !== 'wss://relay.example.org')
+    fail(`the relays are not kept as set: ${await page.locator('#set-relays').inputValue()}`);
+  if ((await page.locator('#set-stun').inputValue()) !== 'stun:stun.example.org:3478')
+    fail('the STUN server is not kept');
+  await page.locator('.dlg button[data-x]').click();
+  await expand(page, 'Documentation');
+  await row(page, 'Platform sketch').dblclick();
+  await page.locator('#doc #sc-surface').waitFor();
+  const room = await roomOf(page);
+  await page.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
+  await page.locator('body > .menu .mi', { hasText: 'Collaborate…' }).click();
+  await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
+  const address = await page.locator('#co-running .co-address').first().inputValue();
+  if (new URL(address).searchParams.get('collaborate-relays') !== 'wss://relay.example.org')
+    fail(`the link does not carry the relays: ${address}`);
+  if (address.includes('stun')) fail("the link carries the STUN servers, which stay the host's");
+  await page.context().close();
+});
+
 const host = await pageOf('host', { width: 1440, height: 900 });
 let ana;
 let ben;

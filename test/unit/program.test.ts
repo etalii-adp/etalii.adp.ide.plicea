@@ -143,6 +143,7 @@ test('a deployment is read from the environment, with this computer alone as wha
     origins: ['https://ide.example.org'],
     publicUrl: 'https://ide.example.org/',
     folders: { data: '/data/program' },
+    collaborate: { relays: [], stun: [] },
   });
   assert.ok(!('error' in behind) && reachable(behind));
   assert.ok(!reachable(ON_THIS_COMPUTER));
@@ -153,10 +154,28 @@ test('a deployment is read from the environment, with this computer alone as wha
     ['ADP_TRUSTED_ORIGINS', 'ftp://ide.example.org'],
     ['ADP_PUBLIC_URL', 'ide.example.org'],
     ['ADP_DATA_FOLDER', 'relative/folder'],
+    ['ADP_COLLABORATE_RELAYS', 'https://relay.example.org'],
+    ['ADP_COLLABORATE_STUN', 'stun.example.org:3478'],
+    ['ADP_COLLABORATE_TURN', 'turn.example.org name secret'],
+    ['ADP_COLLABORATE_TURN', 'turn:turn.example.org name secret more'],
   ] as const) {
     const read = deploymentOf({ [name]: value });
     assert.ok('error' in read && read.error.startsWith(name), `${name}=${value}`);
   }
+});
+
+test('a deployment names the relays, STUN servers and TURN server of a collaboration (spec 102, R11)', () => {
+  const read = deploymentOf({
+    ADP_COLLABORATE_RELAYS: 'wss://relay.example.org, wss://other.example.org',
+    ADP_COLLABORATE_STUN: 'stun:stun.example.org:3478',
+    ADP_COLLABORATE_TURN: ' turn:turn.example.org:3478  ada  s3cret ',
+  });
+  assert.ok(!('error' in read));
+  assert.deepEqual(read.collaborate, {
+    relays: ['wss://relay.example.org', 'wss://other.example.org'],
+    stun: ['stun:stun.example.org:3478'],
+    turn: { url: 'turn:turn.example.org:3478', username: 'ada', credential: 's3cret' },
+  });
 });
 
 test('a deployment adds the names and origins of a proxy in front of it, and nothing else', () => {
