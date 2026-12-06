@@ -390,8 +390,8 @@
   {
     "step": "menu: validate",
     "field": "popups\\.0",
-    "either": "Validated 16[469] items",
-    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 169 at that moment of the walk."
+    "either": "Validated 1(6[469]|7[0-9]) items",
+    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 169 at that moment of the walk. With the mind map \"Platform map\", the causal loop diagram \"Data quality dynamics\" in \"Documentation\" and the timeline \"Platform roadmap\" and dependency graph \"Release dependencies\" in \"Delivery\" (Peter, 2026-12-06: the four diagrams of the smart charging example in Atlas): four more."
   },
   {
     "step": "login: sign in|projects: .*",

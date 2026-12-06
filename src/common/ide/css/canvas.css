@@ -164,17 +164,31 @@
   right: 10px;
   bottom: 10px;
 }
+/* the note of an own layout is one sentence, read as text, with its two words that are links in it */
 .cv-bl {
   left: 10px;
   bottom: 10px;
+  display: block;
   padding: 4px 9px;
   max-width: calc(100% - 180px);
+  line-height: 18px;
+  color: var(--fg);
 }
 .cv-bl[hidden] {
   display: none;
 }
 .cv-bl button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
   color: var(--link);
+  cursor: pointer;
+}
+.cv-bl button:hover {
+  text-decoration: underline;
 }
 .cv-tl span {
   padding: 0 8px 0 4px;
