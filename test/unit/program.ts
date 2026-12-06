@@ -69,6 +69,10 @@ export async function program(
   });
   return { workspace, home, waited: ticking.waited, dataFolder };
 }
+/* How a test's own connection waits: long enough for a call that starts git a few times while eight test files run at
+   once on a slow disk (on Windows such a call passed five seconds), with no pause before it connects again and no
+   ping. A call that never answers still fails, after this long. */
+export const PATIENT = { limitMs: 30_000, retryMs: [5, 5, 5], pingMs: 0 };
 /* a window of a browser on the program: its connection, the token it holds, and what it was told */
 export interface Page {
   wire: Wire;
@@ -84,8 +88,7 @@ export function page(workspace: Workspace, token = ''): Page {
       attach(workspace, far);
       return near;
     },
-    /* long enough for a call that starts git a few times while eight test files run at once on a slow disk */
-    { limitMs: 30_000, retryMs: [5, 5, 5], pingMs: 0, session: () => made.token },
+    { ...PATIENT, session: () => made.token },
   );
   made.wire.watch(event => made.events.push(event));
   return made;

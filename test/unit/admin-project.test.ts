@@ -26,7 +26,7 @@ import { attachAdmin, makeAdmin } from '../../workspace/admin/service';
 import { SetUp } from '../../workspace/admin/setup';
 import { makeWorkspace } from '../../workspace/service';
 import { adp, gitIn, write } from './on-disk';
-import { account, clock, CODE, SILENT } from './program';
+import { account, clock, CODE, PATIENT, SILENT } from './program';
 import { ADMIN } from './set-up';
 
 const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
@@ -62,7 +62,7 @@ async function portal() {
         attachAdmin(admin, far);
         return near;
       },
-      { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => held.token },
+      { ...PATIENT, session: () => held.token },
     );
     return held;
   };
