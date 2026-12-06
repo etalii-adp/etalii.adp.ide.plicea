@@ -183,19 +183,21 @@ export function gitSteps(context: GitBase) {
     /* links that follow the same branch of the same repository read one work tree, which is updated once */
     const trees = new Map<string, LinkedRoot[]>();
     for (const root of roots) trees.set(root.followed.tree, [...(trees.get(root.followed.tree) ?? []), root]);
-    for (const [tree, links] of trees) {
-      const names = listed(links.map(one => one.link.found.name));
-      try {
-        const { before, after, ref, paths } = await disk.update(links[0].link);
-        for (const path of paths) changed.add(path);
-        if (before === after) continue;
-        words.push(`${names} ${links.length === 1 ? 'is' : 'are'} updated to ${after.slice(0, SHORT)} of ${ref}`);
-        if (before) moved.push({ tree, before, after, links });
-      } catch (error) {
-        if (!(error instanceof Refused)) throw error;
-        refused.push(new Refused(error.code, `${names} could not be updated: ${error.message}`));
+    await disk.updating(async () => {
+      for (const [tree, links] of trees) {
+        const names = listed(links.map(one => one.link.found.name));
+        try {
+          const { before, after, ref, paths } = await disk.update(links[0].link);
+          for (const path of paths) changed.add(path);
+          if (before === after) continue;
+          words.push(`${names} ${links.length === 1 ? 'is' : 'are'} updated to ${after.slice(0, SHORT)} of ${ref}`);
+          if (before) moved.push({ tree, before, after, links });
+        } catch (error) {
+          if (!(error instanceof Refused)) throw error;
+          refused.push(new Refused(error.code, `${names} could not be updated: ${error.message}`));
+        }
       }
-    }
+    });
     /* what git says of them is told with the links that are read anew; a file that came in is of the item it is of
        once they were */
     if (changed.size) await workspace.opened.changed(disk.id, changed, call);
