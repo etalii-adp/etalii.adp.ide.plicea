@@ -1,0 +1,111 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "region-north",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              5.022,
+              52.098
+            ],
+            [
+              5.06,
+              52.09
+            ],
+            [
+              5.105,
+              52.094
+            ],
+            [
+              5.15,
+              52.101
+            ],
+            [
+              5.158,
+              52.122
+            ],
+            [
+              5.128,
+              52.137
+            ],
+            [
+              5.07,
+              52.134
+            ],
+            [
+              5.03,
+              52.124
+            ],
+            [
+              5.022,
+              52.098
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "North district",
+        "code": "N",
+        "homes": 48200,
+        "crew": "Team North"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "region-south",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              5.05,
+              52.02
+            ],
+            [
+              5.095,
+              52.012
+            ],
+            [
+              5.14,
+              52.03
+            ],
+            [
+              5.165,
+              52.058
+            ],
+            [
+              5.15,
+              52.078
+            ],
+            [
+              5.11,
+              52.074
+            ],
+            [
+              5.075,
+              52.06
+            ],
+            [
+              5.055,
+              52.042
+            ],
+            [
+              5.05,
+              52.02
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "South district",
+        "code": "S",
+        "homes": 61700,
+        "crew": "Team South"
+      }
+    }
+  ]
+}

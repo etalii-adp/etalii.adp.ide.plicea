@@ -1,0 +1,35 @@
+{
+  "fields": [
+    [
+      "id",
+      "string",
+      true,
+      "unique",
+      ""
+    ],
+    [
+      "recordedAt",
+      "datetime",
+      true,
+      "",
+      ""
+    ],
+    [
+      "value",
+      "decimal",
+      false,
+      "",
+      ""
+    ]
+  ],
+  "settings": {
+    "format": "Parquet",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": [
+    "31a3mmswt1b8g3f3xq2736j8m",
+    "8knao1ntkrsyy347xixek3eui",
+    "83ievngp7v81k73kqln3mheq7"
+  ]
+}

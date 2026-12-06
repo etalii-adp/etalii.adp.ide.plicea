@@ -1,0 +1,44 @@
+{
+  "note": "Reads from Silver · refreshed 2 min ago",
+  "k": [
+    [
+      "Rules passing",
+      "46 of 48",
+      "2 failing since 09:15"
+    ],
+    [
+      "Late batches",
+      "1",
+      "Smart meter readings"
+    ],
+    [
+      "Quarantined records",
+      "1,932",
+      "0.16% of today"
+    ]
+  ],
+  "lt": "Records ingested per hour",
+  "lu": "thousand",
+  "l2": "Expected",
+  "base": 480,
+  "amp": 140,
+  "bt": "Failed checks by source, last 7 days",
+  "bars": [
+    [
+      "Smart meters",
+      12
+    ],
+    [
+      "SCADA",
+      3
+    ],
+    [
+      "Weather",
+      1
+    ],
+    [
+      "CRM",
+      5
+    ]
+  ]
+}

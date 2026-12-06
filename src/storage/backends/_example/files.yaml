@@ -1,0 +1,141 @@
+# The files beside the items: holds says what a file or folder is for, by its name.
+# sql and otherwise are what a file of an item starts as that nobody wrote yet: {{file}} is its name, and {{name}}, {{id}} and {{kind}} are of the item it belongs to, {{kind}} being what its kind is called in a file.
+# texts has the text of what is on a computer beside an item and git ignores, by its name: it is in no repository, so no example holds it.
+
+holds:
+  .adp: Shared settings and canvas layout
+  .user.adp: Your personal overrides
+  Atlas.ConsoleClient.csproj: "The C# project: what it builds, for which .NET, and the packages it uses"
+  appsettings.json: The settings the console client starts with
+  packages.lock.json: The exact version of every package, so that every build restores the same ones
+  bin: What the build writes
+  Debug: What a Debug build writes
+  net10.0: What the build writes for .NET 10
+  atlas.dll: The console client as built
+  atlas.pdb: The debug symbols of the console client
+  obj: What the build keeps between runs
+  project.assets.json: What the last restore of the packages worked out
+  pyproject.toml: "The Python project: its name, the Python it needs, and its dependencies"
+  uv.lock: The exact version of every package, so that every computer installs the same ones
+  .python-version: The Python version that tools pick for this folder
+  __init__.py: Makes the folder a Python package
+  conftest.py: What the tests share
+  .env: Settings for running the collector on this computer
+  .venv: The virtual environment of the project, with its installed packages
+  pyvenv.cfg: How the virtual environment was made
+  .pytest_cache: What pytest keeps between runs
+  CACHEDIR.TAG: Marks the folder as a cache, so that backups skip it
+  package.json: "The package of the component: its name, what it offers, its scripts, and the packages it uses"
+  tsconfig.json: How TypeScript checks the component
+  vite.config.ts: How the component is built as a library, and how its tests run
+  README.md: What the component is for, and how a page uses it
+  OutageMap.css: The styles of the component
+  setup.ts: What every test starts with
+  dist: What the build writes
+  index.js: The component as built
+  index.d.ts: The types of the component as built
+  outage-map.css: The styles of the component as built
+  node_modules: The packages the component uses, as installed
+  .package-lock.json: What the last install of the packages worked out
+sql: |-
+  -- Stored form of {{name}}. Edit it through its diagram in Logical Structure view.
+  select meter_id, read_at, value_kwh
+  from bronze.meter_readings
+  where quality = 'ok'
+otherwise: |-
+  # {{file}}
+  # Stored form of {{name}}. Edit it through its tool in Logical Structure view.
+  item: {{id}}
+  name: "{{name}}"
+  kind: {{kind}}
+texts:
+  project.assets.json: |-
+    {
+      "version": 3,
+      "targets": {
+        "net10.0": {
+          "Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.0": { "type": "package" },
+          "Microsoft.Extensions.Configuration.Json/10.0.0": { "type": "package" }
+        }
+      },
+      "project": {
+        "version": "1.0.0",
+        "restore": { "projectName": "atlas", "projectStyle": "PackageReference" },
+        "frameworks": { "net10.0": { "targetAlias": "net10.0" } }
+      }
+    }
+  .env: |-
+    # Settings for running the collector on this computer. Not committed.
+    COLLECTOR_HEAD_END_URL=https://head-end.staging.atlas.example.com/api/v2/
+    COLLECTOR_HEAD_END_TOKEN=
+    COLLECTOR_LANDING_PATH=./landing
+    COLLECTOR_LOG_LEVEL=DEBUG
+  pyvenv.cfg: |-
+    home = /usr/local/bin
+    implementation = CPython
+    version_info = 3.13.2
+    include-system-site-packages = false
+    prompt = reading-collector
+  CACHEDIR.TAG: |-
+    Signature: 8a477f597d28d172789f06886806bc55
+    # This file is a cache directory tag created by pytest.
+  index.js: |-
+    import { jsx as r, jsxs as m } from "react/jsx-runtime";
+    import { Map as g, Notice as f } from "@atlas/design-system";
+    import { useState as h, useEffect as y, useMemo as M } from "react";
+    const b = (t) => Math.min(12, 5 + Math.sqrt(t) / 4);
+    // 96 lines more, as the build wrote them
+    export { C as OutageMap };
+  index.d.ts: |-
+    export declare interface Outage {
+        id: string;
+        area: string;
+        kind: 'outage' | 'planned';
+        status: OutageStatus;
+        homesAffected: number;
+        since: string;
+        expectedBack?: string;
+        position: Position;
+    }
+    export declare function OutageMap({ source, region, refreshSeconds, onSelect }: OutageMapProps): import("react/jsx-runtime").JSX.Element;
+    export declare interface OutageMapProps {
+        source?: string;
+        region?: string;
+        refreshSeconds?: number;
+        onSelect?: (outage: Outage) => void;
+    }
+    export declare type OutageStatus = 'Reported' | 'Fault located' | 'Crew on site' | 'Planned work';
+    declare interface Position {
+        longitude: number;
+        latitude: number;
+    }
+    export declare interface Region {
+        name: string;
+        outline: Position[];
+    }
+    export { }
+  outage-map.css: .outage-map{position:relative;margin:0}.outage-map
+    figcaption{margin-top:6px;font-size:12px;color:var(--ds-text-muted)}.outage-marker{cursor:pointer;outline:none}.outage-marker
+    circle{stroke:var(--ds-surface);stroke-width:2;transition:r .12s ease-out}.outage-marker.is-outage
+    circle{fill:var(--ds-danger)}.outage-marker.is-planned circle{fill:var(--ds-warning)}.outage-marker.is-chosen circle,.outage-marker:focus-visible
+    circle{stroke:var(--ds-focus);stroke-width:3}@media (prefers-reduced-motion:reduce){.outage-marker circle{transition:none}}
+  .package-lock.json: |-
+    {
+      "name": "@atlas/outage-map",
+      "version": "0.3.0",
+      "lockfileVersion": 3,
+      "requires": true,
+      "packages": {
+        "node_modules/@atlas/design-system": {
+          "version": "3.2.0",
+          "resolved": "https://npm.atlas.example.com/@atlas/design-system/-/design-system-3.2.0.tgz",
+          "license": "UNLICENSED",
+          "peerDependencies": { "react": "^19.0.0" }
+        },
+        "node_modules/react": {
+          "version": "19.1.1",
+          "resolved": "https://registry.npmjs.org/react/-/react-19.1.1.tgz",
+          "license": "MIT"
+        }
+      }
+    }

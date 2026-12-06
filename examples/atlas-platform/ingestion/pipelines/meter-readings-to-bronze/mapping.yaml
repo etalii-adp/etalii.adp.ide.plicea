@@ -1,0 +1,5 @@
+# mapping.yaml
+# Stored form of Meter readings to Bronze. Edit it through its tool in Logical Structure view.
+item: 31a3mmswt1b8g3f3xq2736j8m
+name: "Meter readings to Bronze"
+kind: adp/data-pipeline@0.0.1

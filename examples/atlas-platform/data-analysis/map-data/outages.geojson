@@ -1,0 +1,138 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "out-2291",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1262,
+          52.1128
+        ]
+      },
+      "properties": {
+        "name": "OUT-2291",
+        "status": "open",
+        "cause": "Cable fault",
+        "homes": 236,
+        "feeder": "OV-02",
+        "reported": "Today 08:42"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2293",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1458,
+          52.0662
+        ]
+      },
+      "properties": {
+        "name": "OUT-2293",
+        "status": "open",
+        "cause": "Transformer failure",
+        "homes": 121,
+        "feeder": "LU-02",
+        "reported": "Today 09:15"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2294",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0728,
+          52.0256
+        ]
+      },
+      "properties": {
+        "name": "OUT-2294",
+        "status": "open",
+        "cause": "Storm damage",
+        "homes": 55,
+        "feeder": "NG-02",
+        "reported": "Today 10:05"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2296",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0902,
+          52.0348
+        ]
+      },
+      "properties": {
+        "name": "OUT-2296",
+        "status": "planned",
+        "cause": "Planned work",
+        "homes": 60,
+        "feeder": "NG-01",
+        "reported": "Tomorrow 09:00"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2287",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0702,
+          52.1162
+        ]
+      },
+      "properties": {
+        "name": "OUT-2287",
+        "status": "restored",
+        "cause": "Excavation damage",
+        "homes": 310,
+        "feeder": "LW-01",
+        "reported": "Yesterday 14:20"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2284",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1002,
+          52.1236
+        ]
+      },
+      "properties": {
+        "name": "OUT-2284",
+        "status": "restored",
+        "cause": "Cable fault",
+        "homes": 84,
+        "feeder": "OV-01",
+        "reported": "2 days ago"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "out-2279",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1318,
+          52.0606
+        ]
+      },
+      "properties": {
+        "name": "OUT-2279",
+        "status": "restored",
+        "cause": "Storm damage",
+        "homes": 142,
+        "feeder": "LU-01",
+        "reported": "4 days ago"
+      }
+    }
+  ]
+}

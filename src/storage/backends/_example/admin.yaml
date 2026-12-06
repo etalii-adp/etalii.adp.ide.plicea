@@ -1,0 +1,177 @@
+# What the administration portal of the showcase is told beside the files of examples/administration (spec 101, FR-050):
+# what no file of a data folder has. A user is named by its folder under users/, a repository by its path from there.
+# Every address is of example.com, which is nobody's. Nothing here authenticates.
+
+version: administration-1
+# where the data folder is said to be, and who is signed in
+dataFolder: ~/adp/data
+administrator: { name: administrator, initials: AD }
+# the day the moments below are of: a sign-in of the day before shows as yesterday's, whenever the showcase is opened
+asOf: 2026-12-05
+# how long a size takes to count, in milliseconds
+countMs: 900
+
+users:
+  sam-rivera: { lastSignIn: "2026-12-05T08:02:00Z", openSignIns: 2 }
+  priya-nair: { lastSignIn: "2026-12-04T15:47:00Z", openSignIns: 1 }
+  jonas-weber: { lastSignIn: "2026-11-28T09:20:00Z", openSignIns: 0 }
+  mei-tanaka: { lastSignIn: "2026-11-21T11:11:00Z", openSignIns: 0 }
+  lena-okafor: { lastSignIn: "", openSignIns: 0 }
+
+# a user that is made here, and anything else nothing is said of
+otherwise:
+  workspace: { bytes: 4096, files: 1 }
+  repository: { bytes: 262144, files: 38 }
+
+repositories:
+  sam-rivera/default/atlas-platform:
+    remote: https://git.example.com/atlas/atlas-platform.git
+    checkedOut: develop
+    upstream: origin/develop
+    ahead: 2
+    behind: 0
+    changedFiles: 3
+    branches: [ develop, features/load-forecast ]
+    last: { hash: a91f3c2, author: Sam Rivera, date: "2026-12-05T07:58:00Z", subject: Add the load forecast to the portal }
+    size: { bytes: 48211456, files: 1284 }
+  sam-rivera/default/field-service-app:
+    remote: https://git.example.com/atlas/field-service-app.git
+    checkedOut: main
+    upstream: origin/main
+    ahead: 0
+    behind: 4
+    changedFiles: 0
+    branches: [ main ]
+    last: { hash: 5c0e7b1, author: Jonas Weber, date: "2026-12-03T16:21:00Z", subject: Show the crew on the work order }
+    size: { bytes: 19660800, files: 612 }
+  sam-rivera/default/tariff-calculator:
+    remote: git@git.example.com:atlas/tariff-calculator.git
+    checkedOut: features/time-of-use
+    upstream: origin/features/time-of-use
+    ahead: 1
+    behind: 0
+    changedFiles: 1
+    branches: [ features/time-of-use, main ]
+    last: { hash: 9d41f08, author: Sam Rivera, date: "2026-12-02T10:05:00Z", subject: Price the night hours apart }
+    size: { bytes: 3355443, files: 97 }
+  sam-rivera/shared/design-system:
+    remote: https://git.example.com/shared/design-system.git
+    checkedOut: main
+    upstream: origin/main
+    ahead: 0
+    behind: 0
+    changedFiles: 0
+    branches: [ main ]
+    last: { hash: 2f8c9d6, author: Mei Tanaka, date: "2026-11-27T13:40:00Z", subject: Round the corners of a card }
+    size: { bytes: 8912896, files: 344 }
+  sam-rivera/shared/identity-and-access:
+    remote: https://git.example.com/shared/identity-access.git
+    checkedOut: release/2.x
+    upstream: origin/release/2.x
+    ahead: 0
+    behind: 1
+    changedFiles: 0
+    branches: [ main, release/2.x ]
+    last: { hash: 40f6a3d, author: Priya Nair, date: "2026-11-20T09:15:00Z", subject: Let a role name its scopes }
+    size: { bytes: 5767168, files: 203 }
+  priya-nair/default/atlas-platform:
+    remote: https://git.example.com/atlas/atlas-platform.git
+    checkedOut: features/load-forecast
+    upstream: origin/features/load-forecast
+    ahead: 3
+    behind: 2
+    changedFiles: 5
+    branches: [ develop, features/load-forecast ]
+    last: { hash: d3371f9, author: Priya Nair, date: "2026-12-04T15:30:00Z", subject: Train the forecast on a year of readings }
+    size: { bytes: 51380224, files: 1301 }
+  priya-nair/research/load-forecast:
+    remote: ""
+    checkedOut: main
+    upstream: ""
+    ahead: 0
+    behind: 0
+    changedFiles: 12
+    branches: [ main ]
+    last: { hash: 7be20d4, author: Priya Nair, date: "2026-12-01T17:02:00Z", subject: Compare three models of the evening peak }
+    size: { bytes: 734003200, files: 5120 }
+  jonas-weber/default/outage-map:
+    remote: https://git.example.com/portal/outage-map.git
+    checkedOut: main
+    upstream: origin/main
+    ahead: 0
+    behind: 0
+    changedFiles: 0
+    branches: [ main ]
+    last: { hash: 1b7a9e4, author: Jonas Weber, date: "2026-11-28T09:12:00Z", subject: Colour an outage by how long it lasts }
+    size: { bytes: 12582912, files: 420 }
+  mei-tanaka/default/smart-charging-strategy:
+    remote: https://git.example.com/strategy/smart-charging.git
+    checkedOut: main
+    upstream: origin/main
+    ahead: 0
+    behind: 0
+    changedFiles: 0
+    branches: [ main ]
+    last: { hash: e52c0aa, author: Mei Tanaka, date: "2026-11-21T10:58:00Z", subject: Write down what the pilot showed }
+    size: { bytes: 2202009, files: 64 }
+
+# what git knows of the data folder: every change of a user's file is a commit of the administrator
+git:
+  branch: main
+  upstream: ""
+  ahead: 0
+  behind: 0
+  fetched: Never fetched
+  suggestedMessage: ""
+  people: [ administrator ]
+  refs:
+    - { name: main, kind: local, at: 6e1d0b7 }
+  commits:
+    - hash: 6e1d0b7
+      lane: 0
+      parents: [ 3a9f5c2 ]
+      message: New user Lena Okafor
+      author: administrator
+      when: 30 Nov 16:05
+      days: 5
+      touched:
+        - { item: Lena Okafor, state: added }
+        - { item: Users, state: modified }
+    - hash: 3a9f5c2
+      lane: 0
+      parents: [ c47b81e ]
+      message: Lock out Mei Tanaka
+      author: administrator
+      when: 21 Nov 11:30
+      days: 14
+      touched:
+        - { item: Mei Tanaka, state: modified }
+    - hash: c47b81e
+      lane: 0
+      parents: [ 08d2f6a ]
+      message: New user Mei Tanaka
+      author: administrator
+      when: 17 Nov 10:30
+      days: 18
+      touched:
+        - { item: Mei Tanaka, state: added }
+        - { item: Users, state: modified }
+    - hash: 08d2f6a
+      lane: 0
+      parents: []
+      message: Set up the data folder
+      author: administrator
+      when: 12 Oct 08:00
+      days: 54
+      touched:
+        - { item: Administration, state: added }
+        - { item: Users, state: added }
+  changes: []
+  items: []
+
+# the window as it opens the first time
+workbench:
+  selected: Users
+  document: Users
+  tabs: [ Users ]
+  expanded: [ Administration, Users ]

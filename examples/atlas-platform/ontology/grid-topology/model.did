@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "99k7dsx03ns3xbafxoedle88g": {
+      "name": "Region",
+      "attrs": [
+        "name: text"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "e081dwgjvogi6y0cd58aci4vv": {
+      "name": "Substation",
+      "attrs": [
+        "name: text"
+      ],
+      "x": 250,
+      "y": 0,
+      "ext": "Asset model"
+    },
+    "31krmtjtlzblik475zm3gdbup": {
+      "name": "Switch",
+      "attrs": [
+        "state: open | closed"
+      ],
+      "x": 500,
+      "y": 0
+    },
+    "3vgv13mnpj78re0uz83ihp6by": {
+      "name": "Feeder",
+      "attrs": [
+        "code: text"
+      ],
+      "x": 250,
+      "y": 170,
+      "ext": "Asset model"
+    }
+  },
+  "relations": [
+    [
+      "99k7dsx03ns3xbafxoedle88g",
+      "e081dwgjvogi6y0cd58aci4vv",
+      "contains"
+    ],
+    [
+      "e081dwgjvogi6y0cd58aci4vv",
+      "3vgv13mnpj78re0uz83ihp6by",
+      "feeds"
+    ],
+    [
+      "31krmtjtlzblik475zm3gdbup",
+      "3vgv13mnpj78re0uz83ihp6by",
+      "isolates"
+    ]
+  ]
+}

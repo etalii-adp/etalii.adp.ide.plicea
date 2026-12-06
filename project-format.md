@@ -1,0 +1,833 @@
+# The form of a project on disk
+
+A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](../../../specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](../../../specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
+
+The modules under `src/storage/disk/` read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
+
+## 1. A project
+
+A project is one folder, its **root folder**, in a git repository, at a branch or a tag. The root folder **MAY** be the repository's own root or any folder below it. Everything of a project is inside its root folder.
+
+The root folder **MUST** hold a file named `.adp` whose `kind` is `adp/structure-solution@0.0.1`, or, for the one project that is the data folder of an administration portal (section 14), `adp/admin-portal@0.0.1`.
+
+```text
+atlas-platform/                     the root folder
+├── .adp                            the settings of the solution
+├── .user.adp                       one person's own; ignored by git
+├── .gitignore
+├── .gitattributes
+├── data/                           an area: a folder element
+│   ├── .adp
+│   ├── meter-readings/             a data pipeline: kept as the files of a folder
+│   │   ├── .adp
+│   │   ├── pipeline.did
+│   │   ├── mapping.yaml
+│   │   └── transform.sql
+│   └── outage-report.sql           a query: a file element, entered in data/.adp
+└── portal/
+    ├── .adp
+    └── design-system/              a link: what shows under it comes from elsewhere
+        └── .adp
+```
+
+## 2. The files a folder has beside its elements
+
+| File | Holds | In git |
+| --- | --- | --- |
+| `.adp` | The shared settings of the folder's element (section 3) | Committed |
+| `.user.adp` | What one person set for themselves there (section 6) | Ignored |
+| `preview.cache` | What a tool keeps to show the folder faster | Ignored |
+
+A project's root folder **MUST** also hold:
+
+- `.gitignore`, with the lines `.user.adp` and `preview.cache`. A program that makes a project writes them; a program that opens one without them reports it as a warning and writes nothing.
+- `.gitattributes`, with the line `*.adp text eol=lf merge=union` (section 7), which names the settings of a folder and a document that is an `.adp` of its own (section 11) alike. The line `.adp text eol=lf merge=union` of a project made before a document could be an `.adp` names the settings of a folder alone: for `knowledge/risks.adp` git answers `unspecified` by it. It is enough for a project that holds no such document.
+
+## 3. `.adp`: the settings of a folder element
+
+A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, ending in one newline. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The element's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
+| `name` | The element's name, as the person gave it | Always |
+| `kind` | The element's kind with its version, as `adp/structure-group@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
+| `showAllFiles` | Whether the files git ignores show too | When `true` |
+| `accepts` | The kinds the level takes, as a list on the key's own line | When the level says so itself |
+| `link` | For a link only: `repository`, `ref`, `root` (section 8) | For a link |
+| `children` | The elements of the level (section 4) | When it has any |
+| `canvas` | What is on the level's canvas: places, arrows and notes (section 5) | When it has any |
+| `from` | For a web page only: where its components come from, in words (section 12) | When it says something |
+| `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
+| `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
+
+The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in that tool's folder, with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+
+Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
+
+A writer **MUST** write a key only when the table says so, **MUST** keep the order of the keys, and **MUST NOT** change a file when nothing it holds changed.
+
+Every line of the file is whole by itself: a key with its value, a key that starts a list, or one entry of a list between braces. Only `link` has lines below it, and it has no list. A text is written between double quotes on its line, with a line end in it as `\n`. This is what lets git merge the file line by line (section 7): a line that is whole stays readable wherever a merge puts it.
+
+```yaml
+id: 0a1b2c3d4e5f6a7b8c9d0e1f2
+name: "Data"
+kind: adp/structure-area@0.0.1
+accepts: [adp/data-pipeline, adp/analysis-query]
+children:
+  - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+canvas:
+  - { place: 0c5f1d3e8a9b47d2a6e0f1b2c, x: 0, y: 95 }
+  - { from: 0c5f1d3e8a9b47d2a6e0f1b2c, to: 0b7e2a4c9d1f43e8b5a6c7d8e }
+  - { note: 0d4e5f6a7b8c9d0e1f2a3b4c5, by: "Priya Nair", at: "2026-11-30T16:05:00Z", colour: yellow, box: { x: 300, y: -75, width: 250, height: 176 }, text: "**Before the release**\n- [ ] Tariff classes" }
+```
+
+## 4. `children`: the elements of a level
+
+A YAML list in block style, each entry one line in flow style. There are three forms of entry, and the second has two uses:
+
+```yaml
+children:
+  - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0a1b2c3d4e5f6a7b8c9d0e1f2, file: setup.sql, name: "setup.sql", kind: adp/structure-file@0.0.1 }
+  - { id: cj8pkwig2c0z648oyjl1ljawa, file: risks.adp }
+```
+
+| Form | For | Keys |
+| --- | --- | --- |
+| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon and the colour of its icon are in its own `.adp` |
+| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, and `icon` and `colour` when chosen |
+| A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
+| A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the colour of its icon are in the file itself |
+
+Rules:
+
+- The order of the list is the order of the elements in the level.
+- An `id` **MUST** be carried by one element of a project. The `id` of a folder entry **MUST** be the `id` in that folder's `.adp`, and the `id` of the entry of a document that is an `.adp` of its own **MUST** be the `id` in that file.
+- `folder` and `file` are names in the folder itself, never a path. A name **MUST NOT** hold `\ / : * ? " < > |` or a control character, end in a space or a dot, be a name Windows reserves (`CON`, `NUL`, `COM1` and the like), or differ from another name in the folder only in case.
+- A new element is given the name `rules.ts` makes of its name (`slug`), with the ending of its kind for a file element.
+- The name of a document that is an `.adp` of its own **MUST NOT** be empty before its ending: a file named `.adp` is the settings of a folder.
+- A writer adds a new entry as the last line of the list. It rewrites no other line.
+- A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
+- A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
+
+What is on disk and not in the list:
+
+- A subfolder with an `.adp` that no entry names is an element of the level all the same, after the entered ones, in the order of their names.
+- A file `<name>.adp` that no entry names, that reads as a document of a kind that is kept that way, and whose kind the level takes is an element of the level all the same, by the id it holds, among those subfolders. One that reads as something else is a file beside the elements, and one that cannot be read is that and an error (section 9).
+- Any other file that no entry names is shown as an element of the kind its ending gives it when exactly one kind the level takes has that ending, and as a file beside the elements otherwise. Until it is entered its id is made from its path, and is not kept.
+- A level takes the kinds its `accepts` names, or else the kinds its own kind names, or else the kinds any folder takes.
+- A kind that is kept as the files of a folder, as a pipeline is kept as `pipeline.did`, `mapping.yaml` and `transform.sql`, has those files for itself: they are never elements of it, whatever their ending. Its document is the first of them. Of the other files nobody entered, such a folder takes only the kinds its kind names.
+- An element nobody entered is entered the next time a program writes this `.adp` for any change. A file is entered under the id it goes by, the one made from its path, so that a window that shows it keeps it; where another element carries that id already, as a file that was entered from the same path and moved since, it is entered with a new id. A program **MUST NOT** write an `.adp` only to enter it.
+
+An element kept inside the file of another, as an entity type in the file of its model, has no entry. It is addressed as `<file>#<name>` and is read from that file by its tool.
+
+## 5. `canvas`: what is on the canvas of a level
+
+A YAML list in block style, each entry one line in flow style, in the order the entries were put there. There are three forms of entry:
+
+| Form | For | Keys |
+| --- | --- | --- |
+| A place | Where an element of the level is | `place`: the element's id, `x`, `y` |
+| An arrow | A flow from one element of the level to another | `from` and `to`: the ids of the two |
+| A note | A note for everyone who opens the level | `note`: the note's own id, `by`, `at`, `colour`, `box` with `x`, `y`, `width` and `height`, and `text`: its Markdown |
+
+A writer changes the line of the entry that changed, and adds a new entry as the last line of the list.
+
+## 6. `.user.adp`: what one person set
+
+A YAML document with the same rules of writing. Its keys: `view` and `showAllFiles`, where the person set them for this level, and `canvas`, with the places the person gave the elements for themselves and no other form of entry. Its schema is `#/$defs/userSettings` of the kind's schema. It is never committed.
+
+## 7. Merging
+
+`.adp` files are merged with git's own `union` merge: where two sides changed the same place, the lines of both are kept. Two people who each change a level therefore merge without a conflict, and so do two people who each change a document that is an `.adp` of its own. This section says what a merge can leave in the settings of a folder; what it can leave in a knowledge table is in 11.7, and what it can leave in a Scribbles document in 13.8.
+
+A union merge can leave what neither side wrote: a list twice, an entry under the other list, the lines between two changes twice. Since every line is whole by itself, all of it can be read. A reader **MUST** read it as follows, and a writer **MUST** write the file clean at its next change:
+
+| Found | Read as |
+| --- | --- |
+| `children` or `canvas` more than once | One list each, in the order of the file |
+| An entry under the other list | What it is by its keys: `folder` or `file` an element, `place` a place, `from` an arrow, `note` a note |
+| The same entry twice | One entry |
+| The place of one element twice | The last one, where the first was |
+| A note with one id twice, with another text, colour or box | Two notes: the later one under an id made from what it holds, so that neither person's words are lost |
+| Two different entries of one element | An error (section 9) |
+| Any other key twice, an entry that is none of the forms, or a document that is not YAML | An error (section 9) |
+
+A merge cannot tell a line one person changed from the line as it was, where the other person added a line right beside it: it keeps both. For an element that is the error of two different entries, which a person repairs by taking the old line out; for a place one of the two holds; for a note both show, and a person deletes the old one. Git by itself would have stopped at a conflict in each of these.
+
+`test/merge/two-clones.mjs` measures this section with git itself: two clones, each changing the `.adp` of one folder, merged ten times, and each changing one knowledge table, a row, a property, a view, a cell or its name, merged ten times more. It also holds the one case a person repairs: two changes of one row, which is the error of that row twice.
+
+## 8. A link
+
+A link is a folder element of the kind `adp/structure-link@0.0.1`. Its `.adp` has no `children` and no `canvas`, and has:
+
+```yaml
+link:
+  repository: .
+  ref: develop
+  root: hosts/_experiments/hosted/examples/components/design-system
+```
+
+| Key | Holds |
+| --- | --- |
+| `repository` | The address of a git repository, as `git clone` takes it, or `.` for the repository the project is in |
+| `ref` | A branch or a tag of it. For `.` it **MAY** be left out: the folder is then read as it is checked out |
+| `root` | A folder in that repository, from its root, with `/` between its parts; left out for the repository's root |
+
+What shows under a link is what the `.adp` in that root folder holds, as a project is read. It is read-only. In the hierarchy a link shows as the element that `.adp` is: of its kind, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
+
+## 9. Errors
+
+Each of these is an error of the files it names. A program shows it in the error panel, and changes none of those files until it is gone:
+
+| Error | The files it disables |
+| --- | --- |
+| An `id` that two elements carry | The `.adp` files that carry it, and the two elements |
+| A folder entry whose `id` is not the one in the folder's `.adp` | Both `.adp` files |
+| The entry of a document that is an `.adp` of its own whose `id` is not the one in that file | The level's `.adp` and the document |
+| A document that is an `.adp` of its own that cannot be read (sections 11 and 13), or that names a kind that is not kept that way | That file: its tool does not open it and nothing writes it |
+| An entry whose file or folder is gone | The `.adp` that holds it |
+| An `.adp` or `.user.adp` that cannot be read, or that its kind's schema refuses | That file, and with it adding to, ordering and laying out that level |
+| A kind no tool knows, or a version of it that is newer than the tool | The element |
+| A file that holds git's conflict markers, or that git lists as unmerged | That file. Until git is read, the markers are looked for in the settings files and in the files of the elements |
+| A file its tool cannot read, and a document that is an `.adp` of its own that holds what its tool does not have (13.10) | That file |
+| A web page whose `page.html` or `page.css` is not there or cannot be read, or whose `.adp` names a section `page.html` does not hold (section 12) | The page: no page is drawn from a part of it, and the file that is wrong opens as text |
+| A link that cannot be followed, or that leads back to its own project | The link |
+| A name that section 4 refuses, found on disk | The element |
+| In a data folder (section 14): a user's `.adp` without its account or with an account that lacks a key or names a state that is none, two users with one email, two `account` or two `settings` lines that differ | The user's `.adp`, and the user: it does not sign in until the file is right |
+| In a data folder: a repository file with both or neither of `folder` and `outside`, or whose folder is gone | That file |
+
+What the root folder lacks for git, a `.gitignore` or a `.gitattributes` without the lines of section 7, is a warning: it is in the error panel and disables nothing. A project that holds a document that is an `.adp` of its own, and whose `.gitattributes` does not give `*.adp` the attributes `text`, `eol=lf` and `merge=union`, gets that warning too, naming the line `*.adp text eol=lf merge=union`.
+
+A text file's error is repaired in the text itself: the error panel opens such a file as text, which is how a settings file is repaired too, or resolves it as a conflict where it is one. Nothing else writes it.
+
+## 10. Examples
+
+The storage in the page writes the `.adp` and `.user.adp` of every folder of its projects in this form, and the File System view shows them. A unit test checks each against the schema of its kind.
+
+The four tables of the Smart Charging Strategy example, `risks.adp`, `technologies.adp`, `stakeholders.adp` and `milestones.adp` in `examples/smart-charging-strategy/knowledge/`, are files in the form of section 11, and a unit test holds that each is read and written again as the same bytes.
+
+The six web pages of the examples, Home, Outage map, My usage, Report an outage and Admin console in `examples/atlas-platform/portal/pages/` and the Sign-in page in `examples/components/identity-access/sign-in-page/`, are folders in the form of section 12: an `.adp` with a line for each section, a `page.html` and a `page.css`. A unit test holds that each is read and written again as the same bytes.
+
+## 11. A knowledge table: a document that is an `.adp` of its own
+
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/storage/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+
+A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
+
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
+
+### 11.1 The document
+
+A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, ending in one newline, as every `.adp`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The table's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
+| `name` | The table's name, as the person gave it | Always |
+| `kind` | `adp/knowledge-designer` with its version, as `adp/knowledge-designer@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind: `blue`, `green`, `red`, `yellow`, `purple`, `orange`, `teal` or `muted` | When chosen |
+| `activeView` | The id of the view the table was last left in | When it is not the first view |
+| `properties` | The properties, in the order of the columns (11.2) | Always: a table has its title property |
+| `views` | The views, in the order of the tabs (11.3) | Always: a table has a view |
+| `rows` | The rows, in their order (11.4) | When it has any |
+
+Every line of the file is whole by itself: a key with its value, a key that starts a list, or one entry of a list between braces, with everything of that entry on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
+
+```yaml
+id: cj8pkwig2c0z648oyjl1ljawa
+name: "Risks"
+kind: adp/knowledge-designer@0.0.1
+properties:
+  - { id: name, name: "Name", type: text, title: true }
+  - { id: severity, name: "Severity", type: selection, options: [{ id: high, name: "High", colour: red }, { id: medium, name: "Medium", colour: orange }, { id: low, name: "Low" }] }
+  - { id: chance, name: "Chance in 5", type: number }
+  - { id: threatens, name: "Threatens", type: relation, target: 6ya0hsyna514n8p8mr5y4ljwy }
+  - { id: handled, name: "Handled", type: checkbox }
+  - { id: seen, name: "Seen in", type: link }
+views:
+  - { id: all, name: "All risks" }
+  - { id: open, name: "Open risks", columns: [{ property: chance, width: 96 }, { property: seen, visible: false }], sorts: [{ property: severity }, { property: chance, direction: descending }], filter: [{ property: handled, operator: is-not-checked }], groupBy: severity }
+rows:
+  - { id: no-tariff, cells: [{ property: name, text: "The regulator does not approve a tariff by the hour" }, { property: severity, option: high }, { property: chance, number: 2 }, { property: threatens, rows: [{ row: tariff }, { row: default }] }, { property: seen, item: dgzx32t3uemb8gyxi0q513wcg }] }
+```
+
+### 11.2 A property
+
+One line of `properties`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The property's id, by which cells and views name it | Always |
+| `name` | Its name. Two properties of one table **MUST NOT** have one name, ignoring case | Always |
+| `type` | `text`, `number`, `checkbox`, `date`, `dateTime`, `time`, `selection`, `multipleSelection`, `relation` or `link` | Always |
+| `title` | `true` for the title property: exactly one property of a table, and its type is `text` | When `true` |
+| `options` | For a selection and a multiple selection: its options in their order, each `{ id, name, colour }` with `colour` written when it is not `default` | When it has any |
+| `target` | For a relation: the id of the item that holds the table whose rows it names | When it is not this table |
+| `limit` | For a relation: `one` where a cell holds one row | When `one` |
+| `parent` | For a relation to this table with `limit: one`: `true` where it says which row a row is under | When `true` |
+| `backlinkName` | The name a relation has on the other table. Kept as written; nothing sets or reads it | As it was read |
+
+A colour is `default`, `orange`, `yellow`, `green`, `blue`, `purple`, `red` or `teal`. The definition's `gray`, `brown` and `pink` are read, kept as written and drawn as `default`.
+
+A change of type keeps a relation's `target`, `limit` and `parent` and a selection's `options` until the property is deleted, as the definition says.
+
+### 11.3 A view
+
+One line of `views`. Only `id` and `name` are always written; every other key only when it differs from its default.
+
+| Key | Holds | Default |
+| --- | --- | --- |
+| `id`, `name` | The view's id and the name on its tab | |
+| `columns` | The columns that differ from the default, in the order they show; the other properties follow in the order of `properties`. Each `{ property, visible, width, wrap, calculate }`: `width` a whole number of pixels, at least 32; `calculate` one of the definition's calculations | Every property visible, at the default width, not wrapped, without a calculation |
+| `sorts` | The sorts, the first first, each `{ property, direction }` with `direction` written when `descending` | None |
+| `filterMatch` | `any` where one condition of the view's own list is enough | `all` |
+| `filter` | Conditions and groups. A condition is `{ property, operator, <key>: <value> }`, the value under the key a cell of that property would use; a group is `{ match: all \| any, conditions: [...] }`. Groups nest to three levels, counting the view's own list | None |
+| `groupBy` | The id of the property the rows are grouped by | Not grouped |
+| `hideEmptyGroups` | `true` where groups without rows are not shown | `false` |
+| `freeze` | The id of the last property that stays in sight when the table scrolls sideways | None |
+| `groupOrder`, `hiddenGroups`, `collapsed` | Lists of group keys: the order shown, the groups not shown, the groups folded. A key is an option's id, a related row's id, `true`, `false`, or `none` for rows without a value | Empty |
+
+The operators of a type are the definition's ("Values"); `is-empty` and `is-not-empty` are of every type. A property of type `link` has `is-empty` and `is-not-empty` alone, sorts by the name of the item, and has the calculations of every type.
+
+### 11.4 A row
+
+One line of `rows`: `{ id, cells: [...] }`, `cells` written when the row has a value. A cell is `{ property, <key>: <value> }`:
+
+| Type of the property | Key | Value |
+| --- | --- | --- |
+| `text` | `text` | A text |
+| `number` | `number` | A number, in its shortest form |
+| `checkbox` | `checked` | `true`. A box that is not ticked has no cell |
+| `date` | `date` | `"YYYY-MM-DD"` |
+| `dateTime` | `dateTime` | ISO 8601 with its offset, as entered |
+| `time` | `time` | `"HH:MM"` or `"HH:MM:SS"` |
+| `selection` | `option` | The id of an option |
+| `multipleSelection` | `options` | `[{ option: <id> }, ...]` |
+| `relation` | `rows` | `[{ row: <id> }, ...]`: ids of rows of the table `target` names |
+| `link` | `item` | The id of an item of the project |
+
+A value that no longer fits its property's type, as after a change of type that could not convert it, stays under its old key. A cell that names a property that is gone, an option that is gone or a row that is gone is kept as written.
+
+### 11.5 Writing
+
+- A writer writes a table in one form, the form of this section, as the writer of a folder's `.adp` does. A file in that form that is read and written again **MUST** be the same text, byte for byte, and a table that was not changed **MUST NOT** be written at all. A change then differs from the file before in the lines of what changed alone: a changed property, view or row is its line written anew in its place, an added one is one line added at its place in its list, a deleted one is its line taken out.
+- A file that is read in another layout of YAML, as one written by hand, or with what a merge left in it, is written in this form at its next change.
+- A key is written only when the tables above say so, in their order. A list key (`properties:`, `views:`, `rows:`) is written once.
+- A program that makes a table writes what its tool starts one with, with a new id, the name the person gave it and its kind.
+- Renaming a table changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon changes its `icon` line, and giving its icon a colour its `colour` line. Moving it moves its file and its entry. Deleting it deletes both.
+
+### 11.6 Where it differs from the definition
+
+| The definition | This file | Why |
+| --- | --- | --- |
+| DED's envelope (`ded`, `designer`, a document id of 8 characters) | `id`, `name`, `kind`, `icon`, `colour` of an `.adp` of the concept | The file is an element of a level of the concept |
+| A mapping of several lines for every entry | One line an entry, in flow style | A union merge keeps a line whole |
+| `target` is a link `$<document-id>@<file name>`; a related row is a link to the row | `target` is the id of the item that holds the table; a related row is the row's id | An item's id does not change when it is renamed or moved |
+| Nine types | And `link`, with the cell key `item` | The concept's link to an item is kept |
+| Ten colours | Eight: `gray`, `brown` and `pink` are kept and drawn as `default`, and `teal` is the concept's | No colour the concept did not have |
+| CRLF | LF | As every `.adp` (section 3) |
+| An unticked checkbox may be `checked: false` | No cell | One line fewer to differ; read alike |
+| Unknown keys are kept and reported | An unknown key is an error (11.8) | As every `.adp`: a program does not write a file it cannot read whole |
+| `backlinkName` shows a column on the other table | Kept as written, not used | Not built yet |
+
+### 11.7 Reading after a merge
+
+A reader **MUST** read what a union merge of git can leave:
+
+| Found | Read as |
+| --- | --- |
+| `properties`, `views` or `rows` more than once | One list each, in the order of the file |
+| An entry under another list than its own | What it is by its keys: with `type` a property, with `cells` or with `id` alone a row, otherwise a view |
+| The same line twice | One entry |
+| Two different lines with one id in one list | An error (11.8) |
+
+As for the settings of a folder, a merge cannot tell a line one person changed from the line as it was, where the other person added a line right beside it. Two people who each change the same row, property or view therefore leave it twice, which is the error a person repairs by taking one of the two lines out.
+
+### 11.8 Errors
+
+Each is an error as section 9 has it: in the error panel with what is wrong, the table disabled and not written by its tool, opened as text from its row there, and gone when the file is repaired. A table is never drawn from a file that could only partly be read.
+
+| When | Message |
+| --- | --- |
+| The file is empty or is not YAML | `<path> cannot be read. It is empty.`, or `It is not YAML:` with what the reader of YAML says |
+| A key the form does not know, a key of the document twice, an entry that is none of the forms, or a value its key does not take | `<path> cannot be read.` with what is wrong: the key by its name for a key of the document, and the line for what is wrong in an entry |
+| Two different lines with one id in one list | `<path> cannot be read. The <property, view or row> "<id>" is there twice, on lines <a> and <b>; take one of them out.` |
+| The file names a kind that is not kept as an `.adp` of its own | `<path> cannot be read. It names the kind <kind>, which is not kept as an .adp of its own.` |
+| The file's `id` is not the id of its entry in the level | `<level>/.adp enters <path> with the id <a>, and <path> gives it <b>.` |
+| The entry's file is not there | `"<file>" is entered in <level>/.adp and its file, <path>, is not there.` |
+| The file holds git's conflict markers, or git lists it as unmerged | As for every file |
+
+What the definition calls findings of the content are no errors: a cell, a sort, a condition, a grouping or a freeze that names something that is gone, a value under another type's key, and a table without a title or without a view. The table opens without what is missing, and removes nothing by itself.
+
+## 12. A web page: a folder with its `.adp`, `page.html` and `page.css`
+
+### 12.1 The folder
+
+A web page is a folder element of the kind `adp/web-page` (section 4): its level enters it as `{ id, folder }`. The folder holds three files, and each says one thing:
+
+| File | Holds | Read by |
+| --- | --- | --- |
+| `.adp` | What identifies the page, where its components come from, and a line for each section with what is known of it beside its HTML (12.2) | Every program that reads a level, and the page tool |
+| `page.html` | What the page shows: its sections, as HTML (12.3) | A browser, and the page tool |
+| `page.css` | How the page looks, as CSS (12.4) | A browser, through the `link` of `page.html`, and the page tool |
+
+What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/storage/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/storage/disk/page-html.ts` reads `page.html`.
+
+### 12.2 `.adp`: the metadata of a page
+
+The settings of a folder element (section 3), with three keys of this kind after the keys every folder has:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `from` | Where the page's components come from, in words, as `"Design system @ develop"` | When it says something |
+| `components` | The names of the components that can be added to the page, as a list on the key's own line | When it has any |
+| `sections` | What is known of each section beside its HTML, a line a section | When it has any |
+
+One line of `sections` is one section. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The `id` of the section's element in `page.html`. It is how the line names its part of the HTML, and it stays when the part is moved | Always |
+| `name` | What the section is called | Always |
+| `type` | The kind of section: `nav`, `hero`, `cards`, `map`, `chart`, `form`, `table`, `footer`, `title` or `drop` | When it has one |
+| `component` | The id of the item of the project the section is, where its component is one of the project's own | When it is one |
+| `binding` | What its data comes from, in words | When it says something |
+| `refresh` | How often its data is read again, in words | When it says something |
+| `unbound` | `true` where the section needs a binding and has none | When `true` |
+
+```yaml
+id: 0zqjsr2fe75sn170ak47vidiq
+name: "Home"
+kind: adp/web-page@0.0.1
+from: "Design system @ develop"
+components: ["Header", "Card grid", "Map", "Chart", "Form", "Table", "Footer", "Live outage map"]
+sections:
+  - { id: header, name: "Header", type: nav, binding: "Static", refresh: "On load" }
+  - { id: hero, name: "Hero", type: hero, binding: "Static", refresh: "On load" }
+  - { id: cards, name: "Card grid", type: cards, binding: "Data analysis / Outage heatmap", refresh: "On load" }
+  - { id: footer, name: "Footer", type: footer, binding: "Static", refresh: "On load" }
+```
+
+Rules:
+
+- The order of the sections of a page is the order of their elements in `page.html`. The order of the lines of `sections` says nothing; a writer writes them in the order of the page.
+- An `id` **MUST** be on one line of `sections`, and **MUST** be the `id` of one section of `page.html` (12.7).
+- A section of `page.html` that no line names shows all the same (12.5).
+- What a union merge of git leaves is read as for every list of an `.adp` (section 7): `sections` more than once is one list, the same line twice is one line, and two different lines with one `id` are an error.
+
+### 12.3 `page.html`: what the page shows
+
+HTML, in UTF-8. A reader reads any HTML a browser reads, with the rules of the HTML Standard for what is not well formed.
+
+- **The sections of a page are the elements directly in `body`**, in their order, whichever element each is. `script`, `style`, `template`, `noscript`, `link`, `meta`, `base` and `title` directly in `body` are no sections. Text directly in `body`, outside every element, is no section and is not shown.
+- **A section is named by the `id` of its element.** A section without an `id` cannot be named by a line of the `.adp`.
+- **Two sections of one page MUST NOT have one `id`.**
+- **What is in `head` is not read**, the `link` to `page.css` included: the style sheet of a page is the `page.css` of its folder.
+
+A program that writes `page.html`, as the storage in the page does and as a program that makes a new page does, writes it in one form, so that a file in that form that is read and written again is the same bytes:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span><span>Outage map</span></div></section>
+<section id="hero"><div class="b-hero"><h2>Is the power on in your street?</h2><p>Check live outages, follow repairs and see when power is expected back.</p></div></section>
+</body>
+</html>
+```
+
+- LF line endings, ending in one newline.
+- `title` is the page's name when the file was written. Renaming a page of a real folder does not write `page.html`.
+- Every section is its element, whole, on one line, so that git merges two people's sections line by line.
+
+The program that serves a real folder writes no `page.html` of a page that is there (12.8).
+
+### 12.4 `page.css`: how the page looks
+
+CSS, in UTF-8. Every rule of it is of the page alone. The pages of the examples name their colours as the custom properties the page tool gives its sheet (`--page`, `--page-fg`, `--page-mut`, `--page-line`, `--page-soft`, `--page-brand`), each with the value of the light theme to fall back on, as `color: var(--page-brand, #1565c0)`: a browser that opens `page.html` shows the page in those values, and the page tool shows it in the theme of the IDE.
+
+A new page is given the style sheet the components of the examples are drawn with, so that `page.css` is never empty.
+
+### 12.5 What the page tool shows
+
+The page tool shows a page as its sections, one under the other, on its sheet, at the width that was chosen. For each section:
+
+- **Its element is built node by node** from `page.html`, from a closed list of elements and attributes. Nothing of `page.html` is handed to the browser as HTML.
+- **It is in a tree of its own** (a shadow tree), with the page's style sheet: a rule of `page.css` reaches the sections of the page and nothing of the IDE, and no rule of the IDE reaches a section.
+- **The frame around it is the tool's**: the mark of a section that is clicked, with its name, and the outline under the pointer.
+
+What is shown of the HTML:
+
+| Of `page.html` | Shown |
+| --- | --- |
+| Elements of text, of structure, of lists and of tables; `label`, `button`, `input`, `select`, `option` and `textarea`; `svg` with its shapes (`g`, `path`, `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`, `text`, `tspan`) | As they are |
+| `a` | As its text, without its `href`: a link is not followed |
+| `form` | What is in it, without the form: nothing is sent |
+| `img` | With a `src` that is a `data:` URL of a PNG, JPEG, GIF or WebP picture; otherwise as its `alt` |
+| `script`, `style`, `iframe`, `frame`, `object`, `embed`, `template`, `noscript`, `link`, `meta`, `base`, `audio`, `video`, `canvas`, `math`, and in `svg`: `use`, `image`, `foreignObject`, `a`, `script`, `style` | Not at all, with what is in them |
+| Any other element | What is in it, without the element |
+| The attributes `class`, `id`, `title`, `lang`, `dir`, `role`, `aria-*`, `colspan`, `rowspan`, `scope`, `for`, `type`, `value`, `placeholder`, `checked`, `selected`, `disabled`, `alt`, `width`, `height`, and of `svg` the attributes of geometry and of paint | As they are, without a value that holds `url(` |
+| `style` | The declarations of a closed list of properties (size, margin, padding, how a box is laid out, text and colour) whose value names nothing to load |
+| Any other attribute: `href`, `src`, `srcset`, `action`, every `on…`, `name`, and the rest | Not at all |
+
+What is taken of the CSS:
+
+| Of `page.css` | Taken |
+| --- | --- |
+| A rule for elements, classes and ids, also inside `@media`, `@supports` and `@layer`; `@keyframes` | As it is |
+| A rule for `:root`, `html` or `body` | Its custom properties and what text inherits (font, colour, line height, letter spacing, alignment), given to the box of each section |
+| `@import`, `@font-face`, `@namespace` | Not at all: nothing is loaded |
+| A declaration whose value holds `url(`, `image-set(`, `image(`, `src(`, `element(` or `cross-fade(` | Not at all |
+| A rule whose selector names `:host` | Not at all |
+
+A program **MUST NOT** run a script of a page, send a form of it, follow a link of it, or load anything it names, from the network or from the computer. The box of a section is the containing block of everything in it and clips it, so that nothing of a page covers anything of the IDE.
+
+A selector that names two sections at once, as `section + section`, matches nothing: each section is in a tree of its own.
+
+Of a section that a line of `sections` names, the Properties show its name, where its component is from (the item `component` names, or else `from`), its place among the sections, its binding and its refresh. Where `component` names an item that is not in the project, they say that the component is not found. Of a section no line names, they show its `id`, or else its element as `<section>`, as its name, and its place.
+
+### 12.6 One page, wherever its files are
+
+The page tool is handed one document, whoever holds the files:
+
+| Member | From |
+| --- | --- |
+| `sections`, each with `id`, `html` (its element as `page.html` has it), and `name`, `type`, `component`, `binding`, `refresh`, `unbound` | `page.html` for the first two, the line of `sections` with that `id` for the rest |
+| `components`, `from` | The `.adp` |
+| `css` | `page.css` |
+
+The storage in the page holds that document and writes the three files from it. The program that serves a real folder reads the three files into it. A page of the examples is the same three files in both.
+
+### 12.7 Errors
+
+Each is an error as section 9 has it: in the error panel with what is wrong, no page drawn from a part of it, the file opened as text from its row there, and gone when the file is repaired.
+
+| When | Message |
+| --- | --- |
+| `page.html` or `page.css` is not there | `"<name>" is a web page and its file, <path>, is not there.` |
+| `page.html` or `page.css` is empty: no bytes, or white space alone | `<path> cannot be read. It is empty.` |
+| `page.html` or `page.css` is no text, or is larger than what is opened | As for every file |
+| `page.html` ends inside a tag, a comment or a section that is not closed | `<path> cannot be read. It ends inside <what> that starts on line <n>.` |
+| Two sections of `page.html` have one `id` | `<path> cannot be read. The id "<id>" is on two sections, on lines <a> and <b>.` |
+| A line of `sections` names an `id` no section of `page.html` has | `<folder>/.adp names the section "<id>", which <folder>/page.html does not hold.` |
+| The `.adp` holds a key the form does not know, or two different lines of `sections` with one `id` | As for every `.adp` |
+| A file holds git's conflict markers, or git lists it as unmerged | As for every file |
+
+### 12.8 A real folder: a page is shown, and not changed
+
+What the program that serves a real folder does with a page:
+
+- The page tool writes none of the three files: the storage answers the document of a web page as one that is not written, with the reason "A web page is shown here, and not changed.", and refuses a write of it with that reason.
+- The Toolbox offers nothing for it, and the Properties of a section show its values without a way to change them.
+- Renaming, moving and deleting a page and giving it an icon or its icon a colour are commands of the hierarchy, as for every folder element: they write the `.adp` of the page and of its level, and keep the lines of `from`, `components` and `sections` as they are.
+- A new page is written in this form: its `.adp`, a `page.html` with no section, and its `page.css`.
+- `page.html` and `page.css` are files of the folder: they show in the File System view, and each opens as its text.
+
+## 13. A Scribbles document: a drawing that is an `.adp` of its own
+
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/storage/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/storage/disk/scribbles-values.ts`.
+
+### 13.1 The file, and how a level names it
+
+- A Scribbles document is one file, `<name>.adp`, in the folder of its level, beside the other documents. `<name>` is made of the document's name as every file name of an element is (section 4), and **MUST NOT** be empty: a file named `.adp` is the settings of a folder.
+- The `.adp` of the level enters the document as one line of `children` with its id and its file and nothing else, as it enters a knowledge table (section 11):
+
+```yaml
+children:
+  - { id: 5v0e2a6k1m9q3s7u4w8y0b2d4, file: platform-sketch.adp }
+```
+
+- The document's name, kind, icon and the colour of its icon are in its own file. The `id` of the file **MUST** be the `id` of the entry.
+- A file `<name>.adp` in the folder of a level that no entry names, that reads as a Scribbles document, and whose kind the level takes is an element of the level, after the entered ones.
+- The root folder's `.gitattributes` **MUST** hold the line `*.adp text eol=lf merge=union`, as for every document that is an `.adp` of its own.
+- Which reader reads a document that is an `.adp` of its own is said by the `kind` its file names. A file whose `kind` is not one that is kept that way is the error of 13.8.
+
+### 13.2 The document
+
+A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, ending in one newline, as every `.adp`. Its keys, in the order they are written:
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The document's id: a ShortGuid, 25 characters of `0-9a-z` | Always |
+| `name` | The document's name, as the person gave it | Always |
+| `kind` | `adp/knowledge-scribbles` with its version, as `adp/knowledge-scribbles@0.0.1` | Always |
+| `icon` | An icon chosen in place of the icon of its kind | When chosen |
+| `colour` | A colour chosen for its icon in place of the colour of its kind | When chosen |
+| `objects` | The objects on the surface (13.3 to 13.7), each one line | When it has any |
+
+Every line of the file is whole by itself: a key with its value, the key `objects:`, or one object between braces, with everything of that object on its line. A text is written between double quotes, with a line end in it as `\n`. Lines of comment before the first key are kept when a program writes the file; a comment anywhere else is not.
+
+```yaml
+id: 5v0e2a6k1m9q3s7u4w8y0b2d4
+name: "Platform sketch"
+kind: adp/knowledge-scribbles@0.0.1
+objects:
+  - { id: k3x9p2aq7m, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }
+  - { id: 8hd2nq0c5t, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }
+  - { id: w4r7j1zb9e, type: line, order: 3, route: rounded, from: { object: k3x9p2aq7m, anchor: right, x: 240, y: 100 }, to: { object: 8hd2nq0c5t, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }
+  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
+  - { id: c5m8v1xk4g, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }
+```
+
+### 13.3 What every object has
+
+One line of `objects`. Its keys, in the order they are written; the keys of its type (13.4 to 13.7) follow them.
+
+| Key | Holds | Written |
+| --- | --- | --- |
+| `id` | The object's id: ten characters of `0-9a-z`, its own within the document | Always |
+| `type` | `stroke`, `shape`, `line` or `text` | Always |
+| `order` | A whole number, which may be negative. An object with a higher one lies over an object with a lower one; of two with the same number the one whose id sorts later lies over the other | Always |
+| `x`, `y` | The top left corner of its box before turning, in the units of the drawing | For a stroke, a shape and a text |
+| `width`, `height` | The size of its box, each 0 or more | For a stroke, a shape and a memo |
+| `rotation` | How far it is turned about the middle of its box, in degrees clockwise, more than -180 and at most 180 | When it is not 0, for a stroke, a shape and a text |
+
+- One unit of the drawing is one pixel at a zoom of 100%. A place, a size, a point and a rotation **MUST** be written with at most one decimal, in their shortest form: `12`, `12.5`, `-3`, never `12.0` or `1e2`.
+- The order of the lines in the file says nothing: a reader **MUST** take which object lies over which from `order` and `id` alone.
+- A **colour** is one of `ink`, `grey`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `purple`, `pink` and `brown`, or a value `"#rrggbb"` in lower case between double quotes. `ink` is the colour of text in the theme that shows. Where a key holds a fill it **MAY** also be `none`.
+- A **stroke type** (`dash`) is `solid`, `dashed`, `dotted` or `dash-dot`.
+- A **size** (`size`) is the width of a line in the units of the drawing: a number of at least 0.5 and at most 64.
+
+### 13.4 A stroke
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `pen` | `pen`, `pencil`, `brush`, `marker` or `highlighter` | `pen` |
+| `dash` | A stroke type | `solid` |
+| `size` | A size | `2` |
+| `colour` | A colour | `ink` |
+| `points` | The places the pen was at, in the order they were drawn: a list of numbers `[x, y, x, y, …]`, counted from the top left corner of the box, each at least 0 and at most the box's width or height. An even count of at least two numbers | Always written |
+| `widths` | For a brush: the width at each point as a part of `size`, a list of as many numbers as there are points, each at least 0.2 and at most 2 | A brush without it is drawn at `size` throughout; **MUST NOT** be written for another pen |
+
+- `points` and `widths` are the streams of a stroke. A stream **MUST** be a list of numbers in flow style on the object's line and nothing else.
+- A stroke of one point is a dot; its box has no width and no height.
+- The box of a stroke is the smallest that holds its points.
+
+### 13.5 A shape
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `primitive` | The primitive it is made of, as `<group>/<id>` (`basic/rounded-rectangle`) | Always written |
+| `fill` | A colour, or `none` | `none` |
+| `size` | The width of its line | `2` |
+| `dash` | The stroke type of its line | `solid` |
+| `colour` | The colour of its line | `ink` |
+| The keys of a text of its own (13.7.1) | The text typed into it | No text |
+
+- A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](../../../specs/100-hosted-scribbles/data-model.md)).
+
+### 13.6 A connection line
+
+A line has no box: it is where its ends are.
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `route` | `straight`, `curve`, `angled` or `rounded` | `straight` |
+| `from`, `to` | Its two ends. An end that is attached is `{ object: <id of a shape>, anchor: <id of an anchor point of its primitive>, x, y }`; an end that is loose is `{ x, y }` | Always written |
+| `begin`, `end` | What is drawn at `from` and at `to`: `none`, `arrow`, `open-arrow`, `triangle`, `dot`, `diamond` or `bar` | `none` |
+| `bend` | For a curve whose handle was moved: `[x, y]`, the place of the handle counted from the middle between the two ends | A curve without it leaves each end in the direction of its anchor |
+| `size` | Its thickness | `2` |
+| `dash` | Its stroke type | `solid` |
+| `colour` | Its colour | `ink` |
+| The keys of a text of its own (13.7.1) | The text typed onto it, drawn at the middle of its route | No text |
+
+- The place of an attached end is worked out from its shape and its anchor point wherever the line is drawn. Its `x` and `y` are where the end was when the line was last written; a writer **MUST NOT** write a line anew because a shape it is attached to was moved, turned or scaled.
+- An end that names an object that is not in the document, an object that is not a shape, or an anchor point its primitive does not have is read as loose at its `x` and `y`. It is no error, and the line is written with a loose end at its next change.
+- A line **MUST NOT** be attached to itself or to another line.
+
+### 13.7 A text
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `form` | `label`, which grows with what it says and has no `width` and `height`, or `memo`, which wraps what it says inside its box | `label` |
+| `fill` | For a memo: the colour of its background, or `none` | `none`; **MUST NOT** be written for a label |
+| The keys of 13.7.1 | What it says and how | `text` is always written |
+
+#### 13.7.1 The keys of a text, also of a shape's and a line's own
+
+| Key | Holds | Default, not written |
+| --- | --- | --- |
+| `text` | What it says, between double quotes, with a line end as `\n`. Never empty: an object without a text has no `text` | |
+| `font` | `sans`, `serif`, `mono`, `hand` or `rounded` | `sans` |
+| `textSize` | The height of its letters in the units of the drawing: a number of at least 4 and at most 256 | `16` |
+| `weight` | `light`, `normal`, `semibold` or `bold` | `normal` |
+| `italic` | `true` | Not italic |
+| `align` | `left`, `centre` or `right` | `left` for a label and a memo, `centre` for a shape's and a line's own |
+| `textColour` | For a shape's and a line's own text: its colour | `ink` |
+| `colour` | For a label and a memo: the colour of the text | `ink` |
+
+- For a shape and a line `font`, `textSize`, `weight`, `italic`, `align` and `textColour` **MUST NOT** be written without `text`.
+- A font names a kind of letters and no font file: a text is drawn with a font of that kind that the system it is read on has. So a text may be a little wider or narrower where it is read than where it was written.
+- The box of a label is as large as what it says where it is drawn: its `x` and `y` are the top left corner of that box before turning, and a label with a `rotation` is turned about the middle of it. A reader **MUST NOT** write a label because it measures otherwise than where it was written.
+- A writer that changes what a memo says, how it is written or how wide its box is writes a `height` that holds what it says where it is written: the box is made higher when its text needs more, and is not made lower when its text needs less. A reader draws a memo whose text is higher than its `height` with all of its text, and **MUST NOT** write the memo for that.
+- The text of a shape is wrapped in the part of its box its primitive has for a text; the text of a line lies at the middle of its route. Neither has a place or a size of its own, and `textSize` stays what it is when the object is scaled.
+
+### 13.8 Reading
+
+- A reader **MUST** read the file whole or not at all: a document **MUST NOT** be drawn from a file of which a part could not be read.
+- Each of these is the error "a document that is an `.adp` of its own that cannot be read" of section 9. It disables the file: its tool does not open it and nothing writes it, and it is repaired as text. The message names the line and what is wrong with it:
+  - a file that is not YAML, or whose first keys are not those of 13.2;
+  - a key no table of this section names, at the top or in an object;
+  - an object without an `id`, a `type` or an `order`, or with a `type` that is not one of the four;
+  - a key that an object of its type does not have, as `points` of a shape;
+  - a value that is not what its key holds: a pen, a stroke type, a route, an end, a font, a weight or a colour that is not of its list, a number where a text belongs, a size outside its range;
+  - a stream that is not a list of numbers, that has an odd count, or `widths` with another count than there are points;
+  - a shape whose primitive the reader does not know;
+  - a `kind` whose version is newer than the reader's.
+- What a merge with git can leave, and how it is read:
+  - **The same line twice**, as when both sides made the same change: read as one object. The file is written with one at its next change.
+  - **Two different lines with one `id`**, as when two people moved the same shape: an error that names the object by its id and both lines. A person repairs it by taking one line out.
+  - **Two objects with the same `order`**: no error; the id decides (13.3).
+  - **The key `objects:` twice**: read as one list.
+  - **A line attached to a shape that the other side deleted**: the end is loose (13.6).
+- A file in another layout of YAML that holds what this section says, as one written by hand in block style, **MUST** be read, and is written in the form of 13.9 at its next change.
+
+### 13.9 Writing
+
+- A writer writes a document in one form, the form of this section. A file in that form that is read and written again **MUST** be the same text, byte for byte, and a document that was not changed **MUST NOT** be written at all.
+- A change differs from the file before in the lines of what changed alone: a changed object is its line written anew in its place, an added object is one line added after the last, a deleted object is its line taken out.
+- A key is written only when the tables above say so, in their order: `id`, `type`, `order`, the box, `rotation`, then the keys of the type in the order of its table, with the streams last on a stroke's line.
+- In flow style a mapping is `{ key: value, key: value }` and a list `[a, b, c]`, with one space after each comma and inside the braces, and none inside the brackets, as every `.adp` of the concept is written.
+- What a person sets for themselves alone **MUST NOT** be written: the zoom and the place the surface was left at, what is selected, and what is chosen for the next object.
+- A program that makes a Scribbles document writes the identity lines and no `objects`.
+- Renaming a document changes its `name` line, the name of its file and the `file` of its entry in the level. Giving it an icon or a colour changes that line. Moving it moves its file and its entry. Deleting it deletes both.
+
+### 13.10 What the tool draws
+
+The file holds every type of object, and the tool of Scribbles draws every type: strokes, shapes, connection lines and texts. A shape names its primitive, and the tool has the primitives it was built with: a document with a shape of a primitive the tool does not have is read by the form and not drawn in part. It is the error "a file its tool cannot read" of section 9, with the message `<path> cannot be read by its tool. It is not what its tool reads: the object "<id>" is a shape of the primitive "<primitive>", which Scribbles does not have.` The file opens as text.
+
+The `fill` of a memo that is a colour of the palette is drawn as a tint of that colour on the surface, so that what the memo says is read on it in both themes; a `fill` that is a value is drawn as that value.
+
+## 14. A data folder: the project of an administration portal
+
+The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](../../../specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own kind and elements of four more kinds, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
+
+### 14.1 The folder
+
+```text
+<data folder>/                      a git repository of its own
+├── .adp                            kind adp/admin-portal@0.0.1
+├── .gitignore
+├── .gitattributes
+├── users/
+│   ├── .adp                        kind adp/admin-users@0.0.1
+│   └── priya-nair/                 a user
+│       ├── .adp                    kind adp/admin-user@0.0.1: the account and the settings
+│       └── default/                a workspace
+│           ├── .adp                kind adp/admin-workspace@0.0.1
+│           ├── atlas-platform.adp  kind adp/admin-repository@0.0.1
+│           └── atlas-platform/     the clone; ignored by the data folder's git
+└── former/                         users that were deleted with their data kept; there once one was
+    └── .adp                        kind adp/admin-users@0.0.1, name "Without a user"
+```
+
+The root folder **MUST** hold an `.adp` whose kind is `adp/admin-portal@0.0.1`. A folder whose root `.adp` is of another kind is no data folder.
+
+### 14.2 `.gitignore` and `.gitattributes`
+
+`.gitattributes` **MUST** hold `*.adp text eol=lf merge=union`.
+
+`.gitignore` **MUST** hold these lines:
+
+```text
+.user.adp
+preview.cache
+/users/*/*/*/
+/former/*/*/*/
+```
+
+The last two name every folder in a workspace. The data folder's git **MUST NOT** track a file below such a folder, and a program **MUST NOT** add one, as a file or as a submodule.
+
+### 14.3 A user's `.adp`
+
+The keys of a level's `.adp` (`id`, `name`, `kind`, `icon`, `colour`, `view`, `showAllFiles`, `children`), and after `kind` and what is chosen of `icon` and `colour` two keys of its own, each one line in flow style:
+
+```yaml
+id: 0a1b2c3d4e5f6a7b8c9d0e1f2
+name: "Priya Nair"
+kind: adp/admin-user@0.0.1
+account: { email: "priya.nair@example.org", state: active, created: "2026-11-30T16:05:00Z" }
+settings: { theme: dark, updateMethod: merge }
+children:
+  - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: default }
+```
+
+| Key | Holds |
+| --- | --- |
+| `account.email` | What the user signs in with. **MUST** be an email address, and **MUST** differ from that of every other user under `users/`, whatever its case |
+| `account.state` | `active` or `locked` |
+| `account.created` | When the account was made, as a time in UTC |
+| `settings` | The user's settings that belong to no project, by the names the Identity service has for them; written when one is set |
+
+The `id` is the account's id. The file **MUST NOT** hold a password, anything made of one, a sign-in, a token or a key; a key the schema does not know is an error, as in every `.adp`.
+
+A user's folder is named as `rules.ts` makes a name of the user's name (`slug`), with a number after it where the name is taken. It keeps its name when the user's name changes.
+
+### 14.4 A workspace's `.adp`
+
+The keys of a level's `.adp` and no other. Its children are its repositories:
+
+```yaml
+id: 0c5f1d3e8a9b47d2a6e0f1b2c
+name: "Default"
+kind: adp/admin-workspace@0.0.1
+children:
+  - { id: cj8pkwig2c0z648oyjl1ljawa, file: atlas-platform.adp }
+```
+
+### 14.5 A repository's file
+
+A document that is an `.adp` of its own (section 11): the keys that identify it, and then:
+
+```yaml
+id: cj8pkwig2c0z648oyjl1ljawa
+name: "atlas-platform"
+kind: adp/admin-repository@0.0.1
+folder: atlas-platform
+added: "2026-12-01T09:12:00Z"
+```
+
+| Key | Holds |
+| --- | --- |
+| `folder` | The name of the clone's folder, in the workspace's folder. A name, never a path |
+| `outside` | In place of `folder`: the whole path of a clone that is outside the data folder |
+| `added` | When it was added, as a time in UTC |
+
+Exactly one of `folder` and `outside` **MUST** be there. The file **MUST NOT** hold an address of a remote: what git says of the repository is asked of git.
+
+### 14.6 What is on disk and not in a file
+
+- A folder in a workspace that holds a `.git` and that no repository file names is a repository all the same. A program enters it, with a file of its own, the next time it writes in that workspace for any change, and **MUST NOT** write only to enter it.
+- A repository file whose folder is gone is an error that names it (14.7).
+- A folder under `users/` without an `.adp` is no user. It shows in the File System view and nowhere else.
+
+### 14.7 Errors
+
+Each is a row of the Problems that names the file, and the element cannot be changed with its tool until it is right, as for every `.adp`.
+
+| What is wrong | What is said |
+| --- | --- |
+| A user's `.adp` without `account`, or with an `account` that lacks a key | "The account of this user is not complete: …" |
+| Two users with one email | "Two users have the email …: … and …" Neither signs in until one is changed |
+| A state that is neither `active` nor `locked` | "… is no state of an account." |
+| A repository file with both or neither of `folder` and `outside` | "A repository is in a folder of its workspace, or outside the data folder." |
+| A repository file whose folder is gone | "The folder … of this repository is gone." |
+| A user under `users/` whose id no account has | A warning: "… cannot sign in until a password is set." |
+
+### 14.8 Merging
+
+Every list entry is one line and `account` and `settings` are one line each, so git's union merge reads as section 7 says. Two `account` lines or two `settings` lines that differ are an error that names both.

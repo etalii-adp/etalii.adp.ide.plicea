@@ -1,0 +1,39 @@
+/* What a Wardley map draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-wardley line.ev {
+  stroke: var(--red);
+  stroke-dasharray: 5 4;
+}
+.km-comp .km-dot {
+  color: var(--fg);
+  background: var(--editor);
+  border: 2px solid var(--fg);
+  width: 9px;
+  height: 9px;
+  left: -6.5px;
+  top: -6.5px;
+}
+.km-comp > .i {
+  width: 16px;
+  height: 16px;
+  left: -8px;
+  top: -8px;
+  background: var(--editor);
+  border-radius: 50%;
+}
+.km-comp .kn {
+  top: -25px;
+  left: 6px;
+}
+.km-comp .kl {
+  top: -25px;
+  right: 2px;
+}
+.km-comp.left .kn {
+  left: auto;
+  right: 6px;
+}
+.km-comp.left .kl {
+  right: auto;
+  left: 4px;
+}

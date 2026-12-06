@@ -1,0 +1,4 @@
+{
+  "shows": "graph",
+  "text": "// the business customers, their contracts and what those cover\nMATCH (c:Customer {segment: 'business'})-[:signs]->(k:Contract)-[:covers]->(p:ServicePoint)\nRETURN c.name AS customer, k.name AS contract, k.tariff AS tariff, p.name AS servicePoint\nORDER BY customer"
+}

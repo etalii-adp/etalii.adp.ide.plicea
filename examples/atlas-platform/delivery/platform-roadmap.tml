@@ -1,0 +1,117 @@
+{
+  "elements": [
+    {
+      "name": "Outage map page",
+      "begin": "2026-09",
+      "end": "2026-12",
+      "row": 1,
+      "link": "38949x0itgc1vihp3jkdw4jlt"
+    },
+    {
+      "name": "Tariff classes",
+      "begin": "2026-10",
+      "end": "2026-12",
+      "row": 2,
+      "link": "3hrboxpt181yl7wr39nh9hhbv"
+    },
+    {
+      "name": "Forecast backtest",
+      "begin": "2026-09",
+      "end": "2026-12",
+      "row": 3,
+      "link": "6akhq95mtlk7sb266c0ziufi6"
+    },
+    {
+      "name": "0.9 released",
+      "begin": "2026-12",
+      "row": 0,
+      "link": "9k9gy7rmnio59la2z1klawthc"
+    },
+    {
+      "name": "Outage reports",
+      "begin": "2027-01",
+      "end": "2027-03",
+      "row": 1,
+      "link": "eh1p7tna4nevp2wabvv51d853"
+    },
+    {
+      "name": "Agent sorts reports",
+      "begin": "2027-01",
+      "end": "2027-04",
+      "row": 2,
+      "link": "co8kxeyy17un4i68wstw5258f"
+    },
+    {
+      "name": "1.0 released",
+      "begin": "2027-04",
+      "row": 0,
+      "link": "9k9gy7rmnio59la2z1klawthc"
+    },
+    {
+      "name": "Weather in the forecast",
+      "begin": "2027-05",
+      "end": "2027-09",
+      "row": 3,
+      "link": "0bi8o9am0axw43r5kmxiutm9x"
+    },
+    {
+      "name": "Grid topology from SCADA",
+      "begin": "2027-05",
+      "end": "2027-10",
+      "row": 4,
+      "link": "08moklr1aja7mhonh23n7s0z4"
+    },
+    {
+      "name": "1.1 released",
+      "begin": "2027-10",
+      "row": 0
+    }
+  ],
+  "relations": [
+    {
+      "from": 0,
+      "to": 3
+    },
+    {
+      "from": 1,
+      "to": 3
+    },
+    {
+      "from": 2,
+      "to": 3
+    },
+    {
+      "from": 3,
+      "to": 4
+    },
+    {
+      "from": 3,
+      "to": 5
+    },
+    {
+      "from": 4,
+      "to": 6
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "label": "sorts"
+    },
+    {
+      "from": 6,
+      "to": 7
+    },
+    {
+      "from": 6,
+      "to": 8
+    },
+    {
+      "from": 7,
+      "to": 9
+    },
+    {
+      "from": 8,
+      "to": 9
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# stages.yaml
+# Stored form of Deploy to staging. Edit it through its tool in Logical Structure view.
+item: 10mwqm5e9dqrttw4pnpky3ua8
+name: "Deploy to staging"
+kind: adp/deployment-release@0.0.1

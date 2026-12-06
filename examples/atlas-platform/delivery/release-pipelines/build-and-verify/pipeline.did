@@ -1,0 +1,52 @@
+{
+  "nodes": [
+    {
+      "n": "Checkout",
+      "t": "Stage",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Build",
+      "t": "Stage",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "n": "Validate definitions",
+      "t": "Test",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "n": "Run test suites",
+      "t": "Test",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "n": "Publish artefacts",
+      "t": "Deploy",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

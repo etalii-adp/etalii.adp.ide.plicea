@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/analysis-view/tools-settings-schema.json",
+  "title": "Analysis view",
+  "description": "The settings of an analysis view, as its .adp file keeps them. It is kept as a folder with view.ded and queries.sql, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/leaf"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/analysis-view@0.0.1"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

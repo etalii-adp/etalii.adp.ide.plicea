@@ -1,0 +1,5 @@
+# shapes.ttl
+# Stored form of Grid topology. Edit it through its tool in Logical Structure view.
+item: 08moklr1aja7mhonh23n7s0z4
+name: "Grid topology"
+kind: adp/data-ontology@0.0.1

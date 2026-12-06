@@ -1,0 +1,119 @@
+/* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
+   who a call is made by. */
+import { Refused } from '../../src/storage/backend';
+import type { Call, Server } from '../../src/storage/backends/common/server/core';
+import type { Account, Accounts, Clock, StartCode } from '../accounts';
+import type { Links } from '../links';
+import type { ProjectForm } from '../nodes';
+import type { Folders } from '../system';
+import type { Users } from '../admin/users';
+import type { CatalogueSnapshot } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import type { Timing, Watcher } from '../watch';
+import type { OpenProjects } from './opened';
+
+/* a project as an account's list keeps it */
+export interface Listed {
+  id: string;
+  name: string;
+  colour: string;
+  /* the folder of the clone, and the project's root folder in it, with / between its folders */
+  repository: string;
+  root: string;
+}
+
+/* where a project is: its repository, or its own folder where it is in none, its root folder from the root of that
+   with / between its folders, and what its .adp calls it; its id is made of where it is */
+export interface Placed {
+  id: string;
+  name: string;
+  repository: string;
+  root: string;
+}
+
+export interface Workspace {
+  server: Server;
+  accounts: Accounts;
+  startCode: StartCode;
+  folders: Folders;
+  /* what the Workspace field of the sign-in page shows: the computer's name */
+  name: string;
+  /* how a collaboration connects where a person set nothing, and the address of the shared view its links open
+     (spec 102, R11): from the deployment */
+  collaborate?: {
+    relays: readonly string[];
+    stun: readonly string[];
+    turn?: { url: string; username: string; credential: string; secret?: string };
+  };
+  sharedView?: string;
+  clock: Clock;
+  /* the kinds of item as a real workspace has them (research R8) */
+  catalogue: CatalogueSnapshot;
+  /* what follows a link of a project, with the clones it keeps in the data folder */
+  links: Links;
+  /* the projects that are open, and a project of an account's list by its id */
+  opened: OpenProjects;
+  listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
+  /* the project the program was started on, where it was started on one (contracts/workspace-service.md) */
+  started?: Placed;
+  /* how a project's folder is watched, where a test says so: the system's own watching and its usual times otherwise */
+  watching?: { watcher?: Watcher; timing?: Timing };
+  /* writes a line of the program's own output; never a password, a sign-in or a file's content */
+  says: (text: string) => void;
+  /* whether the user portal is open: false until the administration portal is set up (spec 101, FR-010). A program
+     that is given nothing to ask is open */
+  open?: () => boolean;
+  /* who a commit of an account is by, where the program says so and not git: the administrator's, at the
+     administration portal (spec 101, FR-048) */
+  commitsAs?: (account: Account) => { name: string; email: string };
+  /* what its projects are where they are no solutions: the data folder, at the administration portal (spec 101) */
+  form?: ProjectForm;
+  /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
+  users?: Users;
+  /* tells the windows an account is signed in on that it is signed out, and takes the sign-in off their connections:
+     set by who answers Identity, for who ends sign-ins from elsewhere (the administrator, spec 101) */
+  signedOut?: (account: Account) => void;
+  /* told after files of one of its projects changed, whoever changed them (the administration portal, spec 101) */
+  touched?: (projectId: string) => Promise<void>;
+}
+
+/* what every call of the user portal is refused with until the administration portal is set up */
+export const NOT_SET_UP = 'not-set-up';
+export const notSetUp = (): Refused =>
+  new Refused(NOT_SET_UP, 'This portal is not set up yet. Its administrator sets it up first.');
+
+/* the calls a connection is answered before anybody signed in over it (FR-050) */
+export const SIGNED_OUT = 'signed-out';
+export const signedOut = (): Refused => new Refused(SIGNED_OUT, 'Sign in to go on.');
+
+/* the account a call is made by; a call over a connection nobody is signed in over is refused */
+export function accountOf(workspace: Workspace, call: Call): Account {
+  const account = workspace.accounts.byId(call.connection?.account ?? '');
+  if (!account) throw signedOut();
+  return account;
+}
+
+/* after a wrong start code the next one waits, as a wrong password does */
+const FIRST_WAIT_MS = 500;
+const LONGEST_WAIT_MS = 30_000;
+/* Checks the code that only the person at the computer reads, asked for where an account is made, a password is set
+   or the portal is set up: one check after the other, each wrong one making the next wait twice as long. */
+export function codeChecked(startCode: StartCode, clock: Clock): (given: string) => Promise<void> {
+  let wrongCodes = 0;
+  let coding: Promise<unknown> = Promise.resolve();
+  return given => {
+    const checked = coding.then(async () => {
+      if (wrongCodes) await clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (wrongCodes - 1), LONGEST_WAIT_MS));
+      if (startCode.matches(given)) {
+        wrongCodes = 0;
+        return;
+      }
+      wrongCodes++;
+      throw new Refused(
+        'start-code',
+        'The start code is not right. It is in the output of the program that was started on this computer.',
+      );
+    });
+    coding = checked.catch(() => undefined);
+    return checked;
+  };
+}

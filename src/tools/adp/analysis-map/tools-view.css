@@ -1,0 +1,225 @@
+/* What a map draws inside the document area: the tiles of the map in the colours of the application, the features of
+   its layers over them, and over those the box of the layers, the buttons that zoom and whose map it is. GeoJSON data
+   shows its features on the same map (data-geojson). */
+.gm-map {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--editor);
+  user-select: none;
+  touch-action: none;
+}
+.gm-move {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.gm-move.dragged {
+  cursor: grabbing;
+}
+.gm-tiles {
+  position: absolute;
+  inset: 0;
+  filter: var(--map-tiles);
+}
+.gm-tiles img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.gm-shapes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.gm-area path {
+  fill: currentColor;
+  fill-opacity: 0.1;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.gm-line path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* a line is clicked on more than it shows of itself, and an area on its outline, so that what is inside it stays in
+   reach */
+.gm-shapes path.gm-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  stroke-dasharray: none;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.gm-shapes g.on path:first-child {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+.gm-shapes g.faded,
+.gm-point.faded,
+.gm-label.faded {
+  opacity: 0.2;
+}
+.gm-point {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  display: block;
+  overflow: visible;
+  cursor: pointer;
+}
+.gm-point .gm-dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--editor);
+}
+.gm-point:hover .gm-dot {
+  filter: brightness(1.12);
+}
+.gm-point.on {
+  z-index: 1;
+}
+.gm-point.on .gm-dot {
+  box-shadow:
+    0 0 0 2px var(--editor),
+    0 0 0 4px var(--accent);
+}
+.gm-name,
+.gm-label {
+  position: absolute;
+  font-size: 11.5px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px var(--editor),
+    0 0 3px var(--editor),
+    0 0 3px var(--editor);
+}
+.gm-name,
+.gm-label.gm-of-line {
+  color: var(--fg);
+}
+.gm-name {
+  left: 19px;
+  top: 2px;
+}
+/* a line has its name over its middle, and an area under the middle of its north side, in its colour */
+.gm-label.gm-of-line {
+  translate: -50% -130%;
+}
+.gm-label.gm-of-area {
+  translate: -50% 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gm-point.on .gm-name {
+  font-weight: 600;
+}
+/* what lies over the map takes the pointer only where it is */
+.gm-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gm-over > * {
+  pointer-events: auto;
+}
+.gm-layers {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 264px;
+  max-height: calc(100% - 68px);
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px;
+  font-size: 12px;
+}
+.gm-layer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 6px 1px 1px;
+  border-radius: 5px;
+  color: var(--fg);
+  cursor: pointer;
+}
+.gm-layer:hover {
+  background: var(--hover);
+}
+.gm-layer.on {
+  background: var(--sel);
+}
+.gm-layer.off .gm-called,
+.gm-layer.off .sq {
+  opacity: 0.45;
+}
+.gm-called {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-layer > span > .i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  color: var(--dim);
+}
+.gm-wrong {
+  color: var(--red);
+}
+.gm-layer .gm-wrong {
+  flex-basis: 100%;
+  padding: 0 4px 4px 30px;
+  white-space: normal;
+}
+.gm-credit {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+.gm-credit:hover {
+  color: var(--link);
+}
+/* the filter of a layer, over the map */
+.gm-ask .in {
+  height: 26px;
+  border-radius: 5px;
+}
+.gm-ask select.in {
+  flex: none;
+  max-width: 220px;
+}
+.gm-ask input.in {
+  flex: 1;
+  min-width: 0;
+}
+.gm-ask input.gm-bad {
+  border-color: var(--red);
+}

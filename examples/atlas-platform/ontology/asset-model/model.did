@@ -1,0 +1,87 @@
+{
+  "entities": {
+    "5bawgbl0q392gu2gk81njss1v": {
+      "name": "Substation",
+      "attrs": [
+        "name: text",
+        "voltageLevel: kV",
+        "location: geo"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "22d6b0e3cdls1ofsc4bm3b6qc": {
+      "name": "Feeder",
+      "attrs": [
+        "code: text",
+        "ratedCurrent: A"
+      ],
+      "x": 250,
+      "y": 0
+    },
+    "2cn460n39f5g8s051d4430od7": {
+      "name": "Transformer",
+      "attrs": [
+        "rating: kVA",
+        "phases: 1 | 3"
+      ],
+      "x": 500,
+      "y": 0
+    },
+    "ckj71okqf9wf2copmmuuafsz1": {
+      "name": "Meter",
+      "attrs": [
+        "serialNumber: text",
+        "installedOn: date",
+        "intervalMinutes: int"
+      ],
+      "x": 250,
+      "y": 180
+    },
+    "14fks626pnbc2q0nzyni02yq7": {
+      "name": "ServicePoint",
+      "attrs": [
+        "address: text",
+        "connectionType: enum"
+      ],
+      "x": 500,
+      "y": 180
+    },
+    "9xrcbcknx5yw42iba1yaojunk": {
+      "name": "Customer",
+      "attrs": [
+        "customerNumber: text"
+      ],
+      "x": 750,
+      "y": 180,
+      "ext": "Customer model"
+    }
+  },
+  "relations": [
+    [
+      "5bawgbl0q392gu2gk81njss1v",
+      "22d6b0e3cdls1ofsc4bm3b6qc",
+      "feeds"
+    ],
+    [
+      "22d6b0e3cdls1ofsc4bm3b6qc",
+      "2cn460n39f5g8s051d4430od7",
+      "supplies"
+    ],
+    [
+      "2cn460n39f5g8s051d4430od7",
+      "14fks626pnbc2q0nzyni02yq7",
+      "serves"
+    ],
+    [
+      "14fks626pnbc2q0nzyni02yq7",
+      "ckj71okqf9wf2copmmuuafsz1",
+      "measuredBy"
+    ],
+    [
+      "9xrcbcknx5yw42iba1yaojunk",
+      "14fks626pnbc2q0nzyni02yq7",
+      "holds"
+    ]
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "sub-lw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.056,
+          52.1105
+        ]
+      },
+      "properties": {
+        "name": "Lage Weide",
+        "voltage": 150,
+        "capacity": 240,
+        "region": "North district"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sub-ov",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.112,
+          52.1175
+        ]
+      },
+      "properties": {
+        "name": "Overvecht",
+        "voltage": 50,
+        "capacity": 80,
+        "region": "North district"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sub-lu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.137,
+          52.064
+        ]
+      },
+      "properties": {
+        "name": "Lunetten",
+        "voltage": 50,
+        "capacity": 80,
+        "region": "South district"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sub-ng",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.085,
+          52.033
+        ]
+      },
+      "properties": {
+        "name": "Nieuwegein",
+        "voltage": 150,
+        "capacity": 200,
+        "region": "South district"
+      }
+    }
+  ]
+}

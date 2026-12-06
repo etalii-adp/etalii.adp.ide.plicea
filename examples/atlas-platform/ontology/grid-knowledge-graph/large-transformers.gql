@@ -1,0 +1,3 @@
+{
+  "text": "// the transformers of 400 kVA and more, with where they are fed from\nMATCH (s:Substation)-[:feeds]->(f:Feeder)-[:supplies]->(t:Transformer)\nWHERE t.rating >= 400\nRETURN s.name AS substation, f.name AS feeder, t.name AS transformer, t.rating AS kVA\nORDER BY kVA DESC, transformer"
+}

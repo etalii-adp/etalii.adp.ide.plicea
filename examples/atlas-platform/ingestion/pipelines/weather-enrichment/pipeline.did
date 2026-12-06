@@ -1,0 +1,52 @@
+{
+  "nodes": [
+    {
+      "n": "Read source",
+      "t": "Source",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Validate schema",
+      "t": "Validate",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "n": "Transform",
+      "t": "Transform",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "n": "Map to ontology",
+      "t": "Map",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "n": "Write Bronze",
+      "t": "Sink",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

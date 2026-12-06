@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "4uvr3c2swj5e772lewv3mbp4h": {
+      "name": "User",
+      "attrs": [
+        "email: text"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "0tbfnyzfyl8l1luq8elwkkr3n": {
+      "name": "Role",
+      "attrs": [
+        "name: text"
+      ],
+      "x": 250,
+      "y": 0
+    },
+    "f500jgy03ql7vw44g73582zou": {
+      "name": "Permission",
+      "attrs": [
+        "action: enum",
+        "scope: text"
+      ],
+      "x": 500,
+      "y": 0
+    }
+  },
+  "relations": [
+    [
+      "4uvr3c2swj5e772lewv3mbp4h",
+      "0tbfnyzfyl8l1luq8elwkkr3n",
+      "has"
+    ],
+    [
+      "0tbfnyzfyl8l1luq8elwkkr3n",
+      "f500jgy03ql7vw44g73582zou",
+      "grants"
+    ]
+  ]
+}

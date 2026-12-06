@@ -1,0 +1,145 @@
+// Levels: the settings of each level of the hierarchy, and the notes on its canvas. What is shared is kept in
+// the level's .adp file, and what is one user's own in its .user.adp file.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/common.proto";
+
+service Levels {
+  rpc Read(ProjectRef) returns (LevelsSnapshot);
+  rpc SetView(SetViewRequest) returns (Done);
+  rpc SetShowAll(SetShowAllRequest) returns (Done);
+  rpc SetLayout(SetLayoutRequest) returns (Done);
+  rpc ResetLayout(ResetLayoutRequest) returns (Done);
+  // Makes the user's own layout the one everyone gets: a change to the level's .adp file, which can be taken back.
+  rpc ShareLayout(ShareLayoutRequest) returns (Done);
+  // Adds, changes or removes an arrow between two children of a level: a change to its .adp file, which can be taken
+  // back.
+  rpc SetFlow(SetFlowRequest) returns (Done);
+  rpc AddNote(AddNoteRequest) returns (NoteAdded);
+  rpc ChangeNote(ChangeNoteRequest) returns (Done);
+  rpc RemoveNote(RemoveNoteRequest) returns (Done);
+}
+
+enum ViewMode {
+  // As the level above shows.
+  VIEW_MODE_UNSPECIFIED = 0;
+  VIEW_MODE_LOGICAL = 1;
+  VIEW_MODE_FILES = 2;
+}
+
+// Where the card of a child item is on its level's canvas.
+message Place {
+  string item_id = 1;
+  double x = 2;
+  double y = 3;
+}
+
+// Where a note is on its level's canvas, and how large.
+message NoteBox {
+  double x = 1;
+  double y = 2;
+  double width = 3;
+  double height = 4;
+}
+
+// A note on a level's canvas: a text for everyone who opens the level, with who put it there and when.
+message Note {
+  string id = 1;
+  NoteBox box = 2;
+  // One of the colours the catalogue lists as "note-colours".
+  string colour = 3;
+  // Markdown.
+  string text = 4;
+  // The name of who added it, and when, as RFC 3339.
+  string author = 5;
+  string added_at = 6;
+}
+
+message Level {
+  string item_id = 1;
+  // The user's own: how the level is shown, and whether the files git ignores show too.
+  ViewMode view = 2;
+  optional bool show_all = 3;
+  // The layout of the canvas everyone gets, and the user's own in place of it.
+  repeated Place layout = 4;
+  repeated Place own_layout = 5;
+  // The notes on the canvas, which everyone gets.
+  repeated Note notes = 6;
+}
+
+message LevelsSnapshot {
+  uint32 revision = 1;
+  // Only the levels that have a setting.
+  repeated Level levels = 2;
+}
+
+message SetViewRequest {
+  string project_id = 1;
+  string item_id = 2;
+  ViewMode view = 3;
+}
+
+message SetShowAllRequest {
+  string project_id = 1;
+  string item_id = 2;
+  bool show_all = 3;
+}
+
+message SetLayoutRequest {
+  string project_id = 1;
+  string item_id = 2;
+  repeated Place places = 3;
+}
+
+message ResetLayoutRequest {
+  string project_id = 1;
+  string item_id = 2;
+}
+
+message ShareLayoutRequest {
+  string project_id = 1;
+  string item_id = 2;
+}
+
+// The arrow that was (from_was, to_was; both empty to add one) and the arrow it is from now on (from_id, to_id; both
+// empty to remove it), by the ids of children of the level.
+message SetFlowRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string from_was = 3;
+  string to_was = 4;
+  string from_id = 5;
+  string to_id = 6;
+}
+
+// The backend says who adds the note, and when.
+message AddNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  NoteBox box = 3;
+  string colour = 4;
+  string text = 5;
+}
+
+message NoteAdded {
+  string note_id = 1;
+  string message = 2;
+}
+
+// Only what is given changes.
+message ChangeNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string note_id = 3;
+  NoteBox box = 4;
+  optional string colour = 5;
+  optional string text = 6;
+}
+
+message RemoveNoteRequest {
+  string project_id = 1;
+  string item_id = 2;
+  string note_id = 3;
+}

@@ -1,0 +1,14 @@
+# Asset types, a SKOS vocabulary used by the ontology
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix atlas: <https://atlas.example.com/vocab/> .
+
+atlas:asset-types a skos:ConceptScheme ;
+  skos:prefLabel "Asset types" .
+
+atlas:residential a skos:Concept ;
+  skos:inScheme atlas:asset-types ;
+  skos:prefLabel "Residential" .
+
+atlas:commercial a skos:Concept ;
+  skos:inScheme atlas:asset-types ;
+  skos:prefLabel "Commercial" .

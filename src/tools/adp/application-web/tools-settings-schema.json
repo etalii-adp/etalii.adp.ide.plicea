@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/application-web/tools-settings-schema.json",
+  "title": "Web application",
+  "description": "The settings of a web application, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/application-web@0.0.1"
+    },
+    "accepts": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "adp/structure-group",
+          "adp/structure-link",
+          "adp/web-page",
+          "adp/web-theme",
+          "adp/component-web",
+          "adp/component-tscript"
+        ]
+      }
+    },
+    "link": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/link"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

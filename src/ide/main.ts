@@ -1,0 +1,34 @@
+/* Starts the IDE page: says what this page is, and mounts the shell with it. */
+import { go, pageReady } from '../common/nav';
+import { startStored } from '../common/away';
+import { startPage } from '../common/page';
+import { ownTheBrowser } from '../common/ide/browser';
+import { says } from '../common/ide/portal';
+import { startShell } from '../common/ide/shell';
+import { LANGUAGES } from '../tools/adp/tools-languages';
+import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
+import { READS } from '../tools/adp/tools-reads';
+import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from '../tools/adp/tools-views';
+
+/* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
+says({
+  panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git'],
+  canvas: true,
+  views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+  properties: { linkedOf, propertiesOf },
+  languages: LANGUAGES,
+  reads: READS,
+});
+
+async function start(): Promise<void> {
+  startPage();
+  ownTheBrowser();
+  /* without a project to open, the project overview is the place to be */
+  if (!(await startShell())) {
+    go('projects');
+    return;
+  }
+  pageReady();
+}
+
+startStored(start);

@@ -1,0 +1,261 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "feeder-lw-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.056,
+            52.1105
+          ],
+          [
+            5.0598,
+            52.1128
+          ],
+          [
+            5.064,
+            52.114
+          ],
+          [
+            5.069,
+            52.115
+          ],
+          [
+            5.0735,
+            52.1172
+          ]
+        ]
+      },
+      "properties": {
+        "name": "LW-01",
+        "substation": "Lage Weide",
+        "ratedCurrent": 400,
+        "load": 71,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-lw-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.056,
+            52.1105
+          ],
+          [
+            5.051,
+            52.109
+          ],
+          [
+            5.045,
+            52.1062
+          ]
+        ]
+      },
+      "properties": {
+        "name": "LW-02",
+        "substation": "Lage Weide",
+        "ratedCurrent": 630,
+        "load": 44,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-ov-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.112,
+            52.1175
+          ],
+          [
+            5.1075,
+            52.119
+          ],
+          [
+            5.104,
+            52.1215
+          ],
+          [
+            5.101,
+            52.124
+          ],
+          [
+            5.0975,
+            52.1262
+          ]
+        ]
+      },
+      "properties": {
+        "name": "OV-01",
+        "substation": "Overvecht",
+        "ratedCurrent": 400,
+        "load": 83,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-ov-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.112,
+            52.1175
+          ],
+          [
+            5.118,
+            52.1162
+          ],
+          [
+            5.1235,
+            52.114
+          ]
+        ]
+      },
+      "properties": {
+        "name": "OV-02",
+        "substation": "Overvecht",
+        "ratedCurrent": 250,
+        "load": 0,
+        "switch": "open"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-lu-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.137,
+            52.064
+          ],
+          [
+            5.133,
+            52.0615
+          ],
+          [
+            5.129,
+            52.06
+          ]
+        ]
+      },
+      "properties": {
+        "name": "LU-01",
+        "substation": "Lunetten",
+        "ratedCurrent": 400,
+        "load": 66,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-lu-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.137,
+            52.064
+          ],
+          [
+            5.1405,
+            52.066
+          ],
+          [
+            5.1445,
+            52.0672
+          ],
+          [
+            5.1485,
+            52.069
+          ],
+          [
+            5.152,
+            52.0715
+          ]
+        ]
+      },
+      "properties": {
+        "name": "LU-02",
+        "substation": "Lunetten",
+        "ratedCurrent": 250,
+        "load": 79,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-ng-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.085,
+            52.033
+          ],
+          [
+            5.089,
+            52.0352
+          ],
+          [
+            5.0935,
+            52.0365
+          ]
+        ]
+      },
+      "properties": {
+        "name": "NG-01",
+        "substation": "Nieuwegein",
+        "ratedCurrent": 630,
+        "load": 58,
+        "switch": "closed"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "feeder-ng-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            5.085,
+            52.033
+          ],
+          [
+            5.082,
+            52.0308
+          ],
+          [
+            5.079,
+            52.029
+          ],
+          [
+            5.075,
+            52.027
+          ],
+          [
+            5.0715,
+            52.0245
+          ]
+        ]
+      },
+      "properties": {
+        "name": "NG-02",
+        "substation": "Nieuwegein",
+        "ratedCurrent": 400,
+        "load": 86,
+        "switch": "closed"
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+/* What menus, toasts and dialogs look like, and what a click in one of them does. */
+import type { ComponentChild, VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import { hit } from './dom';
+import { ico } from './icons.tsx';
+import type { MenuEntry, MenuItem } from './popups';
+
+/* one line of a menu; a line with a submenu shows it while it is open */
+export const MenuLine = ({
+  item,
+  open,
+  toggle,
+  choose,
+}: {
+  item: MenuItem;
+  open: boolean;
+  toggle: () => void;
+  choose: (item: MenuItem) => void;
+}): VNode => {
+  const disabled = !!item.disabled;
+  const why = typeof item.disabled === 'string' ? item.disabled : null;
+  const submenu = item.submenu && !disabled ? item.submenu : null;
+  return (
+    <button
+      class={'mi' + (disabled ? ' dis' : '') + (open ? ' open' : '')}
+      role="menuitem"
+      title={why ?? undefined}
+      data-k={item.id}
+      style={item.depth ? { paddingLeft: 8 + item.depth * 16 + 'px' } : undefined}
+      onClick={event => {
+        /* a click in the submenu is not a click on the line that holds it */
+        if (submenu && hit(event, '.menu') !== event.currentTarget.parentElement) return;
+        event.stopPropagation();
+        if (submenu) toggle();
+        else if (!disabled) choose(item);
+      }}
+    >
+      <span class="lead">{item.checked ? ico('check') : item.icon ? ico(item.icon) : ''}</span>
+      <span>{item.label}</span>
+      {/* the shortcut of a line stays at its end where the line is out of use too; why it is, is then its title */}
+      {item.shortcut ? (
+        <kbd>{item.shortcut}</kbd>
+      ) : why ? (
+        <span class="why">{why}</span>
+      ) : item.hint ? (
+        <span class="mi-hint">{item.hint}</span>
+      ) : (
+        ''
+      )}
+      {submenu ? ico('chev', 'more') : ''}
+      {submenu ? <Menu items={submenu} choose={choose} /> : ''}
+    </button>
+  );
+};
+
+/* a menu: lines, headings and separators; one submenu is open at a time */
+export const Menu = ({ items, choose }: { items: readonly MenuEntry[]; choose: (item: MenuItem) => void }): VNode => {
+  const [open, setOpen] = useState(-1);
+  return (
+    <div class="menu" role="menu">
+      {items.map((item, i) =>
+        !item ? (
+          ''
+        ) : item === '-' ? (
+          <div class="msep"></div>
+        ) : 'heading' in item ? (
+          <div class="mhead">{item.heading}</div>
+        ) : (
+          <MenuLine item={item} open={open === i} toggle={() => setOpen(open === i ? -1 : i)} choose={choose} />
+        ),
+      )}
+    </div>
+  );
+};
+
+/* a short message at the bottom of the page, with one action when there is one */
+export const Toast = ({ message, action, act }: { message: string; action?: string; act: () => void }): VNode => (
+  <div class="toast" role="status">
+    <span>{message}</span>
+    {action ? <button onClick={act}>{action}</button> : ''}
+  </div>
+);
+
+/* a dialog with a form around its body */
+export const Dialog = ({
+  title,
+  body,
+  ok,
+  leave,
+  cancel,
+  confirm,
+  other,
+  more,
+  disabled,
+  wide,
+}: {
+  title: string;
+  body: ComponentChild;
+  ok: string;
+  /* what the button that leaves it says */
+  leave: string;
+  cancel: () => void;
+  confirm: () => void;
+  /* another way out of it, where it has one: a button apart from the two */
+  other?: { label: string; act: () => void };
+  /* what is under the arrow beside the button that confirms, where it has more than one way to */
+  more?: readonly { label: string; why?: string; act: () => void }[];
+  /* there is nothing to confirm */
+  disabled?: boolean;
+  /* a dialog with two parts beside each other */
+  wide?: boolean;
+}): VNode => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div class="veil">
+      <form
+        class={'dlg' + (wide ? ' wide' : '')}
+        onSubmit={event => {
+          event.preventDefault();
+          if (!disabled) confirm();
+        }}
+      >
+        <h2>{title}</h2>
+        {body}
+        <div class="acts">
+          {other ? (
+            <button type="button" class="btn oth" data-o="" onClick={other.act}>
+              {other.label}
+            </button>
+          ) : (
+            ''
+          )}
+          <button type="button" class="btn" data-x="" onClick={cancel}>
+            {leave}
+          </button>
+          <button class={'btn pri' + (more ? ' split' : '')} disabled={disabled}>
+            {ok}
+          </button>
+          {more ? (
+            <span class="more">
+              <button
+                type="button"
+                class="btn pri arrow"
+                data-m=""
+                aria-label={`More ways to ${ok.toLowerCase()}`}
+                aria-expanded={open}
+                disabled={disabled}
+                onClick={() => setOpen(!open)}
+              >
+                {ico('chev')}
+              </button>
+              {open ? (
+                <div class="menu" role="menu">
+                  {more.map(one => (
+                    <button
+                      type="button"
+                      class={'mi' + (one.why ? ' dis' : '')}
+                      role="menuitem"
+                      title={one.why}
+                      onClick={() => {
+                        setOpen(false);
+                        if (!one.why) one.act();
+                      }}
+                    >
+                      <span class="lead"></span>
+                      <span>{one.label}</span>
+                      {one.why ? <span class="why">{one.why}</span> : ''}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                ''
+              )}
+            </span>
+          ) : (
+            ''
+          )}
+        </div>
+      </form>
+    </div>
+  );
+};

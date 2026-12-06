@@ -1,0 +1,11 @@
+# What a documentation page that nobody wrote yet starts as, as the text editor reads it: folders by the name of the level it is in, otherwise for the rest, and fresh for a page that was just made.
+# {{name}} is the item's name and {{folder}} the name of the level it is in.
+
+folders:
+  Runbooks: <h1>{{name}}</h1><p>This runbook belongs to {{folder}} in Atlas Platform.</p><h2>First response</h2><ul><li>Check the Data quality monitor
+    for the affected source.</li><li>Open the pipeline in its diagram and look for a step marked in red.</li><li>Re-run the pipeline on Staging before
+    touching Production.</li></ul><h2>Who to call</h2><p>Grid data team during office hours, the operations rota outside them.</p>
+otherwise: <h1>{{name}}</h1><p>This document belongs to {{folder}} in Atlas Platform.</p><h2>Summary</h2><ul><li>Check the Data quality monitor for
+  the affected source.</li><li>Open the pipeline in its diagram and look for a step marked in red.</li><li>Re-run the pipeline on Staging before
+  touching Production.</li></ul><h2>Who to call</h2><p>Grid data team during office hours, the operations rota outside them.</p>
+fresh: <h1>{{name}}</h1><p style="color:var(--dim)">Start writing…</p>

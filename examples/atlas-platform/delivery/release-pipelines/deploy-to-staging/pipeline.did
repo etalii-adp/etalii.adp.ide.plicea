@@ -1,0 +1,52 @@
+{
+  "nodes": [
+    {
+      "n": "Fetch artefacts",
+      "t": "Stage",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Provision",
+      "t": "Deploy",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "n": "Deploy",
+      "t": "Deploy",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "n": "Smoke test",
+      "t": "Test",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "n": "Notify team",
+      "t": "Stage",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

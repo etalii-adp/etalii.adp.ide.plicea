@@ -1,0 +1,5 @@
+# evaluation.yaml
+# Stored form of Anomaly detection. Edit it through its tool in Logical Structure view.
+item: 2j5vuegflmvgluu91c8th5raz
+name: "Anomaly detection"
+kind: adp/ai-model@0.0.1

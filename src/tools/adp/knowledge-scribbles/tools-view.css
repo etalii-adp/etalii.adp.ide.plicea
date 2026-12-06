@@ -1,0 +1,214 @@
+/* What Scribbles draws inside the document area: a surface without an edge, and the bar that zooms it (the bar itself
+   is the one of a level's canvas, ide/css/canvas.css). */
+.sc {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--editor);
+}
+.sc-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  cursor: grab;
+  /* the surface zooms and moves itself: the browser scrolls and zooms nothing under a finger */
+  touch-action: none;
+  user-select: none;
+}
+/* the pointer shows the way to work: a cross where a pen draws, the arrow where Select marks, and where an eraser
+   erases its circle alone */
+.sc.draw .sc-surface {
+  cursor: crosshair;
+}
+.sc.erase .sc-surface {
+  cursor: none;
+}
+.sc.write .sc-surface {
+  cursor: text;
+}
+/* the circle of an eraser: as thin at every zoom, and under no pointer */
+.sc-eraser {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.sc.select .sc-surface {
+  cursor: default;
+}
+.sc.pan .sc-surface {
+  cursor: grabbing;
+}
+/* the frame around what is selected: as thin at every zoom, and under no pointer */
+.sc-marked {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+#sc-live {
+  pointer-events: none;
+}
+/* the handles of the frame: eight that scale, each with the pointer of its direction, and one over the frame, at the
+   end of a stem, that turns */
+.sc-handle {
+  fill: var(--editor);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+.sc-handle[data-handle='n'],
+.sc-handle[data-handle='s'] {
+  cursor: ns-resize;
+}
+.sc-handle[data-handle='e'],
+.sc-handle[data-handle='w'] {
+  cursor: ew-resize;
+}
+.sc-handle[data-handle='nw'],
+.sc-handle[data-handle='se'] {
+  cursor: nwse-resize;
+}
+.sc-handle[data-handle='ne'],
+.sc-handle[data-handle='sw'] {
+  cursor: nesw-resize;
+}
+.sc-stem {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* the frame that is drawn to select what it touches */
+.sc-band {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* what is selected while it is moved, scaled or turned takes no pointer, and neither does a line that follows it or
+   one that shows as it would be */
+#sc-lifted,
+#sc-trailing,
+#sc-tied {
+  pointer-events: none;
+}
+/* the handles of a line that is selected alone: one at each end and, on a curve, one on its line */
+#sc-ends .sc-handle {
+  cursor: move;
+}
+/* the anchor points of the shape an end of a line would be on: the one it would be on is filled */
+.sc-anchor {
+  fill: var(--editor);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.sc-anchor.on {
+  fill: var(--accent);
+}
+/* A text of a drawing (research R14): written by the browser in an element of the page that lies in the drawing.
+   A line of it is as high for every font, so that what was measured is what is drawn. A label and the text of a line
+   are as wide as what they say, and break where they say so alone; a memo and the text of a shape wrap. */
+.sc-words {
+  overflow: visible;
+  pointer-events: none;
+}
+.sc-text {
+  box-sizing: border-box;
+  width: max-content;
+  margin: 0;
+  line-height: 1.25;
+  white-space: pre;
+  text-align: left;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+}
+.sc-text.wraps {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The five fonts (FR-033): each a list of fonts a person's system may have, which ends in a family every browser
+   has. None is a file of the concept, and none is asked of another site. */
+.sc-text[data-font='sans'] {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+.sc-text[data-font='serif'] {
+  font-family: Georgia, Cambria, 'Times New Roman', Times, 'Liberation Serif', serif;
+}
+.sc-text[data-font='mono'] {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+.sc-text[data-font='hand'] {
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Comic Neue', Chilanka, cursive;
+}
+.sc-text[data-font='rounded'] {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Hiragino Maru Gothic ProN', 'Varela Round', Nunito, sans-serif;
+}
+.sc-text[data-align='centre'] {
+  text-align: center;
+}
+.sc-text[data-align='right'] {
+  text-align: right;
+}
+/* a memo keeps what it says a little away from the sides of its box, as much for larger letters as for smaller */
+.sc-words > .sc-text.wraps,
+#sc-ruler.wraps {
+  padding: 0.35em 0.5em;
+}
+/* and its background, which is that of what it says, is as high as its box at the least */
+.sc-words > .sc-text.wraps {
+  min-height: 100%;
+  border-radius: 2px;
+}
+/* the text of a shape lies in the middle of the part of the box that is for it */
+.sc-within {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+/* the text of a line lies about the middle of its route, on the colour of the surface */
+.sc-about {
+  width: max-content;
+  padding: 0 0.3em;
+  transform: translate(-50%, -50%);
+  background: var(--editor);
+  border-radius: 3px;
+}
+/* what measures a text: written as one is drawn, and seen by nobody */
+#sc-ruler {
+  position: fixed;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* the text that is typed: the browser edits it where it lies, with a line around it at every zoom */
+.sc-text.typed {
+  min-width: 0.6em;
+  min-height: 1.25em;
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+  cursor: text;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: var(--fg);
+}

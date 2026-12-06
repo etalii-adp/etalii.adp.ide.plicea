@@ -1,0 +1,178 @@
+/* The catalogue: the kinds of item the product knows, what each tool is called, the lists the tools offer a choice
+   from, and the icons. It is the same whatever project is open. */
+import { Catalogue, type RecipeElement } from '../gen/adp/storage/v1/catalogue_pb';
+import type { Link } from '../link';
+import { fits } from '../rules';
+import type {
+  IconGroup,
+  KindInfo,
+  KindName,
+  ProjectExampleInfo,
+  RecipeAreaInfo,
+  RecipeElementInfo,
+  RecipeInfo,
+  SolutionSizeInfo,
+  ToolName,
+  ToolWord,
+  WizardQuestionInfo,
+} from '../views';
+
+/* the wizard as it was read: its questions and recipes still say which answers they are for */
+interface Wizard {
+  sizes: SolutionSizeInfo[];
+  questions: (WizardQuestionInfo & { sizes: readonly string[] })[];
+  recipes: (RecipeInfo & { sizes: readonly string[]; needs: readonly string[] })[];
+  areas: RecipeAreaInfo[];
+  brief: string;
+  examples: ProjectExampleInfo[];
+}
+
+export interface Icons {
+  /* the drawing of each icon, by its name */
+  readonly drawings: Readonly<Record<string, string>>;
+  /* the icons a person picks from, by category and by domain */
+  readonly general: readonly IconGroup[];
+  readonly byDomain: readonly IconGroup[];
+  readonly all: readonly IconGroup[];
+  readonly count: number;
+}
+
+export class CatalogueStore {
+  /* the version of the product, as its pages show it */
+  product = '';
+  readonly kinds: Record<KindName, KindInfo> = {};
+  /* the kinds an item of a kind takes, where the kind decides it; and what a level takes that says nothing itself */
+  readonly takes: Record<KindName, readonly KindName[]> = {};
+  defaultAccepts: readonly KindName[] = [];
+  readonly words: Partial<Record<ToolName, ToolWord>> = {};
+  private readonly lists = new Map<string, readonly string[]>();
+  icons: Icons = { drawings: {}, general: [], byDomain: [], all: [], count: 0 };
+  private wizard: Wizard | null = null;
+
+  constructor(private readonly link: Link) {}
+
+  async load(): Promise<void> {
+    const snapshot = await this.link.call(Catalogue.method.read, {});
+    this.product = snapshot.product;
+    this.defaultAccepts = snapshot.defaultAccepts;
+    for (const kind of snapshot.kinds) {
+      this.kinds[kind.name] = {
+        name: kind.name,
+        label: kind.label,
+        icon: kind.icon,
+        colour: kind.colour,
+        stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
+        tool: (kind.tool || undefined) as ToolName | undefined,
+        ...(kind.files ? { files: true } : {}),
+      };
+      if (kind.takes.length) this.takes[kind.name] = kind.takes;
+    }
+    for (const [tool, word] of Object.entries(snapshot.words)) this.words[tool as ToolName] = word as ToolWord;
+    for (const option of snapshot.options) this.lists.set(option.name, option.options);
+  }
+  async loadIcons(): Promise<void> {
+    const i = await this.link.call(Catalogue.method.readIcons, {});
+    const groups = (domain: boolean): IconGroup[] =>
+      i.groups
+        .filter(group => group.domain === domain)
+        .map(group => [
+          group.name,
+          group.icons.map(icon => ({ name: icon.name, label: icon.label, keywords: icon.keywords })),
+        ]);
+    const general = groups(false);
+    const byDomain = groups(true);
+    this.icons = { drawings: i.drawings, general, byDomain, all: [...general, ...byDomain], count: i.count };
+  }
+  /* What the New Project wizard asks; read when the wizard opens, and once. */
+  async loadWizard(): Promise<void> {
+    if (this.wizard) return;
+    const wizard = await this.link.call(Catalogue.method.readProjectWizard, {});
+    const element = (raw: RecipeElement): RecipeElementInfo => ({
+      name: raw.name,
+      kind: raw.kind,
+      icon: raw.icon,
+      children: raw.children.map(element),
+    });
+    const count = (list: readonly RecipeElementInfo[]): number =>
+      list.reduce((sum, entry) => sum + 1 + count(entry.children), 0);
+    this.wizard = {
+      sizes: wizard.sizes.map(size => ({
+        id: size.id,
+        label: size.label,
+        about: size.about,
+        icon: size.icon,
+        scale: size.scale,
+        parts: size.parts,
+        suggests: size.suggests,
+      })),
+      questions: wizard.questions.map(question => ({
+        id: question.id,
+        title: question.title,
+        about: question.about,
+        step: question.step === 'delivery' ? 'delivery' : 'technology',
+        options: question.options.map(option => ({ id: option.id, label: option.label, about: option.about })),
+        sizes: question.sizes,
+      })),
+      recipes: wizard.recipes.map(recipe => {
+        const elements = recipe.elements.map(element);
+        return {
+          id: recipe.id,
+          name: recipe.name,
+          about: recipe.about,
+          area: recipe.area,
+          elements,
+          count: count(elements),
+          sizes: recipe.sizes,
+          needs: recipe.needs,
+        };
+      }),
+      areas: wizard.areas.map(area => ({ name: area.name, icon: area.icon })),
+      brief: wizard.brief,
+      examples: wizard.examples.map(example => ({
+        id: example.id,
+        name: example.name,
+        about: example.about,
+        icon: example.icon,
+        parts: example.parts,
+        branch: example.branch,
+        summary: example.summary,
+      })),
+    };
+  }
+  get sizes(): readonly SolutionSizeInfo[] {
+    return this.wizard?.sizes ?? [];
+  }
+  get areas(): readonly RecipeAreaInfo[] {
+    return this.wizard?.areas ?? [];
+  }
+  /* the examples a new project can be made as a copy of */
+  get examples(): readonly ProjectExampleInfo[] {
+    return this.wizard?.examples ?? [];
+  }
+  /* the name of the document a new project starts with */
+  get brief(): string {
+    return this.wizard?.brief ?? '';
+  }
+  /* the questions that are asked for a size, and the recipes that are offered for a size and the options that were
+     chosen */
+  questionsFor(sizeId: string): readonly WizardQuestionInfo[] {
+    return (this.wizard?.questions ?? []).filter(question => !question.sizes.length || question.sizes.includes(sizeId));
+  }
+  recipesFor(sizeId: string, optionIds: Iterable<string>): readonly RecipeInfo[] {
+    const chosen = new Set(optionIds);
+    return (this.wizard?.recipes ?? []).filter(recipe => fits(recipe, sizeId, chosen));
+  }
+
+  /* the names of the kinds a tool is for */
+  kindsOf(tool: ToolName): KindName[] {
+    return Object.keys(this.kinds).filter(name => this.kinds[name].tool === tool);
+  }
+  /* a kind the catalogue does not know still shows, as a plain file */
+  kind(name: KindName): KindInfo {
+    return this.kinds[name] ?? { name, label: name, icon: 'file', colour: 'muted' };
+  }
+  /* one of the lists the tools offer a choice from, by its name */
+  options(name: string): readonly string[] {
+    return this.lists.get(name) ?? [];
+  }
+}

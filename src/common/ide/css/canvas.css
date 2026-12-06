@@ -1,0 +1,208 @@
+/* Canvas mode: the infinite plane with a card per child item. */
+
+.cv {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  outline: 0;
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
+}
+.cv.pan {
+  cursor: grabbing;
+}
+.plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.plane > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.plane path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+}
+/* an arrow that is picked, and one that is being drawn */
+.plane path.on,
+.plane path.band {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.plane path.band {
+  stroke-dasharray: 5 4;
+}
+/* what the pointer picks an arrow by: a wider line along it that does not show */
+.plane path.hit {
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+/* the two ends of the arrow that is picked: handles that are dragged to another card */
+.cv-end {
+  position: absolute;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--editor);
+  cursor: crosshair;
+}
+/* drawing an arrow: a card is where one starts */
+.cv.relating .card {
+  cursor: crosshair;
+}
+.card {
+  position: absolute;
+  width: 220px;
+  background: var(--bg);
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  padding: 9px 10px 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.card:hover {
+  border-color: var(--muted);
+}
+.card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.card .ch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.card .ch b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.card .ck {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin: 2px 0 7px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.card ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 3px;
+}
+.card li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.card li .i {
+  width: 13px;
+  height: 13px;
+}
+.card li.more {
+  color: var(--dim);
+}
+.card .th {
+  height: 46px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  color: var(--dim);
+}
+.card .th svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cv-tl,
+.cv-br,
+.cv-bl {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cv-tl {
+  left: 10px;
+  top: 10px;
+}
+.cv-br {
+  right: 10px;
+  bottom: 10px;
+}
+/* the note of an own layout is one sentence, read as text, with its two words that are links in it */
+.cv-bl {
+  left: 10px;
+  bottom: 10px;
+  display: block;
+  padding: 4px 9px;
+  max-width: calc(100% - 180px);
+  line-height: 18px;
+  color: var(--fg);
+}
+.cv-bl[hidden] {
+  display: none;
+}
+.cv-bl button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+}
+.cv-bl button:hover {
+  text-decoration: underline;
+}
+.cv-tl span {
+  padding: 0 8px 0 4px;
+  color: var(--fg);
+}
+.zl {
+  min-width: 40px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-from {
+  position: fixed;
+  z-index: 2;
+  flex: none;
+  pointer-events: none;
+  background: var(--editor);
+}

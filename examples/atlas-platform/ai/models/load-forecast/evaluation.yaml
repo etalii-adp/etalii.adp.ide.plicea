@@ -1,0 +1,5 @@
+# evaluation.yaml
+# Stored form of Load forecast. Edit it through its tool in Logical Structure view.
+item: 8knao1ntkrsyy347xixek3eui
+name: "Load forecast"
+kind: adp/ai-model@0.0.1

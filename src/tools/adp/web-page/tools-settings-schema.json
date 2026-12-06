@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/web-page/tools-settings-schema.json",
+  "title": "Web page",
+  "description": "The settings of a web page, as its .adp file keeps them. It is kept as a folder with page.html and page.css, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/leaf"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/web-page@0.0.1"
+    },
+    "from": {
+      "description": "Where the components of the page come from, in words.",
+      "type": "string"
+    },
+    "components": {
+      "description": "The names of the components that can be added to the page.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sections": {
+      "description": "What is known of each section of the page beside its HTML, a line a section.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "section": {
+      "description": "A section of the page, by the id of its element in page.html.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The id of the section's element in page.html.",
+          "type": "string"
+        },
+        "name": {
+          "description": "What the section is called.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The kind of section.",
+          "enum": ["nav", "hero", "cards", "map", "chart", "form", "table", "footer", "title", "drop"]
+        },
+        "component": {
+          "description": "The id of the item of the project the section is, where its component is one of the project's own.",
+          "type": "string"
+        },
+        "binding": {
+          "description": "What its data comes from, in words.",
+          "type": "string"
+        },
+        "refresh": {
+          "description": "How often its data is read again, in words.",
+          "type": "string"
+        },
+        "unbound": {
+          "description": "The section needs a binding and has none.",
+          "const": true
+        }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
+}

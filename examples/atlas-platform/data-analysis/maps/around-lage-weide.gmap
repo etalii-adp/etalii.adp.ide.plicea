@@ -1,0 +1,38 @@
+{
+  "layers": [
+    {
+      "name": "Outages in the north",
+      "data": "bk392i6wv1c0yp4c15q6vwsni",
+      "colour": "red",
+      "labels": true,
+      "filter": "within('North district')"
+    },
+    {
+      "name": "Transformers within 2 km",
+      "data": "69s69dtnwbotu752peq3eifcu",
+      "colour": "yellow",
+      "labels": true,
+      "filter": "near('Lage Weide', 2)"
+    },
+    {
+      "name": "Feeders of Lage Weide",
+      "data": "1q9mexdqsd7bgxj568vi6ahzw",
+      "colour": "orange",
+      "filter": "substation = 'Lage Weide'"
+    },
+    {
+      "name": "Substation",
+      "data": "d79k5hzbg3mep0wfm0wfib2hm",
+      "colour": "purple",
+      "labels": true,
+      "filter": "name = 'Lage Weide'"
+    },
+    {
+      "name": "North district",
+      "data": "dkc8bpudxx4vwh9h9qbbo91ws",
+      "colour": "blue",
+      "hidden": true,
+      "filter": "code = 'N'"
+    }
+  ]
+}

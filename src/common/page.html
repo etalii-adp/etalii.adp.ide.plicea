@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-page="{page}" data-root="{root}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title}</title>
+<!-- before the first paint: theme, and which way the page turns in -->
+<script src="{root}common/boot.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{root}common/css/tokens.css">
+<link rel="stylesheet" href="{root}common/css/base.css">
+<link rel="stylesheet" href="{root}common/css/transitions.css">
+{styles}
+<!-- the page's script, bundled from TypeScript by npm run build; the page is painted once the script has drawn it -->
+<script type="module" blocking="render" src="{script}"></script>
+<noscript><style>html body{opacity:1}</style></noscript>
+</head>
+<body>
+<div id="app">
+{shows}
+</div>
+<noscript><p style="padding:24px">This page is drawn by its scripts. Turn JavaScript on to see it.</p></noscript>
+</body>
+</html>

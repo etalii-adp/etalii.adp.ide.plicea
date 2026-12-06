@@ -1,0 +1,85 @@
+/* What a mind map draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-mind path {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.km-mind .kn {
+  border-color: currentColor;
+  touch-action: none;
+  border-radius: 14px;
+}
+.km-mind .kn.on {
+  border-color: var(--accent);
+}
+.km-mind .root .kn {
+  justify-content: center;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+  border-radius: 18px;
+}
+.km-mind .root .kn > span {
+  color: var(--on-accent);
+}
+.km-mind .root .kn.on {
+  box-shadow: 0 0 0 2px var(--sel);
+}
+
+/* the node a person drags among its siblings, which make room for it while it moves */
+.km-mind .kx {
+  transition:
+    left 0.15s ease,
+    top 0.15s ease;
+}
+.km-mind:not(.km-moving) .kx {
+  transition: none;
+}
+.km-mind .kx.km-dragged {
+  z-index: 3;
+  opacity: 0.85;
+}
+.km-mind .kx.km-dragged .kn {
+  cursor: grabbing;
+  box-shadow: var(--shadow);
+}
+/* the text of a node, typed in place (F2, a double click, a node that was just added) */
+.km-mind .km-edit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.km-mind .root .km-edit {
+  border-radius: 18px;
+  text-align: center;
+}
+/* the button at the outer end of a node with branches, which folds and unfolds them; a folded one says how many */
+.km-fold {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.km-mind:hover .km-fold,
+.km-fold:focus-visible,
+.km-fold.folded {
+  opacity: 1;
+}

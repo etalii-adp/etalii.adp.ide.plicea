@@ -1,0 +1,31 @@
+{
+  "fields": [
+    [
+      "id",
+      "string",
+      true,
+      "unique",
+      ""
+    ],
+    [
+      "recordedAt",
+      "datetime",
+      true,
+      "",
+      ""
+    ],
+    [
+      "value",
+      "decimal",
+      false,
+      "",
+      ""
+    ]
+  ],
+  "settings": {
+    "format": "JSON",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": []
+}

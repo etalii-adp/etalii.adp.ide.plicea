@@ -1,0 +1,3 @@
+# Every file of the experiment has LF on every computer: the formatter, the files the build writes and what the tests
+# compare count on it, and Git for Windows checks a file out with CRLF where nothing says otherwise.
+* text=auto eol=lf

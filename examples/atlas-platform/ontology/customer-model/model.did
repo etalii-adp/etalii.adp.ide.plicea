@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "c2rpuakpl13tokfa2v3s0gotd": {
+      "name": "Customer",
+      "attrs": [
+        "customerNumber: text",
+        "name: text",
+        "segment: enum"
+      ],
+      "x": 0,
+      "y": 0
+    },
+    "5j2edzoz7dop393odu68rpqym": {
+      "name": "Contract",
+      "attrs": [
+        "startDate: date",
+        "tariff: TariffClass"
+      ],
+      "x": 250,
+      "y": 0
+    },
+    "61qd0y9r2bg2teoe15x39qnnl": {
+      "name": "Account",
+      "attrs": [
+        "balance: EUR"
+      ],
+      "x": 500,
+      "y": 0
+    },
+    "9elz5btxwd4oq2b36pwnraskn": {
+      "name": "ServicePoint",
+      "attrs": [
+        "address: text"
+      ],
+      "x": 250,
+      "y": 170,
+      "ext": "Asset model"
+    }
+  },
+  "relations": [
+    [
+      "c2rpuakpl13tokfa2v3s0gotd",
+      "5j2edzoz7dop393odu68rpqym",
+      "signs"
+    ],
+    [
+      "5j2edzoz7dop393odu68rpqym",
+      "61qd0y9r2bg2teoe15x39qnnl",
+      "billedTo"
+    ],
+    [
+      "5j2edzoz7dop393odu68rpqym",
+      "9elz5btxwd4oq2b36pwnraskn",
+      "covers"
+    ]
+  ]
+}

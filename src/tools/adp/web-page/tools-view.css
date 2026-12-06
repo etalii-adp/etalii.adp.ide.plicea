@@ -1,0 +1,67 @@
+/* What the designer of a web page draws inside the document area: the sheet and the frame of a section. How a section
+   itself looks is said by the style sheet of its page (page.css), which reaches the tree the section is in and nothing
+   else. */
+.pgwrap {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 18px 16px;
+  background: var(--bg);
+}
+.pg {
+  margin: 0 auto;
+  max-width: 880px;
+  background: var(--page);
+  color: var(--page-fg);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  font-size: 13px;
+}
+/* The box of a section is the tool's. It is the containing block of everything in the section and clips it, so that
+   nothing of a page covers anything of the IDE. */
+.bk {
+  position: relative;
+  padding: 14px 20px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  contain: layout paint;
+}
+.bk:hover {
+  border-color: var(--page-line);
+}
+.bk.on {
+  border-color: var(--accent);
+}
+.bk .bl {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-bottom-left-radius: 4px;
+  z-index: 1;
+}
+.bk.on .bl {
+  display: block;
+}
+/* what a section shows hangs on this element, in a tree of its own; whatever the page stacks stays under the mark */
+.bx {
+  isolation: isolate;
+}
+.b-foot {
+  border-top: 1px solid var(--page-line) !important;
+  color: var(--page-mut);
+  font-size: 12px;
+}
+.b-drop {
+  margin: 16px 20px;
+  border: 1px dashed var(--page-line) !important;
+  border-radius: 6px;
+  text-align: center;
+  color: var(--page-mut);
+  padding: 28px;
+}

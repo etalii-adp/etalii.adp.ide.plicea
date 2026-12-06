@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/analysis-notebook/tools-settings-schema.json",
+  "title": "Notebook",
+  "description": "The settings of a notebook, as its .adp file keeps them. It is kept as one file, *.ipynb, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/analysis-notebook@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .ipynb.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.ipynb$"
+    }
+  },
+  "unevaluatedProperties": false
+}

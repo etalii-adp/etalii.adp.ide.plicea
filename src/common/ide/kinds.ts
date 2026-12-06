@@ -1,0 +1,44 @@
+/* The kinds of item a solution holds, as the catalogue gives them: label, icon, colour, stored form, tool. WORD says
+   what each tool is called. */
+import { inSentence as sentence } from '../../storage/rules';
+import { storage } from './storage';
+import type { Item, KindInfo, KindName, ToolName } from './types';
+
+/* The kinds whose tool is switched off for the project that is open (the "Tools" page of the Settings dialog): their
+   tool is not loaded, and an item of such a kind shows as its text, as a kind of no tool here does. */
+let off: ReadonlySet<KindName> = new Set();
+/* switches the tools of these kinds off, and every other back on; answers whether that changed anything */
+export function switchOff(kinds: ReadonlySet<KindName>): boolean {
+  const same = kinds.size === off.size && [...kinds].every(kind => off.has(kind));
+  off = kinds;
+  return !same;
+}
+/* whether the tool of a kind is switched off */
+export const switchedOff = (kind: KindName): boolean => off.has(kind);
+
+/* a kind by its name; a kind the catalogue does not know shows as a plain file, and one whose tool is switched off as
+   a text */
+export const KINDS = new Proxy({} as Record<KindName, KindInfo>, {
+  get: (_kinds, name) => {
+    const kind = storage.catalogue.kind(String(name));
+    return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
+  },
+});
+/* the kinds that open in a tool of their own, which a project can switch off, by their labels */
+export const toolKinds = (): readonly KindInfo[] =>
+  Object.values(storage.catalogue.kinds)
+    .filter(kind => kind.tool && kind.tool !== 'code')
+    .sort((one, other) => one.label.localeCompare(other.label));
+export const WORD = new Proxy({} as Record<ToolName, string>, {
+  get: (_words, tool) => storage.catalogue.words[tool as ToolName] ?? '',
+});
+
+/* the kinds a level takes: what it says itself, or what every level takes */
+export const acceptsOf = (level: { accepts?: readonly KindName[] }): readonly KindName[] =>
+  level.accepts ?? storage.catalogue.defaultAccepts;
+/* the colour the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
+   the File System view is of no kind. */
+export const iconColour = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
+  item.pseudo ? 'muted' : item.colour || KINDS[item.kind].colour;
+/* a kind's label as it reads inside a sentence */
+export const inSentence = (kind: KindName): string => sentence(KINDS[kind].label);

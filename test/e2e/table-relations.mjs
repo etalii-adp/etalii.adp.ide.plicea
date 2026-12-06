@@ -1,0 +1,433 @@
+/* The relations between knowledge tables as a person works with them (spec 098, user story 5): a row is made in
+   another table from a cell and related there in one step, a related row leads to its table with the row selected, a
+   new relation asks its table and how many rows a cell holds, rows that rows of other tables relate to are deleted
+   after it was said how many do, a related row that is gone shows as not found, and a view grouped by the parent
+   relation nests its rows, each parent with a fold. The same walk is made in the showcase (test/e2e/run.mjs) and on
+   a clone (test/e2e/tables.mjs), where what each gesture leaves in the two files is compared with what the definition
+   of the designer says (definitions/designers/knowledge.md, "Relations and the steps that write two files"). */
+import { row } from './page.mjs';
+import { walker } from './table-walk.mjs';
+
+const RISKS = 'Risks';
+const MILESTONES = 'Milestones';
+const MADE = 'Charging hubs open';
+
+/* Walks user story 5 on the Risks and the Milestones of the Smart Charging Strategy example. Risks shows in "All
+   risks" when it starts. read gives the two tables as their files hold them, { risks, milestones }, where they are
+   files. step is told when the row was made from a cell ('made') and when that was taken back ('unmade'). It answers
+   how many steps of Undo the gestures were. */
+export async function relationsOfRisks(page, { read, step = async () => undefined }) {
+  let gestures = 0;
+  const { tool, fail, shows, leaves, rows, columns, menuLines, choose, undo } = walker(page, {
+    read,
+    undone: () => gestures--,
+  });
+  const line = id => tool.locator(`tbody tr[data-el="r.${id}"]`);
+  const field = (id, property) => line(id).locator(`[data-c="${property}"]`);
+  const head = id => tool.locator(`thead th[data-el="p.${id}"]`);
+  const menuOf = async id => {
+    await head(id).click();
+    await page.locator('body > .menu').waitFor();
+  };
+  const closeMenu = async () => {
+    await page.keyboard.press('Escape');
+    await page.locator('body > .menu').waitFor({ state: 'detached' });
+  };
+  /* another table of the project shows, by its tab or from the Explorer */
+  const table = async name => {
+    const tab = page.locator('#tabs .tab', { hasText: name });
+    if (await tab.count()) await tab.click();
+    else await row(page, name).dblclick();
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    await tool.locator('.km-sheet').waitFor();
+  };
+  /* the rows a cell of a relation names, by their titles, and the ones it shows as not found */
+  const related = async (id, property) =>
+    (await field(id, property).locator('button.km-rel').allInnerTexts()).map(title => title.trim());
+  const lost = (id, property) =>
+    field(id, property)
+      .locator('.km-lost')
+      .evaluateAll(marks => marks.map(mark => [mark.dataset.lost, mark.title]));
+  /* the titles of the rows a table shows, in their order */
+  const titles = () => tool.locator('tbody tr[data-el] .ttl').evaluateAll(fields => fields.map(one => one.value));
+  /* the list a cell opens */
+  const list = page.locator('body > .km-choose');
+  const offered = async () =>
+    (await list.locator('.mi').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim());
+  const opened = async what => {
+    await list.waitFor().catch(() => fail(`The list of ${what} does not open.`));
+    await shows(
+      `what has the focus when the list of ${what} opens`,
+      () => page.evaluate(() => document.activeElement?.id),
+      'km-q',
+    );
+  };
+  /* the list of a cell by the keys, as for a cell that holds rows, where a press may be on a row it names */
+  const listOf = async (id, property, what) => {
+    await line(id).locator(`td[data-col="${property}"]`).focus();
+    await page.keyboard.press('Enter');
+    await opened(what);
+  };
+  const closed = () => list.waitFor({ state: 'detached' });
+  const dialog = page.locator('.veil .dlg');
+  const refused = why => page.locator('.toast', { hasText: why }).waitFor({ timeout: 3000 });
+  /* what a file holds */
+  const cell = (of, id, property) => {
+    const found = of.rows.find(row => row.id === id)?.cells?.find(one => one.property === property);
+    if (!found) return null;
+    const { property: _, ...value } = found;
+    return value;
+  };
+  const order = of => of.rows.map(row => row.id);
+  const named = (of, name) => of.properties.find(one => one.name === name);
+  const view = (of, id) => of.views.find(one => one.id === id);
+
+  /* ---- scenario 3: a title that is no row of the other table, typed in a cell and confirmed, makes the row there
+     and relates it here, as one step that one Undo takes back in both tables ---- */
+  await shows('the rows a cell of a relation names before one is made', () => related('hype', 'threatens'), []);
+  await field('hype', 'threatens').click();
+  await opened('a relation');
+  await shows(
+    'what the search of the list of a relation says',
+    () => list.locator('#km-q').getAttribute('placeholder'),
+    'Search for a row, or type a new one',
+  );
+  await shows('the rows of the other table the list offers', offered, [
+    'Decision to go',
+    'Pilot starts',
+    'Tariff by the hour approved',
+    'Smart by default',
+  ]);
+  await page.keyboard.type(MADE);
+  await shows('the line that makes a row', offered, [`Create ${MADE}`]);
+  await page.keyboard.press('Enter');
+  gestures++;
+  await shows('the rows a cell names after one was made from it', () => related('hype', 'threatens'), [MADE]);
+  await page.keyboard.press('Escape');
+  await closed();
+  let made = '';
+  await leaves('A title that is no row, typed and confirmed in a cell of a relation', ({ risks, milestones }) => {
+    made = milestones.rows.at(-1).id;
+    return [
+      [order(milestones).length, milestones.rows.at(-1), cell(risks, 'hype', 'threatens')],
+      [5, { id: made, cells: [{ property: 'name', text: MADE }] }, { rows: [{ row: made }] }],
+    ];
+  });
+  await step('made');
+  /* the row is a row of the other table */
+  await table(MILESTONES);
+  await shows(
+    'the rows of the other table after one was made from a cell',
+    async () => (await titles()).includes(MADE),
+    true,
+  );
+  await shows('how many rows the other table has after one was made from a cell', async () => (await rows()).length, 5);
+  /* one Undo takes it back in both */
+  await undo();
+  await shows('how many rows the other table has after one Undo', async () => (await rows()).length, 4);
+  await table(RISKS);
+  await shows('the rows a cell names after one Undo', () => related('hype', 'threatens'), []);
+  await leaves('One Undo after a row was made from a cell', ({ risks, milestones }) => [
+    [order(milestones), cell(risks, 'hype', 'threatens')],
+    [['go', 'pilot', 'tariff', 'default'], null],
+  ]);
+  await step('unmade');
+  /* and one Redo carries it out in both again */
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('Control+y');
+  gestures++;
+  await shows('the rows a cell names after one Redo', () => related('hype', 'threatens'), [MADE]);
+  await leaves('One Redo after that Undo', ({ risks, milestones }) => [
+    [order(milestones), cell(risks, 'hype', 'threatens')],
+    [['go', 'pilot', 'tariff', 'default', made], { rows: [{ row: made }] }],
+  ]);
+
+  /* ---- a related row leads to its table, with the row selected ---- */
+  await field('hype', 'threatens').locator('button.km-rel').click();
+  await page.locator('#tabs .on', { hasText: MILESTONES }).waitFor();
+  await shows(
+    'the row that is selected in the table a related row leads to',
+    () => tool.locator('tbody tr.on .ttl').evaluateAll(fields => fields.map(one => one.value)),
+    [MADE],
+  );
+  await table(RISKS);
+
+  /* ---- scenario 1: a new relation asks the table whose rows it names, this table first, and whether a cell holds
+     one row or any number; nothing is written before it is confirmed ---- */
+  const before = await columns();
+  await tool.locator('#km-property').click();
+  await dialog.waitFor();
+  await dialog.locator('#kp-name').fill('Blocks');
+  await shows('what a new property is asked before it is a relation', () => dialog.locator('#kp-table').count(), 0);
+  await dialog.locator('#kp-type').selectOption({ label: 'Relation' });
+  await shows(
+    'the tables a new relation can name rows of, this table first',
+    async () => (await dialog.locator('#kp-table option').allInnerTexts()).map(name => name.trim()),
+    ['This table', 'Technologies', 'Stakeholders', 'Milestones'],
+  );
+  await shows(
+    'how many rows a cell of a new relation can hold',
+    async () => (await dialog.locator('#kp-limit option').allInnerTexts()).map(name => name.trim()),
+    ['Any number of rows', 'One row'],
+  );
+  await dialog.locator('#kp-table').selectOption({ label: MILESTONES });
+  await dialog.locator('#kp-limit').selectOption({ label: 'One row' });
+  await shows('the columns while a new relation is asked', columns, before);
+  await leaves('A new relation that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks'), undefined]);
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  gestures++;
+  await shows('the columns after a relation was added', columns, [...before, 'Blocks']);
+  let blocks = '';
+  await leaves('A new relation that is confirmed', ({ risks, milestones }) => {
+    const { id, ...rest } = named(risks, 'Blocks') ?? {};
+    blocks = id;
+    return [
+      [rest, risks.properties.at(-1).id, milestones.properties.length],
+      [{ name: 'Blocks', type: 'relation', target: milestones.id, limit: 'one' }, id, 7],
+    ];
+  });
+  blocks ||= (await tool.locator('thead th[data-el]', { hasText: 'Blocks' }).getAttribute('data-el')).slice(2);
+
+  /* a relation that holds one row: the row that is picked takes the place of the one the cell holds */
+  await field('hype', blocks).click();
+  await opened('a relation of one row');
+  await shows(
+    'whether the list of a relation of one row ticks several',
+    () => list.getAttribute('aria-multiselectable'),
+    'false',
+  );
+  await page.keyboard.type('Pilot');
+  await shows('the rows that hold what is typed, and the line that makes one', offered, [
+    'Pilot starts',
+    'Create Pilot',
+  ]);
+  await list.locator('[data-pick="pilot"]').click();
+  await closed();
+  gestures++;
+  await shows('the row a cell of one row names', () => related('hype', blocks), ['Pilot starts']);
+  await listOf('hype', blocks, 'a relation of one row that holds one');
+  await list.locator('[data-pick="default"]').click();
+  await closed();
+  gestures++;
+  await shows('the row a cell of one row names after another was picked', () => related('hype', blocks), [
+    'Smart by default',
+  ]);
+  await leaves('A row picked in a relation that holds one', ({ risks }) => [
+    cell(risks, 'hype', blocks),
+    { rows: [{ row: 'default' }] },
+  ]);
+
+  /* ---- the menu of a column: "Edit relation" on a relation, "Nest rows by this" on one to the table itself ---- */
+  await menuOf('threatens');
+  await shows(
+    'what the menu of a relation to another table has of the two',
+    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    ['Edit relation'],
+  );
+  await closeMenu();
+  await menuOf('severity');
+  await shows(
+    'what the menu of a selection has of the two',
+    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    [],
+  );
+  await closeMenu();
+  /* "Edit relation" shows what the relation is, and writes what is changed when it is confirmed */
+  await menuOf(blocks);
+  await choose('Edit relation');
+  await dialog.waitFor();
+  await shows(
+    'what "Edit relation" shows of the relation',
+    () =>
+      dialog.evaluate(asked =>
+        ['#kp-table', '#kp-limit'].map(id => asked.querySelector(id).selectedOptions[0].textContent.trim()),
+      ),
+    [MILESTONES, 'One row'],
+  );
+  await dialog.locator('#kp-limit').selectOption({ label: 'Any number of rows' });
+  await leaves('"Edit relation" that is not confirmed yet', ({ risks }) => [named(risks, 'Blocks').limit, 'one']);
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  gestures++;
+  await leaves('"Edit relation" that is confirmed', ({ risks, milestones }) => [
+    named(risks, 'Blocks'),
+    { id: blocks, name: 'Blocks', type: 'relation', target: milestones.id },
+  ]);
+  /* the Properties show the relation, which is marked, as it is now */
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  await shows(
+    'how many rows a cell holds, as the Properties say it after "Edit relation"',
+    () => page.locator('[data-panel="properties"] select[data-f="A cell holds"]').first().inputValue(),
+    '',
+  );
+  await listOf('hype', blocks, 'a relation whose limit was taken away');
+  await shows(
+    'whether the list ticks several after the limit was taken away',
+    () => list.getAttribute('aria-multiselectable'),
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await closed();
+
+  /* ---- scenario 4: deleting rows that rows of other tables relate to first says how many do ---- */
+  await table(MILESTONES);
+  const handle = id => line(id).locator('.km-handle');
+  const asks = async says => {
+    await dialog
+      .waitFor()
+      .catch(() => fail('Nothing is asked before rows that rows of other tables relate to are deleted.'));
+    await shows(
+      'what is said before rows that others relate to are deleted',
+      () => dialog.locator('#km-relating').innerText(),
+      says,
+    );
+  };
+  await handle('pilot').click();
+  await choose('Delete');
+  await asks('1 row of other tables relates to this row. Its cell keeps what it names, and shows it as not found.');
+  /* leaving it deletes nothing */
+  await dialog.locator('[data-x]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await shows('how many rows the table has after the question was left', async () => (await rows()).length, 5);
+  await leaves('A question before deleting that is left', ({ milestones }) => [order(milestones).length, 5]);
+  await handle('pilot').click();
+  await choose('Delete');
+  await asks('1 row of other tables relates to this row. Its cell keeps what it names, and shows it as not found.');
+  await dialog.locator('.btn.pri').click();
+  await dialog.waitFor({ state: 'detached' });
+  gestures++;
+  await shows('whether the row shows after it was deleted', () => line('pilot').count(), 0);
+  /* the table itself no longer names the row, and the other table is not changed */
+  await leaves('Deleting a row that a row of another table relates to', ({ risks, milestones }) => [
+    [order(milestones), cell(milestones, 'default', 'after'), cell(risks, 'too-few', 'threatens')],
+    [['go', 'tariff', 'default', made], { rows: [{ row: 'tariff' }] }, { rows: [{ row: 'pilot' }] }],
+  ]);
+  /* several rows: every row of another table that relates to one of them counts once */
+  await line('tariff').locator('.km-tick').check();
+  await line('default').locator('.km-tick').check();
+  await tool.locator('#km-delete').click();
+  await asks('3 rows of other tables relate to these rows. Their cells keep what they name, and show it as not found.');
+  await dialog.locator('[data-x]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await line('tariff').locator('.km-tick').uncheck();
+  await line('default').locator('.km-tick').uncheck();
+  await shows(
+    'how many rows the table has after the question about several was left',
+    async () => (await rows()).length,
+    4,
+  );
+  /* the Properties ask the same before they remove the row they show */
+  await line('tariff').locator('td.t-title .ttl').click();
+  await page.locator('[data-panel="properties"] button', { hasText: 'Remove row' }).click();
+  await asks('1 row of other tables relates to this row. Its cell keeps what it names, and shows it as not found.');
+  await dialog.locator('[data-x]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await shows(
+    'how many rows the table has after the question of the Properties was left',
+    async () => (await rows()).length,
+    4,
+  );
+  /* a row no other table relates to is deleted without a question */
+  const others = await rows();
+  await tool.locator('#km-row').click();
+  gestures++;
+  await shows('how many rows the table has after one was added', async () => (await rows()).length, 5);
+  const added = (await rows()).find(id => !others.includes(id));
+  await handle(added ?? fail('The row that was added is not found.')).click();
+  await choose('Delete');
+  gestures++;
+  await shows('the rows after one nobody relates to was deleted', rows, others);
+  await shows('whether anything was asked', () => dialog.count(), 0);
+
+  /* ---- scenario 5: a related row that is gone shows what the cell names, with the mark that it is not found, and
+     the value is not removed ---- */
+  await table(RISKS);
+  await shows('what a cell shows of a related row that is gone', () => lost('too-few', 'threatens'), [
+    ['pilot', `Not found in ${MILESTONES}`],
+  ]);
+  await shows('the rows that cell still leads to', () => related('too-few', 'threatens'), []);
+  await leaves('A related row that is gone', ({ risks }) => [
+    cell(risks, 'too-few', 'threatens'),
+    { rows: [{ row: 'pilot' }] },
+  ]);
+
+  /* ---- a view grouped by the parent relation nests its rows, each parent with a fold (FR-024) ---- */
+  await table(MILESTONES);
+  await menuOf('after');
+  await shows(
+    'what the menu of a relation to the table itself has of the two',
+    async () => (await menuLines()).filter(entry => /relation|Nest/.test(entry)),
+    ['Edit relation', 'Nest rows by this'],
+  );
+  await choose('Nest rows by this');
+  gestures++;
+  await leaves('"Nest rows by this"', ({ milestones }) => [
+    named(milestones, 'Comes after'),
+    { id: 'after', name: 'Comes after', type: 'relation', limit: 'one', parent: true },
+  ]);
+  /* the rows as they nest: each with how deep it is */
+  const nested = () =>
+    tool
+      .locator('tbody tr[data-el]')
+      .evaluateAll(lines =>
+        lines.map(row => `${row.querySelector('.ttl').value} ${row.getAttribute('aria-level') ?? '-'}`),
+      );
+  await shows('the rows before the view is grouped by the parent relation', nested, [
+    'Decision to go -',
+    'Tariff by the hour approved -',
+    'Smart by default -',
+    `${MADE} -`,
+  ]);
+  await menuOf('after');
+  await choose('Group');
+  gestures++;
+  await shows('the rows of a view grouped by the parent relation, under their parents', nested, [
+    'Decision to go 1',
+    'Tariff by the hour approved 2',
+    'Smart by default 3',
+    `${MADE} 1`,
+  ]);
+  await leaves('A view grouped by the parent relation', ({ milestones }) => [
+    view(milestones, 'all-milestones').groupBy,
+    'after',
+  ]);
+  await shows('the headings of groups a view that nests has', () => tool.locator('tr.km-group').count(), 0);
+  /* a parent has a fold in its title cell, and a row without rows under it has none */
+  const folds = () =>
+    tool
+      .locator('tbody td.t-title [data-fold]')
+      .evaluateAll(all => all.map(one => `${one.dataset.fold} ${one.ariaExpanded}`));
+  await shows('the folds of the parents', folds, ['go true', 'tariff true']);
+  await tool.locator('[data-fold="go"]').click();
+  gestures++;
+  await shows('the rows after a parent was folded', nested, ['Decision to go 1', `${MADE} 1`]);
+  await shows('the folds after a parent was folded', folds, ['go false']);
+  await leaves('A parent that is folded', ({ milestones }) => [view(milestones, 'all-milestones').collapsed, ['go']]);
+  await tool.locator('[data-fold="go"]').click();
+  gestures++;
+  await shows('the rows after the parent was unfolded', nested, [
+    'Decision to go 1',
+    'Tariff by the hour approved 2',
+    'Smart by default 3',
+    `${MADE} 1`,
+  ]);
+  await leaves('A parent that is unfolded', ({ milestones }) => [
+    view(milestones, 'all-milestones').collapsed,
+    undefined,
+  ]);
+  /* a row is not put under a row that is under it */
+  await listOf('go', 'after', 'the parent relation');
+  await list.locator('[data-pick="default"]').click();
+  await refused('That would put a row under itself.');
+  await page.keyboard.press('Escape');
+  await closed();
+  await leaves('A row that would be under itself', ({ milestones }) => [cell(milestones, 'go', 'after'), null]);
+  await shows('the rows after that was refused', nested, [
+    'Decision to go 1',
+    'Tariff by the hour approved 2',
+    'Smart by default 3',
+    `${MADE} 1`,
+  ]);
+  return { gestures };
+}

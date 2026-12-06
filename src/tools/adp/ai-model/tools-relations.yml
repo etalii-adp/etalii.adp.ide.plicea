@@ -1,0 +1,11 @@
+# What an AI model can be placed in, and what can be placed in it.
+# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+tool: adp/ai-model
+parents:
+  allowed:
+    - adp/structure-area
+    - adp/structure-group
+children:
+  # a file is in the folder without being added as an element
+  allowed:
+    - adp/structure-file

@@ -1,0 +1,48 @@
+{
+  "note": "Reads from Silver · refreshed 2 min ago",
+  "k": [
+    [
+      "Active outages",
+      "3",
+      "412 homes affected"
+    ],
+    [
+      "Average restore time",
+      "1 h 42 min",
+      "last 30 days"
+    ],
+    [
+      "Planned work",
+      "7",
+      "next 14 days"
+    ]
+  ],
+  "lt": "Homes without power, last 24 hours",
+  "lu": "homes",
+  "l2": "Same day last week",
+  "base": 300,
+  "amp": 240,
+  "bt": "Outages by region, last 30 days",
+  "bars": [
+    [
+      "North",
+      14
+    ],
+    [
+      "East",
+      9
+    ],
+    [
+      "South",
+      21
+    ],
+    [
+      "West",
+      6
+    ],
+    [
+      "Centre",
+      11
+    ]
+  ]
+}

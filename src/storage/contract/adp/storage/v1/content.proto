@@ -1,0 +1,141 @@
+// Content: what an item holds, as the text of its stored form, and the text of the other files of a level.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+service Content {
+  rpc Read(ReadContentRequest) returns (Document);
+  rpc ReadFile(ReadFileRequest) returns (FileText);
+  rpc Write(WriteContentRequest) returns (Written);
+  rpc WriteFile(WriteFileRequest) returns (Written);
+  // Several documents as one command: all of them are written, or none is. One Undo takes all of them back.
+  rpc WriteSeveral(WriteSeveralRequest) returns (WrittenSeveral);
+}
+
+message ReadContentRequest {
+  string project_id = 1;
+  string item_id = 2;
+}
+
+message Document {
+  string item_id = 1;
+  // Goes up with every write of this document.
+  uint32 revision = 2;
+  // The stored form as text. What it reads as depends on the item's kind.
+  string text = 3;
+  // A text that is another whenever the content is; empty where a backend counts revisions only.
+  string version = 4;
+  // Why it is not opened, for a document that is not text or is too large; its text is empty then.
+  string not_text = 5;
+  // True where it cannot be written now: an error of the project's files touches it.
+  bool read_only = 6;
+  // True where its text can be saved as text now: the backend writes text, this is text, and no error touches it
+  // other than one that is repaired in this document's own text, as a conflict is.
+  bool editable = 7;
+  // Why it is not written, where the backend shows a document of this kind and does not change it; empty where it
+  // has nothing to say, as for a document that is read-only on disk. A write of it is refused in these words.
+  string not_written = 8;
+}
+
+message ReadFileRequest {
+  string project_id = 1;
+  // The item whose folder holds the file, and the file's path in it.
+  string owner_id = 2;
+  string path = 3;
+}
+
+message FileText {
+  string text = 1;
+  // What the file is for, in a few words; empty when the backend has nothing to say.
+  string holds = 2;
+  // A name for how to mark its text: "settings" for a project or language file.
+  string syntax = 3;
+  // A text that is another whenever the content is; empty where a backend has none.
+  string version = 4;
+  // Why it is not opened, for a file that is not text or is too large; its text is empty then.
+  string not_text = 5;
+  // True where it cannot be written now: an error of the project's files touches it.
+  bool read_only = 6;
+  // True where its text can be saved as text now: the backend writes text, this is text, and no error touches it
+  // other than one that is repaired in this file's own text, as a conflict is, and as what is wrong in a settings
+  // file is.
+  bool editable = 7;
+}
+
+message WriteContentRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // The revision the writer read. A write on an older revision is refused with code "conflict", where the backend
+  // counts revisions.
+  uint32 base_revision = 3;
+  string text = 4;
+  // The item inside this document the change is about, when that is not the document's own item:
+  // an entity type in the document of its model.
+  string touched_id = 5;
+  // The version the writer read, where the backend gave one. A write on another version is refused with code
+  // "conflict", and nothing is written.
+  string base_version = 6;
+  // True where the text is what a person typed, as in the text of a document its tool shows in another way as well.
+  // It is written as the text of a file is, and not as a tool writes: one change with what was typed before it, and
+  // also where the tool cannot read the document, which is put right in its text.
+  bool typed = 7;
+  // True where the write is of a shared document, made for a collaboration (spec 102): it is written as any other,
+  // and kept as no command of the history, since the collaboration keeps the steps of each participant itself.
+  bool collaborated = 8;
+}
+
+message WriteFileRequest {
+  string project_id = 1;
+  // The item whose folder holds the file, and the file's path in it.
+  string owner_id = 2;
+  string path = 3;
+  // The version the writer read. A write on another version is refused with code "conflict".
+  string base_version = 4;
+  // The whole text, with \n at the end of every line. The backend keeps the line endings, the encoding and the
+  // byte order mark the file has.
+  string text = 5;
+}
+
+message WriteSeveralRequest {
+  string project_id = 1;
+  // What the command did, in a few words, as the history shows it; "Edit" and the names of the items where it is
+  // empty.
+  string label = 2;
+  // The documents, each written as a tool writes it. Where one of them is refused, as on a revision or a version that
+  // is no longer the one that is there, the whole is refused with that one's code and nothing is written.
+  repeated DocumentWrite documents = 3;
+}
+
+// One document of a write of several: the item, what the writer read it as, and its text.
+message DocumentWrite {
+  string item_id = 1;
+  // The revision the writer read, where the backend counts revisions.
+  uint32 base_revision = 2;
+  // The version the writer read, where the backend gave one.
+  string base_version = 3;
+  string text = 4;
+}
+
+// The answer to a write. The message, when there is one, is for the user.
+message Written {
+  string message = 1;
+  // The version of what was written; empty where a backend counts revisions only.
+  string version = 2;
+}
+
+// The answer to a write of several documents.
+message WrittenSeveral {
+  string message = 1;
+  // The version each document has now, in the order they were asked in; each empty where a backend counts revisions
+  // only.
+  repeated string versions = 2;
+}
+
+message ContentChanges {
+  // Documents that were written, each as a whole.
+  repeated Document written = 1;
+  // Items whose document may read differently now, because something it is made from changed.
+  repeated string stale = 2;
+  // True when every document may read differently.
+  bool all_stale = 3;
+}

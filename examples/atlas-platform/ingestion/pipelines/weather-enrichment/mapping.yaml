@@ -1,0 +1,5 @@
+# mapping.yaml
+# Stored form of Weather enrichment. Edit it through its tool in Logical Structure view.
+item: 9oo6p3z4mq8lutc6syguyevdx
+name: "Weather enrichment"
+kind: adp/data-pipeline@0.0.1

@@ -1,0 +1,710 @@
+/* The Explorer: the tree, its two views, rename, add, delete, the icon picker and the context menu. A level's view is
+   set from its context menu (View As) or in the Properties. */
+import { h } from 'preact';
+import { $, $$, $maybe, clamp, draw, raise, redraw } from '../dom';
+import { reason } from '../reason';
+import { closePopup, copy, dialog, menu, place, toast, type MenuEntry } from '../popups';
+import { ICON_COLOURS, SETTINGS_FILE } from '../../storage/rules';
+import { body, panelElements, show } from './docks';
+import {
+  Explorer,
+  ExplorerButtons,
+  IconPicker,
+  LinkRepository,
+  MoveItem,
+  type ExplorerActions,
+  type Naming,
+  type TreeLine,
+} from './explorer.tsx';
+import { askCommit, rollback } from './commit';
+import { showHistory } from './git';
+import type { Rolled } from './commit.tsx';
+import { KEYS, pressed } from './keys';
+import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
+import { holdLevels } from './levels';
+import {
+  AS_CHECKED_OUT,
+  asText,
+  byId,
+  crumbsOf,
+  disk,
+  everyItem,
+  fileOf,
+  holdsShown,
+  inOrder,
+  inside,
+  isBox,
+  linkOf,
+  shownChildren,
+  modeOf,
+  ownerOf,
+  path,
+  lockedWhy,
+  refsOf,
+  ROOT,
+  showAll,
+  storedAsFiles,
+} from './model';
+import { levelOf, openDoc, pick, reveal } from './open';
+import { portal } from './portal';
+import { viewsOf } from './views';
+import { painted, repaint, repaintAll } from './repaint';
+import { settle, state } from './state';
+import { act, inTurn, project, refused, storage } from './storage';
+import { annotate, gitFile } from './tools/code';
+import { diffLocal, diffWithLocal } from './tools/diff';
+import type { Item, KindName, ViewMode } from './types';
+
+const match = (item: Item): boolean =>
+  item.name.toLowerCase().includes(state.search) || shownChildren(item).some(match);
+const expanded = (item: Item): boolean => state.expanded.has(item.id);
+const expand = (item: Item, on = !expanded(item)): void => {
+  if (on) state.expanded.add(item.id);
+  else state.expanded.delete(item.id);
+};
+const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
+const tree = (): HTMLElement => $('#tree');
+
+/* A tree of more rows than this is drawn as the rows that are in view and some beyond them, and the others as it is
+   scrolled to them (SC-013): ten thousand rows take seconds to draw, and nobody sees more than a screen of them. A
+   smaller tree is drawn whole, as it always was. */
+const DRAWN_WHOLE = 500;
+const BEYOND = 40;
+const STEP = 20;
+/* the rows the tree has, as they were last worked out, and which of them are drawn where it is not all of them */
+let shown: TreeLine[] = [];
+let drawn: { first: number; last: number } | null = null;
+const rowHeight = (): number => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
+/* the rows to draw of a tree of so many: those in view, and some before and after them */
+function partOf(count: number): { first: number; last: number } | null {
+  if (count <= DRAWN_WHOLE) return null;
+  const element = $maybe('#tree');
+  const [height, top, tall] = [rowHeight(), element?.scrollTop ?? 0, element?.clientHeight || innerHeight];
+  return {
+    first: Math.max(0, Math.floor((top / height - BEYOND) / STEP) * STEP),
+    last: Math.min(count, Math.ceil(((top + tall) / height + BEYOND) / STEP) * STEP),
+  };
+}
+/* brings the row of an item into view in a tree that is not drawn whole, where it may not be drawn yet */
+function showRow(item: Item | null): void {
+  const at = drawn ? shown.findIndex(line => line.item === item) : -1;
+  if (at < 0) return;
+  const [element, height] = [tree(), rowHeight()];
+  if (at * height < element.scrollTop) element.scrollTop = at * height;
+  else if ((at + 1) * height > element.scrollTop + element.clientHeight)
+    element.scrollTop = (at + 1) * height - element.clientHeight;
+  paint();
+}
+/* brings the selected row into view */
+function showSelected(): void {
+  showRow(state.selected);
+  $maybe('#tree .sel')?.scrollIntoView({ block: 'nearest' });
+}
+
+/* the item whose name is being typed in the tree, the name as far as it was typed, and why the storage refused it when
+   it did */
+let named: Item | null = null;
+let draft = '';
+let refusal: string | null = null;
+
+/* what a click, a key and the search field do in the Explorer */
+const on: ExplorerActions = {
+  search: text => {
+    state.search = text.trim().toLowerCase();
+    renderExplorer();
+  },
+  click: (id, twisty) => {
+    const item = byId(id) ?? ROOT;
+    if (twisty && holdsShown(item)) {
+      expand(item);
+      renderExplorer();
+      return;
+    }
+    if (state.selected === item && holdsShown(item)) expand(item);
+    openDoc(item);
+  },
+  menu: (id, x, y) => {
+    const item = byId(id) ?? ROOT;
+    if (state.selected !== item) pick(item);
+    menu(contextMenu(item), x, y);
+  },
+  key: event => {
+    if ((event.target as Element).id === 'rn') return;
+    const treeElement = tree();
+    const rows = $$('.row', treeElement);
+    /* where the tree is not drawn whole, the row before or after is the one of the tree, drawn or not */
+    const i = drawn
+      ? shown.findIndex(line => line.item === state.selected)
+      : rows.findIndex(row => row.classList.contains('sel'));
+    const item = state.selected;
+    const moveTo = (j: number) => {
+      const row = drawn ? undefined : rows[clamp(j, 0, rows.length - 1)];
+      const to = drawn ? shown[clamp(j, 0, shown.length - 1)]?.item : row && itemOf(row);
+      if (to) openDoc(to);
+      showSelected();
+      treeElement.focus();
+    };
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      moveTo(i + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveTo(i - 1);
+    } else if (event.key === 'ArrowRight' && holdsShown(item)) {
+      expand(item, true);
+      renderExplorer();
+    } else if (event.key === 'ArrowLeft') {
+      if (expanded(item) && holdsShown(item)) {
+        expand(item, false);
+        renderExplorer();
+      } else if (item.parent) openDoc(item.parent);
+    } else if (pressed(event, KEYS.rename) && !item.pseudo && !lockedWhy(item)) {
+      event.preventDefault();
+      rename(item);
+    } else if (pressed(event, KEYS.move) && movable(item)) {
+      event.preventDefault();
+      void move(item);
+    } else if (pressed(event, KEYS.remove) && !item.pseudo && !lockedWhy(item) && item !== ROOT) void remove(item);
+    else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault();
+      const rect = (drawn ? $maybe('#tree .sel') : rows[i])?.getBoundingClientRect();
+      if (rect) menu(contextMenu(item), rect.left + 60, rect.bottom);
+    }
+  },
+  drag: id => {
+    const item = byId(id);
+    dragged = item && movable(item) ? item : null;
+    return !!dragged;
+  },
+  over: id => {
+    const level = byId(id);
+    return !!dragged && !!level && level !== dragged.parent && takes(level, dragged);
+  },
+  drop: id => {
+    const [item, level] = [dragged, byId(id)];
+    dragged = null;
+    if (item && level && takes(level, item)) void moveTo(item, level);
+  },
+  scroll: () => {
+    const part = drawn && partOf(shown.length);
+    if (part && drawn && (part.first !== drawn.first || part.last !== drawn.last)) paint();
+  },
+};
+/* the item that is being dragged to another level */
+let dragged: Item | null = null;
+
+/* draws the Explorer as it is now, with the name that is being typed as far as it was typed */
+function paint(): void {
+  painted('explorer', paintRows);
+}
+function paintRows(): void {
+  const lines: TreeLine[] = [];
+  /* a search looks at every item of the project, also in the levels nobody opened: those are read for it */
+  if (state.search) everyItem();
+  const rows = (item: Item, depth: number): void => {
+    const children = shownChildren(item);
+    const shown = state.search ? children.filter(match) : children;
+    const open = state.search ? true : expanded(item);
+    lines.push({ item, depth, has: holdsShown(item), open });
+    if (open) shown.forEach(child => rows(child, depth + 1));
+  };
+  rows(ROOT, 0);
+  const naming: Naming | null = state.renaming && {
+    item: state.renaming,
+    draft,
+    refused: refusal,
+    /* typing takes away why the name before it was refused */
+    typed: text => {
+      draft = text;
+      if (refusal !== null) {
+        refusal = null;
+        paint();
+      }
+    },
+    done: apply => void endRename(apply),
+    left: () => {
+      if (state.renaming) void endRename(true, true);
+    },
+  };
+  shown = lines;
+  drawn = partOf(lines.length);
+  const height = drawn ? rowHeight() : 0;
+  draw(
+    body('explorer'),
+    h(Explorer, {
+      lines: drawn ? lines.slice(drawn.first, drawn.last) : lines,
+      above: drawn ? drawn.first * height : 0,
+      below: drawn ? (lines.length - drawn.last) * height : 0,
+      selected: state.selected,
+      naming,
+      on,
+    }),
+  );
+}
+
+/* Draws the Explorer afresh. A name that is started shows the name the item has, with all of it selected; a name that
+   is being typed stays as far as it was typed, whatever else changed in the tree. */
+export function renderExplorer(): void {
+  const started = state.renaming !== named;
+  if (started) {
+    named = state.renaming;
+    draft = state.renaming?.name ?? '';
+    refusal = null;
+  }
+  paint();
+  /* the row whose name is asked for is drawn, also the last of a thousand */
+  if (started) showRow(state.renaming);
+  holdLevels();
+  const field = started ? $maybe<HTMLInputElement>('#rn') : null;
+  if (field) {
+    field.focus();
+    field.select();
+  }
+}
+
+/* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
+   own */
+export async function setMode(level: Item, mode: ViewMode): Promise<void> {
+  if (!(await act(project.levels.setView(level, mode)))) return;
+  state.expanded.add(level.id);
+  repaintAll();
+}
+
+export function rename(item: Item): void {
+  state.renaming = item;
+  reveal(item);
+  renderExplorer();
+}
+
+/* an item that can go to another level: not the root, not a file beside the items, not what a linked repository
+   brought */
+export const movable = (item: Item): boolean => !item.pseudo && !!item.parent && !lockedWhy(item);
+/* a level an item can go to: one that takes its kind, outside what is linked in, and not the item or what is under
+   it */
+const takes = (level: Item, item: Item): boolean =>
+  !!level.children && !level.pseudo && !inside(level, item) && !linkOf(level) && acceptsOf(level).includes(item.kind);
+/* asks where an item goes, of every level of the project that takes it, and moves it there */
+export async function move(item: Item): Promise<void> {
+  const levels = inOrder((await project.solution.find({})).filter(level => takes(level, item)));
+  dialog(
+    'Move ' + item.name,
+    h(MoveItem, {
+      levels: levels.map((level): [string, string] => [
+        level.id,
+        crumbsOf(level)
+          .map(crumb => crumb.name)
+          .join(' / '),
+      ]),
+      from: item.parent?.id ?? '',
+    }),
+    'Move',
+    form => {
+      const to = byId($<HTMLSelectElement>('#mv-to', form).value);
+      if (to) void moveTo(item, to);
+    },
+  );
+}
+/* moves an item to another level, which opens in the Explorer with the item selected in it */
+async function moveTo(item: Item, to: Item): Promise<void> {
+  if (to === item.parent || !(await act(project.solution.move(item, to)))) return;
+  settle();
+  pick(item);
+  repaintAll();
+}
+/* true while a new name is on its way to the storage */
+let renaming = false;
+/* ends the renaming in the tree: the storage takes the name, or says why it cannot be given, and that shows under the
+   row */
+async function endRename(apply: boolean, blur = false): Promise<void> {
+  const item = state.renaming;
+  const field = $maybe<HTMLInputElement>('#rn');
+  if (!item || !field || renaming) return;
+  if (apply) {
+    renaming = true;
+    try {
+      await project.solution.rename(item, field.value.trim());
+    } catch (error) {
+      const why = reason(error);
+      if (blur || !field.isConnected) {
+        state.renaming = null;
+        renderExplorer();
+        return;
+      }
+      refusal = why;
+      paint();
+      return;
+    } finally {
+      renaming = false;
+    }
+  }
+  state.renaming = null;
+  repaintAll();
+  tree().focus();
+}
+
+/* adds an item of a kind under a parent, opens it and starts naming it */
+async function add(parent: Item, kind: KindName): Promise<void> {
+  const made = await act(project.solution.add(parent, kind));
+  if (!made) return;
+  state.expanded.add(parent.id);
+  openDoc(made.item);
+  rename(made.item);
+}
+/* deletes an item with what is under it: its tabs close, and its parent shows where it was open or selected */
+async function remove(item: Item): Promise<void> {
+  const parent = item.parent;
+  if (!parent) return;
+  let done;
+  try {
+    done = await project.solution.remove(item);
+  } catch (error) {
+    refused(error);
+    return;
+  }
+  const undo = done.undo;
+  state.tabs = state.tabs.filter(tab => !inside(tab, item));
+  if (inside(state.document, item) || inside(state.selected, item)) openDoc(parent);
+  else repaintAll();
+  /* Undo takes the delete back while it is the last change, and opens the item again */
+  toast(done.message, 'Undo', () => {
+    inTurn(() => project.history.undo(undo)).then(() => {
+      settle();
+      openDoc(item);
+    }, refused);
+  });
+}
+
+/* the icon picker, at a point: every icon of the library by category, with search and a choice of one category or
+   domain, and under them the colours an icon is drawn in */
+export function iconPick(item: Item, atX: number, atY: number): void {
+  closePopup();
+  const { general, byDomain, all: groups, count } = storage.catalogue.icons;
+  const current = item.icon || KINDS[item.kind].icon;
+  const all = groups.flatMap(group => group[1]);
+  const nameOf = (i: string) => (all.find(choice => choice.name === i) || { label: i }).label;
+  /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its
+     label */
+  let query = '';
+  let only = '';
+  let over: string | null = null;
+  const found = () => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return groups
+      .filter(([category]) => !only || category === only)
+      .map(
+        ([category, icons]) =>
+          [category, icons.filter(icon => words.every(word => icon.keywords.includes(word)))] as const,
+      )
+      .filter(([, icons]) => icons.length);
+  };
+  /* no name gives the item the icon of its kind again */
+  const choose = (icon: string): void => {
+    closePopup();
+    void act(project.solution.setIcon(item, icon)).then(done => {
+      if (done) repaintAll();
+    });
+  };
+  /* the colour of the kind is no colour of the item's own: nothing is kept of it */
+  const colour = (chosen: string): void => {
+    closePopup();
+    if (chosen === iconColour(item)) return;
+    void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen)).then(done => {
+      if (done) repaintAll();
+    });
+  };
+  /* another search starts at the top of what it finds */
+  const searched = (): void => {
+    over = null;
+    redraw(popup, view());
+    $('#ip-list', popup).scrollTop = 0;
+  };
+  const view = () =>
+    h(IconPicker, {
+      name: item.name,
+      kind: inSentence(item.kind),
+      count,
+      general,
+      domains: byDomain,
+      found: found(),
+      current,
+      colours: ICON_COLOURS,
+      colour: iconColour(item),
+      ofKind: KINDS[item.kind].colour,
+      query,
+      only,
+      note: over ?? 'Current: ' + nameOf(current),
+      on: {
+        search: text => {
+          query = text.trim();
+          searched();
+        },
+        only: category => {
+          only = category;
+          searched();
+        },
+        over: label => {
+          if (label !== over) {
+            over = label;
+            redraw(popup, view());
+          }
+        },
+        first: () => {
+          const first = found()[0]?.[1][0];
+          if (first) choose(first.name);
+        },
+        choose,
+        colour,
+      },
+    });
+  const popup: HTMLElement = raise(view());
+  place(popup, atX, atY);
+  $('#ip-q', popup).focus();
+}
+
+/* links a repository from outside the project into a level; its items continue the hierarchy there */
+export function linkRepo(parent: Item): void {
+  const offer = project.solution.suggestedLink;
+  dialog('Link Repository into ' + parent.name, h(LinkRepository, { offer }), 'Link', form => {
+    const value = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id, form).value;
+    void act(
+      project.solution.linkRepository(parent, {
+        repository: value('#lr-u').trim(),
+        root: value('#lr-f').trim(),
+        name: value('#lr-n').trim(),
+        ref: value('#lr-r').trim(),
+      }),
+    ).then(made => {
+      if (!made) return;
+      state.expanded.add(parent.id);
+      state.expanded.add(made.item.id);
+      openDoc(made.item);
+    });
+  });
+}
+
+const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
+/* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
+   other changes that are handed in, the files git does not track */
+function changedFiles(item: Item, changes = project.git.changes): Rolled[] {
+  const within = (one: Item | null): boolean => !!one && (one === item || within(one.parent));
+  return changes.flatMap(change =>
+    within(change.item) ? change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })) : [],
+  );
+}
+
+/* the kinds of item a level takes, as the entries of a menu, each of which adds one to it */
+const newEntries = (level: Item): MenuEntry[] =>
+  acceptsOf(level).map(kind => ({
+    label: KINDS[kind].label,
+    icon: KINDS[kind].icon,
+    action: () => void add(level, kind),
+  }));
+
+/* What git shows of an item or a file: its difference where it is one file, beside what is checked out and beside a
+   branch or a tag, its history, and the commits of its lines where it opens as text. An item that holds items, or is kept as a
+   folder of files, has the history of its folder. */
+function gitOfFile(item: Item): MenuEntry[] {
+  const [file, name] = [gitFile(item), item.pseudo ? item.name : disk(item)];
+  const one = item.pseudo ? !item.entries : !item.children && !storedAsFiles(item);
+  /* a branch or a tag the file is compared with: the file as that one has it, beside the file as it is on disk */
+  const beside = (tag: boolean): MenuEntry[] =>
+    project.git.refs
+      .filter(ref => (ref.kind === 'tag') === tag)
+      .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) }));
+  const [branches, tags] = [beside(false), beside(true)];
+  return [
+    one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
+    { label: 'Show History', icon: 'clock', action: () => showHistory(file, name) },
+    one && {
+      label: 'Annotate with Git Blame',
+      disabled: asText(item) ? null : 'This file does not open as text',
+      action: () => {
+        openDoc(item, 'editor');
+        annotate(item);
+      },
+    },
+    one && {
+      label: 'Compare with Branch or Tag…',
+      submenu: [branches, tags.length && branches.length ? ('-' as const) : null, tags].flat(),
+    },
+  ];
+}
+/* the context menu of an item: what it offers depends on the item */
+/* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
+export const contextMenu = (item: Item): MenuEntry[] =>
+  portal.itemMenu ? portal.itemMenu(item, shellMenu(item)) : shellMenu(item);
+function shellMenu(item: Item): MenuEntry[] {
+  if (item.pseudo)
+    return [
+      { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      '-',
+      {
+        label: 'Git',
+        icon: 'branch',
+        submenu: [
+          ...gitOfFile(item),
+          {
+            label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
+            disabled: item.name === SETTINGS_FILE ? '.adp files are always committed' : null,
+            action: () => {
+              project.git
+                .setIgnored(ownerOf(item), fileOf(item), !item.ignored)
+                .then(() => repaint('explorer', 'properties'), refused);
+            },
+          },
+        ],
+      },
+      { label: 'Copy Path', action: () => copy(path(item)) },
+    ];
+  const box = !!item.children;
+  const pure = isBox(item);
+  const why = lockedWhy(item);
+  const mode = box ? modeOf(item) : null;
+  const link = item.link;
+  return [
+    box && {
+      label: 'New',
+      icon: 'plus',
+      disabled: why,
+      submenu: newEntries(item),
+    },
+    { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
+       level */
+    {
+      label: pure ? 'Open as Table' : 'Show in Canvas',
+      icon: pure ? 'table' : 'canvas',
+      action: () => {
+        if (pure) return openDoc(item, 'table');
+        if (viewsOf(item).includes('canvas')) return openDoc(item, 'canvas');
+        openDoc(levelOf(item), 'canvas');
+        pick(item);
+      },
+    },
+    '-',
+    { label: 'Rename…', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    {
+      label: 'Move…',
+      shortcut: KEYS.move,
+      disabled: item === ROOT ? 'The project root stays' : why,
+      action: () => void move(item),
+    },
+    {
+      label: 'Change Icon…',
+      disabled: why,
+      action: () => {
+        const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
+        iconPick(item, rect ? rect.left + 40 : 200, rect ? rect.bottom : 200);
+      },
+    },
+    {
+      label: 'Delete',
+      shortcut: KEYS.remove,
+      disabled: item === ROOT ? 'The project root stays' : why,
+      action: () => void remove(item),
+    },
+    '-',
+    box && {
+      label: 'View As',
+      icon: 'eye',
+      submenu: [
+        { label: 'Logical Structure', checked: mode === 'logical', action: () => void setMode(item, 'logical') },
+        { label: 'File System', checked: mode === 'files', action: () => void setMode(item, 'files') },
+        '-',
+        {
+          label: 'Show All Files',
+          checked: mode === 'files' && showAll(item),
+          disabled: mode !== 'files' ? 'File System view only' : null,
+          action: () => {
+            project.levels.setShowAll(item, !showAll(item)).then(repaintAll, refused);
+          },
+        },
+      ],
+    },
+    link && {
+      label: 'Switch Branch or Tag',
+      icon: 'branch',
+      submenu: refsOf(item).map(ref => ({
+        label: ref || AS_CHECKED_OUT,
+        checked: ref === link.ref,
+        action: () => {
+          void act(project.solution.setRef(item, ref)).then(done => {
+            if (done) repaintAll();
+          });
+        },
+      })),
+    },
+    link && { label: 'Update from Remote', icon: 'fetch', action: () => void act(project.solution.updateLink(item)) },
+    link && { label: 'Unlink Repository', action: () => void remove(item) },
+    pure && !link && { label: 'Link Repository…', icon: 'link', disabled: why, action: () => linkRepo(item) },
+    '-',
+    {
+      label: 'Git',
+      icon: 'branch',
+      submenu: [
+        {
+          label: 'Commit…',
+          shortcut: KEYS.commit,
+          disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
+          action: () => askCommit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
+        },
+        ...gitOfFile(item),
+        {
+          label: 'Rollback…',
+          shortcut: KEYS.rollback,
+          disabled: changedFiles(item).length ? null : 'No local changes',
+          action: () => rollback(changedFiles(item)),
+        },
+      ],
+    },
+    box && {
+      label: `Find in ${item.name}…`,
+      shortcut: KEYS.find,
+      icon: 'search',
+      action: () => {
+        show('explorer');
+        const field = $<HTMLInputElement>('#ex-q');
+        field.placeholder = 'Search in ' + item.name;
+        field.focus();
+      },
+    },
+    {
+      label: 'Copy',
+      submenu: [
+        { label: 'Name', action: () => copy(item.name) },
+        { label: 'Path on Disk', action: () => copy(path(item)) },
+        { label: 'ID', action: () => copy(item.id) },
+      ],
+    },
+    '-',
+    {
+      label: 'Properties',
+      shortcut: KEYS.properties,
+      icon: 'props',
+      action: () => {
+        pick(item);
+        show('properties');
+      },
+    },
+  ];
+}
+
+/* the menu File > New Item offers: what the level of the selection takes */
+export const newItemMenu = (): MenuEntry[] => newEntries(levelOf(state.selected));
+
+/* draws what the Explorer adds to the header of its tool window */
+export function mountExplorer(): void {
+  draw(
+    $('[data-pa]', panelElements.explorer),
+    h(ExplorerButtons, {
+      locate: () => {
+        pick(state.document);
+        showSelected();
+      },
+      collapse: () => {
+        state.expanded = new Set([ROOT.id]);
+        renderExplorer();
+      },
+    }),
+  );
+}

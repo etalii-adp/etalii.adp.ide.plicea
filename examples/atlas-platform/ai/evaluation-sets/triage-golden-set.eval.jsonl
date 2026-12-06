@@ -1,0 +1,25 @@
+{
+  "rows": [
+    [
+      "Storm week, February",
+      "Passed",
+      "Data science"
+    ],
+    [
+      "Heat wave, July",
+      "Passed",
+      "Data science"
+    ],
+    [
+      "Holiday period",
+      "Failed",
+      "Data science"
+    ],
+    [
+      "Ordinary week",
+      "Passed",
+      "Data science"
+    ]
+  ],
+  "lastRun": "last run today 09:15 on Staging"
+}

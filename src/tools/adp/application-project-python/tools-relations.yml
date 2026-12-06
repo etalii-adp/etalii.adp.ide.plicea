@@ -1,0 +1,15 @@
+# What a Python project can be placed in, and what can be placed in it.
+# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+tool: adp/application-project-python
+parents:
+  allowed:
+    - adp/structure-area
+    - adp/structure-group
+    - adp/application-service
+children:
+  # a file is in the folder without being added as an element
+  allowed:
+    - adp/structure-group
+    - adp/structure-link
+    - adp/source-python
+    - adp/structure-file

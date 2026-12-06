@@ -1,0 +1,13 @@
+/* An environment, as the catalogue has it. */
+import type { ToolKind } from '../../kind';
+
+export const kind = {
+  name: 'environment',
+  called: 'deployment-environment',
+  label: 'Environment',
+  icon: 'server',
+  colour: 'red',
+  stored: '.env.yaml',
+  tool: 'form',
+  word: 'Designer',
+} as const satisfies ToolKind;

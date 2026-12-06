@@ -1,0 +1,152 @@
+{
+  "trends": [
+    {
+      "name": "Smart meters",
+      "start": "2012-01",
+      "stop": "2026-12",
+      "row": 0,
+      "phases": 4,
+      "peakEnd": "2014-06",
+      "troughEnd": "2017-12",
+      "slopeEnd": "2022-12",
+      "tags": [
+        "grid",
+        "data"
+      ],
+      "description": "In almost every home. What everything else measures with.",
+      "link": "8vdb0e4m7x1wc95d6ic54funu"
+    },
+    {
+      "name": "Smart charging",
+      "start": "2018-01",
+      "stop": "2030-12",
+      "row": 1,
+      "phases": 4,
+      "peakEnd": "2020-12",
+      "troughEnd": "2023-06",
+      "slopeEnd": "2027-12",
+      "tags": [
+        "vehicle",
+        "grid"
+      ],
+      "description": "The charge point follows a signal of the grid.",
+      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+    },
+    {
+      "name": "Dynamic tariffs",
+      "start": "2019-01",
+      "stop": "2031-12",
+      "row": 2,
+      "phases": 4,
+      "peakEnd": "2021-12",
+      "troughEnd": "2024-12",
+      "tags": [
+        "market"
+      ]
+    },
+    {
+      "name": "Hydrogen for home heating",
+      "start": "2019-06",
+      "stop": "2027-12",
+      "row": 3,
+      "phases": 2,
+      "peakEnd": "2022-06",
+      "tags": [
+        "grid"
+      ],
+      "description": "Kept here because it is still asked about."
+    },
+    {
+      "name": "Flexibility markets",
+      "start": "2021-01",
+      "stop": "2033-12",
+      "row": 4,
+      "phases": 4,
+      "peakEnd": "2024-06",
+      "troughEnd": "2028-06",
+      "tags": [
+        "market",
+        "grid"
+      ],
+      "link": "e1fx07128nf05ikycjfls0elp"
+    },
+    {
+      "name": "Vehicle-to-grid",
+      "start": "2022-01",
+      "stop": "2035-12",
+      "row": 5,
+      "phases": 3,
+      "peakEnd": "2027-06",
+      "tags": [
+        "vehicle",
+        "grid"
+      ],
+      "link": "6zpwr0v5jl80kf2y0nms439sz"
+    },
+    {
+      "name": "Neighbourhood batteries",
+      "start": "2023-01",
+      "stop": "2034-12",
+      "row": 6,
+      "phases": 3,
+      "tags": [
+        "grid"
+      ]
+    },
+    {
+      "name": "AI load forecasting",
+      "start": "2024-06",
+      "stop": "2035-12",
+      "row": 7,
+      "phases": 2,
+      "tags": [
+        "data",
+        "grid"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "name": "First street over its capacity",
+      "at": "2024-10",
+      "row": 8,
+      "link": "1wmsgfsbbhtks529ck3iaylv3"
+    },
+    {
+      "name": "Tariff by the hour allowed",
+      "at": "2027-04",
+      "row": 9,
+      "link": "6ya0hsyna514n8p8mr5y4ljwy"
+    }
+  ],
+  "influences": [
+    {
+      "trend": 0,
+      "to": 1
+    },
+    {
+      "trend": 0,
+      "to": 2
+    },
+    {
+      "trend": 1,
+      "to": 5
+    },
+    {
+      "trend": 2,
+      "to": 4
+    },
+    {
+      "trend": 6,
+      "to": 7
+    },
+    {
+      "trigger": 0,
+      "to": 6
+    },
+    {
+      "trigger": 1,
+      "to": 4
+    }
+  ]
+}

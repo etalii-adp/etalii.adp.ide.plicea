@@ -1,0 +1,14 @@
+# Outage causes, a SKOS vocabulary used by the ontology
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix atlas: <https://atlas.example.com/vocab/> .
+
+atlas:outage-causes a skos:ConceptScheme ;
+  skos:prefLabel "Outage causes" .
+
+atlas:residential a skos:Concept ;
+  skos:inScheme atlas:outage-causes ;
+  skos:prefLabel "Residential" .
+
+atlas:commercial a skos:Concept ;
+  skos:inScheme atlas:outage-causes ;
+  skos:prefLabel "Commercial" .

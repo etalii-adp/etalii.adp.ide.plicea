@@ -1,0 +1,53 @@
+{
+  "nodes": [
+    {
+      "n": "Fetch artefacts",
+      "t": "Stage",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Approval gate",
+      "t": "Gate",
+      "x": 1,
+      "y": 0,
+      "f": "err"
+    },
+    {
+      "n": "Deploy blue/green",
+      "t": "Deploy",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "n": "Smoke test",
+      "t": "Test",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "n": "Shift traffic",
+      "t": "Deploy",
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "edges": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

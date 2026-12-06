@@ -1,0 +1,4 @@
+# What a documentation page of the knowledge management example that nobody wrote yet starts as, as the text editor reads it.
+# {{name}} is the item's name.
+
+otherwise: <h1>{{name}}</h1><p style="color:var(--dim)">Start writing…</p>

@@ -1,0 +1,100 @@
+{
+  "elements": [
+    {
+      "name": "Decision to go",
+      "begin": "2026-12",
+      "row": 0,
+      "link": "6zpwr0v5jl80kf2y0nms439sz"
+    },
+    {
+      "name": "App, first version",
+      "begin": "2027-01",
+      "end": "2027-03",
+      "row": 1,
+      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+    },
+    {
+      "name": "Signal to the charge points",
+      "begin": "2027-01",
+      "end": "2027-04",
+      "row": 2
+    },
+    {
+      "name": "Reinforce the weakest streets",
+      "begin": "2027-02",
+      "end": "2027-12",
+      "row": 4,
+      "link": "1wmsgfsbbhtks529ck3iaylv3"
+    },
+    {
+      "name": "Pilot starts",
+      "begin": "2027-05",
+      "row": 0,
+      "link": "6ya0hsyna514n8p8mr5y4ljwy"
+    },
+    {
+      "name": "Pilot in two neighbourhoods",
+      "begin": "2027-06",
+      "end": "2027-09",
+      "row": 3,
+      "link": "dgzx32t3uemb8gyxi0q513wcg"
+    },
+    {
+      "name": "Dynamic tariff in the app",
+      "begin": "2027-05",
+      "end": "2027-08",
+      "row": 1
+    },
+    {
+      "name": "Smart by default",
+      "begin": "2027-10",
+      "row": 0,
+      "link": "6ya0hsyna514n8p8mr5y4ljwy"
+    },
+    {
+      "name": "Every new charge point",
+      "begin": "2027-11",
+      "end": "2028-02",
+      "row": 3
+    }
+  ],
+  "relations": [
+    {
+      "from": 0,
+      "to": 1
+    },
+    {
+      "from": 0,
+      "to": 2
+    },
+    {
+      "from": 1,
+      "to": 4
+    },
+    {
+      "from": 2,
+      "to": 4
+    },
+    {
+      "from": 4,
+      "to": 5
+    },
+    {
+      "from": 1,
+      "to": 6
+    },
+    {
+      "from": 5,
+      "to": 7,
+      "label": "decides"
+    },
+    {
+      "from": 6,
+      "to": 7
+    },
+    {
+      "from": 7,
+      "to": 8
+    }
+  ]
+}

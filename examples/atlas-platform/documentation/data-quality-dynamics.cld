@@ -1,0 +1,97 @@
+{
+  "variables": [
+    {
+      "name": "Missing readings",
+      "x": 0,
+      "y": 160,
+      "link": "0bi8o9am0axw43r5kmxiutm9x"
+    },
+    {
+      "name": "Forecast error",
+      "x": 170,
+      "y": 30,
+      "link": "6akhq95mtlk7sb266c0ziufi6"
+    },
+    {
+      "name": "Trust in the dashboards",
+      "x": 340,
+      "y": 160
+    },
+    {
+      "name": "Use of the platform",
+      "x": 170,
+      "y": 300,
+      "link": "eh1p7tna4nevp2wabvv51d853"
+    },
+    {
+      "name": "Data quality checks",
+      "x": 470,
+      "y": 30,
+      "link": "envzv3i4b3y1bt0qlpkc0s503"
+    },
+    {
+      "name": "Manual workarounds",
+      "x": 470,
+      "y": 300
+    }
+  ],
+  "links": [
+    {
+      "from": 0,
+      "to": 1,
+      "sign": "+"
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "sign": "-"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "sign": "+",
+      "delay": true
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "sign": "+",
+      "delay": true
+    },
+    {
+      "from": 4,
+      "to": 0,
+      "sign": "-"
+    },
+    {
+      "from": 2,
+      "to": 5,
+      "sign": "-"
+    },
+    {
+      "from": 5,
+      "to": 0,
+      "sign": "+",
+      "delay": true
+    },
+    {
+      "from": 3,
+      "to": 0,
+      "sign": "-"
+    }
+  ],
+  "loops": [
+    {
+      "name": "Use pays for quality",
+      "type": "B",
+      "x": 230,
+      "y": 160
+    },
+    {
+      "name": "Workarounds erode the data",
+      "type": "R",
+      "x": 330,
+      "y": 240
+    }
+  ]
+}
