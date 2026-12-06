@@ -6,19 +6,20 @@
 import type { MenuEntry } from '../popups';
 import { KEYS, pressed } from './keys';
 
-/* the commands, in the order a menu has them: what each is called and its key. Of two keys of which one is the other
-   with Shift held as well, the one with Shift comes first, as that is the press the other one is too */
+/* the commands, in the order a menu has them, and what each is called; its key is KEYS of its name, as the Keymap has
+   it now. Of two keys of which one is the other with Shift held as well, the one with Shift comes first, as that is
+   the press the other one is too */
 export const EDITS = [
-  ['cut', 'Cut', KEYS.cut],
-  ['copy', 'Copy', KEYS.copy],
-  ['paste', 'Paste', KEYS.paste],
-  ['duplicate', 'Duplicate', KEYS.duplicate],
-  ['selectAll', 'Select All', KEYS.selectAll],
-  ['toFront', 'Bring to Front', KEYS.toFront],
-  ['forward', 'Bring Forward', KEYS.forward],
-  ['toBack', 'Send to Back', KEYS.toBack],
-  ['backward', 'Send Backward', KEYS.backward],
-  ['remove', 'Delete', KEYS.remove],
+  ['cut', 'Cut'],
+  ['copy', 'Copy'],
+  ['paste', 'Paste'],
+  ['duplicate', 'Duplicate'],
+  ['selectAll', 'Select All'],
+  ['toFront', 'Bring to Front'],
+  ['forward', 'Bring Forward'],
+  ['toBack', 'Send to Back'],
+  ['backward', 'Send Backward'],
+  ['remove', 'Delete'],
 ] as const;
 export type EditCommand = (typeof EDITS)[number][0];
 export type Edits = Partial<Record<EditCommand, (() => void) | string>>;
@@ -35,18 +36,17 @@ export const editsNow = (): Edits => taken?.() ?? {};
    says why */
 export function editEntries(which: readonly EditCommand[]): MenuEntry[] {
   const now = editsNow();
-  return EDITS.filter(([command]) => which.includes(command) && now[command] !== undefined).map(
-    ([command, label, shortcut]) => {
-      const run = now[command];
-      return typeof run === 'function' ? { label, shortcut, action: run } : { label, shortcut, disabled: run };
-    },
-  );
+  return EDITS.filter(([command]) => which.includes(command) && now[command] !== undefined).map(([command, label]) => {
+    const run = now[command];
+    const shortcut = KEYS[command];
+    return typeof run === 'function' ? { label, shortcut, action: run } : { label, shortcut, disabled: run };
+  });
 }
 /* A key press that is the key of a command the document takes runs it, where it can be run. Answers whether the press
    was the key of a command that is taken: the browser then does nothing of its own with it. */
 export function editKey(event: KeyboardEvent): boolean {
   const now = editsNow();
-  const found = EDITS.find(([command, , keys]) => now[command] !== undefined && pressed(event, keys));
+  const found = EDITS.find(([command]) => now[command] !== undefined && pressed(event, KEYS[command]));
   if (!found) return false;
   const run = now[found[0]];
   if (typeof run === 'function') run();

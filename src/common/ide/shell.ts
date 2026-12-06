@@ -1,5 +1,6 @@
 /* Mounts the shell both portals are drawn by (spec 101, FR-039): opens the storage and the project the page said
    (portal.ts), wires every part, says which function draws which part, and draws them all once. */
+import { followLayers } from './layered';
 import { addIcons } from '../icons';
 import { agentFollowsSelection, mountAgent, renderAgent } from './agent';
 import { renderCommit } from './commit';
@@ -33,6 +34,8 @@ export async function startShell(): Promise<boolean> {
   /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
      the items the stores name */
   bindState();
+  /* the look of the page and the keys of the commands follow what the levels of the settings say */
+  followLayers();
   await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
   mountDocks();
   mountExplorer();

@@ -18,6 +18,7 @@ import { ContentStore } from './stores/content';
 import { GitStore } from './stores/git';
 import { HistoryStore } from './stores/history';
 import { IdentityStore } from './stores/identity';
+import { LayersStore } from './stores/layers';
 import { LevelsStore } from './stores/levels';
 import { ProjectsStore } from './stores/projects';
 import { SolutionStore } from './stores/solution';
@@ -39,6 +40,7 @@ export type * from './views';
 export type { Icons } from './stores/catalogue';
 export type { Added, Query, Removed } from './stores/solution';
 export type { NoteAdded } from './stores/levels';
+export type { LayerValues, StoredLayer } from './stores/layers';
 
 /* the stores of one open project */
 export class ProjectStorage {
@@ -50,6 +52,8 @@ export class ProjectStorage {
   readonly workbench: WorkbenchStore;
   readonly history: HistoryStore;
   readonly agent: AgentStore;
+  /* the levels of the settings of the Settings dialog that the storage keeps */
+  readonly layers: LayersStore;
   private again: Promise<void> | null = null;
 
   constructor(
@@ -66,6 +70,7 @@ export class ProjectStorage {
     this.workbench = new WorkbenchStore(link, id);
     this.history = new HistoryStore(link, id);
     this.agent = new AgentStore(link, id, this.solution);
+    this.layers = new LayersStore(link, id);
   }
 
   /* Reads everything of the project: the hierarchy first, because the others say things about its items. The items
@@ -88,6 +93,8 @@ export class ProjectStorage {
       kept.then(() => this.solution.restore(this.workbench.named(), this.workbench.state.expandedIds, this.workbench)),
       this.history.load(),
       this.agent.load(),
+      /* a storage that keeps no levels of the settings leaves the defaults and the person's own in place */
+      this.layers.load().catch(() => undefined),
     ]);
     if (settle) await this.link.idle();
   }
@@ -115,6 +122,7 @@ export class ProjectStorage {
           this.content.load(),
           this.history.load(),
           this.agent.load(),
+          this.layers.load().catch(() => undefined),
         ]);
       } catch {
         /* the storage is away: it is read again when it is back */

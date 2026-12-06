@@ -17,6 +17,7 @@ import { World } from './core';
 import { serveCreate, tellProjects } from './create';
 import { serveGit } from './git';
 import { serveHistory } from './history';
+import { serveLayers } from './layers';
 import { serveLevels } from './levels';
 import type { Seed } from './seed';
 import { serveSolution } from './solution';
@@ -156,6 +157,7 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   serveSolution(world);
   serveContent(world);
   serveLevels(world);
+  serveLayers(world);
   serveGit(world);
   serveStatus(world);
   serveHistory(world);

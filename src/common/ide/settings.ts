@@ -1,13 +1,30 @@
-/* The Settings dialog (spec 102, FR-044, research R11): what a person sets that belongs to no project and has no
-   menu of its own. Its one section is "Collaboration": the signalling relays, the STUN servers and a TURN server a
+/* The Settings dialog, as IntelliJ has its Settings: the pages in a tree at the left, with a field that searches every
+   setting, and the page that is chosen at the right. Appearance and Keymap are set at a level (layered.ts): the host
+   instance, the user, the workspace or the project, chosen at the top of the page, and each setting says which level
+   what holds of it comes from. Nothing is kept until OK, and Cancel keeps nothing.
+   "Collaboration" (spec 102, FR-044, research R11) is the signalling relays, the STUN servers and a TURN server a
    collaboration connects through, kept as the person's other settings are, in the browser or in the account. What is
    left empty is the deployment's, or else the default. */
-import { h } from 'preact';
+import { h, type ComponentChild } from 'preact';
+import { useState } from 'preact/hooks';
 import { personal } from '../../storage';
 import { DEFAULT_STUN } from '../../storage/collaborate/channel';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
-import { CollaborationSettings } from './settings.tsx';
+import { keyOf } from './keys';
+import {
+  LEVEL_NAMES,
+  LEVELS,
+  lockedWhy,
+  PAGES,
+  setAt,
+  SETTINGS,
+  settingOf,
+  valueAt,
+  whereOf,
+  type LevelName,
+} from './layered';
+import { SettingsDialog, type CollaborationShown, type SettingRow } from './settings.tsx';
 import { storage } from './storage';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -46,25 +63,138 @@ export function collaborationOf(typed: {
   return { kept: kept.relays.length || kept.stun.length || kept.turn ? kept : undefined, wrong };
 }
 
-/* opens the Settings dialog */
-export function openSettings(): void {
+/* a change that waits for OK: a setting, the level it is made at, and what it is set to there (undefined takes it
+   away there) */
+interface Staged {
+  level: LevelName;
+  key: string;
+  value: string | boolean | undefined;
+}
+const stagedKey = (level: LevelName, key: string): string => level + ' ' + key;
+
+/* what a level sets of a setting, with the changes that wait for OK */
+function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: string): string | boolean | undefined {
+  const waiting = staged.get(stagedKey(level, key));
+  if (waiting) return waiting.value;
+  const setting = settingOf(key);
+  return setting ? valueAt(level, setting) : undefined;
+}
+/* the rows of every page, as they hold with the changes that wait for OK */
+function rowsOf(staged: ReadonlyMap<string, Staged>, level: LevelName): (SettingRow & { page: string })[] {
+  const holds = (key: string): { value: string | boolean; from: string } => {
+    for (const one of [...LEVELS].reverse()) {
+      const value = valueWith(staged, one, key);
+      if (value !== undefined) return { value, from: LEVEL_NAMES[one] };
+    }
+    const setting = settingOf(key)!;
+    return { value: setting.fallback, from: 'Default' };
+  };
+  const keys = new Map<string, string[]>();
+  for (const setting of SETTINGS)
+    if (setting.kind === 'key') {
+      const value = holds(setting.key).value;
+      if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
+    }
+  return SETTINGS.map(setting => {
+    const now = holds(setting.key);
+    return {
+      key: setting.key,
+      page: setting.page,
+      label: setting.label,
+      kind: setting.kind,
+      ...(setting.options ? { options: setting.options } : {}),
+      value: now.value,
+      from: now.from,
+      setHere: valueWith(staged, level, setting.key) !== undefined,
+      clashes:
+        setting.kind === 'key' && typeof now.value === 'string'
+          ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
+          : [],
+    };
+  });
+}
+
+/* The dialog's body: it keeps the page, the search and the level that is chosen, and the changes that wait for OK in
+   staged, which OK reads. */
+const Body = ({
+  staged,
+  collaboration,
+  first,
+}: {
+  staged: Map<string, Staged>;
+  collaboration: CollaborationShown;
+  first: string;
+}): ComponentChild => {
+  const [page, setPage] = useState(first);
+  const [sought, seek] = useState('');
+  const [level, setLevel] = useState<LevelName>('user');
+  const [, redraw] = useState(0);
+  return h(SettingsDialog, {
+    shown: {
+      pages: [PAGES.appearance, PAGES.keymap, PAGES.collaboration],
+      page,
+      sought,
+      levels: LEVELS.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
+      level,
+      rows: rowsOf(staged, level),
+      collaboration,
+      collaborationPage: PAGES.collaboration,
+    },
+    on: {
+      page: one => {
+        seek('');
+        setPage(one);
+      },
+      seek,
+      level: one => setLevel(one as LevelName),
+      change: (key, value) => {
+        staged.set(stagedKey(level, key), { level, key, value });
+        redraw(count => count + 1);
+      },
+      record: keyOf,
+    },
+  });
+};
+
+/* keeps the changes that waited for OK, one after the other, and says what could not be kept */
+async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
+  for (const { level, key, value } of staged.values()) {
+    const setting = settingOf(key);
+    if (!setting) continue;
+    try {
+      await setAt(level, setting, value);
+    } catch (error) {
+      toast(
+        `${setting.label} was not kept at ${LEVEL_NAMES[level]}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+}
+
+/* opens the Settings dialog, at a page where one is named */
+export function openSettings(page: string = PAGES.appearance): void {
   const now = personal.get().collaborate;
   const deployed = storage.identity.collaborateDefaults;
+  const staged = new Map<string, Staged>();
   dialog(
     'Settings',
-    h(CollaborationSettings, {
-      relays: (now?.relays ?? []).join('\n'),
-      stun: (now?.stun ?? []).join('\n'),
-      turnUrl: now?.turn?.url ?? '',
-      turnName: now?.turn?.username ?? '',
-      turnSecret: now?.turn?.credential ?? '',
-      defaults: {
-        relays: deployed?.relays?.length ? deployed.relays.join('\n') : 'Public Nostr relays',
-        stun: (deployed?.stun?.length ? deployed.stun : DEFAULT_STUN).join('\n'),
-        turn: deployed?.turn?.url ?? 'None',
+    h(Body, {
+      staged,
+      first: page,
+      collaboration: {
+        relays: (now?.relays ?? []).join('\n'),
+        stun: (now?.stun ?? []).join('\n'),
+        turnUrl: now?.turn?.url ?? '',
+        turnName: now?.turn?.username ?? '',
+        turnSecret: now?.turn?.credential ?? '',
+        defaults: {
+          relays: deployed?.relays?.length ? deployed.relays.join('\n') : 'Public Nostr relays',
+          stun: (deployed?.stun?.length ? deployed.stun : DEFAULT_STUN).join('\n'),
+          turn: deployed?.turn?.url ?? 'None',
+        },
       },
     }),
-    'Save',
+    'OK',
     form => {
       const read = (id: string) => $<HTMLInputElement>(id, form).value;
       const { kept, wrong } = collaborationOf({
@@ -74,8 +204,9 @@ export function openSettings(): void {
         turnName: read('#set-turn-name'),
         turnSecret: read('#set-turn-secret'),
       });
-      personal.set({ collaborate: kept });
+      if (JSON.stringify(kept) !== JSON.stringify(personal.get().collaborate)) personal.set({ collaborate: kept });
       if (wrong.length) toast(`Not kept, as no address of its kind: ${wrong.join(', ')}`);
+      void keep(staged);
     },
     'Cancel',
     undefined,

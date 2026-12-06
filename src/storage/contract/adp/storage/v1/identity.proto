@@ -54,6 +54,8 @@ message Settings {
   string push_rejected = 6;
   // How a collaboration on a drawing connects (spec 102, FR-044); not there where the defaults are used.
   Collaborating collaborate = 7;
+  // The person's own level of the settings of the Settings dialog (layers.proto), by key, each as JSON text.
+  map<string, string> values = 8;
 }
 
 // How the pages of a collaboration find each other: the signalling relays, the STUN servers and a TURN server. Each

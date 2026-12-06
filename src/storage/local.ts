@@ -28,6 +28,8 @@ export interface Personal {
   };
   /* the links this browser was disconnected from, by their code, which it does not join by again (FR-032) */
   disconnectedFrom?: string[];
+  /* the person's own level of the settings of the Settings dialog (layers.proto), by key, each as JSON text */
+  values?: Record<string, string>;
 }
 
 /* what a visit remembers from one page to the next */

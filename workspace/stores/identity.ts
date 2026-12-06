@@ -50,6 +50,14 @@ function collaboratingOf(given: unknown): KeptCollaborating {
 }
 const collaborateEmpty = (kept: KeptCollaborating): boolean =>
   !kept.relays.length && !kept.stun.length && !kept.turnUrl;
+/* the person's own level of the settings of the Settings dialog, as a file or a request has it: the keys with a text
+   each, and nothing else */
+const valuesOf = (kept: unknown): Record<string, string> =>
+  kept && typeof kept === 'object'
+    ? Object.fromEntries(
+        Object.entries(kept).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      )
+    : {};
 
 export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
@@ -69,6 +77,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       update: kept?.update === 'merge' || kept?.update === 'rebase' ? kept.update : '',
       pushRejected: kept?.pushRejected === 'merge' || kept?.pushRejected === 'rebase' ? kept.pushRejected : '',
       ...(kept?.collaborate ? { collaborate: collaboratingOf(kept.collaborate) } : {}),
+      values: valuesOf(kept?.values),
     };
   };
 
@@ -179,6 +188,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       update = '',
       pushRejected = '',
       collaborate,
+      values = {},
     } = request.settings ?? {};
     const kept = {
       theme,
@@ -193,6 +203,8 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       ...(collaborate && !collaborateEmpty(collaboratingOf(collaborate))
         ? { collaborate: collaboratingOf(collaborate) }
         : {}),
+      /* the person's own level of the settings of the Settings dialog, where the person set anything */
+      ...(Object.keys(valuesOf(values)).length ? { values: valuesOf(values) } : {}),
     };
     if (workspace.users) await workspace.users.setSettings(account, kept);
     else await writeKept(file(account), stringify(kept));
