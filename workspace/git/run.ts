@@ -366,6 +366,14 @@ export const gitTrace: ((said: string) => void) | undefined = traceTo
     }
   : undefined;
 
+/* How many rows that do something the program began and ended, in whatever repository: what was read of a repository
+   began after everything the program had git do where none was going on then and none began since. */
+const writes = { begun: 0, ended: 0 };
+export const gitWrites = (): { begun: number; going: number } => ({
+  begun: writes.begun,
+  going: writes.begun - writes.ended,
+});
+
 let runner: GitRunner | undefined;
 const starts: Record<string, number> = {};
 /* how many times git itself was started for each row since the program began: a start is what a read of git costs,
@@ -392,9 +400,12 @@ export function runGit<N extends GitRow>(
   }
   if (runner) return runner(within, name, values);
   starts[name] = (starts[name] ?? 0) + 1;
-  if (!gitTrace) return execute(within, row);
   const began = Date.now();
-  return execute(within, row).finally(() => gitTrace?.(`git ${name} ${Date.now() - began} ms`));
+  if (!row.reads) writes.begun++;
+  return execute(within, row).finally(() => {
+    if (!row.reads) writes.ended++;
+    gitTrace?.(`git ${name} ${Date.now() - began} ms`);
+  });
 }
 
 /* runs git itself */

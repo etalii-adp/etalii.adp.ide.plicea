@@ -41,7 +41,7 @@ export function serveBranches(context: GitContext): void {
     beside: Iterable<string> = [],
   ): Promise<RootRead> => {
     const { disk, git } = opened;
-    const state = await git.refresh(false);
+    const state = await git.settled();
     const touched = new Set(beside);
     if (from && state.head && from !== state.head)
       for (const file of await filesBetween(git.repository, from, state.head, git.root).catch(() => []))
@@ -65,7 +65,7 @@ export function serveBranches(context: GitContext): void {
         (error: unknown) => error,
       );
       /* a branch that was made and could not be checked out is there all the same */
-      const after = await git.refresh(false);
+      const after = await git.settled();
       if (request.checkout && after.branch === name) await recent(opened, account, before.branch, name);
       await movedFrom(opened, call, before.head);
       if (refusal) throw refusal;
@@ -120,7 +120,7 @@ export function serveBranches(context: GitContext): void {
         throw error;
       }
       const cameBackAs = await back();
-      const after = await git.refresh(false);
+      const after = await git.settled();
       await recent(opened, account, before.branch, after.branch);
       await movedFrom(opened, call, before.head, touched);
       return { message: `Checked out ${to.label}${cameBackAs}` };
@@ -138,7 +138,7 @@ export function serveBranches(context: GitContext): void {
       await listsOf(opened.disk.id).change(account.id, kept => {
         kept.branches = kept.branches.map(branch => (branch === name ? to : branch));
       });
-      await opened.git.refresh(false);
+      await opened.git.settled();
       await tell(opened, call);
       return { message: `Renamed ${name} to ${to}` };
     });
@@ -158,7 +158,7 @@ export function serveBranches(context: GitContext): void {
       if (!branch) throw new Refused('unknown', `There is no branch ${name} here.`);
       const lost = await byGit(() => notMerged(git.repository, before, name));
       await byGit(() => deleteBranch(git.repository, name, request.unmerged));
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       return {
         message:
@@ -208,7 +208,7 @@ export function serveBranches(context: GitContext): void {
           if (!(error instanceof Refused)) throw error;
           for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
             for (const path of pathsOf(file)) touched.add(path);
-          const state = await git.refresh(false);
+          const state = await git.settled();
           if (!MIDDLE[state.operation]) {
             /* git refused: everything is as it was, and its own words say why */
             await back();
@@ -218,7 +218,7 @@ export function serveBranches(context: GitContext): void {
           await told();
           return { message: stoppedAt(how, branch, other, state, names) };
         }
-        const after = await git.refresh(false);
+        const after = await git.settled();
         for (const file of await filesBetween(git.repository, before.head, after.head, git.root).catch(() => []))
           for (const path of pathsOf(file)) touched.add(path);
         const cameBackAs = await back();

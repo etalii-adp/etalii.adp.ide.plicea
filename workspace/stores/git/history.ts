@@ -40,7 +40,7 @@ export function serveHistory(context: GitContext): void {
           await byGit(() => (how === 'cherry-pick' ? cherryPick : revert)(git.repository, commit.hash));
         } catch (error) {
           if (!(error instanceof Refused)) throw error;
-          const state = await git.refresh(false);
+          const state = await git.settled();
           if (!MIDDLE[state.operation]) {
             /* git refused: everything is as it was, and its own words say why */
             await back();
@@ -92,7 +92,7 @@ export function serveHistory(context: GitContext): void {
       }
       await byGit(() => reset(git.repository, commit.hash, mode));
       await workspace.opened.changed(disk.id, touched, call);
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       return { message: `Reset ${branch} to ${commit.short}` };
     });

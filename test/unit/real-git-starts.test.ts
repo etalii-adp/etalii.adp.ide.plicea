@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { ChangeState, RefKind } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { parseIgnored } from '../../workspace/git/ignore';
 import { readCommit } from '../../workspace/git/log';
-import { gitStarts } from '../../workspace/git/run';
+import { gitStarts, runGit } from '../../workspace/git/run';
 import { readRoot, WatchedRoot, type RootRead } from '../../workspace/git/status';
 import { write } from './on-disk';
 import { SILENT } from './program';
@@ -238,4 +238,37 @@ test('a commit that is asked for again by its whole hash is read once, and its b
   assert.deepEqual((await readCommit(repository, hash, ''))?.files, [
     { path: 'projects/shop/new.txt', state: ChangeState.ADDED },
   ]);
+});
+
+test('a command of the program reads the state once after what it did, also where the files it touched ask too', async () => {
+  const { repository } = await shop('git-starts-settled', 'projects/shop');
+  const root = new WatchedRoot(repository, 'projects/shop', () => undefined, undefined, SILENT);
+  await root.refresh(false);
+  await write(repository, { 'projects/shop/new.txt': 'new\n' });
+
+  /* the program has git do something, the files that touched are said to have changed, and the command asks for
+     the state after what it did: one read that began after it says so */
+  const [rows, state] = await startsOf(async () => {
+    await runGit(repository, 'add', ['projects/shop/new.txt']);
+    void root.refresh();
+    return root.settled();
+  });
+  assert.equal(rows, 'add status');
+  assert.ok(state.changed.some(change => change.path === 'new.txt' && change.state === ChangeState.ADDED));
+
+  /* a read that began before git did it does not say what it did: the state is read again */
+  await write(repository, { 'projects/shop/later.txt': 'later\n' });
+  const [again, later] = await startsOf(async () => {
+    const before = root.refresh(false);
+    await runGit(repository, 'add', ['projects/shop/later.txt']);
+    const after = await root.settled();
+    await before;
+    return after;
+  });
+  assert.equal(again, 'add status status');
+  assert.ok(later.changed.some(change => change.path === 'later.txt' && change.state === ChangeState.ADDED));
+
+  /* and with nothing being read it is read */
+  assert.equal((await startsOf(() => root.settled()))[0], 'status');
+  root.stop();
 });

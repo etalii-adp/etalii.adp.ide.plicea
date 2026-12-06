@@ -13,7 +13,7 @@ import { ChangeState, Operation, RefKind } from '../../src/storage/gen/adp/stora
 import { whenOf } from '../../src/storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../watch';
 import { parseIgnored } from './ignore';
-import { changesOf, gitMissing, GitRefused, gitTrace, runGit } from './run';
+import { changesOf, gitMissing, GitRefused, gitTrace, gitWrites, runGit } from './run';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -363,6 +363,8 @@ export class WatchedRoot {
   private readonly stops: (() => void)[] = [];
   /* how many changes the program had made of the repository when a state began to be read */
   private readonly readAt = new WeakMap<RootRead, number>();
+  /* how many things the program had had git do when the read that is going on began, where it was doing none */
+  private beganAfter?: number;
   /* what is kept from one read to the next */
   private readonly kept: Kept = {};
 
@@ -391,6 +393,15 @@ export class WatchedRoot {
     gitTrace?.('seen: git did nothing since the last read');
     return this.current;
   }
+  /* The state after something the program had git do, for the command that had it done: the read that is going on
+     where it began after git was done, or is followed by another, and a read of its own otherwise. The files a
+     command touched ask for a read as well, a moment before the command does: the two are one start of git, where
+     they were two one after the other. */
+  settled(): Promise<RootRead> {
+    const writes = gitWrites();
+    if (this.running && (this.stale || (!writes.going && this.beganAfter === writes.begun))) return this.running;
+    return this.refresh(false);
+  }
   /* whether git's own files say what they said when the last read began */
   private async unchanged(): Promise<boolean> {
     const { folders, ownMark } = this.kept;
@@ -417,6 +428,8 @@ export class WatchedRoot {
       do {
         this.stale = false;
         gitTrace?.('read begins');
+        const writes = gitWrites();
+        this.beganAfter = writes.going ? undefined : writes.begun;
         const at = changesOf(this.repository);
         read = await readRoot(this.repository, this.root, new Date(), this.kept);
         this.readAt.set(read, at);

@@ -17,7 +17,7 @@ export function serveUpdate(context: GitContext): void {
     await own(opened, request.root);
     await now(opened);
     await byGit(() => fetch(opened.git.repository));
-    const state = await opened.git.refresh(false);
+    const state = await opened.git.settled();
     await tell(opened, call);
     if (!state.upstream && !hasRemote(state))
       throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to fetch.');
