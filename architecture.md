@@ -466,6 +466,23 @@ flowchart LR
 
 A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for everything it asks of the page, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
+### A collaboration
+
+A collaboration shares one Scribbles drawing between the host's IDE page and the shared view (`src/collaborate/`) of up to ten guests, browser to browser ([specs/102](../../../specs/102-hosted-scribbles-collaborate/hosted-scribbles-collaborate.spec.md), its `contracts/` and `research.md`). There is no server of its own: the pages meet in a Trystero room over public Nostr relays, or a relay a setting or the page's address names, and talk over encrypted WebRTC data channels.
+
+| Part | Folder | Does |
+|---|---|---|
+| Link | `src/storage/collaborate/link.ts` | `<shared view>#v1.<room>.<link>.<host key>`: 128 random bits for the room (its name and the password of its handshakes) and for each link's code, and the host's key, by which a guest knows the host's peer. Everything secret is after `#`, which a browser sends to no server. The signalling relays the host uses travel in the query (`collaborate-relays`, or `collaborate-relay` for a relay of one's own) |
+| Channel | `src/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/common/collaborate/session.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
+| Protocol | `src/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
+| Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as the lines of the file) and the ids removed, and each participant's own steps, so that Undo takes back one's own |
+| Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
+| Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
+| Guest backend | `src/storage/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too |
+| IDE side | `src/common/collaborate/` | `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to the IDE's stores, `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract) |
+
+A host's own step is written as a command of no history (`collaborated`), and the drawing's file is written as any other; a guest's page keeps nothing of the drawing once it left. `test/e2e/collaborate.mjs` and `test/safety/collaborate-guest.mjs` run a host and its guests through a relay on the loopback (`test/support/relay.mjs`).
+
 ## Type hierarchies
 
 ### Kinds by how they are kept

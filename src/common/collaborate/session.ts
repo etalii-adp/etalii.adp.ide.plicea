@@ -41,12 +41,57 @@ export interface Page {
 }
 
 /* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
-   there and not on the public relays, with no STUN server, as on one network (research R11). Settings of a person
-   name them otherwise in phase 5. */
+   there and not on the public relays, with no STUN server, as on one network (research R11). The signalling relays a
+   host uses otherwise travel in its links, so that its guests meet it there. */
 export const RELAY_PARAMETER = 'collaborate-relay';
+export const RELAYS_PARAMETER = 'collaborate-relays';
+const RELAY = /^wss?:\/\/[^\s,]+$/;
 export function connectingOf(search: string): Connecting | undefined {
-  const relay = new URLSearchParams(search).get(RELAY_PARAMETER);
-  return relay && /^wss?:\/\/[^\s]+$/.test(relay) ? { ownRelays: [relay], stun: [] } : undefined;
+  const asked = new URLSearchParams(search);
+  const relay = asked.get(RELAY_PARAMETER);
+  if (relay && RELAY.test(relay)) return { ownRelays: [relay], stun: [] };
+  const relays = (asked.get(RELAYS_PARAMETER) ?? '').split(',').filter(one => RELAY.test(one));
+  return relays.length ? { relays, stun: [...DEFAULT_CONNECTING.stun] } : undefined;
+}
+
+/* how a collaboration connects, as a person or a deployment says it: each list empty and no TURN server leave the
+   default in place (R11) */
+export interface Collaborating {
+  relays?: readonly string[];
+  stun?: readonly string[];
+  turn?: { url: string; username?: string; credential?: string };
+}
+/* What a host connects with: a relay of its own that its address names, else what the person set, else what the
+   deployment set, else the defaults (R1, R2, R11). */
+export function connectingFor(search: string, person?: Collaborating, deployed?: Collaborating): Connecting {
+  const own = connectingOf(search);
+  if (own?.ownRelays) return own;
+  const first = <T>(of: (one: Collaborating) => readonly T[] | undefined): readonly T[] | undefined =>
+    [person, deployed].map(one => (one ? of(one) : undefined)).find(list => list?.length);
+  const relays = first(one => one.relays) ?? own?.relays;
+  const turn = person?.turn?.url ? person.turn : deployed?.turn?.url ? deployed.turn : undefined;
+  return {
+    ...(relays ? { relays: [...relays] } : {}),
+    stun: [...(first(one => one.stun) ?? DEFAULT_CONNECTING.stun)],
+    ...(turn
+      ? {
+          turn: {
+            urls: turn.url,
+            ...(turn.username ? { username: turn.username } : {}),
+            ...(turn.credential ? { credential: turn.credential } : {}),
+          },
+        }
+      : {}),
+  };
+}
+/* The address of the shared view a host's links open: with the relay of its own, or the signalling relays, that it
+   connects with, which its guests need to meet it. Its STUN and TURN servers stay its own: a guest uses its own. */
+export function sharedViewFor(view: string, connecting: Connecting): string {
+  const url = new URL(view);
+  url.search = '';
+  if (connecting.ownRelays?.length) url.searchParams.set(RELAY_PARAMETER, connecting.ownRelays[0]);
+  else if (connecting.relays?.length) url.searchParams.set(RELAYS_PARAMETER, connecting.relays.join(','));
+  return url.href;
 }
 
 /* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */

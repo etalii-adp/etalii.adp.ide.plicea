@@ -7,6 +7,7 @@ import { go } from '../nav';
 import { menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../storage';
+import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
@@ -85,7 +86,7 @@ const GIT = {
   fetch: { label: 'Fetch', action: fetched },
 } satisfies Record<string, MenuEntry>;
 /* the settings as a menu has them, under the name it gives them */
-const settings = (label: string): MenuEntry => ({ label, shortcut: KEYS.settings });
+const settings = (label: string): MenuEntry => ({ label, shortcut: KEYS.settings, action: openSettings });
 
 /* the commands for what is selected in the document that shows, where it takes them: under a line of their own, and
    nothing where it takes none */
@@ -507,6 +508,9 @@ export function mountTitlebar(): void {
     } else if (pressed(event, KEYS.rollback)) {
       event.preventDefault();
       rollbackSelected();
+    } else if (!portal.guest && pressed(event, KEYS.settings)) {
+      event.preventDefault();
+      openSettings();
     } else if (pressed(event, KEYS.update)) {
       event.preventDefault();
       updateProject();

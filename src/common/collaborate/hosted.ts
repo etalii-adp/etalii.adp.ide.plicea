@@ -4,12 +4,16 @@
 import type { ScribblesDocument } from '../../storage/collaborate/host';
 import { byId } from '../ide/model';
 import { repaint } from '../ide/repaint';
-import { act, project } from '../ide/storage';
+import { personal } from '../../storage';
+import { act, project, storage } from '../ide/storage';
 import type { Item } from '../ide/types';
-import { connectingOf, Hostings, RELAY_PARAMETER, type Page } from './session';
+import { connectingFor, Hostings, sharedViewFor, type Page } from './session';
 
-/* the address of the shared view beside the page of the IDE (src/collaborate/) */
+/* the address of the shared view beside the page of the IDE (src/collaborate/), where the storage names none */
 const SHARED_VIEW = '../collaborate/';
+/* how this page connects now: its address, the person's settings, the deployment's, the defaults (R11) */
+const connectingNow = () =>
+  connectingFor(location.search, personal.get().collaborate, storage.identity.collaborateDefaults);
 
 export const ide: Page = {
   doc: item => project.content.doc<ScribblesDocument>(item) as ScribblesDocument | null | undefined,
@@ -20,16 +24,10 @@ export const ide: Page = {
   now: item => byId(item.id),
   onArrive: listener => project.content.onArrive(listener),
   repaint: () => repaint('editor', 'explorer', 'properties'),
-  wire: async (room, connecting) =>
-    (await import('../../storage/collaborate/channel')).wireOf(room, connectingOf(location.search) ?? connecting),
-  /* the shared view, at the relay of its own this page meets at, where it names one */
-  sharedView: () => {
-    const view = new URL(SHARED_VIEW, location.href);
-    view.search = '';
-    const relay = new URLSearchParams(location.search).get(RELAY_PARAMETER);
-    if (relay && connectingOf(location.search)) view.searchParams.set(RELAY_PARAMETER, relay);
-    return view.href;
-  },
+  wire: async room => (await import('../../storage/collaborate/channel')).wireOf(room, connectingNow()),
+  /* the shared view, with the relays this page meets its guests at */
+  sharedView: () =>
+    sharedViewFor(new URL(storage.identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
 };
 
 export const hostings = new Hostings(ide);
