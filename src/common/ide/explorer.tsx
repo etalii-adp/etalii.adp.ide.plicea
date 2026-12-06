@@ -160,6 +160,7 @@ export const Explorer = ({
   <>
     <div class="ex-q">
       <input
+        autocomplete="off"
         class="in"
         id="ex-q"
         placeholder="Search items"
