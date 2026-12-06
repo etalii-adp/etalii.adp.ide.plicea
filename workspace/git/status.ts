@@ -354,8 +354,11 @@ const SETTLE_MS = 100;
 export class WatchedRoot {
   private current?: Promise<RootRead>;
   private running?: Promise<RootRead>;
-  private stale = false;
+  /* the read that follows the one that is going on, for those who asked while it was */
+  private following?: Promise<RootRead>;
   private telling = false;
+  /* whether a difference the read that follows finds is told: who asked for it while this one went on said so */
+  private tellingNext = false;
   private last?: string;
   private watched = false;
   private stopped = false;
@@ -380,7 +383,7 @@ export class WatchedRoot {
   /* the state as it was last read, or as it is read at this moment: something said it may be another, and what was
      read before that is not told as the state any more; read now where it never was */
   state(): Promise<RootRead> {
-    return this.running ?? this.current ?? this.refresh(false);
+    return this.following ?? this.running ?? this.current ?? this.refresh(false);
   }
   /* The state for what only reads and changes nothing: as it was last read where git's own files say that git did
      nothing since that read began, and read again where they say it did, as after a commit in a terminal. A file of
@@ -399,7 +402,8 @@ export class WatchedRoot {
      they were two one after the other. */
   settled(): Promise<RootRead> {
     const writes = gitWrites();
-    if (this.running && (this.stale || (!writes.going && this.beganAfter === writes.begun))) return this.running;
+    if (this.following) return this.following;
+    if (this.running && !writes.going && this.beganAfter === writes.begun) return this.running;
     return this.refresh(false);
   }
   /* whether git's own files say what they said when the last read began */
@@ -407,12 +411,23 @@ export class WatchedRoot {
     const { folders, ownMark } = this.kept;
     return !!folders && ownMark !== undefined && (await ownMarkOf(folders)) === ownMark;
   }
-  /* Reads the state again. Several that ask while it is read are answered by one more read. tell says whether a
-     difference is told: a command that changed the repository tells of it itself, with the call that caused it. */
+  /* Reads the state again. Several that ask while it is read are answered by one more read, which follows it: the
+     read that is going on is there, and is told, as soon as git answered, and waits for nobody who asked later. On
+     Windows, where git answers after a quarter of a second, the files a command wrote asked while the command's own
+     read went on, and what the command did showed one read later than it was known. tell says whether a difference
+     is told: a command that changed the repository tells of it itself, with the call that caused it. */
   refresh(tell = true): Promise<RootRead> {
-    this.stale = true;
     this.telling ||= tell;
-    return (this.running ??= this.read());
+    if (!this.running) return (this.running = this.read());
+    this.tellingNext ||= tell;
+    return (this.following ??= this.running
+      .catch(() => undefined)
+      .then(() => {
+        this.following = undefined;
+        this.telling ||= this.tellingNext;
+        this.tellingNext = false;
+        return (this.running = this.read());
+      }));
   }
   /* Whether a state is of this moment as far as the program knows: it is in the middle of no change of its own, and
      began or ended none since the state began to be read. Only such a state says that a file is no longer changed;
@@ -424,16 +439,12 @@ export class WatchedRoot {
   }
   private async read(): Promise<RootRead> {
     try {
-      let read: RootRead;
-      do {
-        this.stale = false;
-        gitTrace?.('read begins');
-        const writes = gitWrites();
-        this.beganAfter = writes.going ? undefined : writes.begun;
-        const at = changesOf(this.repository);
-        read = await readRoot(this.repository, this.root, new Date(), this.kept);
-        this.readAt.set(read, at);
-      } while (this.stale);
+      gitTrace?.('read begins');
+      const writes = gitWrites();
+      this.beganAfter = writes.going ? undefined : writes.begun;
+      const at = changesOf(this.repository);
+      const read = await readRoot(this.repository, this.root, new Date(), this.kept);
+      this.readAt.set(read, at);
       const now = JSON.stringify(read);
       const differs = this.last !== undefined && now !== this.last;
       const tell = this.telling;

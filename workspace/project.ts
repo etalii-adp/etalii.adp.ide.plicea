@@ -264,6 +264,10 @@ export class DiskProject {
       throw error;
     }
   }
+  /* several links updated as one update, in which the remote of a repository is asked once (links.ts) */
+  updating<T>(run: () => Promise<T>): Promise<T> {
+    return this.links ? this.links.once(run) : run();
+  }
   /* Asks the remote of a link's repository, and brings the work tree of its branch to where the branch stands now.
      Answers where it was and where it is, and the own files of the links that read that work tree: each is read anew
      when `refresh` is handed it. Refused in git's words where the remote cannot be asked. */

@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { readdir, readFile, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { gitStarts } from '../../workspace/git/run';
 import { Links, NotFollowed, type Followed, type Place } from '../../workspace/links';
 import { commit, gitIn, tempFolder, write } from './on-disk';
 
@@ -193,6 +194,13 @@ test('a link that cannot be followed says why', async () => {
     await follow({ repository: '.', ref: 'nothing', root: 'parts/widget' }),
     'This repository has no branch or tag called nothing.',
   );
+  /* the remote was asked for it a moment ago: a link that is read again does not ask it again */
+  const fetched = gitStarts().fetch ?? 0;
+  assert.equal(
+    await follow({ repository: '.', ref: 'nothing', root: 'parts/widget' }),
+    'This repository has no branch or tag called nothing.',
+  );
+  assert.equal((gitStarts().fetch ?? 0) - fetched, 0);
   /* a root is a folder of the repository, as it is written */
   for (const root of [
     '../clone/parts/widget',

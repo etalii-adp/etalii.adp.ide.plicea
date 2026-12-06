@@ -272,3 +272,27 @@ test('a command of the program reads the state once after what it did, also wher
   assert.equal((await startsOf(() => root.settled()))[0], 'status');
   root.stop();
 });
+
+test('a read that is asked for while one is going on follows it, and does not hold back what the first one read', async () => {
+  const { repository } = await shop('git-starts-following', 'projects/shop');
+  let told = 0;
+  const root = new WatchedRoot(repository, 'projects/shop', () => told++, undefined, SILENT);
+  await root.refresh(false);
+  await write(repository, { 'projects/shop/new.txt': 'new\n' });
+  const before = { ...gitStarts() };
+  const first = root.refresh(false);
+  /* two that ask meanwhile, one of whom wants a difference told, are answered by one read */
+  const second = root.refresh();
+  const third = root.refresh(false);
+  assert.notEqual(first, second);
+  assert.equal(second, third);
+  assert.ok((await first).changed.some(change => change.path === 'new.txt'));
+  /* the first is there as soon as git answered it, and what it found is told at once, as one who asked wants */
+  assert.equal(told, 1);
+  await write(repository, { 'projects/shop/later.txt': 'later\n' });
+  assert.ok((await second).changed.some(change => change.path === 'later.txt'));
+  assert.equal((gitStarts().status ?? 0) - (before.status ?? 0), 2);
+  /* the difference the read that followed found is told as well */
+  assert.equal(told, 2);
+  root.stop();
+});

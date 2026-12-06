@@ -137,6 +137,8 @@ const followable = (refs: readonly RefRead[], branches: RefKind): string[] => [
 
 export class Links {
   private readonly failed = new Map<string, { at: number; why: string }>();
+  /* when the remote of a clone was last asked for a branch or a tag it did not have */
+  private readonly missed = new Map<string, number>();
   /* why a folder of this computer may not be read by a link of the project in a repository, where it may not: with a
      data folder, a link reads no folder of another account's (spec 101, FR-018; service.ts says it) */
   confine: ((folder: string, project: string) => string | undefined) | undefined;
@@ -146,6 +148,20 @@ export class Links {
     private readonly folder: string,
     private readonly now: () => number = Date.now,
   ) {}
+
+  /* the clones whose remote was asked in the update that is going on */
+  private asked?: Set<string>;
+  /* One update of several links: the remote of a repository is asked once in it, however many of its branches and
+     tags are linked. Each was asked for every link before, half a second each on Windows. */
+  async once<T>(run: () => Promise<T>): Promise<T> {
+    if (this.asked) return run();
+    this.asked = new Set();
+    try {
+      return await run();
+    } finally {
+      this.asked = undefined;
+    }
+  }
 
   /* the folder the program keeps of an address: its clone, and the work trees of the branches and tags linked */
   home(address: string): string {
@@ -185,15 +201,27 @@ export class Links {
       const read = async (): Promise<RefRead[]> =>
         parseRefs((await this.git(() => runGit(clone, 'refs'), `${who} cannot be read.`)).out);
       const fetch = (): Promise<unknown> => this.git(() => runGit(clone, 'fetch', ''), `${who} cannot be fetched.`);
-      if (update) await fetch();
+      /* several links of one update that read the same repository ask its remote once */
+      if (update && !this.asked?.has(clone)) {
+        await fetch();
+        this.asked?.add(clone);
+      }
       let refs = await read();
       let found = named(refs, ref);
       /* a branch or a tag that was made since the clone was */
-      if (!found && !update) {
+      const miss = clone + '\0' + ref;
+      const missedAt = this.missed.get(miss);
+      /* not asked again for a while where the remote was asked a moment ago and had none: a link to a branch that is
+         not there is read again whenever its project is, and asked its remote every time, half a second each on
+         Windows; "Update Project" asks whenever it is asked */
+      if (!found && !update && !(missedAt !== undefined && this.now() - missedAt < NOT_AGAIN_MS)) {
         await fetch();
         refs = await read();
         found = named(refs, ref);
       }
+      if (found) this.missed.delete(miss);
+      else if (missedAt === undefined || this.now() - missedAt >= NOT_AGAIN_MS || update)
+        this.missed.set(miss, this.now());
       if (!found) throw new NotFollowed(`${who} has no branch or tag called ${ref}.`, followable(refs, RefKind.REMOTE));
       const tree = join(home, 'trees', encodeURIComponent(ref));
       let before = '';
