@@ -16,6 +16,7 @@ import type { Account } from '../accounts';
 import { readKept, writeKept } from '../system';
 import { initialsOf } from '../../src/storage/text';
 import { accountOf, codeChecked, type Workspace } from './shared';
+import { turnFor, type Collaborating } from '../deployment';
 
 type Kept = MessageInitShape<typeof IdentityChangesSchema>['settings'];
 
@@ -46,6 +47,18 @@ function collaboratingOf(given: unknown): KeptCollaborating {
     turnUrl: text(kept.turnUrl),
     turnUsername: text(kept.turnUsername),
     turnCredential: text(kept.turnCredential),
+  };
+}
+/* what the deployment says collaborations connect through, for one person: a TURN credential of their own where the
+   deployment shares a secret with its TURN server */
+function collaborateDefaults(collaborate: Collaborating, who: string) {
+  const turn = turnFor(collaborate.turn, who);
+  return {
+    relays: [...collaborate.relays],
+    stun: [...collaborate.stun],
+    turnUrl: turn?.url ?? '',
+    turnUsername: turn?.username ?? '',
+    turnCredential: turn?.credential ?? '',
   };
 }
 const collaborateEmpty = (kept: KeptCollaborating): boolean =>
@@ -113,16 +126,10 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       accounts: accounts.any,
       fixedWorkspace: true,
       settings: account ? await settingsOf(account) : undefined,
-      ...(workspace.collaborate
-        ? {
-            collaborateDefaults: {
-              relays: [...workspace.collaborate.relays],
-              stun: [...workspace.collaborate.stun],
-              turnUrl: workspace.collaborate.turn?.url ?? '',
-              turnUsername: workspace.collaborate.turn?.username ?? '',
-              turnCredential: workspace.collaborate.turn?.credential ?? '',
-            },
-          }
+      /* how collaborations connect is told to who is signed in alone: a TURN credential is not for anybody who reaches
+         the program (the second architecture review, recommendation 3) */
+      ...(workspace.collaborate && account
+        ? { collaborateDefaults: collaborateDefaults(workspace.collaborate, account.id) }
         : {}),
       sharedView: workspace.sharedView ?? '',
     };

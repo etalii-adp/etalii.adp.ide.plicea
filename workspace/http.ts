@@ -42,10 +42,32 @@ export const DEFAULT_PORT = 4850;
 /* how many ports after the first are tried where none was asked for */
 const TRIED = 50;
 
-/* what every answer carries: no other site may frame a page, and nothing is taken for another type or kept */
+/* What a page may load and reach (the second architecture review, recommendation 2): its scripts from the program
+   alone, never inline and never evaluated; its styles from the program, inline ones and the web font's; pictures of
+   its own, of the map's tiles and those it makes itself; its storage over a WebSocket of its own address, and the
+   signalling relays of a collaboration, which a person sets and so are any wss: address. Nothing is embedded, framed,
+   or posted elsewhere. A script that a page was made to run against these rules is refused by the browser, which
+   is what keeps the sign-in a page holds from being read and sent elsewhere. */
+export const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  "connect-src 'self' wss:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+/* what every answer carries: no other site may frame a page, a page loads only what the policy names, and nothing is
+   taken for another type or kept */
 const HEADERS = {
   'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "frame-ancestors 'none'",
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Cache-Control': 'no-store',
@@ -101,6 +123,8 @@ export async function listen(given: {
   pages?: (path: string) => Page | undefined;
   attach?: (socket: Socket) => void;
   deployment?: Deployment;
+  /* where the search for a free port begins, where no port is asked for: the usual port by default */
+  from?: number;
 }): Promise<Listening> {
   const deployment = given.deployment ?? ON_THIS_COMPUTER;
   const portals: readonly Portal[] =
@@ -161,10 +185,10 @@ export async function listen(given: {
     if (!(await bind(server, given.port, deployment.address)))
       throw new Error(`Port ${given.port} is in use on this computer.`);
   } else {
-    let at = DEFAULT_PORT;
+    const first = given.from ?? DEFAULT_PORT;
+    let at = first;
     while (!(await bind(server, at, deployment.address))) {
-      if (++at > DEFAULT_PORT + TRIED)
-        throw new Error(`No port from ${DEFAULT_PORT} to ${DEFAULT_PORT + TRIED} is free on this computer.`);
+      if (++at > first + TRIED) throw new Error(`No port from ${first} to ${first + TRIED} is free on this computer.`);
     }
   }
   port = (server.address() as { port: number }).port;

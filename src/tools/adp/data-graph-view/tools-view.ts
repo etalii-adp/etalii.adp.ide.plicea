@@ -3,18 +3,20 @@
 import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from './tools-document';
 import { GraphView } from './tools-view.tsx';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { type Shown, toolBy, type Tool } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { graph: capability('graph') } as const;
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GraphViewDocument>({
     View: (shown: Shown<GraphViewDocument>): VNode => {
-      const read = host.graph.asked(shown.item, shown.doc?.query ?? '');
+      const read = needs.graph.asked(shown.item, shown.doc?.query ?? '');
       return 'waits' in read ? read.waits : (h(GraphView, { ...shown, graph: read.graph, found: read.found }) as VNode);
     },
     empty: () => ({ query: '' }),
     sheet: (_doc, element, sheets) =>
-      element.startsWith('n.') ? host.graph.readSheet(sheets.item, element.slice(2)) : null,
+      element.startsWith('n.') ? needs.graph.readSheet(sheets.item, element.slice(2)) : null,
   }),
 );
 

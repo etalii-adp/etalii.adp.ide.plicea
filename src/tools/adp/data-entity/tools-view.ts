@@ -2,8 +2,10 @@
    model's document, so an edit here writes that document. */
 import { h } from 'preact';
 import { Entity } from './tools-view.tsx';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { $$, draw, type Item, type OntologyDocument, type Tool } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { toolbox: capability('toolbox') } as const;
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -42,12 +44,12 @@ export const view: Tool = (area, entity) => {
       held.attrs.push('newAttribute: ' + type);
       held.req.push(false);
     }).then(() => {
-      host.window.repaint('editor');
+      host.window.redraw();
       const added = $$<HTMLInputElement>('input[data-f="n"]', area).pop();
       added?.focus();
       added?.select();
     });
-  host.toolbox.offers(
+  needs.toolbox.offers(
     entity,
     'the designer',
     [
@@ -57,7 +59,7 @@ export const view: Tool = (area, entity) => {
       },
     ],
     entry => add(entry),
-    host.toolbox.lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
+    needs.toolbox.lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
   );
   draw(
     area,
@@ -95,7 +97,7 @@ export const view: Tool = (area, entity) => {
           void change(entity, held => {
             held.attrs.splice(at, 1);
             held.req.splice(at, 1);
-          }).then(() => host.window.repaint('editor'));
+          }).then(() => host.window.redraw());
         },
         add: () => void add('text'),
         open: host.open.openNow,

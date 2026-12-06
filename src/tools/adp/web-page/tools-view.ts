@@ -4,7 +4,7 @@ import { Page } from './tools-view.tsx';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
 import { kind } from './tools-kind';
 import { starter } from './tools-starter';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import {
   $$,
   added,
@@ -17,6 +17,8 @@ import {
   type PropSheet,
   type Tool,
 } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { toolbox: capability('toolbox') } as const;
 
 type Section = PageDocument['sections'][number];
 /* a page without a section is one empty section */
@@ -205,7 +207,7 @@ export const view: Tool = (area, item) => {
   }
   showing = item.id;
   const doc = host.stores.project.content.doc<PageDocument>(item);
-  host.toolbox.offers(
+  needs.toolbox.offers(
     item,
     'the page',
     [

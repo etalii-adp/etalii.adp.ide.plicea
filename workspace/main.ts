@@ -23,20 +23,24 @@ export interface Arguments {
   root: string;
   /* the port to listen on; 0 for the usual one, or the next that is free */
   port: number;
-  /* the port of the administration portal; 0 where it is on the port of the user portal */
+  /* the port of the administration portal; 0 for the first that is free after the user portal's */
   adminPort: number;
+  /* whether the administration portal shares the port, and so the origin, of the user portal (--admin-on-user-port):
+     its pages and the user portal's can then read each other's sign-in, so it is asked for by name alone */
+  adminOnUserPort: boolean;
   /* whether the browser is opened */
   open: boolean;
 }
 
-export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number>] [--no-open]`;
+export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open]`;
 
 /* the arguments as they were given, or the words for what is wrong with them */
 export function parse(given: readonly string[]): Arguments | { error: string } {
-  const parsed: Arguments = { folder: '', root: '', port: 0, adminPort: 0, open: true };
+  const parsed: Arguments = { folder: '', root: '', port: 0, adminPort: 0, adminOnUserPort: false, open: true };
   for (let i = 0; i < given.length; i++) {
     const argument = given[i];
     if (argument === '--no-open') parsed.open = false;
+    else if (argument === '--admin-on-user-port') parsed.adminOnUserPort = true;
     else if (argument === '--root' || argument === '--port' || argument === '--admin-port') {
       const value = given[++i];
       if (value === undefined || value.startsWith('--')) return { error: `${argument} needs a value.` };
@@ -52,9 +56,14 @@ export function parse(given: readonly string[]): Arguments | { error: string } {
     else if (parsed.folder) return { error: `One folder is opened, and ${parsed.folder} and ${argument} are two.` };
     else parsed.folder = argument;
   }
+  if (parsed.adminPort && parsed.adminOnUserPort)
+    return {
+      error:
+        "The administration portal is on a port of its own or on the user portal's: give --admin-port or --admin-on-user-port, not both.",
+    };
   if (parsed.adminPort && parsed.adminPort === parsed.port)
     return {
-      error: `The administration portal is on the port of the user portal unless it is given another: leave --admin-port out, or name another port than ${parsed.port}.`,
+      error: `The administration portal is on a port of its own, so that the pages of the two portals are of two origins and neither reads the other's sign-in: name another port than ${parsed.port}, or give --admin-on-user-port.`,
     };
   return parsed;
 }
@@ -74,10 +83,12 @@ export const banner = (url: string, startCode: string, project = '', admin = `${
 
 /* what it writes while the administration portal is not set up: where that is done, and that the user portal waits
    (spec 101, contracts/admin-service.md, section 1) */
-export const setUpBanner = (admin: string, startCode: string, project = ''): string =>
+export const setUpBanner = (admin: string, startCode: string, project = '', users = ''): string =>
   [
     'ADP workspace',
     `  Set up      ${admin}`,
+    /* where the user portal will be, which is another port than the administration portal's unless asked otherwise */
+    ...(users ? [`  Users       ${users}`] : []),
     /* the project it was started on, which opens for whoever signs in once the portal is set up */
     ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when the portal is set up, an account is made or a password is set)`,
@@ -216,13 +227,21 @@ export async function start(
     admin: socket => attachAdmin(admin, socket),
   });
   try {
+    /* the two portals are of two origins unless asked otherwise: a script of a page of the user portal can then read
+       nothing of the administrator's sign-in, nor call the administration portal as the administrator (the second
+       architecture review, recommendation 2) */
     listening = await listen({
       port: parsed.port,
-      portals: parsed.adminPort ? [portals.user] : [portals.user, portals.admin],
+      portals: parsed.adminOnUserPort ? [portals.user, portals.admin] : [portals.user],
       deployment,
     });
-    if (parsed.adminPort)
-      adminListening = await listen({ port: parsed.adminPort, portals: [portals.adminAlone], deployment });
+    if (!parsed.adminOnUserPort)
+      adminListening = await listen({
+        port: parsed.adminPort,
+        from: listening.port + 1,
+        portals: [portals.adminAlone],
+        deployment,
+      });
   } catch (error) {
     says((error instanceof Error ? error.message : String(error)) + '\n');
     /* the port of the administration portal was not to be had: the user portal, which listens by then, is let go */
@@ -237,7 +256,9 @@ export async function start(
   const project =
     started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
   says(
-    setUp.ready ? banner(shown(), startCode.text, project, adminUrl) : setUpBanner(adminUrl, startCode.text, project),
+    setUp.ready
+      ? banner(shown(), startCode.text, project, adminUrl)
+      : setUpBanner(adminUrl, startCode.text, project, shown()),
   );
   if (parsed.open) {
     const address = setUp.ready ? firstAddress(shown(), startCode.text) : setUpAddress(adminUrl, startCode.text);

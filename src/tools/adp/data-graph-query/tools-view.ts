@@ -4,22 +4,24 @@ import { h, type VNode } from 'preact';
 import type { GraphQueryDocument } from './tools-document';
 import { language } from './tools-language';
 import { GraphQuery } from './tools-view.tsx';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { type KeptView, type Shown, toolBy, type Tool } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { graph: capability('graph') } as const;
 
 const lines = (text: string): string => host.tools.highlight(text, language);
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GraphQueryDocument>({
     View: (shown: Shown<GraphQueryDocument>): VNode => {
-      const read = host.graph.asked(shown.item, shown.doc?.text ?? '');
+      const read = needs.graph.asked(shown.item, shown.doc?.text ?? '');
       return 'waits' in read
         ? read.waits
         : (h(GraphQuery, { ...shown, graph: read.graph, found: read.found, lines }) as VNode);
     },
     empty: () => ({ text: '' }),
     sheet: (_doc, element, sheets) =>
-      element.startsWith('n.') ? host.graph.readSheet(sheets.item, element.slice(2)) : null,
+      element.startsWith('n.') ? needs.graph.readSheet(sheets.item, element.slice(2)) : null,
   }),
 );
 

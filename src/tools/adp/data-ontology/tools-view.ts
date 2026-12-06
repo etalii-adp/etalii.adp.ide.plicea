@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
 import type { OntologyDocument } from './tools-document';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import {
   $maybe,
   draw,
@@ -14,6 +14,8 @@ import {
   type Relation,
   type Tool,
 } from '../../../common/tool/kit';
+/* what this tool needs of the page besides the core of the contract (src/common/tool/contract.ts) */
+const needs = { toolbox: capability('toolbox') } as const;
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -100,7 +102,7 @@ function paint(area: HTMLElement, item: Item): void {
 async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await host.stores.act(host.stores.project.solution.add(item, host.toolbox.kindOf(entry)));
+  const made = await host.stores.act(host.stores.project.solution.add(item, needs.toolbox.kindOf(entry)));
   if (!made) return;
   const entity = made.item;
   if (on)
@@ -120,7 +122,7 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
   host.open.pick(entity);
   /* the diagram is drawn again with the new entity type in it, when it is still what shows */
   if (host.window.document() === item) {
-    host.window.repaint('editor');
+    host.window.redraw();
     marked = entity.id;
     paint(area, item);
     reveal(area, `.en[data-id="${entity.id}"]`);
@@ -129,10 +131,10 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
 
 export const view: Tool = (area, item) => {
   marked = (item.children || []).find(child => host.window.selected() === child)?.id ?? null;
-  host.toolbox.offers(
+  needs.toolbox.offers(
     item,
     'the diagram',
-    [{ title: 'Model', entries: host.toolbox.kindEntries(host.catalogue.acceptsOf(item)) }],
+    [{ title: 'Model', entries: needs.toolbox.kindEntries(host.catalogue.acceptsOf(item)) }],
     (entry, at) => add(area, item, entry, at),
   );
   paint(area, item);

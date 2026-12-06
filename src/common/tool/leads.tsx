@@ -1,7 +1,7 @@
 /* Where an element of a tool leads: the one part of the kit that reads the page, for the icon of the item it names,
    which it asks the host for. */
 import type { VNode } from 'preact';
-import type { Item } from '../ide/types';
+import type { Item } from './types';
 import { host } from './host';
 
 /* Where an element of a tool leads: a small button with the icon of the item it names, which opens that item. short

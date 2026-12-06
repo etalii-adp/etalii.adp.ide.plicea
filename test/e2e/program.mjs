@@ -83,7 +83,7 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
   const wasSetUp = /Open\s+http/.test(output);
   /* not set up, the user portal is where --port says, or where the set-up is */
   const asked = args.includes('--port') ? `http://127.0.0.1:${args[args.indexOf('--port') + 1]}/` : undefined;
-  const url = /Open\s+(http:\/\/\S+)/.exec(output)?.[1] ?? asked ?? admin?.replace(/admin\/$/, '');
+  const url = /(?:Open|Users)\s+(http:\/\/\S+)/.exec(output)?.[1] ?? asked ?? admin?.replace(/admin\/$/, '');
   const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(output)?.[1];
   if (!url || !admin || !startCode) throw new Error('The program did not say where it is: ' + output);
   if (!wasSetUp && setUp) {

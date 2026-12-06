@@ -138,7 +138,10 @@ const inToolFolder = file => file.startsWith('src/tools/adp/') || file.startsWit
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
 const GATHERER = /^src\/(tools\/adp|admin\/tools)\/tools-[\w-]+(\.ts)?$|^src\/tools\/[\w-]+(\.ts)?$/;
 /* what a tool may import of src/common/tool/ */
-const TOOL_SIDE_OPEN = /^src\/common\/tool\/(host|kit|contract)(\.ts)?$/;
+const TOOL_SIDE_OPEN = /^src\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
+/* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
+   not even its types (the second architecture review, recommendation 4) */
+const CONTRACT = /^src\/common\/tool\/(contract|types)\.ts$/;
 
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
@@ -156,6 +159,10 @@ export function findingsIn(file, source, names) {
     if (isTool(file) && named.startsWith('.') && !isTool(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/common/tool/host, kit and contract alone`,
+      );
+    if (CONTRACT.test(file) && reached.startsWith('src/common/ide/'))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/common/tool/types.ts) and the page implements them`,
       );
     if (!isTool(file) && file.startsWith('src/') && isTool(reached) && !GATHERER.test(reached))
       found.push(

@@ -18,9 +18,9 @@ export type {
   PropRow,
   PropSheet,
   Relation,
-} from '../ide/types';
-export type { Edits } from '../ide/edits';
-export type { ToolboxGroup } from '../ide/toolbox.tsx';
+  Edits,
+  ToolboxGroup,
+} from './types';
 export type { MenuEntry } from '../popups';
 export type { Collaborator, Presence, ReadLayer } from './contract';
 
@@ -71,7 +71,8 @@ export { ico } from './icon.tsx';
 export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
 /* what the tools of a knowledge graph share: the query language and the drawing */
-export { partOf, WORDS, type Found } from '../ide/tools/graph-query';
+export { partOf, WORDS } from '../ide/tools/graph-query';
+export type { Found } from './types';
 export { colourOf, Legend, Plane, typesIn } from '../ide/tools/graph.tsx';
 
 /* what the tools of a map share: the features and the map itself */

@@ -12,14 +12,12 @@ import type { ComponentChild, VNode } from 'preact';
 import type { Copied } from '../../storage/local';
 import type { Done, ProjectStorage, Storage } from '../../storage';
 import type { Language } from '../../tools/language';
-import type { Edits, EditCommand } from '../ide/edits';
-import type { Part } from '../ide/repaint';
-import type { Ways } from '../ide/toolbox';
-import type { ToolboxEntry, ToolboxGroup } from '../ide/toolbox.tsx';
-import type { Found } from '../ide/tools/graph-query';
 import type {
   DeepReadonly,
   DocMode,
+  EditCommand,
+  Edits,
+  Found,
   GeoDocument,
   GeoFeature,
   Item,
@@ -32,9 +30,12 @@ import type {
   PropGroup,
   PropSheet,
   StepType,
+  ToolboxEntry,
+  ToolboxGroup,
   ToolName,
   View,
-} from '../ide/types';
+  Ways,
+} from './types';
 import type { DialogExtras, MenuEntry, MenuItem } from '../popups';
 import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
 
@@ -54,10 +55,17 @@ export interface HostStores {
   refused(error: unknown): void;
 }
 
+/* what changed of what a tool shows: its view (true unless it says otherwise), and the sheet of the Properties */
+export interface Redraw {
+  view?: boolean;
+  sheet?: boolean;
+}
+
 /* what the window shows and remembers, as far as a tool reads or changes it */
 export interface HostWindow {
-  /* asks for parts of the page to be drawn again, once what they show changed */
-  repaint(...parts: Part[]): void;
+  /* Says that what a tool shows changed: its own view is drawn again, and the Properties too where sheet is true. A
+     tool names what it shows, never the parts of the page (the second architecture review, recommendation 4). */
+  redraw(what?: Redraw): void;
   /* the selected item, the item the document area shows, and the part of a tool the Properties show */
   selected(): Item;
   document(): Item;
@@ -294,23 +302,32 @@ export interface HostCollaborate {
   watch(item: Item, changed: () => void): () => void;
 }
 
+/* What every tool may ask of the page: its stores, its window, opening, the items, the catalogue, the documents, the
+   tools it is built from, and menus, toasts and dialogs. */
 export interface ToolHost {
   readonly stores: HostStores;
   readonly window: HostWindow;
   readonly open: HostOpen;
   readonly items: HostItems;
   readonly catalogue: HostCatalogue;
-  readonly toolbox: HostToolbox;
-  readonly edits: HostEdits;
   readonly documents: HostDocuments;
   readonly tools: HostTools;
+  readonly ui: HostUi;
+}
+
+/* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
+   that the core above stays what every tool uses and a page that offers no such thing (as the administration portal
+   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-contract.test.ts. */
+export interface ToolCapabilities {
+  readonly toolbox: HostToolbox;
+  readonly edits: HostEdits;
   readonly graph: HostGraph;
   readonly map: HostMap;
-  readonly ui: HostUi;
   readonly clipboard: HostClipboard;
   readonly accounts: HostAccounts;
   readonly collaborate: HostCollaborate;
 }
+export type CapabilityName = keyof ToolCapabilities;
 
 /* ------------------------------------------------------------------------------------------------------------------
    Page to tool side: what the gatherers of a tool set give the page, each by a tool's folder.
