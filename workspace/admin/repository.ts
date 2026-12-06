@@ -100,23 +100,37 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
     throw error;
   }
 
-  const names = (await runGit(folder, 'remotes')).out.split('\n').filter(Boolean).sort();
-  const remotes: Remote[] = [];
-  for (const name of names) {
+  /* What is asked of git is asked at the same time where one answer does not wait for another: a start of git is
+     about 70 ms on Windows, and ten of them one after the other were most of the two seconds a workspace has to show
+     its repositories in (record of spec 101, section 6). */
+  const remotesOf = async (): Promise<Remote[]> => {
+    const names = (await runGit(folder, 'remotes')).out.split('\n').filter(Boolean).sort();
     /* a name the table does not take as a remote's is shown with no address rather than handed to git */
-    const address = async (push: boolean): Promise<string> =>
+    const address = (name: string, push: boolean): Promise<string> =>
       runGit(folder, 'remoteAddress', name, push).then(
         ran => shownAddress(line(ran.out)),
         () => '',
       );
-    remotes.push({ name, fetch: await address(false), push: await address(true) });
-  }
+    return Promise.all(
+      names.map(async name => {
+        const [fetch, push] = await Promise.all([address(name, false), address(name, true)]);
+        return { name, fetch, push };
+      }),
+    );
+  };
+  const [remotes, lastRan, branchRan, refsRan, statusRan] = await Promise.all([
+    remotesOf(),
+    runGit(folder, 'lastCommit'),
+    runGit(folder, 'headBranch'),
+    runGit(folder, 'refs'),
+    runGit(folder, 'status', ''),
+  ]);
 
-  const last = (await runGit(folder, 'lastCommit')).out.trim().split('\x1f');
+  const last = lastRan.out.trim().split('\x1f');
   const lastCommit: LastCommit | undefined =
     last.length === 5 ? { hash: last[0], author: last[2], date: last[3], subject: last[4] } : undefined;
 
-  const branch = line((await runGit(folder, 'headBranch')).out);
+  const branch = line(branchRan.out);
   const tag = branch || !lastCommit ? '' : line((await runGit(folder, 'headTag')).out);
   const checkedOut = branch
     ? ({ kind: 'branch', name: branch } as const)
@@ -127,7 +141,7 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
   /* the branches, and the one the checked-out branch follows */
   const branches: string[] = [];
   let upstream = '';
-  for (const entry of (await runGit(folder, 'refs')).out.split('\n').filter(Boolean)) {
+  for (const entry of refsRan.out.split('\n').filter(Boolean)) {
     const [name, , , , follows, , head] = entry.split('\0');
     if (!name.startsWith('refs/heads/')) continue;
     branches.push(name.slice('refs/heads/'.length));
@@ -145,6 +159,6 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
       upstream = '';
     }
 
-  const changedFiles = changed((await runGit(folder, 'status', '')).out);
+  const changedFiles = changed(statusRan.out);
   return { repository: true, remotes, checkedOut, lastCommit, upstream, ahead, behind, changedFiles, branches };
 }

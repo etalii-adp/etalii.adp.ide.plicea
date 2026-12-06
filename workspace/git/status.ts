@@ -13,7 +13,7 @@ import { ChangeState, Operation, RefKind } from '../../src/storage/gen/adp/stora
 import { whenOf } from '../../src/storage/text';
 import { TIMING, watch, type Timing, type Watcher } from '../watch';
 import { parseIgnored } from './ignore';
-import { changesOf, gitMissing, GitRefused, runGit } from './run';
+import { changesOf, gitMissing, GitRefused, gitTrace, runGit } from './run';
 
 /* a file that is changed, by its path from the project's root folder */
 export interface Changed {
@@ -384,7 +384,11 @@ export class WatchedRoot {
      nothing since that read began, and read again where they say it did, as after a commit in a terminal. A file of
      the project that changed is said by whoever watches the project's files, who asks for a read (refresh). */
   async seen(): Promise<RootRead> {
-    if (this.running || !this.current || !(await this.unchanged())) return this.refresh();
+    /* a read that is going on began before this was asked: whether git did something since it began is what git's
+       files say once it is there, and several that ask meanwhile start nothing more */
+    if (this.running) await this.running.catch(() => undefined);
+    if (!this.current || !(await this.unchanged())) return this.refresh();
+    gitTrace?.('seen: git did nothing since the last read');
     return this.current;
   }
   /* whether git's own files say what they said when the last read began */
@@ -412,6 +416,7 @@ export class WatchedRoot {
       let read: RootRead;
       do {
         this.stale = false;
+        gitTrace?.('read begins');
         const at = changesOf(this.repository);
         read = await readRoot(this.repository, this.root, new Date(), this.kept);
         this.readAt.set(read, at);
@@ -423,6 +428,7 @@ export class WatchedRoot {
       this.telling = false;
       this.current = Promise.resolve(read);
       if (!this.watched && !read.unavailable) await this.watch();
+      gitTrace?.(`read ends: ${differs ? 'another state' : 'the same state'}${differs && tell ? ', told' : ''}`);
       if (differs && tell && !this.stopped) this.told();
       return read;
     } finally {
@@ -435,6 +441,7 @@ export class WatchedRoot {
     if (this.settle !== undefined) clearTimeout(this.settle);
     this.settle = setTimeout(() => {
       this.settle = undefined;
+      gitTrace?.('watcher settled');
       /* the watcher says a file of git's own was written, which git also does where it changes nothing, and which a
          command of the program did that read the state itself afterwards: git is asked where its files say more */
       void this.seen().catch(() => undefined);
@@ -462,6 +469,7 @@ export class WatchedRoot {
       }
       try {
         const watching = watchFolder(folder, { persistent: false }, (_event, name) => {
+          gitTrace?.(`watcher: ${name ?? '(no name)'}`);
           /* a lock is git in the middle of writing: what it writes is hinted when it is there */
           if (name === null || !String(name).endsWith('.lock')) this.hint();
         });
