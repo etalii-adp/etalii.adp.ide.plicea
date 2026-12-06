@@ -11,7 +11,7 @@ import { catalogue } from '../../src/storage/backends/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { realCatalogue, SHOWN_FROM_TEXT } from '../../workspace/stores/catalogue';
+import { realCatalogue, SHOWN_FROM_TEXT, SHOWN_WORDS } from '../../workspace/stores/catalogue';
 import * as text from '../../workspace/text';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT } from './program';
@@ -221,6 +221,13 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       await readFile(join(at, name), 'utf8'),
       name,
     );
+  /* a release pipeline and a test suite are drawn by their tools from their first file, which their text changes */
+  for (const name of ['Build and verify', 'Pipeline regression']) {
+    const item = all.find(one => one.name === name)!;
+    const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
+    assert.equal(read.notWritten, SHOWN_WORDS, name);
+    assert.ok(JSON.parse(read.text), name);
+  }
   /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
      file (real-page.test.ts), shown and not written; each of its two files is answered as its text. */
   const pages = all.filter(item => item.kind === 'page' && !item.link);
@@ -283,13 +290,14 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     );
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
-     the mind map, the knowledge table, Scribbles and the web page */
+     the mind map, the causal loop diagram, the knowledge table, Scribbles and the web page */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
       .map(kind => `${kind.name} in ${kind.tool}`)
       .sort(),
     [
+      'causalloop in loops',
       'geodata in geodata',
       'geomap in geomap',
       'knowledgetable in table',

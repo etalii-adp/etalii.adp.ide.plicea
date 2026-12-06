@@ -5,7 +5,7 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DeepReadonly, GeoFeature, Position } from '../types';
-import { boxOf, fit, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM } from './geo';
+import { boxOf, fit, levelOf, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './geo';
 import { drag } from '../../tool/parts';
 import { ZoomBar } from './shared.tsx';
 
@@ -65,6 +65,12 @@ export const MapPlane = ({
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
   const wheeled = useRef(0);
+  /* The tiles that were there before a zoom to another level of tiles stay under the new ones until every one of
+     those has come: without them the map was empty for a moment at each such zoom, and flickered. Only a tile that
+     has come is drawn under, so that nothing more is asked for than the map shows. */
+  const came = useRef(new Set<string>());
+  const levels = useRef<{ now: number | null; under: number | null }>({ now: null, under: null });
+  const [, settled] = useState(0);
   const [size, measure] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const element = room.current;
@@ -91,6 +97,39 @@ export const MapPlane = ({
     return { at: toPlace(middle.x + beside / 2, middle.y, fitted.zoom), zoom: fitted.zoom };
   };
   const shown = size && size.width > 0 && size.height > 0 ? (where ?? everything()) : null;
+  const tiles: Tile[] = shown && size ? tilesFor(shown.at, shown.zoom, size.width, size.height) : [];
+  if (shown) {
+    const level = levelOf(shown.zoom);
+    const was = levels.current;
+    if (was.now !== null && was.now !== level) was.under = was.now;
+    was.now = level;
+    if (tiles.every(tile => came.current.has(tile.key))) was.under = null;
+  }
+  const under =
+    shown && size && levels.current.under !== null
+      ? tilesFor(shown.at, shown.zoom, size.width, size.height, undefined, levels.current.under).filter(tile =>
+          came.current.has(tile.key),
+        )
+      : [];
+  /* a tile has come: once all of them have, what was under them goes */
+  const come = (key: string): void => {
+    came.current.add(key);
+    if (levels.current.under !== null && tiles.every(tile => came.current.has(tile.key))) {
+      levels.current.under = null;
+      settled(count => count + 1);
+    }
+  };
+  const image = (tile: Tile, own: boolean): VNode => (
+    <img
+      key={tile.key}
+      src={`${TILES}/${tile.level}/${tile.x}/${tile.y}.png`}
+      referrerpolicy={REFERRER}
+      style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px`}
+      alt=""
+      draggable={false}
+      onLoad={own ? () => come(tile.key) : undefined}
+    />
+  );
   const middle = shown ? toPlane(shown.at, shown.zoom) : { x: 0, y: 0 };
   const left = middle.x - (size?.width ?? 0) / 2;
   const top = middle.y - (size?.height ?? 0) / 2;
@@ -151,18 +190,8 @@ export const MapPlane = ({
             drag(event, (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }))
           }
         >
-          <div class="gm-tiles">
-            {tilesFor(shown.at, shown.zoom, size.width, size.height).map(tile => (
-              <img
-                key={tile.key}
-                src={`${TILES}/${tile.level}/${tile.x}/${tile.y}.png`}
-                referrerpolicy={REFERRER}
-                style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px`}
-                alt=""
-                draggable={false}
-              />
-            ))}
-          </div>
+          {under.length ? <div class="gm-tiles">{under.map(tile => image(tile, false))}</div> : ''}
+          <div class="gm-tiles">{tiles.map(tile => image(tile, true))}</div>
           <svg class="gm-shapes" width={size.width} height={size.height}>
             {drawn.flatMap(layer =>
               layer.features.map(feature => {

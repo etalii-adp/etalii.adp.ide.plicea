@@ -1,17 +1,12 @@
 import { MindMap } from './tools-view.tsx';
-import type { MindMapDocument, MindNode } from './tools-document';
+import type { MindMapDocument } from './tools-document';
+import { addChild, COLOUR_VALUE, colourCss, COLOURS, inherited, nodeAt, remove } from './tools-operations';
 import { host } from '../../../common/tool/host';
-import { removes, typed, type DeepReadonly, toolBy, type Tool } from '../../../common/tool/kit';
+import { removes, typed, toolBy, type Tool } from '../../../common/tool/kit';
 
-/* the node a path names: the places of the branches from the central topic down, with dots between them */
-export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>>(
-  doc: T,
-  path: string,
-): (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined {
-  let node: DeepReadonly<MindNode> | undefined = doc.root;
-  for (const place of path.split('.').slice(1)) node = node?.children?.[Number(place)];
-  return node as (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined;
-}
+const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
+
+export { nodeAt };
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<MindMapDocument>({
@@ -19,12 +14,7 @@ export const view: Tool = toolBy(() =>
     empty: () => ({ root: { text: 'Central topic' } }),
     offers: [{ title: 'Nodes', entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' }] }],
     /* a branch goes under the node that is marked, and under the central topic when none is */
-    add: (doc, { picked }) => {
-      const path = nodeAt(doc, picked || 'r') ? picked || 'r' : 'r';
-      const under = nodeAt(doc, path)!;
-      under.children ??= [];
-      return `${path}.${under.children.push({ text: 'New branch' }) - 1}`;
-    },
+    add: (doc, { picked }) => addChild(doc, picked || 'r'),
     sheet: (doc, path, sheets) => {
       const node = nodeAt(doc, path);
       if (!node) return null;
@@ -44,7 +34,7 @@ export const view: Tool = toolBy(() =>
                 typed(node.text, text => void change(doc => void (nodeAt(doc, path)!.text = text || 'Branch')), locked),
               ],
               ['In', sheets.item.name],
-              ['Branches', String(node.children?.length ?? 0)],
+              ['Branches', String(node.children?.length ?? 0) + (node.folded ? ', folded' : '')],
             ],
           ],
           [
@@ -61,15 +51,48 @@ export const view: Tool = toolBy(() =>
               ],
             ],
           ],
+          /* the colour of a branch, picked as every colour is in the Properties: the palette, or a value */
+          !!depth && [
+            'Colour',
+            [
+              [
+                'Colour',
+                {
+                  swatch: node.colour ?? '',
+                  swatches: [
+                    ['', `Automatic (${named(inherited(doc, path))})`, colourCss(inherited(doc, path))] as const,
+                    ...COLOURS.map(name => [name, named(name), colourCss(name)] as const),
+                  ],
+                  set: value => void change(doc => void (nodeAt(doc, path)!.colour = value || undefined)),
+                  lock: locked,
+                },
+              ],
+              [
+                'Colour value',
+                typed(
+                  node.colour && COLOUR_VALUE.test(node.colour) ? node.colour : '',
+                  value => {
+                    const colour = value.trim().toLowerCase();
+                    if (!colour || COLOUR_VALUE.test(colour))
+                      void change(doc => void (nodeAt(doc, path)!.colour = colour || undefined));
+                  },
+                  locked,
+                ),
+              ],
+            ],
+          ],
           host.documents.leads(node.link, sheets, (doc, link) => void (nodeAt(doc, path)!.link = link)),
           /* the central topic stays: a mind map is around one */
           !!depth &&
             removes(
               'branch',
-              () =>
-                void change(doc => {
-                  nodeAt(doc, places.slice(0, -1).join('.'))?.children?.splice(Number(places[depth]), 1);
-                }, ''),
+              () => {
+                let next = '';
+                void change(
+                  doc => void (next = remove(doc, path)),
+                  () => next,
+                );
+              },
               locked,
             ),
         ],

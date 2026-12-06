@@ -8,6 +8,8 @@ import { personal } from '../../storage';
 import type { Personal } from '../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
+import { switchOff, toolKinds } from './kinds';
+import { repaint } from './repaint';
 import { state } from './state';
 import { project } from './storage';
 
@@ -33,7 +35,19 @@ export interface Setting {
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
 }
 
-export const PAGES = { appearance: 'Appearance', keymap: 'Keymap', collaboration: 'Collaboration' } as const;
+export const PAGES = {
+  appearance: 'Appearance',
+  keymap: 'Keymap',
+  tools: 'Tools',
+  collaboration: 'Collaboration',
+} as const;
+/* what a page says above its settings, where it says something */
+export const PAGE_ABOUT: Partial<Record<string, string>> = {
+  [PAGES.tools]:
+    'The tools that can be used in this project. A tool that is switched off is not loaded: what it would show opens as text.',
+};
+/* the key of the setting that switches the tool of a kind on or off */
+export const TOOL_KEY = 'tools.';
 
 const SIZES = [
   ['12px', 'Small'],
@@ -46,7 +60,7 @@ const DENSITIES = [
   ['28px', 'Comfortable'],
 ] as const;
 
-export const SETTINGS: readonly Setting[] = [
+const FIXED: readonly Setting[] = [
   {
     key: 'appearance.theme',
     page: PAGES.appearance,
@@ -94,7 +108,19 @@ export const SETTINGS: readonly Setting[] = [
     fallback: DEFAULT_KEYS[command],
   })),
 ];
-export const settingOf = (key: string): Setting | undefined => SETTINGS.find(one => one.key === key);
+/* every setting: the fixed ones, and one for the tool of each kind that opens in a tool of its own, as the catalogue the
+   page read has them */
+export const settings = (): readonly Setting[] => [
+  ...FIXED,
+  ...toolKinds().map((kind): Setting => ({
+    key: TOOL_KEY + kind.name,
+    page: PAGES.tools,
+    label: kind.label,
+    kind: 'toggle',
+    fallback: true,
+  })),
+];
+export const settingOf = (key: string): Setting | undefined => settings().find(one => one.key === key);
 
 /* what a level sets of a setting, or undefined where it sets nothing */
 export function valueAt(level: LevelName, setting: Setting): string | boolean | undefined {
@@ -161,7 +187,7 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
 /* what the levels other than the person's own set of the person's other settings, as the look of the page takes them */
 function ownOf(levels: readonly LevelName[]): Personal {
   const prefs: Record<string, unknown> = {};
-  for (const setting of SETTINGS)
+  for (const setting of FIXED)
     for (const level of levels) {
       const value = valueAt(level, setting);
       if (setting.own && value !== undefined)
@@ -174,12 +200,16 @@ function ownOf(levels: readonly LevelName[]): Personal {
 export function applyLayered(): void {
   layerPrefs(ownOf(['host']), ownOf(['workspace', 'project']));
   const keys: Partial<Record<Command, string>> = {};
-  for (const setting of SETTINGS)
+  for (const setting of FIXED)
     if (setting.kind === 'key') {
       const { value } = resolved(setting);
       keys[setting.key.slice('keymap.'.length) as Command] = typeof value === 'string' ? value : '';
     }
   applyKeymap(keys);
+  /* the tools that are switched off; what shows is drawn again where that changed */
+  const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
+  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length)))))
+    repaint('editor', 'explorer', 'properties', 'title');
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;
 }

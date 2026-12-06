@@ -4,7 +4,7 @@
 import { shortGuidOf } from '../../storage/ids';
 import * as rules from '../../storage/rules';
 import type { Query } from '../../storage';
-import { KINDS } from './kinds';
+import { KINDS, switchedOff } from './kinds';
 import { awaited } from './repaint';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
@@ -44,7 +44,8 @@ export const nearest = (item: Item): Item => {
 /* Every item of the project, wherever it is, in the order they were made; and the items a tool is for. The store
    asks for them the first time, and the page is drawn again when they are here. */
 export const everyItem = (): readonly Item[] => found({});
-export const ofTool = (tool: ToolName): readonly Item[] => found({ kinds: storage.catalogue.kindsOf(tool) });
+export const ofTool = (tool: ToolName): readonly Item[] =>
+  found({ kinds: storage.catalogue.kindsOf(tool).filter(kind => !switchedOff(kind)) });
 /* an ontology model by its name, as a reference to an entity type names it */
 export const modelNamed = (name: string): Item | undefined => ofTool('onto').find(item => item.name === name);
 /* where an item is in the hierarchy: its place among its siblings, under that of each level above it */

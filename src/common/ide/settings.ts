@@ -18,7 +18,8 @@ import {
   lockedWhy,
   PAGES,
   setAt,
-  SETTINGS,
+  settings,
+  PAGE_ABOUT,
   settingOf,
   valueAt,
   whereOf,
@@ -90,12 +91,12 @@ function rowsOf(staged: ReadonlyMap<string, Staged>, level: LevelName): (Setting
     return { value: setting.fallback, from: 'Default' };
   };
   const keys = new Map<string, string[]>();
-  for (const setting of SETTINGS)
+  for (const setting of settings())
     if (setting.kind === 'key') {
       const value = holds(setting.key).value;
       if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
     }
-  return SETTINGS.map(setting => {
+  return settings().map(setting => {
     const now = holds(setting.key);
     return {
       key: setting.key,
@@ -127,12 +128,13 @@ const Body = ({
 }): ComponentChild => {
   const [page, setPage] = useState(first);
   const [sought, seek] = useState('');
-  const [level, setLevel] = useState<LevelName>('user');
+  const [level, setLevel] = useState<LevelName>(first === PAGES.tools && !lockedWhy('project') ? 'project' : 'user');
   const [, redraw] = useState(0);
   return h(SettingsDialog, {
     shown: {
-      pages: [PAGES.appearance, PAGES.keymap, PAGES.collaboration],
+      pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration],
       page,
+      about: sought ? '' : (PAGE_ABOUT[page] ?? ''),
       sought,
       levels: LEVELS.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
@@ -144,6 +146,8 @@ const Body = ({
       page: one => {
         seek('');
         setPage(one);
+        /* the tools are the project's: their page keeps its changes there, where the project can be written */
+        if (one === PAGES.tools && !lockedWhy('project')) setLevel('project');
       },
       seek,
       level: one => setLevel(one as LevelName),
