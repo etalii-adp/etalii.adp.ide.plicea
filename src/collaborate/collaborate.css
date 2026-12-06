@@ -38,3 +38,9 @@ html.guest #crumbs * {
   gap: 8px;
   color: var(--muted);
 }
+/* in a narrow window the IDE keeps its settings in the main menu, which a guest has not: the theme stays at hand */
+@media (max-width: 700px) {
+  html.guest #w-gear {
+    display: inline-grid;
+  }
+}
