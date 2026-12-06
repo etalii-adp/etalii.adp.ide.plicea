@@ -37,6 +37,7 @@ export const Search = ({
   <label class="find">
     {ico('search')}
     <input
+      autocomplete="off"
       class="in"
       placeholder="Search"
       aria-label={label}

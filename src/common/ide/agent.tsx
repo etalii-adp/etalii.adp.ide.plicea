@@ -178,6 +178,7 @@ export const Agent = ({
     </div>
     <div class="ag-list" hidden={!lists}>
       <input
+        autocomplete="off"
         class="in"
         id="ag-q"
         placeholder="Search conversations"

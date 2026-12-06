@@ -1210,6 +1210,7 @@ export const Table = (shown: TableShown): VNode => {
           <label class="find">
             {ico('search')}
             <input
+              autocomplete="off"
               class="in"
               placeholder="Search"
               aria-label="Search this table"
