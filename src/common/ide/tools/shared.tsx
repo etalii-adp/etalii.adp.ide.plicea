@@ -45,14 +45,15 @@ export const Search = ({
   </label>
 );
 
-/* The header at the top left of a canvas and of a diagram: the name of what shows, and before it the button that leads
-   a level higher. up is what that button does; without it there is nothing higher, and the button says so. */
-export const LevelHead = ({ name, up }: { name: string; up?: () => void }): VNode => (
+/* The header at the top left of a canvas and of a diagram: the button that leads a level higher, and after it the name
+   of what shows where one is given (the document canvas gives none: its name is in the tab and the crumbs). up is what
+   that button does; without it there is nothing higher, and the button says so. */
+export const LevelHead = ({ name, up }: { name?: string; up?: () => void }): VNode => (
   <div class="cv-tl">
     <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
       {ico('up')}
     </button>
-    <span>{name}</span>
+    {name ? <span>{name}</span> : ''}
   </div>
 );
 

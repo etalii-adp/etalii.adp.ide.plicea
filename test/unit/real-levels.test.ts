@@ -91,6 +91,7 @@ async function shop(files: Record<string, string> = FILES) {
     setLayout: (itemId: string, places: { itemId: string; x: number; y: number }[]) =>
       call(Levels.method.setLayout, { projectId, itemId, places }),
     resetLayout: (itemId: string) => call(Levels.method.resetLayout, { projectId, itemId }),
+    shareLayout: (itemId: string) => call(Levels.method.shareLayout, { projectId, itemId }),
     addNote: (itemId: string, text: string, more: { colour?: string; box?: Record<string, number> } = {}) =>
       call(Levels.method.addNote, { projectId, itemId, text, ...more }),
     changeNote: (
@@ -208,6 +209,28 @@ test('whether the files git ignores show, and the places a person gave the eleme
   assert.equal(await onDisk('.adp'), ROOT);
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
+});
+
+test('Update shared layout moves the places a person gave the elements from the .user.adp to the .adp, as a command that Undo takes back', async () => {
+  const { onDisk, level, history, undo, setLayout, shareLayout } = await shop();
+  const places = async (): Promise<[string, number, number][]> =>
+    ((await level('root0000'))?.layout ?? []).map(place => [place.itemId, place.x, place.y]);
+  /* nothing of their own: nothing to share, and nothing is done */
+  assert.equal((await shareLayout('root0000')).message, '');
+  assert.equal(await onDisk('.adp'), ROOT);
+  await setLayout('root0000', [{ itemId: 'docs0000', x: 1, y: 2 }]);
+  const own = await onDisk('.user.adp');
+  assert.match((await shareLayout('root0000')).message, /now the shared one/);
+  /* the place line stays where it was, before the note, with the place the person gave it */
+  assert.equal(await onDisk('.adp'), ROOT.replace('place: docs0000, x: 10, y: 20', 'place: docs0000, x: 1, y: 2'));
+  assert.equal(await onDisk('.user.adp'), USER);
+  assert.deepEqual((await level('root0000'))?.ownLayout, []);
+  assert.deepEqual(await places(), [['docs0000', 1, 2]]);
+  assert.deepEqual((await history())[2], ['Share the layout of Shop']);
+  await undo();
+  assert.equal(await onDisk('.adp'), ROOT);
+  assert.equal(await onDisk('.user.adp'), own);
+  assert.deepEqual(await places(), [['docs0000', 10, 20]]);
 });
 
 test('a note is one line of the .adp of its level, added, changed and removed as commands that Undo takes back', async () => {

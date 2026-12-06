@@ -1375,6 +1375,45 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
   );
 });
 
+await test('canvas: Update shared layout makes the own layout of a person the shared one, which Revert to shared layout then goes back to', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const drag = async (name, dx, dy) => {
+    const [x, y] = (await cardsAt(page))[name];
+    await page.mouse.move(x + 30, y + 12);
+    await page.mouse.down();
+    await page.mouse.move(x + 30 + dx, y + 12 + dy, { steps: 4 });
+    await page.mouse.up();
+    await page.locator('#cv-share').waitFor();
+  };
+  await drag('Ontology', 60, 40);
+  const own = await cardsAt(page);
+  assert(
+    (await page.locator('#cv-reset').innerText()).trim() === 'Revert to shared layout' &&
+      (await page.locator('#cv-share').innerText()).trim() === 'Update shared layout',
+    'the note of an own layout does not offer Revert to shared layout and Update shared layout',
+  );
+  await page.locator('#cv-share').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Update shared layout moved a card');
+  assert(!allAt(was, await cardsAt(page)), 'the card went back where it was before');
+  /* a second move is a person's own again, and the way back leads to the layout that was shared */
+  await drag('Schemas', 50, 30);
+  await page.locator('#cv-reset').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Revert to shared layout does not go back to the layout that was shared');
+  /* moving between levels animated is in the View menu too, and the button at the bottom right says the same */
+  const pressed = () => page.locator('#cv-an').getAttribute('aria-pressed');
+  const before = await pressed();
+  await page.locator('#menus [data-m="View"]').click();
+  await page
+    .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Animate Moving Between Levels")') })
+    .click();
+  await page.waitForFunction(was => document.querySelector('#cv-an')?.getAttribute('aria-pressed') !== was, before);
+  assert((await pressed()) !== before, 'Animate Moving Between Levels of the View menu does not change the button');
+});
+
 await test('canvas: the plane moves with the pointer and zooms around it, and Fit shows every card again', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
@@ -5931,8 +5970,8 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await page.locator('#cv-up').click();
   await page.locator('#doc .card').first().waitFor();
   assert(
-    (await head()).says === 'Plan' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
-    `Up of a diagram does not lead to the canvas of its level: ${JSON.stringify(await head())}`,
+    (await head()).says === '' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
+    `Up of a diagram does not lead to the canvas of its level, or that canvas has a header beside its button: ${JSON.stringify(await head())}`,
   );
   /* a table is no diagram: it has no such header, its search is behind the magnifier of its bar of views and not
      beside the breadcrumbs, and the bar is as high as the rows over it */

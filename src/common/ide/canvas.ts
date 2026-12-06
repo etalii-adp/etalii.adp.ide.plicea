@@ -448,6 +448,13 @@ function zoom(canvas: Live, factor: number, aroundX?: number, aroundY?: number):
 /* the clicks on the cards, to tell a double click */
 const clicks = new Clicks();
 /* what the pointer, the wheel, the keys and the buttons do on the canvas that shows */
+/* moving between levels animated or not: the button at the bottom right of the canvas and the View menu say the same */
+export function toggleAnimated(): void {
+  state.animated = !state.animated;
+  paint();
+  personal.set({ anim: state.animated });
+}
+
 const on: CanvasActions = {
   wheel: event => {
     const canvas = live;
@@ -538,11 +545,7 @@ const on: CanvasActions = {
     const level = live?.level;
     if (level?.parent) openDoc(level.parent, 'canvas');
   },
-  animate: () => {
-    state.animated = !state.animated;
-    paint();
-    personal.set({ anim: state.animated });
-  },
+  animate: () => toggleAnimated(),
   zoom: by => {
     if (live) zoom(live, by);
   },
@@ -559,6 +562,10 @@ const on: CanvasActions = {
         delete state.views[level.id];
         repaint('editor');
       }, refused);
+  },
+  share: () => {
+    const level = live?.level;
+    if (level) void act(project.levels.shareLayout(level)).then(() => repaint('editor'));
   },
 };
 

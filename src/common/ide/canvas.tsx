@@ -186,6 +186,7 @@ export interface CanvasActions {
   zoom: (by: number) => void;
   fit: () => void;
   shared: () => void;
+  share: () => void;
 }
 
 /* at says where each card is, by its place among the items; view is how far the plane is moved and zoomed, and panning
@@ -256,14 +257,17 @@ export const Canvas = ({
         >{`${level.name} is empty. Add an item or a note from the Toolbox, or right-click ${level.name} in the Explorer and choose New.`}</div>
       )}
     </div>
-    <LevelHead name={level.name} up={level.parent ? on.up : undefined} />
+    <LevelHead up={level.parent ? on.up : undefined} />
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
     <div class="cv-bl" id="cv-note" hidden={!level.own}>
       {level.own ? (
         <>
           {'Your own layout, saved in .user.adp. '}
           <button id="cv-reset" onClick={on.shared}>
-            Use shared layout
+            Revert to shared layout
+          </button>{' '}
+          <button id="cv-share" onClick={on.share}>
+            Update shared layout
           </button>
         </>
       ) : (

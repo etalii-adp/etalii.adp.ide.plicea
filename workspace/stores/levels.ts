@@ -11,6 +11,7 @@ import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../src/stora
 import { settingsPath, userSettingsPath } from '../../src/storage/disk/errors';
 import {
   isNote,
+  isPlace,
   readUserSettings,
   USER_HEADER,
   writeUserSettings,
@@ -182,6 +183,37 @@ export function serveLevels(workspace: Workspace): void {
         return answer;
       });
     };
+  /* the places a person gave the elements become the ones everybody gets: the place lines of the .adp take them, where
+     they are, and the .user.adp keeps none; one change, kept for Undo, which brings the person's own places back */
+  server.on(Levels.method.shareLayout, async (request, call) => {
+    const project = await opened(request, call);
+    return inTurn(project, async () => {
+      const { disk } = project;
+      await disk.ready();
+      const node = withSettings(await nodeOf(disk, request.itemId));
+      if (node.found.folder) untouched(disk, settingsPath(node.path));
+      if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
+      const kept = await ownOf(disk, node);
+      const places = kept.settings.canvas;
+      if (!places.length) return { message: '' };
+      const sheet = await sheetOf(disk, node);
+      const by = new Map(places.map(place => [place.place, place]));
+      const canvas = sheet.settings.canvas.filter(line => !isPlace(line) || by.has(line.place));
+      for (const line of canvas)
+        if (isPlace(line)) {
+          const place = by.get(line.place)!;
+          [line.x, line.y] = [place.x, place.y];
+          by.delete(line.place);
+        }
+      sheet.settings.canvas = [...canvas, ...[...by.values()].map(place => ({ ...place }))];
+      kept.settings.canvas = [];
+      const steps = [...written(sheet), ...ownWritten(kept)];
+      const name = node.found.name;
+      await carryOut(workspace, project, call, `Share the layout of ${name}`, steps);
+      return { message: `The layout of ${name} is now the shared one, saved in its .adp` };
+    });
+  });
+
   const noteOf = (sheet: Sheet, id: string): NoteLine => {
     const note = sheet.settings.canvas.filter(isNote).find(line => line.note === id);
     if (!note) throw new Refused('gone', 'That note is no longer there.');

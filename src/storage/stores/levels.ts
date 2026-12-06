@@ -78,6 +78,10 @@ export class LevelsStore {
   resetLayout(level: Item): Promise<Done> {
     return this.call(Levels.method.resetLayout, { itemId: level.id });
   }
+  /* makes the user's own layout the shared one, in the level's .adp file */
+  shareLayout(level: Item): Promise<Done> {
+    return this.call(Levels.method.shareLayout, { itemId: level.id });
+  }
 
   /* puts a note on the canvas of a level; the backend says who added it and when */
   async addNote(level: Item, box: NoteBox, colour = '', text = ''): Promise<NoteAdded> {

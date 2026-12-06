@@ -80,6 +80,20 @@ export function serveLevels(world: World): void {
     return {};
   });
 
+  /* the user's own layout becomes the shared one, kept in the level's .adp file, and the own one is gone */
+  world.on(Levels.method.shareLayout, (state, request, call) => {
+    const item = itemOf(state, request.itemId);
+    const from = linkOf(state, item);
+    if (from) throw new Refused('read-only', `Read-only, from ${from.name} @ ${from.link!.ref}`);
+    const level = levelOf(state, item.id);
+    if (!level?.ownLayout.length) return {};
+    return noted(state, item, call, `Share the layout of ${item.name}`, () => {
+      level.layout = level.ownLayout;
+      level.ownLayout = [];
+      return { message: `The layout of ${item.name} is now the shared one, saved in its .adp` };
+    });
+  });
+
   /* who adds a note and when is said here, not by the page */
   world.on(Levels.method.addNote, (state, request, call) => {
     const item = noteLevel(state, request.itemId);
