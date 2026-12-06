@@ -24,7 +24,7 @@ import type { Account } from '../accounts';
 import type { DataFolder, DataUser, DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
 import { GitRefused, runGit } from '../git/run';
-import { refOf, repositoryOf } from '../where';
+import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
@@ -163,10 +163,31 @@ export function serveProjects(workspace: Workspace): void {
     }));
     return { ...place, workspaces };
   };
-  const within = (folder: string, path: string): boolean => path === folder || path.startsWith(folder + sep);
   /* the workspace a folder is in, where it is in one of them */
   const holding = (place: Place | undefined, path: string): Held | undefined =>
-    place?.workspaces.find(one => within(one.path, path));
+    place?.workspaces.find(one => isWithin(one.path, path));
+  /* A path as the computer really names it, where links are followed: of the nearest folder of it that is there, for a
+     folder that is still to be made. */
+  const realOf = async (path: string): Promise<string> => {
+    const real = await realpath(path).catch(() => null);
+    if (real) return real;
+    const parent = dirname(path);
+    return parent === path ? path : join(await realOf(parent), basename(path));
+  };
+  /* With a data folder, what somebody enters, makes, clones into or clones from in the data folder is in one of their
+     own workspaces, so that nobody reaches the repositories of another account by their folder (spec 101, FR-018). A
+     folder outside the data folder is taken as before (spec 101, "Open" of any folder of the computer), and so is the
+     project the program was started on, which is in everybody's list. */
+  const confined = async (account: Account, path: string, what: string): Promise<void> => {
+    const place = await placeOf(account);
+    if (!place) return;
+    const real = await realOf(path);
+    if (!isWithin(await realOf(place.data.root), real)) return;
+    const started = workspace.started?.repository;
+    if (started && isWithin(await realOf(started), real)) return;
+    for (const one of place.workspaces) if (isWithin(await realOf(one.path), real)) return;
+    throw new Refused('outside', `${path} is in the data folder, and not in one of your workspaces. ${what}`.trim());
+  };
   const NO_WORKSPACES = (): Refused =>
     new Refused('not-here', 'This program has no data folder, and so no workspaces.');
   /* the workspace a call names, of the person's own alone; the first where it names none */
@@ -263,7 +284,12 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.read, (_request, call) => snapshot(accountOf(workspace, call)));
   /* enters a folder that holds a project in an account's list, as the first of it, and tells its windows */
   const enter = async (account: Account, given: string, givenRoot: string, call: Call) => {
+    /* a folder of another person's is answered nothing of, not even whether it holds a project */
+    if (isAbsolute(given.trim())) await confined(account, given.trim(), 'A project is opened from one of them.');
     const at = await placed(given, givenRoot);
+    if (at.id !== workspace.started?.id)
+      for (const folder of [at.repository, join(at.repository, ...at.root.split('/').filter(Boolean))])
+        await confined(account, folder, 'A project is opened from one of them.');
     /* the project the program was started on is in the list before anything else is entered before it */
     await withStarted(account);
     /* the project that was opened last is the first of the list */
@@ -340,6 +366,7 @@ export function serveProjects(workspace: Workspace): void {
     const place = await placeOf(account);
     const into = place ? chosen(place, request.workspaceId) : undefined;
     const folder = await folderFor(request.path, slug(name), NEW_PROJECT, into?.path);
+    await confined(account, folder, 'A project is made in one of them.');
     /* a folder in a repository is of that repository, on the branch that is checked out there; one in a workspace is
        a repository of its own, although the data folder around it is one too */
     const inRepository = !holding(place, folder) && !!(await repositoryOf(folder));
@@ -367,6 +394,10 @@ export function serveProjects(workspace: Workspace): void {
     const place = await placeOf(account);
     const into = place ? chosen(place, request.workspaceId) : undefined;
     const folder = await folderFor(request.folder, cloneFolderName(from), CLONE, into?.path);
+    await confined(account, folder, 'A repository is cloned into one of them.');
+    /* a repository of this computer is cloned from one of the person's own workspaces alone */
+    const local = await localPathOf(from, homedir());
+    if (local) await confined(account, local, 'A repository on this computer is cloned from one of them.');
     try {
       await runGit(homedir(), 'clone', from, folder, at);
     } catch (error) {
@@ -417,7 +448,7 @@ export function serveProjects(workspace: Workspace): void {
       );
     /* its projects leave the list before their folders go */
     const kept = await listOf(account);
-    const gone = kept.projects.filter(project => within(held.path, project.repository));
+    const gone = kept.projects.filter(project => isWithin(held.path, project.repository));
     if (gone.length) {
       kept.projects = kept.projects.filter(project => !gone.includes(project));
       if (gone.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = kept.projects[0]?.id ?? '';

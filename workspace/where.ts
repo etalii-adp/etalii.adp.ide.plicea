@@ -1,6 +1,6 @@
 /* Where a project is (FR-006): the clone a folder is in, the branch or tag that is checked out there, and the root
    folder in it, read from the files git keeps without starting git. */
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { Roots } from './paths';
@@ -91,3 +91,20 @@ export async function whereOf(folder: string): Promise<Where> {
   const repository = (await repositoryOf(folder)) ?? folder;
   return { repository, ref: await refOf(repository), root: relative(repository, folder).split(sep).join('/') };
 }
+
+/* The folder on this computer that an address git clones from names, as the computer really names it, or null where
+   the address is that of another computer: a URL (https://, ssh://, git://), or user@host:path as git writes one.
+   A file:// URL, a whole path and a path from base (where git is started) are folders here. */
+export async function localPathOf(address: string, base: string): Promise<string | null> {
+  const given = address.trim();
+  let path: string;
+  if (/^file:\/\//i.test(given)) path = decodeURIComponent(new URL(given).pathname).replace(/^\/([a-zA-Z]:)/, '$1');
+  else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(given)) return null;
+  else if (/^[a-zA-Z]:[\\/]/.test(given)) path = given;
+  else if (/^[^/\\]+:/.test(given)) return null;
+  else path = resolve(base, given);
+  return realpath(path).catch(() => resolve(path));
+}
+/* whether a path is a folder or in it */
+export const isWithin = (folder: string, path: string): boolean =>
+  path === folder || path.startsWith(folder.endsWith(sep) ? folder : folder + sep);

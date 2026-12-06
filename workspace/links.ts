@@ -20,6 +20,7 @@ import type { KeptLink } from '../src/storage/disk/settings';
 import { RefKind } from '../src/storage/gen/adp/storage/v1/git_pb';
 import { changing, GitRefused, runGit } from './git/run';
 import { parseRefs, type RefRead } from './git/status';
+import { localPathOf } from './where';
 
 /* the repository a link's own file is in, as a link names it */
 export const OWN = '.';
@@ -136,6 +137,9 @@ const followable = (refs: readonly RefRead[], branches: RefKind): string[] => [
 
 export class Links {
   private readonly failed = new Map<string, { at: number; why: string }>();
+  /* why a folder of this computer may not be read by a link of the project in a repository, where it may not: with a
+     data folder, a link reads no folder of another account's (spec 101, FR-018; service.ts says it) */
+  confine: ((folder: string, project: string) => string | undefined) | undefined;
 
   constructor(
     /* the folder of the clones, in the data folder of the system */
@@ -252,6 +256,9 @@ export class Links {
           `"${repository}" is not the address of a repository: it is written as git clones it in a terminal, or as "." for the repository the link is in.`,
         );
       if (!ref) throw new NotFollowed('It names a repository and no branch or tag of it.');
+      const local = !own && this.confine ? await localPathOf(repository, through[0].repository) : null;
+      const why = local ? this.confine?.(local, through[0].repository) : undefined;
+      if (why) throw new NotFollowed(why);
       at = await this.treeOf(repository, ref, ours, update);
     }
     const where = `${called(repository, ours)}${ref ? ` at ${ref}` : ''}`;
