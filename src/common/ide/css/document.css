@@ -229,26 +229,30 @@
   overflow: auto;
   display: flex;
   padding: 48px 8px;
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
 }
 .dg {
   position: relative;
   flex: none;
   margin: auto;
 }
-/* a surface that is a plane is dragged along by the pointer, and nothing on it is selected as text meanwhile; it is
+/* a surface is a plane that is dragged along by the pointer, and nothing on it is selected as text meanwhile; it is
    not scrolled but moved, as the canvas of a level is, so it goes as far as the pointer takes it */
 .surf.pans {
   user-select: none;
   overflow: hidden;
   cursor: grab;
-  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
 }
 .surf > .pl {
   flex: 1;
   min-width: 0;
   display: flex;
+}
+/* a diagram over time has its ruler under it */
+.surf.km-ruled > .pl {
+  flex-direction: column;
+  min-height: 0;
 }
 .surf.panning {
   cursor: grabbing;
@@ -353,4 +357,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The dots of the grid on a canvas and on the surface of a diagram, where the Settings switch them off
+   (appearance.grid, layered.ts) */
+.no-grid .cv,
+.no-grid .surf,
+.no-grid .sc {
+  background-image: none;
 }

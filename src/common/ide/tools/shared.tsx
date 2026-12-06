@@ -4,7 +4,8 @@
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../tool/icon.tsx';
-import { still } from '../../drag';
+import { isTaken, still } from '../../drag';
+import { PLANE, wheelFactor, ZOOM_STEP } from '../zoom';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -47,15 +48,14 @@ export const Search = ({
   </label>
 );
 
-/* The header at the top left of a canvas and of a diagram: the button that leads a level higher, and after it the name
-   of what shows where one is given (the document canvas gives none: its name is in the tab and the crumbs). up is what
-   that button does; without it there is nothing higher, and the button says so. */
-export const LevelHead = ({ name, up }: { name?: string; up?: () => void }): VNode => (
+/* The header at the top left of a canvas, a diagram and a map, the same on every one: the button that leads a level
+   higher, and nothing else, as the name of what shows is in the tab and the crumbs already. up is what that button
+   does; without it there is nothing higher, and the button says so. */
+export const LevelHead = ({ up }: { up?: (() => void) | undefined }): VNode => (
   <div class="cv-tl">
     <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
       {ico('up')}
     </button>
-    {name ? <span>{name}</span> : ''}
   </div>
 );
 
@@ -112,42 +112,42 @@ export const ZoomBar = ({
   </div>
 );
 
-/* how far a diagram is zoomed: no further out or in than this, a step of the buttons, and how fast the wheel goes */
-const ZOOM = { least: 0.25, most: 2, step: 1.2, wheel: 0.0015 };
+/* how far a diagram is zoomed: no further out or in than this, and a step of the buttons; the wheel zooms as it does
+   on the canvas of a level (zoom.ts) */
+const ZOOM = { least: PLANE.least, most: PLANE.most, step: ZOOM_STEP };
 /* how far the diagram of an item was zoomed, for as long as the page is there */
 const zoomed = new Map<string, number>();
 /* how far the surface is zoomed that something is drawn on, for what is not zoomed with the diagram, as a ruler */
 const Zoomed = createContext(1);
 
-/* The surface of a diagram: the room the diagram (.dg) is scrolled in, with the bar that zooms it at the bottom right.
-   The buttons zoom around the middle of the room, the wheel with Ctrl around the pointer, and Fit makes the whole
-   diagram show, no larger than it is drawn. of is the item the diagram is of, which keeps how far it was zoomed; a
-   diagram over time (ruled) has its ruler at the bottom of the room, and the bar stays over it. opens is where the
-   diagram shows at first and after Fit: with its middle in the middle. Without a diagram there is nothing to zoom,
-   and no bar. */
 /* how far the plane of a diagram was dragged from where it opens, for as long as the page is there: a plane is not
    scrolled but moved, as the canvas of a level is, so that it goes as far as the pointer takes it, also where the
    whole diagram is in sight */
 const shifts = new Map<string, { x: number; y: number }>();
 const movedOf = (of: string): { x: number; y: number } => shifts.get(of) ?? { x: 0, y: 0 };
 const shifted = (of: string): string => `${movedOf(of).x}px ${movedOf(of).y}px`;
-/* The dots of a surface that is a plane lie on the plane, as those of the canvas of a level do: they go along with
-   the diagram where it is dragged, and are as far apart as the zoom makes them. Without this the diagram moved over
-   dots that stayed, which reads as dragging the diagram and not the view. */
-const GROUND = 24;
-function ground(surface: HTMLElement, zoom: number): void {
+/* how far apart the dots of the grid are on a plane that is not zoomed, as on the canvas of a level */
+export const GRID = 24;
+/* Puts the plane of a surface where it was dragged to, and what goes with it. The dots of the grid lie on the plane,
+   as those of the canvas of a level do: they go along with the diagram where it is dragged, and are as far apart as
+   the zoom makes them. A ruler of time goes along across, and stays at the bottom of the room. */
+function place(surface: HTMLElement, of: string, zoom: number): void {
+  const plane = surface.querySelector<HTMLElement>(':scope > .pl');
+  if (plane) plane.style.translate = shifted(of);
+  const ruler = surface.querySelector<HTMLElement>('.km-ruler');
+  if (ruler) ruler.style.translate = `0 ${-movedOf(of).y}px`;
   const diagram = surface.querySelector<HTMLElement>('.dg');
   if (!diagram) return;
   const [box, on] = [surface.getBoundingClientRect(), diagram.getBoundingClientRect()];
-  surface.style.backgroundSize = `${GROUND * zoom}px ${GROUND * zoom}px`;
+  surface.style.backgroundSize = `${GRID * zoom}px ${GRID * zoom}px`;
   surface.style.backgroundPosition = `${on.left - box.left}px ${on.top - box.top}px`;
 }
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
-   by as much, and the click that letting go would give is not one. A field takes the pointer itself. */
+   by as much, and the click that letting go would give is not one. A field takes the pointer itself, and so does an
+   element of the diagram that is dragged to another place. */
 function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
-  if (event.button !== 0 || (event.target as Element).closest('input,textarea,select')) return;
+  if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) return;
   const [x, y] = [event.clientX, event.clientY];
-  const plane = surface.querySelector<HTMLElement>(':scope > .pl');
   const from = movedOf(of);
   let panning = false;
   const move = (moved: PointerEvent): void => {
@@ -159,8 +159,7 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
       surface.classList.add('panning');
     }
     shifts.set(of, { x: from.x + dx, y: from.y + dy });
-    if (plane) plane.style.translate = shifted(of);
-    ground(surface, Number(surface.dataset.zoom) || 1);
+    place(surface, of, Number(surface.dataset.zoom) || 1);
   };
   const up = (): void => {
     surface.removeEventListener('pointermove', move);
@@ -178,18 +177,21 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
   surface.addEventListener('pointercancel', up);
 }
 
+/* The surface of a diagram: a plane without an edge, with the dots of the grid on it and the bar that zooms it at the
+   bottom right, moved and zoomed as the canvas of a level is. The wheel zooms around the pointer, the plane is dragged
+   along by the pointer from anywhere on it that does not take the pointer itself (a press that hardly moves stays a
+   click), the buttons zoom around the middle of the room, and Fit makes the whole diagram show, no larger than it is
+   drawn. of is the item the diagram is of, which keeps how far it was zoomed and moved; a diagram over time (ruled)
+   has its ruler at the bottom of the room, and the bar stays over it. opens is where the diagram shows at first and
+   after Fit: with its middle in the middle. Without a diagram there is nothing to zoom, and no bar. */
 export const Surface = ({
   of,
   ruled,
-  plane,
   opens = middle,
   children,
 }: {
   of: string;
   ruled?: boolean;
-  /* a diagram that is moved and zoomed as the canvas of a level is: the wheel zooms around the pointer without Ctrl,
-     and the plane is dragged along by the pointer, from anywhere on it; a press that hardly moves stays a click */
-  plane?: boolean;
   opens?: (surface: HTMLElement | null) => void;
   children: ComponentChildren;
 }): VNode => {
@@ -229,30 +231,23 @@ export const Surface = ({
     if (!surface) return;
     const held = next.current;
     next.current = null;
-    const planed = plane ? surface.querySelector<HTMLElement>(':scope > .pl') : null;
     if (held === 'opens') {
       delete surface.dataset.middle;
-      if (planed) {
-        shifts.delete(of);
-        planed.style.translate = shifted(of);
-      }
+      shifts.delete(of);
+      place(surface, of, zoom);
       opens(surface);
     } else if (held) {
       const on = surface.querySelector('.dg')?.getBoundingClientRect();
-      if (on && planed) {
+      if (on) {
         const was = movedOf(of);
         shifts.set(of, {
           x: was.x - (on.left + held.onX * zoom - held.x),
           y: was.y - (on.top + held.onY * zoom - held.y),
         });
-        planed.style.translate = shifted(of);
-      } else if (on) {
-        surface.scrollLeft += on.left + held.onX * zoom - held.x;
-        surface.scrollTop += on.top + held.onY * zoom - held.y;
       }
     } else opens(surface);
-    if (plane) ground(surface, zoom);
-    /* the bar stays off the scrollbars of the room and off its ruler */
+    place(surface, of, zoom);
+    /* the bar stays off the ruler */
     const has = !!surface.querySelector('.dg');
     const right = surface.offsetWidth - surface.clientWidth;
     const bottom =
@@ -266,25 +261,22 @@ export const Surface = ({
   return (
     <>
       <div
-        class={'surf' + (ruled ? ' km-ruled' : '') + (plane ? ' pans' : '')}
+        class={'surf pans' + (ruled ? ' km-ruled' : '')}
         ref={room}
         data-zoom={zoom}
         style={`--zoom:${zoom}`}
         onWheel={event => {
-          if (!plane && !event.ctrlKey && !event.metaKey) return;
+          /* the text of a field scrolls by itself */
+          if ((event.target as Element).closest('textarea')) return;
           event.preventDefault();
-          to(zoom * Math.exp(-event.deltaY * ZOOM.wheel), event.clientX, event.clientY);
+          to(zoom * wheelFactor(event), event.clientX, event.clientY);
         }}
-        onPointerDown={plane ? event => pan(event, event.currentTarget, of) : undefined}
+        onPointerDown={event => pan(event, event.currentTarget, of)}
       >
         <Zoomed.Provider value={zoom}>
-          {plane ? (
-            <div class="pl" style={{ translate: shifted(of) }}>
-              {children}
-            </div>
-          ) : (
-            children
-          )}
+          <div class="pl" style={{ translate: shifted(of) }}>
+            {children}
+          </div>
         </Zoomed.Provider>
       </div>
       {clear ? (

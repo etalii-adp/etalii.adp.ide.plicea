@@ -2,7 +2,7 @@
    other, the curves of a diagram, dragging an element on a plane, months, and the rows of a sheet. The page has them
    from here as well (src/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe } from '../dom';
-import { still } from '../drag';
+import { still, take } from '../drag';
 import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from './types';
 
 /* Where a tool keeps which of its ways it shows in: in its document, for the ways it names here, so that the next
@@ -108,6 +108,8 @@ export function drag(
 ): void {
   const element = event.currentTarget as HTMLElement;
   if (event.button) return;
+  /* the plane the element is on stays where it is while the element is dragged */
+  take(event);
   const startX = event.clientX;
   const startY = event.clientY;
   const zoom = zoomOf(element);

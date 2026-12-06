@@ -53,6 +53,7 @@ export {
 export {
   Add,
   Arrow,
+  GRID,
   LevelHead,
   middle,
   Nothing,
@@ -81,7 +82,7 @@ export { MapPlane, type MapAt } from '../ide/tools/map.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
 export { $, $$, $maybe, draw, escapeHtml } from '../dom';
-export { follow, still } from '../drag';
+export { follow, still, take } from '../drag';
 export { slug } from '../../storage/rules';
 export { newShortGuid } from '../../storage/ids';
 /* the objects of a drawing as the lines its file holds, and back (spec 100) */

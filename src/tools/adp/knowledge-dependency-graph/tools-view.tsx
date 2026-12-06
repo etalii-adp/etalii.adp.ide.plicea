@@ -38,7 +38,7 @@ export const Dependencies = ({ item, doc, picked, pick, named, open, up }: Shown
   if (!doc?.nodes.length)
     return (
       <Nothing says="This dependency graph has no nodes yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   /* what is needed first is at the top, and what needs it under it; the nodes of a row are in the middle */
@@ -56,7 +56,7 @@ export const Dependencies = ({ item, doc, picked, pick, named, open, up }: Shown
   return (
     <div class="tool">
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           <div
             class="dg km-deps"

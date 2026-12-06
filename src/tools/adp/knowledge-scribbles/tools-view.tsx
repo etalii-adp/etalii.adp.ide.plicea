@@ -71,7 +71,16 @@ import { addLabel, addLine, addMemo, addStroke, eraseArea, eraseStrokes, move as
 import { scale, setBend, setEnd, setText, turn } from './tools-operations';
 import type { Added, Drawn, LineLook, TextLook } from './tools-operations';
 import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
-import { ZOOM_STEP, ZoomBar, wheelFactor, zoomedAround, type PlaneView, type Shown } from '../../../common/tool/kit';
+import {
+  GRID,
+  LevelHead,
+  ZOOM_STEP,
+  ZoomBar,
+  wheelFactor,
+  zoomedAround,
+  type PlaneView,
+  type Shown,
+} from '../../../common/tool/kit';
 import { PointerMark, PresenceRow, SelectionFrame, type Collaborator, type Presence } from '../../../common/tool/kit';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
@@ -390,6 +399,7 @@ const Others = ({
 export const Scribbles = ({
   item,
   doc,
+  up: higher,
   left,
   leave: left_,
   locked,
@@ -1322,6 +1332,11 @@ export const Scribbles = ({
         data-erasing={wiped ? '' : undefined}
         data-rubbed={wiped?.marks?.size || undefined}
         data-typing={typing ? typing.typed.id : undefined}
+        /* the dots of the grid lie on the drawing, as those of the canvas of a level do */
+        style={{
+          backgroundSize: `${GRID * now.k}px ${GRID * now.k}px`,
+          backgroundPosition: `${now.x}px ${now.y}px`,
+        }}
       >
         <svg
           ref={room}
@@ -1427,6 +1442,7 @@ export const Scribbles = ({
             ) : null}
           </g>
         </svg>
+        <LevelHead up={higher} />
         {together ? <PresenceRow presence={together} follow={followOne} /> : null}
         <ZoomBar
           id="sc"

@@ -5,7 +5,17 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { KnowledgeGraphDocument } from '../data-knowledge-graph/tools-document';
 import type { GraphQueryDocument } from './tools-document';
-import { Plane, Side, Surface, ico, partOf, type DeepReadonly, type Found, type Shown } from '../../../common/tool/kit';
+import {
+  LevelHead,
+  Plane,
+  Side,
+  Surface,
+  ico,
+  partOf,
+  type DeepReadonly,
+  type Found,
+  type Shown,
+} from '../../../common/tool/kit';
 
 /* graph is the knowledge graph the query is in, null when it is in none; found is what the text that was last run
    finds there, or what is wrong with it; lines highlights a text as the lines of the editor */
@@ -26,6 +36,7 @@ export const GraphQuery = ({
   pick,
   locked,
   change,
+  up,
 }: QueryShown): VNode => {
   const ran = doc?.text ?? '';
   /* what is typed and not run yet; nothing of that kind when it is what was run */
@@ -77,6 +88,7 @@ export const GraphQuery = ({
         </div>
       ) : shows === 'graph' && graph && part ? (
         <div class="tbody kg-found">
+          <LevelHead up={up} />
           <Surface of={item.id}>
             {part.nodes.length ? (
               <Plane graph={part} types={graph.types} layout="web" picked={marked} pick={id => pick(`n.${id}`)} />

@@ -5,7 +5,8 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  background: var(--editor);
+  background-color: var(--editor);
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
 }
 .sc-surface {
   display: block;

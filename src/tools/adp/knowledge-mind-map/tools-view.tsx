@@ -32,6 +32,7 @@ import {
   middle,
   onPlane,
   still,
+  take,
   widthOf,
   type DeepReadonly,
   type MenuEntry,
@@ -217,7 +218,7 @@ export const MindMap = ({
   if (!doc?.root)
     return (
       <Nothing says="This mind map has no central topic yet.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
@@ -359,6 +360,8 @@ export const MindMap = ({
   /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once */
   const press = (event: PointerEvent, path: string): void => {
     if (event.button || path === 'r' || locked || renaming) return;
+    /* the node is moved among its siblings, and the plane stays where it is */
+    take(event);
     const [x, y] = [event.clientX, event.clientY];
     const parent = parentOf(path);
     let to: number | null = null;
@@ -403,7 +406,7 @@ export const MindMap = ({
   return (
     <div class="tool" onKeyDown={key}>
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id} opens={centred}>
           <div
             class={'dg km-mind' + (dragging ? ' km-moving' : '')}

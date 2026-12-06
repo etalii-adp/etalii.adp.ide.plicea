@@ -118,7 +118,7 @@ export const HypeGraph = ({
   if (!doc || !(doc.trends.length + doc.triggers.length))
     return (
       <Nothing says="This hype cycle graph has no trends yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const { first, count, wide, rows } = laidOut(doc);
@@ -185,7 +185,7 @@ export const HypeGraph = ({
         ''
       )}
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id} ruled>
           <div class="dg km-graph" style={`width:${width}px;min-height:${height}px`}>
             <svg>

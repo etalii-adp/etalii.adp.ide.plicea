@@ -158,7 +158,7 @@ export const CausalLoops = ({
   if (!doc || !(doc.variables.length + doc.loops.length))
     return (
       <Nothing says="This causal loop diagram has no variables yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const { boxes, arrows, moved, width, height } = laidOut(doc);
@@ -177,7 +177,7 @@ export const CausalLoops = ({
   return (
     <div class="tool">
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           <div class="dg km-loops" style={`width:${width}px;height:${height}px`}>
             <svg>
