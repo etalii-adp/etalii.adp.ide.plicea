@@ -14,8 +14,11 @@ import { assert, cloneOfExample, equal, filesUnder, gitIn, inIde, newPage, runne
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-/* within how long a change shows (SC-005) */
-const SOON = 1000;
+/* within how long what a git action changed shows (SC-017 of spec 096) */
+const SOON = 2000;
+/* within how long a push that is refused, updates and goes again says so: three times the remote is asked, and no
+   criterion states a time for it */
+const AFTER_AN_UPDATE = 20000;
 
 const DOCUMENT = 'documentation/architecture-overview.md';
 const SQL = 'ingestion/pipelines/customer-sync/transform.sql';
@@ -854,7 +857,7 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     /* rebase, and remember it: theirs comes in, the push goes again, and no merge commit is made */
     await page.check('#pr-remember');
     await page.locator('.dlg .btn.oth').click();
-    await said(page).filter({ hasText: 'Pushed 1 commit to origin/main' }).waitFor();
+    await said(page).filter({ hasText: 'Pushed 1 commit to origin/main' }).waitFor({ timeout: AFTER_AN_UPDATE });
     same('main', 'main on the remote after the update and the push');
     equal(clone.git('log', '-1', '--format=%P').trim().split(' ').length, 1, 'the parents of the commit that went');
     equal(await text(clone, 'documentation/theirs.md'), '# Theirs\n', 'what came in');
@@ -874,7 +877,7 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     await ahead(2);
     await page.click('#w-push');
     await pushNow(page).click();
-    await said(page).filter({ hasText: 'Pushed 2 commits to origin/main' }).waitFor();
+    await said(page).filter({ hasText: 'Pushed 2 commits to origin/main' }).waitFor({ timeout: AFTER_AN_UPDATE });
     equal(await page.locator('.dlg').count(), 0, 'the dialogs of a rejected push that is not asked about');
     same('main', 'main on the remote after the push that asked nothing');
     await page.click('#g-tab-close');
@@ -1473,7 +1476,7 @@ const lately = at =>
   `${at.toDateString() === new Date().toDateString() ? 'Today' : 'Yesterday'} ${two(at.getHours())}:${two(at.getMinutes())}`;
 /* the commits the log shows, by the first line of their message */
 const logged = page => page.locator('#g-rows .g-row .msg').allTextContents();
-const logs = (page, expected, what) => shows(page, expected, what, 4 * SOON, logged);
+const logs = (page, expected, what) => shows(page, expected, what, 2 * SOON, logged);
 const logRow = (page, subject) =>
   page.locator('#g-rows .g-row', { has: page.locator(`.msg:text-is("${subject}")`) }).first();
 /* the labels of a commit of the log */
@@ -1564,7 +1567,7 @@ const details = page =>
     ),
   }));
 const detailsAre = async (page, expected, what) => {
-  const until = Date.now() + 4 * SOON;
+  const until = Date.now() + 2 * SOON;
   for (;;) {
     const now = await details(page);
     if (JSON.stringify(now) === JSON.stringify(expected)) return;
@@ -2054,7 +2057,7 @@ const difference = page =>
       return `${before.textContent || '-'} ${was.textContent} | ${after.textContent || '-'} ${is.textContent}${what ? ` [${what}]` : ''}${at}`;
     }),
   }));
-const differs = (page, expected, what) => shows(page, expected, what, 4 * SOON, difference);
+const differs = (page, expected, what) => shows(page, expected, what, 2 * SOON, difference);
 
 await test('the difference of a file is a tab of the editor, side by side and unified, with its differences counted and gone through, and it follows the file', async ({
   another,
@@ -2198,7 +2201,7 @@ await test('the difference of a file is a tab of the editor, side by side and un
         '    [ ] apart.md U',
       ],
       'the Commit part after a file was deleted in a terminal',
-      4 * SOON,
+      2 * SOON,
     );
     await file(page, 'architecture-overview.md').dblclick();
     await page.locator('#doc .diff thead th', { hasText: 'Current version (no such file)' }).waitFor();
@@ -2220,7 +2223,7 @@ const historied = page =>
     .evaluateAll(rows =>
       rows.map(one => `${one.querySelector('.msg').textContent} (${one.querySelector('.who').textContent})`),
     );
-const histories = (page, expected, what) => shows(page, expected, what, 4 * SOON, historied);
+const histories = (page, expected, what) => shows(page, expected, what, 2 * SOON, historied);
 const historyRow = (page, subject) =>
   page.locator('#g-hist-rows .g-row', { has: page.locator(`.msg:text-is("${subject}")`) });
 /* a file of the commit whose details show */
@@ -2366,7 +2369,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
     equal(await tabShown(page), 'transform.sql', 'the tab of a file that is annotated');
     /* the line that is not committed has nothing beside it, and every other line the author of its commit; the text
        ends with a line feed, so the editor has an empty line after it */
-    await shows(page, ['', ...committed, ''], 'the annotations of a file', 4 * SOON, annotations);
+    await shows(page, ['', ...committed, ''], 'the annotations of a file', 2 * SOON, annotations);
     const last = page.locator('#doc .code .blame button').last();
     equal(await last.getAttribute('title'), `${shout} Shout`, 'what an annotation says where the pointer rests');
     equal(
@@ -2378,7 +2381,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
     await page.locator('#doc .code .typed').focus();
     await page.keyboard.press(KEYS.textStart);
     await page.keyboard.type('-- typed\n');
-    await shows(page, ['', '', ...committed, ''], 'the annotations after a line was typed', 4 * SOON, annotations);
+    await shows(page, ['', '', ...committed, ''], 'the annotations after a line was typed', 2 * SOON, annotations);
     /* a click on an annotation shows its commit in the log */
     await last.click();
     await page.locator('#g-tab-log.on').waitFor();
@@ -2389,7 +2392,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
     await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
     await page.locator('#doc .code .lines').click({ button: 'right', position: { x: 12, y: 30 } });
     await menuItem(page, 'Annotate with Git Blame').click();
-    await shows(page, ['', '', ...committed, ''], 'the annotations that were asked for again', 4 * SOON, annotations);
+    await shows(page, ['', '', ...committed, ''], 'the annotations that were asked for again', 2 * SOON, annotations);
     /* a file git does not track has no history and no annotations to ask for */
     await writeFile(join(clone.folder, APART), '# Apart\n');
     await file(page, 'apart.md').click({ button: 'right' });
@@ -2496,7 +2499,7 @@ const conflicts = page =>
         [...one.cells].map(cell => cell.firstElementChild?.textContent ?? cell.textContent).join(' | '),
     ),
   }));
-const conflicting = (page, expected, what) => shows(page, expected, what, 4 * SOON, conflicts);
+const conflicting = (page, expected, what) => shows(page, expected, what, 2 * SOON, conflicts);
 /* The three panes of "Merge…": how many changes wait, the lines of each side with what the change they are of is and
    whether it was dealt with on that side, and the result as it can be typed in. */
 const panes = page =>
@@ -2518,13 +2521,13 @@ const panes = page =>
       result: viewer.querySelector('#mg-text')?.value ?? '',
     };
   });
-const merges = (page, expected, what) => shows(page, expected, what, 4 * SOON, panes);
+const merges = (page, expected, what) => shows(page, expected, what, 2 * SOON, panes);
 /* the lines of the Problems part that say a file is in conflict */
 const inConflict = page =>
   page
     .locator('[data-panel="problems"] .prb > button')
     .evaluateAll(rows => rows.map(one => one.textContent).filter(words => /conflict/i.test(words)).length);
-const conflicted = (page, expected, what) => shows(page, expected, what, 4 * SOON, inConflict);
+const conflicted = (page, expected, what) => shows(page, expected, what, 2 * SOON, inConflict);
 /* what the menu "Git" of the title bar offers at its top, as far as its first separator; a line that is out of use
    says so */
 const gitMenu = async page => {
@@ -2963,7 +2966,7 @@ async function inTheIde(page) {
 }
 /* waits until the IDE shows what git in a terminal says, and fails with both where it does not in time */
 async function agrees(page, clone, what) {
-  const until = Date.now() + 4 * SOON;
+  const until = Date.now() + 2 * SOON;
   for (;;) {
     const [typed, shown] = [terminal(clone), await inTheIde(page)];
     if (JSON.stringify(shown) === JSON.stringify(typed)) return typed;
