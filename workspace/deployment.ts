@@ -54,7 +54,7 @@ export function turnFor(
 export const LOOPBACK = '127.0.0.1';
 /* the shared view of a collaboration as it is published, which serves the guests of a program that others cannot
    reach (spec 102, R11) */
-export const PUBLISHED_SHARED_VIEW = 'https://etalii.net/adp/experiment/hosting/collaborate/';
+export const PUBLISHED_SHARED_VIEW = 'https://plicea.net/collaborate/';
 /* the variables it reads, by what they say */
 export const VARIABLES = {
   address: 'ADP_BIND_ADDRESS',
