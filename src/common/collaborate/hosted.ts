@@ -6,7 +6,7 @@ import { byId } from '../ide/model';
 import { repaint } from '../ide/repaint';
 import { act, project } from '../ide/storage';
 import type { Item } from '../ide/types';
-import { Hostings, type Page } from './session';
+import { connectingOf, Hostings, RELAY_PARAMETER, type Page } from './session';
 
 /* the address of the shared view beside the page of the IDE (src/collaborate/) */
 const SHARED_VIEW = '../collaborate/';
@@ -20,8 +20,16 @@ export const ide: Page = {
   now: item => byId(item.id),
   onArrive: listener => project.content.onArrive(listener),
   repaint: () => repaint('editor', 'explorer', 'properties'),
-  wire: async (room, connecting) => (await import('../../storage/collaborate/channel')).wireOf(room, connecting),
-  sharedView: () => new URL(SHARED_VIEW, location.href).href,
+  wire: async (room, connecting) =>
+    (await import('../../storage/collaborate/channel')).wireOf(room, connectingOf(location.search) ?? connecting),
+  /* the shared view, at the relay of its own this page meets at, where it names one */
+  sharedView: () => {
+    const view = new URL(SHARED_VIEW, location.href);
+    view.search = '';
+    const relay = new URLSearchParams(location.search).get(RELAY_PARAMETER);
+    if (relay && connectingOf(location.search)) view.searchParams.set(RELAY_PARAMETER, relay);
+    return view.href;
+  },
 };
 
 export const hostings = new Hostings(ide);

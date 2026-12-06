@@ -1,0 +1,40 @@
+/* The shared view of a collaboration (spec 102, FR-005 to FR-009): the canvas, the Toolbox and the Properties, a
+   breadcrumb that leads nowhere and the theme, and nothing else of the IDE. */
+html.guest #burger,
+html.guest #menus,
+html.guest #w-proj,
+html.guest #w-branch,
+html.guest #w-pull,
+html.guest #w-push,
+html.guest #w-fetch,
+html.guest .runw,
+html.guest #w-search,
+html.guest #w-user,
+html.guest #status,
+html.guest #dm,
+html.guest #tabs .x,
+html.guest #stripe-l,
+html.guest #dock-left,
+html.guest .split[data-split='left'],
+html.guest #dock-bottom,
+html.guest .split[data-split='bottom'] {
+  display: none !important;
+}
+html.guest .up {
+  flex: 1 1 auto !important;
+  height: auto !important;
+}
+html.guest #crumbs,
+html.guest #crumbs * {
+  pointer-events: none;
+  cursor: default;
+}
+.co-step p {
+  margin: 0 0 12px;
+}
+.co-joining {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}

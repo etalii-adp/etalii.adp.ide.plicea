@@ -2,8 +2,8 @@
    same parts (spec 101, FR-039 to FR-041); what differs between them is said here once, by the page, and asked here
    by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
    connect() reads it. */
-import type { connect } from '../../storage';
-import type { HostAccounts, ToolProperties, ToolReads, ToolViews } from '../tool/contract';
+import type { connect, Storage } from '../../storage';
+import type { HostAccounts, HostCollaborate, ToolProperties, ToolReads, ToolViews } from '../tool/contract';
 import type { Language } from '../../tools/language';
 import type { MenuEntry } from '../popups';
 import type { Item, PanelId } from './types';
@@ -37,6 +37,12 @@ export interface Portal {
   /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
      the login page */
   signedOut?: () => void;
+  /* The shared view of a collaboration (spec 102, FR-005 to FR-009): the storage it was given, which holds the
+     shared drawing alone; what its tools ask of the collaboration; and that the page shows the canvas, the Toolbox,
+     the Properties, a breadcrumb that leads nowhere and the theme, and nothing else of the IDE. */
+  storage?: () => Storage;
+  collaborate?: HostCollaborate;
+  guest?: boolean;
 }
 
 /* what the page said; a part asks it when it draws, which is after the page said it */

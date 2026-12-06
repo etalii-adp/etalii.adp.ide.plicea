@@ -187,3 +187,7 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   const choice = inPage && !own ? inPage : visit.get('backend') || own || DEFAULT_BACKEND;
   return new Storage(await backendFor(choice, visit.get('service')));
 }
+
+/* The storage of the shared view of a collaboration (spec 102): the shared drawing alone, as the host sent it, which
+   the page draws as any project; and the backend that is handed what the host sends from then on. */
+export { GuestBackend, type GuestPort, type Welcomed } from './backends/guest';

@@ -5,7 +5,7 @@ import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
 import { checkBoundary, copiesIn, declarationsIn, exampleNames, findingsIn, toolSideIn } from '../../checks.mjs';
-import { BACKENDS } from '../../src/storage/backends';
+import { BACKENDS, MADE_BY_PAGES } from '../../src/storage/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
 
@@ -332,12 +332,13 @@ test('every backend has a folder of its own, beside what they share and the exam
       .filter(e => e.isDirectory())
       .map(e => e.name)
       .sort(),
-    [...BACKENDS, '_example', 'common'].sort(),
+    [...BACKENDS, ...MADE_BY_PAGES, '_example', 'common'].sort(),
   );
   assert.deepEqual(
     entries.filter(e => !e.isDirectory()).map(e => e.name),
     ['index.ts'],
     'beside the folders there is only the module that picks a backend',
   );
-  for (const name of BACKENDS) assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
+  for (const name of [...BACKENDS, ...MADE_BY_PAGES])
+    assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
 });

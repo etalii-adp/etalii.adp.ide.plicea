@@ -18,5 +18,6 @@ test('a TURN server is used where one is set', () => {
   const turn = { urls: 'turn:turn.example.org:3478', username: 'u', credential: 'c' };
   const config = roomConfig('r', { stun: [], turn });
   assert.deepEqual(config.turnConfig, [turn]);
-  assert.deepEqual(config.rtcConfig.iceServers, [{ urls: [] }]);
+  /* no STUN server set: none at all, since a browser refuses one without an address */
+  assert.deepEqual(config.rtcConfig.iceServers, []);
 });

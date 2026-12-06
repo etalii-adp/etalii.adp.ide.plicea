@@ -18,6 +18,7 @@ const pages = [
   'wizard/wizard',
   'ide/main',
   'admin/main',
+  'collaborate/main',
   'offline/offline',
 ];
 /* the pages, by the way from each to the folder of the start page; the frame they are put in; and the colours */
@@ -28,6 +29,7 @@ const roots = {
   'wizard/index.html': '../',
   'ide/index.html': '../',
   'admin/index.html': '../',
+  'collaborate/index.html': '../',
   /* the page of a portal that is not set up is answered at every address of the portal, so what it loads is named
      from the root of the program */
   'offline/index.html': '/',

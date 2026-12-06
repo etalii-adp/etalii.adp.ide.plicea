@@ -44,6 +44,8 @@ const noAccounts: HostAccounts = {
   setEmail: () => toast('Accounts are managed in the administration portal.'),
 };
 
+const hosting = collaborateOf(hostings, collaboratePanel);
+
 export const toolHost: ToolHost = {
   stores: {
     get storage() {
@@ -86,7 +88,10 @@ export const toolHost: ToolHost = {
   get accounts() {
     return portal.accounts ?? noAccounts;
   },
-  collaborate: collaborateOf(hostings, collaboratePanel),
+  /* the host's collaborations, or the shared view's own where the page is one */
+  get collaborate() {
+    return portal.collaborate ?? hosting;
+  },
 };
 
 /* the page provides its host; the shell does it before it draws a tool */

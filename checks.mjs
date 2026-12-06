@@ -50,6 +50,7 @@ const OPEN = new Set([
   'storage/collaborate/link',
   'storage/collaborate/protocol',
   'storage/collaborate/channel',
+  'storage/collaborate/guest',
 ]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML
