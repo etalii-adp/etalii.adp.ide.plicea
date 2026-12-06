@@ -199,7 +199,8 @@ export class ContentStore {
      is read again. A document that is a real file, which has a version, is written as a person would write it: one
      thing to a line and a line end at its end, so that a change is the lines that changed and no other. A document
      that is an .adp of its own is written in the form of its file, under what the file says the item is. */
-  async write(item: Item, doc: unknown, touched?: Item): Promise<Done> {
+  /* collaborated: written for a collaboration (spec 102), which keeps its steps itself, and no command of the history */
+  async write(item: Item, doc: unknown, touched?: Item, collaborated = false): Promise<Done> {
     const { held, form, text } = this.written(item, doc);
     try {
       const written = await this.call(Content.method.write, {
@@ -208,6 +209,7 @@ export class ContentStore {
         baseVersion: held?.version ?? '',
         text,
         touchedId: touched?.id ?? '',
+        collaborated,
       });
       /* What was written to a file is what is held, so nobody is shown the document from before it in between, and
          what is written next is written on this. What was read meanwhile is no newer: it was asked before this was
