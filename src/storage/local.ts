@@ -124,6 +124,34 @@ export const personal = {
   },
 };
 
+/* Where the tool windows were when a window of the IDE last laid them out: which place each is docked at and which
+   each place shows. It is a guess at how the next window opens, for what the page shows while it waits for its project
+   (ide/skeleton.ts); the project's own layout comes with the project. Each page keeps its own, as the pages of the two
+   portals have tool windows of their own. */
+export interface LastLayout {
+  docks: Record<string, string>;
+  active: Record<string, string>;
+}
+const LAYOUT =
+  'adp-hosted-layout-' + (typeof document === 'undefined' ? '' : (document.documentElement.dataset.page ?? ''));
+export const lastLayout = {
+  get(): LastLayout | null {
+    try {
+      const kept = JSON.parse(area('localStorage')?.getItem(LAYOUT) ?? 'null') as LastLayout | null;
+      return kept && typeof kept.docks === 'object' && typeof kept.active === 'object' ? kept : null;
+    } catch {
+      return null;
+    }
+  },
+  set(layout: LastLayout): void {
+    try {
+      area('localStorage')?.setItem(LAYOUT, JSON.stringify(layout));
+    } catch {
+      /* storage is off: the next window starts as a new one does */
+    }
+  },
+};
+
 /* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can
    be one address, and a sign-in of one is nothing to the other (spec 101). Such a page says on its first element that
    its storage is the administration portal's. */

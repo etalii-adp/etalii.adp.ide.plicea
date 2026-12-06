@@ -28,7 +28,7 @@ import type { Done, ProjectInfo } from './views';
 
 export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
-export { copied, personal, visit } from './local';
+export { copied, lastLayout, personal, visit } from './local';
 export type { Copied } from './local';
 /* the objects of a drawing as the lines its file holds, and back: what is copied is kept as those (spec 100) */
 export { objectLines as scribblesLines, objectsOf as scribblesObjects } from './disk/scribbles';

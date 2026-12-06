@@ -1287,6 +1287,47 @@ await test('wizard: a slow storage shows that the project is being made, and one
   assert((await closed.locator('.pj-row').count()) === before, 'a project that was refused is listed');
 });
 
+await test('ide: while the project is on its way every part shows its skeleton, which the project takes the place of without moving anything', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(20000);
+  await page.goto(site.url + 'projects/index.html?backend=slow:400');
+  await ready(page);
+  await page.locator('.pj-row').first().dblclick();
+  await page.waitForURL(/ide/);
+  /* the tool windows of a new window, the tabs, the document and the status bar wait in their own shape */
+  for (const part of [
+    '[data-skeleton="explorer"]',
+    '[data-skeleton="toolbox"]',
+    '[data-skeleton="properties"]',
+    '[data-skeleton="git"]',
+    '#tabs .sk-part',
+    '#doc .sk-doc',
+    '#status .sk-part',
+  ])
+    await page.locator(part).waitFor({ timeout: 3000 });
+  assert(
+    (await page.locator('[data-skeleton="explorer"] .ph b').innerText()) === 'Explorer',
+    'a tool window that waits does not say which it is',
+  );
+  assert(await page.locator('#v-ide').evaluate(ide => ide.inert), 'what waits can be clicked');
+  const boxes = () =>
+    page.evaluate(() =>
+      ['#dock-left', '#dock-right', '#dock-bottom', '.tabbar', '.crumbs', '#doc'].map(at => {
+        const r = document.querySelector(at).getBoundingClientRect();
+        return [at, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(' ');
+      }),
+    );
+  const waiting = await boxes();
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  assert((await page.locator('.sk-part').count()) === 0, 'the skeleton stays when the project is there');
+  assert(
+    !(await page.locator('#v-ide').evaluate(ide => ide.inert)),
+    'the window cannot be used once the project is there',
+  );
+  const drawn = await boxes();
+  assert(drawn.join() === waiting.join(), `the parts moved when the project arrived: ${waiting} became ${drawn}`);
+});
+
 /* where the cards of a canvas are on the page, by the name on them, and the arrows between them as they are drawn */
 const cardsAt = page =>
   page.locator('#doc .card').evaluateAll(list =>
