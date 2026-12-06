@@ -79,6 +79,12 @@ export function goingEntries(): MenuEntry[] {
   ];
 }
 
+/* what "Conflicts" does, while it is open, when the page was drawn again */
+let follows: (() => void) | null = null;
+/* The page was drawn again: "Conflicts", where it is open, shows the files that are in conflict now. It asked what
+   each side did to the files that were in conflict when it opened, and one the page heard of after that was a row that
+   never said so (record of spec 101, section 6). */
+export const conflictsFollow = (): void => follows?.();
 /* "Conflicts": the files in conflict, and what resolves them. One is open at a time. */
 let asked: HTMLElement | null = null;
 export function askConflicts(): void {
@@ -86,6 +92,11 @@ export function askConflicts(): void {
   const git = project.git;
   /* what each side did to a file, as far as it was read */
   const read = new Map<string, Conflict>();
+  /* the files that are being read */
+  const reading = new Set<string>();
+  /* the files the table was last drawn with */
+  let drawn = '';
+  const keys = (): string => git.conflicts.map(keyOf).join('\n');
   const picked = new Set<string>();
   const one = (): FileOf | undefined =>
     picked.size === 1 ? git.conflicts.find(file => picked.has(keyOf(file))) : undefined;
@@ -93,6 +104,7 @@ export function askConflicts(): void {
     side === undefined ? '' : side === null ? 'Deleted' : 'Modified';
   const view = (): ComponentChild => {
     const files = git.conflicts;
+    drawn = keys();
     for (const key of [...picked]) if (!files.some(file => keyOf(file) === key)) picked.delete(key);
     if (!picked.size && files.length) picked.add(keyOf(files[0]));
     const rows: ConflictRow[] = files.map(file => {
@@ -140,13 +152,40 @@ export function askConflicts(): void {
   };
   const popup: HTMLElement = raise(view());
   asked = popup;
+  /* asks what each side did to the files nobody asked of yet: one that could not be read is asked of again the next
+     time the table is drawn */
+  const readSides = (): void => {
+    for (const file of git.conflicts) {
+      const key = keyOf(file);
+      if (read.has(key) || reading.has(key)) continue;
+      reading.add(key);
+      git.conflict(file).then(
+        found => {
+          reading.delete(key);
+          read.set(key, found);
+          again();
+        },
+        () => void reading.delete(key),
+      );
+    }
+  };
   const again = (): void => {
-    if (popup.isConnected) redraw(popup, view());
+    if (!popup.isConnected) return;
+    redraw(popup, view());
+    readSides();
   };
   function close(): void {
     drop(popup);
-    if (asked === popup) asked = null;
+    if (asked !== popup) return;
+    asked = null;
+    follows = null;
   }
+  follows = () => {
+    if (!popup.isConnected) return void (follows = null);
+    if (keys() === drawn) return;
+    if (git.conflicts.length) again();
+    else close();
+  };
   function accept(side: MergeSide): void {
     const files = git.conflicts.filter(file => picked.has(keyOf(file)));
     if (!files.length) return;
@@ -157,14 +196,7 @@ export function askConflicts(): void {
       settled();
     });
   }
-  for (const file of git.conflicts)
-    git.conflict(file).then(
-      found => {
-        read.set(keyOf(file), found);
-        again();
-      },
-      () => undefined,
-    );
+  readSides();
 }
 /* a command of the IDE that left files in conflict where none was opens "Conflicts" */
 onConflicts(askConflicts);
