@@ -135,3 +135,27 @@ jobs:
       - name: Open a folder with ten thousand files in a repository with ten thousand commits
         if: steps.changed.outputs.run == 'true'
         run: npm run test:large
+
+  # Starts the Publish workflow of etalii.adp.ide.plicea.site once a change to develop passed every check, so it
+  # reaches plicea.net within minutes (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,
+  # which GitHub did not run). The token is the secret PLICEA_SITE_DISPATCH_TOKEN: a fine-grained token with
+  # "Actions: write" on etalii.adp.ide.plicea.site only. Without it the job says so and passes.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [hosted-experiment, hosted-large]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Publish of plicea.net
+        env:
+          TOKEN: ${{ secrets.PLICEA_SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::PLICEA_SITE_DISPATCH_TOKEN is not set; plicea.net is published by its own schedule or by hand."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/etalii-adp/etalii.adp.ide.plicea.site/actions/workflows/publish.yml/dispatches \
+            -d '{"ref":"develop"}'
+          echo "Publish of plicea.net started for ${{ github.sha }}."
