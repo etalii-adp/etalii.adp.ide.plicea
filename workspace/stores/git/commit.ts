@@ -36,7 +36,7 @@ export function serveCommit(context: GitContext): void {
         ),
       );
       await listsOf(disk.id).change(account.id, kept => committedWith(kept, message));
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       const where = state.branch ? ` ${request.amend ? 'on' : 'to'} ${state.branch}` : '';
       const committed = request.amend
@@ -64,7 +64,7 @@ export function serveCommit(context: GitContext): void {
       if (known) throw new Refused('invalid', `${known.path} is tracked by git already.`);
       if (!files.length) throw new Refused('invalid', 'Select at least one file that git does not track.');
       await byGit(() => addToGit(git.repository, git.root, files));
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       return { message: `Added ${plural(files.length, 'file')} to git` };
     });
@@ -88,7 +88,7 @@ export function serveCommit(context: GitContext): void {
         files.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]),
         call,
       );
-      await git.refresh(false);
+      await git.settled();
       await tell(opened, call);
       const [only] = owners;
       return {

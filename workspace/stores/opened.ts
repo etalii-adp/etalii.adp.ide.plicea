@@ -244,8 +244,9 @@ export class OpenProjects {
     const opened = await this.open.get(projectId)?.catch(() => undefined);
     if (!opened) return;
     const { disk } = opened;
-    /* a file that changed is a change git may say something else of */
-    void opened.git.refresh().catch(() => undefined);
+    /* a file that changed is a change git may say something else of; paths git itself named were read from its
+       state a moment ago */
+    if (!forGit) void opened.git.refresh().catch(() => undefined);
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);
     /* a link that is new or gone, or that reads another commit, is another repository in what git says (FR-041) */

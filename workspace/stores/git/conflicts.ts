@@ -62,7 +62,7 @@ export function serveConflicts(context: GitContext): void {
   /* what was resolved is told: the file to every window, and what git and the error panel say of it */
   const resolved = async (opened: Opened, paths: readonly string[], call: Call): Promise<void> => {
     await workspace.opened.changed(opened.disk.id, paths, call);
-    await opened.git.refresh(false);
+    await opened.git.settled();
     await tell(opened, call);
   };
   server.on(Git.method.resolve, async (request, call) => {
@@ -124,7 +124,7 @@ export function serveConflicts(context: GitContext): void {
           );
         const touched = new Set(before.changed.flatMap(pathsOf));
         const told = async (): Promise<RootRead> => {
-          const state = await git.refresh(false);
+          const state = await git.settled();
           for (const file of await filesBetween(git.repository, before.head, state.head, git.root).catch(() => []))
             for (const path of pathsOf(file)) touched.add(path);
           for (const change of state.changed) for (const path of pathsOf(change)) touched.add(path);
