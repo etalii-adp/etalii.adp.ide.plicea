@@ -1,6 +1,6 @@
 /* What the IDE remembers while it is open: selection, tabs, expanded items, docks, filters. It starts from the window's
    state the workbench store kept, and is handed back to that store a moment after it changed. */
-import { personal, type WindowState } from '../../storage';
+import { lastLayout, personal, type WindowState } from '../../storage';
 import { alive, byId, nearest, ROOT } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
@@ -130,6 +130,11 @@ export function windowState(): WindowState {
 /* hands the state to the workbench store, which keeps it a moment later */
 export function keep(): void {
   project.workbench.keepSoon(windowState);
+  /* and this browser remembers where the tool windows are, so the next window waits for its project in their shape */
+  lastLayout.set({
+    docks: { ...state.docks },
+    active: Object.fromEntries(PLACES.map(place => [place, state.active[place] ?? ''])),
+  });
 }
 
 /* After the hierarchy changed under the window: what is selected, open or in a tab and is no longer there gives way to

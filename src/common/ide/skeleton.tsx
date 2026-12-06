@@ -1,0 +1,275 @@
+/* What the parts of the IDE look like while the page waits for its project: grey bars and blocks in the shape of what
+   each part will show, so the window stands in its final layout from the first paint and nothing moves when the
+   project arrives. They say nothing of a project; only what every window has, a tool window's title, is written. */
+import type { VNode } from 'preact';
+
+/* a grey bar of a width, in pixels or as a part of the width it is in */
+const Bar = ({ w, h = 10, round }: { w: number | string; h?: number; round?: boolean }): VNode => (
+  <i
+    class={'sk-bar' + (round ? ' round' : '')}
+    style={{ width: typeof w === 'number' ? w + 'px' : w, height: h + 'px' }}
+  />
+);
+
+/* a row as a tree draws one: an icon and a name, deeper by depth */
+const TreeRow = ({ depth, w }: { depth: number; w: number }): VNode => (
+  <div class="sk-row" style={{ paddingLeft: 10 + depth * 16 + 'px' }}>
+    <Bar w={14} h={14} />
+    <Bar w={w} />
+  </div>
+);
+/* rows of a tree, by their depth and the width of their name */
+const TREE: readonly [number, number][] = [
+  [0, 120],
+  [1, 90],
+  [2, 70],
+  [3, 150],
+  [3, 130],
+  [2, 80],
+  [3, 110],
+  [3, 96],
+  [1, 74],
+  [1, 88],
+  [2, 104],
+  [2, 66],
+  [1, 92],
+];
+const Tree = ({ rows = TREE }: { rows?: readonly [number, number][] }): VNode => (
+  <div class="sk-tree">
+    {rows.map(([depth, w], i) => (
+      <TreeRow key={i} depth={depth} w={w} />
+    ))}
+  </div>
+);
+
+/* a heading of a section, as the Toolbox and the Properties have them */
+const Heading = ({ w }: { w: number }): VNode => (
+  <div class="sk-head">
+    <Bar w={w} h={8} />
+  </div>
+);
+/* the header of what a tool window is about: an icon, a name and a kind */
+const Subject = (): VNode => (
+  <div class="sk-row sk-subject">
+    <Bar w={16} h={16} />
+    <Bar w={96} h={11} />
+    <Bar w={44} h={8} />
+  </div>
+);
+
+/* the body of each tool window */
+const BODIES: Record<string, () => VNode> = {
+  explorer: () => (
+    <>
+      <div class="sk-field">
+        <Bar w="100%" h={26} round />
+      </div>
+      <Tree />
+    </>
+  ),
+  properties: () => (
+    <>
+      <Subject />
+      <Heading w={58} />
+      {[64, 40, 22, 34].map((w, i) => (
+        <div key={i} class="sk-row sk-pair">
+          <Bar w={w} />
+          <Bar w={[80, 60, 150, 70][i]} />
+        </div>
+      ))}
+      <Heading w={54} />
+      {[72, 58].map((w, i) => (
+        <div key={i} class="sk-row sk-pair">
+          <Bar w={w} />
+          <Bar w={[90, 120][i]} />
+        </div>
+      ))}
+    </>
+  ),
+  toolbox: () => (
+    <>
+      <Subject />
+      {[38, 44, 40].map((w, i) => (
+        <div key={i}>
+          <Heading w={w} />
+          <div class="sk-grid">
+            {[52, 60, 44, 70].slice(0, i === 1 ? 1 : 2).map((v, j) => (
+              <div key={j} class="sk-row">
+                <Bar w={14} h={14} />
+                <Bar w={v} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  ),
+  commit: () => (
+    <>
+      <Tree
+        rows={[
+          [0, 110],
+          [1, 140],
+          [1, 120],
+          [1, 90],
+          [0, 80],
+          [1, 130],
+        ]}
+      />
+      <div class="sk-message">
+        <Bar w="100%" h={72} round />
+        <div class="sk-buttons">
+          <Bar w={70} h={24} round />
+          <Bar w={110} h={24} round />
+        </div>
+      </div>
+    </>
+  ),
+  problems: () => (
+    <Tree
+      rows={[
+        [0, 80],
+        [1, 220],
+        [1, 180],
+        [0, 96],
+        [1, 200],
+      ]}
+    />
+  ),
+  agent: () => (
+    <>
+      <div class="sk-talk">
+        <Bar w="70%" h={36} round />
+        <Bar w="84%" h={52} round />
+        <Bar w="56%" h={36} round />
+      </div>
+      <div class="sk-message">
+        <Bar w="100%" h={60} round />
+      </div>
+    </>
+  ),
+  git: () => (
+    <div class="sk-git">
+      <div class="sk-git-br">
+        <Tree
+          rows={[
+            [0, 110],
+            [0, 44],
+            [1, 60],
+            [1, 70],
+            [2, 90],
+            [0, 50],
+            [1, 48],
+          ]}
+        />
+      </div>
+      <div class="sk-git-log">
+        <div class="sk-row sk-git-bar">
+          <Bar w={170} h={24} round />
+          <Bar w={70} />
+          <Bar w={60} />
+          <Bar w={60} />
+        </div>
+        {[300, 360, 260, 330, 220, 280, 310].map((w, i) => (
+          <div key={i} class="sk-row sk-commit">
+            <Bar w={10} h={10} round />
+            <Bar w={w} />
+            <span class="sk-gap" />
+            <Bar w={76} />
+            <Bar w={84} />
+          </div>
+        ))}
+      </div>
+      <div class="sk-git-detail">
+        <Bar w="80%" h={12} />
+        <Bar w="60%" h={12} />
+        <Bar w="50%" h={9} />
+        <Bar w="70%" h={9} />
+      </div>
+    </div>
+  ),
+};
+
+/* a tool window while it waits: its header, with its title, and its body in the shape of what it shows */
+export const SkeletonPanel = ({ id, title }: { id: string; title: string }): VNode => (
+  <section class="panel sk-part" data-skeleton={id} aria-busy="true">
+    <header class="ph">
+      <b>{title}</b>
+    </header>
+    <div class="pb sk-body">{(BODIES[id] ?? BODIES.problems)()}</div>
+  </section>
+);
+
+/* the title bar: the menus, the project and its branch, and what stands at the right */
+export const SkeletonMenus = (): VNode => (
+  <span class="sk-part sk-inline">
+    {[24, 26, 32, 52, 34, 26, 52, 28].map((w, i) => (
+      <Bar key={i} w={w} />
+    ))}
+    <span class="sk-sp" />
+    <Bar w={96} h={14} />
+    <Bar w={64} h={14} />
+  </span>
+);
+export const SkeletonRight = (): VNode => (
+  <span class="sk-part sk-inline">
+    <Bar w={150} h={22} round />
+    <Bar w={16} h={16} />
+    <Bar w={16} h={16} />
+    <Bar w={22} h={22} round />
+  </span>
+);
+/* the tabs, the switch of the views beside them, and the breadcrumbs */
+export const SkeletonTabs = (): VNode => (
+  <span class="sk-part sk-inline sk-tabs">
+    {[110, 150, 100].map((w, i) => (
+      <span key={i} class="sk-tab">
+        <Bar w={14} h={14} />
+        <Bar w={w} />
+      </span>
+    ))}
+  </span>
+);
+export const SkeletonModes = (): VNode => <Bar w={200} h={26} round />;
+export const SkeletonCrumbs = (): VNode => (
+  <span class="sk-part sk-inline">
+    <Bar w={14} h={14} />
+    <Bar w={100} />
+  </span>
+);
+/* the document: a few cards and the lines between them, in the middle of the surface */
+export const SkeletonDocument = (): VNode => (
+  <div class="sk-part sk-doc" aria-busy="true">
+    <div class="sk-cards">
+      {Array.from({ length: 9 }, (_, i) => (
+        <div key={i} class="sk-card">
+          <Bar w="55%" h={9} />
+          <Bar w="35%" h={7} />
+          <Bar w="75%" h={7} />
+          <Bar w="65%" h={7} />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+export const SkeletonStatus = (): VNode => (
+  <span class="sk-part sk-inline sk-status">
+    <Bar w={90} h={9} />
+    <span class="sk-sp" />
+    {[40, 110, 90, 70, 90].map((w, i) => (
+      <Bar key={i} w={w} h={9} />
+    ))}
+  </span>
+);
+
+/* a text that is on its way: grey lines of the widths a text has, where its lines will be */
+const LINES = [38, 62, 0, 24, 70, 54, 66, 0, 30, 58, 74, 46, 0, 34, 64, 50];
+export const SkeletonLines = (): VNode => (
+  <div class="code sk-lines" aria-busy="true">
+    {LINES.map((w, i) => (
+      <div key={i} class="sk-line">
+        {w ? <Bar w={w + '%'} h={9} /> : null}
+      </div>
+    ))}
+  </div>
+);

@@ -22,10 +22,13 @@ import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { provideToolHost } from './tool-host';
 import { saveTyped } from './tools/code';
+import { dropSkeleton, showSkeleton } from './skeleton';
 
 /* False when there is no project to open: the page says where to go then. */
 export async function startShell(): Promise<boolean> {
   provideToolHost();
+  /* every part shows the shape of what it will show while the project is opened and read */
+  showSkeleton();
   if (!(await openStorage())) return false;
   /* a page without the Agent tool window mounts and draws nothing of it */
   const agent = portal.panels.includes('agent');
@@ -37,6 +40,8 @@ export async function startShell(): Promise<boolean> {
   /* the look of the page and the keys of the commands follow what the levels of the settings say */
   followLayers();
   await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
+  /* from here to the end nothing waits, so the parts take the skeleton's place before the page is painted again */
+  dropSkeleton();
   mountDocks();
   mountExplorer();
   mountDocumentArea();
