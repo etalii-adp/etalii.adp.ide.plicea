@@ -1,9 +1,9 @@
 /* Designer: analysis views. */
 import { h } from 'preact';
 import { draw } from '../../../common/dom';
-import { project } from '../../../common/ide/storage';
+import { project } from '../../../common/tool/host';
+import { waiting, type Tool } from '../../../common/tool/kit';
 import { Dashboard } from './tools-view.tsx';
-import { waiting, type Tool } from '../../../common/ide/tools/shared';
 import type { DashboardDocument } from './tools-document';
 
 export const view: Tool = (area, item) => {

@@ -1,14 +1,18 @@
 /* Designer: data schemas. As text a schema is the JSON Schema it stands for. */
 import { h } from 'preact';
 import { $$, draw } from '../../../common/dom';
-import { byId, ofKind, readOnlyBy } from '../../../common/ide/model';
-import { repaint } from '../../../common/ide/repaint';
-import { project, storage } from '../../../common/ide/storage';
-import { toolOffers } from '../../../common/ide/toolbox';
-import type { DeepReadonly, Item } from '../../../common/ide/types';
-import { highlight } from '../../../common/ide/tools/code';
+import { byId, ofKind, readOnlyBy, repaint, project, storage, toolOffers } from '../../../common/tool/host';
+import {
+  type DeepReadonly,
+  type Item,
+  highlight,
+  edit,
+  openNow,
+  shownAs,
+  waiting,
+  type Tool,
+} from '../../../common/tool/kit';
 import { Schema } from './tools-view.tsx';
-import { edit, openNow, shownAs, waiting, type Tool } from '../../../common/ide/tools/shared';
 import type { SchemaDocument, SchemaField } from './tools-document';
 
 const jsonType: Record<string, string> = {

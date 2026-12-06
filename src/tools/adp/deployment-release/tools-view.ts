@@ -1,5 +1,5 @@
 /* A release pipeline shows in the diagram of steps, with the steps of a release. */
-import { flowTool } from '../../../common/ide/tools/flow';
+import { flowTool } from '../../../common/tool/kit';
 
 export const view = flowTool(['Stage', 'Gate', 'Deploy', 'Test']);
 

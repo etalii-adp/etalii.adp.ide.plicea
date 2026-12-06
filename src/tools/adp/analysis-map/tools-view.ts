@@ -3,12 +3,22 @@
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { h, type VNode } from 'preact';
-import { repaint } from '../../../common/ide/repaint';
-import type { PropField, PropRow } from '../../../common/ide/types';
-import { featureSheet, geoItems, readLayers } from '../../../common/ide/tools/map';
-import type { MapAt } from '../../../common/ide/tools/map.tsx';
-import { choice, editor, removes, typed, type KeptView, type Shown } from '../../../common/ide/tools/shared';
-import { Waiting } from '../../../common/ide/tools/shared.tsx';
+import { repaint } from '../../../common/tool/host';
+import {
+  type PropField,
+  type PropRow,
+  featureSheet,
+  geoItems,
+  readLayers,
+  type MapAt,
+  choice,
+  editor,
+  removes,
+  typed,
+  type KeptView,
+  type Shown,
+  Waiting,
+} from '../../../common/tool/kit';
 import { free } from '../data-knowledge-graph/tools-view.tsx';
 import type { MapDocument, MapLayer } from './tools-document';
 import { COLOURS, MapView } from './tools-view.tsx';

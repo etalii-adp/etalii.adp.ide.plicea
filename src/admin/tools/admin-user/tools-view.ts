@@ -2,7 +2,7 @@
    how many of its sign-ins are open, and the settings it keeps. Nothing of it authenticates. */
 import { h } from 'preact';
 import { draw } from '../../../common/dom';
-import type { Tool } from '../../../common/ide/tools/shared';
+import type { Tool } from '../../../common/tool/kit';
 import { factsOf, stateOf, when } from './tools-facts';
 import { UserForm, type Section } from './tools-view.tsx';
 

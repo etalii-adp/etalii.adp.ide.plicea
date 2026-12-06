@@ -3,11 +3,20 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
-import { nameOf, propertiesOf } from '../../../common/ide/tools/geo';
-import { GEOMETRY, type ReadLayer } from '../../../common/ide/tools/map';
-import { MapPlane, type MapAt } from '../../../common/ide/tools/map.tsx';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { Leads, LevelHead, Nothing, Search, Side } from '../../../common/ide/tools/shared.tsx';
+import {
+  nameOf,
+  propertiesOf,
+  GEOMETRY,
+  type ReadLayer,
+  MapPlane,
+  type MapAt,
+  type Shown,
+  Leads,
+  LevelHead,
+  Nothing,
+  Search,
+  Side,
+} from '../../../common/tool/kit';
 import { says } from '../data-geojson/tools-view.tsx';
 import type { MapDocument } from './tools-document';
 

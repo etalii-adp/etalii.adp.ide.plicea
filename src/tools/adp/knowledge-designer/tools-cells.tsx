@@ -8,9 +8,7 @@ import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import { closePopup, popup } from '../../../common/popups';
-import type { DeepReadonly, Item } from '../../../common/ide/types';
-import { Leads } from '../../../common/ide/tools/shared.tsx';
-import { iconColour, KINDS } from '../../../common/ide/kinds';
+import { type DeepReadonly, type Item, Leads, iconColour, KINDS } from '../../../common/tool/kit';
 import type { TableProperty, TableRow } from './tools-document';
 import {
   addItem,

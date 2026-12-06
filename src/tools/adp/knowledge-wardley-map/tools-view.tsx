@@ -2,9 +2,7 @@
    as it is evolved, with a line to what it needs. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
-import type { Point } from '../../../common/ide/types';
-import { drag, type Shown } from '../../../common/ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/ide/tools/shared.tsx';
+import { type Point, drag, type Shown, Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/tool/kit';
 import type { WardleyDocument } from './tools-document';
 
 /* the plane the map is drawn on */

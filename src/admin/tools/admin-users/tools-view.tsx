@@ -3,7 +3,7 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
-import { Search, Side } from '../../../common/ide/tools/shared.tsx';
+import { Search, Side } from '../../../common/tool/kit';
 import { stateOf as stateWord, when } from '../admin-user/tools-facts';
 
 /* a user as its row shows it; a time is as the storage has it, in UTC, and empty where there is none */

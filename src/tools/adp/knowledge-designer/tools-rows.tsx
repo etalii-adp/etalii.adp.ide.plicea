@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { $ } from '../../../common/dom';
 import { ico } from '../../../common/icons.tsx';
 import { dialog, type MenuEntry } from '../../../common/popups';
-import type { DeepReadonly } from '../../../common/ide/types';
+import type { DeepReadonly } from '../../../common/tool/kit';
 import type {
   KnowledgeTableDocument,
   TableCalculation,

@@ -1,5 +1,5 @@
 /* A notebook shows in the code editor, in the language of queries. */
-import { codeTool } from '../../../common/ide/tools/code';
+import { codeTool } from '../../../common/tool/kit';
 import { language } from '../analysis-query/tools-language';
 
 export const view = codeTool(language);

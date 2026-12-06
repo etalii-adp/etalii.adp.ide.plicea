@@ -10,7 +10,7 @@
    the turn of its object. */
 import type { VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import type { DeepReadonly } from '../../../common/ide/types';
+import type { DeepReadonly } from '../../../common/tool/kit';
 import {
   COLOUR_VALUE,
   DEFAULTS,

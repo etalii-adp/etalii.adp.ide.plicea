@@ -2,8 +2,7 @@
    the folder of its tool, as src/tools/adp/tools-views.ts gathers those of the user portal. A kind that is not named
    here opens in no tool: a level shows as the table of what it holds and as the text of its .adp, and a level that is
    named here has a table of its own in the place of that one, or a way more to show in beside the two. */
-import type { KeptView, Tool } from '../../common/ide/tools/shared';
-import type { DocMode } from '../../common/ide/types';
+import type { KeptView, Tool, DocMode } from '../../common/tool/kit';
 import * as repository from './admin-repository/tools-view';
 import * as user from './admin-user/tools-view';
 import * as users from './admin-users/tools-view';

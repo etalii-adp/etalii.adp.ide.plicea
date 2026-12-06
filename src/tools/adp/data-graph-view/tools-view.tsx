@@ -2,12 +2,19 @@
    beside it, the drawing of what the query finds in the knowledge graph the view is in, and beside the breadcrumbs the
    types that show. */
 import type { VNode } from 'preact';
-import type { DeepReadonly } from '../../../common/ide/types';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { LevelHead, Side, Surface } from '../../../common/ide/tools/shared.tsx';
+import {
+  type DeepReadonly,
+  type Shown,
+  LevelHead,
+  Side,
+  Surface,
+  Legend,
+  Plane,
+  typesIn,
+  partOf,
+  type Found,
+} from '../../../common/tool/kit';
 import type { KnowledgeGraphDocument } from '../data-knowledge-graph/tools-document';
-import { Legend, Plane, typesIn } from '../../../common/ide/tools/graph.tsx';
-import { partOf, type Found } from '../../../common/ide/tools/graph-query';
 import type { GraphLayout, GraphViewDocument } from './tools-document';
 
 /* what each way of laying a graph out is called */

@@ -1,6 +1,6 @@
 /* Diagram: technology radars, the trends on the curve of a hype cycle. */
 import { alongAt, HypeCycle, phaseOf, PLATEAUS } from './tools-view.tsx';
-import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
+import { choice, editor, leads, removes, typed } from '../../../common/tool/kit';
 import type { HypeCycleDocument, Plateau } from './tools-document';
 
 /* how far along the curve a trend that is added by a double click starts: at the peak */

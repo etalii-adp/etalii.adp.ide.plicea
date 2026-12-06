@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
-import { checkBoundary, copiesIn, exampleNames, findingsIn } from '../../checks.mjs';
+import { checkBoundary, copiesIn, declarationsIn, exampleNames, findingsIn } from '../../checks.mjs';
 import { BACKENDS } from '../../src/storage/backends';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
@@ -225,6 +225,64 @@ test('no file of the administration portal is a copy of a file of the user porta
   assert.deepEqual(copiesIn({ 'src/ide/part.ts': text, 'src/login/part.ts': text }), [], 'two of the user portal');
   /* a file that says next to nothing is the same as another by chance */
   assert.deepEqual(copiesIn({ 'src/ide/a.css': '.a {\n}\n', 'src/admin/a.css': '.a {\n}\n' }), []);
+});
+
+test('a tool reaches the page through its interface: host and kit, and nothing else of the shared parts', () => {
+  const view = 'src/tools/adp/data-entity/tools-view.ts';
+  for (const open of [
+    '../../../common/tool/host',
+    '../../../common/tool/kit',
+    '../../../common/dom',
+    '../../../common/popups',
+    '../../../storage',
+    '../../kind',
+    './tools-view.tsx',
+  ])
+    assert.equal(find(view, `import { a } from '${open}';`).length, 0, open);
+  for (const shut of ['../../../common/ide/state', '../../../common/ide/tools/shared', '../../../common/ide/types'])
+    assert.match(find(view, `import { a } from '${shut}';`)[0], /a tool imports .*; a tool reaches the page through/);
+  assert.equal(find(view, "export { formTool as view } from '../../../common/ide/tools/form';").length, 1);
+  assert.equal(
+    find('src/admin/tools/admin-user/tools-view.ts', "import { a } from '../../../common/ide/open';").length,
+    1,
+  );
+  /* the interface itself and the shared parts are the page's own */
+  assert.equal(find('src/common/tool/host.ts', "export { state } from '../ide/state';").length, 0);
+  assert.equal(find('src/common/ide/canvas.ts', "import { a } from './tools/shared';").length, 0);
+});
+
+test('a template of a tool imports the kit and never the host', () => {
+  const template = 'src/tools/adp/data-entity/tools-view.tsx';
+  assert.equal(find(template, "import { Side } from '../../../common/tool/kit';").length, 0);
+  assert.match(
+    find(template, "import { state } from '../../../common/tool/host';")[0],
+    /^src\/tools\/adp\/data-entity\/tools-view\.tsx:1: a template imports/,
+  );
+});
+
+test('the shared parts of the pages import no tool: a page hands its tools to the shell', () => {
+  for (const tool of ['../../tools/adp/tools-views', '../../admin/tools/admin-user/tools-view'])
+    assert.equal(find('src/common/ide/part.ts', `import { a } from '${tool}';`).length, 1, tool);
+  assert.equal(find('src/common/ide/portal.ts', "import type { Language } from '../../tools/language';").length, 0);
+  assert.equal(find('src/ide/main.ts', "import { a } from '../tools/adp/tools-views';").length, 0, 'a page does');
+});
+
+test('a declaration of a tool that the storage reads imports nothing of a page', () => {
+  const texts = {
+    'src/storage/backends/common/catalogue/kinds.ts': "import { KINDS } from '../../../../tools/adp/tools-kinds';\n",
+    'src/tools/adp/tools-kinds.ts': "import { kind } from './data-entity/tools-kind';\nexport const KINDS = [kind];\n",
+    'src/tools/adp/data-entity/tools-kind.ts':
+      "import type { Item } from '../../../common/ide/types';\nimport { x } from './tools-names';\n",
+    'src/tools/adp/data-entity/tools-names.ts': 'export const x = 1;\n',
+    'src/tools/adp/data-entity/tools-view.ts': "import { state } from '../../../common/tool/host';\n",
+  };
+  assert.deepEqual(declarationsIn(texts), [], 'a type is gone once it is built, and a view the storage never reaches');
+  texts['src/tools/adp/data-entity/tools-names.ts'] = "import { h } from 'preact';\nexport const x = 1;\n";
+  assert.deepEqual(declarationsIn(texts), [
+    'src/tools/adp/data-entity/tools-names.ts: the storage reads it (through src/storage/backends/common/catalogue/kinds.ts), and it imports preact, which is of a page; a declaration of a tool imports nothing of a page',
+  ]);
+  texts['src/tools/adp/data-entity/tools-names.ts'] = "import { KINDS } from '../../../common/tool/kit';\n";
+  assert.equal(declarationsIn(texts).length, 1);
 });
 
 test('the pages as they are pass', async () => {

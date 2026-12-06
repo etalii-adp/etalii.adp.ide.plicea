@@ -1,8 +1,10 @@
 /* Diagram: Gartner hype cycle graphs. A trend lasts from one month to another and goes through phases, a trigger is a
    moment, and an influence leads from a trend or a trigger to a trend. */
-import type { Choice, DeepReadonly, PropField, PropGroup } from '../../../common/ide/types';
-import { HypeGraph, PHASES, phasesOf, placeAt } from './tools-view.tsx';
 import {
+  type Choice,
+  type DeepReadonly,
+  type PropField,
+  type PropGroup,
   choice,
   editor,
   isMonth,
@@ -13,7 +15,8 @@ import {
   removes,
   typed,
   type Sheets,
-} from '../../../common/ide/tools/shared';
+} from '../../../common/tool/kit';
+import { HypeGraph, PHASES, phasesOf, placeAt } from './tools-view.tsx';
 import type { HypeGraphDocument } from './tools-document';
 
 type Trend = HypeGraphDocument['trends'][number];

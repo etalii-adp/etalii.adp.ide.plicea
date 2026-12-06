@@ -2,9 +2,8 @@
    of a repository and the Properties say it. The details of git of a repository are asked once it shows and again
    when asked; the sizes are read once and kept as the storage tells how far a count is. Nothing of either
    authenticates: an address is shown without what signs in (the program takes that out). */
-import { repaint } from '../../../common/ide/repaint';
-import { refused, storage } from '../../../common/ide/storage';
-import type { Item } from '../../../common/ide/types';
+import { repaint, refused, storage } from '../../../common/tool/host';
+import type { Item } from '../../../common/tool/kit';
 
 export type Details = Awaited<ReturnType<typeof storage.admin.repository>>;
 const details = new Map<string, Details>();

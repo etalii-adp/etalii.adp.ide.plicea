@@ -2,13 +2,9 @@
    model's document, so an edit here writes that document. */
 import { h } from 'preact';
 import { $$, draw } from '../../../common/dom';
-import { modelNamed, readOnlyBy } from '../../../common/ide/model';
-import { repaint } from '../../../common/ide/repaint';
-import { storage } from '../../../common/ide/storage';
-import { lockedBy, toolOffers } from '../../../common/ide/toolbox';
-import type { Item, OntologyDocument } from '../../../common/ide/types';
+import { modelNamed, readOnlyBy, repaint, storage, lockedBy, toolOffers } from '../../../common/tool/host';
+import { type Item, type OntologyDocument, edit, openNow, type Tool } from '../../../common/tool/kit';
 import { Entity } from './tools-view.tsx';
-import { edit, openNow, type Tool } from '../../../common/ide/tools/shared';
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {

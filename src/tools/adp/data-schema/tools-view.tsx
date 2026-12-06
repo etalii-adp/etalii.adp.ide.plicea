@@ -2,9 +2,7 @@
    JSON Schema it stands for. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
-import { iconColour, KINDS } from '../../../common/ide/kinds';
-import type { DeepReadonly, Item } from '../../../common/ide/types';
-import { Add, Remove, Required } from '../../../common/ide/tools/shared.tsx';
+import { iconColour, KINDS, type DeepReadonly, type Item, Add, Remove, Required } from '../../../common/tool/kit';
 import type { SchemaField, SchemaSettings } from './tools-document';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */

@@ -457,7 +457,12 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
+  view & props --> host["src/common/tool/host.ts<br/>project, act, state, open, repaint, toolbox"]
+  view & props --> kit["src/common/tool/kit.ts<br/>shapes, kinds, editor, shared parts, tools of tools"]
+  host & kit --> parts["src/common/ide/"]
 ```
+
+A tool's view reaches the page through `src/common/tool/` alone: `host.ts` for what it asks of the open window, `kit.ts` for what it is built from. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds both.
 
 ## Type hierarchies
 

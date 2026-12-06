@@ -1,8 +1,9 @@
 /* What the build refuses before it builds: a page that reaches past the storage boundary, a page that imports from the
    program, a name of the example data anywhere but in the examples and its YAML files, a script that draws without a
    template, a template that holds state, a module of the form of a project on disk that leans on where it runs, and
-   a page that imports the reader of HTML, and a file of the administration portal that is a page of the user portal's
-   or a copy of one. */
+   a page that imports the reader of HTML, a file of the administration portal that is a page of the user portal's
+   or a copy of one, a tool that reaches into the page past its interface, and a declaration of a tool that the
+   storage reads and that imports something of a page. */
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -108,6 +109,17 @@ export function copiesIn(texts) {
   return found;
 }
 
+/* A tool reaches the page it is drawn in through one interface (src/common/tool/): host.ts, what a tool asks of the
+   window that is open, and kit.ts, what every tool is built from. A tool's folder imports nothing else of the shared
+   parts of the pages (src/common/ide/), a template imports kit.ts and never host.ts, and the shared parts import no
+   tool: a page hands its tools to the shell (src/common/ide/portal.ts). */
+const TOOLS = ['src/tools/', 'src/admin/tools/'];
+const IDE = 'src/common/ide/';
+const HOST = 'src/common/tool/host';
+const isTool = file => TOOLS.some(dir => file.startsWith(dir));
+/* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
+const inToolFolder = file => file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/');
+
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
   const found = [];
@@ -120,6 +132,18 @@ export function findingsIn(file, source, names) {
     if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
       found.push(
         `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
+      );
+    if (isTool(file) && reached.startsWith(IDE))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/common/tool/host and src/common/tool/kit`,
+      );
+    if (file.endsWith('.tsx') && reached.replace(/\.ts$/, '') === HOST)
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a template imports ${named}; it is handed what it shows and what it can ask for, and imports src/common/tool/kit alone`,
+      );
+    if (file.startsWith('src/common/') && inToolFolder(reached))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: a shared part of the pages imports ${named}, a tool; a page hands its tools to the shell`,
       );
     if (reached.replace(/\.ts$/, '') === HTML_READER)
       found.push(
@@ -155,11 +179,51 @@ export function findingsIn(file, source, names) {
   return found;
 }
 
+/* The storage reads what a tool declares of itself (its kind, the shape of its document, what a new item starts with)
+   in the storage in the page and in the program alike, so a declaration that the storage reaches imports nothing of a
+   page: nothing of src/common/ and no Preact, its types aside, which are gone once it is built. Each is followed from
+   the storage through every file it reaches in a tool's folder. */
+const PAGE_ONLY = /^(preact)(\/|$)/;
+const TYPE_ONLY = /^\s*(import|export)\s+type\b/;
+function resolvedIn(texts, from, named) {
+  if (!named.startsWith('.')) return undefined;
+  const path = posix.join(posix.dirname(from), named);
+  return [path, path + '.ts', path + '.tsx', path + '/index.ts'].find(candidate => candidate in texts);
+}
+export function declarationsIn(texts) {
+  const found = [];
+  const seen = new Set();
+  const queue = [];
+  const follow = (from, text, onEach) => {
+    for (const line of bare(text).split('\n')) {
+      if (TYPE_ONLY.test(line)) continue;
+      for (const m of line.matchAll(IMPORTED)) onEach(m[1] ?? m[2], resolvedIn(texts, from, m[1] ?? m[2]));
+    }
+  };
+  for (const [file, text] of Object.entries(texts))
+    if (file.startsWith(storage))
+      follow(file, text, (_named, to) => {
+        if (to && inToolFolder(to) && !seen.has(to)) seen.add(to) && queue.push([to, file]);
+      });
+  while (queue.length) {
+    const [file, via] = queue.shift();
+    follow(file, texts[file], (named, to) => {
+      const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : named;
+      if (reached.startsWith('src/common/') || PAGE_ONLY.test(named))
+        found.push(
+          `${file}: the storage reads it (through ${via}), and it imports ${named}, which is of a page; a declaration of a tool imports nothing of a page`,
+        );
+      else if (to && isTool(to) && !seen.has(to)) seen.add(to) && queue.push([to, via]);
+    });
+  }
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
   const texts = {};
   for (const file of await files(src)) texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
-  return [...found, ...copiesIn(texts)];
+  return [...found, ...copiesIn(texts), ...declarationsIn(texts)];
 }

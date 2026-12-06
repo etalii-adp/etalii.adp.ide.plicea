@@ -1,8 +1,7 @@
 /* What is known of a user beside its item, read once and kept as the storage tells what changed; what shows a user is
    drawn again when it is there. In words, as the table, the form and the Properties say it. */
-import { repaint } from '../../../common/ide/repaint';
-import { storage } from '../../../common/ide/storage';
-import type { Item } from '../../../common/ide/types';
+import { repaint, storage } from '../../../common/tool/host';
+import type { Item } from '../../../common/tool/kit';
 
 let read: Promise<void> | null = null;
 /* the facts of a user; none until they were read, and none of a user that was deleted, which has no account */

@@ -2,8 +2,7 @@
    required, and the relations it takes part in. */
 import type { VNode } from 'preact';
 import { ico } from '../../../common/icons.tsx';
-import type { Item, Relation } from '../../../common/ide/types';
-import { Add, Remove, Required } from '../../../common/ide/tools/shared.tsx';
+import { type Item, type Relation, Add, Remove, Required } from '../../../common/tool/kit';
 
 /* an attribute as the designer shows it */
 export interface Attribute {

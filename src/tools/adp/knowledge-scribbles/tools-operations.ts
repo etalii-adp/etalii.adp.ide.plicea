@@ -3,7 +3,7 @@
    not drawn again, and a gesture that changes nothing answers the drawing it was given. An object is written as its
    file holds it: a key that has its default is not there. */
 import { newShortGuid } from '../../../storage/ids';
-import type { DeepReadonly } from '../../../common/ide/types';
+import type { DeepReadonly } from '../../../common/tool/kit';
 import {
   ALIGNS,
   COLOUR_VALUE,

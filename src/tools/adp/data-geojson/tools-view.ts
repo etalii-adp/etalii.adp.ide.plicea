@@ -1,10 +1,7 @@
 /* Designer: GeoJSON data. The features of a collection are managed here: the Toolbox and the button under the table
    add them, and the Properties change and remove the one that is marked. */
 import { h, type VNode } from 'preact';
-import { KINDS } from '../../../common/ide/kinds';
-import { boxOf } from '../../../common/ide/tools/geo';
-import { featureSheet } from '../../../common/ide/tools/map';
-import { editor, type Shown } from '../../../common/ide/tools/shared';
+import { KINDS, boxOf, featureSheet, editor, type Shown } from '../../../common/tool/kit';
 import type { GeoDocument, GeoFeature, Geometry, Position } from './tools-document';
 import { GeoData } from './tools-view.tsx';
 

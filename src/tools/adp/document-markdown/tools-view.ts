@@ -1,9 +1,9 @@
 /* Editor: documentation, Markdown shown as rich text. */
 import { h } from 'preact';
 import { draw } from '../../../common/dom';
-import { project } from '../../../common/ide/storage';
+import { project } from '../../../common/tool/host';
+import { waiting, type Tool } from '../../../common/tool/kit';
 import { TextEditor } from './tools-view.tsx';
-import { waiting, type Tool } from '../../../common/ide/tools/shared';
 import type { TextDocument } from './tools-document';
 
 export const view: Tool = (area, item) => {

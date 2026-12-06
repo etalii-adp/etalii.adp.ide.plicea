@@ -1,5 +1,5 @@
 /* A data pipeline shows in the diagram of steps, with the steps that data goes through. */
-import { flowTool } from '../../../common/ide/tools/flow';
+import { flowTool } from '../../../common/tool/kit';
 
 export const view = flowTool(['Source', 'Transform', 'Validate', 'Map', 'Sink']);
 

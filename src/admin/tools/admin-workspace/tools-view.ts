@@ -2,12 +2,8 @@
    last commit, and what it takes on disk once that was asked for. */
 import { h } from 'preact';
 import { draw } from '../../../common/dom';
-import { byId } from '../../../common/ide/model';
-import { openDoc, pick } from '../../../common/ide/open';
-import { repaint } from '../../../common/ide/repaint';
-import { state } from '../../../common/ide/state';
-import type { Tool } from '../../../common/ide/tools/shared';
-import type { Item } from '../../../common/ide/types';
+import { byId, openDoc, pick, repaint, state } from '../../../common/tool/host';
+import type { Tool, Item } from '../../../common/tool/kit';
 import { calculate, checkedOut, detailsOf, sizeOf, sizeWords, stop, when } from '../admin-repository/tools-facts';
 import { Repositories, type RepositoryRow } from './tools-view.tsx';
 

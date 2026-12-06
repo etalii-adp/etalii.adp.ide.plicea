@@ -1,7 +1,6 @@
 /* Diagram: causal loops. */
-import type { Choice, PropField } from '../../../common/ide/types';
+import { type Choice, type PropField, choice, editor, leads, removes, typed } from '../../../common/tool/kit';
 import { CausalLoops, placeAt } from './tools-view.tsx';
-import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import type { CausalLoopDocument } from './tools-document';
 
 type Link = CausalLoopDocument['links'][number];

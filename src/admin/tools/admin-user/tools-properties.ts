@@ -1,7 +1,6 @@
 /* What the Properties say of a user beside what they say of every item: its email as a field and its state as a
    choice, which change the account at once, and what the program knows of its sign-ins. */
-import { choice, typed } from '../../../common/ide/tools/shared';
-import type { Item, PropGroup } from '../../../common/ide/types';
+import { choice, typed, type Item, type PropGroup } from '../../../common/tool/kit';
 import { lockOut, setEmail, unlock } from '../../actions';
 import { factsOf, when } from './tools-facts';
 

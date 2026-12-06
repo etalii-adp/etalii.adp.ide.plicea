@@ -1,7 +1,6 @@
 /* Diagram: dependency graphs. */
-import type { Choice } from '../../../common/ide/types';
+import { type Choice, choice, editor, leads, removes, typed } from '../../../common/tool/kit';
 import { Dependencies, STATES } from './tools-view.tsx';
-import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
 import type { DependencyDocument, DependencyState } from './tools-document';
 
 export const view = editor<DependencyDocument>({

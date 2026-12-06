@@ -2,11 +2,8 @@
    FR-021). A row that is clicked is selected, so the Properties show the user; clicked twice, the user opens. */
 import { h } from 'preact';
 import { draw } from '../../../common/dom';
-import { byId } from '../../../common/ide/model';
-import { openDoc, pick } from '../../../common/ide/open';
-import { repaint } from '../../../common/ide/repaint';
-import { state } from '../../../common/ide/state';
-import type { Tool } from '../../../common/ide/tools/shared';
+import { byId, openDoc, pick, repaint, state } from '../../../common/tool/host';
+import type { Tool } from '../../../common/tool/kit';
 import { factsOf, factsRead } from '../admin-user/tools-facts';
 import { Users, type UserRow } from './tools-view.tsx';
 

@@ -32,9 +32,7 @@
    scaled and turned is the label with that size, which is in no file. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { ZoomBar } from '../../../common/ide/tools/shared.tsx';
-import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../common/ide/zoom';
+import { type Shown, ZoomBar, wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../common/tool/kit';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from './tools-document';
 import type { ScribblesObject, ScribblesShape, ScribblesText } from './tools-document';
 import {

@@ -1,8 +1,6 @@
 /* Designer: knowledge graphs. The nodes, the relations and the types of a graph are managed here: the Toolbox adds
    them, and the Properties change and remove the one that is marked. */
-import type { PropGroup } from '../../../common/ide/types';
-import { nodeSheet } from '../../../common/ide/tools/graph';
-import { choice, editor, leads, removes, typed } from '../../../common/ide/tools/shared';
+import { type PropGroup, nodeSheet, choice, editor, leads, removes, typed } from '../../../common/tool/kit';
 import type { KnowledgeGraphDocument } from './tools-document';
 import { addNode, COLOURS, free, Manage } from './tools-view.tsx';
 

@@ -7,7 +7,7 @@ import type { VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
 import type { MenuEntry } from '../../../common/popups';
-import type { DeepReadonly } from '../../../common/ide/types';
+import type { DeepReadonly } from '../../../common/tool/kit';
 import type {
   KnowledgeTableDocument,
   TableCell,

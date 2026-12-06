@@ -2,16 +2,19 @@
    the same things. */
 import { h } from 'preact';
 import { $maybe, draw } from '../../../common/dom';
-import { acceptsOf } from '../../../common/ide/kinds';
-import { byId } from '../../../common/ide/model';
-import { pick } from '../../../common/ide/open';
-import { repaint } from '../../../common/ide/repaint';
-import { state } from '../../../common/ide/state';
-import { act, project } from '../../../common/ide/storage';
-import { kindEntries, kindOf, toolOffers } from '../../../common/ide/toolbox';
-import type { Item, Point } from '../../../common/ide/types';
+import { byId, pick, repaint, state, act, project, kindEntries, kindOf, toolOffers } from '../../../common/tool/host';
+import {
+  acceptsOf,
+  type Item,
+  type Point,
+  edit,
+  higher,
+  onPlane,
+  openNow,
+  reveal,
+  type Tool,
+} from '../../../common/tool/kit';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
-import { edit, higher, onPlane, openNow, reveal, type Tool } from '../../../common/ide/tools/shared';
 import type { OntologyDocument } from './tools-document';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the

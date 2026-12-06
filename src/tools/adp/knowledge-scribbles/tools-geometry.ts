@@ -5,8 +5,7 @@
    a circle that is dragged, and what is left of it. A label has no size in its file: what needs one is handed the
    label as large as it measures (sizedBy), by what the caller measures a text with. A place is in the units of the
    drawing, counted as the file counts it. */
-import type { DeepReadonly } from '../../../common/ide/types';
-import type { PlaneView } from '../../../common/ide/zoom';
+import type { DeepReadonly, PlaneView } from '../../../common/tool/kit';
 import {
   DEFAULTS,
   NO_FILL,

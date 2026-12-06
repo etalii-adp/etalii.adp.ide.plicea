@@ -3,12 +3,17 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../../../common/icons.tsx';
-import type { DeepReadonly } from '../../../common/ide/types';
-import { nameOf, propertiesOf } from '../../../common/ide/tools/geo';
-import { GEOMETRY } from '../../../common/ide/tools/map';
-import { MapPlane, type MapAt } from '../../../common/ide/tools/map.tsx';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { Search, Side } from '../../../common/ide/tools/shared.tsx';
+import {
+  type DeepReadonly,
+  nameOf,
+  propertiesOf,
+  GEOMETRY,
+  MapPlane,
+  type MapAt,
+  type Shown,
+  Search,
+  Side,
+} from '../../../common/tool/kit';
 import type { GeoDocument, GeoFeature } from './tools-document';
 
 /* whether a feature says what is looked for, in any of its properties */
