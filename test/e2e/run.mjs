@@ -3589,7 +3589,7 @@ await test('components: a component of the project shows the TypeScript files it
   await page.waitForFunction(() => document.querySelector('#doc .code')?.textContent.includes('Shared settings of '));
   assert(
     /^kind: adp\/structure-link@0\.0\.1$/m.test(await text()) &&
-      /^ {2}root: .*\/examples\/components\/outage-map$/m.test(await text()),
+      /^ {2}root: examples\/components\/outage-map$/m.test(await text()),
     `the .adp file of the component says: ${(await text()).split('\n').find(l => l.startsWith('kind'))}`,
   );
   /* as a canvas, the component shows its folders */
