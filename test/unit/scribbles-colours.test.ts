@@ -85,7 +85,7 @@ test('no colour of the palette is the colour of the surface in either theme, and
 test('the surface of a drawing has the colour the palette is held against', () => {
   const view = readFileSync('src/tools/adp/knowledge-scribbles/tools-view.css', 'utf8');
   const rule = view.slice(view.indexOf('.sc {'), view.indexOf('}', view.indexOf('.sc {')));
-  assert.match(rule, new RegExp(`background: var\\(--${SURFACE}\\);`));
+  assert.match(rule, new RegExp(`background(-color)?: var\\(--${SURFACE}\\);`));
 });
 
 test('the surface is the lightest of the light theme and the darkest of the dark one, so ink is read on both', () => {

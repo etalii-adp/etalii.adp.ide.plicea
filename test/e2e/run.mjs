@@ -5644,8 +5644,9 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
   );
   assert(
-    (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === 'Telemetry stream',
-    'the diagram of a pipeline does not have the header of a canvas',
+    (await page.locator('#doc .tbody > .cv-tl #cv-up').count()) === 1 &&
+      (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === '',
+    'the diagram of a pipeline does not have the header of a canvas, with its button alone',
   );
   const ofRun = await controlOf('#crumb-side #f-run');
   assert(
@@ -5765,7 +5766,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   const ask = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(ask === tabs, `the bar with the query is ${ask} high and the row of the tabs ${tabs}`);
   const head = await page.locator('#doc .cv-tl').innerText();
-  assert(head.trim() === 'Network of Lage Weide', `the view has ${head} as the header of its diagram`);
+  assert(head.trim() === '', `the view has ${head} beside the button of the header of its diagram`);
   /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
   const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
   assert(
@@ -6006,7 +6007,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(bar === tabs, `the bar with the filter is ${bar} high and the row of the tabs ${tabs}`);
   const head = await page.locator('#doc .cv-tl').innerText();
-  assert(head.trim() === 'Loaded transformers', `the map has ${head} as the header of its diagram`);
+  assert(head.trim() === '', `the map has ${head} beside the button of the header of its diagram`);
   assert(
     (await views(page)) === 'text,table,map*' &&
       (await page.locator('#crumb-side .seg').count()) === 0 &&
@@ -6216,7 +6217,7 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await page.locator('#doc .km-graph').waitFor();
   const graph = await head();
   assert(
-    graph.says === 'Technology hype cycle' && graph.leads && graph.under === 10,
+    graph.says === '' && graph.leads && graph.under === 10,
     `a hype cycle graph does not have the header of a canvas at the top left of its diagram: ${JSON.stringify(graph)}`,
   );
   const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
@@ -6233,7 +6234,7 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await middle('a technology radar');
   /* the button of the header leads to the canvas of the level the diagram is in */
   await openTool(page, 'Rollout roadmap');
-  assert((await head()).says === 'Rollout roadmap', 'the header of a diagram does not say which diagram shows');
+  assert((await head()).says === '', 'the header of a diagram says something beside its button');
   await page.locator('#cv-up').click();
   await page.locator('#doc .card').first().waitFor();
   assert(
