@@ -237,6 +237,13 @@
   flex: none;
   margin: auto;
 }
+/* a surface that is a plane is dragged along by the pointer, and nothing on it is selected as text meanwhile */
+.surf.pans {
+  user-select: none;
+}
+.surf.panning {
+  cursor: grabbing;
+}
 /* a diagram is as large as its surface zooms it */
 .surf .dg {
   zoom: var(--zoom, 1);

@@ -2707,6 +2707,47 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
 });
 
+await test('pipeline: the wheel zooms the diagram of a pipeline around the pointer, the pointer drags it along, and a click on a step still selects it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Meter readings to Bronze').dblclick();
+  await page.locator('#doc .surf.pans .dn').first().waitFor();
+  const surface = page.locator('#doc .surf');
+  const now = () =>
+    surface.evaluate(room => ({ zoom: Number(room.dataset.zoom), left: room.scrollLeft, top: room.scrollTop }));
+  const box = await surface.boundingBox();
+  const before = await now();
+  /* the wheel without Ctrl zooms, as on the canvas of a level */
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -200);
+  await page.waitForFunction(was => Number(document.querySelector('#doc .surf').dataset.zoom) > was, before.zoom);
+  const zoomed = await now();
+  /* a press beside the steps that moves drags the diagram along */
+  await page.mouse.move(box.x + 30, box.y + box.height - 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 230, box.y + box.height - 30, { steps: 6 });
+  await page.mouse.up();
+  const dragged = await now();
+  assert(
+    Math.abs(zoomed.left - dragged.left - 200) <= 2 || (zoomed.left < 200 && dragged.left === 0),
+    `dragging the diagram does not move it along with the pointer: from ${zoomed.left} to ${dragged.left}`,
+  );
+  assert((await page.evaluate(() => String(getSelection()))) === '', 'dragging the diagram selects its text');
+  /* a drag that starts on a step moves the diagram and selects nothing; a click on it selects it */
+  const step = page.locator('#doc .dn').nth(1);
+  const at = await step.boundingBox();
+  await page.mouse.move(at.x + 20, at.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 80, at.y + 10, { steps: 4 });
+  await page.mouse.up();
+  assert((await page.locator('#doc .dn.on').count()) === 0, 'a drag that started on a step selected it');
+  await step.click();
+  await page.locator('#doc .dn.on').waitFor();
+});
+
 await test('toolbox: every tool offers what can be added to it, and adds it where it was dropped or where it belongs, selected', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
