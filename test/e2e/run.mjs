@@ -2449,7 +2449,7 @@ await test('tool windows: every side has two groups that show together, and a to
       Math.abs(larger.height - propertiesBox.height - 100) <= 1,
     `the splitter between the Toolbox and the Properties did not give one the hundred it took from the other: ${[smaller.height - toolboxBox.height, larger.height - propertiesBox.height]}`,
   );
-  /* the menu of a tool window names the six places, with a tick at the one it is in */
+  /* the menu of a tool window names the six places, each with its icon, and the one it is in cannot be chosen */
   await page.locator('[data-panel="properties"] [data-pm]').click();
   equal(
     await page
@@ -2459,18 +2459,19 @@ await test('tool windows: every side has two groups that show together, and a to
         menu.querySelector('.mhead')?.textContent,
         ...[...menu.querySelectorAll('.mi')].map(
           line =>
-            (line.querySelector('.lead')?.childElementCount ? '✓ ' : '') +
-            line.querySelector(':scope > span:not(.lead)')?.textContent,
+            (line.querySelector('.lead')?.childElementCount ? '▣ ' : '') +
+            line.querySelector(':scope > span:not(.lead)')?.textContent +
+            (line.classList.contains('dis') ? ' (here)' : ''),
         ),
       ]),
     [
       'Move Properties to',
-      'Left Top',
-      'Left Bottom',
-      'Bottom Left',
-      'Bottom Right',
-      'Right Top',
-      '✓ Right Bottom',
+      '▣ Left Top',
+      '▣ Left Bottom',
+      '▣ Bottom Left',
+      '▣ Bottom Right',
+      '▣ Right Top',
+      '▣ Right Bottom (here)',
       'Hide',
     ],
     'the menu of the Properties',

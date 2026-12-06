@@ -40,9 +40,11 @@ const whereTo = (id: PanelId, x: number, y: number): void => {
   menu(
     [
       { heading: 'Move ' + PANELS[id][0] + ' to' },
+      /* every place by its icon, as a JetBrains IDE shows them; the place it is at is not one to go to */
       ...PLACES.map(place => ({
         label: PLACE_NAMES[place],
-        checked: state.docks[id] === place,
+        icon: 'place-' + place,
+        disabled: state.docks[id] === place,
         action: () => move(id, place),
       })),
       '-',
