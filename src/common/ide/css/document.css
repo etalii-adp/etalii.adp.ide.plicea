@@ -242,6 +242,8 @@
 .surf.pans {
   user-select: none;
   overflow: hidden;
+  cursor: grab;
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
 }
 .surf > .pl {
   flex: 1;

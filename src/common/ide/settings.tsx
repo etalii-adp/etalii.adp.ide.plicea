@@ -88,6 +88,8 @@ export interface LevelChoice {
 export interface SettingsShown {
   pages: readonly string[];
   page: string;
+  /* what the page says above its settings */
+  about: string;
   sought: string;
   levels: readonly LevelChoice[];
   level: string;
@@ -230,6 +232,7 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
           </div>
         )}
         {collaborating || !level ? '' : <p class="st-where">{`Kept in ${level.where}.`}</p>}
+        {shown.about && !collaborating ? <p class="set-about st-about">{shown.about}</p> : ''}
         <div class="st-rows" hidden={collaborating}>
           {rows.length ? (
             rows.map(row => <Row row={row} on={on} levelName={level?.name ?? ''} />)

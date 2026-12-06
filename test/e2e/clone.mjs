@@ -167,23 +167,34 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     /* its text can be typed in: that is where a pipeline is changed here */
     await page.locator('#doc textarea.typed').waitFor();
 
-    /* an element that is kept as the files of a folder and whose tool is not here shows those files, and each opens
-       as text */
+    /* a test suite is drawn by its tool from its first file, as a pipeline is */
     await expand(page, 'Quality');
     await expand(page, 'Test suites');
     await row(page, 'Pipeline regression').click();
+    await page.locator('#doc', { hasText: 'Happy path' }).waitFor();
+    equal(
+      (await page.locator('#doc').innerText()).includes('cases.jsonl'),
+      false,
+      'a test suite shows the files of its folder and not its cases',
+    );
+
+    /* an element that is kept as the files of a folder and whose tool is not here shows those files, and each opens
+       as text */
+    await expand(page, 'Data analysis');
+    await expand(page, 'Views');
+    await row(page, 'Data quality monitor').click();
     await page.locator('#doc table.grid').waitFor();
     equal(
       (await page.locator('#doc table.grid tbody tr td:first-child').allTextContents()).map(name => name.trim()).sort(),
-      ['.adp', 'cases.jsonl', 'suite.yaml'],
-      'the files of a test suite',
+      ['.adp', 'queries.sql', 'view.ded'],
+      'the files of an analysis view',
     );
-    await page.locator('#doc table.grid tr', { hasText: 'suite.yaml' }).click();
+    await page.locator('#doc table.grid tr', { hasText: 'view.ded' }).click();
     await page.locator('#doc .code').waitFor();
     equal(
       await shownText(page),
-      await text(clone, 'quality/test-suites/pipeline-regression/suite.yaml'),
-      'the text of a file of a test suite',
+      await text(clone, 'data-analysis/views/data-quality-monitor/view.ded'),
+      'the text of a file of an analysis view',
     );
 
     await openEveryRow(page);

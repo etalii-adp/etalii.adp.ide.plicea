@@ -10,4 +10,5 @@ export const kind = {
   stored: '.cld',
   tool: 'loops',
   word: 'Diagram',
+  files: true,
 } as const satisfies ToolKind;

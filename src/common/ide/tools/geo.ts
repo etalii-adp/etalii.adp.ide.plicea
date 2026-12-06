@@ -43,9 +43,17 @@ export interface Tile {
 /* The tiles that cover a room so wide and high with a place in its middle, and so much around it, so that a map that
    is dragged a little has something to show. A zoom between two levels of tiles shows the tiles of the nearest level,
    drawn larger or smaller; a tile is drawn a pixel over its neighbours, so that no gap shows between them. Across the
-   earth goes round; over the poles there is nothing. */
-export function tilesFor(at: Place, zoom: number, width: number, height: number, around = TILE): Tile[] {
-  const level = Math.max(0, Math.min(ZOOM.tiles, Math.round(zoom)));
+   earth goes round; over the poles there is nothing. level is the level of tiles to draw, where it is not the nearest:
+   the level a map showed before it was zoomed, which stays under the new one until that is there. */
+export const levelOf = (zoom: number): number => Math.max(0, Math.min(ZOOM.tiles, Math.round(zoom)));
+export function tilesFor(
+  at: Place,
+  zoom: number,
+  width: number,
+  height: number,
+  around = TILE,
+  level = levelOf(zoom),
+): Tile[] {
   const size = TILE * 2 ** (zoom - level);
   const middle = toPlane(at, zoom);
   const left = middle.x - width / 2;

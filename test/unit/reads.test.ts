@@ -40,7 +40,7 @@ const IN_PART = ['scribbles'];
 
 test('every kind whose tool reads real files that are JSON says what its tool reads, and no other kind does', () => {
   assert.deepEqual(Object.keys(READS).sort(), [...REAL.map(kind => kind.name), ...IN_PART].sort());
-  assert.deepEqual(REAL.map(kind => kind.name).sort(), ['geodata', 'geomap', 'mindmap']);
+  assert.deepEqual(REAL.map(kind => kind.name).sort(), ['causalloop', 'geodata', 'geomap', 'mindmap']);
   for (const name of IN_PART)
     assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
 });
@@ -104,8 +104,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
       assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
     }
   }
-  /* the ten documents the specification counts, and the mind map of the Atlas Platform */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 11);
+  /* the ten documents the specification counts, the mind map of the Atlas Platform and the two causal loop diagrams */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 13);
 });
 
 test('what a new document of such a kind starts with is read by its tool', () => {
@@ -136,12 +136,37 @@ test('a mind map is a central topic with a text, and branches that are nodes', (
       [doc => delete doc.root.text, 'root.text is missing'],
       [doc => (doc.root.note = 3), 'root.note is not a text'],
       [doc => (doc.root.link = {}), 'root.link is not a text'],
+      [doc => (doc.root.colour = 3), 'root.colour is not a text'],
+      [doc => (doc.root.folded = 'yes'), 'root.folded is not true or false'],
       [doc => (doc.root.children = {}), 'root.children is not a list'],
       [doc => (doc.root.children[1] = 'Two'), 'root.children[1] is not an object'],
       [
         doc => (doc.root.children[1].children = [{ text: 'Deep' }, { note: 'no text' }]),
         'root.children[1].children[1].text is missing',
       ],
+    ],
+  );
+});
+
+test('a causal loop diagram is variables, the links between them and loops', () => {
+  refusals(
+    'causalloop',
+    {
+      variables: [
+        { name: 'Demand', x: 0, y: 0, link: 'an id' },
+        { name: 'Revenue', x: 100, y: 50 },
+      ],
+      links: [{ from: 0, to: 1, sign: '+', delay: true }],
+      loops: [{ name: 'Growth', type: 'R', x: 50, y: 25 }],
+    },
+    [
+      [doc => delete doc.variables, 'variables is missing'],
+      [doc => delete doc.variables[1].x, 'variables[1].x is missing'],
+      [doc => (doc.variables[0].name = 7), 'variables[0].name is not a text'],
+      [doc => (doc.links[0].sign = 'up'), 'links[0].sign is not "+" or "-"'],
+      [doc => (doc.links[0].to = 2), 'links[0] names a variable that is not there'],
+      [doc => (doc.loops[0].type = 'X'), 'loops[0].type is not "R" or "B"'],
+      [doc => delete doc.loops, 'loops is missing'],
     ],
   );
 });

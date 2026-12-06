@@ -18,6 +18,8 @@ export const SHOWN_FROM_TEXT: ReadonlySet<string> = new Set([
   'graphview',
   'graphquery',
   'pipeline',
+  'release',
+  'testsuite',
   'schema',
   'ontology',
   'agent',

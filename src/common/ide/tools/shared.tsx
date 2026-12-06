@@ -131,6 +131,17 @@ const Zoomed = createContext(1);
 const shifts = new Map<string, { x: number; y: number }>();
 const movedOf = (of: string): { x: number; y: number } => shifts.get(of) ?? { x: 0, y: 0 };
 const shifted = (of: string): string => `${movedOf(of).x}px ${movedOf(of).y}px`;
+/* The dots of a surface that is a plane lie on the plane, as those of the canvas of a level do: they go along with
+   the diagram where it is dragged, and are as far apart as the zoom makes them. Without this the diagram moved over
+   dots that stayed, which reads as dragging the diagram and not the view. */
+const GROUND = 24;
+function ground(surface: HTMLElement, zoom: number): void {
+  const diagram = surface.querySelector<HTMLElement>('.dg');
+  if (!diagram) return;
+  const [box, on] = [surface.getBoundingClientRect(), diagram.getBoundingClientRect()];
+  surface.style.backgroundSize = `${GROUND * zoom}px ${GROUND * zoom}px`;
+  surface.style.backgroundPosition = `${on.left - box.left}px ${on.top - box.top}px`;
+}
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
    by as much, and the click that letting go would give is not one. A field takes the pointer itself. */
 function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
@@ -149,6 +160,7 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
     }
     shifts.set(of, { x: from.x + dx, y: from.y + dy });
     if (plane) plane.style.translate = shifted(of);
+    ground(surface, Number(surface.dataset.zoom) || 1);
   };
   const up = (): void => {
     surface.removeEventListener('pointermove', move);
@@ -239,6 +251,7 @@ export const Surface = ({
         surface.scrollTop += on.top + held.onY * zoom - held.y;
       }
     } else opens(surface);
+    if (plane) ground(surface, zoom);
     /* the bar stays off the scrollbars of the room and off its ruler */
     const has = !!surface.querySelector('.dg');
     const right = surface.offsetWidth - surface.clientWidth;

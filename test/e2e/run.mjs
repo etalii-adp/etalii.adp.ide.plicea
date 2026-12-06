@@ -6931,6 +6931,97 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
   );
 });
 
+await test('settings: a tool that is switched off for the project is not used, and what it would show opens as text; switched on again, it shows again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const tool = async on => {
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('.st-page[data-page="Tools"]').click();
+    /* the tools are the project's: their page keeps what is changed there */
+    assert(
+      (await page.locator('.st-seg .on').getAttribute('data-level')) === 'project',
+      'the Tools page keeps its changes elsewhere than in the project',
+    );
+    await page.locator('[id="st-tools.mindmap"]').setChecked(on);
+    await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+    await page.locator('#settings').waitFor({ state: 'detached' });
+  };
+  await tool(false);
+  await page.locator('#doc .km-mind').waitFor({ state: 'detached' });
+  assert((await page.locator('#doc').innerText()).includes('"root"'), 'the mind map does not show as its text');
+  await tool(true);
+  await page.locator('#doc .km-mind').waitFor();
+});
+
+await test('mind map: keys add, rename, move, fold and delete a node, its context menu offers the same, and a node dragged among its siblings takes its place', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const under = path =>
+    page.locator('#doc .km-mind .kn').evaluateAll(
+      (nodes, of) =>
+        nodes
+          .filter(node => new RegExp(`^${of.replace(/\./g, '\\.')}\\.\\d+$`).test(node.dataset.el))
+          .sort((one, other) => one.dataset.el.localeCompare(other.dataset.el, undefined, { numeric: true }))
+          .map(node => node.textContent),
+      path,
+    );
+  const was = await under('r.0');
+  await page.locator('#doc [data-el="r.0.0"]').click();
+  /* Insert adds a branch under it and its text is typed at once */
+  await page.keyboard.press('Insert');
+  await page.locator('#doc .km-edit').waitFor();
+  await page.keyboard.type('Typed');
+  await page.keyboard.press('Enter');
+  await page.locator('#doc [data-el="r.0.0.0"]', { hasText: 'Typed' }).waitFor();
+  /* the arrow keys walk back to it, Ctrl+Down moves it among its siblings */
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('#doc .kn.on[data-el="r.0.0"]').waitFor();
+  await page.keyboard.press('Control+ArrowDown');
+  await page.locator('#doc .kn.on[data-el="r.0.1"]').waitFor();
+  assert((await under('r.0'))[1] === was[0], 'Ctrl+Down did not move the node one down');
+  /* Space folds it, and says how many branches do not show */
+  await page.keyboard.press(' ');
+  await page.locator('#doc .km-fold.folded[data-fold="r.0.1"]', { hasText: '1' }).waitFor();
+  assert((await page.locator('#doc [data-el="r.0.1.0"]').count()) === 0, 'a folded node still shows its branches');
+  await page.keyboard.press(' ');
+  await page.locator('#doc [data-el="r.0.1.0"]').waitFor();
+  /* its context menu */
+  await page.locator('#doc [data-el="r.0.1"]').click({ button: 'right' });
+  const menu = await page.locator('body > .menu').innerText();
+  for (const entry of ['Add Branch', 'Add Sibling', 'Rename…', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
+    assert(menu.includes(entry), `the context menu has no ${entry}`);
+  await page.keyboard.press('Escape');
+  /* dragged onto the last of its siblings, it goes there */
+  const from = await page.locator('#doc [data-el="r.0.1"]').boundingBox();
+  const last = (await under('r.0')).length - 1;
+  const to = await page.locator(`#doc [data-el="r.0.${last}"]`).boundingBox();
+  await page.mouse.move(from.x + 20, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 20, from.y + from.height / 2 + 20, { steps: 4 });
+  await page.mouse.move(to.x + 20, to.y + to.height / 2 + 40, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForFunction(
+    ([at, text]) => document.querySelector(`#doc [data-el="${at}"]`)?.textContent === text,
+    [`r.0.${last}`, was[0]],
+  );
+  /* Delete takes it away */
+  await page.locator(`#doc [data-el="r.0.${last}"]`).click();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(
+    n => document.querySelectorAll('#doc [data-el^="r.0."]').length < n,
+    (await under('r.0')).length + 1,
+  );
+  assert(!(await under('r.0')).includes(was[0]), 'Delete did not take the node away');
+});
+
 await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
   await adminShowcase(await newPage(context, errors), site.url);
 });
