@@ -12,6 +12,7 @@ import { EXAMPLE_DRAWINGS, heldBy, opensWhole, themes } from './scribbles-exampl
 import { writes } from './scribbles-texts-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects } from './scribbles-select-walk.mjs';
+import { collaborates } from './scribbles-collaborate-walk.mjs';
 import { shapes } from './scribbles-shapes-walk.mjs';
 import { startService } from './service.mjs';
 import { columnsOfRisks } from './table-columns.mjs';
@@ -6660,6 +6661,12 @@ await test('scribbles: draw: a stroke with each pen type, each stroke type, thre
   assert(!(await menuItem(page, 'Redo').evaluate(item => item.classList.contains('dis'))), 'Redo is not offered');
   await menuItem(page, 'Redo').click();
   await page.locator('#sc[data-objects="1"]').waitFor();
+});
+
+await test('scribbles: collaborate: the context menu of the canvas offers "Collaborate" on the empty canvas and on a selection, the panel starts a collaboration in two actions and gives a link to the shared view, the tab and the canvas show that the document is shared, and a stop ends it (spec 102)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await collaborates(page);
 });
 
 await test('scribbles: unfinished: a stroke that is being drawn when the window loses the focus, or when the document is left for its text, is a stroke of the document, as on a clone', async (context, errors) => {

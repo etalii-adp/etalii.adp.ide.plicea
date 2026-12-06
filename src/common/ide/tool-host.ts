@@ -1,6 +1,9 @@
 /* The page's side of the contract with its tools (src/common/tool/contract.ts): the ToolHost each tool reaches the
    page through, made of the parts of the page that answer it. The shell provides it before it draws a tool
    (startShell); a page whose tools act on accounts says how in its portal (portal.accounts). */
+import { collaboratePanel } from '../collaborate/panel';
+import { hostings } from '../collaborate/hosted';
+import { collaborateOf } from '../collaborate/presence';
 import { ico } from '../tool/icon.tsx';
 import type { HostAccounts, ToolHost } from '../tool/contract';
 import { provideHost } from '../tool/host';
@@ -83,6 +86,7 @@ export const toolHost: ToolHost = {
   get accounts() {
     return portal.accounts ?? noAccounts;
   },
+  collaborate: collaborateOf(hostings, collaboratePanel),
 };
 
 /* the page provides its host; the shell does it before it draws a tool */

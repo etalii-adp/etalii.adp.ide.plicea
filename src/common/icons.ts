@@ -107,6 +107,10 @@ export const ICONS: Record<string, string> = {
   tagi: '<path d="M2 2h6l6 6-6 6-6-6zM5 5h.01"/>',
   clock: circle(8, 8, 6.2) + '<path d="M8 4.500V8l2.500 1.500"/>',
   user: circle(8, 5.5, 2.8) + '<path d="M2.500 14c.5-3 2.500-4.500 5.500-4.500s5 1.500 5.500 4.500"/>',
+  people:
+    circle(6, 5.5, 2.4) +
+    circle(11.5, 6, 2) +
+    '<path d="M1.5 13.5c.4-2.6 2-4 4.5-4s4.1 1.4 4.5 4M10.5 9.6c2.2-.3 3.7.9 4 3.4"/>',
   lock: '<path d="M4 7h8v6.500H4zM5.500 7V5a2.500 2.500 0 015 0v2"/>',
   note: '<path d="M2.500 2.500h11v7l-4 4h-7zM13.500 9.500h-4v4M5 6h6M5 9h2.500"/>',
   toolbox: '<path d="M1.500 5.500h13v8h-13zM5.500 5.500v-3h5v3M1.500 9h13M8 8v2"/>',

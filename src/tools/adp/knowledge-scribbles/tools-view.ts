@@ -662,8 +662,10 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
     }),
   };
 }
-/* the menu of a selection, at a place of the page: what the Edit menu has for it, where it lies, and Delete */
-function selectionMenu(x: number, y: number): void {
+/* the menu of a selection, at a place of the page: what the Edit menu has for it, where it lies, and Delete; and
+   Collaborate, where the page offers it (spec 102, FR-001) */
+function selectionMenu(item: Item, x: number, y: number): void {
+  const together = host.collaborate.offer(item);
   host.ui.menu(
     [
       ...host.edits.entries(['cut', 'copy', 'paste', 'duplicate']),
@@ -671,6 +673,7 @@ function selectionMenu(x: number, y: number): void {
       ...host.edits.entries(['toFront', 'forward', 'backward', 'toBack']),
       '-',
       ...host.edits.entries(['remove']),
+      ...(together ? ['-' as const, together] : []),
     ],
     x,
     y,
@@ -716,7 +719,12 @@ const tool: Tool = toolBy(() =>
         selected: idsOf(shown.picked),
         select: ids => shown.pick(ids.join(SEPARATES)),
         did: (what, ids, by) => written(shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
-        asks: selectionMenu,
+        asks: (x, y) => selectionMenu(shown.item, x, y),
+        /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
+        presence: () => host.collaborate.presence(shown.item),
+        watch: changed => host.collaborate.watch(shown.item, changed),
+        report: what => host.collaborate.report(shown.item, what),
+        followOne: id => host.collaborate.follow(shown.item, id),
         writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
         /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
          Select chosen, as a shape that is added is */

@@ -1,0 +1,134 @@
+/* A collaboration (spec 102): the avatars, the row of the participants at the bottom of a canvas, the others'
+   pointers and selections, and the Collaborate panel. --av is the colour of the avatar drawn. */
+.co-figure {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--av);
+  color: var(--editor);
+  flex: none;
+}
+.co-figure .i {
+  width: 70%;
+  height: 70%;
+  stroke-width: 1.4;
+}
+.co-row {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 16px;
+  background: var(--pop);
+  border: 1px solid var(--popb);
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+.co-avatar {
+  position: relative;
+  padding: 1px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  display: grid;
+}
+.co-avatar.me {
+  cursor: default;
+}
+.co-avatar.followed {
+  border-color: var(--av, var(--accent));
+  outline: 2px solid var(--accent);
+}
+.co-avatar.away {
+  opacity: 0.45;
+}
+.co-follows {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+}
+.co-following {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.co-stop {
+  font: inherit;
+  color: var(--link);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.co-pointer {
+  pointer-events: none;
+}
+.co-pointer path {
+  fill: var(--av);
+  stroke: var(--editor);
+  stroke-width: 1;
+}
+.co-pointer text {
+  font-size: 11px;
+  fill: var(--av);
+  paint-order: stroke;
+  stroke: var(--editor);
+  stroke-width: 3px;
+}
+.co-frame {
+  pointer-events: none;
+}
+.co-frame rect {
+  fill: none;
+  stroke: var(--av);
+}
+.co-frame text {
+  fill: var(--av);
+}
+.co-live {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.co-running .co-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.co-about {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--muted);
+}
+.co-heading {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+.co-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.co-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+.co-access {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.co-shared {
+  margin-left: 4px;
+  color: var(--accent);
+}

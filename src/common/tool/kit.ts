@@ -22,7 +22,7 @@ export type {
 export type { Edits } from '../ide/edits';
 export type { ToolboxGroup } from '../ide/toolbox.tsx';
 export type { MenuEntry } from '../popups';
-export type { ReadLayer } from './contract';
+export type { Collaborator, Presence, ReadLayer } from './contract';
 
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from '../ide/zoom';
@@ -67,6 +67,8 @@ export {
 } from '../ide/tools/shared.tsx';
 export { ItemIcon, Leads } from './leads.tsx';
 export { ico } from './icon.tsx';
+/* what a tool draws of a collaboration (spec 102) */
+export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
 /* what the tools of a knowledge graph share: the query language and the drawing */
 export { partOf, WORDS, type Found } from '../ide/tools/graph-query';

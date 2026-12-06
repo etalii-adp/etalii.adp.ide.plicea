@@ -18,6 +18,7 @@ import {
   handFile,
   handWritten,
   offersNothing,
+  shows,
   surface,
   unfinished,
   ways,
@@ -26,6 +27,7 @@ import {
 import { erases } from './scribbles-erasers-walk.mjs';
 import { connects } from './scribbles-lines-walk.mjs';
 import { selects, selectsOnly } from './scribbles-select-walk.mjs';
+import { collaborates } from './scribbles-collaborate-walk.mjs';
 import { shapes, shapesOnly } from './scribbles-shapes-walk.mjs';
 import { writes } from './scribbles-texts-walk.mjs';
 
@@ -825,6 +827,20 @@ await test('unfinished: a stroke that is being drawn when the window loses the f
       'what git names after strokes that were left: the file of the document alone',
     );
     equal(await problems(page).count(), 0, 'how many errors a stroke that was left is');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('collaborate: the context menu of the canvas offers "Collaborate" on the empty canvas and on a selection, the panel starts a collaboration in two actions and gives a link to the shared view, the tab and the canvas show that the document is shared, and a stop ends it; the file holds what was drawn (spec 102)', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK));
+  try {
+    await openTool(page, 'Load curve');
+    await collaborates(page);
+    await shows('how many strokes the file holds', async () => objectLines(await text(clone, EMPTY)).length, 2);
   } finally {
     await program.stop();
   }
