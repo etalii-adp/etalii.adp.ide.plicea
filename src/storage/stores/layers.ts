@@ -43,8 +43,14 @@ export class LayersStore {
     return () => this.listeners.delete(listener);
   }
 
-  /* sets a setting at the workspace or the project, or takes it away from there where value is undefined */
+  /* Sets a setting at the workspace or the project, or takes it away from there where value is undefined. It holds
+     here at once, so that what is asked next has it; the storage's answer is what holds from then on. */
   set(layer: 'workspace' | 'project', key: string, value: unknown): Promise<Done> {
+    const values = { ...this[layer].values };
+    if (value === undefined) delete values[key];
+    else values[key] = JSON.stringify(value);
+    this[layer] = { ...this[layer], values };
+    for (const listener of this.listeners) listener();
     return this.call(Layers.method.set, {
       layer: layer === 'workspace' ? Layer.WORKSPACE : Layer.PROJECT,
       key,

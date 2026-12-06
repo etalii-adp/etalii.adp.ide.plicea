@@ -153,8 +153,9 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
     applyLayered();
     return;
   }
-  await project.layers.set(level, setting.key, value);
+  const kept = project.layers.set(level, setting.key, value);
   applyLayered();
+  await kept;
 }
 
 /* what the levels other than the person's own set of the person's other settings, as the look of the page takes them */

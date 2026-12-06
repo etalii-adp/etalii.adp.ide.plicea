@@ -156,19 +156,22 @@ const Body = ({
   });
 };
 
-/* keeps the changes that waited for OK, one after the other, and says what could not be kept */
+/* keeps the changes that waited for OK, all at once, so that each holds here before the storage answers, and says
+   what could not be kept */
 async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
-  for (const { level, key, value } of staged.values()) {
-    const setting = settingOf(key);
-    if (!setting) continue;
-    try {
-      await setAt(level, setting, value);
-    } catch (error) {
-      toast(
-        `${setting.label} was not kept at ${LEVEL_NAMES[level]}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-  }
+  await Promise.all(
+    [...staged.values()].map(async ({ level, key, value }) => {
+      const setting = settingOf(key);
+      if (!setting) return;
+      try {
+        await setAt(level, setting, value);
+      } catch (error) {
+        toast(
+          `${setting.label} was not kept at ${LEVEL_NAMES[level]}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }),
+  );
 }
 
 /* opens the Settings dialog, at a page where one is named */
