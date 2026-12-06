@@ -1,15 +1,3 @@
-/* The operations of a knowledge table: one function a gesture, as the Knowledge designer of ADP has them
-   (definitions/designers/knowledge.md, "Gestures and operations", and the operations of knowledge.des). Each changes
-   the table it is handed, which is a copy the tool writes afterwards, and answers what it made. An operation that is
-   refused changes nothing and says why.
-
-   A view is named by its id, a property by its id, an option by the id of its property and its own, a sort by its
-   place among the sorts of its view, and a condition or a group of conditions by its path: the places that lead to
-   it from the view's own list, so [1, 0] is the first of the second, and [] the list of the view itself. A key is
-   written only where it differs from its default, and a list only where it holds something, as the file of a table
-   has it. */
-import type { DeepReadonly } from '../../../common/tool/kit';
-import { slug } from '../../../storage/rules';
 import type {
   KnowledgeTableDocument,
   TableCalculation,
@@ -26,6 +14,7 @@ import type {
   TableView,
 } from './tools-document';
 import { calculationsOf, held, KEYS, titleOf, type Named } from './tools-query';
+import { slug, type DeepReadonly } from '../../../common/tool/kit';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {

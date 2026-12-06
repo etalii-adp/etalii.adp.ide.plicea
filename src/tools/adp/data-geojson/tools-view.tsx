@@ -2,19 +2,19 @@
    the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
+import type { GeoDocument, GeoFeature } from './tools-document';
 import {
-  type DeepReadonly,
-  nameOf,
-  propertiesOf,
   GEOMETRY,
   MapPlane,
-  type MapAt,
-  type Shown,
   Search,
   Side,
+  ico,
+  nameOf,
+  propertiesOf,
+  type DeepReadonly,
+  type MapAt,
+  type Shown,
 } from '../../../common/tool/kit';
-import type { GeoDocument, GeoFeature } from './tools-document';
 
 /* whether a feature says what is looked for, in any of its properties */
 export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>

@@ -1,8 +1,8 @@
 /* What the designer of hierarchical requirements looks like: a table in which each requirement is under the one it
    belongs to. */
 import type { VNode } from 'preact';
-import { type DeepReadonly, type Shown, Leads, Nothing } from '../../../common/tool/kit';
 import type { Requirement, RequirementsDocument } from './tools-document';
+import { Leads, Nothing, type DeepReadonly, type Shown } from '../../../common/tool/kit';
 
 /* how a state and a priority show */
 const STATE = { Draft: 'wait', Approved: 'c-blue', Implemented: 'c-teal', Verified: 'ok' } as const;

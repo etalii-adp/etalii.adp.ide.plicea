@@ -1,10 +1,9 @@
 /* Designer: one entity type of an ontology model, with its attributes and relations. What it holds is part of its
    model's document, so an edit here writes that document. */
 import { h } from 'preact';
-import { $$, draw } from '../../../common/dom';
-import { modelNamed, readOnlyBy, repaint, storage, lockedBy, toolOffers } from '../../../common/tool/host';
-import { type Item, type OntologyDocument, edit, openNow, type Tool } from '../../../common/tool/kit';
 import { Entity } from './tools-view.tsx';
+import { host } from '../../../common/tool/host';
+import { $$, draw, type Item, type OntologyDocument, type Tool } from '../../../common/tool/kit';
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -15,7 +14,7 @@ const splitAttr = (attribute: string): [name: string, type: string] => {
 type Held = { attrs: string[]; req: boolean[] };
 /* changes what an entity type holds, in its model's document */
 const change = (item: Item, by: (held: Held) => void): Promise<unknown> =>
-  edit<OntologyDocument>(
+  host.documents.edit<OntologyDocument>(
     item,
     { entities: {}, relations: [] },
     doc => {
@@ -35,20 +34,20 @@ export const view: Tool = (area, entity) => {
   const siblings = model.children || [];
   const attributes = entity.attributes ?? [];
   const required = entity.required ?? attributes.map((_, i) => i < 2);
-  const definedIn = entity.definedIn ? modelNamed(entity.definedIn) : undefined;
-  const types = storage.catalogue.options('attribute-types');
+  const definedIn = entity.definedIn ? host.items.modelNamed(entity.definedIn) : undefined;
+  const types = host.stores.storage.catalogue.options('attribute-types');
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(entity, held => {
       held.attrs.push('newAttribute: ' + type);
       held.req.push(false);
     }).then(() => {
-      repaint('editor');
+      host.window.repaint('editor');
       const added = $$<HTMLInputElement>('input[data-f="n"]', area).pop();
       added?.focus();
       added?.select();
     });
-  toolOffers(
+  host.toolbox.offers(
     entity,
     'the designer',
     [
@@ -58,7 +57,7 @@ export const view: Tool = (area, entity) => {
       },
     ],
     entry => add(entry),
-    lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
+    host.toolbox.lockedBy(entity) || (entity.definedIn ? `A reference to ${entity.definedIn}` : ''),
   );
   draw(
     area,
@@ -70,7 +69,7 @@ export const view: Tool = (area, entity) => {
         return { name, type, required: !!required[i] };
       }),
       types,
-      locked: !!readOnlyBy(entity) || !!entity.definedIn,
+      locked: !!host.items.readOnlyBy(entity) || !!entity.definedIn,
       original: definedIn && (definedIn.children || []).find(child => child.name === entity.name && !child.definedIn),
       relations: (model.relations || []).filter(
         rel => (rel[0] === entity || rel[1] === entity) && siblings.includes(rel[0]) && siblings.includes(rel[1]),
@@ -96,10 +95,10 @@ export const view: Tool = (area, entity) => {
           void change(entity, held => {
             held.attrs.splice(at, 1);
             held.req.splice(at, 1);
-          }).then(() => repaint('editor'));
+          }).then(() => host.window.repaint('editor'));
         },
         add: () => void add('text'),
-        open: openNow,
+        open: host.open.openNow,
       },
     }),
   );

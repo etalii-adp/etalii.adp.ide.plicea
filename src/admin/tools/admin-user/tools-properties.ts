@@ -1,8 +1,6 @@
-/* What the Properties say of a user beside what they say of every item: its email as a field and its state as a
-   choice, which change the account at once, and what the program knows of its sign-ins. */
-import { choice, typed, type Item, type PropGroup } from '../../../common/tool/kit';
-import { lockOut, setEmail, unlock } from '../../actions';
 import { factsOf, when } from './tools-facts';
+import { host } from '../../../common/tool/host';
+import { choice, typed, type Item, type PropGroup } from '../../../common/tool/kit';
 
 const ACTIVE = 'Active';
 const LOCKED = 'Locked out';
@@ -14,13 +12,13 @@ export const properties = (item: Item): PropGroup | false => {
   return [
     'Account',
     [
-      ['Email', typed(facts.email, email => setEmail(item, email), false)],
+      ['Email', typed(facts.email, email => host.accounts.setEmail(item, email), false)],
       [
         'State',
         choice(
           facts.state === 'locked' ? LOCKED : ACTIVE,
           [ACTIVE, LOCKED],
-          to => (to === LOCKED ? lockOut(item) : unlock(item)),
+          to => (to === LOCKED ? host.accounts.lockOut(item) : host.accounts.unlock(item)),
           false,
         ),
       ],

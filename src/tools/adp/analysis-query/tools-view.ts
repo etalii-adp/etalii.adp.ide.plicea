@@ -1,8 +1,8 @@
-/* A query shows in the code editor, in the language of queries whatever its file is called. */
-import { codeTool } from '../../../common/tool/kit';
 import { language } from './tools-language';
+import { host } from '../../../common/tool/host';
+import { toolBy, type Tool } from '../../../common/tool/kit';
 
-export const view = codeTool(language);
+export const view: Tool = toolBy(() => host.tools.code(language));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text'] as const;

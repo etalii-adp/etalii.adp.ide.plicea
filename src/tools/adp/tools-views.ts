@@ -1,7 +1,3 @@
-/* The view of every tool of ADP: what the document area draws an item of a kind with, and the ways the tool shows it,
-   each from the folder of its tool. Every kind that opens in a tool, as its tools-kind.ts says, has them here: the
-   type check holds that. */
-import type { KeptView, Tool, DocMode } from '../../common/tool/kit';
 import type { KINDS } from './tools-kinds';
 import * as agent from './ai-agent/tools-view';
 import * as evalset from './ai-evaluation-set/tools-view';
@@ -47,6 +43,7 @@ import * as python from './source-python/tools-view';
 import * as typescript from './source-tscript/tools-view';
 import * as page from './web-page/tools-view';
 import * as theme from './web-theme/tools-view';
+import { type DocMode, type KeptView, type Tool } from '../../common/tool/kit';
 
 /* the kinds that open in a tool */
 type Opening = Extract<(typeof KINDS)[number], { tool: string }>['name'];

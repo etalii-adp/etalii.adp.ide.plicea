@@ -1,9 +1,3 @@
-/* The operations of a drawing (research R16): one function a gesture, from a drawing to a drawing. None changes the
-   drawing it is handed: what it answers holds the objects that did not change as the objects they were, so what is drawn of them is
-   not drawn again, and a gesture that changes nothing answers the drawing it was given. An object is written as its
-   file holds it: a key that has its default is not there. */
-import { newShortGuid } from '../../../storage/ids';
-import type { DeepReadonly } from '../../../common/tool/kit';
 import {
   ALIGNS,
   COLOUR_VALUE,
@@ -57,6 +51,7 @@ import {
   type Scaling,
 } from './tools-geometry';
 import { primitiveOf } from './tools-primitives';
+import { newShortGuid, type DeepReadonly } from '../../../common/tool/kit';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;

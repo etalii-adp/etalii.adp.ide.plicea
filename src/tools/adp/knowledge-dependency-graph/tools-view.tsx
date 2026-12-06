@@ -1,8 +1,8 @@
 /* What the diagram of a dependency graph looks like: what needs nothing at the top, and everything else under what it
    needs, with an arrow from what is needed to what needs it. */
 import type { VNode } from 'preact';
-import { type DeepReadonly, type Shown, Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/tool/kit';
 import type { DependencyDocument, DependencyState } from './tools-document';
+import { Arrow, Leads, LevelHead, Nothing, Surface, type DeepReadonly, type Shown } from '../../../common/tool/kit';
 
 /* what each state is called, and its colour */
 export const STATES: Record<DependencyState, { label: string; colour: string }> = {

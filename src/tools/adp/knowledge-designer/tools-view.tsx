@@ -5,9 +5,6 @@
    row that adds one, and under each column what it comes to. */
 import type { VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
-import type { MenuEntry } from '../../../common/popups';
-import type { DeepReadonly } from '../../../common/tool/kit';
 import type {
   KnowledgeTableDocument,
   TableCell,
@@ -78,6 +75,7 @@ import {
   type TableGroup,
   type TableValue,
 } from './tools-query';
+import { ico, type DeepReadonly, type MenuEntry } from '../../../common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;

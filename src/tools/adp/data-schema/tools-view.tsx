@@ -1,9 +1,8 @@
 /* What the designer of a data schema looks like: its settings, the items that use it, and its fields; or, as text, the
    JSON Schema it stands for. */
 import type { VNode } from 'preact';
-import { ico } from '../../../common/icons.tsx';
-import { iconColour, KINDS, type DeepReadonly, type Item, Add, Remove, Required } from '../../../common/tool/kit';
 import type { SchemaField, SchemaSettings } from './tools-document';
+import { Add, Remove, ItemIcon, Required, type DeepReadonly, type Item } from '../../../common/tool/kit';
 
 /* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
 export type TextColumn = 0 | 1 | 3 | 4;
@@ -97,7 +96,7 @@ export const Schema = ({
               {used.length ? (
                 used.map(item => (
                   <button type="button" class="lnk" data-ent={item.id} onClick={() => on.open(item)}>
-                    {ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item))}
+                    <ItemIcon item={item} />
                     {item.name}
                   </button>
                 ))

@@ -2,23 +2,23 @@
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
+import { says } from '../data-geojson/tools-view.tsx';
+import type { MapDocument } from './tools-document';
 import {
-  nameOf,
-  propertiesOf,
   GEOMETRY,
-  type ReadLayer,
-  MapPlane,
-  type MapAt,
-  type Shown,
   Leads,
   LevelHead,
+  MapPlane,
   Nothing,
   Search,
   Side,
+  ico,
+  nameOf,
+  propertiesOf,
+  type MapAt,
+  type ReadLayer,
+  type Shown,
 } from '../../../common/tool/kit';
-import { says } from '../data-geojson/tools-view.tsx';
-import type { MapDocument } from './tools-document';
 
 /* the colours a layer can have; the layers of a map get them by turns */
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];

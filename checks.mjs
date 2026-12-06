@@ -36,7 +36,16 @@ const KEPT =
   /\b(localStorage|sessionStorage|indexedDB|WebSocket|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
 /* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
-const OPEN = new Set(['storage', 'storage/index', 'storage/local', 'storage/ids', 'storage/rules', 'storage/text']);
+const OPEN = new Set([
+  'storage',
+  'storage/index',
+  'storage/local',
+  'storage/ids',
+  'storage/rules',
+  'storage/text',
+  /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
+  'storage/disk/scribbles',
+]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML
    files */
@@ -109,16 +118,21 @@ export function copiesIn(texts) {
   return found;
 }
 
-/* A tool reaches the page it is drawn in through one interface (src/common/tool/): host.ts, what a tool asks of the
-   window that is open, and kit.ts, what every tool is built from. A tool's folder imports nothing else of the shared
-   parts of the pages (src/common/ide/), a template imports kit.ts and never host.ts, and the shared parts import no
-   tool: a page hands its tools to the shell (src/common/ide/portal.ts). */
+/* The contract between the page and its tools (src/common/tool/contract.ts), held in both directions. A tool's folder
+   imports src/common/tool/host (what it asks of the page, which the page provides), src/common/tool/kit (what it is
+   built from, holding nothing of the window) and src/common/tool/contract (the types of both), the contracts of the
+   catalogue (src/tools/*.ts), the folders of tools, and packages: nothing else of the page. The page reaches a tool
+   only through the gatherers of a tool set (src/tools/adp/tools-*.ts, src/admin/tools/tools-*.ts). What kit and host
+   import, to the end, holds nothing of the window (toolSideIn). */
 const TOOLS = ['src/tools/', 'src/admin/tools/'];
-const IDE = 'src/common/ide/';
-const HOST = 'src/common/tool/host';
+const TOOL_SIDE = 'src/common/tool/';
 const isTool = file => TOOLS.some(dir => file.startsWith(dir));
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
 const inToolFolder = file => file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/');
+/* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
+const GATHERER = /^src\/(tools\/adp|admin\/tools)\/tools-[\w-]+(\.ts)?$|^src\/tools\/[\w-]+(\.ts)?$/;
+/* what a tool may import of src/common/tool/ */
+const TOOL_SIDE_OPEN = /^src\/common\/tool\/(host|kit|contract)(\.ts)?$/;
 
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
@@ -133,17 +147,13 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
       );
-    if (isTool(file) && reached.startsWith(IDE))
+    if (isTool(file) && named.startsWith('.') && !isTool(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
-        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/common/tool/host and src/common/tool/kit`,
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/common/tool/host, kit and contract alone`,
       );
-    if (file.endsWith('.tsx') && reached.replace(/\.ts$/, '') === HOST)
+    if (!isTool(file) && file.startsWith('src/') && isTool(reached) && !GATHERER.test(reached))
       found.push(
-        `${file}:${lineOf(text, m.index)}: a template imports ${named}; it is handed what it shows and what it can ask for, and imports src/common/tool/kit alone`,
-      );
-    if (file.startsWith('src/common/') && inToolFolder(reached))
-      found.push(
-        `${file}:${lineOf(text, m.index)}: a shared part of the pages imports ${named}, a tool; a page hands its tools to the shell`,
+        `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
       );
     if (reached.replace(/\.ts$/, '') === HTML_READER)
       found.push(
@@ -219,11 +229,47 @@ export function declarationsIn(texts) {
   return found;
 }
 
+/* What src/common/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
+   or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
+   reached it past the host, would be a second way between a tool and the page. host.ts and contract.ts import no
+   module at all but types. */
+/* an import or export from a module, whole, whatever lines it takes; the first group says it is of types alone */
+const STATEMENT = /^\s*(?:import|export)\s+(type\s)?(?:[^;'"]*?\sfrom\s+)?'([^']+)'/gm;
+const WINDOW =
+  /^src\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\.tsx?)?$|^src\/storage\/index\.ts$/;
+export function toolSideIn(texts) {
+  const found = [];
+  for (const start of Object.keys(texts).filter(file => file.startsWith(TOOL_SIDE))) {
+    const seen = new Map([[start, [start]]]);
+    const queue = [start];
+    while (queue.length) {
+      const file = queue.shift();
+      for (const m of bare(texts[file]).matchAll(STATEMENT)) {
+        {
+          if (m[1]) continue;
+          const named = m[2];
+          if (/^src\/common\/tool\/(host|contract)\.ts$/.test(start) && file === start)
+            found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
+          const to = resolvedIn(texts, file, named);
+          if (!to || seen.has(to)) continue;
+          seen.set(to, [...seen.get(file), to]);
+          if (WINDOW.test(to))
+            found.push(
+              `${start}: reaches ${to}, which keeps the window's state (${seen.get(to).join(' > ')}); the kit holds nothing of the window, and what a tool asks of it goes through the host`,
+            );
+          else queue.push(to);
+        }
+      }
+    }
+  }
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
   const texts = {};
   for (const file of await files(src)) texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
-  return [...found, ...copiesIn(texts), ...declarationsIn(texts)];
+  return [...found, ...copiesIn(texts), ...declarationsIn(texts), ...toolSideIn(texts)];
 }

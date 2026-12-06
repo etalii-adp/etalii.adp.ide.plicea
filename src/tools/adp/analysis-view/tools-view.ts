@@ -1,15 +1,14 @@
 /* Designer: analysis views. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import { project } from '../../../common/tool/host';
-import { waiting, type Tool } from '../../../common/tool/kit';
 import { Dashboard } from './tools-view.tsx';
 import type { DashboardDocument } from './tools-document';
+import { host } from '../../../common/tool/host';
+import { draw, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
-  const doc = project.content.doc<DashboardDocument>(item);
+  const doc = host.stores.project.content.doc<DashboardDocument>(item);
   if (doc === undefined) {
-    waiting(area, item);
+    host.documents.waiting(area, item);
     return;
   }
   draw(area, h(Dashboard, { key: item.id, doc }));

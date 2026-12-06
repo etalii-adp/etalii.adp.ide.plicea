@@ -1,32 +1,19 @@
-/* What a tool may ask of the page it is drawn in: the one way the script of a tool reaches the window that is open,
-   its storage, its selection and what draws it again. A tool's folder imports nothing else of src/common/ide; its
-   building blocks, which hold no state of the window, are in kit.ts beside this file. A template imports none of
-   this: it is handed what it shows and what it can ask for (checks.mjs holds both).
+/* The one way a tool reaches the page it is drawn in: host, the ToolHost of contract.ts, which the page provides
+   before it draws a tool (provideHost, in src/common/ide/tool-host.ts). This file imports nothing of the page: a tool
+   that asks host for something asks the contract, and the page answers it. */
+import type { ToolHost } from './contract';
 
-   Each name is here because a tool needs it. A tool that needs more of the page adds it here, to every tool, rather
-   than reaching past this file. */
+let provided: ToolHost | null = null;
 
-/* the project that is open, its stores, and the one way a tool carries out a command on it */
-export { act, project, refused, storage } from '../ide/storage';
-/* asking for a part of the page to be drawn again, once what it shows has changed */
-export { repaint } from '../ide/repaint';
-/* what the window remembers while it is open, and keeping a change to it */
-export { keep, state } from '../ide/state';
-/* opening an item, selecting one, and showing a part of a tool in the Properties in place of the selection */
-export { inspect, openDoc, pick, uninspect } from '../ide/open';
-/* the items of the hierarchy as the window has them: by id, by kind and tool, and whether one may be changed */
-export {
-  byId,
-  everyItem,
-  lockedWhy,
-  modelNamed,
-  ofKind,
-  ofTool,
-  readOnlyBy,
-  repositoryOf,
-  unwritable,
-} from '../ide/model';
-/* what the Toolbox offers while the tool shows, and why it is locked */
-export { kindEntries, kindOf, lockedBy, toolOffers } from '../ide/toolbox';
-/* the commands of the Edit menu that a tool takes while it shows */
-export { editEntries, takesEdits, type Edits } from '../ide/edits';
+/* what the page provided; asked before that it says so, as no tool is drawn before the page is */
+export const host: ToolHost = new Proxy({} as ToolHost, {
+  get(_, group: string | symbol) {
+    if (!provided) throw new Error('A tool asked the page before the page provided its host');
+    return provided[group as keyof ToolHost];
+  },
+});
+
+/* the page provides its host once, before it draws a tool */
+export function provideHost(implementation: ToolHost): void {
+  provided = implementation;
+}

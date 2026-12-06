@@ -1,21 +1,10 @@
 /* Diagram: ontology models. Each model carries its entity types as child items, so the hierarchy and the diagram show
    the same things. */
 import { h } from 'preact';
-import { $maybe, draw } from '../../../common/dom';
-import { byId, pick, repaint, state, act, project, kindEntries, kindOf, toolOffers } from '../../../common/tool/host';
-import {
-  acceptsOf,
-  type Item,
-  type Point,
-  edit,
-  higher,
-  onPlane,
-  openNow,
-  reveal,
-  type Tool,
-} from '../../../common/tool/kit';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
 import type { OntologyDocument } from './tools-document';
+import { host } from '../../../common/tool/host';
+import { $maybe, draw, onPlane, reveal, type Item, type Point, type Tool } from '../../../common/tool/kit';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -52,14 +41,14 @@ function paint(area: HTMLElement, item: Item): void {
       at: entity => at.get(entity) ?? { x: 0, y: 0 },
       marked,
       pick: entity => {
-        const current = byId(entity.id);
+        const current = host.items.byId(entity.id);
         if (!current) return;
         marked = current.id;
         paint(area, item);
-        pick(current);
+        host.open.pick(current);
       },
-      open: openNow,
-      up: higher(item),
+      open: host.open.openNow,
+      up: host.open.higher(item),
     }),
   );
 }
@@ -69,11 +58,11 @@ function paint(area: HTMLElement, item: Item): void {
 async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await act(project.solution.add(item, kindOf(entry)));
+  const made = await host.stores.act(host.stores.project.solution.add(item, host.toolbox.kindOf(entry)));
   if (!made) return;
   const entity = made.item;
   if (on)
-    await edit<OntologyDocument>(
+    await host.documents.edit<OntologyDocument>(
       entity,
       { entities: {}, relations: [] },
       doc => {
@@ -84,12 +73,12 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
       },
       item,
     );
-  state.expanded.add(item.id);
+  host.window.expand(item.id);
   marked = entity.id;
-  pick(entity);
+  host.open.pick(entity);
   /* the diagram is drawn again with the new entity type in it, when it is still what shows */
-  if (state.document === item) {
-    repaint('editor');
+  if (host.window.document() === item) {
+    host.window.repaint('editor');
     marked = entity.id;
     paint(area, item);
     reveal(area, `.en[data-id="${entity.id}"]`);
@@ -97,9 +86,12 @@ async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Pr
 }
 
 export const view: Tool = (area, item) => {
-  marked = (item.children || []).find(child => state.selected === child)?.id ?? null;
-  toolOffers(item, 'the diagram', [{ title: 'Model', entries: kindEntries(acceptsOf(item)) }], (entry, at) =>
-    add(area, item, entry, at),
+  marked = (item.children || []).find(child => host.window.selected() === child)?.id ?? null;
+  host.toolbox.offers(
+    item,
+    'the diagram',
+    [{ title: 'Model', entries: host.toolbox.kindEntries(host.catalogue.acceptsOf(item)) }],
+    (entry, at) => add(area, item, entry, at),
   );
   paint(area, item);
 };

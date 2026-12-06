@@ -1,44 +1,3 @@
-/* Diagram: Scribbles, a surface without an edge to draw on. The ways to work on it are in the Toolbox (tools-ways.ts):
-   Select, the five pens and the two erasers, a connection line of each route, and a label and a memo; under them the
-   Toolbox offers the primitives (tools-primitives.ts) group by group, each with its drawing, to be dragged onto the
-   surface or added by a double click, and searches them by their name. With a pen or a line chosen the Properties
-   show what it draws with, with the area eraser how large its circle is, with a label or a memo how it is written,
-   and with objects selected what they have in common; all are changed there, the selection for all of it at once. A
-   stroke or a line that is drawn, a shape that is added, a label or a memo that is typed, what an object says once
-   it was typed anew, a look that is changed, a selection that is moved, scaled, turned or deleted, an end or the
-   bend of a line that is put elsewhere, and what one drag of an eraser took are each one command of the history,
-   named by what it was done to. What is selected is of the window: it is what the document area has marked. */
-import { $maybe } from '../../../common/dom';
-import { menu, toast } from '../../../common/popups';
-import {
-  editEntries,
-  takesEdits,
-  type Edits,
-  lockedWhy,
-  unwritable,
-  inspect,
-  uninspect,
-  repaint,
-  keep,
-  state,
-  project,
-  toolOffers,
-} from '../../../common/tool/host';
-import {
-  choice,
-  editor,
-  editSeveral,
-  typed,
-  type Shown,
-  type Tool,
-  type ToolboxGroup,
-  type DeepReadonly,
-  type Item,
-  type Point,
-  type PropRow,
-  type PropSheet,
-} from '../../../common/tool/kit';
-import { copied as kept, scribblesLines, scribblesObjects } from '../../../storage';
 import {
   ALIGNS,
   COLOUR_VALUE,
@@ -90,6 +49,24 @@ import { Scribbles, type Deed } from './tools-view.tsx';
 import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen, isText } from './tools-ways';
 import { LABEL, lineLookOf, lineWay, lookOf, MEMO, SELECT, setEraserOf } from './tools-ways';
 import { setLineLookOf, setLookOf, setTextLookOf, sized, textLookOf, wayIcon, wayName, WAYS } from './tools-ways';
+import { host } from '../../../common/tool/host';
+import {
+  $maybe,
+  choice,
+  scribblesLines,
+  scribblesObjects,
+  typed,
+  type DeepReadonly,
+  type Edits,
+  type Item,
+  type Point,
+  type PropRow,
+  type PropSheet,
+  type Shown,
+  type Tool,
+  type ToolboxGroup,
+  toolBy,
+} from '../../../common/tool/kit';
 
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
@@ -169,24 +146,26 @@ const END_NAMES: Record<ScribblesLineEnd, string> = {
    the one it was given is not written. The document area shows the document as it is afterwards. Answers whether it
    was written. */
 const written = (item: Item, label: string, by: (doc: ScribblesDocument) => ScribblesDocument): Promise<boolean> =>
-  editSeveral(() => {
-    const held = project.content.doc<ScribblesDocument>(item);
-    if (held === undefined) return undefined;
-    const doc = (held ?? { objects: [] }) as ScribblesDocument;
-    const next = by(doc);
-    return next === doc ? undefined : [{ item, doc: next }];
-  }, label).then(done => {
-    repaint('editor');
-    return done;
-  });
+  host.documents
+    .editSeveral(() => {
+      const held = host.stores.project.content.doc<ScribblesDocument>(item);
+      if (held === undefined) return undefined;
+      const doc = (held ?? { objects: [] }) as ScribblesDocument;
+      const next = by(doc);
+      return next === doc ? undefined : [{ item, doc: next }];
+    }, label)
+    .then(done => {
+      host.window.repaint('editor');
+      return done;
+    });
 
 /* a colour that is typed as its value: told where it is one, and said how one is written where it is not */
 const valued = (value: string, set: (colour: string) => void): void => {
   const colour = value.toLowerCase();
   if (COLOUR_VALUE.test(colour)) set(colour);
   else {
-    if (value) toast('A colour value is written as #rrggbb, as #1a7f5c.');
-    repaint('properties');
+    if (value) host.ui.toast('A colour value is written as #rrggbb, as #1a7f5c.');
+    host.window.repaint('properties');
   }
 };
 /* what no fill is shown as among the colours of a fill: a square with a line through it */
@@ -454,8 +433,8 @@ const eraserSheet = (): PropSheet => ({
             String(chosen.eraser),
             ERASER_SIZES.map(size => [String(size), `${size} px`] as const),
             value => {
-              if (setEraserOf(chosen, Number(value))) repaint('editor');
-              repaint('properties');
+              if (setEraserOf(chosen, Number(value))) host.window.repaint('editor');
+              host.window.repaint('properties');
             },
             false,
           ),
@@ -467,8 +446,8 @@ const eraserSheet = (): PropSheet => ({
 /* the sheet of the label or of the memo that is chosen: how a text is written next, a memo on its background */
 const textSheet = (way: typeof LABEL | typeof MEMO): PropSheet => {
   const writesOtherwise = (to: Look): void => {
-    if (setTextLookOf(chosen, to)) repaint('editor');
-    repaint('properties');
+    if (setTextLookOf(chosen, to)) host.window.repaint('editor');
+    host.window.repaint('properties');
   };
   const has: (keyof Look)[] = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
   if (way === MEMO) has.push('fill');
@@ -491,8 +470,8 @@ const penSheet = (): PropSheet | null => {
   if (isText(way)) return textSheet(way);
   if (!isPen(way) && !isLine(way)) return null;
   const drawsOtherwise = (to: Look): void => {
-    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) repaint('editor');
-    repaint('properties');
+    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) host.window.repaint('editor');
+    host.window.repaint('properties');
   };
   const draws: SharedLook = isPen(way)
     ? { has: ['dash', 'size', 'colour'], look: lookOf(chosen, way) }
@@ -509,13 +488,13 @@ const penSheet = (): PropSheet | null => {
    with; otherwise they show what they showed without it. The sheet brings no tool window up: a document that is
    opened leaves the Problems, or whatever shows in the place of the Properties, where they show. */
 function showPen(item: Item, locked: boolean): void {
-  const sheet = locked || state.selected !== item ? null : penSheet();
+  const sheet = locked || host.window.selected() !== item ? null : penSheet();
   if (!sheet) {
-    uninspect(penShown);
+    host.open.uninspect(penShown);
     penShown = null;
-  } else if (!penShown || state.inspected !== penShown) {
+  } else if (!penShown || host.window.inspected() !== penShown) {
     penShown = sheet;
-    inspect(
+    host.open.inspect(
       sheet,
       () => {
         const again = penSheet();
@@ -529,7 +508,7 @@ function showPen(item: Item, locked: boolean): void {
 
 /* another way is chosen: the document area shows it, and with it the Toolbox and the Properties */
 function choose(way: string): void {
-  if (chooseWay(chosen, way)) repaint('editor', 'properties');
+  if (chooseWay(chosen, way)) host.window.repaint('editor', 'properties');
 }
 
 /* ---- the commands of the Edit menu and of the menu of a selection (FR-042, FR-043) ----------------------------- */
@@ -614,7 +593,7 @@ function addsOf(shown: Shown<ScribblesDocument>): (entry: string, at?: Point) =>
    pasted or duplicated is selected afterwards, and so is everything by Select All, for which Select is chosen. */
 function editsOf(shown: Shown<ScribblesDocument>): Edits {
   const { item, doc } = shown;
-  const why = lockedWhy(item) ?? unwritable(item) ?? '';
+  const why = host.items.lockedWhy(item) ?? host.items.unwritable(item) ?? '';
   const objects = namedIn(doc, idsOf(shown.picked));
   const ids = objects.map(object => object.id);
   const what = called(objects);
@@ -623,12 +602,12 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
   const ordered = (label: string, by: (doc: ScribblesDocument, ids: readonly string[]) => ScribblesDocument) =>
     changes(() => void written(item, label, drawing => by(drawing, ids)));
   const copy = (): void => {
-    if (doc) kept.set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
+    if (doc) host.clipboard.set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
   };
   /* writes what makes copies, and selects the copies once they are written */
   const copies = (label: string, make: (doc: ScribblesDocument) => Added, then?: () => void): void =>
     void adds(shown, label, make, then);
-  const was = kept.get(COPIED_OF);
+  const was = host.clipboard.get(COPIED_OF);
   const lines = was?.lines ?? [];
   const pasting = scribblesObjects(lines) ?? [];
   return {
@@ -657,7 +636,7 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
                   AS,
                   middle ? { about: [middle[0] + far, middle[1] + far] } : { step: before + 1 },
                 ),
-              () => kept.set({ ...was, into: item.id, times: before + 1 }),
+              () => host.clipboard.set({ ...was, into: item.id, times: before + 1 }),
             );
           }),
     duplicate: changes(() => copies(`Duplicate ${what}`, drawing => duplicate(drawing, ids, AS))),
@@ -682,144 +661,145 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
 }
 /* the menu of a selection, at a place of the page: what the Edit menu has for it, where it lies, and Delete */
 function selectionMenu(x: number, y: number): void {
-  menu(
+  host.ui.menu(
     [
-      ...editEntries(['cut', 'copy', 'paste', 'duplicate']),
+      ...host.edits.entries(['cut', 'copy', 'paste', 'duplicate']),
       '-',
-      ...editEntries(['toFront', 'forward', 'backward', 'toBack']),
+      ...host.edits.entries(['toFront', 'forward', 'backward', 'toBack']),
       '-',
-      ...editEntries(['remove']),
+      ...host.edits.entries(['remove']),
     ],
     x,
     y,
   );
 }
 
-const tool = editor<ScribblesDocument>({
-  /* where the surface of a document was left is of the window, by the id of the document: it is kept with the
+const tool: Tool = toolBy(() =>
+  host.documents.editor<ScribblesDocument>({
+    /* where the surface of a document was left is of the window, by the id of the document: it is kept with the
      window's own state, as the view of a level is, and not in the document's file */
-  View: shown => {
-    /* the document that is drawn takes the commands for what is selected in it, as it is drawn now, and what the
+    View: shown => {
+      /* the document that is drawn takes the commands for what is selected in it, as it is drawn now, and what the
        Toolbox adds */
-    takesEdits(() => editsOf(shown));
-    adding = addsOf(shown);
-    return Scribbles({
-      ...shown,
-      left: state.views[shown.item.id],
-      leave: to => {
-        state.views[shown.item.id] = to;
-        keep();
-      },
-      way: chosen.way,
-      look: isPen(chosen.way) ? lookOf(chosen, chosen.way) : null,
-      line: isLine(chosen.way) ? lineLookOf(chosen, chosen.way) : null,
-      eraser: eraserOf(chosen, chosen.way),
-      /* the stroke has the id it was shown under, unless the document got an object of that id meanwhile */
-      drew: (drawn, id) => {
-        const ids = [id];
-        return written(shown.item, DRAWN, doc => addStroke(doc, drawn, () => ids.pop() ?? newObjectId()));
-      },
-      /* and so has the line: the way stays the line, and nothing is selected, so the next one is drawn at once */
-      joined: (from, to, look, id) => {
-        const ids = [id];
-        return written(shown.item, JOINED, doc => addLine(doc, from, to, look, () => ids.pop() ?? newObjectId()).doc);
-      },
-      /* what one drag of an eraser took is one command */
-      erased: by => written(shown.item, ERASED, by),
-      choose,
-      size: by => {
-        if (sized(chosen, chosen.way, by)) repaint('editor', 'properties');
-      },
-      /* what is selected is what the document area has marked: the ids of its objects, in one text */
-      selected: idsOf(shown.picked),
-      select: ids => shown.pick(ids.join(SEPARATES)),
-      did: (what, ids, by) => written(shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
-      asks: selectionMenu,
-      writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
-      /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
+      host.edits.takes(() => editsOf(shown));
+      adding = addsOf(shown);
+      return Scribbles({
+        ...shown,
+        left: host.window.viewOf(shown.item.id),
+        leave: to => {
+          host.window.setView(shown.item.id, to);
+        },
+        way: chosen.way,
+        look: isPen(chosen.way) ? lookOf(chosen, chosen.way) : null,
+        line: isLine(chosen.way) ? lineLookOf(chosen, chosen.way) : null,
+        eraser: eraserOf(chosen, chosen.way),
+        /* the stroke has the id it was shown under, unless the document got an object of that id meanwhile */
+        drew: (drawn, id) => {
+          const ids = [id];
+          return written(shown.item, DRAWN, doc => addStroke(doc, drawn, () => ids.pop() ?? newObjectId()));
+        },
+        /* and so has the line: the way stays the line, and nothing is selected, so the next one is drawn at once */
+        joined: (from, to, look, id) => {
+          const ids = [id];
+          return written(shown.item, JOINED, doc => addLine(doc, from, to, look, () => ids.pop() ?? newObjectId()).doc);
+        },
+        /* what one drag of an eraser took is one command */
+        erased: by => written(shown.item, ERASED, by),
+        choose,
+        size: by => {
+          if (sized(chosen, chosen.way, by)) host.window.repaint('editor', 'properties');
+        },
+        /* what is selected is what the document area has marked: the ids of its objects, in one text */
+        selected: idsOf(shown.picked),
+        select: ids => shown.pick(ids.join(SEPARATES)),
+        did: (what, ids, by) => written(shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
+        asks: selectionMenu,
+        writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
+        /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
          Select chosen, as a shape that is added is */
-      wrote: (memo, id, by) => {
-        const ids = [id];
-        return adds(shown, memo ? MEMOED : LABELLED, doc => by(doc, () => ids.pop() ?? newObjectId()));
-      },
-      /* what an object says once it was typed anew is one command: a label or a memo that says nothing is deleted,
+        wrote: (memo, id, by) => {
+          const ids = [id];
+          return adds(shown, memo ? MEMOED : LABELLED, doc => by(doc, () => ids.pop() ?? newObjectId()));
+        },
+        /* what an object says once it was typed anew is one command: a label or a memo that says nothing is deleted,
          and is selected no more */
-      reworded: (id, emptied, by) => {
-        const [object] = namedIn(shown.doc, [id]);
-        const what = !object ? 'text' : object.type === 'text' ? kindOf(object) : `text of ${kindOf(object)}`;
-        return written(shown.item, `${emptied ? 'Delete' : 'Edit'} ${what}`, by).then(done => {
-          if (done && emptied && object?.type === 'text')
-            shown.pick(
-              idsOf(shown.picked)
-                .filter(one => one !== id)
-                .join(SEPARATES),
-            );
-          return done;
-        });
-      },
-    });
-  },
-  empty: () => ({ objects: [] }),
-  /* What is selected shows what its objects have of a look in common, and is given another look there, all of it as
+        reworded: (id, emptied, by) => {
+          const [object] = namedIn(shown.doc, [id]);
+          const what = !object ? 'text' : object.type === 'text' ? kindOf(object) : `text of ${kindOf(object)}`;
+          return written(shown.item, `${emptied ? 'Delete' : 'Edit'} ${what}`, by).then(done => {
+            if (done && emptied && object?.type === 'text')
+              shown.pick(
+                idsOf(shown.picked)
+                  .filter(one => one !== id)
+                  .join(SEPARATES),
+              );
+            return done;
+          });
+        },
+      });
+    },
+    empty: () => ({ objects: [] }),
+    /* What is selected shows what its objects have of a look in common, and is given another look there, all of it as
      one command (FR-030): a stroke alone what it was drawn with, several what any of them has, and where they differ
      that they do. A text that is written otherwise is as large as it measures here afterwards. */
-  sheet: (doc, element, { item, locked }) => {
-    const ids = idsOf(element);
-    const objects = namedIn(doc, ids);
-    if (!objects.length) return null;
-    const shared = sharedLook(doc, ids);
-    const [one] = objects;
-    const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
-    /* a shape alone is called by its primitive */
-    const shape = objects.length === 1 && one.type === 'shape' ? primitiveOf(one.primitive)?.name : undefined;
-    /* a line alone says what its ends are on, and has the icon of its route */
-    const line = objects.length === 1 && one.type === 'line' ? one : undefined;
-    const tied = line ? [line.from, line.to].filter(end => end.object !== undefined).length : 0;
-    /* a label and a memo alone have the icon of their way */
-    const text = objects.length === 1 && one.type === 'text' ? one : undefined;
-    const what = called(objects);
-    return {
-      icon: stroke
-        ? wayIcon(stroke)
-        : line
-          ? wayIcon(lineWay(line.route ?? DEFAULTS.route))
-          : text
-            ? wayIcon(text.form === 'memo' ? MEMO : LABEL)
-            : 'cursor',
-      colour: line ? 'blue' : text ? 'green' : 'orange',
-      title: named(what),
-      subtitle: stroke
-        ? wayName(stroke)
-        : line
-          ? ATTACHED[tied]
-          : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
-      groups: [
-        [
-          stroke ? 'Drawn with' : 'Look',
-          lookRows(
-            shared,
-            to => void written(item, `${LOOKED} ${what}`, drawing => setLook(drawing, ids, to, measure)),
-            locked,
-            objects.every(object => object.type === 'text'),
-          ),
+    sheet: (doc, element, { item, locked }) => {
+      const ids = idsOf(element);
+      const objects = namedIn(doc, ids);
+      if (!objects.length) return null;
+      const shared = sharedLook(doc, ids);
+      const [one] = objects;
+      const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
+      /* a shape alone is called by its primitive */
+      const shape = objects.length === 1 && one.type === 'shape' ? primitiveOf(one.primitive)?.name : undefined;
+      /* a line alone says what its ends are on, and has the icon of its route */
+      const line = objects.length === 1 && one.type === 'line' ? one : undefined;
+      const tied = line ? [line.from, line.to].filter(end => end.object !== undefined).length : 0;
+      /* a label and a memo alone have the icon of their way */
+      const text = objects.length === 1 && one.type === 'text' ? one : undefined;
+      const what = called(objects);
+      return {
+        icon: stroke
+          ? wayIcon(stroke)
+          : line
+            ? wayIcon(lineWay(line.route ?? DEFAULTS.route))
+            : text
+              ? wayIcon(text.form === 'memo' ? MEMO : LABEL)
+              : 'cursor',
+        colour: line ? 'blue' : text ? 'green' : 'orange',
+        title: named(what),
+        subtitle: stroke
+          ? wayName(stroke)
+          : line
+            ? ATTACHED[tied]
+            : (shape ?? (objects.length === 1 ? 'Selected' : 'Selected together')),
+        groups: [
+          [
+            stroke ? 'Drawn with' : 'Look',
+            lookRows(
+              shared,
+              to => void written(item, `${LOOKED} ${what}`, drawing => setLook(drawing, ids, to, measure)),
+              locked,
+              objects.every(object => object.type === 'text'),
+            ),
+          ],
         ],
-      ],
-    };
-  },
-});
+      };
+    },
+  }),
+);
 
 /* Shows a document, and says what the Toolbox and the Properties have for it: the ways to work, of which one is
    chosen, the primitives that are added to it, which the Toolbox searches, and with a pen or a line chosen what it
    draws with.
    A document that cannot be changed offers no way and adds nothing, and says why. */
 export const view: Tool = (area, item) => {
-  const locked = lockedWhy(item) ?? unwritable(item) ?? '';
+  const locked = host.items.lockedWhy(item) ?? host.items.unwritable(item) ?? '';
   /* before the document is drawn: with the sheet of a pen in the Properties no stroke is marked */
   showPen(item, !!locked);
   /* what the Toolbox adds is added to the document that is drawn, once it is */
   adding = null;
   tool(area, item);
-  toolOffers(
+  host.toolbox.offers(
     item,
     'the surface',
     primitiveGroups(),

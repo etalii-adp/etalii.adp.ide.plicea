@@ -1,6 +1,4 @@
-/* What the Properties say of an entity type beside what they say of every item: the model it is of, how many
-   attributes it has, and the model it is defined in when it is a reference. */
-import type { Item, PropGroup, PropRow } from '../../../common/tool/kit';
+import { type Item, type PropGroup, type PropRow } from '../../../common/tool/kit';
 
 export const properties = (item: Item): PropGroup | false =>
   !!item.parent && [

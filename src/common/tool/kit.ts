@@ -1,9 +1,10 @@
-/* What every tool is built from: the shapes the page and its tools share, the kinds of the catalogue as the page reads
-   them, the arithmetic of zooming, and the parts several tools draw and are worked with alike. None of it holds state
-   of the window of its own accord, so a template may import it as well as a script. What a tool asks of the window
-   itself is in host.ts beside this file. A tool's folder imports nothing else of src/common/ide (checks.mjs). */
+/* What every tool is built from and that holds nothing of the window: the shapes of the data a tool reads and hands
+   back, the arithmetic of zooming, the parts several tools draw and are worked with alike, and the helpers of the DOM
+   they draw with. None of it reads the page of its own accord, so a template may import it as well as a script; what
+   a tool asks of the page is the host's (host.ts, contract.ts). checks.mjs holds that nothing this file imports, to
+   the end, is a module that holds state of the window. Leads alone asks the host, for the icon of the item it names. */
 
-/* the shapes of the page that a tool reads and hands back */
+/* the shapes of the data a tool reads and hands back */
 export type {
   Choice,
   DeepReadonly,
@@ -18,48 +19,40 @@ export type {
   PropSheet,
   Relation,
 } from '../ide/types';
-/* the kinds of the catalogue: what each is, what it takes, and the colour of its icon */
-export { acceptsOf, iconColour, KINDS } from '../ide/kinds';
-/* a group of the Toolbox, as a tool offers one */
+export type { Edits } from '../ide/edits';
 export type { ToolboxGroup } from '../ide/toolbox.tsx';
+export type { MenuEntry } from '../popups';
+export type { ReadLayer } from './contract';
+
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from '../ide/zoom';
 
-/* what a tool is to the document area, and what most tools are made with (editor among it) */
+/* what a tool is to the document area, the curves of a diagram, dragging on a plane, months, the rows of a sheet */
 export {
   added,
   choice,
   curve,
   curveLeft,
   drag,
-  edit,
-  editor,
-  editSeveral,
-  higher,
   isMonth,
-  leads,
   monthName,
   monthOf,
   monthText,
   onPlane,
-  openNow,
   removes,
   reveal,
-  shownAs,
+  toolBy,
   typed,
-  unread,
-  unreadable,
-  waiting,
   widthOf,
   type KeptView,
   type Sheets,
   type Shown,
   type Tool,
-} from '../ide/tools/shared';
+} from './parts';
+/* the parts most tools draw */
 export {
   Add,
   Arrow,
-  Leads,
   LevelHead,
   middle,
   Nothing,
@@ -72,19 +65,21 @@ export {
   Waiting,
   ZoomBar,
 } from '../ide/tools/shared.tsx';
+export { ItemIcon, Leads } from './leads.tsx';
+export { ico } from './icon.tsx';
 
-/* the tools other tools open in or are made of: the code editor, the form, the checks row by row, the steps */
-export { codeTool, highlight } from '../ide/tools/code';
-export { formTool } from '../ide/tools/form';
-export { checkTool } from '../ide/tools/check';
-export { flowTool } from '../ide/tools/flow';
-
-/* what the tools of a knowledge graph share: the query language, the sheet of a node, the drawing */
+/* what the tools of a knowledge graph share: the query language and the drawing */
 export { partOf, WORDS, type Found } from '../ide/tools/graph-query';
-export { asked, nodeSheet, readSheet } from '../ide/tools/graph';
 export { colourOf, Legend, Plane, typesIn } from '../ide/tools/graph.tsx';
 
-/* what the tools of a map share: the features, their layers and the map itself */
-export { boxOf, nameOf, propertiesOf } from '../ide/tools/geo';
-export { featureSheet, geoItems, GEOMETRY, readLayers, type ReadLayer } from '../ide/tools/map';
+/* what the tools of a map share: the features and the map itself */
+export { boxOf, GEOMETRY, nameOf, propertiesOf } from '../ide/tools/geo';
 export { MapPlane, type MapAt } from '../ide/tools/map.tsx';
+
+/* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
+export { $, $$, $maybe, draw, escapeHtml } from '../dom';
+export { follow, still } from '../drag';
+export { slug } from '../../storage/rules';
+export { newShortGuid } from '../../storage/ids';
+/* the objects of a drawing as the lines its file holds, and back (spec 100) */
+export { objectLines as scribblesLines, objectsOf as scribblesObjects } from '../../storage/disk/scribbles';

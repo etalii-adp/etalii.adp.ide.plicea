@@ -2,21 +2,6 @@
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
 import { h, type VNode } from 'preact';
-import { dialog, toast } from '../../../common/popups';
-import { byId, everyItem, lockedWhy, ofTool, unwritable, project } from '../../../common/tool/host';
-import {
-  type Choice,
-  type DeepReadonly,
-  type Item,
-  type PropControl,
-  type PropRow,
-  choice,
-  editor,
-  editSeveral,
-  removes,
-  typed,
-  type Shown,
-} from '../../../common/tool/kit';
 import { COLOURS, OFFERED, signOf, TYPES, type TableShown } from './tools-parts.tsx';
 import { linkableFrom } from './tools-cells.tsx';
 import { conditionOf, filterIn, setValue, Table } from './tools-view.tsx';
@@ -42,6 +27,20 @@ import {
 } from './tools-operations';
 import { listOf, optionName, rowsIn, textOf, titleOf, valueOf, type Named, type TableValue } from './tools-query';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from './tools-document';
+import { host } from '../../../common/tool/host';
+import {
+  choice,
+  removes,
+  typed,
+  type Choice,
+  type DeepReadonly,
+  type Item,
+  type PropControl,
+  type PropRow,
+  type Shown,
+  toolBy,
+  type Tool,
+} from '../../../common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -66,7 +65,7 @@ const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number
 };
 
 /* the tables of the project: the items a relation can name rows of */
-const tables = (): readonly Item[] => ofTool('table');
+const tables = (): readonly Item[] => host.items.ofTool('table');
 /* the table a relation names rows of, with the item that holds it */
 const relatedTo = (
   item: Item,
@@ -74,15 +73,15 @@ const relatedTo = (
   property: DeepReadonly<TableProperty>,
 ): { item: Item | undefined; doc: Doc | null | undefined } => {
   if (!property.target) return { item, doc };
-  const other = byId(property.target);
-  return { item: other, doc: other && project.content.doc<KnowledgeTableDocument>(other) };
+  const other = host.items.byId(property.target);
+  return { item: other, doc: other && host.stores.project.content.doc<KnowledgeTableDocument>(other) };
 };
 
 /* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
    answer for within the time a person waits. */
 const tableOf = (item: Item): Promise<Doc | null> =>
   new Promise(done => {
-    const now = project.content.doc<KnowledgeTableDocument>(item);
+    const now = host.stores.project.content.doc<KnowledgeTableDocument>(item);
     if (now !== undefined) return done(now);
     const end = (read: Doc | null): void => {
       stop();
@@ -90,8 +89,9 @@ const tableOf = (item: Item): Promise<Doc | null> =>
       done(read);
     };
     /* what is held is looked at without asking again: a reading that failed is not started over and over */
-    const stop = project.content.onArrive(() => {
-      if (project.content.held(item)) end(project.content.doc<KnowledgeTableDocument>(item) ?? null);
+    const stop = host.stores.project.content.onArrive(() => {
+      if (host.stores.project.content.held(item))
+        end(host.stores.project.content.doc<KnowledgeTableDocument>(item) ?? null);
     });
     const late = setTimeout(() => end(null), 3000);
   });
@@ -119,7 +119,7 @@ function removing(item: Item, rows: readonly string[], run: () => void): void {
   void relatingTo(item, rows).then(relating => {
     if (!relating) return run();
     const one = relating === 1;
-    dialog(
+    host.ui.dialog(
       rows.length === 1 ? 'Delete Row' : 'Delete Rows',
       h(
         'p',
@@ -141,7 +141,7 @@ const namesOf = (item: Item, doc: Doc): Named => ({
     const row = other?.rows.find(one => one.id === id);
     return row && other ? titleOf(other, row) : undefined;
   },
-  item: id => byId(id)?.name,
+  item: id => host.items.byId(id)?.name,
 });
 
 /* A row that is added: it has what the view that shows filters by, so it shows there. */
@@ -186,7 +186,7 @@ function attempted(
 ): { after?: KnowledgeTableDocument; refused: boolean } {
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
-  if (outcome.refused) toast(outcome.refused);
+  if (outcome.refused) host.ui.toast(outcome.refused);
   if (outcome.refused) return { refused: true };
   return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };
 }
@@ -263,7 +263,8 @@ function valueControl(
         textOf(value),
         [
           ['', 'Nothing'],
-          ...everyItem()
+          ...host.items
+            .everyItem()
             .filter(other => other !== item && !!other.parent)
             .map((other): Choice => [other.id, other.name]),
         ],
@@ -292,473 +293,487 @@ function valueControl(
   }
 }
 
-export const view = editor<KnowledgeTableDocument>({
-  /* a table nothing was written of yet shows as an empty one, which a row can be added to */
-  View: (shown: Shown<KnowledgeTableDocument>): VNode => {
-    const doc = shown.doc ?? emptyTable();
-    const view = viewOf(shown.item, doc, shown.locked);
-    /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
+export const view: Tool = toolBy(() =>
+  host.documents.editor<KnowledgeTableDocument>({
+    /* a table nothing was written of yet shows as an empty one, which a row can be added to */
+    View: (shown: Shown<KnowledgeTableDocument>): VNode => {
+      const doc = shown.doc ?? emptyTable();
+      const view = viewOf(shown.item, doc, shown.locked);
+      /* An operation is tried on the table as it is by now: a list that stays open under a cell does one after another,
        each on what the one before it left. While operations before it are still on their way to the storage, that is
        the table as they leave it, so that one that builds on them, as taking away what was just added, is not
        taken for one that changes nothing. */
-    const id = shown.item.id;
-    const ahead = aheadOf(id);
-    const now = (): Doc => ahead.now() ?? project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
-    const does: TableShown['does'] = (by, pick) => {
-      const { after, refused } = attempted(now(), by);
-      if (after) {
-        /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
+      const id = shown.item.id;
+      const ahead = aheadOf(id);
+      const now = (): Doc => ahead.now() ?? host.stores.project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
+      const does: TableShown['does'] = (by, pick) => {
+        const { after, refused } = attempted(now(), by);
+        if (after) {
+          /* It is done when its turn comes, on the table as it is by then: something else may have had its turn in
            between, as an Undo, and what is done next is tried on what this was done on (Ahead). */
-        const asked = ahead.asked(by, after);
-        void shown
-          .change(
-            table => {
-              void by(table);
-              asked.done(table);
-            },
-            pick && (() => pick(after)),
-          )
-          .then(asked.over, asked.over);
-      }
-      return !refused;
-    };
-    const act: TableShown['act'] = (by, pick) => void does(by, pick);
-    /* A row with a title is made in the table a relation names rows of, and a cell here relates to it. In this
+          const asked = ahead.asked(by, after);
+          void shown
+            .change(
+              table => {
+                void by(table);
+                asked.done(table);
+              },
+              pick && (() => pick(after)),
+            )
+            .then(asked.over, asked.over);
+        }
+        return !refused;
+      };
+      const act: TableShown['act'] = (by, pick) => void does(by, pick);
+      /* A row with a title is made in the table a relation names rows of, and a cell here relates to it. In this
        table that is one change of it; in another table it is one command over both, which one Undo takes back in
        both files (FR-027). Each is tried first, and what is refused says why and writes nothing. */
-    const makes: TableShown['makes'] = (property, row, title) => {
-      const here = now();
-      const { item: other, doc: theirs } = relatedTo(shown.item, here, property);
-      let made = '';
-      const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
-      const named = (table: KnowledgeTableDocument): Outcome => {
-        const added = addRowNamed(table, title);
-        made = added.made ?? '';
-        return added;
-      };
-      if (!other || other.id === shown.item.id) {
-        const kept = does(table => {
-          const added = named(table);
-          return added.refused ? added : related(table);
-        });
-        return kept && made ? made : undefined;
-      }
-      const why = lockedWhy(other) ?? unwritable(other) ?? (theirs ? null : `${other.name} cannot be read.`);
-      if (why) {
-        toast(why);
-        return undefined;
-      }
-      if (!theirs || attempted(theirs, named).refused) return undefined;
-      const mine = attempted(here, related);
-      if (mine.refused) return undefined;
-      /* what is done in this table next, before this is answered, is tried on the table with the row related */
-      const over = mine.after ? ahead.put(mine.after) : undefined;
-      const madeRow = made;
-      void editSeveral(() => {
-        /* worked out again on the two tables as they are when its turn comes */
-        const [there, held] = [
-          project.content.doc<KnowledgeTableDocument>(other),
-          project.content.doc<KnowledgeTableDocument>(shown.item),
-        ];
-        if (!there || !held) return undefined;
-        const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
-        const added = addRowNamed(theirs2, title);
-        if (added.refused || added.made !== madeRow) return undefined;
-        if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
-        return [
-          { item: other, doc: theirs2 },
-          { item: shown.item, doc: mine2 },
-        ];
-      }, `Add ${title.trim()} to ${other.name}`).then(() => {
-        over?.();
-        shown.pick(shown.picked);
-      });
-      return madeRow;
-    };
-    /* Rows are deleted; where rows of other tables of the project relate to them, that is said first, with how
-       many do. Their cells are not changed: they show the rows as not found. */
-    const remove: TableShown['remove'] = (rows, then) =>
-      removing(shown.item, rows, () => {
-        act(
-          table => deleteRows(table, rows),
-          () => '',
-        );
-        then?.();
-      });
-    const table: TableShown = {
-      ...shown,
-      doc,
-      view,
-      names: namesOf(shown.item, doc),
-      related: property => relatedTo(shown.item, doc, property),
-      tables: tables().filter(other => other.id !== shown.item.id),
-      linkable: linkableFrom(everyItem(), shown.item),
-      act,
-      does,
-      makes,
-      remove,
-      /* the view a table is left in is kept with it, so showing another view is a change as any other */
-      show: id => {
-        const at = doc.views.findIndex(one => one.id === id);
-        if (at < 0) return;
-        if (shown.locked) showing.set(shown.item.id, id);
-        if (shown.locked || activeView(doc) === id) shown.pick(`v.${at}`);
-        else
-          act(
-            table => switchView(table, id),
-            () => `v.${at}`,
-          );
-      },
-      add: entry => {
-        if (entry === 'view') {
-          act(
-            table => addView(table),
-            after => `v.${after.views.length - 1}`,
-          );
-          return;
-        }
+      const makes: TableShown['makes'] = (property, row, title) => {
+        const here = now();
+        const { item: other, doc: theirs } = relatedTo(shown.item, here, property);
         let made = '';
-        void shown.change(
-          doc => {
-            made = addRow(doc, view);
-          },
-          () => made,
-        );
-      },
-    };
-    return h(Table, table) as VNode;
-  },
-  empty: emptyTable,
-  onto: 'the designer',
-  offers: [
-    { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', colour: 'yellow' }] },
-    {
-      title: 'Properties',
-      entries: OFFERED.map(type => ({ id: type, label: TYPES[type].label, icon: TYPES[type].icon, colour: 'muted' })),
-    },
-    { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', colour: 'blue' }] },
-  ],
-  add: (doc, { entry, item }) => {
-    if (entry === 'row') return addRow(doc, viewOf(item, doc));
-    if (entry === 'view') {
-      addView(doc);
-      return `v.${doc.views.length - 1}`;
-    }
-    const type = entry as TablePropertyType;
-    const id = fresh(
-      doc.properties.map(property => property.id),
-      'property',
-    );
-    doc.properties.push({
-      id,
-      name: TYPES[type].label,
-      type,
-      options:
-        type === 'selection' || type === 'multipleSelection'
-          ? [
-              { id: 'first', name: 'First', colour: COLOURS[0] },
-              { id: 'second', name: 'Second', colour: COLOURS[1] },
-            ]
-          : undefined,
-    });
-    return `p.${id}`;
-  },
-  sheet: (doc, element, sheets) => {
-    const [what, ...rest] = element.split('.');
-    const id = rest.join('.');
-    const { change, locked, item } = sheets;
-    if (what === 'r') {
-      const row = doc.rows.find(one => one.id === id);
-      if (!row) return null;
-      return {
-        icon: 'sheet',
-        title: titleOf(doc, row),
-        subtitle: 'Row',
-        groups: [
-          [
-            'Row',
-            [
-              ...doc.properties.map((property): PropRow => [
-                property.name,
-                valueControl(
-                  item,
-                  doc,
-                  property,
-                  valueOf(row, property),
-                  value =>
-                    void change(doc => {
-                      const found = doc.rows.find(one => one.id === id);
-                      if (found) setValue(found, property, value);
-                    }),
-                  locked,
-                ),
-              ]),
-              ['In', item.name],
-            ],
-          ],
-          removes('row', () => removing(item, [id], () => void change(doc => void deleteRows(doc, [id]), '')), locked),
-        ],
+        const related = (table: KnowledgeTableDocument): Outcome => addItem(table, [row], property.id, made);
+        const named = (table: KnowledgeTableDocument): Outcome => {
+          const added = addRowNamed(table, title);
+          made = added.made ?? '';
+          return added;
+        };
+        if (!other || other.id === shown.item.id) {
+          const kept = does(table => {
+            const added = named(table);
+            return added.refused ? added : related(table);
+          });
+          return kept && made ? made : undefined;
+        }
+        const why =
+          host.items.lockedWhy(other) ??
+          host.items.unwritable(other) ??
+          (theirs ? null : `${other.name} cannot be read.`);
+        if (why) {
+          host.ui.toast(why);
+          return undefined;
+        }
+        if (!theirs || attempted(theirs, named).refused) return undefined;
+        const mine = attempted(here, related);
+        if (mine.refused) return undefined;
+        /* what is done in this table next, before this is answered, is tried on the table with the row related */
+        const over = mine.after ? ahead.put(mine.after) : undefined;
+        const madeRow = made;
+        void host.documents
+          .editSeveral(() => {
+            /* worked out again on the two tables as they are when its turn comes */
+            const [there, held] = [
+              host.stores.project.content.doc<KnowledgeTableDocument>(other),
+              host.stores.project.content.doc<KnowledgeTableDocument>(shown.item),
+            ];
+            if (!there || !held) return undefined;
+            const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
+            const added = addRowNamed(theirs2, title);
+            if (added.refused || added.made !== madeRow) return undefined;
+            if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
+            return [
+              { item: other, doc: theirs2 },
+              { item: shown.item, doc: mine2 },
+            ];
+          }, `Add ${title.trim()} to ${other.name}`)
+          .then(() => {
+            over?.();
+            shown.pick(shown.picked);
+          });
+        return madeRow;
       };
-    }
-    if (what === 'p') {
-      const property = doc.properties.find(one => one.id === id);
-      if (!property) return null;
-      const view = viewOf(item, doc, locked);
-      const shows = doc.views[view];
-      const sorted = shows?.sorts?.[0];
-      const set = (by: (property: TableProperty) => void): void =>
-        void change(doc => {
-          const found = doc.properties.find(one => one.id === id);
-          if (found) by(found);
+      /* Rows are deleted; where rows of other tables of the project relate to them, that is said first, with how
+       many do. Their cells are not changed: they show the rows as not found. */
+      const remove: TableShown['remove'] = (rows, then) =>
+        removing(shown.item, rows, () => {
+          act(
+            table => deleteRows(table, rows),
+            () => '',
+          );
+          then?.();
         });
-      /* an operation of the table, as on the table itself: one that is refused says why */
-      const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
-        if (tried(doc, by)) void change(table => void by(table));
+      const table: TableShown = {
+        ...shown,
+        doc,
+        view,
+        names: namesOf(shown.item, doc),
+        related: property => relatedTo(shown.item, doc, property),
+        tables: tables().filter(other => other.id !== shown.item.id),
+        linkable: linkableFrom(host.items.everyItem(), shown.item),
+        act,
+        does,
+        makes,
+        remove,
+        /* the view a table is left in is kept with it, so showing another view is a change as any other */
+        show: id => {
+          const at = doc.views.findIndex(one => one.id === id);
+          if (at < 0) return;
+          if (shown.locked) showing.set(shown.item.id, id);
+          if (shown.locked || activeView(doc) === id) shown.pick(`v.${at}`);
+          else
+            act(
+              table => switchView(table, id),
+              () => `v.${at}`,
+            );
+        },
+        add: entry => {
+          if (entry === 'view') {
+            act(
+              table => addView(table),
+              after => `v.${after.views.length - 1}`,
+            );
+            return;
+          }
+          let made = '';
+          void shown.change(
+            doc => {
+              made = addRow(doc, view);
+            },
+            () => made,
+          );
+        },
       };
-      const selects = property.type === 'selection' || property.type === 'multipleSelection';
-      /* what the view that shows says of the property's column */
-      const listed = shows?.columns?.find(one => one.property === id);
-      const column = (to: Parameters<typeof setColumn>[3]): void =>
-        act(table => (shows ? setColumn(table, shows.id, id, to) : {}));
+      return h(Table, table) as VNode;
+    },
+    empty: emptyTable,
+    onto: 'the designer',
+    offers: [
+      { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', colour: 'yellow' }] },
+      {
+        title: 'Properties',
+        entries: OFFERED.map(type => ({ id: type, label: TYPES[type].label, icon: TYPES[type].icon, colour: 'muted' })),
+      },
+      { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', colour: 'blue' }] },
+    ],
+    add: (doc, { entry, item }) => {
+      if (entry === 'row') return addRow(doc, viewOf(item, doc));
+      if (entry === 'view') {
+        addView(doc);
+        return `v.${doc.views.length - 1}`;
+      }
+      const type = entry as TablePropertyType;
+      const id = fresh(
+        doc.properties.map(property => property.id),
+        'property',
+      );
+      doc.properties.push({
+        id,
+        name: TYPES[type].label,
+        type,
+        options:
+          type === 'selection' || type === 'multipleSelection'
+            ? [
+                { id: 'first', name: 'First', colour: COLOURS[0] },
+                { id: 'second', name: 'Second', colour: COLOURS[1] },
+              ]
+            : undefined,
+      });
+      return `p.${id}`;
+    },
+    sheet: (doc, element, sheets) => {
+      const [what, ...rest] = element.split('.');
+      const id = rest.join('.');
+      const { change, locked, item } = sheets;
+      if (what === 'r') {
+        const row = doc.rows.find(one => one.id === id);
+        if (!row) return null;
+        return {
+          icon: 'sheet',
+          title: titleOf(doc, row),
+          subtitle: 'Row',
+          groups: [
+            [
+              'Row',
+              [
+                ...doc.properties.map((property): PropRow => [
+                  property.name,
+                  valueControl(
+                    item,
+                    doc,
+                    property,
+                    valueOf(row, property),
+                    value =>
+                      void change(doc => {
+                        const found = doc.rows.find(one => one.id === id);
+                        if (found) setValue(found, property, value);
+                      }),
+                    locked,
+                  ),
+                ]),
+                ['In', item.name],
+              ],
+            ],
+            removes(
+              'row',
+              () => removing(item, [id], () => void change(doc => void deleteRows(doc, [id]), '')),
+              locked,
+            ),
+          ],
+        };
+      }
+      if (what === 'p') {
+        const property = doc.properties.find(one => one.id === id);
+        if (!property) return null;
+        const view = viewOf(item, doc, locked);
+        const shows = doc.views[view];
+        const sorted = shows?.sorts?.[0];
+        const set = (by: (property: TableProperty) => void): void =>
+          void change(doc => {
+            const found = doc.properties.find(one => one.id === id);
+            if (found) by(found);
+          });
+        /* an operation of the table, as on the table itself: one that is refused says why */
+        const act = (by: (table: KnowledgeTableDocument) => Outcome): void => {
+          if (tried(doc, by)) void change(table => void by(table));
+        };
+        const selects = property.type === 'selection' || property.type === 'multipleSelection';
+        /* what the view that shows says of the property's column */
+        const listed = shows?.columns?.find(one => one.property === id);
+        const column = (to: Parameters<typeof setColumn>[3]): void =>
+          act(table => (shows ? setColumn(table, shows.id, id, to) : {}));
+        return {
+          icon: signOf(property).icon,
+          title: property.name,
+          subtitle: `Property · ${signOf(property).label}`,
+          groups: [
+            [
+              'Property',
+              [
+                ['Name', typed(property.name, name => act(table => renameProperty(table, id, name)), locked)],
+                [
+                  'Type',
+                  /* the property that names the rows stays that */
+                  property.title
+                    ? signOf(property).label
+                    : choice(
+                        property.type,
+                        [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
+                        type =>
+                          act(table => changePropertyType(table, id, type as TablePropertyType, namesOf(item, doc))),
+                        locked,
+                      ),
+                ],
+                ...(selects
+                  ? [
+                      [
+                        'Options',
+                        typed(
+                          (property.options ?? []).map(option => option.name).join(', '),
+                          text =>
+                            set(found => {
+                              const names = [
+                                ...new Set(
+                                  text
+                                    .split(',')
+                                    .map(name => name.trim())
+                                    .filter(Boolean),
+                                ),
+                              ];
+                              /* an option that keeps its name keeps its id and its colour, so the rows that have it
+                               still do; a new one gets an id made from its name and a colour by turns */
+                              const was = found.options ?? [];
+                              const ids = was.map(option => option.id);
+                              found.options = names.map((name, i) => {
+                                const same = was.find(option => option.name === name);
+                                if (same) return same;
+                                const id = optionId(name, ids);
+                                ids.push(id);
+                                return { id, name, colour: COLOURS[i % COLOURS.length] };
+                              });
+                            }),
+                          locked,
+                        ),
+                      ] as PropRow,
+                    ]
+                  : []),
+                ...(property.type === 'relation'
+                  ? [
+                      [
+                        'Rows of',
+                        choice(
+                          property.target ?? '',
+                          [
+                            ['', 'This table'],
+                            ...tables()
+                              .filter(other => other !== item)
+                              .map((other): Choice => [other.id, other.name]),
+                          ],
+                          target => act(table => setRelationTarget(table, id, target || undefined, item.id)),
+                          locked,
+                        ),
+                      ] as PropRow,
+                      [
+                        'A cell holds',
+                        choice(
+                          property.limit ?? '',
+                          [
+                            ['', 'Any number of rows'],
+                            ['one', 'One row'],
+                          ],
+                          limit => act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined)),
+                          locked,
+                        ),
+                      ] as PropRow,
+                    ]
+                  : []),
+                ['In', item.name],
+              ],
+            ],
+            [
+              `In the view ${shows?.name ?? ''}`,
+              [
+                [
+                  'Shows',
+                  {
+                    field: listed?.visible === false ? '' : 'true',
+                    tick: true,
+                    lock: locked || !!property.title,
+                    set: on => column({ visible: !!on }),
+                  },
+                ],
+                [
+                  'Width',
+                  typed(
+                    listed?.width ? String(listed.width) : '',
+                    text => {
+                      if (Number.isFinite(Number(text)) && Number(text) > 0) column({ width: Number(text) });
+                    },
+                    locked,
+                  ),
+                ],
+                [
+                  'Wraps',
+                  { field: listed?.wrap ? 'true' : '', tick: true, lock: locked, set: on => column({ wrap: !!on }) },
+                ],
+                [
+                  'Sorts',
+                  choice(
+                    sorted?.property === id ? (sorted.direction === 'descending' ? 'down' : 'up') : '',
+                    [
+                      ['', sorted && sorted.property !== id ? 'Not by this property' : 'Not at all'],
+                      ['up', 'From low to high'],
+                      ['down', 'From high to low'],
+                    ],
+                    order =>
+                      void change(doc => {
+                        const found = doc.views[view];
+                        if (!found) return;
+                        if (order) sortBy(found, { property: id, descending: order === 'down' });
+                        else if (found.sorts?.[0]?.property === id) sortBy(found, undefined);
+                      }),
+                    locked,
+                  ),
+                ],
+              ],
+            ],
+            !property.title && removes('property', () => void change(doc => void deleteProperty(doc, id), ''), locked),
+          ],
+        };
+      }
+      const at = Number(id);
+      const view = what === 'v' ? doc.views[at] : undefined;
+      if (!view) return null;
+      const filter = filterIn(doc, view);
+      const filtered = filter?.property;
+      const sorted = view.sorts?.[0];
+      const is = (to: string): void =>
+        void change(doc => {
+          if (filtered) filterBy(doc, doc.views[at], filtered.id, to);
+        });
       return {
-        icon: signOf(property).icon,
-        title: property.name,
-        subtitle: `Property · ${signOf(property).label}`,
+        icon: 'eye',
+        title: view.name,
+        subtitle: `View · ${rowsIn(doc, view).length} of ${doc.rows.length} rows`,
         groups: [
           [
-            'Property',
+            'View',
             [
-              ['Name', typed(property.name, name => act(table => renameProperty(table, id, name)), locked)],
               [
-                'Type',
-                /* the property that names the rows stays that */
-                property.title
-                  ? signOf(property).label
-                  : choice(
-                      property.type,
-                      [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
-                      type =>
-                        act(table => changePropertyType(table, id, type as TablePropertyType, namesOf(item, doc))),
-                      locked,
-                    ),
+                'Name',
+                typed(view.name, name => void change(doc => void (doc.views[at].name = name || 'View')), locked),
               ],
-              ...(selects
-                ? [
-                    [
-                      'Options',
-                      typed(
-                        (property.options ?? []).map(option => option.name).join(', '),
-                        text =>
-                          set(found => {
-                            const names = [
-                              ...new Set(
-                                text
-                                  .split(',')
-                                  .map(name => name.trim())
-                                  .filter(Boolean),
-                              ),
-                            ];
-                            /* an option that keeps its name keeps its id and its colour, so the rows that have it
-                               still do; a new one gets an id made from its name and a colour by turns */
-                            const was = found.options ?? [];
-                            const ids = was.map(option => option.id);
-                            found.options = names.map((name, i) => {
-                              const same = was.find(option => option.name === name);
-                              if (same) return same;
-                              const id = optionId(name, ids);
-                              ids.push(id);
-                              return { id, name, colour: COLOURS[i % COLOURS.length] };
-                            });
-                          }),
-                        locked,
-                      ),
-                    ] as PropRow,
-                  ]
-                : []),
-              ...(property.type === 'relation'
-                ? [
-                    [
-                      'Rows of',
-                      choice(
-                        property.target ?? '',
-                        [
-                          ['', 'This table'],
-                          ...tables()
-                            .filter(other => other !== item)
-                            .map((other): Choice => [other.id, other.name]),
-                        ],
-                        target => act(table => setRelationTarget(table, id, target || undefined, item.id)),
-                        locked,
-                      ),
-                    ] as PropRow,
-                    [
-                      'A cell holds',
-                      choice(
-                        property.limit ?? '',
-                        [
-                          ['', 'Any number of rows'],
-                          ['one', 'One row'],
-                        ],
-                        limit => act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined)),
-                        locked,
-                      ),
-                    ] as PropRow,
-                  ]
-                : []),
               ['In', item.name],
             ],
           ],
           [
-            `In the view ${shows?.name ?? ''}`,
+            'Filter',
             [
               [
-                'Shows',
-                {
-                  field: listed?.visible === false ? '' : 'true',
-                  tick: true,
-                  lock: locked || !!property.title,
-                  set: on => column({ visible: !!on }),
-                },
-              ],
-              [
-                'Width',
-                typed(
-                  listed?.width ? String(listed.width) : '',
-                  text => {
-                    if (Number.isFinite(Number(text)) && Number(text) > 0) column({ width: Number(text) });
-                  },
-                  locked,
-                ),
-              ],
-              [
-                'Wraps',
-                { field: listed?.wrap ? 'true' : '', tick: true, lock: locked, set: on => column({ wrap: !!on }) },
-              ],
-              [
-                'Sorts',
+                'Only rows whose',
                 choice(
-                  sorted?.property === id ? (sorted.direction === 'descending' ? 'down' : 'up') : '',
-                  [
-                    ['', sorted && sorted.property !== id ? 'Not by this property' : 'Not at all'],
-                    ['up', 'From low to high'],
-                    ['down', 'From high to low'],
-                  ],
-                  order =>
-                    void change(doc => {
-                      const found = doc.views[view];
-                      if (!found) return;
-                      if (order) sortBy(found, { property: id, descending: order === 'down' });
-                      else if (found.sorts?.[0]?.property === id) sortBy(found, undefined);
-                    }),
+                  filtered?.id ?? '',
+                  [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
+                  property => void change(doc => filterBy(doc, doc.views[at], property, '')),
                   locked,
                 ),
               ],
-            ],
-          ],
-          !property.title && removes('property', () => void change(doc => void deleteProperty(doc, id), ''), locked),
-        ],
-      };
-    }
-    const at = Number(id);
-    const view = what === 'v' ? doc.views[at] : undefined;
-    if (!view) return null;
-    const filter = filterIn(doc, view);
-    const filtered = filter?.property;
-    const sorted = view.sorts?.[0];
-    const is = (to: string): void =>
-      void change(doc => {
-        if (filtered) filterBy(doc, doc.views[at], filtered.id, to);
-      });
-    return {
-      icon: 'eye',
-      title: view.name,
-      subtitle: `View · ${rowsIn(doc, view).length} of ${doc.rows.length} rows`,
-      groups: [
-        [
-          'View',
-          [
-            ['Name', typed(view.name, name => void change(doc => void (doc.views[at].name = name || 'View')), locked)],
-            ['In', item.name],
-          ],
-        ],
-        [
-          'Filter',
-          [
-            [
-              'Only rows whose',
-              choice(
-                filtered?.id ?? '',
-                [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                property => void change(doc => filterBy(doc, doc.views[at], property, '')),
-                locked,
-              ),
-            ],
-            ...(filter && filtered
-              ? [
-                  [
-                    'Is',
-                    filtered.type === 'checkbox'
-                      ? choice(
-                          filter.is,
-                          [
-                            ['true', 'Checked'],
-                            ['', 'Not checked'],
-                          ],
-                          is,
-                          locked,
-                        )
-                      : filtered.options
+              ...(filter && filtered
+                ? [
+                    [
+                      'Is',
+                      filtered.type === 'checkbox'
                         ? choice(
                             filter.is,
-                            [['', 'Empty'], ...filtered.options.map((option): Choice => [option.id, option.name])],
+                            [
+                              ['true', 'Checked'],
+                              ['', 'Not checked'],
+                            ],
                             is,
                             locked,
                           )
-                        : typed(filter.is, is, locked),
-                  ] as PropRow,
-                ]
-              : []),
-          ],
-        ],
-        [
-          'Order',
-          [
-            [
-              'Sorted by',
-              choice(
-                sorted?.property ?? '',
-                [['', 'Nothing'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                property =>
-                  void change(doc => {
-                    const found = doc.views[at];
-                    const descending = found.sorts?.[0]?.direction === 'descending';
-                    sortBy(found, property ? { property, descending } : undefined);
-                  }),
-                locked,
-              ),
+                        : filtered.options
+                          ? choice(
+                              filter.is,
+                              [['', 'Empty'], ...filtered.options.map((option): Choice => [option.id, option.name])],
+                              is,
+                              locked,
+                            )
+                          : typed(filter.is, is, locked),
+                    ] as PropRow,
+                  ]
+                : []),
             ],
-            ...(sorted
-              ? [
-                  [
-                    'From high to low',
-                    {
-                      field: sorted.direction === 'descending' ? 'true' : '',
-                      tick: true,
-                      lock: locked,
-                      set: on =>
-                        void change(doc => sortBy(doc.views[at], { property: sorted.property, descending: !!on })),
-                    },
-                  ] as PropRow,
-                ]
-              : []),
           ],
+          [
+            'Order',
+            [
+              [
+                'Sorted by',
+                choice(
+                  sorted?.property ?? '',
+                  [['', 'Nothing'], ...doc.properties.map((property): Choice => [property.id, property.name])],
+                  property =>
+                    void change(doc => {
+                      const found = doc.views[at];
+                      const descending = found.sorts?.[0]?.direction === 'descending';
+                      sortBy(found, property ? { property, descending } : undefined);
+                    }),
+                  locked,
+                ),
+              ],
+              ...(sorted
+                ? [
+                    [
+                      'From high to low',
+                      {
+                        field: sorted.direction === 'descending' ? 'true' : '',
+                        tick: true,
+                        lock: locked,
+                        set: on =>
+                          void change(doc => sortBy(doc.views[at], { property: sorted.property, descending: !!on })),
+                      },
+                    ] as PropRow,
+                  ]
+                : []),
+            ],
+          ],
+          /* a table keeps one view at least */
+          doc.views.length > 1 && removes('view', () => void change(doc => void deleteView(doc, view.id), ''), locked),
         ],
-        /* a table keeps one view at least */
-        doc.views.length > 1 && removes('view', () => void change(doc => void deleteView(doc, view.id), ''), locked),
-      ],
-    };
-  },
-});
+      };
+    },
+  }),
+);
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table'] as const;

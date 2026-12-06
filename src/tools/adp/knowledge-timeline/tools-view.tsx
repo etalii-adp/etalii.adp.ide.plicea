@@ -2,23 +2,23 @@
    diamond with its name beside it, a bent line from an element to what it leads to, and the years and months on a
    ruler that stays at the bottom. */
 import type { VNode } from 'preact';
+import type { TimelineDocument, TimelineElement } from './tools-document';
 import {
-  type DeepReadonly,
-  type Point,
-  curve,
-  drag,
-  monthName,
-  monthOf,
-  monthText,
-  type Shown,
   Arrow,
   Leads,
   LevelHead,
   Nothing,
   Ruler,
   Surface,
+  curve,
+  drag,
+  monthName,
+  monthOf,
+  monthText,
+  type DeepReadonly,
+  type Point,
+  type Shown,
 } from '../../../common/tool/kit';
-import type { TimelineDocument, TimelineElement } from './tools-document';
 
 /* how wide a month is, and how wide in a timeline of many; how high a row and a box in it; how wide a diamond; the
    margin around the plane */

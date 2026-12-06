@@ -1,6 +1,4 @@
-/* Designer of a web page: its sections as they will look. A page is kept as three files (project-format.md, section
-   12), and this is what its tool is handed of them. */
-import { slug } from '../../../storage/rules';
+import { slug } from '../../../common/tool/kit';
 
 export type SectionType = 'nav' | 'hero' | 'cards' | 'map' | 'chart' | 'form' | 'table' | 'footer' | 'title' | 'drop';
 export interface PageSection {

@@ -17,9 +17,21 @@ import { says } from '../common/ide/portal';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
 import { storage } from '../common/ide/storage';
-import { deleteData, newUser, REPOSITORY, USER, userEntries, USERS, usersMenu, WORKSPACE } from './actions';
+import {
+  deleteData,
+  lockOut,
+  newUser,
+  REPOSITORY,
+  setEmail,
+  unlock,
+  USER,
+  userEntries,
+  USERS,
+  usersMenu,
+  WORKSPACE,
+} from './actions';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
-import { calculate } from './tools/admin-repository/tools-facts';
+import { calculateSize } from './tools/tools-actions';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
 import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
 
@@ -167,6 +179,8 @@ async function start(): Promise<void> {
       properties: { linkedOf, propertiesOf },
       languages: [],
       reads: {},
+      /* what the tools of an account ask of the administrator's page (contract.ts, HostAccounts) */
+      accounts: { lockOut, unlock, setEmail },
       menus: menus => {
         /* the user portal asks for the start code where an account is made: it goes along as it came */
         const userPortal: MenuEntry = {
@@ -193,7 +207,7 @@ async function start(): Promise<void> {
               ? [{ label: 'New User…', icon: 'plus', action: newUser }]
               : item.kind === WORKSPACE || item.kind === REPOSITORY
                 ? [
-                    { label: 'Calculate Size', icon: 'clock', action: () => calculate(item) },
+                    { label: 'Calculate Size', icon: 'clock', action: () => calculateSize(item) },
                     '-',
                     { label: 'Delete…', action: () => deleteData(item) },
                   ]

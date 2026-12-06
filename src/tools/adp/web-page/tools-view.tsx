@@ -6,9 +6,9 @@
    of the IDE reaches a section. What is in that tree is built by tools-safe.ts, and no HTML is handed to the browser. */
 import { render, type VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { type DeepReadonly, Side } from '../../../common/tool/kit';
 import type { PageDocument } from './tools-document';
 import { sectionOf, sheetOf } from './tools-safe';
+import { Side, type DeepReadonly } from '../../../common/tool/kit';
 
 type Section = DeepReadonly<PageDocument['sections'][number]>;
 /* the widths the page can be looked at in */

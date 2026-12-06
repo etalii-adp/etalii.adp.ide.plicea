@@ -1,10 +1,9 @@
 /* Designer: a user as a form (spec 101, FR-026): its name, email, id and state, when it was made and last signed in,
    how many of its sign-ins are open, and the settings it keeps. Nothing of it authenticates. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import type { Tool } from '../../../common/tool/kit';
 import { factsOf, stateOf, when } from './tools-facts';
 import { UserForm, type Section } from './tools-view.tsx';
+import { draw, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
   const facts = factsOf(item);

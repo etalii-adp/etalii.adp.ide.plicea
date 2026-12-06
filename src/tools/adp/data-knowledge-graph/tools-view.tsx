@@ -3,9 +3,8 @@
    Properties, which change it. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
-import { type DeepReadonly, type Shown, Leads, Search, Side, colourOf } from '../../../common/tool/kit';
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from './tools-document';
+import { Leads, Search, Side, colourOf, ico, type DeepReadonly, type Shown } from '../../../common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;
 type Tab = 'nodes' | 'relations' | 'types';

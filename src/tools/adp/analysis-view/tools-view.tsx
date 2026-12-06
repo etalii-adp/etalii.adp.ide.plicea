@@ -1,7 +1,7 @@
 /* What the designer of analysis views looks like: three figures, a line chart over a day, and a bar chart. */
 import type { VNode } from 'preact';
-import type { DeepReadonly } from '../../../common/tool/kit';
 import type { DashboardDocument } from './tools-document';
+import { type DeepReadonly } from '../../../common/tool/kit';
 
 export const Dashboard = ({ doc }: { doc: DeepReadonly<DashboardDocument> | null }): VNode => {
   if (!doc)

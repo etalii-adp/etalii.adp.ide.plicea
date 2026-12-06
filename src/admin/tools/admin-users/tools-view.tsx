@@ -2,9 +2,8 @@
    it, searched by the field beside the breadcrumbs. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
-import { Search, Side } from '../../../common/tool/kit';
 import { stateOf as stateWord, when } from '../admin-user/tools-facts';
+import { Search, Side, ico } from '../../../common/tool/kit';
 
 /* a user as its row shows it; a time is as the storage has it, in UTC, and empty where there is none */
 export interface UserRow {

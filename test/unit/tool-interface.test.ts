@@ -1,5 +1,5 @@
-/* The interface of a tool to the page (src/common/tool/): every name it gives is one a tool uses, so that it says what
-   the tools need of the page and no more, and host and kit name nothing twice. */
+/* The contract between the page and its tools (src/common/tool/): every name of the kit and everything the host
+   offers is something a tool uses, so that it says what the tools need of the page and no more. */
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -19,16 +19,17 @@ const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
     m[1]
       .split(',')
-      .map(name => name.trim().replace(/^type\s+/, ''))
+      .map(name =>
+        name
+          .trim()
+          .replace(/^type\s+/, '')
+          .replace(/^\w+\s+as\s+/, ''),
+      )
       .filter(Boolean),
   );
-/* the names a tool takes from a module of the interface */
-const taken = (text: string, module: 'host' | 'kit'): string[] =>
-  [
-    ...text.matchAll(
-      new RegExp(`(?:import|export)\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+'[./]+common/tool/${module}'`, 'g'),
-    ),
-  ].flatMap(m =>
+/* the names a tool takes from the kit */
+const taken = (text: string): string[] =>
+  [...text.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+common\/tool\/kit'/g)].flatMap(m =>
     m[1]
       .split(',')
       .map(name =>
@@ -39,28 +40,46 @@ const taken = (text: string, module: 'host' | 'kit'): string[] =>
       )
       .filter(Boolean),
   );
+/* what the host offers, as group.member, from the interfaces of contract.ts that ToolHost is made of */
+function offered(contract: string): string[] {
+  const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = (name: string): string =>
+    /\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `)))![1];
+  return [...body('ToolHost').matchAll(/readonly (\w+): (\w+);/g)].flatMap(([, group, type]) =>
+    [...body(type!).matchAll(/^ {2}(?:readonly )?(\w+)[(<:?]/gm)].map(m => `${group}.${m[1]}`),
+  );
+}
 
-test('every name of the interface of a tool is one a tool uses, and host and kit name nothing twice', async () => {
+test('every name of the kit is one a tool uses', async () => {
   const tools = [...(await sources('src/tools')), ...(await sources('src/admin/tools'))];
   const texts = await Promise.all(tools.map(file => readFile(file, 'utf8')));
-  const names = { host: [] as string[], kit: [] as string[] };
-  for (const module of ['host', 'kit'] as const) {
-    names[module] = given(await readFile(`src/common/tool/${module}.ts`, 'utf8'));
-    const used = new Set(texts.flatMap(text => taken(text, module)));
-    assert.ok(names[module].length > 0, module);
-    assert.deepEqual(
-      names[module].filter(name => !used.has(name)),
-      [],
-      `${module}.ts gives names no tool uses`,
-    );
-    assert.deepEqual(
-      [...used].filter(name => !names[module].includes(name)),
-      [],
-      `tools take names ${module}.ts does not give`,
-    );
-  }
+  const names = given(await readFile('src/common/tool/kit.ts', 'utf8'));
+  const used = new Set(texts.flatMap(taken));
+  assert.ok(names.length > 0);
   assert.deepEqual(
-    names.host.filter(name => names.kit.includes(name)),
+    names.filter(name => !used.has(name)),
     [],
+    'kit.ts gives names no tool uses',
+  );
+});
+
+test('everything the host offers is something a tool asks for, and a tool asks the host for nothing it lacks', async () => {
+  const tools = [...(await sources('src/tools')), ...(await sources('src/admin/tools'))];
+  /* the kit's Leads and ItemIcon ask the host for the icon of an item, for the tools that draw them */
+  const text = (await Promise.all([...tools, 'src/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))).join(
+    '\n',
+  );
+  const offers = offered(await readFile('src/common/tool/contract.ts', 'utf8'));
+  assert.ok(offers.length > 40, String(offers.length));
+  const asked = new Set([...text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
+  assert.deepEqual(
+    offers.filter(offer => !asked.has(offer)),
+    [],
+    'the host offers what no tool asks for',
+  );
+  assert.deepEqual(
+    [...asked].filter(one => !offers.includes(one)),
+    [],
+    'tools ask what the contract does not name',
   );
 });

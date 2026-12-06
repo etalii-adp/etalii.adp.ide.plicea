@@ -165,3 +165,6 @@ export const propertiesOf = (features: readonly Feature[]): string[] => {
   for (const feature of features) for (const property of Object.keys(feature.properties)) names.add(property);
   return [...names];
 };
+
+/* what the kinds of geometry are called */
+export const GEOMETRY = { Point: 'Point', LineString: 'Line', Polygon: 'Area' } as const;

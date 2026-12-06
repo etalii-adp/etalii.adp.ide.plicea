@@ -1,19 +1,9 @@
 /* Designer: data schemas. As text a schema is the JSON Schema it stands for. */
 import { h } from 'preact';
-import { $$, draw } from '../../../common/dom';
-import { byId, ofKind, readOnlyBy, repaint, project, storage, toolOffers } from '../../../common/tool/host';
-import {
-  type DeepReadonly,
-  type Item,
-  highlight,
-  edit,
-  openNow,
-  shownAs,
-  waiting,
-  type Tool,
-} from '../../../common/tool/kit';
 import { Schema } from './tools-view.tsx';
 import type { SchemaDocument, SchemaField } from './tools-document';
+import { host } from '../../../common/tool/host';
+import { $$, draw, type DeepReadonly, type Item, type Tool } from '../../../common/tool/kit';
 
 const jsonType: Record<string, string> = {
   int: 'integer',
@@ -29,7 +19,7 @@ const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version:
 function mappingExists(mapping: string): boolean {
   if (!mapping) return true;
   const [entityName, attribute] = mapping.split('.');
-  for (const item of ofKind('entity'))
+  for (const item of host.items.ofKind('entity'))
     if (!item.definedIn && item.name === entityName && item.attributes?.some(attr => attr.startsWith(attribute + ':')))
       return true;
   return false;
@@ -69,28 +59,28 @@ const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking a field
    away or adding one draws it again. */
 export const view: Tool = (area, schemaItem) => {
-  const doc = project.content.doc<SchemaDocument>(schemaItem);
+  const doc = host.stores.project.content.doc<SchemaDocument>(schemaItem);
   if (doc === undefined) {
-    waiting(area, schemaItem);
+    host.documents.waiting(area, schemaItem);
     return;
   }
   const { fields, settings } = doc ?? EMPTY;
-  const options = (list: string) => storage.catalogue.options(list);
-  const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => edit(schemaItem, EMPTY, by);
+  const options = (list: string) => host.stores.storage.catalogue.options(list);
+  const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => host.documents.edit(schemaItem, EMPTY, by);
   /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(schema => {
       schema.fields.push(['newField', type, false, '', '']);
     }).then(() => {
-      repaint('editor');
+      host.window.repaint('editor');
       const added = $$<HTMLInputElement>('input[data-c="0"]', area).pop();
       added?.focus();
       added?.select();
     });
   /* as text it is read, and nothing is added to it */
-  const asText = shownAs(schemaItem) === 'text';
+  const asText = host.window.shownAs(schemaItem) === 'text';
   if (!asText)
-    toolOffers(
+    host.toolbox.offers(
       schemaItem,
       'the designer',
       [
@@ -107,12 +97,12 @@ export const view: Tool = (area, schemaItem) => {
       key: schemaItem.id,
       fields,
       settings,
-      json: asText ? highlight(jsonSchema(schemaItem, fields)) : null,
+      json: asText ? host.tools.highlight(jsonSchema(schemaItem, fields)) : null,
       formats: options('schema-formats'),
       compatibilities: options('schema-compatibility'),
       types: options('field-types'),
-      used: (doc?.usedBy ?? []).map(byId).filter((found): found is Item => !!found),
-      locked: !!readOnlyBy(schemaItem),
+      used: (doc?.usedBy ?? []).map(host.items.byId).filter((found): found is Item => !!found),
+      locked: !!host.items.readOnlyBy(schemaItem),
       on: {
         setting: (setting, value) => {
           void change(schema => {
@@ -132,10 +122,10 @@ export const view: Tool = (area, schemaItem) => {
         remove: at => {
           void change(schema => {
             schema.fields.splice(at, 1);
-          }).then(() => repaint('editor'));
+          }).then(() => host.window.repaint('editor'));
         },
         add: () => void add('string'),
-        open: openNow,
+        open: host.open.openNow,
         mark: (field, maps) => {
           field.classList.toggle('badmap', !mappingExists(maps));
           field.title = mapTitle(maps);

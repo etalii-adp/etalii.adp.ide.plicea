@@ -458,12 +458,13 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
-  view & props --> host["src/common/tool/host.ts<br/>project, act, state, open, repaint, toolbox"]
-  view & props --> kit["src/common/tool/kit.ts<br/>shapes, kinds, editor, shared parts, tools of tools"]
-  host & kit --> parts["src/common/ide/"]
+  view & props --> host["src/common/tool/host.ts<br/>ToolHost: stores, window, open, items, documents, tools, ui …"]
+  view & props --> kit["src/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
+  host & kit --> contract["src/common/tool/contract.ts<br/>the types of both directions"]
+  toolHost["src/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
 ```
 
-A tool's view reaches the page through `src/common/tool/` alone: `host.ts` for what it asks of the open window, `kit.ts` for what it is built from. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds both.
+A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for everything it asks of the page, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
 ## Type hierarchies
 

@@ -1,7 +1,7 @@
-/* A source file shows in the code editor, in the language of the name it has on disk. */
-import { codeTool } from '../../../common/tool/kit';
+import { host } from '../../../common/tool/host';
+import { toolBy, type Tool } from '../../../common/tool/kit';
 
-export const view = codeTool();
+export const view: Tool = toolBy(() => host.tools.code());
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text'] as const;

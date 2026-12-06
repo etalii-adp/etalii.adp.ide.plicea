@@ -3,10 +3,6 @@
    which says how many, sets one property for all of them, deletes them and clears the selection; and the line of the
    calculations under the rows, and under those of every group. */
 import type { VNode } from 'preact';
-import { $ } from '../../../common/dom';
-import { ico } from '../../../common/icons.tsx';
-import { dialog, type MenuEntry } from '../../../common/popups';
-import type { DeepReadonly } from '../../../common/tool/kit';
 import type {
   KnowledgeTableDocument,
   TableCalculation,
@@ -32,6 +28,8 @@ import {
 import type { ColumnLook } from './tools-columns.tsx';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './tools-parts.tsx';
 import { calculated, calculationsOf } from './tools-query';
+import { host } from '../../../common/tool/host';
+import { $, ico, type DeepReadonly, type MenuEntry } from '../../../common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -188,7 +186,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
             ...sign,
             label: `${name}…`,
             action: () =>
-              dialog(
+              host.ui.dialog(
                 `Set ${name}`,
                 <>
                   <label for="km-value">

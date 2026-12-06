@@ -1,9 +1,8 @@
 /* What the diagram of a Wardley map looks like: the value chain from the user down, each component as far to the right
    as it is evolved, with a line to what it needs. */
 import type { VNode } from 'preact';
-import { ico } from '../../../common/icons.tsx';
-import { type Point, drag, type Shown, Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/tool/kit';
 import type { WardleyDocument } from './tools-document';
+import { Arrow, Leads, LevelHead, Nothing, Surface, drag, ico, type Point, type Shown } from '../../../common/tool/kit';
 
 /* the plane the map is drawn on */
 const PLANE = { width: 740, height: 470, left: 60, right: 680, top: 30, bottom: 410 } as const;

@@ -1,17 +1,9 @@
 /* How an icon of the icon set is drawn, and the ADP mark. */
 import type { VNode } from 'preact';
-import { ICONS } from './icons';
 import { base } from './pages';
 
-/* an icon by its name, with the classes that colour it; a name the set lacks shows as a file */
-export const ico = (name: string, cls = ''): VNode => (
-  <svg
-    class={'i ' + cls}
-    viewBox="0 0 16 16"
-    aria-hidden="true"
-    dangerouslySetInnerHTML={{ __html: ICONS[name] || ICONS.file }}
-  />
-);
+/* an icon by its name, with the classes that colour it (src/common/tool/icon.tsx, where a tool has it from) */
+export { ico } from './tool/icon.tsx';
 
 /* The ADP mark, flat, in two variants: dark lines on a light theme (common/img/adp-mark-light.svg) and light lines
    on a dark one (common/img/adp-mark-dark.svg). Both are drawn and base.css shows the one that fits the theme. */

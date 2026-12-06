@@ -2,13 +2,11 @@
    called and its sign, the colours of the options, what the table is drawn with, and what a press that becomes a
    drag, a menu under a button, a field that is typed in at once and the handle of a line do. */
 import type { VNode } from 'preact';
-import { follow, still } from '../../../common/drag';
-import { ico } from '../../../common/icons.tsx';
-import { menu, type MenuEntry } from '../../../common/popups';
-import type { DeepReadonly, Item, Shown } from '../../../common/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TablePropertyType, TableView } from './tools-document';
 import type { Outcome } from './tools-operations';
 import type { Named } from './tools-query';
+import { host } from '../../../common/tool/host';
+import { follow, ico, still, type DeepReadonly, type Item, type MenuEntry, type Shown } from '../../../common/tool/kit';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -125,7 +123,7 @@ export function dragAmong(
 /* the menu of a button, under it */
 export const menuUnder = (button: HTMLElement, items: MenuEntry[]): void => {
   const box = button.getBoundingClientRect();
-  menu(items, box.left, box.bottom + 3);
+  host.ui.menu(items, box.left, box.bottom + 3);
 };
 /* a field that is typed in as soon as it shows: it starts with a text, where one is given, all of it selected */
 export const typedIn =
