@@ -262,10 +262,11 @@ export const SkeletonStatus = (): VNode => (
   </span>
 );
 
-/* a text that is on its way: grey lines of the widths a text has, where its lines will be */
+/* a text that is on its way: grey lines of the widths a text has, where its lines will be. It is no .code: what reads a
+   text, a person's walk among them, waits for the text itself */
 const LINES = [38, 62, 0, 24, 70, 54, 66, 0, 30, 58, 74, 46, 0, 34, 64, 50];
 export const SkeletonLines = (): VNode => (
-  <div class="code sk-lines" aria-busy="true">
+  <div class="sk-lines" aria-busy="true">
     {LINES.map((w, i) => (
       <div key={i} class="sk-line">
         {w ? <Bar w={w + '%'} h={9} /> : null}

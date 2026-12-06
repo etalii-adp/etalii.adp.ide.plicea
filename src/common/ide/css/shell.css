@@ -538,13 +538,16 @@ button.st:hover {
   gap: 7px;
 }
 /* the lines of a text on its way, where the text will start; how many lines it has is not known, so they have no number */
-.code .sk-line {
+.sk-lines {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 0;
+}
+.sk-line {
   height: 20px;
   max-width: 760px;
   display: flex;
   align-items: center;
   padding-left: 58px;
-}
-.code .sk-line::before {
-  content: none;
 }
