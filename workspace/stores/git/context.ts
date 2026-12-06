@@ -382,6 +382,14 @@ export function gitContext(workspace: Workspace) {
     if (state.unavailable) throw new Refused('unavailable', state.unavailable);
     return state;
   };
+  /* The state for a call that only reads: as it was last read where git's own files say that git did nothing since,
+     and read again, and told, where they say it did. Several windows that ask after one change are answered by what
+     that change read: a start of git each is what made them slow (record of spec 101, section 6). */
+  const seen = async (opened: Opened): Promise<RootRead> => {
+    const state = await opened.git.seen();
+    if (state.unavailable) throw new Refused('unavailable', state.unavailable);
+    return state;
+  };
   /* the changes a page names, each as it is now: one that is no longer a change is refused */
   const named = (disk: DiskProject, state: RootRead, files: readonly FileRef[]): Changed[] => {
     const changed = new Map(state.changed.map(change => [change.path, change]));
@@ -434,6 +442,7 @@ export function gitContext(workspace: Workspace) {
     fileUnder,
     inLinked,
     now,
+    seen,
     named,
     byGit,
     namedBy,

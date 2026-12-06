@@ -26,7 +26,7 @@ import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 
 export function serveBranches(context: GitContext): void {
-  const { workspace, server, listsOf, tell, project, own, now, byGit, changesAside, notInTheMiddle } = context;
+  const { workspace, server, listsOf, tell, project, own, now, seen, byGit, changesAside, notInTheMiddle } = context;
   /* a branch that was checked out is among the person's recent ones */
   const recent = (opened: Opened, account: Account, ...branches: string[]): Promise<void> =>
     listsOf(opened.disk.id).change(account.id, kept => {
@@ -236,7 +236,7 @@ export function serveBranches(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const { disk, git } = opened;
-    const state = await now(opened);
+    const state = await seen(opened);
     const found = await byGit(() => compare(git.repository, state, request.ref.trim(), git.root));
     await disk.levelsRead();
     return {

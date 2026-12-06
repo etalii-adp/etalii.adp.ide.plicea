@@ -300,9 +300,16 @@ export interface CommitDetailsRead {
   /* the branches that have it behind them, local ones and those of the remotes */
   branches: string[];
 }
-/* The files of a commit are what it changed beside its first parent, which for a merge is what the merge brought in;
-   the first commit of a repository added every file it has. */
-export async function readCommit(repository: string, hash: string, root: string): Promise<CommitDetailsRead | null> {
+/* The commits that were read by their whole hash, with their files: every window that shows a commit asks for it
+   again whenever git says something new, and git was started twice for each (record of spec 101, section 6). The
+   branches that have a commit behind them are asked every time. */
+const COMMITS_KEPT = 200;
+const commitsRead = new Map<string, Pick<CommitDetailsRead, 'commit' | 'files'>>();
+async function commitWithFiles(
+  repository: string,
+  hash: string,
+  root: string,
+): Promise<Pick<CommitDetailsRead, 'commit' | 'files'> | null> {
   const out = (await runGit(repository, 'show', hash, root)).out;
   const end = out.indexOf('\0');
   const [commit] = parseCommits(end < 0 ? out : out.slice(0, end + 1));
@@ -315,6 +322,20 @@ export async function readCommit(repository: string, hash: string, root: string)
         path: file.path.slice(inside.length),
         state: file.state,
       }));
+  return { commit, files };
+}
+/* The files of a commit are what it changed beside its first parent, which for a merge is what the merge brought in;
+   the first commit of a repository added every file it has. */
+export async function readCommit(repository: string, hash: string, root: string): Promise<CommitDetailsRead | null> {
+  const key = [repository, root, hash].join('\0');
+  const read = commitsRead.get(key) ?? (await commitWithFiles(repository, hash, root));
+  if (!read) return null;
+  const { commit, files } = read;
+  /* a commit that is named by its whole hash is the same commit with the same files whenever it is asked for */
+  if (hash === commit.hash && !commitsRead.has(key)) {
+    if (commitsRead.size >= COMMITS_KEPT) commitsRead.delete(commitsRead.keys().next().value!);
+    commitsRead.set(key, read);
+  }
   const branches = (await runGit(repository, 'containing', commit.hash)).out.split('\n').flatMap(name => {
     const found = /^refs\/(?:heads|remotes)\/(.+)$/.exec(name.trim());
     return found && !found[1].endsWith('/HEAD') ? [found[1]] : [];

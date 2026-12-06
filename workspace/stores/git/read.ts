@@ -9,7 +9,7 @@ import { commitOf, CLONED_FROM, fileOf } from './context';
 import type { GitContext } from './steps';
 
 export function serveRead(context: GitContext): void {
-  const { workspace, server, snapshot, project, linkedBy, fileUnder, inLinked, now, byGit, namedBy, commitAt } =
+  const { workspace, server, snapshot, project, linkedBy, fileUnder, inLinked, seen, byGit, namedBy, commitAt } =
     context;
   /* What is read is asked of git at that moment, which is what "Refresh" asks for: a change no watcher told of shows,
      and every window that has the project open is told of it. */
@@ -140,7 +140,7 @@ export function serveRead(context: GitContext): void {
           ),
         };
       }
-      await now(opened);
+      await seen(opened);
       const found = await commitAt(opened, request.hash);
       await opened.disk.levelsRead();
       return {

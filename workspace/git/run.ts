@@ -157,10 +157,18 @@ const TABLE = {
   /* finding the repository: its folder, where git keeps its own of this clone, and of every clone of it */
   where: () => reads('rev-parse', '--show-toplevel', '--absolute-git-dir', '--git-common-dir'),
   /* changes */
+  /* changes, and with them what is ignored: a file by its path, and a folder that is ignored as a whole once */
   status: (root: string) =>
-    reads('status', '--porcelain=v2', '-z', '--branch', '--untracked-files=all', '--', folder(root)),
-  /* ignored files */
-  ignored: (within: string) => reads('status', '--porcelain=v2', '-z', '--ignored=matching', '--', folder(within)),
+    reads(
+      'status',
+      '--porcelain=v2',
+      '-z',
+      '--branch',
+      '--untracked-files=all',
+      '--ignored=matching',
+      '--',
+      folder(root),
+    ),
   checkIgnore: (paths: readonly string[]): Row => ({
     args: ['check-ignore', '-z', '--stdin'],
     reads: true,
@@ -344,6 +352,10 @@ const MOST = 512 * 1024 * 1024;
    the row by its name and the values that were checked, and answers as git would or refuses as git does. */
 export type GitRunner = (within: string, name: GitRow, values: readonly unknown[]) => Promise<Ran>;
 let runner: GitRunner | undefined;
+const starts: Record<string, number> = {};
+/* how many times git itself was started for each row since the program began: a start is what a read of git costs,
+   on Windows above all, and a test counts them */
+export const gitStarts = (): Readonly<Record<string, number>> => starts;
 /* a test hands in the runner that carries out every row from now on; nothing hands git back */
 export function useGitRunner(given: GitRunner): void {
   runner = given;
@@ -363,7 +375,9 @@ export function runGit<N extends GitRow>(
   } catch (error) {
     return Promise.reject(error);
   }
-  return runner ? runner(within, name, values) : execute(within, row);
+  if (runner) return runner(within, name, values);
+  starts[name] = (starts[name] ?? 0) + 1;
+  return execute(within, row);
 }
 
 /* runs git itself */
