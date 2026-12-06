@@ -28,6 +28,13 @@ export async function collaborates(page) {
   /* on the empty canvas */
   await page.mouse.click(room.x + room.width - 60, room.y + 40, { button: 'right' });
   await offered(page, 'Collaborate…', 'the menu of the empty canvas has no "Collaborate…"');
+  /* with nothing selected the lines for a selection are out of use, and each still shows its key at its end */
+  const cut = menuLine(page, 'Cut');
+  if (!(await cut.evaluate(line => line.classList.contains('dis'))))
+    fail('"Cut" is in use on the menu of the empty canvas');
+  for (const label of ['Cut', 'Copy', 'Delete'])
+    if (!(await menuLine(page, label).locator(':scope > kbd').count()))
+      fail(`"${label}" shows no key on the menu of the empty canvas, where it is out of use`);
   await page.keyboard.press('Escape');
   /* on a selection: the stroke, selected with Select chosen */
   await chooseWay(page, 'select');
