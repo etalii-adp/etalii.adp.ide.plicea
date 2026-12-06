@@ -62,7 +62,7 @@ test('validation counts the items as the project page does', async () => {
   const { backend, projectId } = await open();
   assert.equal(
     (await backend.call(Status.method.validate, { projectId })).message,
-    'Validated 168 items: 2 errors, 3 warnings, 3 notes',
+    'Validated 169 items: 2 errors, 3 warnings, 3 notes',
   );
   assert.equal(
     (await backend.call(Status.method.run, { projectId, scope: RunScope.TEST_SUITES })).message,

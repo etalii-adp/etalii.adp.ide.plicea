@@ -3,10 +3,11 @@ id: 412udvm22k0yc8b4i2md7ny14
 name: "Documentation"
 kind: adp/structure-area@0.0.1
 icon: book
-accepts: [adp/document-markdown, adp/knowledge-scribbles, adp/knowledge-designer, adp/structure-group]
+accepts: [adp/document-markdown, adp/knowledge-mind-map, adp/knowledge-scribbles, adp/knowledge-designer, adp/structure-group]
 children:
   - { id: eys6us22wtg3n0km9fv9smb7q, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }
+  - { id: t0sp4v8t5zr97w765n5xwskg5, file: platform-map.mm, name: "Platform map", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: 6iiqr7kmko730v4ro5wmc3l92, folder: runbooks }
   - { id: al6ym3wmob5tx1bao4kzrrxio, folder: decisions }
   - { id: 7q2m9x4k0c5v8b1n6z3w0s4d2, file: platform-sketch.adp }
