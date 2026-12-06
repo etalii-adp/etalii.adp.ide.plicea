@@ -1,0 +1,256 @@
+// Admin: what the administration portal has and no project has: how far the program is set up, the set-up itself, and
+// what is done with a user that is no change of a file alone. The administrator signs in, signs out and sets a new
+// password through Identity, answered for the administration portal.
+//
+// No answer and no event here holds a password, what is kept of one, a sign-in or a token.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/common.proto";
+import "adp/storage/v1/identity.proto";
+
+service Admin {
+  rpc Read(ReadAdminRequest) returns (AdminSnapshot);
+  // Makes the administrator and takes the folder in which the data of all users is kept, and signs the administrator
+  // in. Refused with the code start-code without the code the backend showed where only the person at the computer
+  // reads it, with folder where the folder cannot be used, and with done where the portal is set up already.
+  rpc SetUp(SetUpRequest) returns (SignedIn);
+  // Names another data folder where the one that was chosen cannot be used any more. It needs the start code as the
+  // set-up does.
+  rpc ChooseFolder(ChooseFolderRequest) returns (Done);
+  // What the files of the data folder do not say of its users. A user's name, email and state are in its file, and are
+  // read as the items of the data folder are.
+  rpc ReadUsers(ReadUsersRequest) returns (UsersSnapshot);
+  // A new user, with its folder and the workspace every user starts with: a command of the data folder's history.
+  // Refused with incomplete where a name, an email or a password that will do is missing, and with taken where a user
+  // has the email.
+  rpc AddUser(AddUserRequest) returns (AddedUser);
+  // Another name, email or state for a user: a command of the data folder's history. A lock-out holds at once,
+  // committed or not: the user's sign-ins end. Refused with unknown and taken.
+  rpc SetAccount(SetAccountRequest) returns (Done);
+  // Another password for a user, which also lets a user sign in whose password was never set. Not undone.
+  rpc SetUserPassword(SetUserPasswordRequest) returns (Done);
+  // Ends every sign-in of a user, in every window and browser.
+  rpc EndSignIns(EndSignInsRequest) returns (EndedSignIns);
+  // Takes a user away. With its data kept, its folder moves to the users without a user, as a command of the data
+  // folder's history; with its data, the folder and the account are gone for good.
+  rpc DeleteUser(DeleteUserRequest) returns (Done);
+  // The details of git of a repository, by the id of its item: what is shown and nothing else. An address is answered
+  // without a user name, a password or a token in it. Refused with unknown.
+  rpc ReadRepository(ReadRepositoryRequest) returns (RepositoryDetails);
+  // Counts what the folder of a repository or of a workspace takes on disk. It is answered at once; how far the count
+  // is and how it ended is told as it goes. Refused with unknown, and with outside for a repository whose clone is not
+  // in the data folder.
+  rpc CalculateSize(SizeRequest) returns (Done);
+  // Stops a count that is on its way; what was counted until then stays, said to be stopped.
+  rpc StopSize(SizeRequest) returns (Done);
+  // Every size that is known. A size is kept until the program stops, and is in no file.
+  rpc ReadSizes(ReadSizesRequest) returns (SizesSnapshot);
+  // Deletes a workspace, a repository or a user that was deleted with its data kept, by the id of its item, from the
+  // disk with its file and its line. Nothing brings it back, and it is no command of the history. Refused with unknown,
+  // and with in-use for the last workspace of a user.
+  rpc DeleteData(DeleteDataRequest) returns (Done);
+}
+
+message ReadAdminRequest {}
+
+// How far a program is set up.
+enum AdminState {
+  ADMIN_STATE_UNSPECIFIED = 0;
+  // No administrator yet: the set-up is all there is.
+  ADMIN_STATE_SET_UP = 1;
+  // An administrator, and a data folder that cannot be used: a folder has to be named.
+  ADMIN_STATE_FOLDER = 2;
+  // Set up: the user portal is open.
+  ADMIN_STATE_READY = 3;
+}
+
+message AdminSnapshot {
+  AdminState state = 1;
+  // The folder the set-up offers for the data of all users, as the computer names it.
+  string offered_folder = 2;
+  // Why the data folder cannot be used, in the state folder.
+  string folder_problem = 3;
+  // Told only to the administrator who is signed in: the data folder, and where the user portal is.
+  string data_folder = 4;
+  string user_portal = 5;
+}
+
+message SetUpRequest {
+  string name = 1;
+  string password = 2;
+  string start_code = 3;
+  string folder = 4;
+  bool keep = 5;
+}
+
+message ChooseFolderRequest {
+  string start_code = 1;
+  string folder = 2;
+}
+
+message ReadUsersRequest {}
+
+// What is known of a user beside its file.
+message UserFacts {
+  string user_id = 1;
+  // When the user last signed in, as a time in UTC; empty where it never did since this was kept.
+  string last_sign_in = 2;
+  // How many sign-ins of the user are good now.
+  uint32 open_sign_ins = 3;
+  uint32 workspaces = 4;
+  uint32 repositories = 5;
+  // Whether the user has a password: one that has none cannot sign in until the administrator set one.
+  bool can_sign_in = 6;
+  // What the user's file says of it, so that a table of the users reads no file of theirs: its name, the email it
+  // signs in with, "active" or "locked", and when it was made, as a time in UTC.
+  string name = 7;
+  string email = 8;
+  string state = 9;
+  string created = 10;
+  // The settings the user keeps that belong to no project, each as its text. None of them authenticates.
+  map<string, string> settings = 11;
+}
+
+message UsersSnapshot {
+  uint32 revision = 1;
+  repeated UserFacts users = 2;
+}
+
+// What an event of the store "Admin" carries: what changed of the users, or of one size. The revision of the store
+// counts both, and is the one ReadUsers and ReadSizes answer.
+message AdminChanges {
+  UsersChanged users = 1;
+  SizeChanged size = 2;
+}
+
+// The users something changed of, as ReadUsers answers them, and the ids of the users that are no more.
+message UsersChanged {
+  repeated UserFacts users = 1;
+  repeated string gone = 2;
+}
+
+message AddUserRequest {
+  string name = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message AddedUser {
+  // The id of the new user, which is the id of its item in the data folder.
+  string user_id = 1;
+}
+
+// The state of a user's account.
+enum UserState {
+  USER_STATE_UNSPECIFIED = 0;
+  USER_STATE_ACTIVE = 1;
+  USER_STATE_LOCKED = 2;
+}
+
+message SetAccountRequest {
+  string user_id = 1;
+  // What is given changes; what is left out stays.
+  optional string name = 2;
+  optional string email = 3;
+  optional UserState state = 4;
+}
+
+message SetUserPasswordRequest {
+  string user_id = 1;
+  string password = 2;
+}
+
+message EndSignInsRequest {
+  string user_id = 1;
+}
+
+message EndedSignIns {
+  uint32 ended = 1;
+}
+
+message DeleteUserRequest {
+  string user_id = 1;
+  // Whether the user's workspaces and repositories go too. They are kept otherwise, without a user.
+  bool with_data = 2;
+}
+
+message ReadRepositoryRequest {
+  string repository_id = 1;
+}
+
+// A remote of a repository. Neither address holds a user name of https, a password or a token.
+message Remote {
+  string name = 1;
+  string fetch = 2;
+  string push = 3;
+}
+
+enum CheckedOutKind {
+  CHECKED_OUT_KIND_UNSPECIFIED = 0;
+  CHECKED_OUT_KIND_BRANCH = 1;
+  CHECKED_OUT_KIND_TAG = 2;
+  CHECKED_OUT_KIND_COMMIT = 3;
+}
+
+message RepositoryDetails {
+  // False where the folder is not there or holds no repository of its own: nothing else is answered then.
+  bool repository = 1;
+  repeated Remote remotes = 2;
+  CheckedOutKind checked_out_kind = 3;
+  string checked_out = 4;
+  // The last commit; all empty in a repository that has none yet.
+  string last_hash = 5;
+  string last_author = 6;
+  string last_date = 7;
+  string last_subject = 8;
+  // The branch it follows, and how many commits it is ahead of it and behind.
+  string upstream = 9;
+  uint32 ahead = 10;
+  uint32 behind = 11;
+  uint32 changed_files = 12;
+  repeated string branches = 13;
+  // Where the clone is, where that is outside the data folder; empty otherwise.
+  string outside = 14;
+}
+
+message SizeRequest {
+  // The id of a repository or of a workspace.
+  string id = 1;
+}
+
+message ReadSizesRequest {}
+
+enum SizeState {
+  SIZE_STATE_UNSPECIFIED = 0;
+  SIZE_STATE_COUNTING = 1;
+  SIZE_STATE_DONE = 2;
+  SIZE_STATE_STOPPED = 3;
+  // Its folder is not there, or went while it was counted.
+  SIZE_STATE_GONE = 4;
+}
+
+// What a folder takes on disk, as far as it is counted.
+message Size {
+  string id = 1;
+  SizeState state = 2;
+  uint64 bytes = 3;
+  uint64 files = 4;
+  // When the count ended, as a time in UTC; empty while it is counted.
+  string at = 5;
+}
+
+message SizesSnapshot {
+  uint32 revision = 1;
+  repeated Size sizes = 2;
+}
+
+// One size: its state, how far it is, and the result.
+message SizeChanged {
+  Size size = 1;
+}
+
+message DeleteDataRequest {
+  string id = 1;
+}

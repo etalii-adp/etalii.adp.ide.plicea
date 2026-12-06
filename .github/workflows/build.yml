@@ -1,0 +1,137 @@
+# Checks every pull request into develop and every change to develop (etalii.adp spec 001-ci-and-badges; spec 103,
+# contracts/publish-workflow.md).
+# On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
+# The hosted-experiment jobs check the types and the formatting, build the pages and the program, as the publishing
+# workflows of etalii.adp.ide.plicea.site and etalii.adp.site do before they publish them, and then run the tests, in
+# five parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
+# The hosted-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
+# program (etalii.adp spec 096, SC-013); on a pull request it runs when what it measures changed.
+name: Build
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Flags a retired use of the ADP vocabulary (etalii.adp spec 002, FR-017). The runner and its list of retired
+  # patterns and allowances live in etalii.adp and are read from its develop branch, so every repository is checked
+  # against the same list.
+  terminology:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Check the vocabulary against the glossary
+        env:
+          SOURCE: https://raw.githubusercontent.com/etalii-adp/etalii.adp/develop
+        run: |
+          curl -fsSL "$SOURCE/.github/scripts/terminology-check.py" -o "$RUNNER_TEMP/terminology-check.py"
+          python "$RUNNER_TEMP/terminology-check.py" --name "${{ github.event.repository.name }}" --config "$SOURCE/docs/terminology-check.json"
+
+  # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
+  # into five parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
+  hosted-experiment:
+    name: hosted-experiment (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the unit tests, the merge of two clones, the looks of the table and the web pages against their record, and
+          # a collaboration of a host and two guests through a relay on the loopback
+          - part: unit
+            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs
+          # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
+          # projects, the search for a password anywhere, and the first tools on a clone
+          - part: program 1
+            tests: npm run test:workspace:1
+          - part: program 2
+            tests: npm run test:workspace:2
+          # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in two halves
+          - part: pages 1
+            tests: E2E_SHARD=1/2 node test/e2e/run.mjs
+          - part: pages 2
+            tests: E2E_SHARD=2/2 node test/e2e/run.mjs
+    defaults:
+      run:
+        working-directory: plicea
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plicea
+      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp
+      - uses: actions/checkout@v7
+        with:
+          repository: etalii-adp/etalii.adp
+          ref: develop
+          path: etalii.adp
+          sparse-checkout: |
+            definitions/designers
+            specs/102-hosted-scribbles-collaborate
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Check the types and build the pages
+        run: npm run check
+      - name: Check every page and its script are there
+        run: for f in index.html login/index.html projects/index.html ide/index.html admin/index.html common/boot.js splash/splash.js login/login.js projects/projects.js ide/main.js; do test -s "dist/$f" || { echo "dist/$f is missing"; exit 1; }; done
+      - name: Check the program is built, as one file
+        run: test -s dist-workspace/adp-workspace.mjs || { echo "dist-workspace/adp-workspace.mjs is missing"; exit 1; }
+      - name: Install the browser the tests drive
+        run: npx playwright install --with-deps chromium
+      - name: Run the tests of this part
+        run: ${{ matrix.tests }}
+
+  # A folder with ten thousand files in a repository with ten thousand commits opens with the first screen of the
+  # Explorer and of the log there within two seconds (etalii.adp spec 096, SC-013). The repository is made by the test
+  # and is not in this one. A job of its own, so that its seconds are measured on a runner that does nothing else; it
+  # is skipped where nothing it measures changed.
+  hosted-large:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: See whether what it measures changed
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          measured="workspace src/storage src/common/ide/explorer.ts src/common/ide/explorer.tsx src/common/ide/git.ts src/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD -- $measured | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the large folder measures changed."
+          fi
+      - uses: actions/setup-node@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: '24'
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+      - name: Build the pages and the program
+        if: steps.changed.outputs.run == 'true'
+        run: npm run generate && npm run build
+      - name: Install the browser the test drives
+        if: steps.changed.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Open a folder with ten thousand files in a repository with ten thousand commits
+        if: steps.changed.outputs.run == 'true'
+        run: npm run test:large

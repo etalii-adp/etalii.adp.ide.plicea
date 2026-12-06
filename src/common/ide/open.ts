@@ -1,0 +1,96 @@
+/* Selecting and opening: which item is selected and which one the document area shows. How it shows there is in
+   views.ts. */
+import { hostings } from '../collaborate/hosted';
+import { show } from './docks';
+import { asText, fileUnder, ROOT } from './model';
+import { repaint, repaintAll } from './repaint';
+import { PLACES_OF } from './places';
+import { state } from './state';
+import { project, refused } from './storage';
+import type { DocMode, Item, PropSheet } from './types';
+
+/* the level an item belongs to: itself when it has children, else its parent */
+export const levelOf = (item: Item): Item =>
+  item.pseudo ? levelOf(item.parent!) : item.children ? item : item.parent!;
+export function reveal(item: Item): void {
+  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) state.expanded.add(ancestor.id);
+}
+
+/* Opens an item in the document area and selects it. mode says how it shows: editor is not as a canvas, which leaves
+   an item in the way that was chosen for it where that is no canvas. */
+export function openDoc(item: Item, mode?: DocMode): void {
+  state.document = state.selected = item;
+  state.inspected = null;
+  const chosen = state.documentModes[item.id];
+  if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
+    state.documentModes[item.id] = mode;
+  if (!state.tabs.includes(item)) {
+    state.tabs.push(item);
+    /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
+    const oldest = state.tabs.findIndex(tab => tab !== item && !hostings.of(tab));
+    if (state.tabs.length > 7 && oldest >= 0) state.tabs.splice(oldest, 1);
+  }
+  reveal(item);
+  repaintAll();
+}
+
+/* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
+   text, or else the file in the folder of the item it is under, as a settings file is and the file of an item whose
+   tool is not the text editor. */
+export async function openAsText(path: string): Promise<void> {
+  try {
+    const item = await project.solution.revealPath(path);
+    if (item && !item.children && asText(item)) return openDoc(item, 'editor');
+    const cut = path.lastIndexOf('/');
+    const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));
+    if (owner) openDoc(fileUnder(owner, path.slice(cut + 1)));
+  } catch (error) {
+    refused(error);
+  }
+}
+
+/* selects an item without opening it */
+export function pick(item: Item): void {
+  state.selected = item;
+  state.inspected = null;
+  reveal(item);
+  repaint('explorer', 'properties', 'status', 'marks');
+}
+
+/* How the sheet the Properties show is read again. A sheet is made when a part is clicked, and what it asked the
+   storage for then, such as the items a part can name, may not have been here yet: the Properties are drawn again
+   when it is, and show the sheet as it reads then. */
+let reads: { of: PropSheet; again: () => PropSheet | null; fresh: boolean } | null = null;
+/* the sheet the Properties show: read again, where the part it is of says how and it was not made just now */
+export function inspected(): PropSheet | null {
+  if (reads && state.inspected === reads.of) {
+    const now = reads.fresh ? null : reads.again();
+    reads.fresh = false;
+    if (now) state.inspected = reads.of = now;
+  }
+  return state.inspected;
+}
+
+/* shows a part of the open tool in the Properties, and brings the Properties up when there is room; the Toolbox stays
+   where it shows in their place, so what is added from it can be added to. A sheet nobody clicked for, as the one a
+   tool shows when it opens, leaves the tool windows as they are: asked is false for it. */
+export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked = true): void {
+  state.inspected = sheet;
+  reads = again ? { of: sheet, again, fresh: true } : null;
+  repaint('properties');
+  if (
+    asked &&
+    state.active[state.docks.properties] !== 'properties' &&
+    state.active[state.docks.properties] !== 'toolbox' &&
+    PLACES_OF.right.includes(state.docks.properties) &&
+    innerWidth > 900
+  )
+    show('properties');
+}
+
+/* shows the selected item in the Properties again, when a sheet is what they show: the part it was of is gone */
+export function uninspect(sheet: PropSheet | null): void {
+  if (!sheet || state.inspected !== sheet) return;
+  state.inspected = null;
+  repaint('properties');
+}

@@ -1,0 +1,14 @@
+/* The map of the open outages. The colours are the tokens of the design system. */
+.outage-map { position: relative; margin: 0; }
+.outage-map figcaption { margin-top: 6px; font-size: 12px; color: var(--ds-text-muted); }
+
+.outage-marker { cursor: pointer; outline: none; }
+.outage-marker circle { stroke: var(--ds-surface); stroke-width: 2; transition: r 120ms ease-out; }
+.outage-marker.is-outage circle { fill: var(--ds-danger); }
+.outage-marker.is-planned circle { fill: var(--ds-warning); }
+.outage-marker.is-chosen circle,
+.outage-marker:focus-visible circle { stroke: var(--ds-focus); stroke-width: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .outage-marker circle { transition: none; }
+}

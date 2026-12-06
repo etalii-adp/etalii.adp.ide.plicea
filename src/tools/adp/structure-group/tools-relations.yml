@@ -1,0 +1,23 @@
+# What a group can be placed in, and what can be placed in it.
+# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+tool: adp/structure-group
+parents:
+  allowed:
+    - adp/structure-solution
+    - adp/structure-area
+    - adp/structure-group
+    - adp/component-tscript
+    - adp/application-console-csharp
+    - adp/application-project-python
+    - adp/application-web
+    - adp/application-mobile
+    - adp/application-service
+    - adp/application-project
+children:
+  # a group takes what the level it is in takes; these it never takes
+  disallowed:
+    - adp/structure-solution
+    - adp/structure-area
+    - adp/data-entity
+    - adp/data-graph-view
+    - adp/data-graph-query

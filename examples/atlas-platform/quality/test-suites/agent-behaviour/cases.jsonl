@@ -1,0 +1,5 @@
+# cases.jsonl
+# Stored form of Agent behaviour. Edit it through its tool in Logical Structure view.
+item: 5oatmcnx7ucwf5sjxyco37h6u
+name: "Agent behaviour"
+kind: adp/quality-test-suite@0.0.1

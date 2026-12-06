@@ -1,0 +1,18 @@
+/* Designer: analysis views. */
+import { h } from 'preact';
+import { Dashboard } from './tools-view.tsx';
+import type { DashboardDocument } from './tools-document';
+import { host } from '../../../common/tool/host';
+import { draw, type Tool } from '../../../common/tool/kit';
+
+export const view: Tool = (area, item) => {
+  const doc = host.stores.project.content.doc<DashboardDocument>(item);
+  if (doc === undefined) {
+    host.documents.waiting(area, item);
+    return;
+  }
+  draw(area, h(Dashboard, { key: item.id, doc }));
+};
+
+/* the ways it shows, in the order of their buttons: the one it opens in is the last */
+export const shows = ['text', 'designer'] as const;

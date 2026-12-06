@@ -1,0 +1,5 @@
+# shapes.ttl
+# Stored form of Asset model. Edit it through its tool in Logical Structure view.
+item: 034sidy1chuwiynomxpe6uh8o
+name: "Asset model"
+kind: adp/data-ontology@0.0.1

@@ -1,0 +1,20 @@
+{
+  "rows": [
+    [
+      "Every pipeline output maps to an entity",
+      "Failed",
+      "Data stewards"
+    ],
+    [
+      "No attribute without a unit or type",
+      "Passed",
+      "Data stewards"
+    ],
+    [
+      "References to other models resolve",
+      "Passed",
+      "Data stewards"
+    ]
+  ],
+  "lastRun": "last run today 09:15 on Staging"
+}

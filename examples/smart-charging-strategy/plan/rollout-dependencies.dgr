@@ -1,0 +1,99 @@
+{
+  "nodes": [
+    {
+      "name": "Decision to go",
+      "state": "done",
+      "owner": "Sam Rivera",
+      "link": "6zpwr0v5jl80kf2y0nms439sz"
+    },
+    {
+      "name": "Signal to the charge points",
+      "state": "doing",
+      "owner": "Jonas Weber"
+    },
+    {
+      "name": "App, first version",
+      "state": "doing",
+      "owner": "Priya Nair",
+      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+    },
+    {
+      "name": "Installers certified",
+      "state": "done",
+      "owner": "Jonas Weber"
+    },
+    {
+      "name": "Tariff approved by the regulator",
+      "state": "blocked",
+      "owner": "Priya Nair",
+      "link": "cj8pkwig2c0z648oyjl1ljawa"
+    },
+    {
+      "name": "Pilot in two neighbourhoods",
+      "state": "todo",
+      "owner": "Sam Rivera",
+      "link": "83vpel7ngqzz6hu3r20qyb4ya"
+    },
+    {
+      "name": "Dynamic tariff in the app",
+      "state": "todo",
+      "owner": "Priya Nair"
+    },
+    {
+      "name": "Evaluation of the pilot",
+      "state": "todo"
+    },
+    {
+      "name": "Smart by default",
+      "state": "todo",
+      "owner": "Sam Rivera",
+      "link": "6ya0hsyna514n8p8mr5y4ljwy"
+    }
+  ],
+  "edges": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      8,
+      7
+    ]
+  ]
+}

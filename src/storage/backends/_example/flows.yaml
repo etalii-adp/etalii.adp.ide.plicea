@@ -1,0 +1,49 @@
+# The steps a data pipeline or a release pipeline that nobody wrote yet starts with, by its kind, as the flow diagram reads them: n is a step's name, t its type, x and y its place, f a flag; an edge goes from one step to another by their place in the list.
+
+kinds:
+  pipeline:
+    nodes:
+      - n: Read source
+        t: Source
+        x: 0
+        y: 0
+      - n: Validate schema
+        t: Validate
+        x: 1
+        y: 0
+      - n: Transform
+        t: Transform
+        x: 2
+        y: 0
+      - n: Map to ontology
+        t: Map
+        x: 3
+        y: 0
+      - n: Write Bronze
+        t: Sink
+        x: 4
+        y: 0
+    edges: [ [ 0, 1 ], [ 1, 2 ], [ 2, 3 ], [ 3, 4 ] ]
+  release:
+    nodes:
+      - n: Checkout
+        t: Stage
+        x: 0
+        y: 0
+      - n: Build
+        t: Stage
+        x: 1
+        y: 0
+      - n: Validate definitions
+        t: Test
+        x: 2
+        y: 0
+      - n: Run test suites
+        t: Test
+        x: 3
+        y: 0
+      - n: Publish artefacts
+        t: Deploy
+        x: 4
+        y: 0
+    edges: [ [ 0, 1 ], [ 1, 2 ], [ 2, 3 ], [ 3, 4 ] ]

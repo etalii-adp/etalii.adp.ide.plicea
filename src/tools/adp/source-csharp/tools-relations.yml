@@ -1,0 +1,10 @@
+# What a C# file can be placed in, and what can be placed in it.
+# A side names the only tools that are allowed, or the ones that are not; an empty list of allowed means none.
+tool: adp/source-csharp
+parents:
+  allowed:
+    - adp/structure-group
+    - adp/application-console-csharp
+    - adp/application-project
+children:
+  allowed: []

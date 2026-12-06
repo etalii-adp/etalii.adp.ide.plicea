@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/knowledge-causal-loop/tools-settings-schema.json",
+  "title": "Causal loop diagram",
+  "description": "The settings of a causal loop diagram, as its .adp file keeps them. It is kept as one file, *.cld, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/knowledge-causal-loop@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .cld.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.cld$"
+    }
+  },
+  "unevaluatedProperties": false
+}

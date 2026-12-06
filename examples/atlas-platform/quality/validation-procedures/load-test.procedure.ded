@@ -1,0 +1,25 @@
+{
+  "rows": [
+    [
+      "Prepare the environment",
+      "Passed",
+      "Operations"
+    ],
+    [
+      "Run the checks",
+      "Passed",
+      "Operations"
+    ],
+    [
+      "Review the results",
+      "Not run",
+      "Operations"
+    ],
+    [
+      "Sign off",
+      "Not run",
+      "Release manager"
+    ]
+  ],
+  "lastRun": "last run today 09:15 on Staging"
+}

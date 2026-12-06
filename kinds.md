@@ -1,0 +1,142 @@
+# Element kinds
+
+Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.
+
+Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Document.
+
+In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: GeoJSON data, Map view, Web page, Mind map, Knowledge table, Scribbles, Causal loop diagram. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
+
+This file lists the 56 kinds of the catalogue (the `tools-kind.ts` of each folder under `src/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+
+## Structure
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
+| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Scribbles, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Document |
+| Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
+| Link | `adp/structure-link@0.0.1` | A folder | Canvas |  |
+| File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
+
+## Data
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Data source | `adp/data-source@0.0.1` | One file, `*.source.yaml` | Designer |  |
+| Data pipeline | `adp/data-pipeline@0.0.1` | A folder with `pipeline.did`, `mapping.yaml`, `transform.sql` | Diagram |  |
+| Schema | `adp/data-schema@0.0.1` | One file, `*.schema.json` | Designer |  |
+| Entity type | `adp/data-entity@0.0.1` | Inside its parent's file | Designer |  |
+| Ontology model | `adp/data-ontology@0.0.1` | A folder with `model.did`, `shapes.ttl` | Diagram | Entity type |
+| Vocabulary | `adp/data-vocabulary@0.0.1` | One file, `*.skos.ttl` | Editor |  |
+| Knowledge graph | `adp/data-knowledge-graph@0.0.1` | A folder with `graph.yaml` | Designer | Graph view, Graph query |
+| Graph view | `adp/data-graph-view@0.0.1` | One file, `*.gview` | Diagram |  |
+| Graph query | `adp/data-graph-query@0.0.1` | One file, `*.gql` | Editor |  |
+| GeoJSON data | `adp/data-geojson@0.0.1` | One file, `*.geojson` | Designer |  |
+
+## Analysis
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Map view | `adp/analysis-map@0.0.1` | One file, `*.gmap` | Diagram |  |
+| Analysis view | `adp/analysis-view@0.0.1` | A folder with `view.ded`, `queries.sql` | Designer |  |
+| Notebook | `adp/analysis-notebook@0.0.1` | One file, `*.ipynb` | Editor |  |
+| Query | `adp/analysis-query@0.0.1` | One file, `*.sql` | Editor |  |
+
+## AI
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| AI model | `adp/ai-model@0.0.1` | A folder with `model.ded`, `evaluation.yaml` | Designer |  |
+| Prompt | `adp/ai-prompt@0.0.1` | One file, `*.prompt.md` | Editor |  |
+| Agent | `adp/ai-agent@0.0.1` | A folder with `agent.ded`, `instructions.md`, `tools.yaml` | Designer |  |
+| Evaluation set | `adp/ai-evaluation-set@0.0.1` | One file, `*.eval.jsonl` | Designer |  |
+
+## Web
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Web page | `adp/web-page@0.0.1` | A folder with `page.html`, `page.css` | Designer |  |
+| Theme | `adp/web-theme@0.0.1` | One file, `*.theme.json` | Designer |  |
+
+## Component
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Component | `adp/component-web@0.0.1` | A folder with `component.ded`, `component.tsx`, `component.css` | Designer |  |
+| TypeScript component | `adp/component-tscript@0.0.1` | A folder | Canvas | TypeScript file, Group |
+
+## Source
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| TypeScript file | `adp/source-tscript@0.0.1` | One file, `*.ts` | Editor |  |
+| C# file | `adp/source-csharp@0.0.1` | One file, `*.cs` | Editor |  |
+| Python file | `adp/source-python@0.0.1` | One file, `*.py` | Editor |  |
+| Source file | `adp/source-file@0.0.1` | One file | Editor |  |
+
+## Application
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| C# console application | `adp/application-console-csharp@0.0.1` | A folder | Canvas | C# file, Group |
+| Python project | `adp/application-project-python@0.0.1` | A folder | Canvas | Python file, Group |
+| Web application | `adp/application-web@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
+| Mobile app | `adp/application-mobile@0.0.1` | A folder | Canvas | Group, Web page, Component, TypeScript component, Theme |
+| Service | `adp/application-service@0.0.1` | A folder | Canvas | Group, Source project, Schema |
+| Source project | `adp/application-project@0.0.1` | A folder | Canvas | Source file, Group |
+
+## Deployment
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Release pipeline | `adp/deployment-release@0.0.1` | A folder with `pipeline.did`, `stages.yaml` | Diagram |  |
+| Environment | `adp/deployment-environment@0.0.1` | One file, `*.env.yaml` | Designer |  |
+
+## Quality
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Test suite | `adp/quality-test-suite@0.0.1` | A folder with `suite.yaml`, `cases.jsonl` | Designer |  |
+| Validation procedure | `adp/quality-procedure@0.0.1` | One file, `*.procedure.ded` | Designer |  |
+
+## Knowledge
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Mind map | `adp/knowledge-mind-map@0.0.1` | One file, `*.mm` | Diagram |  |
+| Timeline | `adp/knowledge-timeline@0.0.1` | One file, `*.tml` | Diagram |  |
+| Dependency graph | `adp/knowledge-dependency-graph@0.0.1` | One file, `*.dgr` | Diagram |  |
+| Knowledge base | `adp/knowledge-base@0.0.1` | One file, `*.kb.yaml` | Designer |  |
+| Knowledge table | `adp/knowledge-designer@0.0.1` | One file, `*.adp` | Designer |  |
+| Scribbles | `adp/knowledge-scribbles@0.0.1` | One file, `*.adp` | Diagram |  |
+| Technology radar | `adp/knowledge-technology-radar@0.0.1` | One file, `*.radar.yaml` | Diagram |  |
+| Gartner hype cycle graph | `adp/knowledge-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
+| Wardley map | `adp/knowledge-wardley-map@0.0.1` | One file, `*.owm` | Diagram |  |
+| Causal loop diagram | `adp/knowledge-causal-loop@0.0.1` | One file, `*.cld` | Diagram |  |
+| Hierarchical requirements | `adp/knowledge-requirements@0.0.1` | One file, `*.requirements.md` | Designer |  |
+
+## Document
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
+
+## Platform
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| Data store | `adp/platform-data-store@0.0.1` | One file, `*.store.yaml` | Designer |  |
+| Message channel | `adp/platform-channel@0.0.1` | One file, `*.channel.yaml` | Designer |  |
+| Platform service | `adp/platform-service@0.0.1` | One file, `*.service.yaml` | Designer |  |
+
+## The administration portal
+
+The administration portal has a catalogue of its own, of 5 kinds (the `tools-kind.ts` of each folder under `src/admin/tools/`): what a data folder is made of ([project-format.md](project-format.md), section 14). No project of the user portal holds an element of these kinds, and a data folder holds no other.
+
+| Kind | Type | Kept as | Takes |
+| --- | --- | --- | --- |
+| Administration | `adp/admin-portal@0.0.1` | A folder | Users |
+| Users | `adp/admin-users@0.0.1` | A folder | User |
+| User | `adp/admin-user@0.0.1` | A folder | Workspace |
+| Workspace | `adp/admin-workspace@0.0.1` | A folder | Repository |
+| Repository | `adp/admin-repository@0.0.1` | One file, `*.adp` |  |

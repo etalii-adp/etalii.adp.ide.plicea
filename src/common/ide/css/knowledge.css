@@ -1,0 +1,218 @@
+/* What the tools of knowledge management share of what they draw inside the document area: an element of a diagram and
+   what it leads to, a plane with its phases, a diagram over time, the rows of a list, and a legend. What one tool
+   draws is in the tools-view.css of its folder under src/tools/adp. */
+
+/* an element of one of these diagrams, with the button beside it that leads to what it names */
+.kx {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  background: var(--bg);
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+/* the colour of an element is that of its frame; what it says is as readable as anything */
+.kn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.kn:hover {
+  border-color: var(--muted);
+}
+.kn.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.kn .i {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.kl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--editor);
+  color: var(--link);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.kl.ic {
+  width: 22px;
+  padding: 0;
+  justify-content: center;
+}
+.kl:hover {
+  border-color: var(--link);
+}
+.kl .i {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.km-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid var(--editor);
+  box-sizing: content-box;
+}
+/* the names under a plane: the phases of a hype cycle, the stages of evolution */
+.km-phase {
+  position: absolute;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.dg line.ax {
+  stroke: var(--fg);
+}
+.dg line.ph {
+  stroke: var(--ctl);
+  stroke-dasharray: 3 4;
+}
+
+/* a diagram over time: its plane is in the middle of the room, over its ruler, which stays at the bottom of that room
+   and is as wide as the plane; over the plane is as much room as the ruler takes under it */
+.surf.km-ruled {
+  flex-direction: column;
+  padding: 28px 0 0;
+}
+.km-ruler {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  margin: 0 auto;
+  height: 28px;
+  background: var(--editor);
+  border-top: 1px solid var(--ctl);
+}
+.km-ruler span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  padding-left: 5px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  border-left: 1px solid var(--line);
+}
+.km-ruler span.y {
+  border-left-color: var(--muted);
+}
+.km-ruler b {
+  color: var(--fg);
+  font-weight: 600;
+}
+/* what is dragged is over everything else, and does not take the pointer from what is under it */
+.kx.dragged,
+.km-loop.dragged {
+  z-index: 3;
+  opacity: 0.85;
+  cursor: grabbing;
+}
+.km-legend .sq {
+  display: inline-block;
+}
+
+/* knowledge base and requirements */
+/* a title takes the room the other columns leave, on as many lines as it needs; what it leads to is beside it */
+.km-table,
+.km-reqs {
+  width: 100%;
+}
+.km-table td.ttl,
+.km-reqs td.ttl {
+  white-space: normal;
+  min-width: 220px;
+}
+.km-table td.ttl .kl,
+.km-reqs td.ttl .kl {
+  margin-left: 6px;
+  vertical-align: -5px;
+}
+.km-table td b,
+.km-reqs .goal td {
+  font-weight: 600;
+}
+.km-trend,
+.km-comp {
+  height: 0;
+  width: 0;
+  overflow: visible;
+  gap: 5px;
+}
+.km-trend .km-dot,
+.km-comp .km-dot,
+.km-comp > .i {
+  position: absolute;
+  left: -7.5px;
+  top: -7.5px;
+}
+.km-trend .kn,
+.km-comp .kn {
+  position: absolute;
+  left: 12px;
+  top: -11px;
+  height: 22px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--editor) 80%, transparent);
+}
+.km-trend .kn:hover,
+.km-comp .kn:hover {
+  border-color: var(--muted);
+}
+.km-trend .kn.on,
+.km-comp .kn.on {
+  border-color: var(--accent);
+}
+.km-trend .kl,
+.km-comp .kl {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+}
+.km-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.km-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.km-legend .km-dot {
+  width: 8px;
+  height: 8px;
+  border: 0;
+}

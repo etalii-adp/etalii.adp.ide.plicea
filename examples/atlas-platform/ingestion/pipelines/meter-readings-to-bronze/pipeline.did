@@ -1,0 +1,84 @@
+{
+  "nodes": [
+    {
+      "n": "SFTP drop",
+      "t": "Source",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "n": "Kafka · meter.readings",
+      "t": "Source",
+      "x": 0,
+      "y": 1
+    },
+    {
+      "n": "Validate schema",
+      "t": "Validate",
+      "x": 1,
+      "y": 0.5
+    },
+    {
+      "n": "Deduplicate",
+      "t": "Transform",
+      "x": 2,
+      "y": 0.5,
+      "f": "new"
+    },
+    {
+      "n": "Map to ontology",
+      "t": "Map",
+      "x": 3,
+      "y": 0.5,
+      "f": "err"
+    },
+    {
+      "n": "Bronze · meter_readings",
+      "t": "Sink",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "n": "Quality gate",
+      "t": "Validate",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "n": "Silver · meter_readings",
+      "t": "Sink",
+      "x": 5,
+      "y": 1
+    }
+  ],
+  "edges": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      7
+    ]
+  ]
+}

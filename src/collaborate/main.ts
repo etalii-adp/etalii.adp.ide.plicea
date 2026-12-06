@@ -1,0 +1,150 @@
+/* The shared view of a collaboration (spec 102): a page that a link opens, which asks a short name, joins the host
+   over the collaboration's connection, and then shows the shared drawing in the shell the IDE is drawn by, with the
+   canvas, the Toolbox and the Properties alone (portal.ts, guest). Nothing of the host's computer is read: the drawing
+   and every change arrive over the connection, and Undo and Redo are carried out by the host. */
+import { h, type ComponentChild } from 'preact';
+import { $, elementOf } from '../common/dom';
+import { pageReady } from '../common/nav';
+import { startPage } from '../common/page';
+import { toast } from '../common/popups';
+import { GuestPresence } from '../common/collaborate/guest';
+import { connectingOf } from '../common/collaborate/session';
+import { says } from '../common/ide/portal';
+import { repaint } from '../common/ide/repaint';
+import { startShell } from '../common/ide/shell';
+import { personal, Storage, GuestBackend, type Welcomed } from '../storage';
+import { DEFAULT_CONNECTING } from '../storage/collaborate/channel';
+import { ENDED_WORDS, GuestCollaboration } from '../storage/collaborate/guest';
+import { linkOf } from '../storage/collaborate/link';
+import { nameOk, type Crumb } from '../storage/collaborate/protocol';
+import { LANGUAGES } from '../tools/adp/tools-languages';
+import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
+import { READS } from '../tools/adp/tools-reads';
+import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from '../tools/adp/tools-views';
+import { CannotJoin, Joining, JoinForm } from './forms.tsx';
+
+const WORDS = {
+  form: 'This link is not complete. Ask for the link again, and open it whole.',
+  version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
+  connecting: 'Connecting to the host…',
+  name: 'A name is one to twenty characters.',
+};
+
+let storage: Storage | undefined;
+let backend: GuestBackend | undefined;
+let presence: GuestPresence | undefined;
+
+const step = (what: ComponentChild): void => $('#co-step').replaceChildren(elementOf(h('div', null, what)));
+
+/* the drawing cannot be shown, or no longer: the page says why, and holds nothing of it (FR-013) */
+function cannot(words: string): void {
+  backend?.forget();
+  backend = undefined;
+  storage = undefined;
+  $('#v-ide').hidden = true;
+  $('#v-join').hidden = false;
+  step(h(CannotJoin, { words }));
+}
+
+async function join(parts: { room: string; link: string; host: string }, name: string): Promise<void> {
+  step(h(Joining, { words: WORDS.connecting }));
+  const { wireOf } = await import('../storage/collaborate/channel');
+  const wire = wireOf(parts.room, connectingOf(location.search) ?? DEFAULT_CONNECTING);
+  let trail: readonly Crumb[] = [];
+  let shown = false;
+  wire.onTrouble((_where, words) => {
+    if (!shown) step(h(Joining, { words }));
+  });
+  const guest = new GuestCollaboration(wire, parts.host, {
+    trail: crumbs => void (trail = crumbs),
+    roster: participants => presence?.roster(participants),
+    presence: (by, doing) => presence?.presence(by, doing),
+    access: access => {
+      backend?.access(access);
+      presence?.changed();
+      if (shown) repaint('editor', 'properties');
+    },
+    labels: labels => backend?.told(labels),
+    refused: (code, message) => {
+      if (!shown || code === 'link' || code === 'version' || code === 'full') cannot(message);
+      else toast(message);
+    },
+    ended: why => {
+      shown = false;
+      /* a guest the host disconnected does not come back by this link (FR-032) */
+      if (why === 'disconnected')
+        personal.set({ disconnectedFrom: [...(personal.get().disconnectedFrom ?? []), parts.link].slice(-20) });
+      cannot(ENDED_WORDS[why]);
+    },
+    drawing: (drawing, identity) => {
+      if (backend) return backend.shown(drawing);
+      const welcomed: Welcomed = { identity, drawing, trail };
+      backend = new GuestBackend(welcomed, {
+        changed: (after, label) => guest.changed(after, label),
+        undo: redo => guest.undo(redo),
+      });
+      backend.access(guest.access);
+      storage = new Storage(backend);
+      shown = true;
+      void show();
+    },
+  });
+  presence = new GuestPresence(guest);
+  says({
+    panels: ['properties', 'toolbox'],
+    canvas: false,
+    single: true,
+    guest: true,
+    storage: () => storage!,
+    collaborate: presence.collaborate,
+    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+    properties: { linkedOf, propertiesOf },
+    languages: LANGUAGES,
+    reads: READS,
+  });
+  /* leaving the page leaves the collaboration */
+  addEventListener('pagehide', () => void guest.leave());
+  guest.join(parts.link, name);
+}
+
+/* the drawing is here: it shows in the shell */
+async function show(): Promise<void> {
+  document.documentElement.classList.add('guest');
+  $('#v-join').hidden = true;
+  $('#v-ide').hidden = false;
+  await startShell();
+}
+
+function start(): void {
+  startPage();
+  $('#v-ide').hidden = true;
+  const parts = linkOf(location.hash);
+  if ('wrong' in parts) {
+    cannot(WORDS[parts.wrong]);
+    pageReady();
+    return;
+  }
+  if (personal.get().disconnectedFrom?.includes(parts.link)) {
+    cannot(ENDED_WORDS.disconnected);
+    pageReady();
+    return;
+  }
+  step(h(JoinForm, { name: personal.get().collaborateName ?? '' }));
+  const field = $<HTMLInputElement>('#co-name');
+  $('#joinForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = field.value.trim();
+    if (!nameOk(name)) {
+      const message = $('#co-msg');
+      message.textContent = WORDS.name;
+      message.hidden = false;
+      return;
+    }
+    personal.set({ collaborateName: name });
+    void join(parts, name);
+  });
+  field.focus();
+  pageReady();
+}
+
+start();

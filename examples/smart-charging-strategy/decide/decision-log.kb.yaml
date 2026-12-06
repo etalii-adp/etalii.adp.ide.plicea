@@ -1,0 +1,96 @@
+{
+  "properties": [
+    {
+      "name": "Title",
+      "type": "title"
+    },
+    {
+      "name": "Type",
+      "type": "select"
+    },
+    {
+      "name": "Status",
+      "type": "select"
+    },
+    {
+      "name": "Owner",
+      "type": "person"
+    },
+    {
+      "name": "Date",
+      "type": "date"
+    }
+  ],
+  "entries": [
+    {
+      "cells": [
+        "Smart charging is the default for every new charge point",
+        "Decision",
+        "Accepted",
+        "Priya Nair",
+        "2026-11-12"
+      ],
+      "link": "6na27zobvo2xf4vw4o0xkdhqt"
+    },
+    {
+      "cells": [
+        "Vehicle-to-grid stays a pilot until it is past the peak of the hype",
+        "Decision",
+        "Accepted",
+        "Jonas Weber",
+        "2026-11-12"
+      ],
+      "link": "8f9inpyzzp7zkb8kfb305phvn"
+    },
+    {
+      "cells": [
+        "Congestion comes from the evening peak, not from the number of cars",
+        "Insight",
+        "Accepted",
+        "Priya Nair",
+        "2026-11-05"
+      ],
+      "link": "1wmsgfsbbhtks529ck3iaylv3"
+    },
+    {
+      "cells": [
+        "We build the app ourselves, and buy the flexibility platform",
+        "Decision",
+        "Proposed",
+        "Sam Rivera",
+        "2026-11-26"
+      ],
+      "link": "e1fx07128nf05ikycjfls0elp"
+    },
+    {
+      "cells": [
+        "Reinforcing the cables alone cannot keep up with the cars",
+        "Insight",
+        "Accepted",
+        "Jonas Weber",
+        "2026-11-05"
+      ],
+      "link": "32j9m7wcwxkj930yi065jviin"
+    },
+    {
+      "cells": [
+        "Which two neighbourhoods are the pilot?",
+        "Question",
+        "Open",
+        "Sam Rivera",
+        "2026-11-27"
+      ],
+      "link": "83vpel7ngqzz6hu3r20qyb4ya"
+    },
+    {
+      "cells": [
+        "Does the regulator approve a tariff that changes by the hour?",
+        "Question",
+        "Open",
+        "Priya Nair",
+        "2026-11-27"
+      ],
+      "link": "dgzx32t3uemb8gyxi0q513wcg"
+    }
+  ]
+}

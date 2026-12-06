@@ -1,0 +1,46 @@
+// What a backend that keeps its state by itself (in a browser, in a file) writes down: everything of one project.
+// No page reads this; it is here so that kept state has a schema as well.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/agent.proto";
+import "adp/storage/v1/content.proto";
+import "adp/storage/v1/git.proto";
+import "adp/storage/v1/levels.proto";
+import "adp/storage/v1/projects.proto";
+import "adp/storage/v1/solution.proto";
+import "adp/storage/v1/status.proto";
+import "adp/storage/v1/workbench.proto";
+
+message KeptProject {
+  // The version of the data it started from; kept state of another version is left behind.
+  string seed = 1;
+  SolutionSnapshot solution = 2;
+  LevelsSnapshot levels = 3;
+  // The documents that were written; the others are still as they started.
+  repeated Document documents = 4;
+  GitSnapshot git = 5;
+  StatusSnapshot status = 6;
+  reserved 7;
+  WorkbenchSnapshot workbench = 8;
+  // The revision the content store is at.
+  uint32 content_revision = 9;
+  // The conversations with the agent. Like the window's state they are the user's own, and no step that is taken back changes them.
+  KeptAgent agent = 10;
+  // For a project that was made here and is not one the backend started from: how the list of projects shows it. Nothing in such a project has a text it was not given here.
+  Project made = 11;
+  // For a project that was made here as a copy of an example: the id of that example, which gives every text of it that was not written here.
+  string example = 12;
+  // The log of the project's own repository, newest first. The snapshot of git does not hold it: it is read in parts.
+  repeated GitCommit log = 13;
+  // What is on the shelf, each shelved change with the changes it took out of the project.
+  repeated KeptShelved shelf = 14;
+  // The project's level of the settings of the Settings dialog (layers.proto), by key, each as JSON text.
+  map<string, string> settings = 15;
+}
+
+message KeptShelved {
+  Shelved shelved = 1;
+  repeated ChangeGroup changes = 2;
+}

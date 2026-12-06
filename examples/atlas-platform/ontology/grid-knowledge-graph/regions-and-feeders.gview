@@ -1,0 +1,4 @@
+{
+  "layout": "rings",
+  "query": "MATCH (r:Region)-[:contains]->(s:Substation)-[:feeds]->(f:Feeder)"
+}

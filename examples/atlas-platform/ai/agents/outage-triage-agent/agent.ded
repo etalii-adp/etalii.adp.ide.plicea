@@ -1,0 +1,52 @@
+{
+  "sections": [
+    [
+      "Agent",
+      [
+        [
+          "Model",
+          "sel",
+          "Large reasoning model"
+        ],
+        [
+          "Instructions",
+          "area",
+          "Triage incoming outage reports. Match each report to a feeder using the Grid topology, merge duplicates, and propose a priority. Never promise a restore time."
+        ],
+        [
+          "Tools",
+          "chips",
+          [
+            "Search ontology",
+            "Query Silver",
+            "Create work order",
+            "Notify crew lead"
+          ]
+        ]
+      ]
+    ],
+    [
+      "Guardrails",
+      [
+        [
+          "Needs approval for",
+          "chips",
+          [
+            "Create work order"
+          ]
+        ],
+        [
+          "Evaluation set",
+          "ref",
+          "Triage golden set",
+          "6sycbgpd34r0wbbdsowqqu0f9"
+        ],
+        [
+          "Hand over to a person",
+          "tog",
+          true
+        ]
+      ]
+    ]
+  ]
+}

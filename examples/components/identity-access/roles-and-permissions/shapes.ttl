@@ -1,0 +1,5 @@
+# shapes.ttl
+# Stored form of Roles and permissions. Edit it through its tool in Logical Structure view.
+item: 31vlb7j6jk55b7ol5bgy6sxml
+name: "Roles and permissions"
+kind: adp/data-ontology@0.0.1

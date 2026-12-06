@@ -1,0 +1,579 @@
+/* What a knowledge table draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). Every colour is one of the IDE's own, by its name, and no font is named here. */
+/* the bar of the views: the tabs, the items of the view that shows, the search and the settings */
+.km-views {
+  gap: 2px;
+}
+/* the bar of a table that is too narrow for them goes on in a second row; the bar of another tool that is made of the
+   same parts, as that of a knowledge graph, stays the one row it is */
+.km-views.km-wraps {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 36px;
+}
+.km-view {
+  height: 24px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.km-view:hover {
+  background: var(--hover);
+}
+.km-view.on {
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 5px 5px 0 0;
+}
+.km-view.pk {
+  background: var(--sel);
+}
+.km-view .i {
+  width: 13px;
+  height: 13px;
+}
+/* a tab, a header and a handle are pressed and dragged, not scrolled by */
+.km-view,
+.km-grip,
+.km-sheet th.clk,
+.km-size {
+  touch-action: none;
+}
+/* a view is named in its tab, and a property in its header */
+.km-view .km-name,
+.km-sheet th .km-name {
+  height: 20px;
+  width: 130px;
+  padding: 0 5px;
+}
+/* where a tab or a line that is dragged lands: after the one that is marked, or before the first */
+.km-view.to,
+.km-sheet th.to {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+.km-view.tof,
+.km-sheet th.tof {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.km-line.to {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.km-line.tof {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.km-view.drag,
+.km-line.drag,
+.km-sheet th.drag {
+  opacity: 0.5;
+}
+/* what the view that shows is kept to and sorted by */
+.km-views .chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+.km-views .chip .i {
+  width: 13px;
+  height: 13px;
+}
+/* an item of the bar: what it says opens its editor, and its × takes it away */
+.km-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+}
+.km-item:hover {
+  color: var(--fg);
+}
+.km-views .chip .km-x {
+  width: 16px;
+  height: 16px;
+}
+.km-views .chip .km-x .i {
+  width: 10px;
+  height: 10px;
+}
+.km-views .find {
+  width: 180px;
+}
+/* the editor of a view, under the bar: a panel of the sheet, with a line for each thing it lists */
+.km-editor {
+  flex: none;
+  max-height: 50%;
+  overflow: auto;
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.km-list,
+.km-conds {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+}
+/* a group of conditions stands in from the list it is in */
+.km-conds.nested {
+  margin: 2px 0 2px 12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+.km-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  white-space: nowrap;
+}
+.km-editor-h b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.km-line .in {
+  height: 24px;
+}
+.km-line select.in {
+  padding: 0 4px;
+}
+.km-line .in.num {
+  width: 90px;
+  text-align: right;
+}
+.km-line .i {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.km-line .lnk:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.km-what {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 160px;
+  color: var(--fg);
+}
+.km-grip {
+  cursor: grab;
+}
+/* what stands for nothing: the rows without a value, a property that is gone */
+.km-none {
+  color: var(--dim);
+  font-style: italic;
+}
+.km-label {
+  color: var(--fg);
+  font-weight: 600;
+}
+.km-count {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.km-sheet {
+  width: auto;
+  min-width: 100%;
+}
+.km-sheet th {
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+}
+.km-sheet th .i {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  color: var(--dim);
+}
+.km-sheet th:hover,
+.km-sheet th.on {
+  color: var(--fg);
+}
+.km-sheet th.on {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.km-sheet td {
+  border-right: 1px solid var(--line);
+  height: 32px;
+}
+.km-sheet td .cell {
+  min-width: 90px;
+}
+/* the heading of a group: it stays in sight when the sheet is scrolled sideways, and what moves and hides the group
+   shows when the pointer or the keyboard is at it */
+.km-sheet tr.km-group td {
+  height: 32px;
+  border-right: 0;
+}
+.grid.km-sheet tbody tr.km-group:hover {
+  background: none;
+}
+.km-group-h {
+  position: sticky;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.km-group-h .tw {
+  cursor: pointer;
+}
+.km-group-h .ib {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+}
+.km-group-h .ib .i {
+  margin: 0;
+}
+.km-group:hover .km-group-h .ib,
+.km-group-h .ib:focus-visible {
+  opacity: 1;
+}
+.km-group:hover .km-group-h .ib:disabled {
+  opacity: 0.4;
+}
+.km-sheet td.t-title .cell {
+  min-width: 240px;
+  font-weight: 600;
+}
+.km-sheet td.t-text .cell {
+  min-width: 260px;
+}
+.km-sheet td.t-number .cell {
+  min-width: 60px;
+  width: 80px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.km-sheet td.t-checkbox {
+  text-align: center;
+}
+.km-sheet td .pill + .pill,
+.km-sheet td .km-rel + .km-rel {
+  margin-left: 5px;
+}
+.km-rel {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+/* a selection shows as the pill of what is chosen, and chooses in its place */
+.km-pick {
+  appearance: none;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.km-pick.none {
+  color: var(--muted);
+  border-color: transparent;
+  min-width: 60px;
+}
+.km-pick.none:hover {
+  border-color: var(--ctl);
+}
+.km-pick option {
+  background: var(--pop);
+  color: var(--fg);
+}
+.km-sheet tfoot td {
+  position: sticky;
+  background: var(--editor);
+  border-right: 0;
+}
+.km-new td {
+  bottom: 26px;
+  padding: 0 4px;
+}
+.km-new button {
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.km-new button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.km-sums td {
+  bottom: 0;
+  height: 26px;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-align: right;
+}
+.grid.km-sheet tfoot tr:hover {
+  background: none;
+}
+/* The right border of a header, which is dragged to make its column wider or narrower. It is all within its header:
+   each header is over the one before it, so what would stick out of it could not be taken. */
+.km-size {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+}
+.km-size:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+/* the header that adds a property, after the last one: as narrow as its button */
+.km-sheet th.km-add {
+  width: 32px;
+  padding: 0 4px;
+  border-right: 0;
+  cursor: default;
+}
+/* A column that was given a width is that wide, whatever its cells hold: what does not fit is cut off, and a cell
+   that wraps goes on in a next line. */
+.km-sheet .sized {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.km-sheet td.sized .cell {
+  min-width: 0;
+  width: 100%;
+}
+.km-sheet td.wraps {
+  white-space: normal;
+}
+.km-sheet td.wraps .pill {
+  margin: 2px 0;
+}
+/* The columns a view freezes stay in sight when the sheet is scrolled sideways: over the cells that pass under them,
+   and under the headers when it is scrolled down. The last of them has a line where the others begin. */
+.km-sheet thead th,
+.km-sheet tfoot td {
+  z-index: 2;
+}
+.km-sheet .km-frozen {
+  position: sticky;
+  z-index: 1;
+  background: var(--editor);
+}
+.km-sheet thead th.km-frozen,
+.km-sheet tfoot td.km-frozen {
+  z-index: 3;
+}
+.km-sheet .km-edge {
+  border-right-width: 2px;
+}
+.grid.km-sheet tbody tr:hover td.km-frozen {
+  background: linear-gradient(var(--hover), var(--hover)), var(--editor);
+}
+.grid.km-sheet tbody tr.on td.km-frozen {
+  background: linear-gradient(var(--sel), var(--sel)), var(--editor);
+}
+/* The first cell of a row has the handle of the row and the box that selects it before its value, and the first
+   header the box that selects every row, over those of the rows. The handle and the box of a row show when the
+   pointer or the keyboard is at the row, and the boxes of every row while rows are selected. The value is as much
+   narrower as they are wide, so the column is as wide as it is without them. */
+.km-first {
+  display: flex;
+  align-items: center;
+}
+.km-first .cell {
+  flex: 1;
+}
+.km-sheet td.t-title .km-first .cell {
+  min-width: 200px;
+}
+/* a row of a view that nests: its value is as far in as the row is deep, after its fold, or the place of one */
+.km-nest {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2px;
+  padding-left: calc(var(--depth) * 18px);
+}
+.km-nest .cell {
+  flex: 1;
+}
+.km-nest .tw {
+  cursor: pointer;
+}
+.km-leaf {
+  width: 16px;
+  flex: none;
+}
+/* a related row that is not found: what the cell names, with the mark */
+.km-lost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+}
+.km-lost .i {
+  width: 12px;
+  height: 12px;
+}
+.km-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  width: 40px;
+}
+.km-sheet th .km-lead {
+  width: auto;
+  margin: 0 10px 0 14px;
+  vertical-align: -2px;
+}
+.km-handle {
+  width: 16px;
+  height: 20px;
+}
+.km-sheet td .km-handle .i {
+  margin: 0;
+}
+.km-tick {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+}
+.km-sheet tbody .km-handle,
+.km-sheet tbody .km-tick {
+  opacity: 0;
+}
+.km-sheet tbody tr:hover .km-handle,
+.km-sheet tbody tr:hover .km-tick,
+.km-sheet tbody tr:focus-within .km-handle,
+.km-sheet tbody tr:focus-within .km-tick,
+.km-sheet.km-picking tbody .km-tick {
+  opacity: 1;
+}
+.grid.km-sheet tbody tr.sel {
+  background: var(--sel);
+}
+.grid.km-sheet tbody tr.sel td.km-frozen {
+  background: linear-gradient(var(--sel), var(--sel)), var(--editor);
+}
+/* the cell the keys are at */
+.km-sheet td:focus,
+.km-sheet td:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* a cell that opens a list: all of it is pressed, also where it holds nothing */
+.km-many {
+  min-width: 60px;
+  min-height: 20px;
+  cursor: pointer;
+}
+.km-many[aria-disabled='true'] {
+  cursor: default;
+}
+/* the list of a cell: a search over the lines, which scroll where they are many */
+.menu.km-choose {
+  width: 280px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.km-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.km-q .i {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.km-q input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.km-choose .mi .i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+/* the line of the rows that are selected, under the bar */
+.km-selected {
+  flex: none;
+  gap: 14px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sel);
+}
+.km-selected b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* the line for a new row and the line of the calculations of a group stand among its rows, drawn as those under
+   the table are */
+.km-sheet tbody tr.km-new td,
+.km-sheet tbody tr.km-sums td {
+  border-right: 0;
+  background: var(--editor);
+}
+.grid.km-sheet tbody tr.km-new:hover,
+.grid.km-sheet tbody tr.km-sums:hover {
+  background: none;
+}
+/* what stands in the place of the lines of a long sheet that are not drawn */
+.km-sheet tr.km-gap td {
+  padding: 0;
+  border: 0;
+}
+.grid.km-sheet tbody tr.km-gap:hover {
+  background: none;
+}
+/* a calculation is chosen by a press on its place in the line, which says so when the pointer or the keyboard is
+   at it */
+.km-sums td.clk {
+  cursor: pointer;
+}
+.km-sums td.clk:hover,
+.km-sums td.clk:focus-visible {
+  color: var(--fg);
+}
+.km-ask {
+  opacity: 0;
+}
+.km-sums td:hover .km-ask,
+.km-sums td:focus-visible .km-ask {
+  opacity: 1;
+}
+/* an option in the panel of the options: its tag is pressed for another colour, and its name is typed over */
+.km-opt .pill {
+  cursor: pointer;
+}
+.km-opt .in,
+#km-option {
+  width: 220px;
+}

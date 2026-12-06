@@ -1,0 +1,146 @@
+// Projects: the projects and assets a user can open.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+service Projects {
+  rpc Read(ReadProjectsRequest) returns (ProjectsSnapshot);
+  rpc Open(OpenProjectRequest) returns (ProjectOpened);
+  // Makes a project from the answers of the New Project wizard: the recipes that were chosen become its hierarchy.
+  rpc Create(CreateProjectRequest) returns (ProjectOpened);
+  // Enters a project that is a folder on the computer in the person's list. Refused where the root folder holds no
+  // .adp of a solution, and by a backend that has no folders.
+  rpc Add(AddProjectRequest) returns (ProjectOpened);
+  // Clones a repository into a folder of the computer and enters the project in it in the person's list. Refused
+  // where git refuses, in git's words, where the folder is not empty, where the address holds a password, and by a
+  // backend that has no folders.
+  rpc Clone(CloneProjectRequest) returns (ProjectOpened);
+  // Takes a project off the person's list. It touches no file.
+  rpc Forget(ForgetProjectRequest) returns (ProjectsSnapshot);
+  // Makes a workspace of who is signed in: a named folder of that person's own that holds repositories. Refused where
+  // the person has one of the name, and by a backend that has no workspaces.
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (ProjectsSnapshot);
+  // Gives a workspace another name. Its folder keeps its name, so that what is cloned into it stays where it is.
+  rpc RenameWorkspace(RenameWorkspaceRequest) returns (ProjectsSnapshot);
+  // Deletes a workspace with its folder. The last workspace of a person is refused, and one that holds a repository
+  // is deleted only where the request says so: its clones are deleted with it, and its projects leave the list.
+  rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (ProjectsSnapshot);
+}
+
+message ReadProjectsRequest {}
+
+message Project {
+  string id = 1;
+  string name = 2;
+  // Two letters and a colour, for its badge.
+  string initials = 3;
+  string colour = 4;
+  string path = 5;
+  string branch = 6;
+  string about = 7;
+  // When it was last opened, as a text.
+  string opened = 8;
+  // A repository that is linked into other projects.
+  bool asset = 9;
+  // How many errors validation found in it.
+  uint32 errors = 10;
+  // The folder of the clone it is in, or the address of its repository; path stays what the list shows.
+  string repository = 11;
+  // The branch or the tag that is checked out.
+  string ref = 12;
+  // Its root folder, from the root of the repository; empty where that is the root itself.
+  string root = 13;
+  // The workspace its repository is in; empty for a project in a folder outside every workspace, and where the
+  // backend has no workspaces.
+  string workspace_id = 14;
+}
+
+// A workspace of who is signed in: a named folder of that person's own that holds repositories.
+message Workspace {
+  string id = 1;
+  string name = 2;
+  // Its folder, as the computer names it: what is offered for a clone and for a new project is a folder in it.
+  string folder = 3;
+  // How many repositories it holds, on the list or not.
+  uint32 repositories = 4;
+  // The workspace's level of the settings of the Settings dialog (layers.proto), by key, each as JSON text, where the
+  // backend keeps them with the workspace.
+  map<string, string> settings = 5;
+}
+
+message ProjectsSnapshot {
+  uint32 revision = 1;
+  repeated Project projects = 2;
+  // The project a page opens when none was chosen.
+  string last_opened_id = 3;
+  // True where the backend opens folders of the computer it runs on.
+  bool folders = 4;
+  // The project the backend was started on, which a page opens once somebody signed in; empty where it was started on
+  // none, and for an account that took it off its list.
+  string started_id = 5;
+  // The workspaces of who is signed in, in their order; none where the backend has no workspaces.
+  repeated Workspace workspaces = 6;
+}
+
+message CreateWorkspaceRequest {
+  string name = 1;
+}
+
+message RenameWorkspaceRequest {
+  string workspace_id = 1;
+  string name = 2;
+}
+
+message DeleteWorkspaceRequest {
+  string workspace_id = 1;
+  // True where the workspace is deleted although it holds repositories.
+  bool with_repositories = 2;
+}
+
+message OpenProjectRequest {
+  string project_id = 1;
+}
+
+message AddProjectRequest {
+  // A folder in a clone, as the person names it on their computer.
+  string folder = 1;
+  // The project's root folder, from the root of the repository; empty for the folder itself.
+  string root = 2;
+}
+
+message CloneProjectRequest {
+  // Where the repository is cloned from: an address as git takes one in a terminal, or a folder of the computer.
+  string address = 1;
+  // The folder it is cloned into, empty or not there yet; empty for one the backend makes of the repository's name.
+  string folder = 2;
+  // The branch or the tag to check out; empty for the branch the repository itself has checked out.
+  string ref = 3;
+  // The project's root folder, from the root of the repository; empty for the root itself.
+  string root = 4;
+  // The workspace it is cloned into where no folder is named; empty for the person's first.
+  string workspace_id = 5;
+}
+
+message ForgetProjectRequest {
+  string project_id = 1;
+}
+
+message ProjectOpened {
+  Project project = 1;
+}
+
+message CreateProjectRequest {
+  string name = 1;
+  // Where its repository is, and the branch it starts on; empty for what the backend makes of the name.
+  string path = 2;
+  string branch = 3;
+  // The answers: the size of the solution, and the options that were chosen.
+  string size_id = 4;
+  repeated string option_ids = 5;
+  // The recipes to make it of, by id.
+  repeated string recipe_ids = 6;
+  // The example to make it a copy of, by id; with one, the answers and the recipes say nothing.
+  string example_id = 7;
+  // The workspace it is made in where no path is named; empty for the person's first.
+  string workspace_id = 8;
+}

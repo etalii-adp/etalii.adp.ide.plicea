@@ -1,0 +1,5 @@
+# cases.jsonl
+# Stored form of Portal end-to-end. Edit it through its tool in Logical Structure view.
+item: dgaic3f1yuolpe373lxw10yey
+name: "Portal end-to-end"
+kind: adp/quality-test-suite@0.0.1

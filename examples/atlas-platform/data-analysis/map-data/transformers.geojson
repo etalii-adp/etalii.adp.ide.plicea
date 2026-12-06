@@ -1,0 +1,221 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "t-1001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.064,
+          52.114
+        ]
+      },
+      "properties": {
+        "name": "T-1001",
+        "feeder": "LW-01",
+        "rating": 630,
+        "load": 82,
+        "installed": 2014
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-1002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0735,
+          52.1172
+        ]
+      },
+      "properties": {
+        "name": "T-1002",
+        "feeder": "LW-01",
+        "rating": 400,
+        "load": 64,
+        "installed": 2009
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-1003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.045,
+          52.1062
+        ]
+      },
+      "properties": {
+        "name": "T-1003",
+        "feeder": "LW-02",
+        "rating": 250,
+        "load": 47,
+        "installed": 2018
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-2001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.104,
+          52.1215
+        ]
+      },
+      "properties": {
+        "name": "T-2001",
+        "feeder": "OV-01",
+        "rating": 400,
+        "load": 91,
+        "installed": 2006
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-2002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0975,
+          52.1262
+        ]
+      },
+      "properties": {
+        "name": "T-2002",
+        "feeder": "OV-01",
+        "rating": 250,
+        "load": 58,
+        "installed": 2016
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-2003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1235,
+          52.114
+        ]
+      },
+      "properties": {
+        "name": "T-2003",
+        "feeder": "OV-02",
+        "rating": 160,
+        "load": 0,
+        "installed": 2011
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-3001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.129,
+          52.06
+        ]
+      },
+      "properties": {
+        "name": "T-3001",
+        "feeder": "LU-01",
+        "rating": 400,
+        "load": 73,
+        "installed": 2012
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-3002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.1445,
+          52.0672
+        ]
+      },
+      "properties": {
+        "name": "T-3002",
+        "feeder": "LU-02",
+        "rating": 250,
+        "load": 88,
+        "installed": 2004
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-3003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.152,
+          52.0715
+        ]
+      },
+      "properties": {
+        "name": "T-3003",
+        "feeder": "LU-02",
+        "rating": 630,
+        "load": 69,
+        "installed": 2020
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-4001",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0935,
+          52.0365
+        ]
+      },
+      "properties": {
+        "name": "T-4001",
+        "feeder": "NG-01",
+        "rating": 1000,
+        "load": 77,
+        "installed": 2017
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-4002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.079,
+          52.029
+        ]
+      },
+      "properties": {
+        "name": "T-4002",
+        "feeder": "NG-02",
+        "rating": 400,
+        "load": 52,
+        "installed": 2013
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t-4003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.0715,
+          52.0245
+        ]
+      },
+      "properties": {
+        "name": "T-4003",
+        "feeder": "NG-02",
+        "rating": 250,
+        "load": 95,
+        "installed": 2002
+      }
+    }
+  ]
+}

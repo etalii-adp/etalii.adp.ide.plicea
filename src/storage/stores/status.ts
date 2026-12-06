@@ -1,0 +1,98 @@
+/* Status: what validation found, the environments, and what was started. */
+import {
+  RunScope,
+  Severity as KeptSeverity,
+  Status,
+  StatusSnapshotSchema,
+  type StatusSnapshot,
+} from '../gen/adp/storage/v1/status_pb';
+import type { Link, ProjectCall } from '../link';
+import type { Done, Item, Problem, Severity } from '../views';
+import type { SolutionStore } from './solution';
+
+const severities: Record<number, Severity> = {
+  [KeptSeverity.ERROR]: 'error',
+  [KeptSeverity.WARNING]: 'warning',
+  [KeptSeverity.INFO]: 'info',
+};
+
+export interface EnvironmentInfo {
+  readonly name: string;
+  readonly healthy: boolean;
+  readonly note: string;
+}
+
+export class StatusStore {
+  revision = 0;
+  problems: readonly Problem[] = [];
+  environments: readonly EnvironmentInfo[] = [];
+  /* what the run button starts until a person picks something else */
+  defaultRun: Item | null = null;
+
+  private last: StatusSnapshot | undefined;
+
+  private readonly call: ProjectCall;
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
+  constructor(
+    link: Link,
+    projectId: string,
+    private readonly solution: SolutionStore,
+  ) {
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
+      'Status',
+      projectId,
+      StatusSnapshotSchema,
+      () => link.of(projectId, true)(Status.method.read),
+      snapshot => this.take(snapshot),
+    );
+    /* a problem names its item wherever it is: once the item arrived, the problem is there */
+    solution.onArrived(() => this.last && this.take(this.last));
+  }
+
+  validate(): Promise<Done> {
+    return this.call(Status.method.validate);
+  }
+  /* starts one item; as the run button's target it is started as it is, without a word on where */
+  run(item: Item, asTarget = false): Promise<Done> {
+    return this.call(Status.method.run, {
+      itemId: item.id,
+      scope: asTarget ? RunScope.TARGET : RunScope.ITEM,
+    });
+  }
+  /* the error that keeps a file from being changed, by the file's path from the project's root folder */
+  disabling(paths: readonly string[]): Problem | undefined {
+    return this.problems.find(problem => problem.disables && paths.some(path => problem.paths.includes(path)));
+  }
+  runTestSuites(): Promise<Done> {
+    return this.call(Status.method.run, { scope: RunScope.TEST_SUITES });
+  }
+
+  private take(snapshot: StatusSnapshot): void {
+    this.last = snapshot;
+    this.revision = snapshot.revision;
+    this.problems = snapshot.problems.flatMap(problem => {
+      const item = this.solution.seek(problem.itemId);
+      if (!item) return [];
+      const action = problem.action?.path ? { label: problem.action.label, path: problem.action.path } : undefined;
+      return [
+        {
+          severity: severities[problem.severity] ?? 'info',
+          message: problem.message,
+          item,
+          paths: problem.paths,
+          disables: problem.disables,
+          ...(action ? { action } : {}),
+        },
+      ];
+    });
+    this.environments = snapshot.environments.map(environment => ({
+      name: environment.name,
+      healthy: environment.healthy,
+      note: environment.note,
+    }));
+    this.defaultRun = this.solution.seek(snapshot.defaultRunId) ?? null;
+  }
+}

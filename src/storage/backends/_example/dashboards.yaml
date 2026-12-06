@@ -1,0 +1,16 @@
+# The figures an analysis view that nobody wrote yet shows: k are the three figures at the top (label, value, note); lt, lu and l2 the line chart's title, unit and second line, base and amp the level and swing of its curve; bt and bars the bar chart.
+# note stands under it.
+
+note: Reads from Silver · refreshed 2 min ago
+otherwise:
+  k:
+    - [ Peak load today, 742 MW, 3.1% above forecast ]
+    - [ Forecast error (MAPE), 2.8 %, 7-day average ]
+    - [ Meters reporting, 98.6 %, "1,204,318 of 1,221,400" ]
+  lt: System load, last 24 hours
+  lu: MW
+  l2: Forecast
+  base: 560
+  amp: 170
+  bt: Peak load by region
+  bars: [ [ North, 212 ], [ East, 148 ], [ South, 231 ], [ West, 96 ], [ Centre, 155 ] ]

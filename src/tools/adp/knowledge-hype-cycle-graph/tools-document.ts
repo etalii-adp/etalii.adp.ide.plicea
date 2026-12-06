@@ -1,0 +1,35 @@
+/* Diagram of a Gartner hype cycle graph, as ADP has it: each trend is a bar over time in the phases it goes through, a
+   trigger is a moment that set something off, and an influence leads from a trend or a trigger to a trend, by index.
+   A time is a month, as "2027-03". */
+export interface HypeGraphTrend {
+  name: string;
+  start: string;
+  stop: string;
+  row: number;
+  /* how many of the four phases it shows, from the peak on */
+  phases: number;
+  /* where the first three phases end; without them the phases are equally long */
+  peakEnd?: string;
+  troughEnd?: string;
+  slopeEnd?: string;
+  tags?: string[];
+  description?: string;
+  link?: string;
+}
+export interface HypeGraphTrigger {
+  name: string;
+  at: string;
+  row: number;
+  link?: string;
+}
+export interface HypeGraphInfluence {
+  /* what it comes from: a trend or a trigger */
+  trend?: number;
+  trigger?: number;
+  to: number;
+}
+export interface HypeGraphDocument {
+  trends: HypeGraphTrend[];
+  triggers: HypeGraphTrigger[];
+  influences: HypeGraphInfluence[];
+}

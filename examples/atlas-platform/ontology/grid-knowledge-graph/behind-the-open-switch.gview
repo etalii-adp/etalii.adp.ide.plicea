@@ -1,0 +1,4 @@
+{
+  "layout": "layers",
+  "query": "MATCH (w:Switch {state: 'open'})-[:isolates]->(f:Feeder)-[:supplies]->(t:Transformer)-[:serves]->(p:ServicePoint)<-[:holds]-(c:Customer)"
+}

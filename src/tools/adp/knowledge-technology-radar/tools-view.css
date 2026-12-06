@@ -1,0 +1,44 @@
+/* What a technology radar draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-hype polyline.cv {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.km-trend.right .kl {
+  top: -36px;
+  right: auto;
+  left: 14px;
+}
+.km-trend.left .kn {
+  left: auto;
+  right: 12px;
+}
+.km-trend.left .kl {
+  right: auto;
+  left: 12px;
+}
+.km-trend.low .kn {
+  left: 10px;
+  top: 8px;
+}
+.km-trend.low .kl {
+  top: 8px;
+  right: auto;
+  left: -34px;
+}
+.km-trend.over .kn {
+  left: 0;
+  top: -40px;
+  transform: translateX(-50%);
+}
+.km-trend.under .kn {
+  left: 0;
+  top: 16px;
+  transform: translateX(-50%);
+}
+.km-trend.over .kl,
+.km-trend.under .kl {
+  right: auto;
+  left: 12px;
+}

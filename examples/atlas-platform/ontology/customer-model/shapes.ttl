@@ -1,0 +1,5 @@
+# shapes.ttl
+# Stored form of Customer model. Edit it through its tool in Logical Structure view.
+item: 3r1uqv6daflva816uf0vl3cte
+name: "Customer model"
+kind: adp/data-ontology@0.0.1

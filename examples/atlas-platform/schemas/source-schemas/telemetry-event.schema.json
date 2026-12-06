@@ -1,0 +1,48 @@
+{
+  "fields": [
+    [
+      "substation",
+      "string",
+      true,
+      "",
+      "Substation.name"
+    ],
+    [
+      "feeder",
+      "string",
+      true,
+      "",
+      "Feeder.code"
+    ],
+    [
+      "measuredAt",
+      "datetime",
+      true,
+      "",
+      ""
+    ],
+    [
+      "currentA",
+      "decimal",
+      true,
+      "minimum 0",
+      "Feeder.ratedCurrent"
+    ],
+    [
+      "switchState",
+      "enum",
+      false,
+      "open | closed",
+      ""
+    ]
+  ],
+  "settings": {
+    "format": "JSON",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": [
+    "0e7lmoe2nukk7dtckibfpmg3h",
+    "6pzygmc8l4p1okqksobh5ev2p"
+  ]
+}

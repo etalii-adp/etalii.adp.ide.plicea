@@ -1,0 +1,419 @@
+[
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"code\" tabindex=\"0\"><div><span class=\"cm\"># (Shared settings (for|of)|Your personal overrides for) ",
+    "why": "the text of an .adp and a .user.adp file in the editor is the real file, as a project on disk has it (project-format.md)"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "<span class=\"v(?: mono)?\" title=\"(?:git@git\\.example\\.com:(?:portal|shared)/[\\w-]+\\.git|This repository)\">[^<]*</span></span></div>(?:<div class=\"pr\"><span><span class=\"v\">Folder</span></span><span><span class=\"v mono\" title=\"[^\"]*\">[^<]*</span></span></div>)?",
+    "why": "the Properties of a link of the example say that it leads into this repository, and to which folder of it"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "<select class=\"in mono\" id=\"p-ref\" aria-label=\"Branch or tag\">(?:<option>[^<]*</option>)+</select>",
+    "why": "a link of the example can follow the branches and the tags of the repository the project is in"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "Resolved commit</span></span><span><span class=\"v mono\" title=\"[0-9a-f]{7}\">[0-9a-f]{7}",
+    "why": "the commit a link of the example is resolved to is another one, as the branch it follows is"
+  },
+  {
+    "field": "panels\\.\\w+\\.html|doc|popups\\.\\d+|controls\\.\\d+",
+    "either": "v0\\.3\\.0|v3\\.2\\.0|v3\\.1\\.4|release/2\\.x|v1\\.8\\.2|v1\\.9\\.0|v2\\.4\\.1|develop|v0\\.8\\.0",
+    "why": "a link of the example follows a branch of the repository the examples are in, where it followed a tag or a branch of a repository of its own, and what the example says of its links names that branch and the tag of the project"
+  },
+  {
+    "field": "panels\\.\\w+\\.html",
+    "either": "Linked repository (git@git\\.example\\.com:(portal|shared)/[\\w-]+\\.git|This repository)",
+    "why": "a link of the example leads into the repository the examples are in"
+  },
+  {
+    "field": "panels\\.\\w+\\.html|status",
+    "either": "\\.\\./(shared|components)/",
+    "why": "what a link of the example leads to is in the folder components beside the project, where it was drawn as a clone in a folder shared"
+  },
+  {
+    "field": "panels\\.explorer\\.html",
+    "either": "role=\"treeitem\"(?: draggable=\"true\")?",
+    "why": "a row of the Explorer can be dragged onto a level that takes its item, which is how an item is moved with the pointer (spec 096, FR-019)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Rename…</span>(?:<kbd>F2</kbd>|<span class=\"why\">[^<]*</span>)</button>(?:<button class=\"mi(?: dis)?\" role=\"menuitem\"(?: title=\"[^\"]*\")?><span class=\"lead\"></span><span>Move…</span>(?:<kbd>F6</kbd>|<span class=\"why\">[^<]*</span>)</button>)?",
+    "why": "the Edit menu and the menu of an item offer Move… after Rename…, which is how an item is moved with the keyboard (spec 096, FR-019)"
+  },
+  {
+    "added": "explorer: move( to a level| back)?",
+    "why": "the walk moves an item to another level and back, which is new with this feature (spec 096, FR-019); the steps are its last ones in the project"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": " · (?:<time></time>|(?:Just now|Today|Yesterday|\\d+ [A-Z][a-z]{2})[^<·]*)</p>|<span class=\"when\">[^<]*</span>|<time></time>",
+    "why": "a commit of the log has the moment it was made, which the page words as a JetBrains IDE does: the time of today and yesterday, and the day before that (spec 096, FR-027, FR-034); the walk leaves the words out, as they are other words on another day"
+  },
+  {
+    "field": "panels\\.commit\\.(?:html|controls\\.\\d+)",
+    "both": "^(?:<|[^=<]*=|undefined$)",
+    "why": "the Commit part is as a JetBrains IDE has it: the changelists with a tick each, the files git does not track, the recent messages, Amend and Rollback… (spec 096, FR-027, FR-029, FR-035), and it lists the files that are changed at the moment it shows, where it listed those of the last time it was drawn"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Rollback…</span>(?:<kbd>Ctrl\\+Alt\\+Z</kbd>)?",
+    "why": "Rollback… has the key it has in a JetBrains IDE, and asks which files in a dialog before it takes their changes back (spec 096, FR-035)"
+  },
+  {
+    "added": "commit: (?:shelve a file|the shelf|unshelve|forget what was shelved)",
+    "why": "the walk sets a change aside on the shelf, brings it back and deletes it from the shelf for good, which is new with this feature (spec 096, FR-030) and leaves the changes as they were"
+  },
+  {
+    "added": "commit: (?:a changelist|move a file to it|delete the changelist|amend|not after all|tick the changes)",
+    "why": "the walk makes a changelist, moves a file to it and deletes it again, and asks for an amended commit and not after all, which are new with this feature (spec 096, FR-029), and leave the changes as they were; and it ticks the changes of the active changelist before it leaves one out, as nothing is ticked until a person ticks it (FR-027)"
+  },
+  {
+    "field": "titlebar",
+    "either": "title=\"Update (?:project \\(fetch and merge origin/develop\\)|Project… \\(Ctrl\\+T\\))\"",
+    "why": "the arrow of the update is called what it is called in a JetBrains IDE, with its key, where it said that it merges: \"Update Project\" merges or rebases, as the person chooses (spec 096, FR-031)"
+  },
+  {
+    "added": "title: update project|git: update info",
+    "why": "the update asks whether to merge or to rebase before it updates, and shows what came in as \"Update Info\" in the Git part, which are new with this feature (spec 096, FR-031); the step after them closes \"Update Info\" again"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Merged 3 incoming commits into |undefined$)",
+    "why": "what an update says is said when it updated, which is a step earlier now: it asks how first (spec 096, FR-031)"
+  },
+  {
+    "field": "popups\\.0",
+    "either": "§ is up to date with origin/§|All files are up to date",
+    "why": "an update that brought nothing in says so in the words a JetBrains IDE has for it (spec 096, FR-027, FR-031)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-pull\\.sync)?$",
+    "why": "the update asks how in a dialog, and the arrow that was pressed does not have the focus any more once the dialog is closed (spec 096, FR-031)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With…</span></button></div></button>)?(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>On a Rejected Push</span>.*?<span>Rebase and Push Again</span></button></div></button>)?",
+    "why": "the Git menu says how \"Update Project\" updates and lets it ask again, and what is done on a rejected push, which a JetBrains IDE has in its settings (spec 096, FR-031, FR-032)"
+  },
+  {
+    "field": "titlebar",
+    "either": "title=\"Push(?: commits to origin|… \\(Ctrl\\+Shift\\+K\\))\"",
+    "why": "the arrow of the push is called what it is called in a JetBrains IDE, with its key: it shows what goes out before it pushes (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Update the project first: origin/|<div class=\"veil\"><form class=\"dlg\"><h2>Push Rejected</h2>)",
+    "why": "a push the remote rejects asks in \"Push Rejected\" whether to merge or to rebase and push again, as a JetBrains IDE does, where it said to update first (spec 096, FR-027, FR-032)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-push\\.sync|input#pr-remember\\.)?$",
+    "why": "the push shows what goes out in a dialog, and the arrow that was pressed does not have the focus any more once a dialog is open or closed (spec 096, FR-032)"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined|pr-remember=false)$",
+    "why": "\"Push Rejected\" has a tick that remembers the choice, as a JetBrains IDE has (spec 096, FR-027, FR-032)"
+  },
+  {
+    "added": "push: what goes out|push: nothing goes out",
+    "why": "the walk looks at \"Push Commits\" with commits that go out and with none, which is new with this feature (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^(?:<div class=\"toast\" role=\"status\"><span>Nothing to push</span></div>|undefined)$",
+    "why": "where nothing goes out, \"Push Commits\" says so and its Push cannot be pressed, where a toast said so (spec 096, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^<div class=\"toast\" role=\"status\"><span>(?:Committed \\d+ files? to \\S+ and pushed to origin<|Pushed \\d+ commits? to origin/)",
+    "why": "\"Commit and Push…\" commits and then shows what goes out before it pushes, as a JetBrains IDE does, so the last thing said is what was pushed (spec 096, FR-027, FR-032)"
+  },
+  {
+    "field": "popups\\.0",
+    "either": "(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Branches…</span></button>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>New Branch…</span></button>",
+    "why": "the Git menu offers \"Branches…\", which opens the popup of the branch in the title bar (spec 096, FR-033)"
+  },
+  {
+    "field": "popups\\.0",
+    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\"></path></svg></span><span>Update Project…</span>",
+    "why": "the branch in the title bar opens the Branches popup as a JetBrains IDE has it: a field to search with, the commands, and the branches and tags under Recent, Local, Remote and Tags, each with what can be done with it, where it listed the commands and the branches in one menu (spec 096, FR-027, FR-033)"
+  },
+  {
+    "field": "focus",
+    "both": "^(?:button#w-branch\\.tbtn open|input#br-q\\.)$",
+    "why": "the Branches popup has a field to search with, which has the keys once the popup is open, as in a JetBrains IDE (spec 096, FR-033)"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined|br-q=)$",
+    "why": "the field the Branches popup is searched with is a field more while the popup is open (spec 096, FR-033)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"git\"(?: style=\"[^\"]*\")?>|(?:<div class=\"sash\" id=\"g-sash-br\"></div>)?<div class=\"g-log\">|(?:<div class=\"sash\" id=\"g-sash-det\"></div>)?<div class=\"g-det\" id=\"g-det\">.*",
+    "why": "the branches, the log and the details of a commit in the Git part are sized with a bar between them, as in a JetBrains IDE, and are as wide as they were dragged to (spec 096, FR-027, FR-034). The showcase test of the parts that are sized drags both bars"
+  },
+  {
+    "field": "titlebar|panels\\.git\\.html",
+    "either": "(?:<svg class=\"i c-muted drop\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 6\\.500l3 3 3-3\"></path></svg>)?</button>",
+    "why": "what opens a list under itself shows the small arrow of one, as in a JetBrains IDE: the branch in the title bar and the filters of the log (spec 096, FR-027)"
+  },
+  {
+    "field": "titlebar|popups\\.\\d+",
+    "either": "<path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\">",
+    "why": "\"Update Project\" has the arrow it has in a JetBrains IDE, which comes in from the upper right, where it pointed down (spec 096, FR-027)"
+  },
+  {
+    "field": "titlebar|popups\\.\\d+",
+    "either": "<path d=\"(?:M8 13\\.500v-10M4 7l4-4 4 4|M4 12l7\\.500-7\\.500M6 4\\.500h5\\.500V10)\">",
+    "why": "\"Push\" has the arrow it has in a JetBrains IDE, which goes out to the upper right, where it pointed up (spec 096, FR-027)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"g-br\" id=\"g-br\">.*?<h5>Tags</h5>",
+    "why": "beside the log the branches are under \"HEAD (Current Branch)\", \"Local\" and \"Remote\", each under the folders its name has, as a JetBrains IDE lists them (spec 096, FR-034); the tags and the linked repositories are compared as they were"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<div class=\"g-rows\" id=\"g-rows\"(?: style=\"--gw: ?\\d+px;?\")?>|data-c=\"\\d+\"(?: data-h=\"[0-9A-Za-z]+\")?",
+    "why": "the graph of the log is as wide as its lanes, which a real repository may have more of than three, and a commit of the list is found by its hash (spec 096, FR-034)"
+  },
+  {
+    "field": "panels\\.git\\.html",
+    "either": "<button class=\"g-row(?: on)?\"|<div class=\"g-det\" id=\"g-det\">.*",
+    "why": "the commit that is selected is that commit for as long as it is there, as in a JetBrains IDE, where it was whichever commit stood at its place in the list, so a commit that comes on top no longer changes which one is selected; and its details say which branches have it and list its files under the item each is of (spec 096, FR-027, FR-034). The browser test of the log looks at the selected commit and its details"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<span class=\"lead\">(?:<svg[^>]*>(?:<circle[^>]*></circle>)?<path[^>]*></path></svg>)?</span><span>Show History</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Compare with Branch…</span></button>)?",
+    "why": "\"Show History\" of the Explorer's \"Git\" submenu shows the history of a file where it showed the Git tool window, so it has the history's icon, and \"Compare with Branch…\" is \"Compare with Branch or Tag…\", as a JetBrains IDE calls it, on a single file, where it names the branches and the tags, and no longer on a level, where it said that it was not there yet (spec 096, FR-027, FR-035). The browser tests of a file's history and of a file beside a branch look at both"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<input class=\"in mono\" id=\"lr-u\"(?: placeholder=\"[^\"]*\"><label for=\"lr-f\">Root folder</label><input class=\"in mono\" id=\"lr-f\" placeholder=\"[^\"]*\")?>",
+    "why": "\"Link Repository\" asks for the root folder beside the repository and the branch or tag, as a link names all three (spec 096, FR-038), and says in the empty field how the project's own repository is written. The unit tests of a link in a real workspace make one with a root folder"
+  },
+  {
+    "field": "controls\\.\\d+",
+    "both": "^(?:undefined$|lr-[fnr]=)",
+    "why": "the root folder is a field more in \"Link Repository\", so the fields after it are each one further (spec 096, FR-038)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "near": "(?<=^<div class=\"menu(?: flip)?\" role=\"menu\" style=\")left: ([\\d.]+)px",
+    "by": 24,
+    "recorded": "linux",
+    "why": "a menu opens under its title in the title bar, and where a title is follows the widths of the system's own fonts: the stable state was recorded on Linux, and on a Mac a menu is up to 5 pixels beside where it was there, and on Windows up to 18"
+  },
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"tool\"><div class=\"tbody\"><div class=\"pgwrap\"><div class=\"pg\" id=\"pg\"",
+    "why": "a section of a web page is its element in page.html, built from a closed list and drawn in a tree of its own in the box of the section, where its HTML was handed to the browser inside the box; what gave a section its look in a style of its own is a class of page.css (spec 099, FR-012, FR-016). The look of the six pages is held to its record by test/e2e/page-look.mjs"
+  },
+  {
+    "field": "panels\\.properties\\.html",
+    "either": "(?<=<small>Web page</small>.*)title=\"[23] files in a folder\">[23] files in a folder",
+    "why": "a web page is kept as page.html and page.css beside its .adp, where it was kept as three files of the concept's own (spec 099, FR-012)"
+  },
+  {
+    "field": "dm",
+    "both": "^<div class=\"seg\" id=\"dm\">",
+    "why": "the buttons at the top right of the document area are one row of views from a closed list (Canvas, Diagram, Table, Form, Map, Graph, Designer, Rich text, Text), each with its icon, the text at the left and the one an item opens in at the right, where they were Canvas and one word for the tool; no document has a canvas but a knowledge graph (the owner's rule of 2026-12-04)"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<svg class=\"i \" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"[^\"]*\"></path></svg></span><span>Open as (?:Contents List|Table)</span>(?:<kbd>Alt\\+C</kbd>)?|<span>Show in Canvas</span>(?:<kbd>Alt\\+C</kbd>)?|<span>(?:Switch Document and Canvas|Next View of the Document)</span>",
+    "why": "what a level holds is called a table, as its button in the row of views is, with the icon of that button; Alt+C shows the next view of the open item, which the View menu says, and is no longer the key of \"Show in Canvas\" and of the table of a level in the menu of an item (the row of views, 2026-12-04)"
+  },
+  {
+    "field": "doc",
+    "both": "^<div class=\"doc\" id=\"doc\"><div class=\"(?:cv\" tabindex=\"0\" aria-label=\"Canvas of Asset model\"|tool\"><div class=\"code\" tabindex=\"0\"><div>\\{</div><div>  <span class=\"s\">\"entities\"</span>)",
+    "why": "an ontology model has no canvas of its own any more, as its diagram shows the same entity types (the row of views, 2026-12-04): the step of the walk that showed that canvas shows the model in its other view, as the text that is kept of it"
+  },
+  {
+    "field": "popups\\.\\d+",
+    "either": "<div class=\"msep\"></div>(?:<div class=\"ip-colours\" role=\"group\" aria-label=\"Colour of the icon\"><span>Colour</span>(?:<button class=\"ib(?: on)?\" data-colour=\"[a-z]+\" title=\"[^\"]*\" aria-label=\"[^\"]*\"><i class=\"c-[a-z]+\"></i></button>){8}</div><div class=\"msep\"></div>)?<button class=\"mi\" data-ic=\"\">",
+    "why": "the icon picker offers the eight colours an icon is drawn in, in a row above the way back to the icon of the kind (the colour of an icon, 2026-12-04)"
+  },
+  {
+    "field": "titlebar|app",
+    "either": "<img src=\"[^\"]*common/img/adp-icon\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">|<img class=\"mark-light\" src=\"[^\"]*common/img/adp-mark-light\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\"><img class=\"mark-dark\" src=\"[^\"]*common/img/adp-mark-dark\\.svg\" width=\"\\d+\" height=\"\\d+\" alt=\"ADP\" decoding=\"sync\" draggable=\"false\">",
+    "why": "the mark of ADP in the header of a page is the flat one, drawn in a light and a dark variant of which the theme shows one, where it was the bevelled icon of the site (the flat mark, 2026-12-05)"
+  },
+  {
+    "field": "stripes",
+    "both": "^<nav class=\"stripe\" id=\"stripe-l\" aria-label=\"Tool windows, left and bottom",
+    "why": "a stripe has the buttons of the two groups of its side, the second under a line, and at its end those of the group of the bottom on its side, where it had the buttons of a side in one row; a button can be dragged to another place and has a menu (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-left|place-left-(?:top|bottom)",
+    "why": "a tool window at the left is in one of the two groups of the left, where the left was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-right|place-right-(?:top|bottom)",
+    "why": "a tool window at the right is in one of the two groups of the right, where the right was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.\\w+\\.dock",
+    "either": "dock-bottom|place-bottom-(?:left|right)",
+    "why": "a tool window at the bottom is in one of the two groups of the bottom, where the bottom was one dock (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.(?:toolbox|properties)\\.hidden",
+    "from": "^true$",
+    "to": "^false$",
+    "why": "the Toolbox shows over the Properties, each in a group of the right of its own, so one of them shows where a tool window of the other's group had the right to itself (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "field": "panels\\.(?:toolbox|properties)\\.html",
+    "from": "^null$",
+    "to": "^<section class=\"panel\" data-panel=\"(?:toolbox|properties)\">",
+    "why": "what the Toolbox and the Properties show is there where the tool window did not show: each has a group of the right of its own (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "toolbox: of the canvas",
+    "field": "focus",
+    "either": "button#\\.sb(?: on)?",
+    "why": "the walk gives the Toolbox the right side to itself by putting the Properties out of sight, where it asked for the Toolbox in their place: the button it clicked is off afterwards and not on (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "properties: icon",
+    "field": "popups\\.0",
+    "either": "^<div class=\"menu ipick flip\" style=\"left: [\\d.]+px; top: [\\d.]+px;\">",
+    "why": "the Properties are the lower group of the right, so the field the icon picker opens beside is further down, and the picker with it (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "menu: View",
+    "field": "popups\\.0",
+    "either": "<span class=\"lead\">(?:<svg class=\"i \" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M2\\.500 8\\.500L6 12l7\\.500-8\"></path></svg>)?</span><span>Properties</span>",
+    "why": "the View menu ticks the Properties, which show under the Problems where the Problems had their place (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "docks\\.1",
+    "from": "^true$",
+    "to": "^false$",
+    "why": "a side stays in sight while one of its two groups shows a tool window: the Git, moved to the right top, are hidden, and the Properties under them still show (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "doc",
+    "either": "style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
+    "why": "with the Properties still in sight at the right once the Git are hidden, the canvas has less room than it had with the right side gone, and fits its level into that (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "step": "docks: hide one",
+    "field": "doc",
+    "either": "<span class=\"zl\" id=\"cv-z\">\\d+%</span>",
+    "why": "and the canvas says how far it is zoomed out to fit into the room the Properties leave it, where it showed its level at its own size (the tool windows in six places, 2026-12-05)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Smart meter data flow</span>",
+    "why": "the Atlas example has the drawing \"Smart meter data flow\" in \"Ingestion\", which shows in the Explorer from the first step; its id is not counted, so every item after it has the number it had (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Platform sketch</span>",
+    "why": "the Atlas example has the drawing \"Platform sketch\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Releases</span>",
+    "why": "the Atlas example has the knowledge table \"Releases\" in \"Delivery\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Release work</span>",
+    "why": "the Atlas example has the knowledge table \"Release work\" in \"Delivery\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Team</span>",
+    "why": "the Atlas example has the knowledge table \"Team\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
+  },
+  {
+    "field": "panels\\.explorer\\.html",
+    "either": "(?:<div class=\"row[^\"]*\" data-id=\"ID\\+0\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Smart meter data flow</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+1\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Platform sketch</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+2\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Releases</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+3\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Release work</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+4\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Team</span></div>)*(?:<div class=\"row|</div></div></section>)",
+    "why": "the Explorer has a row for each of the two drawings: \"Smart meter data flow\" under \"Ingestion\", after \"Pipelines\" and what it holds, and \"Platform sketch\" as the last row of \"Documentation\" once that is open (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): a row for each of the three, the two of \"Delivery\" after \"Environments\" and what it holds, and \"Team\" after \"Platform sketch\"."
+  },
+  {
+    "field": "app",
+    "either": "<small>Platform · 11 areas, 16[358] items · 4 linked repositories</small>",
+    "why": "the Atlas example holds two items more, which the list of projects counts: 165 where it said 163 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 168."
+  },
+  {
+    "field": "doc",
+    "either": "<b class=\"[^\"]*\">Ingestion</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [23] items</div>|<b class=\"[^\"]*\">Documentation</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [456] items</div>|<b class=\"[^\"]*\">Delivery</b>(?:<span class=\"dot[^\"]*\"></span>)?</div><div class=\"ck\">Area · [24] items</div>",
+    "why": "on the canvas of the project the cards of \"Ingestion\" and \"Documentation\" count an item more each: 3 where it said 2, and 5 where it said 4 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" counts 4 where it said 2, and the one of \"Documentation\" 6."
+  },
+  {
+    "field": "doc",
+    "either": "(?:<li><svg class=\"i c-(?:orange|yellow)\"[^>]*><path d=\"[^\"]*\"></path></svg>(?:Smart meter data flow|Platform sketch|Releases|Release work|Team)</li>)*(?:<li class=\"more\">and 1 more</li>)?</ul>",
+    "why": "and each of those cards lists its drawing as the last of what it holds (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" lists its two tables as the last of what it holds, and the one of \"Documentation\", which lists five, says \"and 1 more\" for \"Team\"."
+  },
+  {
+    "field": "doc",
+    "either": "<path marker-end=\"url\\(#ar\\)\" d=\"M220 1[45]9C250 1[45]9 222 103\\.5 252 103\\.5\"></path>|<path marker-end=\"url\\(#ar\\)\" d=\"M220 329C250 329 222 (?:329|348\\.5) 252 (?:329|348\\.5)\"></path>",
+    "why": "the card of \"Ingestion\" is a line higher with its drawing, so the arrow that leaves it at half its height starts 10 lower (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the card of \"Delivery\" is two lines higher, so the arrow that reaches it at half its height ends 19.5 lower."
+  },
+  {
+    "field": "doc",
+    "either": ">Ingestion</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[23]</td>|>Documentation</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[456]</td>|>Delivery</td><td class=\"[^\"]*\">Area</td><td class=\"[^\"]*\">ID\\d+</td><td class=\"[^\"]*\">[24]</td>",
+    "why": "the canvas of the project shown as a table counts an item more in \"Ingestion\" and in \"Documentation\" (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): and counts two more in \"Delivery\" and one more in \"Documentation\"."
+  },
+  {
+    "field": "doc",
+    "either": "(?:<div class=\"card[^\"]*\" data-id=\"ID\\+[01]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-orange\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Smart meter data flow|Platform sketch)</b></div><div class=\"ck\">Scribbles</div><div class=\"th\"><svg[^>]*><path d=\"[^\"]*\"></path></svg></div></div>|<div class=\"card[^\"]*\" data-id=\"ID\\+[234]\" data-i=\"\\d+\" style=\"[^\"]*\"><div class=\"ch\"><svg class=\"i c-yellow\"[^>]*><path d=\"[^\"]*\"></path></svg><b class=\"[^\"]*\">(?:Releases|Release work|Team)</b></div><div class=\"ck\">Knowledge table</div><div class=\"th\">(?:(?!</div>).)*</div></div>)*(?:<div class=\"note|</div></div><div class=\"cv-tl\">)",
+    "why": "the canvas of \"Ingestion\" and the one of \"Documentation\" have a card for their drawing, as the last of their cards (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the canvas of \"Delivery\" and the one of \"Documentation\" have a card for each of their tables, after their other cards."
+  },
+  {
+    "field": "doc",
+    "either": "aria-label=\"Canvas of (?:Ingestion|Documentation|Delivery)\" style=\"background-size: [\\d.]+px [\\d.]+px; background-position: [\\d.]+px [\\d.]+px;\"><div class=\"plane\" style=\"transform: translate\\([\\d.]+px, [\\d.]+px\\) scale\\([\\d.]+\\); --k: [\\d.]+;\">",
+    "why": "with a card more, the canvas of \"Ingestion\" and the one of \"Documentation\" fit what they hold into their room at another place, and the one of \"Ingestion\", which now holds three cards beside each other, a little smaller (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): the same holds for the canvas of \"Delivery\" and, with a card more, again for the one of \"Documentation\"."
+  },
+  {
+    "step": "canvas: into a card|navigate: up one level",
+    "field": "doc",
+    "either": "<span class=\"zl\" id=\"cv-z\">\\d+%</span>",
+    "why": "and the canvas of \"Ingestion\" says how far it is zoomed out to fit its three cards, where two fitted at their own size (spec 100, FR-037: the example drawings)"
+  },
+  {
+    "step": "menu: of a group",
+    "field": "popups\\.0",
+    "why": "the Explorer holds a row more, so it is scrolled to another place by the time the walk opens the menu of \"Pipelines\", and the menu opens where that row then is: 18 lower (spec 100, FR-037: the example drawings)",
+    "either": "top: (?:292|310)px;"
+  },
+  {
+    "step": "menu: validate",
+    "field": "popups\\.0",
+    "either": "Validated 1(6[469]|7[0-9]) items",
+    "why": "the Atlas example holds two items more, which validation counts: 166 at that moment of the walk, where it said 164 (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): 169 at that moment of the walk. With the mind map \"Platform map\", the causal loop diagram \"Data quality dynamics\" in \"Documentation\" and the timeline \"Platform roadmap\" and dependency graph \"Release dependencies\" in \"Delivery\" (Peter, 2026-12-06: the four diagrams of the smart charging example in Atlas): four more."
+  },
+  {
+    "step": "login: sign in|projects: .*",
+    "field": "app",
+    "from": "<div id=\"pj-list\"><button class=\"pj-row\"",
+    "to": "<div id=\"pj-list\"><section><div class=\"pj-ws\" data-ws=\"default\">.*<b>Default</b><small class=\"mono\">~/git</small>",
+    "why": "the projects are under a header of their workspace, and the example's person has one, \"Default\" in ~/git: one header over the list (spec 101, FR-017 and FR-051: workspaces at the user portal)"
+  },
+  {
+    "field": "title",
+    "either": "· (?:ADP|Plicea)",
+    "why": "the experiment is named Plicea, where its pages said ADP: the title of every page ends in the name (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  },
+  {
+    "field": "app",
+    "either": "<h1>Sign in to (?:ADP|Plicea)</h1><p class=\"sub\">(?:A Different Perspective|Where every context unfolds)</p>|<b>(?:ADP|Plicea)</b><small>",
+    "why": "the experiment is named Plicea, where its pages said ADP: the login page signs in to Plicea and has its line, \"Where every context unfolds\", under that, and the projects page has the name beside the mark (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  },
+  {
+    "step": "menu: Help",
+    "field": "popups\\.0",
+    "either": "<span>About (?:ADP|Plicea) ",
+    "why": "the experiment is named Plicea, where its pages said ADP: the Help menu has \"About Plicea\" and its version (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  }
+]

@@ -1,0 +1,6 @@
+/* What a knowledge base draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

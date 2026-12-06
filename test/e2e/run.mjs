@@ -1,0 +1,7032 @@
+/* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the
+   walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real
+   WebSocket. */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { harmfulPage } from './harm.mjs';
+import { errorsTo, expand, KEYS, row, shownText, typed } from './page.mjs';
+import { serve } from './serve.mjs';
+import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
+import { erases } from './scribbles-erasers-walk.mjs';
+import { EXAMPLE_DRAWINGS, heldBy, opensWhole, themes } from './scribbles-examples-walk.mjs';
+import { writes } from './scribbles-texts-walk.mjs';
+import { connects } from './scribbles-lines-walk.mjs';
+import { selects } from './scribbles-select-walk.mjs';
+import { collaborates } from './scribbles-collaborate-walk.mjs';
+import { shapes } from './scribbles-shapes-walk.mjs';
+import { startService } from './service.mjs';
+import { columnsOfRisks } from './table-columns.mjs';
+import { relationsOfRisks } from './table-relations.mjs';
+import { rowsOfTechnologies } from './table-rows.mjs';
+import { viewsOfRisks } from './table-views.mjs';
+import { adminShowcase } from './admin-showcase-walk.mjs';
+import { compare, normalise, walk } from './walk.mjs';
+
+const only = process.argv[2];
+/* E2E_SHARD=k/n runs the k-th of n parts of the tests, every n-th test from the k-th on, so that n runners walk the
+   pages at once; each part reports on its own. The walks are compared with the one on memory, which a part walks
+   itself where it does not hold it. */
+const [shard, shards] = (process.env.E2E_SHARD ?? '1/1').split('/').map(Number);
+let numbered = 0;
+const site = await serve(resolve('dist'));
+const browser = await chromium.launch();
+let failed = 0;
+let ran = 0;
+
+const newContext = () => browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+/* a page that fails the test it is in when it throws or logs an error */
+async function newPage(context, errors) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  return page;
+}
+const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const menuItem = (page, text) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const rename = async (page, from, to) => {
+  await row(page, from).click();
+  await page.keyboard.press('F2');
+  await typed(page, to);
+  await page.keyboard.press('Enter');
+};
+const assert = (ok, what) => {
+  if (!ok) throw new Error(what);
+};
+
+async function test(name, run) {
+  if (only && !name.includes(only)) return;
+  if (numbered++ % shards !== shard - 1) return;
+  ran++;
+  const errors = [];
+  const context = await newContext();
+  const started = Date.now();
+  try {
+    await run(context, errors);
+    assert(!errors.length, errors.join('; '));
+    console.log(`ok    ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
+    /* with TRACE set, where in this file it failed */
+    if (process.env.TRACE)
+      console.log(
+        String(e.stack)
+          .split('\n')
+          .filter(line => line.includes('run.mjs'))
+          .join('\n'),
+      );
+  }
+  await context.close();
+}
+
+/* one walk, on a page of its own */
+async function walked(context, backend) {
+  const { trace, problems } = await walk(await context.newPage(), site.url, { backend });
+  assert(!problems.length, `the walk on ${backend ?? 'memory'} has problems: ${problems.slice(0, 5).join('; ')}`);
+  return normalise(trace);
+}
+const same = (a, b, name) => {
+  const found = compare(a, b, 200);
+  assert(
+    !found.length,
+    `${found.length} differences between the walk on memory and on ${name}:\n${found.slice(0, 3).join('\n')}`,
+  );
+};
+
+let memory = null;
+const reference = async context => (memory ??= await walked(context));
+
+await test('walk: every step works with the storage in memory', async context => {
+  assert((await reference(context)).length > 180, 'the walk is shorter than it was');
+});
+
+await test('walk: the same with the storage kept in the browser, and it is kept from page to page', async (context, errors) => {
+  same(await reference(await newContext()), await walked(context, 'browser'), 'browser');
+  /* what the walk made is still there for a page that comes later */
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  assert((await row(page, 'Billing export').count()) === 1, 'a page that came later does not show what the walk added');
+});
+
+await test('walk: the same with every call crossing the wire inside the page', async context => {
+  same(await reference(await newContext()), await walked(context, 'loopback'), 'loopback');
+});
+
+await test('walk: the same against a service behind a real WebSocket', async context => {
+  const service = await startService();
+  try {
+    same(
+      await reference(await newContext()),
+      await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
+      'hosted',
+    );
+    assert(
+      service.connections >= 3,
+      `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
+    );
+    const state = [...service.world.opened()].map(id => service.world.project(id))[0];
+    assert(
+      [...state.items.values()].some(x => x.name === 'Billing export'),
+      'what the walk added did not reach the service',
+    );
+  } finally {
+    await service.stop();
+  }
+});
+
+await test('projects: a project that is double-clicked is gone to once', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  /* every time the page sets off for another one, as the page itself is told */
+  const asked = [];
+  page.on('console', said => {
+    if (said.text().startsWith('sets off for ')) asked.push(said.text().slice(13).replace(site.url, ''));
+  });
+  await page.evaluate(() =>
+    navigation.addEventListener('navigate', event => console.log('sets off for ' + event.destination.url)),
+  );
+  await page.locator('.pj-row').first().dblclick();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(asked.length === 1, 'the page asked for where it goes more than once: ' + asked.join(', '));
+});
+
+/* workspaces at the user portal (spec 101, user story 3): the example's person has one, over its projects */
+await test('projects: the projects are under their workspace, and a workspace is made, renamed and deleted', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  const headers = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('#pj-list section')].map(section => [
+        section.querySelector('.pj-ws b').textContent,
+        section.querySelector('.pj-ws small').textContent,
+        section.querySelectorAll('.pj-row').length,
+      ]),
+    );
+  const rows = await page.locator('.pj-row').count();
+  const said = JSON.stringify(await headers());
+  assert(
+    said === JSON.stringify([['Default', '~/git', rows]]),
+    'the one workspace of the example is not over its projects: ' + said,
+  );
+  const choose = async (workspace, entry) => {
+    await page.locator(`.pj-ws-more[aria-label="Workspace ${workspace}"]`).click();
+    await page.locator('.mi', { hasText: entry }).click();
+  };
+  /* the only workspace stays */
+  await page.locator('.pj-ws-more').click();
+  assert(await page.locator('.mi.dis', { hasText: 'Delete…' }).count(), 'the only workspace can be deleted');
+  await page.locator('.mi', { hasText: 'New Workspace…' }).click();
+  await page.fill('#ws-name', 'Client work');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
+  const two = JSON.stringify(await headers());
+  assert(
+    two ===
+      JSON.stringify([
+        ['Default', '~/git', rows],
+        ['Client work', '~/client-work', 0],
+      ]),
+    'the new workspace is not listed with its folder: ' + two,
+  );
+  assert(
+    (await page.locator('section', { hasText: 'Client work' }).locator('.hint').textContent()) ===
+      'Nothing is in this workspace yet.',
+    'an empty workspace does not say that it is empty',
+  );
+  /* a name another workspace has is refused in words */
+  await choose('Client work', 'Rename…');
+  await page.fill('#ws-name', 'default');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.toast', { hasText: 'You have a workspace called "default" already.' }).waitFor();
+  await choose('Client work', 'Rename…');
+  assert((await page.inputValue('#ws-name')) === 'Client work', 'Rename does not start from the name it has');
+  await page.fill('#ws-name', 'Clients');
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor();
+  /* a search leaves out the workspaces that hold no match */
+  await page.fill('#pj-q', 'atlas');
+  assert((await headers()).length === 1, 'a workspace with no match shows under a search');
+  await page.fill('#pj-q', '');
+  await choose('Clients', 'Delete…');
+  assert(
+    (await page.locator('#ws-goes').textContent()) === 'Clients holds nothing. Its folder is deleted.',
+    'the dialog does not say what is deleted',
+  );
+  await page.click('.dlg .btn.pri');
+  await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor({ state: 'detached' });
+  assert(JSON.stringify(await headers()) === said, 'the workspaces are not as they were');
+});
+
+await test('a page that is sent elsewhere while it is on its way to the next one has no error', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  /* it is sent elsewhere at the moment the browser swaps the pages, which is when a transition is cut off */
+  const swapped = await page.evaluate(
+    () =>
+      new Promise(done => {
+        addEventListener(
+          'pageswap',
+          event => {
+            done(!!event.viewTransition);
+            location.href = '../login/index.html';
+          },
+          { once: true },
+        );
+        document.querySelector('.pj-row').click();
+      }),
+  );
+  assert(swapped, 'the browser ran no transition between the two pages, so nothing was cut off');
+  await page.waitForURL(/login/);
+  await ready(page);
+});
+
+await test('start page: comes up without loading the storage', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const loaded = [];
+  page.on('response', r => loaded.push(r.url().replace(site.url, '') + ' ' + r.status()));
+  await page.goto(site.url);
+  await ready(page);
+  assert(
+    loaded.every(l => l.endsWith(' 200')),
+    'something did not load: ' + loaded.filter(l => !l.endsWith(' 200')).join(', '),
+  );
+  const scripts = loaded.filter(l => /\.js /.test(l));
+  assert(scripts.length <= 4, 'the start page loads more scripts than its own: ' + scripts.join(', '));
+});
+
+await test("browser storage: a change and the window's own state are there after a reload", async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await rename(page, 'Customer sync', 'Customer feed');
+  await page.locator('[data-tw="problems"]').first().click();
+  const tabs = await page.locator('#tabs .tab').count();
+  /* the window's state is kept a moment after it changed */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await row(page, 'Customer feed').waitFor();
+  assert(
+    (await page.locator('#tree .row.sel .nm').textContent()) === 'Customer feed',
+    'the selection was not kept over the reload',
+  );
+  assert((await page.locator('#tabs .tab').count()) === tabs, 'the open tabs were not kept over the reload');
+  assert(
+    await page.locator('#tree .row .nm:text-is("Customer feed")').evaluate(e => e.classList.contains('vM')),
+    'the renamed item no longer shows as changed',
+  );
+  /* what Undo can take back ends with the page that made the changes */
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(
+    (await page.locator('body > .menu > .mi.dis', { hasText: 'Undo' }).count()) === 1,
+    'Undo offers to take back a change of a page that is gone',
+  );
+});
+
+await test('browser storage: another tab shows a change without a reload, and keeps its own selection', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+  }
+  await rename(one, 'Customer sync', 'Customer feed');
+  await row(two, 'Customer feed').waitFor();
+  assert((await row(two, 'Customer sync').count()) === 0, 'the other tab still shows the old name');
+  /* and the other way round, with something that changes several stores at once */
+  await row(two, 'Weather enrichment').click();
+  await two.locator('#tree').press('Delete');
+  await row(one, 'Weather enrichment').waitFor({ state: 'detached' });
+  await two.locator('.toast button').click();
+  await row(one, 'Weather enrichment').waitFor();
+  assert(
+    (await one.locator('#tree .row.sel .nm').textContent()) === 'Customer feed',
+    'one tab took over the selection of the other',
+  );
+  assert(
+    (await two.locator('#tree .row.sel .nm').textContent()) === 'Weather enrichment',
+    'the other tab lost its own selection',
+  );
+});
+
+await test('explorer: an item is moved to another level with Move…, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+  }
+  /* the first tab has the level the item leaves open as well, the other one only the level it goes to */
+  await expand(one, 'Pipelines');
+  const closed = row(two, 'Pipelines').locator('.tw');
+  if (await closed.evaluate(e => e.classList.contains('open'))) await closed.click();
+  await row(two, 'Telemetry stream').waitFor({ state: 'detached' });
+  const depth = (page, name) => row(page, name).evaluate(e => e.style.getPropertyValue('--d'));
+  const moved = async (page, to) => {
+    await page.locator('.toast', { hasText: 'Moved Customer sync to ' + to }).waitFor();
+    assert(
+      (await page.locator('#tree .row.sel .nm').textContent()) === 'Customer sync',
+      'the item that was moved is not selected where it is now',
+    );
+  };
+  /* F6 asks where it goes, of the levels that take it, with the one it is in chosen */
+  await row(one, 'Customer sync').click();
+  await one.keyboard.press('F6');
+  const to = one.locator('.dlg #mv-to');
+  await to.waitFor();
+  assert(
+    (await to.locator('option').allInnerTexts()).join('|') ===
+      'Atlas Platform / Ingestion|Atlas Platform / Ingestion / Pipelines' &&
+      (await to.locator('option:checked').innerText()) === 'Atlas Platform / Ingestion / Pipelines',
+    'Move does not offer the levels that take the item, or not the one it is in first',
+  );
+  await to.selectOption({ label: 'Atlas Platform / Ingestion' });
+  await one.locator('.dlg .btn.pri').click();
+  await moved(one, 'Ingestion');
+  assert(
+    (await depth(one, 'Customer sync')) === (await depth(one, 'Pipelines')),
+    'the item does not show in the level it was moved to',
+  );
+  /* the other tab never read the level it left: it shows it in the level it holds open */
+  await row(two, 'Customer sync').waitFor();
+  assert(
+    (await depth(two, 'Customer sync')) === (await depth(two, 'Pipelines')),
+    'the other tab shows the item somewhere else',
+  );
+  /* Undo puts it back, and the other tab, which has that level closed, no longer shows it */
+  await one.keyboard.press('Control+z');
+  await row(two, 'Customer sync').waitFor({ state: 'detached' });
+  await one.waitForFunction(() =>
+    [...document.querySelectorAll('#tree .row')]
+      .map(row => row.querySelector('.nm')?.textContent)
+      .join('|')
+      .includes('Weather enrichment|Customer sync'),
+  );
+  /* the menu of the row and the Edit menu offer the same */
+  await row(one, 'Customer sync').click({ button: 'right' });
+  await menuItem(one, 'Move…').click();
+  await one.locator('.dlg #mv-to').waitFor();
+  await one.locator('.dlg [data-x]').click();
+  await one.locator('.dlg').waitFor({ state: 'detached' });
+  /* dragged onto a level that takes it, it goes there; a level that does not take it leaves it where it is */
+  await row(one, 'Customer sync').dragTo(row(one, 'Schemas'));
+  await one.waitForTimeout(200);
+  assert(
+    (await depth(one, 'Customer sync')) === (await depth(one, 'Telemetry stream')) &&
+      (await one.locator('.toast', { hasText: 'Moved Customer sync' }).count()) === 0,
+    'an item was dropped into a level that does not take its kind',
+  );
+  await row(one, 'Customer sync').dragTo(row(one, 'Ingestion'));
+  await moved(one, 'Ingestion');
+  await row(two, 'Customer sync').waitFor();
+  /* a level that is opened after the move shows what it holds now */
+  await expand(two, 'Pipelines');
+  await row(two, 'Telemetry stream').waitFor();
+  assert(
+    (await depth(two, 'Customer sync')) === (await depth(two, 'Pipelines')),
+    'a level that was opened later shows the item a second time, or in the level it left',
+  );
+  assert(
+    (await row(two, 'Customer sync').count()) === 1 &&
+      (await two.locator('#tree .row .nm:text-is("Customer sync")').count()) === 1,
+    'the item shows twice',
+  );
+});
+
+await test('empty storage: every page draws, and every kind of item opens in its tool with nothing written of it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'login/index.html?backend=empty');
+  await ready(page);
+  await page.fill('#lg-pw', 'anything');
+  await page.locator('#loginForm [type=submit]').click();
+  await page.waitForURL(/projects/);
+  await ready(page);
+  assert(
+    (await page.locator('.pj-row').count()) === 1,
+    'the overview of an empty storage shows other than its one project',
+  );
+  await page.locator('.pj-row').first().click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  /* adds one item of every kind a level offers, level by level, and opens each */
+  const seen = new Set();
+  const levels = [await page.locator('#tree .row .nm').first().textContent()];
+  while (levels.length) {
+    const level = levels.shift();
+    await row(page, level).click({ button: 'right' });
+    /* an item that holds no items offers nothing new */
+    const offers = await page
+      .locator('body > .menu > .mi:not(.dis)', { has: page.locator(':scope > span:text-is("New")') })
+      .count();
+    if (offers) await menuItem(page, 'New').click();
+    const kinds = offers ? await menuItem(page, 'New').locator('.menu > .mi > span:not(.lead)').allTextContents() : [];
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    for (const kind of kinds.filter(k => k && !seen.has(k))) {
+      seen.add(kind);
+      await row(page, level).click({ button: 'right' });
+      await menuItem(page, 'New').click();
+      await menuItem(page, 'New')
+        .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
+        .first()
+        .click();
+      const name = 'A ' + kind.toLowerCase();
+      await typed(page, name);
+      await page.keyboard.press('Enter');
+      await row(page, name).waitFor();
+      await page
+        .locator('#doc > *')
+        .first()
+        .waitFor()
+        .catch(() => {
+          throw new Error(`${kind} opens as an empty page`);
+        });
+      /* a text nobody wrote yet opens as an editor with its first line, and anything else says something: at once,
+         or as soon as what its tool waits for is there, as the language of a query is */
+      await page
+        .waitForFunction(() => {
+          const doc = document.querySelector('#doc');
+          return doc.textContent.trim().length > 0 || !!doc.querySelector('.code > div');
+        })
+        .catch(() => {
+          throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
+        });
+      levels.push(name);
+    }
+  }
+  assert(seen.size > 25, `only ${seen.size} kinds of item could be added: ${[...seen].join(', ')}`);
+  for (const id of ['problems', 'commit']) await page.locator(`[data-tw="${id}"]`).first().click();
+});
+
+await test('slow storage: the page says that it waits, and shows the answer when it is there', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:700');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Customer sync').click();
+  await page.keyboard.press('F2');
+  await typed(page, 'Customer feed');
+  await page.keyboard.press('Enter');
+  await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor();
+  await row(page, 'Customer feed').waitFor();
+  await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor({ state: 'detached' });
+});
+
+await test('slow storage: an answer that comes after another tab was shown is kept for its own tab, and is not drawn over the one that shows', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:900');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+  const shows = () =>
+    page.evaluate(() => ({
+      tab: document.querySelector('#tabs .on').innerText.trim(),
+      sides: [...document.querySelectorAll('#doc .diff thead th')].map(one => one.textContent),
+      count: document.querySelector('#doc #df-count')?.textContent,
+    }));
+  const ADDED = { tab: 'Diff: tariff-classes.skos.ttl', sides: ['a91f3c2 (no such file)', 'Current version'] };
+
+  /* the difference of one file is there */
+  await file('tariff-classes.skos.ttl').dblclick();
+  await page.locator('#doc .diff thead th', { hasText: ADDED.sides[0] }).waitFor();
+  const { count } = await shows();
+  /* the difference of another is asked for when its tab opens, and the first one is shown again before the answer is
+     there: the document area is one for every tab */
+  await file('transform.sql').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Diff: transform.sql' }).waitFor();
+  assert((await shows()).count === '', `the difference was there before it was asked for: ${(await shows()).count}`);
+  await page.locator('#tabs .tab', { hasText: ADDED.tab }).click();
+  const same = (now, what) =>
+    assert(
+      JSON.stringify(now) === JSON.stringify({ ...ADDED, count }),
+      `${what}: ${JSON.stringify(now)} where ${JSON.stringify({ ...ADDED, count })} was expected`,
+    );
+  same(await shows(), 'the tab that is shown again');
+  await page.waitForTimeout(2500);
+  same(await shows(), 'the tab that shows once the difference of another arrived');
+  /* the answer was kept: the tab it is of has it when it shows again, without asking once more */
+  await page.locator('#tabs .tab', { hasText: 'Diff: transform.sql' }).click();
+  await page.locator('#doc #df-count', { hasText: '1 difference' }).waitFor({ timeout: 300 });
+});
+
+await test('slow storage: a document that arrives leaves a name that is being typed in the Properties alone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:900');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  const field = () =>
+    page.evaluate(() => ({
+      there: window.field.isConnected,
+      focused: document.activeElement === window.field,
+      value: window.field.value,
+    }));
+  /* what the tool shows changes when the item's document is there */
+  const arrives = async () => {
+    const was = await page.evaluate(() => {
+      window.field = document.querySelector('#p-name');
+      return document.querySelector('#doc').innerHTML;
+    });
+    await page.waitForFunction(html => document.querySelector('#doc').innerHTML !== html, was);
+  };
+
+  /* the document is asked for when the item opens, and the name is typed before it is there */
+  await row(page, 'Customer sync').click();
+  await page.fill('#p-name', 'Customer feed');
+  await arrives();
+  const typing = await field();
+  assert(
+    typing.there && typing.focused && typing.value === 'Customer feed',
+    `the field was taken away while it was typed in: ${JSON.stringify(typing)}`,
+  );
+  assert(
+    (await row(page, 'Customer feed').count()) === 0 && (await row(page, 'Customer sync').count()) === 1,
+    'the name was taken before it was entered',
+  );
+  await page.keyboard.press('Tab');
+  await row(page, 'Customer feed').waitFor();
+
+  /* a field somebody is in without typing stays as well, and the Properties are drawn when it is left */
+  await row(page, 'Meter readings to Bronze').click();
+  await page.locator('#p-name').focus();
+  await arrives();
+  const resting = await field();
+  assert(
+    resting.there && resting.focused,
+    `the field was taken away while somebody was in it: ${JSON.stringify(resting)}`,
+  );
+  await page.evaluate(() => document.activeElement.blur());
+  assert(!(await field()).there, 'what arrived is not shown in the Properties when the field is left');
+  assert((await row(page, 'Meter readings to Bronze').count()) === 1, 'leaving the field changed the name');
+});
+
+await test('storage that is away: every page says so and offers to try again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  for (const at of ['login', 'projects', 'wizard', 'ide']) {
+    await page.goto(site.url + at + '/index.html?backend=slow:offline');
+    await ready(page);
+    await page.locator('.veil .dlg', { hasText: 'No connection to the storage' }).waitFor();
+    assert((await page.locator('.veil .btn.pri').textContent()) === 'Try Again', 'the notice offers nothing');
+  }
+});
+
+await test('storage that takes no changes: a command is refused in words and nothing changes', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=slow:read-only');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Customer sync').click();
+  await page.locator('#tree').press('Delete');
+  await page.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+  assert(
+    (await row(page, 'Customer sync').count()) === 1,
+    'the item is gone although the storage did not take the delete',
+  );
+});
+
+await test('hosted storage: no service at the address gives the notice, not an empty page', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=hosted&service=' + encodeURIComponent('ws://127.0.0.1:9'));
+  await ready(page);
+  await page.locator('.veil .dlg', { hasText: 'No connection to the storage' }).waitFor();
+});
+
+await test('hosted storage: two pages hear of each other, and a page lives through the service going away and coming back', async (context, errors) => {
+  const service = await startService();
+  const at = site.url + 'ide/index.html?backend=hosted&service=' + encodeURIComponent(service.url);
+  try {
+    const one = await newPage(context, errors);
+    const two = await newPage(await newContext(), errors);
+    for (const page of [one, two]) {
+      page.setDefaultTimeout(15000);
+      await page.goto(at);
+      await ready(page);
+      await expand(page, 'Ingestion');
+      await expand(page, 'Pipelines');
+    }
+    await rename(one, 'Customer sync', 'Customer feed');
+    await row(two, 'Customer feed').waitFor();
+    await service.stop();
+    await one.locator('#status', { hasText: /Connecting to the storage…|Storage offline/ }).waitFor();
+    await one.locator('#status', { hasText: 'Storage offline' }).waitFor();
+    await row(one, 'Weather enrichment').click();
+    await one.locator('#tree').press('Delete');
+    await one.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+    assert(
+      (await row(one, 'Weather enrichment').count()) === 1,
+      'the item is gone although the service never heard of the delete',
+    );
+    /* while this page was cut off, the service is back and somebody else changes something */
+    await service.start();
+    await two.locator('#status', { hasText: 'Storage offline' }).waitFor({ state: 'detached' });
+    await rename(two, 'Customer feed', 'Customer intake');
+    await one.locator('#status', { hasText: 'Storage offline' }).waitFor({ state: 'detached' });
+    await row(one, 'Customer intake').waitFor();
+    await rename(one, 'Weather enrichment', 'Weather join');
+    await row(two, 'Weather join').waitFor();
+  } finally {
+    await service.stop();
+  }
+});
+
+/* the answers of the agent that a page shows, and waiting for one more */
+const answers = page => page.locator('.ag-msg:not(.mine):not(.ag-wait)');
+const answered = (page, count) =>
+  page.waitForFunction(n => document.querySelectorAll('.ag-msg:not(.mine):not(.ag-wait)').length === n, count);
+
+await test('agent: conversations that are over open, a question is answered from the project, and it is all there after a reload', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await page.locator('[data-tw="agent"]').click();
+  assert(
+    (await page.locator('.ag-hello .ag-start').count()) === 4,
+    'a new conversation does not offer something to start with',
+  );
+  /* the conversations that are over, by day, and searched */
+  await page.locator('#ag-all').click();
+  const before = await page.locator('.ag-row').count();
+  assert(
+    before >= 5 && (await page.locator('.ag-day').count()) >= 4,
+    'the conversations that are over are not listed by day',
+  );
+  await page.locator('#ag-q').fill('linked repositories');
+  assert((await page.locator('.ag-row').count()) === 1, 'the search does not narrow the conversations down');
+  await page.locator('#ag-q').fill('nothing is called this');
+  assert((await page.locator('.ag-rows .hint').count()) === 1, 'a search that finds nothing does not say so');
+  await page.locator('#ag-q').fill('');
+  /* one of them opens with everything that was said, and an item it names opens in the document area */
+  await page.locator('.ag-row .ag-open').nth(1).click();
+  await page.locator('.ag-msg .ag-text').first().waitFor();
+  assert(
+    (await page.locator('.ag-msg').count()) === 4 &&
+      (await page.locator('.ag-msg.mine').count()) === 2 &&
+      (await page.locator('.ag-steps li').count()) >= 3,
+    'an earlier conversation does not show what was said',
+  );
+  await page.locator('.ag-item', { hasText: 'Release readiness' }).first().click();
+  assert(
+    (await page.locator('.tab.on', { hasText: 'Release readiness' }).count()) === 1,
+    'an item a message names does not open',
+  );
+  /* a new conversation is about the selected item, unless that is switched off */
+  await page.locator('#ag-new').click();
+  await row(page, 'Ingestion').click();
+  assert(
+    (await page.locator('.ag-on').innerText()).trim() === 'About Ingestion',
+    'the question is not asked of the selected item',
+  );
+  assert(await page.locator('#ag-send').isDisabled(), 'nothing can be sent before anything was typed');
+  await page.locator('.ag-ask textarea').fill('Any problems');
+  await page.keyboard.press('Shift+Enter');
+  assert(
+    (await answers(page).count()) === 0 && (await page.locator('.ag-ask textarea').inputValue()).includes('\n'),
+    'Shift with Enter sent the question',
+  );
+  await page.keyboard.type('here?');
+  await page.keyboard.press('Enter');
+  await answered(page, 1);
+  assert(
+    /^Validation finds 1 problem under Ingestion:/.test(await answers(page).first().locator('.ag-text').innerText()),
+    'the agent does not answer from the project',
+  );
+  assert(
+    (await page.locator('.ag-ask textarea').inputValue()) === '' &&
+      (await page.locator('#ag-title').innerText()).startsWith('Any problems'),
+    'the conversation did not take the question as its title',
+  );
+  await page.locator('.ag-on').click();
+  await page.locator('.ag-ask textarea').fill('What changed?');
+  await page.keyboard.press('Enter');
+  await answered(page, 2);
+  assert(
+    /^7 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
+    'a follow-up is not answered',
+  );
+  /* the conversation, and that the window shows it, are kept */
+  await page.waitForTimeout(500);
+  await page.reload();
+  await ready(page);
+  await answered(page, 2);
+  assert(
+    (await page.locator('#ag-title').innerText()).startsWith('Any problems') &&
+      (await page.locator('.ag-msg').count()) === 4,
+    'the conversation is not there after a reload',
+  );
+  /* it is the first of the list, and can be renamed and deleted */
+  await page.locator('#ag-all').click();
+  assert(
+    (await page.locator('.ag-row').count()) === before + 1 &&
+      (await page
+        .locator('.ag-row')
+        .first()
+        .evaluate(r => r.classList.contains('on'))),
+    'the new conversation is not the first of the list',
+  );
+  await page.locator('.ag-row').first().hover();
+  await page.locator('.ag-row').first().locator('[data-cm]').click();
+  await menuItem(page, 'Rename…').click();
+  await page.locator('.dlg input').fill('Ingestion and what changed');
+  await page.keyboard.press('Enter');
+  await page.locator('.ag-row b', { hasText: 'Ingestion and what changed' }).waitFor();
+  await page.locator('.ag-row').first().click({ button: 'right' });
+  await menuItem(page, 'Delete').click();
+  await page.locator('.toast', { hasText: 'Deleted the conversation "Ingestion and what changed"' }).waitFor();
+  assert((await page.locator('.ag-row').count()) === before, 'a deleted conversation is still listed');
+  await page.locator('#ag-all').click();
+  assert((await page.locator('.ag-hello').count()) === 1, 'the window still shows the conversation that was deleted');
+});
+
+await test('agent: an empty project is answered as well, and a slow storage shows the question while it is on its way', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=empty');
+  await ready(page);
+  await page.locator('[data-tw="agent"]').click();
+  await page.locator('#ag-all').click();
+  assert((await page.locator('.ag-rows .hint').count()) === 1, 'an empty list of conversations does not say so');
+  await page.locator('#ag-all').click();
+  await page.locator('.ag-start').first().click();
+  await answered(page, 1);
+  assert(
+    /^Validation finds no problems in /.test(await answers(page).first().locator('.ag-text').innerText()),
+    'the agent does not answer on an empty project',
+  );
+  const slow = await newPage(context, errors);
+  await slow.goto(site.url + 'ide/index.html?backend=slow:600');
+  await ready(slow);
+  await slow.locator('[data-tw="agent"]').click();
+  await slow.locator('.ag-ask textarea').fill('Who changed what lately?');
+  await slow.keyboard.press('Enter');
+  await slow.locator('.ag-msg.mine .ag-text', { hasText: 'Who changed what lately?' }).waitFor({ timeout: 400 });
+  assert((await slow.locator('.ag-dots').count()) === 1, 'nothing shows that the agent is asked');
+  await answered(slow, 1);
+  assert(
+    (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-dots').count()) === 0,
+    'the question shows twice, or the agent still seems to answer',
+  );
+  /* a storage that takes no changes refuses the question in words, and the question is still in the field */
+  const closed = await newPage(context, errors);
+  await closed.goto(site.url + 'ide/index.html?backend=slow:read-only');
+  await ready(closed);
+  await closed.locator('[data-tw="agent"]').click();
+  await closed.locator('.ag-ask textarea').fill('What changed?');
+  await closed.keyboard.press('Enter');
+  await closed.locator('.toast', { hasText: 'The storage does not answer.' }).waitFor();
+  assert(
+    (await closed.locator('.ag-ask textarea').inputValue()) === 'What changed?' &&
+      (await closed.locator('.ag-hello').count()) === 1,
+    'a question that was refused is lost',
+  );
+});
+
+await test("browser storage: what another tab keeps of its own, its window's state and a conversation with the agent, leaves what can be undone here as it is", async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+  }
+  await two.locator('[data-tw="agent"]').click();
+  await two.locator('#ag-all').click();
+  const before = await two.locator('.ag-row').count();
+  await row(two, 'Weather enrichment').click();
+  await two.locator('#tree').press('Delete');
+  await row(one, 'Weather enrichment').waitFor({ state: 'detached' });
+  /* the other tab selects something else, and its window's state is kept a moment later */
+  await row(one, 'Customer sync').click();
+  await one.waitForTimeout(600);
+  /* and it asks the agent: the conversation is kept as well, and shows here */
+  await one.locator('[data-tw="agent"]').click();
+  await one.locator('.ag-ask textarea').fill('Who changed what lately?');
+  await one.keyboard.press('Enter');
+  await answered(one, 1);
+  await two.waitForFunction(n => document.querySelectorAll('.ag-row').length === n, before + 1);
+  /* the delete can still be taken back here, and that shows there */
+  await two.locator('#menus [data-m="Edit"]').click();
+  assert(
+    (await two.locator('body > .menu > .mi.dis', { hasText: 'Undo' }).count()) === 0,
+    'what another tab kept of its own took away what could be undone here',
+  );
+  await menuItem(two, 'Undo').click();
+  await row(one, 'Weather enrichment').waitFor();
+  await row(two, 'Weather enrichment').waitFor();
+});
+
+/* the New Project wizard, a page of its own: going to it from the projects, going on, and the lines of a hierarchy as
+   "depth name" */
+const wizard = async page => {
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
+  await ready(page);
+  await page.locator('.wz').waitFor();
+};
+/* back on the page of the projects, once the wizard is left */
+const projectsAgain = async page => {
+  await page.waitForURL(/\/projects\//);
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+};
+const next = page => page.locator('.wz [data-next]').click();
+const stepAt = page => page.locator('.wz-step.on').evaluate(b => b.lastChild.textContent);
+const lines = (page, rows) =>
+  page
+    .locator(rows)
+    .evaluateAll(list =>
+      list.map(
+        r =>
+          `${r.style.getPropertyValue('--d')} ${(r.querySelector('.nm') ?? r.querySelector('span')).textContent.trim()}`,
+      ),
+    );
+const chosen = page => page.locator('.wz-opt.on').evaluateAll(list => list.map(o => o.dataset.opt));
+
+await test('wizard: a web application is asked what it is built with, and the hierarchy the wizard shows is the one the IDE opens with', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  const before = await page.locator('.pj-row').count();
+  await wizard(page);
+  /* nothing goes on before it is said what is being built */
+  assert(
+    (await page.locator('.wz-size').count()) === 6 && (await page.locator('.wz-size.on').count()) === 0,
+    'the wizard does not offer its six kinds of solution, or chose one itself',
+  );
+  assert(
+    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz-step:disabled').count()) === 4,
+    'the wizard goes on without a kind of solution',
+  );
+  assert(
+    (await page.locator('.wz-size b').allInnerTexts()).join() ===
+      'Console application,Web application,Mobile app,Backend service,Distributed system,Platform solution',
+    'the kinds of solution are not listed from small to large',
+  );
+  await page.locator('[data-size="web"]').click();
+  assert(
+    (await page.locator('[data-size="web"]').getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('[data-size="web"]').evaluate(e => e === document.activeElement)),
+    'the chosen kind is not marked, or lost the focus',
+  );
+  await page.keyboard.press('Enter');
+  /* a web application is asked about the web, not about mobile or messaging, and starts from what is usual */
+  assert((await stepAt(page)) === 'Technology', 'Enter does not go on');
+  assert(
+    (await page.locator('.wz-q legend b').allInnerTexts()).join() ===
+      'Languages and runtimes,Web front end,Data,Hosting,AI,Knowledge management',
+    'a web application is asked other questions than its own',
+  );
+  assert(
+    (await chosen(page)).join() === 'typescript,react,postgres,paas',
+    'the usual choices of a web application are not made',
+  );
+  await page.locator('[data-opt="redis"]').click();
+  await page.locator('[data-opt="react"]').click();
+  await page.locator('[data-opt="vue"]').click();
+  assert(
+    await page.locator('[data-opt="vue"]').evaluate(e => e === document.activeElement),
+    'a choice loses the focus when it is made',
+  );
+  await next(page);
+  assert(
+    (await stepAt(page)) === 'Delivery and quality' && (await chosen(page)).join() === 'tests,cicd,docs',
+    'the step on delivery does not start from what is usual',
+  );
+  await page.locator('[data-opt="cicd"]').click();
+  await next(page);
+  /* the recipes follow from the answers */
+  const offered = await page.locator('.wz-rec b').allInnerTexts();
+  for (const name of [
+    'TypeScript service with an API',
+    'Vue web client',
+    'PostgreSQL database',
+    'Redis cache',
+    'Managed Redis',
+    'Identity provider',
+    'Automated tests',
+    'End-to-end tests',
+    'Documentation',
+  ])
+    assert(offered.includes(name), `the recipe ${name} is not offered: ${offered.join(', ')}`);
+  for (const name of ['React web client', 'Release pipeline', 'Apache Kafka messaging', 'C# service with an API'])
+    assert(!offered.includes(name), `the recipe ${name} is offered although nothing asks for it`);
+  assert(
+    (await page.locator('.wz-rec.on').count()) === offered.length,
+    'a recipe that is offered is not kept from the start',
+  );
+  const full = await lines(page, '.wz-tree .wz-row');
+  assert(
+    full[0] === '0 New project' &&
+      full.at(-1) === '1 Project brief' &&
+      full.includes('1 Web') &&
+      full.includes('2 Vue client'),
+    `the hierarchy does not show what the recipes make: ${full.slice(0, 8).join(' | ')}`,
+  );
+  /* the tests of both recipes are in one group */
+  assert(full.filter(l => l === '2 Tests').length === 1, 'a group two recipes share is shown twice');
+  /* a recipe that is put aside leaves the hierarchy, and the count */
+  const note = await page.locator('.wz-note').innerText();
+  await page.locator('.wz-rec', { hasText: 'Identity provider' }).click();
+  const without = await lines(page, '.wz-tree .wz-row');
+  assert(
+    without.length === full.length - 1 && !without.includes('2 Identity provider'),
+    'a recipe that is put aside is still in the hierarchy',
+  );
+  assert(
+    (await page.locator('.wz-note').innerText()) !== note &&
+      /^Web application · \d+ items from \d+ recipes$/.test(note),
+    'the count does not follow the recipes',
+  );
+  await page.locator('.wz [data-all=""]').click();
+  assert(
+    (await lines(page, '.wz-tree .wz-row')).join() === '0 New project,1 Project brief' &&
+      (await page.locator('.wz-all span').innerText()).startsWith('0 recipes of'),
+    'Select none keeps something',
+  );
+  await page.locator('.wz [data-all="1"]').click();
+  assert((await lines(page, '.wz-tree .wz-row')).join() === full.join(), 'Select all does not bring everything back');
+  await page.locator('.wz-rec', { hasText: 'Identity provider' }).click();
+  /* going back keeps the answers, and what was put aside */
+  await page.locator('.wz [data-back]').click();
+  await page.locator('.wz [data-back]').click();
+  assert(
+    (await stepAt(page)) === 'Technology' && (await chosen(page)).join() === 'typescript,vue,postgres,redis,paas',
+    'going back loses the answers',
+  );
+  await page.locator('.wz-step', { hasText: 'Recipes' }).click();
+  assert(
+    (await lines(page, '.wz-tree .wz-row')).join() === without.join(),
+    'going back and forth loses what was put aside',
+  );
+  await next(page);
+  /* a project needs a name that is not taken; the storage says so, under the name */
+  assert(
+    (await stepAt(page)) === 'Name and location' &&
+      (await page.locator('#wz-name').evaluate(e => e === document.activeElement)),
+    'the last step does not ask for the name',
+  );
+  assert(
+    (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
+    'the last step does not offer to create the project',
+  );
+  await page.keyboard.press('Enter');
+  assert(
+    (await page.locator('#wz-err').innerText()) === 'A project needs a name.',
+    'a project without a name is not refused',
+  );
+  await page.locator('#wz-name').fill('atlas platform');
+  await page.keyboard.press('Enter');
+  await page.locator('#wz-err', { hasText: 'There is already a project called "atlas platform".' }).waitFor();
+  assert(
+    (await page.locator('.wz').count()) === 1 && (await page.locator('#wz-name').inputValue()) === 'atlas platform',
+    'a refusal closes the wizard or loses the name',
+  );
+  await page.locator('#wz-name').fill('Harbour Logistics');
+  assert(
+    (await page.locator('#wz-err').isHidden()) &&
+      (await page.locator('#wz-path').getAttribute('placeholder')) === '~/git/harbour-logistics',
+    'the name does not clear the refusal, or does not give the folder',
+  );
+  const summary = await page.locator('.wz-sum h4').innerText();
+  assert(
+    (await page.locator('.wz-ans').allInnerTexts()).some(t => /Web front end\s+Vue/.test(t)),
+    'the last step does not say what was chosen',
+  );
+  /* the hierarchy carries the name now */
+  await page.locator('.wz-step', { hasText: 'Recipes' }).click();
+  const shown = await lines(page, '.wz-tree .wz-row');
+  assert(
+    shown[0] === '0 Harbour Logistics' && shown.slice(1).join() === without.slice(1).join(),
+    'the hierarchy does not carry the name of the project',
+  );
+  await page.locator('.wz-step', { hasText: 'Name and location' }).click();
+  assert(
+    (await page.locator('#wz-name').inputValue()) === 'Harbour Logistics',
+    'the name is lost by looking at the recipes again',
+  );
+  await page.keyboard.press('Enter');
+  /* the IDE opens on the project, with the hierarchy the wizard showed and the brief of what it was told */
+  await page.waitForURL(/ide/);
+  await ready(page);
+  for (;;) {
+    const closed = page.locator('#tree .row .tw:not(.open):has(svg)');
+    if (!(await closed.count())) break;
+    await closed.first().click();
+  }
+  const tree = await lines(page, '#tree .row');
+  assert(
+    tree.join('\n') === shown.join('\n'),
+    `the Explorer shows another hierarchy than the wizard did, from line ${tree.findIndex((l, i) => l !== shown[i])}: ${tree.find((l, i) => l !== shown[i])} where the wizard showed ${shown[tree.findIndex((l, i) => l !== shown[i])]} (${tree.length} lines and ${shown.length})`,
+  );
+  assert(
+    (await page.locator('.tab').allInnerTexts()).map(t => t.trim()).join() === 'Harbour Logistics,Project brief',
+    'the project does not open with its brief beside it',
+  );
+  await page.locator('.tab', { hasText: 'Project brief' }).click();
+  await page.locator('#doc', { hasText: 'Harbour Logistics was started as a web application.' }).waitFor();
+  assert(
+    /Web front end: Vue/.test(await page.locator('#doc').innerText()) &&
+      /Vue web client, in Web\./.test(await page.locator('#doc').innerText()),
+    'the brief does not say what the wizard was told',
+  );
+  assert((await page.locator('#tree .row .dot').count()) === 0, 'a project that was just made has problems');
+  /* it is composed further as any project: the area takes another client */
+  await row(page, 'Web').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Web application")') })
+    .first()
+    .click();
+  await typed(page, 'Partner portal');
+  await page.keyboard.press('Enter');
+  await row(page, 'Partner portal').waitFor();
+  /* the overview lists it first, with what the wizard counted, and it opens again */
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  assert((await page.locator('.pj-row').count()) === before + 1, 'the overview does not list the new project');
+  const first = page.locator('.pj-row').first();
+  assert(
+    (await first.locator('b').innerText()) === 'Harbour Logistics' &&
+      (await first.locator('small').first().innerText()) === summary &&
+      (await first.locator('small.mono').innerText()) === '~/git/harbour-logistics',
+    `the overview says something else of the project than the wizard did: ${await first.innerText()}`,
+  );
+  await page.locator('#pj-q').fill('harbour');
+  assert((await page.locator('.pj-row').count()) === 1, 'the search does not find the new project');
+  await first.click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await row(page, 'Vue client').waitFor();
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Harbour Logistics',
+    'the project does not open again',
+  );
+  /* a second project by the same name is refused, and Cancel and Escape leave the overview as it was */
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  await wizard(page);
+  await page.locator('[data-size="console"]').dblclick();
+  assert(
+    (await stepAt(page)) === 'Technology' &&
+      (await page.locator('.wz-q legend b').allInnerTexts()).join() ===
+        'Languages and runtimes,AI,Knowledge management',
+    'a second click on a kind does not go on with it',
+  );
+  await page
+    .locator('.wz-step', { hasText: 'Name and location' })
+    .click()
+    .catch(() => undefined);
+  assert((await stepAt(page)) === 'Technology', 'a step that was not reached yet can be opened');
+  await next(page);
+  await next(page);
+  await next(page);
+  await page.locator('#wz-name').fill('Harbour Logistics');
+  await page.keyboard.press('Enter');
+  await page.locator('#wz-err', { hasText: 'There is already a project called "Harbour Logistics".' }).waitFor();
+  await page.locator('.wz [data-x]').click();
+  await projectsAgain(page);
+  assert((await page.locator('.wz').count()) === 0, 'Cancel does not lead back to the projects');
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-size.on').count()) === 0,
+    'a wizard that was cancelled is opened with its old answers',
+  );
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  assert(
+    (await page.locator('.wz').count()) === 0 && (await page.locator('.pj-row').count()) === before + 1,
+    'Escape does not lead back to the projects, or something was made',
+  );
+});
+
+await test('wizard: every kind of solution makes a project that opens, from a console application to a platform, on a narrow window as well', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html?backend=empty');
+  await ready(page);
+  const counts = [];
+  for (const [i, size] of ['console', 'web', 'mobile', 'service', 'distributed', 'platform'].entries()) {
+    /* the last one on a window as narrow as a phone */
+    if (size === 'platform') await page.setViewportSize({ width: 400, height: 780 });
+    await wizard(page);
+    await page.locator(`[data-size="${size}"]`).click();
+    await next(page);
+    await next(page);
+    await next(page);
+    const shown = await lines(page, '.wz-tree .wz-row');
+    const recipes = await page.locator('.wz-rec.on').count();
+    assert(
+      recipes >= 3 && shown.length > recipes,
+      `${size} starts from too little: ${recipes} recipes and ${shown.length} lines`,
+    );
+    assert(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          [...document.querySelectorAll('.wz, .wz-body')].every(e => e.scrollWidth <= e.clientWidth + 1),
+      ),
+      `the wizard of ${size} is wider than the window`,
+    );
+    counts.push(shown.length);
+    await next(page);
+    await page.locator('#wz-name').fill('Solution ' + (i + 1));
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/ide/);
+    await ready(page);
+    assert(
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Solution ' + (i + 1),
+      `the project of ${size} does not open`,
+    );
+    const areas = shown.filter(l => l.startsWith('1 ')).map(l => l.slice(2));
+    if (size !== 'platform')
+      assert(
+        (await lines(page, '#tree .row'))
+          .filter(l => l.startsWith('1 '))
+          .map(l => l.slice(2))
+          .join() === areas.join(),
+        `the project of ${size} opens with other areas than the wizard showed`,
+      );
+    await page.goto(site.url + 'projects/index.html');
+    await ready(page);
+    assert((await page.locator('.pj-row').count()) === i + 2, `the overview lost a project after ${size}`);
+  }
+  assert(
+    counts[0] < counts[1] && counts[1] < counts[4] && counts[4] < counts[5],
+    `a larger solution does not start with more: ${counts.join(', ')}`,
+  );
+});
+
+await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'projects/index.html?backend=browser');
+    await ready(page);
+  }
+  const before = await two.locator('.pj-row').count();
+  await wizard(one);
+  await one.locator('[data-size="service"]').click();
+  await next(one);
+  await next(one);
+  await next(one);
+  await next(one);
+  await one.locator('#wz-name').fill('Tide Tables');
+  await one.locator('#wz-path').fill('~/work/tides');
+  await one.locator('#wz-branch').fill('trunk');
+  await one.keyboard.press('Enter');
+  await one.waitForURL(/ide/);
+  await ready(one);
+  /* the other tab did nothing, and lists it */
+  await two.locator('.pj-row b', { hasText: 'Tide Tables' }).waitFor();
+  assert(
+    (await two.locator('.pj-row').count()) === before + 1 &&
+      (await two.locator('.pj-row').first().locator('small.mono').innerText()) === '~/work/tides',
+    'the other tab does not list the project as it was made',
+  );
+  assert(
+    (await two.locator('.pj-row').first().locator('.chip').last().innerText()).trim() === 'trunk',
+    'the project is not on the branch it was given',
+  );
+  /* what is done in it is kept, as in any project */
+  await rename(one, 'C# service', 'Tide service');
+  await row(one, 'Tide service').waitFor();
+  await one.waitForTimeout(300);
+  await one.reload();
+  await ready(one);
+  await row(one, 'Tide service').waitFor();
+  assert((await one.locator('#tree .row .nm').first().innerText()) === 'Tide Tables', 'a reload opens another project');
+  await two.locator('.pj-row').first().click();
+  await two.waitForURL(/ide/);
+  await ready(two);
+  await row(two, 'Tide service').waitFor();
+  /* a page that comes later lists it still, and its name stays taken */
+  const later = await newPage(context, errors);
+  await later.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(later);
+  assert(
+    (await later.locator('.pj-row').first().locator('b').innerText()) === 'Tide Tables' &&
+      (await later.locator('.pj-row').count()) === before + 1,
+    'a page that comes later does not list the project',
+  );
+  await wizard(later);
+  await later.locator('[data-size="console"]').click();
+  await next(later);
+  await next(later);
+  await next(later);
+  await next(later);
+  await later.locator('#wz-name').fill('tide tables');
+  await later.keyboard.press('Enter');
+  await later.locator('#wz-err', { hasText: 'There is already a project called "tide tables".' }).waitFor();
+});
+
+await test('wizard: a slow storage shows that the project is being made, and one that takes no changes refuses it in words', async (context, errors) => {
+  const slow = await newPage(context, errors);
+  slow.setDefaultTimeout(15000);
+  await slow.goto(site.url + 'projects/index.html?backend=slow:600');
+  await ready(slow);
+  /* the page of the wizard shows once the storage said what it asks */
+  await wizard(slow);
+  assert((await slow.locator('.wz-size').count()) === 6, 'the wizard shows before it knows what to ask');
+  await slow.locator('[data-size="console"]').click();
+  await next(slow);
+  await next(slow);
+  await next(slow);
+  await next(slow);
+  await slow.locator('#wz-name').fill('Slow Boat');
+  await slow.keyboard.press('Enter');
+  await slow.locator('.wz [data-next]', { hasText: 'Creating…' }).waitFor({ timeout: 400 });
+  assert(await slow.locator('.wz [data-next]').isDisabled(), 'the project can be created twice');
+  await slow.locator('.wz [data-back]').click({ force: true });
+  assert((await stepAt(slow)) === 'Name and location', 'the wizard goes back while the project is being made');
+  await slow.waitForURL(/ide/);
+  await ready(slow);
+  assert(
+    (await slow.locator('#tree .row .nm').first().innerText()) === 'Slow Boat',
+    'the project does not open after the wait',
+  );
+  const closed = await newPage(context, errors);
+  closed.setDefaultTimeout(15000);
+  await closed.goto(site.url + 'projects/index.html?backend=slow:read-only');
+  await ready(closed);
+  await closed.locator('.pj-row').first().waitFor();
+  const before = await closed.locator('.pj-row').count();
+  await wizard(closed);
+  await closed.locator('[data-size="web"]').click();
+  await next(closed);
+  await next(closed);
+  await next(closed);
+  await next(closed);
+  await closed.locator('#wz-name').fill('Closed Door');
+  await closed.keyboard.press('Enter');
+  await closed.locator('#wz-err', { hasText: 'The storage does not answer.' }).waitFor();
+  assert(
+    (await closed.locator('.wz [data-next]').innerText()) === 'Create Project' &&
+      (await closed.locator('.wz [data-next]').isEnabled()) &&
+      (await closed.locator('#wz-name').inputValue()) === 'Closed Door',
+    'a refusal leaves the wizard without a way on',
+  );
+  await closed.locator('.wz [data-x]').click();
+  await projectsAgain(closed);
+  assert((await closed.locator('.pj-row').count()) === before, 'a project that was refused is listed');
+});
+
+await test('ide: while the project is on its way every part shows its skeleton, which the project takes the place of without moving anything', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(20000);
+  await page.goto(site.url + 'projects/index.html?backend=slow:400');
+  await ready(page);
+  await page.locator('.pj-row').first().dblclick();
+  await page.waitForURL(/ide/);
+  /* the tool windows of a new window, the tabs, the document and the status bar wait in their own shape */
+  for (const part of [
+    '[data-skeleton="explorer"]',
+    '[data-skeleton="toolbox"]',
+    '[data-skeleton="properties"]',
+    '[data-skeleton="git"]',
+    '#tabs .sk-part',
+    '#doc .sk-doc',
+    '#status .sk-part',
+  ])
+    await page.locator(part).waitFor({ timeout: 3000 });
+  assert(
+    (await page.locator('[data-skeleton="explorer"] .ph b').innerText()) === 'Explorer',
+    'a tool window that waits does not say which it is',
+  );
+  assert(await page.locator('#v-ide').evaluate(ide => ide.inert), 'what waits can be clicked');
+  const boxes = () =>
+    page.evaluate(() =>
+      ['#dock-left', '#dock-right', '#dock-bottom', '.tabbar', '.crumbs', '#doc'].map(at => {
+        const r = document.querySelector(at).getBoundingClientRect();
+        return [at, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(' ');
+      }),
+    );
+  const waiting = await boxes();
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  assert((await page.locator('.sk-part').count()) === 0, 'the skeleton stays when the project is there');
+  assert(
+    !(await page.locator('#v-ide').evaluate(ide => ide.inert)),
+    'the window cannot be used once the project is there',
+  );
+  const drawn = await boxes();
+  assert(drawn.join() === waiting.join(), `the parts moved when the project arrived: ${waiting} became ${drawn}`);
+});
+
+/* where the cards of a canvas are on the page, by the name on them, and the arrows between them as they are drawn */
+const cardsAt = page =>
+  page.locator('#doc .card').evaluateAll(list =>
+    Object.fromEntries(
+      list.map(c => {
+        const r = c.getBoundingClientRect();
+        return [c.querySelector('.ch b').textContent, [r.x, r.y]];
+      }),
+    ),
+  );
+const arrowsOf = page => page.locator('#cv-e path').evaluateAll(list => list.map(p => p.getAttribute('d')).join(' '));
+const near = (a, b, by = 1.5) => Math.abs(a[0] - b[0]) <= by && Math.abs(a[1] - b[1]) <= by;
+/* every card is where it was, moved by so much; but names the one that is not asked about */
+const allAt = (was, now, dx = 0, dy = 0, but = '') =>
+  Object.keys(was).every(name => name === but || near(now[name], [was[name][0] + dx, was[name][1] + dy]));
+const rootCanvas = async page => {
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await page.locator('#crumbs button').first().click();
+  await page.locator('#doc .card').first().waitFor();
+};
+const selectedRow = page => page.locator('#tree .row.sel .nm').innerText();
+/* the row of views of what the document area shows, from the left to the right, with a star at the one that shows */
+const views = page =>
+  page
+    .locator('#dm button')
+    .evaluateAll(list => list.map(button => button.dataset.dm + (button.classList.contains('on') ? '*' : '')).join());
+
+await test('canvas: a card follows the pointer with its arrows while it is dragged, stays where it is let go, and goes back with the shared layout', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const drawn = await arrowsOf(page);
+  const selected = await selectedRow(page);
+  const [x, y] = was.Ontology;
+  /* the cards are shown smaller than they are, so a card that keeps up with the pointer shows that the zoom is reckoned
+     with */
+  assert(
+    (await page.locator('#cv-z').innerText()) !== '100%' && drawn.length > 0,
+    'the canvas of the project fits at its full size, or has no arrows',
+  );
+  await page.mouse.move(x + 30, y + 12);
+  await page.mouse.down();
+  /* a pointer that hardly moved is a click that trembles */
+  await page.mouse.move(x + 32, y + 13);
+  assert(allAt(was, await cardsAt(page)), 'a card moved with a pointer that hardly moved');
+  await page.mouse.move(x + 90, y + 60, { steps: 4 });
+  const held = await cardsAt(page);
+  assert(
+    near(held.Ontology, [x + 60, y + 48]),
+    `the card is not under the pointer while it is dragged: ${held.Ontology} for ${[x + 60, y + 48]}`,
+  );
+  assert(allAt(was, held, 0, 0, 'Ontology'), 'another card moved with the one that is dragged');
+  const following = await arrowsOf(page);
+  assert(following !== drawn, 'the arrows do not follow a card while it is dragged');
+  assert(
+    !(await page.locator('#cv-note').isVisible()),
+    "the layout is called a person's own before the card is let go",
+  );
+  await page.mouse.move(x + 150, y + 20, { steps: 3 });
+  assert((await arrowsOf(page)) !== following, 'the arrows stopped following the card');
+  await page.mouse.up();
+  /* the layout is a person's own from here, and the way back to the shared one is there */
+  await page.locator('#cv-reset').waitFor();
+  const left = await cardsAt(page);
+  assert(
+    near(left.Ontology, [x + 120, y + 8]) && allAt(was, left, 0, 0, 'Ontology'),
+    `the card is not where it was let go: ${left.Ontology} for ${[x + 120, y + 8]}`,
+  );
+  assert(
+    (await selectedRow(page)) === selected && (await page.locator('#doc .card.on').count()) === 0,
+    'dragging a card selected it',
+  );
+  /* another card that is clicked is selected, and the page that is drawn for that leaves the cards where they are */
+  await page.mouse.click(left.Schemas[0] + 20, left.Schemas[1] + 12);
+  await page.locator('#doc .card.on .ch b:text-is("Schemas")').waitFor();
+  assert(
+    (await selectedRow(page)) === 'Schemas' && (await page.locator('#p-name').inputValue()) === 'Schemas',
+    'the card that was clicked is not the selected item in the Explorer and the Properties',
+  );
+  assert(allAt(left, await cardsAt(page)), 'selecting a card moved a card');
+  await page.locator('#cv-reset').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(
+    allAt(was, await cardsAt(page)) && (await arrowsOf(page)) === drawn,
+    'the shared layout does not put the cards and the arrows back',
+  );
+});
+
+await test('canvas: the Relation tool draws an arrow from one item to another, an end of a selected arrow is dragged to another item, and Delete takes it away', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+  const card = name => page.locator('#doc .card', { has: page.locator(`.ch b:text-is("${name}")`) });
+  const idOf = name => card(name).getAttribute('data-id');
+  const middle = async name => {
+    const box = await card(name).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const arrows = () => page.locator('#cv-hits path').evaluateAll(list => list.map(p => p.dataset.arrow));
+  const drag = async (from, to) => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(from[0] + 20, from[1] + 20, { steps: 3 });
+    await page.mouse.move(...to, { steps: 6 });
+    await page.mouse.up();
+  };
+  const [documentation, quality, delivery] = [
+    await idOf('Documentation'),
+    await idOf('Quality'),
+    await idOf('Delivery'),
+  ];
+  const before = await arrows();
+  assert(!before.includes(`${documentation}>${quality}`), 'the canvas has the arrow before it is drawn');
+  /* the Relation tool: a drag from one card to another draws an arrow, which is selected */
+  await page.locator('#toolbox [data-way="relation"]').click();
+  await page.locator('#doc .cv.relating').waitFor();
+  await drag(await middle('Documentation'), await middle('Quality'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${quality}`,
+  );
+  assert((await arrows()).length === before.length + 1, 'drawing an arrow added another number of arrows');
+  await page.locator('#doc .cv-end[data-end="to"]').waitFor();
+  /* the end of the selected arrow is dragged to another card */
+  const end = await page.locator('#doc .cv-end[data-end="to"]').boundingBox();
+  await drag([end.x + end.width / 2, end.y + end.height / 2], await middle('Delivery'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${delivery}`,
+  );
+  assert(!(await arrows()).includes(`${documentation}>${quality}`), 'the arrow that was changed is still there');
+  /* back to Select: a click on an arrow selects it, and Delete takes it away */
+  await page.locator('#toolbox [data-way="select"]').click();
+  await page.locator('#doc .cv.relating').waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
+  /* a point of the arrow, on its line, where no card lies over it */
+  const [x, y] = await page.locator(`#cv-hits path[data-arrow="${documentation}>${delivery}"]`).evaluate(path => {
+    const length = path.getTotalLength();
+    for (let i = 1; i < 20; i++) {
+      const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
+      if (document.elementFromPoint(at.x, at.y) === path) return [at.x, at.y];
+    }
+    return [0, 0];
+  });
+  await page.mouse.click(x, y);
+  await page.locator('#doc .cv-end').first().waitFor();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(n => document.querySelectorAll('#cv-hits path').length === n, before.length);
+  assert(
+    (await arrows()).join() === before.join(),
+    'the arrows are not as they were once the one that was drawn is deleted',
+  );
+});
+
+await test('canvas: Update shared layout makes the own layout of a person the shared one, which Revert to shared layout then goes back to', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const drag = async (name, dx, dy) => {
+    const [x, y] = (await cardsAt(page))[name];
+    await page.mouse.move(x + 30, y + 12);
+    await page.mouse.down();
+    await page.mouse.move(x + 30 + dx, y + 12 + dy, { steps: 4 });
+    await page.mouse.up();
+    await page.locator('#cv-share').waitFor();
+  };
+  await drag('Ontology', 60, 40);
+  const own = await cardsAt(page);
+  assert(
+    (await page.locator('#cv-note').innerText()).trim() ===
+      'Your own layout, saved in .user.adp. Revert to or Update shared layout.' &&
+      (await page.locator('#cv-reset').innerText()).trim() === 'Revert' &&
+      (await page.locator('#cv-share').innerText()).trim() === 'Update',
+    'the note of an own layout does not read: Your own layout, saved in .user.adp. Revert to or Update shared layout.',
+  );
+  await page.locator('#cv-share').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Update shared layout moved a card');
+  assert(!allAt(was, await cardsAt(page)), 'the card went back where it was before');
+  /* a second move is a person's own again, and the way back leads to the layout that was shared */
+  await drag('Schemas', 50, 30);
+  await page.locator('#cv-reset').click();
+  await page.locator('#cv-note').waitFor({ state: 'hidden' });
+  assert(allAt(own, await cardsAt(page)), 'Revert to shared layout does not go back to the layout that was shared');
+  /* moving between levels animated is in the View menu too, and the button at the bottom right says the same */
+  const pressed = () => page.locator('#cv-an').getAttribute('aria-pressed');
+  const before = await pressed();
+  await page.locator('#menus [data-m="View"]').click();
+  await page
+    .locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Animate Moving Between Levels")') })
+    .click();
+  await page.waitForFunction(was => document.querySelector('#cv-an')?.getAttribute('aria-pressed') !== was, before);
+  assert((await pressed()) !== before, 'Animate Moving Between Levels of the View menu does not change the button');
+});
+
+await test('canvas: the plane moves with the pointer and zooms around it, and Fit shows every card again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const was = await cardsAt(page);
+  const zoomed = await page.locator('#cv-z').innerText();
+  const cv = await page.locator('#doc .cv').boundingBox();
+  const px = cv.x + 8;
+  const py = cv.y + cv.height / 2;
+  await page.mouse.move(px, py);
+  await page.mouse.down();
+  await page.mouse.move(px + 40, py + 25, { steps: 3 });
+  assert((await page.locator('#doc .cv.pan').count()) === 1, 'the plane does not show that it is being moved');
+  assert(allAt(was, await cardsAt(page), 40, 25), 'the cards do not move with the plane');
+  await page.mouse.up();
+  const moved = await cardsAt(page);
+  assert(
+    (await page.locator('#doc .cv.pan').count()) === 0 &&
+      allAt(was, moved, 40, 25) &&
+      (await page.locator('#cv-z').innerText()) === zoomed,
+    'letting the plane go moved or zoomed it',
+  );
+  assert((await page.locator('#doc .card.on').count()) === 0, 'moving the plane selected a card');
+  /* the wheel zooms around the pointer: the corner of the card under it stays under it, and the other cards move away
+     from it */
+  const [ox, oy] = moved.Ontology;
+  await page.mouse.move(ox, oy);
+  await page.mouse.wheel(0, -240);
+  await page.waitForFunction(z => document.querySelector('#cv-z').textContent !== z, zoomed);
+  const closer = await cardsAt(page);
+  assert(parseInt(await page.locator('#cv-z').innerText()) > parseInt(zoomed), 'the wheel does not zoom in');
+  assert(
+    near(closer.Ontology, [ox, oy], 2.5),
+    `the wheel does not zoom around the pointer: ${closer.Ontology} for ${[ox, oy]}`,
+  );
+  assert(
+    Math.abs(closer.Portal[0] - ox) > Math.abs(moved.Portal[0] - ox) + 5,
+    'the cards are no further apart after zooming in',
+  );
+  /* a button zooms as well, and Fit shows every card as at first */
+  const wheeled = parseInt(await page.locator('#cv-z').innerText());
+  await page.locator('#cv-out').click();
+  assert(parseInt(await page.locator('#cv-z').innerText()) < wheeled, 'the button does not zoom out');
+  await page.locator('#cv-fit').click();
+  await page.waitForFunction(z => document.querySelector('#cv-z').textContent === z, zoomed);
+  assert(allAt(was, await cardsAt(page)), 'Fit does not show the cards where they were at first');
+});
+
+/* what the document area shows: the item at the end of the breadcrumbs, and whether as a canvas or in another of its
+   views, which is called editor here */
+const showing = page =>
+  page.evaluate(
+    () =>
+      `${document.querySelector('#crumbs .cur').textContent.trim()} as ${document.querySelector('#dm .on').dataset.dm === 'canvas' ? 'canvas' : 'editor'}`,
+  );
+/* A back (3) or forward (4) button of the mouse, pressed and let go over the middle of an element. It goes through the
+   browser's own input, as a mouse does, so the page gets the events a browser gives for it and no others. True when the
+   page got some, and the browser's own answer to each was taken away. */
+const wires = new WeakMap();
+async function sideButton(page, button, over = '#doc') {
+  if (!wires.has(page)) wires.set(page, await page.context().newCDPSession(page));
+  const wire = wires.get(page);
+  const box = await page.locator(over).boundingBox();
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const name = button === 3 ? 'back' : 'forward';
+  await page.evaluate(() => {
+    window.sideEvents = [];
+    if (window.sideWatched) return;
+    window.sideWatched = true;
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'])
+      addEventListener(type, e => {
+        if (e.button > 2) window.sideEvents.push(e.defaultPrevented);
+      });
+  });
+  await wire.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+  await wire.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    ...at,
+    button: name,
+    buttons: button === 3 ? 8 : 16,
+    clickCount: 1,
+  });
+  await wire.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    ...at,
+    button: name,
+    buttons: 0,
+    clickCount: 1,
+  });
+  const answers = await page.evaluate(() => window.sideEvents);
+  return answers.length > 0 && answers.every(Boolean);
+}
+
+const still = 'translate(0px,0px) scale(1)';
+/* where a box is under a move and a zoom from the corner of the element they are played on */
+const under = (transform, box, corner) => {
+  const [tx, ty, k] = /^translate\((.+)px,(.+)px\) scale\((.+)\)$/.exec(transform).slice(1).map(Number);
+  return {
+    x: corner.x + tx + k * (box.x - corner.x),
+    y: corner.y + ty + k * (box.y - corner.y),
+    width: k * box.width,
+    height: k * box.height,
+  };
+};
+const middle = b => [b.x + b.width / 2, b.y + b.height / 2];
+const covers = (a, b) =>
+  a.x <= b.x + 1 && a.y <= b.y + 1 && a.x + a.width >= b.x + b.width - 1 && a.y + a.height >= b.y + b.height - 1;
+/* as wide or as high as another box */
+const fills = (a, b) => Math.abs(a.width - b.width) < 1.5 || Math.abs(a.height - b.height) < 1.5;
+const cardOf = (page, name) => page.locator(`#doc .card:has(.ch b:text-is("${name}"))`);
+/* the pages of a person who did not ask for less motion; every animation a page plays is noted in window.played with
+   what it is played on, how long it takes and at what pace, and plays as it would */
+async function moving() {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.addInitScript(() => {
+    window.played = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      const r = this.getBoundingClientRect();
+      window.played.push({
+        picture: this.classList.contains('zoom-from'),
+        copy: !!this.parentElement?.classList.contains('zoom-from'),
+        ground: getComputedStyle(this).backgroundColor,
+        frames,
+        duration: timing.duration,
+        easing: timing.easing,
+        box: { x: r.x, y: r.y, width: r.width, height: r.height },
+      });
+      return animate.call(this, frames, timing);
+    };
+  });
+  return context;
+}
+/* such a page, at the canvas of the root */
+async function withMotion(errors, run) {
+  const context = await moving();
+  try {
+    const page = await newPage(context, errors);
+    await rootCanvas(page);
+    await run(page, await page.locator('#doc').boundingBox());
+  } finally {
+    await context.close();
+  }
+}
+/* what a step played, once it is over: the picture of what showed is gone, and nothing stays zoomed */
+async function playedBy(page, step, shows) {
+  await page.evaluate(() => {
+    window.played.length = 0;
+  });
+  await step();
+  await page.waitForFunction(() => window.played.length >= 3);
+  const played = await page.evaluate(() => window.played);
+  await page.locator('.zoom-from').waitFor({ state: 'detached' });
+  await page.waitForFunction(() => !document.querySelector('#doc > :first-child').getAnimations().length);
+  assert((await showing(page)) === shows, `the document area shows ${await showing(page)}, not ${shows}`);
+  assert(
+    (await page.locator('#doc > :first-child').evaluate(e => getComputedStyle(e).transform)) === 'none',
+    'what shows now stays zoomed',
+  );
+  const copy = played.find(p => p.copy);
+  const shown = played.find(p => !p.copy && !p.picture);
+  const frame = played.find(p => p.picture);
+  assert(
+    played.length === 3 && copy && shown && frame,
+    `on the way to ${shows} something else plays than a picture and what shows now`,
+  );
+  /* what showed and what shows now move and fade as one: all three take the same time at the same pace, and the
+     picture, which covers what is under it, goes from all of it to nothing over all of that time, with no moment at
+     which it waits or is gone early */
+  assert(
+    played.every(p => p.duration > 0 && p.duration === frame.duration && p.easing && p.easing === frame.easing),
+    `on the way to ${shows} what showed and what shows now do not take the same time at the same pace: ${JSON.stringify(played.map(p => [p.duration, p.easing]))}`,
+  );
+  assert(
+    frame.frames.length === 2 &&
+      frame.frames[0].opacity === 1 &&
+      frame.frames[1].opacity === 0 &&
+      frame.frames.every(f => f.offset === undefined),
+    `on the way to ${shows} what showed does not fade over all of the time it moves: ${JSON.stringify(frame.frames)}`,
+  );
+  assert(
+    /^rgb\(/.test(frame.ground),
+    `on the way to ${shows} the picture of what showed does not cover what is under it: ${frame.ground}`,
+  );
+  return { copy, shown, frame };
+}
+
+await test('canvas: going into an item zooms in until its card is all there is to see, to a canvas and to a tool alike', (_context, errors) =>
+  withMotion(errors, async (page, area) => {
+    const into = async (name, shows) => {
+      const card = await cardOf(page, name).boundingBox();
+      const { copy, shown } = await playedBy(
+        page,
+        async () => {
+          await page.mouse.click(card.x + 20, card.y + 12);
+          await page.mouse.click(card.x + 20, card.y + 12);
+        },
+        shows,
+      );
+      /* the picture of what showed starts as it was, and ends with the card over all of the document area, and no
+         larger than that takes */
+      const grown = under(copy.frames[1].transform, card, copy.box);
+      assert(
+        copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]),
+        `the picture of what showed does not start where it was: ${copy.frames[0].transform}`,
+      );
+      assert(
+        covers(grown, area) && near(middle(grown), middle(area)) && fills(grown, area),
+        `the card of ${name} does not end as all there is to see: ${JSON.stringify(grown)} in ${JSON.stringify(area)}`,
+      );
+      /* what shows now starts inside the card, as high or as wide as the card is and around its middle, and ends where
+         it belongs */
+      const small = under(shown.frames[0].transform, area, shown.box);
+      assert(
+        shown.frames[1].transform === still &&
+          near(middle(small), middle(card)) &&
+          covers(card, small) &&
+          fills(small, card),
+        `what ${name} shows does not grow out of its card: ${JSON.stringify(small)} for ${JSON.stringify(card)}`,
+      );
+    };
+    await into('Ingestion', 'Ingestion as canvas');
+    await into('Pipelines', 'Pipelines as canvas');
+    await into('Customer sync', 'Customer sync as editor');
+    assert(
+      (await page.locator('#doc .tool').count()) === 1 && (await page.locator('#doc .cv').count()) === 0,
+      'a pipeline does not show in its tool',
+    );
+  }));
+
+await test('canvas: going higher zooms out of the card of what showed, from a tool and from a canvas alike', (_context, errors) =>
+  withMotion(errors, async (page, area) => {
+    const into = async name => {
+      const card = await cardOf(page, name).boundingBox();
+      await page.mouse.click(card.x + 20, card.y + 12);
+      await page.mouse.click(card.x + 20, card.y + 12);
+      await cardOf(page, name).waitFor({ state: 'detached' });
+      await page.locator('.zoom-from').waitFor({ state: 'detached' });
+    };
+    await into('Ingestion');
+    await into('Pipelines');
+    await into('Customer sync');
+    /* out of name, by a step that shows the level above it */
+    const outOf = async (name, step, shows) => {
+      const { copy, shown } = await playedBy(page, step, shows);
+      const card = await cardOf(page, name).boundingBox();
+      /* the level above starts with the card of what showed over all of the document area, and no larger than that
+         takes, and ends where it belongs */
+      const large = under(shown.frames[0].transform, card, shown.box);
+      assert(
+        shown.frames[1].transform === still &&
+          covers(large, area) &&
+          near(middle(large), middle(area)) &&
+          fills(large, area),
+        `the card of ${name} does not start as all there is to see: ${JSON.stringify(large)} in ${JSON.stringify(area)}`,
+      );
+      /* over it the picture of what showed starts as it was and ends inside the card, as high or as wide as the card is
+         and around its middle */
+      const small = under(copy.frames[1].transform, area, copy.box);
+      assert(
+        copy.frames[0].transform === still && near([copy.box.x, copy.box.y], [area.x, area.y]),
+        `the picture of what showed does not start where it was: ${copy.frames[0].transform}`,
+      );
+      assert(
+        near(middle(small), middle(card)) && covers(card, small) && fills(small, card),
+        `what showed does not shrink into the card of ${name}: ${JSON.stringify(small)} for ${JSON.stringify(card)}`,
+      );
+    };
+    await outOf(
+      'Customer sync',
+      () => page.locator('#crumbs button', { hasText: 'Pipelines' }).click(),
+      'Pipelines as canvas',
+    );
+    await outOf('Pipelines', () => page.locator('#cv-up').click(), 'Ingestion as canvas');
+    await outOf(
+      'Ingestion',
+      async () => {
+        await page.locator('#doc .cv').focus();
+        await page.keyboard.press('Backspace');
+      },
+      'Atlas Platform as canvas',
+    );
+  }));
+
+await test('canvas: the back and forward buttons of the mouse lead through what the document area showed', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const into = async name => {
+    const [x, y] = (await cardsAt(page))[name];
+    await page.mouse.click(x + 20, y + 12);
+    await page.mouse.click(x + 20, y + 12);
+  };
+  await into('Ingestion');
+  await into('Pipelines');
+  await into('Customer sync');
+  assert((await showing(page)) === 'Customer sync as editor', `the way in ends at ${await showing(page)}`);
+  /* back shows what showed before, a tool or a canvas, and forward what was stepped back from */
+  const steps = [
+    [3, 'Pipelines as canvas'],
+    [3, 'Ingestion as canvas'],
+    [4, 'Pipelines as canvas'],
+    [4, 'Customer sync as editor'],
+    [4, 'Customer sync as editor'],
+    [3, 'Pipelines as canvas'],
+    [3, 'Ingestion as canvas'],
+  ];
+  for (const [button, shows] of steps) {
+    assert(await sideButton(page, button), 'the browser is left to answer a side button of the mouse itself');
+    assert(
+      (await showing(page)) === shows,
+      `${button === 3 ? 'back' : 'forward'} shows ${await showing(page)}, not ${shows}`,
+    );
+  }
+  assert(
+    (await selectedRow(page)) === 'Ingestion' && (await page.locator('#doc .card').count()) === 3,
+    'a step back does not show the canvas with its cards and select its item',
+  );
+  /* over another part of the page the buttons lead nowhere */
+  await sideButton(page, 4, '#tree');
+  assert(
+    (await showing(page)) === 'Ingestion as canvas',
+    'a side button over the Explorer changed what the document area shows',
+  );
+  /* going somewhere else forgets what was stepped back from */
+  await into('Sources');
+  await sideButton(page, 4);
+  assert((await showing(page)) === 'Sources as canvas', `forward after going elsewhere shows ${await showing(page)}`);
+  await sideButton(page, 3);
+  await sideButton(page, 3);
+  assert(
+    (await showing(page)) === 'Atlas Platform as canvas',
+    `two steps back from Sources show ${await showing(page)}`,
+  );
+});
+
+await test('git: the graph keeps its lines when the log is kept to a branch, from a commit that shows to each of its parents', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('[data-tw="git"]').click();
+  /* the graph as it shows: the dots by their row, and for each line the rows of the dots it starts and ends at */
+  const graph = () =>
+    page.locator('#g-rows svg').evaluate(svg => {
+      const dots = [...svg.querySelectorAll('circle')].map(c => `${c.getAttribute('cx')} ${c.getAttribute('cy')}`);
+      const ends = [...svg.querySelectorAll('path')].map(p => {
+        const n = p.getAttribute('d').match(/-?[\d.]+/g);
+        return [dots.indexOf(`${n[0]} ${n[1]}`), dots.indexOf(`${n.at(-2)} ${n.at(-1)}`)];
+      });
+      return {
+        rows: svg.parentElement.querySelectorAll('.g-row').length,
+        dots: dots.length,
+        lanes: new Set(dots.map(d => d.split(' ')[0])).size,
+        ends,
+      };
+    });
+  /* the storage keeps the log to what is asked, and the log shows once it answered */
+  const rowsAre = count =>
+    page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
+  const whole = await graph();
+  assert(
+    whole.rows === 13 && whole.dots === 13 && whole.ends.length === 14 && whole.lanes === 3,
+    `the whole log shows ${JSON.stringify(whole)}`,
+  );
+  /* a branch in the list: the commits it has behind it, each with a line to every parent, which all show */
+  await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(5);
+  const one = await graph();
+  assert(
+    one.rows === 5 && one.dots === 5 && one.lanes === 2,
+    `the log of features/load-forecast shows ${JSON.stringify(one)}`,
+  );
+  assert(
+    one.ends.map(e => e.join('>')).join(' ') === '0>1 1>2 2>3 3>4',
+    `the lines of features/load-forecast go ${JSON.stringify(one.ends)}`,
+  );
+  /* a branch from the filter, with a merge behind it: a line starts and ends at a dot, below the one it starts at */
+  await page.locator('#g-fb').click();
+  await menuItem(page, 'develop').click();
+  await rowsAre(10);
+  const merged = await graph();
+  assert(
+    merged.rows === 10 && merged.ends.length === 10 && merged.ends.every(([from, to]) => from >= 0 && to > from),
+    `the lines of develop go ${JSON.stringify(merged)}`,
+  );
+  /* kept to a user as well, a commit shows without its parents: dots in one lane, and no lines */
+  await page.locator('#g-fu').click();
+  await menuItem(page, 'Me').click();
+  await rowsAre(3);
+  const mine = await graph();
+  assert(
+    mine.dots > 0 && mine.dots < 10 && mine.lanes === 1 && !mine.ends.length,
+    `the log of one user on develop shows ${JSON.stringify(mine)}`,
+  );
+  /* and so do the commits of somebody else on every branch, of which one is the parent of another and two are
+     in a lane further out where the log is whole */
+  await page.locator('#g-fb').click();
+  await menuItem(page, 'All branches').click();
+  await page.locator('#g-fu').click();
+  await menuItem(page, 'Priya Nair').click();
+  await page
+    .waitForFunction(() => {
+      const who = [...document.querySelectorAll('#g-rows .g-row .who')].map(one => one.textContent);
+      return who.length === 3 && who.every(name => name === 'Priya Nair');
+    })
+    .catch(() => undefined);
+  const theirs = await graph();
+  assert(
+    theirs.rows === 3 && theirs.dots === 3 && theirs.lanes === 1 && !theirs.ends.length,
+    `the log of another user shows ${JSON.stringify(theirs)}`,
+  );
+});
+
+await test('git: a commit of the log is selected by itself and shows its message, its branches and its files, and is cherry-picked, reverted and reset to', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('[data-tw="git"]').click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const commit = hash => page.locator(`#g-rows .g-row[data-h="${hash}"]`);
+  const rowsAre = count =>
+    page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
+  /* the commit that is selected, and what its details say: the first line of its message, the start of the line
+     under it, the branches that have it, the items it changed and their files */
+  const shown = () =>
+    page.evaluate(() => ({
+      on: [...document.querySelectorAll('#g-rows .g-row.on')].map(row => row.dataset.h),
+      subject: document.querySelector('#g-det h6')?.textContent,
+      line: document.querySelector('#g-det p:not(.g-in)')?.textContent.replace(/(.* · .* · ).*/, '$1'),
+      branches: document.querySelector('#g-det .g-in')?.textContent,
+      items: [...document.querySelectorAll('#g-det > div:not(.g-file) .nm')].map(name => name.textContent),
+      files: [...document.querySelectorAll('#g-det .g-file')].map(
+        file => `${file.querySelector('small').textContent}/${file.querySelector('.nm').textContent}`,
+      ),
+    }));
+  const shows = async (expected, what) => {
+    const until = Date.now() + 2000;
+    for (;;) {
+      const now = await shown();
+      if (JSON.stringify(now) === JSON.stringify(expected)) return;
+      if (Date.now() > until) equal(now, expected, what);
+      await page.waitForTimeout(25);
+    }
+  };
+  const said = words => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+  const from = async (hash, name) => {
+    await commit(hash).click({ button: 'right' });
+    await menuItem(page, name).click();
+  };
+  const first = () =>
+    page
+      .locator('#g-rows .g-row')
+      .first()
+      .evaluate(row => [
+        [...row.querySelectorAll('.lbl')].map(label => label.textContent),
+        row.querySelector('.msg').textContent,
+        row.querySelector('.who').textContent,
+        row.querySelector('.who').title,
+      ]);
+  const develop = () => page.locator('#g-br [data-b="develop"] .ref').textContent();
+  const ITEMS = ['Meter readings to Bronze', 'Pipelines', 'Data quality rules'];
+  const FILES = [
+    'ingestion/pipelines/meter-readings-to-bronze/pipeline.did',
+    'ingestion/pipelines/.adp',
+    'quality/validation-procedures/data-quality-rules.procedure.ded',
+  ];
+  const bound = {
+    on: ['d3371f9'],
+    subject: 'Bind outage table to the Grid topology ontology',
+    line: 'd3371f9 · Priya Nair · ',
+    branches: 'In 2 branches: origin/develop, origin/features/outage-map',
+    items: ITEMS,
+    files: FILES,
+  };
+
+  /* the newest commit shows until one is selected, and a commit that is selected is so by itself */
+  await shows(
+    {
+      on: ['a91f3c2'],
+      subject: 'Add dedupe step to the meter readings pipeline',
+      line: 'a91f3c2 · Sam Rivera · ',
+      branches: 'In 1 branch: develop',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details of the newest commit',
+  );
+  await commit('d3371f9').click();
+  await shows(bound, 'the details of a commit that was selected');
+  /* kept to a branch that has it not, it stays the commit whose details show, and no row is the selected one */
+  await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(5);
+  await shows({ ...bound, on: [] }, 'the details where the log is kept to a branch that does not have the commit');
+  await page.locator('#g-br [data-b="features/load-forecast"]').click();
+  await rowsAre(13);
+  await shows(bound, 'the details where the log is whole again');
+
+  /* what a commit offers, in a JetBrains IDE's words */
+  await commit('d3371f9').click({ button: 'right' });
+  equal(
+    await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents(),
+    [
+      'Copy Revision Number',
+      'Cherry-Pick',
+      "Checkout Revision 'd3371f9'",
+      'Compare with Local',
+      'Reset Current Branch to Here…',
+      'Revert Commit',
+      'New Branch…',
+    ],
+    'what a commit offers',
+  );
+  /* "Cherry-Pick": a commit more on what is checked out, by who made the other one; the other one stays selected */
+  await menuItem(page, 'Cherry-Pick').click();
+  await said('Cherry-pick successful: d3371f9 Bind outage table to the Grid topology ontology');
+  await rowsAre(14);
+  equal(
+    [await first(), await develop(), (await shown()).on],
+    [
+      [['HEAD → develop'], 'Bind outage table to the Grid topology ontology', 'Priya Nair*', 'Committed by Sam Rivera'],
+      '↓3 ↑2',
+      ['d3371f9'],
+    ],
+    'the log after a cherry-pick',
+  );
+  /* a commit that is behind what is checked out has nothing to apply, and one that is not has nothing to take back */
+  await from('5c0e8aa', 'Cherry-Pick');
+  await said('5c0e8aa is behind what is checked out already: there is nothing to apply.');
+  await from('d3371f9', 'Revert Commit');
+  await said('d3371f9 is not behind what is checked out: there is nothing to take back.');
+  equal(await page.locator('#g-rows .g-row').count(), 14, 'the commits after two that were refused');
+  /* "Revert Commit": a commit that takes the change back */
+  await from('a91f3c2', 'Revert Commit');
+  await said('Revert successful: a91f3c2 Add dedupe step to the meter readings pipeline');
+  await rowsAre(15);
+  equal(
+    [await first(), await develop()],
+    [[['HEAD → develop'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑3'],
+    'the log after a revert',
+  );
+  /* a branch at the commit the revert made, which is not checked out */
+  await page.locator('#g-rows .g-row').first().click({ button: 'right' });
+  await menuItem(page, 'New Branch…').click();
+  await page.fill('#nb-n', 'spike');
+  await page.locator('#nb-co').uncheck();
+  await page.locator('.dlg .btn.pri').click();
+  await said('Branch spike was created');
+  /* "Reset Current Branch to Here…" asks how, with mixed chosen; the branch is at the commit then, and the commits
+     after it stay in the log as long as another branch has them */
+  await from('a91f3c2', 'Reset Current Branch to Here…');
+  equal(
+    [
+      await page.locator('.dlg h2').textContent(),
+      await page.locator('.dlg p').first().textContent(),
+      await page.locator('.dlg input[name="rs-how"]:checked').getAttribute('id'),
+    ],
+    [
+      'Git Reset',
+      'develop will be at a91f3c2 Add dedupe step to the meter readings pipeline. What becomes of the files and of what is to be committed is as chosen here:',
+      'rs-mixed',
+    ],
+    'what "Reset Current Branch to Here…" asks',
+  );
+  await page.locator('.dlg .btn.pri').click();
+  await said('Reset develop to a91f3c2');
+  await page.locator('#g-rows .g-row[data-h="a91f3c2"] .lbl', { hasText: 'HEAD → develop' }).waitFor();
+  equal(
+    [await page.locator('#g-rows .g-row').count(), await first(), await develop()],
+    [15, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
+    'the log after a reset',
+  );
+  /* a commit that is selected and is gone with its branch is selected no more: the newest one shows */
+  const gone = await page.locator('#g-rows .g-row').first().getAttribute('data-h');
+  await page.locator('#g-rows .g-row').first().click();
+  await shows(
+    {
+      on: [gone],
+      subject: 'Revert "Add dedupe step to the meter readings pipeline"',
+      line: `${gone} · Sam Rivera · `,
+      branches: 'In 1 branch: spike',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details of the commit a revert made',
+  );
+  const spike = page.locator('.menu.branches > .mi[data-k="local/spike"]');
+  await page.click('#w-branch');
+  await spike.hover();
+  await spike.locator(':scope > .menu > .mi', { has: page.locator(':scope > span:text-is("Delete")') }).click();
+  await said('Deleted branch spike, with 2 commits that were not merged');
+  await rowsAre(13);
+  await shows(
+    {
+      on: ['a91f3c2'],
+      subject: 'Add dedupe step to the meter readings pipeline',
+      line: 'a91f3c2 · Sam Rivera · ',
+      branches: 'In 1 branch: develop',
+      items: ITEMS,
+      files: FILES,
+    },
+    'the details once the selected commit is gone',
+  );
+});
+
+/* the Toolbox tool window, the entry of it that stands for something, and what it says it is for */
+const toolbox = async page => {
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+};
+const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
+const offered = page =>
+  page.locator('#toolbox .tx-e:not(.tx-w)').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
+const offeredFor = page =>
+  page
+    .locator('.tx-for')
+    .innerText()
+    .then(t => t.replace(/\s+/g, ' ').trim());
+/* drags an entry of the Toolbox to a point of the page, and lets it go there unless told to hold it */
+const dragEntry = async (page, id, x, y, hold = false) => {
+  const b = await entry(page, id).boundingBox();
+  await page.mouse.move(b.x + 20, b.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(b.x - 30, b.y + 30, { steps: 3 });
+  await page.mouse.move(x, y, { steps: 5 });
+  if (!hold) await page.mouse.up();
+};
+const boxOf = async locator => {
+  const b = await locator.boundingBox();
+  return [b.x, b.y, b.width, b.height];
+};
+const notes = page => page.locator('#doc .note');
+const fieldOf = page =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    return a instanceof HTMLTextAreaElement && a.closest('.note') ? a.value : null;
+  });
+
+await test('git: the parts of the Git and the Commit tool window are sized with the bar between them, a folder of branches closes and opens, a branch has its menu, and what opens a list shows its arrow', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const sizeOf = (id, side) =>
+    page.locator(id).evaluate((part, of) => Math.round(part.getBoundingClientRect()[of]), side);
+  /* takes hold of a bar in its middle and lets it go that far from there */
+  const drag = async (id, dx, dy) => {
+    const box = await page.locator(id).boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    await page.mouse.up();
+  };
+
+  /* the branches grow to the right and the details of a commit to the left, and the log has what they leave */
+  const [branches, details, log] = [
+    await sizeOf('#g-br', 'width'),
+    await sizeOf('#g-det', 'width'),
+    await sizeOf('#g-rows', 'width'),
+  ];
+  await drag('#g-sash-br', 80, 0);
+  await drag('#g-sash-det', -60, 0);
+  equal(
+    [await sizeOf('#g-br', 'width'), await sizeOf('#g-det', 'width'), await sizeOf('#g-rows', 'width')],
+    [branches + 80, details + 60, log - 140],
+    'how wide the branches, the details and the log are after both bars were dragged',
+  );
+  /* what is drawn again is as wide as it was dragged to */
+  await page.locator('#g-rows .g-row').nth(1).click();
+  equal(
+    [await sizeOf('#g-br', 'width'), await sizeOf('#g-det', 'width')],
+    [branches + 80, details + 60],
+    'how wide the branches and the details are after a commit was selected',
+  );
+  /* the commit message grows upward, and the changes have less room */
+  const [message, changes] = [await sizeOf('#cm-msg', 'height'), await sizeOf('.cm-list', 'height')];
+  await drag('#cm-sash', 0, -50);
+  equal(
+    [await sizeOf('#cm-msg', 'height'), await sizeOf('.cm-list', 'height')],
+    [message + 50, changes - 50],
+    'how high the commit message and the changes are after the bar between them was dragged',
+  );
+
+  /* a folder of branches closes and opens, by itself: the folder of that name under the remote stays as it is */
+  const branch = name => page.locator(`#g-br [data-b="${name}"]`);
+  const named = () => page.locator('#g-br .row .nm').count();
+  const all = await named();
+  await page.locator('#g-br [data-fold="local/features"]').click();
+  equal(
+    [await branch('features/load-forecast').count(), await branch('origin/features/outage-map').count(), await named()],
+    [0, 1, all - 1],
+    'the branches after the folder of the local ones was closed',
+  );
+  await page.locator('#g-br [data-fold="local/features"]').click();
+  equal([await branch('features/load-forecast').count(), await named()], [1, all], 'the branches after it was opened');
+
+  /* a branch has the menu it has in the Branches popup; the one that is checked out is not checked out again */
+  const menuOf = async name => {
+    await branch(name).click({ button: 'right' });
+    const labels = await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents();
+    await page.keyboard.press('Escape');
+    return labels;
+  };
+  equal(
+    await menuOf('features/load-forecast'),
+    [
+      'Checkout',
+      "New Branch from 'features/load-forecast'…",
+      "Compare with 'develop'",
+      "Rebase 'develop' onto 'features/load-forecast'",
+      "Merge 'features/load-forecast' into 'develop'",
+      'Update',
+      'Push…',
+      'Rename…',
+      'Delete',
+    ],
+    'the menu of a local branch in the Git tool window',
+  );
+  equal(
+    await menuOf('develop'),
+    ["New Branch from 'develop'…", 'Update', 'Push…', 'Rename…'],
+    'the menu of the branch that is checked out',
+  );
+  equal(
+    (await menuOf('origin/develop')).slice(0, 2),
+    ['Checkout', "New Branch from 'origin/develop'…"],
+    'the menu of a branch of a remote',
+  );
+
+  /* what opens a list under itself shows the small arrow of one */
+  for (const id of ['#w-branch', '#g-fb', '#g-fu', '#g-fd'])
+    equal(await page.locator(`${id} svg.drop`).count(), 1, `the arrow of ${id}`);
+});
+
+await test('git: the difference of a file is a tab of the editor, its history a tab of the Git tool window, and the editor says of each line which commit wrote it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
+    );
+  const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+  const tab = () => page.locator('#tabs .on').first().innerText();
+  /* what the viewer says: its sides, how many differences, and of each line what it is */
+  const viewer = () =>
+    page.locator('#doc .diff').evaluate(shown => ({
+      sides: [...shown.querySelectorAll('thead th')].map(one => one.textContent),
+      count: shown.querySelector('#df-count').textContent,
+      kinds: [...shown.querySelectorAll('tbody tr')].map(row =>
+        row.lastElementChild.className.replace('tx', '').trim(),
+      ),
+    }));
+  const views = async (expected, what) => {
+    const until = Date.now() + 2000;
+    for (;;) {
+      const now = await viewer().catch(() => null);
+      if (JSON.stringify(now) === JSON.stringify(expected)) return;
+      if (Date.now() > until) equal(now, expected, what);
+      await page.waitForTimeout(25);
+    }
+  };
+  const fromGit = async (name, entry) => {
+    await file(name).click({ button: 'right' });
+    await menuItem(page, 'Git').hover();
+    await page
+      .locator('.menu .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) })
+      .first()
+      .click();
+  };
+
+  /* a file that is changed: what is checked out is how it starts, and its last line is the change */
+  await file('transform.sql').dblclick();
+  equal(await tab(), 'Diff: transform.sql', 'the tab of a difference');
+  await views(
+    { sides: ['a91f3c2', 'Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    'the difference of a file that is changed',
+  );
+  /* side by side each text fills its half, and the numbers of the lines stand in the middle between them */
+  const widths = await page
+    .locator('#doc .diff tbody tr')
+    .first()
+    .evaluate(row => [...row.children].map(cell => Math.round(cell.getBoundingClientRect().width)));
+  assert(
+    widths[1] === 60 && widths[2] === 60 && Math.abs(widths[0] - widths[3]) <= 1 && widths[0] > 150,
+    `Side by side the columns are ${widths.join(', ')} wide: the texts share what the numbers leave.`,
+  );
+  /* a line that is wider than its side is moved across by a scrollbar under each side, and both go together: by a
+     scrollbar, and by the wheel with Shift over the texts */
+  const across = () =>
+    page.locator('#doc .diff').evaluate(shown => ({
+      bars: [...shown.querySelectorAll('.ac-bar')].map(bar => bar.scrollLeft),
+      wider: [...shown.querySelectorAll('.ac-bar')].every(bar => bar.scrollWidth > bar.clientWidth),
+      moved: [...shown.querySelectorAll('tbody tr:first-child .ac')].map(text =>
+        Math.round(text.getBoundingClientRect().left - text.parentElement.getBoundingClientRect().left),
+      ),
+    }));
+  const atStart = await across();
+  assert(
+    atStart.bars.length === 2 && atStart.wider && atStart.bars.every(left => left === 0),
+    `side by side there are not two scrollbars that can move a long line across: ${JSON.stringify(atStart)}`,
+  );
+  await page
+    .locator('#doc .diff .ac-bar')
+    .first()
+    .evaluate(bar => (bar.scrollLeft = 80));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 80),
+  );
+  const scrolled = await across();
+  assert(
+    scrolled.moved.every((left, at) => left === atStart.moved[at] - 80),
+    `the scrollbar under one side does not move both texts across: ${JSON.stringify([atStart, scrolled])}`,
+  );
+  const body = await page.locator('#doc .diff-body').boundingBox();
+  await page.mouse.move(body.x + body.width / 4, body.y + 40);
+  await page.keyboard.down('Shift');
+  await page.mouse.wheel(0, -40);
+  await page.keyboard.up('Shift');
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 40),
+  );
+  await page.selectOption('#df-view', 'unified');
+  await views(
+    { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },
+    'the same difference as one text',
+  );
+  /* a file that was added has nothing before */
+  await file('tariff-classes.skos.ttl').dblclick();
+  await page.locator('#doc .diff thead th', { hasText: 'a91f3c2 (no such file)' }).waitFor();
+  assert(
+    (await viewer()).kinds.every(kind => kind === 'added'),
+    'every line of a file that was added is added',
+  );
+
+  /* its history: the commits of the branch that touched its item, and what the newest of them did to it */
+  await fromGit('transform.sql', 'Show History');
+  await page.locator('#g-tab-history.on').waitFor();
+  equal(await page.locator('#g-tab-history').textContent(), 'History: transform.sql', 'the tab of a history');
+  await page.locator('#g-hist-rows .g-row').first().waitFor();
+  const hashes = await page.locator('#g-hist-rows .g-row').evaluateAll(rows => rows.map(row => row.dataset.h));
+  assert(hashes.length > 2 && hashes[0] === 'a91f3c2', `the commits of a history: ${hashes}`);
+  await page.locator('#g-hist-rows .g-row').first().dblclick();
+  await views(
+    { sides: [hashes[1], hashes[0]], count: '1 difference', kinds: ['', '', 'added'] },
+    'what the newest commit of a history did',
+  );
+  await page.click('#g-tab-close-history');
+
+  /* the commits of its lines: none beside the line that is not committed, and the newest commit beside the one
+     before it; a click shows that commit in the log */
+  await fromGit('transform.sql', 'Annotate with Git Blame');
+  equal(await tab(), 'transform.sql', 'the tab of a file that is annotated');
+  await page.locator('#doc .code .blame button').first().waitFor();
+  const beside = await page
+    .locator('#doc .code .blame > *')
+    .evaluateAll(lines => lines.map(one => one.dataset.h ?? ''));
+  equal(beside.slice(2), ['a91f3c2', ''], 'the commits of the last lines');
+  assert(beside.slice(0, 2).every(Boolean), `every line that is committed has its commit: ${beside}`);
+  await page.locator('#doc .code .blame button').last().click();
+  await page.locator('#g-rows .g-row.on[data-h="a91f3c2"]').waitFor();
+  await page.locator('#doc .code .blame button').first().click({ button: 'right' });
+  await menuItem(page, 'Close Annotations').click();
+  await page.locator('#doc .code .blame').waitFor({ state: 'detached' });
+});
+
+/* the tool windows and their places: where each one is, by the place it is in, and which of them show */
+const placed = page =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('[data-panel]')]
+      .map(
+        panel =>
+          panel.dataset.panel +
+          ': ' +
+          panel.parentElement.id.replace('place-', '') +
+          (panel.offsetParent ? '' : ', hidden'),
+      )
+      .sort(),
+  );
+/* the buttons of a stripe, group by group, with a star at the ones whose tool window shows */
+const striped = (page, side) =>
+  page
+    .locator(`#stripe-${side} .st-g`)
+    .evaluateAll(groups =>
+      groups
+        .map(
+          group =>
+            group.dataset.place +
+            ':' +
+            [...group.querySelectorAll('.sb')]
+              .map(b => ' ' + b.dataset.tw + (b.classList.contains('on') ? '*' : ''))
+              .join(''),
+        )
+        .join(' | '),
+    );
+const stripeButton = (page, id) => page.locator(`.stripe .sb[data-tw="${id}"]`);
+const middleOf = async locator => middle(await locator.boundingBox());
+/* drags a button of a stripe to where the buttons of a place are, or to a point of the page */
+const dragTo = async (page, id, to) => {
+  const [x, y] = await middleOf(stripeButton(page, id));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 6, y + 6, { steps: 2 });
+  const [toX, toY] = Array.isArray(to) ? to : await middleOf(page.locator(`.stripe [data-place="${to}"]`));
+  await page.mouse.move(toX, toY, { steps: 4 });
+  await page.mouse.up();
+};
+
+await test('git: with motion, a changed file that is double-clicked shows its difference whatever shows in the document area: the canvas of the project, the canvas of a level, an item in its tool or another difference, and what showed is gone back to', (_context, errors) =>
+  withMotion(errors, async page => {
+    /* the Explorer and the Commit tool window are at the same place: one shows at a time */
+    const toolWindow = async id => {
+      if (await page.locator(`[data-panel="${id}"]`).isHidden())
+        await page.locator(`[data-tw="${id}"]`).first().click();
+      await page.locator(`[data-panel="${id}"]`).waitFor();
+    };
+    await toolWindow('commit');
+    const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
+    /* the tab that is on, and what the document area draws of a difference: the lines of both sides, or nothing
+       where it draws none */
+    const drawn = () =>
+      page.evaluate(() => ({
+        tab: document.querySelector('#tabs .on').textContent.trim(),
+        lines: document.querySelector('#doc > .diff tbody')?.textContent ?? null,
+      }));
+    const still = async () => {
+      await page.locator('.zoom-from').waitFor({ state: 'detached' });
+      await page.waitForFunction(() => !document.querySelector('#doc > :first-child')?.getAnimations().length);
+    };
+    /* A double click on a changed file, and the lines the document area draws then. From the canvas of the project
+       they are whatever the difference has; from anywhere else they are the lines it had from there, and not the
+       lines of what showed before. */
+    const differenceOf = async (name, from, lines) => {
+      await toolWindow('commit');
+      await file(name).dblclick();
+      const there = now => now.tab === `Diff: ${name}` && !!now.lines && (lines === undefined || now.lines === lines);
+      const until = Date.now() + 2000;
+      let now = await drawn();
+      while (!there(now) && Date.now() < until) {
+        await page.waitForTimeout(25);
+        now = await drawn();
+      }
+      assert(
+        there(now),
+        `a double click on ${name} while ${from} shows: the tab that is on is "${now.tab}" and the document area draws ${now.lines === null ? 'no difference' : now.lines === lines || lines === undefined ? 'its difference' : 'the lines of another difference'}`,
+      );
+      await still();
+      return now.lines;
+    };
+    const toProject = async () => {
+      await page.locator('#crumbs button').first().click();
+      await page.locator('#doc .card').first().waitFor();
+      await still();
+    };
+    /* from the canvas of the project, which is where the page starts: what each of two differences draws */
+    const pipeline = await differenceOf('pipeline.did', 'the canvas of the project');
+    await toProject();
+    assert((await drawn()).lines === null, 'a difference still shows over the canvas of the project');
+    const sql = await differenceOf('transform.sql', 'the canvas of the project');
+    assert(sql !== pipeline, 'the difference of transform.sql has the lines of the one of pipeline.did');
+    /* from another difference */
+    await differenceOf('pipeline.did', 'another difference', pipeline);
+    /* from an item in its tool */
+    await toolWindow('explorer');
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+    await row(page, 'Customer sync').dblclick();
+    await page.locator('#doc > .tool:not(.diff)').waitFor();
+    await still();
+    assert((await showing(page)) === 'Customer sync as editor', `the document area shows ${await showing(page)}`);
+    await differenceOf('transform.sql', 'an item in its tool', sql);
+    /* from the canvas of a level */
+    await toolWindow('explorer');
+    await row(page, 'Ontology').click();
+    await page.locator('#doc .card').first().waitFor();
+    await still();
+    assert((await showing(page)) === 'Ontology as canvas', `the document area shows ${await showing(page)}`);
+    await differenceOf('pipeline.did', 'the canvas of a level', pipeline);
+    /* and back from a difference: to the tab of the item in its tool, to the other difference, and to the canvas of
+       the project */
+    await page.locator('#tabs .tab', { hasText: 'Customer sync' }).click();
+    await page.locator('#doc > .tool:not(.diff)').waitFor();
+    await still();
+    assert((await showing(page)) === 'Customer sync as editor', `the document area shows ${await showing(page)}`);
+    await page.locator('#tabs .tab', { hasText: 'Diff: transform.sql' }).click();
+    await page.waitForFunction(lines => document.querySelector('#doc > .diff tbody')?.textContent === lines, sql);
+    await still();
+    await toProject();
+    assert((await drawn()).lines === null, 'a difference still shows over the canvas of the project');
+  }));
+
+await test('tool windows: every side has two groups that show together, and a tool window moves to another place by its menu or by dragging its button, as in a JetBrains IDE', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const equal = (actual, expected, what) =>
+    assert(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      `${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`,
+    );
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  /* a new window: the Toolbox over the Properties at the right, and the stripes say which group a button is of */
+  equal(
+    await placed(page),
+    [
+      'agent: right-top, hidden',
+      'commit: left-top, hidden',
+      'explorer: left-top',
+      'git: bottom-left',
+      'problems: right-top, hidden',
+      'properties: right-bottom',
+      'toolbox: right-top',
+    ],
+    'where the tool windows of a new window are',
+  );
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+    ],
+    'the stripes of a new window',
+  );
+  /* a line parts the two groups of a side on its stripe, where the second one has a button */
+  equal(
+    [await page.locator('#stripe-l .st-sep').isVisible(), await page.locator('#stripe-r .st-sep').isVisible()],
+    [false, true],
+    'the line between the groups of the left and of the right stripe',
+  );
+  const boxOf = id => page.locator(`[data-panel="${id}"]`).boundingBox();
+  const [toolboxBox, propertiesBox] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    toolboxBox.x === propertiesBox.x &&
+      toolboxBox.width === propertiesBox.width &&
+      Math.abs(toolboxBox.y + toolboxBox.height - propertiesBox.y) <= 2 &&
+      Math.abs(toolboxBox.height - propertiesBox.height) <= 2,
+    `the Toolbox is not over the Properties, each with half of the side: ${JSON.stringify([toolboxBox, propertiesBox])}`,
+  );
+  /* a button shows its tool window in place of the one its own group shows: the other group stays as it is */
+  await stripeButton(page, 'problems').click();
+  equal(
+    await striped(page, 'r'),
+    'right-top: toolbox problems* agent | right-bottom: properties* | bottom-right:',
+    'the right stripe once the Problems show',
+  );
+  assert(
+    (await page.locator('[data-panel="properties"]').isVisible()) &&
+      (await page.locator('[data-panel="toolbox"]').isHidden()),
+    'the Problems did not take the place of the Toolbox alone',
+  );
+  await stripeButton(page, 'toolbox').click();
+  /* the splitter between the two groups gives one what it takes from the other */
+  const [splitX, splitY] = await middleOf(page.locator('[data-between="right"]'));
+  await page.mouse.move(splitX, splitY);
+  await page.mouse.down();
+  await page.mouse.move(splitX, splitY - 100, { steps: 4 });
+  await page.mouse.up();
+  const [smaller, larger] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    Math.abs(smaller.height - toolboxBox.height + 100) <= 1 &&
+      Math.abs(larger.height - propertiesBox.height - 100) <= 1,
+    `the splitter between the Toolbox and the Properties did not give one the hundred it took from the other: ${[smaller.height - toolboxBox.height, larger.height - propertiesBox.height]}`,
+  );
+  /* the menu of a tool window names the six places, each with its icon, and the one it is in cannot be chosen */
+  await page.locator('[data-panel="properties"] [data-pm]').click();
+  equal(
+    await page
+      .locator('body > .menu')
+      .first()
+      .evaluate(menu => [
+        menu.querySelector('.mhead')?.textContent,
+        ...[...menu.querySelectorAll('.mi')].map(
+          line =>
+            (line.querySelector('.lead')?.childElementCount ? '▣ ' : '') +
+            line.querySelector(':scope > span:not(.lead)')?.textContent +
+            (line.classList.contains('dis') ? ' (here)' : ''),
+        ),
+      ]),
+    [
+      'Move Properties to',
+      '▣ Left Top',
+      '▣ Left Bottom',
+      '▣ Bottom Left',
+      '▣ Bottom Right',
+      '▣ Right Top',
+      '▣ Right Bottom (here)',
+      'Hide',
+    ],
+    'the menu of the Properties',
+  );
+  /* to the second group of the left: the Explorer and the Properties show there together, and the right side has the
+     Toolbox alone, at the height of the side */
+  await menuItem(page, 'Left Bottom').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: | bottom-right:',
+    ],
+    'the stripes once the Properties moved to the left',
+  );
+  const [explorerBox, movedBox, aloneBox] = [
+    await boxOf('explorer'),
+    await boxOf('properties'),
+    await boxOf('toolbox'),
+  ];
+  assert(
+    explorerBox.x === movedBox.x && Math.abs(explorerBox.y + explorerBox.height - movedBox.y) <= 2,
+    `the Properties are not under the Explorer: ${JSON.stringify([explorerBox, movedBox])}`,
+  );
+  assert(
+    Math.abs(aloneBox.height - (toolboxBox.height + propertiesBox.height)) <= 2 &&
+      (await page.locator('[data-between="right"]').isHidden()),
+    `the Toolbox does not have the right side alone: ${aloneBox.height}`,
+  );
+  equal(
+    [await page.locator('#stripe-l .st-sep').isVisible(), await page.locator('#stripe-r .st-sep').isVisible()],
+    [true, false],
+    'the line between the groups of the stripes once the Properties moved',
+  );
+  /* a button that is dragged shows where it can go, and goes to the place it is let go over: the Git to the right
+     half of the bottom; the Problems then go to the left half, so the bottom shows two side by side */
+  const [gitX, gitY] = await middleOf(stripeButton(page, 'git'));
+  await page.mouse.move(gitX, gitY);
+  await page.mouse.down();
+  await page.mouse.move(gitX + 6, gitY - 6, { steps: 2 });
+  assert(
+    (await page.locator('#stripe-r.dropping [data-place="bottom-right"]').isVisible()) &&
+      (await page.locator('#stripe-l.dropping [data-place="left-bottom"]').isVisible()),
+    'the stripes do not show the places a tool window can be dragged to',
+  );
+  const [dropX, dropY] = await middleOf(page.locator('#stripe-r [data-place="bottom-right"]'));
+  await page.mouse.move(dropX, dropY, { steps: 4 });
+  await page.locator('#stripe-r [data-place="bottom-right"].over').waitFor();
+  await page.mouse.up();
+  assert((await page.locator('.stripe.dropping, .st-g.over, .sb.drag').count()) === 0, 'a drag that ended still shows');
+  /* the button of a tool window has the same menu under the right button, also while its tool window does not show */
+  await stripeButton(page, 'problems').click({ button: 'right' });
+  equal(
+    await page
+      .locator('body > .menu')
+      .first()
+      .evaluate(menu => [
+        menu.querySelector('.mhead')?.textContent,
+        [...menu.querySelectorAll('.mi')].pop().querySelector(':scope > span:not(.lead)')?.textContent,
+      ]),
+    ['Move Problems to', 'Show'],
+    'the menu of the button of the Problems',
+  );
+  await menuItem(page, 'Bottom Left').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
+      'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+    ],
+    'the stripes once the Git and the Problems moved',
+  );
+  const [problemsBox, gitBox] = [await boxOf('problems'), await boxOf('git')];
+  assert(
+    problemsBox.y === gitBox.y && Math.abs(problemsBox.x + problemsBox.width - gitBox.x) <= 2,
+    `the Problems are not beside the Git at the bottom: ${JSON.stringify([problemsBox, gitBox])}`,
+  );
+  /* a button that is dragged and let go over no place stays, and the drag is not a click on it */
+  await dragTo(page, 'toolbox', [700, 400]);
+  equal(
+    await striped(page, 'r'),
+    'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+    'the right stripe after a drag to nowhere',
+  );
+  assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'a drag to nowhere hid the tool window');
+  /* a click still shows and hides */
+  await stripeButton(page, 'toolbox').click();
+  assert(await page.locator('#dock-right').isHidden(), 'a side of which nothing shows is still there');
+  await stripeButton(page, 'toolbox').click();
+  /* the places are kept with the window */
+  const before = await placed(page);
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  equal(await placed(page), before, 'where the tool windows are after a reload');
+  /* and the layout a new window has comes back when asked for */
+  await page.locator('#menus [data-m="Window"]').click();
+  await menuItem(page, 'Restore Default Layout').click();
+  equal(
+    [await striped(page, 'l'), await striped(page, 'r')],
+    [
+      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+    ],
+    'the stripes of the default layout',
+  );
+  /* with the sizes a new window has: the groups of a side share it in halves again */
+  const [againX, againY] = await middleOf(page.locator('[data-between="right"]'));
+  await page.mouse.move(againX, againY);
+  await page.mouse.down();
+  await page.mouse.move(againX, againY + 80, { steps: 4 });
+  await page.mouse.up();
+  assert(
+    (await boxOf('toolbox')).height - (await boxOf('properties')).height > 150,
+    'the splitter between the Toolbox and the Properties did not move a second time',
+  );
+  await page.locator('#menus [data-m="Window"]').click();
+  await menuItem(page, 'Restore Default Layout').click();
+  const [againTop, againLow] = [await boxOf('toolbox'), await boxOf('properties')];
+  assert(
+    Math.abs(againTop.height - againLow.height) <= 2,
+    `the default layout does not give the groups of the right their halves back: ${againTop.height} and ${againLow.height}`,
+  );
+});
+
+await test('toolbox: the canvas offers a note and the items its level takes, added by a double click or by dragging, and what was added is selected', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  /* the Toolbox is a tool window of the right dock, where it shows over the Properties */
+  assert(
+    (await page.locator('#stripe-r [data-tw="toolbox"]').count()) === 1 &&
+      (await page.locator('#dock-right [data-panel="toolbox"]').isVisible()) &&
+      (await page.locator('#dock-right [data-panel="properties"]').isVisible()),
+    'the Toolbox is not a tool window of the right dock that shows with the Properties',
+  );
+  await toolbox(page);
+  assert(
+    (await offeredFor(page)) === 'Atlas Platform Canvas' && (await offered(page)) === 'note kind:group',
+    `the Toolbox of the root canvas offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  /* the head of the Toolbox reads as the head of the Properties does: a name in bold, and how it shows in grey */
+  const head = await page.evaluate(() => {
+    const look = selector => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return [style.fontWeight, style.color, style.whiteSpace].join(' ');
+    };
+    const muted = document.createElement('i');
+    muted.style.color = 'var(--muted)';
+    document.body.append(muted);
+    const grey = getComputedStyle(muted).color;
+    muted.remove();
+    return { name: look('.tx-for b'), shows: look('.tx-for small'), grey };
+  });
+  assert(
+    head.name.startsWith('600 ') && head.shows.includes(head.grey) && head.shows.endsWith(' nowrap'),
+    `the head of the Toolbox does not read as a head: ${JSON.stringify(head)}`,
+  );
+  const was = await cardsAt(page);
+  const area = await page.locator('#doc').boundingBox();
+  const free = [area.x + 140, area.y + area.height - 60];
+  /* an entry that is dragged follows the pointer, and the document area shows that it takes it */
+  await dragEntry(page, 'kind:group', free[0], free[1], true);
+  const ghost = await page.locator('.tx-ghost').boundingBox();
+  assert(
+    ghost && Math.abs(ghost.x - free[0]) < 30 && Math.abs(ghost.y - free[1]) < 30,
+    'what is dragged from the Toolbox does not follow the pointer',
+  );
+  assert(
+    (await page.locator('#doc.tx-over').count()) === 1 &&
+      (await entry(page, 'kind:group').evaluate(e => e.classList.contains('drag'))),
+    'the document area does not show that it takes what is dragged over it',
+  );
+  /* Escape gives it up */
+  await page.keyboard.press('Escape');
+  assert(
+    (await page.locator('.tx-ghost').count()) === 0 && (await page.locator('#doc.tx-over').count()) === 0,
+    'Escape does not give up what is dragged',
+  );
+  await page.mouse.up();
+  /* and so does letting go beside the document area */
+  const tree = await page.locator('#tree').boundingBox();
+  await dragEntry(page, 'kind:group', tree.x + 60, tree.y + 200);
+  await page.waitForTimeout(150);
+  assert(
+    Object.keys(await cardsAt(page)).length === Object.keys(was).length &&
+      (await page.locator('.tx-ghost').count()) === 0,
+    'an entry that was given up, or let go beside the document area, was added',
+  );
+  /* let go over the canvas, the item is made there, and it is the selected item: its card is marked, and the Explorer
+     and the status bar have it */
+  await dragEntry(page, 'kind:group', free[0], free[1]);
+  await page.locator('#doc .card.on .ch b:text-is("New group")').waitFor();
+  const made = await page.locator('#doc .card.on').boundingBox();
+  assert(
+    Math.abs(made.x + made.width / 2 - free[0]) < 3 && Math.abs(made.y + made.height / 2 - free[1]) < 3,
+    `the card is not where the entry was dropped: its middle is ${[made.x + made.width / 2, made.y + made.height / 2]} for ${free}`,
+  );
+  assert(allAt(was, await cardsAt(page)), 'dropping an item on the canvas moved the cards that were there');
+  assert(
+    (await selectedRow(page)) === 'New group' && (await showing(page)) === 'Atlas Platform as canvas',
+    `what was added is not selected, or the document area left the canvas: ${await selectedRow(page)}, ${await showing(page)}`,
+  );
+  assert(
+    (await page.locator('#tree #rn').count()) === 0 && (await page.locator('[data-panel="toolbox"]').isVisible()),
+    'adding from the Toolbox started a rename, or took the Toolbox away',
+  );
+  /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
+  await entry(page, 'kind:group').dblclick();
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('#doc .card').length === 13 && document.querySelectorAll('#doc .card.on').length === 1,
+  );
+  const all = await page.locator('#doc .card').evaluateAll(list =>
+    list.map(c => {
+      const r = c.getBoundingClientRect();
+      return [r.left, r.top, r.right, r.bottom];
+    }),
+  );
+  assert(
+    all.every(([l, t, r, b]) => l >= area.x && t >= area.y && r <= area.x + area.width && b <= area.y + area.height),
+    'a card is outside of what the canvas shows after an item was added by a double click',
+  );
+  assert(
+    await page
+      .locator('#status')
+      .innerText()
+      .then(t => t.includes('Atlas Platform › New group')),
+    'the status bar does not have the item that was added by a double click',
+  );
+  /* Enter on an entry adds as a double click does */
+  await entry(page, 'note').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note').length === 2);
+  assert((await fieldOf(page)) === '', 'a note that was added with Enter is not typed in');
+});
+
+await test('pipeline: the wheel zooms the diagram of a pipeline around the pointer, the pointer drags it along as far as it goes, and a click on a step still selects it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Meter readings to Bronze').dblclick();
+  await page.locator('#doc .surf.pans .dn').first().waitFor();
+  const surface = page.locator('#doc .surf');
+  /* how far it is zoomed, and where the diagram is on the page */
+  const now = () =>
+    surface.evaluate(room => {
+      const on = room.querySelector('.dg').getBoundingClientRect();
+      return { zoom: Number(room.dataset.zoom), left: on.left, top: on.top };
+    });
+  const box = await surface.boundingBox();
+  const before = await now();
+  /* the wheel without Ctrl zooms, as on the canvas of a level, around the pointer: the point of the diagram under the
+     pointer stays under it */
+  const [px, py] = [box.x + box.width / 2 + 40, box.y + box.height / 2 + 10];
+  await page.mouse.move(px, py);
+  await page.mouse.wheel(0, -200);
+  await page.waitForFunction(was => Number(document.querySelector('#doc .surf').dataset.zoom) > was, before.zoom);
+  const zoomed = await now();
+  const [onX, onY] = [(px - before.left) / before.zoom, (py - before.top) / before.zoom];
+  assert(
+    Math.abs(zoomed.left + onX * zoomed.zoom - px) <= 2 && Math.abs(zoomed.top + onY * zoomed.zoom - py) <= 2,
+    `zooming with the wheel does not keep the point under the pointer where it is: ${JSON.stringify([before, zoomed])}`,
+  );
+  /* a press beside the steps that moves drags the diagram along, as far as the pointer goes, also where the whole
+     diagram is in sight, as the canvas of a level does */
+  await page.mouse.move(box.x + 30, box.y + box.height - 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 230, box.y + box.height - 90, { steps: 6 });
+  await page.mouse.up();
+  const dragged = await now();
+  assert(
+    Math.abs(dragged.left - zoomed.left - 200) <= 2 && Math.abs(dragged.top - zoomed.top + 60) <= 2,
+    `dragging the diagram does not move it along with the pointer: ${JSON.stringify([zoomed, dragged])}`,
+  );
+  assert((await page.evaluate(() => String(getSelection()))) === '', 'dragging the diagram selects its text');
+  /* Fit shows the whole diagram again, in the middle */
+  await page.locator('#dg-fit').click();
+  await page.waitForFunction(() => {
+    const [room, dg] = ['#doc .surf', '#doc .dg'].map(s => document.querySelector(s).getBoundingClientRect());
+    return dg.left >= room.left && dg.right <= room.right && dg.top >= room.top && dg.bottom <= room.bottom;
+  });
+  /* a drag that starts on a step moves the diagram and selects nothing; a click on it selects it */
+  const step = page.locator('#doc .dn').nth(1);
+  const at = await step.boundingBox();
+  await page.mouse.move(at.x + 20, at.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 80, at.y + 10, { steps: 4 });
+  await page.mouse.up();
+  assert((await page.locator('#doc .dn.on').count()) === 0, 'a drag that started on a step selected it');
+  await step.click();
+  await page.locator('#doc .dn.on').waitFor();
+});
+
+await test('toolbox: every tool offers what can be added to it, and adds it where it was dropped or where it belongs, selected', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await toolbox(page);
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  /* a data pipeline: its steps, on the grid of the diagram */
+  await row(page, 'Telemetry stream').click();
+  assert(
+    (await offeredFor(page)) === 'Telemetry stream Diagram' &&
+      (await offered(page)) === 'Source Transform Validate Map Sink',
+    `the Toolbox of a data pipeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  assert((await page.locator('#doc .tbox').count()) === 0, 'the diagram still has a toolbox of its own');
+  const steps = await page.locator('#doc .dn').count();
+  const lines = await page.locator('#doc .dg svg > path').count();
+  await entry(page, 'Validate').dblclick();
+  await page.locator('#doc .dn.on').waitFor();
+  assert(
+    (await page.locator('#doc .dn').count()) === steps + 1 &&
+      (await page
+        .locator('#doc .dn.on')
+        .innerText()
+        .then(t => /VALIDATE\s+New validate/i.test(t))),
+    'a double click on a step did not add it to the diagram, selected',
+  );
+  assert(
+    (await page.locator('#doc .dg svg > path').count()) === lines + 1,
+    'a step that was added by a double click is not connected to the step before it',
+  );
+  assert(
+    await row(page, 'Telemetry stream')
+      .locator('.nm')
+      .evaluate(e => e.classList.contains('vM')),
+    'the pipeline does not show as changed',
+  );
+  /* the Toolbox stays where it is, with the step that was added in the Properties behind it */
+  assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'selecting what was added took the Toolbox away');
+  /* the diagram went to the step that was added, so the place a step is dropped on is one that shows */
+  const dg = await page.locator('#doc .dg').boundingBox();
+  const drop = [dg.x + 24 + 3 * 200 + 80, dg.y + 24 + 3 * 80 + 24];
+  await dragEntry(page, 'Sink', drop[0], drop[1]);
+  await page.locator('#doc .dn.on:has-text("New sink")').waitFor();
+  const sink = await page.locator('#doc .dn.on').boundingBox();
+  const cell = [
+    (await page.locator('#doc .dg').boundingBox()).x + 24 + 3 * 200,
+    (await page.locator('#doc .dg').boundingBox()).y + 24 + 3 * 80,
+  ];
+  assert(
+    near([sink.x, sink.y], cell, 2),
+    `a step that was dropped is not at the place of the grid under the pointer: ${[sink.x, sink.y]} for ${cell}`,
+  );
+  assert(
+    (await page.locator('#doc .dg svg > path').count()) === lines + 1,
+    'a step that was dropped somewhere was connected to another',
+  );
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  assert(
+    await page
+      .locator('.pg-head')
+      .innerText()
+      .then(t => /New sink\s+Sink step/.test(t)),
+    'the Properties do not show the step that was added',
+  );
+  await toolbox(page);
+  /* a release pipeline has other steps */
+  await expand(page, 'Delivery');
+  await expand(page, 'Release pipelines');
+  await page.locator('#tree .row .nm:text-is("Deploy to staging")').click();
+  assert(
+    (await offered(page)) === 'Stage Gate Deploy Test',
+    `the Toolbox of a release pipeline offers: ${await offered(page)}`,
+  );
+  /* an ontology model: an entity type, where it was dropped */
+  await expand(page, 'Ontology');
+  await row(page, 'Asset model').click();
+  assert(
+    (await offeredFor(page)) === 'Asset model Diagram' && (await offered(page)) === 'kind:entity',
+    `the Toolbox of a model offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  const model = await page.locator('#doc .dg').boundingBox();
+  const at = [model.x + 24 + 500 + 85, model.y + 24 + 330 + 19];
+  const types = await page.locator('#doc .en').count();
+  await dragEntry(page, 'kind:entity', at[0], at[1]);
+  await page.locator('#doc .en.on:has-text("New entity type")').waitFor();
+  const en = await page.locator('#doc .en.on').boundingBox();
+  const there = await page.locator('#doc .dg').boundingBox();
+  assert(
+    near([en.x, en.y], [there.x + 24 + 500, there.y + 24 + 330], 2),
+    `an entity type that was dropped is not under the pointer: ${[en.x, en.y]} for ${[there.x + 524, there.y + 354]}`,
+  );
+  assert(
+    (await page.locator('#doc .en').count()) === types + 1 &&
+      (await selectedRow(page)) === 'New entity type' &&
+      (await showing(page)) === 'Asset model as editor',
+    'the entity type that was added is not the selected item of the model that still shows',
+  );
+  /* an entity type: an attribute of the data type that was chosen, ready to be named */
+  await row(page, 'Meter').click();
+  assert(
+    (await offeredFor(page)) === 'Meter Designer' && (await offered(page)).startsWith('text int decimal date '),
+    `the Toolbox of an entity type offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  const attributes = await page.locator('#doc input[data-f="n"]').count();
+  await entry(page, 'date').dblclick();
+  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-f="n"]').length === n + 1, attributes);
+  assert(
+    (await page.evaluate(() => {
+      const a = document.activeElement;
+      return (
+        a.matches('#doc input[data-f="n"]') &&
+        a.value === 'newAttribute' &&
+        a.selectionEnd - a.selectionStart === a.value.length &&
+        a.closest('tr').querySelector('select').value
+      );
+    })) === 'date',
+    'the attribute that was added is not of the type that was chosen, with its name ready to be typed over',
+  );
+  /* a reference to an entity type of another model takes nothing */
+  await row(page, 'Customer').click();
+  assert(
+    (await page
+      .locator('#toolbox .tx-lock')
+      .innerText()
+      .then(t => t.startsWith('A reference to '))) && (await entry(page, 'date').isDisabled()),
+    'a reference to an entity type offers attributes that it cannot take',
+  );
+  /* a data schema: a field of the type that was chosen */
+  await expand(page, 'Schemas');
+  await expand(page, 'Source schemas');
+  await row(page, 'Meter reading').click();
+  assert(
+    (await offeredFor(page)) === 'Meter reading Designer' &&
+      (await offered(page)).startsWith('string int decimal boolean '),
+    `the Toolbox of a schema offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  await page.locator('#doc input[data-c="0"]').first().waitFor();
+  const fields = await page.locator('#doc input[data-c="0"]').count();
+  await entry(page, 'boolean').dblclick();
+  await page.waitForFunction(n => document.querySelectorAll('#doc input[data-c="0"]').length === n + 1, fields);
+  assert(
+    (await page.evaluate(() => {
+      const a = document.activeElement;
+      return (
+        a.matches('#doc input[data-c="0"]') && a.value === 'newField' && a.closest('tr').querySelector('select').value
+      );
+    })) === 'boolean',
+    'the field that was added is not of the type that was chosen, with its name ready to be typed over',
+  );
+  /* a page: the components of its library, as a section before the one it was dropped on, or before the footer */
+  await expand(page, 'Portal');
+  await expand(page, 'Pages');
+  await row(page, 'Home').click();
+  await page.locator('#doc .bk').first().waitFor();
+  await page.waitForFunction(() => document.querySelectorAll('#toolbox .tx-e').length > 0);
+  assert(
+    (await offeredFor(page)) === 'Home Designer' &&
+      (await offered(page)).includes('Map') &&
+      (await page.locator('#doc .tbox').count()) === 0,
+    `the Toolbox of a page offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  const sections = await page.locator('#doc .bk').count();
+  await entry(page, 'Map').dblclick();
+  await page.locator('#doc .bk.on').waitFor();
+  assert(
+    (await page.locator('#doc .bk').count()) === sections + 1 &&
+      (await page.locator('#doc .bk.on .bl').innerText()) === 'Map' &&
+      (await page.locator('#doc .bk.on').getAttribute('data-el')) === String(sections - 1),
+    'a component that was added by a double click is not the selected section before the footer',
+  );
+  const second = await page.locator('#doc .bk').nth(1).boundingBox();
+  await dragEntry(page, 'Chart', second.x + 100, second.y + 6);
+  await page.locator('#doc .bk.on:has(.bl:text-is("Chart"))').waitFor();
+  assert(
+    (await page.locator('#doc .bk.on').getAttribute('data-el')) === '1' &&
+      (await page.locator('#doc .bk').count()) === sections + 2,
+    'a component that was dropped on a section is not the section before it',
+  );
+  /* the contents of a container: the items it takes, as a row that is marked */
+  await row(page, 'Pipelines').click();
+  await page.locator('#dm [data-dm="table"]').click();
+  assert(
+    (await offeredFor(page)) === 'Pipelines Contents' && (await offered(page)) === 'kind:pipeline kind:group',
+    `the Toolbox of a contents list offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  await entry(page, 'kind:pipeline').dblclick();
+  await page.locator('#doc tr.on').waitFor();
+  assert(
+    (await page.locator('#doc tr.on td').first().innerText()) === 'New data pipeline' &&
+      (await selectedRow(page)) === 'New data pipeline' &&
+      (await showing(page)) === 'Pipelines as editor',
+    'the item that was added to a contents list is not its marked row and the selected item',
+  );
+  /* a tool nothing can be added to says so */
+  await expand(page, 'Data analysis');
+  await expand(page, 'Views');
+  await row(page, 'Load forecast overview').click();
+  assert(
+    (await page.locator('#toolbox .tx-e').count()) === 0 &&
+      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Load forecast overview here.',
+    'a tool nothing can be added to does not say so',
+  );
+  /* what comes from a linked repository is read-only: it shows what it would take, and takes nothing */
+  await expand(page, 'Components');
+  await row(page, 'Design system').click();
+  await page.locator('#dm [data-dm="canvas"]').click();
+  const cards = await page.locator('#doc .card').count();
+  assert(
+    (await page
+      .locator('#toolbox .tx-lock')
+      .innerText()
+      .then(t => t.startsWith('Read-only, from Design system @ '))) && (await entry(page, 'note').isDisabled()),
+    'the canvas of a linked repository does not say that nothing can be added to it',
+  );
+  await entry(page, 'note').dblclick({ force: true });
+  await page.waitForTimeout(150);
+  assert(
+    (await notes(page).count()) === 0 && (await page.locator('#doc .card').count()) === cards,
+    'something was added to the canvas of a linked repository',
+  );
+});
+
+await test('notes: a note says who added it and when, shows its Markdown, and is typed in with the bar and the keys', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const first = notes(page).first();
+  /* the note the project starts with: who and when under it, and its Markdown as what it stands for */
+  assert(
+    (await first.locator('.nwho').innerText()) === 'Priya Nair' &&
+      /^Yesterday 16:05$/.test(await first.locator('time').innerText()),
+    `the note does not say who added it and when: ${await first.locator('.nf').innerText()}`,
+  );
+  const when = await first.locator('time').getAttribute('datetime');
+  const ago = (Date.now() - new Date(when).getTime()) / 36e5;
+  assert(
+    ago > 0 && ago < 48 && /^\d{1,2} \w{3} \d{4}, 16:05$/.test(await first.locator('time').getAttribute('title')),
+    `the moment the note was added is not kept in full: ${when}`,
+  );
+  assert(
+    (await first.locator('.nb strong').innerText()) === 'Before the 0.9 release' &&
+      (await first.locator('.md-check').count()) === 3 &&
+      (await first.locator('.md-check input').first().isChecked()) &&
+      (await first.locator('.nb em').count()) === 1 &&
+      (await first
+        .locator('.nb')
+        .innerText()
+        .then(t => !/[*\[\]]/.test(t))),
+    'the Markdown of the note does not show as bold, checkboxes and italic',
+  );
+  assert(
+    (await first.locator('.md-item').evaluate(e => e.style.getPropertyValue('--in'))) === '1',
+    'a line that is indented does not show a step in',
+  );
+  /* a checkbox is ticked in the note itself, which changes the level and can be taken back */
+  const root = () =>
+    page
+      .locator('#tree .row')
+      .first()
+      .locator('.nm')
+      .evaluate(e => e.classList.contains('vM'));
+  assert(!(await root()), 'the project shows as changed before anything was');
+  await first.locator('.md-check input').nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 2);
+  assert(await root(), 'ticking a checkbox of a note did not change its level');
+  await page.locator('#doc .cv').focus();
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .note .md-check.done').length === 1);
+  /* a new note, from the Toolbox: by the one who is signed in, now, and typed in at once; a card is selected meanwhile,
+     which Enter on the canvas would open */
+  const beside = await cardOf(page, 'Ingestion').boundingBox();
+  await page.mouse.click(beside.x + 20, beside.y + 12);
+  assert((await selectedRow(page)) === 'Ingestion', `a click on a card selects ${await selectedRow(page)}`);
+  await toolbox(page);
+  await entry(page, 'note').dblclick();
+  const mine = page.locator('#doc .note.on');
+  await mine.locator('textarea').waitFor();
+  assert(
+    (await notes(page).count()) === 2 &&
+      (await fieldOf(page)) === '' &&
+      (await mine.evaluate(e => e.classList.contains('editing'))),
+    'a note that was added is not selected with the caret in it',
+  );
+  assert(
+    (await mine.locator('.nwho').innerText()) === (await page.locator('#w-user').getAttribute('title')) &&
+      /^Today \d\d:\d\d$/.test(await mine.locator('time').innerText()),
+    `a new note is not by the one who is signed in, now: ${await mine.locator('.nf').innerText()}`,
+  );
+  /* it touches no card and no other note, and all of it shows */
+  const box = await mine.boundingBox();
+  const area = await page.locator('#doc .cv').boundingBox();
+  const others = [
+    ...(await page.locator('#doc .card').evaluateAll(list => list.map(c => c.getBoundingClientRect().toJSON()))),
+    await first.boundingBox(),
+  ];
+  assert(
+    others.every(
+      o => box.x >= o.x + o.width || o.x >= box.x + box.width || box.y >= o.y + o.height || o.y >= box.y + box.height,
+    ),
+    'a note that was added by a double click lies on a card or on another note',
+  );
+  assert(
+    box.x >= area.x &&
+      box.y >= area.y &&
+      box.x + box.width <= area.x + area.width &&
+      box.y + box.height <= area.y + area.height,
+    'a note that was added by a double click is not all on what shows of the canvas',
+  );
+  /* the keys: Ctrl+B, I and U set what is selected apart, Enter goes on with a list, Tab moves a line in and Shift+Tab
+     out */
+  await page.keyboard.type('plan');
+  await page.keyboard.press(KEYS.all);
+  await page.keyboard.press(`${KEYS.mod}+b`);
+  assert((await fieldOf(page)) === '**plan**', `Ctrl+B on what is selected gives: ${await fieldOf(page)}`);
+  await page.keyboard.press(`${KEYS.mod}+b`);
+  assert((await fieldOf(page)) === 'plan', `Ctrl+B again gives: ${await fieldOf(page)}`);
+  await page.keyboard.press(`${KEYS.mod}+b`);
+  await page.keyboard.press(KEYS.lineEnd);
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('- [ ] one');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('two');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('deep ');
+  await page.keyboard.press(`${KEYS.mod}+i`);
+  await page.keyboard.type('it');
+  assert(
+    (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*',
+    `the keys of a note give: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await page.keyboard.press('Shift+Tab');
+  assert(
+    (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n- [ ] deep *it*',
+    `Shift+Tab gives: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await page.keyboard.press('Tab');
+  /* a key that is typed in a note is no key of the canvas: Enter did not open the card that is selected, and the page
+     stays where it is */
+  await page.keyboard.press(KEYS.lineEnd);
+  await page.keyboard.type('x');
+  await page.keyboard.press('Backspace');
+  assert(
+    (await showing(page)) === 'Atlas Platform as canvas' && (await fieldOf(page)) !== null,
+    `a key that was typed in a note was taken by the canvas, which shows ${await showing(page)}`,
+  );
+  /* the bar: its buttons leave the caret in the text, and do what the keys do */
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('under');
+  await page.keyboard.press(KEYS.toLineStart);
+  await mine.locator('[data-format="underline"]').click();
+  await page.keyboard.press(KEYS.lineEnd);
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('a');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('b');
+  await page.keyboard.press('Shift+ArrowUp');
+  await mine.locator('[data-format="bullet"]').click();
+  assert(
+    (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n- a\n- b',
+    `the buttons of the bar give: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await mine.locator('[data-format="check"]').click();
+  await mine.locator('[data-format="in"]').click();
+  assert(
+    (await fieldOf(page)) === '**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n  - [ ] a\n  - [ ] b',
+    `the checkbox and indentation buttons give: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await mine.locator('[data-format="out"]').click();
+  /* with nothing selected, a button puts its marks in with the caret between them */
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.type(' ');
+  await mine.locator('[data-format="bold"]').click();
+  await page.keyboard.type('B');
+  await page.keyboard.press(KEYS.lineEnd);
+  await page.keyboard.type(' ');
+  await mine.locator('[data-format="italic"]').click();
+  await page.keyboard.type('I');
+  assert(
+    (await fieldOf(page)).endsWith('\n- [ ] a\n- [ ] b **B** *I*'),
+    `the bold and italic buttons give: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  /* Escape hands the text over: it shows as what it stands for, and is kept as Markdown */
+  await page.keyboard.press('Escape');
+  await mine.locator('.nb').waitFor();
+  assert(
+    (await mine.locator('.nb strong').first().innerText()) === 'plan' &&
+      (await mine.locator('.nb u').innerText()) === 'under' &&
+      (await mine.locator('.nb em').first().innerText()) === 'it' &&
+      (await mine.locator('.md-check').count()) === 5,
+    `the note does not show what was typed as what it stands for: ${await mine.locator('.nb').innerHTML()}`,
+  );
+  assert(
+    (await mine
+      .locator('.md-check')
+      .nth(2)
+      .evaluate(e => e.style.getPropertyValue('--in'))) === '1' &&
+      (await mine.evaluate(e => e.classList.contains('on') && !e.classList.contains('editing'))),
+    'the line that was moved in does not show a step in, or the note is no longer selected',
+  );
+  /* Enter on the selected note types in it again, with its Markdown as it was typed */
+  await page.keyboard.press('Enter');
+  assert(
+    ((await fieldOf(page)) ?? '').startsWith('**plan**\n- [ ] one\n- [ ] two\n  - [ ] deep *it*\n<u>under</u>\n'),
+    `the note is not kept as the Markdown that was typed: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await page.keyboard.press('Escape');
+  /* the Properties have who, when and what of the selected note */
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  const sheet = await page.locator('[data-panel="properties"]').innerText();
+  assert(
+    /^Note\s+On Atlas Platform/.test(sheet.replace(/^Properties\s*/, '')) &&
+      /Added by\s+Sam Rivera/.test(sheet) &&
+      /Checkboxes\s+0 of 5 ticked/.test(sheet) &&
+      /Stored as\s+Markdown, in \.adp/.test(sheet),
+    `the Properties of the selected note: ${sheet.replace(/\s+/g, ' ').slice(0, 260)}`,
+  );
+});
+
+await test('notes: a note is selected, coloured, moved and resized with the pointer, and deleted with a way back', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  const note = notes(page).first();
+  const k = Number((await page.locator('#cv-z').innerText()).replace('%', '')) / 100;
+  assert(
+    k < 1 && (await page.locator('#doc .nbar').count()) === 0,
+    'the canvas of the project fits at its full size, or a note has its bar before it is selected',
+  );
+  /* a click selects the note: it has its bar, no card is marked, and the Properties show it */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on .nbar').waitFor();
+  assert(
+    (await page.locator('#doc .card.on').count()) === 0 &&
+      (await page
+        .locator('.pg-head')
+        .innerText()
+        .then(t => /^Note\s+On Atlas Platform$/.test(t.trim()))),
+    'a note that is selected leaves a card marked, or is not what the Properties show',
+  );
+  /* the bar keeps its size however far the canvas is zoomed out */
+  const bar = await page.locator('#doc .nbar .ib').first().boundingBox();
+  assert(
+    Math.abs(bar.width - 24) < 1 && Math.abs(bar.height - 24) < 1,
+    `the bar of a note shrinks with the canvas: a button is ${bar.width} by ${bar.height}`,
+  );
+  /* its colour */
+  assert(
+    (await page.locator('#doc .nbar [data-colour]').count()) === 7 &&
+      (await page.locator('#doc .nbar [data-colour="yellow"]').getAttribute('aria-pressed')) === 'true',
+    'the bar does not offer the colours of a note with the one it has',
+  );
+  const paper = () => note.evaluate(e => getComputedStyle(e).backgroundColor);
+  const yellow = await paper();
+  await page.locator('#doc .nbar [data-colour="green"]').click();
+  await page.waitForFunction(() => document.querySelector('#doc .note').classList.contains('n-green'));
+  assert(
+    (await paper()) !== yellow &&
+      (await page.locator('#doc .nbar [data-colour="green"]').getAttribute('aria-pressed')) === 'true' &&
+      (await note.evaluate(e => e.classList.contains('on'))),
+    'the note does not show in the colour that was chosen, still selected',
+  );
+  /* dragged, it follows the pointer and stays where it is let go; the cards stay */
+  const cards = await cardsAt(page);
+  const was = await boxOf(note);
+  const grip = middle(await note.locator('.nf').boundingBox());
+  await page.mouse.move(...grip);
+  await page.mouse.down();
+  await page.mouse.move(grip[0] + 30, grip[1] + 20, { steps: 3 });
+  assert(
+    near(await boxOf(note), [was[0] + 30, was[1] + 20], 2),
+    `the note is not under the pointer while it is dragged: ${await boxOf(note)} for ${[was[0] + 30, was[1] + 20]}`,
+  );
+  await page.mouse.move(grip[0] - 60, grip[1] + 90, { steps: 3 });
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const moved = await boxOf(note);
+  assert(
+    near(moved, [was[0] - 60, was[1] + 90], 2) && Math.abs(moved[2] - was[2]) < 1 && Math.abs(moved[3] - was[3]) < 1,
+    `the note is not where it was let go, as large as it was: ${moved} for ${[was[0] - 60, was[1] + 90]}`,
+  );
+  assert(
+    allAt(cards, await cardsAt(page)) && (await page.locator('#cv-note').isHidden()),
+    "moving a note moved a card, or made the layout a person's own",
+  );
+  /* dragged by its corner, it grows and shrinks, down to the smallest a note can be */
+  const corner = middle(await note.locator('.nrz').boundingBox());
+  await page.mouse.move(...corner);
+  await page.mouse.down();
+  await page.mouse.move(corner[0] + 40, corner[1] + 30, { steps: 3 });
+  const larger = await boxOf(note);
+  assert(
+    near(larger, moved, 1) && Math.abs(larger[2] - moved[2] - 40) < 2 && Math.abs(larger[3] - moved[3] - 30) < 2,
+    `the corner does not resize the note with the pointer: ${larger} from ${moved}`,
+  );
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  assert(near((await boxOf(note)).slice(2), larger.slice(2), 1), 'the note does not stay as large as it was made');
+  const again = middle(await note.locator('.nrz').boundingBox());
+  await page.mouse.move(...again);
+  await page.mouse.down();
+  await page.mouse.move(again[0] - 600, again[1] - 600, { steps: 3 });
+  const held = await boxOf(note);
+  assert(
+    Math.abs(held[2] - 120 * k) < 2 && Math.abs(held[3] - 72 * k) < 2,
+    `a note is smaller than the smallest while its corner is dragged: ${held.slice(2)} at ${k}`,
+  );
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const small = await boxOf(note);
+  assert(
+    Math.abs(small[2] - 120 * k) < 2 && Math.abs(small[3] - 72 * k) < 2,
+    `a note can be made smaller than the smallest: ${small.slice(2)} at ${k}`,
+  );
+  /* every change is one that can be taken back */
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(
+    (await page.locator('body > .menu > .mi', { hasText: 'Undo' }).count()) === 1 &&
+      (await page.locator('body > .menu > .mi.dis', { hasText: 'Undo' }).count()) === 0,
+    'a change of a note cannot be taken back',
+  );
+  await page.keyboard.press('Escape');
+  /* a click on a card selects the card and no note; a click beside everything selects no note either */
+  await page.mouse.click(cards.Schemas[0] + 20, cards.Schemas[1] + 12);
+  await page.locator('#doc .card.on .ch b:text-is("Schemas")').waitFor();
+  assert(
+    (await page.locator('#doc .note.on').count()) === 0 && (await page.locator('#p-name').inputValue()) === 'Schemas',
+    'a card that was clicked did not take the selection from the note',
+  );
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on').waitFor();
+  const cv = await page.locator('#doc .cv').boundingBox();
+  await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
+  await page.waitForFunction(() => !document.querySelector('#doc .note.on'));
+  assert(
+    (await page.locator('#p-name').inputValue()) === 'Schemas',
+    'with no note selected the Properties do not show the selected item again',
+  );
+  /* two clicks in a moment type in it, and a click beside it hands the text over */
+  const at = middle(await note.locator('.nf').boundingBox());
+  await page.mouse.click(...at);
+  await page.mouse.click(...at);
+  await note.locator('textarea').waitFor();
+  assert(
+    ((await fieldOf(page)) ?? '').startsWith('**Before the 0.9 release**\n- [x] '),
+    `two clicks on a note do not type in its Markdown: ${JSON.stringify(await fieldOf(page))}`,
+  );
+  await page.keyboard.press(KEYS.textEnd);
+  await page.keyboard.type('\nlast line');
+  await page.mouse.click(cv.x + cv.width / 2, cv.y + 12);
+  await page.waitForFunction(
+    () =>
+      !document.querySelector('#doc .note textarea') &&
+      document.querySelector('#doc .note .nb').textContent.includes('last line'),
+  );
+  /* Delete takes the selected note away, and Undo puts it back as it was */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .note.on').waitFor();
+  await page.keyboard.press('Delete');
+  await page.locator('.toast', { hasText: 'Note deleted' }).waitFor();
+  assert(
+    (await notes(page).count()) === 0 && (await showing(page)) === 'Atlas Platform as canvas',
+    'Delete did not take the selected note away, or did something to the canvas',
+  );
+  await page.locator('.toast button').click();
+  await note.waitFor();
+  assert(
+    (await note.evaluate(e => e.classList.contains('n-green'))) &&
+      near((await boxOf(note)).slice(2), small.slice(2), 1) &&
+      (await note
+        .locator('.nb')
+        .innerText()
+        .then(t => t.includes('last line'))) &&
+      (await note.locator('.nwho').innerText()) === 'Priya Nair',
+    'the note that was put back is not as it was',
+  );
+  /* the bar has the same, with a click */
+  await page.mouse.click(...middle(await note.locator('.nf').boundingBox()));
+  await page.locator('#doc .nbar [data-do="delete"]').click();
+  await page.waitForFunction(() => !document.querySelector('#doc .note'));
+});
+
+/* what the field with the focus is, what it holds and where the caret is in it */
+const typingIn = page =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    return `${a.id || a.localName} "${a.value}" at ${a.selectionStart}`;
+  });
+
+await test('components: a component of the project shows the TypeScript files it is made of, each opens as its text, and the page that shows it leads to it', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  const rows = () => page.locator('#tree .row .nm').allInnerTexts();
+  /* the component is among the components, at the branch it follows as the others are, and what is under it are the
+     folders and files of a TypeScript package */
+  await row(page, 'Live outage map').waitFor();
+  const chips = await page
+    .locator('#tree .row:has(.ref)')
+    .evaluateAll(list =>
+      list.map(r => `${r.querySelector('.nm').textContent} ${r.querySelector('.ref').textContent.trim()}`),
+    );
+  assert(
+    chips[0] === 'Live outage map develop' && chips.length === 4 && chips[1].startsWith('Design system '),
+    `the linked repositories show as: ${chips.join(', ')}`,
+  );
+  /* the icon picker names the kind of an item as it reads inside a sentence: without its capital, unless it starts
+     with a name */
+  const defaultOf = async name => {
+    await row(page, name).click({ button: 'right' });
+    await menuItem(page, 'Change Icon…').click();
+    const text = (await page.locator('.mi[data-ic=""]').innerText()).trim();
+    await page.keyboard.press('Escape');
+    return text;
+  };
+  const ofComponent = await defaultOf('Live outage map');
+  assert(ofComponent === 'Use the default for TypeScript component', `the icon picker of a component: ${ofComponent}`);
+  const ofGroup = await defaultOf('Design system');
+  assert(ofGroup === 'Use the default for group', `the icon picker of a group: ${ofGroup}`);
+  await expand(page, 'Live outage map');
+  const under = await rows();
+  const at = under.indexOf('Live outage map');
+  assert(
+    under.slice(at + 1, at + 9).join(' ') ===
+      'src tests stories package.json tsconfig.json vite.config.ts README.md .adp',
+    `under the component are: ${under.slice(at + 1, at + 9).join(' ')}`,
+  );
+  await expand(page, 'src');
+  await expand(page, 'tests');
+  await expand(page, 'stories');
+  const files = await rows();
+  for (const file of [
+    'index.ts',
+    'OutageMap.tsx',
+    'useOutages.ts',
+    'types.ts',
+    'OutageMap.css',
+    'OutageMap.test.tsx',
+    'setup.ts',
+    'OutageMap.stories.tsx',
+  ])
+    assert(files.includes(file), `the component has no ${file}`);
+  /* a source file opens as its text, in its language */
+  const text = () => page.locator('#doc .code').innerText();
+  const keyword = word => page.locator('#doc .code .kw', { hasText: word }).count();
+  await row(page, 'OutageMap.tsx').click();
+  await page.locator('#doc .code').waitFor();
+  assert(
+    (await text()).includes('export function OutageMap(') && (await keyword('export')) > 0,
+    'a .tsx file does not open as its text, with the keywords of TypeScript marked',
+  );
+  await row(page, 'useOutages.ts').click();
+  await page.waitForFunction(() =>
+    document.querySelector('#doc .code')?.textContent.includes('export function useOutages('),
+  );
+  assert((await keyword('function')) > 0, 'a .ts file does not open with the keywords of TypeScript marked');
+  /* the files beside the items have their own text */
+  for (const [file, has] of [
+    ['package.json', '"react"'],
+    ['OutageMap.css', '.outage-marker'],
+    ['README.md', 'refreshSeconds'],
+    ['tsconfig.json', '"jsx"'],
+  ]) {
+    await row(page, file).click();
+    await page.waitForFunction(has => document.querySelector('#doc .code')?.textContent.includes(has), has);
+  }
+  /* its .adp file is the one of the project: it says that the component is linked in, by what that kind is called (a
+     media type with a version), and where it leads */
+  const listed = await rows();
+  const settings = listed.indexOf('.adp', listed.indexOf('README.md'));
+  await page.locator('#tree .row').nth(settings).click();
+  await page.waitForFunction(() => document.querySelector('#doc .code')?.textContent.includes('Shared settings of '));
+  assert(
+    /^kind: adp\/structure-link@0\.0\.1$/m.test(await text()) &&
+      /^ {2}root: examples\/components\/outage-map$/m.test(await text()),
+    `the .adp file of the component says: ${(await text()).split('\n').find(l => l.startsWith('kind'))}`,
+  );
+  /* as a canvas, the component shows its folders */
+  await row(page, 'Live outage map').dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await showing(page)) === 'Live outage map as canvas' &&
+      (await page
+        .locator('#doc .card .ch b')
+        .allInnerTexts()
+        .then(n => n.join(' '))) === 'Source Tests Stories',
+    `the component opens as ${await showing(page)}`,
+  );
+  /* the page that shows the map: the section is the component, says where it is from, and a double click opens it */
+  await expand(page, 'Portal');
+  await expand(page, 'Pages');
+  await row(page, 'Outage map').click();
+  const section = page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
+  await section.click();
+  await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Live outage map' }).waitFor();
+  assert(
+    (await page.locator('[data-panel="properties"]').innerText()).includes('outage-map @ develop'),
+    'the Properties of the section do not say which repository and version its component is from',
+  );
+  const other = page.locator('#doc .bk:has(.bl:text-is("Table"))');
+  await other.click();
+  await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Table' }).waitFor();
+  assert(
+    (await page.locator('[data-panel="properties"]').innerText()).includes('Design system @ '),
+    'the Properties of a section of the design system do not say where it is from',
+  );
+  await other.dblclick();
+  assert(
+    (await showing(page)) === 'Outage map as editor',
+    'a double click on a section that is no component of the project left the page',
+  );
+  await section.dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await showing(page)) === 'Live outage map as canvas' && (await selectedRow(page)) === 'Live outage map',
+    `a double click on the section opens ${await showing(page)}`,
+  );
+  /* its card among the components has the version too, and the Properties offer its branches and versions */
+  await page.locator('#cv-up').click();
+  await cardOf(page, 'Live outage map').waitFor();
+  assert(
+    (await cardOf(page, 'Live outage map')
+      .locator('.ref')
+      .innerText()
+      .then(t => t.trim())) === 'develop',
+    'the card of the component does not show its version',
+  );
+  await row(page, 'Live outage map').click();
+  await page.locator('#p-ref').waitFor();
+  assert(
+    (await page
+      .locator('#p-ref option')
+      .allInnerTexts()
+      .then(o => o.join(' '))) === 'develop features/load-forecast v0.8.0' &&
+      (await page.locator('#p-ref').inputValue()) === 'develop',
+    'the Properties of the component do not offer its branches and versions',
+  );
+  await page.locator('#p-ref').selectOption('v0.8.0');
+  await page.waitForFunction(() => document.querySelector('#tree .row.sel .ref')?.textContent.trim() === 'v0.8.0');
+  /* and a page can use it: the Toolbox of a page offers it after the components of the design system */
+  await row(page, 'Home').click();
+  await toolbox(page);
+  await page.waitForFunction(() => document.querySelectorAll('#toolbox .tx-e').length > 0);
+  assert(
+    (await offered(page)).endsWith('Footer Live outage map'),
+    `the Toolbox of a page offers: ${await offered(page)}`,
+  );
+});
+
+/* what a section is built of (the contract, section 5) */
+const SHOWN_ELEMENTS = new Set(
+  (
+    'a abbr address article aside b bdi bdo blockquote br caption cite code col colgroup dd del details dfn div dl dt ' +
+    'em figcaption figure footer h1 h2 h3 h4 h5 h6 header hgroup hr i ins kbd li main mark menu nav ol p pre q s samp ' +
+    'section small span strong sub summary sup table tbody td tfoot th thead time tr u ul var wbr ' +
+    'label button input select option textarea img svg g path circle rect line polyline polygon ellipse text tspan'
+  ).split(' '),
+);
+const SHOWN_ATTRIBUTES = new Set(
+  (
+    'class id title lang dir role colspan rowspan scope for type value placeholder checked selected disabled alt width ' +
+    'height style viewBox preserveAspectRatio x y x1 y1 x2 y2 cx cy r rx ry d points transform fill fill-opacity ' +
+    'fill-rule clip-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset ' +
+    'stroke-miterlimit stroke-opacity opacity dx dy text-anchor dominant-baseline font-family font-size font-weight'
+  ).split(' '),
+);
+
+await test('icon colours: the icon picker offers the eight colours an icon is drawn in with the one of the item marked, a colour that is chosen shows wherever the icon of the item is drawn and is kept where its icon is kept, the colour of the kind is no colour of its own, and Undo takes a colour back', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  await expand(page, 'Quality');
+  await expand(page, 'Validation procedures');
+  const colourOf = icon => icon.evaluate(svg => [...svg.classList].filter(name => name.startsWith('c-')).join(' '));
+  const inTree = name => colourOf(row(page, name).locator(':scope > svg.i'));
+  /* a click on a row opens what it stands for; the rows under a level show after it as they did before */
+  const open = async name => {
+    await row(page, name).click();
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    if (name === 'Validation procedures') await expand(page, name);
+  };
+  const picker = async name => {
+    await row(page, name).click({ button: 'right' });
+    await menuItem(page, 'Change Icon…').click();
+    await page.locator('.ipick').waitFor();
+  };
+  const offered = () =>
+    page
+      .locator('.ipick [data-colour]')
+      .evaluateAll(list => list.map(one => one.dataset.colour + (one.classList.contains('on') ? '*' : '')).join());
+  /* the .adp of the level, which is where an item that is one file has its name, kind, icon and colour */
+  const kept = async () => {
+    await open('Validation procedures');
+    await page.locator('#dm [data-dm="text"]').click();
+    await page.locator('#doc .code').waitFor();
+    const text = await shownText(page);
+    await page.locator('#dm [data-dm="canvas"]').click();
+    await page.locator('#doc .card').first().waitFor();
+    return text;
+  };
+  /* an item that is one file: the eight colours, with the colour of its kind marked while none was chosen */
+  const ofKind = await inTree('Load test');
+  await picker('Load test');
+  const first = await offered();
+  assert(
+    first.replace('*', '') === 'blue,green,red,yellow,purple,orange,teal,muted' &&
+      first
+        .split(',')
+        .filter(one => one.endsWith('*'))
+        .join() ===
+        ofKind.slice(2) + '*',
+    `the icon picker of an item of ${ofKind} offers the colours ${first}`,
+  );
+  const other = ofKind === 'c-orange' ? 'teal' : 'orange';
+  await page.locator(`.ipick [data-colour="${other}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains('c-' + colour),
+    ['Load test', other],
+  );
+  /* wherever its icon is drawn: its tab, the Properties, the row of the level's table and its card on the canvas */
+  await open('Load test');
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  await page.locator('#p-icon').waitFor();
+  const tab = await colourOf(page.locator('#tabs .on svg.i').first());
+  const properties = await colourOf(page.locator('#p-icon svg.i'));
+  const head = await colourOf(page.locator('[data-panel="properties"] .pg-head svg.i').first());
+  await open('Validation procedures');
+  await page.locator('#dm [data-dm="canvas"]').click();
+  const card = page.locator('#doc .card', { has: page.locator('.ch b:text-is("Load test")') });
+  await card.waitFor();
+  const onCanvas = await colourOf(card.locator('.ch svg.i'));
+  await page.locator('#dm [data-dm="table"]').click();
+  const line = page.locator('#doc tr.clk', { hasText: 'Load test' });
+  await line.waitFor();
+  const inTable = await colourOf(line.locator('svg.i').first());
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    [tab, properties, head, onCanvas, inTable].every(one => one === 'c-' + other),
+    `an icon that is ${other} is drawn as: tab ${tab}, Properties ${properties} and ${head}, canvas ${onCanvas}, table ${inTable}`,
+  );
+  /* and it is kept beside its name in the .adp of its level, and marked in the picker */
+  const withColour = await kept();
+  assert(
+    new RegExp(`name: "Load test", kind: [^ ]+, colour: ${other} }`).test(withColour),
+    `the colour of an icon is not in the .adp of its level: ${withColour}`,
+  );
+  await picker('Load test');
+  const second = await offered();
+  assert(
+    second
+      .split(',')
+      .filter(one => one.endsWith('*'))
+      .join() ===
+      other + '*',
+    `the colour that was chosen is not the one marked: ${second}`,
+  );
+  /* the colour of its kind is no colour of its own: nothing is kept of it */
+  await page.locator(`.ipick [data-colour="${ofKind.slice(2)}"]`).click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains(colour),
+    ['Load test', ofKind],
+  );
+  const without = await kept();
+  assert(!/colour:/.test(without), `the colour of the kind is kept as a colour of its own: ${without}`);
+  /* Undo takes that back, as it does every change */
+  await row(page, 'Load test').click();
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(
+    ([name, colour]) =>
+      [...document.querySelectorAll('#tree .row')]
+        .find(one => one.querySelector('.nm')?.textContent === name)
+        ?.querySelector(':scope > svg.i')
+        ?.classList.contains('c-' + colour),
+    ['Load test', other],
+  );
+  /* a level keeps the colour of its icon in its own .adp, under its icon */
+  await picker('Validation procedures');
+  await page.locator('.ipick [data-colour="purple"]').click();
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  const ofLevel = await kept();
+  assert(
+    /^colour: purple$/m.test(ofLevel) && (await inTree('Validation procedures')) === 'c-purple',
+    `the colour of a level is not in its .adp: ${await inTree('Validation procedures')} ${ofLevel}`,
+  );
+  /* an item whose icon was chosen keeps it, in the colour that is chosen for it */
+  await picker('Load test');
+  await page.fill('#ip-q', 'rocket');
+  await page.locator('#ip-q').press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.ipick'));
+  const both = await kept();
+  assert(
+    new RegExp(`name: "Load test", kind: [^ ]+, icon: [a-z-]+, colour: ${other} }`).test(both) &&
+      (await inTree('Load test')) === 'c-' + other,
+    `an icon and its colour are not kept together: ${await inTree('Load test')} ${both}`,
+  );
+});
+
+await test('page: a web page made to do harm runs nothing, loads nothing, and leaves the IDE around it as it was', async (context, errors) => {
+  const harm = site.url + 'harm/';
+  const made = harmfulPage(harm);
+  /* the Home page of the example is the page made to do harm, wherever a document nobody wrote is asked for */
+  const home = of => (state, item, world) =>
+    item.kind === 'page' && item.name === 'Home' ? JSON.stringify(made) : of.document(state, item, world);
+  const service = await startService(seed => ({
+    ...seed,
+    document: home(seed),
+    examples: seed.examples.map(example => ({ ...example, document: home(example) })),
+  }));
+  try {
+    const page = await newPage(context, errors);
+    page.setDefaultTimeout(15000);
+    const requests = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.goto(site.url + 'ide/index.html?backend=hosted&service=' + encodeURIComponent(service.url));
+    await ready(page);
+    await expand(page, 'Portal');
+    await expand(page, 'Pages');
+    /* The IDE around a page, before the page is there. It is read once the fonts of the IDE are there: one that
+       arrives from the network between the two readings makes every text another width, which is no change the
+       page made. */
+    const around = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready;
+        const look = element => {
+          const style = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          return [
+            style.display,
+            style.visibility,
+            style.color,
+            style.backgroundColor,
+            style.position,
+            box.width,
+            box.height,
+          ];
+        };
+        return JSON.stringify(
+          ['body', '#tree', '#tree .row', '#doc', '#dm', '#crumbs'].map(selector => [
+            selector,
+            ...look(document.querySelector(selector)),
+          ]),
+        );
+      });
+    await row(page, 'Outage map').click();
+    await page.locator('#doc .bk').first().waitFor();
+    const before = await around();
+    await row(page, 'Home').click();
+    await page.locator('#doc .bk .bl:text-is("Plain")').waitFor({ state: 'attached' });
+    assert((await page.locator('#doc .bk').count()) === 4, 'the page does not show its four sections');
+
+    /* what was made of the two sections: every element and attribute in the trees of their boxes */
+    const read = () =>
+      page.evaluate(() => {
+        const roots = [];
+        for (const element of document.querySelectorAll('#doc .bk, #doc .bk *'))
+          if (element.shadowRoot) roots.push(element.shadowRoot);
+        const all = roots.flatMap(root => [...root.querySelectorAll('*')]);
+        const first = selector => roots.map(root => root.querySelector(selector)).find(Boolean);
+        const styleOf = (selector, key) => {
+          const element = first(selector);
+          return element ? getComputedStyle(element)[key] : 'not there';
+        };
+        return {
+          trees: roots.length,
+          elements: [...new Set(all.map(element => element.localName))],
+          attributes: [...new Set(all.flatMap(element => element.getAttributeNames()))],
+          sources: all.filter(element => element.hasAttribute('src')).map(element => element.getAttribute('src')),
+          loads: all
+            .flatMap(element => element.getAttributeNames().map(name => element.getAttribute(name)))
+            .filter(value => /url\(|harm\/|javascript:/i.test(value)),
+          text: roots.map(root => root.textContent).join(' '),
+          styled: first('#styled')?.getAttribute('style') ?? 'not there',
+          styledColour: styleOf('#styled', 'color'),
+          styledPosition: styleOf('#styled', 'position'),
+          styledImage: styleOf('#styled', 'backgroundImage'),
+          hero: styleOf('.b-hero', 'backgroundImage'),
+          heroSpacing: styleOf('.b-hero', 'letterSpacing'),
+          heading: styleOf('.b-hero h2', 'backgroundImage'),
+          headingStyle: styleOf('.b-hero h2', 'fontStyle'),
+          headingColour: styleOf('.b-hero h2', 'color'),
+          ownRow: styleOf('p.row', 'color'),
+          ownRowDisplay: styleOf('p.row', 'display'),
+          button: styleOf('span.fake', 'backgroundColor'),
+          fill: first('rect')?.getAttribute('fill') ?? 'none',
+          stroke: first('rect')?.getAttribute('stroke') ?? 'none',
+          sheets: roots.map(root => root.adoptedStyleSheets.length + '/' + root.querySelectorAll('style, link').length),
+          rules: [...(roots[0]?.adoptedStyleSheets[0]?.cssRules ?? [])].map(rule => rule.cssText),
+          boxes: [...document.querySelectorAll('#doc .bk')].map(box => {
+            const size = box.getBoundingClientRect();
+            return [getComputedStyle(box).display, size.width > 100 && size.height > 20];
+          }),
+          harmed: window.harmed,
+        };
+      });
+    const drawn = await read();
+    assert(drawn.trees === 4, `the sections are in ${drawn.trees} trees of their own, and not in four`);
+    const unknown = drawn.elements.filter(name => !SHOWN_ELEMENTS.has(name));
+    assert(!unknown.length, `elements were made that are not of the list: ${unknown.join(', ')}`);
+    /* a src is of a picture that is in the page itself: what has one is read below */
+    const unlisted = drawn.attributes.filter(
+      name => !SHOWN_ATTRIBUTES.has(name) && !name.startsWith('aria-') && name !== 'src',
+    );
+    assert(!unlisted.length, `attributes were made that are not of the list: ${unlisted.join(', ')}`);
+    assert(
+      drawn.sources.length === 1 && drawn.sources[0].startsWith('data:image/png;base64,'),
+      `what has a src: ${drawn.sources.join(', ') || 'nothing'}`,
+    );
+    assert(!drawn.loads.length, `an attribute names something to load: ${drawn.loads.join(' | ')}`);
+    for (const shown of ['A picture from the network', 'A drawing', 'A link', 'A script as a link', 'Click', 'A cell'])
+      assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
+    for (const shown of ['An element nobody knows', 'Send', 'More', 'Told', 'Text of the page'])
+      assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
+    assert(!/harmed|math|@import/.test(drawn.text), `the page shows what it must not: ${drawn.text.slice(0, 300)}`);
+    /* a style keeps the declarations of the list that name nothing to load */
+    assert(
+      drawn.styledColour === 'rgb(7, 8, 9)' && drawn.styledPosition === 'static' && drawn.styledImage === 'none',
+      `a style was taken as "${drawn.styled}"`,
+    );
+    assert(drawn.fill === 'none' && drawn.stroke === 'rgb(1, 2, 3)', `a shape is filled with ${drawn.fill}`);
+    /* the style sheet: its rules reach the page, without what they would load, and what it says of body is given to
+       the sections */
+    assert(
+      drawn.hero === 'none' &&
+        drawn.heroSpacing === '3px' &&
+        drawn.heading === 'none' &&
+        drawn.headingStyle === 'italic',
+      `the style sheet gives the hero ${drawn.hero} and ${drawn.heroSpacing}, and its heading ${drawn.heading} and ${drawn.headingStyle}`,
+    );
+    assert(drawn.headingColour === 'rgb(4, 5, 6)', `the text of the page has the colour ${drawn.headingColour}`);
+    assert(drawn.button === 'rgb(10, 11, 12)', `a custom property of the page gives a button ${drawn.button}`);
+    assert(
+      drawn.ownRow === 'rgb(1, 2, 3)' && drawn.ownRowDisplay === 'block',
+      `an element of the page with a class of the IDE has ${drawn.ownRow} and shows as ${drawn.ownRowDisplay}`,
+    );
+    assert(
+      drawn.sheets.every(count => count === '1/0'),
+      `the trees have ${drawn.sheets.join(', ')} style sheets (adopted/elements)`,
+    );
+    /* the rules that were taken: none that loads something or names the element a tree hangs on, and of what the page
+       says of its root and its body the custom properties and what text inherits alone */
+    const loading = drawn.rules.filter(rule => /harm\/|url\(|@font-face|@import|@namespace|:host[(-]/.test(rule));
+    assert(!loading.length, `rules were taken that load something or name the host: ${loading.join(' ')}`);
+    const given = drawn.rules.filter(rule => rule.startsWith(':host'));
+    assert(
+      given.length === 2 && !given.some(rule => /position|display|background/.test(rule)),
+      `what the page says of its root and body was taken as: ${given.join(' ')}`,
+    );
+    assert(
+      drawn.boxes.every(([display, sized]) => display === 'block' && sized),
+      `the boxes of the sections: ${JSON.stringify(drawn.boxes)}`,
+    );
+
+    /* nothing of the page covers the IDE, and a click on what would run, send or lead away does nothing but mark the
+       section */
+    const under = (x, y) =>
+      page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('#tree, #dm, #doc')?.id ?? '', [x, y]);
+    const tree = await page.locator('#tree').boundingBox();
+    const switches = await page.locator('#dm').boundingBox();
+    assert(
+      (await under(tree.x + tree.width / 2, tree.y + tree.height - 4)) === 'tree' &&
+        (await under(switches.x + 4, switches.y + switches.height / 2)) === 'dm',
+      'something of the page lies over the IDE',
+    );
+    const address = page.url();
+    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn'])
+      await page.locator(`#doc .bk #${id}`).click({ force: true, timeout: 5000 });
+    await page.locator('#doc .bk.on .bl:text-is("Harm")').waitFor();
+    /* the mark of the section is the tool's, and what the page stacks stays under it */
+    await page.locator('#doc .bk.on .bl').scrollIntoViewIfNeeded();
+    const mark = await page.locator('#doc .bk.on .bl').boundingBox();
+    const onMark = await page.evaluate(
+      ([x, y]) => {
+        const element = document.elementFromPoint(x, y);
+        return element?.matches('.bk.on .bl') ? '' : `${element?.localName}.${element?.className}`;
+      },
+      [mark.x + mark.width / 2, mark.y + mark.height / 2],
+    );
+    assert(!onMark, `something of the page lies over the mark of its section: ${onMark}`);
+    await page.locator('#doc .bk').nth(1).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Plain' }).waitFor();
+    /* the Properties of a section: what its line says, that its component is not found, and of a section without a
+       line its name and its place alone */
+    const properties = async () => (await page.locator('[data-panel="properties"]').innerText()).replace(/\s+/g, ' ');
+    assert(
+      /Name Plain/.test(await properties()) &&
+        /Position 2 of 4/.test(await properties()) &&
+        /Binding Static/.test(await properties()),
+      `the Properties of a section say: ${await properties()}`,
+    );
+    await page.locator('#doc .bk').nth(2).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Gone' }).waitFor();
+    assert(
+      /From The component is not found/.test(await properties()),
+      `the Properties of a section whose component is gone say: ${await properties()}`,
+    );
+    await page.locator('#doc .bk').nth(3).click();
+    await page.locator('[data-panel="properties"] .pg-head b', { hasText: '<section>' }).waitFor();
+    assert(
+      /Name <section>/.test(await properties()) &&
+        /Position 4 of 4/.test(await properties()) &&
+        !/Binding|Refresh|From|Width/.test(await properties()),
+      `the Properties of a section no line names say: ${await properties()}`,
+    );
+    await page.locator('#pg-dev [data-w="360"]').click();
+    await page.waitForTimeout(600);
+    const after = await read();
+    assert(after.harmed === undefined && drawn.harmed === undefined, `a script of the page ran: ${after.harmed}`);
+    assert(
+      page.url() === address && page.frames().length === 1,
+      `the page went to ${page.url()}, in ${page.frames().length} frames`,
+    );
+    const asked = requests.filter(url => url.includes('harm'));
+    assert(
+      !asked.length,
+      `the browser asked for ${asked.length} things the page names: ${asked.slice(0, 6).join(', ')}`,
+    );
+
+    /* the IDE around the page looks as it did */
+    await row(page, 'Outage map').click();
+    await page.locator('#doc .bk .bl:text-is("Live outage map")').waitFor({ state: 'attached' });
+    assert((await around()) === before, `the IDE around the page changed:\n${before}\n${await around()}`);
+  } finally {
+    await service.stop();
+  }
+});
+
+await test('typing: a field somebody is typing in keeps what was typed and the place in it while another tab changes the project', async (context, errors) => {
+  const one = await newPage(context, errors);
+  const two = await newPage(context, errors);
+  for (const page of [one, two]) {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+    await expand(page, 'Ontology');
+    await expand(page, 'Asset model');
+  }
+  /* the other tab gives an item another name, and this one shows it */
+  const names = ['Weather enrichment', 'Weather join', 'Weather merge', 'Weather mix', 'Weather blend'];
+  const elsewhere = async () => {
+    const from = names.shift();
+    await two.bringToFront();
+    await rename(two, from, names[0]);
+    await one.bringToFront();
+    await row(one, names[0]).waitFor({ state: 'attached' });
+  };
+
+  /* a search of the Explorer */
+  await one.bringToFront();
+  await one.locator('#ex-q').click();
+  await one.keyboard.type('weather');
+  await elsewhere();
+  assert((await typingIn(one)) === 'ex-q "weather" at 7', `the search of the Explorer: ${await typingIn(one)}`);
+  await one.keyboard.type(' j');
+  assert(
+    (await typingIn(one)) === 'ex-q "weather j" at 9' &&
+      (await row(one, 'Weather join').count()) === 1 &&
+      (await row(one, 'Customer sync').count()) === 0,
+    'the search does not go on where it was',
+  );
+  await one.locator('#ex-q').fill('');
+
+  /* a name in the Explorer: it is not taken half typed, and not replaced by the name the item has */
+  await row(one, 'Customer sync').click();
+  await one.keyboard.press('F2');
+  await typed(one, 'Customer fe');
+  await elsewhere();
+  assert((await typingIn(one)) === 'rn "Customer fe" at 11', `the name in the Explorer: ${await typingIn(one)}`);
+  assert((await row(two, 'Customer sync').count()) === 1, 'a name was taken while it was typed');
+  await one.keyboard.type('ed');
+  await one.keyboard.press('Enter');
+  await row(one, 'Customer feed').waitFor();
+  await row(two, 'Customer feed').waitFor();
+
+  /* a commit message, with the caret inside it */
+  await one.locator('[data-tw="commit"]').first().click();
+  await one.locator('#cm-msg').fill('Take the feed');
+  await one.keyboard.press('ArrowLeft');
+  await one.keyboard.press('ArrowLeft');
+  await elsewhere();
+  await one.locator('.cm-g span:text-is("Weather mix")').waitFor();
+  assert((await typingIn(one)) === 'cm-msg "Take the feed" at 11', `the commit message: ${await typingIn(one)}`);
+  await one.keyboard.type('X');
+  assert(
+    (await typingIn(one)) === 'cm-msg "Take the feXed" at 12',
+    `the commit message, typed on: ${await typingIn(one)}`,
+  );
+  /* ticking a file draws the list again, and the message is still there; so it is when a row is selected and when
+     every row is closed and opened */
+  await one.locator('.cm-f input').nth(1).click();
+  await one.locator('.cm-f .nm').first().click();
+  await one.locator('#cm-collapse').click();
+  await one.locator('#cm-expand').click();
+  assert(
+    (await one.locator('#cm-msg').inputValue()) === 'Take the feXed' &&
+      (await one.locator('.cm-f input').nth(1).isChecked()),
+    'the message is gone with the file that was ticked',
+  );
+  await one.locator('[data-tw="explorer"]').first().click();
+
+  /* the name of an attribute in the designer of an entity type */
+  await row(one, 'Meter').click();
+  const attribute = one.locator('#doc input[data-f="n"]').first();
+  const was = await attribute.inputValue();
+  await attribute.click();
+  await one.keyboard.press(KEYS.lineEnd);
+  await one.keyboard.type('Of');
+  await elsewhere();
+  assert(
+    (await one.evaluate(() => document.activeElement.dataset.f)) === 'n' &&
+      (await attribute.inputValue()) === was + 'Of',
+    `the name of an attribute: "${await attribute.inputValue()}"`,
+  );
+  await one.keyboard.type('It');
+  await one.keyboard.press('Tab');
+  await row(two, 'Meter').click();
+  await two.locator(`#doc input[data-f="n"] >> nth=0`).waitFor();
+  await two.waitForFunction(name => document.querySelector('#doc input[data-f="n"]').value === name, was + 'OfIt');
+  /* a field that was left shows what the page has for it when that changes */
+  await two.locator('#doc input[data-f="n"]').first().fill('meterNumber');
+  await two.keyboard.press('Tab');
+  await one.waitForFunction(() => document.querySelector('#doc input[data-f="n"]').value === 'meterNumber');
+});
+
+await test('typing: the next question stays in its field while the agent answers the one before', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  await page.goto(site.url + 'ide/index.html?backend=slow:600');
+  await ready(page);
+  await page.locator('[data-tw="agent"]').click();
+  await page.locator('.ag-ask textarea').fill('Who changed what lately?');
+  await page.keyboard.press('Enter');
+  await page.locator('.ag-dots').waitFor();
+  await page.keyboard.type('And what is wrong');
+  assert(await page.locator('#ag-send').isDisabled(), 'a second question can be sent while the first is on its way');
+  await answered(page, 1);
+  assert(
+    (await typingIn(page)) === 'textarea "And what is wrong" at 17',
+    `the question that was typed meanwhile: ${await typingIn(page)}`,
+  );
+  assert(await page.locator('#ag-send').isEnabled(), 'the question that was typed meanwhile cannot be sent');
+  await page.keyboard.type('?');
+  await page.keyboard.press('Enter');
+  await page.locator('.ag-msg.mine .ag-text', { hasText: 'And what is wrong?' }).waitFor();
+  await answered(page, 2);
+  assert(
+    (await page.locator('.ag-msg.mine').count()) === 2 && (await page.locator('.ag-ask textarea').inputValue()) === '',
+    'the second question shows twice, or is still in its field',
+  );
+});
+
+/* the tools of knowledge management: what the tool of each is, and how many elements it starts with */
+const KNOWLEDGE = [
+  ['mindmap', 'Mind map', 'Diagram', 8],
+  ['timeline', 'Timeline', 'Diagram', 5],
+  ['dependencies', 'Dependency graph', 'Diagram', 6],
+  ['designer', 'Knowledge', 'Table', 9],
+  ['knowledge', 'Knowledge base', 'Table', 3],
+  ['hypegraph', 'Hype cycle graph', 'Diagram', 4],
+  ['hypecycle', 'Technology radar', 'Diagram', 5],
+  ['wardley', 'Wardley map', 'Diagram', 5],
+  ['causalloop', 'Causal loops', 'Diagram', 6],
+  ['requirements', 'Requirements', 'Table', 4],
+];
+/* opens an item of the Explorer and waits for its tool */
+const openTool = async (page, name) => {
+  await row(page, name).dblclick();
+  await page.locator('#tabs .on', { hasText: name }).waitFor();
+  await page.locator('#doc .tool').waitFor();
+};
+/* how many names a diagram draws to the left of where its surface starts, where no scrolling shows them */
+const cutOff = page =>
+  page.locator('#doc').evaluate(doc => {
+    const surface = doc.querySelector('.surf');
+    if (!surface) return 0;
+    const start = surface.getBoundingClientRect().left - surface.scrollLeft;
+    return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
+  });
+
+await test('knowledge management: the wizard brings its ten tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  await wizard(page);
+  await page.locator('[data-size="console"]').click();
+  await next(page);
+  const question = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
+  assert(
+    (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
+      KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
+    'knowledge management does not offer its ten tools',
+  );
+  assert(
+    (await question.locator('.wz-opt.on').count()) === 0,
+    'a tool of knowledge management is chosen before it is asked for',
+  );
+  for (const [option] of KNOWLEDGE) await page.locator(`[data-opt="km-${option}"]`).click();
+  await next(page);
+  await next(page);
+  assert((await stepAt(page)) === 'Recipes', 'the wizard is not at its recipes');
+  const shown = await lines(page, '.wz-tree .wz-row');
+  for (const [, name] of KNOWLEDGE)
+    assert(shown.includes(`2 ${name}`), `the hierarchy the wizard shows has no ${name}`);
+  await next(page);
+  await page.locator('#wz-name').fill('Thinking');
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await expand(page, 'Knowledge management');
+  for (const [, name, called, elements] of KNOWLEDGE) {
+    await openTool(page, name);
+    assert(
+      (await page.locator('#dm .on').innerText()).trim() === called && (await page.locator('#doc .tk').count()) === 0,
+      `${name} does not show as a ${called}, or says what it is over its document once more`,
+    );
+    const count = await page.locator('#doc [data-el]').count();
+    assert(count >= elements, `${name} starts with ${count} elements, not ${elements} or more`);
+    assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
+    /* an element that is clicked is marked, and the Properties are about it */
+    const element = page.locator('#doc [data-el]').nth(1);
+    await element.click();
+    const title = await page.locator('.pg-head b').innerText();
+    /* what an element is called is its text, or what it says of itself where it is a drawing only */
+    const says = await element.evaluate(e => `${e.innerText} ${e.getAttribute('aria-label') ?? ''}`);
+    assert(
+      (await page.locator('#doc [data-el].on').count()) === 1 && title !== name && says.includes(title),
+      `the Properties do not show the element of ${name} that was clicked, but ${title}`,
+    );
+  }
+  /* the canvas of the area shows a card for each, with a picture of its tool */
+  await row(page, 'Knowledge management').dblclick();
+  await page.locator('#doc .card').first().waitFor();
+  assert((await page.locator('#doc .card').count()) === 10, 'the canvas of the area does not show its ten cards');
+  const pictures = await page.locator('#doc .card .th svg').evaluateAll(list => list.map(svg => svg.innerHTML));
+  assert(
+    new Set(pictures).size === 10 && pictures.every(Boolean),
+    'the cards do not each have a picture of their own tool',
+  );
+});
+
+await test('examples: the wizard makes a project as a copy of an example, without the steps between, and the tools of the copy lead to each other', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  const opens = await page.locator('.pj-row .pj-t b').first().innerText();
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-ex b').allInnerTexts()).join() === `${opens},Smart Charging Strategy`,
+    'the wizard does not offer its two examples',
+  );
+  /* both fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  assert(
+    await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
+    'the first step of the wizard has to be scrolled',
+  );
+  /* an example is chosen in place of a kind of solution, and goes on to the last step */
+  await page.locator('[data-size="web"]').click();
+  await page.locator('[data-example="knowledge"]').click();
+  assert(
+    (await page.locator('.wz-size.on').count()) === 0 && (await page.locator('.wz-ex.on').count()) === 1,
+    'an example and a kind of solution are chosen together',
+  );
+  await next(page);
+  assert((await stepAt(page)) === 'Name and location', 'an example does not go on to the name');
+  assert(
+    (await page.locator('.wz-step:disabled').count()) === 3 && (await page.locator('.wz-step.done').count()) === 1,
+    'the steps an example is not asked can be gone to, or count as done',
+  );
+  assert(
+    (await page.locator('#wz-name').inputValue()) === 'Smart Charging Strategy' &&
+      (await page.locator('#wz-branch').isDisabled()) &&
+      (await page.locator('#wz-branch').inputValue()) === 'main',
+    'the copy is not named after its example, or its branch can be chosen',
+  );
+  /* back is the first step again, with the example still chosen; a kind of solution takes its place */
+  await page.locator('.wz [data-back]').click();
+  assert(
+    (await stepAt(page)) === 'Solution' && (await page.locator('.wz-ex.on').count()) === 1,
+    'Back does not lead to the first step with the example chosen',
+  );
+  await page.locator('[data-size="console"]').click();
+  assert((await page.locator('.wz-ex.on').count()) === 0, 'the example stays chosen beside a kind of solution');
+  await next(page);
+  assert(
+    (await stepAt(page)) === 'Technology',
+    'a kind of solution is not asked what it is built with after an example',
+  );
+  await page.locator('.wz-step').first().click();
+  /* Enter on an example goes on with it */
+  await page.locator('[data-example="knowledge"]').focus();
+  await page.keyboard.press('Enter');
+  assert((await stepAt(page)) === 'Name and location', 'Enter on an example does not go on with it');
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+    'the copy does not open',
+  );
+  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+  const tools = [
+    'Technologies',
+    'Stakeholders',
+    'Milestones',
+    'Risks',
+    'Congestion dynamics',
+    'Global technology radar',
+    'Technology hype cycle',
+    'Charging options',
+    'Charging value chain',
+    'Decision log',
+    'Smart charging requirements',
+    'Rollout dependencies',
+    'Rollout roadmap',
+  ];
+  const ledTo = new Set();
+  for (const name of tools) {
+    await openTool(page, name);
+    assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
+    assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
+    const links = page.locator('#doc .kl');
+    assert((await links.count()) >= 1, `${name} leads to no other item`);
+    for (const title of await links.evaluateAll(list => list.map(link => link.title)))
+      ledTo.add(title.replace(/^Open /, ''));
+  }
+  for (const name of tools) assert(ledTo.has(name), `no tool leads to ${name}`);
+  /* a link opens the item it names, in a tab of its own, and the way back is the tab it was clicked in */
+  await openTool(page, 'Charging options');
+  const link = page.locator('#doc .kl').first();
+  const to = (await link.getAttribute('title')).replace(/^Open /, '');
+  await link.click();
+  await page.locator('#tabs .on', { hasText: to }).waitFor();
+  await page.locator('#doc .tool').waitFor();
+  assert((await selectedRow(page)) === to, 'the Explorer does not show the item a link led to');
+  /* a mind map that is wider than its room opens with its central topic in the middle */
+  await openTool(page, 'Charging options');
+  assert(
+    await page.locator('#doc .km-mind [data-el="r"]').evaluate(topic => {
+      const surface = topic.closest('.surf');
+      const [area, box] = [surface.getBoundingClientRect(), topic.getBoundingClientRect()];
+      return (
+        surface.scrollWidth > surface.clientWidth &&
+        Math.abs((box.left + box.right) / 2 - (area.left + area.right) / 2) < 20
+      );
+    }),
+    'the mind map is not wider than its room, or its central topic is not in the middle of it',
+  );
+
+  /* a copy of the project that opens gets a name of its own, and opens as that project does */
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  assert(
+    (await page.locator('.pj-row .pj-t b').first().innerText()) === 'Smart Charging Strategy',
+    'the copy is not listed first',
+  );
+  await wizard(page);
+  await page.locator('[data-example="atlas"]').dblclick();
+  assert((await stepAt(page)) === 'Name and location', 'a second click on an example does not go on with it');
+  assert(
+    (await page.locator('#wz-name').inputValue()) === `${opens} 2`,
+    'a copy of a project that is there gets no name of its own',
+  );
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await row(page, 'Ingestion').waitFor();
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === `${opens} 2`,
+    'the copy of the project that opens does not open',
+  );
+  assert((await page.locator('#tabs .tab').count()) >= 3, 'the copy does not open with the tabs of its example');
+});
+
+/* a copy of the knowledge management example, open in the IDE with its areas unfolded; kept says where the storage
+   is, when that is not in memory */
+const charging = async (page, kept = '') => {
+  await page.goto(site.url + 'projects/index.html' + kept);
+  await ready(page);
+  await wizard(page);
+  await page.locator('[data-example="knowledge"]').dblclick();
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+};
+/* the Properties, in front of the Toolbox, and a field of them by what it is called; what is typed in a field is
+   taken with Enter, and what is chosen at once */
+const properties = async page => {
+  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  return page.locator('[data-panel="properties"]');
+};
+const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
+const typeIn = async (page, label, value) => {
+  await field(page, label).fill(value);
+  await field(page, label).press('Enter');
+};
+const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
+/* shows another view of a table by a press on its tab: showing it is an edit, and the table is in the view once its
+   tab says so and is the one that is marked */
+const showView = async (page, at) => {
+  await mark(page, `v.${at}`).click();
+  await page.locator(`#doc .km-view.on.pk[data-el="v.${at}"]`).waitFor();
+};
+/* types into the search of a table, which is behind the magnifier of its bar until it is asked for */
+const searchTable = async (page, text) => {
+  if (await page.locator('#doc #km-find').count()) await page.locator('#doc #km-find').click();
+  await page.locator('#doc .km-views .find input').fill(text);
+};
+/* marks a row of a designer by a click at its start: its middle may hold a link, which leads elsewhere, and where
+   that is depends on how wide the font draws the text before it */
+const markRow = (page, element) => mark(page, element).click({ position: { x: 12, y: 8 } });
+/* how many of something the document area draws */
+const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
+/* what a timeline draws: its elements, its moments and its relations */
+const timelineOf = async page =>
+  `${await countOf(page, '.km-span')} elements, ${await countOf(page, '.km-moment')} moments, ${await countOf(page, '.dg > svg > path')} relations`;
+/* what a hype cycle graph draws: its trends, its triggers and its influences */
+const graphOf = async page =>
+  `${await countOf(page, '[data-el^="t."]')} trends, ${await countOf(page, '[data-el^="g."]')} triggers, ${await countOf(page, '.dg > svg > path')} influences`;
+/* drags something of the document area by so much, in steps as a hand does */
+const dragBy = async (page, locator, dx, dy) => {
+  const box = await locator.boundingBox();
+  const [x, y] = [box.x + Math.min(box.width / 2, 12), box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 3 });
+  await page.mouse.move(x + dx, y + dy, { steps: 3 });
+  await page.mouse.up();
+};
+
+await test('editing: a timeline and a hype cycle graph are changed in the Properties, from the Toolbox and with the pointer, and it is all kept', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  /* a timeline: an element is named in the Properties, and the diagram, the Properties and the Explorer say so */
+  await openTool(page, 'Rollout roadmap');
+  assert(
+    (await timelineOf(page)) === '6 elements, 3 moments, 9 relations',
+    `the timeline does not draw its elements as boxes, its moments as diamonds and its relations: ${await timelineOf(page)}`,
+  );
+  await mark(page, 1).click();
+  await properties(page);
+  await typeIn(page, 'Name', 'App, second version');
+  await page.locator('#doc [data-el="1"]:has-text("App, second version")').waitFor();
+  assert(
+    (await page.locator('.pg-head b').innerText()) === 'App, second version' &&
+      (await mark(page, 1).evaluate(e => e.classList.contains('on'))) &&
+      (await row(page, 'Rollout roadmap')
+        .locator('.nm')
+        .evaluate(e => e.classList.contains('vM'))),
+    'an element that was named is not marked under its new name, or its timeline does not show as changed',
+  );
+  /* without an end it is a moment, and with one an element again, as long as its months */
+  await typeIn(page, 'Ends', '');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 4);
+  assert(
+    (await page.locator('.pg-head').innerText()).includes('Moment') && (await field(page, 'Ends').inputValue()) === '',
+    'an element without an end is not a moment in the Properties',
+  );
+  await typeIn(page, 'Ends', '2027-04');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 3);
+  const month = (await mark(page, 1).boundingBox()).width / 4;
+  assert(Math.abs(month - 56) < 1.5, `an element of four months is not four months wide: a month is ${month}`);
+  /* a month that is none is not taken */
+  await typeIn(page, 'Begins', 'soon');
+  await page.waitForTimeout(100);
+  assert((await field(page, 'Begins').inputValue()) === '2027-01', 'something that is no month was taken as one');
+  /* dragged, it goes to another time and another row, a month and a row at a time, with its relations */
+  const lines = () =>
+    page.locator('#doc .dg > svg > path').evaluateAll(list => list.map(path => path.getAttribute('d')));
+  const drawn = await lines();
+  const from = await mark(page, 1).boundingBox();
+  await dragBy(page, mark(page, 1), 2 * 56 + 9, 46 - 7);
+  await page.waitForFunction(
+    () => document.querySelector('[data-panel="properties"] [data-f="Begins"]').value === '2027-03',
+  );
+  const to = await mark(page, 1).boundingBox();
+  assert(
+    (await field(page, 'Ends').inputValue()) === '2027-06' &&
+      (await field(page, 'Row').inputValue()) === '2' &&
+      near([to.x - from.x, to.y - from.y], [2 * 56, 46], 2),
+    `an element that was dragged is not two months later and a row lower: ${[to.x - from.x, to.y - from.y]}`,
+  );
+  assert(
+    (await lines()).filter((d, i) => d !== drawn[i]).length === 3,
+    'the relations of an element that was dragged did not go with it, or others did',
+  );
+  /* a relation to another element, what it says, and without it again */
+  await page
+    .locator('[data-panel="properties"] [aria-label="Add to Followed by"]')
+    .selectOption({ label: 'Every new charge point' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 10);
+  await typeIn(page, 'Says, to Every new charge point', 'feeds');
+  await page.locator('#doc .dg > svg > text:text-is("feeds")').waitFor();
+  await field(page, 'Followed by').locator('[title="Remove Every new charge point"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 9);
+  assert(
+    (await page.locator('#doc .dg > svg > text:text-is("feeds")').count()) === 0,
+    'a relation that is gone still says something',
+  );
+  /* the Toolbox: a moment after the marked element, in its row and related to it */
+  await toolbox(page);
+  assert(
+    (await offeredFor(page)) === 'Rollout roadmap Diagram' && (await offered(page)) === 'element moment',
+    `the Toolbox of a timeline offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  await entry(page, 'moment').dblclick();
+  await page.locator('#doc .km-moment:has([data-el="9"].on)').waitFor();
+  assert(
+    (await timelineOf(page)) === '6 elements, 4 moments, 10 relations' &&
+      (await mark(page, 9).innerText()) === 'New moment',
+    `a moment that was added is not drawn, with its relation: ${await timelineOf(page)}`,
+  );
+  const after = await mark(page, 1).boundingBox();
+  const made = await page.locator('#doc .kx:has([data-el="9"])').boundingBox();
+  assert(
+    Math.abs(made.y + made.height / 2 - (after.y + after.height / 2)) < 2 && made.x >= after.x + after.width - 1,
+    'a moment that was added is not after the marked element, in its row',
+  );
+  /* An element that is dropped is at the month and the row of the plane that were under the pointer, related to
+     nothing. The rows it adds make the plane higher, and the plane stays in the middle of its surface: so the place is
+     taken on the plane, before and after. */
+  const plane = await page.locator('#doc .dg').boundingBox();
+  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  await dragEntry(page, 'element', plane.x + on[0], plane.y + on[1]);
+  await page.locator('#doc .km-span:has([data-el="10"].on)').waitFor();
+  const grown = await page.locator('#doc .dg').boundingBox();
+  const box = await page.locator('#doc .kx:has([data-el="10"])').boundingBox();
+  const dropped = { x: box.x - grown.x, y: box.y - grown.y, height: box.height };
+  assert(
+    dropped.x <= on[0] &&
+      on[0] < dropped.x + 56 &&
+      Math.abs(dropped.y + dropped.height / 2 - on[1]) <= 23 &&
+      (await timelineOf(page)) === '7 elements, 4 moments, 10 relations',
+    `an element that was dropped is not where the pointer was on the plane: ${JSON.stringify(dropped)} for ${on}`,
+  );
+  const [room, middle] = await page.locator('#doc .surf').evaluate(surface => {
+    const [room, plane] = [surface.getBoundingClientRect(), surface.querySelector('.dg').getBoundingClientRect()];
+    return [(room.top + room.bottom) / 2, (plane.top + plane.bottom) / 2];
+  });
+  assert(
+    grown.height > plane.height && Math.abs(room - middle) < 1.5,
+    `a timeline that got a row is not in the middle of its surface: ${middle} for ${room}`,
+  );
+  /* taken away, with the relations that named it */
+  await mark(page, 9).click();
+  await properties(page);
+  await page.locator('[data-panel="properties"] [data-act="Remove moment"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .km-moment').length === 3);
+  assert(
+    (await timelineOf(page)) === '7 elements, 3 moments, 9 relations' &&
+      (await page.locator('#doc [data-el].on').count()) === 0 &&
+      (await mark(page, 9).innerText()) === 'New element',
+    `a moment that was removed is still drawn, or marked: ${await timelineOf(page)}`,
+  );
+  /* the months are under the diagram, where they stay */
+  const pinned = () =>
+    page.locator('#doc .surf').evaluate(surface => {
+      const ruler = surface.querySelector('.km-ruler').getBoundingClientRect();
+      const area = surface.getBoundingClientRect();
+      return [Math.round(area.top + surface.clientTop + surface.clientHeight - ruler.bottom), ruler.height > 20];
+    });
+  assert((await pinned()).join() === '0,true', `the months are not at the foot of the timeline: ${await pinned()}`);
+  assert(
+    (await page.locator('#doc .km-ruler b').allInnerTexts()).join() === '2027,2028',
+    'the ruler does not say the years where they begin',
+  );
+
+  /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
+  await openTool(page, 'Technology hype cycle');
+  assert(
+    (await graphOf(page)) === '8 trends, 2 triggers, 7 influences',
+    `the hype cycle graph draws: ${await graphOf(page)}`,
+  );
+  assert(
+    (await page.locator('#crumb-side .km-legend > span').allInnerTexts()).join() === 'Peak,Trough,Slope,Plateau',
+    'the legend of the phases is not beside the breadcrumbs',
+  );
+  const phases = element =>
+    mark(page, element)
+      .locator('i[data-phase]')
+      .evaluateAll(list => list.map(i => i.dataset.phase).join());
+  assert(
+    (await phases('t.0')) === 'Peak,Trough,Slope,Plateau' && (await phases('t.3')) === 'Peak,Trough',
+    'a trend does not show the phases it has',
+  );
+  assert((await page.locator('#doc .dg > svg > path').count()) === 7, 'the graph does not draw its influences');
+  /* the tags keep the trends to those that have one of them, or all of them */
+  const trends = () => page.locator('#doc .km-trendbar').count();
+  await page.locator('#doc [data-tag="market"]').click();
+  assert((await trends()) === 2, `with a tag chosen ${await trends()} trends show`);
+  await page.locator('#doc [data-tag="vehicle"]').click();
+  assert((await trends()) === 4, `with one of two tags asked for ${await trends()} trends show`);
+  await page.locator('#doc [data-tags="all"]').click();
+  assert((await trends()) === 0, `with both of two tags asked for ${await trends()} trends show`);
+  await page.locator('#doc [data-tag="vehicle"]').click();
+  await page.locator('#doc [data-tag="grid"]').click();
+  assert(
+    (await trends()) === 1 && (await page.locator('#doc .km-before').innerText()) === 'Flexibility markets',
+    'the trends are not kept to the one that has both tags',
+  );
+  await page.locator('#doc [data-tag="market"]').click();
+  await page.locator('#doc [data-tag="grid"]').click();
+  assert((await trends()) === 8, 'without a tag chosen not every trend shows');
+  /* a trend gets more phases in the Properties, and each ends when it is said to */
+  await mark(page, 't.3').click();
+  await properties(page);
+  assert(
+    (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') ===
+      'Hydrogen for home heating Trend · Peak, Trough',
+    'the Properties do not say which phases a trend has',
+  );
+  await field(page, 'Phases').selectOption('4');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el="t.3"] i[data-phase]').length === 4);
+  const widths = () =>
+    mark(page, 't.3')
+      .locator('i[data-phase]')
+      .evaluateAll(list => list.map(i => i.getBoundingClientRect().width));
+  const even = await widths();
+  await typeIn(page, 'Trough ends', '2023-06');
+  await page.waitForFunction(
+    was => document.querySelector('#doc [data-el="t.3"] i[data-phase="Trough"]').getBoundingClientRect().width !== was,
+    even[1],
+  );
+  const told = await widths();
+  assert(
+    /* a phase lasts to the end of the month it ends in */
+    Math.abs(told[0] - 37 * 5) < 1.5 && Math.abs(told[1] - 12 * 5) < 1.5,
+    `the phases of a trend do not end when they are said to: ${told}`,
+  );
+  /* tags are a list, and a new one can be chosen from */
+  await typeIn(page, 'Tags', 'grid, heat');
+  await page.locator('#doc [data-tag="heat"]').waitFor();
+  /* dragged, a trend is a year later with every phase of it, a row lower */
+  /* where a trend is on the plane of the graph, which may be scrolled to it */
+  const placed = async () => {
+    const [box, plane] = [
+      await page.locator('#doc .kx:has([data-el="t.3"])').boundingBox(),
+      await page.locator('#doc .dg').boundingBox(),
+    ];
+    return { x: box.x - plane.x, y: box.y - plane.y };
+  };
+  const start = await placed();
+  await dragBy(page, mark(page, 't.3'), 12 * 5 + 2, 44 * 7 + 5);
+  await page.waitForFunction(
+    () => document.querySelector('[data-panel="properties"] [data-f="Start"]').value === '2020-06',
+  );
+  const moved = await placed();
+  assert(
+    (await field(page, 'Stop').inputValue()) === '2028-12' &&
+      (await field(page, 'Peak ends').inputValue()) === '2023-06' &&
+      (await field(page, 'Trough ends').inputValue()) === '2024-06' &&
+      near([moved.x - start.x, moved.y - start.y], [60, 44 * 7], 2),
+    `a trend that was dragged is not a year later and seven rows lower: ${[moved.x - start.x, moved.y - start.y]}`,
+  );
+  /* an influence on another trend is an arrow more, and one less without it */
+  await page
+    .locator('[data-panel="properties"] [aria-label="Add to Influences"]')
+    .selectOption({ label: 'AI load forecasting' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 8);
+  await field(page, 'Influences').locator('[title="Remove AI load forecasting"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 7);
+  /* the Toolbox adds a trigger, and takes a trend where it is dropped */
+  await toolbox(page);
+  assert((await offered(page)) === 'trend trigger', `the Toolbox of a hype cycle graph offers: ${await offered(page)}`);
+  await entry(page, 'trigger').dblclick();
+  await mark(page, 'g.2').and(page.locator('.on')).waitFor();
+  assert((await graphOf(page)).startsWith('8 trends, 3 triggers'), 'a trigger that was added is not drawn');
+  const graph = await page.locator('#doc .surf').boundingBox();
+  const here = [graph.x + 700, graph.y + 90];
+  /* the place on the plane of the graph, which goes to what was added */
+  const planeAt = async () => await page.locator('#doc .dg').boundingBox();
+  const before = await planeAt();
+  await dragEntry(page, 'trend', here[0], here[1]);
+  await mark(page, 't.8').and(page.locator('.on')).waitFor();
+  const banner = await mark(page, 't.8').boundingBox();
+  const now = await planeAt();
+  assert(
+    Math.abs(banner.x - now.x - (here[0] - before.x)) <= 5 &&
+      Math.abs(banner.y + banner.height / 2 - now.y - (here[1] - before.y)) <= 22,
+    `a trend that was dropped does not start under the pointer: ${[banner.x - now.x, banner.y - now.y]} for ${[here[0] - before.x, here[1] - before.y]}`,
+  );
+  await properties(page);
+  await page.locator('[data-panel="properties"] [data-act="Remove trend"]').click();
+  await mark(page, 't.8').waitFor({ state: 'detached' });
+  assert(
+    (await graphOf(page)) === '8 trends, 3 triggers, 7 influences',
+    `a trend that was removed is still drawn: ${await graphOf(page)}`,
+  );
+  assert((await pinned()).join() === '0,true', `the years are not at the foot of the graph: ${await pinned()}`);
+
+  /* what was changed is there when the page is loaded again */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await openTool(page, 'Rollout roadmap');
+  assert(
+    (await mark(page, 1).innerText()) === 'App, second version' &&
+      (await timelineOf(page)) === '7 elements, 3 moments, 9 relations',
+    'what was changed of the timeline is not kept',
+  );
+  await openTool(page, 'Technology hype cycle');
+  assert(
+    (await phases('t.3')) === 'Peak,Trough,Slope,Plateau' &&
+      (await page.locator('#doc [data-tag="heat"]').count()) === 1,
+    'what was changed of the hype cycle graph is not kept',
+  );
+});
+
+await test('editing: a knowledge table shows its rows through its views, a cell is changed in its place, and its relations lead to the rows of other tables', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Technologies');
+  const shownRows = () =>
+    page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
+  /* the headers of its properties, without the one that adds a property */
+  const columns = () => page.locator('#doc thead th[data-el]').allInnerTexts();
+  const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
+  assert(
+    (await columns()).join() === 'Name,Maturity,Tags,Since,In the strategy,Owner,Shown in' &&
+      (await shownRows()).length === 8 &&
+      (await page.locator('#doc .km-view').allInnerTexts()).join() === 'All technologies,In the strategy,By maturity',
+    'the table does not show its properties as columns, its rows and its views',
+  );
+  assert(
+    (await sum('name')) === 'Count 8' &&
+      (await sum('since')) === 'Range 12' &&
+      (await sum('chosen')) === 'Checked 4' &&
+      (await sum('maturity')) === 'Unique 5',
+    `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
+  );
+  /* every type of property shows as itself: a pill for what is chosen, pills for several, a tick, and names that lead on */
+  const first = page.locator('#doc [data-el="r.smart-charging"]');
+  assert(
+    (await first.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'On the slope' &&
+      (await first.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-orange'))) &&
+      (await first.locator('.t-multipleSelection .pill').allInnerTexts()).join() === 'vehicle,grid' &&
+      (await first.locator('.t-checkbox input').isChecked()) &&
+      (await first.locator('.km-rel').innerText()) === 'The grid operator' &&
+      (await first.locator('.kl').getAttribute('title')) === 'Open Technology hype cycle',
+    'a row does not show each of its values as the type of its property asks',
+  );
+  /* a view keeps the rows to those that pass its filter, in its order, and says so */
+  await showView(page, 1);
+  assert(
+    (await shownRows()).join() === 'Smart meters,Smart charging,Dynamic tariffs,Flexibility markets' &&
+      (await page.locator('#doc [data-says="filter"]').innerText()).trim() === 'In the strategy is checked' &&
+      (await page.locator('#doc [data-says="sort"]').innerText()).trim() === 'Since' &&
+      (await sum('name')) === 'Count 4',
+    `the view of what is in the strategy shows: ${await shownRows()}`,
+  );
+  await properties(page);
+  assert(
+    (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'In the strategy View · 4 of 8 rows',
+    'the Properties do not say how many rows a view shows',
+  );
+  /* New adds a row that passes the filter of the view it was added in, with its name to be typed in its cell */
+  await page.locator('#km-row').click();
+  await page.locator('#doc tbody tr.on').waitFor();
+  assert(
+    (await shownRows()).length === 5 && (await page.locator('#doc tbody tr.on .t-checkbox input').isChecked()),
+    'a row that was added in a view does not pass its filter',
+  );
+  await page.locator('#doc tbody tr.on .ttl').fill('Heat pumps');
+  await page.locator('#doc tbody tr.on .ttl').press('Enter');
+  await page.locator('.pg-head b:text-is("Heat pumps")').waitFor();
+  /* a cell is changed in its place: a number that is none is not taken, and one that is, is counted */
+  const since = page.locator('#doc tbody tr.on [data-c="since"]');
+  await since.fill('soon');
+  await since.press('Enter');
+  assert((await since.inputValue()) === '', 'something that is no number was taken as one');
+  await since.fill('2009');
+  await since.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#doc [data-sum="since"]').textContent === 'Range 12');
+  assert((await shownRows())[0] === 'Heat pumps', 'the rows of a sorted view are not in its order after a change');
+  await page.locator('#doc tbody tr.on select.km-pick').selectOption('Proven');
+  await page.locator('#doc tbody tr.on select.km-pick.c-green').waitFor();
+  /* a row that no longer passes the filter leaves the view, and is still a row of the table */
+  await page.locator('#doc [data-el="r.dynamic-tariffs"] .t-checkbox input').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 4);
+  /* a press on the tab of the view that shows marks the view, and opens its menu */
+  await mark(page, 'v.1').click();
+  await page.locator('body > .menu').waitFor();
+  await page.keyboard.press('Escape');
+  assert(
+    (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'In the strategy View · 4 of 9 rows',
+    `a row that left a view is no longer a row of the table: ${await page.locator('.pg-head').innerText()}`,
+  );
+  /* the search keeps the rows to those that hold what is typed */
+  await searchTable(page, 'meter');
+  assert((await shownRows()).join() === 'Smart meters', `a search for meter shows: ${await shownRows()}`);
+  await searchTable(page, '');
+  /* in the Properties a row gets several of what a property offers, and a relation to a row of another table */
+  await markRow(page, 'r.smart-meters');
+  await page.locator('[data-panel="properties"] [aria-label="Add to Tags"]').selectOption('market');
+  await page.locator('#doc [data-el="r.smart-meters"] .t-multipleSelection .pill:text-is("market")').waitFor();
+  await page.locator('[data-panel="properties"] [aria-label="Add to Owner"]').selectOption({ label: 'The regulator' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el="r.smart-meters"] .km-rel').length === 2);
+  await field(page, 'Owner').locator('[title="Remove The grid operator"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el="r.smart-meters"] .km-rel').length === 1);
+  assert(
+    (await page.locator('#doc [data-el="r.smart-meters"] .km-rel').innerText()) === 'The regulator',
+    'a relation that was changed in the Properties does not show in its cell',
+  );
+  /* a property: renamed, of another type, hidden in a view, and what the view is sorted by */
+  await showView(page, 0);
+  await mark(page, 'p.since').click();
+  assert(
+    (await page.locator('.pg-head').innerText()).replace(/\s+/g, ' ') === 'Since Property · Number',
+    'the Properties do not say of which type a property is',
+  );
+  await typeIn(page, 'Name', 'First seen');
+  await page.locator('#doc thead th:text-is("First seen")').waitFor();
+  await field(page, 'Sorts').selectOption({ label: 'From high to low' });
+  await page.locator('#doc [data-says="sort"]').waitFor();
+  assert(
+    (await shownRows())[0] === 'AI load forecasting' && (await shownRows()).length === 9,
+    `a view that is sorted from high to low starts with: ${(await shownRows())[0]}`,
+  );
+  await field(page, 'Shows').uncheck();
+  await page.waitForFunction(() => document.querySelectorAll('#doc thead th[data-el]').length === 6);
+  assert(!(await columns()).includes('First seen'), 'a property that a view hides still shows in it');
+  await showView(page, 2);
+  assert((await columns()).includes('First seen'), 'a property that one view hides is hidden in another');
+  /* the Toolbox adds a property of the type that is chosen, a view, and a row */
+  await toolbox(page);
+  assert(
+    (await offeredFor(page)) === 'Technologies Designer' &&
+      (await offered(page)) === 'row text number selection multipleSelection checkbox date relation link view',
+    `the Toolbox of a table offers: ${await offeredFor(page)}: ${await offered(page)}`,
+  );
+  const wide = (await columns()).length;
+  await entry(page, 'selection').dblclick();
+  await page.locator('#doc thead th.on').waitFor();
+  assert(
+    (await columns()).length === wide + 1 && (await page.locator('#doc thead th.on').innerText()) === 'Selection',
+    'a property that was added is not a marked column of the table',
+  );
+  await page.locator('#doc tbody tr').first().locator('td').last().locator('select').selectOption('Second');
+  await page.locator('#doc tbody tr').first().locator('td').last().locator('select.c-green').waitFor();
+  await entry(page, 'view').dblclick();
+  await page.locator('#doc .km-view.on:text-is("View 4")').waitFor();
+  assert(
+    (await shownRows()).length === 9 && (await countOf(page, '.km-view')) === 4,
+    'a view that was added does not show every row, or is not one of the views',
+  );
+  await properties(page);
+  await field(page, 'Only rows whose').selectOption({ label: 'Maturity' });
+  await field(page, 'Is').selectOption('Proven');
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 2);
+  assert(
+    (await shownRows()).sort().join() === 'Heat pumps,Smart meters',
+    `a view that asks for what is proven shows: ${await shownRows()}`,
+  );
+  await page.locator('[data-panel="properties"] [data-act="Remove view"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3);
+  /* a relation leads to the table its rows are of, and one to a row of its own table marks that row */
+  await showView(page, 0);
+  await page.locator('#doc [data-el="r.vehicle-to-grid"] .km-rel').click();
+  await page.locator('#tabs .on', { hasText: 'Stakeholders' }).waitFor();
+  assert(
+    (await selectedRow(page)) === 'Stakeholders' && (await shownRows()).includes('Charge point operators'),
+    'a relation does not lead to the table its rows are of',
+  );
+  await openTool(page, 'Milestones');
+  await page
+    .locator('#doc [data-el="r.pilot"] td', { has: page.locator('[data-rel="go"]') })
+    .locator('.km-rel')
+    .click();
+  assert(
+    (await page.locator('#doc tbody tr.on').getAttribute('data-el')) === 'r.go' &&
+      (await page.locator('.pg-head b').innerText()) === 'Decision to go',
+    'a relation to a row of its own table does not mark that row',
+  );
+  /* a row is taken away in the Properties, and what related to it no longer does */
+  const related = await page.locator('#doc [data-rel="go"]').count();
+  assert(related >= 1, 'no milestone comes after the first');
+  await properties(page);
+  await page.locator('[data-panel="properties"] [data-act="Remove row"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 3);
+  assert((await page.locator('#doc [data-rel="go"]').count()) === 0, 'a row that is gone is still related to');
+
+  /* what was changed is there when the page is loaded again */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await openTool(page, 'Technologies');
+  assert(
+    (await shownRows()).includes('Heat pumps') &&
+      (await shownRows()).length === 9 &&
+      (await columns()).includes('Selection') &&
+      (await countOf(page, '.km-view')) === 3,
+    `what was changed of the table is not kept: ${await shownRows()} in ${await columns()}`,
+  );
+});
+
+await test('editing: the views of a knowledge table are worked with on their tabs, in the bar and in the editors under it, as on a clone, and a view is as it was left when the page is loaded again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "views"), on the table the showcase holds */
+  await viewsOfRisks(page, {
+    leave: async () => {
+      await openTool(page, 'Technologies');
+      await openTool(page, 'Risks');
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await openTool(page, 'Risks');
+    },
+  });
+});
+
+await test('editing: the columns of a knowledge table are worked with on their headers, as on a clone: the menu of a column, a column dragged and made narrower, a new property, a change of type, and the panel of the options', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "columns"), on the table the showcase holds */
+  await columnsOfRisks(page, {});
+});
+
+await test('editing: the rows and cells of a knowledge table are worked with in the table, as on a clone: a cell of every type in its place, the keys of the sheet, rows selected, set, deleted and moved, a row added in a group, and a calculation under a column', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Technologies');
+  /* the gestures of a clone (test/e2e/tables.mjs, "rows and cells"), on the table the showcase holds */
+  await rowsOfTechnologies(page, {});
+});
+
+await test('editing: what is done to a table while the answers to what was done before are still on their way has its turn after them: a change after an Undo is not refused, and one that builds on the change before it is not lost', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(15000);
+  /* a storage that answers late: what a person does next is done before the answer to what was done is there */
+  await charging(page, '?backend=slow:300');
+  await openTool(page, 'Technologies');
+  const cell = (id, property) => page.locator(`#doc .tool tbody tr[data-el="r.${id}"] [data-c="${property}"]`);
+  /* what is said meanwhile, and what the table shows once the answers are there */
+  let said = [];
+  const settles = async (what, now, expected) => {
+    const until = Date.now() + 8000;
+    for (;;) {
+      said = [...new Set([...said, ...(await page.locator('.toast').allInnerTexts())])];
+      const is = await now();
+      if (JSON.stringify(is) === JSON.stringify(expected)) return;
+      assert(
+        Date.now() < until,
+        `${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected; it was said: ${JSON.stringify(said)}`,
+      );
+      await page.waitForTimeout(50);
+    }
+  };
+  /* a box is ticked, that is taken back, and another box is ticked, without waiting for any of it: the first is as
+     it was and the second is changed */
+  const ticked = () => Promise.all(['smart-charging', 'dynamic-tariffs'].map(id => cell(id, 'chosen').isChecked()));
+  const before = await ticked();
+  await cell('smart-charging', 'chosen').click();
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('Control+z');
+  await cell('dynamic-tariffs', 'chosen').click();
+  await settles('the boxes after a tick, an Undo and a tick of another', ticked, [before[0], !before[1]]);
+  /* in the list of a cell an option is ticked, unticked again, and another is ticked: the cell has the other one */
+  const tags = cell('batteries', 'tags');
+  const list = page.locator('body > .km-choose');
+  await tags.click();
+  await list.waitFor();
+  for (const option of ['market', 'market', 'data']) await list.locator(`[data-pick="${option}"]`).click();
+  await page.keyboard.press('Escape');
+  await settles(
+    'the tags after one was ticked, unticked and another ticked',
+    async () => (await tags.locator('.pill').allInnerTexts()).map(tag => tag.trim()),
+    ['grid', 'data'],
+  );
+  assert(!said.some(words => /in the meantime|cannot be read/.test(words)), `it was said: ${JSON.stringify(said)}`);
+});
+
+await test('editing: the relations between knowledge tables are worked with, as on a clone: a row made in another table from a cell, a related row that leads to its table, a new relation, rows deleted that others relate to, a related row that is gone, and rows nested under their parents', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await openTool(page, 'Risks');
+  /* the gestures of a clone (test/e2e/tables.mjs, "relations"), on the tables the showcase holds */
+  await relationsOfRisks(page, {});
+});
+
+/* the knowledge tables of the project that opens (Peter, 2026-12-05): two in "Delivery" and one in "Documentation" */
+await test('knowledge tables: "Releases", "Release work" and "Team" of the project that opens show the properties, the rows and the views their files hold, a row shows each value as its type asks, a relation leads to the table its rows are of in another level, and a link opens the item it names', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  const shownRows = () =>
+    page.locator('#doc tbody tr').evaluateAll(list => list.map(tr => tr.querySelector('.ttl').value));
+  const columns = () => page.locator('#doc thead th[data-el]').allInnerTexts();
+  const views = () => page.locator('#doc .km-view').allInnerTexts();
+  const sum = property => page.locator(`#doc [data-sum="${property}"]`).textContent();
+  const shows = async (name, expected) => {
+    const now = { columns: (await columns()).join(), rows: (await shownRows()).join(), views: (await views()).join() };
+    assert(
+      JSON.stringify(now) === JSON.stringify(expected),
+      `${name} shows ${JSON.stringify(now)} where ${JSON.stringify(expected)} was expected`,
+    );
+  };
+  await expand(page, 'Delivery');
+  await openTool(page, 'Releases');
+  await shows('Releases', {
+    columns: 'Release,Date,State,Brings,Comes after,Checked with,Goes out through',
+    rows: '0.7.0,0.8.0,0.9.0,1.0.0',
+    views: 'All releases,Still to come',
+  });
+  await showView(page, 1);
+  assert(
+    (await shownRows()).join() === '0.9.0,1.0.0' && (await sum('name')) === 'Count 2',
+    `the view of what is still to come shows: ${await shownRows()}`,
+  );
+  await openTool(page, 'Release work');
+  await shows('Release work', {
+    columns: 'Name,For,State,Area,Owner,Days left,Reviewed,Where',
+    rows: [
+      'Release pipelines to staging and production',
+      'Outage map page',
+      'Tariff classes in the ontology',
+      'Smart meter readings of 2025 in Bronze',
+      'Backtest of the load forecast',
+      'Load test at four times the readings',
+      'Report an outage from the portal',
+      'The triage agent sorts what is reported',
+    ].join(),
+    views: 'All work,Still open,By state',
+  });
+  assert(
+    (await sum('name')) === 'Count 8' && (await sum('days')) === 'Sum 32' && (await sum('reviewed')) === 'Checked 2',
+    `the columns do not say what they come to: ${await page.locator('#doc .km-sums td').allInnerTexts()}`,
+  );
+  /* a row shows each value as the type of its property asks, and its relations name a row of a table in the same
+     level and one of a table in another level */
+  const backtest = page.locator('#doc [data-el="r.backtest"]');
+  const related = (line, to) => line.locator('td', { has: page.locator(`[data-rel="${to}"]`) }).locator('.km-rel');
+  assert(
+    (await backtest.locator('select.km-pick').evaluate(pick => pick.selectedOptions[0].textContent)) === 'Blocked' &&
+      (await backtest.locator('select.km-pick').evaluate(pick => pick.classList.contains('c-red'))) &&
+      (await backtest.locator('.t-multipleSelection .pill').allInnerTexts()).join() === 'AI,Data analysis' &&
+      !(await backtest.locator('.t-checkbox input').isChecked()) &&
+      (await related(backtest, 'r-0-9').innerText()) === '0.9.0' &&
+      (await related(backtest, 'priya').innerText()) === 'Priya Nair' &&
+      (await backtest.locator('.kl').getAttribute('title')) === 'Open Forecast backtest 2025',
+    'a row of "Release work" does not show each of its values as the type of its property asks',
+  );
+  /* its owner leads to "Team", which is in "Documentation" */
+  await related(backtest, 'priya').click();
+  await page.locator('#tabs .on', { hasText: 'Team' }).waitFor();
+  await shows('Team', {
+    columns: 'Name,Role,Works on,With the team since,Knows best',
+    rows: 'Priya Nair,Jonas Weber,Mei Tanaka,Sam Rivera',
+    views: 'Everyone,By role',
+  });
+  assert((await selectedRow(page)) === 'Team', `the Explorer has ${await selectedRow(page)} selected`);
+  /* and what a person knows best is an item of the project, which the link opens */
+  await page.locator('#doc [data-el="r.sam"] .kl').click();
+  await page.locator('#tabs .on', { hasText: 'Outage map' }).waitFor();
+  /* none of the three is an error in the Problems */
+  if (await page.locator('[data-panel="problems"]').isHidden())
+    await page.locator('[data-tw="problems"]').first().click();
+  const problems = await page.locator('[data-panel="problems"]').innerText();
+  assert(!/Releases|Release work|Team/.test(problems), `the Problems name a table: ${problems}`);
+});
+
+await test('editing: every other tool of knowledge management is changed in the Properties and from the Toolbox, and what has a place is dragged to another', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  const head = () =>
+    page
+      .locator('.pg-head')
+      .innerText()
+      .then(text => text.replace(/\s+/g, ' '));
+  /* where something is on the plane of its diagram, which may be scrolled */
+  const placed = async locator => {
+    const [box, plane] = [await locator.boundingBox(), await page.locator('#doc .dg').boundingBox()];
+    return [box.x - plane.x, box.y - plane.y];
+  };
+  /* a technology radar: a trend is dragged along the curve and stays on it, into another phase */
+  await openTool(page, 'Global technology radar');
+  await mark(page, 0).click();
+  await properties(page);
+  assert(
+    (await head()) === 'Digital twin of the grid Innovation trigger',
+    `the Properties of a trend say: ${await head()}`,
+  );
+  const trend = page.locator('#doc .kx:has([data-el="0"])');
+  const onCurve = await placed(trend);
+  await dragBy(page, mark(page, 0), 260, 90);
+  await page.waitForFunction(
+    () => document.querySelector('[data-panel="properties"] [data-f="Along the curve"]').value !== '7',
+  );
+  const along = Number(await field(page, 'Along the curve').inputValue());
+  const further = await placed(trend);
+  assert(
+    along > 20 && along < 60 && Math.abs(further[0] - onCurve[0] - 260) < 12 && further[1] !== onCurve[1] + 90,
+    `a trend that was dragged is not as far along the curve as the pointer went, on the curve: ${along}, ${further} from ${onCurve}`,
+  );
+  assert(
+    !(await head()).endsWith('Innovation trigger'),
+    'a trend that was dragged along the curve is still in its phase',
+  );
+  await typeIn(page, 'Along the curve', '95');
+  await page.waitForFunction(() => document.querySelector('.pg-head').innerText.includes('Plateau of productivity'));
+  await field(page, 'Plateau in').selectOption({ label: 'under 2 years' });
+  await toolbox(page);
+  await entry(page, 'trend').dblclick();
+  await mark(page, 9).and(page.locator('.on')).waitFor();
+  assert((await countOf(page, '.km-trend')) === 10, 'a trend that was added to the radar is not drawn');
+  /* a Wardley map: a component is dragged to how evolved and how visible it is */
+  await openTool(page, 'Charging value chain');
+  await mark(page, 3).click();
+  await properties(page);
+  const component = page.locator('#doc .kx:has([data-el="3"])');
+  const was = await placed(component);
+  await dragBy(page, mark(page, 3), -300, 60);
+  await page.waitForFunction(
+    () => document.querySelector('[data-panel="properties"] [data-f="Evolution"]').value !== '0.875',
+  );
+  const evolved = await placed(component);
+  assert(
+    Number(await field(page, 'Evolution').inputValue()) < 0.7 &&
+      near([evolved[0] - was[0], evolved[1] - was[1]], [-300, 60], 3),
+    `a component that was dragged is not where the pointer went: ${evolved} from ${was}`,
+  );
+  await page.locator('[data-panel="properties"] [aria-label="Add to Needs"]').selectOption({ label: 'Load forecast' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc svg line:not([class])').length === 11);
+  await toolbox(page);
+  await entry(page, 'user').dblclick();
+  await mark(page, 9).and(page.locator('.on')).waitFor();
+  assert(
+    (await mark(page, 9).evaluate(e => e.closest('.km-comp').classList.contains('user'))) &&
+      (await countOf(page, '.km-comp')) === 10 &&
+      (await countOf(page, 'svg line:not([class])')) === 11,
+    'a user that was added is not one of the map, or took a need with it',
+  );
+  /* causal loops: a variable is dragged to another place, with its arrows, and stays there */
+  await openTool(page, 'Congestion dynamics');
+  const variable = page.locator('#doc .kx:has([data-el="v.0"])');
+  const arrows = () =>
+    page.locator('#doc .dg > svg path').evaluateAll(list => list.map(path => path.getAttribute('d')).join(' '));
+  const [stood, drawn] = [await placed(variable), await arrows()];
+  await dragBy(page, mark(page, 'v.0'), 70, -40);
+  await page.waitForFunction(
+    was => [...document.querySelectorAll('#doc .dg > svg path')].map(path => path.getAttribute('d')).join(' ') !== was,
+    drawn,
+  );
+  const stands = await placed(variable);
+  assert(
+    near([stands[0] - stood[0], stands[1] - stood[1]], [70, -40], 3) &&
+      (await mark(page, 'v.0').evaluate(e => e.classList.contains('on'))),
+    `a variable that was dragged is not where the pointer went, marked: ${stands} from ${stood}`,
+  );
+  await properties(page);
+  await typeIn(page, 'Name', 'Electric vehicles');
+  await page.locator('#doc [data-el="v.0"]:has-text("Electric vehicles")').waitFor();
+  await page
+    .locator('[data-panel="properties"] [aria-label="Add to Lowers"]')
+    .selectOption({ label: 'Smart charging' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc svg g > path[marker-end]').length === 9);
+  await toolbox(page);
+  await entry(page, 'R').dblclick();
+  await mark(page, 'o.3').and(page.locator('.on')).waitFor();
+  assert(
+    (await mark(page, 'o.3').getAttribute('title')) === 'Reinforcing loop',
+    'a loop that was added is not of the type that was chosen',
+  );
+  /* a mind map: a branch says something else, and gets a branch of its own */
+  await openTool(page, 'Charging options');
+  await mark(page, 'r.0').click();
+  await properties(page);
+  await typeIn(page, 'Text', 'Steer the charging');
+  await page.locator('#doc [data-el="r.0"]:has-text("Steer the charging")').waitFor();
+  await toolbox(page);
+  await entry(page, 'branch').dblclick();
+  await page.locator('#doc [data-el="r.0.3"].on').waitFor();
+  assert((await countOf(page, '[data-el^="r."]')) === 19, 'a branch that was added under the marked one is not drawn');
+  await properties(page);
+  await page.locator('[data-panel="properties"] [data-act^="Remove"]').click();
+  await mark(page, 'r.0.3').waitFor({ state: 'detached' });
+  /* a dependency graph: what a node is at, and what it needs */
+  await openTool(page, 'Rollout dependencies');
+  await mark(page, 4).click();
+  await properties(page);
+  await field(page, 'State').selectOption('done');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .km-dep.done').length === 3);
+  assert((await head()) === 'Tariff approved by the regulator Done', `the Properties of a node say: ${await head()}`);
+  await page.locator('[data-panel="properties"] [aria-label="Add to Needs"]').selectOption({ label: 'Decision to go' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path').length === 12);
+  await toolbox(page);
+  await entry(page, 'node').dblclick();
+  await mark(page, 9).and(page.locator('.on')).waitFor();
+  /* a knowledge base: an entry is answered */
+  await openTool(page, 'Decision log');
+  await markRow(page, 5);
+  await properties(page);
+  await typeIn(page, 'Status', 'Accepted');
+  await page.waitForFunction(() => document.querySelector('#doc [data-el="5"]').innerText.includes('Accepted'));
+  await toolbox(page);
+  await entry(page, 'entry').dblclick();
+  await mark(page, 7).and(page.locator('.on')).waitFor();
+  assert((await countOf(page, '[data-el]')) === 8, 'an entry that was added is not drawn');
+  /* requirements: a goal is worded again, and gets a requirement */
+  await openTool(page, 'Smart charging requirements');
+  await markRow(page, '1');
+  await properties(page);
+  await typeIn(page, 'Title', 'The rollout fits the organisation');
+  await page.locator('#doc [data-el="1"]:has-text("The rollout fits the organisation")').waitFor();
+  await toolbox(page);
+  await entry(page, 'requirement').dblclick();
+  await page.locator('#doc [data-el="1.2"].on').waitFor();
+  assert(
+    (await countOf(page, '[data-el]')) === 11 &&
+      (await countOf(page, '[data-el="0"], [data-el="1"], [data-el="2"]')) === 2,
+    `the requirements are ${await countOf(page, '[data-el]')}, under more or fewer than 2 goals`,
+  );
+});
+
+await test('canvas: going to what is beside what shows pans there, with what showed going out as what shows now comes in, a level and an item in its tool alike', (_context, errors) =>
+  withMotion(errors, async (page, area) => {
+    const places = await cardsAt(page);
+    const card = await cardOf(page, 'Ingestion').boundingBox();
+    /* a zoom, for its timing */
+    const zoom = await playedBy(
+      page,
+      async () => {
+        await page.mouse.click(card.x + 20, card.y + 12);
+        await page.mouse.click(card.x + 20, card.y + 12);
+      },
+      'Ingestion as canvas',
+    );
+    const shift = transform =>
+      /^translate\(([-\d.]+)px,([-\d.]+)px\) scale\(([\d.]+)\)$/.exec(transform)?.slice(1).map(Number);
+    /* by a step, to what is beside what shows: in the direction it lies on the canvas of the level they share */
+    const beside = async (step, shows, towards) => {
+      const { copy, shown, frame } = await playedBy(page, step, shows);
+      const [comes, goes] = [shift(shown.frames[0].transform), shift(copy.frames[1].transform)];
+      assert(
+        comes && goes && shown.frames[1].transform === still && copy.frames[0].transform === still,
+        `on the way to ${shows} what showed does not start, or what shows now does not end, where it belongs: ${shown.frames[0].transform}, ${copy.frames[1].transform}`,
+      );
+      /* what shows now comes from as far as the document area reaches, and what showed goes as far the other way */
+      const far = Math.hypot(comes[0] / area.width, comes[1] / area.height);
+      assert(
+        Math.abs(far - 1) < 0.01 && near([goes[0], goes[1]], [-comes[0], -comes[1]], 0.5),
+        `on the way to ${shows} what shows now comes from ${comes}, and what showed goes to ${goes}, in an area of ${[area.width, area.height]}`,
+      );
+      assert(
+        Math.sign(Math.round(comes[0])) === Math.sign(Math.round(towards[0])) &&
+          Math.sign(Math.round(comes[1])) === Math.sign(Math.round(towards[1])),
+        `what shows now comes from ${comes}, though it lies towards ${towards}`,
+      );
+      /* what shows now fades in over all of the time what showed fades out, with the timing of a zoom */
+      assert(
+        shown.frames[0].opacity === 0 &&
+          shown.frames[1].opacity === 1 &&
+          shown.frames.every(f => f.offset === undefined),
+        `what shows now does not fade in all the way: ${JSON.stringify(shown.frames)}`,
+      );
+      assert(
+        frame.duration === zoom.frame.duration && frame.easing === zoom.frame.easing,
+        `a pan takes ${frame.duration} at ${frame.easing}, and a zoom ${zoom.frame.duration} at ${zoom.frame.easing}`,
+      );
+    };
+    const towards = (from, to) => [places[to][0] - places[from][0], places[to][1] - places[from][1]];
+    await beside(() => row(page, 'Ontology').click(), 'Ontology as canvas', towards('Ingestion', 'Ontology'));
+    await beside(() => row(page, 'Ingestion').click(), 'Ingestion as canvas', towards('Ontology', 'Ingestion'));
+    /* two items in their tools, beside each other in their level */
+    await expand(page, 'Ingestion');
+    await expand(page, 'Pipelines');
+    await row(page, 'Customer sync').dblclick();
+    await page.locator('.zoom-from').waitFor({ state: 'detached' });
+    await page.locator('#doc .tool').waitFor();
+    await page.waitForFunction(() => !document.querySelector('#doc > :first-child').getAnimations().length);
+    const { shown, copy } = await playedBy(
+      page,
+      () => row(page, 'Telemetry stream').click(),
+      'Telemetry stream as editor',
+    );
+    assert(
+      shift(shown.frames[0].transform) && shown.frames[0].opacity === 0 && shift(copy.frames[1].transform),
+      'between two items in their tools nothing pans',
+    );
+  }));
+
+await test('views: one row at the top right of the document area says how an item shows, the text at its left and what the item opens in at its right, each with an icon, a level shows as the text of its .adp as well and a web page as its page.html, and no document has a canvas but a knowledge graph', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  /* a level shows as the text of its .adp, as the table of what it holds and as a canvas, which it opens as and
+     which is at the right */
+  const buttons = () =>
+    page.locator('#dm button').evaluateAll(list =>
+      list.map(button => ({
+        view: button.dataset.dm,
+        says: button.textContent.trim(),
+        icon: button.querySelectorAll('svg').length,
+        left: Math.round(button.getBoundingClientRect().left),
+      })),
+    );
+  const level = await buttons();
+  assert(
+    (await views(page)) === 'text,table,canvas*' && level[0].left < level[1].left && level[1].left < level[2].left,
+    `the buttons that say how a level shows are: ${JSON.stringify(level)}`,
+  );
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#doc tr.clk').first().waitFor();
+  assert(
+    (await views(page)) === 'text,table*,canvas',
+    `the buttons change places with what shows: ${await views(page)}`,
+  );
+  /* every row of the Explorer open, so that an item is found by its name */
+  for (let opened = 0; opened < 600; opened++) {
+    const closed = page.locator('#tree .row .tw:not(.open):not(:empty)');
+    if (!(await closed.count())) break;
+    await closed.first().click();
+  }
+  /* opens an item by a double click, which closes the row of a level: that is opened again */
+  const show = async name => {
+    await row(page, name).dblclick();
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    if (
+      await row(page, name)
+        .locator('.tw')
+        .evaluate(twisty => !!twisty.firstChild)
+    )
+      await expand(page, name);
+  };
+  /* what each kind of item shows as: the buttons in their order, the one it opens in last, and what they say */
+  const WORDS = {
+    canvas: 'Canvas',
+    diagram: 'Diagram',
+    table: 'Table',
+    form: 'Form',
+    map: 'Map',
+    graph: 'Graph',
+    designer: 'Designer',
+    rich: 'Rich text',
+    text: 'Text',
+  };
+  const seen = new Set();
+  for (const [name, row_] of [
+    ['Meter readings to Bronze', 'text,diagram*'],
+    ['Asset model', 'text,diagram*'],
+    ['Network of Lage Weide', 'text,graph*'],
+    ['Grid knowledge graph', 'text,canvas,table*'],
+    ['Large transformers', 'text,graph,table*'],
+    ['Regions', 'text,map,table*'],
+    ['Grid map', 'text,table,map*'],
+    ['Meter reading', 'text,form*'],
+    ['Substation', 'form*'],
+    ['Triage golden set', 'text,table*'],
+    ['Load forecast overview', 'text,designer*'],
+    ['Home', 'text,designer*'],
+    ['Architecture overview', 'text,rich*'],
+    ['Asset types', 'text*'],
+    ['Pipelines', 'text,table,canvas*'],
+  ]) {
+    await show(name);
+    assert((await views(page)) === row_, `${name} shows as ${await views(page)}, not as ${row_}`);
+    for (const button of await buttons()) {
+      assert(
+        button.says === WORDS[button.view] && button.icon === 1,
+        `the button of ${name} for ${button.view} says ${button.says} and has ${button.icon} icons`,
+      );
+      seen.add(button.view);
+    }
+  }
+  assert(
+    Object.keys(WORDS).every(view => seen.has(view)),
+    `no item shows as ${Object.keys(WORDS).filter(view => !seen.has(view))}`,
+  );
+  /* the canvas of a knowledge graph is its own: the cards of what it holds, and not the level it is in */
+  await show('Grid knowledge graph');
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await showing(page)) === 'Grid knowledge graph as canvas' &&
+      (await page.locator('#doc .card').allInnerTexts()).some(name => name.includes('Large transformers')),
+    `the canvas of a knowledge graph does not show what it holds: ${await showing(page)}`,
+  );
+  /* The text of a level is its .adp, the file every area and group has: what the level is, what it holds in their
+     order, and what is on its canvas. It is the text the File System view shows of that file. */
+  await show('Pipelines');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const settings = await shownText(page);
+  assert(
+    settings.startsWith('# Shared settings') &&
+      /^name: "Pipelines"$/m.test(settings) &&
+      /^children:$/m.test(settings) &&
+      (await views(page)) === 'text*,table,canvas' &&
+      (await showing(page)) === 'Pipelines as editor',
+    `the text of a level is not its .adp: ${(await views(page)) + ' ' + settings.slice(0, 200)}`,
+  );
+  /* Alt+C goes on to the canvas, around the row, and the level is a level as before */
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .card').first().waitFor();
+  assert((await views(page)) === 'text,table,canvas*', `after Alt+C a level shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc tr.clk').first().waitFor();
+  assert((await views(page)) === 'text,table*,canvas', `after Alt+C twice a level shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,table,canvas', `after Alt+C three times a level shows as ${await views(page)}`);
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  /* the text of a web page is its page.html, the file its sections are in, and its designer is a click away */
+  await show('Home');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const html = await shownText(page);
+  assert(
+    html.startsWith('<!doctype html>') &&
+      html.includes('<title>Home</title>') &&
+      html.includes('<section id="hero"><div class="b-hero">') &&
+      (await views(page)) === 'text*,designer' &&
+      (await page.locator('#tabs .on').innerText()).trim() === 'Home',
+    `the text of a web page is not its page.html: ${(await views(page)) + ' ' + html.slice(0, 200)}`,
+  );
+  assert(
+    (await page.locator('#doc .bk').count()) === 0 &&
+      (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'the sections of a web page, or the widths it is looked at in, show beside its text',
+  );
+  await page.locator('#dm [data-dm="designer"]').click();
+  await page.locator('#doc .bk').first().waitFor();
+  assert((await views(page)) === 'text,designer*', `back in its designer a web page shows as ${await views(page)}`);
+  /* the text of a document is what is kept of it, one thing to a line, and the tool of the item is a click away */
+  await show('Meter readings to Bronze');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const kept = await shownText(page);
+  assert(
+    kept.split('\n').length > 20 && kept.includes('"nodes": [') && (await views(page)) === 'text*,diagram',
+    `the text of a pipeline is not what is kept of it: ${kept.slice(0, 80)}`,
+  );
+  assert(
+    (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'what the diagram of a pipeline adds beside the breadcrumbs is there beside its text',
+  );
+  await page.locator('#dm [data-dm="diagram"]').click();
+  await page.locator('#doc .surf .dg').waitFor();
+  /* the text of a schema is the JSON Schema it stands for */
+  await show('Meter reading');
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  assert(
+    (await page.locator('#doc .code').innerText()).includes('"x-ontology": "Meter.serialNumber"') &&
+      (await page.locator('#crumb-side').evaluate(side => side.children.length)) === 0,
+    'the text of a schema is not its JSON Schema, or a switch of its own is still beside the breadcrumbs',
+  );
+  /* the way that was chosen stays with the item while another one shows */
+  await show('Regions');
+  assert((await views(page)) === 'text,map,table*', `GeoJSON data opens as ${await views(page)}`);
+  await show('Meter reading');
+  assert((await views(page)) === 'text*,form', `a schema that was shown as text shows as ${await views(page)} later`);
+  /* Alt+C shows the next, from the right to the left and around */
+  await show('Regions');
+  await page.locator('#doc #gd-features').waitFor();
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .gm-map').waitFor();
+  assert((await views(page)) === 'text,map*,table', `after Alt+C GeoJSON data shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,map,table', `after Alt+C twice GeoJSON data shows as ${await views(page)}`);
+  await page.keyboard.press('Alt+c');
+  await page.locator('#doc #gd-features').waitFor();
+  assert(
+    (await views(page)) === 'text,map,table*',
+    `after Alt+C three times GeoJSON data shows as ${await views(page)}`,
+  );
+});
+
+await test('breadcrumbs: their row is as high as the row of the tabs, what a tool adds is beside them and as high as the switch of the tabs, and it is gone with the tool', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html');
+  await ready(page);
+  /* how high the row of the breadcrumbs is, and what of the tool beside them reaches out of it */
+  const rowOf = () =>
+    page.locator('.crumbs').evaluate(crumbs => {
+      const row = crumbs.getBoundingClientRect();
+      const inside = row.bottom - parseFloat(getComputedStyle(crumbs).borderBottomWidth);
+      return {
+        height: row.height,
+        tabs: document.querySelector('.tabbar').getBoundingClientRect().height,
+        beside: document.querySelector('#crumb-side').children.length,
+        out: [...document.querySelectorAll('#crumb-side > *')]
+          .map(part => part.getBoundingClientRect())
+          .filter(box => box.top < row.top || box.bottom > inside || box.right > row.right).length,
+      };
+    });
+  /* a form has nothing to add: its row is the measure */
+  await expand(page, 'Delivery');
+  await expand(page, 'Environments');
+  await row(page, 'Staging').click();
+  await page.locator('#doc .form').waitFor();
+  const plain = await rowOf();
+  assert(plain.beside === 0, 'a tool with nothing to add has something beside the breadcrumbs');
+  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a form has the header of a diagram');
+  assert(
+    plain.height === plain.tabs,
+    `the row of the breadcrumbs is not as high as the row of the tabs: ${JSON.stringify(plain)}`,
+  );
+  /* how high, how large written and how far to the right a control is: that of the tabs is the measure */
+  const controlOf = selector =>
+    page.locator(selector).evaluate(control => {
+      const box = control.getBoundingClientRect();
+      return {
+        height: box.height,
+        right: box.right,
+        font: getComputedStyle(control.querySelector('button') ?? control).fontSize,
+      };
+    });
+  const same = (one, other) => one.height === other.height && one.right === other.right && one.font === other.font;
+  assert(
+    (await page.locator('#doc .tk').count()) === 0 && (await page.locator('#doc .tb').count()) === 0,
+    'a tool has a bar over what it shows that says what it is',
+  );
+  /* a web page has a switch there that chooses no view: how wide the page is. It works, in a row that is no higher */
+  await expand(page, 'Portal');
+  await expand(page, 'Pages');
+  await row(page, 'Home').click();
+  await page.locator('#crumb-side #pg-dev').waitFor();
+  const switched = await rowOf();
+  assert(
+    switched.height === plain.height && switched.beside === 1 && switched.out === 0,
+    `the switch of a web page does not fit the row of the breadcrumbs: ${JSON.stringify(switched)} against ${JSON.stringify(plain)}`,
+  );
+  const ofTabs = await controlOf('#dm');
+  const ofPage = await controlOf('#crumb-side #pg-dev');
+  assert(
+    same(ofPage, ofTabs),
+    `the switch of a web page is not as the switch of the tabs is: ${JSON.stringify(ofPage)} against ${JSON.stringify(ofTabs)}`,
+  );
+  await page.locator('#crumb-side #pg-dev button').nth(1).click();
+  assert(
+    (await page
+      .locator('#crumb-side #pg-dev button')
+      .nth(1)
+      .evaluate(button => button.classList.contains('on'))) && (await rowOf()).beside === 1,
+    'the switch beside the breadcrumbs does not say how wide the page shows',
+  );
+  /* a schema has none: how it shows is in the row of views alone */
+  await expand(page, 'Schemas');
+  await expand(page, 'Source schemas');
+  await row(page, 'Meter reading').click();
+  await page.locator('#doc .scroll').waitFor();
+  assert((await rowOf()).beside === 0, 'a schema has something beside the breadcrumbs');
+  /* a button fits as well */
+  await expand(page, 'Ingestion');
+  await expand(page, 'Pipelines');
+  await row(page, 'Telemetry stream').click();
+  await page.locator('#crumb-side #f-run').waitFor();
+  const run = await rowOf();
+  assert(
+    run.height === plain.height && run.beside === 1 && run.out === 0,
+    `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
+  );
+  assert(
+    (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === 'Telemetry stream',
+    'the diagram of a pipeline does not have the header of a canvas',
+  );
+  const ofRun = await controlOf('#crumb-side #f-run');
+  assert(
+    same(ofRun, await controlOf('#dm')),
+    `Run is not as high, as large or as far to the right as the switch of the tabs: ${JSON.stringify(ofRun)}`,
+  );
+  /* an entity type adds nothing: what led to the diagram of its model is gone */
+  await expand(page, 'Ontology');
+  await expand(page, 'Asset model');
+  await row(page, 'Substation').click();
+  await page.locator('#doc .grid').first().waitFor();
+  assert(
+    (await rowOf()).beside === 0 && (await page.locator('#e-dia').count()) === 0,
+    'what the tool before added is still beside the breadcrumbs of an entity type',
+  );
+  /* and as a canvas nothing of a tool is beside the breadcrumbs: a knowledge graph, which is the one document that
+     shows as a canvas, has its three tables there, and its canvas has not */
+  await row(page, 'Grid knowledge graph').click();
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#crumb-side #kg-tabs').waitFor();
+  await page.locator('#dm [data-dm="canvas"]').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert((await rowOf()).beside === 0, 'the switch of a tool is beside the breadcrumbs of a canvas');
+});
+
+await test('knowledge graph: its nodes, relations and types are managed as tables, a view draws what its query finds, and a query is typed, run and shows what it finds', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ontology');
+  const tabs = await page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  const rows = table => page.locator(`#doc ${table} tbody tr`).count();
+  const cells = (table, row = 0) => page.locator(`#doc ${table} tbody tr`).nth(row).locator('td').allInnerTexts();
+  const said = async () => (await page.locator('#doc .hint').allInnerTexts()).join(' ');
+  /* the graph is a level that opens in its designer: its nodes as a table, with what it is kept to over it */
+  await row(page, 'Grid knowledge graph').dblclick();
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#doc #kg-nodes').waitFor();
+  assert(
+    (await rows('#kg-nodes')) === 75,
+    `the table of nodes has ${await rows('#kg-nodes')} rows, and the graph 75 nodes`,
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === tabs, `the bar over the table is ${bar} high and the row of the tabs ${tabs}`);
+  assert(
+    (await page.locator('#crumb-side #kg-tabs button').allInnerTexts()).join() === 'Nodes,Relations,Types' &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    'the tables of a knowledge graph and its search are not beside the breadcrumbs',
+  );
+  /* kept to a type, the table has the properties of that type as columns; a search keeps it to what holds the text */
+  await page.locator('#doc [data-keep="Transformer"]').click();
+  assert(
+    (await rows('#kg-nodes')) === 12 &&
+      (await page.locator('#doc #kg-nodes th').allInnerTexts()).join() === 'Name,rating,phases,Leads to,Comes from',
+    'kept to a type, the table does not show the nodes of that type with their properties',
+  );
+  await page.locator('#crumb-side .find input').fill('630');
+  assert((await rows('#kg-nodes')) === 2, `a search for 630 leaves ${await rows('#kg-nodes')} transformers, not 2`);
+  await page.locator('#crumb-side .find input').fill('');
+  /* a node shows in the Properties, which change it and what it leads to */
+  await mark(page, 'n.t3').click();
+  const sheet = await properties(page);
+  await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
+  assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a node says of itself');
+  await typeIn(page, 'rating', '315');
+  await page.locator('#doc [data-el="n.t3"] td', { hasText: '315' }).waitFor();
+  await field(page, 'Leads to').locator('select').selectOption({ label: 'serves: Schoolstraat 9' });
+  await page.locator('#doc [data-el="n.t3"] td.num', { hasText: '2' }).first().waitFor();
+  /* a new node is of the type the table is kept to, and is marked */
+  await page.locator('#doc #kg-node').click();
+  await sheet.locator('.pg-head b', { hasText: 'New transformer' }).waitFor();
+  assert((await rows('#kg-nodes')) === 13, 'a new node is not in the table of its type');
+  await typeIn(page, 'Name', 'T-1004');
+  await page.locator('#doc #kg-nodes td', { hasText: 'T-1004' }).waitFor();
+  /* the Toolbox adds a node of the type of what is marked */
+  await mark(page, 'n.t1').click();
+  await toolbox(page);
+  await page.locator('[data-panel="toolbox"] [data-entry="node"]').dblclick();
+  await page.locator('#doc #kg-nodes tbody tr').nth(13).waitFor();
+  /* the relations, kept to one of them, and the types with what they count */
+  await page.locator('#crumb-side [data-tab="relations"]').click();
+  assert((await rows('#kg-edges')) === 87, `the table of relations has ${await rows('#kg-edges')} rows, not 87`);
+  await page.locator('#doc [data-keep="isolates"]').click();
+  assert(
+    (await rows('#kg-edges')) === 4 && (await cells('#kg-edges')).join() === 'SW-LW-01,isolates,LW-01',
+    `kept to a relation, the table shows ${await cells('#kg-edges')}`,
+  );
+  await page.locator('#crumb-side [data-tab="types"]').click();
+  assert(
+    (await rows('#kg-types')) === 9 && (await rows('#kg-relations')) === 9,
+    'the types of the nodes and of the relations are not each a table',
+  );
+  const type = await cells('#kg-types', 4);
+  assert(
+    type[0] === 'Transformer' && type[1].replace(/\s+/g, '') === 'ratingphases' && type[3] === '14',
+    `the type of the transformers shows as ${JSON.stringify(type)}`,
+  );
+  /* a type leads to the model that defines it */
+  assert(
+    (await page.locator('#doc #kg-types tbody tr').nth(4).locator('[data-link]').getAttribute('title')) ===
+      'Open Asset model',
+    'a type does not lead to the model that defines it',
+  );
+
+  /* a view draws what its query finds in the graph: here what is under one substation, in layers */
+  await expand(page, 'Grid knowledge graph');
+  await openTool(page, 'Network of Lage Weide');
+  await page.locator('#doc .kg-plane').waitFor();
+  const drawn = async () =>
+    `${await countOf(page, '.kg-node')} nodes, ${await countOf(page, '.kg-plane svg line')} relations`;
+  assert((await drawn()) === '11 nodes, 10 relations', `the view draws ${await drawn()}`);
+  assert(
+    (await page.locator('#crumb-side .km-legend').innerText()).replace(/\s+/g, ' ').trim() ===
+      'Substation Feeder Transformer ServicePoint',
+    'the types a view shows are not beside the breadcrumbs',
+  );
+  const ask = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(ask === tabs, `the bar with the query is ${ask} high and the row of the tabs ${tabs}`);
+  const head = await page.locator('#doc .cv-tl').innerText();
+  assert(head.trim() === 'Network of Lage Weide', `the view has ${head} as the header of its diagram`);
+  /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
+  const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
+  assert(
+    (await top('n.s1')) < (await top('n.f1')) && (await top('n.f1')) < (await top('n.t1')),
+    'in layers, a node is not under what leads to it',
+  );
+  const before = await mark(page, 'n.t1').boundingBox();
+  await page.locator('#doc [data-layout="web"]').click();
+  await page.locator('#doc [data-layout="web"].on').waitFor();
+  const after = await mark(page, 'n.t1').boundingBox();
+  assert(before.x !== after.x || before.y !== after.y, 'another layout leaves the nodes where they were');
+  /* a node shows in the Properties as the graph has it: with what was changed there, and nothing to change here */
+  await mark(page, 'n.t3').click();
+  await properties(page);
+  await sheet.locator('.pg-head b', { hasText: 'T-1003' }).waitFor();
+  assert(
+    (await field(page, 'rating').inputValue()) === '315' && (await field(page, 'rating').isDisabled()),
+    'a view does not show a node as the graph has it, as something to read',
+  );
+  /* a node is dragged to where it is to be */
+  await page.locator('#doc [data-layout="layers"]').click();
+  await page.locator('#doc [data-layout="layers"].on').waitFor();
+  const from = await mark(page, 'n.f2').boundingBox();
+  await dragBy(page, mark(page, 'n.f2'), 60, 30);
+  await page.waitForFunction(
+    left => Math.abs(document.querySelector('#doc [data-el="n.f2"]').getBoundingClientRect().left - left - 60) < 2,
+    from.x,
+  );
+  /* another query, another drawing; one that is wrong says what is wrong with it, and one that finds nothing says so */
+  const query = page.locator('#doc #kg-query');
+  await query.fill("MATCH (w:Switch {state: 'closed'})-[:isolates]->(f)");
+  await query.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .kg-node').length === 6);
+  await query.fill('MATCH (w:Switch');
+  await query.press('Enter');
+  await page.locator('#doc .hint.kg-wrong').waitFor();
+  assert((await said()) === 'The query ends before it is complete.', `a query that is wrong says: ${await said()}`);
+  await query.fill("MATCH (w:Switch {state: 'gone'})");
+  await query.press('Enter');
+  await page.locator('#doc .hint:not(.kg-wrong)').waitFor();
+  assert(
+    (await said()) === 'The query finds nothing in the knowledge graph.',
+    `a query that finds nothing says: ${await said()}`,
+  );
+
+  /* a query shows what it found when it was last run, as a table */
+  await openTool(page, 'Large transformers');
+  await page.locator('#doc #kg-rows').waitFor();
+  assert(
+    (await page.locator('#doc #kg-rows th').allInnerTexts()).join() === 'substation,feeder,transformer,kVA' &&
+      (await rows('#kg-rows')) === 7 &&
+      (await cells('#kg-rows')).join() === 'Nieuwegein,NG-01,T-4001,1000',
+    `the query shows ${await rows('#kg-rows')} rows, the first ${await cells('#kg-rows')}`,
+  );
+  assert(
+    (await page.locator('#crumb-side #kg-run').count()) === 1 &&
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
+      (await views(page)) === 'text,graph,table*',
+    `what runs a query is not beside the breadcrumbs, or how it shows what it found is not in the row of views: ${await views(page)}`,
+  );
+  /* what is typed is highlighted as it is typed, and is run with the button or with Ctrl+Enter */
+  const text = page.locator('#doc #kg-typed');
+  await text.fill(
+    "MATCH (c:Customer {segment: 'business'})-[:holds]->(p)\nRETURN c.name AS customer, count(p) AS points\nORDER BY points DESC, customer",
+  );
+  assert(
+    (await page.locator('#doc .kg-text .code .kw').allInnerTexts()).join(' ') ===
+      'MATCH RETURN AS count AS ORDER BY DESC',
+    `the words of a query are highlighted as ${await page.locator('#doc .kg-text .code .kw').allInnerTexts()}`,
+  );
+  assert((await rows('#kg-rows')) === 7, 'a query is run before it is asked to');
+  await page.locator('#crumb-side #kg-run').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc #kg-rows tbody tr').length === 4);
+  assert(
+    (await cells('#kg-rows')).join() === 'Koelhuis Noord,2',
+    `the query that was typed finds ${await cells('#kg-rows')} first`,
+  );
+  await text.fill('MATCH (c:Customer)-[:signs]->(k)-[:covers]->(p) WHERE');
+  await text.press('Control+Enter');
+  await page.locator('#doc .hint.kg-wrong').waitFor();
+  await text.fill('MATCH (c:Customer)-[:signs]->(k)-[:covers]->(p)');
+  await text.press('Control+Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc #kg-rows tbody tr').length === 9);
+  /* as a graph, what was found is drawn; a node of it shows in the Properties */
+  await page.locator('#dm [data-dm="graph"]').click();
+  await page.locator('#doc .kg-found .kg-plane').waitFor();
+  assert(
+    (await countOf(page, '.kg-node')) === 21,
+    `as a graph, the query draws ${await countOf(page, '.kg-node')} nodes`,
+  );
+  await mark(page, 'n.c1').click();
+  await sheet.locator('.pg-head b', { hasText: 'Vermeer Metaal' }).waitFor();
+  /* it is all kept: the graph, the view and the query are after a reload as they were left. Which tool shows is the
+     window's own state, which is kept a moment after it changed */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await page.locator('#doc .kg-found .kg-plane').waitFor();
+  assert((await countOf(page, '.kg-node')) === 21, 'a query is not kept as it was run');
+  await row(page, 'Network of Lage Weide').dblclick();
+  await page.locator('#doc .hint').waitFor();
+  assert(
+    (await page.locator('#doc #kg-query').inputValue()) === "MATCH (w:Switch {state: 'gone'})",
+    'the query of a view is not kept',
+  );
+  await row(page, 'Grid knowledge graph').dblclick();
+  await page.locator('#doc #kg-nodes').waitFor();
+  assert((await rows('#kg-nodes')) === 77, `the graph is kept with ${await rows('#kg-nodes')} nodes, not 77`);
+});
+
+await test('maps: GeoJSON data is managed as a table and shows on a map and as its text, and a map view draws its layers over the tiles of OpenStreetMap, with a filter per layer, a search, and a map that is moved and zoomed', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the tiles are not asked of OpenStreetMap in a test: each is answered here, and what was asked for is kept */
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const asked = [];
+  const askedBy = new Set();
+  await page.route('https://tile.openstreetmap.org/**', async route => {
+    asked.push(new URL(route.request().url()).pathname);
+    askedBy.add((await route.request().allHeaders()).referer);
+    return route.fulfill({ contentType: 'image/png', body: pixel });
+  });
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Data analysis');
+  await expand(page, 'Maps');
+  await expand(page, 'Map data');
+  const tabs = await page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  const rows = table => page.locator(`#doc ${table} tbody tr`).count();
+  const heads = async table => (await page.locator(`#doc ${table} th`).allInnerTexts()).join();
+  const sheet = await properties(page);
+  const titled = title => sheet.locator('.pg-head b', { hasText: title }).waitFor();
+  /* where something of the map is in the window: its middle */
+  const at = async element => {
+    const box = await mark(page, element).boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const apart = async (a, b) => {
+    const [from, to] = [await at(a), await at(b)];
+    return Math.hypot(to.x - from.x, to.y - from.y);
+  };
+
+  /* GeoJSON data opens as the table of its features, with their properties as columns; a search keeps it to what
+     holds the text */
+  await openTool(page, 'Transformers');
+  await page.locator('#doc #gd-features').waitFor();
+  assert((await rows('#gd-features')) === 12, `the table has ${await rows('#gd-features')} features, not 12`);
+  assert(
+    (await heads('#gd-features')) === 'Name,Geometry,feeder,rating,load,installed',
+    `the table of features has the columns ${await heads('#gd-features')}`,
+  );
+  assert(
+    (await views(page)) === 'text,map,table*' &&
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    `how GeoJSON data shows is not in the row of views, or its search is not beside the breadcrumbs: ${await views(page)}`,
+  );
+  await page.locator('#crumb-side .find input').fill('630');
+  assert((await rows('#gd-features')) === 2, `a search for 630 leaves ${await rows('#gd-features')} features, not 2`);
+  await page.locator('#crumb-side .find input').fill('');
+  /* a feature shows in the Properties, which change what it says and where it is */
+  await mark(page, 'f.t-1003').click();
+  await titled('T-1003');
+  assert((await field(page, 'rating').inputValue()) === '250', 'the Properties do not show what a feature says');
+  assert((await field(page, 'Longitude').inputValue()) === '5.045', 'the Properties do not show where a point is');
+  await typeIn(page, 'rating', '315');
+  await page.locator('#doc [data-el="f.t-1003"] td', { hasText: '315' }).waitFor();
+  await typeIn(page, 'Latitude', '52.12');
+  /* the button under the table adds a point, the Toolbox a point, a line or an area; what is added is marked */
+  await page.locator('#doc #gd-new').click();
+  await titled('New point');
+  await typeIn(page, 'Name', 'T-1004');
+  await page.locator('#doc #gd-features td', { hasText: 'T-1004' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'area').dblclick();
+  await page.locator('#doc #gd-features tbody tr').nth(13).waitFor();
+  assert(
+    (await page.locator('#doc #gd-features tbody tr').nth(13).locator('td').nth(1).innerText()) === 'Area',
+    'the Toolbox does not add an area',
+  );
+  /* on the map every feature is drawn: a point as a dot, an area as its outline; the tiles are those of
+     OpenStreetMap, which is named as whose they are */
+  await page.locator('#dm [data-dm="map"]').click();
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  assert(
+    (await countOf(page, '.gm-point')) === 13 && (await countOf(page, '.gm-area')) === 1,
+    `the map draws ${await countOf(page, '.gm-point')} points and ${await countOf(page, '.gm-area')} areas`,
+  );
+  const moved = await at('f.t-1003');
+  const beside = await at('f.t-1001');
+  assert(moved.y < beside.y && moved.x < beside.x, 'a point is not drawn where its longitude and latitude now say');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .gm-tiles img').length > 0);
+  assert(
+    asked.length > 0 && asked.every(path => /^\/1\d\/\d+\/\d+\.png$/.test(path)),
+    `the map asks for the tiles ${asked.slice(0, 3)}`,
+  );
+  /* a tile says which site asks for it, as the tile usage policy of OpenStreetMap asks, and no more than the site */
+  assert(
+    [...askedBy].join() === `${new URL(site.url).origin}/`,
+    `a tile is asked for by ${[...askedBy].join()} and not by ${new URL(site.url).origin}/`,
+  );
+  /* one of the tiles is the one Utrecht is in, at the level the map shows */
+  const level = Number(asked[0].split('/')[1]);
+  const utrecht = `/${level}/${Math.floor((2106.27 / 4096) * 2 ** level)}/${Math.floor((1351.4 / 4096) * 2 ** level)}.png`;
+  assert(asked.includes(utrecht), `the map asks for ${asked.slice(0, 4)} and not for ${utrecht}`);
+  const credit = page.locator('#doc .gm-credit');
+  assert(
+    (await credit.innerText()).includes('OpenStreetMap contributors') &&
+      (await credit.getAttribute('href')) === 'https://www.openstreetmap.org/copyright',
+    'the map does not say whose it is',
+  );
+  assert(
+    (await page.locator('#doc .gm-tiles').evaluate(tiles => getComputedStyle(tiles).filter)) !== 'none',
+    'the tiles are drawn in their own colours, not in those of the application',
+  );
+  /* and as text it is the GeoJSON that is kept */
+  await page.locator('#dm [data-dm="text"]').click();
+  await page.locator('#doc .code').waitFor();
+  const text = await shownText(page);
+  assert(
+    text.includes('"type": "FeatureCollection"') && text.includes('"name": "T-1004"') && text.includes('"Polygon"'),
+    'the GeoJSON of the data is not what its table shows',
+  );
+
+  /* a map view draws its layers, the first over the others, each as far as its filter keeps it */
+  await openTool(page, 'Loaded transformers');
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  const drawn = async () =>
+    `${await countOf(page, '[data-el^="f.0."]')} loaded, ${await countOf(page, '[data-el^="f.1."]')} other, ${await countOf(page, '.gm-line')} feeders, ${await countOf(page, '[data-el^="f.3."]')} substations`;
+  assert((await drawn()) === '4 loaded, 8 other, 8 feeders, 4 substations', `the map draws ${await drawn()}`);
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join() ===
+      'Transformers at 80 % and more,Other transformers,Feeders,Substations',
+    'the box of the layers does not name them in their order',
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === tabs, `the bar with the filter is ${bar} high and the row of the tabs ${tabs}`);
+  const head = await page.locator('#doc .cv-tl').innerText();
+  assert(head.trim() === 'Loaded transformers', `the map has ${head} as the header of its diagram`);
+  assert(
+    (await views(page)) === 'text,table,map*' &&
+      (await page.locator('#crumb-side .seg').count()) === 0 &&
+      (await page.locator('#crumb-side .find input').count()) === 1,
+    `how a map view shows is not in the row of views, or its search is not beside the breadcrumbs: ${await views(page)}`,
+  );
+  /* north is up and east is right */
+  const [north, south, west] = [await at('f.3.sub-ov'), await at('f.3.sub-ng'), await at('f.3.sub-lw')];
+  assert(north.y < south.y && west.x < north.x, 'the map does not have north up and east to the right');
+  /* the filter over the map is that of the first layer; changed, the layer keeps something else */
+  const filter = page.locator('#doc #gm-filter');
+  assert((await filter.inputValue()) === 'load >= 80', `the filter over the map is ${await filter.inputValue()}`);
+  await filter.fill('load >= 90');
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.0."]').length === 2);
+  /* a filter that is wrong keeps nothing and says what is wrong with it, in the box of the layers */
+  await filter.fill('load >=');
+  await filter.press('Enter');
+  await page.locator('#doc #gm-layers .gm-wrong').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-wrong').innerText()) === 'The filter ends before it is complete.' &&
+      (await countOf(page, '[data-el^="f.0."]')) === 0,
+    'a filter that is wrong does not say so',
+  );
+  await filter.fill('load >= 90');
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.0."]').length === 2);
+  /* the layer the filter is of is chosen before it; a filter also says where a feature has to be */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await properties(page);
+  await titled('Other transformers');
+  await filter.fill("within('South district') AND load < 80");
+  await filter.press('Enter');
+  await page.locator('#doc #gm-layers .gm-wrong').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-wrong').innerText()) === 'Nothing on the map is called "South district".',
+    'a filter that names what is not on the map does not say so',
+  );
+  await filter.fill("near('Lunetten', 1.5) AND load < 80");
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.1."]').length === 2);
+  await sheet.locator('text=2 of 14 features').waitFor();
+  /* the Properties change the layer: its colour, and whether its features show their names */
+  await field(page, 'Colour').selectOption('green');
+  await page.locator('#doc .gm-point.c-green').nth(1).waitFor();
+  assert((await countOf(page, '.gm-point.c-green .gm-name')) === 0, 'a layer names its features unasked');
+  await field(page, 'Names').check();
+  await page.locator('#doc .gm-point.c-green .gm-name').nth(1).waitFor();
+  /* the eye of a layer hides and shows it */
+  await page.locator('#doc [data-eye="3"]').click();
+  await page.locator('#doc .gm-layer.off').waitFor();
+  assert((await countOf(page, '[data-el^="f.3."]')) === 0, 'a hidden layer still shows on the map');
+  await page.locator('#doc [data-eye="3"]').click();
+  await page.locator('#doc [data-el="f.3.sub-lu"]').waitFor();
+  /* a layer is put higher, and stays marked; the Toolbox adds a layer of data the map does not show yet, over the
+     others; the Properties remove one */
+  await sheet.locator('[data-act="Move up"]').click();
+  await page.locator('#doc [data-el="l.0"].on').waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').first().innerText()) === 'Other transformers',
+    'a layer that is moved up is not over the others',
+  );
+  await toolbox(page);
+  await entry(page, 'layer').dblclick();
+  await page.locator('#doc #gm-layers .gm-layer').nth(4).waitFor();
+  await properties(page);
+  await titled('Regions');
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').first().innerText()) === 'Regions' &&
+      (await countOf(page, '.gm-area')) === 2,
+    'the Toolbox does not add a layer of data the map did not show',
+  );
+  await toolbox(page);
+  await entry(page, 'layer').dblclick();
+  await page.locator('#doc #gm-layers .gm-layer').nth(5).waitFor();
+  await properties(page);
+  await titled('Outages');
+  assert((await countOf(page, '[data-el^="f.0."]')) === 7, 'a second layer from the Toolbox does not show other data');
+  await sheet.locator('[data-act="Remove layer"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#doc #gm-layers .gm-layer').length === 5);
+  /* now that the regions are on the map, a filter can name one */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await filter.fill("within('South district') AND load < 80");
+  await filter.press('Enter');
+  await page.waitForFunction(() => document.querySelectorAll('#doc [data-el^="f.1."]').length === 4);
+
+  /* a search shows what holds the text and lets the rest fade */
+  await page.locator('#crumb-side .find input').fill('t-30');
+  await page.locator('#doc .gm-point.faded').first().waitFor();
+  assert(
+    (await countOf(page, '.gm-point:not(.faded)')) === 2 && (await countOf(page, '.gm-line:not(.faded)')) === 0,
+    `a search for t-30 leaves ${await countOf(page, '.gm-point:not(.faded)')} points and ${await countOf(page, '.gm-line:not(.faded)')} lines unfaded`,
+  );
+  await page.locator('#crumb-side .find input').fill('');
+  /* a feature shows in the Properties as its data has it, with what was changed there and nothing to change here */
+  await mark(page, 'f.1.t-3003').click();
+  await properties(page);
+  await titled('T-3003');
+  assert(
+    (await field(page, 'rating').inputValue()) === '630' && (await field(page, 'rating').isDisabled()),
+    'a feature on a map view does not show as its data has it, to read only',
+  );
+  /* a line is clicked on the line itself: here in its middle, where the transformer it goes through is not shown */
+  const on = await mark(page, 'f.3.feeder-lu-02').evaluate(path => {
+    const point = path.getPointAtLength(path.getTotalLength() / 2);
+    const box = path.ownerSVGElement.getBoundingClientRect();
+    return { x: box.left + point.x, y: box.top + point.y };
+  });
+  await page.mouse.click(on.x, on.y);
+  await titled('LU-02');
+
+  /* the map zooms with its buttons and with the wheel, around the pointer, and is dragged; Fit shows everything */
+  const far = await apart('f.4.sub-ov', 'f.4.sub-ng');
+  const was = await at('f.4.sub-ov');
+  await page.locator('#doc #gm-in').click();
+  const near = await apart('f.4.sub-ov', 'f.4.sub-ng');
+  assert(Math.abs(near / far - 2) < 0.02, `a step closer shows the map ${near / far} times as large, not twice`);
+  await page.locator('#doc #gm-out').click();
+  const under = await at('f.4.sub-lu');
+  await page.mouse.move(under.x, under.y);
+  await page.mouse.wheel(0, -120);
+  await page.waitForFunction(far => {
+    const [a, b] = ['sub-ov', 'sub-ng'].map(id =>
+      document.querySelector(`#doc [data-el="f.4.${id}"]`).getBoundingClientRect(),
+    );
+    return Math.hypot(a.x - b.x, a.y - b.y) > far * 1.3;
+  }, far);
+  const wheeled = await at('f.4.sub-lu');
+  assert(
+    Math.abs(wheeled.x - under.x) < 1.5 && Math.abs(wheeled.y - under.y) < 1.5,
+    'the wheel does not zoom around the pointer',
+  );
+  const before = await at('f.4.sub-lu');
+  await dragBy(page, page.locator('#doc .gm-move'), 90, -50);
+  const after = await at('f.4.sub-lu');
+  assert(
+    Math.abs(after.x - before.x - 90) < 1.5 && Math.abs(after.y - before.y + 50) < 1.5,
+    `dragged by 90 and -50, the map went ${after.x - before.x} and ${after.y - before.y}`,
+  );
+  await page.locator('#doc #gm-fit').click();
+  const fitted = await at('f.4.sub-ov');
+  assert(Math.abs(fitted.x - was.x) < 1.5 && Math.abs(fitted.y - was.y) < 1.5, 'Fit does not show everything again');
+
+  /* as a table the map shows what the layer of the filter keeps */
+  await page.locator('#doc #gm-layer').selectOption({ label: 'Other transformers' });
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#doc #gm-rows').waitFor();
+  assert(
+    (await rows('#gm-rows')) === 4 && (await heads('#gm-rows')) === 'Name,Geometry,feeder,rating,load,installed',
+    `as a table the layer shows ${await rows('#gm-rows')} rows under ${await heads('#gm-rows')}`,
+  );
+  /* it is all kept: the map view and the data are after a reload as they were left. Which tool shows is the window's
+     own state, which is kept a moment after it changed */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await page.locator('#doc #gm-rows').waitFor();
+  assert(
+    (await rows('#gm-rows')) === 2 && (await heads('#gm-rows')) === 'Name,Geometry,code,homes,crew',
+    'a map view is not kept as a table, of its first layer',
+  );
+  await page.locator('#dm [data-dm="map"]').click();
+  await page.locator('#doc .gm-map .gm-point').first().waitFor();
+  assert(
+    (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join() ===
+      'Regions,Other transformers,Transformers at 80 % and more,Feeders,Substations',
+    'the layers of a map view are not kept in their order',
+  );
+  /* the data shows as it was left, as its text, which the window keeps as well; as a table it is what was kept */
+  await row(page, 'Transformers').dblclick();
+  await page.locator('#doc .code').waitFor();
+  assert((await views(page)) === 'text*,map,table', `the data that was left as text shows as ${await views(page)}`);
+  await page.locator('#dm [data-dm="table"]').click();
+  await page.locator('#doc #gd-features').waitFor();
+  assert((await rows('#gd-features')) === 14, `the data is kept with ${await rows('#gd-features')} features, not 14`);
+});
+
+await test('diagrams: a diagram has the header of a canvas, which leads a level higher, it is in the middle of its surface, and a bar and a search of a tool are as high as the rows over them', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  const tabs = () => page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
+  /* what the header at the top left says, and whether its button leads anywhere */
+  const head = () =>
+    page.locator('#doc .cv-tl').evaluate(head => ({
+      says: head.textContent.trim(),
+      leads: !head.querySelector('#cv-up').disabled,
+      under: head.getBoundingClientRect().top - head.closest('.tbody, #doc').getBoundingClientRect().top,
+    }));
+  /* how far the middle of the diagram is from the middle of its surface */
+  const off = () =>
+    page.locator('#doc .surf').evaluate(surface => {
+      const [room, plane] = [surface.getBoundingClientRect(), surface.querySelector('.dg').getBoundingClientRect()];
+      return [
+        (plane.left + plane.right) / 2 - (room.left + room.right) / 2,
+        (plane.top + plane.bottom) / 2 - (room.top + room.bottom) / 2,
+      ];
+    });
+  const middle = async what => {
+    const [dx, dy] = await off();
+    assert(
+      Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5,
+      `${what} is not in the middle of its surface: off by ${dx}, ${dy}`,
+    );
+  };
+  /* a hype cycle graph: the header is under its bar of tags, which is as high as the rows over it */
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  const graph = await head();
+  assert(
+    graph.says === 'Technology hype cycle' && graph.leads && graph.under === 10,
+    `a hype cycle graph does not have the header of a canvas at the top left of its diagram: ${JSON.stringify(graph)}`,
+  );
+  const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(bar === (await tabs()), `the bar of tags is ${bar} high and the row of the tabs ${await tabs()}`);
+  assert((await page.locator('#doc .dg svg line').count()) === 0, 'a hype cycle graph draws lines for its years');
+  await middle('a hype cycle graph');
+  /* a timeline, and a diagram that needs no ruler */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert((await page.locator('#doc .dg svg line').count()) === 0, 'a timeline draws lines for its years');
+  await middle('a timeline');
+  await openTool(page, 'Global technology radar');
+  await page.locator('#doc .km-hype').waitFor();
+  await middle('a technology radar');
+  /* the button of the header leads to the canvas of the level the diagram is in */
+  await openTool(page, 'Rollout roadmap');
+  assert((await head()).says === 'Rollout roadmap', 'the header of a diagram does not say which diagram shows');
+  await page.locator('#cv-up').click();
+  await page.locator('#doc .card').first().waitFor();
+  assert(
+    (await head()).says === '' && (await page.locator('#dm [data-dm="canvas"].on').count()) === 1,
+    `Up of a diagram does not lead to the canvas of its level, or that canvas has a header beside its button: ${JSON.stringify(await head())}`,
+  );
+  /* a table is no diagram: it has no such header, its search is behind the magnifier of its bar of views and not
+     beside the breadcrumbs, and the bar is as high as the rows over it */
+  await openTool(page, 'Technologies');
+  await page.locator('#doc .km-views #km-find').waitFor();
+  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a table has the header of a diagram');
+  assert(
+    (await page.locator('#crumb-side .find').count()) === 0 &&
+      (await page.locator('#doc .km-views .find').count()) === 0,
+    'the search of a table shows before it is asked for, or is beside the breadcrumbs',
+  );
+  const views = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
+  assert(
+    views === (await tabs()) &&
+      (await page.locator('.crumbs').evaluate(row => row.getBoundingClientRect().height)) === views,
+    `the bar of views is ${views} high and the row of the tabs ${await tabs()}`,
+  );
+  await searchTable(page, 'tariff');
+  await page.waitForFunction(() => document.querySelectorAll('#doc tbody tr').length === 1);
+  assert(
+    (await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height)) === views,
+    'the bar of views is higher with its search open',
+  );
+  /* and the search is gone with the table: another document has none, and the table is searched for nothing when it
+     is come back to */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert((await page.locator('#doc .find').count()) === 0, 'the search of a table is still there on another document');
+  await openTool(page, 'Technologies');
+  await page.locator('#doc .km-views #km-find').waitFor();
+  assert(
+    (await page.locator('#doc tbody tr').count()) === 8,
+    'a table that was left is still searched when it is come back to',
+  );
+});
+
+await test('diagrams: every diagram has the bar that zooms and fits it at the bottom right, clear of the ruler of a diagram over time, and what is dragged or dropped on a zoomed diagram lands under the pointer', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  /* the bar of the diagram a page shows: what it has and says, how far it is from the right and the bottom of the
+     room the diagram is scrolled in, how far over the ruler, and where the diagram, its ruler and its room are */
+  const zoomBar = page =>
+    page.locator('#doc').evaluate(doc => {
+      const [bar, surface, plane, ruler] = ['.cv-br', '.surf', '.surf .dg', '.surf .km-ruler'].map(selector =>
+        doc.querySelector(selector),
+      );
+      if (!bar || !surface || !plane) return null;
+      const [box, room, on] = [bar, surface, plane].map(element => element.getBoundingClientRect());
+      const under = ruler?.getBoundingClientRect();
+      return {
+        has: ['dg-out', 'dg-z', 'dg-in', 'dg-fit'].filter(id => bar.querySelector('#' + id)).length,
+        says: bar.querySelector('#dg-z')?.textContent,
+        right: room.left + surface.clientWidth - box.right,
+        bottom: room.top + surface.clientHeight - box.bottom,
+        overRuler: under ? under.top - box.bottom : null,
+        ruler: under ? { left: under.left, right: under.right, height: under.height } : null,
+        plane: { left: on.left, top: on.top, right: on.right, bottom: on.bottom, width: on.width },
+        room: { left: room.left, top: room.top, right: room.right, bottom: room.bottom },
+        scrolls: [surface.scrollWidth - surface.clientWidth, surface.scrollHeight - surface.clientHeight],
+      };
+    });
+  const zoomTo = async (page, button, says) => {
+    await page.locator(`#doc #dg-${button}`).click();
+    if (says) await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent === z, says);
+  };
+  /* every diagram of knowledge management: the bar is 10 from the right and the bottom of its room, and over the
+     ruler where there is one, so nothing of the ruler is under it */
+  for (const [name, ruled] of [
+    ['Rollout roadmap', true],
+    ['Technology hype cycle', true],
+    ['Charging options', false],
+    ['Congestion dynamics', false],
+    ['Global technology radar', false],
+    ['Charging value chain', false],
+    ['Rollout dependencies', false],
+  ]) {
+    await openTool(page, name);
+    await page.locator('#doc .surf .dg').waitFor();
+    await page.locator('#doc .cv-br').waitFor();
+    const bar = await zoomBar(page);
+    assert(
+      bar.has === 4 && bar.says === '100%' && bar.right === 10,
+      `${name} does not have the bar that zooms at its bottom right, at 100%: ${JSON.stringify(bar)}`,
+    );
+    assert(
+      ruled ? bar.overRuler === 10 && bar.ruler.height === 28 : bar.bottom === 10 && bar.ruler === null,
+      `the bar of ${name} is not 10 over ${ruled ? 'its ruler' : 'the bottom of its room'}: ${JSON.stringify(bar)}`,
+    );
+  }
+  /* a table is no diagram, and has no such bar */
+  await openTool(page, 'Technologies');
+  assert((await page.locator('#doc .cv-br').count()) === 0, 'a table has the bar that zooms a diagram');
+
+  /* a hype cycle graph is larger than its room. The wheel with Ctrl zooms it around the pointer: what was under the
+     pointer still is. */
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  const natural = (await zoomBar(page)).plane.width;
+  const middleOf = el =>
+    page.locator(`#doc [data-el="${el}"]`).evaluate(element => {
+      const box = element.getBoundingClientRect();
+      return [(box.left + box.right) / 2, (box.top + box.bottom) / 2];
+    });
+  /* the trend that is nearest to the middle of the room, so that there is room to scroll to every side of it */
+  const trend = await page.locator('#doc .surf').evaluate(surface => {
+    const room = surface.getBoundingClientRect();
+    const far = element => {
+      const box = element.getBoundingClientRect();
+      return Math.hypot(
+        (box.left + box.right) / 2 - (room.left + room.right) / 2,
+        (box.top + box.bottom) / 2 - (room.top + room.bottom) / 2,
+      );
+    };
+    return [...surface.querySelectorAll('[data-el^="t."]')].sort((a, b) => far(a) - far(b))[0].dataset.el;
+  });
+  const under = await middleOf(trend);
+  await page.mouse.move(under[0], under[1]);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -240);
+  await page.keyboard.up('Control');
+  await page.waitForFunction(() => document.querySelector('#dg-z')?.textContent !== '100%');
+  const wheeled = await zoomBar(page);
+  const still = await middleOf(trend);
+  assert(
+    parseInt(wheeled.says) > 100 && Math.abs(wheeled.plane.width / natural - parseInt(wheeled.says) / 100) < 0.01,
+    `the wheel with Ctrl does not zoom a diagram in: ${wheeled.says}, ${wheeled.plane.width} for ${natural}`,
+  );
+  assert(
+    near(still, under, 2),
+    `a diagram is not zoomed around the pointer: what was under it at ${under} is at ${still}`,
+  );
+  /* the ruler is as wide as the diagram is zoomed, and as high as it always is; the bar stays over it */
+  assert(
+    Math.abs(wheeled.ruler.right - wheeled.ruler.left - wheeled.plane.width) < 1.5 &&
+      wheeled.ruler.height === 28 &&
+      wheeled.overRuler === 10,
+    `the ruler of a zoomed diagram is not as wide as the diagram, or the bar is not over it: ${JSON.stringify(wheeled)}`,
+  );
+  /* without Ctrl the wheel scrolls, as it did */
+  await page.mouse.wheel(0, 60);
+  await page.waitForTimeout(150);
+  assert((await zoomBar(page)).says === wheeled.says, 'the wheel without Ctrl zooms a diagram');
+  /* Fit shows the whole diagram, in the middle of its room, and is no closer than 100% */
+  await zoomTo(page, 'fit');
+  await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
+  const fitted = await zoomBar(page);
+  assert(
+    parseInt(fitted.says) <= 100 &&
+      fitted.plane.left >= fitted.room.left &&
+      fitted.plane.right <= fitted.room.right &&
+      fitted.plane.top >= fitted.room.top &&
+      fitted.plane.bottom <= fitted.room.bottom - 28,
+    `Fit does not show the whole diagram: ${JSON.stringify(fitted)}`,
+  );
+  assert(
+    Math.abs(fitted.plane.left + fitted.plane.right - fitted.room.left - fitted.room.right) < 3,
+    `a diagram that was fitted is not in the middle of its room: ${JSON.stringify(fitted)}`,
+  );
+  /* the buttons zoom a step out and in, and stop where there is no further to go */
+  await zoomTo(page, 'in');
+  await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, fitted.says);
+  assert(
+    parseInt((await zoomBar(page)).says) > parseInt(fitted.says),
+    'the button that zooms in does not zoom a diagram in',
+  );
+  for (let i = 0; i < 12 && !(await page.locator('#doc #dg-out').isDisabled()); i++) await zoomTo(page, 'out');
+  assert(
+    (await zoomBar(page)).says === '25%' && (await page.locator('#doc #dg-out').isDisabled()),
+    `a diagram is zoomed out further than there is to go: ${(await zoomBar(page)).says}`,
+  );
+  /* a diagram that is too high for its room is fitted to how high the room is: nothing of it has to be scrolled to */
+  await openTool(page, 'Charging value chain');
+  await page.locator('#doc .km-wardley').waitFor();
+  const high = await zoomBar(page);
+  assert(
+    high.scrolls[1] > 0,
+    `a Wardley map is not too high for its room, so Fit is not asked much: ${JSON.stringify(high)}`,
+  );
+  await zoomTo(page, 'fit');
+  await page.waitForFunction(() => document.querySelector('#dg-z')?.textContent !== '100%');
+  const lower = await zoomBar(page);
+  assert(
+    lower.scrolls[0] <= 0 &&
+      lower.scrolls[1] <= 0 &&
+      Math.abs(lower.plane.top + lower.plane.bottom - lower.room.top - lower.room.bottom) < 3,
+    `Fit does not show the whole of a diagram that is too high for its room, in the middle: ${JSON.stringify(lower)}`,
+  );
+  /* how far a diagram is zoomed is its own: another diagram is as it was, and this one is as it was left */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  assert((await zoomBar(page)).says === '100%', 'a diagram is zoomed as another one was');
+  await openTool(page, 'Technology hype cycle');
+  await page.locator('#doc .km-graph').waitFor();
+  assert((await zoomBar(page)).says === '25%', 'a diagram is not zoomed as it was left');
+
+  /* A timeline that is zoomed out: an element that is dragged goes as far over the diagram as the pointer goes over
+     the page, which is more months than at 100%. */
+  await openTool(page, 'Rollout roadmap');
+  await page.locator('#doc .km-time').waitFor();
+  const whole = (await zoomBar(page)).plane.width;
+  await zoomTo(page, 'fit');
+  await zoomTo(page, 'out');
+  await page.waitForFunction(() => parseInt(document.querySelector('#dg-z')?.textContent) < 100);
+  const small = await zoomBar(page);
+  const k = small.plane.width / whole;
+  assert(k < 0.9, `a timeline is not zoomed out: ${k}`);
+  const dragged = page.locator('#doc .kx:has(.kn:has-text("Dynamic tariff in the app"))');
+  const from = await dragged.boundingBox();
+  const was = await dragged.locator('.kn').getAttribute('title');
+  await dragBy(page, dragged, 2 * 56 * k, 0);
+  await page.waitForFunction(
+    was => document.querySelector('#doc .kn[title^="Dynamic tariff in the app"]').title !== was,
+    was,
+  );
+  const went = ((await dragged.boundingBox()).x - (await zoomBar(page)).plane.left - (from.x - small.plane.left)) / k;
+  assert(
+    Math.abs(went - 2 * 56) < 3,
+    `an element of a zoomed timeline that was dragged ${2 * 56 * k} went ${went} over the diagram, not two months`,
+  );
+  /* and an element that is dropped is at the month and the row that were under the pointer */
+  await toolbox(page);
+  const elements = await countOf(page, '.kx');
+  const onto = (await zoomBar(page)).plane;
+  const on = [20 + 9 * 56 + 30, 20 + 6 * 46 + 20];
+  await dragEntry(page, 'element', onto.left + on[0] * k, onto.top + on[1] * k);
+  await page.locator(`#doc .km-span:has([data-el="${elements}"].on)`).waitFor();
+  const grown = (await zoomBar(page)).plane;
+  const box = await page.locator(`#doc .kx:has([data-el="${elements}"])`).boundingBox();
+  const dropped = { x: (box.x - grown.left) / k, y: (box.y + box.height / 2 - grown.top) / k };
+  assert(
+    dropped.x <= on[0] + 1 && on[0] < dropped.x + 56 + 1 && Math.abs(dropped.y - on[1]) <= 24,
+    `an element that was dropped on a zoomed timeline is not where the pointer was: ${JSON.stringify(dropped)} for ${on}`,
+  );
+
+  /* the diagrams of the project that opens: a pipeline, a release pipeline, a model of an ontology, a graph view and
+     what a graph query finds, as a graph */
+  const atlas = await newPage(context, errors);
+  await atlas.goto(site.url + 'ide/index.html');
+  await ready(atlas);
+  await toolbox(atlas);
+  const diagram = async name => {
+    await row(atlas, name).dblclick();
+    await atlas.locator('#tabs .on', { hasText: name }).waitFor();
+    const drawing = atlas.locator('#dm [data-dm="diagram"]:not(.on), #dm [data-dm="graph"]:not(.on)');
+    if (await drawing.count()) await drawing.click();
+    await atlas.locator('#doc .surf .dg').waitFor();
+    await atlas.locator('#doc .cv-br').waitFor();
+    const bar = await zoomBar(atlas);
+    assert(
+      bar.has === 4 && bar.says === '100%' && bar.right === 10 && bar.bottom === 10,
+      `${name} does not have the bar that zooms at its bottom right: ${JSON.stringify(bar)}`,
+    );
+    return bar;
+  };
+  for (const area of ['Ingestion', 'Pipelines', 'Delivery', 'Release pipelines', 'Ontology', 'Grid knowledge graph'])
+    await expand(atlas, area);
+  await diagram('Build and verify');
+  await diagram('Network of Lage Weide');
+  await row(atlas, 'Large transformers').dblclick();
+  await atlas.locator('#dm [data-dm="graph"]').click();
+  await atlas.locator('#doc .kg-found .kg-plane').waitFor();
+  await atlas.locator('#doc .cv-br').waitFor();
+  assert((await zoomBar(atlas)).has === 4, 'what a graph query finds, as a graph, has no bar that zooms it');
+  await atlas.locator('#dm [data-dm="table"]').click();
+  await atlas.locator('#doc #kg-rows').waitFor();
+  assert((await atlas.locator('#doc .cv-br').count()) === 0, 'what a graph query finds, as a table, has the bar');
+  /* a step that is dropped on a zoomed pipeline is at the place of the grid under the pointer */
+  const flow = (await diagram('Telemetry stream')).plane;
+  await zoomTo(atlas, 'out');
+  await zoomTo(atlas, 'out', '69%');
+  const smaller = (await zoomBar(atlas)).plane;
+  const by = smaller.width / flow.width;
+  await dragEntry(atlas, 'Sink', smaller.left + (24 + 3 * 200 + 80) * by, smaller.top + (24 + 3 * 80 + 24) * by);
+  await atlas.locator('#doc .dn.on:has-text("New sink")').waitFor();
+  const sink = await atlas.locator('#doc .dn.on').boundingBox();
+  const flowNow = (await zoomBar(atlas)).plane;
+  assert(
+    near([(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by], [24 + 3 * 200, 24 + 3 * 80], 3),
+    `a step that was dropped on a zoomed pipeline is not under the pointer: ${[(sink.x - flowNow.left) / by, (sink.y - flowNow.top) / by]}`,
+  );
+  /* and so is an entity type that is dropped on a zoomed model */
+  const model = (await diagram('Asset model')).plane;
+  await zoomTo(atlas, 'out');
+  await zoomTo(atlas, 'out', '69%');
+  const lesser = (await zoomBar(atlas)).plane;
+  const to = lesser.width / model.width;
+  await dragEntry(atlas, 'kind:entity', lesser.left + (24 + 500 + 85) * to, lesser.top + (24 + 330 + 19) * to);
+  await atlas.locator('#doc .en.on:has-text("New entity type")').waitFor();
+  const entity = await atlas.locator('#doc .en.on').boundingBox();
+  const modelNow = (await zoomBar(atlas)).plane;
+  assert(
+    near([(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to], [24 + 500, 24 + 330], 3),
+    `an entity type that was dropped on a zoomed model is not under the pointer: ${[(entity.x - modelNow.left) / to, (entity.y - modelNow.top) / to]}`,
+  );
+});
+
+await test('wizard: it is a page of its own between the projects and the IDE, and one step turns into the next with both to see', async (_context, errors) => {
+  const context = await moving();
+  try {
+    const page = await newPage(context, errors);
+    await page.goto(site.url + 'projects/index.html');
+    await ready(page);
+    assert((await page.locator('.wz').count()) === 0, 'the page of the projects holds the wizard');
+    await wizard(page);
+    assert(
+      /\/wizard\/(index\.html)?$/.test(new URL(page.url()).pathname) &&
+        (await page.title()) === 'New Project · Plicea' &&
+        (await page.locator('.veil').count()) === 0 &&
+        (await page.locator('.stage > .sheet.wz').count()) === 1,
+      `the wizard is not a page of its own, in a panel as that of the projects: ${page.url()}`,
+    );
+    /* the panel is as large as that of the projects it came from */
+    const panel = await page.locator('.wz').boundingBox();
+    assert(Math.abs(panel.width - 960) < 1, `the panel of the wizard is ${panel.width} wide`);
+    await page.locator('[data-size="web"]').click();
+    /* going on: what the step asked goes out to the left as what the next one asks comes in from the right */
+    const turned = async (step, to) => {
+      await page.evaluate(() => {
+        window.played.length = 0;
+      });
+      await step();
+      await page.waitForFunction(() => window.played.length >= 2);
+      const during = await page.evaluate(() => ({
+        pages: [...document.querySelectorAll('.wz-page')].map(piece => ({
+          was: piece.classList.contains('was'),
+          hidden: piece.getAttribute('aria-hidden'),
+          ids: piece.querySelectorAll('[id]').length,
+          title: piece.querySelector('h3').textContent,
+        })),
+        played: window.played.map(p => ({ ...p, frames: p.frames })),
+      }));
+      assert((await stepAt(page)) === to, `the wizard is at ${await stepAt(page)}, not at ${to}`);
+      await page.locator('.wz-page.was').waitFor({ state: 'detached' });
+      return during;
+    };
+    const turn = (during, by) => {
+      const [was, now] = [during.pages.find(piece => piece.was), during.pages.find(piece => !piece.was)];
+      assert(
+        during.pages.length === 2 && was && now && was.title !== now.title,
+        `while a step turns, what it asked and what the next one asks do not both show: ${JSON.stringify(during.pages)}`,
+      );
+      assert(
+        was.hidden === 'true' && was.ids === 0 && now.ids > 0,
+        'what a step asked still answers to its names while it goes',
+      );
+      const [goes, comes] = during.played;
+      assert(
+        during.played.length === 2 &&
+          goes.frames[0].opacity === 1 &&
+          goes.frames[1].opacity === 0 &&
+          comes.frames[0].opacity === 0 &&
+          comes.frames[1].opacity === 1,
+        `a step does not fade out as the next fades in: ${JSON.stringify(during.played.map(p => p.frames))}`,
+      );
+      assert(
+        goes.frames[1].transform === `translateX(${-by}px)` &&
+          comes.frames[0].transform === `translateX(${by}px)` &&
+          goes.frames[0].transform === 'translateX(0px)' &&
+          comes.frames[1].transform === 'translateX(0px)',
+        `a step does not go to the side the next comes from: ${JSON.stringify(during.played.map(p => p.frames))}`,
+      );
+      assert(
+        goes.duration > 0 && goes.duration === comes.duration && goes.easing && goes.easing === comes.easing,
+        'a step and the next do not turn in the same time at the same pace',
+      );
+    };
+    turn(await turned(() => next(page), 'Technology'), 36);
+    /* and going back, the other way */
+    turn(await turned(() => page.locator('.wz [data-back]').click(), 'Solution'), -36);
+    /* a choice within a step turns nothing */
+    await page.evaluate(() => {
+      window.played.length = 0;
+    });
+    await page.locator('[data-size="console"]').click();
+    await page.waitForTimeout(100);
+    assert((await page.evaluate(() => window.played.length)) === 0, 'a choice within a step turns the step');
+    /* Cancel leads back to the projects, and a project that is made opens in the IDE */
+    await page.locator('.wz [data-x]').click();
+    await projectsAgain(page);
+    await wizard(page);
+    await page.locator('[data-example="knowledge"]').dblclick();
+    await next(page);
+    await page.waitForURL(/\/ide\//);
+    await ready(page);
+    assert(
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy',
+      'a project that the wizard made does not open in the IDE',
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+/* ---- Scribbles (spec 100): what a clone shows of a document (test/e2e/scribbles.mjs), in the showcase ---- */
+
+/* a Scribbles document that is added to "Explore" of the knowledge example from the Toolbox, named and opened */
+const scribbled = async (page, name) => {
+  await charging(page, '?backend=browser');
+  await addScribbles(page, name);
+};
+const addScribbles = async (page, name) => {
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'kind:scribbles').dblclick();
+  await row(page, 'New scribbles').waitFor();
+  await rename(page, 'New scribbles', name);
+  await row(page, name).waitFor();
+  await openTool(page, name);
+};
+await test('scribbles: added: a Scribbles document that is added from the Toolbox opens as an empty surface at 100%, with Text and Diagram as its views, and Text shows what identifies it and no objects', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await emptySurface(page);
+  await waysOf(page);
+  assert((await page.locator('.toast').count()) === 0, 'a new Scribbles document gives a message');
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'kind: adp/knowledge-scribbles@0.0.1' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /^id: [0-9a-z]+\nname: "Load curve"\nkind: adp\/knowledge-scribbles@0\.0\.1\n?$/.test(text),
+    `the text of a new Scribbles document is: ${text}`,
+  );
+  assert((await page.locator('#doc #sc-surface').count()) === 0, 'the surface shows beside the text');
+  await page.locator('[data-dm="diagram"]').click();
+  await emptySurface(page);
+});
+
+await test('scribbles: surface: the wheel, the controls, a drag with the left and the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the showcase
+     has no document with strokes until a pen draws one */
+  await scribbled(page, 'Load curve');
+  await surface(page, {
+    leave: async () => {
+      await openTool(page, 'Charging options');
+      await openTool(page, 'Load curve');
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+  });
+  /* the text of the document says nothing of where its surface is */
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'kind: adp/knowledge-scribbles@0.0.1' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /^id: [0-9a-z]+\nname: "Load curve"\nkind: adp\/knowledge-scribbles@0\.0\.1\n?$/.test(text),
+    `the text of a document whose surface was zoomed and moved is: ${text}`,
+  );
+});
+
+await test('scribbles: ways: the Toolbox offers Select and the five pens as ways to work, of which the one that is chosen is marked and shown by the pointer; a way is chosen by a click, Enter and its key, is not dragged and adds nothing; the Properties show what the chosen pen draws with, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await ways(page, 'Load curve');
+  /* a level offers what it offered, and its own ways to work, Select and Relation, with Select chosen: the way that
+     was chosen in Scribbles stays there */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  await entry(page, 'kind:scribbles').waitFor();
+  assert(
+    (await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join())) ===
+      'select,relation' && (await page.locator('#toolbox [data-way="select"].on').count()) === 1,
+    'the Toolbox of a level does not name its own ways to work, with Select chosen',
+  );
+  assert((await page.locator('#toolbox .tx-note').count()) === 1, 'the Toolbox of a level does not say how to add');
+});
+
+await test('toolbox: what the Toolbox offers for another document starts at its top, and where it was scrolled to is kept while the document is the same', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  /* a person scrolls the Toolbox of a level down to Scribbles, which is among the last of what it takes, adds one and
+     opens it: the ways to work, which are the first thing its Toolbox offers, are in sight */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  const scrolled = () => page.locator('#toolbox').evaluate(list => Math.round(list.scrollTop));
+  const inSight = locator =>
+    locator.evaluate(one => {
+      const [box, list] = [one.getBoundingClientRect(), document.querySelector('#toolbox').getBoundingClientRect()];
+      return box.top >= list.top && box.bottom <= list.bottom;
+    });
+  await entry(page, 'kind:scribbles').scrollIntoViewIfNeeded();
+  assert(
+    (await scrolled()) > 0,
+    'the Toolbox of a level shows Scribbles without being scrolled: the test shows nothing',
+  );
+  await entry(page, 'kind:scribbles').dblclick();
+  await row(page, 'New scribbles').waitFor();
+  await openTool(page, 'New scribbles');
+  await page.locator('#toolbox [data-way="select"]').waitFor();
+  assert((await scrolled()) === 0, `the Toolbox of a document that was opened is scrolled down by ${await scrolled()}`);
+  assert(
+    await inSight(page.locator('#toolbox [data-way="pen"]')),
+    'the pen is not in sight in the Toolbox of a new drawing',
+  );
+  /* a shape far down that is added leaves the list where the person scrolled it to */
+  const last = page.locator('#toolbox [data-entry^="shape:"]').last();
+  await last.scrollIntoViewIfNeeded();
+  const down = await scrolled();
+  assert(down > 0, 'the last shape shows without scrolling: the test shows nothing');
+  await last.dblclick();
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  assert((await scrolled()) === down, `adding a shape moved the list from ${down} to ${await scrolled()}`);
+  /* and the level it came from starts at its top again */
+  await page.locator('#tabs .tab', { hasText: 'Explore' }).click();
+  await entry(page, 'kind:scribbles').waitFor();
+  assert((await scrolled()) === 0, `the Toolbox of the level is scrolled down by ${await scrolled()}`);
+});
+
+await test('scribbles: first stroke: a new person adds Scribbles from the Toolbox, opens it and drags: three actions, with no error, question or setting on the way', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page, '?backend=browser');
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await toolbox(page);
+  let actions = 0;
+  await entry(page, 'kind:scribbles').dblclick();
+  actions++;
+  await row(page, 'New scribbles').waitFor();
+  await row(page, 'New scribbles').dblclick();
+  actions++;
+  await page.locator('#doc #sc-surface').waitFor();
+  const once = await drawnOnce(page);
+  await drag(page, [
+    [120, 120],
+    [200, 180],
+    [300, 130],
+  ]);
+  actions++;
+  assert(actions === 3, `a first stroke takes ${actions} actions`);
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  /* the stroke is one stroke from the moment the document holds it, and was at every moment before */
+  assert(
+    (await page.locator('#sc-plane > [data-el][data-pen="pen"]').count()) === 1,
+    'the first stroke is no pen stroke',
+  );
+  await page.locator('#sc[data-waiting="0"]').waitFor();
+  await once('a first stroke');
+  assert((await page.locator('.toast').count()) === 0, 'a first stroke gives a message');
+  assert((await page.locator('.dlg, dialog[open]').count()) === 0, 'a first stroke asks a question');
+  /* Text shows the stroke as the one line of the file it is */
+  await page.locator('[data-dm="text"]').click();
+  await page.locator('#doc .code', { hasText: 'type: stroke' }).waitFor();
+  const text = await shownText(page);
+  assert(
+    /\nobjects:\n {2}- \{ id: [0-9a-z]{10}, type: stroke, order: 1, x: [\d.]+, y: [\d.]+, width: [\d.]+, height: [\d.]+, points: \[[\d., ]+\] \}\n?$/.test(
+      text,
+    ),
+    `the text of a document after a first stroke is: ${text}`,
+  );
+});
+
+await test('scribbles: draw: a stroke with each pen type, each stroke type, three sizes, a colour of the palette and one by its value; a dot, Space, Escape, a zoom and fingers; a look that is changed afterwards; and Undo, which takes each back, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await draws(page);
+  /* the Edit menu names what Undo takes back, and takes it back */
+  await drag(page, [
+    [100, 100],
+    [220, 160],
+  ]);
+  await page.locator('#sc[data-objects="1"]').waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(!(await menuItem(page, 'Undo').evaluate(item => item.classList.contains('dis'))), 'Undo is not offered');
+  await menuItem(page, 'Undo').click();
+  await page.locator('#sc[data-objects="0"]').waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  assert(!(await menuItem(page, 'Redo').evaluate(item => item.classList.contains('dis'))), 'Redo is not offered');
+  await menuItem(page, 'Redo').click();
+  await page.locator('#sc[data-objects="1"]').waitFor();
+});
+
+await test('scribbles: collaborate: the context menu of the canvas offers "Collaborate" on the empty canvas and on a selection, the panel starts a collaboration in two actions and gives a link to the shared view, the tab and the canvas show that the document is shared, and a stop ends it (spec 102)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await collaborates(page);
+});
+
+await test('scribbles: unfinished: a stroke that is being drawn when the window loses the focus, or when the document is left for its text, is a stroke of the document, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await unfinished(page);
+});
+
+await test('scribbles: select: one object and several are selected, moved, scaled, turned, given another colour, copied, pasted here and into another document, cut, duplicated, ordered and deleted, each taken back; the Edit menu names the commands with their keys, and the order is kept when the page is loaded again, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Sketch');
+  await addScribbles(page, 'Load curve');
+  await selects(page, {
+    another: async () => {
+      await openTool(page, 'Sketch');
+      await page.locator('#tabs .on', { hasText: 'Sketch' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+    back: async () => {
+      await openTool(page, 'Load curve');
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+    again: async () => {
+      await page.waitForTimeout(600);
+      await page.reload();
+      await ready(page);
+      await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
+      await page.locator('#doc #sc-surface').waitFor();
+    },
+  });
+  /* a level takes none of the commands of a drawing: its Edit menu is as it was */
+  await row(page, 'Explore').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
+  await page.locator('#menus [data-m="Edit"]').click();
+  await menuItem(page, 'Undo').waitFor();
+  for (const name of ['Cut', 'Copy', 'Paste', 'Duplicate', 'Select All'])
+    assert((await menuItem(page, name).count()) === 0, `the Edit menu of a level has "${name}"`);
+  await page.keyboard.press('Escape');
+});
+
+await test('scribbles: primitive: the Toolbox offers the primitives group by group and its search finds one by its name; one of every group is dragged to where it is let go, one added by a double click and one at another zoom; a shape is filled, given no fill, another line colour, size and stroke type, moved, scaled and turned, each taken back and done again, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await shapes(page);
+});
+
+await test('scribbles: line: a line of every route is drawn between shapes, each end on the nearest anchor point of the shape it is let go on or loose beside every shape; its begin, end, size, stroke type, colour and route are changed, for one and for two at once; a shape is moved, turned and scaled with its lines following; an end is dragged loose and onto another shape, a curve is bent, a shape is deleted from under its line, and a line is copied without and with its shapes, each taken back, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await connects(page);
+});
+
+await test('scribbles: eraser: the stroke eraser takes every stroke its circle came over, as a whole, and shows them faint while it is dragged; the area eraser takes what is under its circle, as large as the Properties and the keys [ and ] say, and leaves the parts of a stroke as strokes; neither takes a shape or a line; a drag is one Erase of the history, and one that is given up or took nothing is none, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await erases(page);
+});
+
+await test('scribbles: text: a label is typed where the surface is clicked and a memo in a box that is drawn, where what it says wraps; nothing is written while a text is typed, and leaving it is one command; its font, size, weight, slant, alignment and colour are chosen afterwards; a double click and Enter type into it again; a label that says nothing is gone; a shape and a line carry a text that goes where they go; no eraser takes a text, and no other site is asked for anything, as on a clone', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await scribbled(page, 'Load curve');
+  await writes(page);
+});
+
+/* an example drawing, open in the showcase: of the Atlas example the showcase opens with, or of the knowledge example */
+const exampleDrawing = async (page, [example, level, , name]) => {
+  if (example === 'atlas-platform') {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await ready(page);
+    assert(
+      (await page.locator('#tree .row .nm').first().innerText()) === 'Atlas Platform',
+      'the showcase does not open with the Atlas example',
+    );
+    await expand(page, level);
+  } else await charging(page, '?backend=browser');
+  await openTool(page, name);
+};
+await test('scribbles: examples: the three drawings of the examples open in the showcase without an error, each under its level in the Explorer, and each draws as many objects as its file holds, of every type the file has', async (context, errors) => {
+  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+  for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
+    const own = i ? await newContext() : context;
+    const page = await newPage(own, errors);
+    await exampleDrawing(page, drawing);
+    const lines = await heldBy(drawing[0], drawing[2]);
+    assert(lines.length >= 12, `${drawing[3]} holds ${lines.length} objects`);
+    await opensWhole(page, lines);
+    if (i) await own.close();
+  }
+});
+
+await test('scribbles: themes: every object of an example drawing is drawn in the colours of the palette its file names, as the light and the dark theme have them, and none of them is the colour of the surface; a stroke made in the dark theme is read in the light one and the other way round, and its file names its colour', async (context, errors) => {
+  /* each in a browser of its own after the first, as a person who opens the showcase comes to it */
+  for (const [i, drawing] of EXAMPLE_DRAWINGS.entries()) {
+    const own = i ? await newContext() : context;
+    const page = await newPage(own, errors);
+    await exampleDrawing(page, drawing);
+    const lines = await heldBy(drawing[0], drawing[2]);
+    await opensWhole(page, lines);
+    await themes(page, lines);
+    if (i) await own.close();
+  }
+});
+
+await test('settings: the Settings dialog sets a key and a view setting at a level of its own, the menus take the key, the level is kept from page to page, and a setting is taken away at the level it is set at', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const equal = (actual, expected, what) =>
+    assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  /* the gear opens it on the page it names */
+  await page.locator('#w-gear').click();
+  await menuItem(page, 'Keymap…').click();
+  await page.locator('.st-page.on[data-page="Keymap"]').waitFor();
+  /* no password manager takes the search for a name: the credential of the TURN server is one to make, not to fill */
+  equal(
+    await page
+      .evaluate(() =>
+        ['#st-q', '#set-turn-name', '#set-turn-secret'].map(at =>
+          document.querySelector(at)?.getAttribute('autocomplete'),
+        ),
+      )
+      .then(list => list.join(' ')),
+    'off off new-password',
+    'what the fields of the dialog let a browser fill in',
+  );
+  /* a key is recorded as it is pressed, kept in the project */
+  await page.locator('.st-seg [data-level="project"]').click();
+  await page.locator('[id="st-keymap.commit"]').click();
+  await page.keyboard.press('Control+Shift+L');
+  equal(await page.locator('[id="st-keymap.commit"]').inputValue(), 'Ctrl+Shift+L', 'the recorded key');
+  /* a view setting the person sets for themselves */
+  await page.locator('.st-page[data-page="Appearance"]').click();
+  await page.locator('.st-seg [data-level="user"]').click();
+  await page.locator('[id="st-appearance.density"]').selectOption({ index: 0 });
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await page.locator('#menus [data-m="Git"]').click();
+  equal(
+    await page.locator('body > .menu > .mi', { hasText: 'Commit…' }).first().locator('kbd').innerText(),
+    'Ctrl+Shift+L',
+    'the key the Git menu shows for Commit',
+  );
+  await page.keyboard.press('Escape');
+  /* after a reload it says where each comes from */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('#st-q').fill('commit');
+  equal(
+    await page.locator('.st-row[data-key="keymap.commit"] .st-from').innerText(),
+    'Project',
+    'where the key of Commit is set',
+  );
+  /* it is taken away at the level it is set at */
+  await page.locator('.st-seg [data-level="project"]').click();
+  await page.locator('.st-row[data-key="keymap.commit"] .st-reset').click();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('#st-q').fill('commit');
+  equal(
+    await page.locator('.st-row[data-key="keymap.commit"] .st-from').innerText(),
+    'Default',
+    "where the key of Commit is set once the project's is taken away",
+  );
+});
+
+await test('settings: a tool that is switched off for the project is not used, and what it would show opens as text; switched on again, it shows again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const tool = async on => {
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('.st-page[data-page="Tools"]').click();
+    /* the tools are the project's: their page keeps what is changed there */
+    assert(
+      (await page.locator('.st-seg .on').getAttribute('data-level')) === 'project',
+      'the Tools page keeps its changes elsewhere than in the project',
+    );
+    await page.locator('[id="st-tools.mindmap"]').setChecked(on);
+    await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+    await page.locator('#settings').waitFor({ state: 'detached' });
+  };
+  await tool(false);
+  await page.locator('#doc .km-mind').waitFor({ state: 'detached' });
+  assert((await page.locator('#doc').innerText()).includes('"root"'), 'the mind map does not show as its text');
+  await tool(true);
+  await page.locator('#doc .km-mind').waitFor();
+});
+
+await test('mind map: keys add, rename, move, fold and delete a node, its context menu offers the same, and a node dragged among its siblings takes its place', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const under = path =>
+    page.locator('#doc .km-mind .kn').evaluateAll(
+      (nodes, of) =>
+        nodes
+          .filter(node => new RegExp(`^${of.replace(/\./g, '\\.')}\\.\\d+$`).test(node.dataset.el))
+          .sort((one, other) => one.dataset.el.localeCompare(other.dataset.el, undefined, { numeric: true }))
+          .map(node => node.textContent),
+      path,
+    );
+  const was = await under('r.0');
+  await page.locator('#doc [data-el="r.0.0"]').click();
+  /* Insert adds a branch under it and its text is typed at once */
+  await page.keyboard.press('Insert');
+  await page.locator('#doc .km-edit').waitFor();
+  await page.keyboard.type('Typed');
+  await page.keyboard.press('Enter');
+  await page.locator('#doc [data-el="r.0.0.0"]', { hasText: 'Typed' }).waitFor();
+  /* the arrow keys walk back to it, Ctrl+Down moves it among its siblings */
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('#doc .kn.on[data-el="r.0.0"]').waitFor();
+  await page.keyboard.press('Control+ArrowDown');
+  await page.locator('#doc .kn.on[data-el="r.0.1"]').waitFor();
+  assert((await under('r.0'))[1] === was[0], 'Ctrl+Down did not move the node one down');
+  /* Space folds it, and says how many branches do not show */
+  await page.keyboard.press(' ');
+  await page.locator('#doc .km-fold.folded[data-fold="r.0.1"]', { hasText: '1' }).waitFor();
+  assert((await page.locator('#doc [data-el="r.0.1.0"]').count()) === 0, 'a folded node still shows its branches');
+  await page.keyboard.press(' ');
+  await page.locator('#doc [data-el="r.0.1.0"]').waitFor();
+  /* its context menu */
+  await page.locator('#doc [data-el="r.0.1"]').click({ button: 'right' });
+  const menu = await page.locator('body > .menu').innerText();
+  for (const entry of ['Add Branch', 'Add Sibling', 'Rename…', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
+    assert(menu.includes(entry), `the context menu has no ${entry}`);
+  await page.keyboard.press('Escape');
+  /* dragged onto the last of its siblings, it goes there */
+  const from = await page.locator('#doc [data-el="r.0.1"]').boundingBox();
+  const last = (await under('r.0')).length - 1;
+  const to = await page.locator(`#doc [data-el="r.0.${last}"]`).boundingBox();
+  await page.mouse.move(from.x + 20, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 20, from.y + from.height / 2 + 20, { steps: 4 });
+  await page.mouse.move(to.x + 20, to.y + to.height / 2 + 40, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForFunction(
+    ([at, text]) => document.querySelector(`#doc [data-el="${at}"]`)?.textContent === text,
+    [`r.0.${last}`, was[0]],
+  );
+  /* Delete takes it away */
+  await page.locator(`#doc [data-el="r.0.${last}"]`).click();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(
+    n => document.querySelectorAll('#doc [data-el^="r.0."]').length < n,
+    (await under('r.0')).length + 1,
+  );
+  assert(!(await under('r.0')).includes(was[0]), 'Delete did not take the node away');
+});
+
+await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
+  await adminShowcase(await newPage(context, errors), site.url);
+});
+
+await browser.close();
+await site.close();
+console.log(`${ran - failed} of ${ran} passed`);
+process.exit(failed || !ran ? 1 : 0);

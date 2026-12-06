@@ -1,0 +1,246 @@
+/* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
+   left, which backend the visit uses, which project is open, which projects were made in it), a person's own
+   settings (theme, sizes, animation), and the token of a sign-in. Both answer at once, so the script in the head of every page can use them;
+   everything else of the storage is asked from a backend. */
+
+export type Theme = 'dark' | 'light';
+export type SizeVar = '--fs' | '--row';
+/* how "Update Project" takes in what the remote has, where the person said not to be asked again */
+export type UpdateMethod = 'merge' | 'rebase';
+/* a person's own settings; a setting that is not there follows the system or the style sheet */
+export interface Personal {
+  theme?: Theme | null;
+  '--fs'?: string;
+  '--row'?: string;
+  anim?: boolean;
+  /* not there where "Update Project" asks every time */
+  update?: UpdateMethod;
+  /* how a push that was rejected updates before it pushes again; not there where "Push Rejected" asks every time */
+  pushRejected?: UpdateMethod;
+  /* the short name this browser last joined a collaboration with (spec 102, FR-036) */
+  collaborateName?: string;
+  /* how a collaboration connects, where the person set it (spec 102, R11): each list empty and no TURN server leave
+     the default in place */
+  collaborate?: {
+    relays?: string[];
+    stun?: string[];
+    turn?: { url: string; username: string; credential: string };
+  };
+  /* the links this browser was disconnected from, by their code, which it does not join by again (FR-032) */
+  disconnectedFrom?: string[];
+  /* the person's own level of the settings of the Settings dialog (layers.proto), by key, each as JSON text */
+  values?: Record<string, string>;
+}
+
+/* what a visit remembers from one page to the next */
+export type VisitKey = 'from' | 'transition' | 'backend' | 'service' | 'project' | 'made';
+
+const VISIT = 'adp-hosted-';
+const PERSONAL = 'adp-hosted-prefs';
+/* where the animation setting was kept before it joined the others */
+const LEGACY_ANIM = 'adp-ide-anim';
+
+/* a storage of the browser by its name, or nothing where the browser keeps it from the page */
+const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
+  try {
+    return globalThis[name] ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/* the visit: kept as long as the tab is, and lost without harm where the browser keeps nothing */
+export const visit = {
+  get(key: VisitKey): string {
+    try {
+      return area('sessionStorage')?.getItem(VISIT + key) ?? '';
+    } catch {
+      return '';
+    }
+  },
+  set(key: VisitKey, value: string): void {
+    try {
+      area('sessionStorage')?.setItem(VISIT + key, value);
+    } catch {
+      /* nothing to remember it in: the next page starts without it */
+    }
+  },
+};
+
+let known: Personal | null = null;
+function read(): Personal {
+  const store = area('localStorage');
+  let found: Personal = {};
+  try {
+    found = (JSON.parse(store?.getItem(PERSONAL) ?? 'null') as Personal | null) ?? {};
+  } catch {
+    /* unreadable: the defaults stand */
+  }
+  try {
+    const kept = store?.getItem(LEGACY_ANIM);
+    if (found.anim === undefined && kept != null) found.anim = kept === '1';
+  } catch {
+    /* storage is off */
+  }
+  return found;
+}
+
+const keep = (): void => {
+  try {
+    area('localStorage')?.setItem(PERSONAL, JSON.stringify(known));
+  } catch {
+    /* storage is off: the choice lasts as long as the page */
+  }
+};
+/* who is told of a setting the person changed here, and who of settings that arrived from the storage */
+const changed = new Set<(settings: Personal) => void>();
+const arrived = new Set<() => void>();
+
+/* A person's settings as this browser has them. Where the storage keeps them as well, its copy wins: this one is what
+   a page is painted with before the storage has answered. */
+export const personal = {
+  get(): Personal {
+    return (known ??= read());
+  },
+  set(change: Personal): void {
+    known = { ...personal.get(), ...change };
+    keep();
+    for (const listener of changed) listener(known);
+  },
+  /* the settings as the storage keeps them take the place of the ones here */
+  take(settings: Personal): void {
+    const before = JSON.stringify(personal.get());
+    known = settings;
+    keep();
+    if (JSON.stringify(known) !== before) for (const listener of arrived) listener();
+  },
+  /* told when the person changed a setting in this page */
+  onSet(listener: (settings: Personal) => void): void {
+    changed.add(listener);
+  },
+  /* told when the settings were replaced by the storage's own */
+  onTaken(listener: () => void): void {
+    arrived.add(listener);
+  },
+};
+
+/* Where the tool windows were when a window of the IDE last laid them out: which place each is docked at and which
+   each place shows. It is a guess at how the next window opens, for what the page shows while it waits for its project
+   (ide/skeleton.ts); the project's own layout comes with the project. Each page keeps its own, as the pages of the two
+   portals have tool windows of their own. */
+export interface LastLayout {
+  docks: Record<string, string>;
+  active: Record<string, string>;
+}
+const LAYOUT =
+  'adp-hosted-layout-' + (typeof document === 'undefined' ? '' : (document.documentElement.dataset.page ?? ''));
+export const lastLayout = {
+  get(): LastLayout | null {
+    try {
+      const kept = JSON.parse(area('localStorage')?.getItem(LAYOUT) ?? 'null') as LastLayout | null;
+      return kept && typeof kept.docks === 'object' && typeof kept.active === 'object' ? kept : null;
+    } catch {
+      return null;
+    }
+  },
+  set(layout: LastLayout): void {
+    try {
+      area('localStorage')?.setItem(LAYOUT, JSON.stringify(layout));
+    } catch {
+      /* storage is off: the next window starts as a new one does */
+    }
+  },
+};
+
+/* A page of the administration portal keeps the administrator's sign-in, under a name of its own: the two portals can
+   be one address, and a sign-in of one is nothing to the other (spec 101). Such a page says on its first element that
+   its storage is the administration portal's. */
+const SESSION =
+  typeof document !== 'undefined' && document.documentElement.dataset.storage === 'admin'
+    ? 'adp-hosted-admin-session'
+    : 'adp-hosted-session';
+const ended = new Set<() => void>();
+/* The sign-in of a storage that has accounts: the token it gave, which the page sends with its hello from then on. It
+   is kept for the tab, or for this browser where the person asked to stay signed in on this computer. The password is
+   never kept. */
+export const session = {
+  get(): string {
+    try {
+      return area('sessionStorage')?.getItem(SESSION) ?? area('localStorage')?.getItem(SESSION) ?? '';
+    } catch {
+      return '';
+    }
+  },
+  set(token: string, stay: boolean): void {
+    session.clear();
+    try {
+      area(stay ? 'localStorage' : 'sessionStorage')?.setItem(SESSION, token);
+    } catch {
+      /* nothing to keep it in: the sign-in lasts as long as the page */
+    }
+  },
+  clear(): void {
+    for (const name of ['sessionStorage', 'localStorage'] as const)
+      try {
+        area(name)?.removeItem(SESSION);
+      } catch {
+        /* nothing was kept */
+      }
+  },
+  /* the storage says nobody is signed in any more: the token is dropped, and the page is told */
+  end(): void {
+    session.clear();
+    for (const listener of ended) listener();
+  },
+  onEnded(listener: () => void): void {
+    ended.add(listener);
+  },
+};
+
+const COPIED = 'adp-hosted-copied';
+/* What was copied in a tool: what it is of, the document it was copied from, the lines a file would hold of it, and
+   the document it was pasted into last and how often, so that another paste there goes a step further. */
+export interface Copied {
+  of: string;
+  from: string;
+  lines: string[];
+  into?: string;
+  times?: number;
+}
+const isCopied = (value: unknown): value is Copied => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { of, from, lines, into, times } = value as Record<string, unknown>;
+  return (
+    typeof of === 'string' &&
+    typeof from === 'string' &&
+    Array.isArray(lines) &&
+    lines.every(line => typeof line === 'string') &&
+    (into === undefined || typeof into === 'string') &&
+    (times === undefined || typeof times === 'number')
+  );
+};
+let copiedHere: Copied | null = null;
+/* What was copied, kept in the memory of the window and in the local storage of the browser, so that another tab of
+   the browser pastes it (spec 100, research R15). What the browser keeps is what was copied last in any tab, so it
+   is read first; where the browser keeps nothing, or what it keeps is no such thing, the window has what it copied
+   itself. */
+export const copied = {
+  get(of: string): Copied | null {
+    let found = copiedHere;
+    try {
+      const kept: unknown = JSON.parse(area('localStorage')?.getItem(COPIED) ?? 'null');
+      if (isCopied(kept)) found = kept;
+    } catch {
+      /* nothing that can be read is kept: what the window copied stands */
+    }
+    return found?.of === of ? found : null;
+  },
+  set(what: Copied): void {
+    copiedHere = what;
+    try {
+      area('localStorage')?.setItem(COPIED, JSON.stringify(what));
+    } catch {
+      /* nothing to keep it in: it is pasted in this window alone */
+    }
+  },
+};

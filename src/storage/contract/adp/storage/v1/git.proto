@@ -1,0 +1,586 @@
+// Git: the repositories of a project, what is not committed yet in each, the log, and the commands that change them,
+// each as a JetBrains IDE has it. A file is named as everywhere in the contract: by the item it is of and its path in
+// that item's folder; a file that is an item is named by the item and its own name.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/common.proto";
+
+service Git {
+  rpc Read(ProjectRef) returns (GitSnapshot);
+
+  // The log, a part at a time, and what is in it.
+  rpc Log(LogRequest) returns (LogPart);
+  rpc ReadCommit(CommitRef) returns (CommitDetails);
+  rpc Diff(DiffRequest) returns (FileDiff);
+  rpc FileHistory(FileHistoryRequest) returns (LogPart);
+  rpc Annotate(FileAtRequest) returns (Annotation);
+
+  // Changelists: the person's own groups of changes. Git does not know them.
+  rpc AddChangelist(AddChangelistRequest) returns (Done);
+  rpc RenameChangelist(RenameChangelistRequest) returns (Done);
+  rpc RemoveChangelist(ChangelistRef) returns (Done);
+  rpc SetActiveChangelist(ChangelistRef) returns (Done);
+  rpc MoveToChangelist(MoveToChangelistRequest) returns (Done);
+
+  // "Add to VCS": files git does not track are added to it. They are changes from then on, in the active
+  // changelist, and are committed and rolled back as any file that was added.
+  rpc Add(FilesRequest) returns (Done);
+  rpc Commit(CommitRequest) returns (Done);
+  rpc Rollback(RollbackRequest) returns (Done);
+
+  // The shelf: changes set aside under a name. Git does not know it either.
+  rpc Shelve(ShelveRequest) returns (Done);
+  rpc ReadShelf(ProjectRef) returns (Shelf);
+  rpc Unshelve(UnshelveRequest) returns (Done);
+  rpc DropShelved(ShelvedRef) returns (Done);
+  rpc RestoreShelved(ShelvedRef) returns (Done);
+
+  rpc Fetch(RootRef) returns (Done);
+  rpc Update(UpdateRequest) returns (UpdateInfo);
+  rpc Outgoing(RootRef) returns (OutgoingCommits);
+  rpc Push(PushRequest) returns (Done);
+
+  rpc CreateBranch(CreateBranchRequest) returns (Done);
+  rpc Checkout(CheckoutRequest) returns (Done);
+  rpc RenameBranch(RenameBranchRequest) returns (Done);
+  rpc DeleteBranch(DeleteBranchRequest) returns (BranchDeleted);
+  rpc Merge(RefRequest) returns (Done);
+  rpc Rebase(RefRequest) returns (Done);
+  rpc Compare(RefRequest) returns (Comparison);
+  rpc CherryPick(CommitRef) returns (Done);
+  rpc Revert(CommitRef) returns (Done);
+  rpc Reset(ResetRequest) returns (Done);
+
+  rpc Conflict(FileAtRequest) returns (ConflictSides);
+  rpc Resolve(ResolveRequest) returns (Done);
+  rpc AcceptYours(FilesRequest) returns (Done);
+  rpc AcceptTheirs(FilesRequest) returns (Done);
+  // For the operation a root is in the middle of.
+  rpc Continue(RootRef) returns (Done);
+  rpc Abort(RootRef) returns (Done);
+
+  rpc SetIgnored(SetIgnoredRequest) returns (Done);
+}
+
+enum ChangeState {
+  CHANGE_STATE_UNSPECIFIED = 0;
+  CHANGE_STATE_MODIFIED = 1;
+  CHANGE_STATE_ADDED = 2;
+  CHANGE_STATE_DELETED = 3;
+  CHANGE_STATE_RENAMED = 4;
+  // Git does not track it.
+  CHANGE_STATE_UNVERSIONED = 5;
+  // A merge, a rebase, a cherry-pick or an unshelving left it for the person to resolve.
+  CHANGE_STATE_CONFLICTED = 6;
+}
+
+enum RefKind {
+  REF_KIND_UNSPECIFIED = 0;
+  REF_KIND_LOCAL = 1;
+  REF_KIND_REMOTE = 2;
+  REF_KIND_TAG = 3;
+}
+
+// What a root is in the middle of, and waits to be continued or aborted.
+enum Operation {
+  OPERATION_UNSPECIFIED = 0;
+  OPERATION_MERGE = 1;
+  OPERATION_REBASE = 2;
+  OPERATION_CHERRY_PICK = 3;
+  OPERATION_REVERT = 4;
+}
+
+enum UpdateHow {
+  UPDATE_HOW_UNSPECIFIED = 0;
+  UPDATE_HOW_MERGE = 1;
+  UPDATE_HOW_REBASE = 2;
+  // "Reset to the Remote Branch": the branch is as the remote has it, and what was not pushed is gone.
+  UPDATE_HOW_RESET = 3;
+}
+
+enum ResetMode {
+  RESET_MODE_UNSPECIFIED = 0;
+  RESET_MODE_SOFT = 1;
+  RESET_MODE_MIXED = 2;
+  RESET_MODE_HARD = 3;
+}
+
+// An item a commit changed.
+message Touched {
+  string item_id = 1;
+  ChangeState state = 2;
+}
+
+message GitCommit {
+  reserved 6, 7;
+  // Its hash as git abbreviates it.
+  string hash = 1;
+  // The lane it is drawn in.
+  uint32 lane = 2;
+  // The hashes of its parents, abbreviated as its own.
+  repeated string parents = 3;
+  // The first line of its message.
+  string message = 4;
+  string author = 5;
+  repeated Touched touched = 8;
+  // When it was made, as RFC 3339. The page words it.
+  string at = 9;
+  string author_email = 10;
+  string full_hash = 11;
+  // The root it is of, in a log: nothing for the project's own, and a linked one by the id of its link. Two roots may
+  // have a commit by one hash.
+  string root = 12;
+  // The files of the project it changed, where a call answers them with it: what a push would send does.
+  repeated CommitFile files = 13;
+  // Who committed it, where that is somebody else than its author.
+  string committer = 14;
+  // The lane the line to each of its parents runs in, in their order. Where there are none, a line runs in the lane
+  // that is furthest from the first of the two it connects.
+  repeated uint32 parent_lanes = 15;
+}
+
+message GitRef {
+  // Its full name, such as "origin/develop", and the name it shows by under its heading.
+  string name = 1;
+  string label = 2;
+  RefKind kind = 3;
+  // The commit it points at.
+  string hash = 4;
+  // For a branch: the branch it follows, or nothing, and how many commits it has that that one has not, and the
+  // other way round.
+  string upstream = 5;
+  uint32 ahead = 6;
+  uint32 behind = 7;
+}
+
+message ChangedFile {
+  string path = 1;
+  ChangeState state = 2;
+  // The changelist it is in, by its id; none for a file git does not track.
+  string changelist = 3;
+  // For a file that was renamed: where it was, from the project's root folder.
+  string previous_path = 4;
+}
+
+// The files of one item that are not committed.
+message ChangeGroup {
+  string item_id = 1;
+  repeated ChangedFile files = 2;
+}
+
+// A named group of changes. One is active: a new change is in it.
+message Changelist {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+}
+
+// What git says of one item.
+message ItemGit {
+  string item_id = 1;
+  ChangeState state = 2;
+  string last_author = 3;
+  uint32 last_days = 4;
+}
+
+// A file whose place in .gitignore was changed by hand.
+message IgnoredFile {
+  string owner_id = 1;
+  string path = 2;
+  bool ignored = 3;
+}
+
+// One repository of a project: the project's own, or a linked one.
+message GitRoot {
+  // Nothing for the project's own repository; for a linked one, the id of the link.
+  string id = 1;
+  // The name it shows by where a project has several.
+  string name = 2;
+  // The branch that is checked out, or nothing where a tag or a commit is.
+  string branch = 3;
+  // The tag that is checked out where no branch is, or the commit as git abbreviates it.
+  string detached = 4;
+  // The branch the checked-out branch follows, or nothing.
+  string upstream = 5;
+  uint32 ahead = 6;
+  uint32 behind = 7;
+  Operation operation = 8;
+  // When the remotes were last fetched, as a text.
+  string fetched = 9;
+  repeated GitRef refs = 10;
+  // The files that are changed and the files git does not track, by the item they are of. They are the files of the
+  // project's root folder and of nothing outside it.
+  repeated ChangeGroup changes = 11;
+  // A linked repository: it is read, and nothing in it is changed from here.
+  bool read_only = 12;
+  // Why git cannot be asked here: it is not installed or too old, or the folder is in no repository.
+  string unavailable = 13;
+  // The message of the commit that is checked out, which an amended commit starts from.
+  string last_message = 14;
+  // The branches the person checked out lately, the last first, without the one that is checked out.
+  repeated string recent = 15;
+}
+
+message GitSnapshot {
+  reserved 2 to 8, 10;
+  uint32 revision = 1;
+  // The people who commit to this project; the first is the user.
+  repeated string people = 9;
+  repeated ItemGit items = 11;
+  repeated IgnoredFile ignored = 12;
+  // A commit message to start from.
+  string suggested_message = 13;
+  // The repositories; the first is the project's own.
+  repeated GitRoot roots = 14;
+  // The changelists, in their order. There is always one, and exactly one is active.
+  repeated Changelist changelists = 15;
+  // The messages the person committed with, the last one first.
+  repeated string recent_messages = 16;
+}
+
+message RootRef {
+  string project_id = 1;
+  string root = 2;
+}
+
+message FileRef {
+  string item_id = 1;
+  string path = 2;
+}
+
+// ---- the log ----
+
+message LogRequest {
+  string project_id = 1;
+  string root = 2;
+  // Kept to what a branch or a tag has behind it; nothing for every branch.
+  string branch = 3;
+  // Kept to the commits that changed a file or a folder.
+  FileRef file = 4;
+  // Kept to the commits of an author whose name or address holds this text.
+  string author = 5;
+  // Kept to the commits whose message holds this text or whose hash starts with it.
+  string text = 6;
+  // What the part before this one said to ask the next with; nothing for the newest commits.
+  string after = 7;
+  uint32 limit = 8;
+  // Kept to the commits made at this moment or after it, as RFC 3339.
+  string since = 9;
+  // The commits of every root in one list, the newest first, each with the root it is of. root is not read then, and
+  // branch keeps the project's own to a branch: a linked root has what its link follows. file keeps the log to the
+  // root the file is of. after is what a part of this log said, of the roots there were then.
+  bool every_root = 10;
+}
+
+// A part of a log, newest first.
+message LogPart {
+  repeated GitCommit commits = 1;
+  // What to ask the next part with; nothing when this was the last.
+  string next = 2;
+}
+
+message CommitRef {
+  string project_id = 1;
+  string root = 2;
+  string hash = 3;
+}
+
+// A file a commit changed, by its path from the project's root folder, and the item it is where it is one.
+message CommitFile {
+  string path = 1;
+  ChangeState state = 2;
+  string previous_path = 3;
+  string item_id = 4;
+}
+
+message CommitDetails {
+  GitCommit commit = 1;
+  string full_message = 2;
+  repeated CommitFile files = 3;
+  // The branches that contain it.
+  repeated string branches = 4;
+}
+
+message DiffRequest {
+  string project_id = 1;
+  string root = 2;
+  FileRef file = 3;
+  // The commits it is compared between. Without the first it is the commit that is checked out; without the second it
+  // is the file as it is on disk.
+  string from = 4;
+  string to = 5;
+  // The path the file had before, from the project's root folder, where it had another: a file that was renamed is
+  // compared with what it was under that name.
+  string previous_path = 6;
+}
+
+// Both texts of a file. A side that has no such file is missing, as for a file that was added or deleted.
+message FileDiff {
+  string before = 1;
+  string after = 2;
+  bool before_missing = 3;
+  bool after_missing = 4;
+  // Why its texts are not shown: it is not text, or too large.
+  string not_text = 5;
+}
+
+message FileHistoryRequest {
+  string project_id = 1;
+  string root = 2;
+  FileRef file = 3;
+  string after = 4;
+  uint32 limit = 5;
+}
+
+message FileAtRequest {
+  string project_id = 1;
+  string root = 2;
+  FileRef file = 3;
+}
+
+// The commit that last changed a line.
+message AnnotatedLine {
+  string hash = 1;
+  string author = 2;
+  string at = 3;
+  // The first line of the commit's message.
+  string message = 4;
+}
+
+// A file's lines, each with the commit that last changed it.
+message Annotation {
+  repeated AnnotatedLine lines = 1;
+}
+
+// ---- changelists ----
+
+message AddChangelistRequest {
+  string project_id = 1;
+  string name = 2;
+  bool active = 3;
+}
+
+message RenameChangelistRequest {
+  string project_id = 1;
+  string id = 2;
+  string name = 3;
+}
+
+message ChangelistRef {
+  string project_id = 1;
+  string id = 2;
+}
+
+message MoveToChangelistRequest {
+  string project_id = 1;
+  repeated FileRef files = 2;
+  string changelist = 3;
+}
+
+// ---- committing ----
+
+message CommitRequest {
+  string project_id = 1;
+  string message = 2;
+  repeated FileRef files = 3;
+  bool push = 4;
+  // The commit replaces the last one.
+  bool amend = 5;
+  string root = 6;
+}
+
+message RollbackRequest {
+  reserved 2;
+  string project_id = 1;
+  repeated FileRef files = 3;
+  string root = 4;
+  // A file that was added and never committed is deleted, where it otherwise stays as a file git does not track.
+  bool delete_added = 5;
+}
+
+// ---- the shelf ----
+
+message ShelveRequest {
+  string project_id = 1;
+  string root = 2;
+  repeated FileRef files = 3;
+  string name = 4;
+}
+
+message ShelvedFile {
+  // From the project's root folder.
+  string path = 1;
+  ChangeState state = 2;
+}
+
+message Shelved {
+  string id = 1;
+  string name = 2;
+  // When it was shelved, as RFC 3339.
+  string at = 3;
+  repeated ShelvedFile files = 4;
+  // It was unshelved or deleted: it is listed under "Recently Deleted" until it is restored or deleted for good.
+  bool deleted = 5;
+}
+
+message Shelf {
+  repeated Shelved shelved = 1;
+}
+
+message UnshelveRequest {
+  string project_id = 1;
+  string id = 2;
+  // The files to bring back, by their paths as the shelved change has them; all of them without any.
+  repeated string paths = 3;
+  // The changelist they go to; the active one without it.
+  string changelist = 4;
+  // What was brought back is taken off the shelf: a shelved change of which nothing is left is listed under
+  // "Recently Deleted".
+  bool remove = 5;
+}
+
+message ShelvedRef {
+  string project_id = 1;
+  string id = 2;
+}
+
+// ---- the remotes ----
+
+message UpdateRequest {
+  string project_id = 1;
+  string root = 2;
+  UpdateHow how = 3;
+}
+
+// What an update brought in: the words for it, the files that are another now, and the commits that came in, the
+// newest first.
+message UpdateInfo {
+  string message = 1;
+  repeated CommitFile files = 2;
+  repeated GitCommit commits = 3;
+}
+
+// What a push would send.
+message OutgoingCommits {
+  string branch = 1;
+  string remote = 2;
+  string remote_branch = 3;
+  // The remote has no such branch yet: the push makes it, and the branch follows it from then on.
+  bool new_branch = 4;
+  // The commits that go out, the newest first, each with its files.
+  repeated GitCommit commits = 5;
+  // The branch is one nobody writes over: "Force Push" is not offered for it, and is refused.
+  bool protected_branch = 6;
+}
+
+message PushRequest {
+  string project_id = 1;
+  string root = 2;
+  // Writes over what the remote has, unless somebody else pushed there since the last fetch.
+  bool force_with_lease = 3;
+}
+
+// ---- branches ----
+
+message CreateBranchRequest {
+  string project_id = 1;
+  string root = 2;
+  string name = 3;
+  // The branch, tag or commit it starts at; what is checked out without it.
+  string at = 4;
+  bool checkout = 5;
+}
+
+message CheckoutRequest {
+  string project_id = 1;
+  string root = 2;
+  // A branch, or a tag or a commit, which is checked out with no branch.
+  string ref = 3;
+  // With local changes in the way: sets them aside and puts them back.
+  bool smart = 4;
+  // With local changes in the way: gives up every change to a file git tracks, and the files it does not track
+  // that are in the way.
+  bool force = 5;
+}
+
+message RenameBranchRequest {
+  string project_id = 1;
+  string root = 2;
+  string name = 3;
+  string to = 4;
+}
+
+message DeleteBranchRequest {
+  string project_id = 1;
+  string root = 2;
+  string name = 3;
+  // Deletes it also where it has commits that are not merged, as a JetBrains IDE does; the answer says how many, and
+  // the page offers to restore it. Without it git refuses such a branch.
+  bool unmerged = 4;
+}
+
+message RefRequest {
+  string project_id = 1;
+  string root = 2;
+  string ref = 3;
+}
+
+// A branch that was deleted: what is said of it, and the commit it was at, where "Restore" makes it again.
+message BranchDeleted {
+  string message = 1;
+  string hash = 2;
+}
+
+// A branch beside the one that is checked out.
+message Comparison {
+  // The commits only the other branch has, and the commits only this one has.
+  repeated GitCommit theirs = 1;
+  repeated GitCommit ours = 2;
+  repeated CommitFile files = 3;
+}
+
+message ResetRequest {
+  string project_id = 1;
+  string root = 2;
+  string hash = 3;
+  ResetMode mode = 4;
+}
+
+// ---- conflicts ----
+
+// A file in conflict: the person's side, what both started from, the other side, and the result so far, which is the
+// file as it is on disk. A side that has no such file is missing: a file one side deleted, and for the base a file
+// both added.
+message ConflictSides {
+  string yours = 1;
+  string base = 2;
+  string theirs = 3;
+  string result = 4;
+  bool yours_missing = 5;
+  bool base_missing = 6;
+  bool theirs_missing = 7;
+  // Why the texts are not sent, where a side is no text or too large to be shown as one.
+  string not_text = 8;
+}
+
+message ResolveRequest {
+  string project_id = 1;
+  string root = 2;
+  FileRef file = 3;
+  string text = 4;
+}
+
+message FilesRequest {
+  string project_id = 1;
+  string root = 2;
+  repeated FileRef files = 3;
+}
+
+message SetIgnoredRequest {
+  string project_id = 1;
+  string owner_id = 2;
+  string path = 3;
+  bool ignored = 4;
+}

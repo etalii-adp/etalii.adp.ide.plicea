@@ -1,0 +1,979 @@
+# Plicea: architecture diagrams
+
+Diagrams of Plicea, the hosted experiment, as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) says the same in prose and is where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
+
+The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/` and `workspace/`.
+
+- [Parts](#parts)
+  - [The two forms](#the-two-forms)
+  - [The pages](#the-pages)
+  - [The layers of a page](#the-layers-of-a-page)
+  - [The IDE page](#the-ide-page)
+  - [The stores and the contract](#the-stores-and-the-contract)
+  - [The backends](#the-backends)
+  - [A call over the wire](#a-call-over-the-wire)
+  - [The program](#the-program)
+  - [The administration portal](#the-administration-portal)
+  - [A tool's folder](#a-tools-folder)
+- [Type hierarchies](#type-hierarchies)
+  - [Kinds by how they are kept](#kinds-by-how-they-are-kept)
+  - [Kinds by the tool they open in](#kinds-by-the-tool-they-open-in)
+  - [What a level takes](#what-a-level-takes)
+  - [The storage's types](#the-storages-types)
+  - [What a page reads](#what-a-page-reads)
+  - [The form on disk](#the-form-on-disk)
+  - [The program's types](#the-programs-types)
+
+## Parts
+
+### The two forms
+
+The same pages run in two forms. In the showcase the storage lives in the page and starts from the example data; in a real workspace the program on a person's computer serves the pages and answers their storage from the files of a clone and the git of that computer.
+
+```mermaid
+flowchart LR
+  subgraph showcase["Showcase (etalii.net/adp/experiment/hosting)"]
+    direction TB
+    pagesA["Pages<br/>dist/"]
+    inpage["Storage in the page<br/>memory · browser · empty · slow · loopback"]
+    seed["Example data<br/>examples/ + backends/_example/*.yaml"]
+    idb[("IndexedDB<br/>(browser backend)")]
+    pagesA --> inpage
+    inpage --> seed
+    inpage -.-> idb
+  end
+
+  subgraph real["Real workspace (a person's computer)"]
+    direction TB
+    pagesB["The same pages<br/>dist/"]
+    program["The program<br/>workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
+    clone[("Files of a clone<br/>.adp · .user.adp · documents")]
+    git[("git of the computer")]
+    data[("Accounts, settings,<br/>project lists, links")]
+    pagesB -- "Protocol Buffers over one WebSocket" --> program
+    program --> clone
+    program --> git
+    program --> data
+  end
+
+  hostedsvc["A hosted service<br/>(none is hosted; tests run one)"]
+  pagesA -. "?backend=hosted&service=wss://…" .-> hostedsvc
+```
+
+### The pages
+
+Five pages of the user portal, each a module of its own built by `build.mjs`, with what they share as chunks under `common/chunks/`. The start page loads no storage. The sixth page, `admin/`, is the administration portal: it leads to the user portal and is led to from no page of it ([The administration portal](#the-administration-portal)).
+
+```mermaid
+flowchart LR
+  start["Start<br/>index.html · splash/"]
+  login["Login<br/>login/"]
+  projects["Projects<br/>projects/"]
+  wizard["New Project<br/>wizard/"]
+  ide["IDE<br/>common/ide/"]
+  about(["About page of the ADP site"])
+
+  start --> login
+  start -.-> about
+  login -- "sign in" --> projects
+  projects -- "Open / double click" --> ide
+  projects -- "New Project" --> wizard
+  wizard -- "Cancel / Escape" --> projects
+  wizard -- "the project it made" --> ide
+  ide -- "project menu" --> projects
+  ide -- "sign out" --> login
+
+  common["common/<br/>page.html · boot.ts · nav.ts · page.ts · dom.ts · popups.ts · icons.ts · prefs.ts · css/"]
+  common -.- login & projects & wizard & ide & start
+```
+
+### The layers of a page
+
+A page reaches data only through the storage boundary: it imports `storage/index.ts`, `local.ts`, `ids.ts`, `rules.ts` and `text.ts`, and nothing behind them. `checks.mjs` refuses a build that crosses the boundary, that imports from the program, or that names the example data outside its own files.
+
+```mermaid
+flowchart TB
+  subgraph pages["Pages (src/splash, login, projects, wizard, ide)"]
+    modules["Modules (*.ts)<br/>state and behaviour, no markup"]
+    templates["Templates (*.tsx)<br/>Preact components, no state"]
+    modules -- "draw(element, h(Component, props))" --> templates
+  end
+
+  subgraph tools["src/tools/adp/ — one folder per kind"]
+    views["tools-view.ts / .tsx / .css"]
+    kindsT["tools-kind.ts · tools-starter.ts · tools-document.ts"]
+  end
+
+  subgraph boundary["Storage boundary (what a page may import)"]
+    index["storage/index.ts<br/>connect() · Storage · ProjectStorage"]
+    local["local.ts<br/>kept in this browser"]
+    rules["rules.ts · ids.ts · text.ts<br/>rules a page and the storage share"]
+  end
+
+  subgraph storage["Behind the boundary (src/storage/)"]
+    stores["stores/<br/>11 stores"]
+    link["link.ts · listeners.ts"]
+    backendI["backend.ts<br/>interface Backend"]
+    backends["backends/<br/>memory · browser · empty · slow · loopback · hosted · workspace"]
+    disk["disk/<br/>the form of a project on disk"]
+    gen["gen/<br/>TypeScript of the contract"]
+    contract["contract/*.proto"]
+  end
+
+  modules --> index & local & rules
+  modules --> views
+  index --> stores --> link --> backendI
+  backends -. implements .-> backendI
+  backends --> disk
+  backends -- "catalogue" --> kindsT
+  stores & backends --> gen
+  contract -- "npm run generate (buf)" --> gen
+```
+
+### The IDE page
+
+`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
+
+```mermaid
+flowchart TB
+  main["main.ts<br/>mounts the parts, says which function draws which"]
+  repaint["repaint.ts<br/>explorer · editor · properties · status · title ·<br/>problems · commit · git · agent · marks"]
+  storageTs["storage.ts<br/>the stores the page reads,<br/>the one way it carries out a command"]
+  stateTs["state.ts · levels.ts · model.ts · kinds.ts · types.ts"]
+
+  subgraph shell["Shell"]
+    titlebar["titlebar.ts"]
+    docks["docks.ts · sash.tsx"]
+    keys["keys.ts"]
+  end
+
+  subgraph left["Left dock"]
+    explorer["explorer.ts<br/>Logical / File System view"]
+    commit["commit.ts · shelf.ts<br/>changelists, commit"]
+  end
+
+  subgraph center["Document area"]
+    docarea["document-area.ts · trail.ts · open.ts"]
+    canvas["canvas.ts · notes.ts · markdown.ts · note-text.ts<br/>a level as cards, arrows and notes"]
+    shared["common/ide/tools/<br/>flow · form · check · code · contents · diff · merge ·<br/>graph · map · geo · shared"]
+    own["src/tools/adp/&lt;tool&gt;/tools-view.ts<br/>mind map, timeline, Wardley map, …"]
+  end
+
+  subgraph right["Right dock"]
+    properties["properties.ts"]
+    toolbox["toolbox.ts"]
+    agent["agent.ts"]
+  end
+
+  subgraph bottom["Bottom dock"]
+    problems["problems.ts"]
+    gitPanel["git.ts · commits.ts · branches.ts · refs.ts · file-history.ts"]
+  end
+
+  main --> shell & left & center & right & bottom
+  explorer & docarea & properties & commit & gitPanel & agent -- "ask for a repaint" --> repaint
+  repaint -- "draws again" --> explorer & docarea & properties & problems & commit & gitPanel & agent & titlebar
+  docarea --> canvas
+  docarea -- "kind with a shared tool" --> shared
+  docarea -- "kind with a tool of its own" --> own
+  left & center & right & bottom --> storageTs
+  left & center & right & bottom --> stateTs
+```
+
+### The stores and the contract
+
+`Storage` holds what is not of one project; `ProjectStorage` holds the stores of the project that is open. Each store answers to one service of the contract (`src/storage/contract/adp/storage/v1/`), reads a snapshot, keeps one object per thing and brings it up to date from the events the backend tells. `envelope.proto` carries every call, `common.proto` holds what services share and `kept.proto` what is kept of a project.
+
+```mermaid
+flowchart LR
+  subgraph S["Storage (one per page)"]
+    catalogue["CatalogueStore"]
+    identity["IdentityStore"]
+    projectsS["ProjectsStore"]
+  end
+  subgraph P["ProjectStorage (the open project)"]
+    solution["SolutionStore"]
+    levels["LevelsStore"]
+    content["ContentStore"]
+    gitS["GitStore"]
+    status["StatusStore"]
+    workbench["WorkbenchStore"]
+    history["HistoryStore"]
+    agentS["AgentStore"]
+  end
+  link["Link<br/>one way to the backend"]
+
+  subgraph C["Contract (services)"]
+    cCat["Catalogue<br/>Read · ReadIcons · ReadProjectWizard"]
+    cId["Identity<br/>SignIn · SignOut · CreateAccount · SetSettings …"]
+    cProj["Projects<br/>Read · Open · Create · Add · Clone · Forget"]
+    cSol["Solution<br/>Read · Expand · Collapse · Reveal · Find ·<br/>Add · Rename · Delete · Move · Link …"]
+    cLev["Levels<br/>SetView · SetLayout · AddNote …"]
+    cCon["Content<br/>Read · ReadFile · Write · WriteFile · WriteSeveral"]
+    cGit["Git<br/>Log · Commit · Shelve · Fetch · Push ·<br/>Branches · Merge · Rebase · Resolve …"]
+    cSta["Status<br/>Read · Validate · Run"]
+    cWb["Workbench<br/>Read · Write"]
+    cHis["History<br/>Read · Undo · Redo"]
+    cAg["Agent<br/>Read · Ask · Rename · Delete"]
+  end
+
+  catalogue --- cCat
+  identity --- cId
+  projectsS --- cProj
+  solution --- cSol
+  levels --- cLev
+  content --- cCon
+  gitS --- cGit
+  status --- cSta
+  workbench --- cWb
+  history --- cHis
+  agentS --- cAg
+  S & P --> link
+```
+
+### The backends
+
+`?backend=` picks a backend for the visit. Every backend that lives in the page is built on one `Server` that answers every call of the contract from state in memory (`backends/common/server/`), started from a `Seed`. `loopback`, `hosted` and `workspace` send every call as bytes through the `Wire` client; the program runs the same `Server` with its own handlers.
+
+```mermaid
+flowchart TB
+  backendI{{"interface Backend<br/>call · watch · state · onState · close"}}
+
+  subgraph inpageFamily["In the page"]
+    memory["memory (default)<br/>InPage"]
+    browser["browser<br/>Browser extends InPage<br/>IndexedDB, tabs hear each other"]
+    empty["empty<br/>InPage on an empty seed"]
+    slow["slow[:ms|offline|read-only]<br/>Slow wraps another backend"]
+  end
+
+  subgraph wireFamily["Over the wire"]
+    loopback["loopback<br/>Wire ⇄ service in the same page"]
+    hosted["hosted<br/>Wire over a WebSocket to &service="]
+    workspaceB["workspace<br/>Wire over a WebSocket to the program"]
+  end
+
+  subgraph common["backends/common/"]
+    server["server/<br/>Server · World · open-levels · files ·<br/>starters · git-file · create · wizard-plan"]
+    wire["wire/<br/>client (Wire) · service (serve) · socket"]
+    cat["catalogue/<br/>kinds from tools-kind.ts · icon library · wizard"]
+    carried["carried.ts<br/>projects the wizard made, from page to page"]
+  end
+
+  example["_example/<br/>seed from examples/ and the YAML files"]
+  emptySeed["empty/seed.ts"]
+  program["workspace/ program"]
+
+  memory & browser & empty & slow & loopback & hosted & workspaceB -. implements .-> backendI
+  slow --> memory
+  memory & browser & empty --> server
+  memory & empty --> carried
+  loopback --> wire
+  loopback --> server
+  hosted & workspaceB --> wire
+  workspaceB -- WebSocket --> program
+  server --> cat
+  memory & browser --> example
+  empty --> emptySeed
+```
+
+### A call over the wire
+
+A call travels in an `Envelope`. A command carries an id; when its answer is lost it is sent again under the same id and carried out once. The events a command caused arrive before its answer.
+
+```mermaid
+sequenceDiagram
+  participant Page as Page (a store)
+  participant Wire as Wire client
+  participant Service as Service (serve / program)
+  participant Server as Server handlers
+
+  Wire->>Service: Envelope{Hello}
+  Service-->>Wire: Envelope{Hello}
+  Page->>Wire: call(method, request)
+  Wire->>Service: Envelope{Request id, method, bytes}
+  Service->>Server: run the handler
+  Server-->>Service: changes and answer
+  Service-->>Wire: Envelope{Event} (each change)
+  Wire-->>Page: watch listener: the store updates its objects
+  Service-->>Wire: Envelope{Response id, bytes | Refusal | Fault}
+  Wire-->>Page: answer, or Refused / Unreachable
+  opt the page gives up
+    Wire->>Service: Envelope{Cancel id}
+  end
+  loop while connected
+    Wire->>Service: Envelope{Ping}
+    Service-->>Wire: Envelope{Pong}
+  end
+```
+
+### The program
+
+`workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/storage/disk/` with the storage in the page, so both read and write the same form.
+
+```mermaid
+flowchart TB
+  mainP["main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
+  http["http.ts<br/>serves dist/, upgrades to a WebSocket"]
+  service["service.ts<br/>makeWorkspace · attach"]
+  serverP["Server + serveOn<br/>(from src/storage/backends/common/)"]
+
+  subgraph storesP["workspace/stores/ (one per service)"]
+    sCat["catalogue"]
+    sId["identity"]
+    sProj["projects"]
+    sSol["solution"]
+    sLev["levels"]
+    sCon["content"]
+    sGit["git/<br/>index · context · steps · one file per family"]
+    sSta["status"]
+    sHis["history (Commands)"]
+    sOth["others (workbench, agent)"]
+    opened["opened.ts<br/>OpenProjects"]
+  end
+
+  subgraph projectP["A project on disk"]
+    diskProject["project.ts<br/>DiskProject"]
+    whereN["where.ts · nodes.ts<br/>repository, ref and root · the model"]
+    hierarchy["hierarchy.ts"]
+    write["write.ts<br/>Changes"]
+    watch["watch.ts"]
+    paths["paths.ts<br/>Roots"]
+    createP["create.ts"]
+    links["links.ts<br/>Links"]
+  end
+
+  subgraph gitP["workspace/git/"]
+    run["run.ts<br/>runs git, GitRefused"]
+    gstatus["status.ts<br/>WatchedRoot"]
+    others["log · commit · branches · update · push ·<br/>shelf · changelists · conflicts · file · ignore"]
+  end
+
+  accounts["accounts.ts<br/>Accounts · StartCode"]
+  system["system.ts<br/>the folders of the system"]
+  diskShared["src/storage/disk/<br/>settings · level · differ · errors · names · root-files"]
+  fs[("files of the clone")]
+  gitBin[("git")]
+
+  mainP --> http & service & system
+  http --> serverP
+  service --> serverP & accounts & links
+  serverP --> storesP
+  sSol & sLev & sCon & sHis --> opened
+  opened --> diskProject & write & watch
+  sGit --> gitP
+  diskProject --> hierarchy & paths & diskShared
+  write --> diskShared
+  sProj --> createP
+  diskProject & write --> fs
+  gitP --> run --> gitBin
+```
+
+### The administration portal
+
+The page `admin/` is the shell of the IDE page with tools of its own, on a storage of its own. In the program a second `Server` answers it at `/admin/storage`, on a port of its own (the first free one after the user portal's, or the one `--admin-port` names), so that its pages are of another origin than the user portal's, or on the user portal's port with `--admin-on-user-port`, with the data folder as its one project. In the showcase the backend `administration` answers the same calls in the page, from the example data folder.
+
+```mermaid
+flowchart TB
+  subgraph pageA["The page (src/admin/)"]
+    mainA["main.ts<br/>what shows by the state of the program,<br/>says what the page is, mounts the shell"]
+    setupA["setup.tsx<br/>set-up · data folder · sign-in"]
+    actionsA["actions.ts · actions.tsx<br/>New User · Lock Out · Set Password ·<br/>End Sign-ins · Delete"]
+    toolsA["tools/<br/>admin-portal · admin-users · admin-user ·<br/>admin-workspace · admin-repository"]
+    shellA["common/ide/<br/>portal.ts · shell.ts · the parts"]
+    signA["common/sign-in/"]
+  end
+
+  storeA["storage/stores/admin.ts<br/>AdminStore"]
+
+  subgraph programA["The program (workspace/admin/)"]
+    serviceA["service.ts<br/>makeAdmin · attachAdmin"]
+    setUp["setup.ts<br/>SetUp: the administrator, admin.yaml"]
+    dataFolder["data-folder.ts<br/>DataFolder"]
+    usersA["users.ts<br/>Users: accounts and files held together"]
+    repoA["repository.ts<br/>what git says, addresses cleaned"]
+    sizesA["sizes.ts<br/>counted on request"]
+  end
+
+  subgraph inPageA["The showcase (in the page)"]
+    backendA["backends/administration/"]
+    serveA["common/server/admin.ts<br/>serveAdmin"]
+    seedA["_example/admin.ts · admin.yaml"]
+    exampleA[("examples/administration/")]
+  end
+
+  kept[("the system's data folder<br/>admin/: the administrator's account, admin.yaml<br/>what is kept of passwords and sign-ins")]
+  folder[("the data folder<br/>a git repository: .adp files alone")]
+  clones[("the repositories of the users")]
+
+  mainA --> setupA & shellA
+  setupA --> signA
+  shellA --> toolsA & actionsA
+  toolsA & actionsA & setupA --> storeA
+  storeA -- "/admin/storage" --> serviceA
+  storeA -- "no program" --> backendA
+  serviceA --> setUp & dataFolder & usersA & repoA & sizesA
+  setUp & usersA --> kept
+  dataFolder & usersA --> folder
+  repoA -- "git, for what is shown" --> clones
+  sizesA -- "sizes of files" --> clones
+  backendA --> serveA --> seedA --> exampleA
+```
+
+What authenticates is in the system's data folder alone, and no arrow leads from it to the page: no call of `Admin` answers it, and nothing of it is written into the data folder (`test/safety/admin-secrets.mjs`). Of a user's repository git is asked for what is shown and the sizes of its files are counted; no file of it is read.
+
+### A tool's folder
+
+Every kind of the catalogue has a folder in `src/tools/adp/`, named as its type without `adp/` and the version. The gathering modules beside the folders are the only modules that name a folder; the storage reads the first three, the IDE page the others.
+
+```mermaid
+flowchart LR
+  subgraph folder["src/tools/adp/&lt;family-name&gt;/"]
+    kind["tools-kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
+    schema["tools-settings-schema.json<br/>.adp (and .user.adp)"]
+    relations["tools-relations.yml<br/>parents · children"]
+    view["tools-view.ts / .tsx / .css"]
+    document["tools-document.ts"]
+    starter["tools-starter.ts"]
+    language["tools-language.ts"]
+    props["tools-properties.ts"]
+  end
+
+  subgraph gather["src/tools/adp/"]
+    gKinds["tools-kinds.ts"]
+    gStarters["tools-starters.ts"]
+    gDocs["tools-documents.ts"]
+    gViews["tools-views.ts"]
+    gLang["tools-languages.ts"]
+    gProps["tools-properties.ts"]
+    gSchemas["tools-settings-all-schemas.json<br/>tools-settings-common-schema.json<br/>tools-relations-schema.json"]
+  end
+
+  kind --> gKinds
+  starter --> gStarters
+  document --> gDocs
+  view --> gViews
+  language --> gLang
+  props --> gProps
+  schema & relations --> gSchemas
+
+  gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
+  gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
+  view & props --> host["src/common/tool/host.ts<br/>ToolHost: stores, window, open, items, catalogue, documents, tools, ui<br/>capability(): toolbox, edits, graph, map, clipboard, accounts, collaborate"]
+  view & props --> kit["src/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
+  host & kit --> contract["src/common/tool/contract.ts and types.ts<br/>the types of both directions, its own words"]
+  toolHost["src/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
+```
+
+A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
+
+### A collaboration
+
+A collaboration shares one Scribbles drawing between the host's IDE page and the shared view (`src/collaborate/`) of up to ten guests, browser to browser ([specs/102](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/102-hosted-scribbles-collaborate/hosted-scribbles-collaborate.spec.md), its `contracts/` and `research.md`). There is no server of its own: the pages meet in a Trystero room over public Nostr relays, or a relay a setting or the page's address names, and talk over encrypted WebRTC data channels.
+
+| Part | Folder | Does |
+|---|---|---|
+| Link | `src/storage/collaborate/link.ts` | `<shared view>#v1.<room>.<link>.<host key>`: 128 random bits for the room (its name and the password of its handshakes) and for each link's code, and the host's key, by which a guest knows the host's peer. Everything secret is after `#`, which a browser sends to no server. The signalling relays the host uses travel in the query (`collaborate-relays`, or `collaborate-relay` for a relay of one's own) |
+| Channel | `src/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/common/collaborate/session.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
+| Protocol | `src/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
+| Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as the lines of the file) and the ids removed, and each participant's own steps, so that Undo takes back one's own |
+| Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
+| Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
+| Guest backend | `src/storage/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too |
+| IDE side | `src/common/collaborate/` | `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to the IDE's stores, `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract) |
+
+A host's own step is written as a command of no history (`collaborated`), and the drawing's file is written as any other; a guest's page keeps nothing of the drawing once it left. `test/e2e/collaborate.mjs` and `test/safety/collaborate-guest.mjs` run a host and its guests through a relay on the loopback (`test/support/relay.mjs`).
+
+## Type hierarchies
+
+### Kinds by how they are kept
+
+An element's `.adp` names its kind by type (`adp/<family>-<what>@0.0.1`). The settings schemas compose what every element keeps (`element`) with what a folder keeps (`folder`), what a level keeps (`level`), what a folder that holds no elements keeps (`leaf`) and where a linked element's content comes from (`link`); these are the `$defs` of `tools-settings-common-schema.json`. A kind kept as one file has no `.adp` of its own: it is one entry in the `.adp` of its folder.
+
+```mermaid
+classDiagram
+  direction TB
+  class Element {
+    <<$defs/element>>
+    id: ShortGuid
+    name
+    kind: adp/…@version
+    icon?
+  }
+  class FileElement {
+    <<one file>>
+    one entry in the .adp of its folder
+  }
+  class InsideParent {
+    <<kept inside its parent's file>>
+  }
+  class FolderElement {
+    <<$defs/folder>>
+    .adp + .user.adp
+    view: logical | files
+    showAllFiles
+  }
+  class Level {
+    <<$defs/level>>
+    accepts: kinds
+    children: entries
+    canvas: places, arrows, notes
+  }
+  class Leaf {
+    <<$defs/leaf>>
+    children: none
+    canvas: none
+    fixed files, e.g. pipeline.did
+  }
+  class Linked {
+    <<$defs/link>>
+    repository
+    ref: branch or tag
+    root folder
+    read-only here
+  }
+  class AnyFile {
+    <<adp/structure-file>>
+    any file in an element's folder
+    no .adp entry
+  }
+  Element <|-- FileElement
+  Element <|-- InsideParent
+  Element <|-- FolderElement
+  FolderElement <|-- Level
+  FolderElement <|-- Leaf
+  FolderElement <|-- LinkKind
+  Level ..> Linked : groups, applications and TypeScript components may be linked
+  LinkKind ..> Linked
+  class LinkKind {
+    <<adp/structure-link>>
+    no elements, no canvas
+  }
+```
+
+Which kinds have which shape:
+
+```mermaid
+flowchart LR
+  element(["Element"])
+
+  element --> level["Level<br/>(a folder that holds elements)"]
+  element --> leaf["Leaf folder<br/>(fixed files, no elements)"]
+  element --> linkK["Link"]
+  element --> file["One file"]
+  element --> inside["Inside its parent's file"]
+  anyfile(["File: any file in a folder"])
+
+  level --> lStruct["Solution · Area · Group"]
+  level --> lApp["C# console application · Python project · Web application ·<br/>Mobile app · Service · Source project · TypeScript component"]
+  level --> lData["Ontology model · Knowledge graph"]
+
+  leaf --> fData["Data pipeline"]
+  leaf --> fAI["AI model · Agent"]
+  leaf --> fRest["Analysis view · Web page · Component ·<br/>Release pipeline · Test suite"]
+
+  inside --> entity["Entity type (in an Ontology model)"]
+
+  file --> fiData["Data source · Schema · Vocabulary · Graph view ·<br/>Graph query · GeoJSON data"]
+  file --> fiAn["Map view · Notebook · Query"]
+  file --> fiAI["Prompt · Evaluation set"]
+  file --> fiWeb["Theme"]
+  file --> fiSrc["TypeScript file · C# file · Python file · Source file"]
+  file --> fiDep["Environment · Validation procedure"]
+  file --> fiKn["Mind map · Timeline · Dependency graph · Knowledge base ·<br/>Knowledge table · Technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirements"]
+  file --> fiPl["Data store · Message channel · Platform service"]
+  file --> fiDoc["Document"]
+```
+
+### Kinds by the tool they open in
+
+A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a tool from `common/ide/tools/`, and the others have a view of their own.
+
+```mermaid
+flowchart LR
+  kind(["Kind"])
+  kind --> canvasT["Canvas<br/>every level and a link"]
+  kind --> diagram["Diagram"]
+  kind --> designer["Designer"]
+  kind --> editor["Editor"]
+
+  diagram --> dFlow["flow (common/ide/tools/flow)<br/>Data pipeline · Release pipeline"]
+  diagram --> dOnto["onto<br/>Ontology model"]
+  diagram --> dGraph["graphview (common/ide/tools/graph)<br/>Graph view"]
+  diagram --> dMap["geomap (common/ide/tools/map)<br/>Map view"]
+  diagram --> dKn["mind · timeline · deps · hype · hypegraph · wardley · loops<br/>Mind map · Timeline · Dependency graph · Technology radar ·<br/>Gartner hype cycle graph · Wardley map · Causal loop diagram"]
+
+  designer --> gForm["form (common/ide/tools/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
+  designer --> gCheck["check (common/ide/tools/check)<br/>Evaluation set · Test suite · Validation procedure"]
+  designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
+
+  editor --> eCode["code (common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
+  editor --> eGq["graphquery (common/ide/tools/code + graph)<br/>Graph query"]
+  editor --> eDoc["doc<br/>Document"]
+```
+
+### What a level takes
+
+What an element can be placed in and what can be placed in it is in each kind's `tools-relations.yml`. Every folder also holds files without them being added as elements. A group takes what the level it is in takes, except a solution, an area, an entity type, a graph view and a graph query; a link holds nothing that is placed here.
+
+```mermaid
+flowchart TB
+  solution["Solution"] --> area["Area"]
+  solution --> group["Group"]
+  solution --> link["Link"]
+  solution --> doc["Document"]
+
+  area --> group
+  area --> link
+  area --> apps["Web application · Mobile app · Service · Source project ·<br/>C# console application · Python project · TypeScript component"]
+  area --> onto["Ontology model"]
+  area --> kg["Knowledge graph"]
+  area --> leafs["every leaf-folder and one-file kind:<br/>data, analysis, AI, web, component, deployment,<br/>quality, knowledge, platform, document"]
+
+  group -. "what its level takes" .-> area
+  onto --> entity["Entity type"]
+  kg --> gview["Graph view"]
+  kg --> gquery["Graph query"]
+
+  apps --> appKids["Group · Link · their sources<br/>(C# file, Python file, TypeScript file, Source file),<br/>pages, components and themes, schemas"]
+  service["Service"] --> svcKids["Group · Link · Schema ·<br/>Source project · Python project"]
+  apps -.- service
+```
+
+### The storage's types
+
+The page's side of the storage: the stores, the one `Link` they share and the `Backend` they reach through it. The two ways a call fails are errors of their own.
+
+```mermaid
+classDiagram
+  direction LR
+  class Backend {
+    <<interface>>
+    name
+    call(method, request, options) Promise
+    watch(listener) unsubscribe
+    state: ready | connecting | offline
+    onState(listener)
+    close()
+  }
+  class InPage
+  class Browser
+  class Wire
+  class Slow
+  Backend <|.. InPage
+  InPage <|-- Browser
+  Backend <|.. Wire
+  Backend <|.. Slow
+  Slow o-- Backend : answers late, not at all or read-only
+
+  class World {
+    seed: Seed
+    catalogue
+    icons
+    kinds
+    projects
+    project(id) ProjectState
+  }
+  class Server {
+    on(method, handler)
+    user
+  }
+  class ProjectState {
+    id
+    kept: KeptProject
+    items
+    documents
+    steps / undone: Step[]
+  }
+  class Seed {
+    workspace, user, projects
+    examples: Example[]
+    project() document() file()
+  }
+  class Example {
+    id, name, about
+    opened() document() file()
+  }
+  InPage *-- World
+  World *-- Server
+  World o-- Seed
+  Seed o-- Example
+  World *-- ProjectState
+
+  class Storage {
+    catalogue: CatalogueStore
+    identity: IdentityStore
+    projects: ProjectsStore
+  }
+  class ProjectStorage {
+    info: ProjectInfo
+    solution: SolutionStore
+    levels: LevelsStore
+    content: ContentStore
+    git: GitStore
+    status: StatusStore
+    workbench: WorkbenchStore
+    history: HistoryStore
+    agent: AgentStore
+  }
+  class Link {
+    one way to a backend
+    calls on one project
+  }
+  Storage *-- Link
+  Storage ..> ProjectStorage : opens
+  ProjectStorage o-- Link
+  Link o-- Backend
+
+  class Refused {
+    words for the user
+  }
+  class Unreachable
+  Error <|-- Refused
+  Error <|-- Unreachable
+```
+
+### What a page reads
+
+What the stores hand a page (`storage/views.ts`): read-only shapes, each the same object for as long as it exists. An `Item` is one element of the hierarchy, with fields filled in by the store that owns them.
+
+```mermaid
+classDiagram
+  direction LR
+  class Item {
+    id: ShortGuid
+    name
+    kind: KindName
+    parent: Item | null
+    children? / childCount?
+    icon? fresh?
+    accepts? link?: RepoLink
+    flows?: [from, to][]
+    file? files? ignoredFiles?
+    — from levels: mode, showAll, shared, own, notes
+    — from git: vcs, lastChange
+    — from content: relations, attributes, required, definedIn
+    pseudo? entries?
+  }
+  class KindInfo {
+    name, label, icon, colour
+    stored?
+    tool?: ToolName
+    files?
+  }
+  class RepoLink {
+    repo, ref, refs, resolved, root?
+  }
+  class Note {
+    id, x, y, width, height
+    colour, text, author, addedAt
+  }
+  class Relation {
+    from: Item
+    to: Item
+    label
+  }
+  class Problem {
+    severity: error | warning | info
+    message, item, paths, disables
+    action?
+  }
+  class ProjectInfo {
+    id, name, initials, colour
+    path, branch, about, opened
+    asset, errors
+  }
+  class WindowState {
+    selectedId, documentId, tabIds
+    expandedIds, documentModes, views
+    docks, active, hiddenSeverities, git
+  }
+  class Commit {
+    hash, full, root, lane
+    parents, parentLanes, message
+  }
+  class FileItem {
+    pseudo: true
+  }
+  Item "1" o-- "*" Item : children
+  Item --> KindInfo : kind
+  Item o-- RepoLink
+  Item o-- "*" Note
+  Item o-- "*" Relation
+  Relation --> Item
+  Problem --> Item
+  Item <|-- FileItem
+  ProjectInfo ..> Item : root of
+  WindowState ..> Item : by id
+```
+
+The documents a tool reads (`storage/documents.ts`): the shared tools have a shape each, and a tool of its own adds its shape in its folder's `tools-document.ts`.
+
+```mermaid
+classDiagram
+  direction LR
+  class Document {
+    <<what a tool reads of an item>>
+  }
+  class FlowDocument {
+    steps: Source | Validate | Transform | Map | Sink | Stage | Gate | Deploy | Test
+  }
+  class FormDocument {
+    sections: [title, fields][]
+  }
+  class CheckDocument {
+    rows: [what, Passed | Failed | Not run, owner][]
+  }
+  class ToolDocument {
+    <<tools-document.ts of a tool's folder>>
+    mind map, timeline, Wardley map, …
+  }
+  Document <|-- FlowDocument
+  Document <|-- FormDocument
+  Document <|-- CheckDocument
+  Document <|-- ToolDocument
+```
+
+### The form on disk
+
+What `src/storage/disk/` reads and writes, used by the storage in the page and by the program alike: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
+
+```mermaid
+classDiagram
+  direction LR
+  class ProjectRead {
+    root?: Part
+    errors: DiskError[]
+  }
+  class Part {
+    id, name, kind, icon?
+    disk: name on disk
+    entered
+    text?
+    folder?: Folder
+  }
+  class Folder {
+    settings: Settings
+    user?: UserSettings
+    parts: Part[]
+    beside: files beside the elements
+  }
+  class Settings {
+    <<.adp>>
+    id, name, kind, icon?
+    view?, showAllFiles?
+    accepts?
+    link?: KeptLink
+    children: Entry[]
+    canvas: CanvasLine[]
+  }
+  class UserSettings {
+    <<.user.adp>>
+    view?, showAllFiles?
+    canvas: PlaceLine[]
+  }
+  class Entry {
+    id
+    folder? | file?
+    name?, kind?, icon?
+  }
+  class KeptLink {
+    repository, ref, root
+  }
+  class CanvasLine {
+    <<union>>
+  }
+  class PlaceLine
+  class FlowLine
+  class NoteLine
+  class DiskError {
+    the files it disables
+  }
+  ProjectRead o-- Part
+  ProjectRead o-- DiskError
+  Part o-- Folder
+  Folder *-- Settings
+  Folder *-- UserSettings
+  Folder o-- "*" Part
+  Settings o-- "*" Entry
+  Settings o-- KeptLink
+  Settings o-- "*" CanvasLine
+  UserSettings o-- "*" PlaceLine
+  CanvasLine <|-- PlaceLine
+  CanvasLine <|-- FlowLine
+  CanvasLine <|-- NoteLine
+```
+
+### The program's types
+
+The main objects of `workspace/`: one `Workspace` per program, an `Opened` per project that a person has open, and the git a project's root is watched with.
+
+```mermaid
+classDiagram
+  direction LR
+  class Workspace {
+    server: Server
+    accounts: Accounts
+    startCode: StartCode
+    folders: Folders
+    catalogue
+    links: Links
+    opened: OpenProjects
+  }
+  class Accounts
+  class Account
+  class StartCode
+  class Links {
+    linked repositories, kept under the data folder
+  }
+  class OpenProjects
+  class Opened {
+    disk: DiskProject
+    git: WatchedRoot
+    changes: Changes
+    commands: Commands
+    revisions per store
+    conflicted
+  }
+  class DiskProject {
+    id, folder, where
+    root: Node
+    roots: Roots
+    kinds by type and name
+  }
+  class Roots
+  class Changes {
+    writes files, Stopped
+  }
+  class Commands {
+    Undo and Redo
+  }
+  class WatchedRoot {
+    git status of a root
+  }
+  class KeptLists {
+    changelists
+  }
+  class KeptShelf {
+    shelved changes
+  }
+  class GitRefused
+  class NotFollowed
+  class Stopped
+
+  Workspace *-- Accounts
+  Accounts o-- "*" Account
+  Workspace *-- StartCode
+  Workspace *-- Links
+  Workspace *-- OpenProjects
+  OpenProjects o-- "*" Opened
+  Opened *-- DiskProject
+  Opened *-- WatchedRoot
+  Opened *-- Changes
+  Opened *-- Commands
+  DiskProject *-- Roots
+  Opened ..> KeptLists : the git store keeps them per account
+  Opened ..> KeptShelf : the git store keeps them per account
+  Error <|-- GitRefused
+  Error <|-- NotFollowed
+  Error <|-- Stopped
+```

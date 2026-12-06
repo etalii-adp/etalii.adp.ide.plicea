@@ -1,0 +1,73 @@
+{
+  "sections": [
+    [
+      "Model",
+      [
+        [
+          "Base model",
+          "sel",
+          "Gradient boosted trees"
+        ],
+        [
+          "Target",
+          "text",
+          "System load, next 48 hours"
+        ],
+        [
+          "Features from",
+          "ref",
+          "Asset model",
+          "034sidy1chuwiynomxpe6uh8o"
+        ],
+        [
+          "Training data",
+          "ref",
+          "Meter readings to Bronze",
+          "31a3mmswt1b8g3f3xq2736j8m"
+        ]
+      ]
+    ],
+    [
+      "Quality",
+      [
+        [
+          "Evaluation set",
+          "ref",
+          "Forecast backtest 2025",
+          "2ge9ld325bny4t8enc6ap369u"
+        ],
+        [
+          "Accept when MAPE below",
+          "num",
+          "3.5"
+        ],
+        [
+          "Retrain",
+          "sel",
+          "Weekly"
+        ]
+      ]
+    ],
+    [
+      "Serving",
+      [
+        [
+          "Environment",
+          "ref",
+          "Staging",
+          "42p6bj8kfpk0tn18x9rc8ku39"
+        ],
+        [
+          "Explain predictions",
+          "tog",
+          true
+        ],
+        [
+          "Log inputs for audit",
+          "tog",
+          true
+        ]
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,71 @@
+/* The levels of the settings of the Settings dialog (layers.proto): what the host instance, the workspace and the
+   project set, as the storage keeps them, told again when another window or person changed one. A person's own level
+   is not here: it is kept with the identity's settings (local.ts, `values`). */
+import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
+import type { Link, ProjectCall } from '../link';
+import type { Done } from '../views';
+
+/* the levels that are kept by a project's storage */
+export type StoredLayer = 'host' | 'workspace' | 'project';
+/* a level as the dialog shows it: what it sets, by key, as JSON text; where it is kept, in words; and why it cannot be
+   written here, where it cannot */
+export interface LayerValues {
+  readonly values: Readonly<Record<string, string>>;
+  readonly where: string;
+  readonly locked: string;
+}
+
+const HOST_LOCKED = 'The host instance is set by its administrator.';
+
+export class LayersStore {
+  host: LayerValues = { values: {}, where: '', locked: HOST_LOCKED };
+  workspace: LayerValues = { values: {}, where: '', locked: 'This storage keeps no settings of a workspace.' };
+  project: LayerValues = { values: {}, where: '', locked: 'This storage keeps no settings of a project.' };
+  private readonly call: ProjectCall;
+  private readonly listeners = new Set<() => void>();
+  /* reads it again */
+  readonly load: () => Promise<void>;
+
+  constructor(link: Link, projectId: string) {
+    this.call = link.of(projectId);
+    this.load = link.snapshots(
+      'Layers',
+      projectId,
+      LayersSnapshotSchema,
+      () => link.of(projectId, true)(Layers.method.read),
+      snapshot => this.take(snapshot),
+    );
+  }
+
+  /* told when what a level sets changed, here or elsewhere */
+  onChanged(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /* Sets a setting at the workspace or the project, or takes it away from there where value is undefined. It holds
+     here at once, so that what is asked next has it; the storage's answer is what holds from then on. */
+  set(layer: 'workspace' | 'project', key: string, value: unknown): Promise<Done> {
+    const values = { ...this[layer].values };
+    if (value === undefined) delete values[key];
+    else values[key] = JSON.stringify(value);
+    this[layer] = { ...this[layer], values };
+    for (const listener of this.listeners) listener();
+    return this.call(Layers.method.set, {
+      layer: layer === 'workspace' ? Layer.WORKSPACE : Layer.PROJECT,
+      key,
+      value: value === undefined ? '' : JSON.stringify(value),
+    });
+  }
+
+  private take(snapshot: LayersSnapshot): void {
+    this.host = { values: { ...snapshot.host }, where: snapshot.hostWhere, locked: HOST_LOCKED };
+    this.workspace = {
+      values: { ...snapshot.workspace },
+      where: snapshot.workspaceWhere,
+      locked: snapshot.workspaceLocked,
+    };
+    this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
+    for (const listener of this.listeners) listener();
+  }
+}

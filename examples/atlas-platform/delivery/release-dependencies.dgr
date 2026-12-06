@@ -1,0 +1,101 @@
+{
+  "nodes": [
+    {
+      "name": "Meter readings in Bronze",
+      "state": "done",
+      "owner": "Jonas Weber",
+      "link": "0bi8o9am0axw43r5kmxiutm9x"
+    },
+    {
+      "name": "Release pipelines",
+      "state": "done",
+      "owner": "Sam Rivera",
+      "link": "4zazcjyn380diwty3eeqs8zvg"
+    },
+    {
+      "name": "Outage map page",
+      "state": "doing",
+      "owner": "Priya Nair",
+      "link": "38949x0itgc1vihp3jkdw4jlt"
+    },
+    {
+      "name": "Tariff classes in the ontology",
+      "state": "doing",
+      "owner": "Jonas Weber",
+      "link": "3hrboxpt181yl7wr39nh9hhbv"
+    },
+    {
+      "name": "2025 readings for the backtest",
+      "state": "blocked",
+      "owner": "Priya Nair"
+    },
+    {
+      "name": "Load forecast backtest",
+      "state": "todo",
+      "owner": "Priya Nair",
+      "link": "6akhq95mtlk7sb266c0ziufi6"
+    },
+    {
+      "name": "Release 0.9",
+      "state": "todo",
+      "owner": "Sam Rivera",
+      "link": "9k9gy7rmnio59la2z1klawthc"
+    },
+    {
+      "name": "Outage reports from customers",
+      "state": "todo",
+      "link": "eh1p7tna4nevp2wabvv51d853"
+    },
+    {
+      "name": "Release 1.0",
+      "state": "todo",
+      "owner": "Sam Rivera"
+    }
+  ],
+  "edges": [
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      8,
+      7
+    ]
+  ]
+}

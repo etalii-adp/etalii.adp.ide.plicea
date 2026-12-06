@@ -1,0 +1,268 @@
+/* What keeps a tool from reading a document (spec 097, FR-005, FR-006, FR-011, FR-012; contracts/map-documents.md): the
+   files of the examples and what a new document starts with are read by their tools and are laid out as a tool writes
+   them, byte for byte, and a document that is JSON and not what a tool reads is refused with the first member that is
+   wrong. */
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import {
+  addPrimitive,
+  primitiveOf,
+  primitives,
+  removePrimitive,
+  spelled,
+} from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
+import { KINDS } from '../../src/tools/adp/tools-kinds';
+import { READS } from '../../src/tools/adp/tools-reads';
+import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { SETTINGS_FILE } from '../../src/storage/rules';
+import type { ToolKind } from '../../src/tools/kind';
+
+/* The kinds whose tool reads real files that are JSON, and is not the text editor. A document that is an .adp of its
+   own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a
+   web page, which is the files of a folder that the program reads as one (real-page.test.ts). */
+const REAL = (KINDS as readonly ToolKind[]).filter(
+  kind =>
+    kind.files && kind.tool && kind.tool !== 'code' && typeof kind.stored === 'string' && kind.stored !== SETTINGS_FILE,
+);
+/* every file under a folder, by its path */
+function filesUnder(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? filesUnder(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`],
+  );
+}
+/* a document as a tool writes it to a real file */
+const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
+
+/* The kinds that are an .adp of their own whose tool does not read everything the form on disk reads: Scribbles, whose
+   file holds every type of object from the start while its tool draws them one after the other (spec 100). */
+const IN_PART = ['scribbles'];
+
+test('every kind whose tool reads real files that are JSON says what its tool reads, and no other kind does', () => {
+  assert.deepEqual(Object.keys(READS).sort(), [...REAL.map(kind => kind.name), ...IN_PART].sort());
+  assert.deepEqual(REAL.map(kind => kind.name).sort(), ['causalloop', 'geodata', 'geomap', 'mindmap']);
+  for (const name of IN_PART)
+    assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
+});
+
+test('Scribbles reads a drawing of every type of object a file holds', () => {
+  const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
+  const shape = { id: 'a000000002', type: 'shape', order: 2, x: 0, y: 0, width: 9, height: 9, primitive: 'basic/star' };
+  const line = { id: 'a000000004', type: 'line', order: 4, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } };
+  assert.equal(READS.scribbles({ objects: [] }), undefined);
+  assert.equal(READS.scribbles({ objects: [stroke, { ...stroke, id: 'a000000003' }] }), undefined);
+  assert.equal(STARTERS.scribbles('One') && READS.scribbles(STARTERS.scribbles('One')), undefined);
+  assert.equal(READS.scribbles({ objects: [stroke, shape, line] }), undefined);
+  const text = { id: 'a000000005', type: 'text', order: 5, x: 0, y: 0, text: 'a' };
+  const memo = { ...text, id: 'a000000006', form: 'memo', width: 80, height: 40 };
+  assert.equal(READS.scribbles({ objects: [stroke, shape, line, text, memo] }), undefined);
+  assert.equal(
+    READS.scribbles({
+      objects: [
+        { ...shape, text: 'a' },
+        { ...line, text: 'b' },
+      ],
+    }),
+    undefined,
+  );
+});
+
+test('Scribbles reads a shape of a primitive it has, and names the first shape of one it has not', () => {
+  const shape = { id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 9, height: 9 };
+  for (const primitive of primitives())
+    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: spelled(primitive) }] }), undefined);
+  assert.equal(
+    READS.scribbles({
+      objects: [
+        { ...shape, primitive: 'basic/star' },
+        { ...shape, id: 'a000000002', primitive: 'basic/blob' },
+        { ...shape, id: 'a000000003', primitive: 'shapes/star' },
+      ],
+    }),
+    'the object "a000000002" is a shape of the primitive "basic/blob", which Scribbles does not have',
+  );
+  /* one that is handed to the tool is read from then on, and no longer once it is taken out again */
+  const blob = { ...primitiveOf('basic/star')!, id: 'blob', name: 'Blob' };
+  addPrimitive(blob);
+  try {
+    assert.equal(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }), undefined);
+  } finally {
+    removePrimitive(blob);
+  }
+  assert.ok(READS.scribbles({ objects: [{ ...shape, primitive: 'basic/blob' }] }));
+});
+
+test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {
+  const files = filesUnder('examples');
+  for (const kind of REAL) {
+    const mine = files.filter(file => file.endsWith(kind.stored as string));
+    assert.ok(mine.length > 0, `No example is a ${kind.label}.`);
+    for (const file of mine) {
+      const text = readFileSync(file, 'utf8');
+      const document: unknown = JSON.parse(text);
+      assert.equal(READS[kind.name](document), undefined, file);
+      assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
+    }
+  }
+  /* the ten documents the specification counts, the mind map of the Atlas Platform and the two causal loop diagrams */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 13);
+});
+
+test('what a new document of such a kind starts with is read by its tool', () => {
+  for (const kind of REAL) assert.equal(READS[kind.name](STARTERS[kind.name]('One')), undefined, kind.name);
+});
+
+/* a document that is right, and what each change to it is refused for */
+const refusals = (name: string, right: unknown, wrong: [change: (document: any) => void, fault: string][]): void => {
+  assert.equal(READS[name](right), undefined, `${name}: the document that is right`);
+  for (const [change, fault] of wrong) {
+    const document = structuredClone(right);
+    change(document);
+    assert.equal(READS[name](document), fault);
+  }
+  for (const other of [[], 'a text', 12, null])
+    assert.equal(READS[name](other), 'the document is not an object', `${name}: ${JSON.stringify(other)}`);
+  /* a member the tool does not know is kept, and is no fault */
+  assert.equal(READS[name]({ ...(right as object), somethingElse: { of: 'another tool' } }), undefined);
+};
+
+test('a mind map is a central topic with a text, and branches that are nodes', () => {
+  refusals(
+    'mindmap',
+    { root: { text: 'Topic', note: 'A note', children: [{ text: 'One' }, { text: 'Two', children: [] }] } },
+    [
+      [doc => delete doc.root, 'root is missing'],
+      [doc => (doc.root = 'Topic'), 'root is not an object'],
+      [doc => delete doc.root.text, 'root.text is missing'],
+      [doc => (doc.root.note = 3), 'root.note is not a text'],
+      [doc => (doc.root.link = {}), 'root.link is not a text'],
+      [doc => (doc.root.colour = 3), 'root.colour is not a text'],
+      [doc => (doc.root.folded = 'yes'), 'root.folded is not true or false'],
+      [doc => (doc.root.children = {}), 'root.children is not a list'],
+      [doc => (doc.root.children[1] = 'Two'), 'root.children[1] is not an object'],
+      [
+        doc => (doc.root.children[1].children = [{ text: 'Deep' }, { note: 'no text' }]),
+        'root.children[1].children[1].text is missing',
+      ],
+    ],
+  );
+});
+
+test('a causal loop diagram is variables, the links between them and loops', () => {
+  refusals(
+    'causalloop',
+    {
+      variables: [
+        { name: 'Demand', x: 0, y: 0, link: 'an id' },
+        { name: 'Revenue', x: 100, y: 50 },
+      ],
+      links: [{ from: 0, to: 1, sign: '+', delay: true }],
+      loops: [{ name: 'Growth', type: 'R', x: 50, y: 25 }],
+    },
+    [
+      [doc => delete doc.variables, 'variables is missing'],
+      [doc => delete doc.variables[1].x, 'variables[1].x is missing'],
+      [doc => (doc.variables[0].name = 7), 'variables[0].name is not a text'],
+      [doc => (doc.links[0].sign = 'up'), 'links[0].sign is not "+" or "-"'],
+      [doc => (doc.links[0].to = 2), 'links[0] names a variable that is not there'],
+      [doc => (doc.loops[0].type = 'X'), 'loops[0].type is not "R" or "B"'],
+      [doc => delete doc.loops, 'loops is missing'],
+    ],
+  );
+});
+
+test('a map view is layers with a name and a colour', () => {
+  const right = {
+    layers: [{ name: 'Feeders', colour: 'orange', data: 'an id', filter: 'load >= 80', hidden: false, labels: true }],
+    at: [5.1, 52.1],
+    zoom: 11,
+    shows: 'map',
+  };
+  refusals('geomap', right, [
+    [doc => delete doc.layers, 'layers is missing'],
+    [doc => (doc.layers = {}), 'layers is not a list'],
+    [doc => (doc.layers[0] = 'Feeders'), 'layers[0] is not an object'],
+    [doc => delete doc.layers[0].name, 'layers[0].name is missing'],
+    [doc => delete doc.layers[0].colour, 'layers[0].colour is missing'],
+    [doc => (doc.layers[0].data = 7), 'layers[0].data is not a text'],
+    [doc => (doc.layers[0].filter = []), 'layers[0].filter is not a text'],
+    [doc => (doc.layers[0].hidden = 'no'), 'layers[0].hidden is not true or false'],
+    [doc => (doc.layers[0].labels = 1), 'layers[0].labels is not true or false'],
+    [doc => (doc.at = [5.1]), 'at is not a place, a longitude and a latitude'],
+    [doc => (doc.zoom = 'near'), 'zoom is not a number'],
+    [doc => (doc.shows = 'list'), 'shows is not "map" or "table"'],
+  ]);
+  assert.equal(READS.geomap({ layers: [] }), undefined);
+});
+
+test('GeoJSON data is a collection of features with an id, a geometry and properties', () => {
+  const right = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'a',
+        geometry: { type: 'Point', coordinates: [5.1, 52.1] },
+        properties: { name: 'A', load: 47, on: true },
+      },
+      {
+        type: 'Feature',
+        id: 'b',
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [5.1, 52.1],
+            [5.2, 52.2],
+          ],
+        },
+        properties: {},
+      },
+      {
+        type: 'Feature',
+        id: 'c',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [5.1, 52.1],
+              [5.2, 52.2],
+              [5.1, 52.2],
+              [5.1, 52.1],
+            ],
+          ],
+        },
+        properties: {},
+      },
+    ],
+  };
+  refusals('geodata', right, [
+    [doc => delete doc.type, 'type is missing'],
+    [doc => (doc.type = 'Feature'), 'type is not "FeatureCollection"'],
+    [doc => delete doc.features, 'features is missing'],
+    [doc => (doc.features[0].type = 'Point'), 'features[0].type is not "Feature"'],
+    [doc => delete doc.features[1].id, 'features[1].id is missing'],
+    [doc => delete doc.features[0].geometry, 'features[0].geometry is missing'],
+    [
+      doc => (doc.features[0].geometry.type = 'MultiPoint'),
+      'features[0].geometry.type is not "Point" or "LineString" or "Polygon"',
+    ],
+    [
+      doc => (doc.features[0].geometry.coordinates = [5.1, '52.1']),
+      'features[0].geometry.coordinates is not a place, a longitude and a latitude',
+    ],
+    [
+      doc => (doc.features[1].geometry.coordinates = [5.1, 52.1]),
+      'features[1].geometry.coordinates[0] is not a place, a longitude and a latitude',
+    ],
+    [
+      doc => (doc.features[2].geometry.coordinates = [[5.1, 52.1]]),
+      'features[2].geometry.coordinates[0][0] is not a place, a longitude and a latitude',
+    ],
+    [doc => delete doc.features[2].geometry.coordinates, 'features[2].geometry.coordinates is missing'],
+    [doc => delete doc.features[0].properties, 'features[0].properties is missing'],
+    [
+      doc => (doc.features[0].properties.name = { en: 'A' }),
+      'features[0].properties.name is not a text, a number, true or false',
+    ],
+  ]);
+});

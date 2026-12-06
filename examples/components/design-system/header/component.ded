@@ -1,0 +1,50 @@
+{
+  "sections": [
+    [
+      "Component",
+      [
+        [
+          "Name",
+          "text",
+          "Header"
+        ],
+        [
+          "Slots",
+          "chips",
+          [
+            "Title",
+            "Body",
+            "Actions"
+          ]
+        ],
+        [
+          "Accepts data binding",
+          "tog",
+          false
+        ]
+      ]
+    ],
+    [
+      "Variants",
+      [
+        [
+          "Sizes",
+          "chips",
+          [
+            "Compact",
+            "Regular",
+            "Wide"
+          ]
+        ],
+        [
+          "Themes",
+          "chips",
+          [
+            "Light",
+            "Dark"
+          ]
+        ]
+      ]
+    ]
+  ]
+}

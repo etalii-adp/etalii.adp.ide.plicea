@@ -1,0 +1,41 @@
+{
+  "fields": [
+    [
+      "customerNumber",
+      "string",
+      true,
+      "unique",
+      "Customer.customerNumber"
+    ],
+    [
+      "name",
+      "string",
+      true,
+      "",
+      "Customer.name"
+    ],
+    [
+      "segment",
+      "enum",
+      false,
+      "residential | commercial",
+      "Customer.segment"
+    ],
+    [
+      "address",
+      "string",
+      true,
+      "",
+      "ServicePoint.address"
+    ]
+  ],
+  "settings": {
+    "format": "JSON",
+    "version": "3",
+    "compat": "Backward"
+  },
+  "usedBy": [
+    "06pfyydkfvu1nvu2pn3jhh5ja",
+    "692j2wo8mzpyjxtlyrk5ptza4"
+  ]
+}

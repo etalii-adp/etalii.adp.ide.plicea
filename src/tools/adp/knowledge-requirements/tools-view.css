@@ -1,0 +1,16 @@
+/* What hierarchical requirements draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css). */
+.km-in {
+  display: inline-block;
+  padding-left: calc(var(--d) * 20px);
+}
+.km-reqs tr:not(.goal) .km-in::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-left: 1px solid var(--ctl);
+  border-bottom: 1px solid var(--ctl);
+  vertical-align: 3px;
+}

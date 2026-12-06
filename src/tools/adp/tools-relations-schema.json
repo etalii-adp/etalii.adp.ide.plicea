@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://etalii.net/adp/tools/adp/tools-relations-schema.json",
+  "title": "The relations of a tool",
+  "description": "A tools-relations.yml file: what an element of the tool can be placed in, and what can be placed in it.",
+  "type": "object",
+  "properties": {
+    "tool": {
+      "$ref": "tools-settings-common-schema.json#/$defs/tool"
+    },
+    "parents": {
+      "$ref": "#/$defs/side"
+    },
+    "children": {
+      "$ref": "#/$defs/side"
+    }
+  },
+  "required": [
+    "tool",
+    "parents",
+    "children"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "side": {
+      "description": "The tools of one side. It names either the only ones that are allowed, where an empty list allows none, or the ones that are not, where every other tool is allowed.",
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "items": {
+            "$ref": "tools-settings-common-schema.json#/$defs/tool"
+          },
+          "uniqueItems": true
+        },
+        "disallowed": {
+          "type": "array",
+          "items": {
+            "$ref": "tools-settings-common-schema.json#/$defs/tool"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "allowed"
+          ]
+        },
+        {
+          "required": [
+            "disallowed"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

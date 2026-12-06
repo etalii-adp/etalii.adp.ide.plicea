@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "Outages",
+      "data": "bk392i6wv1c0yp4c15q6vwsni",
+      "colour": "red"
+    },
+    {
+      "name": "Substations",
+      "data": "d79k5hzbg3mep0wfm0wfib2hm",
+      "colour": "purple",
+      "labels": true
+    },
+    {
+      "name": "Transformers",
+      "data": "69s69dtnwbotu752peq3eifcu",
+      "colour": "yellow"
+    },
+    {
+      "name": "Feeders",
+      "data": "1q9mexdqsd7bgxj568vi6ahzw",
+      "colour": "orange"
+    },
+    {
+      "name": "Regions",
+      "data": "dkc8bpudxx4vwh9h9qbbo91ws",
+      "colour": "blue",
+      "labels": true
+    }
+  ]
+}
