@@ -46,7 +46,15 @@ function runningPanel(item: Item): void {
       watch: changed => collaboration.watch(changed),
       links: () => collaboration.links.map(link => ({ link, address: hosting.address(link) })),
       participants: () => collaboration.roster(),
-      copy,
+      times: LINK_TIMES,
+      minutes: DEFAULT_LINK_MINUTES,
+      controls: {
+        copy,
+        setAccess: (id, access) => collaboration.setAccess(id, access),
+        disconnect: id => collaboration.disconnect(id),
+        endLink: code => collaboration.endLink(code),
+        addLink: (access, minutes) => void collaboration.addLink(access, minutes),
+      },
     }),
     'Copy link',
     () => {

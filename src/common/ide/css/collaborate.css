@@ -108,6 +108,26 @@
   font-size: 12px;
   color: var(--muted);
 }
+.co-about .co-end {
+  margin-left: 8px;
+  font-size: 12px;
+}
+.co-add {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.co-set-access {
+  margin-left: auto;
+  width: auto;
+  height: 24px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.co-disconnect {
+  font-size: 12px;
+}
 .co-heading {
   margin: 8px 0 4px;
   font-weight: 600;

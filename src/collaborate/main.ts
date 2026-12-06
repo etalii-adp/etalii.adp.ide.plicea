@@ -59,7 +59,8 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     trail: crumbs => void (trail = crumbs),
     roster: participants => presence?.roster(participants),
     presence: (by, doing) => presence?.presence(by, doing),
-    access: () => {
+    access: access => {
+      backend?.access(access);
       presence?.changed();
       if (shown) repaint('editor', 'properties');
     },
@@ -70,6 +71,9 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     },
     ended: why => {
       shown = false;
+      /* a guest the host disconnected does not come back by this link (FR-032) */
+      if (why === 'disconnected')
+        personal.set({ disconnectedFrom: [...(personal.get().disconnectedFrom ?? []), parts.link].slice(-20) });
       cannot(ENDED_WORDS[why]);
     },
     drawing: (drawing, identity) => {
@@ -79,6 +83,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
         changed: (after, label) => guest.changed(after, label),
         undo: redo => guest.undo(redo),
       });
+      backend.access(guest.access);
       storage = new Storage(backend);
       shown = true;
       void show();
@@ -116,6 +121,11 @@ function start(): void {
   const parts = linkOf(location.hash);
   if ('wrong' in parts) {
     cannot(WORDS[parts.wrong]);
+    pageReady();
+    return;
+  }
+  if (personal.get().disconnectedFrom?.includes(parts.link)) {
+    cannot(ENDED_WORDS.disconnected);
     pageReady();
     return;
   }

@@ -285,6 +285,21 @@ test('ten guests join, the eleventh is told the collaboration is full', async ()
   );
 });
 
+test('with ten guests, one that is away gives its place to one that comes', async () => {
+  const { room, host } = await hosting();
+  const link = host.addLink();
+  const guests = Array.from({ length: MOST_GUESTS }, (_, i) => guest(room, host, link.code, `Guest ${i + 1}`));
+  await settle();
+  await guests[3].wire.close();
+  await settle();
+  const late = guest(room, host, link.code, 'Late');
+  await settle();
+  assert.deepEqual(late.told.refused, []);
+  assert.equal(host.roster().length, MOST_GUESTS + 1);
+  assert.ok(host.roster().some(one => one.name === 'Late'));
+  assert.ok(!host.roster().some(one => one.name === 'Guest 4'));
+});
+
 test('a guest that leaves is away, then gone after a minute; one that comes back in time is who it was', async () => {
   const { room, host, later } = await hosting();
   const link = host.addLink();

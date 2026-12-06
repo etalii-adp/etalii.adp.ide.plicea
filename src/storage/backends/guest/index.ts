@@ -4,6 +4,7 @@
    project. A write of the drawing is answered at once and goes to the host as a change; what the host sends is
    written into the world; Undo and Redo are the host's, of this guest's own steps; every other command is refused. */
 import {
+  clone,
   create,
   type DescMessage,
   type DescMethodUnary,
@@ -12,7 +13,7 @@ import {
 } from '@bufbuild/protobuf';
 import { methodName, Refused, type CallOptions } from '../../backend';
 import { CHANGES } from '../../changes';
-import { Content, ContentChangesSchema } from '../../gen/adp/storage/v1/content_pb';
+import { Content, ContentChangesSchema, DocumentSchema, type Document } from '../../gen/adp/storage/v1/content_pb';
 import { RefKind } from '../../gen/adp/storage/v1/git_pb';
 import { HistorySnapshotSchema } from '../../gen/adp/storage/v1/history_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
@@ -24,12 +25,14 @@ import { InPage } from '../common/in-page';
 import { makeWorld } from '../common/server';
 import type { Call } from '../common/server/core';
 import { plainFile } from '../common/server/files';
-import { documentNow } from '../common/server/project';
+import { documentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 import { keepDocument } from '../common/server/solution';
 
 /* what refuses everything a guest's page may not do */
 export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
+/* why a guest that may only look does not change the drawing (FR-031) */
+export const ONLY_LOOKED_AT = 'You can look at this drawing; the host decides who draws on it.';
 /* what a guest's page may ask: what it reads to draw the drawing, its own layout, the drawing's writes, and Undo */
 const ALLOWED = new Set([
   'Agent.Read',
@@ -153,6 +156,8 @@ export class GuestBackend extends InPage {
   /* the labels of this guest's own Undo and Redo, as the host last said them */
   private labels = { undo: '', redo: '' };
   private historyRevision = 1;
+  /* whether this guest may only look, as the host last said (FR-031) */
+  private looking = false;
 
   constructor(
     private readonly welcomed: Welcomed,
@@ -190,6 +195,7 @@ export class GuestBackend extends InPage {
         label?: string;
         documents?: { itemId?: string; text?: string }[];
       };
+      if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
       const documents = several ? (asked.documents ?? []) : [asked];
       if (documents.length !== 1 || documents[0].itemId !== this.documentId) throw new Refused('read-only', ONLY_DRAWN);
       const read = readScribbles(documents[0].text ?? '');
@@ -210,7 +216,28 @@ export class GuestBackend extends InPage {
       this.port.changed(read.drawing, (several && asked.label) || 'Change');
       return create(method.output, (several ? { versions: [''] } : answer) as unknown as MessageInitShape<O>);
     }
-    return super.call(method, request, options);
+    const answer = await super.call(method, request, options);
+    return name === 'Content.Read'
+      ? (this.marked(answer as unknown as Document) as unknown as MessageShape<O>)
+      : answer;
+  }
+  /* a document as this guest is shown it: one it only looks at is not written */
+  private marked(doc: Document): Document {
+    if (!this.looking || doc.itemId !== this.documentId) return doc;
+    const told = clone(DocumentSchema, doc);
+    told.readOnly = true;
+    told.editable = false;
+    told.notWritten = ONLY_LOOKED_AT;
+    /* a document is said to be not written only where it was read in a version */
+    told.version ||= `shared-${told.revision}`;
+    return told;
+  }
+  /* the host gave this guest another access: the drawing is shown again, written or looked at */
+  access(access: 'edit' | 'look' | 'host'): void {
+    const looking = access === 'look';
+    if (looking === this.looking) return;
+    this.looking = looking;
+    this.emitShown();
   }
 
   /* the drawing as the host has it now, with what this guest changed and the host did not carry out yet */
@@ -218,10 +245,16 @@ export class GuestBackend extends InPage {
     const state = this.world.project(PROJECT);
     const text = writeScribbles(this.welcomed.identity, drawing);
     if (state.documents.get(this.documentId)?.text === text) return;
-    const doc = keepDocument(state, this.documentId, text);
+    keepDocument(state, this.documentId, text);
+    this.emitShown();
+  }
+  private emitShown(): void {
+    const state = this.world.project(PROJECT);
+    const item = state.items.get(this.documentId);
+    if (!item) return;
     state.kept.contentRevision++;
     this.world.server.emit('Content', PROJECT, state.kept.contentRevision, HOST_CALL, ContentChangesSchema, {
-      written: [documentNow(this.world, state, doc)],
+      written: [this.marked(documentOf(this.world, state, item))],
       stale: [],
       allStale: false,
     });

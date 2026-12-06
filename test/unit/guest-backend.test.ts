@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
-import { GuestBackend, ONLY_DRAWN, type Welcomed } from '../../src/storage/backends/guest';
+import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/storage/backends/guest';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { soon } from './support';
 
@@ -70,6 +70,21 @@ test('what the host sends is written into the world and shows; the labels of Und
   await project.history.undo();
   await project.history.redo();
   assert.deepEqual(told.undos, [false, true]);
+});
+
+test('a guest the host lets look only is shown the drawing as not written, and its writes are refused; back to edit, it draws', async () => {
+  const { backend, project, item, told } = await opened();
+  backend.access('look');
+  for (let tries = 0; !project.content.held(item)?.notWritten && tries < 100; tries++) await soon();
+  assert.equal(project.content.held(item)?.notWritten, ONLY_LOOKED_AT);
+  assert.ok(project.content.held(item)?.version, 'a document said to be not written has a version');
+  await assert.rejects(project.content.write(item, { objects: [] }));
+  assert.deepEqual(told.changes, []);
+  backend.access('edit');
+  for (let tries = 0; project.content.held(item)?.notWritten && tries < 100; tries++) await soon();
+  assert.equal(project.content.held(item)?.notWritten, '');
+  await project.content.write(item, { objects: [] });
+  assert.equal(told.changes.length, 1);
 });
 
 test('every other command is refused, and nothing changes', async () => {

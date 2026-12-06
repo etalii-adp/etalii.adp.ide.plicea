@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, expand, row } from './page.mjs';
 import { serve } from './serve.mjs';
-import { chooseWay, drag, fail, roomOf } from './scribbles-walk.mjs';
+import { chooseWay, drag, fail, roomOf, viewOf } from './scribbles-walk.mjs';
 import { startRelay } from '../support/relay.mjs';
 
 const UNDO = 'ControlOrMeta+z';
@@ -78,6 +78,17 @@ async function test(name, run) {
   } catch (e) {
     failed++;
     errors.length = 0;
+    /* a panel a failed test left open does not fail the next */
+    if (await host?.locator('.dlg button[data-x]').count()) await host.locator('.dlg button[data-x]').click();
+    if (process.env.SHOTS)
+      for (const [who, page] of [
+        ['host', host],
+        ['ana', ana],
+        ['ben', ben],
+      ])
+        await page
+          ?.screenshot({ path: `${process.env.SHOTS}/${name.slice(13, 30).replace(/\W/g, '-')}-${who}.png` })
+          .catch(() => {});
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -249,6 +260,167 @@ await test("collaborate: Undo and Redo take back one's own step and keep another
     all.filter(each => each !== theirs),
     "Undo at the host: its own stroke gone, the guest's kept",
   );
+});
+
+/* the panel of the collaboration at the host, opened from the canvas */
+async function hostPanel() {
+  const room = await roomOf(host);
+  await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
+  await host.locator('body > .menu .mi', { hasText: 'Collaborating…' }).click();
+  await host.locator('#co-running').waitFor();
+}
+const closePanel = () => host.locator('.dlg button[data-x]').click();
+const personAtHost = name =>
+  host.locator('#co-people .co-person', { has: host.locator(`.co-name:text-is("${name}")`) });
+/* a stroke a page tries to draw that the host does not take: after a while no page draws one more object */
+async function notDrawn(page, places, what) {
+  const before = await drawnOf(host);
+  await drag(page, places);
+  await new Promise(done => setTimeout(done, 1500));
+  if (JSON.stringify(await drawnOf(host)) !== JSON.stringify(before)) fail(`${what}: the host has the stroke`);
+  if (JSON.stringify(await drawnOf(page)) !== JSON.stringify(before)) fail(`${what}: the guest shows the stroke`);
+}
+const cannotAt = (page, words) =>
+  page
+    .locator('#co-cannot', { hasText: words })
+    .waitFor({ timeout: 5000 })
+    .catch(() => fail(`the guest is not told "${words}"`));
+
+await test('collaborate: the host makes a guest one that may only look, and back', async () => {
+  await hostPanel();
+  await personAtHost('Ana').locator('.co-set-access').selectOption('look');
+  await closePanel();
+  await until(
+    async () => (await ana.locator('body').innerText()).includes('the host decides who draws'),
+    'Ana is not told she may only look',
+  );
+  await notDrawn(
+    ana,
+    [
+      [300, 520],
+      [380, 560],
+    ],
+    'a guest that may only look draws',
+  );
+  await hostPanel();
+  await personAtHost('Ana').locator('.co-set-access').selectOption('edit');
+  await closePanel();
+  await until(
+    async () => !(await ana.locator('body').innerText()).includes('the host decides who draws'),
+    'Ana is not told she may draw again',
+  );
+  const before = await drawnOf(host);
+  const id = await stroke(ana, [
+    [300, 520],
+    [380, 560],
+    [450, 530],
+  ]);
+  await allDraw([host, ana, ben], [...before, id].sort(), 'a stroke of a guest that may draw again');
+});
+
+let lookLink;
+await test('collaborate: a link added later works, with its own access, and an ended one does not', async () => {
+  await hostPanel();
+  await host.locator('#co-add-a').selectOption('look');
+  await host.locator('#co-add-t').selectOption('15');
+  await host.locator('#co-add-link').click();
+  await until(
+    () =>
+      host
+        .locator('#co-running .co-link')
+        .count()
+        .then(n => n === 2),
+    'the new link is not shown',
+  );
+  lookLink = await host.locator('#co-running .co-link').nth(1).locator('.co-address').inputValue();
+  if (!(await host.locator('#co-running .co-link').nth(1).innerText()).includes('Can look'))
+    fail('the new link does not say it lets look');
+  await closePanel();
+  const carl = await join(lookLink, 'Carl');
+  await allDraw([host, carl], await drawnOf(host), 'the drawing at a guest of the new link');
+  await notDrawn(
+    carl,
+    [
+      [300, 450],
+      [380, 480],
+    ],
+    'a guest of a link that lets look draws',
+  );
+  await hostPanel();
+  await host.locator('#co-running .co-link').nth(1).locator('.co-end').click();
+  await closePanel();
+  /* who came by it stays; nobody new comes by it */
+  if (!(await carl.locator('#doc #sc').isVisible())) fail('a guest of an ended link was sent away');
+  const dana = await pageOf('Dana', { width: 1200, height: 800 });
+  await dana.goto(lookLink);
+  await dana.locator('#co-name').fill('Dana');
+  await dana.locator('#joinForm button.pri').click();
+  await cannotAt(dana, 'not valid');
+  await dana.context().close();
+  /* a guest that left the page is away, then gone */
+  await carl.goto('about:blank');
+  await until(
+    async () =>
+      (await host.locator('#co-row').getAttribute('data-count')) === '3' ||
+      (await host.locator('#co-row .co-avatar.away').count()) === 1,
+    'a guest that left is not shown as away or gone',
+    10000,
+  );
+  await carl.context().close();
+});
+
+await test('collaborate: a guest who is disconnected is told so and does not come back by its link', async () => {
+  await hostPanel();
+  await personAtHost('Ben').locator('.co-disconnect').click();
+  await closePanel();
+  await cannotAt(ben, 'ended your part');
+  await until(async () => !(await personAtHostCount('Ben')), 'the host still lists a guest it disconnected');
+  await ben.goto('about:blank');
+  await ben.goto(link);
+  await cannotAt(ben, 'ended your part');
+});
+async function personAtHostCount(name) {
+  await hostPanel();
+  const n = await personAtHost(name).count();
+  await closePanel();
+  return n;
+}
+
+await test("collaborate: a guest follows the host's view, and its own zoom ends that", async () => {
+  const hostName = await host.locator('#co-row .co-avatar.me').getAttribute('data-name');
+  await ana.locator(`#co-row .co-avatar[data-name="${hostName}"]`).click();
+  await ana.locator('#co-following').waitFor();
+  const before = await viewOf(ana);
+  await host.locator('#sc-in').click();
+  await host.locator('#sc-in').click();
+  await until(async () => (await viewOf(ana)).k > before.k * 1.1, "the guest does not take the host's zoom");
+  if (!(await host.locator('#co-row .co-follows').count())) fail('the host does not see who follows it');
+  await ana.locator('#sc-in').click();
+  await ana.locator('#co-following').waitFor({ state: 'detached' });
+});
+
+await test('collaborate: ten guests take part at once', async () => {
+  const more = [];
+  for (let i = 1; i <= 9; i++) more.push(await join(link, `Guest ${i}`));
+  await until(
+    async () => (await host.locator('#co-row').getAttribute('data-count')) === '11',
+    `the host does not show eleven people: ${await host.locator('#co-row').getAttribute('data-count')}`,
+    15000,
+  );
+  const before = await drawnOf(host);
+  const id = await stroke(more[8], [
+    [100, 300],
+    [160, 330],
+  ]);
+  await allDraw([host, ana, more[0]], [...before, id].sort(), 'a stroke of the tenth guest', 8000);
+  for (const page of more) await page.context().close();
+});
+
+await test('collaborate: stopping ends it for everyone', async () => {
+  await hostPanel();
+  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await cannotAt(ana, 'The host ended the collaboration');
+  if (await host.locator('#tabs .co-shared').count()) fail('the tab still says the document is shared');
 });
 
 await browser.close();

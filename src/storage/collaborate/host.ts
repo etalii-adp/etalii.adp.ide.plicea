@@ -295,8 +295,15 @@ export class HostCollaboration {
       return;
     }
     if (this.guests().length >= MOST_GUESTS) {
-      this.refuse(from.peer, 'full');
-      return;
+      /* a guest that is away gives its place to one that comes, the one away longest first */
+      const away = this.guests()
+        .filter(one => one.state === 'away')
+        .sort((one, other) => (one.awaySince ?? 0) - (other.awaySince ?? 0))[0];
+      if (!away) {
+        this.refuse(from.peer, 'full');
+        return;
+      }
+      this.remove(away);
     }
     const now = this.side.drawing();
     if (!now) return;
