@@ -6486,7 +6486,7 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     await wizard(page);
     assert(
       /\/wizard\/(index\.html)?$/.test(new URL(page.url()).pathname) &&
-        (await page.title()) === 'New Project · ADP' &&
+        (await page.title()) === 'New Project · Plicea' &&
         (await page.locator('.veil').count()) === 0 &&
         (await page.locator('.stage > .sheet.wz').count()) === 1,
       `the wizard is not a page of its own, in a panel as that of the projects: ${page.url()}`,

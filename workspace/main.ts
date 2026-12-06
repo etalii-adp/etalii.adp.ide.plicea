@@ -72,7 +72,7 @@ export function parse(given: readonly string[]): Arguments | { error: string } {
    was started on, by its repository, its root folder and what is checked out, and nothing where it lists them */
 export const banner = (url: string, startCode: string, project = '', admin = `${url}${ADMIN}`): string =>
   [
-    'ADP workspace',
+    'Plicea workspace',
     `  Open        ${url}`,
     `  Admin       ${admin}`,
     ...(project ? [`  Project     ${project}`] : []),
@@ -85,7 +85,7 @@ export const banner = (url: string, startCode: string, project = '', admin = `${
    (spec 101, contracts/admin-service.md, section 1) */
 export const setUpBanner = (admin: string, startCode: string, project = '', users = ''): string =>
   [
-    'ADP workspace',
+    'Plicea workspace',
     `  Set up      ${admin}`,
     /* where the user portal will be, which is another port than the administration portal's unless asked otherwise */
     ...(users ? [`  Users       ${users}`] : []),

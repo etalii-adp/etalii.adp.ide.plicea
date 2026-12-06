@@ -1,6 +1,6 @@
-# Hosted: architecture diagrams
+# Plicea: architecture diagrams
 
-Diagrams of the hosted experiment as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) says the same in prose and is where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
+Diagrams of Plicea, the hosted experiment, as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) says the same in prose and is where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
 
 The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/` and `workspace/`.
 

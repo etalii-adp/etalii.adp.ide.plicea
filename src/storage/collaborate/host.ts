@@ -69,7 +69,7 @@ export interface HostSide {
 
 const MESSAGES = {
   link: 'This link is not valid. Ask for a new one.',
-  version: 'This link was made by another version of ADP. Open it again once both are the same version.',
+  version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
   full: 'The collaboration is full.',
   look: 'You can only look at this drawing.',
 };

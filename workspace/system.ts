@@ -19,6 +19,7 @@ export interface System {
 }
 
 const VENDOR = 'EtAlii';
+/* the folder keeps the name it had before the experiment was named Plicea: what a person set up is in it */
 const PRODUCT = 'ADP';
 const NAME = 'etalii-adp';
 

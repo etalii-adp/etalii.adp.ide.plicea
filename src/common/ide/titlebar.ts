@@ -277,7 +277,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
   Help: [
     { label: 'Getting Started' },
     { label: 'Keyboard Shortcuts' },
-    { label: 'About ADP ' + storage.catalogue.product },
+    { label: 'About Plicea ' + storage.catalogue.product },
   ],
 });
 /* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts) */
@@ -352,7 +352,7 @@ export function mountTitlebar(): void {
   const at = (event: MouseEvent): HTMLElement => event.currentTarget as HTMLElement;
   const { info } = project;
   const { user } = storage.identity;
-  document.title = `${info.name} · ADP`;
+  document.title = `${info.name} · Plicea`;
   draw(
     $('#menus'),
     h(Menus, { names: Object.keys(shownMenus()), open: (name, button) => menuAt(button, shownMenus()[name]) }),

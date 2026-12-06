@@ -290,7 +290,7 @@ test('a computer without git says so, and the storage in the page clones nothing
   const here = await refused(showcase.call(Projects.method.clone, { address: from.repository, folder: into }));
   assert.deepEqual(
     [here.code, here.message],
-    ['not-here', 'A repository is cloned to a computer with the ADP workspace program.'],
+    ['not-here', 'A repository is cloned to a computer with the Plicea workspace program.'],
   );
   assert.deepEqual(
     (await showcase.call(Projects.method.read, {})).projects.map(one => one.id),
