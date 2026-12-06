@@ -507,7 +507,14 @@ await test('a page of a clone that is made to do harm runs nothing and loads not
 }) => {
   const harm = site.url + 'harm/';
   const made = harmfulPage(harm);
-  const { program, git, page } = await atlas(another, errors, async at => {
+  /* The page's <base> and its event handler attributes are refused by the program's Content-Security-Policy
+     (base-uri 'none', script-src 'self'), and the browser says so in the console: that refusal is the page running
+     and loading nothing, not an error of the IDE. Every other message is one. */
+  const refusedBase =
+    /violates the following Content Security Policy directive:? ("base-uri 'none'"|'script-src 'self'')/;
+  const refused = [];
+  const told = { push: message => (refusedBase.test(message) ? refused : errors).push(message) };
+  const { program, git, page } = await atlas(another, told, async at => {
     const home = join(at, 'portal/pages/home');
     const files = filesOf('Home', made);
     await writeFile(join(home, 'page.html'), files['page.html']);
