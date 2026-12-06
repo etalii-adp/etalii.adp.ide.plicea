@@ -3,7 +3,7 @@
    them, the window's state per account and project on this computer, and what is not connected, refused in words. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -12,6 +12,7 @@ import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
+import { Layer, Layers } from '../../src/storage/gen/adp/storage/v1/layers_pb';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
@@ -277,6 +278,57 @@ test('the settings of the levels are read from .adp and a person’s own from .u
     [['guid0000', 5, 6]],
   );
   assert.equal(read.levels.length, 2);
+  close();
+});
+
+test('the levels of the settings are files: the host’s only read, the workspace’s in the data folder, the project’s beside its .adp', async () => {
+  const folder = join(await tempFolder('layers'), 'shop');
+  await write(folder, SHOP);
+  const { home, page, projectId, close } = await opened(folder);
+  await mkdir(join(home, 'settings'), { recursive: true });
+  await writeFile(join(home, 'settings', 'host-settings.yaml'), 'appearance.theme: dark\n');
+  const read = () => page.wire.call(Layers.method.read, { projectId });
+  const problems = async () => (
+    await page.wire.call(Status.method.validate, { projectId }),
+    (await page.wire.call(Status.method.read, { projectId })).problems.map(problem => problem.message)
+  );
+  const before = await problems();
+  const first = await read();
+  assert.deepEqual([first.host, first.workspace, first.project], [{ 'appearance.theme': '"dark"' }, {}, {}]);
+
+  await page.wire.call(Layers.method.set, {
+    projectId,
+    layer: Layer.PROJECT,
+    key: 'keymap.commit',
+    value: '"Ctrl+Shift+L"',
+  });
+  await page.wire.call(Layers.method.set, {
+    projectId,
+    layer: Layer.WORKSPACE,
+    key: 'appearance.fontSize',
+    value: '15',
+  });
+  const kept = await read();
+  assert.deepEqual(kept.project, { 'keymap.commit': '"Ctrl+Shift+L"' });
+  assert.deepEqual(kept.workspace, { 'appearance.fontSize': '15' });
+  assert.match(await readFile(join(folder, 'adp-settings.yaml'), 'utf8'), /^keymap\.commit: Ctrl\+Shift\+L$/m);
+  assert.match(await readFile(join(home, 'data', 'workspace-settings.yaml'), 'utf8'), /^appearance\.fontSize: 15$/m);
+  /* the project's file of settings is no item of the project and nothing it finds wrong */
+  assert.deepEqual(await problems(), before);
+
+  /* the host instance is its administrator's, and a value that is no JSON is refused */
+  const host = await refused(
+    page.wire.call(Layers.method.set, { projectId, layer: Layer.UNSPECIFIED, key: 'x', value: '1' }),
+  );
+  assert.equal(host.code, 'invalid');
+  const bad = await refused(
+    page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'x', value: 'not json' }),
+  );
+  assert.equal(bad.code, 'invalid');
+
+  /* an empty value takes a key away */
+  await page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'keymap.commit', value: '' });
+  assert.deepEqual((await read()).project, {});
   close();
 });
 

@@ -63,6 +63,9 @@ message Workspace {
   string folder = 3;
   // How many repositories it holds, on the list or not.
   uint32 repositories = 4;
+  // The workspace's level of the settings of the Settings dialog (layers.proto), by key, each as JSON text, where the
+  // backend keeps them with the workspace.
+  map<string, string> settings = 5;
 }
 
 message ProjectsSnapshot {

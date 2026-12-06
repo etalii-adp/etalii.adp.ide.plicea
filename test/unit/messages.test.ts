@@ -25,6 +25,7 @@ import * as git from '../../src/storage/gen/adp/storage/v1/git_pb';
 import * as history from '../../src/storage/gen/adp/storage/v1/history_pb';
 import * as identity from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import * as kept from '../../src/storage/gen/adp/storage/v1/kept_pb';
+import * as layers from '../../src/storage/gen/adp/storage/v1/layers_pb';
 import * as levels from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import * as projects from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import * as solution from '../../src/storage/gen/adp/storage/v1/solution_pb';
@@ -41,6 +42,7 @@ const files = [
   history,
   identity,
   kept,
+  layers,
   levels,
   projects,
   solution,
@@ -65,7 +67,7 @@ function trips(schema: DescMessage, bytes: Uint8Array): void {
   );
 }
 
-test('the contract has its eleven stores and their messages', () => {
+test('the contract has its twelve stores and their messages', () => {
   assert.deepEqual(services.map(s => s.name).sort(), [
     'Agent',
     'Catalogue',
@@ -73,6 +75,7 @@ test('the contract has its eleven stores and their messages', () => {
     'Git',
     'History',
     'Identity',
+    'Layers',
     'Levels',
     'Projects',
     'Solution',

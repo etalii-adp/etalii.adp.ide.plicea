@@ -99,12 +99,14 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await page.locator('#menus [data-m="File"]').click();
   await page.locator('body > .menu > .mi', { hasText: 'Settings…' }).click();
+  await page.locator('.st-page[data-page="Collaboration"]').click();
   await page.locator('#set-relays').fill('wss://relay.example.org\nnot-a-relay');
   await page.locator('#set-stun').fill('stun:stun.example.org:3478');
-  await page.locator('.dlg button.pri', { hasText: 'Save' }).click();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Collaboration"]').click();
   if ((await page.locator('#set-relays').inputValue()) !== 'wss://relay.example.org')
     fail(`the relays are not kept as set: ${await page.locator('#set-relays').inputValue()}`);
   if ((await page.locator('#set-stun').inputValue()) !== 'stun:stun.example.org:3478')

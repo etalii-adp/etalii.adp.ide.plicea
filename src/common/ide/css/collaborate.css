@@ -185,3 +185,145 @@
   gap: 6px;
   margin-top: 6px;
 }
+
+/* The Settings dialog, as IntelliJ has it: the pages in a tree at the left under a field that searches every setting,
+   and the page that is chosen at the right, with the level its changes are kept at over its settings. */
+.st {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  height: min(520px, calc(100vh - 200px));
+  margin: 0 -18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.st-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--editor);
+  min-height: 0;
+}
+.st-tree {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.st-page {
+  height: var(--row, 24px);
+  padding: 0 10px;
+  text-align: left;
+  border-radius: 4px;
+}
+.st-page:hover {
+  background: var(--hover);
+}
+.st-page.on {
+  background: var(--sel);
+}
+.st-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  min-height: 0;
+  overflow: auto;
+}
+.st-crumb {
+  font-weight: 600;
+}
+.st-levels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.st-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.st-seg button {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.st-seg button + button {
+  border-left: 1px solid var(--line);
+}
+.st-seg button.on {
+  background: var(--sel);
+  color: var(--fg);
+}
+.st-seg button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.st-where {
+  margin: 0;
+  color: var(--dim);
+  font-size: 12px;
+}
+.st-rows {
+  display: flex;
+  flex-direction: column;
+}
+.st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 96px 22px;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.dlg .st-row label {
+  margin: 0;
+  color: var(--fg);
+  font-size: inherit;
+}
+.st-row .in {
+  height: 24px;
+}
+.st-row input[type='checkbox'] {
+  justify-self: start;
+  margin: 0;
+}
+.st-key {
+  cursor: pointer;
+}
+.st-key:focus {
+  outline: 2px solid var(--accent);
+}
+.st-from {
+  color: var(--dim);
+  font-size: 11px;
+}
+.st-from.set {
+  color: var(--accent);
+}
+.st-reset.ib {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.st-clash {
+  grid-column: 1 / -1;
+  margin: -4px 0 4px;
+  color: var(--orange, var(--red));
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .st {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .st-side {
+    border-right: 0;
+  }
+  .st-row {
+    grid-template-columns: minmax(0, 1fr) 150px 70px 22px;
+  }
+}

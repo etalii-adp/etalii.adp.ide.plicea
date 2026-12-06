@@ -6826,6 +6826,58 @@ await test('scribbles: themes: every object of an example drawing is drawn in th
   }
 });
 
+await test('settings: the Settings dialog sets a key and a view setting at a level of its own, the menus take the key, the level is kept from page to page, and a setting is taken away at the level it is set at', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const equal = (actual, expected, what) =>
+    assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  /* the gear opens it on the page it names */
+  await page.locator('#w-gear').click();
+  await menuItem(page, 'Keymap…').click();
+  await page.locator('.st-page.on[data-page="Keymap"]').waitFor();
+  /* a key is recorded as it is pressed, kept in the project */
+  await page.locator('.st-seg [data-level="project"]').click();
+  await page.locator('[id="st-keymap.commit"]').click();
+  await page.keyboard.press('Control+Shift+L');
+  equal(await page.locator('[id="st-keymap.commit"]').inputValue(), 'Ctrl+Shift+L', 'the recorded key');
+  /* a view setting the person sets for themselves */
+  await page.locator('.st-page[data-page="Appearance"]').click();
+  await page.locator('.st-seg [data-level="user"]').click();
+  await page.locator('[id="st-appearance.density"]').selectOption({ index: 0 });
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await page.locator('#menus [data-m="Git"]').click();
+  equal(
+    await page.locator('body > .menu > .mi', { hasText: 'Commit…' }).first().locator('kbd').innerText(),
+    'Ctrl+Shift+L',
+    'the key the Git menu shows for Commit',
+  );
+  await page.keyboard.press('Escape');
+  /* after a reload it says where each comes from */
+  await page.waitForTimeout(600);
+  await page.reload();
+  await ready(page);
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('#st-q').fill('commit');
+  equal(
+    await page.locator('.st-row[data-key="keymap.commit"] .st-from').innerText(),
+    'Project',
+    'where the key of Commit is set',
+  );
+  /* it is taken away at the level it is set at */
+  await page.locator('.st-seg [data-level="project"]').click();
+  await page.locator('.st-row[data-key="keymap.commit"] .st-reset').click();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('#st-q').fill('commit');
+  equal(
+    await page.locator('.st-row[data-key="keymap.commit"] .st-from').innerText(),
+    'Default',
+    "where the key of Commit is set once the project's is taken away",
+  );
+});
+
 await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
   await adminShowcase(await newPage(context, errors), site.url);
 });

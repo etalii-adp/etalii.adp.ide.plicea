@@ -32,6 +32,7 @@ const personalOf = (settings: Settings): Personal => ({
     ? { pushRejected: settings.pushRejected }
     : {}),
   ...(settings.collaborate ? { collaborate: collaborateOf(settings.collaborate) } : {}),
+  ...(Object.keys(settings.values).length ? { values: { ...settings.values } } : {}),
 });
 /* how a collaboration connects, as the contract has it and as a page uses it */
 export const collaborateOf = (kept: Collaborating): NonNullable<Personal['collaborate']> => ({
@@ -58,6 +59,7 @@ const settingsOf = (
   update: string;
   pushRejected: string;
   collaborate?: ReturnType<typeof collaboratingOf>;
+  values: Record<string, string>;
 } => ({
   theme: kept.theme ?? '',
   fontSize: kept['--fs'] ?? '',
@@ -66,6 +68,7 @@ const settingsOf = (
   update: kept.update ?? '',
   pushRejected: kept.pushRejected ?? '',
   ...(kept.collaborate ? { collaborate: collaboratingOf(kept.collaborate) } : {}),
+  values: { ...kept.values },
 });
 
 export class IdentityStore {

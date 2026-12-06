@@ -1,0 +1,195 @@
+/* The settings of the Settings dialog, at the levels they are set at (layers.proto), as IntelliJ keeps them at an
+   application level and a project's: the host instance (what its administrator set for everyone), the user (the
+   person's own, kept with their other settings, in the browser or in their account), the workspace and the project.
+   What a setting is is what the most specific level that sets it says: the project over the workspace over the user
+   over the host instance, and its default where none sets it. The look of the page and the keys of the commands
+   follow what holds, from the moment the project is open and every time a level changes. */
+import { personal } from '../../storage';
+import type { Personal } from '../../storage/local';
+import { layerPrefs } from '../prefs';
+import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from './keys';
+import { state } from './state';
+import { project } from './storage';
+
+export type LevelName = 'host' | 'user' | 'workspace' | 'project';
+/* the levels, from the least specific to the most */
+export const LEVELS: readonly LevelName[] = ['host', 'user', 'workspace', 'project'];
+export const LEVEL_NAMES: Record<LevelName, string> = {
+  host: 'Host instance',
+  user: 'User',
+  workspace: 'Workspace',
+  project: 'Project',
+};
+
+/* a setting: where the dialog shows it, what it is called, what can be chosen, and what it is where nothing sets it */
+export interface Setting {
+  readonly key: string;
+  readonly page: string;
+  readonly label: string;
+  readonly kind: 'choice' | 'toggle' | 'key';
+  readonly options?: readonly (readonly [string, string])[];
+  readonly fallback: string | boolean;
+  /* the person's own other settings it is kept as, where it was one before the dialog had levels */
+  readonly own?: 'theme' | '--fs' | '--row' | 'anim';
+}
+
+export const PAGES = { appearance: 'Appearance', keymap: 'Keymap', collaboration: 'Collaboration' } as const;
+
+const SIZES = [
+  ['12px', 'Small'],
+  ['13px', 'Default'],
+  ['14px', 'Large'],
+] as const;
+const DENSITIES = [
+  ['22px', 'Compact'],
+  ['24px', 'Default'],
+  ['28px', 'Comfortable'],
+] as const;
+
+export const SETTINGS: readonly Setting[] = [
+  {
+    key: 'appearance.theme',
+    page: PAGES.appearance,
+    label: 'Theme',
+    kind: 'choice',
+    options: [
+      ['', 'Follow the system'],
+      ['dark', 'Dark'],
+      ['light', 'Light'],
+    ],
+    fallback: '',
+    own: 'theme',
+  },
+  {
+    key: 'appearance.fontSize',
+    page: PAGES.appearance,
+    label: 'Font size',
+    kind: 'choice',
+    options: SIZES,
+    fallback: '13px',
+    own: '--fs',
+  },
+  {
+    key: 'appearance.density',
+    page: PAGES.appearance,
+    label: 'Density',
+    kind: 'choice',
+    options: DENSITIES,
+    fallback: '24px',
+    own: '--row',
+  },
+  {
+    key: 'appearance.animate',
+    page: PAGES.appearance,
+    label: 'Animate moving between levels',
+    kind: 'toggle',
+    fallback: true,
+    own: 'anim',
+  },
+  ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
+    key: 'keymap.' + command,
+    page: PAGES.keymap,
+    label: COMMAND_NAMES[command],
+    kind: 'key',
+    fallback: DEFAULT_KEYS[command],
+  })),
+];
+export const settingOf = (key: string): Setting | undefined => SETTINGS.find(one => one.key === key);
+
+/* what a level sets of a setting, or undefined where it sets nothing */
+export function valueAt(level: LevelName, setting: Setting): string | boolean | undefined {
+  if (level === 'user') {
+    if (setting.own) {
+      const own = personal.get()[setting.own];
+      return own === undefined || own === null ? undefined : (own as string | boolean);
+    }
+    const text = personal.get().values?.[setting.key];
+    return text === undefined ? undefined : parsed(text);
+  }
+  const text = project?.layers[level].values[setting.key];
+  return text === undefined ? undefined : parsed(text);
+}
+const parsed = (text: string): string | boolean | undefined => {
+  try {
+    const value = JSON.parse(text) as unknown;
+    return typeof value === 'string' || typeof value === 'boolean' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/* what holds of a setting, and the level that says so; the default where no level does */
+export function resolved(setting: Setting): { value: string | boolean; from: LevelName | 'default' } {
+  for (const level of [...LEVELS].reverse()) {
+    const value = valueAt(level, setting);
+    if (value !== undefined) return { value, from: level };
+  }
+  return { value: setting.fallback, from: 'default' };
+}
+
+/* why a level cannot be written here, where it cannot */
+export function lockedWhy(level: LevelName): string {
+  if (level === 'user') return '';
+  return project?.layers[level].locked ?? 'No project is open.';
+}
+/* where a level is kept, in words */
+export function whereOf(level: LevelName): string {
+  if (level === 'user') return 'your profile, kept with your account where you are signed in, and in this browser';
+  return project?.layers[level].where ?? '';
+}
+
+/* sets a setting at a level, or takes it away from there where value is undefined */
+export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
+  if (level === 'host') throw new Error(lockedWhy('host'));
+  if (level === 'user') {
+    if (setting.own)
+      personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value } as Personal);
+    else {
+      const values = { ...personal.get().values };
+      if (value === undefined) delete values[setting.key];
+      else values[setting.key] = JSON.stringify(value);
+      personal.set({ values });
+    }
+    applyLayered();
+    return;
+  }
+  await project.layers.set(level, setting.key, value);
+  applyLayered();
+}
+
+/* what the levels other than the person's own set of the person's other settings, as the look of the page takes them */
+function ownOf(levels: readonly LevelName[]): Personal {
+  const prefs: Record<string, unknown> = {};
+  for (const setting of SETTINGS)
+    for (const level of levels) {
+      const value = valueAt(level, setting);
+      if (setting.own && value !== undefined)
+        prefs[setting.own] = setting.own === 'theme' && value === '' ? null : value;
+    }
+  return prefs as Personal;
+}
+
+/* puts what holds in place: the look of the page, the keys of the commands, and whether moving is animated */
+export function applyLayered(): void {
+  layerPrefs(ownOf(['host']), ownOf(['workspace', 'project']));
+  const keys: Partial<Record<Command, string>> = {};
+  for (const setting of SETTINGS)
+    if (setting.kind === 'key') {
+      const { value } = resolved(setting);
+      keys[setting.key.slice('keymap.'.length) as Command] = typeof value === 'string' ? value : '';
+    }
+  applyKeymap(keys);
+  const animate = resolved(settingOf('appearance.animate')!);
+  if (animate.from !== 'default') state.animated = animate.value === true;
+}
+
+/* from the moment a project is open: what holds is in place, and follows every change of a level */
+let following: (() => void) | null = null;
+export function followLayers(): void {
+  following?.();
+  following = project.layers.onChanged(applyLayered);
+  if (!followsOwn) personal.onTaken(applyLayered);
+  followsOwn = true;
+  applyLayered();
+}
+let followsOwn = false;

@@ -36,6 +36,8 @@ message KeptProject {
   repeated GitCommit log = 13;
   // What is on the shelf, each shelved change with the changes it took out of the project.
   repeated KeptShelved shelf = 14;
+  // The project's level of the settings of the Settings dialog (layers.proto), by key, each as JSON text.
+  map<string, string> settings = 15;
 }
 
 message KeptShelved {

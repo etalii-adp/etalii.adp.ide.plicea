@@ -433,6 +433,21 @@ A Scribbles drawing can be drawn on by several people at once ([specs/102-hosted
 
 The drawing and every change go straight from browser to browser over an encrypted WebRTC connection; no server of ADP sees them, and the guest's page reads nothing from the host's computer. The pages find each other through public signalling relays (Nostr), and through STUN servers where they are on different networks. Where the networks allow no direct connection, a TURN server is needed: set one in File, "Settings…" (Ctrl+Alt+S), under "Collaboration", with the relays and STUN servers of your own if you have them. The signalling relays you set travel in the link, so your guests meet you there; your TURN server and its credential stay yours.
 
+## Settings
+
+File, "Settings…" (Ctrl+Alt+S), or the gear at the top right ("Appearance…", "Keymap…", "All Settings…"), opens the Settings dialog, laid out as an IntelliJ IDE's: a search field and a list of pages on the left, the settings of the chosen page on the right. Its pages are Appearance (theme, font size, density, animation), Keymap (the key of each command, recorded by pressing it, with a warning where two commands share one) and Collaboration.
+
+Every setting can be kept at one of four levels, and a level higher in this list goes before the ones under it:
+
+| Level | Where it is kept | Who sets it |
+| --- | --- | --- |
+| Project | `adp-settings.yaml` in the root folder of the project, committed and shared with it (in the page's own storage, with the project) | Anyone who works on the project |
+| Workspace | `workspace-settings.yaml` in the data folder of the program (in the page's own storage, with the workspace) | Anyone who uses that workspace |
+| User | Your own settings, kept with your account and in the browser | You |
+| Host instance | `host-settings.yaml` in the settings folder of the program | Its administrator; the dialog only reads it |
+
+"Store changes in" at the top of a page says which level the dialog writes to; each setting says where its value comes from, and ✕ takes it away from the chosen level. Changes apply when you press OK. The quick choices of the gear menu (theme, font size, density) set your own level.
+
 ## Moving between the pages
 
 Every page shares one background, so nothing flashes, and a page turns a few degrees as it leaves or arrives. Going on (start, login, projects, IDE) turns one way and going back turns the other.

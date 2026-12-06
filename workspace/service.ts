@@ -15,6 +15,7 @@ import { serveGit } from './stores/git';
 import { serveHistory } from './stores/history';
 import { OpenProjects } from './stores/opened';
 import { serveLevels } from './stores/levels';
+import { serveLayers } from './stores/layers';
 import { serveOthers } from './stores/others';
 import { serveSolution } from './stores/solution';
 import { serveStatus } from './stores/status';
@@ -100,6 +101,7 @@ export async function makeWorkspace(given: {
   serveLevels(workspace);
   serveGit(workspace);
   serveOthers(workspace);
+  serveLayers(workspace);
   return workspace;
 }
 

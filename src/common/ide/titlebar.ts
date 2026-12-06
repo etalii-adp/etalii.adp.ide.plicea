@@ -7,6 +7,7 @@ import { go } from '../nav';
 import { menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
 import { personal, visit } from '../../storage';
+import { PAGES } from './layered';
 import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
@@ -80,13 +81,37 @@ const signOut = (): void => {
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
-  update: { label: 'Update Project…', shortcut: KEYS.update, action: updateProject },
-  commit: { label: 'Commit…', shortcut: KEYS.commit, action: () => askCommit() },
-  push: { label: 'Push…', shortcut: KEYS.push, action: askPush },
+  update: {
+    label: 'Update Project…',
+    get shortcut() {
+      return KEYS.update;
+    },
+    action: updateProject,
+  },
+  commit: {
+    label: 'Commit…',
+    get shortcut() {
+      return KEYS.commit;
+    },
+    action: () => askCommit(),
+  },
+  push: {
+    label: 'Push…',
+    get shortcut() {
+      return KEYS.push;
+    },
+    action: askPush,
+  },
   fetch: { label: 'Fetch', action: fetched },
 } satisfies Record<string, MenuEntry>;
 /* the settings as a menu has them, under the name it gives them */
-const settings = (label: string): MenuEntry => ({ label, shortcut: KEYS.settings, action: openSettings });
+const settings = (label: string): MenuEntry => ({
+  label,
+  get shortcut() {
+    return KEYS.settings;
+  },
+  action: () => openSettings(),
+});
 
 /* the commands for what is selected in the document that shows, where it takes them: under a line of their own, and
    nothing where it takes none */
@@ -454,6 +479,9 @@ export function mountTitlebar(): void {
         ...densities.map(([value, label]) => ({ label, checked: row === value, action: () => setVar('--row', value) })),
         '-',
         { label: 'Restore Default Layout', action: resetLayout },
+        '-',
+        { label: 'Appearance…', action: () => openSettings(PAGES.appearance) },
+        { label: 'Keymap…', action: () => openSettings(PAGES.keymap) },
         settings('All Settings…'),
       ],
       rect.right - 210,

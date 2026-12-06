@@ -1,0 +1,45 @@
+// Layers: the settings of the IDE as they are set at each level of where it runs, as the Settings dialog shows them. A
+// setting is set at no level, or at one or more: the host instance (what an administrator set for every person of the
+// deployment), the user (a person's own, kept with the identity's settings), the workspace and the project, and the
+// most specific level that sets it is what holds: project over workspace over user over host instance. Each value is
+// the JSON text of what is set, by the setting's key.
+syntax = "proto3";
+
+package adp.storage.v1;
+
+import "adp/storage/v1/common.proto";
+
+service Layers {
+  rpc Read(ProjectRef) returns (LayersSnapshot);
+  rpc Set(SetLayerRequest) returns (Done);
+}
+
+// The levels a page writes to here; the host instance is set by its administrator, and a person's own by the
+// identity's settings.
+enum Layer {
+  LAYER_UNSPECIFIED = 0;
+  LAYER_WORKSPACE = 1;
+  LAYER_PROJECT = 2;
+}
+
+message LayersSnapshot {
+  map<string, string> host = 1;
+  map<string, string> workspace = 2;
+  map<string, string> project = 3;
+  // Where each level is kept, in words for the person, as "settings.yaml in the settings folder of this computer".
+  string host_where = 4;
+  string workspace_where = 5;
+  string project_where = 6;
+  // Why a level cannot be written here, where it cannot; empty where it can.
+  string workspace_locked = 7;
+  string project_locked = 8;
+  uint32 revision = 9;
+}
+
+message SetLayerRequest {
+  string project_id = 1;
+  Layer layer = 2;
+  string key = 3;
+  // The JSON text of the value; empty takes the setting away from the level.
+  string value = 4;
+}
