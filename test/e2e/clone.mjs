@@ -142,22 +142,48 @@ await test('a document opens as text and a level as its canvas, and nothing in t
       'The canvas of a level does not show the levels in it.',
     );
 
-    /* an element that is kept as the files of a folder shows those files, and each opens as text */
+    /* a pipeline is drawn from the text of its pipeline.did, read-only, and its text is the other way it shows in */
     await expand(page, 'Ingestion');
     await expand(page, 'Pipelines');
     await row(page, 'Customer sync').click();
-    await page.locator('#doc table.grid').waitFor();
+    await page.locator('#doc .dn').first().waitFor();
     equal(
-      (await page.locator('#doc table.grid tbody tr td:first-child').allTextContents()).map(name => name.trim()).sort(),
-      ['.adp', 'mapping.yaml', 'pipeline.did', 'transform.sql'],
-      'the files of a pipeline',
+      await page.locator('#dm button').evaluateAll(list => list.map(button => button.dataset.dm).join()),
+      'text,diagram',
+      'the ways a pipeline shows in',
     );
-    await page.locator('#doc table.grid tr', { hasText: 'transform.sql' }).click();
+    equal(
+      (await page.locator('#doc .dn > span').allTextContents()).length,
+      JSON.parse(await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did')).nodes.length,
+      'the steps of a pipeline, as its pipeline.did has them',
+    );
+    await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code').waitFor();
     equal(
       await shownText(page),
-      await text(clone, 'ingestion/pipelines/customer-sync/transform.sql'),
-      'the text of a file of a pipeline',
+      await text(clone, 'ingestion/pipelines/customer-sync/pipeline.did'),
+      'the text of a pipeline',
+    );
+    /* its text can be typed in: that is where a pipeline is changed here */
+    await page.locator('#doc textarea.typed').waitFor();
+
+    /* an element that is kept as the files of a folder and whose tool is not here shows those files, and each opens
+       as text */
+    await expand(page, 'Quality');
+    await expand(page, 'Test suites');
+    await row(page, 'Pipeline regression').click();
+    await page.locator('#doc table.grid').waitFor();
+    equal(
+      (await page.locator('#doc table.grid tbody tr td:first-child').allTextContents()).map(name => name.trim()).sort(),
+      ['.adp', 'cases.jsonl', 'suite.yaml'],
+      'the files of a test suite',
+    );
+    await page.locator('#doc table.grid tr', { hasText: 'suite.yaml' }).click();
+    await page.locator('#doc .code').waitFor();
+    equal(
+      await shownText(page),
+      await text(clone, 'quality/test-suites/pipeline-regression/suite.yaml'),
+      'the text of a file of a test suite',
     );
 
     await openEveryRow(page);

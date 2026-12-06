@@ -4,7 +4,16 @@ import { h } from 'preact';
 import { BOX, heightOf, Ontology } from './tools-view.tsx';
 import type { OntologyDocument } from './tools-document';
 import { host } from '../../../common/tool/host';
-import { $maybe, draw, onPlane, reveal, type Item, type Point, type Tool } from '../../../common/tool/kit';
+import {
+  $maybe,
+  draw,
+  onPlane,
+  reveal,
+  type Item,
+  type Point,
+  type Relation,
+  type Tool,
+} from '../../../common/tool/kit';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -27,10 +36,39 @@ function places(entities: readonly Item[]): Map<Item, Point> {
    the one that was clicked */
 let marked: string | null = null;
 
+/* The entity types of a model as its document holds them, where the storage brings none as items of their own: a real
+   workspace shows such a model from its text, read-only, and its entity types are only in that text. */
+function fromText(item: Item): { entities: Item[]; relations: Relation[] } {
+  const doc = host.stores.project.content.doc<OntologyDocument>(item);
+  const entities = Object.entries(doc?.entities ?? {}).map(
+    ([id, content]): Item =>
+      ({
+        id,
+        name: (content as { name?: string }).name ?? id,
+        kind: 'entity',
+        parent: item,
+        attributes: content.attrs,
+        required: content.req ?? content.attrs.map((_, i) => i < 2),
+        definedIn: content.ext,
+        diagramX: content.x,
+        diagramY: content.y,
+      }) as unknown as Item,
+  );
+  const byId = new Map(entities.map(entity => [entity.id, entity]));
+  const relations = (doc?.relations ?? []).flatMap(([from, to, label]): Relation[] => {
+    const [a, b] = [byId.get(from), byId.get(to)];
+    return a && b ? [[a, b, label]] : [];
+  });
+  return { entities, relations };
+}
+
 function paint(area: HTMLElement, item: Item): void {
-  const entities = item.children || [];
+  const own = item.children?.length || !host.items.unwritable(item) ? null : fromText(item);
+  const entities = own?.entities ?? item.children ?? [];
   const at = places(entities);
-  const relations = (item.relations || []).filter(rel => entities.includes(rel[0]) && entities.includes(rel[1]));
+  const relations = (own?.relations ?? item.relations ?? []).filter(
+    rel => entities.includes(rel[0]) && entities.includes(rel[1]),
+  );
   draw(
     area,
     h(Ontology, {
@@ -47,7 +85,11 @@ function paint(area: HTMLElement, item: Item): void {
         paint(area, item);
         host.open.pick(current);
       },
-      open: host.open.openNow,
+      /* an entity type that is only in the text of its model opens nowhere */
+      open: entity => {
+        const current = host.items.byId(entity.id);
+        if (current) host.open.openNow(current);
+      },
       up: host.open.higher(item),
     }),
   );
