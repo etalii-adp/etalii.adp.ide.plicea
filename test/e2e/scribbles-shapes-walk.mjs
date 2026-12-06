@@ -169,6 +169,12 @@ export async function shapes(page, { read } = {}) {
 
   /* ---- the Toolbox offers the primitives group by group, each with its drawing and its name (FR-015) ---- */
   await panel(page, 'toolbox');
+  /* the groups of primitives besides Basic shapes show folded until they are opened; the ways to work show open */
+  const shut = page.locator('#toolbox .tx-g.shut');
+  const folded = await shut.evaluateAll(heads => heads.map(head => head.textContent.trim()));
+  if (!same(folded, ['Arrows', 'Flowchart', 'Callouts', 'People and devices', 'Symbols']))
+    fail(`the Toolbox shows ${JSON.stringify(folded)} folded`);
+  while (await shut.count()) await shut.first().click();
   const offered = await offeredOf(page);
   if (
     !same(

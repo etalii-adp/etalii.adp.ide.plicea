@@ -564,10 +564,13 @@ function adds(
 
 /* what an entry of the Toolbox that is a primitive is called: the name a shape has for it, after what says it is one */
 const SHAPE = 'shape:';
+/* the groups of primitives that show open by themselves; the others show folded until they are opened */
+const OPEN_GROUPS: readonly string[] = ['basic'];
 /* the primitives the tool has as the Toolbox offers them, group by group, each with its drawing and its name */
 const primitiveGroups = (): ToolboxGroup[] =>
   primitivesBy().map(group => ({
     title: group.title,
+    folded: !OPEN_GROUPS.includes(group.group),
     entries: group.primitives.map(primitive => ({
       id: SHAPE + spelled(primitive),
       label: primitive.name,
