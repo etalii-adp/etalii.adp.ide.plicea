@@ -27,7 +27,7 @@ import { serve } from './serve.mjs';
 
 const RECORD = resolve('test/golden/page-look.json');
 /* where the examples are in the repository they are kept in, which the links of the example name */
-const EXAMPLES = 'hosts/_experiments/hosted/examples';
+const EXAMPLES = 'examples';
 const write = process.argv.includes('--write');
 
 /* the pages, each with the rows of the Explorer that are opened to come to it */

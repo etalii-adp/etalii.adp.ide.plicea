@@ -91,7 +91,7 @@ example:
 # asOf is the day the moments in their files are of: a note that was added the day before it shows as added yesterday, whenever the showcase is opened.
 # ignored is what is on a computer beside an item and git ignores, by the name of the item: it is in no repository, so no example holds it.
 examples:
-  inRepository: hosts/_experiments/hosted/examples
+  inRepository: examples
   opens: atlas-platform
   asOf: "2026-12-01"
   ignored:

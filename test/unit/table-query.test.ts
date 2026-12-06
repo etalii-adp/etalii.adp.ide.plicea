@@ -3,7 +3,7 @@
    says (definitions/designers/knowledge.md, "Values" and "Views"). What names a property that is gone is left out,
    and nothing is removed. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
 import type {
   KnowledgeTableDocument,
@@ -135,7 +135,7 @@ const sorted = (...sorts: TableSort[]): string[] => shows({ sorts });
 const EVERY = ['r1', 'r2', 'r3', 'r4', 'r5'];
 
 test('the comparisons of each type are the ones the definition gives it, and every type has the two of emptiness', () => {
-  const definition = readFileSync('../../../definitions/designers/knowledge.md', 'utf8');
+  const definition = fromEtaliiAdp('definitions/designers/knowledge.md');
   const table = definition.slice(definition.indexOf('\n## Values'), definition.indexOf('\nEvery type also offers'));
   const given = new Map<string, string[]>();
   for (const line of table.split('\n').filter(one => /^\| [A-Z]/.test(one) && !one.startsWith('| Type'))) {

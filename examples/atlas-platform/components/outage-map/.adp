@@ -5,4 +5,4 @@ kind: adp/structure-link@0.0.1
 link:
   repository: "."
   ref: develop
-  root: hosts/_experiments/hosted/examples/components/outage-map
+  root: examples/components/outage-map

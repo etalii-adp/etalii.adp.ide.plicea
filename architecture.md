@@ -468,7 +468,7 @@ A tool's view reaches the page through the contract of `src/common/tool/` alone:
 
 ### A collaboration
 
-A collaboration shares one Scribbles drawing between the host's IDE page and the shared view (`src/collaborate/`) of up to ten guests, browser to browser ([specs/102](../../../specs/102-hosted-scribbles-collaborate/hosted-scribbles-collaborate.spec.md), its `contracts/` and `research.md`). There is no server of its own: the pages meet in a Trystero room over public Nostr relays, or a relay a setting or the page's address names, and talk over encrypted WebRTC data channels.
+A collaboration shares one Scribbles drawing between the host's IDE page and the shared view (`src/collaborate/`) of up to ten guests, browser to browser ([specs/102](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/102-hosted-scribbles-collaborate/hosted-scribbles-collaborate.spec.md), its `contracts/` and `research.md`). There is no server of its own: the pages meet in a Trystero room over public Nostr relays, or a relay a setting or the page's address names, and talk over encrypted WebRTC data channels.
 
 | Part | Folder | Does |
 |---|---|---|

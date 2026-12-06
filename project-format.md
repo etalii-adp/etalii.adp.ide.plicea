@@ -1,6 +1,6 @@
 # The form of a project on disk
 
-A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](../../../specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](../../../specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](../../../specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](../../../specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
+A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
 The modules under `src/storage/disk/` read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
@@ -171,7 +171,7 @@ A link is a folder element of the kind `adp/structure-link@0.0.1`. Its `.adp` ha
 link:
   repository: .
   ref: develop
-  root: hosts/_experiments/hosted/examples/components/design-system
+  root: examples/components/design-system
 ```
 
 | Key | Holds |
@@ -221,7 +221,7 @@ A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
-A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](../../../definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
 
 ### 11.1 The document
 
@@ -539,7 +539,7 @@ What the program that serves a real folder does with a page:
 
 ## 13. A Scribbles document: a drawing that is an `.adp` of its own
 
-A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](../../../specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](../../../specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/storage/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/storage/disk/scribbles-values.ts`.
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/storage/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/storage/disk/scribbles-values.ts`.
 
 ### 13.1 The file, and how a level names it
 
@@ -628,7 +628,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 | `colour` | The colour of its line | `ink` |
 | The keys of a text of its own (13.7.1) | The text typed into it | No text |
 
-- A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](../../../specs/100-hosted-scribbles/data-model.md)).
+- A primitive that the reader does not know is the error of 13.8. What a primitive is, is not in the file: its forms and its anchor points are the tool's ([data-model.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/data-model.md)).
 
 ### 13.6 A connection line
 
@@ -714,7 +714,7 @@ The `fill` of a memo that is a colour of the palette is drawn as a tint of that 
 
 ## 14. A data folder: the project of an administration portal
 
-The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](../../../specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own kind and elements of four more kinds, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
+The folder in which an administration portal keeps the data of all users ([specs/101-hosted-admin-portal](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/101-hosted-admin-portal/hosted-admin-portal.spec.md)). It is a project as sections 1 to 9 have it, with a root of its own kind and elements of four more kinds, which no other project holds (`kinds.md`, "The administration portal"). What this section does not say is as those sections say it. Nothing that authenticates is in a data folder: what is kept of a password, a sign-in, a token and a key are in the system's own folders, in no repository.
 
 ### 14.1 The folder
 

@@ -694,7 +694,7 @@ test('a component of the project is made of TypeScript files that each have thei
      the assets */
   assert.ok(
     component.link!.repo === '.' &&
-      component.link!.root!.endsWith('/examples/components/outage-map') &&
+      component.link!.root === 'examples/components/outage-map' &&
       component.link!.ref === 'develop' &&
       component.link!.refs.includes('develop') &&
       component.link!.refs.includes('v0.8.0'),

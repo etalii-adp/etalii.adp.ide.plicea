@@ -6,4 +6,4 @@ icon: puzzle
 link:
   repository: "."
   ref: develop
-  root: hosts/_experiments/hosted/examples/components/design-system
+  root: examples/components/design-system

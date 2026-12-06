@@ -1,7 +1,7 @@
 /* The messages of a collaboration (spec 102, contracts/protocol.md): the checks refuse what is not a message of the
    protocol, and their fields are the contract's tables, field for field (FR-036, FR-047). */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
 import {
   FIELDS,
@@ -13,7 +13,7 @@ import {
   otherVersion,
 } from '../../src/storage/collaborate/protocol';
 
-const CONTRACT = readFileSync('../../../specs/102-hosted-scribbles-collaborate/contracts/protocol.md', 'utf8');
+const CONTRACT = fromEtaliiAdp('specs/102-hosted-scribbles-collaborate/contracts/protocol.md');
 
 /* the rows of a table of the contract under a heading: each type with the fields its row names, leaving aside what is
    between brackets, which says more of a field */

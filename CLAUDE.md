@@ -1,0 +1,38 @@
+# etalii.adp.ide.plicea
+
+Plicea, the hosted experiment of ADP: a clickable mockup of a hosted ADP solution IDE, in which a whole solution is designed and developed as one hierarchy, as a showcase in the browser and as a program on a person's own computer (`workspace/`). Every ADP tool is a diagram, a designer or an editor; these words, and the specification and definition languages (DISL/DID, DESL/DED, EDSL/EDD), mean what [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md) says they mean, which is their single source.
+
+It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says what each folder holds and how the code is written; `architecture.md` says how the parts fit.
+
+## How work is done here: spec-driven development (GitHub Spec Kit)
+
+Every change starts as a specification, written in [etalii.adp](https://github.com/etalii-adp/etalii.adp) rather than here: this repository has no Spec Kit setup of its own. A feature is `specs/NNN-feature-name/` in etalii.adp, specified, planned and split into tasks with etalii.adp's Spec Kit skills as its `CLAUDE.md` describes; its tasks name files here as `etalii.adp.ide.plicea/...`, and the code arrives here in a pull request of its own. That pull request's description links the feature's folder in etalii.adp and names the etalii.adp commit its tasks were taken from, and the tasks are ticked in etalii.adp only once it is merged. The experiment's earlier specifications (`specs/096-hosted-*` to `specs/102-hosted-*`, and `103-plicea-website`) stay in etalii.adp.
+
+This repository's principles, which every plan for it is checked against, are in etalii.adp's [`.specify/memory/repositories/etalii.adp.ide.plicea.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/.specify/memory/repositories/etalii.adp.ide.plicea.md).
+
+Specs say *what* and *why*; plans say *how*. Do not put implementation choices in a spec.
+
+## A clone of etalii.adp beside this one
+
+Two unit tests hold the code to documents of etalii.adp: `test/unit/table-query.test.ts` to the Knowledge designer's definition and `test/unit/collaborate-protocol.test.ts` to the contract of spec 102. They read them through `test/unit/etalii-adp.ts`, from a clone of etalii.adp beside this one (`../etalii.adp`, as `C:\git\adp` holds them) or from the folder `ETALII_ADP` names. The Build workflow checks etalii.adp's `develop` out beside this repository for them.
+
+## Checks
+
+`npm run check` generates, checks the types and the formatting, and builds the pages and the program. `npm test` runs every test; the Build workflow runs them in five parts at once (`hosted-experiment (unit, program 1, program 2, pages 1, pages 2)`) and `hosted-large` where what it measures changed. A full run takes long: run it on a computer of your own or let the pull request's checks run it, and run only what failed while fixing it.
+
+## Where it is published
+
+Nothing here publishes anything. The website at plicea.net is built from this repository's `develop` by the Publish workflow of [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site), on its own changes and every 15 minutes. The showcase at `etalii.net/adp/experiment/hosting/` is built by the `deploy` workflow of etalii.adp.site, which runs on that repository's changes or when it is dispatched: dispatch it after merging something here that should be shown there.
+
+## Branches and delivery
+
+- `develop` is the integration branch.
+- Feature work happens on its own branch named `features/<name>`, in its own worktree; a Spec Kit feature's branch is named as etalii.adp's Spec Kit named it, `features/<number>-<name>`. The one exception is `claude/<name>`, which Claude's cloud sessions are handed by their harness.
+- A feature branch is never merged locally into `develop`. When its work is done, push the branch from the worktree it was built in to `origin` and open a pull request into `develop`; nothing reaches `develop` except through a pull request.
+- Pull requests are merged with a merge commit, never a squash or a rebase, and only once every check of the Build workflow has passed.
+- When the pull request is merged or closed, delete the branch locally and on `origin`, and remove the worktree.
+
+## Conventions
+
+- End commit messages written by an agent with a `Co-Authored-By:` trailer naming the model.
+- When writing markdown files do not split lines to ensure a maximum line length is honored.

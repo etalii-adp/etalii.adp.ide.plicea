@@ -11,3 +11,8 @@ test/out/
 # what an editor's C# extension builds beside the project files of an example
 examples/**/bin/
 examples/**/obj/
+# agent-local settings (may hold machine-specific or private state)
+.claude/settings.local.json
+# what an operating system leaves in a folder
+.DS_Store
+Thumbs.db

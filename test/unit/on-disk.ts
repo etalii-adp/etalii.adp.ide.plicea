@@ -63,7 +63,7 @@ export async function cloneOfExample(name: string): Promise<{ folder: string; gi
 }
 
 /* where the examples are in the repository they are in: a link of an example names its project by that path */
-export const EXAMPLES = 'hosts/_experiments/hosted/examples';
+export const EXAMPLES = 'examples';
 /* A copy of the examples as the repository has them, in a clone of its own on develop: the one that is named is the
    project, and the others are where its links find them, as in a clone of the repository itself. */
 export async function cloneOfExamples(

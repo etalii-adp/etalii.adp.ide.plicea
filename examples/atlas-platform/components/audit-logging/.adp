@@ -6,4 +6,4 @@ icon: clipboard
 link:
   repository: "."
   ref: develop
-  root: hosts/_experiments/hosted/examples/components/audit-logging
+  root: examples/components/audit-logging

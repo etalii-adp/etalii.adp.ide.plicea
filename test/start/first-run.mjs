@@ -1,7 +1,7 @@
 /* The instructions of the README, "Start a real workspace", followed from a computer that never ran it, and timed
    (spec 096, FR-045, SC-011): node test/start/first-run.mjs [--from <repository>] [--branch <name>] [--keep].
 
-   In a folder of its own it clones the repository, goes to the concept's folder, and types the commands of the
+   In a folder of its own it clones the repository, goes to its folder, and types the commands of the
    instructions into the shell a person of this system types them into (PowerShell on Windows, sh elsewhere), with
    the folders of the system pointed at that folder, so that the program finds no account, no project and no build.
    In a browser it does what the instructions say:
@@ -39,7 +39,7 @@ import { openEveryRow, settled } from '../e2e/tree.mjs';
 
 const given = process.argv.slice(2);
 const named = name => (given.includes(name) ? given[given.indexOf(name) + 1] : undefined);
-const from = named('--from') ?? 'https://github.com/etalii-adp/etalii.adp.git';
+const from = named('--from') ?? 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 const branch = named('--branch');
 const LIMIT = 5 * 60 * 1000;
 
@@ -141,12 +141,12 @@ try {
   console.log('\nA repository of your own');
   const began = Date.now();
   await timed('git clone', () =>
-    execFileSync('git', ['clone', '--quiet', ...(branch ? ['--branch', branch] : []), from, 'etalii.adp'], {
+    execFileSync('git', ['clone', '--quiet', ...(branch ? ['--branch', branch] : []), from, 'etalii.adp.ide.plicea'], {
       cwd: folder,
       stdio: 'inherit',
     }),
   );
-  const hosted = join(folder, 'etalii.adp', 'hosts', '_experiments', 'hosted');
+  const hosted = join(folder, 'etalii.adp.ide.plicea');
   /* A clone as the instructions make it has the branch develop, which the links of the example follow. One of another
      branch, which is how this is run before that branch is merged, is given it. */
   if (branch && branch !== 'develop')

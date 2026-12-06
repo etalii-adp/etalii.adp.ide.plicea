@@ -20,7 +20,7 @@ const { test, done } = runner(browser);
 const site = await serve(resolve('dist'));
 
 /* where the examples are in the repository they are kept in, which the links of the example name */
-const EXAMPLES = 'hosts/_experiments/hosted/examples';
+const EXAMPLES = 'examples';
 const PROJECT = `${EXAMPLES}/atlas-platform`;
 /* the branch the links of the example follow */
 const BRANCH = 'develop';

@@ -20,7 +20,7 @@ const { test, done } = runner(browser);
 const site = await serve(resolve('dist'));
 
 /* where the examples are in the repository they are kept in, which the links of the example name */
-const EXAMPLES = 'hosts/_experiments/hosted/examples';
+const EXAMPLES = 'examples';
 const PROJECT = `${EXAMPLES}/atlas-platform`;
 /* the pages, each with its folder from the project's and the rows of the Explorer that are opened to come to it */
 const PAGES = [

@@ -6,4 +6,4 @@ icon: lock
 link:
   repository: "."
   ref: develop
-  root: hosts/_experiments/hosted/examples/components/identity-access
+  root: examples/components/identity-access
