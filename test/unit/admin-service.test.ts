@@ -17,7 +17,7 @@ import { newShortGuid } from '../../src/storage/ids';
 import { attachAdmin, makeAdmin, type AdminPortal } from '../../workspace/admin/service';
 import { SetUp } from '../../workspace/admin/setup';
 import { makeWorkspace } from '../../workspace/service';
-import { account, clock, CODE, page, PASSWORD } from './program';
+import { account, clock, CODE, page, PASSWORD, PATIENT } from './program';
 
 const made = async (): Promise<{
   portal: AdminPortal;
@@ -52,7 +52,7 @@ const window = (portal: AdminPortal, token = ''): { wire: Wire; token: string } 
       attachAdmin(portal, far);
       return near;
     },
-    { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => held.token },
+    { ...PATIENT, session: () => held.token },
   );
   return held;
 };

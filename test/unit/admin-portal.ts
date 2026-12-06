@@ -19,7 +19,7 @@ import { attachAdmin, makeAdmin } from '../../workspace/admin/service';
 import { SetUp } from '../../workspace/admin/setup';
 import { makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
-import { clock, CODE, page, PASSWORD, PASSWORD_COST, SILENT, told, type Page } from './program';
+import { clock, CODE, page, PASSWORD, PASSWORD_COST, PATIENT, SILENT, told, type Page } from './program';
 import { ADMIN } from './set-up';
 
 export const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
@@ -57,7 +57,7 @@ export async function portal() {
       attachAdmin(admin, far);
       return near;
     },
-    { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => held.token },
+    { ...PATIENT, session: () => held.token },
   );
   wire.watch(event => events.push(event));
   const root = join(home, 'data');
