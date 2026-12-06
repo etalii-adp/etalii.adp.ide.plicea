@@ -6543,12 +6543,17 @@ await test('scribbles: ways: the Toolbox offers Select and the five pens as ways
   const page = await newPage(context, errors);
   await scribbled(page, 'Load curve');
   await ways(page, 'Load curve');
-  /* a level, which has no ways to work, offers what it offered, and names none */
+  /* a level offers what it offered, and its own ways to work, Select and Relation, with Select chosen: the way that
+     was chosen in Scribbles stays there */
   await row(page, 'Explore').dblclick();
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await toolbox(page);
   await entry(page, 'kind:scribbles').waitFor();
-  assert((await page.locator('#toolbox [data-way]').count()) === 0, 'the Toolbox of a level names ways to work');
+  assert(
+    (await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join())) ===
+      'select,relation' && (await page.locator('#toolbox [data-way="select"].on').count()) === 1,
+    'the Toolbox of a level does not name its own ways to work, with Select chosen',
+  );
   assert((await page.locator('#toolbox .tx-note').count()) === 1, 'the Toolbox of a level does not say how to add');
 });
 

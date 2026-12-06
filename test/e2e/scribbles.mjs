@@ -365,12 +365,18 @@ await test('ways: the Toolbox offers Select and the five pens, of which the one 
     /* which way is chosen, and what a pen draws with, is in no file */
     equal(await text(clone, EMPTY), BLANK, 'the file of the document after ways were chosen');
     equal(status(clone), [`?? ${EMPTY}`], 'what git says changed after ways were chosen');
-    /* a level, which has no ways to work, offers what it offered, and names none */
+    /* a level offers what it offered, and its own ways to work, Select and Relation: the way chosen in Scribbles stays
+       there */
     await row(page, 'Explore').dblclick();
     await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
     await toolbox(page);
     await page.locator('#toolbox [data-entry="kind:scribbles"]').waitFor();
-    equal(await page.locator('#toolbox [data-way]').count(), 0, 'how many ways to work the Toolbox of a level names');
+    equal(
+      await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.dataset.way).join()),
+      'select,relation',
+      'the ways to work the Toolbox of a level names',
+    );
+    equal(await page.locator('#toolbox [data-way="select"].on').count(), 1, 'how many ways of a level are chosen');
   } finally {
     await program.stop();
   }
