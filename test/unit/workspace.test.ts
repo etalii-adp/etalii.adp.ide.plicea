@@ -422,7 +422,7 @@ test('a folder that is not a project is refused with what is wrong with it', asy
 });
 
 test('the branch of a clone is read from what git keeps of it, also in a worktree and where no branch is checked out', async () => {
-  const { refOf } = await import('../../workspace/project');
+  const { refOf } = await import('../../workspace/where');
   const home = await mkdtemp(join(tmpdir(), 'adp-ref-'));
   await mkdir(join(home, 'main', '.git', 'worktrees', 'side'), { recursive: true });
   await writeFile(join(home, 'main', '.git', 'HEAD'), 'ref: refs/heads/features/096-real-files\n');

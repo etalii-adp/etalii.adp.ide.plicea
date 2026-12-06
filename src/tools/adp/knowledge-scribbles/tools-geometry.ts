@@ -1,12 +1,3 @@
-/* The geometry of a drawing: plain functions that know no page. What a stroke is drawn as (the smooth curve through
-   its points, the outline of a brush from its widths, its dash pattern), the box around what a drawing holds, and the
-   view that shows all of it; and what selecting needs: what is under a place and what a frame touches, the frame of
-   what is selected, and an object moved, turned and scaled; and what the erasers need: whether a stroke comes under
-   a circle that is dragged, and what is left of it. A label has no size in its file: what needs one is handed the
-   label as large as it measures (sizedBy), by what the caller measures a text with. A place is in the units of the
-   drawing, counted as the file counts it. */
-import type { DeepReadonly } from '../../../common/ide/types';
-import type { PlaneView } from '../../../common/ide/zoom';
 import {
   DEFAULTS,
   NO_FILL,
@@ -23,6 +14,7 @@ import {
 } from './tools-document';
 import { outlined, primitiveOf, type Side } from './tools-primitives';
 import { distanceTo, markOf, routed, type Route, type RouteEnd, type Vector } from './tools-routes';
+import { type DeepReadonly, type PlaneView } from '../../../common/tool/kit';
 
 export interface Box {
   x: number;

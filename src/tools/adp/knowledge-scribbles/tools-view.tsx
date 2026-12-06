@@ -32,9 +32,6 @@
    scaled and turned is the label with that size, which is in no file. */
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { ZoomBar } from '../../../common/ide/tools/shared.tsx';
-import { wheelFactor, zoomedAround, ZOOM_STEP, type PlaneView } from '../../../common/ide/zoom';
 import { DEFAULTS, type ScribblesDocument, type ScribblesEnd, type ScribblesLine } from './tools-document';
 import type { ScribblesObject, ScribblesShape, ScribblesText } from './tools-document';
 import {
@@ -74,6 +71,7 @@ import { addLabel, addLine, addMemo, addStroke, eraseArea, eraseStrokes, move as
 import { scale, setBend, setEnd, setText, turn } from './tools-operations';
 import type { Added, Drawn, LineLook, TextLook } from './tools-operations';
 import { MEMO, SELECT, WAY_KEYS, type Eraser, type PenLook, type Way } from './tools-ways';
+import { ZOOM_STEP, ZoomBar, wheelFactor, zoomedAround, type PlaneView, type Shown } from '../../../common/tool/kit';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
 const LIMITS = { least: 0.1, most: 8 } as const;

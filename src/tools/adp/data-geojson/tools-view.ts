@@ -1,12 +1,10 @@
 /* Designer: GeoJSON data. The features of a collection are managed here: the Toolbox and the button under the table
    add them, and the Properties change and remove the one that is marked. */
 import { h, type VNode } from 'preact';
-import { KINDS } from '../../../common/ide/kinds';
-import { boxOf } from '../../../common/ide/tools/geo';
-import { featureSheet } from '../../../common/ide/tools/map';
-import { editor, type Shown } from '../../../common/ide/tools/shared';
 import type { GeoDocument, GeoFeature, Geometry, Position } from './tools-document';
 import { GeoData } from './tools-view.tsx';
+import { host } from '../../../common/tool/host';
+import { boxOf, type Shown, toolBy, type Tool } from '../../../common/tool/kit';
 
 /* Adds a feature to a collection, in the middle of what it has, and says what it is called as an element: a point, a
    line through it or an area around it. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -46,36 +44,39 @@ function addFeature(doc: GeoDocument, what: 'point' | 'line' | 'area'): string {
   return `f.${feature.id}`;
 }
 
-export const view = editor<GeoDocument>({
-  View: (shown: Shown<GeoDocument>): VNode =>
-    h(GeoData, {
-      ...shown,
-      colour: KINDS[shown.item.kind].colour,
-      add: () => {
-        let made = '';
-        void shown.change(
-          doc => {
-            made = addFeature(doc, 'point');
-          },
-          () => made,
-        );
+export const view: Tool = toolBy(() =>
+  host.documents.editor<GeoDocument>({
+    View: (shown: Shown<GeoDocument>): VNode =>
+      h(GeoData, {
+        ...shown,
+        colour: host.catalogue.kind(shown.item.kind).colour,
+        add: () => {
+          let made = '';
+          void shown.change(
+            doc => {
+              made = addFeature(doc, 'point');
+            },
+            () => made,
+          );
+        },
+      }) as VNode,
+    empty: () => ({ type: 'FeatureCollection', features: [] }),
+    onto: 'the data',
+    offers: [
+      {
+        title: 'Features',
+        entries: [
+          { id: 'point', label: 'Point', icon: 'pin', colour: 'teal' },
+          { id: 'line', label: 'Line', icon: 'flow', colour: 'teal' },
+          { id: 'area', label: 'Area', icon: 'shapes', colour: 'teal' },
+        ],
       },
-    }) as VNode,
-  empty: () => ({ type: 'FeatureCollection', features: [] }),
-  onto: 'the data',
-  offers: [
-    {
-      title: 'Features',
-      entries: [
-        { id: 'point', label: 'Point', icon: 'pin', colour: 'teal' },
-        { id: 'line', label: 'Line', icon: 'flow', colour: 'teal' },
-        { id: 'area', label: 'Area', icon: 'shapes', colour: 'teal' },
-      ],
-    },
-  ],
-  add: (doc, { entry }) => addFeature(doc, entry as 'point' | 'line' | 'area'),
-  sheet: (doc, element, sheets) => (element.startsWith('f.') ? featureSheet(doc, element.slice(2), sheets) : null),
-});
+    ],
+    add: (doc, { entry }) => addFeature(doc, entry as 'point' | 'line' | 'area'),
+    sheet: (doc, element, sheets) =>
+      element.startsWith('f.') ? host.map.featureSheet(doc, element.slice(2), sheets) : null,
+  }),
+);
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'map', 'table'] as const;

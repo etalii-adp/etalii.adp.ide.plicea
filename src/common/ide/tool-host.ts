@@ -1,0 +1,89 @@
+/* The page's side of the contract with its tools (src/common/tool/contract.ts): the ToolHost each tool reaches the
+   page through, made of the parts of the page that answer it. The shell provides it before it draws a tool
+   (startShell); a page whose tools act on accounts says how in its portal (portal.accounts). */
+import { ico } from '../tool/icon.tsx';
+import type { HostAccounts, ToolHost } from '../tool/contract';
+import { provideHost } from '../tool/host';
+import { copied } from '../../storage';
+import { closePopup, dialog, menu, popup, toast } from '../popups';
+import { editEntries, takesEdits } from './edits';
+import { acceptsOf, iconColour, KINDS } from './kinds';
+import { byId, everyItem, lockedWhy, modelNamed, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
+import { inspect, openDoc, pick, uninspect } from './open';
+import { portal } from './portal';
+import { repaint } from './repaint';
+import { keep, state } from './state';
+import { act, project, refused, storage } from './storage';
+import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
+import { checkTool } from './tools/check';
+import { codeTool, highlight } from './tools/code';
+import { flowTool } from './tools/flow';
+import { formTool } from './tools/form';
+import { asked, nodeSheet, readSheet } from './tools/graph';
+import { featureSheet, geoItems, readLayers } from './tools/map';
+import {
+  edit,
+  editor,
+  editSeveral,
+  higher,
+  leads,
+  openNow,
+  shownAs,
+  unread,
+  unreadable,
+  waiting,
+} from './tools/shared';
+
+/* where the page has no administrator, what an administrator does is refused */
+const noAccounts: HostAccounts = {
+  lockOut: () => toast('Accounts are managed in the administration portal.'),
+  unlock: () => toast('Accounts are managed in the administration portal.'),
+  setEmail: () => toast('Accounts are managed in the administration portal.'),
+};
+
+export const toolHost: ToolHost = {
+  stores: {
+    get storage() {
+      return storage;
+    },
+    get project() {
+      return project;
+    },
+    act,
+    refused,
+  },
+  window: {
+    repaint,
+    selected: () => state.selected,
+    document: () => state.document,
+    inspected: () => state.inspected,
+    expand: id => void state.expanded.add(id),
+    viewOf: id => state.views[id],
+    setView: (id, view) => {
+      state.views[id] = view;
+      keep();
+    },
+    shownAs,
+  },
+  open: { openDoc, openNow, pick, higher, inspect, uninspect },
+  items: { byId, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },
+  catalogue: {
+    kind: name => KINDS[name],
+    itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
+    acceptsOf,
+  },
+  toolbox: { offers: toolOffers, kindEntries, kindOf, lockedBy },
+  edits: { takes: takesEdits, entries: editEntries },
+  documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads },
+  tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
+  graph: { asked, nodeSheet, readSheet },
+  map: { featureSheet, geoItems, readLayers },
+  ui: { menu, toast, dialog, popup, closePopup },
+  clipboard: copied,
+  get accounts() {
+    return portal.accounts ?? noAccounts;
+  },
+};
+
+/* the page provides its host; the shell does it before it draws a tool */
+export const provideToolHost = (): void => provideHost(toolHost);

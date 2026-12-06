@@ -46,8 +46,9 @@ test('the administration portal has five kinds, each a folder with what its tool
       .filter(entry => entry.isFile())
       .map(entry => entry.name)
       .sort(),
-    /* what gathers the folders: the kinds for the catalogue, and for the page the views and what the Properties say */
-    ['tools-kinds.ts', 'tools-properties.ts', 'tools-views.ts'],
+    /* what gathers the folders: the kinds for the catalogue, and for the page the views, what the Properties say and
+       the size of a repository counted from its menu */
+    ['tools-actions.ts', 'tools-kinds.ts', 'tools-properties.ts', 'tools-views.ts'],
   );
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);

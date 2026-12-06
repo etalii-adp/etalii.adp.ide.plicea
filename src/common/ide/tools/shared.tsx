@@ -3,9 +3,7 @@
    the parts of a table of rows, and the arrowhead of a diagram. */
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico } from '../../icons.tsx';
-import { iconColour, KINDS } from '../kinds';
-import type { Item } from '../types';
+import { ico } from '../../tool/icon.tsx';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */
@@ -286,33 +284,6 @@ export const Arrow = (): VNode => (
   </defs>
 );
 
-/* Where an element of a tool leads: a small button with the icon of the item it names, which opens that item. short
-   leaves the name of the item to the title. There is none for an element that names nothing. */
-export const Leads = ({
-  to,
-  open,
-  short,
-}: {
-  to: Item | undefined;
-  open: (item: Item) => void;
-  short?: boolean;
-}): VNode | '' =>
-  to ? (
-    <button
-      class={'kl' + (short ? ' ic' : '')}
-      data-link={to.id}
-      title={`Open ${to.name}`}
-      onClick={event => {
-        event.stopPropagation();
-        open(to);
-      }}
-    >
-      {ico(to.icon || KINDS[to.kind].icon, 'c-' + iconColour(to))}
-      {short ? '' : <span>{to.name}</span>}
-    </button>
-  ) : (
-    ''
-  );
 /* what a tool says when its item holds nothing yet; a diagram has its header over that as well */
 export const Nothing = ({ says, children }: { says: string; children?: ComponentChildren }): VNode => (
   <div class="tool">

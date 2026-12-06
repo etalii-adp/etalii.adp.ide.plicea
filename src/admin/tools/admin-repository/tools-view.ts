@@ -2,10 +2,9 @@
    the last commit, how far it is ahead and behind, its changed files and its branches, and what it takes on disk.
    Nothing of a user's documents shows, and no address holds what signs in. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import type { Tool } from '../../../common/ide/tools/shared';
 import { UserForm, type Section } from '../admin-user/tools-view.tsx';
 import { checkedOut, detailsOf, sizeOf, sizeWords, when } from './tools-facts';
+import { draw, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
   const read = detailsOf(item);

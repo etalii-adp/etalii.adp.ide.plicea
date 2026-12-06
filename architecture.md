@@ -324,7 +324,7 @@ flowchart TB
     sSol["solution"]
     sLev["levels"]
     sCon["content"]
-    sGit["git"]
+    sGit["git/<br/>index · context · steps · one file per family"]
     sSta["status"]
     sHis["history (Commands)"]
     sOth["others (workbench, agent)"]
@@ -333,6 +333,7 @@ flowchart TB
 
   subgraph projectP["A project on disk"]
     diskProject["project.ts<br/>DiskProject"]
+    whereN["where.ts · nodes.ts<br/>repository, ref and root · the model"]
     hierarchy["hierarchy.ts"]
     write["write.ts<br/>Changes"]
     watch["watch.ts"]
@@ -457,7 +458,13 @@ flowchart LR
 
   gKinds & gStarters & gDocs --> storageR["storage (catalogue, starters, documents)"]
   gViews & gLang & gProps --> ideR["IDE page (document area, code editor, Properties)"]
+  view & props --> host["src/common/tool/host.ts<br/>ToolHost: stores, window, open, items, documents, tools, ui …"]
+  view & props --> kit["src/common/tool/kit.ts<br/>shapes, parts, components, graph and map drawing, DOM helpers"]
+  host & kit --> contract["src/common/tool/contract.ts<br/>the types of both directions"]
+  toolHost["src/common/ide/tool-host.ts<br/>the page's side, provided at start"] -. provides .-> host
 ```
+
+A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for everything it asks of the page, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
 ## Type hierarchies
 

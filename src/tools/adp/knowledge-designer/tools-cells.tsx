@@ -6,11 +6,6 @@
    edit, Tab goes to the next cell. What is typed and not kept yet is in the page alone. */
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import { ico } from '../../../common/icons.tsx';
-import { closePopup, popup } from '../../../common/popups';
-import type { DeepReadonly, Item } from '../../../common/ide/types';
-import { Leads } from '../../../common/ide/tools/shared.tsx';
-import { iconColour, KINDS } from '../../../common/ide/kinds';
 import type { TableProperty, TableRow } from './tools-document';
 import {
   addItem,
@@ -28,6 +23,8 @@ import {
 } from './tools-operations';
 import { COLOURS, colourOf, typedIn, type TableShown } from './tools-parts.tsx';
 import { listOf, optionName, textOf, titleOf, valueOf } from './tools-query';
+import { host } from '../../../common/tool/host';
+import { ItemIcon, Leads, ico, type DeepReadonly, type Item } from '../../../common/tool/kit';
 
 type Property = DeepReadonly<TableProperty>;
 type Row = DeepReadonly<TableRow>;
@@ -189,7 +186,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
   const many = property.type === 'multipleSelection';
   const on = [row.id];
   const options = property.options ?? [];
-  popup(
+  host.ui.popup(
     () =>
       h(Picker, {
         lines: options.map(option => ({ id: option.id, label: option.name, colour: colourOf(property, option.id) })),
@@ -216,7 +213,7 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
           return kept && id ? { id, label: name, colour } : undefined;
         },
         done: () => {
-          closePopup();
+          host.ui.closePopup();
           cell.focus();
         },
       }),
@@ -228,13 +225,13 @@ function pickOption(shown: TableShown, property: Property, row: Row, from: HTMLE
 function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLElement): void {
   const cell = cellOf(from) ?? from;
   const box = cell.getBoundingClientRect();
-  popup(
+  host.ui.popup(
     () =>
       h(Picker, {
         lines: shown.linkable.map(item => ({
           id: item.id,
           label: item.name,
-          icon: ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
+          icon: <ItemIcon item={item} />,
         })),
         holds: listOf(valueOf(row, property)),
         many: false,
@@ -244,7 +241,7 @@ function pickItem(shown: TableShown, property: Property, row: Row, from: HTMLEle
           shown.act(table => setLink(table, [row.id], property.id, chosen ? id : ''));
         },
         done: () => {
-          closePopup();
+          host.ui.closePopup();
           cell.focus();
         },
       }),
@@ -261,7 +258,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
   const box = cell.getBoundingClientRect();
   const { doc } = shown.related(property);
   const many = property.limit !== 'one';
-  popup(
+  host.ui.popup(
     () =>
       h(Picker, {
         lines: (doc?.rows ?? []).map(other => ({ id: other.id, label: doc ? titleOf(doc, other) : other.id })),
@@ -277,7 +274,7 @@ function pickRow(shown: TableShown, property: Property, row: Row, from: HTMLElem
           return id ? { id, label: name } : undefined;
         },
         done: () => {
-          closePopup();
+          host.ui.closePopup();
           cell.focus();
         },
       }),

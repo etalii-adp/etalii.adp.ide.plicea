@@ -1,8 +1,6 @@
 /* What the diagram of an ontology model looks like: the entity types, with the relations between them. */
 import type { VNode } from 'preact';
-import { ico } from '../../../common/icons.tsx';
-import type { Item, Point, Relation } from '../../../common/ide/types';
-import { Arrow, LevelHead, Surface } from '../../../common/ide/tools/shared.tsx';
+import { Arrow, LevelHead, Surface, ico, type Item, type Point, type Relation } from '../../../common/tool/kit';
 
 /* how wide the box of an entity type is, and the margin around the diagram */
 export const BOX = { width: 170, margin: 24 } as const;

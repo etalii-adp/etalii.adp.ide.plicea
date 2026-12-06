@@ -1,7 +1,5 @@
-/* What the Properties say of a workspace and of a repository beside what they say of every item: what it takes on
-   disk, with when that was counted, and what counts it or stops the count. */
-import type { Item, PropGroup, PropRow } from '../../../common/ide/types';
 import { calculate, detailsOf, sizeOf, sizeWords, stop, when } from '../admin-repository/tools-facts';
+import { type Item, type PropGroup, type PropRow } from '../../../common/tool/kit';
 
 export const sizeGroup = (item: Item): PropGroup => {
   const size = sizeOf(item);

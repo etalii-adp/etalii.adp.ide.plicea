@@ -6,7 +6,7 @@ import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DeepReadonly, GeoFeature, Position } from '../types';
 import { boxOf, fit, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM } from './geo';
-import { drag } from './shared';
+import { drag } from '../../tool/parts';
 import { ZoomBar } from './shared.tsx';
 
 type Feature = DeepReadonly<GeoFeature>;

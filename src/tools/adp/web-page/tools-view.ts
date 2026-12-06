@@ -1,17 +1,22 @@
 /* Designer: portal pages, shown as they will look. */
 import { h } from 'preact';
-import { $$, draw, escapeHtml } from '../../../common/dom';
-import { byId } from '../../../common/ide/model';
-import { inspect, openDoc, uninspect } from '../../../common/ide/open';
-import { state } from '../../../common/ide/state';
-import { project } from '../../../common/ide/storage';
-import { toolOffers } from '../../../common/ide/toolbox';
-import type { DeepReadonly, Item, Point, PropRow, PropSheet } from '../../../common/ide/types';
 import { Page } from './tools-view.tsx';
-import { added, edit, unread, unreadable, waiting, type Tool } from '../../../common/ide/tools/shared';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
 import { kind } from './tools-kind';
 import { starter } from './tools-starter';
+import { host } from '../../../common/tool/host';
+import {
+  $$,
+  added,
+  draw,
+  escapeHtml,
+  type DeepReadonly,
+  type Item,
+  type Point,
+  type PropRow,
+  type PropSheet,
+  type Tool,
+} from '../../../common/tool/kit';
 
 type Section = PageDocument['sections'][number];
 /* a page without a section is one empty section */
@@ -33,17 +38,17 @@ let shown: PropSheet | null = null;
 /* True where a page has no document to draw: its files cannot be read as one page, and it says why. No page is drawn
    of a part of it, nor the empty page of one nothing was written of yet (spec 099, FR-017). */
 const unreadPage = (item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
-  unread(item, doc) || (doc === null && !!project.content.state(item)?.notText);
+  host.documents.unread(item, doc) || (doc === null && !!host.stores.project.content.state(item)?.notText);
 
 /* draws the designer of a page, or that its document is on its way */
 function paint(area: HTMLElement, item: Item): void {
-  const doc = project.content.doc<PageDocument>(item);
+  const doc = host.stores.project.content.doc<PageDocument>(item);
   if (doc === undefined) {
-    waiting(area, item);
+    host.documents.waiting(area, item);
     return;
   }
   if (unreadPage(item, doc)) {
-    unreadable(area, item);
+    host.documents.unreadable(area, item);
     return;
   }
   draw(
@@ -62,7 +67,7 @@ function paint(area: HTMLElement, item: Item): void {
       pick: at => pick(area, item, at),
       open: at => {
         const own = ownOf(doc?.sections[at]);
-        if (own) openDoc(own, own.children ? 'canvas' : 'editor');
+        if (own) host.open.openDoc(own, own.children ? 'canvas' : 'editor');
       },
     }),
   );
@@ -74,7 +79,7 @@ const sectionsOf = (doc: DeepReadonly<PageDocument> | null): readonly DeepReadon
 
 /* the item of the project a section is, where its component is one of the project's own */
 const ownOf = (section: DeepReadonly<Section> | undefined): Item | undefined =>
-  section?.component ? byId(section.component) : undefined;
+  section?.component ? host.items.byId(section.component) : undefined;
 
 /* where a component of the project is from: the folder or the repository it is linked in from, at the branch or
    version it follows, or else the level it is in */
@@ -88,7 +93,7 @@ const fromOf = (own: Item): string =>
 /* what the Properties show of the section at a place, as the page is now; nothing where the page has no such section
    or cannot be read */
 function sheetOf(item: Item, at: number): PropSheet | null {
-  const doc = project.content.doc<PageDocument>(item);
+  const doc = host.stores.project.content.doc<PageDocument>(item);
   if (doc === undefined || unreadPage(item, doc)) return null;
   const sections = sectionsOf(doc);
   const section = sections[at];
@@ -143,7 +148,7 @@ function pick(area: HTMLElement, item: Item, at: number): void {
   picked = at;
   shown = sheet;
   paint(area, item);
-  inspect(sheet, () => {
+  host.open.inspect(sheet, () => {
     const again = showing === item.id && picked === at ? sheetOf(item, at) : null;
     if (again) shown = again;
     return again;
@@ -157,44 +162,50 @@ function pick(area: HTMLElement, item: Item, at: number): void {
 function add(area: HTMLElement, item: Item, component: string, at?: Point): Promise<void> {
   let made = -1;
   const boxes = $$('.bk', area).map(block => block.getBoundingClientRect());
-  return edit<PageDocument>(item, starter(), doc => {
-    const under = at ? boxes.findIndex(box => at.y < box.top + box.height / 2) : -1;
-    const last = doc.sections.length - 1;
-    made = at
-      ? under < 0
-        ? doc.sections.length
-        : Math.min(under, doc.sections.length)
-      : last >= 0 && doc.sections[last].type === 'footer'
-        ? last
-        : doc.sections.length;
-    const id = sectionIdOf(component, doc);
-    doc.sections.splice(made, 0, {
-      id,
-      type: 'drop',
-      name: component,
-      html: `<section id="${id}"><div>${escapeHtml(component)}</div></section>`,
-      binding: 'Static',
-      refresh: 'On load',
-    });
-  }).then(() =>
-    added(area, '.pg', made, project.content.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
-      pick(area, item, section),
-    ),
-  );
+  return host.documents
+    .edit<PageDocument>(item, starter(), doc => {
+      const under = at ? boxes.findIndex(box => at.y < box.top + box.height / 2) : -1;
+      const last = doc.sections.length - 1;
+      made = at
+        ? under < 0
+          ? doc.sections.length
+          : Math.min(under, doc.sections.length)
+        : last >= 0 && doc.sections[last].type === 'footer'
+          ? last
+          : doc.sections.length;
+      const id = sectionIdOf(component, doc);
+      doc.sections.splice(made, 0, {
+        id,
+        type: 'drop',
+        name: component,
+        html: `<section id="${id}"><div>${escapeHtml(component)}</div></section>`,
+        binding: 'Static',
+        refresh: 'On load',
+      });
+    })
+    .then(() =>
+      added(
+        area,
+        '.pg',
+        made,
+        host.stores.project.content.doc<PageDocument>(item)?.sections[made]?.name === component,
+        section => pick(area, item, section),
+      ),
+    );
 }
 
 export const view: Tool = (area, item) => {
   /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
      the Properties show it; a section that is gone by then is no longer marked. */
   if (showing !== item.id) width = null;
-  if (showing !== item.id || !shown || state.inspected !== shown || !sheetOf(item, picked)) {
-    if (showing === item.id) uninspect(shown);
+  if (showing !== item.id || !shown || host.window.inspected() !== shown || !sheetOf(item, picked)) {
+    if (showing === item.id) host.open.uninspect(shown);
     picked = -1;
     shown = null;
   }
   showing = item.id;
-  const doc = project.content.doc<PageDocument>(item);
-  toolOffers(
+  const doc = host.stores.project.content.doc<PageDocument>(item);
+  host.toolbox.offers(
     item,
     'the page',
     [

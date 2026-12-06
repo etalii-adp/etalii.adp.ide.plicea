@@ -4,25 +4,13 @@
 import { KINDS } from '../kinds';
 import { ofTool } from '../model';
 import { project } from '../storage';
-import type {
-  DeepReadonly,
-  GeoDocument,
-  GeoFeature,
-  GeoValue,
-  Item,
-  MapDocument,
-  MapLayer,
-  PropRow,
-  PropSheet,
-} from '../types';
-import { nameOf, placesOf, propertiesOf } from './geo';
+import type { DeepReadonly, GeoDocument, GeoFeature, GeoValue, Item, MapDocument, PropRow, PropSheet } from '../types';
+import { GEOMETRY, nameOf, placesOf, propertiesOf } from './geo';
 import { keep, loaded, ready } from './geo-filter';
 import { removes, typed, unread, type Sheets } from './shared';
 
 type Feature = DeepReadonly<GeoFeature>;
 
-/* what the kinds of geometry are called */
-export const GEOMETRY = { Point: 'Point', LineString: 'Line', Polygon: 'Area' } as const;
 /* what was typed for a property: a number or yes and no where it reads as one, and nothing for nothing */
 const valueOf = (text: string): GeoValue | undefined => {
   const said = text.trim();
@@ -107,17 +95,9 @@ export function featureSheet(
 /* the items of the project that hold GeoJSON data */
 export const geoItems = (): readonly Item[] => ofTool('geodata');
 
-/* A layer of a map as it is read: the layer and its place among the layers, the item that holds its data and that
-   data, the features the data has and the ones the filter of the layer keeps, and what is wrong with the filter. */
-export interface ReadLayer {
-  layer: DeepReadonly<MapLayer>;
-  at: number;
-  item?: Item;
-  data?: DeepReadonly<GeoDocument>;
-  all: readonly Feature[];
-  kept: readonly Feature[];
-  wrong?: string;
-}
+/* a layer of a map as it is read (src/common/tool/contract.ts) */
+export type { ReadLayer } from '../../tool/contract';
+import type { ReadLayer } from '../../tool/contract';
 /* The data of the layers as it was last read, by the id of its item. A change to anything of the project has the
    storage read documents again; a map goes on showing what it had until they are there. */
 const had = new Map<string, DeepReadonly<GeoDocument> | null>();

@@ -269,6 +269,7 @@ test('a change of the data folder is committed in the administrator’s name, wh
 
 test('the user portal opens no data folder as a project', async () => {
   const { dana, root } = await portal();
-  const no = await refused(dana.wire.call(Projects.method.add, { folder: root }), 'no-project');
-  assert.match(no.message, /its \.adp file is not that of a solution/);
+  /* it is no folder of the person's own: nothing is said of what it holds (FR-018) */
+  const no = await refused(dana.wire.call(Projects.method.add, { folder: root }), 'outside');
+  assert.match(no.message, /is in the data folder, and not in one of your workspaces/);
 });

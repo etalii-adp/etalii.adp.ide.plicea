@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import { readRepository } from '../../src/storage/disk/repository';
 import { readSettings } from '../../src/storage/disk/settings';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import type { DataFolder } from '../../workspace/admin/data-folder';
+import { confinedLink } from '../../workspace/service';
 import { gitIn } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { shop } from './real-shop';
@@ -157,6 +159,54 @@ test('no call answers or changes a workspace of another user', async () => {
   await dana.wire.call(Projects.method.createWorkspace, { name: 'Second' });
   assert.equal(told(lee.events, 'Projects').length, 0);
   assert.equal((await read(lee)).workspaces.length, 1);
+});
+
+test('nobody opens, makes a project in, clones into or clones from a folder of another user by its path (FR-018)', async () => {
+  const { dana, lee, root } = await portal();
+  const { project } = await dana.wire.call(Projects.method.create, { name: 'Web Shop', ...WEB });
+  const hers = project!.repository;
+  const theirs = join(root, 'users', 'lee-park', 'default');
+  for (const [call, what] of [
+    [() => lee.wire.call(Projects.method.add, { folder: hers }), 'opened'],
+    [() => lee.wire.call(Projects.method.add, { folder: root }), 'the data folder itself'],
+    [() => lee.wire.call(Projects.method.clone, { address: hers }), 'cloned from by its path'],
+    [() => lee.wire.call(Projects.method.clone, { address: 'file://' + hers }), 'cloned from as a file:// address'],
+    [
+      () =>
+        lee.wire.call(Projects.method.clone, { address: join(theirs, '..', '..', 'dana-lee', 'default', 'web-shop') }),
+      'by a way round',
+    ],
+    [
+      () => lee.wire.call(Projects.method.create, { name: 'In yours', path: join(hers, '..', 'mine'), ...WEB }),
+      'made in',
+    ],
+    [() => lee.wire.call(Projects.method.clone, { address: hers, folder: join(hers, '..', 'copy') }), 'cloned into'],
+  ] as const)
+    assert.equal((await refused(call())).code, 'outside', what);
+  assert.deepEqual((await read(lee)).projects, []);
+  /* a person's own folders are taken, and so is a folder outside the data folder */
+  gitIn(hers)('add', '.');
+  gitIn(hers)('commit', '--quiet', '-m', 'First');
+  const cloned = await dana.wire.call(Projects.method.clone, { address: hers, folder: join(hers, '..', 'copy') });
+  assert.equal(cloned.project!.repository, join(hers, '..', 'copy'));
+  const from = await shop('workspace-outside');
+  const outside = await lee.wire.call(Projects.method.clone, { address: from.repository });
+  assert.equal(outside.project!.repository, join(theirs, 'clone'));
+});
+
+test('a link of a project reads no folder of another user of the data folder', () => {
+  const data = { root: '/data' } as DataFolder;
+  const dana = '/data/users/dana/default/shop';
+  assert.equal(confinedLink(data, '/data/users/dana/default/other', dana), undefined);
+  assert.equal(confinedLink(data, '/elsewhere/repository', dana), undefined, 'a folder outside the data folder');
+  assert.equal(confinedLink(undefined, '/data/users/lee/default/shop', dana), undefined, 'no data folder');
+  for (const [folder, project] of [
+    ['/data/users/lee/default/shop', dana],
+    ['/data/former/lee/default/shop', dana],
+    ['/data', dana],
+    ['/data/users/dana/default/shop', '/elsewhere/started'],
+  ])
+    assert.match(confinedLink(data, folder!, project!) ?? '', /is a folder of another account/, folder);
 });
 
 test('a program without a data folder has no workspaces, and makes none', async () => {

@@ -1,10 +1,19 @@
 /* What a causal loop diagram looks like: the variables, a bent arrow from each cause to what it changes with a plus or
    a minus at its end and two strokes across it where the change comes late, and a mark in the middle of each loop. */
 import type { VNode } from 'preact';
-import type { DeepReadonly, Point } from '../../../common/ide/types';
-import { drag, widthOf, type Shown } from '../../../common/ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Surface } from '../../../common/ide/tools/shared.tsx';
 import type { CausalLoopDocument } from './tools-document';
+import {
+  Arrow,
+  Leads,
+  LevelHead,
+  Nothing,
+  Surface,
+  drag,
+  widthOf,
+  type DeepReadonly,
+  type Point,
+  type Shown,
+} from '../../../common/tool/kit';
 
 /* how high a variable is, and the margin around the diagram */
 const BOX = { height: 30, margin: 28 } as const;

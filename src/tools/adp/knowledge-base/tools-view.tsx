@@ -1,10 +1,8 @@
 /* What the designer of a knowledge base looks like: a table with a column for each property and a row for each
    entry. */
 import type { VNode } from 'preact';
-import { ico } from '../../../common/icons.tsx';
-import type { Shown } from '../../../common/ide/tools/shared';
-import { Leads, Nothing } from '../../../common/ide/tools/shared.tsx';
 import type { KnowledgeDocument } from './tools-document';
+import { Leads, Nothing, ico, type Shown } from '../../../common/tool/kit';
 
 /* the colour a value of a property that is chosen from a few gets: the same value the same colour, wherever it is */
 const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];

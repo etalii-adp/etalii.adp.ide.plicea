@@ -1,15 +1,14 @@
 /* Editor: documentation, Markdown shown as rich text. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import { project } from '../../../common/ide/storage';
 import { TextEditor } from './tools-view.tsx';
-import { waiting, type Tool } from '../../../common/ide/tools/shared';
 import type { TextDocument } from './tools-document';
+import { host } from '../../../common/tool/host';
+import { draw, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
-  const doc = project.content.doc<TextDocument>(item);
+  const doc = host.stores.project.content.doc<TextDocument>(item);
   if (doc === undefined) {
-    waiting(area, item);
+    host.documents.waiting(area, item);
     return;
   }
   draw(area, h(TextEditor, { key: item.id, item, html: doc?.html || undefined }));

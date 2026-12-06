@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import type { GraphLayout } from '../types';
 import { place } from './graph-layout';
 import type { ReadGraph } from './graph-query';
-import { drag } from './shared';
+import { drag } from '../../tool/parts';
 import { Arrow } from './shared.tsx';
 
 /* how large the dot of a node is, from its middle, how far an arrow stops before it, and how long a relation is at

@@ -1,15 +1,10 @@
 /* Designer: a workspace as the table of its repositories (spec 101, FR-030, FR-032): what is checked out in each, its
    last commit, and what it takes on disk once that was asked for. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import { byId } from '../../../common/ide/model';
-import { openDoc, pick } from '../../../common/ide/open';
-import { repaint } from '../../../common/ide/repaint';
-import { state } from '../../../common/ide/state';
-import type { Tool } from '../../../common/ide/tools/shared';
-import type { Item } from '../../../common/ide/types';
 import { calculate, checkedOut, detailsOf, sizeOf, sizeWords, stop, when } from '../admin-repository/tools-facts';
 import { Repositories, type RepositoryRow } from './tools-view.tsx';
+import { host } from '../../../common/tool/host';
+import { draw, type Item, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
   const rows = (item.children ?? []).map((repository): RepositoryRow => {
@@ -28,7 +23,7 @@ export const view: Tool = (area, item) => {
     };
   });
   const of = (id: string, then: (item: Item) => void): void => {
-    const repository = byId(id);
+    const repository = host.items.byId(id);
     if (repository) then(repository);
   };
   draw(
@@ -36,13 +31,13 @@ export const view: Tool = (area, item) => {
     h(Repositories, {
       key: item.id,
       rows,
-      selected: state.selected.id,
+      selected: host.window.selected().id,
       pick: id =>
         of(id, repository => {
-          pick(repository);
-          repaint('editor');
+          host.open.pick(repository);
+          host.window.repaint('editor');
         }),
-      open: id => of(id, openDoc),
+      open: id => of(id, host.open.openDoc),
       calculate: id => of(id, calculate),
       stop: id => of(id, stop),
     }),

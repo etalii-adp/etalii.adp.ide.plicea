@@ -23,7 +23,7 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { initialsOf } from '../../src/storage/text';
 import type { Clock, StartCode } from '../accounts';
 import { Links } from '../links';
-import { refOf } from '../project';
+import { refOf } from '../where';
 import { serveContent } from '../stores/content';
 import { serveGit } from '../stores/git';
 import { carryOut, inTurn, serveHistory } from '../stores/history';

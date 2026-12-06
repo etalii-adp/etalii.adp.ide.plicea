@@ -1,8 +1,6 @@
-/* What the Properties say of an item of a kind beside what they say of every item, each from the folder of its tool. A
-   kind that is not named here has nothing of its own to say. */
-import type { Item, PropGroup } from '../../common/ide/types';
 import { properties as entity } from './data-entity/tools-properties';
 import { properties as link } from './structure-link/tools-properties';
+import { type Item, type PropGroup } from '../../common/tool/kit';
 
 const PROPERTIES: Record<string, (item: Item) => PropGroup | false> = { entity };
 

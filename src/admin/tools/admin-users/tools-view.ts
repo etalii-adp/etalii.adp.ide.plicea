@@ -1,14 +1,10 @@
 /* Designer: the users of a data folder as a table, with what the file of each and the program say of it (spec 101,
    FR-021). A row that is clicked is selected, so the Properties show the user; clicked twice, the user opens. */
 import { h } from 'preact';
-import { draw } from '../../../common/dom';
-import { byId } from '../../../common/ide/model';
-import { openDoc, pick } from '../../../common/ide/open';
-import { repaint } from '../../../common/ide/repaint';
-import { state } from '../../../common/ide/state';
-import type { Tool } from '../../../common/ide/tools/shared';
 import { factsOf, factsRead } from '../admin-user/tools-facts';
 import { Users, type UserRow } from './tools-view.tsx';
+import { host } from '../../../common/tool/host';
+import { draw, type Tool } from '../../../common/tool/kit';
 
 export const view: Tool = (area, item) => {
   const rows = (item.children ?? []).map((user): UserRow => {
@@ -25,8 +21,8 @@ export const view: Tool = (area, item) => {
       repositories: facts?.repositories ?? 0,
     };
   });
-  const of = (id: string, then: (item: NonNullable<ReturnType<typeof byId>>) => void): void => {
-    const user = byId(id);
+  const of = (id: string, then: (item: NonNullable<ReturnType<typeof host.items.byId>>) => void): void => {
+    const user = host.items.byId(id);
     if (user) then(user);
   };
   draw(
@@ -34,15 +30,15 @@ export const view: Tool = (area, item) => {
     h(Users, {
       key: item.id,
       rows,
-      selected: state.selected.id,
+      selected: host.window.selected().id,
       /* the users that were deleted have no account, and so no state */
       states: !factsRead() || !rows.length || rows.some(row => row.state),
       pick: id =>
         of(id, user => {
-          pick(user);
-          repaint('editor');
+          host.open.pick(user);
+          host.window.repaint('editor');
         }),
-      open: id => of(id, openDoc),
+      open: id => of(id, host.open.openDoc),
     }),
   );
 };

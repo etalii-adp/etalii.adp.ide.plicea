@@ -11,7 +11,8 @@ import { LevelsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/level
 import { SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { WatchedRoot } from '../git/status';
-import { DiskProject, type ItemInit, type Node } from '../project';
+import { DiskProject } from '../project';
+import { type ItemInit, type Node } from '../nodes';
 import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';

@@ -10,9 +10,10 @@ import { StartCode } from './accounts';
 import { attachAdmin, makeAdmin } from './admin/service';
 import { SetUp } from './admin/setup';
 import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, type Portal } from './http';
-import { refOf } from './project';
+import { refOf } from './where';
 import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
+import { deploymentOf, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
 
 export interface Arguments {
@@ -149,7 +150,7 @@ export async function start(
   given: readonly string[],
   pages: (path: string) => Page | undefined,
   says: (text: string) => void,
-  with_: { folders?: Folders; open?: (address: string) => void } = {},
+  with_: { folders?: Folders; open?: (address: string) => void; env?: Record<string, string | undefined> } = {},
 ): Promise<Started | null> {
   const parsed = parse(given);
   if ('error' in parsed) {
@@ -165,8 +166,17 @@ export async function start(
   const on = await startedOn(folder, parsed.root);
   if (on && 'said' in on) says(on.said + '\n');
   const started = on && !('said' in on) ? on : undefined;
+  /* how it is deployed, from the environment: on this computer alone unless it says otherwise */
+  const deployment = deploymentOf(with_.env ?? process.env);
+  if ('error' in deployment) {
+    says(deployment.error + '\n');
+    return null;
+  }
   const startCode = new StartCode();
-  const folders = with_.folders ?? foldersOf({ platform: process.platform, home: homedir(), env: process.env });
+  const folders = with_.folders ?? {
+    ...foldersOf({ platform: process.platform, home: homedir(), env: process.env }),
+    ...deployment.folders,
+  };
   const clock = { now: () => Date.now(), wait: (ms: number) => new Promise<void>(done => setTimeout(done, ms)) };
   const setUp = await SetUp.open(folders, clock, newShortGuid);
   const workspace = await makeWorkspace({
@@ -185,15 +195,17 @@ export async function start(
   await workspace.users!.sync();
   let listening!: Listening;
   let adminListening: Listening | undefined;
+  /* the address people open: the one a proxy in front of it is reached at, or the one it listens on */
+  const shown = (): string => deployment.publicUrl ?? listening.url;
   const admin = makeAdmin({
     setUp,
     folders,
     name: hostname(),
     startCode,
     clock,
-    userPortal: () => listening.url,
+    userPortal: () => shown(),
     users: () => workspace,
-    onReady: () => says(`The administration portal is set up. The user portal is open at ${listening.url}\n`),
+    onReady: () => says(`The administration portal is set up. The user portal is open at ${shown()}\n`),
     says,
   });
   const portals = portalsOf(pages, () => setUp.ready, {
@@ -204,24 +216,28 @@ export async function start(
     listening = await listen({
       port: parsed.port,
       portals: parsed.adminPort ? [portals.user] : [portals.user, portals.admin],
+      deployment,
     });
-    if (parsed.adminPort) adminListening = await listen({ port: parsed.adminPort, portals: [portals.adminAlone] });
+    if (parsed.adminPort)
+      adminListening = await listen({ port: parsed.adminPort, portals: [portals.adminAlone], deployment });
   } catch (error) {
     says((error instanceof Error ? error.message : String(error)) + '\n');
     /* the port of the administration portal was not to be had: the user portal, which listens by then, is let go */
     await (listening as Listening | undefined)?.close();
     return null;
   }
-  const adminUrl = (adminListening ?? listening).url + ADMIN;
+  const adminUrl = (adminListening?.url ?? shown()) + ADMIN;
+  if (reachable(deployment))
+    says(
+      `It listens on ${deployment.address}, where other computers reach it: who signs in is still asked for the start code it says, so a proxy in front of it is what keeps others out.\n`,
+    );
   const project =
     started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
   says(
-    setUp.ready
-      ? banner(listening.url, startCode.text, project, adminUrl)
-      : setUpBanner(adminUrl, startCode.text, project),
+    setUp.ready ? banner(shown(), startCode.text, project, adminUrl) : setUpBanner(adminUrl, startCode.text, project),
   );
   if (parsed.open) {
-    const address = setUp.ready ? firstAddress(listening.url, startCode.text) : setUpAddress(adminUrl, startCode.text);
+    const address = setUp.ready ? firstAddress(shown(), startCode.text) : setUpAddress(adminUrl, startCode.text);
     if (with_.open) with_.open(address);
     else {
       const { command, args } = opener(process.platform, address);

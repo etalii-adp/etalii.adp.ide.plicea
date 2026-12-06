@@ -19,10 +19,12 @@ import { paints, paintsArrived, repaint, repaintArrived, repaintForeign } from '
 import { bindState, keep, settle, state } from './state';
 import { openStorage, project, storage } from './storage';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
+import { provideToolHost } from './tool-host';
 import { saveTyped } from './tools/code';
 
 /* False when there is no project to open: the page says where to go then. */
 export async function startShell(): Promise<boolean> {
+  provideToolHost();
   if (!(await openStorage())) return false;
   /* a page without the Agent tool window mounts and draws nothing of it */
   const agent = portal.panels.includes('agent');

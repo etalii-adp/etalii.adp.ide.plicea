@@ -1,0 +1,289 @@
+/* The contract between the page and its tools, in both directions, and nothing else: a tool reaches the page only
+   through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
+   gives the gatherers of its tool set (src/tools/adp/tools-*.ts, src/admin/tools/tools-*.ts), whose shapes are the
+   App side types below. checks.mjs holds both: a tool's folder imports nothing but src/common/tool/ (host, kit and
+   this file), src/tools/*.ts, the folders of other tools and packages; nothing of src/common/tool/ imports a module
+   that holds state of the window; and nothing outside the tool folders imports a file of one but a gatherer.
+
+   This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
+   (an item, a sheet of the Properties, a document) are the model's (src/common/ide/types.ts, src/storage/), named
+   here as types only. A tool that needs more of the page adds it here, to every tool, and the page provides it. */
+import type { ComponentChild, VNode } from 'preact';
+import type { Copied } from '../../storage/local';
+import type { Done, ProjectStorage, Storage } from '../../storage';
+import type { Language } from '../../tools/language';
+import type { Edits, EditCommand } from '../ide/edits';
+import type { Part } from '../ide/repaint';
+import type { Ways } from '../ide/toolbox';
+import type { ToolboxEntry, ToolboxGroup } from '../ide/toolbox.tsx';
+import type { Found } from '../ide/tools/graph-query';
+import type {
+  DeepReadonly,
+  DocMode,
+  GeoDocument,
+  GeoFeature,
+  Item,
+  KindInfo,
+  KindName,
+  KnowledgeGraphDocument,
+  MapDocument,
+  MapLayer,
+  Point,
+  PropGroup,
+  PropSheet,
+  StepType,
+  ToolName,
+  View,
+} from '../ide/types';
+import type { DialogExtras, MenuEntry, MenuItem } from '../popups';
+import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Tool side to page: what a tool may ask of the page it is drawn in. Each group says what it is for.
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* the stores of the page, and the one way a tool carries out a command on them */
+export interface HostStores {
+  /* what every page shares: the catalogue, the account, the projects */
+  readonly storage: Storage;
+  /* the project that is open */
+  readonly project: ProjectStorage;
+  /* carries out a command and says what came of it; null where it was refused, which was said */
+  act<T extends Done>(command: Promise<T>): Promise<T | null>;
+  /* says why something was not done */
+  refused(error: unknown): void;
+}
+
+/* what the window shows and remembers, as far as a tool reads or changes it */
+export interface HostWindow {
+  /* asks for parts of the page to be drawn again, once what they show changed */
+  repaint(...parts: Part[]): void;
+  /* the selected item, the item the document area shows, and the part of a tool the Properties show */
+  selected(): Item;
+  document(): Item;
+  inspected(): PropSheet | null;
+  /* shows an item expanded in the Explorer */
+  expand(id: string): void;
+  /* how a plane of an item was left (pan and zoom), and keeping how it is left now */
+  viewOf(id: string): View | undefined;
+  setView(id: string, view: View): void;
+  /* the way an item shows in, of the row of views of the document area */
+  shownAs(item: Item): DocMode | undefined;
+}
+
+/* opening and selecting items, and the Properties */
+export interface HostOpen {
+  /* opens an item, in a way of it where one is named */
+  openDoc(item: Item, mode?: DocMode): void;
+  /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
+  openNow(item: Item, element?: string): void;
+  /* selects an item */
+  pick(item: Item): void;
+  /* what leads a level higher from the tool of an item; nothing for the root */
+  higher(item: Item): (() => void) | undefined;
+  /* shows a part of the tool in the Properties in place of the selection; again reads it anew when they are drawn */
+  inspect(sheet: PropSheet, again?: () => PropSheet | null, asked?: boolean): void;
+  /* stops showing a sheet, where it is the one the Properties show */
+  uninspect(sheet: PropSheet | null): void;
+}
+
+/* the items of the project as the window has them */
+export interface HostItems {
+  byId(id: string): Item | undefined;
+  everyItem(): readonly Item[];
+  ofKind(kind: string): Item[];
+  ofTool(tool: ToolName): readonly Item[];
+  /* the model (ontology) of that name */
+  modelNamed(name: string): Item | undefined;
+  /* the repository a link reads, as it is named */
+  repositoryOf(link: NonNullable<Item['link']>): string;
+  /* why an item cannot be changed, or null */
+  lockedWhy(item: Item): string | null;
+  /* the link an item is read through, where it is read-only for that */
+  readOnlyBy(item: Item): Item | null;
+  /* why the file of an item cannot be written, or null */
+  unwritable(item: Item): string | null;
+}
+
+/* the kinds of the catalogue as the page has read them */
+export interface HostCatalogue {
+  kind(name: KindName): KindInfo;
+  /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
+  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
+  /* the kinds a level takes */
+  acceptsOf(level: { accepts?: readonly KindName[] }): readonly KindName[];
+}
+
+/* what the Toolbox offers while the tool shows */
+export interface HostToolbox {
+  offers(
+    item: Item,
+    onto: string,
+    groups: readonly ToolboxGroup[],
+    add: (entry: string, at?: Point) => void | Promise<void>,
+    locked?: string,
+    ways?: Ways,
+    search?: string,
+  ): void;
+  /* the kinds of item a level takes, as entries, and the kind an entry stands for */
+  kindEntries(kinds: readonly KindName[]): ToolboxEntry[];
+  kindOf(entry: string): KindName;
+  /* why nothing can be added to an item */
+  lockedBy(item: Item): string;
+}
+
+/* the commands of the Edit menu the tool takes while it shows */
+export interface HostEdits {
+  takes(edits: (() => Edits) | null): void;
+  entries(which: readonly EditCommand[]): MenuEntry[];
+}
+
+/* how a tool shows a document and changes it */
+export interface HostDocuments {
+  /* a tool that shows a document and changes it, with what the Properties, the Toolbox and the pointer change of it */
+  editor<T>(tool: {
+    View: (shown: Shown<T>) => VNode;
+    sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
+    empty: () => T;
+    onto?: string;
+    offers?: readonly ToolboxGroup[];
+    add?: (doc: T, adding: Adding) => string;
+  }): Tool;
+  /* changes the document of an item (held by holder where that is another), one command */
+  edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
+  /* changes the documents of several items as one command; answers whether it was written */
+  editSeveral(made: () => readonly { item: Item; doc: unknown }[] | undefined, label: string): Promise<boolean>;
+  /* whether the tool of an item cannot read its file */
+  unread(item: Item, doc: unknown): boolean;
+  /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
+  waiting(area: HTMLElement, item: Item): void;
+  unreadable(area: HTMLElement, item: Item): void;
+  /* the rows that say where an element leads, and change it */
+  leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
+}
+
+/* the tools of the page that other tools open in or are made of */
+export interface HostTools {
+  code(of?: Language, laid?: boolean): Tool;
+  highlight(source: string, language?: Language): string;
+  form: Tool;
+  check(column: string): Tool;
+  flow(types: readonly StepType[]): Tool;
+}
+
+/* what the tools of a knowledge graph share */
+export interface HostGraph {
+  asked(
+    item: Item,
+    text: string,
+  ):
+    | { waits: VNode }
+    | { graph: DeepReadonly<KnowledgeGraphDocument> | null; holder?: Item; found: Found | { error: string } | null };
+  nodeSheet(
+    doc: DeepReadonly<KnowledgeGraphDocument>,
+    id: string,
+    sheets: Sheets<KnowledgeGraphDocument>,
+    icon?: string,
+  ): PropSheet | null;
+  readSheet(item: Item, id: string): PropSheet | null;
+}
+
+/* A layer of a map as it is read: the layer, its place, the item that holds its data and that data, the features it
+   has and the ones its filter keeps, and what is wrong with the filter. */
+export interface ReadLayer {
+  layer: DeepReadonly<MapLayer>;
+  at: number;
+  item?: Item;
+  data?: DeepReadonly<GeoDocument>;
+  all: readonly DeepReadonly<GeoFeature>[];
+  kept: readonly DeepReadonly<GeoFeature>[];
+  wrong?: string;
+}
+/* what the tools of a map share */
+export interface HostMap {
+  featureSheet(
+    doc: DeepReadonly<GeoDocument>,
+    id: string,
+    sheets: Sheets<GeoDocument>,
+    layer?: string,
+  ): PropSheet | null;
+  geoItems(): readonly Item[];
+  readLayers(
+    doc: DeepReadonly<MapDocument>,
+    named: (link: string | undefined) => Item | undefined,
+    arrives: () => void,
+  ): ReadLayer[] | undefined;
+}
+
+/* the menus, messages and dialogs of the page */
+export interface HostUi {
+  menu(items: MenuEntry[], x: number, y: number): void;
+  toast(message: string, actionLabel?: string, action?: () => void): void;
+  dialog(
+    title: string,
+    body: ComponentChild,
+    okLabel: string,
+    accept: (dialogElement: HTMLElement) => void,
+    leaveLabel?: string,
+    other?: { label: string; action: (dialogElement: HTMLElement) => void },
+    extras?: DialogExtras,
+  ): void;
+  popup(what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number): HTMLElement;
+  closePopup(): void;
+}
+
+/* what was copied, kept across the tabs of the browser */
+export interface HostClipboard {
+  get(of: string): Copied | null;
+  set(what: Copied): void;
+}
+
+/* what an administrator does to an account; a page without an administrator refuses it */
+export interface HostAccounts {
+  lockOut(user: Item): void;
+  unlock(user: Item): void;
+  setEmail(user: Item, email: string): void;
+}
+
+export interface ToolHost {
+  readonly stores: HostStores;
+  readonly window: HostWindow;
+  readonly open: HostOpen;
+  readonly items: HostItems;
+  readonly catalogue: HostCatalogue;
+  readonly toolbox: HostToolbox;
+  readonly edits: HostEdits;
+  readonly documents: HostDocuments;
+  readonly tools: HostTools;
+  readonly graph: HostGraph;
+  readonly map: HostMap;
+  readonly ui: HostUi;
+  readonly clipboard: HostClipboard;
+  readonly accounts: HostAccounts;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Page to tool side: what the gatherers of a tool set give the page, each by a tool's folder.
+   ------------------------------------------------------------------------------------------------------------------ */
+
+/* a way a tool shows an item in, apart from the text editor */
+export type ShownWay = Exclude<DocMode, 'editor'>;
+
+/* the views of a tool set (tools-views.ts) */
+export interface ToolViews {
+  viewOf: (kind: string) => Tool | undefined;
+  showsOf: (kind: string) => readonly ShownWay[];
+  /* of whatever document the tool has: the tool reads its own */
+  keptOf: (kind: string) => KeptView<any> | undefined;
+  ownTextOf: (kind: string) => boolean;
+  textFileOf: (kind: string) => string | undefined;
+}
+/* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
+export interface ToolProperties {
+  linkedOf: (item: Item) => PropGroup | false;
+  propertiesOf: (item: Item) => PropGroup | false;
+}
+/* what keeps a tool from reading a document, by its kind (tools-reads.ts) */
+export type ToolReads = Readonly<Record<string, (document: unknown) => string | undefined>>;
+
+export type { Adding, KeptView, Language, Sheets, Shown, Tool };

@@ -3,10 +3,24 @@
    a trend to the peak of that trend; and the years on a ruler that stays at the bottom. */
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
-import type { DeepReadonly, Point } from '../../../common/ide/types';
-import { drag, isMonth, monthName, monthOf, monthText, type Shown } from '../../../common/ide/tools/shared';
-import { Arrow, Leads, LevelHead, Nothing, Ruler, Side, Surface } from '../../../common/ide/tools/shared.tsx';
 import type { HypeGraphDocument } from './tools-document';
+import {
+  Arrow,
+  Leads,
+  LevelHead,
+  Nothing,
+  Ruler,
+  Side,
+  Surface,
+  drag,
+  isMonth,
+  monthName,
+  monthOf,
+  monthText,
+  type DeepReadonly,
+  type Point,
+  type Shown,
+} from '../../../common/tool/kit';
 
 type Trend = HypeGraphDocument['trends'][number];
 type Trigger = HypeGraphDocument['triggers'][number];

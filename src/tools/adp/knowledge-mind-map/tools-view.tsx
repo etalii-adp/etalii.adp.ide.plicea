@@ -1,10 +1,19 @@
 /* What the diagram of a mind map looks like: the central topic in the middle, half of its branches to the right and
    half to the left, each in a colour of its own. */
 import type { VNode } from 'preact';
-import type { DeepReadonly } from '../../../common/ide/types';
-import { curve, curveLeft, widthOf, type Shown } from '../../../common/ide/tools/shared';
-import { Leads, LevelHead, middle, Nothing, Surface } from '../../../common/ide/tools/shared.tsx';
 import type { MindMapDocument, MindNode } from './tools-document';
+import {
+  Leads,
+  LevelHead,
+  Nothing,
+  Surface,
+  curve,
+  curveLeft,
+  middle,
+  widthOf,
+  type DeepReadonly,
+  type Shown,
+} from '../../../common/tool/kit';
 
 /* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
    around the diagram */

@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../icons.tsx';
 import { KINDS } from '../kinds';
 import type { DeepReadonly, FlowDocument, Item, StepType } from '../types';
-import { curve } from './shared';
+import { curve } from '../../tool/parts';
 import { Arrow, LevelHead, Side, Surface } from './shared.tsx';
 
 /* the colour of each type of step */

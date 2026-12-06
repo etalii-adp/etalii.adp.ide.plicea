@@ -19,14 +19,15 @@ import { serveOthers } from './stores/others';
 import { serveSolution } from './stores/solution';
 import { serveStatus } from './stores/status';
 import { Identity } from '../src/storage/gen/adp/storage/v1/identity_pb';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { Accounts, StartCode, type Clock } from './accounts';
 import { Links } from './links';
 import { serveIdentity } from './stores/identity';
 import { serveProjects } from './stores/projects';
 import { notSetUp, signedOut, type Workspace } from './stores/shared';
 import type { Folders } from './system';
-import type { DataFolder } from './admin/data-folder';
+import { FORMER_FOLDER, USERS_FOLDER, type DataFolder } from './admin/data-folder';
+import { isWithin } from './where';
 import { Users } from './admin/users';
 
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
@@ -80,6 +81,8 @@ export async function makeWorkspace(given: {
   };
   workspace.opened = new OpenProjects(workspace);
   if (given.data) workspace.users = new Users(workspace.accounts, given.data, given.folders, given.now);
+  /* with a data folder, a link reads no folder of the data folder but those of the account whose project it is in */
+  if (given.data) workspace.links.confine = (folder, project) => confinedLink(given.data?.(), folder, project);
   const drawn = icons();
   workspace.server.on(Catalogue.method.read, () => workspace.catalogue);
   workspace.server.on(Catalogue.method.readIcons, () => drawn);
@@ -109,4 +112,20 @@ export function attach(workspace: Workspace, socket: Socket): void {
       if (!WITHOUT_SIGN_IN.has(method) && !workspace.accounts.byId(connection.account)) throw signedOut();
     },
   });
+}
+
+/* Why a link of a project may not read a folder of this computer: a folder in the data folder is read by a link of a
+   project in the same person's folder alone (users/<person> or former/<person>), and by none of a project outside the
+   data folder. */
+export function confinedLink(data: DataFolder | undefined, folder: string, project: string): string | undefined {
+  if (!data || !isWithin(data.root, folder)) return undefined;
+  const areaOf = (path: string): string | undefined => {
+    if (!isWithin(data.root, path)) return undefined;
+    const [top, person] = relative(data.root, path).split(sep);
+    return person && (top === USERS_FOLDER || top === FORMER_FOLDER) ? join(data.root, top, person) : undefined;
+  };
+  const area = areaOf(project);
+  return area && isWithin(area, folder)
+    ? undefined
+    : `${folder} is a folder of another account, which a link reads nothing of.`;
 }

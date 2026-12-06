@@ -1,0 +1,970 @@
+[
+  {
+    "name": "Academic",
+    "words": "academia university college higher education scholarship",
+    "icons": [
+      {"name": "mortarboard", "label": "Mortarboard", "words": "graduation cap degree graduate", "drawing": "<path d=\"M1.5 6L8 3l6.5 3L8 9zM4 7.500V11c0 1 1.800 2 4 2s4-1 4-2V7.500M14.500 6v4.500\"/>"},
+      {"name": "diploma", "label": "Diploma", "words": "degree certificate award", "drawing": "<path d=\"M1.5 3h13v7.500h-13zM4 5.500h8M4 8h4M10 10.500v4l1.500-1 1.500 1v-4\"/>"},
+      {"name": "campus", "label": "Campus", "words": "university building faculty", "drawing": "<path d=\"M1.5 14h13M2.500 14V8.500h4M9.500 8.500h4V14M6.500 14V5.500L8 4l1.500 1.500V14M8 4V1.500h2M4.500 10.500v1.500M11.500 10.500v1.500\"/>"},
+      {"name": "lecture", "label": "Lecture", "words": "teaching professor class course", "drawing": "<path d=\"M5.5 2.500h9v7h-6M1.500 14.500v-4a2 2 0 012-2H5l2.500-3M5.500 14.500v-3\"/><circle cx=\"3.5\" cy=\"6\" r=\"1.5\"/>"},
+      {"name": "thesis", "label": "Thesis", "words": "dissertation paper bound publication", "drawing": "<path d=\"M3.5 1.500h9v13h-9zM5.500 1.500v13M7.500 5h3M7.500 7.500h3\"/>"},
+      {"name": "library", "label": "Library", "words": "books shelf collection", "drawing": "<path d=\"M2 2.500h2.500v11H2zM4.500 4H7v9.500H4.500zM8.500 4.800l2.300-.6 2.400 8.700-2.300.6zM1.500 13.500h13\"/>"},
+      {"name": "quill", "label": "Quill", "words": "pen writing humanities history", "drawing": "<path d=\"M13.5 2C8 2 4.500 5 4.500 10.500c5 0 8.500-3.500 9-8.500zM4.500 10.500L2.500 14M4.500 10.500l5-5\"/>"},
+      {"name": "book", "label": "Book", "words": "literature reading"},
+      {"name": "atom", "label": "Atom", "words": "science physics"}
+    ]
+  },
+  {
+    "name": "Agriculture",
+    "words": "farming farm crops livestock agri food production",
+    "icons": [
+      {"name": "tractor", "label": "Tractor", "words": "farm machine vehicle", "drawing": "<path d=\"M3.5 7.500V3h5l1 4.500h4.500v3M2.500 7.500h7M12 7.500V4.500M8.200 11h2.300\"/><circle cx=\"4.8\" cy=\"10.8\" r=\"3.2\"/><circle cx=\"12.3\" cy=\"12\" r=\"1.8\"/>"},
+      {"name": "wheat", "label": "Wheat", "words": "grain crop cereal harvest", "drawing": "<path d=\"M8 14.500V3M8 3.500c-.8-.6-.8-1.400 0-2 .8.6.8 1.400 0 2zM8 6.5c-1.5 0-2.5-1-2.5-2.5 1.5 0 2.5 1 2.5 2.5zM8 6.5c1.500 0 2.500-1 2.500-2.500-1.500 0-2.500 1-2.500 2.500zM8 9.5c-1.5 0-2.5-1-2.5-2.5 1.5 0 2.5 1 2.5 2.5zM8 9.5c1.500 0 2.500-1 2.500-2.500-1.500 0-2.500 1-2.500 2.500zM8 12.5c-1.5 0-2.5-1-2.5-2.5 1.5 0 2.5 1 2.5 2.5zM8 12.5c1.500 0 2.500-1 2.500-2.500-1.500 0-2.500 1-2.500 2.500z\"/>"},
+      {"name": "barn", "label": "Barn", "words": "farm building stable", "drawing": "<path d=\"M2 14.500V6.500L4.500 3.500 8 1.500l3.500 2L14 6.500v8zM5.500 14.500V9.500h5v5M5.500 9.500l5 5M10.500 9.500l-5 5M7 5.500h2\"/>"},
+      {"name": "silo", "label": "Silo", "words": "grain storage feed", "drawing": "<path d=\"M4.5 14.500V5.500a3.500 3.500 0 017 0v9zM4.500 8.500h7M4.500 11.500h7\"/>"},
+      {"name": "egg", "label": "Egg", "words": "poultry chicken", "drawing": "<path d=\"M8 2c2.5 0 4.500 4 4.500 7.500a4.500 4.500 0 01-9 0C3.500 6 5.500 2 8 2z\"/>"},
+      {"name": "irrigation", "label": "Irrigation", "words": "sprinkler watering", "drawing": "<path d=\"M8 14.500V9M6 14.500h4M6.500 9h3M8 7C6.500 5 4.500 4.500 2 5M8 7c1.500-2 3.500-2.500 6-2M8 6.500V2.500\"/><path d=\"M3 8h.01M13 8h.01M5.5 2.8h.01M10.5 2.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "fence", "label": "Fence", "words": "pasture field boundary", "drawing": "<path d=\"M3 4l1.5-2L6 4v10H3zM10 4l1.500-2L13 4v10h-3zM1.500 6.500H3M6 6.500h4M13 6.500h1.500M1.500 11H3M6 11h4M13 11h1.500\"/>"},
+      {"name": "seedling", "label": "Seedling", "words": "plant sprout growth"},
+      {"name": "leaf", "label": "Leaf", "words": "plant organic"}
+    ]
+  },
+  {
+    "name": "Animals and veterinary",
+    "words": "pets vet animal care zoo wildlife",
+    "icons": [
+      {"name": "paw", "label": "Paw", "words": "pet dog cat animal", "drawing": "<path d=\"M8 8.500c2 0 3.500 2 3.500 3.500s-1 2-2 2c-.8 0-1-.4-1.500-.4s-.7.4-1.500.4c-1 0-2-.5-2-2S6 8.500 8 8.500z\"/><ellipse cx=\"3.5\" cy=\"7.2\" rx=\"1.1\" ry=\"1.5\"/><ellipse cx=\"6.2\" cy=\"4\" rx=\"1.1\" ry=\"1.6\"/><ellipse cx=\"9.8\" cy=\"4\" rx=\"1.1\" ry=\"1.6\"/><ellipse cx=\"12.5\" cy=\"7.2\" rx=\"1.1\" ry=\"1.5\"/>"},
+      {"name": "bone", "label": "Bone", "words": "dog treat skeleton", "drawing": "<path d=\"M4.5 6.500h7a1.700 1.700 0 113 1.500 1.700 1.700 0 11-3 1.500h-7a1.700 1.700 0 11-3-1.500 1.700 1.700 0 113-1.500z\" transform=\"rotate(-45 8 8)\"/>"},
+      {"name": "bird", "label": "Bird", "words": "wildlife poultry", "drawing": "<path d=\"M2 13c2.5-.5 4-2.500 4-5.500a3.500 3.500 0 016.800-1.200L14.500 7l-1.600.8c-.2 3.200-2.400 5.200-5.900 5.200zM7.500 13v1.500M10 12.500v2\"/><path d=\"M10 6.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "horseshoe", "label": "Horseshoe", "words": "horse equine luck", "drawing": "<path d=\"M2.5 14V8a5.500 5.500 0 0111 0v6h-2V8a3.500 3.500 0 00-7 0v6z\"/>"},
+      {"name": "fish", "label": "Fish", "words": "aquarium"},
+      {"name": "bug", "label": "Insect", "words": "pest beetle"}
+    ]
+  },
+  {
+    "name": "Arts and culture",
+    "words": "art museum heritage music theatre culture",
+    "icons": [
+      {"name": "musicnote", "label": "Music", "words": "note song sound", "drawing": "<path d=\"M6 12.500V3l7.500-1.500v9.500M6 6l7.500-1.500\"/><circle cx=\"4.2\" cy=\"12.5\" r=\"1.8\"/><circle cx=\"11.7\" cy=\"11\" r=\"1.8\"/>"},
+      {"name": "piano", "label": "Piano", "words": "keys instrument music", "drawing": "<path d=\"M1.5 3h13v10h-13zM4.750 8.500V13M8 8.500V13M11.250 8.500V13\"/><path d=\"M3.8 3h1.900v5.500H3.800zM7.050 3h1.900v5.500H7.050zM10.300 3h1.900v5.500h-1.900z\" fill=\"currentColor\" stroke=\"none\" opacity=\"1\"/>"},
+      {"name": "easel", "label": "Easel", "words": "painting artwork canvas", "drawing": "<path d=\"M3 2.500h10V10H3zM8 1.500v1M5 10l-2 4.500M11 10l2 4.500M8 10v3M5 7.500l2-2.500 2 1.500 1.500-1.500\"/>"},
+      {"name": "vase", "label": "Vase", "words": "pottery ceramics antiquity archaeology", "drawing": "<path d=\"M6 2h4M6.500 2c0 2-2.500 3.500-2.500 7 0 2.500 1.500 4 2.500 5h3c1-1 2.500-2.500 2.500-5 0-3.500-2.500-5-2.500-7M4 9h8\"/>"},
+      {"name": "monument", "label": "Monument", "words": "column heritage museum classical", "drawing": "<path d=\"M4 2.500h8M4 2.500v2M12 2.500v2M4.500 4.500h7M5.500 4.500v8M8 4.500v8M10.500 4.500v8M4.500 12.500h7M3.500 14.500h9\"/>"},
+      {"name": "stage", "label": "Stage", "words": "theatre curtains performance", "drawing": "<path d=\"M1.500 2.500h13M2.500 2.500v12M13.500 2.500v12M6 2.500c0 4-1.500 7-3.500 9M10 2.500c0 4 1.500 7 3.500 9M1.500 14.500h13\"/>"},
+      {"name": "palette", "label": "Palette", "words": "painting colours"},
+      {"name": "brush", "label": "Brush", "words": "painting"}
+    ]
+  },
+  {
+    "name": "Automotive",
+    "words": "cars vehicles mobility motor oem dealer",
+    "icons": [
+      {"name": "car", "label": "Car", "words": "vehicle sedan passenger", "drawing": "<path d=\"M3 11H1.500V8.500L4 8l1.500-3h5L13 8l1.500.5V11H13M6 11h4M4 8h9\"/><circle cx=\"4.5\" cy=\"11\" r=\"1.5\"/><circle cx=\"11.5\" cy=\"11\" r=\"1.5\"/>"},
+      {"name": "carfront", "label": "Car front", "words": "vehicle fleet", "drawing": "<path d=\"M2.5 8L4 4h8l1.500 4M2 8h12v4.500H2zM3.500 12.500V14M12.500 12.500V14M6.500 10.500h3\"/><path d=\"M4.5 10.2h.01M11.5 10.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "steering", "label": "Steering wheel", "words": "driver driving control", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/><path d=\"M1.8 8h4.700M9.500 8h4.700M8 9.500v4.700\"/>"},
+      {"name": "wheel", "label": "Wheel", "words": "tyre tire rim", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><circle cx=\"8\" cy=\"8\" r=\"3.7\"/><path d=\"M8 7V4.300M8.950 7.700l2.570-.83M8.600 8.800l1.580 2.200M7.400 8.800l-1.580 2.200M7.050 7.700l-2.570-.83\"/>"},
+      {"name": "engine", "label": "Engine", "words": "motor powertrain combustion", "drawing": "<path d=\"M3.5 6.500h2l1-1.500h4v1.500H12v2h1.500v-1h1v5h-1v-1H12v2H6.500L5 12H3.500zM1.500 7.500v4M1.500 9.500h2M7 3h4M9 3v2\"/>"},
+      {"name": "evcharge", "label": "Charging station", "words": "electric vehicle ev charger", "drawing": "<path d=\"M3 14V3h6v11M2 14h8M9 7h1.500a1.500 1.500 0 011.500 1.500V11a1 1 0 002 0V6l-1.500-1.500M6.500 5L5 8h2l-1.500 3\"/>"},
+      {"name": "fuelpump", "label": "Fuel pump", "words": "petrol gas station diesel", "drawing": "<path d=\"M3 14V2.500h6V14M2 14h8M4.500 4.500h3v3h-3zM9 8h1.500a1 1 0 011 1v2.500a1 1 0 002 0V5.500l-2-2\"/>"},
+      {"name": "carbattery", "label": "Car battery", "words": "accumulator 12v starter", "drawing": "<path d=\"M1.5 5h13v8.500h-13zM3.500 5V3H6v2M10 5V3h2.500v2M4 9h2.500M9.500 9H12M10.750 7.750v2.500\"/>"},
+      {"name": "gearshift", "label": "Gear shift", "words": "transmission manual gearbox", "drawing": "<path d=\"M4 4.200v7.600M8 4.200v7.600M12 4.200V8H4\"/><circle cx=\"4\" cy=\"3\" r=\"1.2\"/><circle cx=\"8\" cy=\"3\" r=\"1.2\"/><circle cx=\"12\" cy=\"3\" r=\"1.2\"/><circle cx=\"4\" cy=\"13\" r=\"1.2\"/><circle cx=\"8\" cy=\"13\" r=\"1.2\"/>"},
+      {"name": "headlight", "label": "Headlight", "words": "lamp beam lighting", "drawing": "<path d=\"M7 3.500C3.500 3.500 2 5.500 2 8s1.500 4.500 5 4.500zM9.500 5H14M9.500 8H14M9.500 11H14\"/>"},
+      {"name": "gauge", "label": "Speedometer", "words": "dashboard speed"},
+      {"name": "wrench", "label": "Service", "words": "workshop repair garage"}
+    ]
+  },
+  {
+    "name": "Aviation",
+    "words": "aerospace airline airport aircraft flight",
+    "icons": [
+      {"name": "plane", "label": "Plane", "words": "aircraft airliner flight", "drawing": "<path d=\"M8 1.500c.8 0 1.200 1 1.200 2V6l5.300 3.500V11L9.200 9.500v3l1.500 1.200v.8L8 13.800l-2.700.7v-.8l1.500-1.200v-3L1.500 11V9.500L6.800 6V3.500c0-1 .4-2 1.200-2z\"/>"},
+      {"name": "takeoff", "label": "Take-off", "words": "departure runway launch", "drawing": "<path d=\"M1.5 14h13M2 8.500l2.200 2 9.300-3.600c1.200-.5.8-2.100-.8-1.700l-3.200.9-4.500-2.400-1.300.5 3 2.800-2.500.9L3 7.900z\"/>"},
+      {"name": "helicopter", "label": "Helicopter", "words": "rotor chopper", "drawing": "<path d=\"M2.5 3h11M8 3v2M4.500 5H9a4 4 0 014 4v1.500H7.500l-3-3zM4.500 6.500h-3M1.500 5v3M5.500 13H13M8 10.500V13M11 10.500V13M9.500 5v2.500H13\"/>"},
+      {"name": "controltower", "label": "Control tower", "words": "air traffic airport atc", "drawing": "<path d=\"M6.5 14.500V8.500h3v6M5 8.500L4 5h8l-1 3.500zM4.500 14.500h7M8 5V2.500M6.500 2.500h3\"/>"},
+      {"name": "propeller", "label": "Propeller", "words": "rotor blade engine", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"1.3\"/><path d=\"M8 6.7C6.4 5 6.4 2.6 8 1.5 9.6 2.6 9.6 5 8 6.7z\"/><path d=\"M8 6.7C6.4 5 6.4 2.6 8 1.5 9.6 2.6 9.6 5 8 6.7z\" transform=\"rotate(120 8 8)\"/><path d=\"M8 6.7C6.4 5 6.4 2.6 8 1.5 9.6 2.6 9.6 5 8 6.7z\" transform=\"rotate(240 8 8)\"/>"},
+      {"name": "luggage", "label": "Luggage", "words": "baggage"},
+      {"name": "passport", "label": "Passport", "words": "border"},
+      {"name": "radar", "label": "Radar", "words": "surveillance"}
+    ]
+  },
+  {
+    "name": "Beauty and wellness",
+    "words": "cosmetics personal care spa salon",
+    "icons": [
+      {"name": "lipstick", "label": "Lipstick", "words": "cosmetics makeup", "drawing": "<path d=\"M6 14.500V9h4v5.500zM6.500 9V5.500l3-2.500V9\"/>"},
+      {"name": "perfume", "label": "Perfume", "words": "fragrance scent bottle", "drawing": "<rect x=\"4\" y=\"7\" width=\"8\" height=\"7.5\" rx=\"1.5\"/><path d=\"M6.5 7V5h3v2M6 3h4v2H6zM6.500 10.500h3\"/><path d=\"M12 2.8h.01M13.5 4.3h.01M13.6 1.6h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "comb", "label": "Comb", "words": "hair salon barber", "drawing": "<path d=\"M2 4h12v3H2zM3.500 7v5.500M5.500 7v5.500M7.500 7v5.500M9.500 7v5.500M11.500 7v5.500\"/>"},
+      {"name": "mirror", "label": "Mirror", "words": "vanity reflection", "drawing": "<ellipse cx=\"8\" cy=\"6\" rx=\"4\" ry=\"4.5\"/><path d=\"M8 10.500v4M6 14.500h4M6.500 4.500c.5-.8 1.200-1.200 2-1.200\"/>"},
+      {"name": "lotus", "label": "Lotus", "words": "spa wellness yoga relax", "drawing": "<path d=\"M8 13c-2-1.500-3-3.500-3-5.500S6.500 4 8 2.500c1.500 1.500 3 3 3 5S10 11.500 8 13zM8 13c-3 0-5.500-1.500-6.500-5 1.500-.5 2.700-.3 3.700.3M8 13c3 0 5.500-1.500 6.500-5-1.500-.5-2.700-.3-3.700.3M3 14.500h10\"/>"},
+      {"name": "scissors", "label": "Scissors", "words": "hairdresser cut"},
+      {"name": "spray", "label": "Spray", "words": "care"}
+    ]
+  },
+  {
+    "name": "Chemicals",
+    "words": "chemistry chemical process industry petrochemical",
+    "icons": [
+      {"name": "benzene", "label": "Benzene", "words": "ring aromatic organic compound", "drawing": "<path d=\"M8 1.500l5.600 3.250v6.500L8 14.500l-5.600-3.250v-6.500zM8 4l3.400 2M11.400 10L8 12M4.600 6v4\"/>"},
+      {"name": "vessel", "label": "Reactor vessel", "words": "reactor tank batch", "drawing": "<path d=\"M4 4.500h8v6a4 4 0 01-8 0zM3 4.500h10M8 2v2.500M6 2h4M4.700 14.500l1-1.600M11.300 14.500l-1-1.600M4 8H2.500M12 8h1.500\"/>"},
+      {"name": "hazmat", "label": "Hazardous", "words": "danger dangerous goods adr warning", "drawing": "<path d=\"M8 1.500L14.500 8 8 14.500 1.500 8zM8 5v3.500\"/><path d=\"M8 10.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "element", "label": "Element", "words": "periodic table substance", "drawing": "<rect x=\"2.5\" y=\"2\" width=\"11\" height=\"12\" rx=\"1\"/><path d=\"M4.5 4.500h2M6 12V7.500h4M6 9.800h3\"/>"},
+      {"name": "bubbles", "label": "Bubbles", "words": "gas foam reaction", "drawing": "<circle cx=\"5.5\" cy=\"10\" r=\"3.5\"/><circle cx=\"11.5\" cy=\"6\" r=\"2.5\"/><circle cx=\"11\" cy=\"12.5\" r=\"1.5\"/><circle cx=\"6\" cy=\"3.5\" r=\"1.5\"/>"},
+      {"name": "beaker", "label": "Beaker", "words": "laboratory"},
+      {"name": "testtubes", "label": "Test tubes", "words": "samples"},
+      {"name": "molecule", "label": "Molecule", "words": "compound"},
+      {"name": "gascylinder", "label": "Gas cylinder", "words": "pressure"}
+    ]
+  },
+  {
+    "name": "Construction",
+    "words": "building site civil engineering contractor infrastructure",
+    "icons": [
+      {"name": "hardhat", "label": "Hard hat", "words": "safety helmet site worker", "drawing": "<path d=\"M2.5 11a5.500 5.500 0 0111 0M1.500 11h13v2h-13zM6.500 5.800v2.700M9.500 5.800v2.700\"/>"},
+      {"name": "crane", "label": "Crane", "words": "tower crane lifting", "drawing": "<path d=\"M4 14.500V2.500h1.500v12M2.500 14.500H7M1.500 5h13M4.750 2.500l5 2.500M11.500 5v4M10.500 9h2v2h-2z\"/>"},
+      {"name": "cone", "label": "Traffic cone", "words": "roadworks safety pylon", "drawing": "<path d=\"M6.5 2.500h3l3 10h-9zM2 12.500h12v2H2zM5.500 6h5M4.400 9.500h7.200\"/>"},
+      {"name": "scaffold", "label": "Scaffold", "words": "scaffolding frame", "drawing": "<path d=\"M3 1.500v13M13 1.500v13M3 5h10M3 10h10M3 5l10 5M13 5L3 10M2 14.500h2M12 14.500h2\"/>"},
+      {"name": "hammer", "label": "Hammer", "words": "tool carpenter build", "drawing": "<path d=\"M2.5 3h8L13 5.500 11.500 7 10 5.500H2.500zM6 5.500v9h2.500v-9\"/>"},
+      {"name": "shovel", "label": "Shovel", "words": "dig spade groundwork", "drawing": "<path d=\"M8 1.500v8M6 1.500h4M5 9.500h6v2c0 1.500-1.500 3-3 3s-3-1.500-3-3z\"/>"},
+      {"name": "ladder", "label": "Ladder", "words": "climb access", "drawing": "<path d=\"M4.5 1.500v13M11.500 1.500v13M4.500 4h7M4.500 7h7M4.500 10h7M4.500 13h7\"/>"},
+      {"name": "roller", "label": "Road roller", "words": "asphalt paving compactor", "drawing": "<path d=\"M7.500 8V4H12v4M6.500 8H14v2.500M4.500 11L6.500 8\"/><circle cx=\"4.5\" cy=\"11\" r=\"3\"/><circle cx=\"4.5\" cy=\"11\" r=\"0.8\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>"},
+      {"name": "excavator", "label": "Excavator", "words": "digger earthworks"},
+      {"name": "wall", "label": "Brick wall", "words": "masonry"},
+      {"name": "ruler", "label": "Ruler", "words": "measure"}
+    ]
+  },
+  {
+    "name": "Consultancy",
+    "words": "consulting advisory professional services strategy",
+    "icons": [
+      {"name": "handshake", "label": "Handshake", "words": "deal agreement partnership client", "drawing": "<path d=\"M1.5 5H4l2.500 1.200L8.500 5H11l1.500 1.500h2M1.500 10.500h2l3.200 2.700c.9.8 2-.3 1.300-1.200M8 12c.9.8 2.100-.3 1.300-1.200M9.300 10.800c.9.800 2.100-.3 1.300-1.200L8.500 8 7.300 9c-1 .7-2.100-.5-1.200-1.400l2.400-2.600M11.500 10.500l3-.5\"/>"},
+      {"name": "presentation", "label": "Presentation", "words": "pitch board workshop", "drawing": "<path d=\"M2 2.500h12M3 2.500V10h10V2.500M8 10v2M5.500 14.500L8 12l2.500 2.500M5.500 7.500l2-2L9 7l2-2\"/>"},
+      {"name": "slides", "label": "Slide deck", "words": "deck powerpoint proposal", "drawing": "<path d=\"M4 4.500h10.500v8H4zM1.500 10.500v-8H12M8 6.500l3 2-3 2z\"/>"},
+      {"name": "rook", "label": "Strategy", "words": "chess rook plan tactics", "drawing": "<path d=\"M4 2.500h1.500V4H7V2.500h2V4h1.500V2.500H12V6l-1.500 1v4l1.500 1.500V14H4v-1.500L5.500 11V7L4 6zM5.500 7h5M5.500 11h5\"/>"},
+      {"name": "quadrant", "label": "Quadrant", "words": "matrix positioning two by two", "drawing": "<path d=\"M2 2h12v12H2zM8 2v12M2 8h12\"/><circle cx=\"11\" cy=\"5\" r=\"1.3\"/>"},
+      {"name": "stairs", "label": "Maturity steps", "words": "stairs levels growth roadmap", "drawing": "<path d=\"M1.5 14H5v-3.500h3.500V7H12V3.500h2.500\"/>"},
+      {"name": "dialogue", "label": "Dialogue", "words": "interview conversation discussion", "drawing": "<path d=\"M1.5 2.500h8V8H5l-2 2V8H1.500zM11.500 6.500h3V12H13v2l-2-2H7v-2\"/>"},
+      {"name": "assessment", "label": "Assessment", "words": "audit review scorecard", "drawing": "<path d=\"M3.5 3h9v11.500h-9zM6 1.500h4V4H6zM6 12V9.500M8 12V7M10 12V8.500\"/>"},
+      {"name": "advisor", "label": "Advisor", "words": "consultant expert", "drawing": "<circle cx=\"8\" cy=\"4.5\" r=\"2.5\"/><path d=\"M2.5 14.500c.4-3 2.300-5 5.500-5s5.100 2 5.500 5M8 9.500l-1 1.500 1 3 1-3z\"/>"},
+      {"name": "timesheet", "label": "Timesheet", "words": "hours billing", "drawing": "<path d=\"M10.5 6V2.500H2v11h4.500M4.500 5.500H8M4.500 8.500h2M11 8.500v2l1.500 1\"/><circle cx=\"11\" cy=\"10.5\" r=\"3.5\"/>"},
+      {"name": "briefcase", "label": "Briefcase", "words": "business"},
+      {"name": "bulb", "label": "Insight", "words": "idea"},
+      {"name": "target", "label": "Objective", "words": "goal"}
+    ]
+  },
+  {
+    "name": "Consumer",
+    "words": "consumer goods products household fmcg",
+    "icons": [
+      {"name": "shoppingbag", "label": "Shopping bag", "words": "purchase buy", "drawing": "<path d=\"M3 5h10l1 9.500H2zM5.500 7.500v-3a2.500 2.500 0 015 0v3\"/>"},
+      {"name": "basket", "label": "Basket", "words": "groceries shopping", "drawing": "<path d=\"M1.5 6.500h13L13 14H3zM5 6.500L7 2M11 6.500L9 2M5.500 9v2.500M8 9v2.500M10.500 9v2.500\"/>"},
+      {"name": "gift", "label": "Gift", "words": "present loyalty reward", "drawing": "<path d=\"M2 5.500h12v3H2zM3 8.500V14h10V8.500M8 5.500V14M8 5.500C5.500 5.500 4.500 4.500 4.500 3.500 4.500 2 7 2 8 5.500zM8 5.500c2.500 0 3.500-1 3.500-2C11.500 2 9 2 8 5.500z\"/>"},
+      {"name": "sofa", "label": "Sofa", "words": "furniture home living", "drawing": "<path d=\"M3.5 8V5.500A1.500 1.500 0 015 4h6a1.500 1.500 0 011.500 1.500V8M1.500 8.500a1 1 0 012 0v2h9v-2a1 1 0 012 0v4h-13zM3.500 12.500V14M12.500 12.500V14\"/>"},
+      {"name": "washer", "label": "Washing machine", "words": "appliance white goods laundry", "drawing": "<rect x=\"2.5\" y=\"1.5\" width=\"11\" height=\"13\" rx=\"1.5\"/><circle cx=\"8\" cy=\"9\" r=\"3.2\"/><path d=\"M2.5 4.500h11\"/><path d=\"M5 3h.01M7 3h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "fridge", "label": "Fridge", "words": "refrigerator appliance kitchen", "drawing": "<rect x=\"3.5\" y=\"1.5\" width=\"9\" height=\"13\" rx=\"1.5\"/><path d=\"M3.5 6h9M5.500 3.500v1M5.500 8v2.500\"/>"},
+      {"name": "headphones", "label": "Headphones", "words": "audio electronics music", "drawing": "<path d=\"M2.5 12V8a5.500 5.500 0 0111 0v4M2.500 9.500h2V14h-2zM11.500 9.500h2V14h-2z\"/>"},
+      {"name": "coupon", "label": "Coupon", "words": "voucher discount offer", "drawing": "<path d=\"M1.5 4h13v2.5a1.5 1.5 0 000 3V12h-13V9.5a1.5 1.5 0 000-3zM6 10.500l4-5\"/><circle cx=\"6\" cy=\"6\" r=\"0.8\"/><circle cx=\"10\" cy=\"10\" r=\"0.8\"/>"},
+      {"name": "cart", "label": "Cart", "words": "shopping"},
+      {"name": "tv", "label": "Television", "words": "electronics"},
+      {"name": "thumbsup", "label": "Like", "words": "satisfaction review"}
+    ]
+  },
+  {
+    "name": "Defense",
+    "words": "defence military armed forces army navy air force security",
+    "icons": [
+      {"name": "tank", "label": "Tank", "words": "armour armored vehicle army", "drawing": "<rect x=\"1.5\" y=\"10\" width=\"13\" height=\"4\" rx=\"2\"/><path d=\"M3.5 10V8h9v2M5.500 8V5.500h4V8M9.500 6.500h5\"/><path d=\"M4.5 12h.01M8 12h.01M11.5 12h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "jet", "label": "Fighter jet", "words": "aircraft air force", "drawing": "<path d=\"M8 1.500L9.200 6l5.300 4v1.500L9.200 10l-.4 2.500 1.700 1.200v.8h-5v-.8l1.700-1.200L6.800 10l-5.300 1.500V10l5.300-4z\"/>"},
+      {"name": "warship", "label": "Warship", "words": "navy frigate vessel", "drawing": "<path d=\"M1.5 10.500h13l-2 3.500h-9zM4.500 10.500V8h6v2.500M6.500 8V5.500H9V8M7.750 5.500V3M10.500 9h3\"/>"},
+      {"name": "submarine", "label": "Submarine", "words": "navy underwater", "drawing": "<rect x=\"2.5\" y=\"8\" width=\"12\" height=\"5\" rx=\"2.5\"/><path d=\"M6.5 8V5.500h3V8M8 5.500V3h2M1.500 8.500v4\"/><path d=\"M6 10.5h.01M9 10.5h.01M12 10.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "radar", "label": "Radar", "words": "detection surveillance sweep", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><circle cx=\"8\" cy=\"8\" r=\"3\"/><path d=\"M8 8l4.400-4.400\"/><path d=\"M5.5 10.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "drone", "label": "Drone", "words": "uav unmanned quadcopter", "drawing": "<circle cx=\"3.5\" cy=\"4\" r=\"1.8\"/><circle cx=\"12.5\" cy=\"4\" r=\"1.8\"/><circle cx=\"3.5\" cy=\"12\" r=\"1.8\"/><circle cx=\"12.5\" cy=\"12\" r=\"1.8\"/><rect x=\"6\" y=\"6.5\" width=\"4\" height=\"3\" rx=\"1\"/><path d=\"M4.800 5.300L6.300 6.700M11.200 5.300L9.700 6.700M4.800 10.700l1.500-1.400M11.200 10.700L9.700 9.300\"/>"},
+      {"name": "crosshair", "label": "Crosshair", "words": "aim targeting sight", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"5\"/><path d=\"M8 1.500v4M8 10.500v4M1.500 8h4M10.500 8h4\"/>"},
+      {"name": "rank", "label": "Rank", "words": "chevrons insignia sergeant", "drawing": "<path d=\"M3 5l5-3 5 3M3 9l5-3 5 3M3 13l5-3 5 3\"/>"},
+      {"name": "medal", "label": "Medal", "words": "decoration honour award", "drawing": "<circle cx=\"8\" cy=\"10.5\" r=\"4\"/><circle cx=\"8\" cy=\"10.5\" r=\"1.5\"/><path d=\"M5 1.500l2.200 5.100M11 1.500L8.800 6.600M5 1.500h6\"/>"},
+      {"name": "helmet", "label": "Helmet", "words": "soldier combat protection", "drawing": "<path d=\"M2.5 10a5.500 5.500 0 0111 0v1.500h-11zM1.500 11.500h13M5 11.500v2.500\"/>"},
+      {"name": "binoculars", "label": "Binoculars", "words": "reconnaissance observe scout", "drawing": "<path d=\"M2 12.500V8l1.500-4.500h2L6.500 8v4.500zM9.500 12.500V8l1-4.500h2L14 8v4.500zM6.500 8.500h3\"/>"},
+      {"name": "fortress", "label": "Fortress", "words": "base castle stronghold", "drawing": "<path d=\"M2 14V3h2.500v2H7V3h2v2h2.500V3H14v11zM6.500 14v-3.500a1.500 1.500 0 013 0V14\"/>"},
+      {"name": "shield", "label": "Shield", "words": "protection"},
+      {"name": "satellite", "label": "Satellite", "words": "intelligence"},
+      {"name": "map", "label": "Map", "words": "operations theatre"}
+    ]
+  },
+  {
+    "name": "Education",
+    "words": "school teaching learning training pupils students",
+    "icons": [
+      {"name": "school", "label": "School", "words": "building primary secondary", "drawing": "<path d=\"M1.5 14h13M2.500 14V8L8 4.500 13.500 8v6M8 4.500V2h2.500M6.500 14v-3h3v3\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/>"},
+      {"name": "blackboard", "label": "Blackboard", "words": "chalkboard class lesson", "drawing": "<path d=\"M1.5 2.500h13V11h-13zM4 5.500h5M4 8h3M5 14l1.500-3M11 14l-1.500-3\"/>"},
+      {"name": "backpack", "label": "Backpack", "words": "school bag pupil", "drawing": "<path d=\"M3.5 8a4.500 4.500 0 019 0v6.500h-9zM6.500 3.800V3a1.500 1.500 0 013 0v.8M5.500 10.500h5v4h-5zM6.500 7.500h3\"/>"},
+      {"name": "blocks", "label": "Blocks", "words": "kindergarten preschool play", "drawing": "<path d=\"M2 8h5.500v6H2zM8.500 8H14v6H8.500zM5.250 2h5.500v6h-5.500zM4 11h1.500M10.500 11h1.500M7.250 5h1.500\"/>"},
+      {"name": "abacus", "label": "Abacus", "words": "counting arithmetic maths", "drawing": "<path d=\"M2.5 2v12M13.500 2v12M2.500 5h11M2.500 8h11M2.500 11h11\"/><circle cx=\"5\" cy=\"5\" r=\"1.2\"/><circle cx=\"7.4\" cy=\"5\" r=\"1.2\"/><circle cx=\"11\" cy=\"8\" r=\"1.2\"/><circle cx=\"6\" cy=\"11\" r=\"1.2\"/><circle cx=\"8.4\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.8\" cy=\"11\" r=\"1.2\"/>"},
+      {"name": "apple", "label": "Apple", "words": "teacher", "drawing": "<path d=\"M8 5c-1-1-2.500-1.200-3.500-.5C3 5.500 2.500 7.500 3 9.500c.5 2 1.800 4.500 3.200 4.500.8 0 1-.5 1.800-.5s1 .5 1.800.5c1.400 0 2.700-2.500 3.200-4.500.5-2 0-4-1.500-5C10.500 3.800 9 4 8 5zM8 5c0-1.500.5-2.500 2-3.500\"/>"},
+      {"name": "timetable", "label": "Timetable", "words": "schedule lessons roster", "drawing": "<path d=\"M2 3h12v10.500H2zM2 6h12M6 6v7.500M10 6v7.500M2 9.750h12\"/>"},
+      {"name": "reader", "label": "Reader", "words": "reading student literacy", "drawing": "<circle cx=\"8\" cy=\"3.5\" r=\"2\"/><path d=\"M1.5 8c2.500-1 4.500-.5 6.500 1 2-1.500 4-2 6.500-1v5.500c-2.500-1-4.500-.5-6.500 1-2-1.500-4-2-6.500-1zM8 9v5.500\"/>"},
+      {"name": "elearning", "label": "E-learning", "words": "online course video lesson", "drawing": "<path d=\"M3 3h10v7.500H3zM1.500 13h13M6.500 5v3.500l3-1.750z\"/>"},
+      {"name": "grade", "label": "Grade", "words": "mark exam result", "drawing": "<path d=\"M3.5 1.500h9v13h-9zM6 10l2-5 2 5M6.700 8.500h2.600M6 12.500h4\"/>"},
+      {"name": "mortarboard", "label": "Graduation", "words": "degree"},
+      {"name": "edit", "label": "Pencil", "words": "writing"}
+    ]
+  },
+  {
+    "name": "Electronics and semiconductors",
+    "words": "electronic components chips hardware fab",
+    "icons": [
+      {"name": "wafer", "label": "Wafer", "words": "silicon fab die", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M4.5 3v10M8 1.800v12.400M11.500 3v10M2.700 5.500h10.600M1.800 8h12.400M2.700 10.500h10.600\"/>"},
+      {"name": "resistor", "label": "Resistor", "words": "component ohm", "drawing": "<path d=\"M1.5 8H4l1-2.500 2 5 2-5 2 5L12 8h2.500\"/>"},
+      {"name": "capacitor", "label": "Capacitor", "words": "component farad", "drawing": "<path d=\"M1.5 8h5M9.500 8h5M6.500 3.500v9M9.500 3.500v9\"/>"},
+      {"name": "transistor", "label": "Transistor", "words": "component switch", "drawing": "<circle cx=\"8.5\" cy=\"8\" r=\"5.5\"/><path d=\"M1.5 8h5M6.500 5v6M6.500 6.500L11 4V1.500M6.500 9.500L11 12v2.500\"/>"},
+      {"name": "led", "label": "LED", "words": "light diode lamp", "drawing": "<path d=\"M5.5 9.500V6a2.500 2.500 0 015 0v3.500zM4.500 9.500h7M6.500 9.500v5M9.500 9.500V13M12.500 3L14 1.500M13 5.500h1.500\"/>"},
+      {"name": "diode", "label": "Diode", "words": "component rectifier", "drawing": "<path d=\"M1.5 8h4M10.500 8h4M5.500 4.500v7l5-3.500zM10.500 4.500v7\"/>"},
+      {"name": "chip", "label": "Chip", "words": "processor integrated circuit"},
+      {"name": "circuit", "label": "Circuit board", "words": "pcb"},
+      {"name": "battery", "label": "Battery", "words": "cell"}
+    ]
+  },
+  {
+    "name": "Energy and renewables",
+    "words": "power electricity generation renewable wind solar nuclear",
+    "icons": [
+      {"name": "windturbine", "label": "Wind turbine", "words": "wind farm renewable", "drawing": "<circle cx=\"8\" cy=\"7\" r=\"1\"/><path d=\"M8 8v6.500M6 14.500h4M8 6V1.500M8.900 7.500l4.300 2.500M7.100 7.500L2.800 10\"/>"},
+      {"name": "solarpanel", "label": "Solar panel", "words": "photovoltaic pv renewable", "drawing": "<path d=\"M3.5 3h9l2 8h-13zM6.500 3l-1 8M9.500 3l1 8M2.500 7h11M8 11v3M5.500 14h5\"/>"},
+      {"name": "battery", "label": "Battery", "words": "storage charge", "drawing": "<path d=\"M1.5 5h11v6h-11zM12.500 7h2v2h-2M4 7v2M6.500 7v2M9 7v2\"/>"},
+      {"name": "coolingtower", "label": "Cooling tower", "words": "power plant nuclear", "drawing": "<path d=\"M4 14.500c0-4 1.500-5 1.500-8L5 5h6l-.5 1.500c0 3 1.500 4 1.500 8zM5.500 3c.8-1.200 1.700-1.200 2.500 0s1.700 1.200 2.500 0\"/>"},
+      {"name": "radiation", "label": "Radiation", "words": "nuclear radioactive", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"1.2\"/><path d=\"M6.7 10.250L4.900 13.370A6.200 6.200 0 0011.100 13.370L9.300 10.250A2.600 2.600 0 016.700 10.250zM10.600 8H14.200A6.200 6.200 0 0011.100 2.630L9.300 5.750A2.600 2.600 0 0110.600 8zM6.700 5.750L4.900 2.630A6.200 6.200 0 001.800 8H5.400A2.600 2.600 0 016.700 5.750z\"/>"},
+      {"name": "sun", "label": "Sun", "words": "solar"},
+      {"name": "zap", "label": "Electricity", "words": "power"},
+      {"name": "pylon", "label": "Pylon", "words": "grid transmission"},
+      {"name": "substation", "label": "Substation", "words": "transformer"},
+      {"name": "evcharge", "label": "Charging station", "words": "electric"},
+      {"name": "flame", "label": "Flame", "words": "gas heat"}
+    ]
+  },
+  {
+    "name": "Environment",
+    "words": "ecology nature climate sustainability conservation",
+    "icons": [
+      {"name": "oak", "label": "Tree", "words": "nature forest park", "drawing": "<circle cx=\"8\" cy=\"6\" r=\"4.5\"/><path d=\"M8 14.500V7M8 10.500L5.800 8.300M8 9l1.800-1.800M5.500 14.500h5\"/>"},
+      {"name": "seedling", "label": "Seedling", "words": "sprout growth plant", "drawing": "<path d=\"M8 14.500v-7M8 9.500C8 6.500 6 5 2.500 5c0 3 2 4.500 5.500 4.500zM8 7.500C8 4.500 10 3 13.500 3c0 3-2 4.500-5.500 4.500zM5 14.500h6\"/>"},
+      {"name": "ecoglobe", "label": "Green planet", "words": "earth climate sustainable", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5 11c0-3.500 2-5.500 6-6 0 3.500-2 6-5 5.500M5 11l3-3\"/>"},
+      {"name": "leaf", "label": "Leaf", "words": "green sustainable"},
+      {"name": "recycle", "label": "Recycle", "words": "circular"},
+      {"name": "drop", "label": "Drop", "words": "water"},
+      {"name": "terrain", "label": "Mountains", "words": "landscape"},
+      {"name": "windturbine", "label": "Wind turbine", "words": "renewable"}
+    ]
+  },
+  {
+    "name": "Events",
+    "words": "conference exhibition festival party venue",
+    "icons": [
+      {"name": "balloon", "label": "Balloon", "words": "party celebration", "drawing": "<ellipse cx=\"8\" cy=\"6\" rx=\"4\" ry=\"4.5\"/><path d=\"M7.3 10.500h1.400L8 11.500zM8 11.500c0 1.500-1.500 1.500-1.500 3\"/>"},
+      {"name": "fireworks", "label": "Fireworks", "words": "celebration festival show", "drawing": "<path d=\"M8 2v2M8 8v6.500M4.500 2.500L6 4M11.500 2.500L10 4M3 6h2M11 6h2M4.500 9.500L6 8M11.500 9.500L10 8\"/>"},
+      {"name": "chair", "label": "Chair", "words": "seat seating venue", "drawing": "<path d=\"M4.5 1.500v13M4.500 8.500h7v6M4.500 11.500h7\"/>"},
+      {"name": "bunting", "label": "Bunting", "words": "flags decoration fair", "drawing": "<path d=\"M1.5 3c4 2.500 9 2.500 13 0M3.500 4.200L4 7.700l2-2.700M7 5l1 3.500L9 5M10 5l2 2.700.5-3.500\"/>"},
+      {"name": "stage", "label": "Stage", "words": "show performance"},
+      {"name": "ticket", "label": "Ticket", "words": "admission"},
+      {"name": "lanyard", "label": "Lanyard", "words": "badge delegate"},
+      {"name": "mic", "label": "Microphone", "words": "speaker"},
+      {"name": "calendar", "label": "Calendar", "words": "date"}
+    ]
+  },
+  {
+    "name": "Facilities",
+    "words": "facility management building services maintenance cleaning",
+    "icons": [
+      {"name": "fan", "label": "Fan", "words": "ventilation hvac air", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"1.2\"/><path d=\"M8 6.8C5.8 5.8 5.2 3.2 6.8 1.7 9 2.3 10 4.6 8 6.8z\"/><path d=\"M8 6.8C5.8 5.8 5.2 3.2 6.8 1.7 9 2.3 10 4.6 8 6.8z\" transform=\"rotate(90 8 8)\"/><path d=\"M8 6.8C5.8 5.8 5.2 3.2 6.8 1.7 9 2.3 10 4.6 8 6.8z\" transform=\"rotate(180 8 8)\"/><path d=\"M8 6.8C5.8 5.8 5.2 3.2 6.8 1.7 9 2.3 10 4.6 8 6.8z\" transform=\"rotate(270 8 8)\"/>"},
+      {"name": "aircon", "label": "Air conditioning", "words": "hvac cooling climate", "drawing": "<rect x=\"1.5\" y=\"3\" width=\"13\" height=\"6\" rx=\"1.5\"/><path d=\"M3.5 7h9M4.500 11v2M8 11v3M11.500 11v2\"/><path d=\"M12 5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "broom", "label": "Broom", "words": "cleaning sweep janitor", "drawing": "<path d=\"M13.5 1.500L8.500 7.500M6 6l4 4-2.500 4.500h-6l1.500-6zM4 11l-1 3.500M6.500 12l-1.500 2.500\"/>"},
+      {"name": "spray", "label": "Spray bottle", "words": "cleaning disinfect", "drawing": "<path d=\"M5 14.500v-6l1.500-2h3l1.500 2v6zM6.500 6.500V4H10v2.500M6.500 4L5 2.500h5.500M10 4.500h1.500l.5 1.500M5 11h6\"/><path d=\"M13.5 2.5h.01M13.5 4.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "desk", "label": "Desk", "words": "workplace office furniture", "drawing": "<path d=\"M1.500 5h13M2.500 5v9M13.500 5v9M9 5v5h4.500M9 7.500h4.500\"/>"},
+      {"name": "elevator", "label": "Elevator", "words": "lift"},
+      {"name": "radiator", "label": "Radiator", "words": "heating"},
+      {"name": "wrench", "label": "Maintenance", "words": "repair"},
+      {"name": "cctv", "label": "Security camera", "words": "surveillance"},
+      {"name": "door", "label": "Door", "words": "access"}
+    ]
+  },
+  {
+    "name": "Fashion and textiles",
+    "words": "apparel clothing garment textile jewellery",
+    "icons": [
+      {"name": "tshirt", "label": "T-shirt", "words": "clothing apparel garment", "drawing": "<path d=\"M5.5 2L1.500 4.500l1.500 3 2-1V14h6V6.500l2 1 1.500-3L10.500 2a2.500 2.500 0 01-5 0z\"/>"},
+      {"name": "dress", "label": "Dress", "words": "clothing fashion", "drawing": "<path d=\"M6 1.500V4L5 6l1.500 2-3 6.500h9L9.500 8 11 6l-1-2V1.500M6 4c1 1 3 1 4 0\"/>"},
+      {"name": "hanger", "label": "Hanger", "words": "wardrobe clothes", "drawing": "<path d=\"M8 5.500v-1A1.500 1.500 0 106.500 3M8 5.500l6.500 5V12h-13v-1.500z\"/>"},
+      {"name": "scissors", "label": "Scissors", "words": "cut tailor", "drawing": "<circle cx=\"4\" cy=\"4.5\" r=\"2\"/><circle cx=\"4\" cy=\"11.5\" r=\"2\"/><path d=\"M5.7 5.600L14 12M5.700 10.400L14 4\"/>"},
+      {"name": "thread", "label": "Thread", "words": "spool sewing yarn", "drawing": "<path d=\"M4 2h8v2.500H4zM4 11.500h8V14H4zM5 4.500v7M11 4.500v7M5 6.500L11 8M5 9l6 1.500\"/>"},
+      {"name": "shoe", "label": "Shoe", "words": "footwear sneaker", "drawing": "<path d=\"M1.5 12.500v-6l3 .5L6 5l2.500 3.500 4.500 1c1 .3 1.500 1 1.500 3zM1.500 10.500H14M7 6.500l-1 .8M8 8l-1 .8\"/>"},
+      {"name": "glasses", "label": "Glasses", "words": "eyewear optical", "drawing": "<circle cx=\"4.5\" cy=\"9.5\" r=\"2.8\"/><circle cx=\"11.5\" cy=\"9.5\" r=\"2.8\"/><path d=\"M7.300 9c.4-.5 1-.5 1.400 0M1.800 9L3 4.500M14.200 9L13 4.500\"/>"},
+      {"name": "ring", "label": "Ring", "words": "jewellery jewelry diamond", "drawing": "<circle cx=\"8\" cy=\"10\" r=\"4.5\"/><path d=\"M6.5 5.800L5.500 3.500 8 1.500l2.500 2-1 2.300\"/>"},
+      {"name": "gem", "label": "Gem", "words": "jewel"},
+      {"name": "shoppingbag", "label": "Shopping bag", "words": "boutique"}
+    ]
+  },
+  {
+    "name": "Finance and banking",
+    "words": "bank financial services fintech investment capital markets accounting",
+    "icons": [
+      {"name": "institution", "label": "Bank", "words": "institution pillars treasury", "drawing": "<path d=\"M1.5 6L8 2l6.500 4zM3.500 6v6M6.500 6v6M9.500 6v6M12.500 6v6M1.500 12h13M1.500 14h13\"/>"},
+      {"name": "vault", "label": "Vault", "words": "safe deposit", "drawing": "<rect x=\"2\" y=\"2\" width=\"12\" height=\"11\" rx=\"1\"/><circle cx=\"8\" cy=\"7.5\" r=\"2.8\"/><path d=\"M8 4.700V6M8 9v1.300M5.200 7.500h1.300M9.500 7.500h1.300M4 13v1.500M12 13v1.500\"/>"},
+      {"name": "piggybank", "label": "Piggy bank", "words": "savings", "drawing": "<ellipse cx=\"7.5\" cy=\"8.5\" rx=\"5\" ry=\"3.8\"/><path d=\"M12.300 7.500h2.200v2.500h-1.800M5 11.800V14M10 11.800V14M5 5l-.5-2 2.200 1.200M6.800 6.200h2.400M2.500 8.500C1.200 8.500 1.200 7 2.300 7\"/><path d=\"M10.6 7.6h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "wallet", "label": "Wallet", "words": "payment purse", "drawing": "<path d=\"M2 4.500h10.500A1.500 1.500 0 0114 6v6.500a1.500 1.500 0 01-1.500 1.500h-9A1.500 1.500 0 012 12.500zM2 4.500l8-2.500v2.500M10.500 8H14v3h-3.500z\"/>"},
+      {"name": "banknote", "label": "Banknote", "words": "cash money bill", "drawing": "<path d=\"M1.5 4h13v8h-13z\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M4 8h.01M12 8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "candles", "label": "Candlestick chart", "words": "trading stocks market", "drawing": "<path d=\"M4 2v3M4 10v3M2.500 5h3v5h-3zM8 4v2.500M8 10.500v3M6.500 6.500h3v4h-3zM12 1.500v2M12 8v3M10.500 3.500h3V8h-3z\"/>"},
+      {"name": "percent", "label": "Percent", "words": "interest rate", "drawing": "<circle cx=\"4.5\" cy=\"4.5\" r=\"2\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"2\"/><path d=\"M12.5 3.500l-9 9\"/>"},
+      {"name": "calculator", "label": "Calculator", "words": "accounting compute", "drawing": "<rect x=\"3\" y=\"1.5\" width=\"10\" height=\"13\" rx=\"1.5\"/><path d=\"M5 4h6v2.500H5z\"/><path d=\"M5.5 9h.01M8 9h.01M10.5 9h.01M5.5 12h.01M8 12h.01M10.5 12h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "blockchain", "label": "Blockchain", "words": "ledger crypto distributed", "drawing": "<path d=\"M1.5 3h4v4h-4zM6 9h4v4H6zM10.500 3h4v4h-4zM3.500 7v4H6M10 11h2.500V7\"/>"},
+      {"name": "coin", "label": "Coin", "words": "money"},
+      {"name": "card", "label": "Card", "words": "payment"},
+      {"name": "receipt", "label": "Receipt", "words": "invoice"},
+      {"name": "trend", "label": "Trend", "words": "growth"}
+    ]
+  },
+  {
+    "name": "Food and beverage",
+    "words": "restaurant catering food drink horeca",
+    "icons": [
+      {"name": "cutlery", "label": "Cutlery", "words": "restaurant dining fork knife", "drawing": "<path d=\"M4 2v3.500a1.500 1.500 0 003 0V2M5.500 2v12.500M11.500 14.500V2c-1.500 1.200-2 3.500-2 6.500h2\"/>"},
+      {"name": "chefhat", "label": "Chef hat", "words": "kitchen cook", "drawing": "<path d=\"M4.5 10.500a3 3 0 01-.6-5.900 4.200 4.200 0 018.200 0 3 3 0 01-.6 5.900zM4.500 10.500V14h7v-3.500M4.500 12h7\"/>"},
+      {"name": "bottle", "label": "Bottle", "words": "drink beverage", "drawing": "<path d=\"M6.5 1.500h3M7 1.500v3l-2 3v7h6v-7l-2-3v-3M5 10h6\"/>"},
+      {"name": "mug", "label": "Mug", "words": "coffee tea cup", "drawing": "<path d=\"M2.5 4.500H11V11a2.500 2.500 0 01-2.500 2.500H5A2.500 2.500 0 012.500 11zM11 6h1.500a2 2 0 010 4H11M5 1.500V3M8 1.500V3\"/>"},
+      {"name": "wineglass", "label": "Wine glass", "words": "wine bar drink", "drawing": "<path d=\"M4.5 2h7c0 4-1 6-3.500 6S4.500 6 4.500 2zM8 8v6M5.500 14h5M4.800 4.500h6.400\"/>"},
+      {"name": "pizza", "label": "Pizza", "words": "fast food slice", "drawing": "<path d=\"M2 3.500c4-2 8-2 12 0L8 14.500zM3 5.500c3.500-1.500 6.500-1.500 10 0\"/><path d=\"M6.5 7h.01M9.5 7.5h.01M8 10.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "cake", "label": "Cake", "words": "bakery pastry birthday", "drawing": "<path d=\"M2.5 14V9.500h11V14M2.500 11.500c1.500 1 2.500 1 3.700 0s2.400-1 3.600 0 2.200 1 3.700 0M5 9.500V7M8 9.500V7M11 9.500V7M1.500 14h13\"/><path d=\"M5 5h.01M8 5h.01M11 5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "carrot", "label": "Carrot", "words": "vegetable fresh produce", "drawing": "<path d=\"M9.5 6.500c1.500 1.500 0 3-1.500 4.500L2.500 14l3-5.500C7 7 8 5 9.500 6.500zM10 6l2-3M10 6l4-1M10 6l3.500 1.500M6 9.500l1 1M5 11.500l.8.8\"/>"},
+      {"name": "apple", "label": "Apple", "words": "fruit"},
+      {"name": "fish", "label": "Fish", "words": "seafood"},
+      {"name": "wheat", "label": "Wheat", "words": "grain bread"},
+      {"name": "egg", "label": "Egg", "words": "dairy"}
+    ]
+  },
+  {
+    "name": "Forestry and wood",
+    "words": "forest timber lumber paper pulp",
+    "icons": [
+      {"name": "pine", "label": "Pine", "words": "conifer forest tree", "drawing": "<path d=\"M8 1.500L11.500 6H10l3 4h-2l2.500 3.500h-11L5 10H3l3-4H4.500zM8 13.500v1\"/>"},
+      {"name": "log", "label": "Log", "words": "trunk timber wood", "drawing": "<ellipse cx=\"4.5\" cy=\"8\" rx=\"2.5\" ry=\"4\"/><ellipse cx=\"4.5\" cy=\"8\" rx=\"0.9\" ry=\"1.5\"/><path d=\"M4.5 4H12c1.400 0 2.500 1.800 2.500 4s-1.100 4-2.500 4H4.500M9 7h3M8.500 9.500h2\"/>"},
+      {"name": "axe", "label": "Axe", "words": "felling chop", "drawing": "<path d=\"M3 14l7-9M8.500 3.500l2-2c2 .5 3.500 2 4 4l-2 2c-1-1.500-2.500-3-4-4z\"/>"},
+      {"name": "saw", "label": "Saw", "words": "sawmill cut", "drawing": "<rect x=\"10\" y=\"3.5\" width=\"4.5\" height=\"8.5\" rx=\"1.5\"/><path d=\"M10 5L1.500 7.500V11H10M1.500 11l1 1.500 1-1.500 1 1.500 1-1.500 1 1.500 1-1.500 1 1.500 1-1.500M11.500 6.500v2.500H13V6.500z\"/>"},
+      {"name": "planks", "label": "Timber", "words": "planks lumber boards", "drawing": "<path d=\"M1.5 10.500h13v3h-13zM3 7.500h10v3H3zM4.500 4.500h7v3h-7zM6 6h1M9 9h1.500M4 12h2\"/>"},
+      {"name": "oak", "label": "Tree", "words": "forest"},
+      {"name": "leaf", "label": "Leaf", "words": "foliage"}
+    ]
+  },
+  {
+    "name": "Gaming",
+    "words": "games video games esports entertainment",
+    "icons": [
+      {"name": "gamepad", "label": "Gamepad", "words": "controller console", "drawing": "<path d=\"M4.5 4.500h7a3.300 3.300 0 013.200 4.200l-.7 2.700a1.700 1.700 0 01-3.100.4L10 10.500H6l-.9 1.300a1.700 1.700 0 01-3.100-.4l-.7-2.700A3.300 3.300 0 014.500 4.500zM4.300 7.500h2.200M5.400 6.400v2.200\"/><path d=\"M10 8.2h.01M11.8 6.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "joystick", "label": "Joystick", "words": "arcade control", "drawing": "<path d=\"M2.5 11h11v3h-11zM8 11V5.800M4.500 12.500H6\"/><circle cx=\"8\" cy=\"4\" r=\"1.8\"/>"},
+      {"name": "vrheadset", "label": "VR headset", "words": "virtual reality goggles", "drawing": "<path d=\"M1.5 5.500a1 1 0 011-1h11a1 1 0 011 1V11a1 1 0 01-1 1h-3L9 10H7l-1.500 2h-3a1 1 0 01-1-1z\"/>"},
+      {"name": "ghost", "label": "Ghost", "words": "character arcade", "drawing": "<path d=\"M3 14V7.500a5 5 0 0110 0V14l-1.700-1.500L9.700 14 8 12.500 6.300 14l-1.600-1.500z\"/><path d=\"M6.2 7.5h.01M9.8 7.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "dice", "label": "Dice", "words": "chance board game random", "drawing": "<rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 5h.01M11 5h.01M8 8h.01M5 11h.01M11 11h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "playingcards", "label": "Playing cards", "words": "card game casino", "drawing": "<path d=\"M5.5 2.500H13V13H5.500zM5.500 4.500l-3 1 2 8.500 3.500-1M9.250 5.500L11 7.750 9.250 10 7.500 7.750z\"/>"},
+      {"name": "sword", "label": "Sword", "words": "fantasy weapon role-playing", "drawing": "<path d=\"M13.5 2.500h-3l-6 6 3 3 6-6zM3 7.500L8.500 13M4.500 11.500l-2 2\"/>"},
+      {"name": "trophy", "label": "Trophy", "words": "winner"},
+      {"name": "headphones", "label": "Headset", "words": "audio"}
+    ]
+  },
+  {
+    "name": "GIS",
+    "words": "geographic information system geo spatial mapping cartography geodata",
+    "icons": [
+      {"name": "mapmarker", "label": "Map marker", "words": "location place point", "drawing": "<path d=\"M8 9.500S5 6.800 5 4.500a3 3 0 016 0c0 2.300-3 5-3 5zM4.500 9L2 10.500v4L6 13l4 1.500 4-1.500v-4L11.500 9M6 13v-2M10 14.500v-2.500\"/><circle cx=\"8\" cy=\"4.5\" r=\"1\"/>"},
+      {"name": "graticule", "label": "Graticule", "words": "latitude longitude projection grid", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><ellipse cx=\"8\" cy=\"8\" rx=\"3\" ry=\"6.2\"/><path d=\"M1.8 8h12.400M3.200 4.500h9.600M3.200 11.500h9.600\"/>"},
+      {"name": "polygon", "label": "Polygon", "words": "area feature geometry vector", "drawing": "<path d=\"M4.3 4.700l4.500-1.900M10.500 3.300l2 3.300M12.600 8.400l-2.200 3.800M9 12.800l-4-1M3.900 10.500l-.3-4.500\"/><circle cx=\"3.5\" cy=\"5\" r=\"1\"/><circle cx=\"9.7\" cy=\"2.5\" r=\"1\"/><circle cx=\"13\" cy=\"7.5\" r=\"1\"/><circle cx=\"10\" cy=\"13\" r=\"1\"/><circle cx=\"4\" cy=\"11.5\" r=\"1\"/>"},
+      {"name": "raster", "label": "Raster", "words": "grid cells imagery pixels", "drawing": "<path d=\"M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12\"/><path d=\"M6 2h4v4H6zM2 6h4v4H2zM10 10h4v4h-4z\" fill=\"currentColor\" stroke=\"none\" opacity=\"0.45\"/>"},
+      {"name": "contours", "label": "Contours", "words": "elevation isolines relief", "drawing": "<path d=\"M8 2c3.500 0 6 2 6 5.500S12 14 7.500 14 2 11.500 2 8s2.500-6 6-6zM8 5c1.800 0 3 1 3 2.700S10 11 7.800 11 5 9.700 5 8s1.200-3 3-3z\"/><path d=\"M8 8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "terrain", "label": "Terrain", "words": "mountains elevation landscape", "drawing": "<path d=\"M1.5 13.500l4.500-8 3 5 2-3 3.500 6zM4.500 8.200l1.500 1 1.500-1\"/>"},
+      {"name": "scalebar", "label": "Scale bar", "words": "distance map scale", "drawing": "<path d=\"M1.5 10V7M14.500 10V7M1.500 10h13M8 10V8M4.750 10V9M11.250 10V9\"/>"},
+      {"name": "northarrow", "label": "North arrow", "words": "orientation bearing", "drawing": "<path d=\"M8 1.500l4 12-4-2.500-4 2.500zM8 1.500V11\"/>"},
+      {"name": "locate", "label": "Locate", "words": "gps position gnss", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"4.2\"/><path d=\"M8 1.500v2.300M8 12.200v2.300M1.500 8h2.300M12.200 8h2.300\"/><path d=\"M8 8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "geofence", "label": "Geofence", "words": "boundary zone perimeter", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\" stroke-dasharray=\"2 2.330\"/><path d=\"M8 11.500S5.500 9 5.500 7a2.500 2.500 0 015 0c0 2-2.500 4.500-2.500 4.500z\"/><path d=\"M8 7h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "parcels", "label": "Parcels", "words": "cadastre land registry lots", "drawing": "<path d=\"M2 2h12v12H2zM2 7h6.500M8.500 2v12M8.500 10H14M5 7v7\"/>"},
+      {"name": "map", "label": "Map", "words": "geography"},
+      {"name": "layers", "label": "Layers", "words": "map layers"},
+      {"name": "pin", "label": "Pin", "words": "location"},
+      {"name": "compass", "label": "Compass", "words": "direction"},
+      {"name": "globe", "label": "Globe", "words": "earth"},
+      {"name": "satellite", "label": "Satellite", "words": "remote sensing"},
+      {"name": "route", "label": "Route", "words": "path"}
+    ]
+  },
+  {
+    "name": "Government",
+    "words": "state national administration parliament ministry policy",
+    "icons": [
+      {"name": "capitol", "label": "Capitol", "words": "parliament congress seat of government", "drawing": "<path d=\"M1.5 14h13M2.500 14V9.500h11V14M5 9.500a3 3 0 016 0M8 6.500V2h2M5.500 11.500V14M8 11.500V14M10.500 11.500V14\"/>"},
+      {"name": "institution", "label": "Institution", "words": "ministry agency authority"},
+      {"name": "ballot", "label": "Ballot", "words": "vote election referendum", "drawing": "<path d=\"M2 8h12v6H2zM5.500 8V2.500h5V8M5.500 10.500h5M7 5.500l1 1 1.500-2\"/>"},
+      {"name": "podium", "label": "Podium", "words": "speech address minister", "drawing": "<circle cx=\"8\" cy=\"3\" r=\"1.6\"/><path d=\"M2.500 6.500h11l-1.500 3h-8zM5 9.500v5M11 9.500v5M3.500 14.500h9\"/>"},
+      {"name": "hemicycle", "label": "Hemicycle", "words": "parliament seats chamber", "drawing": "<path d=\"M2 12a6 6 0 0112 0M4.500 12a3.500 3.500 0 017 0M7 12a1 1 0 012 0M1.500 14h13\"/>"},
+      {"name": "crown", "label": "Crown", "words": "monarchy royal kingdom", "drawing": "<path d=\"M2.5 12l-1-7L5 8l3-4.500L11 8l3.500-3-1 7zM2.500 14h11\"/>"},
+      {"name": "scroll", "label": "Act", "words": "scroll law decree legislation", "drawing": "<path d=\"M4 11V2.500h8.500V12a1.500 1.500 0 01-3 0v-1H2v1a1.500 1.500 0 001.500 1.500H11M6.500 5.500H10M6.500 8H10\"/>"},
+      {"name": "taxform", "label": "Tax form", "words": "tax revenue return", "drawing": "<path d=\"M3.5 1.500h9v13h-9zM6 10.500l4-5\"/><circle cx=\"6.3\" cy=\"6\" r=\"0.9\"/><circle cx=\"9.7\" cy=\"10\" r=\"0.9\"/>"},
+      {"name": "embassy", "label": "Embassy", "words": "diplomacy foreign affairs", "drawing": "<path d=\"M2.5 14V7h8v7M1.500 14h13M4.500 9.500h1M7.500 9.500h1M5.500 14v-2h2v2M12.500 14V2.500M12.500 3h-4l1 1.500-1 1.500h4\"/>"},
+      {"name": "flag", "label": "Flag", "words": "nation"},
+      {"name": "balance", "label": "Justice", "words": "law"},
+      {"name": "passport", "label": "Passport", "words": "citizen"}
+    ]
+  },
+  {
+    "name": "Healthcare",
+    "words": "health care medical hospital clinic patient medicine",
+    "icons": [
+      {"name": "pulse", "label": "Pulse", "words": "heartbeat ecg vital signs", "drawing": "<path d=\"M1.5 8h3L6 4l3 8 1.500-4h4\"/>"},
+      {"name": "stethoscope", "label": "Stethoscope", "words": "doctor physician examination", "drawing": "<path d=\"M3.5 2v4.500a3 3 0 006 0V2M6.500 9.500v1a3.200 3.200 0 006.400 0V9\"/><circle cx=\"12.9\" cy=\"7.5\" r=\"1.5\"/>"},
+      {"name": "pill", "label": "Pill", "words": "medication drug capsule", "drawing": "<rect x=\"2\" y=\"5.250\" width=\"12\" height=\"5.500\" rx=\"2.750\" transform=\"rotate(-45 8 8)\"/><path d=\"M6.050 6.050l3.900 3.900\"/>"},
+      {"name": "syringe", "label": "Syringe", "words": "injection vaccine", "drawing": "<path d=\"M9.5 3.500l3 3L7 12 4 9zM11 5l2-2M11.500 1.500l3 3M5.500 10.500L2 14M7.500 5.500L9 7\"/>"},
+      {"name": "hospital", "label": "Hospital", "words": "clinic building care", "drawing": "<path d=\"M2.5 14V3h11v11M1.500 14h13M8 5v4M6 7h4M6.500 14v-2.500h3V14\"/>"},
+      {"name": "ambulance", "label": "Ambulance", "words": "emergency paramedic", "drawing": "<path d=\"M1.5 5h8v6.500h-8zM9.500 7h3l2 2.500v2h-5M3.500 8.250h4M5.500 6.250v4\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.3\"/><circle cx=\"11.5\" cy=\"12\" r=\"1.3\"/>"},
+      {"name": "firstaid", "label": "First aid", "words": "kit emergency", "drawing": "<path d=\"M2 5h12v8.500H2zM6 5V3h4v2M8 7.250v4M6 9.250h4\"/>"},
+      {"name": "bandage", "label": "Bandage", "words": "plaster wound", "drawing": "<rect x=\"1.500\" y=\"5.250\" width=\"13\" height=\"5.500\" rx=\"2\" transform=\"rotate(-45 8 8)\"/><path d=\"M7.620 4.500l3.880 3.880M4.500 7.620l3.880 3.880\"/><path d=\"M8 8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "thermometer", "label": "Thermometer", "words": "temperature fever", "drawing": "<path d=\"M6.5 9.500v-6a1.500 1.500 0 013 0v6a2.500 2.500 0 11-3 0zM8 6v5.500\"/>"},
+      {"name": "hospitalbed", "label": "Hospital bed", "words": "ward inpatient admission", "drawing": "<path d=\"M1.5 3.500v10M14.500 13.500V9a2 2 0 00-2-2H7v4M1.500 11h13\"/><circle cx=\"4.3\" cy=\"8.3\" r=\"1.5\"/>"},
+      {"name": "tooth", "label": "Tooth", "words": "dental dentist", "drawing": "<path d=\"M5 2.500c-2 0-3 1.500-3 3.500s1 3 1.500 5c.4 1.600.6 3 1.500 3 1 0 1-2.500 3-2.500s2 2.500 3 2.500c.9 0 1.100-1.400 1.500-3 .5-2 1.500-3 1.500-5s-1-3.500-3-3.500c-1.200 0-1.800.7-3 .7s-1.800-.7-3-.7z\"/>"},
+      {"name": "wheelchair", "label": "Wheelchair", "words": "disability mobility", "drawing": "<circle cx=\"7\" cy=\"10.5\" r=\"3.8\"/><circle cx=\"6\" cy=\"3\" r=\"1.3\"/><path d=\"M6 5v5h4.500l2 3.500H14M6 7.500h3.500\"/>"},
+      {"name": "heart", "label": "Heart", "words": "cardiology"},
+      {"name": "cross", "label": "Medical cross", "words": "health"},
+      {"name": "dna", "label": "DNA", "words": "genetics"},
+      {"name": "microscope", "label": "Microscope", "words": "laboratory"}
+    ]
+  },
+  {
+    "name": "Hospitality and tourism",
+    "words": "hotel travel leisure tourism holiday",
+    "icons": [
+      {"name": "hotel", "label": "Hotel", "words": "accommodation lodging", "drawing": "<path d=\"M3 14.500v-12h10v12M1.500 14.500h13M6 5v4M10 5v4M6 7h4M6.500 14.500V12h3v2.500\"/>"},
+      {"name": "servicebell", "label": "Service bell", "words": "reception concierge desk", "drawing": "<path d=\"M2.5 11.500a5.500 5.500 0 0111 0zM1.500 13.500h13M8 6V4M6.500 4h3\"/>"},
+      {"name": "luggage", "label": "Luggage", "words": "suitcase baggage travel", "drawing": "<rect x=\"3\" y=\"4.5\" width=\"10\" height=\"9\" rx=\"1.5\"/><path d=\"M6 4.500v-2h4v2M6 7.500V11M10 7.500V11M5 13.500v1M11 13.500v1\"/>"},
+      {"name": "palm", "label": "Palm tree", "words": "beach resort holiday", "drawing": "<path d=\"M8.5 14.500c0-3-.5-5.500-1.500-8M7 6.500C5.500 5 3.500 5 2 6.500M7 6.500C6 4.500 4 3.500 2 4M7 6.500c.5-2.500 2.500-4 5-4M7 6.500c2-1.500 4.500-1.500 6.500.5M7 6.500c2 0 3.500 1 4.500 3M4 14.500h8\"/>"},
+      {"name": "tent", "label": "Tent", "words": "camping outdoor", "drawing": "<path d=\"M8 3L1.500 13.500h13zM8 3l-.8-1.500M8 3l.8-1.500M8 8l-2.500 5.500M8 8l2.500 5.500\"/>"},
+      {"name": "cocktail", "label": "Cocktail", "words": "bar drink leisure", "drawing": "<path d=\"M2.5 3h11L8 9zM8 9v5M5.500 14h5M4.700 5.500h6.600M10 3l2-1.500\"/>"},
+      {"name": "hospitalbed", "label": "Bed", "words": "room night stay"},
+      {"name": "plane", "label": "Plane", "words": "flight"},
+      {"name": "cutlery", "label": "Restaurant", "words": "dining"},
+      {"name": "ticket", "label": "Ticket", "words": "booking"},
+      {"name": "passport", "label": "Passport", "words": "travel"}
+    ]
+  },
+  {
+    "name": "Human resources",
+    "words": "hr people personnel recruitment talent workforce",
+    "icons": [
+      {"name": "addperson", "label": "New hire", "words": "recruit onboard add person", "drawing": "<circle cx=\"6.5\" cy=\"5.5\" r=\"2.8\"/><path d=\"M1.5 14c.4-3 2.200-4.500 5-4.500 1.300 0 2.400.3 3.200 1M12 9v5M9.500 11.500h5\"/>"},
+      {"name": "resume", "label": "Resume", "words": "cv applicant candidate", "drawing": "<path d=\"M3 1.500h10v13H3zM4.500 9.500c.3-1.200 1-1.800 2-1.800s1.700.6 2 1.800M10 5h1.500M10 7.500h1.500M5 12h6\"/><circle cx=\"6.5\" cy=\"5.5\" r=\"1.5\"/>"},
+      {"name": "meeting", "label": "Meeting", "words": "team round table", "drawing": "<ellipse cx=\"8\" cy=\"10.5\" rx=\"4\" ry=\"2.2\"/><circle cx=\"8\" cy=\"4.5\" r=\"1.6\"/><circle cx=\"2.8\" cy=\"7.5\" r=\"1.3\"/><circle cx=\"13.2\" cy=\"7.5\" r=\"1.3\"/>"},
+      {"name": "lanyard", "label": "Lanyard", "words": "staff pass employee badge", "drawing": "<path d=\"M5 1.500l3 6 3-6M6.500 7.500h3V9h-3zM4.500 9h7v5.500h-7zM6.500 12h3\"/>"},
+      {"name": "users", "label": "Team", "words": "people"},
+      {"name": "badge", "label": "Identity badge", "words": "employee"},
+      {"name": "org", "label": "Organisation chart", "words": "structure"},
+      {"name": "timesheet", "label": "Timesheet", "words": "hours"},
+      {"name": "handshake", "label": "Handshake", "words": "offer"}
+    ]
+  },
+  {
+    "name": "Insurance",
+    "words": "insurer cover policy risk claims underwriting",
+    "icons": [
+      {"name": "umbrella", "label": "Umbrella", "words": "cover protection", "drawing": "<path d=\"M1.5 8a6.500 6.500 0 0113 0zM8 8v4.500a1.500 1.500 0 01-3 0\"/>"},
+      {"name": "lifebuoy", "label": "Lifebuoy", "words": "rescue life support", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><circle cx=\"8\" cy=\"8\" r=\"2.6\"/><path d=\"M3.6 3.600l2.600 2.600M9.800 9.800l2.600 2.600M12.400 3.600L9.800 6.200M6.200 9.800l-2.600 2.600\"/>"},
+      {"name": "homecover", "label": "Home cover", "words": "property insured house", "drawing": "<path d=\"M2 7.500L8 2l6 5.500M3.500 6.500V14h9V6.500M6 10l1.500 1.500 3-3.500\"/>"},
+      {"name": "claim", "label": "Claim", "words": "damage report incident", "drawing": "<path d=\"M3.5 1.500h6l3 3v10h-9zM9.500 1.500v3h3M8 7v3.500\"/><path d=\"M8 12.3h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "shield", "label": "Shield", "words": "protected"},
+      {"name": "contract", "label": "Policy", "words": "contract"},
+      {"name": "car", "label": "Car", "words": "motor"},
+      {"name": "heart", "label": "Heart", "words": "life health"}
+    ]
+  },
+  {
+    "name": "Legal",
+    "words": "law legal court justice compliance lawyers",
+    "icons": [
+      {"name": "gavel", "label": "Gavel", "words": "court judge ruling", "drawing": "<path d=\"M7.5 1.500l5 5-2 2-5-5zM7.800 6.200L2.500 11.500M8 14.500h6.500M9.500 14.500v-2H13v2\"/>"},
+      {"name": "contract", "label": "Contract", "words": "agreement signature", "drawing": "<path d=\"M3.5 1.500h6l3 3v10h-9zM9.500 1.500v3h3M5.500 7h5M5.500 11.500c1-2 1.500-2 2 0s1 .5 1.500-.5 1 .5 1.500.5\"/>"},
+      {"name": "paragraph", "label": "Section", "words": "paragraph clause statute", "drawing": "<path d=\"M10.5 4.300c0-1-1-1.800-2.500-1.800S5.500 3.300 5.500 4.500c0 2.300 5 2.200 5 4.700 0 1.100-1 1.800-2.500 1.800M5.500 11.700c0 1 1 1.800 2.500 1.800s2.500-.8 2.500-2c0-2.300-5-2.200-5-4.700C5.500 5.700 6.500 5 8 5\"/>"},
+      {"name": "copyright", "label": "Copyright", "words": "intellectual property", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M10.200 6.300a2.800 2.800 0 100 3.400\"/>"},
+      {"name": "balance", "label": "Scales", "words": "justice"},
+      {"name": "scroll", "label": "Statute", "words": "law"},
+      {"name": "stamp", "label": "Notary stamp", "words": "certify"},
+      {"name": "handcuffs", "label": "Handcuffs", "words": "criminal"}
+    ]
+  },
+  {
+    "name": "Logistics and postal",
+    "words": "supply chain warehouse freight shipping mail courier distribution",
+    "icons": [
+      {"name": "forklift", "label": "Forklift", "words": "warehouse lift truck", "drawing": "<path d=\"M2 11.500V5h4l1.500 3.500H9v3M2 8.500h5.500M10.500 2.500v10.500h4M5.300 12.500h1.200\"/><circle cx=\"3.8\" cy=\"12.5\" r=\"1.5\"/><circle cx=\"8\" cy=\"12.5\" r=\"1.5\"/>"},
+      {"name": "pallet", "label": "Pallet", "words": "goods load unit", "drawing": "<path d=\"M1.5 10.500h13M1.500 13.500h13M2.500 10.500v3M8 10.500v3M13.500 10.500v3M3.500 10.500V5h4v5.500M7.500 10.500v-7h5v7\"/>"},
+      {"name": "container", "label": "Container", "words": "shipping freight intermodal", "drawing": "<path d=\"M1.5 4h13v8.500h-13zM4 6v4.500M6.500 6v4.500M9 6v4.500M11.500 6v4.500\"/>"},
+      {"name": "warehouse", "label": "Warehouse", "words": "storage depot distribution centre", "drawing": "<path d=\"M1.5 14.500V6L8 2.500 14.500 6v8.500M4.500 14.500v-6h7v6M4.500 10.500h7M4.500 12.500h7\"/>"},
+      {"name": "trolley", "label": "Hand truck", "words": "trolley dolly carry", "drawing": "<path d=\"M3 1.500h2l2.500 10.500h6M6 4.500h6.500V10H7.200\"/><circle cx=\"6\" cy=\"13\" r=\"1.5\"/>"},
+      {"name": "weight", "label": "Weight", "words": "kilogram mass load", "drawing": "<circle cx=\"8\" cy=\"3.8\" r=\"1.6\"/><path d=\"M4.5 5.500h7l2 8.500h-11z\"/>"},
+      {"name": "mailbox", "label": "Mailbox", "words": "post letter box", "drawing": "<path d=\"M1.5 8.500a3 3 0 016 0V12h-6zM4.500 5.500h7a3 3 0 013 3V12h-7M8 12v2.500M10.500 8h2V5.500\"/>"},
+      {"name": "parcel", "label": "Parcel", "words": "shipment delivery box", "drawing": "<path d=\"M2 4.500h12V14H2zM6.500 4.500V8h3V4.500M2 4.500l1.500-2.500h9l1.500 2.500\"/>"},
+      {"name": "postage", "label": "Postage stamp", "words": "mail franking", "drawing": "<rect x=\"2.500\" y=\"2.500\" width=\"11\" height=\"11\" stroke-dasharray=\"1.200 1.550\"/><path d=\"M5 5h6v6H5z\"/>"},
+      {"name": "truck", "label": "Truck", "words": "delivery"},
+      {"name": "package", "label": "Package", "words": "box"},
+      {"name": "barcode", "label": "Barcode", "words": "scan track"},
+      {"name": "mail", "label": "Mail", "words": "letter"},
+      {"name": "cargoship", "label": "Cargo ship", "words": "sea freight"},
+      {"name": "route", "label": "Route", "words": "transport"}
+    ]
+  },
+  {
+    "name": "Manufacturing",
+    "words": "industry factory discrete assembly plant machining",
+    "icons": [
+      {"name": "robotarm", "label": "Robot arm", "words": "industrial robot automation", "drawing": "<path d=\"M2 14h7M3.500 14v-2h4v2M5.500 12l-.7-4.300M5.600 5.900l3.300-1.800M10.800 4.400l1.700 2.100M11 9V7.500l1.500-1 1.500 1V9\"/><circle cx=\"4.5\" cy=\"6.5\" r=\"1.2\"/><circle cx=\"10\" cy=\"3.5\" r=\"1.2\"/>"},
+      {"name": "conveyor", "label": "Conveyor", "words": "belt line assembly", "drawing": "<rect x=\"1.5\" y=\"9.5\" width=\"13\" height=\"4\" rx=\"2\"/><path d=\"M3.5 9.500V6H7v3.500M9.500 9.500V7h3v2.500\"/><path d=\"M4 11.5h.01M8 11.5h.01M12 11.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "weldmask", "label": "Welding mask", "words": "welder fabrication", "drawing": "<path d=\"M3.5 4.500L8 2l4.500 2.500v6L8 14.500l-4.500-4zM5.500 6.500h5V9h-5z\"/>"},
+      {"name": "caliper", "label": "Caliper", "words": "measure precision metrology", "drawing": "<path d=\"M1.5 3h13v2.500h-13zM2.500 5.500V13L5 10V5.500M10.500 5.500V10L8 13V5.500M4 3v1M6.500 3v1M9 3v1M11.500 3v1\"/>"},
+      {"name": "printer3d", "label": "3D printer", "words": "additive manufacturing prototype", "drawing": "<path d=\"M2.5 14V2.500h11V14M1.500 14h13M2.500 5h11M7 5v1.500L8 8l1-1.500V5M5.500 14v-3h5v3\"/>"},
+      {"name": "nut", "label": "Nut", "words": "fastener hardware", "drawing": "<path d=\"M8 1.500l5.600 3.250v6.500L8 14.500l-5.600-3.250v-6.500z\"/><circle cx=\"8\" cy=\"8\" r=\"2.6\"/>"},
+      {"name": "screw", "label": "Screw", "words": "fastener bolt", "drawing": "<path d=\"M4.5 2h7l-1 2.500h-5zM6.500 4.500v8l1.500 2 1.500-2v-8M6.500 7l3-1M6.500 9.500l3-1M6.500 12l3-1\"/>"},
+      {"name": "anvil", "label": "Anvil", "words": "forge metalwork", "drawing": "<path d=\"M3.5 4h11c0 2-1.500 3.500-4 3.500V10l2 2.500V14h-8v-1.500l2-2.500V7.500C5 7.500 3.500 7 1.500 5.500h2z\"/>"},
+      {"name": "controlpanel", "label": "Control panel", "words": "operator hmi scada", "drawing": "<path d=\"M1.5 2.500h13v11h-13zM9 5h3.500M9 7.500h3.500M4 11h1M7 11h1M10 11h2.500\"/><circle cx=\"5\" cy=\"6.2\" r=\"1.6\"/>"},
+      {"name": "factory", "label": "Factory", "words": "plant"},
+      {"name": "gear", "label": "Gear", "words": "mechanical"},
+      {"name": "wrench", "label": "Wrench", "words": "tooling"},
+      {"name": "hardhat", "label": "Hard hat", "words": "safety"}
+    ]
+  },
+  {
+    "name": "Maritime and fisheries",
+    "words": "shipping port sea vessel fishing marine",
+    "icons": [
+      {"name": "anchor", "label": "Anchor", "words": "port harbour mooring", "drawing": "<circle cx=\"8\" cy=\"3.5\" r=\"1.7\"/><path d=\"M8 5.200V14M5 7.500h6M2.500 9.500C2.500 12 5 14 8 14s5.500-2 5.500-4.500\"/>"},
+      {"name": "cargoship", "label": "Cargo ship", "words": "container vessel freight", "drawing": "<path d=\"M1.5 9.500h13l-2 4.500h-9zM3.500 9.500V7h3v2.500M6.500 9.500v-4h3v4M9.500 9.500V7h3v2.500\"/>"},
+      {"name": "sailboat", "label": "Sailboat", "words": "yacht sailing", "drawing": "<path d=\"M8 1.500V11M8 2.500l5 8.500H8M8 4.500L4 11h4M2 12.500h12l-1.500 2h-9z\"/>"},
+      {"name": "lighthouse", "label": "Lighthouse", "words": "beacon navigation coast", "drawing": "<path d=\"M6 14.500l1-8h2l1 8M5 14.500h6M6.500 4h3v2.500h-3zM6.500 4L8 2.500 9.500 4M4 4.500l-2-.5M4 6l-2 .5M12 4.500l2-.5M12 6l2 .5M6.500 10.500h3\"/>"},
+      {"name": "helm", "label": "Helm", "words": "ship wheel steering captain", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"4.2\"/><circle cx=\"8\" cy=\"8\" r=\"1.2\"/><path d=\"M8 1.500v5.300M8 9.200v5.300M1.500 8h5.300M9.200 8h5.300M3.400 3.400l3.800 3.800M8.800 8.800l3.800 3.800M12.600 3.400L8.800 7.200M7.200 8.800l-3.800 3.800\"/>"},
+      {"name": "fish", "label": "Fish", "words": "fishery catch seafood", "drawing": "<path d=\"M1.5 8c2-3 4-4 6.500-4s4 1.500 4.500 4c-.5 2.500-2 4-4.500 4s-4.500-1-6.500-4zM12.500 8l2-3v6z\"/><path d=\"M5 7.3h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "fishhook", "label": "Fish hook", "words": "angling fishing", "drawing": "<path d=\"M9 4v6.500a3 3 0 01-6 0V8l2 2\"/><circle cx=\"9\" cy=\"2.8\" r=\"1.2\"/>"},
+      {"name": "wave", "label": "Wave", "words": "sea ocean"},
+      {"name": "container", "label": "Container", "words": "port"},
+      {"name": "compass", "label": "Compass", "words": "navigation"},
+      {"name": "lifebuoy", "label": "Lifebuoy", "words": "safety"}
+    ]
+  },
+  {
+    "name": "Marketing",
+    "words": "advertising brand campaign promotion sales communication",
+    "icons": [
+      {"name": "billboard", "label": "Billboard", "words": "outdoor advertising poster", "drawing": "<path d=\"M1.5 2.500h13v7h-13zM5 9.500v5M11 9.500v5M3.500 14.500h9M4 5h5M4 7h3\"/>"},
+      {"name": "audience", "label": "Audience", "words": "segment target group persona", "drawing": "<circle cx=\"8\" cy=\"5\" r=\"2\"/><circle cx=\"3.5\" cy=\"6.5\" r=\"1.5\"/><circle cx=\"12.5\" cy=\"6.5\" r=\"1.5\"/><path d=\"M4.5 13.500C4.800 11.200 6 10 8 10s3.200 1.200 3.500 3.500M1.500 12c.2-1.300.8-2.200 2-2.500M14.500 12c-.2-1.300-.8-2.200-2-2.500\"/>"},
+      {"name": "thumbsup", "label": "Thumbs up", "words": "like engagement approval", "drawing": "<path d=\"M2 7.500h2.500V14H2zM4.500 8L7 2.500a1.500 1.500 0 012.500 1.300L9 6.500h3.500A1.500 1.500 0 0114 8.300l-1 4.500a1.500 1.500 0 01-1.500 1.200h-7\"/>"},
+      {"name": "feed", "label": "Feed", "words": "social media rss content", "drawing": "<circle cx=\"3.3\" cy=\"12.7\" r=\"1.2\"/><path d=\"M2.5 7.500a6 6 0 016 6M2.500 3A10.500 10.500 0 0113 13.500\"/>"},
+      {"name": "megaphone", "label": "Megaphone", "words": "announce"},
+      {"name": "trend", "label": "Trend", "words": "growth"},
+      {"name": "mail", "label": "Mail", "words": "newsletter"},
+      {"name": "coupon", "label": "Coupon", "words": "promotion"},
+      {"name": "star", "label": "Star", "words": "rating"},
+      {"name": "target", "label": "Target", "words": "goal"}
+    ]
+  },
+  {
+    "name": "Media and publishing",
+    "words": "broadcast film press news publishing entertainment",
+    "icons": [
+      {"name": "clapperboard", "label": "Clapperboard", "words": "film movie production", "drawing": "<path d=\"M2 7h12v7H2zM2 7l-.5-2.500L13 2l.5 2.500zM4.800 3.800l1 2.400M8 3.100l1 2.400M11 2.400l1 2.500\"/>"},
+      {"name": "film", "label": "Film", "words": "reel cinema footage", "drawing": "<path d=\"M3 1.500h10v13H3zM5.500 1.500v13M10.500 1.500v13M3 5h2.500M3 8h2.500M3 11h2.500M10.500 5H13M10.500 8H13M10.500 11H13\"/>"},
+      {"name": "tv", "label": "Television", "words": "broadcast channel", "drawing": "<path d=\"M1.5 4.500h13V13h-13zM5 1.500l3 3 3-3M4.500 14.500h7\"/>"},
+      {"name": "radio", "label": "Radio", "words": "broadcast audio station", "drawing": "<path d=\"M1.5 5.500h13v8h-13zM3.500 5.500l8-3.500M9.500 8h3M9.500 10.500h3\"/><circle cx=\"5.5\" cy=\"9.5\" r=\"2\"/>"},
+      {"name": "newspaper", "label": "Newspaper", "words": "press news journalism", "drawing": "<path d=\"M12 13.500H3A1.500 1.500 0 011.500 12V2.500H12V12a1.500 1.500 0 001.500 1.500A1.500 1.500 0 0014.500 12V5.500H12M4 5h5.500v3H4zM4 10.500h5.500\"/>"},
+      {"name": "openbook", "label": "Open book", "words": "publishing reading", "drawing": "<path d=\"M8 4c-1.500-1-3.500-1.500-6.500-1.500v10c3 0 5 .5 6.500 1.500 1.500-1 3.500-1.500 6.500-1.500v-10C11.500 2.500 9.500 3 8 4zM8 4v10\"/>"},
+      {"name": "printer", "label": "Printer", "words": "print press", "drawing": "<path d=\"M4 5.500V2h8v3.500M4 11.500H2v-6h12v6h-2M4 9.500h8v5H4z\"/><path d=\"M11.5 7.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "bookstack", "label": "Books", "words": "stack titles catalogue", "drawing": "<path d=\"M2.5 11H14v3.500H2.500zM1.500 7.500h11V11h-11zM3.500 4h10v3.500h-10zM4.500 12.750h2M3.500 9.250h2M5.500 5.750h2\"/>"},
+      {"name": "camera", "label": "Camera", "words": "photo"},
+      {"name": "mic", "label": "Microphone", "words": "podcast"},
+      {"name": "video", "label": "Video", "words": "stream"},
+      {"name": "headphones", "label": "Headphones", "words": "audio"}
+    ]
+  },
+  {
+    "name": "Mining",
+    "words": "mine minerals metals quarry extraction resources",
+    "icons": [
+      {"name": "pickaxe", "label": "Pickaxe", "words": "dig miner tool", "drawing": "<path d=\"M3 13.500l9.300-9.300M7 2.500c2.500 0 4.200.8 5.500 2s2 2.800 2 5\"/>"},
+      {"name": "minerhelmet", "label": "Miner helmet", "words": "headlamp safety", "drawing": "<path d=\"M2.5 10.500a5.500 5.500 0 0111 0M1.500 10.500h13v2h-13zM8 5V3.500\"/><circle cx=\"8\" cy=\"7.6\" r=\"1.3\"/>"},
+      {"name": "minecart", "label": "Mine cart", "words": "wagon ore transport", "drawing": "<path d=\"M2 5.500h12L12.500 11h-9zM4.500 5.500L6 3.500l2 1L9.500 3l2 2.500\"/><circle cx=\"5.5\" cy=\"12.5\" r=\"1.3\"/><circle cx=\"10.5\" cy=\"12.5\" r=\"1.3\"/>"},
+      {"name": "gem", "label": "Gem", "words": "diamond precious stone", "drawing": "<path d=\"M4.5 2.500h7l3 3.500L8 14 1.500 6zM1.500 6h13M6 6l2 8 2-8M4.500 2.500L6 6l2-3.500L10 6l1.500-3.500\"/>"},
+      {"name": "excavator", "label": "Excavator", "words": "digger shovel open pit", "drawing": "<rect x=\"1.5\" y=\"11.5\" width=\"8\" height=\"3\" rx=\"1.5\"/><path d=\"M3 11.500v-4h4v4M7 9l3.500-5.500 3 4.500M12 9.500L13.500 8l1 3H12z\"/>"},
+      {"name": "mineshaft", "label": "Mine shaft", "words": "headframe underground winding", "drawing": "<circle cx=\"8\" cy=\"3.5\" r=\"2\"/><path d=\"M8 5.500V14M4 14l4-8.500 4 8.500M5.500 11h5M2 14h12\"/>"},
+      {"name": "ore", "label": "Ore", "words": "rock mineral raw", "drawing": "<path d=\"M4 13.500L1.500 9l3-5 5-1.500 4 3 1 5-3.500 3zM4.500 4L7 8.500l-3 5M7 8.500l6.500-3M7 8.500l4 5\"/>"},
+      {"name": "haultruck", "label": "Haul truck", "words": "dump truck dumper", "drawing": "<path d=\"M1.5 9V5.500H9l1.500-2h4M9 5.500V9M10.500 6.500H13V9M1.500 9h13v1.500\"/><circle cx=\"4.5\" cy=\"11.5\" r=\"2\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"2\"/>"},
+      {"name": "strata", "label": "Strata", "words": "geology layers seam deposit", "drawing": "<path d=\"M2 2.500h12V14H2zM2 6c3 1.500 4-1 6 0s3 1.500 6 0M2 10c2-1 4 1 6 0s4-1 6 0\"/><path d=\"M5 12h.01M10.5 12.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "explosive", "label": "Explosive", "words": "dynamite blasting", "drawing": "<path d=\"M4.5 6.500h7V14h-7zM7 6.500V14M9.500 6.500V14M4.500 9h7M4.500 11.500h7M8 6.500V5c0-1.500 2.500-1 2.500-2.500\"/><path d=\"M11.8 1.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "ingot", "label": "Ingot", "words": "gold bar bullion metal", "drawing": "<path d=\"M5 4.500h6l3 6.500H2zM2 11v2.500h12V11\"/>"},
+      {"name": "hardhat", "label": "Hard hat", "words": "safety"},
+      {"name": "conveyor", "label": "Conveyor", "words": "belt"}
+    ]
+  },
+  {
+    "name": "Nonprofit",
+    "words": "charity ngo foundation volunteering aid community",
+    "icons": [
+      {"name": "donate", "label": "Donate", "words": "donation give fundraising", "drawing": "<circle cx=\"8\" cy=\"4.5\" r=\"2.8\"/><path d=\"M1.5 10.5H4l2.5 1.500h3M1.500 13.500H4l2 1h3.500l5-3.500\"/>"},
+      {"name": "ribbon", "label": "Awareness ribbon", "words": "cause campaign support", "drawing": "<path d=\"M5 14.500L10 5a2.300 2.300 0 10-4 0l5 9.500\"/>"},
+      {"name": "raisedhand", "label": "Raised hand", "words": "volunteer participate", "drawing": "<path d=\"M4.5 9V4.500a1 1 0 012 0V8M6.500 7V3a1 1 0 012 0v4M8.500 7V3.500a1 1 0 012 0V8M10.500 8.500V6a1 1 0 012 0v4.500a4 4 0 01-4 4H8a3.500 3.500 0 01-3-1.700L3 9.800a1 1 0 011.700-1L5.500 10\"/>"},
+      {"name": "family", "label": "Family", "words": "household community", "drawing": "<circle cx=\"4.5\" cy=\"4\" r=\"1.8\"/><circle cx=\"11.5\" cy=\"4\" r=\"1.8\"/><circle cx=\"8\" cy=\"8.5\" r=\"1.4\"/><path d=\"M1.5 13.500V10a2.500 2.500 0 014.700-1.200M9.800 8.800A2.500 2.500 0 0114.500 10v3.500M5.500 14.500V13a2.500 2.500 0 015 0v1.500\"/>"},
+      {"name": "bowl", "label": "Food aid", "words": "bowl meal relief", "drawing": "<path d=\"M1.5 8h13c0 3.500-2.500 6-6.500 6S1.500 11.500 1.500 8zM5 5.500c0-1.500 1-1.500 1-3M8 5.500c0-1.500 1-1.500 1-3M11 5.500c0-1.500 1-1.500 1-3\"/>"},
+      {"name": "handheart", "label": "Care", "words": "support help"},
+      {"name": "heart", "label": "Heart", "words": "love"},
+      {"name": "globe", "label": "Globe", "words": "international"},
+      {"name": "tent", "label": "Shelter", "words": "relief camp"}
+    ]
+  },
+  {
+    "name": "Oil and gas",
+    "words": "petroleum upstream downstream refinery drilling lng",
+    "icons": [
+      {"name": "barrel", "label": "Barrel", "words": "oil drum crude", "drawing": "<rect x=\"3.5\" y=\"2\" width=\"9\" height=\"12\" rx=\"1.5\"/><path d=\"M3.5 5.500h9M3.500 10.500h9M8 7.200v1.600\"/>"},
+      {"name": "derrick", "label": "Derrick", "words": "drilling rig well", "drawing": "<path d=\"M5.5 2h5l3 12.500h-11zM4.700 6h6.600M3.800 10h8.400M5.500 2l5.800 4M10.500 2L4.700 6M4.700 6l7.500 4M11.300 6L3.800 10\"/>"},
+      {"name": "gascylinder", "label": "Gas cylinder", "words": "lpg bottle pressure", "drawing": "<rect x=\"4.5\" y=\"5\" width=\"7\" height=\"9.5\" rx=\"2\"/><path d=\"M6.5 5V3.500h3V5M8 3.500V2M6.500 2h3M4.500 8.500h7\"/>"},
+      {"name": "platform", "label": "Offshore platform", "words": "rig offshore production", "drawing": "<path d=\"M1.5 8h13v2h-13zM3.500 10v4.500M12.500 10v4.500M8 10v4.500M3.500 8V5.500h4V8M9.500 8L11 2l1.500 6M10 6h2\"/>"},
+      {"name": "flame", "label": "Flame", "words": "gas flare"},
+      {"name": "pipe", "label": "Pipeline", "words": "pipe"},
+      {"name": "valve", "label": "Valve", "words": "control"},
+      {"name": "storagetank", "label": "Storage tank", "words": "tank farm"},
+      {"name": "fuelpump", "label": "Fuel pump", "words": "retail"},
+      {"name": "drop", "label": "Drop", "words": "oil"}
+    ]
+  },
+  {
+    "name": "Packaging and print",
+    "words": "packaging labels boxes printing wrapping",
+    "icons": [
+      {"name": "carton", "label": "Carton", "words": "open box cardboard", "drawing": "<path d=\"M2.5 6.500h11V14h-11zM2.500 6.500l-1-3h5l1.500 3 1.500-3h5l-1 3\"/>"},
+      {"name": "tape", "label": "Tape", "words": "adhesive seal roll", "drawing": "<circle cx=\"6.5\" cy=\"8\" r=\"5\"/><circle cx=\"6.5\" cy=\"8\" r=\"2\"/><path d=\"M6.5 13h8v-2.500\"/>"},
+      {"name": "fragile", "label": "Fragile", "words": "handle with care glass", "drawing": "<path d=\"M4.5 2h7c0 4-1 6-3.500 6S4.500 6 4.500 2zM8 8v6M5.500 14h5M7.500 2l1 2L7 5.500l1 2\"/>"},
+      {"name": "label", "label": "Label", "words": "shipping label sticker", "drawing": "<path d=\"M2 3h12v10H2zM4 5.500h4M4 7.500h3M4.500 9.500v1.500M6 9.500v1.500M8.500 9.500v1.500M10 9.500v1.500M11.500 9.500v1.500\"/>"},
+      {"name": "thisway", "label": "This way up", "words": "orientation arrows handling", "drawing": "<path d=\"M2 14h12M5 11.500V3M3 5l2-2 2 2M11 11.500V3M9 5l2-2 2 2\"/>"},
+      {"name": "parcel", "label": "Parcel", "words": "box"},
+      {"name": "package", "label": "Package", "words": "product"},
+      {"name": "printer", "label": "Printer", "words": "print"},
+      {"name": "barcode", "label": "Barcode", "words": "code"},
+      {"name": "recycle", "label": "Recycle", "words": "recyclable"}
+    ]
+  },
+  {
+    "name": "Pharma and life sciences",
+    "words": "pharmaceutical biotech drugs medicine laboratory genomics",
+    "icons": [
+      {"name": "dna", "label": "DNA", "words": "genetics genome helix", "drawing": "<path d=\"M5 1.500c0 4 6 4 6 6.500s-6 2.500-6 6.500M11 1.500c0 4-6 4-6 6.500s6 2.500 6 6.500M6 3.500h4M6 12.500h4M6.500 6h3M6.500 10h3\"/>"},
+      {"name": "molecule", "label": "Molecule", "words": "compound structure chemistry", "drawing": "<circle cx=\"4\" cy=\"4.5\" r=\"2\"/><circle cx=\"12\" cy=\"5.5\" r=\"1.6\"/><circle cx=\"7.5\" cy=\"11.5\" r=\"2.3\"/><path d=\"M4.9 6.300l1.600 3.100M10.900 6.700L9 9.700M6 4.700l4.400.6\"/>"},
+      {"name": "pillbottle", "label": "Pill bottle", "words": "prescription medication", "drawing": "<path d=\"M4.5 2h7v2.500h-7zM5 4.500v9a1 1 0 001 1h4a1 1 0 001-1v-9M5 7.500h6M5 11.500h6M7.500 9.500h1\"/>"},
+      {"name": "vial", "label": "Vial", "words": "ampoule dose vaccine", "drawing": "<path d=\"M5.5 2h5M6.500 2v3.500L5.500 7v7.500h5V7L9.500 5.500V2M5.500 10h5\"/>"},
+      {"name": "cell", "label": "Cell", "words": "biology culture organism", "drawing": "<path d=\"M8 2c3.500 0 6 2 6 5.500 0 4-2.500 6.500-6.500 6.500C4 14 2 11.500 2 8.500 2 5 4.500 2 8 2z\"/><circle cx=\"7\" cy=\"8.5\" r=\"2\"/><path d=\"M10.5 6h.01M10.8 10.3h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "mortar", "label": "Mortar and pestle", "words": "pharmacy compounding", "drawing": "<path d=\"M2.5 7h11c0 3.500-2 6-5.500 6S2.500 10.500 2.500 7zM5.500 14.500h5M9 7l3.500-5L14 3l-2.500 4\"/>"},
+      {"name": "pill", "label": "Pill", "words": "drug"},
+      {"name": "syringe", "label": "Syringe", "words": "vaccine"},
+      {"name": "microscope", "label": "Microscope", "words": "research"},
+      {"name": "testtubes", "label": "Test tubes", "words": "assay"},
+      {"name": "petri", "label": "Petri dish", "words": "culture"}
+    ]
+  },
+  {
+    "name": "Production",
+    "words": "process production operations plant shop floor batch",
+    "icons": [
+      {"name": "furnace", "label": "Furnace", "words": "kiln oven heat smelter", "drawing": "<path d=\"M3 14.500v-9h10v9zM6 5.500V2h4v3.500M5.500 14.500V11a2.500 2.500 0 015 0v3.500\"/><path d=\"M8 12.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "mixer", "label": "Mixer", "words": "agitator blending tank", "drawing": "<path d=\"M3 3.500h10v7a4 4 0 01-4 4H7a4 4 0 01-4-4zM8 1.500V10M6 1.500h4\"/><ellipse cx=\"8\" cy=\"11\" rx=\"2.5\" ry=\"1\"/>"},
+      {"name": "valve", "label": "Valve", "words": "flow control shut-off", "drawing": "<path d=\"M2 6.500L8 10l-6 3.500zM14 6.500L8 10l6 3.500zM8 10V4M5 4h6\"/>"},
+      {"name": "pipe", "label": "Pipe", "words": "piping line", "drawing": "<path d=\"M1.5 4h6A4.500 4.500 0 0112 8.500v6M1.500 8H7a1 1 0 011 1v5.500M3 3v6M7 13h6\"/>"},
+      {"name": "storagetank", "label": "Storage tank", "words": "vessel silo bulk", "drawing": "<path d=\"M3.5 14V5.500a4.500 3 0 019 0V14M2 14h12M3.500 8h9M10.500 8v6M10.500 10h2M10.500 12h2\"/>"},
+      {"name": "andon", "label": "Andon light", "words": "signal tower status line", "drawing": "<path d=\"M6 2.500h4v9H6zM6 5.500h4M6 8.500h4M8 11.500V14M5 14h6M3.500 4L2 3.500M3.500 7H2M12.500 4l1.500-.5M12.500 7H14\"/>"},
+      {"name": "workorder", "label": "Work order", "words": "job ticket instruction", "drawing": "<path d=\"M3.5 3h9v11.500h-9zM6 1.500h4V4H6zM5.500 7.500l1 1 2-2M5.500 11.500h5M9.500 8h1\"/>"},
+      {"name": "stopwatch", "label": "Stopwatch", "words": "cycle time takt", "drawing": "<circle cx=\"8\" cy=\"9\" r=\"5.2\"/><path d=\"M8 9V6M6.500 1.500h3M8 1.500v2.300M12 4.500l1-1\"/>"},
+      {"name": "conveyor", "label": "Conveyor", "words": "line"},
+      {"name": "factory", "label": "Factory", "words": "plant"},
+      {"name": "controlpanel", "label": "Control panel", "words": "operator"},
+      {"name": "gauge", "label": "Gauge", "words": "pressure"},
+      {"name": "cycle", "label": "Cycle", "words": "batch"}
+    ]
+  },
+  {
+    "name": "Public safety",
+    "words": "police fire emergency services security rescue",
+    "icons": [
+      {"name": "policebadge", "label": "Police badge", "words": "law enforcement officer", "drawing": "<path d=\"M8 1.500L10 3h3v4.500c0 3.500-2 5.500-5 7-3-1.500-5-3.500-5-7V3h3z\"/><circle cx=\"8\" cy=\"7.5\" r=\"2\"/>"},
+      {"name": "siren", "label": "Siren", "words": "alarm emergency light", "drawing": "<path d=\"M4.5 11.500V8a3.500 3.500 0 017 0v3.500M3 11.500h10V14H3zM8 2.800V1.500M3.300 4l-.8-.8M12.700 4l.8-.8M1.500 8h1M13.500 8h1\"/>"},
+      {"name": "extinguisher", "label": "Fire extinguisher", "words": "fire safety", "drawing": "<path d=\"M5.5 6.500a2.500 2.500 0 015 0v8h-5zM8 4V2.500M6 2.500h4l2.500 2M5.500 9h5M5.500 11.500h5\"/>"},
+      {"name": "handcuffs", "label": "Handcuffs", "words": "arrest custody", "drawing": "<circle cx=\"4.2\" cy=\"10.5\" r=\"2.8\"/><circle cx=\"11.8\" cy=\"10.5\" r=\"2.8\"/><path d=\"M5.200 7.900C6 5 10 5 10.800 7.900\" stroke-dasharray=\"1.600 1.400\"/>"},
+      {"name": "fingerprint", "label": "Fingerprint", "words": "forensics biometric identity", "drawing": "<path d=\"M3.5 12c-.5-1.500-.7-3-.7-4.500a5.200 5.200 0 0110.400 0c0 2-.2 3.500-.7 5M5.500 13.500c-.5-2-.7-4-.7-6a3.200 3.200 0 016.400 0c0 2.500-.2 4.500-.9 6.500M8 7.500c0 2.500-.2 4.500-.8 6.500\"/>"},
+      {"name": "cctv", "label": "CCTV", "words": "surveillance camera monitoring", "drawing": "<path d=\"M2.5 4l9 2.500-1 3.500-9-2.500zM10.800 8.300l2.300.6.5-1.800-2.300-.6M5 8.500V12H2M2 10v4\"/>"},
+      {"name": "exit", "label": "Emergency exit", "words": "evacuation escape", "drawing": "<path d=\"M9.5 2.500h-7v11h7M6.500 8h8M12 5.500L14.500 8 12 10.500\"/>"},
+      {"name": "hydrant", "label": "Hydrant", "words": "fire water"},
+      {"name": "ambulance", "label": "Ambulance", "words": "emergency"},
+      {"name": "firstaid", "label": "First aid", "words": "rescue"},
+      {"name": "flame", "label": "Fire", "words": "blaze"},
+      {"name": "bell", "label": "Alarm", "words": "alert"}
+    ]
+  },
+  {
+    "name": "Public sector",
+    "words": "municipality local authority council civil service citizens",
+    "icons": [
+      {"name": "townhall", "label": "Town hall", "words": "city hall municipality council", "drawing": "<path d=\"M2 14V7.500h12V14M1.500 14h13M6 7.500v-4l2-2 2 2v4M4.500 10v4M11.500 10v4M7 14v-3h2v3\"/><path d=\"M8 4.8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "idcard", "label": "ID card", "words": "identity citizen resident", "drawing": "<path d=\"M1.5 3.500h13v9h-13zM3 10.500C3.300 9.500 4 9 5 9s1.700.5 2 1.500M9.500 6.500h3M9.500 9.500h3\"/><circle cx=\"5\" cy=\"7\" r=\"1.3\"/>"},
+      {"name": "passport", "label": "Passport", "words": "travel document nationality", "drawing": "<path d=\"M3.5 1.500h9v13h-9zM5.500 6.500h5M8 4C7 5 7 8 8 9M8 4c1 1 1 4 0 5M6 12h4\"/><circle cx=\"8\" cy=\"6.5\" r=\"2.5\"/>"},
+      {"name": "permit", "label": "Permit", "words": "licence approval application", "drawing": "<path d=\"M3 1.500h10v13H3zM5.500 4.500h5M5.500 7h5M5.500 11l1.500 1.500 3-3\"/>"},
+      {"name": "stamp", "label": "Stamp", "words": "official seal approve", "drawing": "<path d=\"M6 2.500h4V5L9 8v1.500h4V12H3V9.500h4V8L6 5zM2.500 14h11\"/>"},
+      {"name": "handheart", "label": "Social services", "words": "care welfare benefits support", "drawing": "<path d=\"M8 8.500S5 6.700 5 4.600A1.700 1.700 0 018 3.700a1.700 1.700 0 013 .9c0 2.100-3 3.900-3 3.900zM1.5 10.5H4l2.5 1.500h3M1.500 13.500H4l2 1h3.500l5-3.500\"/>"},
+      {"name": "streetlamp", "label": "Street lamp", "words": "public space lighting", "drawing": "<path d=\"M5 14.500V4a2.500 2.500 0 015 0M3 14.500h4M8.500 4H13l-1 2H9.500zM10.750 8v1.500M8.500 7.500l-.7 1.200M13 7.500l.7 1.200\"/>"},
+      {"name": "institution", "label": "Institution", "words": "agency"},
+      {"name": "family", "label": "Residents", "words": "citizens"},
+      {"name": "parcels", "label": "Land registry", "words": "cadastre"},
+      {"name": "dumpster", "label": "Waste collection", "words": "refuse"}
+    ]
+  },
+  {
+    "name": "Rail",
+    "words": "railway train metro tram rolling stock",
+    "icons": [
+      {"name": "train", "label": "Train", "words": "railway passenger", "drawing": "<path d=\"M4 2h8a1.500 1.500 0 011.500 1.500v7A1.500 1.500 0 0112 12H4a1.500 1.500 0 01-1.500-1.500v-7A1.500 1.500 0 014 2zM2.500 7h11M5 12l-1.500 2.500M11 12l1.500 2.500M8 2v5\"/><path d=\"M5.5 9.5h.01M10.5 9.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "tram", "label": "Tram", "words": "light rail streetcar", "drawing": "<path d=\"M3 4.500h10V12H3zM3 8h10M5 12l-1 2.500M11 12l1 2.500M8 4.500V2M5 2h6\"/><path d=\"M5.5 10h.01M10.5 10h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "railtrack", "label": "Track", "words": "rails line infrastructure", "drawing": "<path d=\"M4.5 1.500l-2 13M11.500 1.500l2 13M3.500 4.500h9M3 8h10M2.500 11.500h11\"/>"},
+      {"name": "locomotive", "label": "Locomotive", "words": "engine freight steam", "drawing": "<path d=\"M2 6h4v5H2zM6 7.500h6.500V11H6zM10.500 7.500V4.500M9.500 4.500h2M1.500 4.500h5M12.500 11l2 1.500\"/><circle cx=\"4\" cy=\"12.2\" r=\"1.4\"/><circle cx=\"8\" cy=\"12.2\" r=\"1.4\"/><circle cx=\"11.3\" cy=\"12.2\" r=\"1.4\"/>"},
+      {"name": "railcrossing", "label": "Level crossing", "words": "crossbuck railway crossing", "drawing": "<path d=\"M3 2.500l10 5M13 2.500l-10 5M8 5v9.500M6 14.500h4\"/>"},
+      {"name": "ticket", "label": "Ticket", "words": "fare"},
+      {"name": "signpost", "label": "Signpost", "words": "station"},
+      {"name": "timetable", "label": "Timetable", "words": "schedule"}
+    ]
+  },
+  {
+    "name": "Real estate and architecture",
+    "words": "property housing buildings architect broker",
+    "icons": [
+      {"name": "floorplan", "label": "Floor plan", "words": "layout rooms drawing", "drawing": "<path d=\"M2 2h12v12H2zM2 8h4M8 2v4.500M8 9v5M8 9h2.500M12.500 9H14\"/>"},
+      {"name": "housekey", "label": "House key", "words": "home ownership handover", "drawing": "<path d=\"M2 7.500L8 2l6 5.500M3.500 6.500V14h9V6.500M8 10.300V13M8 12h1\"/><circle cx=\"8\" cy=\"9\" r=\"1.3\"/>"},
+      {"name": "salesign", "label": "For sale sign", "words": "listing sale rent", "drawing": "<path d=\"M3 14.500V2.500M3 3.500h10.500M5.500 3.500v2M11.500 3.500v2M4.500 5.500h8v5h-8zM6.500 8h4M1.500 14.500h3\"/>"},
+      {"name": "door", "label": "Door", "words": "entrance access", "drawing": "<path d=\"M3.5 14.500v-13h9v13M1.500 14.500h13\"/><path d=\"M10 8.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "windowpane", "label": "Window", "words": "glazing facade", "drawing": "<path d=\"M2.5 2h11v12h-11zM8 2v12M2.500 8h11M1.500 14h13\"/>"},
+      {"name": "dividers", "label": "Dividers", "words": "drafting architect design", "drawing": "<circle cx=\"8\" cy=\"3\" r=\"1.3\"/><path d=\"M7.500 4.200L4 14M8.500 4.200L12 14M5.300 10.500c1.700 1.200 3.700 1.200 5.400 0\"/>"},
+      {"name": "skyline", "label": "Skyline", "words": "city towers urban", "drawing": "<path d=\"M1.5 14.500h13M2.500 14.500V8h3v6.500M5.500 14.500v-11h4v11M9.500 14.500v-8h4v8M7 6h1M7 8.500h1M7 11h1M11 9h1M11 11.500h1\"/>"},
+      {"name": "elevator", "label": "Elevator", "words": "lift floors", "drawing": "<rect x=\"2.5\" y=\"1.5\" width=\"11\" height=\"13\" rx=\"1\"/><path d=\"M8 1.500v13M4 8.500l1.250-2 1.250 2zM9.500 7.500l1.250 2 1.250-2z\"/>"},
+      {"name": "home", "label": "Home", "words": "house"},
+      {"name": "building", "label": "Building", "words": "office"},
+      {"name": "parcels", "label": "Plots", "words": "land"},
+      {"name": "ruler", "label": "Ruler", "words": "measure"}
+    ]
+  },
+  {
+    "name": "Research",
+    "words": "science r&d laboratory study innovation",
+    "icons": [
+      {"name": "microscope", "label": "Microscope", "words": "laboratory biology examine", "drawing": "<path d=\"M3.5 14h10M5 11h5M5.500 3L8 2l2 5-2.500 1zM8.300 7.700l.5 1.300M10 5.500A5 5 0 0111 14\"/>"},
+      {"name": "testtubes", "label": "Test tubes", "words": "samples laboratory", "drawing": "<path d=\"M3.5 2h5M4.500 2v9.500a1.500 1.500 0 003 0V2M8.500 2h5M9.500 2v9.500a1.500 1.500 0 003 0V2M4.500 7.500h3M9.500 6h3\"/>"},
+      {"name": "petri", "label": "Petri dish", "words": "culture microbiology", "drawing": "<ellipse cx=\"8\" cy=\"6\" rx=\"6\" ry=\"2.5\"/><path d=\"M2 6v3.500C2 10.900 4.700 12 8 12s6-1.100 6-2.500V6\"/><path d=\"M6 6.3h.01M9.5 5.5h.01M8.5 7h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "pipette", "label": "Pipette", "words": "dropper dose sample", "drawing": "<path d=\"M9.5 5.500l-5 5-1 2 2-1 5-5M8.500 4.500l3 3M10 4l1-1.200a1.800 1.800 0 012.300 2.300L12 6\"/><path d=\"M2.3 14h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "telescope", "label": "Telescope", "words": "astronomy observation", "drawing": "<path d=\"M2 8.500L10.500 4l1.500 3-8.500 4.500zM10.500 4l2-1L14 6l-2 1M7 10l-2 4.500M7 10l2.500 4.500\"/>"},
+      {"name": "magnet", "label": "Magnet", "words": "physics field attraction", "drawing": "<path d=\"M3 2.500h3.500V8a1.500 1.500 0 003 0V2.500H13V8A5 5 0 013 8zM3 5h3.500M9.500 5H13\"/>"},
+      {"name": "bellcurve", "label": "Distribution", "words": "bell curve statistics normal", "drawing": "<path d=\"M1.5 13h13M2 11.500c3 0 3.500-8 6-8s3 8 6 8M8 3.500V13\"/>"},
+      {"name": "article", "label": "Article", "words": "paper journal publication", "drawing": "<path d=\"M3 1.500h10v13H3zM5.500 4.500h5M5.500 7h2M5.500 9.500h2M5.500 12h2M9.500 7H11v5H9.500z\"/>"},
+      {"name": "survey", "label": "Survey", "words": "questionnaire poll", "drawing": "<path d=\"M3 2.500h10v12H3zM8.500 6H11M8.500 9H11M8.500 12H11\"/><circle cx=\"5.8\" cy=\"6\" r=\"1\"/><circle cx=\"5.8\" cy=\"9\" r=\"1\"/><circle cx=\"5.8\" cy=\"12\" r=\"1\"/>"},
+      {"name": "beaker", "label": "Beaker", "words": "experiment"},
+      {"name": "atom", "label": "Atom", "words": "physics"},
+      {"name": "dna", "label": "DNA", "words": "genetics"},
+      {"name": "bulb", "label": "Hypothesis", "words": "idea"},
+      {"name": "scatter", "label": "Scatter plot", "words": "data"}
+    ]
+  },
+  {
+    "name": "Retail and e-commerce",
+    "words": "shop store commerce merchandising point of sale",
+    "icons": [
+      {"name": "storefront", "label": "Storefront", "words": "shop store outlet", "drawing": "<path d=\"M2 6.500l1.500-4h9l1.500 4M2 6.500a2 2 0 004 0 2 2 0 004 0 2 2 0 004 0M3 8.500V14h10V8.500M6.500 14v-3.500h3V14\"/>"},
+      {"name": "barcode", "label": "Barcode", "words": "scan sku ean", "drawing": "<path d=\"M2.5 3v10M7 3v10M11 3v10\" stroke-width=\"2\"/><path d=\"M5 3v10M9 3v10M13.500 3v10\"/>"},
+      {"name": "qrcode", "label": "QR code", "words": "scan link", "drawing": "<path d=\"M2 2h4.500v4.500H2zM9.500 2H14v4.500H9.500zM2 9.500h4.500V14H2zM9.500 9.500h2v2h-2zM11.500 14H14v-2\"/><path d=\"M4.25 4.25h.01M11.75 4.25h.01M4.25 11.75h.01M14 9.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "register", "label": "Cash register", "words": "checkout till pos", "drawing": "<path d=\"M2 9.500h12V14H2zM3.500 9.500l1-4h7l1 4M6 5.500v-3h5.500v3M5.500 7.500h5M7 11.750h2\"/>"},
+      {"name": "salestag", "label": "Sale tag", "words": "price discount offer", "drawing": "<path d=\"M8.5 1.500h6v6l-7 7-6-6zM5.500 8.500L8 11M7.500 6.500L10 9\"/><path d=\"M11.8 4.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "shelves", "label": "Shelves", "words": "assortment stock display", "drawing": "<path d=\"M2 1.500v13M14 1.500v13M2 5.500h12M2 10h12M2 14h12M4 5.500V3h2.500v2.500M9 5.500v-2h3v2M4.500 10V8h3v2M9.500 14v-2H12v2\"/>"},
+      {"name": "cart", "label": "Cart", "words": "basket"},
+      {"name": "shoppingbag", "label": "Shopping bag", "words": "purchase"},
+      {"name": "card", "label": "Card", "words": "payment"},
+      {"name": "receipt", "label": "Receipt", "words": "bill"},
+      {"name": "coupon", "label": "Coupon", "words": "voucher"},
+      {"name": "parcel", "label": "Parcel", "words": "delivery"}
+    ]
+  },
+  {
+    "name": "Social care and childcare",
+    "words": "welfare elderly care children disability community services",
+    "icons": [
+      {"name": "stroller", "label": "Stroller", "words": "pram baby childcare", "drawing": "<path d=\"M1.5 2.500H3l1.500 6h8a5 5 0 00-5-5v5M4.500 8.500L6 11.500h5.500\"/><circle cx=\"5.5\" cy=\"13\" r=\"1.3\"/><circle cx=\"11.5\" cy=\"13\" r=\"1.3\"/>"},
+      {"name": "teddy", "label": "Teddy bear", "words": "toy child nursery", "drawing": "<circle cx=\"8\" cy=\"6\" r=\"3.2\"/><circle cx=\"4.8\" cy=\"3.3\" r=\"1.3\"/><circle cx=\"11.2\" cy=\"3.3\" r=\"1.3\"/><ellipse cx=\"8\" cy=\"11.8\" rx=\"3.5\" ry=\"2.7\"/><path d=\"M6.8 5.5h.01M9.2 5.5h.01\" stroke-width=\"1.8\"/><path d=\"M7.300 7.300h1.400\"/>"},
+      {"name": "cane", "label": "Walking stick", "words": "elderly care mobility", "drawing": "<path d=\"M10 14.500v-10a2.500 2.500 0 00-5 0v1M8.500 14.500h3\"/>"},
+      {"name": "babybottle", "label": "Baby bottle", "words": "infant feeding", "drawing": "<path d=\"M6 6h4l1 2v5.500a1 1 0 01-1 1H6a1 1 0 01-1-1V8zM6 6V4.500h4V6M7 4.500c0-1.500.5-2.500 1-3 .5.5 1 1.500 1 3M5 10.500h2M5 12.500h2\"/>"},
+      {"name": "accessibility", "label": "Accessibility", "words": "inclusion access for all", "drawing": "<circle cx=\"8\" cy=\"3\" r=\"1.5\"/><path d=\"M2.5 6h11M8 6v4M8 10l-3 4.500M8 10l3 4.500\"/>"},
+      {"name": "handheart", "label": "Care", "words": "support"},
+      {"name": "wheelchair", "label": "Wheelchair", "words": "disability"},
+      {"name": "family", "label": "Family", "words": "household"},
+      {"name": "home", "label": "Home care", "words": "residential"},
+      {"name": "blocks", "label": "Play", "words": "nursery"}
+    ]
+  },
+  {
+    "name": "Space",
+    "words": "space astronomy satellites launch orbit",
+    "icons": [
+      {"name": "planet", "label": "Planet", "words": "saturn ring orbit", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"4\"/><path d=\"M4.300 9.800C2.400 10.900 1.400 11.900 1.700 12.400c.5.9 4-.4 7.700-2.700s6.300-4.800 5.800-5.600c-.3-.5-1.600-.200-3.400.500\"/>"},
+      {"name": "satellite", "label": "Satellite", "words": "orbit communications earth observation", "drawing": "<path d=\"M6 6h4v4H6zM1.500 6.500H6v3H1.500zM10 6.500h4.500v3H10zM3.750 6.500v3M12.250 6.500v3M8 10v2\" transform=\"rotate(-45 8 8)\"/><path d=\"M10.500 14a3.500 3.500 0 003.500-3.500\"/>"},
+      {"name": "astronaut", "label": "Astronaut", "words": "crew spacesuit", "drawing": "<circle cx=\"8\" cy=\"5.5\" r=\"3.5\"/><rect x=\"6\" y=\"4.2\" width=\"4\" height=\"2.6\" rx=\"1.3\"/><path d=\"M3 14.500v-2a3 3 0 013-3h4a3 3 0 013 3v2M6.500 12h3\"/>"},
+      {"name": "moon", "label": "Moon", "words": "lunar night", "drawing": "<path d=\"M12.5 10.500a6 6 0 01-7-7 5.500 5.500 0 107 7z\"/>"},
+      {"name": "constellation", "label": "Constellation", "words": "stars sky map", "drawing": "<path d=\"M3 4l3.500 2.500 4-1.500L13 8l-3 4.500\"/><path d=\"M3 4h.01M6.500 6.500h.01M10.500 5h.01M13 8h.01M10 12.500h.01\" stroke-width=\"2.600\"/>"},
+      {"name": "rocket", "label": "Rocket", "words": "launch"},
+      {"name": "telescope", "label": "Telescope", "words": "observatory"},
+      {"name": "satdish", "label": "Ground station", "words": "antenna"},
+      {"name": "star", "label": "Star", "words": "stellar"},
+      {"name": "sun", "label": "Sun", "words": "solar"}
+    ]
+  },
+  {
+    "name": "Sports and fitness",
+    "words": "sport athletics gym clubs leagues recreation",
+    "icons": [
+      {"name": "soccer", "label": "Football", "words": "soccer ball", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 5.500l2.400 1.700-.9 2.800h-3l-.9-2.800zM8 5.500V2M10.400 7.200l3.300-1.200M9.500 10l2.100 2.900M6.500 10l-2.100 2.900M5.600 7.200L2.300 6\"/>"},
+      {"name": "basketball", "label": "Basketball", "words": "ball court", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M1.8 8h12.400M8 1.800v12.400M3.500 3.700c2 1.500 2 7 0 8.600M12.500 3.700c-2 1.500-2 7 0 8.600\"/>"},
+      {"name": "trophy", "label": "Trophy", "words": "cup winner championship", "drawing": "<path d=\"M4.5 2h7v4.500a3.500 3.500 0 01-7 0zM4.500 3.500H2c0 2.500 1 3.500 2.700 3.800M11.500 3.500H14c0 2.500-1 3.500-2.700 3.800M8 10v2.500M6.500 12.500h3v2h-3zM5 14.500h6\"/>"},
+      {"name": "dumbbell", "label": "Dumbbell", "words": "gym weights fitness", "drawing": "<path d=\"M5 8h6M3 4.500h2v7H3zM11 4.500h2v7h-2zM1.500 6.500v3M14.500 6.500v3\"/>"},
+      {"name": "winners", "label": "Winners podium", "words": "ranking first place", "drawing": "<path d=\"M1.5 14.500V9h4.300V5.500h4.400v2h4.300v7zM5.800 9v5.500M10.200 7.500v7\"/>"},
+      {"name": "stadium", "label": "Stadium", "words": "arena venue", "drawing": "<ellipse cx=\"8\" cy=\"6.5\" rx=\"6.5\" ry=\"4\"/><ellipse cx=\"8\" cy=\"6.5\" rx=\"3.5\" ry=\"1.8\"/><path d=\"M1.5 6.500V10c0 2.200 3 4 6.500 4s6.500-1.800 6.500-4V6.500\"/>"},
+      {"name": "stopwatch", "label": "Stopwatch", "words": "timing"},
+      {"name": "medal", "label": "Medal", "words": "award"},
+      {"name": "bicycle", "label": "Bicycle", "words": "cycling"},
+      {"name": "pulse", "label": "Pulse", "words": "heart rate"}
+    ]
+  },
+  {
+    "name": "Technology and cybersecurity",
+    "words": "it software hardware digital cyber security devices",
+    "icons": [
+      {"name": "circuit", "label": "Circuit", "words": "pcb board traces", "drawing": "<path d=\"M3 4h4l2 2h3.500M3 12h4l2-2h3.500M3 8h4.500\"/><circle cx=\"13.5\" cy=\"6\" r=\"1\"/><circle cx=\"13.5\" cy=\"10\" r=\"1\"/><circle cx=\"8.5\" cy=\"8\" r=\"1\"/><path d=\"M2.5 4h.01M2.5 8h.01M2.5 12h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "laptop", "label": "Laptop", "words": "notebook computer", "drawing": "<path d=\"M3 3h10v7.500H3zM1.500 12.500h13v1h-13z\"/>"},
+      {"name": "keyboard", "label": "Keyboard", "words": "typing input", "drawing": "<rect x=\"1.5\" y=\"4\" width=\"13\" height=\"8\" rx=\"1.5\"/><path d=\"M4 6.8h.01M6.7 6.8h.01M9.3 6.8h.01M12 6.8h.01\" stroke-width=\"1.8\"/><path d=\"M5 9.500h6\"/>"},
+      {"name": "harddrive", "label": "Hard drive", "words": "disk storage", "drawing": "<path d=\"M3.5 2h9v12h-9zM5.500 12h2\"/><circle cx=\"8\" cy=\"6.5\" r=\"2.8\"/><path d=\"M8 6.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "usb", "label": "USB", "words": "port connect drive", "drawing": "<path d=\"M8 12.500V2.500M8 2.500L6.500 4.500M8 2.500l1.500 2M8 10.500L4.500 8V6.500M8 9l3.500-2V6M10.500 4h2v2h-2z\"/><circle cx=\"4.5\" cy=\"5.5\" r=\"1\"/><circle cx=\"8\" cy=\"13.5\" r=\"1\"/>"},
+      {"name": "smartwatch", "label": "Smartwatch", "words": "wearable device", "drawing": "<rect x=\"4\" y=\"4\" width=\"8\" height=\"8\" rx=\"2\"/><path d=\"M5.500 4L6 1.500h4l.5 2.500M5.500 12l.5 2.500h4l.5-2.500M8 6.500V8l1 1\"/>"},
+      {"name": "sensor", "label": "Sensor", "words": "iot telemetry device", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"1.5\"/><path d=\"M5 5a4.200 4.200 0 000 6M11 5a4.200 4.200 0 010 6M3 3a7 7 0 000 10M13 3a7 7 0 010 10\"/>"},
+      {"name": "incognito", "label": "Incognito", "words": "anonymous privacy hacker", "drawing": "<path d=\"M1.5 7.500h13M4 7.500L5 3h6l1 4.500M7 11.500c.5-.5 1.500-.5 2 0\"/><circle cx=\"5\" cy=\"11.5\" r=\"2\"/><circle cx=\"11\" cy=\"11.5\" r=\"2\"/>"},
+      {"name": "password", "label": "Password", "words": "credentials login secret", "drawing": "<rect x=\"1.5\" y=\"5\" width=\"13\" height=\"6\" rx=\"1.5\"/><path d=\"M4.5 8h.01M7 8h.01M9.5 8h.01\" stroke-width=\"1.8\"/><path d=\"M11.500 9.500H13\"/>"},
+      {"name": "skull", "label": "Malware", "words": "skull threat virus attack", "drawing": "<path d=\"M3 8a5 5 0 0110 0c0 1.800-.8 3-2 3.800V14H5v-2.200C3.800 11 3 9.800 3 8zM7 14v-1.500M9 14v-1.500\"/><circle cx=\"6\" cy=\"8\" r=\"1.2\"/><circle cx=\"10\" cy=\"8\" r=\"1.2\"/>"},
+      {"name": "chip", "label": "Chip", "words": "processor"},
+      {"name": "server", "label": "Server", "words": "data centre"},
+      {"name": "shield", "label": "Shield", "words": "protection"},
+      {"name": "lock", "label": "Lock", "words": "encryption"},
+      {"name": "fingerprint", "label": "Fingerprint", "words": "biometric"},
+      {"name": "bug", "label": "Bug", "words": "vulnerability"},
+      {"name": "cloud", "label": "Cloud", "words": "hosting"}
+    ]
+  },
+  {
+    "name": "Telecommunications",
+    "words": "telecom network operator mobile broadband connectivity",
+    "icons": [
+      {"name": "celltower", "label": "Cell tower", "words": "mast antenna base station 5g", "drawing": "<path d=\"M5.5 14.500L8 7l2.500 7.500M6.300 12h3.400M4.500 2.500a5 5 0 000 6M11.500 2.500a5 5 0 010 6M6.300 4a2.500 2.500 0 000 3M9.700 4a2.500 2.500 0 010 3\"/><path d=\"M8 5.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "satdish", "label": "Satellite dish", "words": "antenna receiver uplink", "drawing": "<path d=\"M2.5 4A7 7 0 0012 13.500zM7.300 8.700l3-3M4.500 11.500v3h5\"/><circle cx=\"11.2\" cy=\"4.8\" r=\"1.1\"/>"},
+      {"name": "router", "label": "Router", "words": "modem wifi gateway", "drawing": "<path d=\"M1.5 9.500h13V13h-13zM4 9.500V5M12 9.500V5M6.500 6a2 2 0 013 0M10 11.250h2.500\"/><path d=\"M4 11.2h.01M6.5 11.2h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "ethernet", "label": "Ethernet", "words": "port lan cable", "drawing": "<path d=\"M2 3h12v10H2zM4.500 10.500v-3H6V6h4v1.500h1.500v3zM6.500 10.500V9M8 10.500V9M9.500 10.500V9\"/>"},
+      {"name": "simcard", "label": "SIM card", "words": "subscriber mobile", "drawing": "<path d=\"M3.5 1.500h6l3 3v10h-9zM5.500 7.500h5V12h-5zM8 7.500V12M5.500 9.750h5\"/>"},
+      {"name": "signalbars", "label": "Signal bars", "words": "coverage reception strength", "drawing": "<path d=\"M3 14v-2.500M6.300 14V9.500M9.700 14V6.500M13 14V2.500\" stroke-width=\"2\"/>"},
+      {"name": "call", "label": "Call", "words": "telephone voice handset", "drawing": "<path d=\"M3.5 2H6l1.500 3.500-1.800 1.300a8 8 0 003.500 3.500l1.300-1.800L14 10v2.500a1.500 1.500 0 01-1.500 1.500A10.500 10.500 0 012 3.500 1.500 1.500 0 013.500 2z\"/>"},
+      {"name": "signal", "label": "Wireless", "words": "wifi"},
+      {"name": "phone", "label": "Phone", "words": "mobile"},
+      {"name": "network", "label": "Network", "words": "topology"},
+      {"name": "satellite", "label": "Satellite", "words": "link"},
+      {"name": "globe", "label": "Internet", "words": "web"}
+    ]
+  },
+  {
+    "name": "Transportation",
+    "words": "transport mobility traffic roads public transit",
+    "icons": [
+      {"name": "bus", "label": "Bus", "words": "public transport coach", "drawing": "<path d=\"M3 3.500A1.500 1.500 0 014.500 2h7A1.500 1.500 0 0113 3.500v9H3zM3 8h10M4.500 12.500V14M11.500 12.500V14M1.500 5.500v2M14.500 5.500v2\"/><path d=\"M5.3 10.3h.01M10.7 10.3h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "taxi", "label": "Taxi", "words": "cab ride hailing", "drawing": "<path d=\"M3 11.500H1.500V9L4 8.500l1.500-3h5l2.500 3 1.500.5v2.500H13M6 11.500h4M4 8.500h9M6.500 5.500v-2h3v2\"/><circle cx=\"4.5\" cy=\"11.5\" r=\"1.5\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"1.5\"/>"},
+      {"name": "bicycle", "label": "Bicycle", "words": "bike cycling", "drawing": "<circle cx=\"3.8\" cy=\"10.5\" r=\"2.8\"/><circle cx=\"12.2\" cy=\"10.5\" r=\"2.8\"/><path d=\"M3.800 10.500H8l2.500-4H6.300zM8 10.500l-2-5M5 5.500h2.500M12.200 10.500L10 4H8.500\"/>"},
+      {"name": "trafficlight", "label": "Traffic light", "words": "signal intersection", "drawing": "<rect x=\"5\" y=\"1.5\" width=\"6\" height=\"13\" rx=\"2\"/><circle cx=\"8\" cy=\"4.5\" r=\"1.3\"/><circle cx=\"8\" cy=\"8\" r=\"1.3\"/><circle cx=\"8\" cy=\"11.5\" r=\"1.3\"/>"},
+      {"name": "road", "label": "Road", "words": "highway motorway lane", "drawing": "<path d=\"M5 2L2 14M11 2l3 12M8 2.500v2M8 7v2M8 11.500v2\"/>"},
+      {"name": "junction", "label": "Junction", "words": "crossroads intersection", "drawing": "<path d=\"M6 1.500V6H1.500M10 1.500V6h4.500M6 14.500V10H1.500M10 14.500V10h4.500\"/>"},
+      {"name": "bridge", "label": "Bridge", "words": "crossing span infrastructure", "drawing": "<path d=\"M4.5 3v11M11.500 3v11M1.500 10h13M1.500 8c1.500-.5 2.500-2.500 3-5 .5 4 2 5.500 3.500 5.500s3-1.500 3.500-5.500c.5 2.500 1.500 4.500 3 5\"/>"},
+      {"name": "signpost", "label": "Signpost", "words": "directions wayfinding", "drawing": "<path d=\"M8 1.500v13M3.500 3h8l2 1.750-2 1.750h-8zM12.500 8.500h-8l-2 1.750 2 1.750h8z\"/>"},
+      {"name": "parking", "label": "Parking", "words": "car park", "drawing": "<rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M6 12V4.500h3A2.250 2.250 0 019 9H6\"/>"},
+      {"name": "ticket", "label": "Ticket", "words": "fare pass", "drawing": "<path d=\"M1.5 4h13v2.5a1.5 1.5 0 000 3V12h-13V9.5a1.5 1.5 0 000-3zM10 4v1.500M10 7.250v1.500M10 10.500V12\"/>"},
+      {"name": "barrier", "label": "Barrier", "words": "toll gate boom", "drawing": "<path d=\"M2.5 14V6.500H5V14M1.500 14H6M5 7.500l9.500-3v2L5 9.500M8 6.600v1.900M11.200 5.600v1.900\"/>"},
+      {"name": "car", "label": "Car", "words": "vehicle"},
+      {"name": "train", "label": "Train", "words": "rail"},
+      {"name": "plane", "label": "Plane", "words": "air"},
+      {"name": "truck", "label": "Truck", "words": "freight"},
+      {"name": "route", "label": "Route", "words": "journey"}
+    ]
+  },
+  {
+    "name": "Utilities",
+    "words": "utility electricity gas water heat network operator",
+    "icons": [
+      {"name": "smartmeter", "label": "Smart meter", "words": "metering consumption", "drawing": "<path d=\"M3 1.500h10v13H3zM5 4h6v3.500H5zM6.500 5.750h3\"/><circle cx=\"8\" cy=\"11\" r=\"1.6\"/>"},
+      {"name": "substation", "label": "Substation", "words": "transformer distribution", "drawing": "<path d=\"M3 6h10v7.500H3zM5.500 6V3M8 6V3M10.500 6V3M4.500 2.500h2M7 2.500h2M9.500 2.500h2M5.500 13.500v1M10.500 13.500v1M8.500 7.500L7 10h2l-1.500 2.500\"/>"},
+      {"name": "socket", "label": "Socket", "words": "outlet connection point", "drawing": "<rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" rx=\"2\"/><circle cx=\"8\" cy=\"8\" r=\"3.8\"/><path d=\"M6.5 8h.01M9.5 8h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "tap", "label": "Tap", "words": "faucet drinking water", "drawing": "<path d=\"M1.5 5h7a3 3 0 013 3v1.500M1.500 8H8v1.500M7.500 9.500H12M5 5V3M3 3h4\"/><path d=\"M9.75 12.5h.01\" stroke-width=\"1.8\"/>"},
+      {"name": "watertower", "label": "Water tower", "words": "reservoir supply", "drawing": "<path d=\"M3.5 3h9v4.500a2 2 0 01-2 2h-5a2 2 0 01-2-2zM3 3l5-1.500L13 3M5.500 9.500L4 14.500M10.500 9.500l1.500 5M8 9.500v5M4.800 12h6.400\"/>"},
+      {"name": "hydrant", "label": "Hydrant", "words": "fire water connection", "drawing": "<path d=\"M5.5 14V6a2.500 2.500 0 015 0v8M4 14h8M4.500 6h7M8 3.500V2M5.500 9.500H4v-2h1.500M10.500 9.500H12v-2h-1.500\"/><circle cx=\"8\" cy=\"9\" r=\"1.2\"/>"},
+      {"name": "manhole", "label": "Manhole", "words": "sewer drain cover", "drawing": "<circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5.5 4.500v7M8 4v8M10.500 4.500v7\"/>"},
+      {"name": "radiator", "label": "Radiator", "words": "district heating heat", "drawing": "<path d=\"M2.5 4h11v8h-11zM5 4v8M7 4v8M9 4v8M11 4v8M3.500 12v2M12.500 12v2\"/>"},
+      {"name": "pylon", "label": "Pylon", "words": "grid transmission"},
+      {"name": "meter", "label": "Meter", "words": "dial reading"},
+      {"name": "zap", "label": "Electricity", "words": "power"},
+      {"name": "drop", "label": "Water", "words": "supply"},
+      {"name": "flame", "label": "Gas", "words": "heat"},
+      {"name": "pipe", "label": "Pipe", "words": "mains"},
+      {"name": "streetlamp", "label": "Street lamp", "words": "lighting"}
+    ]
+  },
+  {
+    "name": "Waste and recycling",
+    "words": "refuse circular economy disposal collection",
+    "icons": [
+      {"name": "recycle", "label": "Recycle", "words": "recycling circular reuse", "drawing": "<path d=\"M5.200 6.800l2.100-3.600a.8.8 0 011.400 0l1.800 3.100M10.900 4.100l-.4 2.200-2.100-.75M11.700 8.400l1.800 3.100a.8.8 0 01-.7 1.200H8.700M10.400 11.300l-1.700 1.400 1.700 1.400M6.300 12.700H3.200a.8.8 0 01-.7-1.200l1.400-2.400M1.800 9.850l2.100-.75.4 2.200\"/>"},
+      {"name": "dumpster", "label": "Dumpster", "words": "skip container refuse", "drawing": "<path d=\"M1.5 5h13L13 13.500H3zM2.500 5l1-2h9l1 2M5 13.500v1M11 13.500v1M5.500 7.500V11M8 7.500V11M10.500 7.500V11\"/>"},
+      {"name": "sortingbins", "label": "Sorting bins", "words": "separation streams", "drawing": "<path d=\"M1.5 6H5v8H1.500zM6.250 6h3.500v8h-3.500zM11 6h3.500v8H11zM1.500 4H5M6.250 4h3.500M11 4h3.500\"/>"},
+      {"name": "trash", "label": "Bin", "words": "waste"},
+      {"name": "truck", "label": "Collection truck", "words": "refuse"},
+      {"name": "leaf", "label": "Organic", "words": "compost"},
+      {"name": "bottle", "label": "Bottle", "words": "glass deposit"}
+    ]
+  },
+  {
+    "name": "Water and wastewater",
+    "words": "water utility treatment sewage drinking water flood",
+    "icons": [
+      {"name": "dam", "label": "Dam", "words": "reservoir barrier hydro", "drawing": "<path d=\"M6 2.500h2.500l4 12H6zM1.500 5.500H6M1.500 8.500h2.500M1.500 11.500h3M12.500 14.500h2\"/>"},
+      {"name": "wave", "label": "Wave", "words": "sea surface flood", "drawing": "<path d=\"M1.5 11.500c2.500 0 3.500-2 3.500-4.500a4.500 4.500 0 018.500-2c-2-.8-4 .2-4 2.500 0 2.500 2 4 5 4M1.500 14.500h13\"/>"},
+      {"name": "pump", "label": "Pump", "words": "pumping station", "drawing": "<circle cx=\"7\" cy=\"9\" r=\"4.5\"/><circle cx=\"7\" cy=\"9\" r=\"1.2\"/><path d=\"M7 4.500h7.500v3h-3.200M1.500 9h1M5.500 14.500h3\"/>"},
+      {"name": "clarifier", "label": "Clarifier", "words": "settling tank treatment", "drawing": "<path d=\"M1.5 4.500h13M2.500 4.500V9L8 13.500 13.500 9V4.500M8 2v8.500M5 10.500h6\"/>"},
+      {"name": "waterquality", "label": "Water quality", "words": "clean safe tested", "drawing": "<path d=\"M8 1.500s5 5 5 8.500a5 5 0 01-10 0c0-3.500 5-8.500 5-8.500zM5.800 9.800l1.600 1.600 2.800-3.200\"/>"},
+      {"name": "drop", "label": "Drop", "words": "water"},
+      {"name": "tap", "label": "Tap", "words": "drinking water"},
+      {"name": "pipe", "label": "Pipe", "words": "mains sewer"},
+      {"name": "valve", "label": "Valve", "words": "control"},
+      {"name": "watertower", "label": "Water tower", "words": "storage"},
+      {"name": "manhole", "label": "Manhole", "words": "sewer"},
+      {"name": "rain", "label": "Rain", "words": "stormwater"}
+    ]
+  },
+  {
+    "name": "Weather",
+    "words": "meteorology climate forecast conditions",
+    "icons": [
+      {"name": "rain", "label": "Rain", "words": "precipitation shower", "drawing": "<path d=\"M4.5 10.5a2.8 2.8 0 01-.3-5.6 3.6 3.6 0 017-.7 3.1 3.1 0 01-.4 6.3zM5.500 12.500l-.7 2M8.300 12.500l-.7 2M11 12.500l-.7 2\"/>"},
+      {"name": "wind", "label": "Wind", "words": "gust breeze", "drawing": "<path d=\"M1.5 6h8a2 2 0 10-2-2M1.500 9.500h11a2 2 0 11-2 2M1.500 13h5\"/>"},
+      {"name": "snowflake", "label": "Snowflake", "words": "snow frost cold", "drawing": "<path d=\"M8 1.500v13M2.400 4.750l11.200 6.500M2.400 11.250l11.200-6.500M6.500 2.500L8 4l1.500-1.500M6.500 13.500L8 12l1.500 1.500\"/>"},
+      {"name": "storm", "label": "Storm", "words": "thunder lightning", "drawing": "<path d=\"M4.5 10.5a2.8 2.8 0 01-.3-5.6 3.6 3.6 0 017-.7 3.1 3.1 0 01-.4 6.3zM8.500 8L6.500 11.500H9l-1.500 3\"/>"},
+      {"name": "tornado", "label": "Tornado", "words": "cyclone twister extreme", "drawing": "<path d=\"M2 2.500h12M3.500 5.500h9M5.500 8.500h6M7 11.500h3.500M8.500 14.500h1\"/>"},
+      {"name": "sunrise", "label": "Sunrise", "words": "dawn daylight", "drawing": "<path d=\"M1.5 12h13M4 12a4 4 0 018 0M8 4.500v-2M2.800 6.800l1.300 1.300M13.200 6.800l-1.300 1.300M4.500 14.500h7\"/>"},
+      {"name": "sun", "label": "Sun", "words": "clear"},
+      {"name": "cloud", "label": "Cloud", "words": "overcast"},
+      {"name": "thermometer", "label": "Thermometer", "words": "temperature"},
+      {"name": "umbrella", "label": "Umbrella", "words": "rain"},
+      {"name": "drop", "label": "Humidity", "words": "moisture"}
+    ]
+  }
+]

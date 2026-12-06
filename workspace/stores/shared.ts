@@ -4,7 +4,7 @@ import { Refused } from '../../src/storage/backend';
 import type { Call, Server } from '../../src/storage/backends/common/server/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
-import type { ProjectForm } from '../project';
+import type { ProjectForm } from '../nodes';
 import type { Folders } from '../system';
 import type { Users } from '../admin/users';
 import type { CatalogueSnapshot } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';

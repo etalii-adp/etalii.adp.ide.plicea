@@ -10,7 +10,6 @@
    the turn of its object. */
 import type { VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import type { DeepReadonly } from '../../../common/ide/types';
 import {
   COLOUR_VALUE,
   DEFAULTS,
@@ -39,6 +38,7 @@ import {
 } from './tools-geometry';
 import { type Form, type Primitive, primitiveOf, type Stretched, stretched } from './tools-primitives';
 import { markOf, type Tip } from './tools-routes';
+import { type DeepReadonly } from '../../../common/tool/kit';
 
 /* the colours of the palette that are a colour the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };

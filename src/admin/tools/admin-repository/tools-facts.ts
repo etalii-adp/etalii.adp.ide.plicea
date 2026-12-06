@@ -1,22 +1,17 @@
-/* What the program knows of the repositories and of what folders take on disk, as the table of a workspace, the form
-   of a repository and the Properties say it. The details of git of a repository are asked once it shows and again
-   when asked; the sizes are read once and kept as the storage tells how far a count is. Nothing of either
-   authenticates: an address is shown without what signs in (the program takes that out). */
-import { repaint } from '../../../common/ide/repaint';
-import { refused, storage } from '../../../common/ide/storage';
-import type { Item } from '../../../common/ide/types';
+import { host } from '../../../common/tool/host';
+import { type Item } from '../../../common/tool/kit';
 
-export type Details = Awaited<ReturnType<typeof storage.admin.repository>>;
+export type Details = Awaited<ReturnType<typeof host.stores.storage.admin.repository>>;
 const details = new Map<string, Details>();
 const asked = new Set<string>();
 /* the details of a repository; none until they are there, and the parts are drawn again when they are */
 export function detailsOf(repository: Item): Details | undefined {
   if (!asked.has(repository.id)) {
     asked.add(repository.id);
-    storage.admin.repository(repository.id).then(
+    host.stores.storage.admin.repository(repository.id).then(
       read => {
         details.set(repository.id, read);
-        repaint('editor', 'properties');
+        host.window.repaint('editor', 'properties');
       },
       () => asked.delete(repository.id),
     );
@@ -32,15 +27,19 @@ export function readAgain(repository: Item): void {
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
 export function sizeOf(item: Item) {
-  sizes ??= storage.admin.loadSizes().then(() => repaint('editor', 'properties'));
-  return storage.admin.sizes.get(item.id);
+  sizes ??= host.stores.storage.admin.loadSizes().then(() => host.window.repaint('editor', 'properties'));
+  return host.stores.storage.admin.sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
 export const calculate = (item: Item): void => {
-  storage.admin.calculateSize(item.id).then(() => repaint('editor', 'properties'), refused);
+  host.stores.storage.admin
+    .calculateSize(item.id)
+    .then(() => host.window.repaint('editor', 'properties'), host.stores.refused);
 };
 export const stop = (item: Item): void => {
-  storage.admin.stopSize(item.id).then(() => repaint('editor', 'properties'), refused);
+  host.stores.storage.admin
+    .stopSize(item.id)
+    .then(() => host.window.repaint('editor', 'properties'), host.stores.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];
