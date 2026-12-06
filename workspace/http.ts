@@ -1,11 +1,13 @@
 /* What the program listens with: the pages, and the storage behind one WebSocket (research R15). It listens on the
    computer itself and nowhere else, answers a request only when its Host is its own address, and lets a WebSocket in
    only when its Origin is. So a page of another site, another computer, and a name that was pointed at this computer
-   are each refused before anything is read. */
+   are each refused before anything is read. A deployment (deployment.ts) may name another address to listen on, and
+   the names and origins of a proxy in front of it; nothing else is answered then either. */
 import { createServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Socket } from '../src/storage/backends/common/wire/socket';
+import { ON_THIS_COMPUTER, type Deployment } from './deployment';
 
 /* a file of the built pages: what it is, and its bytes; status where it is answered as something other than found, as
    the page of a portal that is not set up yet */
@@ -50,11 +52,19 @@ const HEADERS = {
 };
 
 const hostsOf = (port: number): string[] => NAMES.map(name => `${name}:${port}`);
-/* true where a request names the program's own address as the host it is for */
-export const ownHost = (host: string | undefined, port: number): boolean => !!host && hostsOf(port).includes(host);
-/* true where a WebSocket comes from a page the program served: of the same address the request is for */
-export const ownOrigin = (origin: string | undefined, host: string | undefined, port: number): boolean =>
-  ownHost(host, port) && origin === `http://${host}`;
+/* true where a request names the program's own address as the host it is for, or a name the deployment gives it */
+export const ownHost = (host: string | undefined, port: number, deployment: Deployment = ON_THIS_COMPUTER): boolean =>
+  !!host && (hostsOf(port).includes(host) || deployment.hosts.includes(host));
+/* true where a WebSocket comes from a page the program served: of the same address the request is for, or of an
+   origin the deployment trusts, for a host it answers */
+export const ownOrigin = (
+  origin: string | undefined,
+  host: string | undefined,
+  port: number,
+  deployment: Deployment = ON_THIS_COMPUTER,
+): boolean =>
+  ownHost(host, port, deployment) &&
+  (origin === `http://${host}` || (origin !== undefined && deployment.origins.includes(origin)));
 
 /* the file of the pages an address asks for; a folder is its index.html */
 export function fileOf(url: string): string | null {
@@ -68,14 +78,14 @@ export function fileOf(url: string): string | null {
   return path.slice(1);
 }
 
-function bind(server: HttpServer, port: number): Promise<boolean> {
+function bind(server: HttpServer, port: number, address: string): Promise<boolean> {
   return new Promise((done, failed) => {
     const refused = (error: NodeJS.ErrnoException): void => {
       if (error.code === 'EADDRINUSE') done(false);
       else failed(error);
     };
     server.once('error', refused);
-    server.listen(port, ADDRESS, () => {
+    server.listen(port, address, () => {
       server.off('error', refused);
       done(true);
     });
@@ -90,7 +100,9 @@ export async function listen(given: {
   portals?: readonly Portal[];
   pages?: (path: string) => Page | undefined;
   attach?: (socket: Socket) => void;
+  deployment?: Deployment;
 }): Promise<Listening> {
+  const deployment = given.deployment ?? ON_THIS_COMPUTER;
   const portals: readonly Portal[] =
     given.portals ??
     (given.pages && given.attach ? [{ pages: given.pages, storage: STORAGE_PATH, attach: given.attach }] : []);
@@ -106,7 +118,7 @@ export async function listen(given: {
     const answer = (status: number, text: string): void => {
       response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
     };
-    if (!ownHost(request.headers.host, port)) return answer(403, 'This address is not served here.');
+    if (!ownHost(request.headers.host, port, deployment)) return answer(403, 'This address is not served here.');
     if (request.method !== 'GET' && request.method !== 'HEAD') return answer(405, 'Only pages are read here.');
     const file = fileOf(request.url ?? '/');
     const page = file === null ? undefined : pageOf(file);
@@ -124,7 +136,7 @@ export async function listen(given: {
       raw.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
     };
     const { host, origin } = request.headers;
-    if (!ownOrigin(origin, host, port)) return refuse('403 Forbidden');
+    if (!ownOrigin(origin, host, port, deployment)) return refuse('403 Forbidden');
     const asked = new URL(request.url ?? '/', 'http://x').pathname;
     const portal = portals.find(portal => portal.storage === asked);
     if (!portal) return refuse('404 Not Found');
@@ -146,10 +158,11 @@ export async function listen(given: {
     });
   });
   if (given.port) {
-    if (!(await bind(server, given.port))) throw new Error(`Port ${given.port} is in use on this computer.`);
+    if (!(await bind(server, given.port, deployment.address)))
+      throw new Error(`Port ${given.port} is in use on this computer.`);
   } else {
     let at = DEFAULT_PORT;
-    while (!(await bind(server, at))) {
+    while (!(await bind(server, at, deployment.address))) {
       if (++at > DEFAULT_PORT + TRIED)
         throw new Error(`No port from ${DEFAULT_PORT} to ${DEFAULT_PORT + TRIED} is free on this computer.`);
     }
@@ -157,7 +170,10 @@ export async function listen(given: {
   port = (server.address() as { port: number }).port;
   return {
     port,
-    url: `http://${ADDRESS}:${port}/`,
+    url:
+      deployment.address === ADDRESS
+        ? `http://${ADDRESS}:${port}/`
+        : `http://${deployment.address.includes(':') ? `[${deployment.address}]` : deployment.address}:${port}/`,
     close: () =>
       new Promise(done => {
         for (const ws of sockets.clients) ws.terminate();

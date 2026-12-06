@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { deploymentOf, ON_THIS_COMPUTER, reachable } from '../../workspace/deployment';
 import { fileOf, listen, ownHost, ownOrigin, type Page } from '../../workspace/http';
 import { banner, firstAddress, opener, parse, portalsOf, setUpAddress, setUpBanner, start } from '../../workspace/main';
 import { setUpIn } from './set-up';
@@ -126,6 +127,50 @@ test('a host and an origin are its own only when they name its address and its p
     assert.ok(!ownOrigin(other, '127.0.0.1:4850', 4850), String(other));
   /* a page of one name of the computer is not let in under the other */
   assert.ok(!ownOrigin('http://localhost:4850', '127.0.0.1:4850', 4850));
+});
+
+test('a deployment is read from the environment, with this computer alone as what it is without one', () => {
+  assert.deepEqual(deploymentOf({}), ON_THIS_COMPUTER);
+  const behind = deploymentOf({
+    ADP_BIND_ADDRESS: '0.0.0.0',
+    ADP_TRUSTED_HOSTS: 'ide.internal:8080, ide.internal:8080',
+    ADP_PUBLIC_URL: 'https://ide.example.org',
+    ADP_DATA_FOLDER: '/data/program',
+  });
+  assert.deepEqual(behind, {
+    address: '0.0.0.0',
+    hosts: ['ide.internal:8080', 'ide.example.org'],
+    origins: ['https://ide.example.org'],
+    publicUrl: 'https://ide.example.org/',
+    folders: { data: '/data/program' },
+  });
+  assert.ok(!('error' in behind) && reachable(behind));
+  assert.ok(!reachable(ON_THIS_COMPUTER));
+  for (const [name, value] of [
+    ['ADP_BIND_ADDRESS', 'example.org'],
+    ['ADP_TRUSTED_HOSTS', 'ide.example.org/path'],
+    ['ADP_TRUSTED_ORIGINS', 'https://ide.example.org/'],
+    ['ADP_TRUSTED_ORIGINS', 'ftp://ide.example.org'],
+    ['ADP_PUBLIC_URL', 'ide.example.org'],
+    ['ADP_DATA_FOLDER', 'relative/folder'],
+  ] as const) {
+    const read = deploymentOf({ [name]: value });
+    assert.ok('error' in read && read.error.startsWith(name), `${name}=${value}`);
+  }
+});
+
+test('a deployment adds the names and origins of a proxy in front of it, and nothing else', () => {
+  const read = deploymentOf({ ADP_TRUSTED_HOSTS: 'ide.internal', ADP_PUBLIC_URL: 'https://ide.example.org/' });
+  assert.ok(!('error' in read));
+  assert.ok(ownHost('ide.example.org', 4850, read));
+  assert.ok(ownHost('ide.internal', 4850, read));
+  assert.ok(ownHost('127.0.0.1:4850', 4850, read), 'its own address stays');
+  assert.ok(!ownHost('ide.example.org', 4850), 'not without the deployment');
+  assert.ok(!ownHost('evil.example', 4850, read));
+  assert.ok(ownOrigin('https://ide.example.org', 'ide.example.org', 4850, read));
+  assert.ok(ownOrigin('https://ide.example.org', 'ide.internal', 4850, read), 'a proxy may name another host');
+  assert.ok(!ownOrigin('https://evil.example', 'ide.example.org', 4850, read));
+  assert.ok(!ownOrigin('https://ide.example.org', 'evil.example', 4850, read), 'a host it does not answer');
 });
 
 test('the file an address asks for is one of the pages, and a folder is its index', () => {
