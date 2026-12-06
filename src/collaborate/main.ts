@@ -25,7 +25,7 @@ import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 
 const WORDS = {
   form: 'This link is not complete. Ask for the link again, and open it whole.',
-  version: 'This link was made by another version of ADP. Open it again once both are the same version.',
+  version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
   connecting: 'Connecting to the host…',
   name: 'A name is one to twenty characters.',
 };

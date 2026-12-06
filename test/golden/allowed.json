@@ -399,5 +399,21 @@
     "from": "<div id=\"pj-list\"><button class=\"pj-row\"",
     "to": "<div id=\"pj-list\"><section><div class=\"pj-ws\" data-ws=\"default\">.*<b>Default</b><small class=\"mono\">~/git</small>",
     "why": "the projects are under a header of their workspace, and the example's person has one, \"Default\" in ~/git: one header over the list (spec 101, FR-017 and FR-051: workspaces at the user portal)"
+  },
+  {
+    "field": "title",
+    "either": "· (?:ADP|Plicea)",
+    "why": "the experiment is named Plicea, where its pages said ADP: the title of every page ends in the name (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  },
+  {
+    "field": "app",
+    "either": "<h1>Sign in to (?:ADP|Plicea)</h1><p class=\"sub\">(?:A Different Perspective|Where every context unfolds)</p>|<b>(?:ADP|Plicea)</b><small>",
+    "why": "the experiment is named Plicea, where its pages said ADP: the login page signs in to Plicea and has its line, \"Where every context unfolds\", under that, and the projects page has the name beside the mark (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  },
+  {
+    "step": "menu: Help",
+    "field": "popups\\.0",
+    "either": "<span>About (?:ADP|Plicea) ",
+    "why": "the experiment is named Plicea, where its pages said ADP: the Help menu has \"About Plicea\" and its version (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
   }
 ]

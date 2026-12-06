@@ -139,7 +139,7 @@ export class GuestCollaboration {
     if (from.user !== this.hostKey || this.over) return;
     if (otherVersion(raw)) {
       this.forget();
-      this.events.refused?.('version', 'This link was made by another version of ADP.');
+      this.events.refused?.('version', 'This link was made by another version of Plicea.');
       return;
     }
     const message = hostMessage(raw);

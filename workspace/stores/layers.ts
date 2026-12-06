@@ -42,7 +42,7 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
   );
   await writeKept(
     file,
-    `# The settings of ADP at this level, by key (the Settings dialog writes them).\n${stringify(kept)}`,
+    `# The settings of Plicea at this level, by key (the Settings dialog writes them).\n${stringify(kept)}`,
   );
 }
 

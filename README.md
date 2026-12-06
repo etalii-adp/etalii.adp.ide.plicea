@@ -1,4 +1,6 @@
-# Hosted: a mockup of an ADP solution IDE
+# Plicea: a mockup of an ADP solution IDE
+
+Plicea is the name of this experiment, the hosted experiment of ADP, and the name its pages show. Its folder (`hosts/_experiments/hosted`), its packages and its address online keep the names they had.
 
 An experiment, not a host. It is a clickable mockup of a hosted ADP in which a whole solution, from a small application to a platform, is designed and developed as one hierarchy. It comes in two forms that are one set of pages. The showcase, which is what is online, has no service behind it: the pages ask a storage for everything they show, and the storage they use there lives in the page and starts from example data ("Atlas Platform", a platform for an energy utility). A real workspace is the same pages on a person's own computer, on the files of a clone of a git repository and with the git of that computer; [specs/096-hosted-real-files-git](../../../specs/096-hosted-real-files-git/hosted-real-files-git.spec.md) specifies it, and [Start a real workspace](#start-a-real-workspace) says how one is started.
 
@@ -44,7 +46,7 @@ Then, in a terminal (PowerShell on Windows, Terminal on macOS, a shell on Linux)
 3. The first time on a computer the program is not set up yet. It says where it is set up, which project it opens afterwards and what its start code is, and opens your browser there:
 
    ```text
-   ADP workspace
+   Plicea workspace
      Set up      http://127.0.0.1:4850/admin/
      Project     C:\git\adp\etalii.adp · hosts/_experiments/hosted/examples/atlas-platform · develop
      Start code  7K4M-2QXD   (asked for when the portal is set up, an account is made or a password is set)
@@ -278,7 +280,7 @@ npm run workspace -- [folder] [--root <folder in the repository>] [--port <numbe
 [Start a real workspace](#start-a-real-workspace) has the steps for somebody new. The command builds the pages and the program where they are not built, and again where a file they are built from was written after them, as a pull, a checkout or a change by hand leaves it (`workspace/fresh.mjs`; the examples are not asked, because the program writes into the one it is started on), and starts `dist-workspace/adp-workspace.mjs`, one file with the pages inside it that needs Node.js 22 or newer and nothing else. The build reads the pages whatever their lines end with (`frame.mjs`), so a clone on Windows that has them with the line endings of that system builds what a clone on another system builds. The program says where it is and what its start code is, and opens the browser on the sign-in page. Started on a folder that holds a project (the folder itself, the `--root` that is named from the root of its repository, or the one folder below it that holds one) it says that project in a `Project` line, with its repository, its root folder and what is checked out, and whoever signs in or makes an account has it first in their list and open in the IDE; started on anything else it lists the projects:
 
 ```text
-ADP workspace
+Plicea workspace
   Open        http://127.0.0.1:4850/
   Admin       http://127.0.0.1:4850/admin/
   Start code  7K4M-2QXD   (asked for when an account is made or a password is set)
@@ -433,7 +435,7 @@ A Scribbles drawing can be drawn on by several people at once ([specs/102-hosted
 4. Undo and Redo take back your own steps only, and the host's page carries them out for everyone. Once a collaboration ends, its steps can no longer be undone.
 5. "Collaborating…" on the canvas opens the panel of the collaboration that runs: change what each guest may do, disconnect a guest, end a link, add a link with its own time and access, or stop collaborating. Closing the drawing, the tab or the window, and signing out stop it too.
 
-The drawing and every change go straight from browser to browser over an encrypted WebRTC connection; no server of ADP sees them, and the guest's page reads nothing from the host's computer. The pages find each other through public signalling relays (Nostr), and through STUN servers where they are on different networks. Where the networks allow no direct connection, a TURN server is needed: set one in File, "Settings…" (Ctrl+Alt+S), under "Collaboration", with the relays and STUN servers of your own if you have them. The signalling relays you set travel in the link, so your guests meet you there; your TURN server and its credential stay yours.
+The drawing and every change go straight from browser to browser over an encrypted WebRTC connection; no server of Plicea sees them, and the guest's page reads nothing from the host's computer. The pages find each other through public signalling relays (Nostr), and through STUN servers where they are on different networks. Where the networks allow no direct connection, a TURN server is needed: set one in File, "Settings…" (Ctrl+Alt+S), under "Collaboration", with the relays and STUN servers of your own if you have them. The signalling relays you set travel in the link, so your guests meet you there; your TURN server and its credential stay yours.
 
 ## Settings
 

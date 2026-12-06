@@ -85,7 +85,7 @@ test('what it writes is where it is and its start code, and the browser opens on
   const written = banner('http://127.0.0.1:4850/', 'ABCD-EFGH');
   assert.match(
     written,
-    /^ADP workspace\n {2}Open {8}http:\/\/127\.0\.0\.1:4850\/\n {2}Admin {7}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
+    /^Plicea workspace\n {2}Open {8}http:\/\/127\.0\.0\.1:4850\/\n {2}Admin {7}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
   );
   /* the administration portal on a port of its own is said where it is */
   assert.match(
@@ -96,7 +96,7 @@ test('what it writes is where it is and its start code, and the browser opens on
   const waiting = setUpBanner('http://127.0.0.1:4850/admin/', 'ABCD-EFGH');
   assert.match(
     waiting,
-    /^ADP workspace\n {2}Set up {6}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
+    /^Plicea workspace\n {2}Set up {6}http:\/\/127\.0\.0\.1:4850\/admin\/\n {2}Start code {2}ABCD-EFGH /,
   );
   assert.match(waiting, /The user portal opens once the administration portal is set up\.\n {2}Stop with Ctrl\+C\n$/);
   assert.doesNotMatch(waiting, /Open|Project/);

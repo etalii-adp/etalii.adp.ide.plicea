@@ -87,10 +87,10 @@ export function makeWorld(seed: Seed, kept: Iterable<[string, Uint8Array]> = [])
   server.on(Projects.method.read, () => world.projects);
   /* a folder is on a computer, and this storage is in a page */
   server.on(Projects.method.add, () => {
-    throw new Refused('not-here', 'A folder on a computer is opened with the ADP workspace program.');
+    throw new Refused('not-here', 'A folder on a computer is opened with the Plicea workspace program.');
   });
   server.on(Projects.method.clone, () => {
-    throw new Refused('not-here', 'A repository is cloned to a computer with the ADP workspace program.');
+    throw new Refused('not-here', 'A repository is cloned to a computer with the Plicea workspace program.');
   });
   server.on(Projects.method.forget, () => {
     throw new Refused('not-here', 'The projects of this workspace are its own, and stay in the list.');
