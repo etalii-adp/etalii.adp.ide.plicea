@@ -159,6 +159,10 @@
   z-index: 1;
   pointer-events: none;
 }
+/* the numbers beside the text are not typed in: a right click on them asks what a right click on the text asks */
+.code.editing .lines div::before {
+  pointer-events: auto;
+}
 .code.editing .typed {
   position: absolute;
   z-index: 0;
