@@ -353,6 +353,41 @@
 .diff-body tr.at td:first-child {
   box-shadow: inset 3px 0 0 var(--accent);
 }
+/* the scrollbars that move texts side by side across, together (Across): a line is cut at its side and its text is
+   moved by as much as the scrollbars are */
+.tx > .ac {
+  display: inline-block;
+  translate: calc(-1 * var(--across, 0px)) 0;
+}
+/* what is moved past the start of its side is cut where the text starts, not under the space before it */
+.diff-body td.tx:has(> .ac),
+.mg-l .tx:has(> .ac) {
+  overflow: clip;
+  overflow-clip-margin: content-box;
+}
+.ac-bar {
+  flex: none;
+  height: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.ac-bar > div {
+  height: 1px;
+}
+.ac-row {
+  flex: none;
+  display: grid;
+}
+/* side by side the numbers of both texts stand in the middle, between the two scrollbars */
+.diff-across {
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+}
+.diff-across > span {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
 /* the three panes a file in conflict is merged in: a side each on the left and on the right, with the numbers of its
    lines and what takes a change or leaves it out toward the middle, and the result between them, which is typed in */
 .diff-bar .mg-all {

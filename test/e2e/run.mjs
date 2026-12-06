@@ -2281,6 +2281,41 @@ await test('git: the difference of a file is a tab of the editor, its history a 
     widths[1] === 60 && widths[2] === 60 && Math.abs(widths[0] - widths[3]) <= 1 && widths[0] > 150,
     `Side by side the columns are ${widths.join(', ')} wide: the texts share what the numbers leave.`,
   );
+  /* a line that is wider than its side is moved across by a scrollbar under each side, and both go together: by a
+     scrollbar, and by the wheel with Shift over the texts */
+  const across = () =>
+    page.locator('#doc .diff').evaluate(shown => ({
+      bars: [...shown.querySelectorAll('.ac-bar')].map(bar => bar.scrollLeft),
+      wider: [...shown.querySelectorAll('.ac-bar')].every(bar => bar.scrollWidth > bar.clientWidth),
+      moved: [...shown.querySelectorAll('tbody tr:first-child .ac')].map(text =>
+        Math.round(text.getBoundingClientRect().left - text.parentElement.getBoundingClientRect().left),
+      ),
+    }));
+  const atStart = await across();
+  assert(
+    atStart.bars.length === 2 && atStart.wider && atStart.bars.every(left => left === 0),
+    `side by side there are not two scrollbars that can move a long line across: ${JSON.stringify(atStart)}`,
+  );
+  await page
+    .locator('#doc .diff .ac-bar')
+    .first()
+    .evaluate(bar => (bar.scrollLeft = 80));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 80),
+  );
+  const scrolled = await across();
+  assert(
+    scrolled.moved.every((left, at) => left === atStart.moved[at] - 80),
+    `the scrollbar under one side does not move both texts across: ${JSON.stringify([atStart, scrolled])}`,
+  );
+  const body = await page.locator('#doc .diff-body').boundingBox();
+  await page.mouse.move(body.x + body.width / 4, body.y + 40);
+  await page.keyboard.down('Shift');
+  await page.mouse.wheel(0, -40);
+  await page.keyboard.up('Shift');
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#doc .diff .ac-bar')].every(bar => bar.scrollLeft === 40),
+  );
   await page.selectOption('#df-view', 'unified');
   await views(
     { sides: ['a91f3c2 → Current version'], count: '1 difference', kinds: ['', '', '', 'added'] },

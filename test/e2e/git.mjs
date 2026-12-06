@@ -2697,6 +2697,14 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
       { count: '2 changes. 1 conflict.', yours: left, theirs: right, result: lines(...NOTES) },
       'the three panes of a file in conflict',
     );
+    /* under Yours and under Theirs a scrollbar moves both sides across together */
+    equal(
+      await page
+        .locator('#doc .merge .ac-bar')
+        .evaluateAll(bars => bars.map(bar => `${bar.closest('.mg-pane').classList[1]}:${bar.dataset.across}`)),
+      ['yours:merge', 'theirs:merge'],
+      'the scrollbars that move the sides of a merge across',
+    );
     /* what one side alone changed is taken without a question, and the conflict stays */
     await page.click('#mg-all');
     const done = (all, ...at) => all.map((line, index) => (at.includes(index) ? line.replace(']', ', done]') : line));
