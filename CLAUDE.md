@@ -22,7 +22,7 @@ Two unit tests hold the code to documents of etalii.adp: `test/unit/table-query.
 
 ## Where it is published
 
-Nothing here publishes anything. The website at plicea.net is built from this repository's `develop` by the Publish workflow of [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site), on its own changes and every 15 minutes. The showcase at `etalii.net/adp/experiment/hosting/` is built by the `deploy` workflow of etalii.adp.site, which runs on that repository's changes or when it is dispatched: dispatch it after merging something here that should be shown there.
+Nothing here publishes anything itself. The website at plicea.net is built from this repository's `develop` by the Publish workflow of [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site), which the `publish` job of this repository's Build starts once a change to `develop` passed every check (with the secret `PLICEA_SITE_DISPATCH_TOKEN`), and on its own changes. The showcase at `etalii.net/adp/experiment/hosting/` is built by the `deploy` workflow of etalii.adp.site, which runs on that repository's changes or when it is dispatched: dispatch it after merging something here that should be shown there.
 
 ## Branches and delivery
 
