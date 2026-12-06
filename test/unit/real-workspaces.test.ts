@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { readRepository } from '../../src/storage/disk/repository';
 import { readSettings } from '../../src/storage/disk/settings';
@@ -195,16 +195,20 @@ test('nobody opens, makes a project in, clones into or clones from a folder of a
 });
 
 test('a link of a project reads no folder of another user of the data folder', () => {
-  const data = { root: '/data' } as DataFolder;
-  const dana = '/data/users/dana/default/shop';
-  assert.equal(confinedLink(data, '/data/users/dana/default/other', dana), undefined);
-  assert.equal(confinedLink(data, '/elsewhere/repository', dana), undefined, 'a folder outside the data folder');
-  assert.equal(confinedLink(undefined, '/data/users/lee/default/shop', dana), undefined, 'no data folder');
+  /* paths as the system this runs on writes them: on Windows a folder has a drive and backslashes */
+  const root = resolve('/data');
+  const at = (...parts: string[]): string => join(root, ...parts);
+  const elsewhere = (name: string): string => resolve('/elsewhere', name);
+  const data = { root } as DataFolder;
+  const dana = at('users', 'dana', 'default', 'shop');
+  assert.equal(confinedLink(data, at('users', 'dana', 'default', 'other'), dana), undefined);
+  assert.equal(confinedLink(data, elsewhere('repository'), dana), undefined, 'a folder outside the data folder');
+  assert.equal(confinedLink(undefined, at('users', 'lee', 'default', 'shop'), dana), undefined, 'no data folder');
   for (const [folder, project] of [
-    ['/data/users/lee/default/shop', dana],
-    ['/data/former/lee/default/shop', dana],
-    ['/data', dana],
-    ['/data/users/dana/default/shop', '/elsewhere/started'],
+    [at('users', 'lee', 'default', 'shop'), dana],
+    [at('former', 'lee', 'default', 'shop'), dana],
+    [root, dana],
+    [at('users', 'dana', 'default', 'shop'), elsewhere('started')],
   ])
     assert.match(confinedLink(data, folder!, project!) ?? '', /is a folder of another account/, folder);
 });

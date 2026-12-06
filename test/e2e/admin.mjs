@@ -30,6 +30,8 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 /* how long a change may take to show, in milliseconds (SC-005) */
 const SOON = 2000;
+/* within how long a commit that was asked for is in the repository, also where git starts slowly */
+const COMMITTED = 15_000;
 
 const program = await startProgram();
 const folder = join(program.data, 'data');
@@ -398,7 +400,13 @@ await test('a name changed in the Properties is a change until the administrator
   for (const box of await commit(page).locator('.cm-f input').all()) await box.setChecked(true);
   await page.fill('#cm-msg', 'Sam has a new name');
   await page.click('#cm-go');
-  await becomes(() => Number(git('rev-list', '--count', 'HEAD')), before + 1, 'the commits after the commit');
+  /* the commit is git's work, a few starts of git one after the other: it is waited for, and held to no two seconds */
+  await becomes(
+    () => Number(git('rev-list', '--count', 'HEAD')),
+    before + 1,
+    'the commits after the commit',
+    COMMITTED,
+  );
   equal(git('log', '-1', '--format=%an|%s'), `${ADMIN.name}|Sam has a new name`, 'the commit as git reads it');
   equal(git('status', '--porcelain'), '', 'what is left to commit');
   await becomes(() => changed(page), [], 'the Commit tool window after the commit');

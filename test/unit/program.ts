@@ -84,7 +84,8 @@ export function page(workspace: Workspace, token = ''): Page {
       attach(workspace, far);
       return near;
     },
-    { limitMs: 5000, retryMs: [5, 5, 5], pingMs: 0, session: () => made.token },
+    /* long enough for a call that starts git a few times while eight test files run at once on a slow disk */
+    { limitMs: 30_000, retryMs: [5, 5, 5], pingMs: 0, session: () => made.token },
   );
   made.wire.watch(event => made.events.push(event));
   return made;

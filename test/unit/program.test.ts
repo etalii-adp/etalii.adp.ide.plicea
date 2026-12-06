@@ -29,7 +29,9 @@ const ask = (
   method = 'GET',
 ): Promise<{ status: number; headers: Record<string, unknown>; body: string }> =>
   new Promise((done, failed) => {
-    const sent = request({ host: '127.0.0.1', port, path, method, headers }, response => {
+    /* a connection of its own for every request: one that is kept would be asked again after its listener closed,
+       where the next listener got the same port */
+    const sent = request({ host: '127.0.0.1', port, path, method, headers, agent: false }, response => {
       let body = '';
       response.on('data', (part: Buffer) => (body += part.toString()));
       response.on('end', () => done({ status: response.statusCode ?? 0, headers: response.headers, body }));
