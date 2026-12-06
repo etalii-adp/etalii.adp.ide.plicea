@@ -56,6 +56,9 @@ export async function makeWorkspace(given: {
   now?: () => string;
   /* scrypt's cost for a password that is kept: only a test hands in another than the one accounts.ts has */
   passwordCost?: number;
+  /* how a collaboration connects, and its shared view, from the deployment (spec 102, R11) */
+  collaborate?: Workspace['collaborate'];
+  sharedView?: string;
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -64,6 +67,8 @@ export async function makeWorkspace(given: {
     startCode: given.startCode ?? new StartCode(),
     folders: given.folders,
     name: given.name,
+    ...(given.collaborate ? { collaborate: given.collaborate } : {}),
+    ...(given.sharedView ? { sharedView: given.sharedView } : {}),
     clock,
     catalogue: realCatalogue(),
     links: new Links(join(given.folders.data, 'links')),

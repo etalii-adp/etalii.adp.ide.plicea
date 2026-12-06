@@ -1,7 +1,14 @@
 /* Identity: the workspace, who is signed in, the ways to sign in, and a person's settings that belong to no project. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { Identity, IdentityChangesSchema, Way, type Settings, type SignedIn } from '../gen/adp/storage/v1/identity_pb';
+import {
+  Identity,
+  IdentityChangesSchema,
+  Way,
+  type Collaborating,
+  type Settings,
+  type SignedIn,
+} from '../gen/adp/storage/v1/identity_pb';
 import type { Link } from '../link';
 import { personal, session, type Personal } from '../local';
 import type { UserInfo } from '../views';
@@ -24,16 +31,41 @@ const personalOf = (settings: Settings): Personal => ({
   ...(settings.pushRejected === 'merge' || settings.pushRejected === 'rebase'
     ? { pushRejected: settings.pushRejected }
     : {}),
+  ...(settings.collaborate ? { collaborate: collaborateOf(settings.collaborate) } : {}),
+});
+/* how a collaboration connects, as the contract has it and as a page uses it */
+export const collaborateOf = (kept: Collaborating): NonNullable<Personal['collaborate']> => ({
+  relays: [...kept.relays],
+  stun: [...kept.stun],
+  ...(kept.turnUrl
+    ? { turn: { url: kept.turnUrl, username: kept.turnUsername, credential: kept.turnCredential } }
+    : {}),
+});
+const collaboratingOf = (kept: NonNullable<Personal['collaborate']>) => ({
+  relays: kept.relays ?? [],
+  stun: kept.stun ?? [],
+  turnUrl: kept.turn?.url ?? '',
+  turnUsername: kept.turn?.username ?? '',
+  turnCredential: kept.turn?.credential ?? '',
 });
 const settingsOf = (
   kept: Personal,
-): { theme: string; fontSize: string; density: string; animation?: boolean; update: string; pushRejected: string } => ({
+): {
+  theme: string;
+  fontSize: string;
+  density: string;
+  animation?: boolean;
+  update: string;
+  pushRejected: string;
+  collaborate?: ReturnType<typeof collaboratingOf>;
+} => ({
   theme: kept.theme ?? '',
   fontSize: kept['--fs'] ?? '',
   density: kept['--row'] ?? '',
   ...(kept.anim === undefined ? {} : { animation: kept.anim }),
   update: kept.update ?? '',
   pushRejected: kept.pushRejected ?? '',
+  ...(kept.collaborate ? { collaborate: collaboratingOf(kept.collaborate) } : {}),
 });
 
 export class IdentityStore {
@@ -48,6 +80,10 @@ export class IdentityStore {
   /* true where the workspace is the computer itself: its name shows and cannot be changed, and accounts are made on
      the sign-in page */
   fixedWorkspace = false;
+  /* how a collaboration connects where the person set nothing, and the shared view its links open, where the
+     storage's deployment says so (spec 102, R11) */
+  collaborateDefaults: Personal['collaborate'] = undefined;
+  sharedView = '';
   /* whether the storage keeps the person's settings; where it does not, the browser's copy is the only one */
   private keepsSettings = false;
 
@@ -82,6 +118,8 @@ export class IdentityStore {
     this.ways = i.ways.map(way => WAYS[way]).filter(Boolean);
     this.accounts = i.accounts;
     this.fixedWorkspace = i.fixedWorkspace;
+    this.collaborateDefaults = i.collaborateDefaults ? collaborateOf(i.collaborateDefaults) : undefined;
+    this.sharedView = i.sharedView;
     if (i.user) this.user = { id: i.user.id, name: i.user.name, email: i.user.email, initials: i.user.initials };
     this.took(i.settings);
     /* a token the storage no longer takes is dropped, and a page that needs a sign-in shows the sign-in page */

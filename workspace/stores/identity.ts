@@ -27,6 +27,30 @@ const userOf = (account: Account): { id: string; name: string; email: string; in
 });
 
 /* Serves Identity. creates is false for the administration portal, whose one account the set-up makes (spec 101). */
+/* how a collaboration connects, as a person's settings keep it: strings alone, at most a few of each */
+interface KeptCollaborating {
+  relays: string[];
+  stun: string[];
+  turnUrl: string;
+  turnUsername: string;
+  turnCredential: string;
+}
+const strings = (list: unknown): string[] =>
+  Array.isArray(list) ? list.filter((one): one is string => typeof one === 'string').slice(0, 10) : [];
+const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+function collaboratingOf(given: unknown): KeptCollaborating {
+  const kept = (given ?? {}) as Partial<Record<keyof KeptCollaborating, unknown>>;
+  return {
+    relays: strings(kept.relays),
+    stun: strings(kept.stun),
+    turnUrl: text(kept.turnUrl),
+    turnUsername: text(kept.turnUsername),
+    turnCredential: text(kept.turnCredential),
+  };
+}
+const collaborateEmpty = (kept: KeptCollaborating): boolean =>
+  !kept.relays.length && !kept.stun.length && !kept.turnUrl;
+
 export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
   let revision = 0;
@@ -44,6 +68,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       animation: typeof kept?.animation === 'boolean' ? kept.animation : undefined,
       update: kept?.update === 'merge' || kept?.update === 'rebase' ? kept.update : '',
       pushRejected: kept?.pushRejected === 'merge' || kept?.pushRejected === 'rebase' ? kept.pushRejected : '',
+      ...(kept?.collaborate ? { collaborate: collaboratingOf(kept.collaborate) } : {}),
     };
   };
 
@@ -79,6 +104,18 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       accounts: accounts.any,
       fixedWorkspace: true,
       settings: account ? await settingsOf(account) : undefined,
+      ...(workspace.collaborate
+        ? {
+            collaborateDefaults: {
+              relays: [...workspace.collaborate.relays],
+              stun: [...workspace.collaborate.stun],
+              turnUrl: workspace.collaborate.turn?.url ?? '',
+              turnUsername: workspace.collaborate.turn?.username ?? '',
+              turnCredential: workspace.collaborate.turn?.credential ?? '',
+            },
+          }
+        : {}),
+      sharedView: workspace.sharedView ?? '',
     };
   });
   workspace.signedOut = account => end(account, { id: '', user: '' });
@@ -141,6 +178,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       animation,
       update = '',
       pushRejected = '',
+      collaborate,
     } = request.settings ?? {};
     const kept = {
       theme,
@@ -151,6 +189,10 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       ...(update === 'merge' || update === 'rebase' ? { update } : {}),
       /* how a rejected push updates before it pushes again without asking; left out where it asks */
       ...(pushRejected === 'merge' || pushRejected === 'rebase' ? { pushRejected } : {}),
+      /* how a collaboration connects, where the person set anything (spec 102, R11) */
+      ...(collaborate && !collaborateEmpty(collaboratingOf(collaborate))
+        ? { collaborate: collaboratingOf(collaborate) }
+        : {}),
     };
     if (workspace.users) await workspace.users.setSettings(account, kept);
     else await writeKept(file(account), stringify(kept));

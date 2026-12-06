@@ -19,6 +19,13 @@ export interface Personal {
   pushRejected?: UpdateMethod;
   /* the short name this browser last joined a collaboration with (spec 102, FR-036) */
   collaborateName?: string;
+  /* how a collaboration connects, where the person set it (spec 102, R11): each list empty and no TURN server leave
+     the default in place */
+  collaborate?: {
+    relays?: string[];
+    stun?: string[];
+    turn?: { url: string; username: string; credential: string };
+  };
   /* the links this browser was disconnected from, by their code, which it does not join by again (FR-032) */
   disconnectedFrom?: string[];
 }
