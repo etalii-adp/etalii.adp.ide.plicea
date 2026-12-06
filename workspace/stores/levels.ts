@@ -21,7 +21,8 @@ import {
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';
-import { readOnly, type DiskProject, type Node } from '../project';
+import { type DiskProject } from '../project';
+import { readOnly, type Node } from '../nodes';
 import * as text from '../text';
 import type { Step } from '../write';
 import { carryOut, inTurn } from './history';

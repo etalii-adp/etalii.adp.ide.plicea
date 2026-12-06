@@ -10,9 +10,8 @@
    project's root all the same, and is read from the folder the link leads to. */
 import type { Stats } from 'node:fs';
 import { open, readFile, stat } from 'node:fs/promises';
-import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
-import { inflateSync } from 'node:zlib';
-import type { MessageInitShape } from '@bufbuild/protobuf';
+import { join as onDisk } from 'node:path';
+
 import { Refused } from '../src/storage/backend';
 import { isPage } from '../src/storage/backends/common/server/project';
 import {
@@ -43,8 +42,8 @@ import {
   type UserSettings,
 } from '../src/storage/disk/settings';
 import type { CatalogueSnapshot, Kind } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
-import { ViewMode, type LevelSchema } from '../src/storage/gen/adp/storage/v1/levels_pb';
-import type { ItemSchema } from '../src/storage/gen/adp/storage/v1/solution_pb';
+import { ViewMode } from '../src/storage/gen/adp/storage/v1/levels_pb';
+
 import { shortGuidOf } from '../src/storage/ids';
 import { diskOf, isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../src/storage/rules';
 import { READS } from '../src/tools/adp/tools-reads';
@@ -52,9 +51,18 @@ import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';
 import * as text from './text';
-
-export type ItemInit = MessageInitShape<typeof ItemSchema>;
-export type LevelInit = MessageInitShape<typeof LevelSchema>;
+import { textOf, whereOf, type Where } from './where';
+import {
+  LINK,
+  readOnly,
+  SOLUTION,
+  type Differences,
+  type Held,
+  type ItemInit,
+  type LevelInit,
+  type Node,
+  type ProjectForm,
+} from './nodes';
 
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 /* how many characters of its hash a commit is named by */
@@ -63,188 +71,11 @@ const SHORT = 7;
 const SIDE_BY_SIDE = 32;
 /* a project of more elements than this is shown before all of its files were looked at */
 const LOOKED_AT_ONCE = 2000;
-/* the kind the .adp of a link is of, and of a project's root folder */
-export const LINK = 'adp/structure-link';
-export const SOLUTION = 'adp/structure-solution';
-
-/* What a project is where it is not a solution of the user portal (spec 101: the data folder, which is the one
-   project of the administration portal). */
-export interface ProjectForm {
-  /* the kind its root is of, without its version: a solution's where none is named */
-  rootKind?: string;
-  /* Whether a path from its root is closed to it: a folder (folder is true) that is no element and whose files are
-     not read, or a file below such a folder, which is not answered, read or written. closedWords says why. */
-  closed?: (path: string, folder: boolean) => boolean;
-  closedWords?: string;
-  /* true where its elements are added, deleted and moved by calls of its own, and a rename leaves the folder where
-     it is: other things on the computer name that folder */
-  managed?: boolean;
-}
-/* what is under a link is read, and never written */
-export const READ_ONLY = 'read-only';
-
-/* ---- where a project is ---------------------------------------------------------------------------------------- */
-
-const textOf = async (file: string): Promise<string | null> => {
-  try {
-    return await readFile(file, 'utf8');
-  } catch {
-    return null;
-  }
-};
-
-/* the folder of the clone a folder is in: the nearest folder above it, or itself, that holds git's own */
-export async function repositoryOf(folder: string): Promise<string | null> {
-  for (let at = folder; ; at = dirname(at)) {
-    if (await stat(onDisk(at, '.git')).catch(() => null)) return at;
-    if (dirname(at) === at) return null;
-  }
-}
-/* where git keeps its own of a clone; a worktree has a file that says where that is */
-async function gitFolderOf(repository: string): Promise<string> {
-  const git = onDisk(repository, '.git');
-  const pointer = (await stat(git).catch(() => null))?.isFile() ? await textOf(git) : null;
-  const elsewhere = pointer?.match(/^gitdir: (.+)$/m)?.[1].trim();
-  return elsewhere ? resolve(repository, elsewhere) : git;
-}
-/* the commit an object that is a tag with a message names; nothing where the object is no such tag, or is packed */
-async function peeled(git: string, hash: string): Promise<string | undefined> {
-  try {
-    const object = inflateSync(await readFile(onDisk(git, 'objects', hash.slice(0, 2), hash.slice(2)))).toString();
-    return /^tag \d+\0object ([0-9a-f]{40,64})\n/.exec(object)?.[1];
-  } catch {
-    return undefined;
-  }
-}
-/* the tags of a clone by the commit each stands at, read from what git keeps of them */
-async function tagsOf(git: string): Promise<Map<string, string>> {
-  const byCommit = new Map<string, string>();
-  const packed = (await textOf(onDisk(git, 'packed-refs'))) ?? '';
-  let last = '';
-  for (const line of packed.split('\n')) {
-    const named = /^([0-9a-f]{40,64}) refs\/tags\/(.+)$/.exec(line);
-    if (named) {
-      byCommit.set(named[1], (last = named[2]));
-      continue;
-    }
-    /* the line after a tag with a message says the commit it names */
-    const commit = /^\^([0-9a-f]{40,64})$/.exec(line);
-    if (commit && last) byCommit.set(commit[1], last);
-    last = '';
-  }
-  const roots = await Roots.of(onDisk(git, 'refs', 'tags'));
-  const loose = async (folder: string, prefix: string): Promise<void> => {
-    for (const entry of await roots.list(folder).catch(() => [])) {
-      if (entry.folder) await loose(onDisk(folder, entry.name), prefix + entry.name + '/');
-      else {
-        const hash = (await textOf(onDisk(folder, entry.name)))?.trim() ?? '';
-        if (!/^[0-9a-f]{40,64}$/.test(hash)) continue;
-        byCommit.set((await peeled(git, hash)) ?? hash, prefix + entry.name);
-      }
-    }
-  };
-  await loose(onDisk(git, 'refs', 'tags'), '');
-  return byCommit;
-}
-/* The branch that is checked out in a clone; where none is, the tag the commit carries, or else the first seven digits
-   of the commit. It is read from what git keeps of it: git itself is not run to list a project. */
-export async function refOf(repository: string): Promise<string> {
-  const git = await gitFolderOf(repository);
-  const head = (await textOf(onDisk(git, 'HEAD')))?.trim() ?? '';
-  if (head.startsWith('ref: ')) return head.slice(5).replace(/^refs\/heads\//, '');
-  /* a worktree's tags are those of the clone it is of */
-  const common = (await textOf(onDisk(git, 'commondir')))?.trim();
-  const tags = await tagsOf(common ? resolve(git, common) : git);
-  return tags.get(head) ?? head.slice(0, 7);
-}
-
-/* what names a project (FR-006): the folder of its clone, the branch or tag that is checked out there, and its root
-   folder in it, with / between its folders */
-export interface Where {
-  repository: string;
-  ref: string;
-  root: string;
-}
-/* where a folder is: in the clone it is in, or in itself where it is in none */
-export async function whereOf(folder: string): Promise<Where> {
-  const repository = (await repositoryOf(folder)) ?? folder;
-  return { repository, ref: await refOf(repository), root: relative(repository, folder).split(sep).join('/') };
-}
-
-/* ---- its hierarchy --------------------------------------------------------------------------------------------- */
-
-/* what a folder element holds, as its files give it */
-export interface Held {
-  settings: Settings;
-  user?: UserSettings;
-  children: Node[];
-  /* the files beside the elements: the ones that are entered as plain files, then the others by name; one in a folder
-     that is no element by its path from here */
-  files: string[];
-  errors: DiskError[];
-  carried: Carried[];
-  /* the size and the moment of the files beside the elements, where a folder was read again as a whole */
-  beside?: string;
-}
-/* what was made of a link when it was followed */
-export interface Linked {
-  /* the link as its own file named it then */
-  named: string;
-  /* where it leads, and the .adp of that folder: the element the link shows as */
-  followed?: Followed;
-  settings?: Settings;
-  /* why it cannot be followed, and the branches and tags of its repository where they were read all the same */
-  error?: DiskError;
-  refs?: string[];
-  /* true where what it leads to is another by now, and it is to be followed anew */
-  stale?: boolean;
-}
-/* an element of the project */
-export interface Node {
-  id: string;
-  /* where it is, from the project's root folder; empty for the root */
-  path: string;
-  parent?: Node;
-  found: Found;
-  /* what it holds, once its level was read */
-  held?: Held;
-  /* what is wrong with its own file, once that was read: a conflict, or a document that is not text */
-  wrong?: DiskError;
-  /* true for a link in the file system that leads out of the project: it is listed, and never read */
-  out?: boolean;
-  /* the size and the moment of its file when that was read */
-  seen?: string;
-  /* the item as it was last made of this, to tell what changed */
-  made?: string;
-  /* of a link: where it leads, once it was followed */
-  linked?: Linked;
-  /* the link an element is read through, for one that is in a linked project */
-  via?: Node;
-}
-/* what differs after folders were read again */
-export interface Differences {
-  /* the elements that are new or read differently, and the ones that are gone, of which only the top is named */
-  upserted: Node[];
-  removed: Node[];
-  /* the elements whose own file may hold other text now */
-  stale: Node[];
-  /* true where a file beside the elements changed, which no id names */
-  files: boolean;
-  /* true where the settings of a level, or what is wrong, may be another */
-  levels: boolean;
-  errors: boolean;
-}
 
 const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
 /* the files a folder has for itself, which are never listed beside its elements */
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
 const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-
-/* the refusal of a change to what is read through a link, in the words the Properties have for it */
-export const readOnly = (link: Node): Refused => {
-  const ref = link.found.own?.link?.ref;
-  return new Refused(READ_ONLY, `Read-only, from ${link.found.name}${ref ? ` @ ${ref}` : ''}`);
-};
 
 /* what a look at an element's own file gave: what the system says of it, and what it holds where that is asked */
 interface Looked {

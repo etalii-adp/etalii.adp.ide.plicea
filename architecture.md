@@ -324,7 +324,7 @@ flowchart TB
     sSol["solution"]
     sLev["levels"]
     sCon["content"]
-    sGit["git"]
+    sGit["git/<br/>index · context · steps · one file per family"]
     sSta["status"]
     sHis["history (Commands)"]
     sOth["others (workbench, agent)"]
@@ -333,6 +333,7 @@ flowchart TB
 
   subgraph projectP["A project on disk"]
     diskProject["project.ts<br/>DiskProject"]
+    whereN["where.ts · nodes.ts<br/>repository, ref and root · the model"]
     hierarchy["hierarchy.ts"]
     write["write.ts<br/>Changes"]
     watch["watch.ts"]

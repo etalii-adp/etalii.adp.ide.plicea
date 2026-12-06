@@ -10,7 +10,7 @@ import { StartCode } from './accounts';
 import { attachAdmin, makeAdmin } from './admin/service';
 import { SetUp } from './admin/setup';
 import { ADMIN_STORAGE_PATH, listen, STORAGE_PATH, type Listening, type Page, type Portal } from './http';
-import { refOf } from './project';
+import { refOf } from './where';
 import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
 import { foldersOf, type Folders } from './system';
