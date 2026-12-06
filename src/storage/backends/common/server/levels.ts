@@ -2,9 +2,12 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
+import { FlowSchema } from '../../../gen/adp/storage/v1/solution_pb';
 import { Levels, NoteSchema, PlaceSchema, ViewMode, type Note } from '../../../gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../ids';
 import type { Call, ProjectState, World } from './core';
+import { tellSolution } from './open-levels';
+import { flowsAfter } from './flows';
 import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from './notes';
 import { itemOf, levelOf, linkOf, mark, parentOf, step, tellContent, tellGit, tellLevels, viewOf } from './project';
 
@@ -91,6 +94,23 @@ export function serveLevels(world: World): void {
       level.layout = level.ownLayout;
       level.ownLayout = [];
       return { message: `The layout of ${item.name} is now the shared one, saved in its .adp` };
+    });
+  });
+
+  /* an arrow between two children of a level is a line of its .adp, added, changed and removed as a command */
+  world.on(Levels.method.setFlow, (state, request, call) => {
+    const item = noteLevel(state, request.itemId);
+    const after = flowsAfter(
+      item.flows.map(flow => [flow.fromId, flow.toId] as const),
+      item.children,
+      request,
+      id => itemOf(state, id).name,
+    );
+    if (!after) return {};
+    return noted(state, item, call, after.label, () => {
+      item.flows = after.flows.map(([fromId, toId]) => create(FlowSchema, { fromId, toId }));
+      tellSolution(world, state, call, [item]);
+      return { message: after.message };
     });
   });
 

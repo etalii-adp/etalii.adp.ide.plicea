@@ -321,6 +321,10 @@ export const Arrow = (): VNode => (
     <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0L8 4L0 8z" style="fill:var(--muted);stroke:none" />
     </marker>
+    {/* the head of an arrow that is picked or being drawn */}
+    <marker id="ar-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4L0 8z" style="fill:var(--accent);stroke:none" />
+    </marker>
   </defs>
 );
 

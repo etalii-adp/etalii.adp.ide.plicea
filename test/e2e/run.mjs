@@ -1375,6 +1375,74 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
   );
 });
 
+await test('canvas: the Relation tool draws an arrow from one item to another, an end of a selected arrow is dragged to another item, and Delete takes it away', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await rootCanvas(page);
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  await page.locator('#toolbox').waitFor();
+  const card = name => page.locator('#doc .card', { has: page.locator(`.ch b:text-is("${name}")`) });
+  const idOf = name => card(name).getAttribute('data-id');
+  const middle = async name => {
+    const box = await card(name).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const arrows = () => page.locator('#cv-hits path').evaluateAll(list => list.map(p => p.dataset.arrow));
+  const drag = async (from, to) => {
+    await page.mouse.move(...from);
+    await page.mouse.down();
+    await page.mouse.move(from[0] + 20, from[1] + 20, { steps: 3 });
+    await page.mouse.move(...to, { steps: 6 });
+    await page.mouse.up();
+  };
+  const [documentation, quality, delivery] = [
+    await idOf('Documentation'),
+    await idOf('Quality'),
+    await idOf('Delivery'),
+  ];
+  const before = await arrows();
+  assert(!before.includes(`${documentation}>${quality}`), 'the canvas has the arrow before it is drawn');
+  /* the Relation tool: a drag from one card to another draws an arrow, which is selected */
+  await page.locator('#toolbox [data-way="relation"]').click();
+  await page.locator('#doc .cv.relating').waitFor();
+  await drag(await middle('Documentation'), await middle('Quality'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${quality}`,
+  );
+  assert((await arrows()).length === before.length + 1, 'drawing an arrow added another number of arrows');
+  await page.locator('#doc .cv-end[data-end="to"]').waitFor();
+  /* the end of the selected arrow is dragged to another card */
+  const end = await page.locator('#doc .cv-end[data-end="to"]').boundingBox();
+  await drag([end.x + end.width / 2, end.y + end.height / 2], await middle('Delivery'));
+  await page.waitForFunction(
+    key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
+    `${documentation}>${delivery}`,
+  );
+  assert(!(await arrows()).includes(`${documentation}>${quality}`), 'the arrow that was changed is still there');
+  /* back to Select: a click on an arrow selects it, and Delete takes it away */
+  await page.locator('#toolbox [data-way="select"]').click();
+  await page.locator('#doc .cv.relating').waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
+  /* a point of the arrow, on its line, where no card lies over it */
+  const [x, y] = await page.locator(`#cv-hits path[data-arrow="${documentation}>${delivery}"]`).evaluate(path => {
+    const length = path.getTotalLength();
+    for (let i = 1; i < 20; i++) {
+      const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
+      if (document.elementFromPoint(at.x, at.y) === path) return [at.x, at.y];
+    }
+    return [0, 0];
+  });
+  await page.mouse.click(x, y);
+  await page.locator('#doc .cv-end').first().waitFor();
+  await page.keyboard.press('Delete');
+  await page.waitForFunction(n => document.querySelectorAll('#cv-hits path').length === n, before.length);
+  assert(
+    (await arrows()).join() === before.join(),
+    'the arrows are not as they were once the one that was drawn is deleted',
+  );
+});
+
 await test('canvas: Update shared layout makes the own layout of a person the shared one, which Revert to shared layout then goes back to', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
@@ -2026,7 +2094,8 @@ const toolbox = async page => {
   await page.locator('#toolbox').waitFor();
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
-const offered = page => page.locator('#toolbox .tx-e').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
+const offered = page =>
+  page.locator('#toolbox .tx-e:not(.tx-w)').evaluateAll(list => list.map(e => e.dataset.entry).join(' '));
 const offeredFor = page =>
   page
     .locator('.tx-for')

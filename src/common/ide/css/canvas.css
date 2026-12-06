@@ -33,6 +33,38 @@
   stroke: var(--dim);
   stroke-width: 1.5;
 }
+/* an arrow that is picked, and one that is being drawn */
+.plane path.on,
+.plane path.band {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.plane path.band {
+  stroke-dasharray: 5 4;
+}
+/* what the pointer picks an arrow by: a wider line along it that does not show */
+.plane path.hit {
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+/* the two ends of the arrow that is picked: handles that are dragged to another card */
+.cv-end {
+  position: absolute;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--editor);
+  cursor: crosshair;
+}
+/* drawing an arrow: a card is where one starts */
+.cv.relating .card {
+  cursor: crosshair;
+}
 .card {
   position: absolute;
   width: 220px;

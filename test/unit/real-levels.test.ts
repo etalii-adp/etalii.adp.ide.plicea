@@ -92,6 +92,15 @@ async function shop(files: Record<string, string> = FILES) {
       call(Levels.method.setLayout, { projectId, itemId, places }),
     resetLayout: (itemId: string) => call(Levels.method.resetLayout, { projectId, itemId }),
     shareLayout: (itemId: string) => call(Levels.method.shareLayout, { projectId, itemId }),
+    setFlow: (itemId: string, was: string[], now: string[]) =>
+      call(Levels.method.setFlow, {
+        projectId,
+        itemId,
+        fromWas: was[0] ?? '',
+        toWas: was[1] ?? '',
+        fromId: now[0] ?? '',
+        toId: now[1] ?? '',
+      }),
     addNote: (itemId: string, text: string, more: { colour?: string; box?: Record<string, number> } = {}) =>
       call(Levels.method.addNote, { projectId, itemId, text, ...more }),
     changeNote: (
@@ -231,6 +240,28 @@ test('Update shared layout moves the places a person gave the elements from the 
   assert.equal(await onDisk('.adp'), ROOT);
   assert.equal(await onDisk('.user.adp'), own);
   assert.deepEqual(await places(), [['docs0000', 10, 20]]);
+});
+
+test('an arrow between two elements is one line of the .adp of their level, added, changed and removed as commands that Undo takes back', async () => {
+  const { onDisk, history, undo, setFlow } = await shop();
+  await setFlow('root0000', [], ['docs0000', 'wide0000']);
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: wide0000 }\n');
+  await setFlow('root0000', ['docs0000', 'wide0000'], ['docs0000', 'note0000']);
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: note0000 }\n');
+  /* an arrow to itself, to something that is not on the canvas, twice the same, or one that is not there are refused */
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'docs0000']), /another item than it starts at/);
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'guid0000']), /from an item of the canvas/);
+  await assert.rejects(setFlow('root0000', [], ['docs0000', 'note0000']), /already/);
+  await assert.rejects(setFlow('root0000', ['wide0000', 'docs0000'], []), /no longer there/);
+  assert.equal((await setFlow('root0000', ['docs0000', 'note0000'], [])).message, 'Arrow deleted');
+  assert.equal(await onDisk('.adp'), ROOT);
+  assert.deepEqual((await history())[2], [
+    'Add an arrow from Docs to Wide',
+    'Change the arrow from Docs to Wide',
+    'Delete the arrow from Docs to Notes',
+  ]);
+  await undo();
+  assert.equal(await onDisk('.adp'), ROOT + '  - { from: docs0000, to: note0000 }\n');
 });
 
 test('a note is one line of the .adp of its level, added, changed and removed as commands that Undo takes back', async () => {

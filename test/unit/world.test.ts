@@ -207,6 +207,36 @@ test('a level keeps how it shows and its own layout', async () => {
   );
 });
 
+test('an arrow between two items of a level is added, changed and removed in the page, and can be taken back', async () => {
+  const { backend, projectId } = await open();
+  const items = (await hierarchy(backend, projectId)).items;
+  const level = items.find(x => x.name === 'Pipelines')!;
+  const [a, b, c] = items.filter(x => x.parentId === level.id).map(x => x.id);
+  const flows = async (): Promise<string[]> =>
+    (await hierarchy(backend, projectId)).items
+      .find(x => x.id === level.id)!
+      .flows.map(flow => `${flow.fromId}>${flow.toId}`);
+  const set = (was: string[], now: string[]) =>
+    backend.call(Levels.method.setFlow, {
+      projectId,
+      itemId: level.id,
+      fromWas: was[0] ?? '',
+      toWas: was[1] ?? '',
+      fromId: now[0] ?? '',
+      toId: now[1] ?? '',
+    });
+  const before = await flows();
+  await set([], [a, b]);
+  assert.deepEqual(await flows(), [...before, `${a}>${b}`]);
+  await set([a, b], [c, b]);
+  assert.deepEqual(await flows(), [...before, `${c}>${b}`]);
+  assert.equal((await refused(set([], [c, b]))).code, 'invalid');
+  assert.equal((await set([c, b], [])).message, 'Arrow deleted');
+  assert.deepEqual(await flows(), before);
+  await backend.call(History.method.undo, { projectId });
+  assert.deepEqual(await flows(), [...before, `${c}>${b}`]);
+});
+
 test('a note on a level says who added it and when, changes only in what is given, and can be taken back', async () => {
   const { backend, projectId, events } = await open();
   const solution = await hierarchy(backend, projectId);

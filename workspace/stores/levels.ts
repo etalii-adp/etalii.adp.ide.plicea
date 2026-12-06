@@ -7,14 +7,17 @@
    back. What a person set for themselves is written and is no command, as in any backend. */
 import { Refused } from '../../src/storage/backend';
 import type { Call } from '../../src/storage/backends/common/server/core';
+import { flowsAfter } from '../../src/storage/backends/common/server/flows';
 import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../src/storage/backends/common/server/notes';
 import { settingsPath, userSettingsPath } from '../../src/storage/disk/errors';
 import {
+  isFlow,
   isNote,
   isPlace,
   readUserSettings,
   USER_HEADER,
   writeUserSettings,
+  type CanvasLine,
   type NoteLine,
   type UserSettings,
   type View,
@@ -211,6 +214,39 @@ export function serveLevels(workspace: Workspace): void {
       const name = node.found.name;
       await carryOut(workspace, project, call, `Share the layout of ${name}`, steps);
       return { message: `The layout of ${name} is now the shared one, saved in its .adp` };
+    });
+  });
+
+  /* an arrow between two elements of a level is a line of its .adp: the lines of the other arrows stay where they are,
+     and a new one goes last */
+  server.on(Levels.method.setFlow, async (request, call) => {
+    const project = await opened(request, call);
+    return inTurn(project, async () => {
+      const { disk } = project;
+      await disk.ready();
+      const node = await nodeOf(disk, request.itemId);
+      if (node.found.folder) untouched(disk, settingsPath(node.path));
+      if (!disk.isLevel(node)) throw new Refused('invalid', `${node.found.name} has no canvas.`);
+      if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
+      const sheet = await sheetOf(disk, node);
+      const children = sheet.settings.children.map(entry => entry.id);
+      const names = new Map<string, string>();
+      for (const id of [request.fromWas, request.toWas, request.fromId, request.toId])
+        if (id && children.includes(id) && !names.has(id)) names.set(id, (await nodeOf(disk, id)).found.name);
+      const lines = sheet.settings.canvas;
+      const after = flowsAfter(
+        lines.filter(isFlow).map(line => [line.from, line.to] as const),
+        children,
+        request,
+        id => names.get(id) ?? id,
+      );
+      if (!after) return { message: '' };
+      const next: CanvasLine[] = after.flows.map(([from, to]) => ({ from, to }));
+      const canvas = lines.flatMap((line): CanvasLine[] => (isFlow(line) ? next.splice(0, 1) : [line]));
+      sheet.settings.canvas = [...canvas, ...next];
+      const steps = written(sheet);
+      if (steps.length) await carryOut(workspace, project, call, after.label, steps);
+      return { message: after.message };
     });
   });
 

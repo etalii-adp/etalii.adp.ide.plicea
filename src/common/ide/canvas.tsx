@@ -193,13 +193,29 @@ export interface CanvasActions {
    says that it is being moved now; paths are the arrows between the cards, which follow from how large the cards turned
    out; selected is the item whose card is marked, and none while a note is selected; notes are the notes on the plane,
    colours the colours a note can have, and noteOn what a note asks for */
+/* An arrow on the canvas: which pair it joins (key), and its curve. The arrow that is picked has its two ends as
+   handles, which are dragged to another card; band is the arrow being drawn, from a card to the pointer. */
+export interface ArrowView {
+  key: string;
+  d: string;
+}
+export interface Arrows {
+  shown: readonly ArrowView[];
+  picked: string | null;
+  ends: readonly [Point, Point] | null;
+  band: string | null;
+  /* the arrows can be picked, drawn and changed: a level whose arrows are not the relations of a model */
+  editable: boolean;
+}
+
 export const Canvas = ({
   level,
   items,
   at,
   view,
   panning,
-  paths,
+  arrows,
+  relating,
   selected,
   notes,
   colours,
@@ -212,7 +228,8 @@ export const Canvas = ({
   at: readonly Point[];
   view: View;
   panning: boolean;
-  paths: readonly string[];
+  arrows: Arrows;
+  relating: boolean;
   selected: Item | null;
   notes: readonly NoteView[];
   colours: readonly string[];
@@ -222,7 +239,7 @@ export const Canvas = ({
 }): VNode => (
   <>
     <div
-      class={'cv' + (panning ? ' pan' : '')}
+      class={'cv' + (panning ? ' pan' : '') + (relating ? ' relating' : '')}
       tabindex={0}
       aria-label={`Canvas of ${level.name}`}
       style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
@@ -235,14 +252,45 @@ export const Canvas = ({
         <svg>
           <Arrow />
           <g id="cv-e">
-            {paths.map(curve => (
-              <path marker-end="url(#ar)" d={curve} />
+            {arrows.shown.map(arrow => (
+              <path
+                key={arrow.key}
+                class={arrow.key === arrows.picked ? 'on' : undefined}
+                marker-end={arrow.key === arrows.picked ? 'url(#ar-on)' : 'url(#ar)'}
+                d={arrow.d}
+              />
             ))}
+            {arrows.band ? <path class="band" marker-end="url(#ar-on)" d={arrows.band} /> : ''}
           </g>
+          {/* what the pointer picks an arrow by: a wider line along it that does not show */}
+          {arrows.editable ? (
+            <g id="cv-hits">
+              {arrows.shown.map(arrow => (
+                <path key={arrow.key} class="hit" data-arrow={arrow.key} d={arrow.d} />
+              ))}
+            </g>
+          ) : (
+            ''
+          )}
         </svg>
         {items.map((item, i) => (
           <Card key={item.id} item={item} place={i} at={at[i]} selected={item === selected} />
         ))}
+        {/* the ends of the arrow that is picked, over the cards, to drag to another card */}
+        {arrows.ends
+          ? arrows.ends.map((end, i) => (
+              <span
+                class="cv-end"
+                data-end={i ? 'to' : 'from'}
+                title={
+                  i
+                    ? 'Drag to another item to change where the arrow leads'
+                    : 'Drag to another item to change where the arrow starts'
+                }
+                style={`left:${end.x}px;top:${end.y}px`}
+              />
+            ))
+          : ''}
         {/* the notes lie over the cards, as a note that is stuck on something does */}
         {notes.map(note => (
           <NoteCard key={note.note.id} view={note} colours={colours} on={noteOn} />
