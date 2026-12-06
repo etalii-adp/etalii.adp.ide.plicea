@@ -102,7 +102,7 @@ await test('the four links of the example show what they lead to, as the showcas
     equal(await problems(page).count(), 0, 'how many problems there are');
     equal(git('status', '--porcelain', '--ignored'), '', 'what git says changed after looking at everything');
     equal(await moments(repository), before, 'when each file was last changed');
-    equal((await readdir(repository)).sort(), ['.git', 'hosts'], 'what the repository holds');
+    equal((await readdir(repository)).sort(), ['.git', 'examples'], 'what the repository holds');
     equal(git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1, 'the work trees of the repository');
     const clones = await readdir(join(program.data, 'links'));
     equal(clones.length, 1, 'how many repositories the program cloned');
@@ -537,7 +537,7 @@ await test('each linked repository is a root of its own in the git views: it is 
     /* nothing of it was written into the repository, and nothing was cloned beside the project */
     equal(git('status', '--porcelain', '--ignored'), '', 'what git says changed after the git views were used');
     equal(git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1, 'the work trees of the repository');
-    equal((await readdir(repository)).sort(), ['.git', 'hosts'], 'what the repository holds');
+    equal((await readdir(repository)).sort(), ['.git', 'examples'], 'what the repository holds');
   } finally {
     await program.stop();
   }
