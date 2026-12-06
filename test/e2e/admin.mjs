@@ -83,9 +83,16 @@ async function becomes(read, expected, what, within = SOON) {
   }
 }
 /* puts the Commit tool window under the Explorer, so that both show at once */
+/* The Commit window, at the left bottom. Where the window of an earlier test was left is kept for the administrator, and
+   once it is read the place the window is at is no place to move it to: the entry is disabled and the menu stays. */
 const showCommit = async page => {
   await page.locator('.stripe [data-tw="commit"]').click({ button: 'right' });
-  await page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Left Bottom")') }).click();
+  const entry = page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Left Bottom")') });
+  if (await entry.evaluate(item => item.classList.contains('dis'))) {
+    await page.keyboard.press('Escape');
+    await page.locator('body > .menu').waitFor({ state: 'detached' });
+    if (!(await commit(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  } else await entry.click();
   await commit(page).waitFor();
 };
 /* the name of what is selected, typed into the Properties */
