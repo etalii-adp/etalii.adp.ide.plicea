@@ -88,6 +88,7 @@ export const Toolbox = ({
       {view.search ? (
         <div class="tx-q">
           <input
+            autocomplete="off"
             class="in"
             id="tx-q"
             type="search"
