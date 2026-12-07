@@ -1,0 +1,132 @@
+# The two downloads of Plicea, besides the pages that plicea.net publishes (the publish job of build.yml):
+# - hostable: the program of a real workspace as one file with the pages inside it, its README and a Dockerfile, as a
+#   .zip and a .tar.gz (hosting/), started from its own folder and in a container before it is kept;
+# - desktop: that program in a window of its own, an Electron app (desktop/) with an installer for Windows (NSIS), a disk
+#   image for macOS (Apple silicon and Intel) and an AppImage and a .tar.gz for Linux, each started once before it is kept.
+# Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
+# Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
+name: Outputs
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # a tag vX.Y.Z is version X.Y.Z; anything else is the version of desktop/package.json with the run's number
+      - id: version
+        run: |
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+          else
+            version="$(node -p "require('./desktop/package.json').version")-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version"
+
+  hostable:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Build the pages and the program
+        run: npm run build
+      - name: Put the download together
+        run: node hosting/package.mjs "$VERSION"
+      - name: Start the program of the download from its own folder
+        run: node test/hosting/smoke.mjs "out/plicea-$VERSION"
+      - name: Start it in a container, as its README says
+        working-directory: out/plicea-${{ needs.version.outputs.version }}
+        run: |
+          docker build -t plicea .
+          docker run -d --name plicea -p 4850:4850 -p 4851:4851 plicea
+          for i in $(seq 1 60); do
+            if docker logs plicea 2>&1 | grep -q 'Stop with Ctrl+C'; then break; fi
+            sleep 1
+          done
+          docker logs plicea
+          status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4851/admin/)
+          docker rm -f plicea
+          echo "The administration portal in the container answered $status."
+          test "$status" = 200
+      - name: Pack it
+        working-directory: out
+        run: |
+          zip -qr "plicea-$VERSION.zip" "plicea-$VERSION"
+          tar -czf "plicea-$VERSION.tar.gz" "plicea-$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plicea-hostable
+          path: |
+            out/plicea-*.zip
+            out/plicea-*.tar.gz
+          if-no-files-found: error
+
+  desktop:
+    name: desktop (${{ matrix.os }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            runner: windows-latest
+            app: desktop/out/win-unpacked/Plicea.exe
+            files: desktop/out/Plicea-*.exe
+          - os: macos
+            runner: macos-latest
+            app: desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea
+            files: desktop/out/Plicea-*.dmg
+          - os: linux
+            runner: ubuntu-latest
+            app: desktop/out/linux-unpacked/plicea
+            files: |
+              desktop/out/Plicea-*.AppImage
+              desktop/out/Plicea-*.tar.gz
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      # no certificate is used: Windows and macOS ask once before they start it (desktop/README.md)
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Build the pages and the program
+        run: npm run build
+      - name: Build the app and its installer
+        working-directory: desktop
+        run: |
+          npm ci
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npx electron-builder --publish never
+      - name: Start the app once
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node test/desktop/smoke.mjs "${{ matrix.app }}"
+          else
+            node test/desktop/smoke.mjs "${{ matrix.app }}"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plicea-desktop-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

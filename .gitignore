@@ -16,3 +16,7 @@ examples/**/obj/
 # what an operating system leaves in a folder
 .DS_Store
 Thumbs.db
+
+# the desktop app as electron-builder writes it, and the download to host as hosting/package.mjs writes it
+desktop/out/
+out/
