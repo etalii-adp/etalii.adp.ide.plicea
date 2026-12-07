@@ -7,8 +7,9 @@ src/storage/gen/
 # written by the build from the YAML files of the example data
 src/service/backends/_example/gen/
 # written by the build from the folders of the tools (tools.mjs)
-src/client/tools/adp/tools-*.ts
-src/service/tools/adp/tools-*.ts
+src/tools/adp/tools-*.ts
+src/tools/adp/client/tools-*.ts
+src/tools/adp/service/tools-*.ts
 # what the tests write
 test/out/
 # what an editor's C# extension builds beside the project files of an example

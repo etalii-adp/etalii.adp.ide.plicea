@@ -1,0 +1,16 @@
+/* A data source, as the catalogue has it. */
+import type { ToolKind } from '../../../kind';
+
+export const kind = {
+  name: 'source',
+  called: 'data-source',
+  label: 'Data source',
+  icon: 'plug',
+  colour: 'teal',
+  stored: '.source.yaml',
+  tool: 'form',
+  word: 'Designer',
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 50;

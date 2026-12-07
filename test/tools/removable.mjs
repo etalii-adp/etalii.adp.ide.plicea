@@ -1,7 +1,7 @@
-/* Every tool can be taken away by removing its folders (review of 2026-12-07, findings 1 and 2): for each tool of ADP's
-   set, a copy of the sources without the tool's folders (src/client/tools/adp/<tool>/, src/service/tools/adp/<tool>/),
+/* Every tool can be taken away by removing its folder (review of 2026-12-07, findings 1 and 2): for each tool of ADP's
+   set, a copy of the sources without the tool's folder (src/tools/adp/<tool>/, with its client/ and service/ folders),
    with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
-   storage and the program. A tool that fails names a file outside its folders that knows it.
+   storage and the program. A tool that fails names a file outside its folder that knows it.
 
    node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
 
@@ -19,8 +19,9 @@ import { writeGatherers } from '../../tools.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
-const SERVICE = 'src/service/tools/adp';
-const CLIENT = 'src/client/tools/adp';
+const SET = 'src/tools/adp';
+/* what is no tool in the folder of the set: the gatherers of each side */
+const SIDES = new Set(['client', 'service']);
 /* what is copied of the repository: what the type check reads */
 const COPIED = ['src', 'tsconfig.json', '.prettierrc.json', 'package.json'];
 /* the type checks of what is left: the pages and the storage, and the program (the worker that clones in a page knows
@@ -30,14 +31,14 @@ const CHECKS = [
   ['-p', 'src/service/workspace'],
 ];
 
-const folders = readdirSync(SERVICE, { withFileTypes: true })
-  .filter(one => one.isDirectory())
+const folders = readdirSync(SET, { withFileTypes: true })
+  .filter(one => one.isDirectory() && !SIDES.has(one.name))
   .map(one => one.name)
   .sort();
 /* the tools each tool is made of, as its tools-kind.ts says */
 const needs = new Map(
   folders.map(folder => {
-    const text = readFileSync(join(SERVICE, folder, 'disk/tools-kind.ts'), 'utf8');
+    const text = readFileSync(join(SET, folder, 'disk/tools-kind.ts'), 'utf8');
     const list = text.match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '';
     return [folder, [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1])];
   }),
@@ -62,8 +63,7 @@ async function without(folder) {
   try {
     for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
-    for (const one of gone)
-      for (const side of [SERVICE, CLIENT]) rmSync(join(copy, side, one), { recursive: true, force: true });
+    for (const one of gone) rmSync(join(copy, SET, one), { recursive: true, force: true });
     await writeGatherers({ root: copy });
     const failed = [];
     for (const check of CHECKS) {
@@ -88,7 +88,7 @@ async function without(folder) {
 }
 
 const asked = process.argv.slice(2);
-for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SERVICE}`);
+for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SET}`);
 const queue = [...(asked.length ? asked : folders)];
 const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
 const results = [];

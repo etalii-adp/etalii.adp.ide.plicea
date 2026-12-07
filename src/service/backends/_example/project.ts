@@ -14,7 +14,7 @@ import { gitHashOf } from '../../../storage/ids';
 import { diskOf } from '../../../storage/rules';
 import { catalogue } from '../common/catalogue';
 import { heldIn } from './kept';
-import { insideFormOf } from '../../tools/insides';
+import { insideFormOf } from '../../../tools/service/insides';
 import { at } from './start';
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;

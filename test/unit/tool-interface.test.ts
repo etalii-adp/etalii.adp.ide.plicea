@@ -14,6 +14,10 @@ async function sources(dir: string): Promise<string[]> {
   }
   return found;
 }
+/* the files of the tools that the page reads: of a tool's client/ folder and beside it, and the gatherers and
+   contracts of the page (src/tools/<set>/client/, src/tools/client/) */
+const toolSources = async (): Promise<string[]> =>
+  (await sources('src/tools')).filter(file => !/\/(service|disk)\//.test(file));
 /* the names a module of the interface gives, from its export statements */
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
@@ -29,7 +33,9 @@ const given = (text: string): string[] =>
   );
 /* the names a tool takes from the kit */
 const taken = (text: string): string[] =>
-  [...text.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+common\/tool\/kit'/g)].flatMap(m =>
+  [
+    ...text.matchAll(/(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[./]+(?:client\/)?common\/tool\/kit'/g),
+  ].flatMap(m =>
     m[1]
       .split(',')
       .map(name =>
@@ -59,8 +65,9 @@ function offered(contract: string): string[] {
 /* the capabilities a tool's folder asks for, by the folder */
 async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
   const found: Record<string, Set<string>> = {};
-  for (const file of [...(await sources('src/client/tools/adp')), ...(await sources('src/client/admin/tools'))]) {
-    const folder = file.split('/').slice(0, -1).join('/');
+  for (const file of await toolSources()) {
+    /* the folder of the tool: src/tools/<set>/<tool> */
+    const folder = file.split('/').slice(0, 4).join('/');
     for (const m of (await readFile(file, 'utf8')).matchAll(/\bcapability\('(\w+)'\)/g))
       (found[folder] ??= new Set()).add(m[1]!);
   }
@@ -72,7 +79,7 @@ async function capabilitiesByFolder(): Promise<Record<string, string[]>> {
 }
 
 test('every name of the kit is one a tool uses', async () => {
-  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
+  const tools = await toolSources();
   const texts = await Promise.all(tools.map(file => readFile(file, 'utf8')));
   const names = given(await readFile('src/client/common/tool/kit.ts', 'utf8'));
   const used = new Set(texts.flatMap(taken));
@@ -85,7 +92,7 @@ test('every name of the kit is one a tool uses', async () => {
 });
 
 test('everything the host offers is something a tool asks for, and a tool asks the host for nothing it lacks', async () => {
-  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
+  const tools = await toolSources();
   /* the kit's Leads and ItemIcon ask the host for the icon of an item, for the tools that draw them */
   const text = (
     await Promise.all([...tools, 'src/client/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
@@ -114,7 +121,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
   assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'tools', 'ui']);
   assert.deepEqual(capabilities, ['toolbox', 'edits', 'clipboard', 'accounts', 'collaborate', 'administration']);
-  const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
+  const tools = await toolSources();
   for (const file of tools) {
     const text = await readFile(file, 'utf8');
     for (const name of capabilities)
@@ -123,17 +130,17 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
   }
   assert.deepEqual(await capabilitiesByFolder(), {
-    'src/client/admin/tools/admin-repository': ['administration'],
-    'src/client/admin/tools/admin-user': ['accounts', 'administration'],
-    'src/client/tools/adp/data-entity': ['toolbox'],
-    'src/client/tools/adp/data-ontology': ['toolbox'],
-    'src/client/tools/adp/data-schema': ['toolbox'],
-    'src/client/tools/adp/document-html': ['collaborate'],
-    'src/client/tools/adp/document-markdown': ['collaborate'],
-    'src/client/tools/adp/knowledge-causal-loop': ['collaborate'],
-    'src/client/tools/adp/knowledge-mind-map': ['collaborate'],
-    'src/client/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
-    'src/client/tools/adp/web-page': ['toolbox'],
+    'src/tools/admin/admin-repository': ['administration'],
+    'src/tools/admin/admin-user': ['accounts', 'administration'],
+    'src/tools/adp/data-entity': ['toolbox'],
+    'src/tools/adp/data-ontology': ['toolbox'],
+    'src/tools/adp/data-schema': ['toolbox'],
+    'src/tools/adp/document-html': ['collaborate'],
+    'src/tools/adp/document-markdown': ['collaborate'],
+    'src/tools/adp/knowledge-causal-loop': ['collaborate'],
+    'src/tools/adp/knowledge-mind-map': ['collaborate'],
+    'src/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
+    'src/tools/adp/web-page': ['toolbox'],
   });
 });
 

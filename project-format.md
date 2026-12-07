@@ -2,7 +2,7 @@
 
 A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
-The modules under `src/service/disk/`, with the `disk/` folders of the tools under `src/service/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
+The modules under `src/service/disk/`, with the `disk/` folders of the tools under `src/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
 ## 1. A project
 
@@ -64,7 +64,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
 | `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
-The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in the `disk/` folder of that tool's backend folder (`src/service/tools/adp/<tool>/disk/`), with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in the `disk/` folder of that tool's folder (`src/tools/adp/<tool>/disk/`), with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
 Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
 

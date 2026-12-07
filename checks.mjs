@@ -12,9 +12,21 @@ import { exampleData } from './example.mjs';
 
 const src = 'src';
 const storage = 'src/storage/';
-/* what is behind the storage, the service: the backends, the form of a project on disk, the backend folders of the tools and the program */
+/* The tools are in src/tools/: a set of them in src/tools/<set>/, a tool in src/tools/<set>/<tool>/. What the page
+   alone reads is in a client/ folder, what the service alone reads in a service/ folder, and what both read beside
+   them: a tool's form on disk (disk/) and the shape of its document (tools-document.ts), the gatherers of those, and
+   the contracts every tool goes by (src/tools/*.ts). */
+const tools = 'src/tools/';
+/* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
+const BACKEND_TOOL =
+  /^src\/tools\/(([\w-]+\/)?service\/|[\w-]+\/[\w-]+\/(disk|service)\/|[\w-]+\/tools-(disk|html|kinds|starters)(\.ts)?$|(disk|readers)(\.ts)?$)/;
+const isBackendTool = file => BACKEND_TOOL.test(file);
+/* the contracts of the catalogue every tool and the page go by */
+const CATALOGUE_CONTRACT = /^src\/tools\/(kind|starting|client\/[\w-]+)(\.ts)?$/;
+/* what is behind the storage, the service: the backends, the form of a project on disk, the tools' files of the
+   service and the program */
 const service = 'src/service/';
-const behind = file => file.startsWith(storage) || file.startsWith(service);
+const behind = file => file.startsWith(storage) || file.startsWith(service) || isBackendTool(file);
 const example = 'src/service/backends/_example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
@@ -104,24 +116,24 @@ const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repai
    One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
 const disk = service + 'disk/';
-/* A tool provides the form of its documents in the disk/ folder of its backend folder
-   (src/service/tools/<set>/<tool>/disk/), with the contract it implements (src/service/tools/disk.ts), and the
-   gatherer of its set (src/service/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
+/* A tool provides the form of its documents in the disk/ folder of its folder
+   (src/tools/<set>/<tool>/disk/), with the contract it implements (src/tools/disk.ts), and the
+   gatherer of its set (src/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
    the form's own modules import, and the modules of the form. */
-const TOOL_DISK = /^src\/service\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
-const DISK_CONTRACT = 'src/service/tools/disk';
+const TOOL_DISK = /^src\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
+const DISK_CONTRACT = 'src/tools/disk';
 const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
 /* a module of the form, as an import names it: one of src/service/disk/, of a tool's disk/ folder, or a gatherer */
 const FORM_MODULE =
-  /^src\/service\/(disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
+  /^src\/(service\/disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 /* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
-   (src/client/tools/*.ts) and the shape of the tool's document (src/client/tools/adp/<tool>/tools-document.ts), which hold nothing
-   of Node or of a page either */
-const CATALOGUE = /^src\/client\/tools\/([\w-]+|adp\/[\w-]+\/tools-document)$/;
-const HTML_READER = 'src/service/tools/adp/web-page/disk/tools-html';
+   (src/tools/*.ts, src/tools/client/*.ts) and the shape of the tool's document (src/tools/<set>/<tool>/tools-document.ts),
+   which hold nothing of Node or of a page either */
+const CATALOGUE = /^src\/tools\/(kind|starting|client\/[\w-]+|[\w-]+\/[\w-]+\/tools-document)$/;
+const HTML_READER = 'src/tools/adp/web-page/disk/tools-html';
 /* and the gatherer that hands it on to the program */
-const HTML_READERS = [HTML_READER, 'src/service/tools/adp/tools-html', 'src/service/tools/readers'];
+const HTML_READERS = [HTML_READER, 'src/tools/adp/tools-html', 'src/tools/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(storage\/)?documents'/g;
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
@@ -167,15 +179,14 @@ export function copiesIn(texts) {
 /* The contract between the page and its tools (src/client/common/tool/contract.ts), held in both directions. A tool's folder
    imports src/client/common/tool/host (what it asks of the page, which the page provides), src/client/common/tool/kit (what it is
    built from, holding nothing of the window) and src/client/common/tool/contract (the types of both), the contracts of the
-   catalogue (src/client/tools/*.ts), the folders of tools, and packages: nothing else of the page. The page reaches a tool
-   only through the gatherers of a tool set (src/client/tools/adp/tools-*.ts, src/client/admin/tools/tools-*.ts). What kit and host
-   import, to the end, holds nothing of the window (toolSideIn). */
-const TOOLS = ['src/client/tools/', 'src/client/admin/tools/'];
-/* the folders of tools, those of the pages and the backend folders (src/service/tools/<set>/<tool>/) */
+   catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of tools, and packages: nothing else of the page. The
+   page reaches a tool only through the gatherers of a tool set (src/tools/<set>/tools-*.ts,
+   src/tools/<set>/client/tools-*.ts). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
 const TOOL_SIDE = 'src/client/common/tool/';
-const isTool = file => TOOLS.some(dir => file.startsWith(dir));
-/* the folders of tools: those of the pages, and the backend folders (src/service/tools/<set>/<tool>/) */
-const isToolFolder = file => isTool(file) || file.startsWith(service + 'tools/');
+/* the tools' files of the page: all of src/tools/ that is not behind the storage */
+const isTool = file => file.startsWith(tools) && !isBackendTool(file);
+/* the files of the tools, of the page and of the service */
+const isToolFolder = file => file.startsWith(tools);
 /* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
    program. The worker that holds a clone in the browser runs the program's service, not the IDE's window: it imports
    the program, which no page does, and nothing of src/client/common/ide/ or of a tool's folder. */
@@ -190,19 +201,17 @@ const WORKER_READS = new Set([
   'service/backends/_example/bundle',
   'service/backends/_example/gen/examples/folders',
   'service/backends/_example/gen/examples/window',
-  'storage/v1/workbench_pb',
+  'storage/gen/adp/storage/v1/workbench_pb',
   'storage/documents',
   'service/disk/settings',
-  'service/tools/readers',
+  'tools/readers',
 ]);
-/* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/client/tools/*.ts) */
-const inToolFolder = file =>
-  file.startsWith('src/client/tools/adp/') ||
-  file.startsWith('src/client/admin/tools/') ||
-  file.startsWith(service + 'tools/');
+/* the folders of the tools themselves, as against the contracts every tool and the page's catalogue go by
+   (src/tools/kind.ts, src/tools/starting.ts, src/tools/client/*.ts) */
+const inToolFolder = file => file.startsWith(tools) && !CATALOGUE_CONTRACT.test(file);
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
 const GATHERER =
-  /^src\/(client\/tools\/adp|client\/admin\/tools|service\/tools\/[\w-]+)\/tools-[\w-]+(\.ts)?$|^src\/(client|service)\/tools\/[\w-]+(\.ts)?$/;
+  /^src\/tools\/[\w-]+\/((client|service)\/)?tools-[\w-]+(\.ts)?$|^src\/tools\/((client|service)\/)?[\w-]+(\.ts)?$/;
 /* what a tool may import of src/client/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/client\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
@@ -250,8 +259,7 @@ export function findingsIn(file, source, names) {
       );
     if (
       file.startsWith(CLONE_WORKER) &&
-      (reached.startsWith('src/client/common/ide/') ||
-        (inToolFolder(reached) && !reached.startsWith(service + 'tools/')))
+      (reached.startsWith('src/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
@@ -274,14 +282,19 @@ export function findingsIn(file, source, names) {
     if (!worker)
       for (const m of text.matchAll(KEPT))
         found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
-    for (const m of text.matchAll(/from\s+'([^']*\/)?((?:storage|service(?=\/))(?:\/[\w./-]+)?)'/g))
+    for (const m of text.matchAll(/from\s+'(\.[^']*)'/g)) {
+      const reached = posix.join(posix.dirname(file), m[1]).replace(/\.tsx?$/, '');
+      if (!reached.startsWith(storage.slice(0, -1)) && !reached.startsWith(service) && !isBackendTool(reached))
+        continue;
+      const named = reached.slice(src.length + 1);
       if (
-        !OPEN.has(m[2]) &&
-        !(isTool(file) && m[2].startsWith('service/tools/')) &&
-        !(worker && WORKER_READS.has(m[2])) &&
-        !(worker && isProgram('src/' + m[2]))
+        !OPEN.has(named) &&
+        !(isTool(file) && isBackendTool(reached)) &&
+        !(worker && WORKER_READS.has(named)) &&
+        !(worker && isProgram(reached))
       )
-        found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
+        found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
+    }
   }
   if (isForm(file) || file === DISK_CONTRACT + '.ts')
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))

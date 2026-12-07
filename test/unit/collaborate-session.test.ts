@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import type { DocumentIdentity } from '../../src/service/disk/identity';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { form as scribblesForm } from '../../src/service/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
+import { form as scribblesForm } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
 import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
 import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';

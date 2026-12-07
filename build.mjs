@@ -41,9 +41,9 @@ const roots = {
 };
 const frame = 'common/page.html';
 const colours = 'common/css/tokens.css';
-/* the folders with a folder for every tool: those of ADP, and those of the administration portal */
-const tools = 'tools/adp';
-const toolFolders = [tools, 'admin/tools'];
+/* the folders of the tool sets (src/tools/<set>/), with a folder for every tool, and where the pages load the style
+   sheet of each set from: those of ADP, and those of the administration portal */
+const toolSets = { 'src/tools/adp': 'tools/adp', 'src/tools/admin': 'admin/tools' };
 
 /* What the pages are built from beside their sources is written again first: the TypeScript of the storage contract
    and the example data (npm run generate). Neither is in the repository, so what an earlier state of the sources left
@@ -57,16 +57,12 @@ if (refused.length) {
 }
 
 await rm(out, { recursive: true, force: true });
-/* the storage (src/storage/) and what is behind it (src/service/, with the declarations of the tools, whose schemas and
-   relations no page reads) are not under src/client/ and have nothing a page loads as a file: they are built into the
-   scripts; nor have the tools, whose style sheets are written as one below */
-const unloaded = [src + '/tools', src + '/admin/tools'];
+/* the storage (src/storage/), what is behind it (src/service/) and the tools (src/tools/, with the declarations whose
+   schemas and relations no page reads) are not under src/client/ and have nothing a page loads as a file: they are
+   built into the scripts, and the style sheets of the tools are written as one below */
 await cp(src, out, {
   recursive: true,
-  filter: file =>
-    !/\.tsx?$/.test(file) &&
-    !unloaded.some(folder => file.replaceAll('\\', '/').startsWith(folder)) &&
-    file.replaceAll('\\', '/') !== `${src}/${frame}`,
+  filter: file => !/\.tsx?$/.test(file) && file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
 const text = file => readFile(`${src}/${file}`, 'utf8');
 /* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/client/, so what two pages
@@ -87,17 +83,18 @@ for (const [page, root] of Object.entries(roots))
 /* what is included is in the pages, and is no file a page loads */
 for (const file of included) await rm(`${out}/${file}`);
 await writeFile(`${out}/${colours}`, themed(await text(colours)));
-/* what each tool draws is styled in its own folder (tools-view.css); a page loads them as one sheet, folder by folder */
+/* what each tool draws is styled in its own client/ folder (tools-view.css); a page loads them as one sheet of each
+   set, folder by folder */
 const sheet = 'tools-view.css';
-for (const folder of toolFolders) {
-  const styled = (await readdir(`${src}/${folder}`, { recursive: true }))
+for (const [set, served] of Object.entries(toolSets)) {
+  const styled = (await readdir(set, { recursive: true }))
     .map(file => file.replaceAll('\\', '/'))
-    .filter(file => file.endsWith('/' + sheet))
+    .filter(file => file.endsWith('/client/' + sheet))
     .sort();
-  await mkdir(`${out}/${folder}`, { recursive: true });
+  await mkdir(`${out}/${served}`, { recursive: true });
   await writeFile(
-    `${out}/${folder}/tools-views.css`,
-    (await Promise.all(styled.map(file => text(`${folder}/${file}`)))).join('\n'),
+    `${out}/${served}/tools-views.css`,
+    (await Promise.all(styled.map(file => readFile(`${set}/${file}`, 'utf8')))).join('\n'),
   );
 }
 

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { emptyDocument, readDocument, writeDocument } from '../../src/service/disk/document';
-import { readRepository, writeRepository } from '../../src/service/tools/admin/admin-repository/disk/tools-disk';
+import { readRepository, writeRepository } from '../../src/tools/admin/admin-repository/disk/tools-disk';
 
 const FILE = [
   'id: cj8pkwig2c0z648oyjl1ljawa',

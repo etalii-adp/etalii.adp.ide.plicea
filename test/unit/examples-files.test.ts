@@ -20,11 +20,11 @@ import { isPlainFile } from '../../src/service/disk/level';
 import { readProject, writeProject, type Files, type Part } from '../../src/service/disk/project';
 import { rootWarnings } from '../../src/service/disk/root-files';
 import { readSettings } from '../../src/service/disk/settings';
-import { readTable } from '../../src/service/tools/adp/knowledge-designer/disk/tools-disk';
+import { readTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';
-import { blocksOf, shownOfBlock, textOf } from '../../src/client/tools/adp/document-markdown/tools-blocks';
+import { blocksOf, shownOfBlock, textOf } from '../../src/tools/adp/document-markdown/client/tools-blocks';
 
 const CATALOGUE = catalogue();
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
@@ -174,7 +174,7 @@ test('the examples hold their seven knowledge tables, each an element of its lev
 
 test('every .adp of the examples is what the schema of its kind allows, and every id is of one element', () => {
   const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(
-    JSON.parse(readFileSync('src/service/tools/adp/tools-settings-all-schemas.json', 'utf8')),
+    JSON.parse(readFileSync('src/tools/adp/tools-settings-all-schemas.json', 'utf8')),
   );
   const kinds = new Set<string>();
   let files = 0;

@@ -1,11 +1,11 @@
 /* The ways to work on a drawing and what is chosen for what is drawn next
-   (src/client/tools/adp/knowledge-scribbles/tools-ways.ts): Select, the five pens and the two erasers, and a connection
+   (src/tools/adp/knowledge-scribbles/client/tools-ways.ts): Select, the five pens and the two erasers, and a connection
    line of each route, a label and a memo, of which a window has the pen until another is chosen; for each pen the
    stroke type, the size and the colour it draws with, for a line what is at its begin and at its end beside those,
    for the area eraser how large its circle is, and for a label and a memo how they are written. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PENS, ROUTES, SIZES, TEXT_SIZES } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { PENS, ROUTES, SIZES, TEXT_SIZES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import {
   AREA_ERASER,
   chooseWay,
@@ -32,7 +32,7 @@ import {
   unchosen,
   WAY_KEYS,
   WAYS,
-} from '../../src/client/tools/adp/knowledge-scribbles/tools-ways';
+} from '../../src/tools/adp/knowledge-scribbles/client/tools-ways';
 
 test('the ways are Select, the five pens and the two erasers in one group, a connection line of each route in another and a label and a memo in a third, each with a name and an icon', () => {
   assert.deepEqual(

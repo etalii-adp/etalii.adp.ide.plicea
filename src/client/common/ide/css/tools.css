@@ -1,5 +1,5 @@
 /* What several tools draw inside the document area: forms, tables and code. What one tool draws is in the
-   tools-view.css of its folder under src/client/tools/adp. */
+   tools-view.css of its folder under src/tools/adp. */
 
 .scroll {
   flex: 1;

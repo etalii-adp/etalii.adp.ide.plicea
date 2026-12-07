@@ -21,15 +21,15 @@ import { example, exampleFiles } from './example-seed';
 import { InPage } from '../../src/service/backends/common/in-page';
 import { makeWorld } from '../../src/service/backends/common/server';
 import type { World } from '../../src/service/backends/common/server/core';
-import { sectionLinesOf, writePageHtml } from '../../src/service/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/service/tools/adp/web-page/disk/tools-html';
-import { readScribbles } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { sectionLinesOf, writePageHtml } from '../../src/tools/adp/web-page/disk/tools-disk';
+import { readPageHtml } from '../../src/tools/adp/web-page/disk/tools-html';
+import { readScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
 import { readSettings } from '../../src/service/disk/settings';
-import { readTable } from '../../src/service/tools/adp/knowledge-designer/disk/tools-disk';
+import { readTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
-import { sectionIdOf } from '../../src/client/tools/adp/web-page/tools-document';
-import { starter } from '../../src/service/tools/adp/web-page/disk/tools-starter';
+import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
+import { starter } from '../../src/tools/adp/web-page/disk/tools-starter';
 import { named, opened, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */

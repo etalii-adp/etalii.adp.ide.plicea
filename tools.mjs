@@ -1,23 +1,31 @@
-/* Writes the gatherers of the tools of ADP's set (src/client/tools/adp/tools-*.ts and src/service/tools/adp/tools-*.ts)
-   from the tools' folders: node tools.mjs. A tool is added by adding its folders and removed by removing them; no
-   other file names it. What a tool offers is what its folders hold:
+/* Writes the gatherers of the tools of ADP's set (src/tools/adp/tools-*.ts, src/tools/adp/client/tools-*.ts and
+   src/tools/adp/service/tools-*.ts) from the tools' folders: node tools.mjs. A tool is added by adding its folder and
+   removed by removing it; no other file names it. A tool's folder holds what the page alone reads in client/, what the
+   service alone reads in service/, and what both read beside them; a gatherer is placed the same way in the folder of
+   the set. What a tool offers is what its folder holds:
 
-   src/service/tools/adp/<tool>/disk/tools-kind.ts        kind, at (its place in the catalogue), offered (its place among
-                                                          the tools a team thinks with, where the wizard offers it)
-   src/service/tools/adp/<tool>/disk/tools-starter.ts     starter, what a new item of it starts with
-   src/service/tools/adp/<tool>/disk/tools-disk.ts        form (an .adp of its own) or folder (the files of a folder), and
-                                                          unnamed where a file that names no kind is read by it
-   src/service/tools/adp/<tool>/disk/tools-html.ts        reader, the reader of its folder that reads with a parser for Node
-   src/service/tools/adp/<tool>/collaborate/tools-collaborate.ts   form, how a collaboration shares its document
-   src/service/tools/adp/<tool>/inside/tools-inside.ts     form, how its document holds the items under one of its
-                                                          items (an ontology model its entity types)
-   src/service/tools/adp/<tool>/example/tools-example.ts   example, what the showcase's example data asks of it (with
-                                                          tools-example.yaml beside it, which example.mjs reads)
-   src/client/tools/adp/<tool>/tools-view.ts              view, shows, and what else the page knows before it opens
-   src/client/tools/adp/<tool>/tools-reads.ts             reads, what keeps it from reading a document
-   src/client/tools/adp/<tool>/tools-document.ts          the shape of its document
-   src/client/tools/adp/<tool>/tools-properties.ts        properties, the group of an item of it; linked, what a link says
-   src/client/tools/adp/<tool>/tools-language.ts          language, what the code editor highlights its files as
+   src/tools/adp/<tool>/disk/tools-kind.ts                        kind, at (its place in the catalogue), offered (its
+                                                                  place among the tools a team thinks with, where the
+                                                                  wizard offers it)
+   src/tools/adp/<tool>/disk/tools-starter.ts                     starter, what a new item of it starts with
+   src/tools/adp/<tool>/disk/tools-disk.ts                        form (an .adp of its own) or folder (the files of a
+                                                                  folder), and unnamed where a file that names no kind
+                                                                  is read by it
+   src/tools/adp/<tool>/disk/tools-html.ts                        reader, the reader of its folder that reads with a
+                                                                  parser for Node
+   src/tools/adp/<tool>/tools-document.ts                         the shape of its document
+   src/tools/adp/<tool>/service/collaborate/tools-collaborate.ts  form, how a collaboration shares its document
+   src/tools/adp/<tool>/service/inside/tools-inside.ts            form, how its document holds the items under one of
+                                                                  its items (an ontology model its entity types)
+   src/tools/adp/<tool>/service/example/tools-example.ts          example, what the showcase's example data asks of it
+                                                                  (with tools-example.yaml beside it, which example.mjs
+                                                                  reads)
+   src/tools/adp/<tool>/client/tools-view.ts                      view, shows, and what else the page knows before it
+                                                                  opens
+   src/tools/adp/<tool>/client/tools-reads.ts                     reads, what keeps it from reading a document
+   src/tools/adp/<tool>/client/tools-properties.ts                properties, the group of an item of it; linked, what a
+                                                                  link says
+   src/tools/adp/<tool>/client/tools-language.ts                  language, what the code editor highlights its files as
 
    The gatherers are written, never edited: .gitignore and .prettierignore name them, and npm run generate writes
    them before the type check and the build. --check writes nothing and fails where one differs from what it would
@@ -26,8 +34,9 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { format } from 'prettier';
 
-const SERVICE = 'src/service/tools/adp';
-const CLIENT = 'src/client/tools/adp';
+const SET = 'src/tools/adp';
+/* what is in the folder of the set and is no tool: the gatherers of each side */
+const SIDES = new Set(['client', 'service']);
 const HEADER =
   "/* Written by tools.mjs from the folders of the tools: never edit it, add or remove a tool's folders. */\n";
 
@@ -40,19 +49,17 @@ const exports = (text, name) =>
 const numberOf = (text, name) => Number(text.match(new RegExp(`^export const ${name} = (\\d+);`, 'm'))?.[1]);
 
 /* every tool of the set: its folder, the name its kind says it has, and where it stands */
-function tools(service = SERVICE, client = CLIENT) {
+function tools(set = SET) {
   const folders = new Set(
-    [service, client].flatMap(dir =>
-      existsSync(dir)
-        ? readdirSync(dir, { withFileTypes: true })
-            .filter(one => one.isDirectory())
-            .map(one => one.name)
-        : [],
-    ),
+    existsSync(set)
+      ? readdirSync(set, { withFileTypes: true })
+          .filter(one => one.isDirectory() && !SIDES.has(one.name))
+          .map(one => one.name)
+      : [],
   );
   const found = [];
   for (const folder of [...folders].sort()) {
-    const kind = read(join(service, folder, 'disk/tools-kind.ts'));
+    const kind = read(join(set, folder, 'disk/tools-kind.ts'));
     if (!kind) throw new Error(`${folder} has no disk/tools-kind.ts: a tool's folder says what kind it is of there`);
     const name = kind.match(/^\s*name: '([^']+)'/m)?.[1];
     const at = numberOf(kind, 'at');
@@ -72,26 +79,33 @@ function tools(service = SERVICE, client = CLIENT) {
   return found;
 }
 
-/* the tools whose file in their folder exports a name, with the identifier each is imported as */
-const having = (all, dir, file, name) =>
+/* the tools whose file in their folder exports a name, with the identifier each is imported as from a gatherer in
+   the folder of the set (side '') or in its client/ or service/ folder */
+const having = (all, dir, file, name, side = '') =>
   all
     .filter(one => exports(read(join(dir, one.folder, file)), name))
-    .map(one => ({ ...one, id: `${name}_${one.name}`, from: `./${one.folder}/${file.replace(/\.tsx?$/, '')}` }));
+    .map(one => ({
+      ...one,
+      id: `${name}_${one.name}`,
+      from: `${side ? '..' : '.'}/${one.folder}/${file.replace(/\.tsx?$/, '')}`,
+    }));
 const imports = (list, name) => list.map(one => `import { ${name} as ${one.id} } from '${one.from}';`).join('\n');
 const record = list => list.map(one => `  ${JSON.stringify(one.name)}: ${one.id},`).join('\n');
 const byType = list => list.map(one => `  ${JSON.stringify(one.type)}: ${one.id},`).join('\n');
 
 function gatherers(all) {
   const files = {};
-  const service = (file, text) => (files[`${SERVICE}/${file}`] = HEADER + text);
-  const client = (file, text) => (files[`${CLIENT}/${file}`] = HEADER + text);
+  /* a gatherer of what both sides read is in the folder of the set, one of one side in its client/ or service/ */
+  const both = (file, text) => (files[`${SET}/${file}`] = HEADER + text);
+  const service = (file, text) => (files[`${SET}/service/${file}`] = HEADER + text);
+  const client = (file, text) => (files[`${SET}/client/${file}`] = HEADER + text);
 
-  const kinds = having(all, SERVICE, 'disk/tools-kind.ts', 'kind').sort((a, b) => a.at - b.at);
+  const kinds = having(all, SET, 'disk/tools-kind.ts', 'kind').sort((a, b) => a.at - b.at);
   const offered = kinds.filter(one => Number.isFinite(one.offered)).sort((a, b) => a.offered - b.offered);
-  service(
+  both(
     'tools-kinds.ts',
     `/* Every tool of ADP as the catalogue has it, in the order of the catalogue (the at of each tools-kind.ts). */
-import type { ToolKind } from '../../../client/tools/kind';
+import type { ToolKind } from '../kind';
 ${imports(kinds, 'kind')}
 
 export const KINDS = [
@@ -105,8 +119,8 @@ ${offered.map(one => `  ${one.id},`).join('\n')}
 `,
   );
 
-  const starters = having(all, SERVICE, 'disk/tools-starter.ts', 'starter');
-  service(
+  const starters = having(all, SET, 'disk/tools-starter.ts', 'starter');
+  both(
     'tools-starters.ts',
     `/* What a new item starts with, by its kind: each from the folder of its tool. A kind that is not named here starts with
    nothing, and its tool says so itself. */
@@ -118,13 +132,13 @@ ${record(starters)}
 `,
   );
 
-  const forms = having(all, SERVICE, 'disk/tools-disk.ts', 'form');
-  const folders = having(all, SERVICE, 'disk/tools-disk.ts', 'folder');
-  const unnamed = having(all, SERVICE, 'disk/tools-disk.ts', 'unnamed');
+  const forms = having(all, SET, 'disk/tools-disk.ts', 'form');
+  const folders = having(all, SET, 'disk/tools-disk.ts', 'folder');
+  const unnamed = having(all, SET, 'disk/tools-disk.ts', 'unnamed');
   if (unnamed.length > 1) throw new Error(`${unnamed.map(one => one.folder).join(' and ')} both read unnamed files`);
-  service(
+  both(
     'tools-disk.ts',
-    `/* The forms on disk of the tools of this set (src/service/tools/disk.ts), each from the disk/ folder of its tool:
+    `/* The forms on disk of the tools of this set (src/tools/disk.ts), each from the disk/ folder of its tool:
    those that keep a document as an .adp of its own, and those that keep it as the files of a folder, by the type of
    their kind. src/service/disk/document.ts and src/service/disk/folder.ts read them, with those of the other sets.
    Nothing of a tool is handed on here but its form: what reads or writes a tool's document asks the form. */
@@ -145,10 +159,10 @@ ${folders.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as FolderForm<unk
 `,
   );
 
-  const readers = having(all, SERVICE, 'disk/tools-html.ts', 'reader');
-  service(
+  const readers = having(all, SET, 'disk/tools-html.ts', 'reader');
+  both(
     'tools-html.ts',
-    `/* The readers of the tools of this set whose documents are the files of a folder (src/service/tools/disk.ts,
+    `/* The readers of the tools of this set whose documents are the files of a folder (src/tools/disk.ts,
    FolderReader), by the type of their kind, gathered apart from the rest of the forms on disk because a reader may
    read with a parser for Node (spec 099, research R4): the program and the build import them, and no page does
    (checks.mjs). */
@@ -161,7 +175,7 @@ ${readers.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as FolderReader<u
 `,
   );
 
-  const shared = having(all, SERVICE, 'collaborate/tools-collaborate.ts', 'form');
+  const shared = having(all, SET, 'service/collaborate/tools-collaborate.ts', 'form', 'service');
   service(
     'tools-collaborate.ts',
     `/* The tools of this set whose documents a collaboration shares (spec 102), each with how it is shared: from the
@@ -175,12 +189,12 @@ ${shared.map(one => `  ${one.id},`).join('\n')}
 `,
   );
 
-  const inside = having(all, SERVICE, 'inside/tools-inside.ts', 'form');
+  const inside = having(all, SET, 'service/inside/tools-inside.ts', 'form', 'service');
   service(
     'tools-inside.ts',
     `/* The tools of this set whose documents hold items of their own, each with how it holds them, by the type of their
-   kind: from the inside/ folder of its tool (src/service/tools/inside.ts). src/service/tools/insides.ts reads them. */
-import type { InsideForm } from '../inside';
+   kind: from the inside/ folder of its tool (src/tools/service/inside.ts). src/tools/service/insides.ts reads them. */
+import type { InsideForm } from '../../service/inside';
 ${imports(inside, 'form')}
 
 export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
@@ -189,12 +203,12 @@ ${inside.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as InsideForm<unkn
 `,
   );
 
-  const examples = having(all, SERVICE, 'example/tools-example.ts', 'example');
+  const examples = having(all, SET, 'service/example/tools-example.ts', 'example', 'service');
   service(
     'tools-examples.ts',
     `/* What each tool of this set provides to the showcase's example data, by the type of its kind: from the example/
-   folder of its tool (src/service/tools/example.ts). The example data (src/service/backends/_example/) reads them. */
-import type { ToolExample } from '../example';
+   folder of its tool (src/tools/service/example.ts). The example data (src/service/backends/_example/) reads them. */
+import type { ToolExample } from '../../service/example';
 ${imports(examples, 'example')}
 
 export const EXAMPLES: Readonly<Record<string, ToolExample<any>>> = {
@@ -204,14 +218,14 @@ ${byType(examples)}
   );
 
   const views = all
-    .filter(one => read(join(CLIENT, one.folder, 'tools-view.ts')))
-    .map(one => ({ ...one, id: `view_${one.name}`, from: `./${one.folder}/tools-view` }));
+    .filter(one => read(join(SET, one.folder, 'client/tools-view.ts')))
+    .map(one => ({ ...one, id: `view_${one.name}`, from: `../${one.folder}/client/tools-view` }));
   client(
     'tools-views.ts',
-    `import type { KINDS } from '../../../service/tools/adp/tools-kinds';
+    `import type { KINDS } from '../tools-kinds';
 ${views.map(one => `import * as ${one.id} from '${one.from}';`).join('\n')}
 import type { VNode } from 'preact';
-import { type DocMode, type KeptView, type Tool } from '../../common/tool/kit';
+import { type DocMode, type KeptView, type Tool } from '../../../client/common/tool/kit';
 
 /* the kinds that open in a tool */
 type Opening = Extract<(typeof KINDS)[number], { tool: string }>['name'];
@@ -250,8 +264,8 @@ export const thumbOf = (kind: string): (() => VNode) | undefined => of(kind)?.th
 `,
   );
 
-  const reads = having(all, CLIENT, 'tools-reads.ts', 'reads');
-  client(
+  const reads = having(all, SET, 'client/tools-reads.ts', 'reads');
+  both(
     'tools-reads.ts',
     `/* What keeps a tool from reading a document, by its kind: each from the folder of its tool. A kind whose tool reads
    real files that are JSON and is not the text editor is named here; the document of any other kind is not looked at.
@@ -268,22 +282,22 @@ ${record(reads)}
 `,
   );
 
-  const documents = all.filter(one => read(join(CLIENT, one.folder, 'tools-document.ts')));
-  client(
+  const documents = all.filter(one => read(join(SET, one.folder, 'tools-document.ts')));
+  both(
     'tools-documents.ts',
     `/* The shape of what each tool keeps of an item, where no other tool keeps the same: each from the folder of its tool. */
 ${documents.map(one => `export type * from './${one.folder}/tools-document';`).join('\n')}
 ${documents.length ? '' : 'export {};\n'}`,
   );
 
-  const properties = having(all, CLIENT, 'tools-properties.ts', 'properties');
-  const linked = having(all, CLIENT, 'tools-properties.ts', 'linked');
+  const properties = having(all, SET, 'client/tools-properties.ts', 'properties', 'client');
+  const linked = having(all, SET, 'client/tools-properties.ts', 'linked', 'client');
   if (linked.length > 1) throw new Error(`${linked.map(one => one.folder).join(' and ')} both say what a link is`);
   client(
     'tools-properties.ts',
     `${imports(properties, 'properties')}
 ${imports(linked, 'linked')}
-import { type Item, type PropGroup } from '../../common/tool/kit';
+import { type Item, type PropGroup } from '../../../client/common/tool/kit';
 
 const PROPERTIES: Record<string, (item: Item) => PropGroup | false> = {
 ${record(properties)}
@@ -297,12 +311,12 @@ export const propertiesOf = (item: Item): PropGroup | false =>
 `,
   );
 
-  const languages = having(all, CLIENT, 'tools-language.ts', 'language');
+  const languages = having(all, SET, 'client/tools-language.ts', 'language', 'client');
   client(
     'tools-languages.ts',
     `/* The languages the code editor highlights a text as: each from the folder of the tool of its files. A file is of the
    language its name ends as. */
-import type { Language } from '../language';
+import type { Language } from '../../client/language';
 ${imports(languages, 'language')}
 
 export const LANGUAGES: readonly Language[] = [${languages.map(one => one.id).join(', ')}];
@@ -313,7 +327,7 @@ export const LANGUAGES: readonly Language[] = [${languages.map(one => one.id).jo
 
 /* writes the gatherers of the set whose folders are under root, or, with check, answers those that differ */
 export async function writeGatherers({ root = '.', check = false } = {}) {
-  const all = tools(join(root, SERVICE), join(root, CLIENT));
+  const all = tools(join(root, SET));
   const options = JSON.parse(readFileSync(join(root, '.prettierrc.json'), 'utf8'));
   const differ = [];
   for (const [file, text] of Object.entries(gatherers(all))) {

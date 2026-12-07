@@ -16,7 +16,7 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
   - [The administration portal](#the-administration-portal)
   - [Tenancy: who reaches what](#tenancy-who-reaches-what)
   - [A tool's folder](#a-tools-folder)
-  - [A tool's backend folder](#a-tools-backend-folder)
+  - [A tool's service](#a-tools-service)
 - [Type hierarchies](#type-hierarchies)
   - [Kinds by how they are kept](#kinds-by-how-they-are-kept)
   - [Kinds by the tool they open in](#kinds-by-the-tool-they-open-in)
@@ -101,7 +101,7 @@ flowchart TB
     modules -- "draw(element, h(Component, props))" --> templates
   end
 
-  subgraph tools["src/client/tools/adp/ — a folder per tool the pages show"]
+  subgraph tools["src/tools/adp/ — a folder per tool the pages show"]
     views["tools-view.ts / .tsx / .css"]
     docT["tools-document.ts"]
   end
@@ -139,7 +139,7 @@ flowchart TB
 
 ### The IDE page
 
-`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/client/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
+`common/ide/shell.ts` alone touches the page as it loads and mounts every part, for the two pages that are drawn by it: `ide/main.ts` and `admin/main.ts` each say what their page is (`common/ide/portal.ts`: its tool windows, whether a level has a canvas, the gathered views of its tools) before they start it, and a part asks the portal where the pages differ. A part that changes the state asks `repaint.ts` for a repaint by name; it never calls the part that draws, so no two parts import each other. The document area opens an item in the tool its kind names: a view of its own in `src/tools/adp/<tool>/`, or one of the tools several kinds share in `common/ide/tools/`.
 
 ```mermaid
 flowchart TB
@@ -163,7 +163,7 @@ flowchart TB
     docarea["document-area.ts · trail.ts · open.ts"]
     canvas["canvas.ts · notes.ts · markdown.ts · note-text.ts<br/>a level as cards, arrows and notes"]
     shared["common/ide/tools/<br/>flow · form · check · code · contents · diff · merge ·<br/>graph · map · geo · shared"]
-    own["src/client/tools/adp/&lt;tool&gt;/tools-view.ts<br/>mind map, timeline, Wardley map, …"]
+    own["src/tools/adp/&lt;tool&gt;/tools-view.ts<br/>mind map, timeline, Wardley map, …"]
   end
 
   subgraph right["Right dock"]
@@ -511,35 +511,35 @@ In the showcase every project is in the page's own backend, so the only tenant i
 
 ### A tool's folder
 
-A tool the pages show has a folder in `src/client/tools/adp/`, named as the type of its kind without `adp/` and the version; what every kind declares (its kind, settings schema, relations and starter) is in the `disk/` folder of its backend folder ([A tool's backend folder](#a-tools-backend-folder)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folders and taken away by removing them. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources and type-checks what is left; the tools that cannot be taken away yet are in `test/tools/removable.json`, with what still knows them. The storage reads the kinds, the starters and the shapes, the IDE page the others.
+Every tool has one folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version: what the pages alone read of it is in its `client/` folder, what the service alone reads in its `service/` folder, and what both read beside them, its `disk/` folder with what every kind declares (its kind, settings schema, relations and starter) and the shape of its document ([A tool's service](#a-tools-service)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folder and taken away by removing it. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources and type-checks what is left; the tools that cannot be taken away yet are in `test/tools/removable.json`, with what still knows them. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
-  subgraph declared["src/service/tools/adp/&lt;family-name&gt;/disk/"]
+  subgraph declared["src/tools/adp/&lt;family-name&gt;/disk/"]
     kind["tools-kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
     schema["tools-settings-schema.json<br/>.adp (and .user.adp)"]
     relations["tools-relations.yml<br/>parents · children"]
     starter["tools-starter.ts"]
   end
 
-  subgraph folder["src/client/tools/adp/&lt;family-name&gt;/"]
-    view["tools-view.ts / .tsx / .css"]
+  subgraph folder["src/tools/adp/&lt;family-name&gt;/"]
+    view["client/tools-view.ts / .tsx / .css"]
     document["tools-document.ts"]
-    language["tools-language.ts"]
-    props["tools-properties.ts"]
+    language["client/tools-language.ts"]
+    props["client/tools-properties.ts"]
   end
 
-  subgraph gatherB["src/service/tools/adp/"]
+  subgraph gatherB["src/tools/adp/"]
     gKinds["tools-kinds.ts"]
     gStarters["tools-starters.ts"]
     gSchemas["tools-settings-all-schemas.json<br/>tools-settings-common-schema.json<br/>tools-relations-schema.json"]
   end
 
-  subgraph gather["src/client/tools/adp/"]
+  subgraph gather["src/tools/adp/"]
     gDocs["tools-documents.ts"]
-    gViews["tools-views.ts"]
-    gLang["tools-languages.ts"]
-    gProps["tools-properties.ts"]
+    gViews["client/tools-views.ts"]
+    gLang["client/tools-languages.ts"]
+    gProps["client/tools-properties.ts"]
   end
 
   kind --> gKinds
@@ -560,25 +560,25 @@ flowchart LR
 
 A tool's view reaches the page through the contract of `src/client/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/client/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
-### A tool's backend folder
+### A tool's service
 
-What the storage does for one tool alone, and what every tool declares of itself, is in `src/service/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, `collaborate/`, `inside/` where its document holds the items under one of its items (an ontology model its entity types), and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in its folder, `src/tools/<set>/<tool>/`, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, which the pages read too, and under `service/` the folders `collaborate/`, `inside/` where its document holds the items under one of its items (an ontology model its entity types), and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR
-  subgraph tool["src/service/tools/adp/&lt;family-name&gt;/"]
+  subgraph tool["src/tools/adp/&lt;family-name&gt;/"]
     declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json · tools-relations.yml"]
     diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
-    collabF["collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
-    exampleF["example/tools-example.ts · tools-example.yaml<br/>ToolExample: unwritten, now"]
+    collabF["service/collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
+    exampleF["service/example/tools-example.ts · tools-example.yaml<br/>ToolExample: unwritten, now"]
   end
 
-  subgraph gatherB2["src/service/tools/adp/ (and admin/)"]
+  subgraph gatherB2["src/tools/adp/ (and admin/)"]
     gDeclared["tools-kinds.ts · tools-starters.ts"]
     gDisk["tools-disk.ts"]
     gHtml["tools-html.ts"]
-    gCollab["tools-collaborate.ts"]
-    gExample["tools-examples.ts"]
+    gCollab["service/tools-collaborate.ts"]
+    gExample["service/tools-examples.ts"]
   end
 
   declF --> gDeclared
@@ -591,7 +591,7 @@ flowchart LR
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]
   gCollab --> forms["src/storage/collaborate/forms.ts<br/>sharedFormOf · SHARED_KINDS"]
-  contracts["src/service/tools/disk.ts · src/storage/collaborate/forms.ts"] -. implemented by .-> diskF & collabF
+  contracts["src/tools/disk.ts · src/storage/collaborate/forms.ts"] -. implemented by .-> diskF & collabF
 ```
 
 ### A collaboration
@@ -604,7 +604,7 @@ A collaboration shares one Scribbles drawing, mind map or causal loop diagram, o
 | Channel | `src/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/client/common/collaborate/session.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
 | Protocol | `src/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
 | Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as their lines) and the ids removed, and each participant's own steps, so that Undo takes back one's own. The lines are those of the form of the kind that is shared, which every call is handed |
-| Forms | `src/storage/collaborate/forms.ts`, and `collaborate/tools-collaborate.ts` in the backend folder of each tool that is shared (`src/service/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`, `knowledge-causal-loop/`, with its objects in `tools-objects.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). A causal loop diagram as its variables and loops, each with the id its file keeps, and its links, each known by the two variables it joins; a link to a variable another deleted is gone everywhere. The canvas of an area or a group (`canvas.ts`) as the place of each card, known by its item, each arrow, known by the two it joins, and each note. The guest's kind is the kind of the last crumb of the trail, or that of each item where a hierarchy is shared |
+| Forms | `src/storage/collaborate/forms.ts`, and `service/collaborate/tools-collaborate.ts` in the folder of each tool that is shared (`src/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`, `knowledge-causal-loop/`, with its objects in `tools-objects.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). A causal loop diagram as its variables and loops, each with the id its file keeps, and its links, each known by the two variables it joins; a link to a variable another deleted is gone everywhere. The canvas of an area or a group (`canvas.ts`) as the place of each card, known by its item, each arrow, known by the two it joins, and each note. The guest's kind is the kind of the last crumb of the trail, or that of each item where a hierarchy is shared |
 | Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
 | Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
 | Guest backend | `src/service/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too. Where a hierarchy is shared, `scope.ts` holds its items, the canvas of each area and group in the levels, written through them as the IDE writes a canvas, and the documents as they arrive |

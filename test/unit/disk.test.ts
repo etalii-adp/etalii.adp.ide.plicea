@@ -29,7 +29,7 @@ import {
 } from '../../src/service/disk/settings';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/service/disk/root-files';
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/service/disk/project';
-import { readTable, writeTable } from '../../src/service/tools/adp/knowledge-designer/disk/tools-disk';
+import { readTable, writeTable } from '../../src/tools/adp/knowledge-designer/disk/tools-disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 
 /* the kinds as the catalogue serves them */

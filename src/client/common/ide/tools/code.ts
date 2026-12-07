@@ -2,7 +2,7 @@
    view. The languages it knows are those the tools say (tools-language.ts in the folder of a tool). */
 import { h } from 'preact';
 import { draw, escapeHtml } from '../../dom';
-import type { Language } from '../../../tools/language';
+import type { Language } from '../../../../tools/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';

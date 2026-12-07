@@ -1,9 +1,9 @@
 /* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form,
    tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
-   choice from. Each kind is what a tool says of itself, in the tools-kind.ts of its folder under src/client/tools/adp. */
+   choice from. Each kind is what a tool says of itself, in the tools-kind.ts of its folder under src/tools/adp. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { KINDS as SAID } from '../../../tools/adp/tools-kinds';
-import type { ToolKind } from '../../../../client/tools/kind';
+import { KINDS as SAID } from '../../../../tools/adp/tools-kinds';
+import type { ToolKind } from '../../../../tools/kind';
 import type { KindSchema } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 
 type KindInit = MessageInitShape<typeof KindSchema>;

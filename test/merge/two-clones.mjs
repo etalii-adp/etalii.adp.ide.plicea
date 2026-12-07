@@ -7,7 +7,7 @@
    the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
 
    Then the same for a knowledge table, which is one file `<name>.adp` with every property, view and row on a line of
-   its own: in every round each clone changes the same table through the writer of src/service/tools/adp/knowledge-designer/disk/tools-disk.ts. Then
+   its own: in every round each clone changes the same table through the writer of src/tools/adp/knowledge-designer/disk/tools-disk.ts. Then
    ten tries in which each of the two adds a row and a property to the table, which is what spec 098 counts (SC-003).
    And once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an
    error that names the row and the two lines.
@@ -44,8 +44,8 @@ await build({
     contents: [
       "export * from './src/service/disk/settings';",
       "export * from './src/service/disk/root-files';",
-      "export * from './src/service/tools/adp/knowledge-designer/disk/tools-disk';",
-      "export { readScribbles, writeScribbles } from './src/service/tools/adp/knowledge-scribbles/disk/tools-disk';",
+      "export * from './src/tools/adp/knowledge-designer/disk/tools-disk';",
+      "export { readScribbles, writeScribbles } from './src/tools/adp/knowledge-scribbles/disk/tools-disk';",
       "export { readLevel } from './src/service/disk/level';",
       "export { hasConflictMarkers } from './src/service/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",

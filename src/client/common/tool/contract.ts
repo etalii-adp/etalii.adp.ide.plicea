@@ -1,8 +1,8 @@
 /* The contract between the page and its tools, in both directions, and nothing else: a tool reaches the page only
    through ToolHost, which the page provides (host.ts), and the page reaches a tool only through what a tool's folder
-   gives the gatherers of its tool set (src/client/tools/adp/tools-*.ts, src/client/admin/tools/tools-*.ts), whose shapes are the
+   gives the gatherers of its tool set (src/tools/<set>/tools-*.ts, src/tools/<set>/client/tools-*.ts), whose shapes are the
    App side types below. checks.mjs holds both: a tool's folder imports nothing but src/client/common/tool/ (host, kit and
-   this file), src/client/tools/*.ts, the folders of other tools and packages; nothing of src/client/common/tool/ imports a module
+   this file), the contracts of the catalogue (src/tools/*.ts, src/tools/client/*.ts), the folders of other tools and packages; nothing of src/client/common/tool/ imports a module
    that holds state of the window; and nothing outside the tool folders imports a file of one but a gatherer.
 
    This file declares and does nothing: it holds types alone. The shapes of the data a tool reads and hands back
@@ -11,7 +11,7 @@
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied } from '../../../storage/local';
 import type { Done, ProjectStorage, Storage } from '../../../storage';
-import type { Language } from '../../tools/language';
+import type { Language } from '../../../tools/client/language';
 import type {
   DeepReadonly,
   DocMode,

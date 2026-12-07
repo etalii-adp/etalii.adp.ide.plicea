@@ -7,16 +7,16 @@ import { test } from 'node:test';
 import { collaborateOf } from '../../src/client/common/collaborate/presence';
 import { Hostings, type Page } from '../../src/client/common/collaborate/session';
 import type { Item } from '../../src/client/common/ide/types';
-import { removeVariable } from '../../src/client/tools/adp/knowledge-causal-loop/tools-operations';
-import type { CausalLoopDocument } from '../../src/client/tools/adp/knowledge-causal-loop/tools-document';
-import { form } from '../../src/service/tools/adp/knowledge-causal-loop/collaborate/tools-collaborate';
+import { removeVariable } from '../../src/tools/adp/knowledge-causal-loop/client/tools-operations';
+import type { CausalLoopDocument } from '../../src/tools/adp/knowledge-causal-loop/tools-document';
+import { form } from '../../src/tools/adp/knowledge-causal-loop/service/collaborate/tools-collaborate';
 import {
   LOOPS_LINES,
   loopsDocOf,
   loopsNeedIds,
   loopsOfLine,
   loopsSharedOf,
-} from '../../src/service/tools/adp/knowledge-causal-loop/collaborate/tools-objects';
+} from '../../src/tools/adp/knowledge-causal-loop/service/collaborate/tools-objects';
 import { sharedFormOf } from '../../src/storage/collaborate/forms';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
