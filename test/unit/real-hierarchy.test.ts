@@ -230,7 +230,10 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
   assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${pipeline.itemId}, folder: new-data-pipeline }`);
   /* a kind with a document of its own starts with what its tool starts a new one with */
   const map = await add('docs0000', 'mindmap');
-  assert.match(await onDisk('docs/new-mind-map.mm'), /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "New mind map",[^]*\n\}\n$/);
+  assert.match(
+    await onDisk('docs/new-mind-map.mm'),
+    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "New mind map",[^]*\n\}\n$/,
+  );
   assert.ok((await items()).includes(`docs/new-mind-map.mm | New mind map | ${map.itemId}`));
 });
 
