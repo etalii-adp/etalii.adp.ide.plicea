@@ -270,6 +270,45 @@ await test('hierarchy: stopping ends it for the guest', async () => {
   );
 });
 
+await test('hierarchy: the project is shared from its root, with every shared item in it', async () => {
+  const project = (await rowsOf(host))[0];
+  await row(host, project).click({ button: 'right' });
+  await menuItem(host, 'Collaborate…').click();
+  await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
+  const whole = await host.locator('#co-running .co-address').first().inputValue();
+  await host.locator('.dlg button[data-x]').click();
+  const bo = await pageOf({ width: 1280, height: 800 });
+  await bo.goto(whole);
+  await bo.locator('#co-name').fill('Bo');
+  await bo.locator('#joinForm button.pri').click();
+  await bo.locator('#tree .row').first().waitFor({ timeout: 8000 });
+  await expand(bo, 'Documentation').catch(() => {});
+  await until(
+    async () => {
+      const rows = await rowsOf(bo);
+      return rows[0] === project && SHARED.every(name => rows.includes(name));
+    },
+    async () => `the guest of the project's Explorer shows ${(await rowsOf(bo)).join(', ')}`,
+  );
+  if ((await rowsOf(bo)).includes('Architecture overview')) fail('the guest of the project sees a text no tool shares');
+  /* the root opens as the project's canvas, with the cards of its areas */
+  await until(
+    async () => (await cardsOf(bo)).includes('Documentation'),
+    async () => `the project's canvas at the guest shows ${(await cardsOf(bo)).join(', ')}`,
+  );
+  await until(
+    async () => (await markedOf(host)).includes(project),
+    "the host's Explorer does not mark the project as shared",
+  );
+  await row(host, project).click({ button: 'right' });
+  await menuItem(host, 'Collaborating…').click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await until(
+    async () => (await bo.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
+    'the guest of the project is not told that the collaboration ended',
+  );
+});
+
 await browser.close();
 await relay.close();
 await site.close?.();

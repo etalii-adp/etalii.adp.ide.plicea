@@ -5,6 +5,7 @@ import { form as causalLoop } from './knowledge-causal-loop/collaborate/tools-co
 import { form as mindMap } from './knowledge-mind-map/collaborate/tools-collaborate';
 import { form as area } from './structure-area/collaborate/tools-collaborate';
 import { form as group } from './structure-group/collaborate/tools-collaborate';
+import { form as solution } from './structure-solution/collaborate/tools-collaborate';
 import { form as scribbles } from './knowledge-scribbles/collaborate/tools-collaborate';
 
-export const SHARED: readonly SharedForm[] = [scribbles, mindMap, causalLoop, area, group];
+export const SHARED: readonly SharedForm[] = [scribbles, mindMap, causalLoop, area, group, solution];
