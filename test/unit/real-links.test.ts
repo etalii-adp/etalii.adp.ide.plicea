@@ -7,7 +7,7 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -1068,4 +1068,45 @@ test('the log of every root is one list: the commits of the project and of each 
   }
   assert.equal(await no(ofThree), not);
   assert.equal((await part({ limit: 2 })).commits.length, 2);
+});
+
+test('a linked repository says where it is and where it goes: nowhere, until its own repository has a remote (spec 106, FR-010)', async () => {
+  const { repository, call, projectId } = await shop();
+  const roots = async () =>
+    (await call(Git.method.read, { projectId })).roots.map(one => ({
+      id: one.id,
+      repository: one.repository,
+      remotes: one.remotes.map(remote => `${remote.name} ${remote.address}`),
+    }));
+  const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
+    for (let tries = 0; tries < 400; tries++) {
+      if (await met()) return;
+      await wait(5);
+    }
+    throw new Error(what);
+  };
+
+  /* a link into the project's own repository goes where the project goes: no repository of its own is named */
+  assert.deepEqual((await roots())[1], { id: 'lgad0000', repository: '', remotes: [] });
+
+  /* a link to another repository of this computer names that folder, with the remotes it has: none yet */
+  const elsewhere = join(repository, '..', 'elsewhere');
+  execFileSync('git', ['clone', '--quiet', repository, elsewhere]);
+  execFileSync('git', ['remote', 'remove', 'origin'], { cwd: elsewhere });
+  const other = await call(Solution.method.link, {
+    projectId,
+    parentId: 'root0000',
+    repository: elsewhere,
+    name: '',
+    ref: 'main',
+    root: 'parts/widget',
+  });
+  await until(async () => (await roots()).length === 3, 'A link to another repository is no root.');
+  const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
+  const real = await realpath(elsewhere);
+  assert.deepEqual(await theirs(), { id: other.itemId, repository: real, remotes: [] });
+
+  /* that repository is told where it goes, in a terminal: the next read says so */
+  execFileSync('git', ['remote', 'add', 'origin', 'https://example.org/dana/parts.git'], { cwd: elsewhere });
+  assert.deepEqual((await theirs()).remotes, ['origin https://example.org/dana/parts.git']);
 });

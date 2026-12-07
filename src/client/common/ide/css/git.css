@@ -463,3 +463,22 @@
 .rm-remember {
   grid-column: 2;
 }
+.rm-roots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rm-roots .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rm-roots .btn.on {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.rm-roots .i {
+  width: 14px;
+  height: 14px;
+}

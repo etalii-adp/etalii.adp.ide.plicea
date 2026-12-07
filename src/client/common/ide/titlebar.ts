@@ -243,7 +243,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.push,
     GIT.update,
     GIT.fetch,
-    { label: 'Manage Remotes…', action: () => void askManageRemotes() },
+    { label: 'Manage Remotes…', action: () => void askManageRemotes('') },
     { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
     {
       label: 'Update Method',

@@ -3,7 +3,7 @@
    warning away within two seconds, removing the last one brings it back, and pressing it sets a remote up. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -96,6 +96,60 @@ await test('the status bar warns while the repository has no remote, follows a t
     await page.locator('.dlg #wz-rerr', { hasText: 'password or a token' }).waitFor();
     equal(clone.git('remote').trim(), '', 'the remotes after an address with a password in it');
     await warns(page, WARNING, 'the warning after a refused address');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('a linked repository that goes nowhere is warned of too, and Manage Remotes shows each repository', async ({
+  another,
+  errors,
+}) => {
+  const program = await startProgram();
+  try {
+    /* the parts the example's outage map is linked to, in a repository of this computer that goes nowhere */
+    const parts = join(program.home, 'parts');
+    await cp(join('examples', 'components', 'outage-map'), join(parts, 'examples', 'components', 'outage-map'), {
+      recursive: true,
+    });
+    const inParts = (...args) => execFileSync('git', args, { cwd: parts, encoding: 'utf8' });
+    inParts('init', '-q', '-b', 'develop');
+    inParts('add', '.');
+    inParts('-c', 'user.name=Dana', '-c', 'user.email=dana@example.test', 'commit', '-q', '-m', 'Parts');
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const link = join(clone.folder, 'components', 'outage-map', '.adp');
+    await writeFile(link, (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"`));
+    clone.git('commit', '-q', '-am', 'The outage map from the parts');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    await warns(
+      page,
+      '2 repositories have no remote: their commits stay on this computer',
+      'the warning of a project and a linked repository that go nowhere',
+      15000,
+    );
+
+    /* the project's own goes somewhere: the linked one is still warned of, by its name */
+    clone.git('remote', 'add', 'origin', 'https://example.org/atlas.git');
+    await warns(
+      page,
+      'No remote for Live outage map: its commits stay on this computer',
+      'the warning of the linked one',
+    );
+
+    /* pressed, Manage Remotes shows that repository, which is read here and not changed */
+    await page.locator('#st-remote').click();
+    await page.locator('.dlg #rm-linked').waitFor();
+    assert(
+      (await page.locator('.dlg [data-root].on').innerText()).includes('Live outage map'),
+      'the repository Manage Remotes shows first',
+    );
+    assert((await page.locator('.dlg #rm-linked').innerText()).includes(parts), 'where the linked repository is');
+    equal(await page.locator('.dlg #rm-add').isVisible(), false, 'Add Remote of a linked repository');
+    /* the project's own is beside it, with its remote */
+    await page.locator('.dlg [data-root=""]').click();
+    await page.locator('.dlg [data-remote="origin"]').waitFor();
+    await page.locator('.dlg .btn.pri', { hasText: 'Close' }).click();
   } finally {
     await program.stop();
   }
@@ -198,6 +252,32 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     const none = await make('Closed Door', async () => undefined);
     equal(remotesOf(none), '', 'the remotes of a project made with Not now');
     await warns(page, WARNING, 'the warning of a project made with Not now', 15000);
+
+    /* made in a folder of a repository that goes somewhere already: the step says which remote, and asks nothing */
+    const outer = join(program.home, 'harbour-repository');
+    execFileSync('git', ['init', '-q', '-b', 'main', outer]);
+    execFileSync('git', ['remote', 'add', 'origin', 'https://example.org/dana/harbour.git'], { cwd: outer });
+    await open(page, program, 'wizard/');
+    await ready(page);
+    await page.locator('[data-size="console"]').click();
+    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+      await page.locator('.wz [data-next]').click();
+    await page.locator('#wz-name').fill('Quay Side');
+    const inside = join(outer, 'quay-side');
+    await page.locator('#wz-path').fill(inside);
+    await page.locator('.wz [data-next]').click();
+    await page.locator('#wz-kept').waitFor();
+    equal(await page.locator('.rs-host').count(), 0, 'what is asked of a repository that goes somewhere');
+    equal(await page.locator('[data-used-remote]').innerText(), 'origin', 'the remote the step says is used');
+    equal(
+      await page.locator('[data-kept-remote="origin"]').innerText(),
+      'origin\nhttps://example.org/dana/harbour.git',
+      'the remote the step shows',
+    );
+    await page.locator('.wz [data-next]').click();
+    await onPage(page, 'ide');
+    equal(remotesOf(outer).split('\n').length, 2, 'the repository keeps its one remote');
+    await warns(page, '', 'the warning of a project in a repository that goes somewhere', 15000);
   } finally {
     await program.stop();
   }

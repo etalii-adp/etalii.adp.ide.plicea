@@ -1,6 +1,7 @@
 /* What the parts of the git store share: the changelists and the shelves of the accounts of a project, what git says
    of a project as one account is told it, telling every window of it, and the project, the linked repository and the
    files a call names. Each part (read.ts, commit.ts, branches.ts and the others beside this file) is handed it. */
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../../storage/backend';
@@ -25,7 +26,8 @@ import type { Account } from '../../accounts';
 import { KeptLists, listOf, prune, type Lists } from '../../git/changelists';
 import { GitRefused } from '../../git/run';
 import { KeptShelf } from '../../git/shelf';
-import type { Changed, RootRead } from '../../git/status';
+import { remotesKept, type Changed, type Kept, type RootRead } from '../../git/status';
+import { localPathOf } from '../../where';
 import { remotesOf } from '../../git/remotes';
 import type { CommitRead, FileRead, Taking } from '../../git/update';
 import { type DiskProject } from '../../project';
@@ -35,6 +37,8 @@ import type { Workspace } from '../shared';
 import { conflictedIn } from '../status';
 
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
+/* where each linked repository is, and its remotes, by the id of its link */
+type LinkedRemotes = Map<string, { repository: string; remotes: { name: string; address: string }[] }>;
 export type FileInit = MessageInitShape<typeof ChangedFileSchema>;
 export type UpdateInfo = MessageInitShape<typeof UpdateInfoSchema>;
 export type CommitInit = MessageInitShape<typeof GitCommitSchema>;
@@ -212,7 +216,35 @@ export function gitContext(workspace: Workspace) {
 
   /* What git says of a project as one account is told it, from the state and the account's changelists as they are.
      Nothing is waited for here, so what is told is of one moment, with the revision of that moment. */
-  const built = (opened: Opened, account: Account, kept: Lists, state: RootRead): Snapshot => {
+  /* where each linked repository is, and where it goes (spec 106, FR-010): a repository a link names by its address
+     goes there; one that is a folder of this computer goes where that repository's remotes say, which are kept as a
+     root's are. By the id of the link. */
+  const linkedKept = new Map<string, Kept>();
+  const linkedRemotes = async (opened: Opened): Promise<LinkedRemotes> => {
+    const found: LinkedRemotes = new Map();
+    for (const { link, followed } of opened.disk.linkedRoots()) {
+      const repository = followed.repository;
+      const local = await localPathOf(repository, opened.git.repository).catch(() => null);
+      if (!local) {
+        found.set(link.id, { repository, remotes: [{ name: 'origin', address: repository }] });
+        continue;
+      }
+      let kept = linkedKept.get(local);
+      if (!kept) linkedKept.set(local, (kept = {}));
+      const remotes = (await remotesKept(local, kept)).map(({ name, address }) => ({ name, address }));
+      /* a link into the project's own repository goes where the project goes, which the project's own root says */
+      const ours = kept.folders?.top === (await realpath(opened.git.repository).catch(() => opened.git.repository));
+      found.set(link.id, { repository: ours ? '' : local, remotes });
+    }
+    return found;
+  };
+  const built = (
+    opened: Opened,
+    account: Account,
+    kept: Lists,
+    state: RootRead,
+    linked: LinkedRemotes = new Map(),
+  ): Snapshot => {
     const { disk } = opened;
     /* a file that is no longer changed is in no changelist; a state that was read before the program changed the
        repository does not say so, as what it brought back since is changed again and has its changelist */
@@ -281,6 +313,8 @@ export function gitContext(workspace: Workspace) {
           branch: followed.tag ? '' : followed.ref,
           detached: followed.tag ? followed.ref : '',
           readOnly: true,
+          repository: linked.get(link.id)?.repository ?? '',
+          remotes: linked.get(link.id)?.remotes ?? [],
           refs: followed.heads.map(head => ({
             name: head.name,
             label: head.name,
@@ -315,8 +349,12 @@ export function gitContext(workspace: Workspace) {
   /* The state is taken last, after everything else that is waited for: a state that was read while the levels were,
      and is another by now, would otherwise be told as the newest. */
   const snapshot = async (opened: Opened, account: Account): Promise<Snapshot> => {
-    const [kept] = await Promise.all([listsOf(opened.disk.id).of(account.id), known(opened)]);
-    return built(opened, account, kept, await opened.git.state());
+    const [kept, , linked] = await Promise.all([
+      listsOf(opened.disk.id).of(account.id),
+      known(opened),
+      linkedRemotes(opened),
+    ]);
+    return built(opened, account, kept, await opened.git.state(), linked);
   };
   /* Tells every window that has the project open what git says now, each as its account is told it. Two that tell at
      the same time tell in the order of what they tell: the revision goes up at the moment the state is taken, and
@@ -331,9 +369,12 @@ export function gitContext(workspace: Workspace) {
     const kept = new Map<string, Lists>();
     for (const account of accounts) kept.set(account.id, await listsOf(disk.id).of(account.id));
     await known(opened);
+    const linked = await linkedRemotes(opened);
     const state = await opened.git.state();
     opened.revisions.git++;
-    const told = new Map(accounts.map(account => [account.id, built(opened, account, kept.get(account.id)!, state)]));
+    const told = new Map(
+      accounts.map(account => [account.id, built(opened, account, kept.get(account.id)!, state, linked)]),
+    );
     server.emit('Git', disk.id, opened.revisions.git, call, GitSnapshotSchema, connection =>
       connection.holds(disk.id, disk.root.id) ? (told.get(connection.account) ?? null) : null,
     );

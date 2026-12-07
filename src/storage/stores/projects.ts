@@ -78,6 +78,20 @@ export class ProjectsStore {
     this.lastOpenedId = made.id;
     return info(made);
   }
+  /* The repository a new project of that name and path would be made in, and its remotes (spec 106, FR-003): no
+     folder where it would be a repository of its own, and nothing where the storage cannot say. */
+  async repositoryAt(
+    name: string,
+    path = '',
+    workspaceId = '',
+  ): Promise<{ folder: string; remotes: { name: string; address: string }[] }> {
+    try {
+      const at = await this.link.call(Projects.method.readRepositoryAt, { name, path, workspaceId });
+      return { folder: at.folder, remotes: at.remotes.map(({ name, address }) => ({ name, address })) };
+    } catch {
+      return { folder: '', remotes: [] };
+    }
+  }
   private take(snapshot: ProjectsSnapshot): void {
     this.revision = snapshot.revision;
     this.list = snapshot.projects.map(info);

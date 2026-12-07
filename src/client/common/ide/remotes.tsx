@@ -5,6 +5,7 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GitRemote, HostingServiceInfo } from '../../../storage';
 import { RemoteSetup } from '../repository';
+import { ico } from '../icons.tsx';
 import { Repository } from '../repository.tsx';
 
 type Part =
@@ -15,6 +16,9 @@ type Part =
 
 export const ManageRemotes = ({
   remotes,
+  repositories = [],
+  root: first = '',
+  linkedWhy = () => '',
   services,
   projectName,
   adding,
@@ -24,7 +28,14 @@ export const ManageRemotes = ({
   setAddress,
   remove,
 }: {
-  remotes: () => readonly GitRemote[];
+  /* the remotes of a repository of the project, by its root: empty for the project's own */
+  remotes: (root: string) => readonly GitRemote[];
+  /* the repositories of the project where it has linked ones, each marked where it goes nowhere (FR-010) */
+  repositories?: readonly { id: string; name: string; nowhere: boolean }[];
+  /* the repository shown first */
+  root?: string;
+  /* why the remotes of a repository are not changed here: a linked one is read, and nothing of it is changed */
+  linkedWhy?: (root: string) => string;
   services: readonly HostingServiceInfo[];
   projectName: () => string;
   /* the set-up of a new remote is open to start with */
@@ -37,12 +48,15 @@ export const ManageRemotes = ({
   remove: (name: string) => Promise<boolean>;
 }): VNode => {
   const newSetup = (): RemoteSetup => new RemoteSetup(services, projectName, services[0]?.id ?? 'other');
-  const [part, setPart] = useState<Part>(adding ? { is: 'add', setup: newSetup() } : { is: 'list' });
+  const [root, setRoot] = useState(first);
+  const why = linkedWhy(root);
+  const fixed = readOnly || !!why;
+  const [part, setPart] = useState<Part>(adding && !why ? { is: 'add', setup: newSetup() } : { is: 'list' });
   const [, redraw] = useState(0);
   const [name, setName] = useState(adding ? 'origin' : '');
   const [address, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
-  const list = remotes();
+  const list = remotes(root);
   const toList = (): void => setPart({ is: 'list' });
   /* carries out what the open part asks, and goes back to the list once it was done */
   const run = async (what: () => Promise<boolean>): Promise<void> => {
@@ -149,6 +163,26 @@ export const ManageRemotes = ({
   }
   return (
     <div class="rm-manage">
+      {repositories.length > 1 ? (
+        <div class="rm-roots" role="tablist" aria-label="Repository">
+          {repositories.map(one => (
+            <button
+              type="button"
+              role="tab"
+              class={'btn' + (one.id === root ? ' on' : '')}
+              aria-selected={one.id === root}
+              data-root={one.id}
+              title={one.nowhere ? `${one.name} has no remote` : one.name}
+              onClick={() => setRoot(one.id)}
+            >
+              {one.nowhere ? ico('warning', 'c-yellow') : ''}
+              {one.name}
+            </button>
+          ))}
+        </div>
+      ) : (
+        ''
+      )}
       {list.length ? (
         <table class="rm-list">
           <tbody>
@@ -163,7 +197,7 @@ export const ManageRemotes = ({
                     ''
                   )}
                 </td>
-                <td class="rm-row" hidden={readOnly}>
+                <td class="rm-row" hidden={fixed}>
                   <button
                     type="button"
                     class="btn"
@@ -189,14 +223,18 @@ export const ManageRemotes = ({
           This repository has no remote yet.
         </p>
       )}
-      {readOnly ? (
+      {why ? (
+        <p class="dlg-hint" id="rm-linked">
+          {why}
+        </p>
+      ) : readOnly ? (
         <p class="dlg-hint" id="rm-read-only">
           This copy of the examples keeps the repository it comes from, and sends nothing there.
         </p>
       ) : (
         ''
       )}
-      <div class="rm-acts" hidden={readOnly}>
+      <div class="rm-acts" hidden={fixed}>
         <button
           type="button"
           class="btn"

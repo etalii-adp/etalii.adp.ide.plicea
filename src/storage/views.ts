@@ -313,6 +313,10 @@ export interface LinkedRepository {
   /* true where what the link follows is a tag */
   readonly tag: boolean;
   readonly refs: readonly GitRef[];
+  /* where it is, as its link names it: an address, or a folder of this computer (spec 106, FR-010) */
+  readonly repository: string;
+  /* where it goes: the address its link names, or the remotes of that folder's repository; none where it goes nowhere */
+  readonly remotes: readonly { readonly name: string; readonly address: string }[];
 }
 /* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
    it was renamed */
