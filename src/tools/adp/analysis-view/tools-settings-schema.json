@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/analysis-view/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/analysis-view/tools-settings-schema.json",
   "title": "Analysis view",
   "description": "The settings of an analysis view, as its .adp file keeps them. It is kept as a folder with view.ded and queries.sql, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

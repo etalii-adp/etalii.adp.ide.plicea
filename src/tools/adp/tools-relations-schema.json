@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/tools-relations-schema.json",
+  "$id": "https://plicea.net/tools/adp/tools-relations-schema.json",
   "title": "The relations of a tool",
   "description": "A tools-relations.yml file: what an element of the tool can be placed in, and what can be placed in it.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/admin/tools/admin-repository/tools-settings-schema.json",
+  "$id": "https://plicea.net/admin/tools/admin-repository/tools-settings-schema.json",
   "title": "Repository",
   "description": "What the .adp file of a repository of a data folder holds (specs/101-hosted-admin-portal/contracts/data-folder.md, section 5): what identifies it, the folder of the clone in its workspace or the whole path of a clone outside the data folder, and when it was added. It never holds an address of a remote: what git says of the repository is asked of git.",
   "type": "object",

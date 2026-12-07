@@ -11,7 +11,7 @@ import { catalogue } from '../../src/storage/backends/common/catalogue';
 import { readSettings } from '../../src/storage/disk/settings';
 
 const ROOT = 'src/admin/tools';
-const BASE = 'https://etalii.net/adp/admin/tools/';
+const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
@@ -81,7 +81,7 @@ test('what a kind takes is what the relations of the taken kind allow, on both s
   const relations = new Map(
     KINDS.map(kind => {
       const said = parse(readFileSync(`${ROOT}/${folderOf(kind.type)}/tools-relations.yml`, 'utf8')) as Relations;
-      const check = schemas.getSchema('https://etalii.net/adp/tools/adp/tools-relations-schema.json');
+      const check = schemas.getSchema('https://plicea.net/tools/adp/tools-relations-schema.json');
       assert.ok(check);
       /* the schema of the user portal's relations knows that portal's tools alone: here the form is checked by hand */
       assert.equal(said.tool, toolOf(kind.type));

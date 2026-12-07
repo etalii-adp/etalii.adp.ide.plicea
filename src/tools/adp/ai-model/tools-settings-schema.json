@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/ai-model/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/ai-model/tools-settings-schema.json",
   "title": "AI model",
   "description": "The settings of an AI model, as its .adp file keeps them. It is kept as a folder with model.ded and evaluation.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

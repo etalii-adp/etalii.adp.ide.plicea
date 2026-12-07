@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/admin/tools/admin-workspace/tools-settings-schema.json",
+  "$id": "https://plicea.net/admin/tools/admin-workspace/tools-settings-schema.json",
   "title": "Workspace",
   "description": "The settings of a workspace of a user, as the .adp file of its folder keeps them: its children are its repositories.",
   "type": "object",

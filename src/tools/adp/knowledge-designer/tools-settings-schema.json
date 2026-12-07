@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/knowledge-designer/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/knowledge-designer/tools-settings-schema.json",
   "title": "Knowledge table",
   "description": "What the .adp file of a knowledge table says of the element: its id, name, kind, icon and the colour of its icon. A knowledge table is kept as one file, <name>.adp, which holds its properties, views and rows after them (project-format.md); it has no folder of its own.",
   "type": "object",

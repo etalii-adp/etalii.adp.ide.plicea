@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/knowledge-wardley-map/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/knowledge-wardley-map/tools-settings-schema.json",
   "title": "Wardley map",
   "description": "The settings of a Wardley map, as its .adp file keeps them. It is kept as one file, *.owm, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
   "type": "object",

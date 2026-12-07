@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/tools-settings-common-schema.json",
+  "$id": "https://plicea.net/tools/adp/tools-settings-common-schema.json",
   "title": "What the settings of every tool share",
   "description": "The parts the settings schemas of the tools under src/tools/adp are made of: ids, names, the kinds, icons, what is on a canvas, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
   "$defs": {

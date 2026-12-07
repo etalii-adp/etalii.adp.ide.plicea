@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/tools-settings-all-schemas.json",
+  "$id": "https://plicea.net/tools/adp/tools-settings-all-schemas.json",
   "title": "The settings of every tool",
   "description": "Every schema of src/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.",
   "type": "object",
@@ -746,7 +746,7 @@
   "$defs": {
     "common": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/tools-settings-common-schema.json",
+      "$id": "https://plicea.net/tools/adp/tools-settings-common-schema.json",
       "title": "What the settings of every tool share",
       "description": "The parts the settings schemas of the tools under src/tools/adp are made of: ids, names, the kinds, icons, what is on a canvas, and what an element, a folder and a level keep. A settings schema refers to these and adds what its own kind has.",
       "$defs": {
@@ -1230,7 +1230,7 @@
     },
     "structure-solution": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/structure-solution/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/structure-solution/tools-settings-schema.json",
       "title": "Solution",
       "description": "The settings of a solution, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1270,7 +1270,7 @@
     },
     "structure-area": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/structure-area/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/structure-area/tools-settings-schema.json",
       "title": "Area",
       "description": "The settings of an area, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1352,7 +1352,7 @@
     },
     "structure-group": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/structure-group/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/structure-group/tools-settings-schema.json",
       "title": "Group",
       "description": "The settings of a group, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1400,7 +1400,7 @@
     },
     "structure-link": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/structure-link/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/structure-link/tools-settings-schema.json",
       "title": "Link",
       "description": "The settings of a link, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. What shows under a link is what the .adp in the root folder it names holds, read-only, so a link has no elements and no canvas of its own. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1432,7 +1432,7 @@
     },
     "data-source": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-source/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-source/tools-settings-schema.json",
       "title": "Data source",
       "description": "The settings of a data source, as its .adp file keeps them. It is kept as one file, *.source.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1456,7 +1456,7 @@
     },
     "data-pipeline": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-pipeline/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-pipeline/tools-settings-schema.json",
       "title": "Data pipeline",
       "description": "The settings of a data pipeline, as its .adp file keeps them. It is kept as a folder with pipeline.did, mapping.yaml and transform.sql, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1485,7 +1485,7 @@
     },
     "data-schema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-schema/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-schema/tools-settings-schema.json",
       "title": "Schema",
       "description": "The settings of a schema, as its .adp file keeps them. It is kept as one file, *.schema.json, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1509,7 +1509,7 @@
     },
     "data-entity": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-entity/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-entity/tools-settings-schema.json",
       "title": "Entity type",
       "description": "The settings of an entity type, as its .adp file keeps them. It is kept inside the file of its ontology model, so it has no folder and no file of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1527,7 +1527,7 @@
     },
     "data-ontology": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-ontology/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-ontology/tools-settings-schema.json",
       "title": "Ontology model",
       "description": "The settings of an ontology model, as its .adp file keeps them. It is kept as a folder with model.did and shapes.ttl, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1564,7 +1564,7 @@
     },
     "data-vocabulary": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-vocabulary/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-vocabulary/tools-settings-schema.json",
       "title": "Vocabulary",
       "description": "The settings of a vocabulary, as its .adp file keeps them. It is kept as one file, *.skos.ttl, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1588,7 +1588,7 @@
     },
     "data-knowledge-graph": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-knowledge-graph/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-knowledge-graph/tools-settings-schema.json",
       "title": "Knowledge graph",
       "description": "The settings of a knowledge graph, as its .adp file keeps them. It is kept as a folder with graph.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1626,7 +1626,7 @@
     },
     "data-graph-view": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-graph-view/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-graph-view/tools-settings-schema.json",
       "title": "Graph view",
       "description": "The settings of a graph view, as its .adp file keeps them. It is kept as one file, *.gview, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1650,7 +1650,7 @@
     },
     "data-graph-query": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-graph-query/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-graph-query/tools-settings-schema.json",
       "title": "Graph query",
       "description": "The settings of a graph query, as its .adp file keeps them. It is kept as one file, *.gql, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1674,7 +1674,7 @@
     },
     "data-geojson": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/data-geojson/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/data-geojson/tools-settings-schema.json",
       "title": "GeoJSON data",
       "description": "The settings of GeoJSON data, as its .adp file keeps them. It is kept as one file, *.geojson, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1698,7 +1698,7 @@
     },
     "analysis-map": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/analysis-map/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/analysis-map/tools-settings-schema.json",
       "title": "Map view",
       "description": "The settings of a map view, as its .adp file keeps them. It is kept as one file, *.gmap, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1722,7 +1722,7 @@
     },
     "ai-model": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/ai-model/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/ai-model/tools-settings-schema.json",
       "title": "AI model",
       "description": "The settings of an AI model, as its .adp file keeps them. It is kept as a folder with model.ded and evaluation.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1751,7 +1751,7 @@
     },
     "ai-prompt": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/ai-prompt/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/ai-prompt/tools-settings-schema.json",
       "title": "Prompt",
       "description": "The settings of a prompt, as its .adp file keeps them. It is kept as one file, *.prompt.md, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1775,7 +1775,7 @@
     },
     "ai-agent": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/ai-agent/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/ai-agent/tools-settings-schema.json",
       "title": "Agent",
       "description": "The settings of an agent, as its .adp file keeps them. It is kept as a folder with agent.ded, instructions.md and tools.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1804,7 +1804,7 @@
     },
     "ai-evaluation-set": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/ai-evaluation-set/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/ai-evaluation-set/tools-settings-schema.json",
       "title": "Evaluation set",
       "description": "The settings of an evaluation set, as its .adp file keeps them. It is kept as one file, *.eval.jsonl, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1828,7 +1828,7 @@
     },
     "analysis-view": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/analysis-view/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/analysis-view/tools-settings-schema.json",
       "title": "Analysis view",
       "description": "The settings of an analysis view, as its .adp file keeps them. It is kept as a folder with view.ded and queries.sql, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1857,7 +1857,7 @@
     },
     "analysis-notebook": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/analysis-notebook/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/analysis-notebook/tools-settings-schema.json",
       "title": "Notebook",
       "description": "The settings of a notebook, as its .adp file keeps them. It is kept as one file, *.ipynb, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -1881,7 +1881,7 @@
     },
     "web-page": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/web-page/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/web-page/tools-settings-schema.json",
       "title": "Web page",
       "description": "The settings of a web page, as its .adp file keeps them. It is kept as a folder with page.html and page.css, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -1978,7 +1978,7 @@
     },
     "web-theme": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/web-theme/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/web-theme/tools-settings-schema.json",
       "title": "Theme",
       "description": "The settings of a theme, as its .adp file keeps them. It is kept as one file, *.theme.json, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2002,7 +2002,7 @@
     },
     "component-web": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/component-web/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/component-web/tools-settings-schema.json",
       "title": "Component",
       "description": "The settings of a component, as its .adp file keeps them. It is kept as a folder with component.ded, component.tsx and component.css, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2031,7 +2031,7 @@
     },
     "component-tscript": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/component-tscript/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/component-tscript/tools-settings-schema.json",
       "title": "TypeScript component",
       "description": "The settings of a TypeScript component, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2073,7 +2073,7 @@
     },
     "source-tscript": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/source-tscript/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/source-tscript/tools-settings-schema.json",
       "title": "TypeScript file",
       "description": "The settings of a TypeScript file, as its .adp file keeps them. It is kept as one file, *.ts, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2097,7 +2097,7 @@
     },
     "application-console-csharp": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-console-csharp/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-console-csharp/tools-settings-schema.json",
       "title": "C# console application",
       "description": "The settings of a C# console application, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2139,7 +2139,7 @@
     },
     "source-csharp": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/source-csharp/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/source-csharp/tools-settings-schema.json",
       "title": "C# file",
       "description": "The settings of a C# file, as its .adp file keeps them. It is kept as one file, *.cs, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2163,7 +2163,7 @@
     },
     "application-project-python": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-project-python/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-project-python/tools-settings-schema.json",
       "title": "Python project",
       "description": "The settings of a Python project, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2205,7 +2205,7 @@
     },
     "source-python": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/source-python/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/source-python/tools-settings-schema.json",
       "title": "Python file",
       "description": "The settings of a Python file, as its .adp file keeps them. It is kept as one file, *.py, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2229,7 +2229,7 @@
     },
     "deployment-release": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/deployment-release/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/deployment-release/tools-settings-schema.json",
       "title": "Release pipeline",
       "description": "The settings of a release pipeline, as its .adp file keeps them. It is kept as a folder with pipeline.did and stages.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2258,7 +2258,7 @@
     },
     "deployment-environment": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/deployment-environment/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/deployment-environment/tools-settings-schema.json",
       "title": "Environment",
       "description": "The settings of an environment, as its .adp file keeps them. It is kept as one file, *.env.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2282,7 +2282,7 @@
     },
     "quality-test-suite": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/quality-test-suite/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/quality-test-suite/tools-settings-schema.json",
       "title": "Test suite",
       "description": "The settings of a test suite, as its .adp file keeps them. It is kept as a folder with suite.yaml and cases.jsonl, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -2311,7 +2311,7 @@
     },
     "quality-procedure": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/quality-procedure/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/quality-procedure/tools-settings-schema.json",
       "title": "Validation procedure",
       "description": "The settings of a validation procedure, as its .adp file keeps them. It is kept as one file, *.procedure.ded, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2335,7 +2335,7 @@
     },
     "knowledge-mind-map": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-mind-map/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-mind-map/tools-settings-schema.json",
       "title": "Mind map",
       "description": "The settings of a mind map, as its .adp file keeps them. It is kept as one file, *.mm, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2359,7 +2359,7 @@
     },
     "knowledge-timeline": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-timeline/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-timeline/tools-settings-schema.json",
       "title": "Timeline",
       "description": "The settings of a timeline, as its .adp file keeps them. It is kept as one file, *.tml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2383,7 +2383,7 @@
     },
     "knowledge-dependency-graph": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-dependency-graph/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-dependency-graph/tools-settings-schema.json",
       "title": "Dependency graph",
       "description": "The settings of a dependency graph, as its .adp file keeps them. It is kept as one file, *.dgr, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2407,7 +2407,7 @@
     },
     "knowledge-base": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-base/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-base/tools-settings-schema.json",
       "title": "Knowledge base",
       "description": "The settings of a knowledge base, as its .adp file keeps them. It is kept as one file, *.kb.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -2431,7 +2431,7 @@
     },
     "knowledge-designer": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-designer/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-designer/tools-settings-schema.json",
       "title": "Knowledge table",
       "description": "What the .adp file of a knowledge table says of the element: its id, name, kind, icon and the colour of its icon. A knowledge table is kept as one file, <name>.adp, which holds its properties, views and rows after them (project-format.md); it has no folder of its own.",
       "type": "object",
@@ -2486,7 +2486,7 @@
     },
     "knowledge-scribbles": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-scribbles/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-scribbles/tools-settings-schema.json",
       "title": "Scribbles",
       "description": "What the .adp file of a Scribbles document says of the element: its id, name, kind, icon and the colour of its icon. A Scribbles document is kept as one file, <name>.adp, which holds the objects on its surface after them, each one line (project-format.md); it has no folder of its own. What a file holds beyond what a schema can say, as the count of a stroke's points, is what the reader of the file refuses.",
       "type": "object",
@@ -3004,7 +3004,7 @@
     },
     "knowledge-technology-radar": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-technology-radar/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-technology-radar/tools-settings-schema.json",
       "title": "Technology radar",
       "description": "The settings of a technology radar, as its .adp file keeps them. It is kept as one file, *.radar.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3028,7 +3028,7 @@
     },
     "knowledge-hype-cycle-graph": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-hype-cycle-graph/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-hype-cycle-graph/tools-settings-schema.json",
       "title": "Gartner hype cycle graph",
       "description": "The settings of a Gartner hype cycle graph, as its .adp file keeps them. It is kept as one file, *.ghg, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3052,7 +3052,7 @@
     },
     "knowledge-wardley-map": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-wardley-map/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-wardley-map/tools-settings-schema.json",
       "title": "Wardley map",
       "description": "The settings of a Wardley map, as its .adp file keeps them. It is kept as one file, *.owm, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3076,7 +3076,7 @@
     },
     "knowledge-causal-loop": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-causal-loop/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-causal-loop/tools-settings-schema.json",
       "title": "Causal loop diagram",
       "description": "The settings of a causal loop diagram, as its .adp file keeps them. It is kept as one file, *.cld, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3100,7 +3100,7 @@
     },
     "knowledge-requirements": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/knowledge-requirements/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/knowledge-requirements/tools-settings-schema.json",
       "title": "Hierarchical requirements",
       "description": "The settings of hierarchical requirements, as their .adp file keeps them. They are kept as one file, *.requirements.md, so they have no folder of their own. The experiment writes no .adp file for them; this is what one would hold.",
       "type": "object",
@@ -3124,7 +3124,7 @@
     },
     "document-markdown": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/document-markdown/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/document-markdown/tools-settings-schema.json",
       "title": "Document",
       "description": "The settings of a document, as its .adp file keeps them. It is kept as one file, *.md, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3148,7 +3148,7 @@
     },
     "analysis-query": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/analysis-query/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/analysis-query/tools-settings-schema.json",
       "title": "Query",
       "description": "The settings of a query, as its .adp file keeps them. It is kept as one file, *.sql, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3172,7 +3172,7 @@
     },
     "structure-file": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/structure-file/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/structure-file/tools-settings-schema.json",
       "title": "File",
       "description": "The settings of a file, as its .adp file keeps them. It is any file in the folder of an element that is no element itself, so it has no id and no name of its own: it is known by its path. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3198,7 +3198,7 @@
     },
     "application-web": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-web/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-web/tools-settings-schema.json",
       "title": "Web application",
       "description": "The settings of a web application, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -3243,7 +3243,7 @@
     },
     "application-mobile": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-mobile/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-mobile/tools-settings-schema.json",
       "title": "Mobile app",
       "description": "The settings of a mobile app, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -3288,7 +3288,7 @@
     },
     "application-service": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-service/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-service/tools-settings-schema.json",
       "title": "Service",
       "description": "The settings of a service, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -3332,7 +3332,7 @@
     },
     "application-project": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/application-project/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/application-project/tools-settings-schema.json",
       "title": "Source project",
       "description": "The settings of a source project, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
       "type": "object",
@@ -3377,7 +3377,7 @@
     },
     "source-file": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/source-file/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/source-file/tools-settings-schema.json",
       "title": "Source file",
       "description": "The settings of a source file, as its .adp file keeps them. It is kept as one file, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3399,7 +3399,7 @@
     },
     "platform-data-store": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/platform-data-store/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/platform-data-store/tools-settings-schema.json",
       "title": "Data store",
       "description": "The settings of a data store, as its .adp file keeps them. It is kept as one file, *.store.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3423,7 +3423,7 @@
     },
     "platform-channel": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/platform-channel/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/platform-channel/tools-settings-schema.json",
       "title": "Message channel",
       "description": "The settings of a message channel, as its .adp file keeps them. It is kept as one file, *.channel.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",
@@ -3447,7 +3447,7 @@
     },
     "platform-service": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "$id": "https://etalii.net/adp/tools/adp/platform-service/tools-settings-schema.json",
+      "$id": "https://plicea.net/tools/adp/platform-service/tools-settings-schema.json",
       "title": "Platform service",
       "description": "The settings of a platform service, as its .adp file keeps them. It is kept as one file, *.service.yaml, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
       "type": "object",

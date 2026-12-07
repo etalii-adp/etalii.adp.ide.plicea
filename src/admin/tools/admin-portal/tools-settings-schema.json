@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/admin/tools/admin-portal/tools-settings-schema.json",
+  "$id": "https://plicea.net/admin/tools/admin-portal/tools-settings-schema.json",
   "title": "Administration",
   "description": "The settings of the root of a data folder, as its .adp file keeps them (specs/101-hosted-admin-portal/contracts/data-folder.md): the folder in which the data of all users is kept.",
   "type": "object",
