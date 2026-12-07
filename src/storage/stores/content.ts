@@ -307,6 +307,11 @@ export class ContentStore {
     return { text: doc.text, version: doc.version };
   }
 
+  /* a picture a document of an item shows, by its address in it, that is a file of the project (spec 107) */
+  picture(item: Item, address: string): Promise<{ bytes: Uint8Array; type: string }> {
+    return this.ask(Content.method.readPicture, { itemId: item.id, path: address });
+  }
+
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }

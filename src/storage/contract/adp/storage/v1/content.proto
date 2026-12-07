@@ -10,6 +10,10 @@ service Content {
   rpc WriteFile(WriteFileRequest) returns (Written);
   // Several documents as one command: all of them are written, or none is. One Undo takes all of them back.
   rpc WriteSeveral(WriteSeveralRequest) returns (WrittenSeveral);
+  // A picture that is a file of the project, as a document shows it (etalii.adp spec 107): refused for a path that
+  // leaves the project's root folder, a file that does not begin as a PNG, JPEG, GIF or WebP picture does, and one
+  // over 5 MB.
+  rpc ReadPicture(ReadPictureRequest) returns (Picture);
 }
 
 message ReadContentRequest {
@@ -42,6 +46,20 @@ message ReadFileRequest {
   // The item whose folder holds the file, and the file's path in it.
   string owner_id = 2;
   string path = 3;
+}
+
+message ReadPictureRequest {
+  string project_id = 1;
+  // The item whose document shows the picture, and the picture's address in it: a path from the folder that document
+  // is in, with / between its parts.
+  string item_id = 2;
+  string path = 3;
+}
+
+message Picture {
+  bytes bytes = 1;
+  // image/png, image/jpeg, image/gif or image/webp, as the first bytes say.
+  string type = 2;
 }
 
 message FileText {

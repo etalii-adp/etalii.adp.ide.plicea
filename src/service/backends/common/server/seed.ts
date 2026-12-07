@@ -36,6 +36,8 @@ export interface Example {
   opened(): MessageInitShape<typeof KeptProjectSchema>;
   document(state: ProjectState, item: Item, world: World): string;
   file(state: ProjectState, owner: Item, path: string, world: World): MessageInitShape<typeof FileTextSchema>;
+  /* the bytes of a file that is no text, by its path from the project's root folder, as a picture a document shows */
+  picture?(path: string): Uint8Array | undefined;
   /* how a level shows for everybody, where the files a copy starts from say so */
   view?(owner: Item): ViewMode;
 }
@@ -79,6 +81,8 @@ export interface Seed {
   /* the text of an item's stored form that was never written, and of a file beside the items */
   document(state: ProjectState, item: Item, world: World): string;
   file(state: ProjectState, owner: Item, path: string, world: World): MessageInitShape<typeof FileTextSchema>;
+  /* the bytes of a file that is no text, by its path from the project's root folder, as a picture a document shows */
+  picture?(path: string): Uint8Array | undefined;
   /* how a level shows for everybody, where the files the projects start from say so */
   view?(owner: Item): ViewMode;
   /* a repository to offer when one is linked in, and what a repository holds */

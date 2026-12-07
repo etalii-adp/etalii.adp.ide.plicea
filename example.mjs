@@ -33,12 +33,25 @@ async function folderData(folder) {
   }
   return data;
 }
-/* the text of each of those files; a line end is LF whatever the clone's system made of it */
+/* whether a file begins as a PNG, JPEG, GIF or WebP picture does (src/storage/pictures.ts says the same) */
+const isPicture = bytes =>
+  [
+    [0x89, 0x50, 0x4e, 0x47],
+    [0xff, 0xd8, 0xff],
+    [0x47, 0x49, 0x46, 0x38],
+  ].some(first => first.every((byte, at) => bytes[at] === byte)) ||
+  (bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP');
+/* the text of each of those files, a line end LF whatever the clone's system made of it, and the files that are
+   pictures in base64 (spec 107), apart */
 async function filesUnder(folder) {
   const texts = {};
-  for (const path of await ownFiles(folder))
-    texts[path] = (await readFile(join(folder, path), 'utf8')).replace(/\r\n/g, '\n');
-  return texts;
+  const pictures = {};
+  for (const path of await ownFiles(folder)) {
+    const bytes = await readFile(join(folder, path));
+    if (isPicture(bytes)) pictures[path] = bytes.toString('base64');
+    else texts[path] = bytes.toString('utf8').replace(/\r\n/g, '\n');
+  }
+  return { texts, pictures };
 }
 /* The modules that read a web page from its three files, built as one module this script can import: they are
    TypeScript, as everything that reads the form of a project on disk. The module is written beside the packages it
@@ -110,8 +123,9 @@ export async function exampleData() {
     if (entry.isDirectory() && entry.name !== 'gen') data[entry.name] = await folderData(dir + entry.name + '/');
   /* the example data folder of the administration portal is no project of the user portal: its files are their own
      (spec 101, FR-050) */
-  const all = await filesUnder(examples);
+  const { texts: all, pictures } = await filesUnder(examples);
   const inFolder = path => path.startsWith(ADMINISTRATION + '/');
+  data.pictures = pictures;
   data.examples = Object.fromEntries(Object.entries(all).filter(([path]) => !inFolder(path)));
   data.administration = Object.fromEntries(
     Object.entries(all)
@@ -143,7 +157,7 @@ export function bundlesOf(examples) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { examples, ...data } = await exampleData();
+  const { examples, pictures, ...data } = await exampleData();
   await mkdir(dir + 'gen', { recursive: true });
   await writeFile(
     dir + 'gen/data.ts',
@@ -169,7 +183,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const [folder, bundle] of Object.entries(bundles))
     await writeFile(
       `${gen}${folder}.ts`,
-      `/* Written by example.mjs from examples/${folder}. Change those files, not this. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const bundle: ExampleFiles = ${JSON.stringify({ files: bundle.files, pages: await pagesOf(bundle.files) }, null, 1)};\n`,
+      `/* Written by example.mjs from examples/${folder}. Change those files, not this. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const bundle: ExampleFiles = ${JSON.stringify({ files: bundle.files, pictures: Object.fromEntries(Object.entries(pictures).filter(([path]) => path.startsWith(folder + '/'))), pages: await pagesOf(bundle.files) }, null, 1)};\n`,
     );
   /* what each folder is without its files: the worker of the showcase on a clone reads the files from its clone
      (etalii.adp spec 105, FR-013) and so carries none of them */

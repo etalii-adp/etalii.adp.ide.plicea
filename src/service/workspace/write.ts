@@ -355,7 +355,7 @@ export class Changes {
 /* Writes the files of something new into a folder, each by its path from it with / between its folders. The folder is
    made where it is not there, and no file that is there is written over. Where one cannot be written, what was
    written and made is removed again, and it is refused with `failed`. */
-export async function writeNew(folder: string, files: ReadonlyMap<string, string>): Promise<void> {
+export async function writeNew(folder: string, files: ReadonlyMap<string, string | Uint8Array>): Promise<void> {
   const back: (() => Promise<unknown>)[] = [];
   try {
     const first = await mkdir(folder, { recursive: true });

@@ -10,4 +10,5 @@ children:
     - adp/structure-group
     - adp/structure-link
     - adp/document-markdown
+    - adp/document-html
     - adp/structure-file

@@ -26,7 +26,8 @@
           "adp/structure-area",
           "adp/structure-group",
           "adp/structure-link",
-          "adp/document-markdown"
+          "adp/document-markdown",
+          "adp/document-html"
         ]
       }
     }

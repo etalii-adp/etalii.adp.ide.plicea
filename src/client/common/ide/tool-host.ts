@@ -43,6 +43,7 @@ import {
   higher,
   leads,
   openNow,
+  picture,
   shownAs,
   unread,
   unreadable,
@@ -93,7 +94,7 @@ export const toolHost: ToolHost = {
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
     acceptsOf,
   },
-  documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads, undo: redo => undo(redo) },
+  documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads, undo: redo => undo(redo), picture },
   tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
   ui: { menu, toast, dialog, popup, closePopup },
 };
