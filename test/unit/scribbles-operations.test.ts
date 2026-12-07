@@ -1,4 +1,4 @@
-/* The operations of a drawing (src/client/tools/adp/knowledge-scribbles/tools-operations.ts): one function a gesture, from a
+/* The operations of a drawing (src/tools/adp/knowledge-scribbles/client/tools-operations.ts): one function a gesture, from a
    drawing to a drawing. A stroke that is drawn gets an id no object of the document has, lies over all others, or
    under them when a highlighter drew it, and is kept as its box and its points counted from it. The look of a stroke
    is changed and its points are left. What is selected, of any types together, is moved, scaled, turned, given
@@ -20,16 +20,16 @@ import {
   objectsOf,
   readScribbles,
   writeScribbles,
-} from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
+} from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesObject,
   ScribblesShape,
   ScribblesStroke,
   ScribblesText,
-} from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
-import { primitives, spelled } from '../../src/client/tools/adp/knowledge-scribbles/tools-primitives';
-import { amongOf, endAt, routeOf, type Measure } from '../../src/client/tools/adp/knowledge-scribbles/tools-geometry';
+} from '../../src/tools/adp/knowledge-scribbles/tools-document';
+import { primitives, spelled } from '../../src/tools/adp/knowledge-scribbles/client/tools-primitives';
+import { amongOf, endAt, routeOf, type Measure } from '../../src/tools/adp/knowledge-scribbles/client/tools-geometry';
 import {
   addLabel,
   addLine,
@@ -58,7 +58,7 @@ import {
   toBack,
   toFront,
   turn,
-} from '../../src/client/tools/adp/knowledge-scribbles/tools-operations';
+} from '../../src/tools/adp/knowledge-scribbles/client/tools-operations';
 
 const EMPTY: ScribblesDocument = { objects: [] };
 const KIND = 'adp/knowledge-scribbles@0.0.1';

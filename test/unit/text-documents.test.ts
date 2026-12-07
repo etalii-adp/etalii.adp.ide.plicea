@@ -22,7 +22,7 @@ import {
   textOfShared,
   type TextBlock,
 } from '../../src/storage/collaborate/text';
-import * as html from '../../src/client/tools/adp/document-html/tools-blocks';
+import * as html from '../../src/tools/adp/document-html/client/tools-blocks';
 import {
   blocksOf,
   blocksWithin,
@@ -31,7 +31,7 @@ import {
   textOf,
   writeBlock,
   type Shown,
-} from '../../src/client/tools/adp/document-markdown/tools-blocks';
+} from '../../src/tools/adp/document-markdown/client/tools-blocks';
 
 const CORPUS = [
   '---',

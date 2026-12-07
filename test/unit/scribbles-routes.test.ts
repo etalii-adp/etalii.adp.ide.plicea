@@ -1,9 +1,9 @@
-/* The routes of a connection line (spec 100, research R11; src/client/tools/adp/knowledge-scribbles/tools-routes.ts): the path
+/* The routes of a connection line (spec 100, research R11; src/tools/adp/knowledge-scribbles/client/tools-routes.ts): the path
    of a line from its two ends and the direction each leaves in, for each of the four routes; what is drawn at its
    begin and at its end, which scales with the thickness; the middle of a route; and how far a place is from one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LINE_ENDS, ROUTES } from '../../src/client/tools/adp/knowledge-scribbles/tools-document';
+import { LINE_ENDS, ROUTES } from '../../src/tools/adp/knowledge-scribbles/tools-document';
 import {
   distanceTo,
   markOf,
@@ -12,7 +12,7 @@ import {
   type RouteEnd,
   STUB,
   type Vector,
-} from '../../src/client/tools/adp/knowledge-scribbles/tools-routes';
+} from '../../src/tools/adp/knowledge-scribbles/client/tools-routes';
 
 const RIGHT: Vector = [1, 0];
 const LEFT: Vector = [-1, 0];

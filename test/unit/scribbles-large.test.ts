@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
-import { readScribbles, writeScribbles } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { readScribbles, writeScribbles } from '../../src/tools/adp/knowledge-scribbles/disk/tools-disk';
 import { IDENTITY, largeDrawing, OBJECTS, POINTS } from './large-drawing';
 
 /* What a run made, and how long this process worked on it, in milliseconds. That is not the time that passed: the test

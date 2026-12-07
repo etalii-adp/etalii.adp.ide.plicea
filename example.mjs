@@ -13,8 +13,9 @@ import { parse } from 'yaml';
 import { ownFiles } from './own-files.mjs';
 
 const dir = 'src/service/backends/_example/';
-/* the backend folders of the tools, by their set */
-const TOOLS = 'src/service/tools/';
+/* the folders of the tools, by their set; what is no tool in a set's folder is the gatherers of each side */
+const TOOLS = 'src/tools/';
+const SIDES = new Set(['client', 'service']);
 const examples = 'examples';
 /* the folder of the examples that is a data folder, as the administration portal of the showcase starts with it */
 const ADMINISTRATION = 'administration';
@@ -64,7 +65,7 @@ const pageModules = () =>
     const outfile = join('node_modules', '.cache', 'adp-hosted', `page-modules-${process.pid}.mjs`);
     await build({
       stdin: {
-        contents: `export { folderReaderOf } from './src/service/tools/readers';
+        contents: `export { folderReaderOf } from './src/tools/readers';
 export { folderFormOf } from './src/service/disk/folder';
 export { readSettings } from './src/service/disk/settings';`,
         resolveDir: '.',
@@ -116,19 +117,23 @@ export async function pagesOf(texts) {
 /* The example data: every YAML file of its folder, by its name without the ending, under the name of each folder in it
    (but the one the build writes) the files of that folder, under examples the text of every file of the examples but
    those of the data folder, which the build writes as a module per folder of them, and under administration those of
-   the data folder, and under tools what the example/tools-example.yaml of each tool says, by the type of its kind. */
+   the data folder, and under tools what the service/example/tools-example.yaml of each tool says, by the type of its kind. */
 export async function exampleData() {
   const data = await folderData(dir);
   /* the hosting services are the product's, offered by the wizard of every backend: a module of their own */
   delete data.hosting;
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name)))
     if (entry.isDirectory() && entry.name !== 'gen') data[entry.name] = await folderData(dir + entry.name + '/');
-  /* what each tool says of an item of its kind that no file of the examples holds (its example/tools-example.yaml),
-     by the type of the kind: the tool's example/tools-example.ts is handed it */
+  /* what each tool says of an item of its kind that no file of the examples holds (its service/example/tools-example.yaml),
+     by the type of the kind: the tool's service/example/tools-example.ts is handed it */
   data.tools = {};
-  for (const set of (await readdir(TOOLS, { withFileTypes: true })).filter(one => one.isDirectory()))
-    for (const tool of (await readdir(TOOLS + set.name, { withFileTypes: true })).filter(one => one.isDirectory())) {
-      const said = await folderData(`${TOOLS}${set.name}/${tool.name}/example/`).catch(e => {
+  for (const set of (await readdir(TOOLS, { withFileTypes: true })).filter(
+    one => one.isDirectory() && !SIDES.has(one.name),
+  ))
+    for (const tool of (await readdir(TOOLS + set.name, { withFileTypes: true })).filter(
+      one => one.isDirectory() && !SIDES.has(one.name),
+    )) {
+      const said = await folderData(`${TOOLS}${set.name}/${tool.name}/service/example/`).catch(e => {
         if (e.code === 'ENOENT') return {};
         throw e;
       });

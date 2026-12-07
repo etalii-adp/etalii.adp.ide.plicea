@@ -1,9 +1,9 @@
 /* An element whose document is the files of its folder (project-format.md, section 12): the folder form its tool
-   provides (src/service/tools/disk.ts), found by the type of the kind its .adp names, from the gatherers of the tool
+   provides (src/tools/disk.ts), found by the type of the kind its .adp names, from the gatherers of the tool
    sets. What writes such an element asks the form for the files and their texts; nothing here names a file of any
    tool. Nothing here reads a disk. */
-import { FOLDERS as ADP } from '../tools/adp/tools-disk';
-import type { FolderForm } from '../tools/disk';
+import { FOLDERS as ADP } from '../../tools/adp/tools-disk';
+import type { FolderForm } from '../../tools/disk';
 
 const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = { ...ADP };
 

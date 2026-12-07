@@ -7,7 +7,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import type { ExampleFiles } from '../../service/backends/_example/bundle';
 import { FOLDER_FACTS } from '../../service/backends/_example/gen/examples/folders';
-import { folderReaderOf } from '../../service/tools/readers';
+import { folderReaderOf } from '../../tools/readers';
 import { readSettings } from '../../service/disk/settings';
 import { pictureType } from '../../storage';
 

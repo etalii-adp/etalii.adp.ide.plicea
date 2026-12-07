@@ -25,7 +25,7 @@ import {
   type DiskError,
 } from '../disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../disk/level';
-import { folderReaderOf } from '../tools/readers';
+import { folderReaderOf } from '../../tools/readers';
 import { takenBy } from '../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../disk/root-files';
 import { readDocument, type DocumentRead } from '../disk/document';
@@ -52,7 +52,7 @@ import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
 } from '../../storage/rules';
-import { READS } from '../../client/tools/adp/tools-reads';
+import { READS } from '../../tools/adp/tools-reads';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
 import { Roots, type Entry } from './paths';

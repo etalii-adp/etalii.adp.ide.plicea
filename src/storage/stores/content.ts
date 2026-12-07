@@ -5,7 +5,7 @@
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
 import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../service/disk/document';
-import { insideFormOf } from '../../service/tools/insides';
+import { insideFormOf } from '../../tools/service/insides';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';

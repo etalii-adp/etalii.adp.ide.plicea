@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
 import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/service/backends/guest';
-import { form as scribblesForm } from '../../src/service/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
+import { form as scribblesForm } from '../../src/tools/adp/knowledge-scribbles/service/collaborate/tools-collaborate';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { soon } from './support';
 
