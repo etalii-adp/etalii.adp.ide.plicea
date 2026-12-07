@@ -258,6 +258,9 @@ message GitSnapshot {
   repeated Changelist changelists = 15;
   // The messages the person committed with, the last one first.
   repeated string recent_messages = 16;
+  // Why no git can be run on the computer of the program, or why its git will not do: it is not installed, not where
+  // the program finds it, or too old. Empty where git can be run, and always in the showcase.
+  string git_missing = 17;
 }
 
 message RootRef {

@@ -61,6 +61,8 @@ export interface RootRead {
   ignored: string[];
   /* why git cannot be asked, where it cannot */
   unavailable: string;
+  /* why no git can be run on this computer, where that is why */
+  gitMissing?: string;
 }
 /* where git keeps its own of a clone, and of every clone of the repository */
 export interface GitFolders {
@@ -322,7 +324,7 @@ async function remotesOf(repository: string, kept: Kept | undefined, folders: Gi
    was kept of the read before, it asks git only for what may be another by now, and says the same. */
 export async function readRoot(repository: string, root: string, now = new Date(), kept?: Kept): Promise<RootRead> {
   const missing = await gitMissing();
-  if (missing) return unavailable(missing);
+  if (missing) return { ...unavailable(missing), gitMissing: missing };
   const known = kept?.folders;
   try {
     const folders = known ?? (await foldersOf(repository));
@@ -384,7 +386,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
     if (kept) forget(kept);
     /* git refused where the repository was known to be: it may be no repository any more, which is asked */
     if (known) return readRoot(repository, root, now, kept);
-    return unavailable(error.words);
+    return error.missing ? { ...unavailable(error.words), gitMissing: error.words } : unavailable(error.words);
   }
 }
 

@@ -240,6 +240,7 @@ export function gitContext(workspace: Workspace) {
       people: [account.name],
       changelists: kept.changelists,
       recentMessages: kept.messages,
+      gitMissing: state.gitMissing ?? '',
       items: [...items].map(([itemId, itemState]) => ({ itemId, state: itemState })),
       ignored: ignoredOf(disk, state),
       roots: [

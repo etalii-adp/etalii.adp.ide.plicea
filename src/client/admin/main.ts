@@ -31,6 +31,7 @@ import {
   usersMenu,
   WORKSPACE,
 } from './actions';
+import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
 import { calculateSize } from './tools/tools-actions';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
@@ -123,6 +124,7 @@ async function start(): Promise<void> {
         .then(shown, refuse);
     });
     field('#su-name').focus();
+    void checkGitBefore(admin, () => field('#su-code').value);
   }
 
   function folder(): void {
@@ -132,6 +134,7 @@ async function start(): Promise<void> {
       say($('#su-msg'), '');
       admin.chooseFolder(field('#su-code').value, field('#su-folder').value).then(shown, refuse);
     });
+    void checkGitBefore(admin, () => field('#su-code').value);
   }
 
   function signIn(said = ''): void {
@@ -217,8 +220,15 @@ async function start(): Promise<void> {
       },
       signedOut: () => location.reload(),
       /* the host instance alone, which the administrator sets for every person of the user portal; the tools, the
-         workspace, the project and a person's own are the people's of the user portal */
-      settings: { pages: [PAGES.appearance, PAGES.keymap], levels: ['host'] },
+         workspace, the project and a person's own are the people's of the user portal; and the git the program runs
+         for all of them */
+      settings: {
+        pages: [PAGES.appearance, PAGES.keymap, PAGES.git],
+        levels: ['host'],
+        sections: () => [gitSettings()],
+      },
+      /* where git cannot be run, the administrator is offered what sets it right */
+      gitMissing: why => noticeAdmin(why),
     });
     ownTheBrowser();
     /* the parts measure where they are drawn, so the shell is in sight while it is mounted */
@@ -230,6 +240,8 @@ async function start(): Promise<void> {
     repaint('explorer', 'editor', 'properties');
     /* where the data is, on the widget that names what is open */
     $('#w-proj').title = admin.dataFolder;
+    /* the administrator is told at once where the program has no git it can run */
+    void checkGit();
   }
 
   await shown();

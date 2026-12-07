@@ -15,6 +15,7 @@ import { attach, makeWorkspace } from './service';
 import { startedOn } from './stores/projects';
 import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
+import { readGitPath, useGitPath } from './git/executable';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
@@ -94,6 +95,15 @@ export const setUpBanner = (admin: string, startCode: string, project = '', user
     `  Start code  ${startCode}   (asked for when the portal is set up, an account is made or a password is set)`,
     '  The user portal opens once the administration portal is set up.',
     '  Stop with Ctrl+C',
+    '',
+  ].join('\n');
+
+/* what it writes where no git can be run, or the one it found will not do: the git views stay empty until then */
+export const gitWarning = (problem: string): string =>
+  [
+    'Git cannot be run.',
+    `  ${problem}`,
+    '  Install it, or set its path, in the administration portal (Settings, Git), which installs it on Windows and macOS.',
     '',
   ].join('\n');
 
@@ -189,6 +199,8 @@ export async function start(
     ...deployment.folders,
   };
   const clock = { now: () => Date.now(), wait: (ms: number) => new Promise<void>(done => setTimeout(done, ms)) };
+  /* the git it runs: the one the administrator set, else the one it finds; what is wrong with it is said below */
+  const git = await useGitPath(await readGitPath(folders.settings));
   const setUp = await SetUp.open(folders, clock, newShortGuid);
   const workspace = await makeWorkspace({
     started,
@@ -255,6 +267,8 @@ export async function start(
     );
   const project =
     started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
+  /* where git cannot be run it is said before the banner, which ends with how the program is stopped */
+  if (git.problem) says(gitWarning(git.problem));
   says(
     setUp.ready
       ? banner(shown(), startCode.text, project, adminUrl)

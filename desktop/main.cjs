@@ -3,7 +3,7 @@
    program is the one `npm run workspace` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
 const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
-const { spawn, spawnSync } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 
@@ -46,12 +46,6 @@ function folderToOpen() {
   if (folder && existsSync(folder)) return folder;
   const documents = app.getPath('documents');
   return existsSync(documents) ? documents : app.getPath('home');
-}
-
-/* the program reads and writes clones with the git of the computer, so without git it cannot start */
-function hasGit() {
-  const found = spawnSync('git', ['--version'], { stdio: 'ignore', windowsHide: true });
-  return !found.error && found.status === 0;
 }
 
 /* Reads one line of the banner (src/service/workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
@@ -328,18 +322,6 @@ else {
         message: 'The program of Plicea is missing.',
         detail: `${PROGRAM} is not there. Build it with "npm run build" in the folder above.`,
       });
-      app.quit();
-      return;
-    }
-    if (!hasGit()) {
-      const { response } = await dialog.showMessageBox({
-        type: 'error',
-        message: 'Plicea needs git.',
-        detail:
-          'Plicea reads and writes clones of git repositories with the git of this computer, and git was not found. Install git 2.38 or newer, then start Plicea again.',
-        buttons: ['Get git', 'Close'],
-      });
-      if (response === 0) await shell.openExternal('https://git-scm.com/downloads');
       app.quit();
       return;
     }

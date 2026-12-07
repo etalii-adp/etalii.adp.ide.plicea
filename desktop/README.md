@@ -4,7 +4,7 @@ The program of a real workspace (`src/service/workspace/`, built as `dist-worksp
 
 ## Using it
 
-Install it from the release of a version (Releases of this repository): `Plicea-<version>-win-x64.exe` on Windows, `Plicea-<version>-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) on macOS, `Plicea-<version>-linux-x86_64.AppImage` or `-linux-x64.tar.gz` on Linux. Every change to `develop` has the same files as artifacts of its Build run. It needs git 2.38 or newer on the computer, and says so where there is none.
+Install it from the release of a version (Releases of this repository): `Plicea-<version>-win-x64.exe` on Windows, `Plicea-<version>-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) on macOS, `Plicea-<version>-linux-x86_64.AppImage` or `-linux-x64.tar.gz` on Linux. Every change to `develop` has the same files as artifacts of its Build run. It needs git 2.38 or newer on the computer. Where it finds none, it says so in a notice, and its administration portal (menu File, Administration Portal; then Settings, Git) installs git on Windows and macOS with "Download and Install", or takes the path of one.
 
 The app is not signed with a certificate. Windows says it protected the computer the first time: "More info", then "Run anyway". macOS refuses it the first time: open System Settings, Privacy & Security, and "Open Anyway" under the message about Plicea.
 
