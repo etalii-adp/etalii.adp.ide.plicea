@@ -129,7 +129,7 @@ export const Status = ({
     </button>
     <span class="st hide-s">{fetched}</span>
     {noRemote ? (
-      <button class="st" id="st-remote" title="Define a remote" onClick={defineRemote}>
+      <button class="st" id="st-remote" title="Manage Remotes" onClick={defineRemote}>
         {ico('warning', 'c-yellow')}
         {noRemote}
       </button>

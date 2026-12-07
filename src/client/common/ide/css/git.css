@@ -411,3 +411,48 @@
   border-radius: 6px;
   padding: 4px 0;
 }
+
+/* Manage Remotes (spec 106) */
+.dlg:has(.rm-manage) {
+  width: min(640px, 100%);
+}
+.rm-list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rm-list td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.rm-addr {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rm-addr small {
+  display: block;
+  color: var(--muted);
+}
+.rm-row {
+  text-align: right;
+  white-space: nowrap;
+}
+.rm-row .btn + .btn {
+  margin-left: 6px;
+}
+.rm-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rm-name {
+  margin-top: 0;
+}
+.rm-manage .rs-hosts {
+  margin-top: 12px;
+  grid-template-columns: repeat(2, 1fr);
+}

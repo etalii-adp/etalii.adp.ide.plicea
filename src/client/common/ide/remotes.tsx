@@ -1,19 +1,204 @@
-/* What the remotes of the project's repository ask (spec 106): a remote's name and its address. */
+/* What Manage Remotes shows (spec 106): the remotes of the project's repository, each with its address and the
+   branches that follow it; and, one at a time, the set-up of a new remote, the change of one, and what removing one
+   leaves. Enter does what the part that is open does, and never closes the dialog. */
 import type { VNode } from 'preact';
+import { useState } from 'preact/hooks';
+import type { GitRemote, HostingServiceInfo } from '../../../storage';
+import { RemoteSetup } from '../repository';
+import { Repository } from '../repository.tsx';
 
-/* what "Add Remote…" asks */
-export const AddRemoteForm = ({ name }: { name: string }): VNode => (
-  <>
-    <label for="rm-n">Name</label>
-    <input class="in mono" id="rm-n" value={name} autocomplete="off" spellcheck={false} />
-    <label for="rm-a">URL</label>
-    <input
-      class="in mono"
-      id="rm-a"
-      placeholder="https://github.com/owner/repository.git"
-      autocomplete="off"
-      spellcheck={false}
-    />
-    <p class="muted">Leave a password or a token out of the address: git asks for it when it pushes.</p>
-  </>
-);
+type Part =
+  | { is: 'list' }
+  | { is: 'add'; setup: RemoteSetup }
+  | { is: 'edit'; remote: GitRemote }
+  | { is: 'remove'; remote: GitRemote };
+
+export const ManageRemotes = ({
+  remotes,
+  services,
+  projectName,
+  adding,
+  add,
+  rename,
+  setAddress,
+  remove,
+}: {
+  remotes: () => readonly GitRemote[];
+  services: readonly HostingServiceInfo[];
+  projectName: () => string;
+  /* the set-up of a new remote is open to start with */
+  adding: boolean;
+  add: (name: string, address: string) => Promise<boolean>;
+  rename: (from: string, to: string) => Promise<boolean>;
+  setAddress: (name: string, address: string) => Promise<boolean>;
+  remove: (name: string) => Promise<boolean>;
+}): VNode => {
+  const newSetup = (): RemoteSetup => new RemoteSetup(services, projectName, services[0]?.id ?? 'other');
+  const [part, setPart] = useState<Part>(adding ? { is: 'add', setup: newSetup() } : { is: 'list' });
+  const [, redraw] = useState(0);
+  const [name, setName] = useState(adding ? 'origin' : '');
+  const [address, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = remotes();
+  const toList = (): void => setPart({ is: 'list' });
+  /* carries out what the open part asks, and goes back to the list once it was done */
+  const run = async (what: () => Promise<boolean>): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (await what()) toList();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const confirm = (): void => {
+    if (part.is === 'add') {
+      if (part.setup.check()) return void redraw(n => n + 1);
+      void run(() => add(name.trim(), part.setup.address()));
+    } else if (part.is === 'edit') {
+      const from = part.remote;
+      void run(async () => {
+        const to = name.trim();
+        if (to !== from.name && !(await rename(from.name, to))) return false;
+        return address.trim() === from.address || setAddress(to, address.trim());
+      });
+    } else if (part.is === 'remove') {
+      const named = part.remote.name;
+      void run(() => remove(named));
+    }
+  };
+  const keys = (event: KeyboardEvent): void => {
+    if (event.key !== 'Enter' || part.is === 'list' || !(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    confirm();
+  };
+  const buttons = (label: string): VNode => (
+    <div class="rm-acts">
+      <button type="button" class="btn" id="rm-back" onClick={toList}>
+        Back
+      </button>
+      <button type="button" class="btn pri" id="rm-ok" disabled={busy} onClick={confirm}>
+        {label}
+      </button>
+    </div>
+  );
+
+  if (part.is === 'add')
+    return (
+      <div class="rm-manage" onKeyDown={keys}>
+        <p class="dlg-hint">A remote keeps the commits somewhere else than here. Nothing is sent until you push.</p>
+        <div class="rs-form rm-name">
+          <label for="rm-n">Name</label>
+          <input
+            class="in mono"
+            id="rm-n"
+            value={name}
+            autocomplete="off"
+            spellcheck={false}
+            onInput={event => setName(event.currentTarget.value)}
+          />
+        </div>
+        <Repository setup={part.setup} notNow={false} changed={() => redraw(n => n + 1)} />
+        {buttons('Add')}
+      </div>
+    );
+  if (part.is === 'edit')
+    return (
+      <div class="rm-manage" onKeyDown={keys}>
+        <div class="rs-form rm-name">
+          <label for="rm-n">Name</label>
+          <input
+            class="in mono"
+            id="rm-n"
+            value={name}
+            autocomplete="off"
+            spellcheck={false}
+            onInput={event => setName(event.currentTarget.value)}
+          />
+          <label for="rm-a">Address</label>
+          <input
+            class="in mono"
+            id="rm-a"
+            value={address}
+            autocomplete="off"
+            spellcheck={false}
+            onInput={event => setTyped(event.currentTarget.value)}
+          />
+        </div>
+        <p class="dlg-hint">Leave a password or a token out of the address: git asks for it when it pushes.</p>
+        {buttons('Save')}
+      </div>
+    );
+  if (part.is === 'remove') {
+    const following = part.remote.followedBy;
+    return (
+      <div class="rm-manage">
+        <p id="rm-leaves">
+          {following.length
+            ? `${following.length === 1 ? 'The branch' : 'The branches'} ${following.join(', ')} ${following.length === 1 ? 'follows' : 'follow'} ${part.remote.name}; once it is removed, ${following.length === 1 ? 'it follows' : 'they follow'} nothing.`
+            : `No branch follows ${part.remote.name}.`}{' '}
+          Its branches as fetched are removed with it; nothing is removed where it is.
+        </p>
+        {buttons('Remove')}
+      </div>
+    );
+  }
+  return (
+    <div class="rm-manage">
+      {list.length ? (
+        <table class="rm-list">
+          <tbody>
+            {list.map(remote => (
+              <tr data-remote={remote.name}>
+                <td class="mono">{remote.name}</td>
+                <td class="mono rm-addr" title={remote.address}>
+                  {remote.address}
+                  {remote.pushAddress && remote.pushAddress !== remote.address ? (
+                    <small>{`push: ${remote.pushAddress}`}</small>
+                  ) : (
+                    ''
+                  )}
+                </td>
+                <td class="rm-row">
+                  <button
+                    type="button"
+                    class="btn"
+                    data-edit=""
+                    onClick={() => {
+                      setName(remote.name);
+                      setTyped(remote.address);
+                      setPart({ is: 'edit', remote });
+                    }}
+                  >
+                    Edit…
+                  </button>
+                  <button type="button" class="btn" data-remove="" onClick={() => setPart({ is: 'remove', remote })}>
+                    Remove…
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="dlg-hint" id="rm-none">
+          This repository has no remote yet.
+        </p>
+      )}
+      <div class="rm-acts">
+        <button
+          type="button"
+          class="btn"
+          id="rm-add"
+          onClick={() => {
+            setName(list.some(remote => remote.name === 'origin') ? '' : 'origin');
+            setPart({ is: 'add', setup: newSetup() });
+          }}
+        >
+          Add Remote…
+        </button>
+      </div>
+    </div>
+  );
+};
