@@ -9,6 +9,8 @@ interface RateLimit {
 
 interface Env {
   ALLOWED_ORIGINS: string;
+  HOSTS: string;
+  MOST_PUSH: string;
   LIMIT: RateLimit;
 }
 
@@ -17,6 +19,8 @@ export default {
     return relay(request, {
       upstream: 'https://github.com',
       allowedOrigins: env.ALLOWED_ORIGINS,
+      hosts: env.HOSTS,
+      mostPush: Number(env.MOST_PUSH) || undefined,
       limit: async key => (await env.LIMIT.limit({ key })).success,
       caller: request.headers.get('CF-Connecting-IP') ?? 'unknown',
     });
