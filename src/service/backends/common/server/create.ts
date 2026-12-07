@@ -175,7 +175,8 @@ export function serveCreate(world: World): void {
           roots: [
             {
               branch: about.branch,
-              upstream: 'origin/' + about.branch,
+              /* a new repository's branch follows nothing until it is first pushed, as git has it */
+              upstream: '',
               fetched: 'Never fetched',
               remotes: remote ? [{ name: 'origin', address: remote }] : [],
               refs: [{ name: about.branch, label: about.branch, kind: RefKind.LOCAL, hash: first }],

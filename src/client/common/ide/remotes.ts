@@ -10,7 +10,7 @@ import { act, project, storage } from './storage';
 
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
 let hosting: readonly HostingServiceInfo[] | null = null;
-async function services(): Promise<readonly HostingServiceInfo[]> {
+export async function services(): Promise<readonly HostingServiceInfo[]> {
   if (hosting) return hosting;
   try {
     await storage.catalogue.loadWizard();

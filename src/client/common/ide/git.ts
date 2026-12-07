@@ -49,6 +49,9 @@ import { inFolders, sync as syncOf } from './refs';
 import { repaint, repaintGit } from './repaint';
 import { EVERY_ROOT, keep, state } from './state';
 import { act, onAction, project, refused, storage } from './storage';
+import { RemoteSetup } from '../repository';
+import { services } from './remotes';
+import { DefineRemote } from './remotes.tsx';
 import { diffOfCommit, diffWithLocal } from './tools/diff';
 import { inFull, plural, whenOf } from '../../../storage/text';
 
@@ -176,9 +179,9 @@ function foldersOf(commits: Outgoing['commits']): OutgoingFolder[] {
 }
 /* Sends what is not pushed, and says what came of it. A push the remote rejected because it has more is not said as
    a refusal: "Push Rejected" offers to take that in first and push again. */
-async function push(force = false): Promise<void> {
+async function push(force = false, define?: { name: string; address: string }): Promise<void> {
   try {
-    toast((await project.git.push(force)).message);
+    toast((await project.git.push(force, define)).message);
   } catch (error) {
     if (error instanceof Refused && error.code === REJECTED && !force) rejected(error.message);
     else refused(error);
@@ -210,12 +213,20 @@ function rejected(words: string): void {
 /* "Push…": what would go out is read and shown before it goes. "Force Push", under the arrow of "Push", asks once
    more; it is not offered for a branch nobody writes over. */
 export function askPush(): void {
-  void project.git.outgoing().then(out => {
+  showPush();
+}
+function showPush(setup?: RemoteSetup, name = 'origin'): void {
+  void Promise.all([project.git.outgoing(), project.git.remotes.length ? [] : services()]).then(([out, offered]) => {
+    /* a repository with no remote is asked where the push goes (FR-015); what was chosen is kept where it is asked again */
+    const defining = project.git.remotes.length
+      ? null
+      : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
     const target = `${out.remote}/${out.remoteBranch}`;
     const now = new Date();
     dialog(
       `Push Commits to ${project.info.name}`,
       h(PushForm, {
+        define: defining ? h(DefineRemote, { setup: defining, name }) : null,
         branch: out.branch,
         remote: out.remote,
         remoteBranch: out.remoteBranch,
@@ -229,20 +240,36 @@ export function askPush(): void {
         count: files => plural(files, 'file'),
       }),
       'Push',
-      () => void push(),
+      form => {
+        if (!defining) return void push();
+        const named = $<HTMLInputElement>('#rm-n', form).value.trim();
+        const refusal = named ? defining.check() : 'A remote needs a name.';
+        if (refusal) {
+          toast(refusal);
+          return showPush(defining, named);
+        }
+        void push(false, { name: named, address: defining.address() });
+      },
       'Cancel',
       undefined,
       {
         wide: true,
         disabled: !out.commits.length && !out.newBranch,
-        more: [
-          {
-            label: 'Force Push',
-            why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
-            action: () =>
-              dialog('Force Push', h(ForceAsk, { branch: out.branch, target }), 'Force Push', () => void push(true)),
-          },
-        ],
+        more: defining
+          ? undefined
+          : [
+              {
+                label: 'Force Push',
+                why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
+                action: () =>
+                  dialog(
+                    'Force Push',
+                    h(ForceAsk, { branch: out.branch, target }),
+                    'Force Push',
+                    () => void push(true),
+                  ),
+              },
+            ],
       },
     );
   }, refused);

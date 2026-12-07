@@ -8,12 +8,12 @@ import type { Opened } from '../opened';
 import type { Call } from '../../../backends/common/server/core';
 import type { GitContext } from './steps';
 
-const named = (name: string): string => {
+export const named = (name: string): string => {
   const trimmed = name.trim();
   if (!trimmed) throw new Refused('invalid', 'A remote needs a name.');
   return trimmed;
 };
-const addressed = (address: string): string => {
+export const addressed = (address: string): string => {
   const trimmed = address.trim();
   if (!trimmed) throw new Refused('invalid', 'A remote needs an address.');
   return trimmed;

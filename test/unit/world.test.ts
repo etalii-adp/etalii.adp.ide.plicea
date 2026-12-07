@@ -517,7 +517,11 @@ test('a force push writes over what the remote has, and leaves nothing to push',
 
 test('a project that was just made pushes its branch to a new one on the remote, and a protected branch is not force pushed', async () => {
   const { backend } = await open();
-  const { project } = await backend.call(Projects.method.create, { name: 'Web Shop', sizeId: 'console' });
+  const { project } = await backend.call(Projects.method.create, {
+    name: 'Web Shop',
+    sizeId: 'console',
+    remote: 'https://example.org/shop.git',
+  });
   const projectId = project!.id;
   await backend.call(Projects.method.open, { projectId });
   const going = async () => {
@@ -531,7 +535,8 @@ test('a project that was just made pushes its branch to a new one on the remote,
     return [now.branch, now.upstream, now.ahead, now.behind];
   };
   const followed = await follows();
-  assert.deepEqual(followed.slice(0, 2), ['main', 'origin/main']);
+  /* a new repository's branch follows nothing until its first push, as git has it */
+  assert.deepEqual(followed.slice(0, 2), ['main', '']);
   await backend.call(Git.method.createBranch, { projectId, name: 'work', checkout: true });
   assert.deepEqual(await follows(), ['work', '', 0, 0]);
   await backend.call(Git.method.checkout, { projectId, ref: 'main' });

@@ -77,3 +77,31 @@ test('a remote is added, renamed, pointed elsewhere and removed, with its branch
   assert.ok(!now.refs.some(ref => ref.kind === RefKind.REMOTE));
   assert.deepEqual(await remotes(), ['mirror git@example.org:atlas.git']);
 });
+
+test('a project with no remote is told to define one to push, and a push that defines one goes there and follows it', async () => {
+  const { backend } = await open();
+  const { project } = await backend.call(Projects.method.create, { name: 'Web Shop', sizeId: 'console' });
+  const projectId = project!.id;
+  await backend.call(Projects.method.open, { projectId });
+  const root = async () => (await backend.call(Git.method.read, { projectId })).roots[0];
+  assert.equal((await root()).upstream, '', 'a new branch follows nothing');
+  assert.match((await refused(backend.call(Git.method.push, { projectId }))).message, /no remote yet/);
+  await refused(
+    backend.call(Git.method.push, {
+      projectId,
+      define: { name: 'origin', address: 'https://dana:x@example.org/s.git' },
+    }),
+  );
+  assert.deepEqual((await root()).remotes, [], 'nothing is added for a refused address');
+  const pushed = await backend.call(Git.method.push, {
+    projectId,
+    define: { name: 'shop', address: 'https://example.org/shop.git' },
+  });
+  const after = await root();
+  assert.match(pushed.message, /to new branch shop\//);
+  assert.deepEqual(
+    after.remotes.map(remote => [remote.name, remote.address, remote.followedBy]),
+    [['shop', 'https://example.org/shop.git', [after.branch]]],
+  );
+  assert.equal(after.upstream, `shop/${after.branch}`);
+});

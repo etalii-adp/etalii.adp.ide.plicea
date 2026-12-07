@@ -202,3 +202,19 @@ export const ManageRemotes = ({
     </div>
   );
 };
+
+/* What the push dialog asks of a repository that has no remote (FR-015): the remote's name and where it goes, with
+   the quick set-up of the wizard. The push defines it, and the branch then follows it. */
+export const DefineRemote = ({ setup, name }: { setup: RemoteSetup; name: string }): VNode => {
+  const [, redraw] = useState(0);
+  return (
+    <div class="rm-define" id="push-define">
+      <p class="dlg-hint">This repository has no remote yet. Define one: the push sends the branch there.</p>
+      <div class="rs-form rm-name">
+        <label for="rm-n">Name</label>
+        <input class="in mono" id="rm-n" value={name} autocomplete="off" spellcheck={false} />
+      </div>
+      <Repository setup={setup} notNow={false} changed={() => redraw(n => n + 1)} />
+    </div>
+  );
+};

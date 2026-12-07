@@ -33,7 +33,8 @@ const WARNING = 'No remote: commits stay on this computer';
 /* what the warning of the status bar says, or nothing where it shows none */
 const warning = async page => {
   const shown = page.locator('#st-remote');
-  return (await shown.count()) ? (await shown.textContent()).trim() : '';
+  /* it may go between the two questions */
+  return (await shown.count()) ? ((await shown.textContent({ timeout: 200 }).catch(() => '')) ?? '').trim() : '';
 };
 async function warns(page, expected, what, within = SOON) {
   const until = Date.now() + within;
@@ -211,7 +212,7 @@ async function bare() {
 /* a dialog's row of a remote, and what it says */
 const row = (page, name) => page.locator(`.dlg [data-remote="${name}"]`);
 
-await test('Manage Remotes adds, renames, changes the address of and removes a remote, each as git then says', async ({
+await test('Manage Remotes adds, renames, changes the address of and removes a remote, and a first push defines one, each as git then says', async ({
   another,
   errors,
 }) => {
@@ -271,6 +272,24 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
     equal(remotesOf(clone.folder), '', 'git after Remove');
     equal(clone.git('branch', '-r').trim(), '', 'the fetched branches after Remove');
     await warns(page, WARNING, 'the warning once the last remote was removed');
+    await page.locator('.dlg .btn.pri', { hasText: 'Close' }).click();
+
+    /* the first push defines the remote it goes to, and the branch follows it (FR-015) */
+    const branch = clone.git('branch', '--show-current').trim();
+    await menuEntry(page, 'Git', 'Push…');
+    await page.locator('.dlg #push-define').waitFor();
+    equal(await page.locator('.dlg #rm-n').inputValue(), 'origin', 'the name a defined remote starts with');
+    await page.locator('.dlg [data-host="other"]').click();
+    await page.locator('.dlg #wz-remote').fill(first);
+    await page.locator('.dlg .btn.pri', { hasText: 'Push' }).click();
+    await warns(page, '', 'the warning once the push defined a remote');
+    equal(remotesOf(clone.folder), `origin\t${first} (fetch)\norigin\t${first} (push)`, 'git after the push');
+    equal(clone.git('rev-parse', '--abbrev-ref', '@{upstream}').trim(), `origin/${branch}`, 'what the branch follows');
+    equal(
+      execFileSync('git', ['rev-parse', branch], { cwd: first, encoding: 'utf8' }).trim(),
+      clone.git('rev-parse', 'HEAD').trim(),
+      'what the server has of the branch',
+    );
   } finally {
     await program.stop();
   }
