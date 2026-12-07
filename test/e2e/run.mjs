@@ -7128,6 +7128,40 @@ await test('settings: a tool that is switched off for the project is not used, a
   await page.locator('#doc .km-mind').waitFor();
 });
 
+await test('settings: the version of each tool is Latest unless a level says otherwise, can be set to Latest preview at the project, and is taken away there again', async (context, errors) => {
+  const page = await newPage(context, errors);
+  const equal = (actual, expected, what) =>
+    assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  const open = async () => {
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('.st-page[data-page="Tools"]').click();
+  };
+  const version = page.locator('[id="st-toolVersions.mindmap"]');
+  const from = page.locator('.st-row[data-key="toolVersions.mindmap"] .st-from');
+  await open();
+  equal(await version.inputValue(), 'latest', 'the version of the mind map where no level sets it');
+  equal(await from.innerText(), 'Default', 'where the version of the mind map comes from where no level sets it');
+  const choices = await version.locator('option').allInnerTexts();
+  assert(choices.includes('Latest') && choices.includes('Latest preview'), `the versions offered are ${choices}`);
+  await version.selectOption('latest-preview');
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await open();
+  equal(await version.inputValue(), 'latest-preview', 'the version of the mind map once the project sets it');
+  equal(await from.innerText(), 'Project', 'where the version of the mind map comes from once the project sets it');
+  /* the field that searches finds every version by its word */
+  await page.locator('#st-q').fill('version');
+  await page.locator('.st-row[data-key="toolVersions.mindmap"]').waitFor();
+  await page.locator('#st-q').fill('');
+  await page.locator('.st-row[data-key="toolVersions.mindmap"] .st-reset').click();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await open();
+  equal(await version.inputValue(), 'latest', 'the version of the mind map once the project no longer sets it');
+});
+
 await test('mind map: keys add, rename, move, fold and delete a node, its context menu offers the same, and a node dragged among its siblings takes its place', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
