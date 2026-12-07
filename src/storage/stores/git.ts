@@ -31,6 +31,7 @@ import type {
   FileNamed,
   FileOf,
   GitRef,
+  GitRemote,
   Item,
   LineBy,
   LinkedRepository,
@@ -93,6 +94,8 @@ export class GitStore {
   /* why git cannot be asked, where it cannot */
   unavailable = '';
   refs: readonly GitRef[] = [];
+  /* where the repository goes; none where it was never told (spec 106) */
+  remotes: readonly GitRemote[] = [];
   /* the repositories the links of the project read beside its own, each a root of its own (FR-041) */
   linked: readonly LinkedRepository[] = [];
   /* the branches the person checked out lately, the last first, without the one that is checked out */
@@ -193,6 +196,19 @@ export class GitStore {
   }
   /* Makes a branch at a branch, a tag or a commit, or at what is checked out where none is named, and checks it out
      where that is asked. A branch that was deleted is restored so, at the commit it was at. */
+  /* the remotes of the project's repository (spec 106) */
+  addRemote(name: string, address: string): Promise<Done> {
+    return this.call(Git.method.addRemote, { name, address });
+  }
+  renameRemote(from: string, to: string): Promise<Done> {
+    return this.call(Git.method.renameRemote, { from, to });
+  }
+  setRemoteAddress(name: string, address: string): Promise<Done> {
+    return this.call(Git.method.setRemoteAddress, { name, address });
+  }
+  removeRemote(name: string): Promise<Done> {
+    return this.call(Git.method.removeRemote, { name });
+  }
   createBranch(name: string, at = '', checkout = false): Promise<Done> {
     return this.call(Git.method.createBranch, { name, at, checkout });
   }
@@ -482,6 +498,12 @@ export class GitStore {
       behind: ref.behind,
     }));
     this.recent = root?.recent ?? [];
+    this.remotes = (root?.remotes ?? []).map(remote => ({
+      name: remote.name,
+      address: remote.address,
+      pushAddress: remote.pushAddress,
+      followedBy: remote.followedBy,
+    }));
     this.linked = snapshot.roots.slice(1).map(one => ({
       id: one.id,
       name: one.name,

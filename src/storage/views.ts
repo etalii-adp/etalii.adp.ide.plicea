@@ -295,6 +295,14 @@ export interface GitRef {
   readonly ahead: number;
   readonly behind: number;
 }
+/* A remote of the project's repository: where it fetches from, where it pushes to where that is elsewhere, and the
+   branches that follow a branch of it (spec 106). */
+export interface GitRemote {
+  readonly name: string;
+  readonly address: string;
+  readonly pushAddress: string;
+  readonly followedBy: readonly string[];
+}
 /* A linked repository as git has it beside the project's own: by the id of its link and the name the link shows by,
    with the branch or the tag the link follows, which is all that is read of it, and the branches and tags it has. It
    is read-only here. */
