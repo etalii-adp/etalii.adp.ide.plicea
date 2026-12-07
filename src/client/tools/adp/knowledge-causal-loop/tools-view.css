@@ -56,3 +56,27 @@
 .km-loop.on {
   border-color: var(--accent);
 }
+/* the name of a variable or a loop, typed in place (F2, a double click, one that was just added) */
+.km-loops .km-edit {
+  flex: 1;
+  min-width: 80px;
+  height: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 15px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.km-loop .km-edit {
+  height: 22px;
+  border-radius: 6px;
+}
+/* what the others do while the diagram is shared (spec 102): above the variables, and in the way of no pointer */
+.km-loops > svg.km-others {
+  z-index: 4;
+}
+.km-loops .km-others path {
+  opacity: 1;
+}

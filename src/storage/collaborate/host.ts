@@ -341,6 +341,10 @@ export class HostCollaboration {
     }
     this.welcome(one);
     this.broadcastRoster();
+    /* what the others are doing already, as what they marked before this one came, is told to it too */
+    for (const other of this.participants.values())
+      if (other !== one && other.state !== 'gone' && Object.keys(other.doing).length)
+        this.send({ v: 1, t: 'presence', by: other.id, ...other.doing }, one.peer);
   }
 
   private welcome(one: Kept): void {
