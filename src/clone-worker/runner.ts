@@ -197,6 +197,9 @@ interface Leaf {
   oid: string;
 }
 /* every file of a tree by its path */
+/* the tree with no file in it, as every git knows it without keeping it: what a commit without a parent is compared with */
+const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
 async function filesOf(fs: RunnerFs, dir: string, oid: string, within = ''): Promise<Map<string, Leaf>> {
   const files = new Map<string, Leaf>();
   const walk = async (tree: string, prefix: string): Promise<void> => {
@@ -898,18 +901,13 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     },
     diff: async (dir, [from, to, within]) => {
       const folder = within === '.' || within === '' ? '' : String(within);
-      const a = await filesOf(
-        fs,
-        dir,
-        (await commitOf(dir, await commitNamed(dir, String(from)), new Set())).tree,
-        folder,
-      );
-      const b = await filesOf(
-        fs,
-        dir,
-        (await commitOf(dir, await commitNamed(dir, String(to)), new Set())).tree,
-        folder,
-      );
+      /* the files of a commit; the tree with no file in it, which every git knows without keeping it, has none */
+      const files = async (rev: string): Promise<Map<string, Leaf>> =>
+        rev === EMPTY_TREE
+          ? new Map()
+          : filesOf(fs, dir, (await commitOf(dir, await commitNamed(dir, rev), new Set())).tree, folder);
+      const a = await files(String(from));
+      const b = await files(String(to));
       return answer((await nameStatus(dir, a, b)).map(([, entry]) => entry).join(''));
     },
     outgoing: async (dir, [upstream, branch]) => {

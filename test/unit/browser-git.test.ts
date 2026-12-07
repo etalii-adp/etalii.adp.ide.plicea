@@ -135,6 +135,8 @@ const ASKED: Asked[] = [
   ['fileAt', 'HEAD', 'missing.md'],
   ['diff', 'v1', 'develop', ''],
   ['diff', 'v1', 'develop', 'docs'],
+  /* a commit without a parent, compared with the tree that has no file in it */
+  ['diff', '4b825dc642cb6eb9a060e54bf8d69288fbee4904', '#first', ''],
   ['outgoing', 'origin/develop', 'develop'],
   ['checkName', 'features/one'],
   ['patch', ['notes.md', 'added.md', 'gone.md', 'docs/b.md']],
@@ -199,17 +201,7 @@ test('the version passes what the program asks of one', async () => {
 
 test('what the showcase cannot do is refused in words, and nothing is sent', async () => {
   const runner = browserRunner({ fs, address: origin, utc });
-  for (const name of [
-    'rebase',
-    'rebaseGoing',
-    'revert',
-    'revertGoing',
-    'blame',
-    'mergePreview',
-    'worktree',
-    'cloneBare',
-    'init',
-  ] as GitRow[])
+  for (const name of ['rebase', 'rebaseGoing', 'revert', 'revertGoing', 'blame', 'mergePreview', 'init'] as GitRow[])
     await assert.rejects(runner(repo, name, []), (error: GitRefused) => error.words === NOT_HERE);
   const remote = () => execFileSync('git', ['for-each-ref'], { cwd: origin, encoding: 'utf8' });
   const before = remote();

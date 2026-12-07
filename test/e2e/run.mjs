@@ -20,6 +20,7 @@ import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 import { adminShowcase } from './admin-showcase-walk.mjs';
+import { noRelay, showcaseBlocked, showcaseClone, standIn } from './showcase-clone.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
@@ -7099,6 +7100,23 @@ await test('admin: the administration portal opens on the example data folder wi
   await adminShowcase(await newPage(context, errors), site.url);
 });
 
+/* the showcase on a clone (etalii.adp spec 105), against a stand-in of GitHub behind the relay's code; made once, for
+   the tests of this part that need it */
+let stand = null;
+const standing = async () => (stand ??= await standIn());
+await test('showcase clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
+  await showcaseClone(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
+  /* the page that cannot reach the repository says so in the console too */
+  await showcaseBlocked(context, site.url, one => newPage(one, []), await standing());
+  errors.length = 0;
+});
+await test('showcase clone: the pages on another backend ask nothing of a relay', async (context, errors) => {
+  await noRelay(context, site.url, one => newPage(one, errors), await standing());
+});
+
+await stand?.close();
 await browser.close();
 await site.close();
 console.log(`${ran - failed} of ${ran} passed`);

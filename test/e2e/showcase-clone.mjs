@@ -1,0 +1,190 @@
+/* The showcase on a clone (etalii.adp spec 105, T025, T026): the built pages with `?backend=clone`, against a stand-in
+   of GitHub behind the relay's own code (test/unit/relayed.ts), so that nothing reaches the internet. Atlas opens from
+   a real clone, a commit and a rename are kept over a reload and seen by a second tab, Push sends nothing, a second
+   visit asks nothing of the repository, the example's other projects are listed, GitHub out of reach is said with
+   "Try Again", and the program's pages ask nothing of a relay. */
+import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expand, row, typed } from './page.mjs';
+
+const SOON = 5000;
+const equal = (actual, expected, what) => {
+  if (JSON.stringify(actual) !== JSON.stringify(expected))
+    throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
+};
+const assert = (ok, what) => {
+  if (!ok) throw new Error(what);
+};
+async function becomes(read, expected, what, within = SOON) {
+  const until = Date.now() + within;
+  for (;;) {
+    const now = await read();
+    if (JSON.stringify(now) === JSON.stringify(expected)) return;
+    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    await new Promise(next => setTimeout(next, 50));
+  }
+}
+const drawn = page =>
+  page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 30000 });
+const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
+const commitPanel = page => page.locator('[data-panel="commit"]');
+/* the Explorer, where the Commit tool window took its place */
+const explorer = async page => {
+  const shown = await page
+    .locator('#tree .row')
+    .first()
+    .waitFor({ timeout: 2000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!shown) await page.locator('.stripe [data-tw="explorer"]').first().click();
+};
+
+/* the examples as a repository of their own, published as one commit, behind the relay's code */
+export async function standIn() {
+  await build({
+    entryPoints: ['test/unit/relayed.ts'],
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile: 'test/out/e2e/relayed.mjs',
+    packages: 'external',
+    logLevel: 'error',
+  });
+  const { relayed } = await import(join(process.cwd(), 'test/out/e2e/relayed.mjs'));
+  const source = await mkdtemp(join(tmpdir(), 'showcase-clone-'));
+  await cp('examples', join(source, 'examples'), { recursive: true });
+  const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' });
+  git('init', '--quiet', '--initial-branch=develop');
+  git('add', '.');
+  git(
+    '-c',
+    'commit.gpgsign=false',
+    '-c',
+    'user.name=T',
+    '-c',
+    'user.email=t@e.t',
+    'commit',
+    '--quiet',
+    '-m',
+    'The examples as published',
+  );
+  const commit = git('rev-parse', 'HEAD').trim();
+  const served = await relayed(source);
+  const relay = served.url.replace('/etalii-adp/etalii.adp.ide.plicea.git', '');
+  return {
+    commit,
+    relay,
+    served,
+    /* how many requests reached the stand-in so far */
+    asked: () => served.standIn.requests.length,
+    address: (site, page = 'ide/', commitOf = commit) =>
+      `${site}${page}?backend=clone&git-relay=${encodeURIComponent(relay)}&git-commit=${commitOf}`,
+    close: async () => {
+      await served.close();
+      await rm(source, { recursive: true, force: true });
+    },
+  };
+}
+
+export async function showcaseClone(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await page.goto(stand.address(site));
+  await drawn(page);
+  /* Atlas opens, on the visitor's branch of the clone */
+  await row(page, 'Atlas Platform').waitFor({ timeout: 30000 });
+  assert(stand.asked() > 0, 'the first visit did not reach the repository');
+  await expand(page, 'Atlas Platform');
+  await becomes(async () => (await page.locator('#w-branch').innerText()).trim(), 'showcase', 'the branch shown');
+
+  /* a rename is a change; committed, it is the newest commit of the log, by the visitor */
+  await expand(page, 'Ingestion');
+  await row(page, 'Pipelines').click();
+  await page.keyboard.press('F2');
+  await typed(page, 'Pipelines kept');
+  await page.keyboard.press('Enter');
+  await row(page, 'Pipelines kept').waitFor();
+  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  await commitPanel(page).waitFor();
+  await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'a change to commit');
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  await page.fill('#cm-msg', 'Keep the pipelines');
+  await page.click('#cm-go');
+  await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit');
+  if (!(await page.locator('[data-panel="git"]').isVisible())) await page.locator('.stripe [data-tw="git"]').click();
+  await becomes(
+    async () => (await page.locator('[data-panel="git"]').innerText()).includes('Keep the pipelines'),
+    true,
+    'the commit in the log',
+  );
+
+  /* Push sends nothing, and says so */
+  const before = stand.served.standIn.requests.filter(request => request.path.includes('receive-pack')).length;
+  await page.keyboard.press('Control+Shift+K');
+  await page.locator('.dlg .btn.pri').first().click();
+  await said(page, 'sends nothing to the repository');
+  equal(
+    stand.served.standIn.requests.filter(request => request.path.includes('receive-pack')).length,
+    before,
+    'what was sent to the repository',
+  );
+
+  /* a second tab of the same browser sees the commit; a reload keeps it, and asks nothing of the repository */
+  const asked = stand.asked();
+  const second = await newPage(context);
+  await second.goto(stand.address(site));
+  await drawn(second);
+  await explorer(second);
+  await row(second, 'Atlas Platform').waitFor({ timeout: SOON });
+  await expand(second, 'Atlas Platform');
+  await expand(second, 'Ingestion');
+  await row(second, 'Pipelines kept').waitFor({ timeout: SOON });
+  await page.reload();
+  await drawn(page);
+  await explorer(page);
+  await row(page, 'Atlas Platform').waitFor({ timeout: SOON });
+  await expand(page, 'Atlas Platform');
+  await expand(page, 'Ingestion');
+  await row(page, 'Pipelines kept').waitFor({ timeout: SOON });
+  equal(stand.asked(), asked, 'the requests to the repository of a second visit');
+
+  /* the visitor signs out of nothing, and can start over */
+  await page.click('#menus [data-m="File"]');
+  await page.locator('body > .menu > .mi').first().waitFor();
+  const entries = (await page.locator('body > .menu > .mi').allInnerTexts()).map(text => text.split('\n')[0].trim());
+  assert(!entries.includes('Sign Out'), 'the File menu offers the visitor to sign out');
+  assert(entries.includes('Start Over…'), 'the File menu does not offer to start over: ' + entries.join(', '));
+  await page.keyboard.press('Escape');
+
+  /* the projects page lists Atlas and the example's other projects, which do not open */
+  await page.goto(`${site}projects/`);
+  await drawn(page);
+  const names = await page.locator('.pj-row .pj-name, .pj-row b').allTextContents();
+  for (const name of ['Field Service App', 'Tariff Calculator'])
+    assert(
+      names.some(one => one.includes(name)),
+      `${name} is not listed: ${names.join(', ')}`,
+    );
+  assert(!(await page.locator('#pj-me').innerText()).includes('Sign out'), 'the projects page offers to sign out');
+  await second.close();
+}
+
+/* GitHub out of reach, with nothing kept: the page says why and offers to try again */
+export async function showcaseBlocked(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await page.goto(stand.address(site, 'ide/', 'f'.repeat(40)));
+  await page.locator('text=Try Again').first().waitFor({ timeout: 30000 });
+}
+
+/* the program's pages, and the showcase on another backend, ask nothing of a relay (FR-005, SC-007) */
+export async function noRelay(context, site, newPage, stand) {
+  const asked = stand.asked();
+  const page = await newPage(context);
+  await page.goto(`${site}ide/`);
+  await drawn(page);
+  await page.goto(`${site}projects/`);
+  await drawn(page);
+  equal(stand.asked(), asked, 'the requests to a relay of the pages on another backend');
+}

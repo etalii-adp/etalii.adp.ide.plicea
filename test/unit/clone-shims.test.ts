@@ -161,4 +161,20 @@ test('the files of node:fs/promises are the browser’s, and watch hears what is
   for await (const entry of await fsp.opendir('/plicea')) names.push(entry.name + (entry.isDirectory() ? '/' : ''));
   assert.deepEqual(names.sort(), ['.git/', 'b.txt']);
   await fsp.access('/plicea/b.txt', fsp.constants.R_OK);
+  /* with recursive, everything below, as git's branches are read (workspace/git/status.ts) */
+  await fsp.writeFile('/plicea/.git/refs/heads/showcase', 'abc\n');
+  const below = await fsp.readdir('/plicea/.git/refs', { recursive: true, withFileTypes: true });
+  assert.deepEqual(
+    below.map(entry => [entry.parentPath, entry.name, entry.isFile()]),
+    [
+      ['/plicea/.git/refs', 'heads', false],
+      ['/plicea/.git/refs/heads', 'showcase', true],
+    ],
+  );
+  assert.deepEqual(await fsp.readdir('/plicea/.git/', { recursive: true }), [
+    'HEAD',
+    'refs',
+    'refs/heads',
+    'refs/heads/showcase',
+  ]);
 });

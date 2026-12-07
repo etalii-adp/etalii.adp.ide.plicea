@@ -32,12 +32,32 @@ export async function writeFile(path: string, data: string | Uint8Array, options
 }
 export const appendFile = (path: string, data: string): Promise<void> => current().promises.appendFile(path, data);
 export const unlink = (path: string): Promise<void> => current().promises.unlink(path);
-export function readdir(path: string, options: { withFileTypes: true }): Promise<Entry[]>;
-export function readdir(path: string, options?: { withFileTypes?: false } | string): Promise<string[]>;
-export function readdir(path: string, options?: { withFileTypes?: boolean } | string): Promise<string[] | Entry[]> {
-  return typeof options === 'object' && options?.withFileTypes
-    ? current().promises.readdir(path, { withFileTypes: true })
-    : current().promises.readdir(path);
+export function readdir(path: string, options: { withFileTypes: true; recursive?: boolean }): Promise<Entry[]>;
+export function readdir(
+  path: string,
+  options?: { withFileTypes?: false; recursive?: boolean } | string,
+): Promise<string[]>;
+export async function readdir(
+  path: string,
+  options?: { withFileTypes?: boolean; recursive?: boolean } | string,
+): Promise<string[] | Entry[]> {
+  const typed = typeof options === 'object' && !!options?.withFileTypes;
+  const recursive = typeof options === 'object' && !!options?.recursive;
+  if (!recursive)
+    return typed ? current().promises.readdir(path, { withFileTypes: true }) : current().promises.readdir(path);
+  /* every entry below the folder, as Node gives them with `recursive`: an entry's name is its own, its parentPath the
+     folder it is in, and a name without types is its path from the folder */
+  const all: Entry[] = [];
+  const walk = async (folder: string): Promise<void> => {
+    for (const entry of await current().promises.readdir(folder, { withFileTypes: true })) {
+      all.push(entry);
+      if (entry.isDirectory()) await walk(`${entry.parentPath}/${entry.name}`);
+    }
+  };
+  await walk(path.replace(/\/+$/, '') || '/');
+  if (typed) return all;
+  const from = (path.replace(/\/+$/, '') || '/').length + 1;
+  return all.map(entry => `${entry.parentPath}/${entry.name}`.slice(from));
 }
 export async function mkdir(
   path: string,
