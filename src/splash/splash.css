@@ -5,12 +5,18 @@
   display: flex;
   flex-direction: column;
   overflow: auto;
-  /* a faint grid from top to bottom, as on etalii.net/adp and akmeon.net */
-  --sp-grid: color-mix(in srgb, var(--fg) 6%, transparent);
+  /* a band of faint grid from top to bottom, as wide as the text of akmeon.net's pages, with a line on either side; the
+     same on etalii.net/adp and akmeon.net */
+  --sp-grid: color-mix(in srgb, var(--fg) 1.5%, transparent);
+  --sp-edge: color-mix(in srgb, var(--accent) 22%, transparent);
+  --sp-band: min(1080px, 100% - 32px);
   background:
     radial-gradient(120% 80% at 50% 38%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
-    repeating-linear-gradient(0deg, var(--sp-grid) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(90deg, var(--sp-grid) 0 1px, transparent 1px 40px), var(--editor);
+    linear-gradient(90deg, var(--sp-edge) 0 1px, transparent 1px calc(100% - 1px), var(--sp-edge) calc(100% - 1px))
+      center / var(--sp-band) 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--sp-grid) 0 1px, transparent 1px 40px) center / var(--sp-band) 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--sp-grid) 0 1px, transparent 1px 40px) center / var(--sp-band) 100% no-repeat,
+    var(--editor);
 }
 .splash a.btn {
   text-decoration: none;
