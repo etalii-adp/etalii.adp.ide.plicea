@@ -26,6 +26,7 @@ import {
   quietPages,
   showcaseAdmin,
   showcaseBlocked,
+  showcaseNewer,
   showcaseClone,
   showcasePush,
   showcaseWizard,
@@ -7255,6 +7256,9 @@ await test("showcase clone: a new project gets a remote on the visitor's hosting
 });
 await test('showcase clone: the administration portal opens on the example data folder of the clone, signed in, and a lock-out is a change to commit', async (context, errors) => {
   await showcaseAdmin(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: a page of a newer version is answered at once, and a page of the older one loads again', async (context, errors) => {
+  await showcaseNewer(context, site.url, one => newPage(one, []), await standing());
 });
 await test('showcase clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
   /* the page that cannot reach the repository says so in the console too */

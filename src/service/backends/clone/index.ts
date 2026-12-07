@@ -63,7 +63,12 @@ export class CloneWire extends Wire {
   ) {
     super(...wireOver(control, options, portal));
     control.addEventListener('message', (event: MessageEvent) => {
-      const data = event.data as CloneState | undefined;
+      const data = event.data as CloneState | { newer: true } | undefined;
+      /* a worker of a newer published version waits: this page loads again, and so becomes of that version */
+      if (data && typeof data === 'object' && 'newer' in data) {
+        if (typeof location !== 'undefined') location.reload();
+        return;
+      }
       if (!data || typeof data !== 'object' || !('state' in data)) return;
       this.said = data;
       for (const listener of this.cloneListeners) listener(data);
