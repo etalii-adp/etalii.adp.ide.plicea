@@ -889,7 +889,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
     'the wizard does not offer its six kinds of solution, or chose one itself',
   );
   assert(
-    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz-step:disabled').count()) === 4,
+    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz-step:disabled').count()) === 5,
     'the wizard goes on without a kind of solution',
   );
   assert(
@@ -998,11 +998,11 @@ await test('wizard: a web application is asked what it is built with, and the hi
   assert(
     (await stepAt(page)) === 'Name and location' &&
       (await page.locator('#wz-name').evaluate(e => e === document.activeElement)),
-    'the last step does not ask for the name',
+    'the step of the name does not ask for the name',
   );
   assert(
-    (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
-    'the last step does not offer to create the project',
+    (await page.locator('.wz [data-next]').innerText()) === 'Next',
+    'the step of the name does not go on to where the repository goes',
   );
   await page.keyboard.press('Enter');
   assert(
@@ -1014,7 +1014,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.locator('#wz-err', { hasText: 'There is already a project called "atlas platform".' }).waitFor();
   assert(
     (await page.locator('.wz').count()) === 1 && (await page.locator('#wz-name').inputValue()) === 'atlas platform',
-    'a refusal closes the wizard or loses the name',
+    'a refusal goes on, closes the wizard or loses the name',
   );
   await page.locator('#wz-name').fill('Harbour Logistics');
   assert(
@@ -1038,6 +1038,14 @@ await test('wizard: a web application is asked what it is built with, and the hi
   assert(
     (await page.locator('#wz-name').inputValue()) === 'Harbour Logistics',
     'the name is lost by looking at the recipes again',
+  );
+  await page.keyboard.press('Enter');
+  /* where its repository goes is the last step, which starts at Not now and offers to create the project (spec 106) */
+  assert(
+    (await stepAt(page)) === 'Repository' &&
+      (await page.locator('.wz-ex.on').getAttribute('data-host')) === 'none' &&
+      (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
+    'the last step does not ask where the repository goes, or does not offer to create the project',
   );
   await page.keyboard.press('Enter');
   /* the IDE opens on the project, with the hierarchy the wizard showed and the brief of what it was told */
@@ -1165,6 +1173,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
     await next(page);
     await page.locator('#wz-name').fill('Solution ' + (i + 1));
     await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
     await page.waitForURL(/ide/);
     await ready(page);
     assert(
@@ -1207,6 +1216,8 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await one.locator('#wz-name').fill('Tide Tables');
   await one.locator('#wz-path').fill('~/work/tides');
   await one.locator('#wz-branch').fill('trunk');
+  await one.keyboard.press('Enter');
+  /* where its repository goes: Not now (spec 106) */
   await one.keyboard.press('Enter');
   await one.waitForURL(/ide/);
   await ready(one);
@@ -1268,10 +1279,12 @@ await test('wizard: a slow storage shows that the project is being made, and one
   await next(slow);
   await slow.locator('#wz-name').fill('Slow Boat');
   await slow.keyboard.press('Enter');
+  /* where its repository goes: Not now (spec 106) */
+  await slow.keyboard.press('Enter');
   await slow.locator('.wz [data-next]', { hasText: 'Creating…' }).waitFor({ timeout: 400 });
   assert(await slow.locator('.wz [data-next]').isDisabled(), 'the project can be created twice');
   await slow.locator('.wz [data-back]').click({ force: true });
-  assert((await stepAt(slow)) === 'Name and location', 'the wizard goes back while the project is being made');
+  assert((await stepAt(slow)) === 'Repository', 'the wizard goes back while the project is being made');
   await slow.waitForURL(/ide/);
   await ready(slow);
   assert(
@@ -1292,9 +1305,11 @@ await test('wizard: a slow storage shows that the project is being made, and one
   await next(closed);
   await closed.locator('#wz-name').fill('Closed Door');
   await closed.keyboard.press('Enter');
+  /* where its repository goes: Not now (spec 106) */
+  await closed.keyboard.press('Enter');
   await closed.locator('#wz-err', { hasText: 'The storage does not answer.' }).waitFor();
   assert(
-    (await closed.locator('.wz [data-next]').innerText()) === 'Create Project' &&
+    (await closed.locator('.wz [data-next]').innerText()) === 'Next' &&
       (await closed.locator('.wz [data-next]').isEnabled()) &&
       (await closed.locator('#wz-name').inputValue()) === 'Closed Door',
     'a refusal leaves the wizard without a way on',
@@ -4308,6 +4323,8 @@ await test('knowledge management: the wizard brings its ten tools, each opens wi
   await next(page);
   await page.locator('#wz-name').fill('Thinking');
   await next(page);
+  /* where its repository goes: Not now (spec 106) */
+  await next(page);
   await page.waitForURL(/ide/);
   await ready(page);
   await expand(page, 'Knowledge management');
@@ -4366,8 +4383,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   );
   await next(page);
   assert((await stepAt(page)) === 'Name and location', 'an example does not go on to the name');
+  /* the three it is not asked, and where its repository goes, which is not reached yet */
   assert(
-    (await page.locator('.wz-step:disabled').count()) === 3 && (await page.locator('.wz-step.done').count()) === 1,
+    (await page.locator('.wz-step:disabled').count()) === 4 && (await page.locator('.wz-step.done').count()) === 1,
     'the steps an example is not asked can be gone to, or count as done',
   );
   assert(
@@ -4394,6 +4412,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await page.locator('[data-example="knowledge"]').focus();
   await page.keyboard.press('Enter');
   assert((await stepAt(page)) === 'Name and location', 'Enter on an example does not go on with it');
+  await next(page);
+  /* where its repository goes: Not now (spec 106) */
   await next(page);
   await page.waitForURL(/ide/);
   await ready(page);
@@ -4465,6 +4485,8 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     'a copy of a project that is there gets no name of its own',
   );
   await next(page);
+  /* where its repository goes: Not now (spec 106) */
+  await next(page);
   await page.waitForURL(/ide/);
   await ready(page);
   await row(page, 'Ingestion').waitFor();
@@ -4482,6 +4504,8 @@ const charging = async (page, kept = '') => {
   await ready(page);
   await wizard(page);
   await page.locator('[data-example="knowledge"]').dblclick();
+  await next(page);
+  /* where its repository goes: Not now (spec 106) */
   await next(page);
   await page.waitForURL(/ide/);
   await ready(page);
@@ -6642,6 +6666,8 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     await projectsAgain(page);
     await wizard(page);
     await page.locator('[data-example="knowledge"]').dblclick();
+    await next(page);
+    /* where its repository goes: Not now (spec 106) */
     await next(page);
     await page.waitForURL(/\/ide\//);
     await ready(page);

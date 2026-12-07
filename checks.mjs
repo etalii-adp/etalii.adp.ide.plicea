@@ -47,6 +47,8 @@ const OPEN = new Set([
   'storage/ids',
   'storage/rules',
   'storage/text',
+  /* what a remote may be called and where it may go, and the addresses of the hosting services (spec 106) */
+  'storage/remotes',
   /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
   'service/tools/adp/tools-disk',
   /* a collaboration of a drawing, which the page hosts and draws (spec 102); its connection is loaded by the page */

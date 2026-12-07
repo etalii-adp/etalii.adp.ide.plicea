@@ -295,6 +295,14 @@ export interface GitRef {
   readonly ahead: number;
   readonly behind: number;
 }
+/* A remote of the project's repository: where it fetches from, where it pushes to where that is elsewhere, and the
+   branches that follow a branch of it (spec 106). */
+export interface GitRemote {
+  readonly name: string;
+  readonly address: string;
+  readonly pushAddress: string;
+  readonly followedBy: readonly string[];
+}
 /* A linked repository as git has it beside the project's own: by the id of its link and the name the link shows by,
    with the branch or the tag the link follows, which is all that is read of it, and the branches and tags it has. It
    is read-only here. */
@@ -457,6 +465,18 @@ export interface ProjectExampleInfo {
   readonly branch: string;
   readonly summary: string;
 }
+/* A service that keeps repositories, as the wizard and Manage Remotes offer it (spec 106): what it asks, and the
+   patterns of a remote's address, of its page for a new repository and of its page that makes a token, each with its
+   fields between { and }. */
+export interface HostingServiceInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly asks: readonly string[];
+  readonly address: string;
+  readonly newPage: string;
+  readonly tokenPage: string;
+  readonly username: string;
+}
 /* the answers of the wizard, as a project is made of them; with an example, the project is a copy of that and the
    other answers say nothing */
 export interface ProjectAnswers {
@@ -469,6 +489,8 @@ export interface ProjectAnswers {
   readonly exampleId?: string;
   /* the workspace it is made in where no path is given; the person's first where none is named */
   readonly workspaceId?: string;
+  /* where its repository goes, as origin; nothing for "Not now" (spec 106) */
+  readonly remote?: string;
 }
 
 /* one thing said in a conversation with the agent: by the user or by the agent, about which items, and for the agent

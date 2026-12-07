@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
+import { addressRefusal } from '../../../storage/remotes';
 import { projectWizard } from '../../backends/common/catalogue';
 import type { Call } from '../../backends/common/server/core';
 import { projectName } from '../../backends/common/server/wizard-plan';
@@ -388,9 +389,16 @@ export function serveProjects(workspace: Workspace): void {
     const branch = request.branch.trim() || copy?.branch || 'main';
     if (!repository && !(await branchNamed(branch)))
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
+    /* where its repository goes, checked before anything is written (spec 106, FR-006) */
+    const remote = request.remote.trim();
+    const refusal = remote ? addressRefusal(remote) : '';
+    if (refusal) throw new Refused('invalid', refusal);
     await writeNew(folder, files);
-    if (!repository && !(await runGit(folder, 'init', branch).then(Boolean, () => false)))
-      workspace.says(`git made no repository in ${folder}: the new project is in none.`);
+    const made = !repository && (await runGit(folder, 'init', branch).then(Boolean, () => false));
+    if (!repository && !made) workspace.says(`git made no repository in ${folder}: the new project is in none.`);
+    /* the repository it was made in goes to origin; one that was there keeps the remotes it has (FR-007) */
+    if (remote && (made || (repository && !(await runGit(repository, 'remotes')).out.trim())))
+      await runGit(repository ?? folder, 'remoteAdd', 'origin', remote);
     return enter(account, folder, copy?.root ?? '', call);
   });
 

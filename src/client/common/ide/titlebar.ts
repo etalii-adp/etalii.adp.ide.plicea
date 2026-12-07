@@ -22,6 +22,7 @@ import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
+import { askAddRemote, noRemoteWarning } from './remotes';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
@@ -357,6 +358,8 @@ export function renderStatus(): void {
       ahead,
       fetched: when,
       storage: note ? { text: note, offline: storage.state === 'offline' } : null,
+      noRemote: noRemoteWarning(),
+      defineRemote: askAddRemote,
       toggle,
     }),
   );

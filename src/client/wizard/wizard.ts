@@ -14,7 +14,8 @@ import { reason } from '../common/reason';
 import { connect, visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
 import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
-import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
+import { addressRefusal, filled, repositoryName } from '../../storage/remotes';
+import { Examples, Naming, NoRecipes, Questions, Recipes, Repository, Sizes, Wizard, type Level } from './wizard.tsx';
 
 const STEPS = [
   {
@@ -43,6 +44,13 @@ const STEPS = [
       'A recipe is a set of elements that belong together. The ones you keep become the hierarchy, where you compose them further.',
   },
   { id: 'name', label: 'Name and location', title: 'What is it called?', about: 'Every project is a git repository.' },
+  {
+    id: 'repository',
+    label: 'Repository',
+    title: 'Where does its repository go?',
+    about:
+      'A remote keeps the commits somewhere else than here. Its address is set as origin; nothing is sent until you push.',
+  },
 ] as const;
 type StepId = (typeof STEPS)[number]['id'];
 
@@ -83,6 +91,12 @@ async function start(): Promise<void> {
   /* the workspace it is made in where no location is typed: the person's first until another is chosen */
   let into = projects.workspaces[0]?.id ?? '';
   let branch = 'main';
+  /* where the repository goes (spec 106): a hosting service's id, other or none; what its address asks; and the
+     address as it was typed, where it was, in place of the one the service's pattern makes */
+  let host = 'none';
+  const hostFields: Record<string, string> = {};
+  let typedRemote: string | null = null;
+  let remoteRefused = '';
   const options = new Set<string>();
   /* every recipe that is offered is kept, but the ones that were put aside */
   const aside = new Set<string>();
@@ -90,6 +104,17 @@ async function start(): Promise<void> {
   const size = () => catalogue.sizes.find(size => size.id === sizeId);
   const example = () => catalogue.examples.find(example => example.id === exampleId);
   const LAST = STEPS.length - 1;
+  const NAMING = STEPS.findIndex(one => one.id === 'name');
+  const service = () => catalogue.hosting.find(one => one.id === host);
+  /* what a service's patterns are filled in with: the repository's name is the project's until another is typed */
+  const fieldsOf = (): Record<string, string> => ({ name: repositoryName(name), ...hostFields });
+  /* the address the repository goes to, or nothing for "Not now" */
+  const remote = (): string => {
+    if (host === 'none') return '';
+    if (typedRemote !== null) return typedRemote.trim();
+    const chosen = service();
+    return chosen ? filled(chosen.address, fieldsOf()) : '';
+  };
   /* a name no project has yet: the one that is wanted, or that with a number after it */
   const free = (wanted: string): string => {
     const taken = new Set(projects.list.map(project => project.name.toLowerCase()));
@@ -159,6 +184,22 @@ async function start(): Promise<void> {
   /* What a step asks. Each step is a piece of the page of its own (its key), so a step never takes over the fields or
      the focus of the one before it. */
   function body(id: StepId): ComponentChild {
+    if (id === 'repository') {
+      const chosen = service();
+      return h(Repository, {
+        key: id,
+        services: catalogue.hosting,
+        choice: host,
+        fields: fieldsOf(),
+        address: remote(),
+        newPage: chosen ? filled(chosen.newPage, fieldsOf()) : '',
+        nameToType: chosen && !chosen.newPage.includes('{name}') ? fieldsOf().name : '',
+        refused: remoteRefused,
+        choose: chooseHost,
+        field: typeField,
+        typedAddress: typeAddress,
+      });
+    }
     if (id === 'size')
       return h(
         Fragment,
@@ -227,7 +268,12 @@ async function start(): Promise<void> {
       about: at.about,
       at: at.id,
       body: body(at.id),
-      note: at.id === 'size' ? '' : at.id === 'name' ? '' : at.id === 'recipes' ? summary() : (size()?.label ?? ''),
+      note:
+        at.id === 'size' || at.id === 'name' || at.id === 'repository'
+          ? ''
+          : at.id === 'recipes'
+            ? summary()
+            : (size()?.label ?? ''),
       busy,
       on: { close, back, step: goTo, next },
     });
@@ -287,7 +333,8 @@ async function start(): Promise<void> {
     const list = $maybe('.wz-recs', stage);
     if (list) list.scrollTop = scroll;
     if (!focus) return;
-    if (at.id === 'name') {
+    if (at.id === 'repository') $('[data-next]', stage).focus();
+    else if (at.id === 'name') {
       const field = $<HTMLInputElement>('#wz-name', stage);
       field.focus();
       field.select();
@@ -345,15 +392,21 @@ async function start(): Promise<void> {
         optionIds: [...options],
         recipeIds: kept().map(recipe => recipe.id),
         exampleId,
+        remote: remote(),
       });
       /* the IDE page opens the project the visit remembers */
       visit.set('project', made.id);
       go('ide');
     } catch (error) {
       busy = false;
-      /* the storage says why not, under the name */
+      /* the storage says why not: under the address where it is the address, and under the name otherwise */
       try {
-        refused = reason(error);
+        const why = reason(error);
+        if (host !== 'none' && /address/i.test(why)) remoteRefused = why;
+        else {
+          refused = why;
+          step = NAMING;
+        }
       } finally {
         render();
       }
@@ -369,7 +422,7 @@ async function start(): Promise<void> {
   const close = idle(() => go('projects'));
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
-    step = exampleId ? 0 : Math.max(0, step - 1);
+    step = exampleId && step === NAMING ? 0 : Math.max(0, step - 1);
     render();
   });
   const goTo = idle((to: number) => {
@@ -388,14 +441,14 @@ async function start(): Promise<void> {
   const pickExample = idle((id: string, again: boolean) => {
     copy(id);
     if (again) {
-      step = LAST;
+      step = NAMING;
       render();
     } else show(`[data-example="${id}"]`);
   });
   function pressExample(id: string, key: string): boolean {
     if (busy || key !== 'Enter') return false;
     copy(id);
-    step = LAST;
+    step = NAMING;
     render();
     return true;
   }
@@ -445,16 +498,55 @@ async function start(): Promise<void> {
       draw(stage, view());
     }
   }
+  /* the repository's own choice: a service, another address, or not now; what was typed is kept per field */
+  const chooseHost = idle((id: string) => {
+    host = id;
+    typedRemote = id === 'other' ? (typedRemote ?? '') : null;
+    remoteRefused = '';
+    show(`[data-host="${id}"]`);
+  });
+  function typeField(field: string, value: string): void {
+    hostFields[field] = value;
+    remoteRefused = '';
+    draw(stage, view());
+  }
+  function typeAddress(value: string): void {
+    typedRemote = value;
+    remoteRefused = '';
+    draw(stage, view());
+  }
+  /* why the address cannot be the repository's, or nothing */
+  const remoteProblem = (): string => {
+    if (host === 'none') return '';
+    const address = remote();
+    if (!address) return 'Enter the address of the repository, or choose Not now.';
+    const missing = /\{(\w+)\}/.exec(address);
+    if (missing) return `Fill in the ${missing[1]} of the address.`;
+    return addressRefusal(address);
+  };
   function next(): void {
     if (busy || (!sizeId && !exampleId)) return;
+    if (step === NAMING) {
+      /* a name is asked for, and one no other project has: what the storage would refuse, said on its own step */
+      const wanted = name.trim();
+      refused = !wanted
+        ? 'A project needs a name.'
+        : projects.list.some(project => project.name.toLowerCase() === wanted.toLowerCase())
+          ? `There is already a project called "${wanted}".`
+          : '';
+      if (refused) {
+        render();
+        return;
+      }
+    }
     if (step < LAST) {
-      step = exampleId ? LAST : step + 1;
+      step = exampleId && step === 0 ? NAMING : step + 1;
       render();
       return;
     }
-    if (!name.trim()) {
-      refused = 'A project needs a name.';
-      render();
+    remoteRefused = remoteProblem();
+    if (remoteRefused) {
+      render(false);
       return;
     }
     void createProject();

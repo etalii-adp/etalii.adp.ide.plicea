@@ -34,9 +34,9 @@ export function repositoryName(projectName: string): string {
     .replace(/^[.-]+|-+$/g, '');
 }
 
-/* a pattern of a hosting service with every {field} filled in; a field that is not given stays as it is */
+/* a pattern of a hosting service with every {field} filled in; a field that is not given, or empty, stays as it is */
 export function filled(pattern: string, fields: Record<string, string>): string {
   return pattern.replace(/\{(\w+)\}/g, (all, field: string) =>
-    Object.hasOwn(fields, field) ? encodeURIComponent(fields[field]) : all,
+    Object.hasOwn(fields, field) && fields[field] ? encodeURIComponent(fields[field]) : all,
   );
 }
