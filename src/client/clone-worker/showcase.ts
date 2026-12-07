@@ -16,6 +16,8 @@ import { attachAdmin } from '../../service/workspace/admin/service';
 import { attach, makeWorkspace } from '../../service/workspace/service';
 import type { Workspace } from '../../service/workspace/stores/shared';
 import type { Account } from '../../service/workspace/accounts';
+import { DataFolder } from '../../service/workspace/admin/data-folder';
+import { newShortGuid } from '../../storage/ids';
 import { ownValues } from '../../service/workspace/stores/identity';
 import { windowFileOf } from '../../service/workspace/stores/others';
 import { readKept, writeKept } from '../../service/workspace/system';
@@ -66,6 +68,8 @@ export interface ShowcaseSettings extends Omit<Published, 'record'> {
   userPortal?: string;
   /** forgets the tokens a visitor's pushes were remembered with: Start Over takes them too (spec 106, FR-026) */
   forgetTokens?: () => Promise<void>;
+  /** the other examples of the clone, from its root, that the workspace Examples holds beside the one that opens */
+  examples?: readonly string[];
   /** scrypt's cost for a password that is kept, where a test says so */
   passwordCost?: number;
 }
@@ -115,15 +119,27 @@ export function showcase(settings: ShowcaseSettings): Showcase {
 
   const made = async () => {
     const folders = { data: `${settings.settings}/data`, settings: `${settings.settings}/config` };
+    /* the showcase's own data folder in the browser: a user per account with its workspaces, Default first
+       (amendment 2, research R15); the examples are the clone, listed as the workspace Examples (R16) */
+    let data: DataFolder | undefined;
     const workspace: Workspace = await makeWorkspace({
       folders,
       name: 'showcase',
       says: settings.says,
+      data: () => data,
       /* a password is kept as the program keeps one, at a cost the browser's scrypt computes in about a second */
       passwordCost: settings.passwordCost ?? 2 ** 14,
       inBrowser: { adopts: (name, email, password) => adopted(workspace, visitorFile, name, email, password) },
     });
     workspace.commitsAs = account => authorOf(workspace, account);
+    workspace.examples = { folder: settings.dir, also: [] };
+    /* the accounts made before workspaces are taken in, each with its projects in its Default (FR-047) */
+    data = await DataFolder.make(
+      `${settings.settings}/data-folder`,
+      { administrator: VISITOR.name, scratch: `${settings.settings}/scratch`, newId: newShortGuid },
+      made => workspace.users!.takeIn(made),
+    );
+    await workspace.users!.sync();
     return workspace;
   };
   const accounts = () => (program ??= made());
@@ -135,6 +151,14 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       const opens = async () => {
         const started = await startedOn(settings.dir, settings.opens);
         workspace.started = started && !('said' in started) ? started : undefined;
+        /* the other examples of the clone are in Examples beside it (FR-041) */
+        const also = [];
+        for (const one of settings.examples ?? [])
+          if (one !== settings.opens) {
+            const at = await startedOn(settings.dir, one);
+            if (at && !('said' in at)) also.push(at);
+          }
+        workspace.examples = { folder: settings.dir, also };
       };
       try {
         const { outcome, record } = await bringUp(published, settings.commit);
@@ -212,6 +236,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         `${settings.settings}/data`,
         `${settings.settings}/config`,
         `${settings.settings}/visitor.json`,
+        `${settings.settings}/data-folder`,
         folders.data,
         folders.program.data,
         folders.program.settings,
@@ -306,6 +331,9 @@ async function adopted(
   await rm(file, { force: true });
   if (!visitor) return undefined;
   await workspace.accounts.signOut(visitor);
+  /* the visitor's user of the data folder is the account's too, with its new name (amendment 2) */
+  const place = await workspace.users?.placeOf(visitor);
+  if (place) await place.data.writeUser({ ...place.user, name, account: { ...place.user.account, email } });
   await workspace.accounts.change(visitor.id, { name, email });
   return workspace.accounts.setPasswordOf(visitor.id, password, { name, email });
 }

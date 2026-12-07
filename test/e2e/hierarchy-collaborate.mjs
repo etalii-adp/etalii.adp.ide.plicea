@@ -140,6 +140,37 @@ const placeOf = (page, name) =>
     .first()
     .evaluate(card => `${parseFloat(card.style.left)},${parseFloat(card.style.top)}`);
 
+/* the rows of the Explorer that are marked as shared */
+const markedOf = page =>
+  page.locator('#tree .row:has(.co-shared) .nm').evaluateAll(list => list.map(one => one.textContent.trim()));
+
+await test('hierarchy: the host sees which items are shared in its Explorer, and who takes part on the canvas', async () => {
+  await until(
+    async () => {
+      const marked = await markedOf(host);
+      return SHARED.every(name => marked.includes(name));
+    },
+    async () => `the host's Explorer marks ${(await markedOf(host)).join(', ')} as shared`,
+  );
+  const marked = await markedOf(host);
+  for (const name of ['Team', 'Atlas Platform'])
+    if (marked.includes(name)) fail(`the host's Explorer marks ${name} as shared, which is not`);
+  if ((await markedOf(ana)).length) fail("the guest's Explorer marks items as shared");
+  await row(host, 'Documentation').dblclick();
+  await host.locator('#doc .card').first().waitFor();
+  /* the row is the same on the canvas of a level as on a document, and lies over the document area */
+  for (const page of [host, ana])
+    await until(
+      async () =>
+        (await page
+          .locator('#doc-over #co-row')
+          .getAttribute('data-count')
+          .catch(() => null)) === '2',
+      `the canvas of the shared area shows no row of the two who take part at the ${page === host ? 'host' : 'guest'}`,
+    );
+  if (await host.locator('#doc #co-row').count()) fail('the row of who takes part is inside what a tween moves');
+});
+
 await test("hierarchy: a card the guest moves on the area's canvas moves at the host", async () => {
   await row(host, 'Documentation').dblclick();
   await host.locator('#doc .card').first().waitFor();
@@ -227,6 +258,14 @@ await test('hierarchy: an item the host adds under the area shows at the guest, 
   await row(ana, 'Shared ideas').dblclick();
   await ana.locator('#doc .km-mind .kn').first().waitFor();
   await row(host, 'Shared ideas').dblclick();
+  await until(
+    async () =>
+      (await host
+        .locator('#doc-over #co-row')
+        .getAttribute('data-count')
+        .catch(() => null)) === '2',
+    'the mind map added under the shared area shows no row of the two who take part at the host',
+  );
   const nodes = page => page.locator('#doc .km-mind .kn').evaluateAll(list => list.map(one => one.textContent));
   await until(
     async () => JSON.stringify(await nodes(ana)) === JSON.stringify(await nodes(host)),
@@ -248,6 +287,45 @@ await test('hierarchy: stopping ends it for the guest', async () => {
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
     'the guest is not told that the collaboration ended',
+  );
+});
+
+await test('hierarchy: the project is shared from its root, with every shared item in it', async () => {
+  const project = (await rowsOf(host))[0];
+  await row(host, project).click({ button: 'right' });
+  await menuItem(host, 'Collaborate…').click();
+  await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
+  const whole = await host.locator('#co-running .co-address').first().inputValue();
+  await host.locator('.dlg button[data-x]').click();
+  const bo = await pageOf({ width: 1280, height: 800 });
+  await bo.goto(whole);
+  await bo.locator('#co-name').fill('Bo');
+  await bo.locator('#joinForm button.pri').click();
+  await bo.locator('#tree .row').first().waitFor({ timeout: 8000 });
+  await expand(bo, 'Documentation').catch(() => {});
+  await until(
+    async () => {
+      const rows = await rowsOf(bo);
+      return rows[0] === project && SHARED.every(name => rows.includes(name));
+    },
+    async () => `the guest of the project's Explorer shows ${(await rowsOf(bo)).join(', ')}`,
+  );
+  if ((await rowsOf(bo)).includes('Team')) fail('the guest of the project sees a knowledge table no tool shares');
+  /* the root opens as the project's canvas, with the cards of its areas */
+  await until(
+    async () => (await cardsOf(bo)).includes('Documentation'),
+    async () => `the project's canvas at the guest shows ${(await cardsOf(bo)).join(', ')}`,
+  );
+  await until(
+    async () => (await markedOf(host)).includes(project),
+    "the host's Explorer does not mark the project as shared",
+  );
+  await row(host, project).click({ button: 'right' });
+  await menuItem(host, 'Collaborating…').click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await until(
+    async () => (await bo.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
+    'the guest of the project is not told that the collaboration ended',
   );
 });
 

@@ -152,6 +152,8 @@ async function start(): Promise<void> {
     /* the showcase keeps its accounts in this browser: made without a start code, never reset (etalii.adp spec 105,
        amendment 1) */
     const inBrowser = identity.inBrowser;
+    /* the showcase's workspaces are chosen on the projects page, never at sign-in (etalii.adp spec 105, FR-039) */
+    if (inBrowser) for (const shown of [field('#lg-ws'), $('label[for=lg-ws]')]) shown.hidden = true;
     $('#loginForm').append(elementOf(h(AccountLinks, { resets: !inBrowser })));
     if (inBrowser) $('#loginForm').append(elementOf(h('p', { class: 'lg-hint', id: 'lg-in-browser' }, IN_BROWSER)));
     $('.lg').append(

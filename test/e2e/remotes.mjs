@@ -364,6 +364,19 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
     await page.locator('.dlg .btn.pri', { hasText: 'Push' }).click();
     await warns(page, '', 'the warning once the push defined a remote');
     equal(remotesOf(clone.folder), `origin\t${first} (fetch)\norigin\t${first} (push)`, 'git after the push');
+    /* the warning goes once the remote is added, before the push that sets what the branch follows has ended */
+    const pushed = Date.now() + 10000;
+    const follows = () => {
+      try {
+        return clone.git('rev-parse', '--abbrev-ref', '@{upstream}').trim();
+      } catch {
+        return '';
+      }
+    };
+    while (follows() === '') {
+      assert(Date.now() < pushed, 'the branch follows origin after the push');
+      await new Promise(next => setTimeout(next, 50));
+    }
     equal(clone.git('rev-parse', '--abbrev-ref', '@{upstream}').trim(), `origin/${branch}`, 'what the branch follows');
     equal(
       execFileSync('git', ['rev-parse', branch], { cwd: first, encoding: 'utf8' }).trim(),

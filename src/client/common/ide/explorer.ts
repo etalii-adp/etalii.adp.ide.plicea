@@ -48,6 +48,7 @@ import {
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
 import { toolCapabilities } from './tool-host';
+import { hostings } from '../collaborate/hosted';
 import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
@@ -110,6 +111,7 @@ let refusal: string | null = null;
 
 /* what a click, a key and the search field do in the Explorer */
 const on: ExplorerActions = {
+  shared: item => (item.pseudo ? 0 : (hostings.of(item)?.collaboration.roster().length ?? 0)),
   search: text => {
     state.search = text.trim().toLowerCase();
     renderExplorer();

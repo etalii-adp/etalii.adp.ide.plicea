@@ -58,6 +58,7 @@ const made = () =>
     dir: '/plicea',
     settings: '/settings',
     opens: 'examples/atlas-platform',
+    examples: ['examples/smart-charging-strategy'],
     commit: given.get('commit') ?? '',
     kept,
     /* the administration portal's page is a folder beside the user portal's, as the program serves them */

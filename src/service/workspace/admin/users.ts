@@ -32,6 +32,24 @@ export interface UserFacts {
   settings: Record<string, string>;
 }
 const key = (email: string): string => email.trim().toLowerCase();
+/* A user's file keeps one line of plain settings: the person's own level of the Settings dialog (`values`, one text
+   per key) is kept there as one setting per key, `values.<key>`, and read back as the group (etalii.adp spec 105,
+   FR-012: the author of the showcase's commits is one of them). */
+const VALUES = 'values.';
+const flat = (settings: Record<string, unknown>): Record<string, unknown> => {
+  const { values, ...rest } = settings;
+  if (!values || typeof values !== 'object') return rest;
+  for (const [name, value] of Object.entries(values)) if (typeof value === 'string') rest[VALUES + name] = value;
+  return rest;
+};
+const grouped = (settings: KeptSettings): KeptSettings => {
+  const values: Record<string, string> = {};
+  const rest: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(settings))
+    if (name.startsWith(VALUES) && typeof value === 'string') values[name.slice(VALUES.length)] = value;
+    else rest[name] = value;
+  return (Object.keys(values).length ? { ...rest, values } : rest) as KeptSettings;
+};
 /* the settings that say something: a text that is empty says nothing, and is not kept */
 const saying = (settings: Record<string, unknown>): KeptSettings =>
   Object.fromEntries(
@@ -201,7 +219,7 @@ export class Users {
   /* the settings of a user that belong to no project, as its file has them */
   async settingsOf(account: Account): Promise<KeptSettings> {
     await this.sync();
-    return this.users.get(account.id)?.settings ?? {};
+    return grouped(this.users.get(account.id)?.settings ?? {});
   }
   /* writes them to the user's file, as its one line of settings */
   async setSettings(account: Account, settings: Record<string, unknown>): Promise<void> {
@@ -209,7 +227,7 @@ export class Users {
     await this.sync();
     const user = this.users.get(account.id);
     if (!data || !user) return;
-    const kept = { ...user, settings: saying(settings) };
+    const kept = { ...user, settings: saying(flat(settings)) };
     await data.writeUser(kept);
     this.users.set(account.id, kept);
   }
