@@ -1,0 +1,35 @@
+# Plicea as a desktop app
+
+The program of a real workspace (`workspace/`, built as `dist-workspace/adp-workspace.mjs`) in a window of its own: an Electron app that starts the program with its own Node.js on a folder of the computer, reads where the program says it is and what its start code is, and opens that page in its window. The program is the one `npm run workspace` starts, unchanged: it keeps its data in the same folders, has the same accounts and asks for the same start code.
+
+## Using it
+
+Install it from the release of a version (Releases of this repository): `Plicea-<version>-win-x64.exe` on Windows, `Plicea-<version>-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) on macOS, `Plicea-<version>-linux-x86_64.AppImage` or `-linux-x64.tar.gz` on Linux. Every change to `develop` has the same files as artifacts of its Build run. It needs git 2.38 or newer on the computer, and says so where there is none.
+
+The app is not signed with a certificate. Windows says it protected the computer the first time: "More info", then "Run anyway". macOS refuses it the first time: open System Settings, Privacy & Security, and "Open Anyway" under the message about Plicea.
+
+It starts on the folder chosen last, or on the person's Documents folder, where it lists the projects. The first time it shows the set-up of the administration portal, as the program does in a browser.
+
+| Menu | Does |
+|---|---|
+| File, Open Folder… | Starts the program again on another folder, such as the folder of a clone; the app remembers it |
+| File, Restart Program | Starts the program again on the same folder |
+| File, User Portal / Administration Portal | Shows the one or the other in the window |
+| File, Open in Browser | Opens the page of the window in the person's browser |
+| Help, Start Code and Addresses… | The start code, which is asked for when an account is made or a password is set, and where the two portals are |
+| Help, Program Output… | What the program said, as a terminal would show it |
+
+A folder named on the command line (`Plicea C:\git\my-repository`) is opened in place of the one remembered.
+
+## Building it
+
+With the program built in the folder above (`npm run build` there), in this folder:
+
+```text
+npm ci
+npm start
+```
+
+`npm start` runs the app from its sources; `npm run dist` writes the installer of the system it runs on into `out/`. `node ../test/desktop/smoke.mjs <the app's executable>` starts the app that was built, on a folder and with data of its own, and checks that it shows the set-up and stops the program when it quits (on Linux under `xvfb-run -a`). The `desktop` jobs of `.github/workflows/outputs.yml` do all of this on Windows, macOS and Linux.
+
+On macOS the app is signed ad hoc, with no certificate, by `after-pack.cjs`, since an Apple silicon Mac runs no app that is not signed at all.

@@ -279,16 +279,20 @@ function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
    click), the buttons zoom around the middle of the room, and Fit makes the whole diagram show, no larger than it is
    drawn. of is the item the diagram is of, which keeps how far it was zoomed and moved; a diagram over time (ruled)
    has its ruler at the bottom of the room, and the bar stays over it. opens is where the diagram shows at first and
-   after Fit: with its middle in the middle. Without a diagram there is nothing to zoom, and no bar. */
+   after Fit: with its middle in the middle. Without a diagram there is nothing to zoom, and no bar. menu is the context
+   menu of the diagram as a whole, beside the diagram as well as on it; it is given the click wherever on the surface it
+   is, and passes over an element that has a menu of its own. */
 export const Surface = ({
   of,
   ruled,
   opens = middle,
+  menu,
   children,
 }: {
   of: string;
   ruled?: boolean;
   opens?: (surface: HTMLElement | null) => void;
+  menu?: (event: MouseEvent) => void;
   children: ComponentChildren;
 }): VNode => {
   const room = useRef<HTMLDivElement>(null);
@@ -368,6 +372,12 @@ export const Surface = ({
           to(zoom * wheelFactor(event), event.clientX, event.clientY);
         }}
         onPointerDown={event => pan(event, event.currentTarget, of)}
+        onContextMenu={event => {
+          /* the page has already kept the browser's own menu away; menu passes over what has a menu of its own */
+          if (!menu) return;
+          event.preventDefault();
+          menu(event);
+        }}
       >
         <Zoomed.Provider value={zoom}>
           <div class="pl" style={{ translate: shifted(of) }}>

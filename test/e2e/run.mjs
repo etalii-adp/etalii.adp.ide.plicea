@@ -7096,6 +7096,50 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   assert(!(await under('r.0')).includes(was[0]), 'Delete did not take the node away');
 });
 
+await test('mind map: a right click on the background, beside the mind map as well as between its nodes, opens the menu of the whole map and never the menu of the browser', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Documentation');
+  await row(page, 'Platform map').click();
+  await page.locator('#doc .km-mind').waitFor();
+  const room = await page.locator('#doc .surf').boundingBox();
+  /* zoomed out, the mind map leaves the background of its room free around it */
+  await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 200);
+  await page.waitForFunction(() => Number(document.querySelector('#doc .surf').dataset.zoom) < 0.7);
+  const plane = await page.locator('#doc .km-mind').boundingBox();
+  /* a point of the room the plane of the mind map does not cover, and a point of the plane between its nodes */
+  const beside = { x: room.x + 12, y: room.y + room.height - 12 };
+  assert(
+    beside.x < plane.x || beside.y > plane.y + plane.height,
+    `the plane covers the whole room: ${JSON.stringify([room, plane])}`,
+  );
+  const between = { x: plane.x + 5, y: plane.y + 5 };
+  for (const [where, at] of [
+    ['beside the mind map', beside],
+    ['between its nodes', between],
+  ]) {
+    const browsers = page.evaluate(
+      ([x, y]) =>
+        new Promise(done =>
+          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true }),
+        ).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className })),
+      [at.x, at.y],
+    );
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    const { prevented, on } = await browsers;
+    assert(prevented, `the browser's own menu opens ${where}`);
+    assert(!String(on).includes('kn'), `the click ${where} is on a node`);
+    const menu = page.locator('body > .menu');
+    await menu.waitFor({ timeout: 2000 }).catch(() => assert(false, `no context menu opens ${where}`));
+    for (const entry of ['Add Branch', 'Expand All', 'Collapse All'])
+      assert((await menu.innerText()).includes(entry), `the context menu ${where} has no ${entry}`);
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'detached' });
+  }
+});
+
 await test('admin: the administration portal opens on the example data folder with no set-up and no sign-in, and its two views, a lock-out, a new user, a size and a commit work on the storage in the page', async (context, errors) => {
   await adminShowcase(await newPage(context, errors), site.url);
 });

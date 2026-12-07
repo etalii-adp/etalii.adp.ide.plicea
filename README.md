@@ -18,6 +18,18 @@ npm start
 
 `npm run workspace` starts the program that serves the same pages on a person's own computer, with accounts and a sign-in of its own (see [The program](#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
 
+## Downloads
+
+The Build workflow makes three outputs of every change to `develop`:
+
+| Output | What it is | Where it is |
+|---|---|---|
+| The showcase | The pages with the example data and no program behind them | [plicea.net](https://plicea.net/), published by [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site) after the `publish` job |
+| The download to host | The program of a real workspace as one file, its README and a `Dockerfile` ([hosting/README.md](hosting/README.md)), as `plicea-<version>.zip` and `.tar.gz` | The artifact `plicea-hostable` of the Build run |
+| The desktop app | The program in a window of its own, with an installer for Windows, disk images for macOS and an AppImage for Linux ([desktop/README.md](desktop/README.md)) | The artifacts `plicea-desktop-windows`, `-macos` and `-linux` of the Build run |
+
+A tag `vX.Y.Z` on `develop` makes a GitHub release of that version with the download to host and the desktop app attached (`.github/workflows/release.yml`); the version of a run on `develop` is that of `desktop/package.json` with `-dev.<run number>`. Both outputs are made by `.github/workflows/outputs.yml`, which starts each of them once before it keeps it.
+
 ## Start a real workspace
 
 A real workspace is this IDE on your own computer, on the files of a clone of a git repository. Nothing leaves the computer. The first start takes a few minutes, most of it one build.

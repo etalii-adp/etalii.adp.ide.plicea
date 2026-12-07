@@ -16,7 +16,8 @@ export interface Cloud {
   onturn: ((index: number) => void) | null;
   /* how far the picture in front is through its time, from 0 to 1; 0 once the cloud was turned by hand */
   progress: number;
-  /* turns to a picture; byHand stops the cloud turning by itself */
+  /* turns to a picture; byHand is the visitor's choice: the chosen picture's time starts again, even when it already shows,
+     and the cloud goes on turning by itself from there */
   show(index: number, byHand?: boolean): void;
 }
 
@@ -111,7 +112,7 @@ export function makeCloud(
     onturn: null,
     progress: 0,
     show(i, byHand) {
-      if (byHand) auto = false;
+      if (byHand && i === to && p === 1) held = 0;
       if (i === to || p < 1) return;
       to = i;
       p = 0;
