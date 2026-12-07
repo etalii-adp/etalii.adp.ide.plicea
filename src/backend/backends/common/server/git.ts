@@ -11,6 +11,7 @@ import {
   ChangeState,
   CommitFileSchema,
   Git,
+  GitRemoteSchema,
   GitCommitSchema,
   GitRefSchema,
   IgnoredFileSchema,
@@ -25,6 +26,7 @@ import {
 } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { KeptShelvedSchema, type KeptShelved } from '../../../../storage/gen/adp/storage/v1/kept_pb';
 import { newGitHash, newShortGuid } from '../../../../storage/ids';
+import { addressRefusal, remoteNameRefusal } from '../../../../storage/remotes';
 import { plural } from '../../../../storage/text';
 import type { ProjectState, World } from './core';
 import { serveGitFiles } from './git-file';
@@ -437,6 +439,82 @@ export function serveGit(world: World): void {
     own(state, request.root);
     return { message: `Fetched origin. Nothing new since ${world.seed.sinceFetch}.` };
   });
+
+  /* The remotes of the example's repository (spec 106): what git would refuse is refused with git's words, and a
+     remote's branches and the branches that follow them go with it. */
+  const remoteNamed = (given: string): string => {
+    const name = given.trim();
+    if (!name) throw new Refused('invalid', 'A remote needs a name.');
+    const refusal = remoteNameRefusal(name);
+    if (refusal) throw new Refused('invalid', refusal);
+    return name;
+  };
+  const addressed = (given: string): string => {
+    const address = given.trim();
+    if (!address) throw new Refused('invalid', 'A remote needs an address.');
+    const refusal = addressRefusal(address);
+    if (refusal) throw new Refused('invalid', refusal);
+    return address;
+  };
+  const remoteOf = (root: GitRoot, name: string) => {
+    const remote = root.remotes.find(one => one.name === name);
+    if (!remote) throw new Refused(BY_GIT, `error: No such remote: '${name}'`);
+    return remote;
+  };
+  const remoteFree = (root: GitRoot, name: string): void => {
+    if (root.remotes.some(one => one.name === name)) throw new Refused(BY_GIT, `error: remote ${name} already exists.`);
+  };
+  /* the remote's own branches, and the upstreams that name one of them, under another name or under none */
+  const moveRemote = (root: GitRoot, from: string, to: string | undefined): void => {
+    const under = (name: string): boolean => name.startsWith(`${from}/`);
+    const moved = (name: string): string => (to === undefined ? '' : `${to}/${name.slice(from.length + 1)}`);
+    root.refs = root.refs
+      .filter(ref => to !== undefined || ref.kind !== RefKind.REMOTE || !under(ref.name))
+      .map(ref => {
+        if (ref.kind === RefKind.REMOTE && under(ref.name)) ref.name = moved(ref.name);
+        if (ref.kind === RefKind.LOCAL && under(ref.upstream)) ref.upstream = moved(ref.upstream);
+        return ref;
+      });
+    if (under(root.upstream)) {
+      root.upstream = moved(root.upstream);
+      if (!root.upstream) [root.ahead, root.behind] = [0, 0];
+    }
+  };
+  world.on(Git.method.addRemote, (state, request, call) => {
+    const root = own(state, request.root);
+    const [name, address] = [remoteNamed(request.name), addressed(request.address)];
+    remoteFree(root, name);
+    root.remotes.push(create(GitRemoteSchema, { name, address }));
+    tellGit(world, state, call);
+    return { message: `Added remote ${name}` };
+  });
+  world.on(Git.method.renameRemote, (state, request, call) => {
+    const root = own(state, request.root);
+    const [from, to] = [remoteNamed(request.from), remoteNamed(request.to)];
+    const remote = remoteOf(root, from);
+    if (from !== to) remoteFree(root, to);
+    remote.name = to;
+    moveRemote(root, from, to);
+    tellGit(world, state, call);
+    return { message: `Renamed ${from} to ${to}` };
+  });
+  world.on(Git.method.setRemoteAddress, (state, request, call) => {
+    const root = own(state, request.root);
+    const [name, address] = [remoteNamed(request.name), addressed(request.address)];
+    remoteOf(root, name).address = address;
+    tellGit(world, state, call);
+    return { message: `${name} now goes to ${address}` };
+  });
+  world.on(Git.method.removeRemote, (state, request, call) => {
+    const root = own(state, request.root);
+    const name = remoteNamed(request.name);
+    remoteOf(root, name);
+    root.remotes = root.remotes.filter(one => one.name !== name);
+    moveRemote(root, name, undefined);
+    tellGit(world, state, call);
+    return { message: `Removed remote ${name}` };
+  });
+  world.on(Git.method.forgetCredentials, () => ({ message: 'This page keeps no credentials.' }));
 
   /* The files that are named are unchanged again; an item none of whose files is changed any more is so too. A file
      that was added is no change any more whether its local copy is deleted or not: there is no file on a disk here. */

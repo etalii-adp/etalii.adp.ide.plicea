@@ -12,9 +12,10 @@ import {
 import { ICON_COUNT, ICONSET, GENERAL, libraryIcons } from './icon-library';
 import { DEFAULT_ACCEPTS, KINDS, OPTIONS, WORDS } from './kinds';
 import { AREAS, QUESTIONS, RECIPES, SIZES, WIZARD_VERSION } from './wizard';
+import { hosting } from '../../_example/gen/hosting';
 
 /* changes when anything in this folder does */
-const VERSION = '2026.3-5';
+const VERSION = '2026.3-6';
 
 export const catalogue = (): CatalogueSnapshot =>
   create(CatalogueSnapshotSchema, {
@@ -46,4 +47,13 @@ export const projectWizard = (): ProjectWizard =>
     recipes: RECIPES,
     areas: AREAS,
     brief: 'Project brief',
+    hosting: hosting.map(service => ({
+      id: service.id,
+      name: service.name,
+      asks: service.asks,
+      address: service.address,
+      newPage: service.new,
+      tokenPage: service.token,
+      username: service.username,
+    })),
   });

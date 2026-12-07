@@ -225,7 +225,7 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
   /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
   const own = sections.length > 0 && !rows.length;
   return (
-    <div class="st" id="settings">
+    <div class="st-dialog" id="settings">
       <div class="st-side">
         <SearchField sought={shown.sought} seek={on.seek} />
         <PageTree pages={shown.pages} chosen={seeking ? '' : shown.page} choose={on.page} />

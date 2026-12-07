@@ -457,13 +457,18 @@ test('the program starts another program in two places, git and the browser it o
   for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
 });
 
-test('no call of the git contract takes an account, a password or a token of a remote', () => {
+test('no call of the git contract takes an account, a password or a token of a remote, but the showcase’s push its visitor’s token', () => {
   const secret = /pass|token|secret|credential|username|login/i;
+  /* the one exception (etalii.adp spec 106, research R5, Plicea's principle IV of 1.2.0): a visitor of the showcase
+     pushes a repository of their own with a token they type for that push, which the call keeps nowhere; the program
+     on a computer leaves credentials to git's credential helper */
+  const allowed = new Set(['adp.storage.v1.PushRequest.credential']);
   const seen = new Set<string>();
   const look = (message: DescMessage, where: string): void => {
     if (seen.has(message.typeName)) return;
     seen.add(message.typeName);
     for (const field of message.fields) {
+      if (allowed.has(`${message.typeName}.${field.name}`)) continue;
       assert.doesNotMatch(field.name, secret, `${where}: ${field.name}`);
       if (field.message) look(field.message, where);
     }

@@ -17,6 +17,7 @@
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { Refused } from '../../../storage/backend';
+import { addressRefusal, remoteNameRefusal } from '../../../storage/remotes';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
 
@@ -62,8 +63,8 @@ export function path(value: string): string {
 const folder = (value: string): string => (value === '' || value === '.' ? '.' : path(value));
 /* a remote by the name the repository has for it */
 function remote(value: string): string {
-  if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/.test(value) || value.includes('..'))
-    throw invalid(`"${value}" is not a remote of this repository.`);
+  const refusal = remoteNameRefusal(value);
+  if (refusal) throw invalid(refusal);
   return value;
 }
 /* who a commit of the program's own is by: a name or an address of one line, with nothing git reads as more */
@@ -72,18 +73,10 @@ function person(value: string): string {
     throw invalid('That is not a name a commit can be by.');
   return value;
 }
-/* an address that holds a name and a password, or on the web a name alone, which is often a token */
-const HOLDS_SECRET = /^[a-z][a-z0-9+.-]*:\/\/[^\s/@:]*:[^\s/@]*@|^https?:\/\/[^\s/@:]+@/i;
-/* Where a repository is cloned from: an address as git takes one in a terminal, or a folder of this computer. A
-   transport that runs a command (ext::, fd::) is none, and neither is an address with a password in it: git would
-   keep it in the clone, and what is the person's own is with git's credential helper (FR-037). */
+/* Where a repository is cloned from: see addressRefusal (FR-037). */
 export function address(value: string): string {
-  if (!value || value.startsWith('-') || /[\0-\x1f\x7f]/.test(value) || /^[A-Za-z0-9+.-]+::/.test(value))
-    throw invalid('That is not an address a repository is cloned from.');
-  if (HOLDS_SECRET.test(value))
-    throw invalid(
-      'An address with a password or a token in it is not taken here. Leave it out: git asks its credential helper, as in a terminal.',
-    );
+  const refusal = addressRefusal(value);
+  if (refusal) throw invalid(refusal);
   return value;
 }
 /* a folder or a file of this computer that the program itself named: whole, and never a page's text */
@@ -147,6 +140,14 @@ const TABLE = {
      far it is ahead and behind. git's configuration is never read as text, and no credential is asked for. */
   remotes: () => reads('remote'),
   remoteAddress: (name: string, push: boolean) => reads('remote', 'get-url', ...(push ? ['--push'] : []), remote(name)),
+  /* The remotes, changed as IntelliJ's Manage Remotes changes them (etalii.adp spec 106, contracts/git-remotes.md): each
+     remote's name and its fetch and push addresses, and a remote added, renamed, given another address and removed.
+     A name is what a remote's name may be here, an address what a repository is cloned from (no password in it). */
+  remotesWithAddresses: () => reads('remote', '-v'),
+  remoteAdd: (name: string, to: string) => does('remote', 'add', remote(name), address(to)),
+  remoteRename: (from: string, to: string) => does('remote', 'rename', remote(from), remote(to)),
+  remoteSetUrl: (name: string, to: string) => does('remote', 'set-url', remote(name), address(to)),
+  remoteRemove: (name: string) => does('remote', 'remove', remote(name)),
   headBranch: (): Row => ({ args: ['symbolic-ref', '--quiet', '--short', 'HEAD'], reads: true, answers: [1] }),
   headTag: (): Row => ({ args: ['describe', '--tags', '--exact-match', 'HEAD'], reads: true, answers: [128] }),
   lastCommit: (): Row => ({

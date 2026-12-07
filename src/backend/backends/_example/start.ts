@@ -37,6 +37,7 @@ export const gitOf = (git: GitData, id: (name: string) => string): MessageInitSh
       ahead: git.ahead,
       behind: git.behind,
       fetched: git.fetched,
+      remotes: (git.remotes ?? []).map(remote => ({ name: remote.name, address: remote.address })),
       refs: git.refs.map(ref => ({
         name: ref.name,
         label: ref.name.replace(/^origin\//, ''),

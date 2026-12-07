@@ -101,6 +101,8 @@ export interface WorkspaceData {
 export interface GitData {
   branch: string;
   upstream: string;
+  /* where the repository goes, by the remote's name; none where it was never told (spec 106) */
+  remotes?: { name: string; address: string }[];
   ahead: number;
   behind: number;
   fetched: string;

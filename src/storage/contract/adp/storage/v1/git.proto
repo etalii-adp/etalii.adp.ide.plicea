@@ -42,6 +42,14 @@ service Git {
   rpc Outgoing(RootRef) returns (OutgoingCommits);
   rpc Push(PushRequest) returns (Done);
 
+  // The remotes of a root. A read-only root and the showcase's examples are refused.
+  rpc AddRemote(RemoteRequest) returns (Done);
+  rpc RenameRemote(RenameRemoteRequest) returns (Done);
+  rpc SetRemoteAddress(RemoteRequest) returns (Done);
+  rpc RemoveRemote(RemoteRef) returns (Done);
+  // The showcase only: forgets every token this browser remembered for a push.
+  rpc ForgetCredentials(ForgetCredentialsRequest) returns (Done);
+
   rpc CreateBranch(CreateBranchRequest) returns (Done);
   rpc Checkout(CheckoutRequest) returns (Done);
   rpc RenameBranch(RenameBranchRequest) returns (Done);
@@ -221,6 +229,18 @@ message GitRoot {
   string last_message = 14;
   // The branches the person checked out lately, the last first, without the one that is checked out.
   repeated string recent = 15;
+  // The remotes it has, by name; none where it was never told where it goes.
+  repeated GitRemote remotes = 16;
+}
+
+// A remote of a repository, as `git remote -v` names it. No credential is ever part of it.
+message GitRemote {
+  string name = 1;
+  string address = 2;
+  // Where it pushes to, where that is not its address.
+  string push_address = 3;
+  // The branches that follow a branch of it.
+  repeated string followed_by = 4;
 }
 
 message GitSnapshot {
@@ -480,7 +500,34 @@ message PushRequest {
   string root = 2;
   // Writes over what the remote has, unless somebody else pushed there since the last fetch.
   bool force_with_lease = 3;
+  // A remote to add first, which the branch then follows: the push of a root that had none.
+  GitRemote define = 4;
+  // The showcase only: a token for this push, never kept by the call itself, and whether this browser remembers it.
+  string credential = 5;
+  bool remember = 6;
 }
+
+message RemoteRequest {
+  string project_id = 1;
+  string root = 2;
+  string name = 3;
+  string address = 4;
+}
+
+message RenameRemoteRequest {
+  string project_id = 1;
+  string root = 2;
+  string from = 3;
+  string to = 4;
+}
+
+message RemoteRef {
+  string project_id = 1;
+  string root = 2;
+  string name = 3;
+}
+
+message ForgetCredentialsRequest {}
 
 // ---- branches ----
 

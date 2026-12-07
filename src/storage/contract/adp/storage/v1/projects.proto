@@ -143,4 +143,6 @@ message CreateProjectRequest {
   string example_id = 7;
   // The workspace it is made in where no path is named; empty for the person's first.
   string workspace_id = 8;
+  // Where its repository goes, as its remote `origin`; empty where the person chose "Not now".
+  string remote = 9;
 }

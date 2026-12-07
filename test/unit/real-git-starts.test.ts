@@ -45,7 +45,7 @@ test('a repository that did not change is asked for its status and nothing else,
   };
 
   const [first, read] = await startsOf(() => root.refresh(false));
-  assert.equal(first, 'log refs status where');
+  assert.equal(first, 'log refs remotesWithAddresses status where');
   assert.deepEqual(said(read), said(await whole()));
   await again('status');
   await again('status');
@@ -71,14 +71,26 @@ test('a repository that did not change is asked for its status and nothing else,
 
   /* a branch that follows another: git's configuration says which */
   git('branch', '--quiet', '--set-upstream-to=features/one');
-  assert.equal((await again('refs status')).refs.find(ref => ref.name === 'main')?.upstream, 'features/one');
+  assert.equal(
+    (await again('refs remotesWithAddresses status')).refs.find(ref => ref.name === 'main')?.upstream,
+    'features/one',
+  );
+  await again('status');
+
+  /* a remote added in a terminal: git's configuration changed, and only then are the remotes asked again */
+  git('remote', 'add', 'origin', 'https://example.org/shop.git');
+  assert.deepEqual((await again('refs remotesWithAddresses status')).remotes, [
+    { name: 'origin', address: 'https://example.org/shop.git', pushAddress: '' },
+  ]);
+  await again('status');
 
   /* the branches packed into one file, and one of them deleted from it */
   git('pack-refs', '--all');
   const packed = await again('refs status');
   assert.ok(packed.refs.some(ref => ref.name === 'features/one'));
+  /* the upstream of main named it in git's configuration, which is written again */
   git('branch', '--quiet', '-D', 'features/one');
-  assert.ok(!(await again('refs status')).refs.some(ref => ref.name === 'features/one'));
+  assert.ok(!(await again('refs remotesWithAddresses status')).refs.some(ref => ref.name === 'features/one'));
 
   /* a branch moved to another commit with its name and its length the same */
   git('commit', '--quiet', '--allow-empty', '-m', 'A third commit');
@@ -137,7 +149,7 @@ test('what git ignores is read with the status, and is what git says it ignores 
     .sort();
   assert.ok(alone.includes('build/') && alone.includes('all/sub/two.tmp') && alone.includes('a space.log'));
   const [rows, read] = await startsOf(() => readRoot(repository, 'projects/shop'));
-  assert.equal(rows, 'log refs status where');
+  assert.equal(rows, 'log refs remotesWithAddresses status where');
   assert.deepEqual([...read.ignored].sort(), alone);
   assert.deepEqual(
     read.changed

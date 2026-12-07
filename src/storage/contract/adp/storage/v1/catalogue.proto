@@ -169,4 +169,20 @@ message ProjectWizard {
   string brief = 6;
   // The examples a project can be made as, in place of answering the questions.
   repeated ProjectExample examples = 7;
+  // The hosting services a new project's repository can be set to go to (spec 106).
+  repeated HostingService hosting = 8;
+}
+
+// A service that keeps repositories. Each pattern has its fields between { and }; nothing here calls the service.
+message HostingService {
+  string id = 1;
+  string name = 2;
+  // The fields the set-up asks, in that order, such as owner and name.
+  repeated string asks = 3;
+  // The remote's address, and the service's page for a new repository.
+  string address = 4;
+  string new_page = 5;
+  // The service's page that makes a token, and the user name a token goes with, where the showcase pushes.
+  string token_page = 6;
+  string username = 7;
 }
