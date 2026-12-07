@@ -562,7 +562,7 @@ A tool's view reaches the page through the contract of `src/client/common/tool/`
 
 ### A tool's backend folder
 
-What the storage does for one tool alone, and what every tool declares of itself, is in `src/service/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, and `collaborate/`. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in `src/service/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, `collaborate/`, and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR
@@ -570,6 +570,7 @@ flowchart LR
     declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json · tools-relations.yml"]
     diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
     collabF["collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
+    exampleF["example/tools-example.ts · tools-example.yaml<br/>ToolExample: unwritten, now"]
   end
 
   subgraph gatherB2["src/service/tools/adp/ (and admin/)"]
@@ -577,12 +578,15 @@ flowchart LR
     gDisk["tools-disk.ts"]
     gHtml["tools-html.ts"]
     gCollab["tools-collaborate.ts"]
+    gExample["tools-examples.ts"]
   end
 
   declF --> gDeclared
   gDeclared --> catalogueB["the catalogue and the starters of the backends"]
   diskF --> gDisk & gHtml
   collabF --> gCollab
+  exampleF --> gExample
+  gExample --> exampleData["src/service/backends/_example/<br/>the showcase's example data"]
   gDisk --> document["src/service/disk/document.ts<br/>the form by the kind a file names"]
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]

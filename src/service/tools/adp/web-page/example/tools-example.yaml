@@ -1,5 +1,5 @@
 # What a portal page that nobody wrote yet is made of (otherwise), and what each kind of section shows: what is in its element in page.html. How it looks is
-# in the style sheet a new page starts with (src/client/tools/adp/web-page/tools-starter.ts).
+# in the style sheet a new page starts with (the starter of the web page, disk/tools-starter.ts).
 # {{name}} is the page's name, and a name under parts is the text that part has.
 # A section that names a component is that item of the project, and is called what the item is called.
 # unbound is the binding of a section that has no data yet; library is where the components a page can use come from: the ones of a kind under an item, and the

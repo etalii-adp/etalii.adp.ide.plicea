@@ -9,6 +9,8 @@
                                                           unnamed where a file that names no kind is read by it
    src/service/tools/adp/<tool>/disk/tools-html.ts        reader, the reader of its folder that reads with a parser for Node
    src/service/tools/adp/<tool>/collaborate/tools-collaborate.ts   form, how a collaboration shares its document
+   src/service/tools/adp/<tool>/example/tools-example.ts   example, what the showcase's example data asks of it (with
+                                                          tools-example.yaml beside it, which example.mjs reads)
    src/client/tools/adp/<tool>/tools-view.ts              view, shows, and what else the page knows before it opens
    src/client/tools/adp/<tool>/tools-reads.ts             reads, what keeps it from reading a document
    src/client/tools/adp/<tool>/tools-document.ts          the shape of its document
@@ -168,6 +170,20 @@ ${imports(shared, 'form')}
 export const SHARED: readonly SharedForm[] = [
 ${shared.map(one => `  ${one.id},`).join('\n')}
 ];
+`,
+  );
+
+  const examples = having(all, SERVICE, 'example/tools-example.ts', 'example');
+  service(
+    'tools-examples.ts',
+    `/* What each tool of this set provides to the showcase's example data, by the type of its kind: from the example/
+   folder of its tool (src/service/tools/example.ts). The example data (src/service/backends/_example/) reads them. */
+import type { ToolExample } from '../example';
+${imports(examples, 'example')}
+
+export const EXAMPLES: Readonly<Record<string, ToolExample<any>>> = {
+${byType(examples)}
+};
 `,
   );
 
