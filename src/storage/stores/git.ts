@@ -206,6 +206,10 @@ export class GitStore {
   setRemoteAddress(name: string, address: string): Promise<Done> {
     return this.call(Git.method.setRemoteAddress, { name, address });
   }
+  /* the tokens the showcase remembers for pushes, all of them */
+  forgetCredentials(): Promise<Done> {
+    return this.call(Git.method.forgetCredentials, {});
+  }
   removeRemote(name: string): Promise<Done> {
     return this.call(Git.method.removeRemote, { name });
   }

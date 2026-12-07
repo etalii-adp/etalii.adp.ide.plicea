@@ -241,6 +241,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.update,
     GIT.fetch,
     { label: 'Manage Remotes…', action: () => void askManageRemotes() },
+    { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
     {
       label: 'Update Method',
       submenu: [

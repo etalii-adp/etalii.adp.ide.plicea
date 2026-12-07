@@ -7,6 +7,8 @@ import { sha1 } from '@noble/hashes/legacy.js';
 import ignore from 'ignore';
 import git from 'isomorphic-git';
 import { GitRefused, type GitRow, type GitRunner, type Ran } from '../../service/workspace/git/run';
+import { hosting } from '../../service/backends/_example/gen/hosting';
+import type { Credentials } from './credentials';
 import { hunks, linesOf, steps } from './diff';
 
 /* ---- what the runner is handed ------------------------------------------------------------------------------------ */
@@ -56,6 +58,10 @@ export interface RunnerSettings {
   now?: () => Date;
   /** what isomorphic-git says it is */
   version?: string;
+  /** the relay's address, whose second passage takes a visitor's push of their own repository (spec 106) */
+  relay?: string;
+  /** the tokens a visitor pushes with */
+  credentials?: Credentials;
   /* how a time in UTC ends: "Z" as newer git prints it (2.56 does), or "+00:00" as older git does (2.43) */
   utc?: 'Z' | '+00:00';
 }
@@ -362,6 +368,85 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   /* the clone of the published examples: where it goes stays as the showcase made it (spec 106, FR-019) */
   const examplesClone = async (dir: string): Promise<boolean> =>
     (await git.listRemotes({ ...at(dir) })).some(one => one.url === settings.address);
+
+  /* A visitor's push of their own repository (spec 106, FR-020): through the relay's second passage, with the token
+     given for this push or the one this browser remembers for the repository. The examples' clone sends nothing
+     (FR-019). A refusal of the service forgets the token and says what the service said. */
+  const pushOwn = async (
+    dir: string,
+    to: string,
+    branch: string,
+    as: string,
+    force: boolean,
+    follow: boolean,
+  ): Promise<Ran> => {
+    if (await examplesClone(dir)) return refuse(SENDS_NOTHING, 1);
+    const address = await git.getConfig({ ...at(dir), path: `remote.${to}.url` });
+    if (typeof address !== 'string')
+      return refuse(
+        `fatal: '${to}' does not appear to be a git repository\nfatal: Could not read from remote repository.`,
+      );
+    const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
+    const service =
+      parsed && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === parsed[1].toLowerCase());
+    if (!parsed || !service || !settings.relay || !settings.http || !settings.credentials)
+      return refuse(
+        `The showcase pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only: ${address} is not one of them.`,
+        1,
+      );
+    const credentials = settings.credentials;
+    const token = await credentials.forPush(address);
+    if (!token)
+      return refuse(
+        `A token is needed to push to ${service.name}: none was given, and this browser remembers none for ${address}.`,
+        1,
+      );
+    let refusedAuth = false;
+    try {
+      const pushed = await git.push({
+        ...at(dir),
+        http: settings.http,
+        url: `${settings.relay}/${parsed[1].toLowerCase()}${parsed[2]}`,
+        remote: to,
+        ref: branch,
+        remoteRef: as,
+        force,
+        headers: settings.headers,
+        onAuth: () => ({ username: service.username, password: token }),
+        onAuthFailure: () => {
+          refusedAuth = true;
+          return { cancel: true };
+        },
+      });
+      if (!pushed.ok) {
+        const why = Object.values(pushed.refs ?? {}).find(one => !one.ok)?.error ?? 'the remote refused the push';
+        return refuse(
+          `! [remote rejected] ${branch} -> ${as} (${why})\nerror: failed to push some refs to '${address}'`,
+          1,
+        );
+      }
+    } catch (error) {
+      if (refusedAuth || (error as { data?: { statusCode?: number } }).data?.statusCode === 401) {
+        await credentials.refused(address);
+        return refuse(
+          `${service.name} refused the token: Authentication failed for '${address}'. It is not kept.`,
+          128,
+        );
+      }
+      const data = (error as { data?: { statusCode?: number; response?: string } }).data;
+      const said = data?.response?.trim() || (error as Error).message;
+      return refuse(`fatal: unable to access '${address}': ${said}`, 128);
+    } finally {
+      credentials.done();
+    }
+    const oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${branch}` });
+    await git.writeRef({ ...at(dir), ref: `refs/remotes/${to}/${as}`, value: oid, force: true });
+    if (follow) {
+      await git.setConfig({ ...at(dir), path: `branch.${branch}.remote`, value: to });
+      await git.setConfig({ ...at(dir), path: `branch.${branch}.merge`, value: `refs/heads/${as}` });
+    }
+    return answer('', 0, follow ? `branch '${branch}' set up to track '${to}/${as}'.\n` : '');
+  };
 
   const shallowOf = async (dir: string): Promise<Set<string>> => {
     const text = (await fs.promises.readFile(`${dir}/.git/shallow`, 'utf8').catch(() => '')) as string;
@@ -1048,8 +1133,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
         return refuse(`fatal: path '${file}' does not have ${side === 'base' ? 'a base' : `${side} version`}`);
       return answer((await git.readBlob({ ...at(dir), oid: entry.oid })).blob);
     },
-    push: async () => refuse(SENDS_NOTHING, 1),
-    pushNew: async () => refuse(SENDS_NOTHING, 1),
+    push: async (dir, [to, branch, as, force]) =>
+      pushOwn(dir, String(to), String(branch), String(as), Boolean(force), false),
+    pushNew: async (dir, [to, branch]) => pushOwn(dir, String(to), String(branch), String(branch), false, true),
   };
 
   /* ---- changing ---- */

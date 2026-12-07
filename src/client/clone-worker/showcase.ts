@@ -60,6 +60,8 @@ export interface ShowcaseSettings extends Omit<Published, 'record'> {
   kept?: () => Promise<void>;
   /** where the user portal is, for the administration portal's "Open User Portal" */
   userPortal?: string;
+  /** forgets the tokens a visitor's pushes were remembered with: Start Over takes them too (spec 106, FR-026) */
+  forgetTokens?: () => Promise<void>;
 }
 
 /** Why the relay or GitHub did not answer, in the words a visitor reads (FR-027). */
@@ -184,6 +186,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         folders.session,
       ])
         await settings.fs.promises.rm(folder, { recursive: true, force: true });
+      await settings.forgetTokens?.();
       await startOver(published, settings.commit);
     } catch (error) {
       tell({ state: 'failed', reason: reasonOf(error) });

@@ -2,6 +2,7 @@
 import { Git } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { isProtected, outgoing } from '../../git/push';
 import { addRemote } from '../../git/remotes';
+import { pushCredentials } from '../../git/run';
 import { addressed, named } from './remotes';
 import { inTurn } from '../history';
 import { commitOf, fileOf } from './context';
@@ -46,7 +47,19 @@ export function servePush(context: GitContext): void {
         await byGit(() => addRemote(opened.git.repository, define.name, define.address));
         await opened.git.settled();
       }
-      return { message: (await send(opened, call, request.forceWithLease)).message };
+      /* the showcase's token for this push (FR-020): lent to the runner that pushes for a visitor, never to git */
+      const lending = pushCredentials();
+      if (lending && request.credential) {
+        const state = await now(opened);
+        const target = pushing(state);
+        const address = state.remotes.find(remote => remote.name === target.remote)?.address ?? '';
+        await lending.lend(address, request.credential, request.remember);
+      }
+      try {
+        return { message: (await send(opened, call, request.forceWithLease)).message };
+      } finally {
+        lending?.done();
+      }
     });
   });
 }

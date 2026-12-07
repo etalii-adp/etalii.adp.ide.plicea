@@ -380,6 +380,20 @@ const starts: Record<string, number> = {};
 /* how many times git itself was started for each row since the program began: a start is what a read of git costs,
    on Windows above all, and a test counts them */
 export const gitStarts = (): Readonly<Record<string, number>> => starts;
+/* The showcase's tokens (etalii.adp spec 106, FR-020): where a runner pushes for a visitor, the token given with a push
+   is lent to it for that push, and it forgets the ones it keeps on "Forget Credentials". git itself is never handed
+   one: the program's credentials are the person's own, with git's credential helper. */
+export interface PushCredentials {
+  lend(address: string, token: string, remember: boolean): Promise<void>;
+  done(): void;
+  forgetAll(): Promise<void>;
+}
+let credentials: PushCredentials | undefined;
+export function useCredentials(given: PushCredentials): void {
+  credentials = given;
+}
+export const pushCredentials = (): PushCredentials | undefined => credentials;
+
 /* a test hands in the runner that carries out every row from now on; nothing hands git back */
 export function useGitRunner(given: GitRunner): void {
   runner = given;

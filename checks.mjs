@@ -180,10 +180,12 @@ const isToolFolder = file => isTool(file) || file.startsWith(service + 'tools/')
    the program, which no page does, and nothing of src/client/common/ide/ or of a tool's folder. */
 const RELAY = 'relay/';
 const CLONE_WORKER = 'src/client/clone-worker/';
-/* what the worker of a clone holds of the storage: the one end of the wire's connection over a port, and what each
-   folder of the examples is, whose files it reads from its clone (src/client/clone-worker/examples.ts) */
+/* what the worker of a clone holds of the storage: the one end of the wire's connection over a port, what each
+   folder of the examples is, whose files it reads from its clone (src/client/clone-worker/examples.ts), and the
+   hosting services a visitor pushes to, with the name a token goes by on each (spec 106) */
 const WORKER_READS = new Set([
   'service/backends/clone/port-socket',
+  'service/backends/_example/gen/hosting',
   'service/backends/_example/bundle',
   'service/backends/_example/gen/examples/folders',
   'service/backends/_example/gen/examples/window',

@@ -3,6 +3,7 @@
 import { Refused } from '../../../../storage/backend';
 import { Git } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../../git/remotes';
+import { pushCredentials } from '../../git/run';
 import { inTurn } from '../history';
 import type { Opened } from '../opened';
 import type { Call } from '../../../backends/common/server/core';
@@ -60,5 +61,11 @@ export function serveRemotes(context: GitContext): void {
     return change(request, call, opened => removeRemote(opened.git.repository, name), `Removed remote ${name}`);
   });
   /* the program keeps no credential: git's own helper does */
-  server.on(Git.method.forgetCredentials, () => ({ message: 'This computer keeps no credentials of its own.' }));
+  server.on(Git.method.forgetCredentials, async () => {
+    /* the showcase forgets the tokens this browser remembers; the program keeps none of its own */
+    const kept = pushCredentials();
+    if (!kept) return { message: 'This computer keeps no credentials of its own.' };
+    await kept.forgetAll();
+    return { message: 'This browser forgot the tokens it remembered.' };
+  });
 }

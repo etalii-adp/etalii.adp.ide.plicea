@@ -5,7 +5,8 @@
    (`commit`) and the relay to GitHub (`relay`). Built by build.mjs with Node's modules replaced by shims/; no page
    imports it. */
 import http from 'isomorphic-git/http/web';
-import { useGitRunner } from '../../service/workspace/git/run';
+import { useCredentials, useGitRunner } from '../../service/workspace/git/run';
+import { browserTokens, Credentials } from './credentials';
 import { browserFs } from './fs';
 import { browserRunner } from './runner';
 import { showcase } from './showcase';
@@ -32,7 +33,10 @@ const kept = async (): Promise<void> => {
   await fs.promises.flush();
 };
 useFs(fs);
-const run = browserRunner({ fs, http, address: ADDRESS, through: relay + PATH });
+/* the tokens a visitor pushes their own repositories with (spec 106): remembered only where they ask */
+const credentials = new Credentials(browserTokens());
+useCredentials(credentials);
+const run = browserRunner({ fs, http, address: ADDRESS, through: relay + PATH, relay, credentials });
 useGitRunner(run);
 
 const made = () =>
@@ -49,6 +53,7 @@ const made = () =>
     kept,
     /* the administration portal's page is a folder beside the user portal's, as the program serves them */
     userPortal: '../',
+    forgetTokens: () => credentials.forgetAll(),
   });
 
 /* A SharedWorker serves every tab of the site. Where the browser has none, each tab has a worker of its own. Either way
