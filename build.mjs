@@ -337,7 +337,7 @@ const programAlone = await build({
   plugins: [pagesOf({})],
 });
 
-/* The open-source software Plicea is made of, as the page open-source/ lists it (open-source.mjs): the packages that
+/* The open-source software Plicea is made of, as the page docs/open-source/ lists it (open-source.mjs): the packages that
    what is delivered has code of, of the pages that are kept, the worker and the program */
 const lists = await openSource(
   bundledFolders([boot.metafile, result.metafile, worker.metafile, programAlone.metafile], existsSync),

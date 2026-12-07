@@ -1,7 +1,7 @@
 /* Help, About Plicea, and the page of the open-source software it links to: node test/e2e/about.mjs
 
    The dialog shows the start page's picture, the version the build wrote (dist/VERSION), where it runs and the
-   copyright; Copy and Close puts that on the clipboard; the link opens the page that lists the packages Plicea is made
+   copyright; Copy and Close puts that on the clipboard; the link opens the page of the documentation, docs/open-source/, that lists the packages Plicea is made
    of, each license linked to a text that is there. It needs dist/ (npm run build). */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -81,7 +81,7 @@ await test('the open-source link opens the list of packages, each license with i
     dialog.locator('a', { hasText: 'open-source software' }).click(),
   ]);
   await list.waitForLoadState();
-  assert(list.url() === site.url + 'open-source/', `the link opened ${list.url()}`);
+  assert(list.url() === site.url + 'docs/open-source/', `the link opened ${list.url()}`);
   assert((await list.locator('h1').textContent()) === 'Open-source software', 'the heading');
   for (const name of ['preact', 'isomorphic-git', 'yaml', 'electron'])
     assert(await list.locator('td > a', { hasText: new RegExp(`^${name}$`) }).count(), `${name} is not listed`);

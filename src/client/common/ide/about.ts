@@ -33,8 +33,9 @@ export function aboutFacts(): AboutFacts {
   };
 }
 
-/* the address of the page of the open-source software, beside the pages */
-export const openSourcePage = (): string => new URL(`${base}open-source/`, location.href).href;
+/* the address of the page of the open-source software, in the documentation beside the pages: plicea.net/docs/open-source/
+   for the showcase, and the same address of the program for a workspace */
+export const openSourcePage = (): string => new URL(`${base}docs/open-source/`, location.href).href;
 
 /* the text Copy and Close puts on the clipboard, as the dialog says it */
 export const aboutText = (facts: AboutFacts): string =>
