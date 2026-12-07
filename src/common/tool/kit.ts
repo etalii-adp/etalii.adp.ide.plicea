@@ -22,7 +22,7 @@ export type {
   ToolboxGroup,
 } from './types';
 export type { MenuEntry } from '../popups';
-export type { Collaborator, Presence, ReadLayer } from './contract';
+export type { Collaborator, Doing, Presence, ReadLayer } from './contract';
 
 /* zooming a plane around a point */
 export { wheelFactor, ZOOM_STEP, zoomedAround, type PlaneView } from '../ide/zoom';
@@ -56,11 +56,13 @@ export {
   GRID,
   LevelHead,
   middle,
+  middleOf,
   Nothing,
   Remove,
   Required,
   Ruler,
   Search,
+  showMiddle,
   Side,
   Surface,
   Waiting,

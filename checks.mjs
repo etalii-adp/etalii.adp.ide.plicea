@@ -51,6 +51,9 @@ const OPEN = new Set([
   'storage/collaborate/protocol',
   'storage/collaborate/channel',
   'storage/collaborate/guest',
+  /* the kinds it shares and how (a drawing, a mind map), and the shape of a shared document */
+  'storage/collaborate/forms',
+  'storage/collaborate/patch',
 ]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML

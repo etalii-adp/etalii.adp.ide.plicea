@@ -1,16 +1,29 @@
 import { MindMap } from './tools-view.tsx';
 import type { MindMapDocument } from './tools-document';
 import { addChild, COLOUR_VALUE, colourCss, COLOURS, inherited, nodeAt, remove } from './tools-operations';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { removes, typed, toolBy, type Tool } from '../../../common/tool/kit';
 
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
 
 export { nodeAt };
 
+/* what this tool needs of the page besides the core of the contract: a mind map can be shared with others (spec 102) */
+const collaborate = capability('collaborate');
+
 export const view: Tool = toolBy(() =>
   host.documents.editor<MindMapDocument>({
-    View: MindMap,
+    View: shown =>
+      MindMap({
+        ...shown,
+        together: {
+          offer: () => collaborate.offer(shown.item),
+          presence: () => collaborate.presence(shown.item),
+          watch: changed => collaborate.watch(shown.item, changed),
+          report: what => collaborate.report(shown.item, what),
+          follow: id => collaborate.follow(shown.item, id),
+        },
+      }),
     empty: () => ({ root: { text: 'Central topic' } }),
     offers: [{ title: 'Nodes', entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' }] }],
     /* a branch goes under the node that is marked, and under the central topic when none is */

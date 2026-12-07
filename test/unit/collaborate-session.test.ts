@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import type { DocumentIdentity } from '../../src/storage/disk/identity';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
+import { SCRIBBLES_FORM } from '../../src/storage/collaborate/forms';
 import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
 import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';
@@ -34,10 +35,11 @@ async function hosting(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
   const host = new HostCollaboration(
     wire,
     {
+      form: SCRIBBLES_FORM,
       drawing: () => ({ identity: IDENTITY, drawing }),
       write: async next => {
-        drawing = next;
-        writes.push(next);
+        drawing = next as ScribblesDocument;
+        writes.push(next as ScribblesDocument);
       },
       trail: () => [
         { name: 'Atlas Platform', kind: 'adp/structure-solution' },
@@ -72,7 +74,7 @@ function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', 
     trail: [] as string[],
   };
   const collaboration = new GuestCollaboration(wire, host.hostKey, {
-    drawing: drawing => void (told.drawing = drawing),
+    drawing: drawing => void (told.drawing = drawing as ScribblesDocument),
     roster: participants => void (told.roster = participants),
     refused: (code, message) => void told.refused.push({ code, message }),
     ended: why => void told.ended.push(why),

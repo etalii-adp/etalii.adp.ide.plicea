@@ -18,8 +18,8 @@ import { RefKind } from '../../gen/adp/storage/v1/git_pb';
 import { HistorySnapshotSchema } from '../../gen/adp/storage/v1/history_pb';
 import { gitHashOf, shortGuidOf } from '../../ids';
 import type { DocumentIdentity } from '../../disk/identity';
-import { readScribbles, writeScribbles } from '../../disk/scribbles';
-import type { ScribblesDocument } from '../../documents';
+import type { SharedForm } from '../../collaborate/forms';
+import type { Shared } from '../../collaborate/patch';
 import type { Crumb } from '../../collaborate/protocol';
 import { InPage } from '../common/in-page';
 import { makeWorld } from '../common/server';
@@ -63,15 +63,18 @@ const ALLOWED = new Set([
 
 /* what the guest's page hands its backend: where a change and an Undo of the guest go */
 export interface GuestPort {
-  changed(after: ScribblesDocument, label: string): void;
+  /* the document as the guest's page changed it, as the page holds it */
+  changed(after: unknown, label: string): void;
   undo(redo: boolean): void;
 }
 
-/* what the host's welcome brings: the drawing, what identifies it, and the path to it */
+/* what the host's welcome brings: the document as its objects, what identifies it, the path to it, and how it is
+   shared */
 export interface Welcomed {
   identity: DocumentIdentity;
-  drawing: ScribblesDocument;
+  drawing: Shared;
   trail: readonly Crumb[];
+  form: SharedForm;
 }
 
 const PROJECT = shortGuidOf('project/shared');
@@ -95,7 +98,7 @@ function seedOf(welcomed: Welcomed): Seed {
       : {}),
     entered: true,
   }));
-  const text = writeScribbles(identity, welcomed.drawing);
+  const text = welcomed.form.pageText(identity, welcomed.drawing);
   return {
     version: 'shared-1',
     workspace: '',
@@ -198,7 +201,7 @@ export class GuestBackend extends InPage {
       if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
       const documents = several ? (asked.documents ?? []) : [asked];
       if (documents.length !== 1 || documents[0].itemId !== this.documentId) throw new Refused('read-only', ONLY_DRAWN);
-      const read = readScribbles(documents[0].text ?? '');
+      const read = this.welcomed.form.pageDoc(documents[0].text ?? '');
       if ('error' in read) throw new Refused('invalid', read.error);
       /* kept here as a write for the collaboration, no step of a history: the steps are the host's */
       const one = documents[0] as { itemId: string; text: string; baseRevision?: number };
@@ -213,7 +216,7 @@ export class GuestBackend extends InPage {
         },
         options,
       );
-      this.port.changed(read.drawing, (several && asked.label) || 'Change');
+      this.port.changed(read.doc, (several && asked.label) || 'Change');
       return create(method.output, (several ? { versions: [''] } : answer) as unknown as MessageInitShape<O>);
     }
     const answer = await super.call(method, request, options);
@@ -241,9 +244,9 @@ export class GuestBackend extends InPage {
   }
 
   /* the drawing as the host has it now, with what this guest changed and the host did not carry out yet */
-  shown(drawing: ScribblesDocument): void {
+  shown(drawing: Shared): void {
     const state = this.world.project(PROJECT);
-    const text = writeScribbles(this.welcomed.identity, drawing);
+    const text = this.welcomed.form.pageText(this.welcomed.identity, drawing);
     if (state.documents.get(this.documentId)?.text === text) return;
     keepDocument(state, this.documentId, text);
     this.emitShown();

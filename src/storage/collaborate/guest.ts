@@ -2,11 +2,10 @@
    is in the link, and answers no other (research R3). It holds the drawing as the host last sent it, with what this
    page drew and the host has not answered yet laid over it, and tells the page what changed. Nothing here draws or
    knows a network: it speaks through a Wire. */
-import { readScribbles } from '../disk/scribbles';
 import type { DocumentIdentity } from '../disk/identity';
-import type { ScribblesDocument } from '../documents';
 import type { From, Wire } from './channel';
-import { applied, changeFrom, changeOf, isEmpty, patchOf } from './patch';
+import { SCRIBBLES_FORM, sharedFormOf, type SharedForm } from './forms';
+import { applied, changeFrom, changeOf, isEmpty, patchOf, type Change, type Shared } from './patch';
 import {
   hostMessage,
   otherVersion,
@@ -24,8 +23,8 @@ const PRESENCE_MS = 1000 / 30;
 
 /* what the guest's page is told */
 export interface GuestEvents {
-  /* the drawing as it is to be shown now, and what identifies it */
-  drawing?(drawing: ScribblesDocument, identity: DocumentIdentity): void;
+  /* the document as it is to be shown now, as its objects, what identifies it, and how it is shared */
+  drawing?(drawing: Shared, identity: DocumentIdentity, form: SharedForm): void;
   roster?(participants: readonly Participant[]): void;
   presence?(by: string, doing: Doing): void;
   access?(access: Access): void;
@@ -38,8 +37,8 @@ export interface GuestEvents {
 export const ENDED_WORDS: Record<EndedWhy, string> = {
   stopped: 'The host ended the collaboration.',
   disconnected: 'The host ended your part in the collaboration.',
-  deleted: 'The drawing was deleted by the host.',
-  unreadable: 'The drawing can no longer be read at the host.',
+  deleted: 'The document was deleted by the host.',
+  unreadable: 'The document can no longer be read at the host.',
   away: 'The host has been away too long; the collaboration ended.',
 };
 
@@ -47,10 +46,12 @@ export class GuestCollaboration {
   private host?: From;
   private seq = 0;
   private sentId = 0;
-  private confirmed?: ScribblesDocument;
+  private confirmed?: Shared;
   private identity?: DocumentIdentity;
+  /* how the document is shared, as the kind of the last item of its breadcrumb says */
+  private form: SharedForm = SCRIBBLES_FORM;
   /* what this page changed that the host has not answered yet, by the id it was sent with */
-  private pending = new Map<number, ReturnType<typeof changeFrom>>();
+  private pending = new Map<number, Change>();
   private presenceAt = 0;
   private presenceWaiting?: Doing;
   you = '';
@@ -79,23 +80,23 @@ export class GuestCollaboration {
     });
   }
 
-  /* the drawing as this page shows it: the host's, with what was sent and not answered laid over it */
-  shown(): ScribblesDocument | undefined {
+  /* the document as this page shows it: the host's, with what was sent and not answered laid over it */
+  shown(): Shared | undefined {
     if (!this.confirmed) return undefined;
     let drawing = this.confirmed;
-    for (const change of this.pending.values()) if (!('wrong' in change)) drawing = applied(drawing, change);
+    for (const change of this.pending.values()) drawing = applied(drawing, change, this.form.lines);
     return drawing;
   }
 
-  /* this page changed the drawing to after: the change goes to the host, and shows at once */
-  changed(after: ScribblesDocument, label: string): void {
+  /* this page changed the document to after, as the page holds it: the change goes to the host, and shows at once */
+  changed(after: unknown, label: string): void {
     const before = this.shown();
     if (!before || !this.host || this.over) return;
-    const change = changeOf(before, after);
+    const change = changeOf(before, this.form.sharedOf(after, before), this.form.lines);
     if (isEmpty(change)) return;
     const id = ++this.sentId;
     this.pending.set(id, change);
-    this.wire.send({ v: 1, t: 'patch', id, patch: patchOf(change, label) }, this.host.peer);
+    this.wire.send({ v: 1, t: 'patch', id, patch: patchOf(change, label, this.form.lines) }, this.host.peer);
     this.tell();
   }
   undo(redo = false): void {
@@ -126,7 +127,7 @@ export class GuestCollaboration {
 
   private tell(): void {
     const drawing = this.shown();
-    if (drawing && this.identity) this.events.drawing?.(drawing, this.identity);
+    if (drawing && this.identity) this.events.drawing?.(drawing, this.identity, this.form);
   }
   /* forgets the drawing, as when the collaboration ended (FR-013) */
   private forget(): void {
@@ -149,11 +150,13 @@ export class GuestCollaboration {
   private take(message: HostMessage): void {
     switch (message.t) {
       case 'welcome': {
-        const read = readScribbles(message.document);
+        const form = sharedFormOf(message.trail.at(-1)?.kind ?? '') ?? SCRIBBLES_FORM;
+        const read = form.welcomed(message.document);
         if ('error' in read) return;
+        this.form = form;
         this.you = message.you;
         this.seq = message.seq;
-        this.confirmed = read.drawing;
+        this.confirmed = read.shared;
         this.identity = read.identity;
         this.pending.clear();
         this.access = message.participants.find(one => one.id === message.you)?.access ?? 'look';
@@ -171,13 +174,13 @@ export class GuestCollaboration {
           this.wire.send({ v: 1, t: 'again' }, this.host!.peer);
           return;
         }
-        const change = changeFrom(message.patch);
+        const change = changeFrom(message.patch, this.form.lines);
         if ('wrong' in change) {
           this.wire.send({ v: 1, t: 'again' }, this.host!.peer);
           return;
         }
         this.seq = message.seq;
-        this.confirmed = applied(this.confirmed, change);
+        this.confirmed = applied(this.confirmed, change, this.form.lines);
         if (message.of !== undefined) this.pending.delete(message.of);
         this.labels = { undo: message.undo, redo: message.redo };
         this.events.labels?.(this.labels);

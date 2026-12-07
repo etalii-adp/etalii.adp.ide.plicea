@@ -76,9 +76,9 @@ async function join(parts: { room: string; link: string; host: string }, name: s
         personal.set({ disconnectedFrom: [...(personal.get().disconnectedFrom ?? []), parts.link].slice(-20) });
       cannot(ENDED_WORDS[why]);
     },
-    drawing: (drawing, identity) => {
+    drawing: (drawing, identity, form) => {
       if (backend) return backend.shown(drawing);
-      const welcomed: Welcomed = { identity, drawing, trail };
+      const welcomed: Welcomed = { identity, drawing, trail, form };
       backend = new GuestBackend(welcomed, {
         changed: (after, label) => guest.changed(after, label),
         undo: redo => guest.undo(redo),

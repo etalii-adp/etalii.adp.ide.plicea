@@ -13,6 +13,18 @@ export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>
   for (const place of path.split('.').slice(1)) node = node?.children?.[Number(place)];
   return node as (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined;
 }
+/* the path of the node of an id, where the mind map has one */
+export function pathOf(doc: DeepReadonly<MindMapDocument>, id: string): string | undefined {
+  const find = (node: DeepReadonly<MindNode>, path: string): string | undefined => {
+    if (node.id === id) return path;
+    for (const [place, child] of (node.children ?? []).entries()) {
+      const found = find(child, `${path}.${place}`);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return find(doc.root, 'r');
+}
 /* the path of the node a node is under, and its place among its siblings; the central topic is under none */
 export const parentOf = (path: string): string => path.split('.').slice(0, -1).join('.');
 export const placeOf = (path: string): number => Number(path.split('.').pop());

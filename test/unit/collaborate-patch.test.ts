@@ -75,7 +75,7 @@ test('an end of a line that names a shape the change does not hold stays attache
     to: { x: 100, y: 10 },
   } as ScribblesObject;
   const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line')) as Change;
-  assert.equal((back.set[0] as { from: { object?: string } }).from.object, 'aaaaaaaaaa');
+  assert.equal((back.set[0] as unknown as { from: { object?: string } }).from.object, 'aaaaaaaaaa');
 });
 
 test("each participant undoes its own last step, and the others' work stays", () => {

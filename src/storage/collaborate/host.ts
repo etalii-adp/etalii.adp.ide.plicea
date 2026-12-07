@@ -3,13 +3,13 @@
    done with it (FR-047); a guest that may only look has every change refused here, whatever its page shows (FR-031).
    The page hands it the drawing as it is, a way to write it for the collaboration, and the breadcrumb; it hands the
    page what the others are doing. Nothing here draws or knows a network: it speaks through a Wire. */
-import { writeScribbles } from '../disk/scribbles';
 import type { DocumentIdentity } from '../disk/identity';
 import type { ScribblesDocument } from '../documents';
 import { Avatars } from './avatars';
 import type { From, Wire } from './channel';
 import { randomCode } from './link';
-import { applied, changeFrom, changeOf, isEmpty, patchOf, Steps, type Change } from './patch';
+import type { SharedForm } from './forms';
+import { applied, changeFrom, changeOf, isEmpty, patchOf, Steps, type Change, type Shared } from './patch';
 import {
   guestMessage,
   otherVersion,
@@ -55,10 +55,12 @@ interface Kept extends Participant {
 
 /* what the host's page hands a collaboration */
 export interface HostSide {
-  /* the drawing as it is now, with what identifies it; undefined where it cannot be read */
-  drawing(): { identity: DocumentIdentity; drawing: ScribblesDocument } | undefined;
-  /* writes the drawing for the collaboration: as no command of the history (research R8) */
-  write(drawing: ScribblesDocument): Promise<void>;
+  /* how the document is shared: a drawing, a mind map (forms.ts) */
+  form: SharedForm;
+  /* the document as it is now, as its objects, with what identifies it; undefined where it cannot be read */
+  drawing(): { identity: DocumentIdentity; drawing: Shared } | undefined;
+  /* writes the document for the collaboration: as no command of the history (research R8) */
+  write(drawing: Shared): Promise<void>;
   /* the names and kinds of the path to the document, from the root (FR-007) */
   trail(): Crumb[];
   /* the time now, in milliseconds; a test moves it on */
@@ -96,7 +98,7 @@ export class HostCollaboration {
     /* the room the pages meet in, which the wire was made for */
     readonly room: string = randomCode(),
   ) {
-    this.steps = new Steps(id => this.participants.get(id)?.name ?? 'someone');
+    this.steps = new Steps(id => this.participants.get(id)?.name ?? 'someone', side.form.lines);
     wire.onMessage((message, from) => this.heard(message, from));
     wire.onLeave(from => this.left(from));
     this.ready = wire.self().then(self => {
@@ -197,12 +199,13 @@ export class HostCollaboration {
     return !this.ended;
   }
 
-  /* The host changed the drawing, from what it was to what it is to be: one step of the host's, written and sent. */
-  hostChanged(after: ScribblesDocument, label: string): Promise<void> {
+  /* The host changed the document, from what it was to what it is to be, as the page holds it: one step of the
+     host's, written and sent. */
+  hostChanged(after: unknown, label: string): Promise<void> {
     return this.inTurn(async () => {
       const now = this.side.drawing();
       if (!now) return;
-      const change = changeOf(now.drawing, after);
+      const change = changeOf(now.drawing, this.side.form.sharedOf(after, now.drawing), this.side.form.lines);
       await this.carryOut(this.me, label, now.drawing, change, true);
     });
   }
@@ -215,14 +218,21 @@ export class HostCollaboration {
     return this.steps.labels(this.me.id);
   }
   /* The drawing changed otherwise, as outside the IDE: what changed is sent, and is no step of anyone. */
-  outside(before: ScribblesDocument, after: ScribblesDocument): void {
-    const change = changeOf(before, after);
+  outside(before: Shared, after: Shared): void {
+    const change = changeOf(before, after, this.side.form.lines);
     if (isEmpty(change)) return;
     this.steps.removedOutside(change.remove);
     this.seq++;
     for (const one of this.guests())
       this.send(
-        { v: 1, t: 'patched', seq: this.seq, by: '', patch: patchOf(change, 'Change'), ...this.steps.labels(one.id) },
+        {
+          v: 1,
+          t: 'patched',
+          seq: this.seq,
+          by: '',
+          patch: patchOf(change, 'Change', this.side.form.lines),
+          ...this.steps.labels(one.id),
+        },
         one.peer,
       );
   }
@@ -342,7 +352,7 @@ export class HostCollaboration {
         t: 'welcome',
         you: one.id,
         participants: this.roster(),
-        document: writeScribbles(now.identity, now.drawing),
+        document: this.side.form.welcomeText(now.identity, now.drawing),
         trail: this.side.trail(),
         seq: this.seq,
         ...this.steps.labels(one.id),
@@ -382,7 +392,7 @@ export class HostCollaboration {
             this.welcome(one);
             return;
           }
-          const change = changeFrom(message.patch);
+          const change = changeFrom(message.patch, this.side.form.lines);
           const now = this.side.drawing();
           if ('wrong' in change || !now) {
             this.refuse(one.peer, 'check', 'wrong' in change ? change.wrong : 'The drawing cannot be read.');
@@ -416,7 +426,7 @@ export class HostCollaboration {
   private async carryOut(
     one: Kept,
     label: string,
-    drawing: ScribblesDocument,
+    drawing: Shared,
     change: Change,
     asStep: boolean,
     of?: number,
@@ -426,13 +436,13 @@ export class HostCollaboration {
       return;
     }
     if (asStep) this.steps.did(one.id, label, drawing, change);
-    await this.side.write(applied(drawing, change));
+    await this.side.write(applied(drawing, change, this.side.form.lines));
     this.patched(one, change, label, of);
   }
 
   private patched(one: Kept, change: Change, label: string, of?: number): void {
     this.seq++;
-    const patch = patchOf(change, label);
+    const patch = patchOf(change, label, this.side.form.lines);
     for (const guest of this.guests())
       this.send(
         {
