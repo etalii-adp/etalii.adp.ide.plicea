@@ -25,7 +25,9 @@ import {
 import * as html from '../../src/client/tools/adp/document-html/tools-blocks';
 import {
   blocksOf,
+  blocksWithin,
   shownOfBlock,
+  treeOf,
   textOf,
   writeBlock,
   type Shown,
@@ -465,4 +467,45 @@ test("Undo of a participant's typing takes back only those words, where another 
   assert.ok(!('refused' in taken));
   held = applied(held, taken.change as Change<TextBlock>, TEXT_LINES);
   assert.equal(textOfShared(held), '# Notes\n\nToday: We meet on Monday.\n');
+});
+
+/* a large text of every kind of block, which a cut into parts must not change: fences and comments with blank lines,
+   loose lists, indented code, a definition used before it is made, a footnote, HTML, a table */
+function largeText(size: number): string {
+  let text = '---\ntitle: Large\n---\n# Large\n\nSee [the reference][ref] and the note[^n].\n\n';
+  for (let at = 1; text.length < size; at++)
+    text +=
+      `## Part ${at}\n\nA paragraph of part ${at} with *marks*, \`code\` and [a link](https://example.org/${at}).\n\n` +
+      `- one of ${at}\n\n- two of ${at}\n\n1. first\n2. second\n\n` +
+      '```js\nconst a = 1;\n\nconst b = 2;\n```\n\n<!-- a comment\n\nover lines -->\n\n' +
+      `    indented code ${at}\n\n    more of it\n\n> a quote of ${at}\n\n| a | b |\n| - | - |\n| ${at} | x |\n\n` +
+      `<div>\n\n<p>HTML ${at}</p>\n\n</div>\n\n`;
+  return text + '[ref]: https://example.org/ref\n\n[^n]: The note.\n';
+}
+const shape = (blocks: readonly { from: number; to: number; start: number; end: number; type: string }[]) =>
+  blocks.map(block => `${block.from}:${block.to}:${block.start}:${block.end}:${block.type}`);
+
+test('a large text read in parts has the blocks it has read whole, also after a change, and shows the same', () => {
+  let text = largeText(200 * 1024);
+  for (let change = 0; change < 3; change++) {
+    const parts = blocksOf(text);
+    const whole = blocksOf(text, treeOf(text));
+    assert.deepEqual(shape(parts), shape(whole));
+    for (const at of [0, 7, Math.floor(parts.length / 2), parts.length - 1])
+      assert.deepEqual(shownOfBlock(parts[at], text), shownOfBlock(whole[at], text), `block ${at}`);
+    /* a change in the middle, and one at the start, as typing makes them */
+    const middle = Math.floor(text.length / 2);
+    text = change % 2 ? 'Typed. ' + text : text.slice(0, middle) + ' typed ' + text.slice(middle);
+  }
+});
+
+test('a large text is read a part at a time within the time given, and the rest is one block still to be read', () => {
+  const text = largeText(300 * 1024) + '\nThe very end.\n';
+  let blocks = blocksWithin(text, 0);
+  assert.ok(blocks.more, 'the first reading reads it all at once');
+  assert.equal(blocks.at(-1)!.to, text.length);
+  assert.deepEqual(shownOfBlock(blocks.at(-1)!, text), []);
+  for (let times = 0; blocks.more && times < 1000; times++) blocks = blocksWithin(text, 0);
+  assert.ok(!blocks.more);
+  assert.deepEqual(shape(blocks), shape(blocksOf(text, treeOf(text))));
 });

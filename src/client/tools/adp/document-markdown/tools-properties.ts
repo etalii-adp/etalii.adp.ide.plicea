@@ -35,18 +35,27 @@ const shown = (index: number): void => {
   heading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 };
 
+/* the outline shows this many headings at most; a longer one says how many more there are */
+const OUTLINE = 100;
+/* what was counted of the last text, so that a large document is not counted again at every redraw */
+let counted: { text: string; words: number; headings: { level: number; words: string }[] } | null = null;
+
 export const properties = (item: Item): PropGroup | false => {
   const text = host.stores.doc<string>(item);
   if (typeof text !== 'string') return false;
-  const headings = headingsOf(text);
+  if (counted?.text !== text) counted = { text, words: wordsOf(text), headings: headingsOf(text) };
+  const { headings, words } = counted;
   return [
     'Markdown',
     [
-      ['Words', String(wordsOf(text))],
-      ...headings.map((heading, index): PropRow => [
-        '\u2003'.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
-        { action: 'Show', icon: 'down', run: () => shown(index) },
-      ]),
+      ['Words', String(words)],
+      ...headings
+        .slice(0, OUTLINE)
+        .map((heading, index): PropRow => [
+          '\u2003'.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
+          { action: 'Show', icon: 'down', run: () => shown(index) },
+        ]),
+      ...(headings.length > OUTLINE ? [[`and ${headings.length - OUTLINE} more headings`, ''] as PropRow] : []),
     ],
   ];
 };

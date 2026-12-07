@@ -29,18 +29,29 @@ const shown = (index: number): void => {
   heading?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 };
 
+/* the outline shows this many headings at most; a longer one says how many more there are */
+const OUTLINE = 100;
+/* what was read of the last text, so that a large document is not read again at every redraw */
+let counted: { text: string; title: string; words: number; headings: { level: number; words: string }[] } | null = null;
+
 export const properties = (item: Item): PropGroup | false => {
   const text = host.stores.doc<string>(item);
   if (typeof text !== 'string') return false;
+  if (counted?.text !== text)
+    counted = { text, title: titleOf(text), words: wordsOf(text), headings: headingsOf(text) };
+  const { title, words, headings } = counted;
   return [
     'HTML',
     [
-      ['Title', titleOf(text) || '(none)'],
-      ['Words', String(wordsOf(text))],
-      ...headingsOf(text).map((heading, index): PropRow => [
-        ' '.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
-        { action: 'Show', icon: 'down', run: () => shown(index) },
-      ]),
+      ['Title', title || '(none)'],
+      ['Words', String(words)],
+      ...headings
+        .slice(0, OUTLINE)
+        .map((heading, index): PropRow => [
+          '\u2003'.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
+          { action: 'Show', icon: 'down', run: () => shown(index) },
+        ]),
+      ...(headings.length > OUTLINE ? [[`and ${headings.length - OUTLINE} more headings`, ''] as PropRow] : []),
     ],
   ];
 };

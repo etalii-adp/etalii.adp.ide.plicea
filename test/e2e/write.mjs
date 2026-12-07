@@ -531,6 +531,64 @@ const ENTRY =
   /^\+ {2}- \{ id: [0-9a-z]{25}, file: meeting-notes\.md, name: "Meeting notes", kind: adp\/document-markdown@[\d.]+ \}$/;
 const DOCS = 'documentation';
 
+await test('a README.md and an .html dropped into a level show as a Markdown document and an HTML document, a change in Rich text is in the file within a second and holds no id, and the level keeps their entries once it changes', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Documentation');
+    await put(clone, `${DOCS}/README.md`, '# Read me\n\nDropped in from elsewhere.\n');
+    await put(
+      clone,
+      `${DOCS}/notice.html`,
+      '<!doctype html>\n<html><body>\n<h1>Notice</h1>\n<p>Dropped in too.</p>\n</body></html>\n',
+    );
+    clone.git('add', '--all');
+    clone.git('commit', '--quiet', '-m', 'Dropped in');
+    /* a file that no entry names shows by its file's name, in the tool of its kind */
+    await row(page, 'README').waitFor({ timeout: 5000 });
+    await row(page, 'notice').waitFor({ timeout: 5000 });
+    await row(page, 'notice').click();
+    await page.locator('#doc .htmldoc .rich-doc').waitFor();
+    assert(
+      (await page.locator('#doc .rich-doc').innerText()).includes('Dropped in too.'),
+      'The HTML document does not show its body.',
+    );
+    await row(page, 'README').click();
+    await page.locator('#doc .markdown .rich-doc').waitFor();
+    await page.locator('#doc .rich-block').nth(1).click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' Changed here.');
+    /* from the last key: the rich view's pause after it, and the writing */
+    const started = Date.now();
+    const now = await onDisk(clone, `${DOCS}/README.md`, file => file.includes(' Changed here.'));
+    assert(Date.now() - started < SOON, `The change was in its file after ${Date.now() - started} ms.`);
+    equal(now, '# Read me\n\nDropped in from elsewhere. Changed here.\n', 'the file after a change in Rich text');
+    equal(
+      changedLines(clone, `${DOCS}/README.md`),
+      ['-Dropped in from elsewhere.', '+Dropped in from elsewhere. Changed here.'],
+      'what git says the edit is',
+    );
+    assert(!(await text(clone, `${DOCS}/.adp`)).includes('README.md'), 'The level names the README before it changed.');
+    /* once the level changes, as by a rename of another of its items, its entries are kept in its .adp */
+    await rename(page, 'Onboarding guide', 'Getting started');
+    await row(page, 'Getting started').waitFor();
+    const level = await onDisk(clone, `${DOCS}/.adp`, file => file.includes('getting-started.md'));
+    assert(
+      /file: README\.md, name: "README", kind: adp\/document-markdown/.test(level),
+      `The level's .adp has no entry for the README: ${level}`,
+    );
+    assert(
+      /file: notice\.html, name: "notice", kind: adp\/document-html/.test(level),
+      `The level's .adp has no entry for the HTML file: ${level}`,
+    );
+  } finally {
+    await program.stop();
+  }
+});
+
 await test('an add, a rename, a move and a delete are each that change in the files and nothing else, a second window shows each within a second, and Undo takes each back', async ({
   another,
   errors,
