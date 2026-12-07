@@ -13,10 +13,12 @@ import { makeWorld } from '../common/server';
 import { sealHistory } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 
-const DATABASE = 'adp-hosted';
+const DATABASE = 'plicea';
 const TABLE = 'projects';
-const LOCK = 'adp-hosted-write';
-const CHANNEL = 'adp-hosted';
+const LOCK = 'plicea-write';
+const CHANNEL = 'plicea';
+/* the database the projects were kept in before Plicea was named */
+const FORMER_DATABASE = 'adp-hosted';
 
 /* A project as it is kept: its encoded state, a stamp that changes when the project changed, and one that changes when
    the conversations with the agent did. A window's own state is written under the stamps that are there, so no other
@@ -45,12 +47,47 @@ const asked = <T>(request: IDBRequest<T>): Promise<T> =>
     request.onsuccess = () => done(request.result);
     request.onerror = () => fail(request.error);
   });
-function openDatabase(): Promise<IDBDatabase> {
+/* the database of the projects; the one that is made in a browser that kept them under the former name takes them in */
+async function openDatabase(): Promise<IDBDatabase> {
+  let made = false;
   const request = indexedDB.open(DATABASE, 1);
   request.onupgradeneeded = () => {
+    made = true;
     request.result.createObjectStore(TABLE);
   };
-  return asked(request);
+  const database = await asked(request);
+  if (made) await moveFormer(database);
+  return database;
+}
+/* The projects kept under the former name, moved into the database once it is made, which then is removed. A browser
+   that kept none has no such database, and none is made: its making is stopped. */
+async function moveFormer(database: IDBDatabase): Promise<void> {
+  const request = indexedDB.open(FORMER_DATABASE);
+  request.onupgradeneeded = () => request.transaction?.abort();
+  let former: IDBDatabase;
+  try {
+    former = await asked(request);
+  } catch {
+    return;
+  }
+  try {
+    if (!former.objectStoreNames.contains(TABLE)) return;
+    const from = table(former, 'readonly');
+    const [keys, values] = await Promise.all([asked(from.getAllKeys()), asked(from.getAll())]);
+    const into = database.transaction(TABLE, 'readwrite');
+    keys.forEach((key, at) => into.objectStore(TABLE).put(values[at], key));
+    await new Promise<void>((done, fail) => {
+      into.oncomplete = () => done();
+      into.onerror = () => fail(into.error);
+      into.onabort = () => fail(into.error);
+    });
+  } catch {
+    /* what could not be moved stays where it was */
+    return;
+  } finally {
+    former.close();
+  }
+  indexedDB.deleteDatabase(FORMER_DATABASE);
 }
 const table = (database: IDBDatabase, mode: IDBTransactionMode): IDBObjectStore =>
   database.transaction(TABLE, mode).objectStore(TABLE);

@@ -3,7 +3,7 @@
    speaks through (spec 102, research R1, R2, R11). */
 
 /* the one name every collaboration's rooms are under */
-export const APP_ID = 'etalii.net/adp/collaborate';
+export const APP_ID = 'plicea.net/collaborate';
 /* the host and ten guests (FR-035), and one more for a guest that comes back while its old connection is still there */
 const MOST_USERS = 12;
 

@@ -188,7 +188,7 @@ await test('a second start asks the administrator to sign in, and a new password
   assert(!(await shown(page, '#v-ide')), 'The data folder shows to somebody who is not signed in.');
   /* a sign-in the program no longer takes, as one kept from before, shows the sign-in of this page: the login page is
      the user portal's */
-  await page.evaluate(() => localStorage.setItem('adp-hosted-admin-session', 'a token of another day'));
+  await page.evaluate(() => localStorage.setItem('plicea-admin-session', 'a token of another day'));
   await page.reload();
   await onPage(page, 'admin');
   await page.waitForSelector('#loginForm');
@@ -253,7 +253,7 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
   await own.fill('#lg-pw', admin.password);
   await own.click('#loginForm [type=submit]');
   await adminOpen(own);
-  const token = await own.evaluate(() => localStorage.getItem('adp-hosted-admin-session'));
+  const token = await own.evaluate(() => localStorage.getItem('plicea-admin-session'));
   await menuEntry(own, 'File', 'Open User Portal');
   await own.waitForURL(`http://127.0.0.1:${userPort}/login/`);
 
