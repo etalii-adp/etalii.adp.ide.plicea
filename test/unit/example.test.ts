@@ -11,6 +11,13 @@ import { startFile } from '../../src/service/backends/common/server/files';
 import { kindOf } from '../../src/service/backends/common/server/project';
 import { empty } from '../../src/service/backends/empty/seed';
 
+/* what the web page's example/tools-example.yaml says, where the tool is there: the items and kinds it names */
+interface PagesSaid {
+  library: { item: string; kind: string; own: { item: string; kind: string } };
+  sections: Record<string, { component?: string }>;
+}
+const pages = data.tools['adp/web-page'] as PagesSaid | undefined;
+
 /* how often each name is an item's in the project that opens: the hierarchy, without the entity types of the models
    in it */
 const named = new Map<string, number>();
@@ -21,7 +28,7 @@ const named = new Map<string, number>();
 }
 
 test('every item a file names is one item of the hierarchy', () => {
-  const { git, status, workbench, agent, workspace, forms, pages } = data;
+  const { git, status, workbench, agent, workspace, forms } = data;
   const uses: [where: string, name: string][] = [
     ...git.commits.flatMap(c => c.touched.map((t): [string, string] => ['git.yaml commits', t.item])),
     ...git.changes.map((c): [string, string] => ['git.yaml changes', c.item]),
@@ -41,11 +48,15 @@ test('every item a file names is one item of the hierarchy', () => {
         s.fields.filter(f => f[1] === 'ref').map((f): [string, string] => ['forms.yaml', f[2] as string]),
       ),
     ),
-    ['pages.yaml library', pages.library.item],
-    ['pages.yaml library own', pages.library.own.item],
-    ...Object.values(pages.sections).flatMap(s =>
-      s.component ? [['pages.yaml sections', s.component] as [string, string]] : [],
-    ),
+    ...(pages
+      ? [
+          ['web page library', pages.library.item] as [string, string],
+          ['web page library own', pages.library.own.item] as [string, string],
+          ...Object.values(pages.sections).flatMap(s =>
+            s.component ? [['web page sections', s.component] as [string, string]] : [],
+          ),
+        ]
+      : []),
   ];
   assert.ok(uses.length > 100, 'the files name fewer items than they did');
   for (const [where, name] of uses)
@@ -53,7 +64,7 @@ test('every item a file names is one item of the hierarchy', () => {
 });
 
 test('what the files say of a kind is said of a kind that is there, and of a folder of the examples that is there', () => {
-  const { flows, checks, code, forms, pages, workspace, knowledge } = data;
+  const { flows, checks, code, forms, workspace, knowledge } = data;
   const examples = exampleFiles.files;
   const world = makeWorld(example);
   const kinds = [
@@ -61,8 +72,7 @@ test('what the files say of a kind is said of a kind that is there, and of a fol
     ...Object.keys(checks.kinds),
     ...Object.keys(code.kinds),
     ...Object.keys(forms.kinds),
-    pages.library.kind,
-    pages.library.own.kind,
+    ...(pages ? [pages.library.kind, pages.library.own.kind] : []),
     ...workspace.linkedRepository.items.map(i => i.kind),
   ];
   for (const kind of kinds) assert.ok(world.kinds.has(kind), `no kind is called "${kind}"`);

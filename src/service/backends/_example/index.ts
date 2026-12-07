@@ -5,24 +5,13 @@
    folder of them (gen/examples/), which load.ts loads when a seed is asked for; this module turns them into the
    messages of the contract. The YAML files name an item by the name it has in the example. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import type {
-  CheckDocument,
-  DashboardDocument,
-  FormDocument,
-  FormField,
-  OntologyDocument,
-  PageDocument,
-  PageSection,
-  SchemaDocument,
-  SectionType,
-} from '../../../storage/documents';
+import type { CheckDocument, FormDocument, FormField } from '../../../storage/documents';
 import { Author } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { KeptProjectSchema } from '../../../storage/gen/adp/storage/v1/kept_pb';
 import type { Item } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { Severity as ProblemSeverity } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { shortGuidOf } from '../../../storage/ids';
 import { slug } from '../../../storage/rules';
-import { STARTERS } from '../../tools/adp/tools-starters';
 import type { ProjectState, World } from '../common/server/core';
 import { kindOf, parentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
@@ -31,12 +20,11 @@ import { data } from './gen/data';
 import { knowledgeOf } from './knowledge';
 import { examplesIn } from './load';
 import { started } from './project';
-import { aroundOf, library, reading } from './reading';
+import { aroundOf, askOf, exampleOf, reading } from './reading';
 import type { Severity } from './shape';
 import { at, fill, gitOf, logOf, workbenchOf } from './start';
 
-const { workspace, git, status, workbench, agent, flows, schemas, pages, dashboards, forms, checks, documents, code } =
-  data;
+const { workspace, git, status, workbench, agent, flows, forms, checks, documents, code } = data;
 const { files } = data;
 
 const severityOf: Record<Severity, ProblemSeverity> = {
@@ -134,33 +122,6 @@ function seedOf(examples: ExampleFiles): Seed {
     return line.length > 90 ? line.slice(0, line.lastIndexOf(' ', 90)) + '…' : line;
   };
 
-  /* one section of a portal page nobody wrote yet, as page.html has it: an element with the id its line names it by,
-     around what the section shows on that page */
-  function section(type: SectionType, item: Item, id: string): string {
-    const sectionData = pages.sections[type];
-    const shows = fill(fill(sectionData.html, sectionData.parts ?? {}), { name: item.name }, true);
-    return `<section id="${id}">${shows}</section>`;
-  }
-  function pageDocument(state: ProjectState, item: Item): PageDocument {
-    const sections = pages.otherwise.map((type): PageSection => {
-      const sectionData = pages.sections[type];
-      /* a section that is a component of the project is called what that item is called now */
-      const component = sectionData.component ? state.items.get(idOf(state, sectionData.component)) : undefined;
-      /* its id is made of what its kind of section is called, which no other section of such a page is */
-      const id = slug(sectionData.name);
-      return {
-        id,
-        type,
-        name: component?.name ?? sectionData.name,
-        ...(component ? { component: component.id } : {}),
-        html: section(type, item, id),
-        binding: sectionData.binding,
-        refresh: sectionData.refresh,
-      };
-    });
-    /* with the style sheet a new page starts with */
-    return { sections, ...library(state, STARTED), css: (STARTERS.page(item.name) as PageDocument).css };
-  }
   function formDocument(state: ProjectState, item: Item): FormDocument {
     const parts = { name: item.name, slug: slug(item.name) };
     return {
@@ -188,16 +149,6 @@ function seedOf(examples: ExampleFiles): Seed {
       return JSON.stringify(
         item.fresh ? { nodes: [], edges: [] } : (at(flows.kinds, item.kind) ?? { nodes: [], edges: [] }),
       );
-    if (tool === 'onto') return JSON.stringify({ entities: {}, relations: [] } satisfies OntologyDocument);
-    if (tool === 'schema')
-      return JSON.stringify({
-        fields: item.fresh ? [] : schemas.otherwise,
-        settings: schemas.settings,
-        usedBy: [],
-      } satisfies SchemaDocument);
-    if (tool === 'page') return JSON.stringify(pageDocument(state, item));
-    if (tool === 'dash')
-      return JSON.stringify({ note: dashboards.note, ...dashboards.otherwise } satisfies DashboardDocument);
     if (tool === 'form') return JSON.stringify(formDocument(state, item));
     if (tool === 'check')
       return JSON.stringify({
@@ -205,6 +156,9 @@ function seedOf(examples: ExampleFiles): Seed {
         lastRun: checks.lastRun,
       } satisfies CheckDocument);
     if (kindOf(world, item).text) return textDocument(state, item);
+    /* what the tool of the kind says one starts with */
+    const example = exampleOf(world, item);
+    if (example?.unwritten) return example.unwritten(askOf(state, item, world, STARTED));
     if (tool === 'code')
       return item.fresh || item.kind === 'csharp' || item.kind === 'python' || item.kind === 'typescript'
         ? ''

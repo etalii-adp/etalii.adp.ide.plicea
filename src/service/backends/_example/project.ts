@@ -2,11 +2,11 @@
    program uses (src/service/disk/), and turned into the items and levels of the contract. A link into the repository
    the examples are in is followed here, to the example its root folder is. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
+import { folderFormOf } from '../../disk/folder';
 import { isPlainFile } from '../../disk/level';
 import { readProject, type Files, type Folder, type Part } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../disk/root-files';
 import { isFlow, isNote, isPlace, type Settings } from '../../disk/settings';
-import type { PageDocument } from '../../../storage/documents';
 import type { CatalogueSnapshot, Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ViewMode, type LevelSchema } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
@@ -30,9 +30,10 @@ export interface Around {
   refs: string[];
   /* what is on a computer beside an item and git ignores, by the name of the item */
   ignored: Partial<Record<string, string[]>>;
-  /* the web pages of the examples as the documents their tool is handed, by the id of the page: a page is three files,
-     and its HTML is read where the examples are read, and not here */
-  pages: Partial<Record<string, PageDocument>>;
+  /* the documents of the examples that are the files of a folder (a web page: its .adp, its page.html and its
+     page.css), as their tool is handed them, by the id of the item: what reads them may read HTML, which is read where
+     the examples are read, and not here */
+  pages: Partial<Record<string, unknown>>;
 }
 
 export interface Started {
@@ -174,11 +175,10 @@ export function started(all: Record<string, string>, folder: string, around: Aro
     }
     files.set(part.id, beside);
     kept.set(part.id, held.settings);
-    if (kind.tool === 'page') {
-      /* a web page is its .adp, its page.html and its page.css, and its document is what its tool is handed of the
-         three */
+    if (folderFormOf(kind.type)) {
+      /* a document that is the files of a folder is what its tool is handed of them */
       const page = at(around.pages, part.id);
-      if (!page) throw new Error(`${where}: a web page whose files were not read`);
+      if (!page) throw new Error(`${where}: a ${kind.label || kind.name} whose files were not read`);
       documents.set(part.id, JSON.stringify(page));
     } else if (kind.storedFiles.length) documents.set(part.id, beside.get(kind.storedFiles[0]) ?? '');
     item.children = held.parts

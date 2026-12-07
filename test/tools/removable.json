@@ -1,10 +1,7 @@
 {
   "analysis-map": "the map capability of the page (src/client/common/ide/tools/map.ts) and the contract's words (src/client/common/tool/types.ts) name its MapDocument",
-  "analysis-view": "the showcase's example data (src/service/backends/_example/) writes its DashboardDocument",
   "data-geojson": "the map capability of the page, the shared map (src/client/common/tool/shared/map.tsx) and the contract's words name its GeoDocument",
   "data-graph-view": "the shared graph layout (src/client/common/tool/shared/graph-layout.ts) and the contract's words name its GraphLayout",
   "data-knowledge-graph": "the graph capability of the page (src/client/common/ide/tools/graph.ts) and the contract's words name its KnowledgeGraphDocument",
-  "data-ontology": "the storage (src/storage/stores/content.ts, src/service/backends/common/server/solution.ts), the showcase's example data and the contract's words name its OntologyDocument",
-  "data-schema": "the showcase's example data writes its SchemaDocument",
-  "web-page": "the showcase's example data writes its PageDocument"
+  "data-ontology": "the storage (src/storage/stores/content.ts, src/service/backends/common/server/solution.ts, the kept form in src/service/backends/_example/kept.ts) and the contract's words name its OntologyDocument"
 }

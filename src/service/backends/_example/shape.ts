@@ -1,7 +1,7 @@
 /* The shapes of the YAML files of what the showcase draws around a project, one per file, and of the examples as the
    build reads them. The build reads all of it into one module (gen/data.ts) that is checked against these shapes, so a
    field that is missing or misspelt in a file fails the build. */
-import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../../storage/documents';
+import type { CheckRow, FlowDocument } from '../../../storage/documents';
 
 /* a kind of item, as the tools-kind.ts of its tool names it; no list of them is kept here */
 export type KindName = string;
@@ -115,35 +115,6 @@ export interface CodeData {
   otherwise: string;
 }
 
-/* schemas.yaml */
-export interface SchemasData {
-  otherwise: SchemaField[];
-  settings: { format: string; version: string; compat: string };
-}
-
-/* pages.yaml */
-/* component names the item of the solution a section is, where it is one */
-export interface SectionData {
-  name: string;
-  component?: string;
-  binding: string;
-  refresh: string;
-  html: string;
-  parts?: Record<string, string>;
-}
-export interface PagesData {
-  otherwise: SectionType[];
-  sections: Record<SectionType, SectionData>;
-  unbound: { binding: string };
-  library: { item: string; kind: KindName; more: string[]; from: string; own: { item: string; kind: KindName } };
-}
-
-/* dashboards.yaml */
-export interface DashboardsData {
-  note: string;
-  otherwise: Omit<DashboardDocument, 'note'>;
-}
-
 /* forms.yaml */
 export type FieldData = [
   label: string,
@@ -239,9 +210,6 @@ export interface Data {
   workbench: WorkbenchData;
   agent: AgentData;
   flows: FlowsData;
-  schemas: SchemasData;
-  pages: PagesData;
-  dashboards: DashboardsData;
   forms: FormsData;
   checks: ChecksData;
   documents: DocumentsData;
@@ -249,6 +217,9 @@ export interface Data {
   files: FilesData;
   knowledge: KnowledgeExampleData;
   admin: AdminData;
+  /* what each tool's example/tools-example.yaml says, by the type of its kind; the tool's example/tools-example.ts
+     knows its shape */
+  tools: Record<string, unknown>;
   /* the text of every file of the example data folder, examples/administration, by its path from there */
   administration: Record<string, string>;
 }
