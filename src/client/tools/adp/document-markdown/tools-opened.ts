@@ -2,7 +2,7 @@
    one block at a time. Which blocks a text has, what each shows and how it is written back is tools-blocks.ts; the
    rich view is the kit's. */
 import { h } from 'preact';
-import { blocksOf, formOf, lastBlock, shownOfBlock, writeBlock, type Block } from './tools-blocks';
+import { blocksWithin, formOf, lastBlock, shownOfBlock, writeBlock, type Block } from './tools-blocks';
 import type { MarkdownDocument } from './tools-document';
 import { capability, host } from '../../../common/tool/host';
 import { draw, richLinks, RichText, type Doing, type Item, type RichFormat, type Tool } from '../../../common/tool/kit';
@@ -10,7 +10,8 @@ import { draw, richLinks, RichText, type Doing, type Item, type RichFormat, type
 /* Markdown as the rich view reads and writes it; a text without a block has one after its end, to type in */
 const MARKDOWN: RichFormat<Block> = {
   blocks: text => {
-    const blocks = blocksOf(text);
+    /* a large text is read in parts, as many as 25 ms allow, and the rest a moment later */
+    const blocks = blocksWithin(text, 25);
     return blocks.length ? blocks : [lastBlock(text)];
   },
   shown: (block, text) => shownOfBlock(block, text),

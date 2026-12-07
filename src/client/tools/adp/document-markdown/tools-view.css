@@ -60,6 +60,11 @@
 .rich-block-row {
   position: relative;
 }
+/* a very large document: a block out of sight is not laid out or painted until it comes near */
+.rich-many .rich-block-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2.5em;
+}
 .rich-block {
   outline: none;
   border-radius: 3px;

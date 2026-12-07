@@ -79,7 +79,13 @@ const INLINE = new Set([
 ]);
 
 /* the tree of a text, with the places of its parts */
-export const treeOf = (text: string): DefaultTreeAdapterTypes.Document => parse(text, { sourceCodeLocationInfo: true });
+/* the tree of a text; the last one read is kept, as its blocks, its styles and its title are each read from it, and a
+   large text takes a moment to read (spec 107, SC-004). Nothing changes a tree once it is read. */
+let lastRead: { text: string; tree: DefaultTreeAdapterTypes.Document } | null = null;
+export const treeOf = (text: string): DefaultTreeAdapterTypes.Document => {
+  if (lastRead?.text !== text) lastRead = { text, tree: parse(text, { sourceCodeLocationInfo: true }) };
+  return lastRead.tree;
+};
 
 const bodyOf = (document: DefaultTreeAdapterTypes.Document): Element | undefined => {
   const html = document.childNodes.find(isElement);

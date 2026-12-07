@@ -8,7 +8,7 @@
    or button of the bar), what the element shows is read back as ShownNodes, the tool writes the block's new text, and
    the document is written as one change, which is one step of Undo. What the browser holds of a block a person is
    typing in is never drawn over by the change it made. */
-import { h, render, type ComponentChild, type VNode } from 'preact';
+import { Component, h, render, type ComponentChild, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Carets, caretLine, placeOf, type RichTogether } from './carets.tsx';
 import { PresenceRow } from '../presence.tsx';
@@ -37,7 +37,9 @@ export type Mark = 'bold' | 'italic' | 'code' | 'strike' | 'link';
 export type Form = 'h1' | 'h2' | 'h3' | 'p' | 'ul' | 'ol' | 'check' | 'quote' | 'pre' | 'rule';
 
 export interface RichFormat<B extends RichBlock> {
-  blocks(text: string): B[];
+  /* the blocks of a text; where a large text is read a part at a time, more says that what is not read yet is its
+     last block, and the blocks are asked for again a moment later */
+  blocks(text: string): B[] & { readonly more?: boolean };
   /* what a block shows */
   shown(block: B, text: string): ShownNode[];
   /* the document's text once a block shows `shown`; the same text where nothing of it changed */
@@ -177,6 +179,12 @@ function putCaret(root: HTMLElement, from: number, to = from): void {
   selection?.addRange(range);
 }
 
+/* a document of more blocks than this lays out and paints only the blocks in sight (spec 107, SC-004) */
+const MANY = 400;
+/* the blocks drawn at first, and how many more each moment after, of a document of more */
+const FIRST_DRAWN = 300;
+const MORE_DRAWN = 200;
+
 /* ---- a block ------------------------------------------------------------------------------------------------------ */
 
 interface BlockProps {
@@ -247,6 +255,26 @@ function Block({ index, source, nodes, editable, type, picture, extra }: BlockPr
   );
 }
 
+/* A block drawn again only where what it shows may have changed: a document of thousands of blocks is drawn a stretch
+   at a time, and the blocks drawn before are not gone through again each time (SC-004). Its nodes are read only where
+   its source changed, so a new function for them is no change. */
+class KeptBlock extends Component<BlockProps> {
+  override shouldComponentUpdate(next: BlockProps): boolean {
+    const was = this.props;
+    return (
+      next.index !== was.index ||
+      next.source !== was.source ||
+      next.editable !== was.editable ||
+      next.type !== was.type ||
+      next.picture !== was.picture ||
+      next.extra !== was.extra
+    );
+  }
+  override render(): ComponentChild {
+    return h(Block, this.props);
+  }
+}
+
 /* ---- the document ----------------------------------------------------------------------------------------------- */
 
 const QUIET = 700;
@@ -304,7 +332,21 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   const others = shared ? shared.others.filter(one => !one.away) : [];
   const offered = together?.offer();
   const collaborate = offered && typeof offered === 'object' && 'label' in offered ? offered : null;
-  const blocks = useMemo(() => format.blocks(text), [format, text]);
+  /* a large text is read a part at a time, and drawn a stretch of blocks at a time, so that the page answers keys in
+     between (spec 107, SC-004) */
+  const [reads, readMore] = useState(0);
+  const blocks = useMemo(() => format.blocks(text), [format, text, reads]);
+  useEffect(() => {
+    if (!blocks.more) return;
+    const timer = setTimeout(() => readMore(times => times + 1), 0);
+    return () => clearTimeout(timer);
+  }, [blocks]);
+  const [drawn, drawMore] = useState(FIRST_DRAWN);
+  useEffect(() => {
+    if (drawn >= blocks.length) return;
+    const timer = setTimeout(() => drawMore(count => count + MORE_DRAWN), 0);
+    return () => clearTimeout(timer);
+  }, [drawn, blocks.length]);
   const root = useRef<HTMLElement>(null);
   /* what is pending of a change: the block typed in, and the timer that ends the change */
   const pending = useRef<{ element: HTMLElement; timer: number } | null>(null);
@@ -564,7 +606,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
       <div class="scroll">
         <article
           ref={root}
-          class="prose rich-doc"
+          class={blocks.length > MANY ? 'prose rich-doc rich-many' : 'prose rich-doc'}
           style={props.width ? `max-width:${props.width}px` : undefined}
           onInput={onInput}
           onKeyDown={onKeyDown}
@@ -572,8 +614,8 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
           onFocusOut={onFocusOut}
           onPaste={onPaste}
         >
-          {blocks.map((block, index) => (
-            <Block
+          {blocks.slice(0, drawn).map((block, index) => (
+            <KeptBlock
               key={index}
               index={index}
               source={text.slice(block.start, block.end)}
