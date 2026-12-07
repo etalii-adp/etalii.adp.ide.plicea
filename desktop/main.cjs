@@ -137,15 +137,18 @@ const OVERLAY_HEIGHT = 39;
    Content-Security-Policy of a page refuses (preload.cjs adds the strip and the button it styles):
    - the IDE's header (.titlebar) moves the window, except what is in it, and keeps the window buttons' width free;
    - a page without that header (sign-in, projects, set-up) gets a strip along its top that moves the window;
-   - the button of the app's menu (Open Folder…, the start code), which the window has no menu bar for. */
+   - the button of the app's menu (Open Folder…, the start code), which the window has no menu bar for, drawn as one
+     more of the window buttons beside it: as wide and as high as they are, square, and lit as they are under the
+     pointer. */
 const DESKTOP_CSS = `
-.titlebar { -webkit-app-region: drag; padding-right: calc(8px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) !important; }
+.titlebar { -webkit-app-region: drag; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) !important; }
 .titlebar > :not(.sp) { -webkit-app-region: no-drag; }
-.plicea-drag { position: fixed; top: 0; left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100vw); height: 32px; z-index: 2147483000; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; box-sizing: border-box; -webkit-app-region: drag; pointer-events: none; }
+.plicea-drag { position: fixed; top: 0; left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100vw); height: env(titlebar-area-height, 39px); z-index: 2147483000; display: flex; align-items: stretch; justify-content: flex-end; box-sizing: border-box; -webkit-app-region: drag; pointer-events: none; }
 .plicea-drag[hidden] { display: none; }
 .plicea-drag > * { pointer-events: auto; -webkit-app-region: no-drag; }
-.plicea-app-menu { flex: none; width: 28px; height: 28px; margin-left: 4px; border: 0; border-radius: 5px; padding: 0; background: transparent; color: inherit; opacity: 0.8; display: inline-flex; align-items: center; justify-content: center; cursor: default; -webkit-app-region: no-drag; }
-.plicea-app-menu:hover { opacity: 1; background: var(--hover, rgba(128, 128, 128, 0.2)); }
+.plicea-app-menu { flex: none; align-self: stretch; width: 46px; height: auto; min-height: env(titlebar-area-height, 39px); margin: 0; border: 0; border-radius: 0; padding: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: default; -webkit-app-region: no-drag; }
+.plicea-app-menu:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.plicea-app-menu:active { background: color-mix(in srgb, currentColor 20%, transparent); }
 `;
 
 function createWindow() {

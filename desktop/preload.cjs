@@ -53,7 +53,7 @@ function menuButton() {
     const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     dot.setAttribute('cx', '8');
     dot.setAttribute('cy', String(y));
-    dot.setAttribute('r', '1.4');
+    dot.setAttribute('r', '1.1');
     dot.setAttribute('fill', 'currentColor');
     svg.appendChild(dot);
   }
