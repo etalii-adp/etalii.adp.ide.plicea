@@ -152,6 +152,8 @@ export class Users {
     const users = new Map<string, DataUser>();
     const fileOf = (user: DataUser): string => `${USERS_FOLDER}/${user.folder}/${SETTINGS_FILE}`;
     for (const user of read.users) {
+      /* a user's second line, as a takeover wrote it before it knew the user (FR-038): the first is the user */
+      if (users.has(user.id)) continue;
       const account = this.accounts.byId(user.id);
       if (!account) {
         problems.push({
@@ -162,7 +164,7 @@ export class Users {
         continue;
       }
       users.set(user.id, user);
-      if (read.users.some(other => other !== user && key(other.account.email) === key(user.account.email)))
+      if (read.users.some(other => other.id !== user.id && key(other.account.email) === key(user.account.email)))
         refused.set(user.id, TWICE);
       else {
         await this.accounts.change(user.id, { name: user.name, email: user.account.email }).catch(() => {
@@ -198,7 +200,12 @@ export class Users {
   async created(account: Account): Promise<void> {
     const data = this.data();
     if (!data) return;
-    this.users.set(account.id, await data.addUser({ id: account.id, name: account.name, email: account.email }));
+    /* an account that took over another's work (the showcase's first account, FR-038) is that user already */
+    const there = (await data.read()).users.find(user => user.id === account.id);
+    this.users.set(
+      account.id,
+      there ?? (await data.addUser({ id: account.id, name: account.name, email: account.email })),
+    );
     this.refused.delete(account.id);
   }
 
