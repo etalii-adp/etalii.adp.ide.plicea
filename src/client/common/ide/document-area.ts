@@ -11,6 +11,7 @@ import { SETTINGS_FILE } from '../../../storage/rules';
 import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
 import { levelOf, openAsText, openDoc } from './open';
 import { portal } from './portal';
+import { repaint } from './repaint';
 import { state } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
@@ -47,8 +48,9 @@ function close(tab: Item): void {
 }
 /* how many take part in a document that is shared with others, and 0 for one that is not (spec 102) */
 const sharedBy = (item: Item): number => hostings.of(item)?.collaboration.roster().length ?? 0;
-/* what the tabs said of the documents that are shared when they were drawn */
+/* what the tabs said of the documents that are shared when they were drawn, and what was shared when the Explorer was */
 let counted = '';
+let summed = '';
 
 /* The back and forward buttons of a mouse step along the trail while the pointer is over the document area, a canvas or
    a tool alike: back shows what showed before, forward what was stepped back from. The browser's own answer to those
@@ -59,6 +61,12 @@ export function mountDocumentArea(): void {
   addEventListener('pagehide', () => void hostings.stopAll());
   /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
   hostings.watchAll(() => {
+    /* the Explorer marks the items that are shared, so it is drawn again when they change */
+    const shared = hostings.summary();
+    if (shared !== summed) {
+      summed = shared;
+      repaint('explorer');
+    }
     const now = state.tabs.map(sharedBy).join();
     if (now === counted) return;
     counted = now;

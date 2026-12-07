@@ -177,7 +177,7 @@ A Scribbles drawing can be drawn on by several people at once ([specs/102-hosted
 
 1. Right-click the canvas of the drawing and choose "Collaborate…". Fill in the name the others see, how long the link can be used to join (15 minutes to 24 hours) and whether people who join can edit or only look, and press "Start".
 2. Copy the link and send it. Whoever opens it gives a short name, gets an avatar, and sees the drawing, with the Toolbox and the Properties at the right. Nothing else of the project is shared.
-3. Everybody sees the others' pointers, their strokes as they are drawn, and what they select. The avatars at the bottom of the canvas show who takes part: click one to follow that person's view, and pan or zoom yourself, or press "Stop", to stop following.
+3. Everybody sees the others' pointers, their strokes as they are drawn, and what they select. The avatars at the bottom left show who takes part, the same on every shared document and on the canvas of a shared area: click one to follow that person's view, and pan or zoom yourself, or press "Stop", to stop following. While a document or an area is shared, the tab and its row in the Explorer show the two blue people.
 4. Undo and Redo take back your own steps only, and the host's page carries them out for everyone. Once a collaboration ends, its steps can no longer be undone.
 5. "Collaborating…" on the canvas opens the panel of the collaboration that runs: change what each guest may do, disconnect a guest, end a link, add a link with its own time and access, or stop collaborating. Closing the drawing, the tab or the window, and signing out stop it too.
 

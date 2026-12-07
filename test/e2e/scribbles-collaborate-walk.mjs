@@ -51,7 +51,7 @@ export async function collaborates(page) {
   await page.locator('.dlg button[data-x]').click();
   /* the tab and the canvas show it is shared, by one so far (FR-003, FR-026) */
   await page.locator('#tabs .on .co-shared[data-shared="1"]').waitFor();
-  await page.locator('#sc #co-row[data-count="1"]').waitFor();
+  await page.locator('#doc-over #co-row[data-count="1"]').waitFor();
   /* the host draws on, and Undo takes back the host's own step of the collaboration (FR-018, FR-019) */
   await chooseWay(page, 'pen');
   await drag(page, [
@@ -70,7 +70,7 @@ export async function collaborates(page) {
   if ((await page.locator('#co-running .co-address').first().inputValue()) !== address)
     fail('the panel of the collaboration that runs shows another link');
   await page.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
-  await page.locator('#sc #co-row').waitFor({ state: 'detached' });
+  await page.locator('#doc-over #co-row').waitFor({ state: 'detached' });
   await page.locator('#tabs .on .co-shared').waitFor({ state: 'detached' });
   /* and the drawing is drawn on as before */
   await chooseWay(page, 'pen');

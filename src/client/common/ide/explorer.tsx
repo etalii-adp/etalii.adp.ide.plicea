@@ -38,6 +38,8 @@ export interface ExplorerActions {
   drag: (id: string) => boolean;
   over: (id: string) => boolean;
   drop: (id: string) => void;
+  /* how many take part in an item that this page shares with others, and 0 for one it does not (spec 102) */
+  shared: (item: Item) => number;
   /* the tree was scrolled */
   scroll: () => void;
 }
@@ -130,6 +132,13 @@ const Row = ({
       {item.mode ? (
         <span class="tag" title="This level has its own view setting">
           {item.mode}
+        </span>
+      ) : (
+        ''
+      )}
+      {on.shared(item) ? (
+        <span class="co-shared" data-shared={on.shared(item)} title={`Shared, ${on.shared(item)} taking part`}>
+          {ico('people')}
         </span>
       ) : (
         ''

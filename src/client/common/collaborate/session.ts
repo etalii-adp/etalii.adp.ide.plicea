@@ -238,6 +238,9 @@ export class ScopeHosting {
   private looking = false;
   /* how many writes of the collaboration are on their way: what the page shows meanwhile is no change of its own */
   private writing = 0;
+  /* called when the items that are shared changed, as when an item is added under the area: a document that is now
+     shared shows who takes part in it */
+  onItems: () => void = () => undefined;
 
   constructor(
     private root: Item,
@@ -258,6 +261,10 @@ export class ScopeHosting {
     (this.ticking as { unref?: () => void }).unref?.();
   }
 
+  /* the items of the hierarchy whose documents are shared */
+  coveredIds(): string[] {
+    return [this.root.id, ...this.open.keys()];
+  }
   /* whether an item is one of the hierarchy that is shared */
   covers(item: Item | string): boolean {
     const id = typeof item === 'string' ? item : item.id;
@@ -379,8 +386,10 @@ export class ScopeHosting {
       }
       for (const id of this.seen.keys()) if (!this.open.has(id)) this.seen.delete(id);
       if (items !== this.sentItems || arrived) {
+        const told = items !== this.sentItems;
         this.sentItems = items;
         this.collaboration.itemsChanged();
+        if (told) this.onItems();
       }
     } finally {
       this.looking = false;
@@ -450,6 +459,7 @@ export class Hostings {
       ? new ScopeHosting(item, choice.name, this.page, wire, room)
       : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
+    if (hosting instanceof ScopeHosting) hosting.onItems = () => this.tell(item.id);
     const told = hosting.collaboration.watch(() => {
       if (!hosting.collaboration.running) {
         told();
@@ -478,6 +488,19 @@ export class Hostings {
   /* stops every collaboration of the page, as when the page is left or the person signs out (FR-034) */
   async stopAll(): Promise<void> {
     await Promise.all([...this.running.keys()].map(id => this.stop(id)));
+  }
+
+  /* what is shared now, and by how many: the same text as long as no document starts or stops being shared and
+     nobody joins or leaves */
+  summary(): string {
+    return [...this.running]
+      .filter(([, one]) => one.collaboration.running)
+      .map(([id, one]) =>
+        [id, one.collaboration.roster().length, one instanceof ScopeHosting ? one.coveredIds().join('+') : ''].join(
+          ':',
+        ),
+      )
+      .join();
   }
 
   /* calls back whenever a document starts or stops being shared, or what is done in it changed */
