@@ -6,7 +6,7 @@ import type { Participant } from '../../../storage/collaborate/protocol';
 import type { Doing as Reported } from '../../../storage/collaborate/protocol';
 import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';
 import type { Item } from '../ide/types';
-import { isShared, type Hostings } from './session';
+import { isShared, ScopeHosting, type Hostings } from './session';
 
 /* how often what this page does is sent, at most: a pointer moves smoothly at that rate (FR-014, research R6) */
 const REPORT_MS = 33;
@@ -47,7 +47,10 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
   const flush = (id: string): void => {
     const doing = pending.get(id);
     pending.delete(id);
-    if (doing) hostings.of(id)?.collaboration.hostDoing(doing);
+    const hosting = hostings.of(id);
+    /* in a hierarchy that is shared, what this page does is in the document it shows */
+    if (doing && hosting)
+      hosting.collaboration.hostDoing(hosting instanceof ScopeHosting ? { ...doing, doc: id } : doing);
   };
   return {
     offer: item =>
@@ -63,7 +66,17 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       if (!hosting) return null;
       const { collaboration } = hosting;
       const doings = collaboration.doings();
-      const all = collaboration.roster().map(one => collaborator(one, doings.get(one.id), collaboration.id));
+      /* in a hierarchy that is shared, only what the others do in this document shows on it */
+      const scoped = hosting instanceof ScopeHosting;
+      const all = collaboration
+        .roster()
+        .map(one =>
+          collaborator(
+            one,
+            !scoped || doings.get(one.id)?.doc === item.id ? doings.get(one.id) : undefined,
+            collaboration.id,
+          ),
+        );
       const me = all.find(one => one.me);
       if (!me) return null;
       const followed = hosting.following ? all.find(one => one.id === hosting.following && !one.me) : undefined;
@@ -84,7 +97,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       const hosting = hostings.of(item);
       if (!hosting || hosting.following === id) return;
       hosting.following = id;
-      hosting.collaboration.hostDoing({ follows: id });
+      hosting.collaboration.hostDoing(
+        hosting instanceof ScopeHosting ? { follows: id, doc: item.id } : { follows: id },
+      );
     },
     watch: (item, changed) => hostings.watch(item, changed),
   };

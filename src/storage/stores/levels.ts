@@ -93,13 +93,15 @@ export class LevelsStore {
     return this.call(Levels.method.shareLayout, { itemId: level.id });
   }
 
-  /* puts a note on the canvas of a level; the backend says who added it and when */
-  async addNote(level: Item, box: NoteBox, colour = '', text = ''): Promise<NoteAdded> {
+  /* puts a note on the canvas of a level; the backend says who added it and when. id is the id it is to have, where a
+     collaboration gave it one. */
+  async addNote(level: Item, box: NoteBox, colour = '', text = '', id = ''): Promise<NoteAdded> {
     const added = await this.call(Levels.method.addNote, {
       itemId: level.id,
       box,
       colour,
       text,
+      noteId: id,
     });
     const note = level.notes?.find(note => note.id === added.noteId);
     if (!note) throw new Error('The note that was added is not on its level.');

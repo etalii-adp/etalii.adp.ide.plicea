@@ -5,6 +5,7 @@ import { show } from './docks';
 import { asText, fileUnder, ROOT } from './model';
 import { repaint, repaintAll } from './repaint';
 import { PLACES_OF } from './places';
+import { portal } from './portal';
 import { state } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
@@ -19,6 +20,7 @@ export function reveal(item: Item): void {
 /* Opens an item in the document area and selects it. mode says how it shows: editor is not as a canvas, which leaves
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
+  if (portal.opens && !portal.opens(item)) return pick(item);
   state.document = state.selected = item;
   state.inspected = null;
   const chosen = state.documentModes[item.id];

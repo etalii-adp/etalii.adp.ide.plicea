@@ -1,0 +1,238 @@
+/* Collaborate on an area (Peter, 2026-12-07): the host starts a collaboration on an area from the Explorer, and the
+   guest's shared view shows the Explorer with the area, the items under it whose tool collaborates and the items above
+   it, which open nothing; the area's canvas and each shared document open there as the host has them, and a change at
+   one shows at the other; an item the host adds under the area shows at the guest, and one it deletes goes. A host in
+   the showcase and a guest, each in a browser context of its own, connected through the tests' signalling relay on the
+   loopback. node test/e2e/hierarchy-collaborate.mjs */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo, expand, row } from './page.mjs';
+import { serve } from './serve.mjs';
+import { startRelay } from '../support/relay.mjs';
+
+const relay = await startRelay();
+const site = await serve(resolve('dist'));
+const browser = await chromium.launch();
+const errors = [];
+let failed = 0;
+const fail = message => {
+  throw new Error(message);
+};
+
+async function pageOf(size) {
+  const context = await browser.newContext({ viewport: size, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  return page;
+}
+async function until(check, what, within = 5000) {
+  const end = Date.now() + within;
+  while (!(await check())) {
+    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    await new Promise(done => setTimeout(done, 100));
+  }
+}
+const menuItem = (page, name) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
+/* the names of the rows of the Explorer, as they are drawn */
+const rowsOf = page => page.locator('#tree .row .nm').evaluateAll(list => list.map(one => one.textContent.trim()));
+/* the names of the variables and loops of the causal loop diagram the document area shows */
+const loopsOf = page =>
+  page.locator('#doc .km-loops [data-el]').evaluateAll(list => list.map(one => one.textContent.trim()));
+/* the names of the cards of the canvas the document area shows */
+const cardsOf = page =>
+  page.locator('#doc .card > .ch > b').evaluateAll(list => list.map(one => one.textContent.trim()));
+
+async function test(name, run) {
+  try {
+    await run();
+    if (errors.length) fail(errors.splice(0).join('; '));
+    console.log(`ok    ${name}`);
+  } catch (e) {
+    failed++;
+    errors.length = 0;
+    if (process.env.SHOTS)
+      for (const [who, page] of [
+        ['host', host],
+        ['ana', ana],
+      ])
+        await page
+          ?.screenshot({ path: `${process.env.SHOTS}/hierarchy-${name.slice(11, 31).replace(/\W/g, '-')}-${who}.png` })
+          .catch(() => {});
+    console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
+  }
+}
+
+const host = await pageOf({ width: 1440, height: 900 });
+let ana;
+let link;
+const SHARED = ['Documentation', 'Platform map', 'Data quality dynamics', 'Platform sketch'];
+
+await test('hierarchy: the host starts collaborating on an area from the Explorer', async () => {
+  await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
+  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await expand(host, 'Documentation');
+  await row(host, 'Documentation').click({ button: 'right' });
+  await menuItem(host, 'Collaborate…').click();
+  await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
+  link = await host.locator('#co-running .co-address').first().inputValue();
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+    fail(`the link is not one of the shared view: ${link}`);
+  await host.locator('.dlg button[data-x]').click();
+});
+
+await test('hierarchy: the guest sees the area, the shared items under it and the items above it, and nothing else', async () => {
+  ana = await pageOf({ width: 1280, height: 800 });
+  await ana.goto(link);
+  await ana.locator('#co-name').fill('Ana');
+  await ana.locator('#joinForm button.pri').click();
+  await ana.locator('#tree .row').first().waitFor({ timeout: 8000 });
+  await until(
+    async () => {
+      const rows = await rowsOf(ana);
+      return SHARED.every(name => rows.includes(name));
+    },
+    async () => `the guest's Explorer shows ${(await rowsOf(ana)).join(', ')}`,
+  );
+  const rows = await rowsOf(ana);
+  for (const name of SHARED) if (!rows.includes(name)) fail(`the guest's Explorer has no ${name}: ${rows.join(', ')}`);
+  for (const name of ['Architecture overview', 'Onboarding guide'])
+    if (rows.includes(name)) fail(`the guest's Explorer shows ${name}, which is not shared`);
+  const above = await row(host, 'Documentation').evaluate(one => {
+    const names = [];
+    for (let at = one.previousElementSibling; at; at = at.previousElementSibling)
+      if (
+        parseInt(getComputedStyle(at).getPropertyValue('--d') || '0') <
+        parseInt(getComputedStyle(one).getPropertyValue('--d') || '0')
+      )
+        names.unshift(at.querySelector('.nm')?.textContent.trim());
+    return names;
+  });
+  if (!rows.includes(above[0])) fail(`the guest's Explorer has not the project above the area: ${rows.join(', ')}`);
+});
+
+await test("hierarchy: the area's canvas shows at the guest, and an item above it opens nothing", async () => {
+  await until(
+    async () => (await cardsOf(ana)).length >= 3,
+    async () => `the guest's canvas shows ${(await cardsOf(ana)).join(', ')}`,
+  );
+  const cards = await cardsOf(ana);
+  if (cards.includes('Architecture overview')) fail('the canvas at the guest shows a card that is not shared');
+  const project = (await rowsOf(ana))[0];
+  await row(ana, project).dblclick();
+  await new Promise(done => setTimeout(done, 300));
+  if ((await ana.locator('#tabs .tab', { hasText: project }).count()) !== 0)
+    fail(`${project}, above the shared area, opens at the guest`);
+  if (!(await rowsOf(ana)).includes('Documentation')) await expand(ana, project);
+});
+
+/* where a card is on the canvas the document area shows */
+const placeOf = (page, name) =>
+  page
+    .locator('#doc .card', { has: page.locator(`.ch > b:text-is("${name}")`) })
+    .first()
+    .evaluate(card => `${parseFloat(card.style.left)},${parseFloat(card.style.top)}`);
+
+await test("hierarchy: a card the guest moves on the area's canvas moves at the host", async () => {
+  await row(host, 'Documentation').dblclick();
+  await host.locator('#doc .card').first().waitFor();
+  const card = ana.locator('#doc .card', { has: ana.locator('.ch > b:text-is("Platform map")') }).first();
+  const box = await card.boundingBox();
+  const before = await placeOf(host, 'Platform map');
+  await ana.mouse.move(box.x + 30, box.y + 10);
+  await ana.mouse.down();
+  await ana.mouse.move(box.x + 90, box.y + 70, { steps: 6 });
+  await ana.mouse.up();
+  const moved = await placeOf(ana, 'Platform map');
+  await until(
+    async () => (await placeOf(host, 'Platform map')) === moved,
+    async () =>
+      `the card is at ${await placeOf(host, 'Platform map')} at the host (${before} before), ${moved} at the guest`,
+  );
+});
+
+await test('hierarchy: a document under the area opens at the guest, and a change of the host shows there', async () => {
+  await row(ana, 'Data quality dynamics').dblclick();
+  await ana.locator('#doc .km-loops').waitFor();
+  await row(host, 'Data quality dynamics').dblclick();
+  await host.locator('#doc .km-loops').waitFor();
+  await until(
+    async () => JSON.stringify(await loopsOf(ana)) === JSON.stringify(await loopsOf(host)),
+    async () => `the diagram differs: ${(await loopsOf(ana)).join(', ')} | ${(await loopsOf(host)).join(', ')}`,
+  );
+  const first = (await loopsOf(host))[0];
+  await host.locator('#doc .km-loops .kn', { hasText: first }).first().click();
+  await host.keyboard.press('F2');
+  await host.locator('#doc .km-loops .km-edit').fill('Renamed by the host');
+  await host.keyboard.press('Enter');
+  await until(
+    async () => (await loopsOf(ana)).includes('Renamed by the host'),
+    'the rename does not show at the guest',
+  );
+});
+
+await test('hierarchy: a variable the guest adds shows at the host, and its Undo takes it back', async () => {
+  const room = await ana.locator('#doc .surf').boundingBox();
+  await ana.mouse.click(room.x + 12, room.y + room.height - 12, { button: 'right' });
+  await ana.locator('body > .menu .mi', { hasText: 'Add Variable' }).click();
+  await ana.locator('#doc .km-loops .km-edit').fill('From Ana');
+  await ana.keyboard.press('Enter');
+  await until(async () => (await loopsOf(host)).includes('From Ana'), "the guest's variable does not show at the host");
+  await ana.locator('#doc .km-loops .kn', { hasText: 'From Ana' }).first().click();
+  await ana.keyboard.press('ControlOrMeta+z');
+  await ana.keyboard.press('ControlOrMeta+z');
+  await until(
+    async () => !(await loopsOf(host)).some(name => name === 'From Ana' || name === 'New variable'),
+    "the guest's Undo does not take its variable back",
+  );
+  if (!(await loopsOf(host)).includes('Renamed by the host')) fail("the guest's Undo took back the host's rename");
+});
+
+await test('hierarchy: an item the host adds under the area shows at the guest, and one it deletes goes', async () => {
+  await row(host, 'Documentation').click({ button: 'right' });
+  await menuItem(host, 'New').click();
+  await menuItem(host, 'New')
+    .locator('.menu > .mi', { has: host.locator(':scope > span:text-is("Mind map")') })
+    .first()
+    .click();
+  await host.locator('#rn').waitFor();
+  await host.waitForFunction(() => document.activeElement?.id === 'rn');
+  await host.keyboard.type('Shared ideas');
+  await host.keyboard.press('Enter');
+  await until(
+    async () => (await rowsOf(ana)).includes('Shared ideas'),
+    'the added mind map does not show at the guest',
+  );
+  await row(ana, 'Shared ideas').dblclick();
+  await ana.locator('#doc .km-mind .kn').first().waitFor();
+  await row(host, 'Shared ideas').dblclick();
+  const nodes = page => page.locator('#doc .km-mind .kn').evaluateAll(list => list.map(one => one.textContent));
+  await until(
+    async () => JSON.stringify(await nodes(ana)) === JSON.stringify(await nodes(host)),
+    async () => `the added mind map differs: ${await nodes(ana)} | ${await nodes(host)}`,
+  );
+  await row(host, 'Shared ideas').click();
+  await host.locator('#tree').press('Delete');
+  await host
+    .locator('.dlg .btn.pri')
+    .click({ timeout: 1500 })
+    .catch(() => {});
+  await until(async () => !(await rowsOf(ana)).includes('Shared ideas'), 'the deleted mind map stays at the guest');
+});
+
+await test('hierarchy: stopping ends it for the guest', async () => {
+  await row(host, 'Documentation').click({ button: 'right' });
+  await menuItem(host, 'Collaborating…').click();
+  await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
+  await until(
+    async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
+    'the guest is not told that the collaboration ended',
+  );
+});
+
+await browser.close();
+await relay.close();
+await site.close?.();
+console.log(failed ? `${failed} failed` : 'hierarchy collaborate: all passed');
+process.exit(failed ? 1 : 0);

@@ -1,7 +1,9 @@
 /* The shared view of a collaboration (spec 102): a page that a link opens, which asks a short name, joins the host
    over the collaboration's connection, and then shows the shared drawing in the shell the IDE is drawn by, with the
-   canvas, the Toolbox and the Properties alone (portal.ts, guest). Nothing of the host's computer is read: the drawing
-   and every change arrive over the connection, and Undo and Redo are carried out by the host. */
+   canvas, the Toolbox and the Properties alone (portal.ts, guest). Where the host shares an area or a group, the page
+   shows the Explorer too, with the items the host shares and the ones above them, which do not open. Nothing of the
+   host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
+   out by the host. */
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';
@@ -9,10 +11,11 @@ import { startPage } from '../common/page';
 import { toast } from '../common/popups';
 import { GuestPresence } from '../common/collaborate/guest';
 import { connectingOf } from '../common/collaborate/session';
-import { says } from '../common/ide/portal';
+import { says, type Portal } from '../common/ide/portal';
+import type { Item } from '../common/ide/types';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
-import { personal, Storage, GuestBackend, type Welcomed } from '../../storage';
+import { personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
 import { DEFAULT_CONNECTING } from '../../storage/collaborate/channel';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
@@ -32,6 +35,8 @@ const WORDS = {
 
 let storage: Storage | undefined;
 let backend: GuestBackend | undefined;
+/* the backend where a hierarchy is shared */
+let scope: ScopeGuestBackend | undefined;
 let presence: GuestPresence | undefined;
 
 const step = (what: ComponentChild): void => $('#co-step').replaceChildren(elementOf(h('div', null, what)));
@@ -40,6 +45,8 @@ const step = (what: ComponentChild): void => $('#co-step').replaceChildren(eleme
 function cannot(words: string): void {
   backend?.forget();
   backend = undefined;
+  scope?.forget();
+  scope = undefined;
   storage = undefined;
   $('#v-ide').hidden = true;
   $('#v-join').hidden = false;
@@ -61,10 +68,25 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     presence: (by, doing) => presence?.presence(by, doing),
     access: access => {
       backend?.access(access);
+      scope?.access(access);
       presence?.changed();
       if (shown) repaint('editor', 'properties');
     },
     labels: labels => backend?.told(labels),
+    docLabels: (doc, labels) => scope?.told(doc, labels),
+    items: items => {
+      if (scope) return scope.items(items);
+      const made = new ScopeGuestBackend(items, {
+        changed: (after, label, doc) => guest.changed(after, label, doc),
+        undo: (redo, doc) => guest.undo(redo, doc),
+      });
+      scope = made;
+      made.access(guest.access);
+      storage = new Storage(made);
+      shown = true;
+      says(portalOf(presence!, made));
+      void show();
+    },
     refused: (code, message) => {
       if (!shown || code === 'link' || code === 'version' || code === 'full') cannot(message);
       else toast(message);
@@ -77,6 +99,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       cannot(ENDED_WORDS[why]);
     },
     drawing: (drawing, identity, form) => {
+      if (scope) return scope.shown(drawing, identity, form);
       if (backend) return backend.shown(drawing);
       const welcomed: Welcomed = { identity, drawing, trail, form };
       backend = new GuestBackend(welcomed, {
@@ -90,9 +113,18 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     },
   });
   presence = new GuestPresence(guest);
-  says({
-    panels: ['properties', 'toolbox'],
-    canvas: false,
+  says(portalOf(presence));
+  /* leaving the page leaves the collaboration */
+  addEventListener('pagehide', () => void guest.leave());
+  guest.join(parts.link, name);
+}
+
+/* What the page says of itself: the canvas, the Toolbox and the Properties of one shared document, and where a
+   hierarchy is shared the Explorer as well, with the items that open; an item has no menu here. */
+function portalOf(presence: GuestPresence, scoped?: ScopeGuestBackend): Portal {
+  return {
+    panels: scoped ? ['explorer', 'properties', 'toolbox'] : ['properties', 'toolbox'],
+    canvas: !!scoped,
     single: true,
     guest: true,
     storage: () => storage!,
@@ -101,15 +133,14 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
     reads: READS,
-  });
-  /* leaving the page leaves the collaboration */
-  addEventListener('pagehide', () => void guest.leave());
-  guest.join(parts.link, name);
+    ...(scoped ? { itemMenu: () => [], opens: (item: Item) => scoped.opens(item.id) } : {}),
+  };
 }
 
 /* the drawing is here: it shows in the shell */
 async function show(): Promise<void> {
   document.documentElement.classList.add('guest');
+  document.documentElement.classList.toggle('scoped', !!scope);
   $('#v-join').hidden = true;
   $('#v-ide').hidden = false;
   await startShell();

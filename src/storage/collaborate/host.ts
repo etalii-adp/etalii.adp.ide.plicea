@@ -21,6 +21,7 @@ import {
   type HostMessage,
   type Participant,
   type RefusedCode,
+  type SharedItem,
 } from './protocol';
 
 /* how long a link can be used to join, in minutes (FR-022) */
@@ -51,23 +52,35 @@ interface Kept extends Participant {
   doing: Doing;
   heardAt: number;
   awaySince?: number;
+  /* the documents of a shared hierarchy this one was sent */
+  sent: Set<string>;
 }
 
-/* what the host's page hands a collaboration */
-export interface HostSide {
+/* what the host's page hands a collaboration of one document */
+export interface DocSide {
   /* how the document is shared: a drawing, a mind map (forms.ts) */
   form: SharedForm;
   /* the document as it is now, as its objects, with what identifies it; undefined where it cannot be read */
   drawing(): { identity: DocumentIdentity; drawing: Shared } | undefined;
   /* writes the document for the collaboration: as no command of the history (research R8) */
   write(drawing: Shared): Promise<void>;
-  /* the names and kinds of the path to the document, from the root (FR-007) */
+}
+/* What the host's page hands a collaboration of a hierarchy (an area or a group and what is under it): the items a
+   guest sees, and each document of them, by the id of its item; undefined where it is not shared, or is on its way. */
+export interface ScopeSide {
+  items(): SharedItem[];
+  doc(id: string): DocSide | undefined;
+}
+/* what the host's page hands a collaboration: one document, or a hierarchy (scope) */
+export type HostSide = (DocSide | { scope: ScopeSide }) & {
+  /* the names and kinds of the path to the document, or to the item whose hierarchy is shared, from the root
+     (FR-007) */
   trail(): Crumb[];
   /* the time now, in milliseconds; a test moves it on */
   now?(): number;
   /* waits a while; a test does not wait */
   wait?(ms: number): Promise<void>;
-}
+};
 
 const MESSAGES = {
   link: 'This link is not valid. Ask for a new one.',
@@ -80,7 +93,8 @@ export class HostCollaboration {
   readonly links: Link[] = [];
   private readonly participants = new Map<string, Kept>();
   private readonly avatars = new Avatars();
-  private readonly steps: Steps;
+  /* the steps of each document, by its id ('' where one document is shared) */
+  private readonly stepsOf = new Map<string, Steps>();
   private readonly banned = new Set<string>();
   private readonly wrong = new Map<string, { count: number }>();
   private readonly listeners = new Set<() => void>();
@@ -98,7 +112,6 @@ export class HostCollaboration {
     /* the room the pages meet in, which the wire was made for */
     readonly room: string = randomCode(),
   ) {
-    this.steps = new Steps(id => this.participants.get(id)?.name ?? 'someone', side.form.lines);
     wire.onMessage((message, from) => this.heard(message, from));
     wire.onLeave(from => this.left(from));
     this.ready = wire.self().then(self => {
@@ -113,6 +126,7 @@ export class HostCollaboration {
         link: '',
         doing: {},
         heardAt: this.now(),
+        sent: new Set(),
       };
       this.participants.set(self.peer, this.me);
     });
@@ -121,6 +135,33 @@ export class HostCollaboration {
   private now = (): number => this.side.now?.() ?? Date.now();
   private wait = (ms: number): Promise<void> =>
     this.side.wait ? this.side.wait(ms) : new Promise(done => setTimeout(done, ms));
+
+  /* whether a hierarchy is shared, and not one document */
+  get scoped(): boolean {
+    return 'scope' in this.side;
+  }
+  /* The side of a document, by the id of its item: the one document where one is shared, whatever is named; in a
+     shared hierarchy the one named, where it is an item a guest opens. */
+  private docSide(doc?: string): { key: string; side: DocSide } | undefined {
+    const side = this.side;
+    if (!('scope' in side)) return { key: '', side };
+    if (!doc || !side.scope.items().some(item => item.id === doc && item.open)) return undefined;
+    const found = side.scope.doc(doc);
+    return found && { key: doc, side: found };
+  }
+  private steps(key: string, form: SharedForm): Steps {
+    let steps = this.stepsOf.get(key);
+    if (!steps) {
+      steps = new Steps(id => this.participants.get(id)?.name ?? 'someone', form.lines);
+      this.stepsOf.set(key, steps);
+    }
+    return steps;
+  }
+  private labelsOf(id: string, key: string): { undo: string; redo: string } {
+    return this.stepsOf.get(key)?.labels(id) ?? { undo: '', redo: '' };
+  }
+  /* the doc a message is of, where a hierarchy is shared */
+  private ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
 
   /* the host's key, which a link carries so that a guest takes the host's peer alone */
   get hostKey(): string {
@@ -201,28 +242,34 @@ export class HostCollaboration {
 
   /* The host changed the document, from what it was to what it is to be, as the page holds it: one step of the
      host's, written and sent. */
-  hostChanged(after: unknown, label: string): Promise<void> {
+  hostChanged(after: unknown, label: string, doc?: string): Promise<void> {
     return this.inTurn(async () => {
-      const now = this.side.drawing();
-      if (!now) return;
-      const change = changeOf(now.drawing, this.side.form.sharedOf(after, now.drawing), this.side.form.lines);
-      await this.carryOut(this.me, label, now.drawing, change, true);
+      const found = this.docSide(doc);
+      const now = found?.side.drawing();
+      if (!found || !now) return;
+      const { form } = found.side;
+      const change = changeOf(now.drawing, form.sharedOf(after, now.drawing), form.lines);
+      await this.carryOut(this.me, label, found, now.drawing, change, true);
     });
   }
-  /* the host's own Undo and Redo of this document; says why where nothing is done */
-  hostUndo(redo = false): Promise<string | undefined> {
-    return this.inTurn(() => this.undoOf(this.me, redo));
+  /* the host's own Undo and Redo of a document; says why where nothing is done */
+  hostUndo(redo = false, doc?: string): Promise<string | undefined> {
+    return this.inTurn(() => this.undoOf(this.me, redo, doc));
   }
-  /* the labels of the host's own Undo and Redo */
-  hostLabels(): { undo: string; redo: string } {
-    return this.steps.labels(this.me.id);
+  /* the labels of the host's own Undo and Redo of a document */
+  hostLabels(doc?: string): { undo: string; redo: string } {
+    return this.labelsOf(this.me.id, this.docSide(doc)?.key ?? '');
   }
   /* The drawing changed otherwise, as outside the IDE: what changed is sent, and is no step of anyone. */
-  outside(before: Shared, after: Shared): void {
-    const change = changeOf(before, after, this.side.form.lines);
+  outside(before: Shared, after: Shared, doc?: string): void {
+    const found = this.docSide(doc);
+    if (!found) return;
+    const { form } = found.side;
+    const change = changeOf(before, after, form.lines);
     if (isEmpty(change)) return;
-    this.steps.removedOutside(change.remove);
+    this.stepsOf.get(found.key)?.removedOutside(change.remove);
     this.seq++;
+    /* every guest is sent every change, so that its seq holds; one that does not hold the document yet leaves it */
     for (const one of this.guests())
       this.send(
         {
@@ -230,11 +277,47 @@ export class HostCollaboration {
           t: 'patched',
           seq: this.seq,
           by: '',
-          patch: patchOf(change, 'Change', this.side.form.lines),
-          ...this.steps.labels(one.id),
+          patch: patchOf(change, 'Change', form.lines),
+          ...this.labelsOf(one.id, found.key),
+          ...this.ofDoc(found.key),
         },
         one.peer,
       );
+  }
+  /* The items of a shared hierarchy changed, or a document of it arrived: the guests get the items as they are now
+     and every document they do not hold yet. */
+  itemsChanged(): void {
+    if (!('scope' in this.side)) return;
+    const items = this.side.scope.items();
+    const open = new Set(items.filter(item => item.open).map(item => item.id));
+    for (const one of this.guests()) {
+      for (const id of one.sent) if (!open.has(id)) one.sent.delete(id);
+      this.send({ v: 1, t: 'items', items }, one.peer);
+      this.documentsTo(one, items);
+    }
+    for (const [key] of this.stepsOf) if (key && !open.has(key)) this.stepsOf.delete(key);
+    this.changed();
+  }
+  /* the documents of the shared hierarchy a guest does not hold yet, where they are there */
+  private documentsTo(one: Kept, items: readonly SharedItem[]): void {
+    if (!('scope' in this.side)) return;
+    for (const item of items) {
+      if (!item.open || one.sent.has(item.id)) continue;
+      const side = this.side.scope.doc(item.id);
+      const now = side?.drawing();
+      if (!side || !now) continue;
+      one.sent.add(item.id);
+      this.send(
+        {
+          v: 1,
+          t: 'document',
+          doc: item.id,
+          document: side.form.welcomeText(now.identity, now.drawing),
+          ...this.labelsOf(one.id, item.id),
+        },
+        one.peer,
+      );
+    }
   }
   /* the document was renamed or moved: the guests get the new breadcrumb */
   trailChanged(): void {
@@ -315,8 +398,7 @@ export class HostCollaboration {
       }
       this.remove(away);
     }
-    const now = this.side.drawing();
-    if (!now) return;
+    if (!('scope' in this.side) && !this.side.drawing()) return;
     /* a guest that comes back while it is away is the participant it was */
     let one = [...this.participants.values()].find(kept => kept.user === from.user && kept.state === 'away');
     if (one) {
@@ -336,6 +418,7 @@ export class HostCollaboration {
         link: link.code,
         doing: {},
         heardAt: this.now(),
+        sent: new Set(),
       };
       this.participants.set(one.id, one);
     }
@@ -348,7 +431,30 @@ export class HostCollaboration {
   }
 
   private welcome(one: Kept): void {
-    const now = this.side.drawing();
+    const side = this.side;
+    if ('scope' in side) {
+      /* the hierarchy, and then each of its documents */
+      const items = side.scope.items();
+      one.sent.clear();
+      this.send(
+        {
+          v: 1,
+          t: 'welcome',
+          you: one.id,
+          participants: this.roster(),
+          document: '',
+          trail: side.trail(),
+          seq: this.seq,
+          undo: '',
+          redo: '',
+          items,
+        },
+        one.peer,
+      );
+      this.documentsTo(one, items);
+      return;
+    }
+    const now = side.drawing();
     if (!now) return;
     this.send(
       {
@@ -356,10 +462,10 @@ export class HostCollaboration {
         t: 'welcome',
         you: one.id,
         participants: this.roster(),
-        document: this.side.form.welcomeText(now.identity, now.drawing),
-        trail: this.side.trail(),
+        document: side.form.welcomeText(now.identity, now.drawing),
+        trail: side.trail(),
         seq: this.seq,
-        ...this.steps.labels(one.id),
+        ...this.labelsOf(one.id, ''),
       },
       one.peer,
     );
@@ -396,14 +502,17 @@ export class HostCollaboration {
             this.welcome(one);
             return;
           }
-          const change = changeFrom(message.patch, this.side.form.lines);
-          const now = this.side.drawing();
+          const found = this.docSide(message.doc);
+          /* a change of a document that is no longer shared is dropped; the items the guest is sent say so */
+          if (!found) return;
+          const change = changeFrom(message.patch, found.side.form.lines);
+          const now = found.side.drawing();
           if ('wrong' in change || !now) {
             this.refuse(one.peer, 'check', 'wrong' in change ? change.wrong : 'The drawing cannot be read.');
             this.welcome(one);
             return;
           }
-          await this.carryOut(one, message.patch.label, now.drawing, change, true, message.id);
+          await this.carryOut(one, message.patch.label, found, now.drawing, change, true, message.id);
         });
         return;
       case 'undo':
@@ -413,7 +522,7 @@ export class HostCollaboration {
             this.refuse(one.peer, 'look');
             return;
           }
-          const why = await this.undoOf(one, message.t === 'redo');
+          const why = await this.undoOf(one, message.t === 'redo', message.doc);
           if (why) this.refuse(one.peer, 'undo', why);
         });
         return;
@@ -430,6 +539,7 @@ export class HostCollaboration {
   private async carryOut(
     one: Kept,
     label: string,
+    found: { key: string; side: DocSide },
     drawing: Shared,
     change: Change,
     asStep: boolean,
@@ -439,14 +549,15 @@ export class HostCollaboration {
       if (of !== undefined) this.welcome(one);
       return;
     }
-    if (asStep) this.steps.did(one.id, label, drawing, change);
-    await this.side.write(applied(drawing, change, this.side.form.lines));
-    this.patched(one, change, label, of);
+    const { form } = found.side;
+    if (asStep) this.steps(found.key, form).did(one.id, label, drawing, change);
+    await found.side.write(applied(drawing, change, form.lines));
+    this.patched(one, change, label, found, of);
   }
 
-  private patched(one: Kept, change: Change, label: string, of?: number): void {
+  private patched(one: Kept, change: Change, label: string, found: { key: string; side: DocSide }, of?: number): void {
     this.seq++;
-    const patch = patchOf(change, label, this.side.form.lines);
+    const patch = patchOf(change, label, found.side.form.lines);
     for (const guest of this.guests())
       this.send(
         {
@@ -456,28 +567,44 @@ export class HostCollaboration {
           by: one.id,
           patch,
           ...(guest === one && of !== undefined ? { of } : {}),
-          ...this.steps.labels(guest.id),
+          ...this.labelsOf(guest.id, found.key),
+          ...this.ofDoc(found.key),
         },
         guest.peer,
       );
     this.changed();
   }
 
-  private async undoOf(one: Kept, redo: boolean): Promise<string | undefined> {
-    const now = this.side.drawing();
-    if (!now) return 'The drawing cannot be read.';
-    const taken = redo ? this.steps.redo(one.id, now.drawing) : this.steps.undo(one.id, now.drawing);
+  private async undoOf(one: Kept, redo: boolean, doc?: string): Promise<string | undefined> {
+    const found = this.docSide(doc);
+    const now = found?.side.drawing();
+    if (!found || !now) return 'The drawing cannot be read.';
+    const steps = this.steps(found.key, found.side.form);
+    const taken = redo ? steps.redo(one.id, now.drawing) : steps.undo(one.id, now.drawing);
     if ('refused' in taken) {
       this.changed();
-      if (one !== this.me) this.patchedLabels(one);
+      if (one !== this.me) this.patchedLabels(one, found.key);
       return taken.refused;
     }
-    await this.carryOut(one, taken.label, now.drawing, taken.change, false);
+    await this.carryOut(one, taken.label, found, now.drawing, taken.change, false);
     return undefined;
   }
   /* tells a guest its own labels where nothing changed */
-  private patchedLabels(one: Kept): void {
-    this.welcome(one);
+  private patchedLabels(one: Kept, key: string): void {
+    if (!key) return this.welcome(one);
+    const found = this.docSide(key);
+    const now = found?.side.drawing();
+    if (!found || !now) return;
+    this.send(
+      {
+        v: 1,
+        t: 'document',
+        doc: key,
+        document: found.side.form.welcomeText(now.identity, now.drawing),
+        ...this.labelsOf(one.id, key),
+      },
+      one.peer,
+    );
   }
 
   /* ---- away and gone ------------------------------------------------------------------------------------- */
@@ -496,7 +623,7 @@ export class HostCollaboration {
   }
   private remove(one: Kept): void {
     one.state = 'gone';
-    this.steps.forget(one.id);
+    for (const steps of this.stepsOf.values()) steps.forget(one.id);
     this.participants.delete(one.id);
     for (const other of this.participants.values()) if (other.doing.follows === one.id) delete other.doing.follows;
     this.broadcastRoster();
