@@ -22,6 +22,7 @@ import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
+import { withApp } from './app';
 import { askManageRemotes, noRemoteWarning } from './remotes';
 import { repaint } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
@@ -269,13 +270,17 @@ const menus = (): Record<string, MenuEntry[]> => ({
     },
   ],
   Help: [
-    { label: 'Getting Started' },
+    {
+      label: 'Getting Started',
+      action: () => window.open('https://plicea.net/docs/getting-started/', '_blank', 'noopener'),
+    },
     { label: 'Keyboard Shortcuts' },
     { label: 'About Plicea ' + storage.catalogue.product },
   ],
 });
-/* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts) */
-const shownMenus = (): Record<string, MenuEntry[]> => (portal.menus ? portal.menus(menus()) : menus());
+/* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts), with the desktop
+   app's commands where it runs in the app (app.ts) */
+const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? portal.menus(menus()) : menus());
 
 /* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {

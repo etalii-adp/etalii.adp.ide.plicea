@@ -1,0 +1,71 @@
+/* The desktop app's commands are in the menus of the IDE and the administration portal where the page runs in the app,
+   and nowhere in a browser (src/client/common/ide/app.ts, Peter 2026-12-07: the app's own ⋮ menu is gone). */
+import assert from 'node:assert/strict';
+import { afterEach, test } from 'node:test';
+import type { MenuEntry, MenuItem } from '../../src/client/common/popups';
+import { inApp, withApp } from '../../src/client/common/ide/app';
+import { says, type Portal } from '../../src/client/common/ide/portal';
+
+const shell = (): Record<string, MenuEntry[]> => ({
+  File: [{ label: 'New Item…' }, { label: 'Open Project…' }, '-', { label: 'Close Project' }],
+  View: [{ label: 'Full Screen' }],
+  Help: [{ label: 'Getting Started' }, { label: 'About Plicea' }],
+});
+const labels = (entries: MenuEntry[]): string[] =>
+  entries.map(entry => (entry === '-' ? '-' : entry && 'label' in entry ? entry.label : '?'));
+const holder = globalThis as unknown as { window?: { pliceaApp?: unknown } };
+const ran: string[] = [];
+const inTheApp = (): void => {
+  holder.window = { pliceaApp: { platform: 'win32', run: (command: string) => ran.push(command) } };
+};
+
+afterEach(() => {
+  delete holder.window;
+  ran.length = 0;
+});
+
+test('in a browser the menus are the shell’s alone', () => {
+  holder.window = {};
+  says({} as Portal);
+  assert.equal(inApp(), false);
+  assert.deepEqual(withApp(shell()), shell());
+});
+
+test('in the app the IDE’s menus have the app’s commands, each where the shell has its like', () => {
+  inTheApp();
+  says({} as Portal);
+  const menus = withApp(shell());
+  assert.deepEqual(labels(menus.File), [
+    'New Item…',
+    'Open Project…',
+    'Open Folder',
+    'Restart Program',
+    '-',
+    'Close Project',
+    '-',
+    'Open Administration Portal',
+    'Open in Browser',
+    '-',
+    'Exit',
+  ]);
+  assert.deepEqual(labels(menus.View), ['Full Screen', '-', 'Reload Page', 'Developer Tools']);
+  assert.deepEqual(labels(menus.Help), [
+    'Start Code and Addresses',
+    'Program Output',
+    '-',
+    'Getting Started',
+    'About Plicea',
+    '-',
+    'Source and Issues',
+  ]);
+  (menus.File[2] as MenuItem).action?.();
+  assert.deepEqual(ran, ['openFolder']);
+});
+
+test('the administration portal has its own Open User Portal, and no entry that opens itself', () => {
+  inTheApp();
+  says({ administration: {} } as Portal);
+  const file = labels(withApp(shell()).File);
+  assert.ok(!file.includes('Open Administration Portal'));
+  assert.ok(file.includes('Open Folder') && file.includes('Exit'));
+});
