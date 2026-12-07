@@ -90,7 +90,7 @@ async function start(): Promise<void> {
   let name = '';
   let path = '';
   /* the workspace it is made in where no location is typed: the person's first until another is chosen */
-  let into = projects.workspaces[0]?.id ?? '';
+  let into = projects.makesIn[0]?.id ?? '';
   let branch = 'main';
   /* where the repository goes (spec 106) */
   const setup = new RemoteSetup(catalogue.hosting, () => name);
@@ -239,8 +239,8 @@ async function start(): Promise<void> {
       path,
       branch: copied ? copied.branch : branch,
       fixed: !!copied,
-      folder: folderOf(name, projects.workspaces.find(workspace => workspace.id === into)?.folder),
-      workspaces: projects.workspaces,
+      folder: folderOf(name, projects.makesIn.find(workspace => workspace.id === into)?.folder),
+      workspaces: projects.makesIn,
       chosen: into,
       choose: id => {
         into = id;

@@ -22,11 +22,11 @@ import { shortGuidOf } from '../../../storage/ids';
 import { cloneFolderName, SETTINGS_FILE, slug } from '../../../storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../../storage/text';
 import type { Account } from '../accounts';
-import type { DataFolder, DataUser, DataWorkspace } from '../admin/data-folder';
+import { DEFAULT_WORKSPACE, type DataFolder, type DataUser, type DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
 import { exampleCopy, exampleOffers } from '../examples';
 import { GitRefused, runGit } from '../git/run';
-import { parseRemotes } from '../git/status';
+import { parseRemotes, readRoot, type RootRead } from '../git/status';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
@@ -198,6 +198,11 @@ export function serveProjects(workspace: Workspace): void {
     new Refused('not-here', 'This program has no data folder, and so no workspaces.');
   /* the workspace a call names, of the person's own alone; the first where it names none */
   const chosen = (place: Place, id: string): Held => {
+    if (id === EXAMPLES)
+      throw new Refused(
+        'examples',
+        `${EXAMPLES_NAME} holds the examples of the published version: it is not renamed or deleted, and nothing new is made in it. Start Over takes the examples afresh.`,
+      );
     const found = id ? place.workspaces.find(one => one.id === id) : place.workspaces[0];
     if (!found) throw new Refused('unknown', 'That workspace is not one of yours.');
     return found;
@@ -218,8 +223,18 @@ export function serveProjects(workspace: Workspace): void {
     if (!named.some(one => one.repository.folder === basename(folder)))
       await place.data.addRepository(place.user, held, basename(folder), { folder: basename(folder) });
   };
+  /* The workspace a listed project is shown in: the one of the data folder that holds its repository; in the
+     showcase, Examples for the clone's, and the person's Default for one outside the data folder, as the projects
+     made before workspaces were (etalii.adp spec 105, amendment 2, research R16) */
+  const workspaceIdOf = (listed: Pick<Listed, 'repository'>, place?: Place): string => {
+    const { examples } = workspace;
+    if (examples && isWithin(examples.folder, listed.repository)) return EXAMPLES;
+    const held = holding(place, listed.repository)?.id;
+    if (held || !examples) return held ?? '';
+    return (place?.workspaces.find(one => one.name === DEFAULT_WORKSPACE) ?? place?.workspaces[0])?.id ?? '';
+  };
   const projectOf = async (listed: Listed, place?: Place) => ({
-    workspaceId: holding(place, listed.repository)?.id ?? '',
+    workspaceId: workspaceIdOf(listed, place),
     id: listed.id,
     name: listed.name,
     initials: initialsOf(listed.name),
@@ -246,6 +261,35 @@ export function serveProjects(workspace: Workspace): void {
     await keep(account, kept);
     return listed;
   };
+  /* The other projects of the showcase's Examples are in every account's list too, once, after the ones there,
+     without becoming the one that was opened last (spec 105, FR-041) */
+  const examplesFor = new Map<string, Promise<unknown>>();
+  const withExamples = (account: Account): Promise<unknown> => {
+    const also = workspace.examples?.also ?? [];
+    if (!also.length) return Promise.resolve();
+    let once = examplesFor.get(account.id);
+    if (!once)
+      examplesFor.set(
+        account.id,
+        (once = (async () => {
+          const kept = await listOf(account);
+          let added = false;
+          for (const at of also)
+            if (!kept.projects.some(project => project.id === at.id)) {
+              kept.projects.push({
+                id: at.id,
+                name: at.name,
+                colour: BADGE_COLOURS[kept.projects.length % BADGE_COLOURS.length],
+                repository: at.repository,
+                root: at.root,
+              });
+              added = true;
+            }
+          if (added) await keep(account, kept);
+        })()),
+      );
+    return once;
+  };
   /* The project the program was started on is in the list of whoever signs in, first: entered once for an account in
      a run of the program, so that a list somebody arranged since, or took the project off, stays as it is. */
   const startedFor = new Map<string, Promise<unknown>>();
@@ -258,10 +302,18 @@ export function serveProjects(workspace: Workspace): void {
   };
   const snapshot = async (account: Account) => {
     await withStarted(account);
+    await withExamples(account);
     const kept = await listOf(account);
     const started = workspace.started?.id ?? '';
     const place = await placeOf(account);
     const workspaces: MessageInitShape<typeof WorkspaceSchema>[] = [];
+    if (workspace.examples)
+      workspaces.push({
+        id: EXAMPLES,
+        name: EXAMPLES_NAME,
+        folder: workspace.examples.folder,
+        repositories: 1,
+      });
     for (const one of place?.workspaces ?? [])
       workspaces.push({
         id: one.id,
@@ -468,6 +520,19 @@ export function serveProjects(workspace: Workspace): void {
     }
   });
 
+  /* what deleting a workspace loses for good, per project of it (spec 105, FR-044, research R17) */
+  server.on(Projects.method.readWorkspaceLoss, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const place = await placeOf(account);
+    if (!place) throw NO_WORKSPACES();
+    const held = chosen(place, request.workspaceId || '-');
+    const kept = await listOf(account);
+    const projects = [];
+    for (const project of kept.projects.filter(one => workspaceIdOf(one, place) === held.id))
+      projects.push({ name: project.name, lost: lossOf(await readRoot(project.repository, project.root)) });
+    return { projects };
+  });
+
   /* ---- making, renaming and deleting a workspace ---- */
   server.on(Projects.method.createWorkspace, async (request, call) => {
     const account = accountOf(workspace, call);
@@ -491,6 +556,9 @@ export function serveProjects(workspace: Workspace): void {
     const place = await placeOf(account);
     if (!place) throw NO_WORKSPACES();
     const held = chosen(place, request.workspaceId || '-');
+    /* in the showcase a delete is lost for good: the name is typed to confirm it, and checked here (FR-044) */
+    if (workspace.inBrowser && request.confirmName !== held.name)
+      throw new Refused('confirm', `Type ${held.name} to delete it.`);
     if (place.workspaces.length === 1) throw new Refused('last', `${held.name} is your only workspace, and stays.`);
     const holds = await place.data.repositoryCount(place.user, held);
     if (holds && !request.withRepositories)
@@ -500,7 +568,7 @@ export function serveProjects(workspace: Workspace): void {
       );
     /* its projects leave the list before their folders go */
     const kept = await listOf(account);
-    const gone = kept.projects.filter(project => isWithin(held.path, project.repository));
+    const gone = kept.projects.filter(project => workspaceIdOf(project, place) === held.id);
     if (gone.length) {
       kept.projects = kept.projects.filter(project => !gone.includes(project));
       if (gone.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = kept.projects[0]?.id ?? '';
@@ -510,4 +578,21 @@ export function serveProjects(workspace: Workspace): void {
     await tell(account, call);
     return snapshot(account);
   });
+}
+
+/* the workspace "Examples" of the showcase, by its id and its name (spec 105, amendment 2) */
+export const EXAMPLES = 'examples';
+export const EXAMPLES_NAME = 'Examples';
+
+/* Why the work of a repository is lost for good where its folder goes, in words; empty where all of it is on a remote
+   (spec 105, FR-044). */
+export function lossOf(read: RootRead): string {
+  if (read.unavailable) return 'It is no repository git can read: everything in it is lost.';
+  const lost: string[] = [];
+  if (!read.remotes.length) lost.push('it has no remote, so all of its work is lost');
+  else if (read.head && !read.upstream) lost.push(`its branch ${read.branch || read.detached} was never pushed`);
+  else if (read.ahead) lost.push(`${read.ahead} ${read.ahead === 1 ? 'commit is' : 'commits are'} not pushed`);
+  if (read.changed.length)
+    lost.push(`${read.changed.length} ${read.changed.length === 1 ? 'change is' : 'changes are'} not committed`);
+  return lost.length ? lost.join('; ').replace(/^./, first => first.toUpperCase()) + '.' : '';
 }

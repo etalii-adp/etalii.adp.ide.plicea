@@ -115,6 +115,7 @@ export function serveCreate(world: World): void {
 
   /* a project the page makes is a repository of its own, in no other (spec 106, FR-003) */
   server.on(Projects.method.readRepositoryAt, () => ({}));
+  server.on(Projects.method.readWorkspaceLoss, () => ({}));
 
   server.on(Projects.method.create, (request, call) => {
     const name = projectName(request.name);

@@ -141,12 +141,56 @@ export const WorkspaceName = ({ name }: { name: string }): VNode => (
   </>
 );
 /* what "Delete" of a workspace asks */
-export const WorkspaceGoes = ({ workspace }: { workspace: WorkspaceInfo }): VNode => (
-  <p id="ws-goes">
-    {workspace.repositories
-      ? `${workspace.name} holds ${workspace.repositories} ${workspace.repositories === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it, files and all.`
-      : `${workspace.name} holds nothing. Its folder is deleted.`}
-  </p>
+/* In the showcase (etalii.adp spec 105, FR-044), losses are the projects of the workspace with what of each is lost for
+   good, and the name is typed to confirm the delete. */
+export const WorkspaceGoes = ({
+  workspace,
+  losses,
+}: {
+  workspace: WorkspaceInfo;
+  losses?: readonly { name: string; lost: string }[];
+}): VNode => (
+  <>
+    <p id="ws-goes">
+      {workspace.repositories
+        ? `${workspace.name} holds ${workspace.repositories} ${workspace.repositories === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it, files and all.`
+        : `${workspace.name} holds nothing. Its folder is deleted.`}
+    </p>
+    {losses ? (
+      <>
+        {losses.some(one => one.lost) ? (
+          <>
+            <p class="ws-perma">
+              <b>Lost for good.</b> This work is in this browser only and cannot be brought back:
+            </p>
+            <ul id="ws-lost">
+              {losses
+                .filter(one => one.lost)
+                .map(one => (
+                  <li key={one.name} data-lost={one.name}>
+                    <b>{one.name}</b>: {one.lost}
+                  </li>
+                ))}
+            </ul>
+          </>
+        ) : null}
+        {losses.some(one => !one.lost) ? (
+          <p id="ws-safe">
+            On a remote, and can be cloned again:{' '}
+            {losses
+              .filter(one => !one.lost)
+              .map(one => one.name)
+              .join(', ')}
+            .
+          </p>
+        ) : null}
+        <label for="ws-confirm">
+          Type <b>{workspace.name}</b> to delete it
+        </label>
+        <input class="in" id="ws-confirm" autocomplete="off" spellcheck={false} />
+      </>
+    ) : null}
+  </>
 );
 
 /* What "Clone Repository" asks, as "Get from Version Control" of a JetBrains IDE does, with the branch or the tag and

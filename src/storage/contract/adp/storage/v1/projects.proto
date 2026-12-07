@@ -28,6 +28,8 @@ service Projects {
   // Deletes a workspace with its folder. The last workspace of a person is refused, and one that holds a repository
   // is deleted only where the request says so: its clones are deleted with it, and its projects leave the list.
   rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (ProjectsSnapshot);
+  // What deleting a workspace loses for good (etalii.adp spec 105, FR-044).
+  rpc ReadWorkspaceLoss(WorkspaceLossRequest) returns (WorkspaceLoss);
 }
 
 message ReadProjectsRequest {}
@@ -98,6 +100,24 @@ message DeleteWorkspaceRequest {
   string workspace_id = 1;
   // True where the workspace is deleted although it holds repositories.
   bool with_repositories = 2;
+  // The workspace's name as the person typed it to confirm, where the backend asks for it (etalii.adp spec 105,
+  // FR-044): the delete is refused unless it is the workspace's name.
+  string confirm_name = 3;
+}
+
+message WorkspaceLossRequest {
+  string workspace_id = 1;
+}
+
+// What deleting a workspace loses, per project of it (etalii.adp spec 105, FR-044, research R17).
+message WorkspaceLoss {
+  repeated ProjectLoss projects = 1;
+}
+
+message ProjectLoss {
+  string name = 1;
+  // Empty where all of its work is on a remote; otherwise why it is lost for good, in words.
+  string lost = 2;
 }
 
 message OpenProjectRequest {

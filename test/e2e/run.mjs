@@ -28,6 +28,7 @@ import {
   showcaseBlocked,
   showcaseNewer,
   showcaseAccounts,
+  showcaseWorkspaces,
   showcaseClone,
   showcasePush,
   showcaseWizard,
@@ -7245,6 +7246,9 @@ let stand = null;
 const standing = async () => (stand ??= await standIn());
 await test('showcase clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
   await showcaseClone(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: a new account has Examples and Default, and adds, renames and deletes a workspace of its own, a delete naming what is lost for good', async (context, errors) => {
+  await showcaseWorkspaces(context, site.url, one => newPage(one, errors), await standing());
 });
 await test('showcase clone: two accounts of one browser sign up, out and in, each sees Atlas, and a project of one is in its list only', async (context, errors) => {
   await showcaseAccounts(context, site.url, one => newPage(one, errors), await standing());
