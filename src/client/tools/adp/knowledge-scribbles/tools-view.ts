@@ -49,12 +49,11 @@ import { Scribbles, type Deed } from './tools-view.tsx';
 import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen, isText } from './tools-ways';
 import { LABEL, lineLookOf, lineWay, lookOf, MEMO, SELECT, setEraserOf } from './tools-ways';
 import { setLineLookOf, setLookOf, setTextLookOf, sized, textLookOf, wayIcon, wayName, WAYS } from './tools-ways';
+import { objectLines, objectsOf } from '../../../../service/tools/adp/knowledge-scribbles/disk/tools-disk';
 import { capability, host } from '../../../common/tool/host';
 import {
   $maybe,
   choice,
-  scribblesLines,
-  scribblesObjects,
   typed,
   type DeepReadonly,
   type Edits,
@@ -521,7 +520,7 @@ function choose(way: string): void {
 /* ---- the commands of the Edit menu and of the menu of a selection (FR-042, FR-043) ----------------------------- */
 
 /* objects as the lines of a file and back, as the storage has them: what is copied is kept as lines */
-const AS: AsLines = { lines: scribblesLines, objects: scribblesObjects };
+const AS: AsLines = { lines: objectLines, objects: objectsOf };
 /* what a drawing copies and pastes, among everything a window may have copied */
 const COPIED_OF = 'scribbles';
 const NOTHING_SELECTED = 'Nothing is selected';
@@ -621,7 +620,7 @@ function editsOf(shown: Shown<ScribblesDocument>): Edits {
     void adds(shown, label, make, then);
   const was = needs.clipboard.get(COPIED_OF);
   const lines = was?.lines ?? [];
-  const pasting = scribblesObjects(lines) ?? [];
+  const pasting = objectsOf(lines) ?? [];
   return {
     cut: changes(() => {
       copy();

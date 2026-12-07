@@ -4,12 +4,10 @@
    root has the .gitignore and .gitattributes a project needs for git. Nothing here writes a file. */
 import { keptOf } from '../backends/_example/kept';
 import { catalogue } from '../backends/common/catalogue';
-import { isPage } from '../backends/common/server/project';
+import { folderOf } from '../backends/common/server/project';
 import { starterOf } from '../backends/common/server/starters';
 import { planOf, type Plan, type Planned } from '../backends/common/server/wizard-plan';
-import type { PageDocument } from '../../storage/documents';
 import { newDiskName } from '../disk/names';
-import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../tools/adp/tools-disk';
 import { writeProject, type Folder, type Part } from '../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../disk/root-files';
 import { SHARED_HEADER, type Settings } from '../disk/settings';
@@ -30,7 +28,7 @@ const toolKind = (kindName: string): Kind | undefined =>
 /* The file a document is kept as, by the kind it is of: text that ends in a line end, and what a tool reads as JSON
    over several lines, so that a change to it is a change of a few lines. */
 export function keptAs(kindName: string, document: string): string {
-  return keptOf(toolKind(kindName)?.tool ?? '', document, () => '');
+  return keptOf(toolKind(kindName) ?? { tool: '', storedSuffix: '' }, document, () => '');
 }
 
 /* what a new element that is kept as the files of a folder starts with: its files, and what its .adp says of it
@@ -40,26 +38,20 @@ export interface Started {
   keys: Pick<Settings, 'from' | 'components' | 'sections'>;
 }
 /* The files of a new element of a kind that is kept as the files of a folder, from the document it starts with or else
-   the one its tool starts a new one with. The document is the first of the files; a web page is its page.html, in the
-   one form a program writes it in, its page.css and the three keys of its .adp (project-format.md, section 12). */
+   the one its tool starts a new one with. The document is the first of the files; a kind whose tool provides a folder
+   form (a web page) is the files that form writes and the keys of its .adp (project-format.md, section 12). */
 export function startedAs(kind: Pick<Kind, 'name' | 'storedFiles'>, name: string, document?: string): Started {
   const starts = document || (starterOf(kind.name, name) ?? '');
   const of = toolKind(kind.name);
-  if (of && isPage(of)) {
-    const page = JSON.parse(starts || '{}') as Partial<PageDocument>;
-    const sections = page.sections ?? [];
-    const keys: Started['keys'] = {};
-    if (page.from) keys.from = page.from;
-    if (page.components?.length) keys.components = [...page.components];
-    const lines = sectionLinesOf({ sections });
-    if (lines.length) keys.sections = lines;
-    return {
-      files: new Map([
-        [PAGE_HTML, writePageHtml(name, { sections })],
-        [PAGE_CSS, page.css ?? ''],
-      ]),
-      keys,
-    };
+  const form = of && folderOf(of);
+  if (form) {
+    const started = JSON.parse(starts || '{}') as unknown;
+    const written = form.write(name, started);
+    /* what is empty is not written in the .adp */
+    const keys = Object.fromEntries(
+      Object.entries(form.settings(started)).filter(([, value]) => (Array.isArray(value) ? value.length : value)),
+    ) as Started['keys'];
+    return { files: new Map(form.files.map(file => [file, written[file] ?? ''])), keys };
   }
   const kept = keptAs(kind.name, starts);
   return { files: new Map(kind.storedFiles.map((file, at) => [file, at ? '' : kept])), keys: {} };

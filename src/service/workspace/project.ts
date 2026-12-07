@@ -13,7 +13,7 @@ import { open, readFile, stat } from 'node:fs/promises';
 import { join as onDisk } from 'node:path';
 
 import { Refused } from '../../storage/backend';
-import { isPage } from '../backends/common/server/project';
+import { folderOf } from '../backends/common/server/project';
 import {
   conflictError,
   duplicateIds,
@@ -25,8 +25,7 @@ import {
   type DiskError,
 } from '../disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../disk/level';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../tools/adp/tools-disk';
-import { readPageHtml } from '../tools/adp/tools-html';
+import { folderReaderOf } from '../tools/readers';
 import { takenBy } from '../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../disk/root-files';
 import { readDocument, type DocumentRead } from '../disk/document';
@@ -45,7 +44,14 @@ import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/c
 import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
 
 import { shortGuidOf } from '../../storage/ids';
-import { diskOf, isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import {
+  diskOf,
+  inSentence,
+  isAdpDocument,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  USER_SETTINGS_FILE,
+} from '../../storage/rules';
 import { READS } from '../../client/tools/adp/tools-reads';
 import { filled, readFilled, type Settles, type Whole } from './filled';
 import { NotFollowed, type Followed, type Links, type Place } from './links';
@@ -535,10 +541,10 @@ export class DiskProject {
     if (!this.levelled(node)) return undefined;
     return (node.held ??= await this.read(node));
   }
-  /* true for an element that is a web page */
+  /* true for an element kept as the files of its folder (a web page) */
   private paged(node: Node): boolean {
     const kind = this.kind(node);
-    return !!kind && isPage(kind);
+    return !!kind && !!folderOf(kind);
   }
   /* What is wrong with a web page (spec 099; project-format.md, section 12), which is three files of its folder: its
      page.html or its page.css is not there, is empty, is no text, is larger than what is opened or holds a conflict;
@@ -548,13 +554,15 @@ export class DiskProject {
     const kind = this.kind(node);
     const own = node.found.own;
     if (node.out) return;
-    if (!kind || !isPage(kind) || !own) {
+    const form = kind && folderOf(kind);
+    const reader = kind && folderReaderOf(kind.type);
+    if (!form || !reader || !own) {
       /* what was a page and is none now, as when its own .adp cannot be read, has nothing wrong as a page */
       if (node.seen !== undefined) node.wrong = undefined;
       node.seen = undefined;
       return;
     }
-    const paths = [PAGE_HTML, PAGE_CSS].map(name => join(node.path, name));
+    const paths = form.files.map(name => join(node.path, name));
     const files = await Promise.all(
       paths.map(async path => {
         const file = await this.absolute(path).catch(() => undefined);
@@ -583,7 +591,7 @@ export class DiskProject {
         /* no file is there to open as text: the file is put back */
         node.wrong = {
           code: 'unreadable-document',
-          message: `"${node.found.name}" is a web page and its file, ${path}, is not there.`,
+          message: `"${node.found.name}" is a ${inSentence(kind.label)} and its file, ${path}, is not there.`,
           paths: [path],
           itemId: node.id,
         };
@@ -602,18 +610,14 @@ export class DiskProject {
       if (node.wrong || !('text' in read)) return;
       texts.push(read.text);
     }
-    const html = readPageHtml(texts[0]);
-    if ('error' in html) {
-      node.wrong = unread(paths[0], html.error);
-      return;
-    }
-    const page = pageOf(node.path, own, html.sections, texts[1]);
-    /* what is wrong between the two is put right in either: the line is taken out, or the section is put back */
-    if ('error' in page)
+    const page = reader.read(node.path, own, Object.fromEntries(form.files.map((name, at) => [name, texts[at]])));
+    if ('unreadable' in page) node.wrong = unread(join(node.path, page.unreadable), page.why);
+    /* what is wrong between the files is put right in either: the line is taken out, or the section is put back */
+    else if ('error' in page)
       node.wrong = {
         code: 'unreadable-document',
         message: page.error,
-        paths: [join(node.path, SETTINGS_FILE), paths[0]],
+        paths: page.files.map(name => join(node.path, name)),
         itemId: node.id,
         asText: true,
       };

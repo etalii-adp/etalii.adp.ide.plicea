@@ -87,5 +87,3 @@ export { $, $$, $maybe, draw, escapeHtml } from '../dom';
 export { follow, still, take } from '../drag';
 export { slug } from '../../../storage/rules';
 export { newShortGuid } from '../../../storage/ids';
-/* the objects of a drawing as the lines its file holds, and back (spec 100) */
-export { objectLines as scribblesLines, objectsOf as scribblesObjects } from '../../../service/tools/adp/tools-disk';

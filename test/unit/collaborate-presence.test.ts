@@ -10,7 +10,7 @@ import type { Item } from '../../src/client/common/ide/types';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import type { Participant } from '../../src/storage/collaborate/protocol';
-import { lineOfObject } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { lineOfObject, objectOfLine } from '../../src/service/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { Room, settle } from './collaborate-wires';
 
@@ -133,7 +133,7 @@ test('what a guest does reaches the tool as the others: its avatar, pointer, sel
   assert.ok(other.figure && other.colour);
   assert.deepEqual(other.pointer, { x: 10, y: 20 });
   assert.deepEqual(other.selection, ['aaaaaaaaaa']);
-  assert.equal((other.live as ScribblesObject).id, 'livelivel1');
+  assert.equal(objectOfLine(other.live ?? '')?.id, 'livelivel1');
   assert.ok(told > 0, 'the tool is told that the presence changed');
   unwatch();
   await hostings.stopAll();

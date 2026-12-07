@@ -6,7 +6,10 @@
    browser reads it. The parser is for Node: the program that serves a real folder and the build that reads the
    examples import this module, and no page does (checks.mjs). Nothing here reads a disk. */
 import { parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
-import type { HtmlSection } from './tools-disk';
+import { pageOf, PAGE_CSS, PAGE_HTML, type HtmlSection } from './tools-disk';
+import type { PageDocument } from '../../../../../storage/documents';
+import { SETTINGS_FILE } from '../../../../../storage/rules';
+import type { FolderReader } from '../../../disk';
 
 type Node = DefaultTreeAdapterTypes.ChildNode;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -125,3 +128,14 @@ export function readPageHtml(source: string): HtmlRead {
   }
   return { sections };
 }
+
+/* A web page read from its folder (src/service/tools/disk.ts, FolderReader): the sections of its page.html, what its
+   .adp says of them, and its page.css. */
+export const reader: FolderReader<PageDocument> = {
+  read(folder, settings, texts) {
+    const html = readPageHtml(texts[PAGE_HTML] ?? '');
+    if ('error' in html) return { unreadable: PAGE_HTML, why: html.error };
+    const page = pageOf(folder, settings, html.sections, texts[PAGE_CSS] ?? '');
+    return 'error' in page ? { error: page.error, files: [SETTINGS_FILE, PAGE_HTML] } : { document: page.page };
+  },
+};

@@ -267,7 +267,9 @@ export interface Collaborator {
   readonly looks: boolean;
   readonly pointer?: Point;
   readonly selection: readonly string[];
-  readonly live?: unknown;
+  /* the object it is drawing or moving meanwhile, as the tool wrote it for others (Doing.live); the page carries it as
+     it is */
+  readonly live?: string;
   readonly view?: { x: number; y: number; zoom: number };
   readonly follows?: string;
 }
@@ -285,7 +287,9 @@ export interface Doing {
   pointer?: Point | null;
   selection?: readonly string[];
   view?: { x: number; y: number; zoom: number };
-  live?: unknown | null;
+  /* the object this page is drawing or moving meanwhile, written by the tool in a form of its own (a drawing writes it
+     as the line its file would hold); null takes it away */
+  live?: string | null;
 }
 /* a document shared with others while it shows (spec 102) */
 export interface HostCollaborate {

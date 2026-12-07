@@ -7,6 +7,7 @@
    is written is the joining of lines. The page is the document its tool has (tools-document.ts of the page tool). */
 import type { PageDocument, PageSection } from '../../../../../storage/documents';
 import type { SectionLine, Settings } from '../../../../disk/settings';
+import type { FolderForm } from '../../../disk';
 
 /* a section as `page.html` has it: the `id` of its element where it has one, the element's name, the element as the
    source has it, and the line of the file it starts on */
@@ -96,3 +97,11 @@ export function writePageHtml(name: string, page: Sections): string {
     ].join('\n') + '\n'
   );
 }
+
+/* A web page as a folder form (src/service/tools/disk.ts): its page.html and page.css written from the page, and the
+   keys of its .adp. */
+export const folder: FolderForm<PageDocument> = {
+  files: [PAGE_HTML, PAGE_CSS],
+  write: (name, page) => ({ [PAGE_HTML]: writePageHtml(name, page), [PAGE_CSS]: page.css ?? '' }),
+  settings: page => ({ from: page.from ?? '', components: page.components ?? [], sections: sectionLinesOf(page) }),
+};

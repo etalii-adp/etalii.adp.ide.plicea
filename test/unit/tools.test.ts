@@ -142,6 +142,7 @@ const OWN = [
   'tools-document.ts',
   'tools-reads.ts',
   'tools-language.ts',
+  'tools-live.ts',
   'tools-properties.ts',
 ];
 /* the folders of the pages that are there */

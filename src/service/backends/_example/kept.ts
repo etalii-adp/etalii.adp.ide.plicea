@@ -3,6 +3,7 @@
    its text and not an object around it; and an ontology model holds the names of its entity types, which the hierarchy
    shows as items and no file of their own holds. */
 import type { OntologyDocument, TextDocument } from '../../../storage/documents';
+import { SETTINGS_FILE } from '../../../storage/rules';
 
 /* an entity type as the file of its model holds it */
 type KeptEntity = OntologyDocument['entities'][string] & { name: string };
@@ -13,18 +14,22 @@ interface KeptOntology {
 
 /* the tools whose document is text as it is */
 const TEXT = new Set(['code']);
-/* the tools whose document is its file as it is, to the line end it ends in: a knowledge table and a Scribbles
-   document, each an .adp of its own that is read and written in the form of its file (src/service/disk/document.ts) */
-const WHOLE = new Set(['table', 'scribbles']);
 
 /* the text of a file, from what was put in it */
 export const fileOf = (text: string): string => (text ? text + '\n' : '');
 export const textOf = (file: string): string => (file.endsWith('\n') ? file.slice(0, -1) : file);
 const written = (value: unknown): string => fileOf(JSON.stringify(value, null, 2));
 
-/* the file of a document, from the text its tool reads; nameOf gives the name of an item */
-export function keptOf(tool: string, text: string, nameOf: (id: string) => string): string {
-  if (WHOLE.has(tool)) return text;
+/* the file of a document, from the text its tool reads; nameOf gives the name of an item. A document that is an .adp
+   of its own, read and written in the form of its file (src/service/disk/document.ts), is its file as it is, to the
+   line end it ends in. */
+export function keptOf(
+  kind: { readonly tool: string; readonly storedSuffix: string },
+  text: string,
+  nameOf: (id: string) => string,
+): string {
+  const tool = kind.tool;
+  if (kind.storedSuffix === SETTINGS_FILE) return text;
   if (!text || TEXT.has(tool)) return fileOf(text);
   if (tool === 'doc') return fileOf((JSON.parse(text) as TextDocument).html);
   if (tool === 'onto') {
@@ -40,8 +45,9 @@ export function keptOf(tool: string, text: string, nameOf: (id: string) => strin
 }
 
 /* the text a tool reads, from the file of its document */
-export function readOf(tool: string, file: string): string {
-  if (WHOLE.has(tool)) return file;
+export function readOf(kind: { readonly tool: string; readonly storedSuffix: string }, file: string): string {
+  const tool = kind.tool;
+  if (kind.storedSuffix === SETTINGS_FILE) return file;
   const text = textOf(file);
   if (!text || TEXT.has(tool)) return text;
   if (tool === 'doc') return JSON.stringify({ html: text } satisfies TextDocument);

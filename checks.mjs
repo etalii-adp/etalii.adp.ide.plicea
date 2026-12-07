@@ -49,8 +49,6 @@ const OPEN = new Set([
   'storage/text',
   /* what a remote may be called and where it may go, and the addresses of the hosting services (spec 106) */
   'storage/remotes',
-  /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
-  'service/tools/adp/tools-disk',
   /* a collaboration of a drawing, which the page hosts and draws (spec 102); its connection is loaded by the page */
   'storage/collaborate/host',
   'storage/collaborate/link',
@@ -122,7 +120,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
 const CATALOGUE = /^src\/client\/tools\/([\w-]+|adp\/[\w-]+\/tools-document)$/;
 const HTML_READER = 'src/service/tools/adp/web-page/disk/tools-html';
 /* and the gatherer that hands it on to the program */
-const HTML_READERS = [HTML_READER, 'src/service/tools/adp/tools-html'];
+const HTML_READERS = [HTML_READER, 'src/service/tools/adp/tools-html', 'src/service/tools/readers'];
 const HTML_PARSER = 'parse5';
 const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(storage\/)?documents'/g;
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
@@ -194,8 +192,7 @@ const WORKER_READS = new Set([
   'storage/v1/workbench_pb',
   'storage/documents',
   'service/disk/settings',
-  'service/tools/adp/tools-disk',
-  'service/tools/adp/tools-html',
+  'service/tools/readers',
 ]);
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/client/tools/*.ts) */
 const inToolFolder = file =>
@@ -261,7 +258,7 @@ export function findingsIn(file, source, names) {
     /* the worker of a clone is the program, which reads the web pages of its folders as on a computer */
     if (
       HTML_READERS.includes(reached.replace(/\.ts$/, '')) &&
-      file !== HTML_READERS[1] + '.ts' &&
+      !HTML_READERS.slice(1).includes(file.replace(/\.ts$/, '')) &&
       !file.startsWith(CLONE_WORKER) &&
       !isProgram(file)
     )

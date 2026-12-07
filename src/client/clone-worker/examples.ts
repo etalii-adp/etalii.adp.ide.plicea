@@ -7,25 +7,28 @@
 import { readdir, readFile } from 'node:fs/promises';
 import type { ExampleFiles } from '../../service/backends/_example/bundle';
 import { FOLDER_FACTS } from '../../service/backends/_example/gen/examples/folders';
-import type { PageDocument } from '../../storage/documents';
-import { pageOf, PAGE_CSS, PAGE_HTML } from '../../service/tools/adp/tools-disk';
-import { readPageHtml } from '../../service/tools/adp/tools-html';
+import { folderReaderOf } from '../../service/tools/readers';
 import { readSettings } from '../../service/disk/settings';
 
-const WEB_PAGE = /^adp\/web-page(@|$)/;
-/* the web pages among the files, each as the document its tool is handed, by the id of the page; a page that cannot be
-   read is left out, and opens as the program opens any page it cannot read */
-function pagesOf(texts: Record<string, string>): Record<string, PageDocument> {
-  const pages: Record<string, PageDocument> = {};
+/* the elements among the files whose documents are the files of their folders (a web page), each as the document its
+   tool is handed, by the id of the element; one that cannot be read is left out, and opens as the program opens any
+   such element it cannot read */
+function pagesOf(texts: Record<string, string>): ExampleFiles['pages'] {
+  const pages: ExampleFiles['pages'] = {};
   for (const [path, text] of Object.entries(texts)) {
     if (!path.endsWith('/.adp')) continue;
     const folder = path.slice(0, -'/.adp'.length);
     const read = readSettings(text);
-    if ('error' in read || !WEB_PAGE.test(read.settings.kind ?? '')) continue;
-    const html = readPageHtml(texts[`${folder}/${PAGE_HTML}`] ?? '');
-    if ('error' in html) continue;
-    const page = pageOf(folder, read.settings, html.sections, texts[`${folder}/${PAGE_CSS}`] ?? '');
-    if (!('error' in page)) pages[read.settings.id] = page.page;
+    if ('error' in read) continue;
+    const reader = folderReaderOf(read.settings.kind ?? '');
+    if (!reader) continue;
+    const files = Object.fromEntries(
+      Object.entries(texts)
+        .filter(([name]) => name.startsWith(folder + '/') && !name.slice(folder.length + 1).includes('/'))
+        .map(([name, file]) => [name.slice(folder.length + 1), file]),
+    );
+    const page = reader.read(folder, read.settings, files);
+    if ('document' in page) pages[read.settings.id] = page.document as ExampleFiles['pages'][string];
   }
   return pages;
 }

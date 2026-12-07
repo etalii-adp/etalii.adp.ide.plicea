@@ -39,6 +39,15 @@ export const writeDocument = (identity: DocumentIdentity, document: AdpDocument)
 /* what a document of a kind holds before anything was written of it */
 export const emptyDocument = (kind: string): AdpDocument => formOf(kind).empty();
 
+/* The text of a document's file with what it names of items that are gone left out, where the form of its kind names
+   items (src/service/tools/disk.ts, without); a text that cannot be read, or whose form names none, is as it was. */
+export function withoutGone(source: string, held: (id: string) => boolean): string {
+  const read = readDocument(source);
+  const form = formOf('error' in read ? '' : read.identity.kind);
+  if ('error' in read || !form.without) return source;
+  return writeDocument(read.identity, form.without(read.document, held));
+}
+
 /* The text of a document's file with what identifies it as it is now: its id, name, kind, icon and the colour of its
    icon, where the icon and the colour are given as nothing for a document that has none. A text that cannot be read
    is left as it is. */
