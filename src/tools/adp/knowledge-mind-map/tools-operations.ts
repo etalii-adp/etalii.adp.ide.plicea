@@ -1,8 +1,14 @@
 /* What a person does to the nodes of a mind map, with its keys, its context menu and the pointer: each changes a
    document and answers the node to mark afterwards, by its path (the places of the branches from the central topic
    down, with dots between them: "r", "r.0", "r.0.2"). Nothing here draws. */
-import type { DeepReadonly } from '../../../common/tool/kit';
+import { newShortGuid, type DeepReadonly } from '../../../common/tool/kit';
 import type { MindMapDocument, MindNode } from './tools-document';
+
+/* how many characters the id of a node has */
+const NODE_ID_LENGTH = 12;
+/* A new id of a node. Every node has one from when it is made, by which the changes of several people are told
+   apart while the mind map is shared (spec 102). */
+export const newNodeId = (): string => newShortGuid().slice(-NODE_ID_LENGTH);
 
 /* the node a path names */
 export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>>(
@@ -12,6 +18,18 @@ export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const place of path.split('.').slice(1)) node = node?.children?.[Number(place)];
   return node as (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined;
+}
+/* the path of the node of an id, where the mind map has one */
+export function pathOf(doc: DeepReadonly<MindMapDocument>, id: string): string | undefined {
+  const find = (node: DeepReadonly<MindNode>, path: string): string | undefined => {
+    if (node.id === id) return path;
+    for (const [place, child] of (node.children ?? []).entries()) {
+      const found = find(child, `${path}.${place}`);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return find(doc.root, 'r');
 }
 /* the path of the node a node is under, and its place among its siblings; the central topic is under none */
 export const parentOf = (path: string): string => path.split('.').slice(0, -1).join('.');
@@ -23,14 +41,14 @@ export function addChild(doc: MindMapDocument, path: string, text = 'New branch'
   const at = nodeAt(doc, path) ? path : 'r';
   under.children ??= [];
   delete under.folded;
-  return `${at}.${under.children.push({ text }) - 1}`;
+  return `${at}.${under.children.push({ id: newNodeId(), text }) - 1}`;
 }
 /* a branch right after a node, under the same node; the central topic has no siblings, and gets a branch instead */
 export function addSibling(doc: MindMapDocument, path: string, text = 'New branch'): string {
   const parent = nodeAt(doc, parentOf(path));
   if (path === 'r' || !parent?.children) return addChild(doc, 'r', text);
   const at = placeOf(path) + 1;
-  parent.children.splice(at, 0, { text });
+  parent.children.splice(at, 0, { id: newNodeId(), text });
   return `${parentOf(path)}.${at}`;
 }
 /* Takes a node away with everything under it, and answers the node to mark then: the one after it, the one before it

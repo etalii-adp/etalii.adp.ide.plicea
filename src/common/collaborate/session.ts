@@ -1,33 +1,28 @@
 /* The collaborations the host's page runs (spec 102): at most one a document (FR-004), each a HostCollaboration of the
-   storage with what it needs of the page: the document as the content store holds it, a way to write it for the
-   collaboration, which keeps no command of the history (research R8), and the breadcrumb of the document. A change
-   of the document that the collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here
-   draws: the panel (panel.ts) and the presence a tool draws (presence.ts) read it. */
+   storage with what it needs of the page: the document as the content store holds it, held as its objects as the
+   kind of the document shares it (a drawing of Scribbles, a mind map), a way to write it for the collaboration, which
+   keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
+   collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
+   and the presence a tool draws (presence.ts) read it. */
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../storage/collaborate/channel';
-import {
-  DEFAULT_LINK_MINUTES,
-  HostCollaboration,
-  type HostSide,
-  type Link,
-  type ScribblesDocument,
-} from '../../storage/collaborate/host';
+import { sharedFormOf, SHARED_KINDS, type SharedForm } from '../../storage/collaborate/forms';
+import { DEFAULT_LINK_MINUTES, HostCollaboration, type HostSide, type Link } from '../../storage/collaborate/host';
 import { linkTo, randomCode } from '../../storage/collaborate/link';
+import type { Shared } from '../../storage/collaborate/patch';
 import type { Crumb, EndedWhy } from '../../storage/collaborate/protocol';
 import type { Item } from '../ide/types';
 
-/* the kind of item a collaboration shares: a Scribbles drawing (FR-001) */
-export const SHARED_KIND = 'scribbles';
-/* the kind a drawing's file names, with its version, as its identity is written to a guest */
-const FILE_KIND = 'adp/knowledge-scribbles@0.0.1';
+/* the kinds of item a collaboration shares: a Scribbles drawing (FR-001) and a mind map */
+export const isShared = (kind: string): boolean => SHARED_KINDS.includes(kind);
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
 
 /* what a collaboration needs of the page that hosts it */
 export interface Page {
   /* the document of an item as the page holds it: undefined while it is on its way */
-  doc(item: Item): ScribblesDocument | null | undefined;
+  doc(item: Item): unknown;
   /* writes it for a collaboration, as no command of the history */
-  write(item: Item, doc: ScribblesDocument): Promise<void>;
+  write(item: Item, doc: unknown): Promise<void>;
   /* the item as it is now, which a rename or a move changed */
   now(item: Item): Item | undefined;
   /* tells the page that a document it holds may have changed; answers how to stop */
@@ -112,8 +107,12 @@ export class Hosting {
   readonly collaboration: HostCollaboration;
   /* the participant this page follows, or null */
   following: string | null = null;
-  /* the drawing as it was last seen, so that what changed otherwise is known */
-  private seen: ScribblesDocument | undefined;
+  /* how the document is shared */
+  readonly form: SharedForm;
+  /* the document as the page held it when it was last seen, and its objects then, so that what changed otherwise is
+     known and the objects keep what the page's document does not hold, as the order of a node among its siblings */
+  private seenDoc: unknown;
+  private seen: Shared | undefined;
   private readonly unarrive: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
@@ -124,23 +123,31 @@ export class Hosting {
     wire: Wire,
     room: string,
   ) {
+    this.form = sharedFormOf(item.kind) ?? sharedFormOf('scribbles')!;
     const side: HostSide = {
+      form: this.form,
       drawing: () => {
         const doc = this.page.doc(this.item);
         if (doc === undefined) return undefined;
-        const drawing = doc ?? { objects: [] };
-        this.seen = drawing;
-        return { identity: this.identity(), drawing };
+        return { identity: this.identity(), drawing: this.sharedOf(doc) };
       },
       write: async drawing => {
+        const doc = this.form.docOf(drawing);
         this.seen = drawing;
-        await this.page.write(this.item, drawing);
+        this.seenDoc = doc;
+        await this.page.write(this.item, doc);
         this.page.repaint();
       },
       trail: () => trailOf(this.item),
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
-    this.seen = this.page.doc(item) ?? undefined;
+    const doc = this.page.doc(item);
+    if (doc !== undefined) {
+      const shared = this.sharedOf(doc);
+      /* a document whose objects its file does not tell apart, as a mind map whose nodes have no ids, is written with
+         them once, so that the host's own changes are known by them */
+      if (this.form.rewrite?.(doc)) void side.write(shared);
+    }
     this.unarrive = this.page.onArrive(() => this.arrived());
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
     /* the look at who is away keeps no program running by itself */
@@ -148,7 +155,15 @@ export class Hosting {
   }
 
   private identity() {
-    return { header: [], id: this.item.id, name: this.item.name, kind: FILE_KIND };
+    return { header: [], id: this.item.id, name: this.item.name, kind: this.form.fileKind };
+  }
+  /* the objects of the document as the page holds it, which keep what they were where the page's is the same */
+  private sharedOf(doc: unknown): Shared {
+    if (doc !== this.seenDoc || !this.seen) {
+      this.seen = this.form.sharedOf(doc, this.seen);
+      this.seenDoc = doc;
+    }
+    return this.seen;
   }
 
   /* The page read something anew: a document that another changed meanwhile is sent as it is now, and a document
@@ -165,10 +180,9 @@ export class Hosting {
       this.collaboration.trailChanged();
     } else if (now) this.item = now;
     const doc = this.page.doc(this.item);
-    if (!doc || !this.seen || doc === this.seen) return;
+    if (doc === undefined || !this.seen || doc === this.seenDoc) return;
     const before = this.seen;
-    this.seen = doc;
-    this.collaboration.outside(before, doc);
+    this.collaboration.outside(before, this.sharedOf(doc));
   }
 
   /* the link of a link of the collaboration, as the host gives it */

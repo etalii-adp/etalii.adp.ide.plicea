@@ -1,7 +1,6 @@
 /* The collaborations of the IDE page (spec 102), on its content store: a document is read as the page holds it and
    written for a collaboration, which keeps no command of the history (research R8). The connection is loaded the
    first time a collaboration starts, so a page that shares nothing never loads it. */
-import type { ScribblesDocument } from '../../storage/collaborate/host';
 import { byId } from '../ide/model';
 import { repaint } from '../ide/repaint';
 import { personal } from '../../storage';
@@ -16,7 +15,7 @@ const connectingNow = () =>
   connectingFor(location.search, personal.get().collaborate, storage.identity.collaborateDefaults);
 
 export const ide: Page = {
-  doc: item => project.content.doc<ScribblesDocument>(item) as ScribblesDocument | null | undefined,
+  doc: item => project.content.doc<unknown>(item),
   write: async (item: Item, doc) => {
     await project.content.settled(item);
     await act(project.content.write(item, doc, undefined, true));
@@ -37,6 +36,6 @@ export const hostings = new Hostings(ide);
 export async function changedShared(item: Item, doc: unknown, label: string): Promise<boolean> {
   const hosting = hostings.of(item);
   if (!hosting) return false;
-  await hosting.collaboration.hostChanged(doc as ScribblesDocument, label);
+  await hosting.collaboration.hostChanged(doc, label);
   return true;
 }

@@ -1,12 +1,12 @@
 /* What a tool asks of a collaboration at the host (spec 102, contracts/tool-contract.md): the entry "Collaborate" of
-   the context menu of a Scribbles canvas, what the others are doing in the document, what this page is doing, and
+   the context menu of a shared kind's canvas, what the others are doing in the document, what this page is doing, and
    whom it follows. A drawing's objects travel as the lines its file holds them in, and reach the tool as objects. */
 import { lineOfObject, objectOfLine } from '../../storage/disk/scribbles';
 import type { Participant } from '../../storage/collaborate/protocol';
 import type { Doing as Reported } from '../../storage/collaborate/protocol';
 import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';
 import type { Item } from '../ide/types';
-import { SHARED_KIND, type Hostings } from './session';
+import { isShared, type Hostings } from './session';
 
 /* how often what this page does is sent, at most: a pointer moves smoothly at that rate (FR-014, research R6) */
 const REPORT_MS = 33;
@@ -51,7 +51,7 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
   };
   return {
     offer: item =>
-      item.kind === SHARED_KIND
+      isShared(item.kind)
         ? {
             label: hostings.of(item) ? 'Collaborating…' : 'Collaborate…',
             icon: 'people',

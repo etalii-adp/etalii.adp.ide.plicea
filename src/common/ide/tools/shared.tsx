@@ -216,6 +216,28 @@ function place(surface: HTMLElement, of: string, zoom: number): void {
   surface.style.backgroundSize = `${GRID * zoom}px ${GRID * zoom}px`;
   surface.style.backgroundPosition = `${on.left - box.left}px ${on.top - box.top}px`;
 }
+/* The place of the diagram of a surface that is in the middle of the surface, as far as the diagram is drawn and not
+   as it is zoomed, and how far it is zoomed: what a collaboration tells the others of where a person looks. */
+export function middleOf(surface: HTMLElement): { x: number; y: number; zoom: number } | undefined {
+  const diagram = surface.querySelector<HTMLElement>('.dg');
+  if (!diagram) return undefined;
+  const zoom = Number(surface.dataset.zoom) || 1;
+  const [box, on] = [surface.getBoundingClientRect(), diagram.getBoundingClientRect()];
+  return {
+    x: (box.left + surface.clientWidth / 2 - on.left) / zoom,
+    y: (box.top + surface.clientHeight / 2 - on.top) / zoom,
+    zoom,
+  };
+}
+/* Moves the plane of a surface so that a place of its diagram is in the middle of the surface, at the zoom it has: as
+   a page that follows another in a collaboration looks where the other does. */
+export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y: number }): void {
+  const now = middleOf(surface);
+  if (!now) return;
+  const was = movedOf(of);
+  shifts.set(of, { x: was.x + (now.x - at.x) * now.zoom, y: was.y + (now.y - at.y) * now.zoom });
+  place(surface, of, now.zoom);
+}
 /* Drags the plane of a surface along with the pointer: a press that moves further than a click does moves the plane
    by as much, and the click that letting go would give is not one. A field takes the pointer itself, and so does an
    element of the diagram that is dragged to another place. */

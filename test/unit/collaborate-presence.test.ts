@@ -34,8 +34,8 @@ function page(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
   const ide: Page = {
     doc: () => drawing,
     write: async (_item, doc) => {
-      drawing = doc;
-      written.push(doc);
+      drawing = doc as ScribblesDocument;
+      written.push(doc as ScribblesDocument);
     },
     now: item => item,
     onArrive: listener => {
@@ -74,7 +74,7 @@ function guest(room: Room, address: string, name = 'Ana') {
     presence: [] as unknown[],
   };
   const collaboration = new GuestCollaboration(room.join(), parts.host, {
-    drawing: drawing => void (told.drawing = drawing),
+    drawing: drawing => void (told.drawing = drawing as ScribblesDocument),
     roster: participants => void (told.roster = participants),
     presence: (by, doing) => void told.presence.push({ by, ...doing }),
   });

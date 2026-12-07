@@ -1,38 +1,70 @@
-/* The changes of a shared drawing (spec 102, data-model.md, research R5 and R8): a change is the objects it adds or
-   changes, whole, and the ids it removes; it travels as the lines a file holds those objects in, which are read back
-   as a file's lines are, so that a guest sends nothing a file could not hold. The steps of each participant are kept
-   at the host, and Undo of one takes back what that step changed and nothing another participant changed since. */
+/* The changes of a shared document (spec 102, data-model.md, research R5 and R8): a shared document is held as its
+   objects, each with an id, and a change is the objects it adds or changes, whole, and the ids it removes; it travels
+   as the lines those objects are written as, which are read back and checked, so that a guest sends nothing the
+   document could not hold. A drawing of Scribbles is its objects as its file holds them; another kind says how its
+   document is held as objects (forms.ts). The steps of each participant are kept at the host, and Undo of one takes
+   back what that step changed and nothing another participant changed since. */
 import { lineOfObject, objectOfLine } from '../disk/scribbles';
-import type { ScribblesDocument, ScribblesObject } from '../documents';
+import type { ScribblesObject } from '../documents';
 import type { Patch } from './protocol';
 
-export interface Change {
-  set: ScribblesObject[];
+/* an object of a shared document: anything with an id */
+export interface SharedObject {
+  readonly id: string;
+}
+/* a shared document, as its objects */
+export interface Shared<O extends SharedObject = SharedObject> {
+  objects: O[];
+}
+/* How the objects of a kind are written as lines and read back: an object is the same where its line is. settled
+   puts right what changes of several participants can leave, as a branch whose node is gone, the same way at the host
+   and at every guest. */
+export interface Lines<O extends SharedObject = SharedObject> {
+  lineOf(object: O): string;
+  objectOf(line: string): O | undefined;
+  settled?(document: Shared<O>): Shared<O>;
+}
+/* the objects of a drawing of Scribbles, as its file holds them */
+export const SCRIBBLES_LINES: Lines = {
+  lineOf: object => lineOfObject(object as ScribblesObject),
+  objectOf: line => objectOfLine(line),
+};
+
+export interface Change<O extends SharedObject = SharedObject> {
+  set: O[];
   remove: string[];
 }
 
-const byId = (document: ScribblesDocument): Map<string, ScribblesObject> =>
+const byId = <O extends SharedObject>(document: Shared<O>): Map<string, O> =>
   new Map(document.objects.map(object => [object.id, object]));
 
-/* What changed from one drawing to another: an object is the same where it is written as the same line. */
-export function changeOf(before: ScribblesDocument, after: ScribblesDocument): Change {
+/* What changed from one document to another: an object is the same where it is written as the same line. */
+export function changeOf<O extends SharedObject>(
+  before: Shared<O>,
+  after: Shared<O>,
+  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
+): Change<O> {
   const was = byId(before);
   const now = byId(after);
   const set = after.objects.filter(object => {
     const earlier = was.get(object.id);
-    return !earlier || lineOfObject(earlier) !== lineOfObject(object);
+    return !earlier || lines.lineOf(earlier) !== lines.lineOf(object);
   });
   const remove = before.objects.filter(object => !now.has(object.id)).map(object => object.id);
   return { set, remove };
 }
-export const isEmpty = (change: Change): boolean => !change.set.length && !change.remove.length;
+export const isEmpty = (change: Change<SharedObject>): boolean => !change.set.length && !change.remove.length;
 
-/* A drawing with a change applied: each object of set takes the place of the one of its id, or comes last where it is
-   new, and each id of remove is gone. Nothing else changes. */
-export function applied(document: ScribblesDocument, change: Change): ScribblesDocument {
+/* A document with a change applied: each object of set takes the place of the one of its id, or comes last where it is
+   new, and each id of remove is gone. Nothing else changes, but what the kind settles. */
+export function applied<O extends SharedObject, D extends Shared<O>>(
+  document: D,
+  change: Change<O>,
+  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
+): D {
   const setting = new Map(change.set.map(object => [object.id, object]));
   const removing = new Set(change.remove);
-  const objects: ScribblesObject[] = [];
+  const objects: O[] = [];
   for (const object of document.objects) {
     if (removing.has(object.id)) continue;
     const next = setting.get(object.id);
@@ -40,22 +72,30 @@ export function applied(document: ScribblesDocument, change: Change): ScribblesD
     setting.delete(object.id);
   }
   for (const object of setting.values()) if (!removing.has(object.id)) objects.push(object);
-  return { ...document, objects };
+  const next = { ...document, objects };
+  return lines.settled ? { ...next, objects: lines.settled(next).objects } : next;
 }
 
 /* a change as it travels */
-export const patchOf = (change: Change, label: string): Patch => ({
-  set: change.set.map(lineOfObject),
+export const patchOf = <O extends SharedObject>(
+  change: Change<O>,
+  label: string,
+  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
+): Patch => ({
+  set: change.set.map(object => lines.lineOf(object)),
   remove: [...change.remove],
   label,
 });
-/* The change a patch holds, or what is wrong with it: a line that is not one a file holds, or an id twice. */
-export function changeFrom(patch: Patch): Change | { wrong: string } {
-  const set: ScribblesObject[] = [];
+/* The change a patch holds, or what is wrong with it: a line that is not one the document holds, or an id twice. */
+export function changeFrom<O extends SharedObject>(
+  patch: Patch,
+  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
+): Change<O> | { wrong: string } {
+  const set: O[] = [];
   const ids = new Set<string>();
   for (const line of patch.set) {
-    const object = objectOfLine(line);
-    if (!object) return { wrong: 'An object of the change is not one a drawing can hold.' };
+    const object = lines.objectOf(line);
+    if (!object) return { wrong: 'An object of the change is not one the document can hold.' };
     if (ids.has(object.id)) return { wrong: `The object "${object.id}" is in the change twice.` };
     ids.add(object.id);
     set.push(object);
@@ -72,8 +112,8 @@ export const KEPT_STEPS = 50;
 interface Step {
   label: string;
   /* each object the step touched, as it was before and after; absent where it was not there */
-  before: Map<string, ScribblesObject | undefined>;
-  after: Map<string, ScribblesObject | undefined>;
+  before: Map<string, SharedObject | undefined>;
+  after: Map<string, SharedObject | undefined>;
   undone: boolean;
 }
 
@@ -84,7 +124,7 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 
 /* The object with each property that is still as `from` left it put back to what `to` has; a property that another
    changed since stays as it is. The id and the type are never touched. */
-function restored(now: ScribblesObject, from: ScribblesObject, to: ScribblesObject): ScribblesObject {
+function restored(now: SharedObject, from: SharedObject, to: SharedObject): SharedObject {
   const next: Record<string, unknown> = { ...now };
   const keys = new Set([...Object.keys(from), ...Object.keys(to)]);
   for (const key of keys) {
@@ -97,17 +137,18 @@ function restored(now: ScribblesObject, from: ScribblesObject, to: ScribblesObje
     if (will === undefined) delete next[key];
     else next[key] = will;
   }
-  return next as unknown as ScribblesObject;
+  return next as unknown as SharedObject;
 }
 
-/* The change that takes a drawing from what a step left (from) to what was before it (to), object by object; or, where
-   an object the step changed or added is gone and the step did not remove it, why it cannot. who names whoever removed
-   it, where it is known. */
+/* The change that takes a document from what a step left (from) to what was before it (to), object by object; or,
+   where an object the step changed or added is gone and the step did not remove it, why it cannot. who names whoever
+   removed it, where it is known. */
 function reversal(
-  document: ScribblesDocument,
-  from: Map<string, ScribblesObject | undefined>,
-  to: Map<string, ScribblesObject | undefined>,
+  document: Shared,
+  from: Map<string, SharedObject | undefined>,
+  to: Map<string, SharedObject | undefined>,
   gone: (id: string) => string,
+  lines: Lines,
 ): Change | { refused: string } {
   const now = byId(document);
   const change: Change = { set: [], remove: [] };
@@ -123,7 +164,7 @@ function reversal(
     if (wanted === undefined) change.remove.push(id);
     else {
       const next = restored(current, left, wanted);
-      if (lineOfObject(next) !== lineOfObject(current)) change.set.push(next);
+      if (lines.lineOf(next) !== lines.lineOf(current)) change.set.push(next);
     }
   }
   return change;
@@ -135,7 +176,10 @@ export class Steps {
   /* who removed an object last, so that an Undo that cannot be done says who */
   private readonly removedBy = new Map<string, string>();
 
-  constructor(private readonly nameOf: (participant: string) => string) {}
+  constructor(
+    private readonly nameOf: (participant: string) => string,
+    private readonly lines: Lines = SCRIBBLES_LINES,
+  ) {}
 
   private list(participant: string): Step[] {
     let steps = this.of.get(participant);
@@ -145,7 +189,7 @@ export class Steps {
 
   /* A participant carried out a change on a drawing: it is that participant's next step, and the steps that
      participant took back can no longer be done again. */
-  did(participant: string, label: string, document: ScribblesDocument, change: Change): void {
+  did(participant: string, label: string, document: Shared, change: Change): void {
     if (isEmpty(change)) return;
     const was = byId(document);
     const step: Step = { label, before: new Map(), after: new Map(), undone: false };
@@ -172,7 +216,7 @@ export class Steps {
 
   private gone = (id: string): string => {
     const who = this.removedBy.get(id);
-    return who ? `The object was deleted by ${this.nameOf(who)}.` : 'The object is no longer in the drawing.';
+    return who ? `The object was deleted by ${this.nameOf(who)}.` : 'The object is no longer in the document.';
   };
 
   /* the labels of a participant's next Undo and Redo, empty where there is none */
@@ -186,13 +230,13 @@ export class Steps {
 
   /* Takes back a participant's own last step, on the drawing as it is now. One that cannot be taken back is set
      aside, so that the next Undo goes to the one before it, and says why. */
-  undo(participant: string, document: ScribblesDocument): Taken {
+  undo(participant: string, document: Shared): Taken {
     const steps = this.list(participant);
     let at = steps.length - 1;
     while (at >= 0 && steps[at].undone) at--;
     if (at < 0) return { refused: 'There is nothing to undo.' };
     const step = steps[at];
-    const change = reversal(document, step.after, step.before, this.gone);
+    const change = reversal(document, step.after, step.before, this.gone, this.lines);
     if ('refused' in change) {
       steps.splice(at, 1);
       return change;
@@ -203,12 +247,12 @@ export class Steps {
   }
 
   /* Does again a participant's own step that was taken back last. */
-  redo(participant: string, document: ScribblesDocument): Taken {
+  redo(participant: string, document: Shared): Taken {
     const steps = this.list(participant);
     const at = steps.findIndex(step => step.undone);
     if (at < 0) return { refused: 'There is nothing to redo.' };
     const step = steps[at];
-    const change = reversal(document, step.before, step.after, this.gone);
+    const change = reversal(document, step.before, step.after, this.gone, this.lines);
     if ('refused' in change) {
       steps.splice(at);
       return change;

@@ -420,7 +420,10 @@ test('what a recipe names is written as its kind is kept: a folder with the file
     ],
   );
   /* a new item starts with what its tool starts one with, as its file keeps it */
-  assert.match(files.get('data/shared/inner.mm')!, /^\{\n {2}"root": \{\n {4}"text": "Inner",[^]*\n\}\n$/);
+  assert.match(
+    files.get('data/shared/inner.mm')!,
+    /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{12}",\n {4}"text": "Inner",[^]*\n\}\n$/,
+  );
   assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
   /* a web page starts in the form: a page.html with no section, the style sheet a new page has, and an .adp that says
      nothing of components or sections */

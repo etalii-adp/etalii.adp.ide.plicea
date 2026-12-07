@@ -3,9 +3,11 @@
    marked by a click and walked to with the arrow keys; the keys of the other ADP hosts add, rename, delete, fold and
    move it (Insert or Tab a branch under it, Enter one after it, F2 renames, Delete takes it away, Space folds or
    unfolds, Ctrl+Up and Ctrl+Down move it among its siblings), and so does its context menu. A node is dragged up or
-   down among its siblings, which move aside while it is dragged. */
+   down among its siblings, which move aside while it is dragged. While the mind map is shared with others (spec 102),
+   their pointers and the nodes they marked show on it, with the row of who takes part at the bottom, and a click on one
+   of them follows where that one looks. */
 import type { VNode } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MindMapDocument, MindNode } from './tools-document';
 import {
   addChild,
@@ -17,6 +19,7 @@ import {
   moveTo,
   nodeAt,
   parentOf,
+  pathOf,
   placeOf,
   remove,
   toggleFold,
@@ -26,18 +29,35 @@ import {
   Leads,
   LevelHead,
   Nothing,
+  PointerMark,
+  PresenceRow,
+  SelectionFrame,
   Surface,
   curve,
   curveLeft,
   middle,
+  middleOf,
   onPlane,
+  showMiddle,
   still,
   take,
   widthOf,
   type DeepReadonly,
+  type Doing,
   type MenuEntry,
+  type Presence,
   type Shown,
 } from '../../../common/tool/kit';
+
+/* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
+export interface Together {
+  /* the entry "Collaborate" of its context menus, where the page offers one */
+  offer(): MenuEntry | null;
+  presence(): Presence | null;
+  watch(changed: () => void): () => void;
+  report(what: Doing): void;
+  follow(id: string | null): void;
+}
 
 /* how high a node is, the room between two under each other, the room between a node and its branches, and the margin
    around the diagram */
@@ -195,7 +215,14 @@ export const MindMap = ({
   up,
   locked,
   change,
-}: Shown<MindMapDocument>): VNode => {
+  together,
+}: Shown<MindMapDocument> & { together?: Together }): VNode => {
+  /* drawn again whenever what the others are doing changed */
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  const shared = together?.presence() ?? null;
+  /* the node that is marked, by its id, and the document it was marked in */
+  const marked = useRef<{ id?: string; doc?: object }>({});
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on */
   const [dragging, drag] = useState<{ path: string; to: number; of: object } | null>(null);
   /* the node whose text is typed in place */
@@ -215,6 +242,39 @@ export const MindMap = ({
     focusing.current = false;
     plane.current?.querySelector<HTMLElement>(`.kn[data-el="${picked}"]`)?.focus();
   });
+  /* what this page marked, told to the others while the mind map is shared */
+  const markedNow = doc?.root ? nodeAt(doc, picked)?.id : undefined;
+  useEffect(() => {
+    if (shared) together?.report({ selection: markedNow ? [markedNow] : [] });
+  }, [!!shared, markedNow]);
+  /* a node that is marked stays marked where another's change gave it another path, as a branch added above it */
+  useLayoutEffect(() => {
+    if (!shared || !doc?.root) return;
+    const kept = marked.current;
+    marked.current = { id: markedNow, doc };
+    if (!kept.id || kept.doc === doc || markedNow === kept.id) return;
+    const path = pathOf(doc, kept.id);
+    if (path && path !== picked) {
+      marked.current = { id: kept.id, doc };
+      pick(path);
+    }
+  });
+  /* following another: the place it looks at comes to the middle of this page's surface (FR-027) */
+  const followed = shared?.following?.view;
+  useLayoutEffect(() => {
+    const surface = plane.current?.closest<HTMLElement>('.surf');
+    if (followed && surface) showMiddle(surface, item.id, followed);
+  }, [followed?.x, followed?.y]);
+  /* where this page looks, told to the others once the surface was moved or zoomed */
+  const looked = (): void => {
+    if (!shared) return;
+    requestAnimationFrame(() => {
+      const surface = plane.current?.closest<HTMLElement>('.surf');
+      const view = surface && middleOf(surface);
+      if (view) together?.report({ view });
+    });
+  };
+  useEffect(looked, [!!shared]);
   if (!doc?.root)
     return (
       <Nothing says="This mind map has no central topic yet.">
@@ -225,6 +285,17 @@ export const MindMap = ({
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const { nodes, width, height } = laidOut(drawn);
   laid.current = nodes;
+  /* the others' marked nodes, where they show */
+  const others = shared?.others ?? [];
+  const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
+    const one = nodes.find(placed => placed.node.id === id);
+    return one && { x: one.x, y: one.y, width: one.width, height: one.side ? NODE.height : 36 };
+  };
+  /* the entry Collaborate, where the page offers it */
+  const offered = (): MenuEntry[] => {
+    const entry = together?.offer();
+    return entry ? ['-', entry] : [];
+  };
 
   /* marks a node and gives it the focus */
   const mark = (path: string): void => {
@@ -300,6 +371,7 @@ export const MindMap = ({
         disabled: no,
         action: () => run(d => remove(d, path)),
       },
+      ...offered(),
     ];
   };
   /* what can be done to the whole map, for the context menu beside its nodes */
@@ -314,6 +386,7 @@ export const MindMap = ({
         disabled: no,
         action: () => run(d => (foldAll(d, true), nodeAt(d, picked) ? picked : '')),
       },
+      ...offered(),
     ];
   };
   const key = (event: KeyboardEvent): void => {
@@ -405,13 +478,29 @@ export const MindMap = ({
   };
   return (
     <div class="tool" onKeyDown={key}>
-      <div class="tbody">
+      <div
+        class="tbody"
+        onPointerDown={event => {
+          /* a page that moves its surface itself follows no one */
+          if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) together?.follow(null);
+        }}
+        onPointerUp={looked}
+        onWheel={looked}
+        onClick={looked}
+      >
         <LevelHead up={up} />
         <Surface of={item.id} opens={centred}>
           <div
             class={'dg km-mind' + (dragging ? ' km-moving' : '')}
             ref={plane}
             style={`width:${width}px;height:${height}px`}
+            onPointerMove={event => {
+              if (shared)
+                together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+            }}
+            onPointerLeave={() => {
+              if (shared) together?.report({ pointer: null });
+            }}
             onContextMenu={event => {
               if ((event.target as Element).closest('.kx,.km-fold')) return;
               event.preventDefault();
@@ -513,8 +602,20 @@ export const MindMap = ({
                 ''
               ),
             )}
+            {shared ? (
+              <svg class="km-others" id="co-others">
+                {others.map(who => {
+                  const box = who.selection.map(boxOf).find(found => found);
+                  return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
+                })}
+                {others.map(who => (
+                  <PointerMark who={who} k={1} />
+                ))}
+              </svg>
+            ) : null}
           </div>
         </Surface>
+        {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
       </div>
     </div>
   );

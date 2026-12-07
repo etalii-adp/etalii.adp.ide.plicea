@@ -83,3 +83,11 @@
 .km-fold.folded {
   opacity: 1;
 }
+
+/* what the others do while the mind map is shared (spec 102): above the nodes, and in the way of no pointer */
+.km-mind > svg.km-others {
+  z-index: 4;
+}
+.km-mind .km-others path {
+  opacity: 1;
+}

@@ -353,9 +353,13 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
       'the lines a new branch with a note took away',
     );
     equal(
-      changedLines(clone, MIND).filter(line => line.startsWith('+') && line.includes('": ')),
+      /* a new branch has an id of its own, given at random */
+      changedLines(clone, MIND)
+        .filter(line => line.startsWith('+') && line.includes('": '))
+        .map(line => line.replace(/"id": "[0-9a-z]{12}"/, '"id": "…"')),
       [
         '+        "text": "Steer the charging",',
+        '+            "id": "…",',
         '+            "text": "New branch",',
         '+            "note": "Ask the drivers first"',
       ],

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
 import { GuestBackend, ONLY_DRAWN, ONLY_LOOKED_AT, type Welcomed } from '../../src/storage/backends/guest';
+import { SCRIBBLES_FORM } from '../../src/storage/collaborate/forms';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { soon } from './support';
 
@@ -19,6 +20,7 @@ const WELCOMED: Welcomed = {
     { name: 'Ingestion', kind: 'area', icon: 'inbox' },
     { name: 'Sketch', kind: 'scribbles' },
   ],
+  form: SCRIBBLES_FORM,
 };
 const ids = (doc: unknown): string[] => ((doc as ScribblesDocument | null)?.objects ?? []).map(object => object.id);
 

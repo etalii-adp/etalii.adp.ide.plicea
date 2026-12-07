@@ -5,6 +5,7 @@ import { document, first, flag, list, maybe, needed, object, text, type Fault } 
 const node = (value: unknown, path: string): Fault =>
   object((members, at) =>
     first(
+      maybe(members.id, `${at}.id`, text),
       needed(members.text, `${at}.text`, text),
       maybe(members.note, `${at}.note`, text),
       maybe(members.link, `${at}.link`, text),
