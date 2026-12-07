@@ -10,6 +10,7 @@ import { inspect, openDoc, uninspect } from '../open';
 import { portal } from '../portal';
 import { repaint } from '../repaint';
 import { state } from '../state';
+import { mergedText } from '../../../../storage';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
@@ -100,18 +101,25 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
    it are done, or nothing where there is nothing to write by then. label is what the history calls the command.
    Answers whether it was written. */
 export function editSeveral(
-  made: () => readonly { item: Item; doc: unknown }[] | undefined,
+  made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
   label: string,
 ): Promise<boolean> {
   return inTurn(async () => {
     await project.content.settled();
-    const writes = made();
-    if (!writes) return false;
+    const asked = made();
+    if (!asked) return false;
     /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (writes.length === 1 && (await changedShared(writes[0].item, writes[0].doc, label))) {
+    if (asked.length === 1 && (await changedShared(asked[0].item, asked[0].doc, label, asked[0].from))) {
       repaint('explorer', 'properties');
       return true;
     }
+    /* a text made from what the document no longer is: what changed it since is kept beside it (spec 107) */
+    const writes = asked.map(({ item, doc, from }) => {
+      const now = project.content.doc(item);
+      return typeof doc === 'string' && typeof from === 'string' && typeof now === 'string' && now !== from
+        ? { item, doc: mergedText(from, now, doc) }
+        : { item, doc };
+    });
     const written = await act(project.content.writeSeveral(writes, label));
     repaint('explorer', 'properties');
     return !!written;

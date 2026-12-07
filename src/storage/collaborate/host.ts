@@ -8,7 +8,18 @@ import { Avatars } from './avatars';
 import type { From, Wire } from './wire';
 import { randomCode } from './link';
 import type { SharedForm } from './forms';
-import { applied, changeFrom, changeOf, isEmpty, patchOf, Steps, type Change, type Shared } from './patch';
+import {
+  applied,
+  changeFrom,
+  changeOf,
+  isEmpty,
+  mergedChange,
+  patchOf,
+  sentChange,
+  Steps,
+  type Change,
+  type Shared,
+} from './patch';
 import {
   guestMessage,
   otherVersion,
@@ -85,7 +96,7 @@ const MESSAGES = {
   link: 'This link is not valid. Ask for a new one.',
   version: 'This link was made by another version of Plicea. Open it again once both are the same version.',
   full: 'The collaboration is full.',
-  look: 'You can only look at this drawing.',
+  look: 'You can only look at this document.',
 };
 
 export class HostCollaboration {
@@ -241,13 +252,16 @@ export class HostCollaboration {
 
   /* The host changed the document, from what it was to what it is to be, as the page holds it: one step of the
      host's, written and sent. */
-  hostChanged(after: unknown, label: string, doc?: string): Promise<void> {
+  hostChanged(after: unknown, label: string, doc?: string, from?: unknown): Promise<void> {
     return this.inTurn(async () => {
       const found = this.docSide(doc);
       const now = found?.side.drawing();
       if (!found || !now) return;
       const { form } = found.side;
-      const change = changeOf(now.drawing, form.sharedOf(after, now.drawing), form.lines);
+      /* the change the host's page made from the document it showed, which a guest's change may have reached since:
+         where the kind merges, both are kept */
+      const base = from === undefined || !form.lines.merged ? now.drawing : form.sharedOf(from, now.drawing);
+      const change = sentChange(changeOf(base, form.sharedOf(after, base), form.lines), base, form.lines);
       await this.carryOut(this.me, label, found, now.drawing, change, true);
     });
   }
@@ -549,6 +563,8 @@ export class HostCollaboration {
       return;
     }
     const { form } = found.side;
+    /* a change of an object the host holds otherwise by now is merged with it, where its kind merges (FR-036) */
+    change = mergedChange(drawing, change, form.lines);
     if (asStep) this.steps(found.key, form).did(one.id, label, drawing, change);
     await found.side.write(applied(drawing, change, form.lines));
     this.patched(one, change, label, found, of);

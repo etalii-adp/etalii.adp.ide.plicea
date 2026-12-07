@@ -170,8 +170,13 @@ export interface HostDocuments {
   }): Tool;
   /* changes the document of an item (held by holder where that is another), one command */
   edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
-  /* changes the documents of several items as one command; answers whether it was written */
-  editSeveral(made: () => readonly { item: Item; doc: unknown }[] | undefined, label: string): Promise<boolean>;
+  /* changes the documents of several items as one command; answers whether it was written. A document's `from` is
+     the document the tool made it from: what reached the document since, as another's change where it is shared, is
+     kept beside it, by the kind where it is shared and by documents.merged where it is a text */
+  editSeveral(
+    made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
+    label: string,
+  ): Promise<boolean>;
   /* whether the tool of an item cannot read its file */
   unread(item: Item, doc: unknown): boolean;
   /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
@@ -184,6 +189,9 @@ export interface HostDocuments {
   /* a picture a document of an item shows that is a file of the project, as an address an img can show, and none
      where it is refused or not there */
   picture(item: Item, address: string): Promise<string | undefined>;
+  /* a text two people changed from the same text, `was`: both changes kept, and where they overlap what the first
+     put there followed by what the second put, so that nothing either typed is lost */
+  merged(was: string, first: string, second: string): string;
 }
 
 /* the tools of the page that other tools open in or are made of */

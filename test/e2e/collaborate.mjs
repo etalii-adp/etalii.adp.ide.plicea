@@ -324,7 +324,7 @@ await test('collaborate: the host makes a guest one that may only look, and back
   await personAtHost('Ana').locator('.co-set-access').selectOption('look');
   await closePanel();
   await until(
-    async () => (await ana.locator('body').innerText()).includes('the host decides who draws'),
+    async () => (await ana.locator('body').innerText()).includes('the host decides who changes it'),
     'Ana is not told she may only look',
   );
   await notDrawn(
@@ -339,7 +339,7 @@ await test('collaborate: the host makes a guest one that may only look, and back
   await personAtHost('Ana').locator('.co-set-access').selectOption('edit');
   await closePanel();
   await until(
-    async () => !(await ana.locator('body').innerText()).includes('the host decides who draws'),
+    async () => !(await ana.locator('body').innerText()).includes('the host decides who changes it'),
     'Ana is not told she may draw again',
   );
   const before = await drawnOf(host);

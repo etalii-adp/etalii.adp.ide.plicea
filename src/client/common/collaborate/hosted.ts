@@ -114,9 +114,9 @@ export const hostings = new Hostings(ide);
 
 /* The host changed a shared document: the collaboration carries it out as a step of the host's and writes it.
    Answers false where the document is not shared, and it is written as any other. */
-export async function changedShared(item: Item, doc: unknown, label: string): Promise<boolean> {
+export async function changedShared(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean> {
   const hosting = hostings.of(item);
   if (!hosting) return false;
-  await hosting.collaboration.hostChanged(doc, label, item.id);
+  await hosting.collaboration.hostChanged(doc, label, item.id, from);
   return true;
 }
