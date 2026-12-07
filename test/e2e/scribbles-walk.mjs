@@ -223,8 +223,8 @@ export async function handWritten(page) {
 }
 
 /* The surface of the document written by hand: it opens with everything in sight, the wheel zooms around the
-   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the middle button, a drag
-   with the left one while Select is chosen and two fingers move it, and where it was left is kept for the document
+   pointer, the controls zoom, say the zoom and bring everything back in sight, a drag with the middle button and two
+   fingers move it, and where it was left is kept for the document
    in this window and is not in its file. leave shows another document and this one again; again loads the page
    again and shows it. */
 export async function surface(page, { read, leave, again }) {
@@ -315,11 +315,12 @@ export async function surface(page, { read, leave, again }) {
   await page.locator('#sc-fit').click();
   viewIs('Fit after the limits', await viewOf(page), first);
 
-  /* ---- a drag moves the surface: with the left button where Select is chosen, and with the middle one ---- */
+  /* ---- a drag with the middle button moves the surface, where Select is chosen too; with the left button Select
+     draws a frame from the empty surface instead (scribbles-select-walk.mjs) ---- */
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press('v');
   for (const [button, byX, byY] of [
-    ['left', 90, 40],
+    ['middle', 90, 40],
     ['middle', -60, 70],
   ]) {
     const from = await viewOf(page);
@@ -572,7 +573,7 @@ export async function ways(page, name) {
   const titles = await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.title));
   /* a way says its key and, where a gesture of it is not to be seen, how it is made */
   const select =
-    'Select (V). Click an object to select it, drag it to move it, and drag with Shift held to select with a frame';
+    'Select (V). Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame';
   if (!same(titles.slice(0, 3), [select, 'Pen (P)', 'Pencil'])) fail(`the ways say ${JSON.stringify(titles)}`);
 
   /* a click chooses, and only one is chosen */

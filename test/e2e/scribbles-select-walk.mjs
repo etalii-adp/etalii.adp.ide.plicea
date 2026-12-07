@@ -22,6 +22,7 @@ import {
   sheetOf,
   shows,
   viewOf,
+  wayOf,
 } from './scribbles-walk.mjs';
 
 /* the objects that are drawn, from the one under all to the one over all, each where the document has it: its place,
@@ -237,6 +238,48 @@ export async function selects(page, { read, another, back, again } = {}) {
   await selected('Escape', []);
   await page.keyboard.press('Control+a');
   await selected('Select All', [a, b, c]);
+  await page.keyboard.press('Escape');
+  await selected('Escape', []);
+
+  /* ---- with Select chosen a drag from the empty surface draws a frame that selects what it touches, instead of
+     what was selected, and the surface stays where it is ---- */
+  await click(130, 120);
+  await selected('a click on a stroke', [a]);
+  const unmoved = await viewOf(page);
+  await pull([240, 70], [500, 170], {
+    meanwhile: async () => {
+      const drawn = Number(await tool.locator('#sc-band').getAttribute('width'));
+      if (!near(drawn, 260, 2))
+        fail(`the frame that is drawn without Shift is ${drawn} wide while it is dragged over 260`);
+    },
+  });
+  await selected('a frame drawn from the empty surface', [b, c]);
+  if (!same(await viewOf(page), unmoved)) fail('a drag from the empty surface with Select chosen moved the surface');
+  /* a frame that touches nothing selects nothing */
+  await pull([EMPTY[0] - 20, EMPTY[1] - 20], EMPTY);
+  await selected('a frame over the empty surface', []);
+
+  /* ---- Shift held over the drawing chooses Select; once something is selected meanwhile, Select stays chosen when
+     Shift is let go, and so does what was selected ---- */
+  await chooseWay(page, 'pen');
+  const [overX, overY] = await at(...EMPTY);
+  await page.mouse.move(overX, overY);
+  await page.keyboard.down('Shift');
+  await shows('the way while Shift is held over the drawing', () => wayOf(page), 'select');
+  await pull([240, 70], [500, 170]);
+  await selected('a frame drawn with Shift held over a pen', [b, c]);
+  await page.keyboard.up('Shift');
+  await shows('the way after Shift is let go with something selected', () => wayOf(page), 'select');
+  await selected('Shift let go', [b, c]);
+  /* with nothing selected meanwhile the pen is chosen again */
+  await page.keyboard.press('Escape');
+  await chooseWay(page, 'pen');
+  await page.mouse.move(overX, overY);
+  await page.keyboard.down('Shift');
+  await shows('the way while Shift is held over the drawing again', () => wayOf(page), 'select');
+  await page.keyboard.up('Shift');
+  await shows('the way after Shift is let go with nothing selected', () => wayOf(page), 'pen');
+  await chooseWay(page, 'select');
   await page.keyboard.press('Escape');
   await selected('Escape', []);
 
