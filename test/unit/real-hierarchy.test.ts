@@ -196,6 +196,24 @@ test('Add makes the file of a new item and enters it as the last line of its lev
   ]);
 });
 
+test('a new document named for the first time starts with its name, and one that was changed keeps its words', async () => {
+  const { onDisk, add, rename, undo } = await shop();
+  const made = await add('side0000', 'doc');
+  await rename(made.itemId, 'Meeting notes');
+  assert.equal(await onDisk('side/meeting-notes.md'), '# Meeting notes\n\nStart writing here.\n');
+  /* Undo gives it back the name and the heading it was made with */
+  await undo();
+  assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
+  /* an HTML document says its name in its title and its heading */
+  const page = await add('side0000', 'htmldoc');
+  await rename(page.itemId, 'Status page');
+  const html = await onDisk('side/status-page.html');
+  assert.ok(html.includes('<title>Status page</title>') && html.includes('<h1>Status page</h1>'), html);
+  /* a document of the same kind that holds anything else is not touched */
+  await rename('memo0000', 'Memo of today');
+  assert.equal(await onDisk('side/memo-of-today.md'), FILES['side/memo.md']);
+});
+
 test('Add makes a folder with an .adp of its own for a level and for a kind that is kept as files, and enters what nobody entered', async () => {
   const { onDisk, items, lines, add } = await shop();
 

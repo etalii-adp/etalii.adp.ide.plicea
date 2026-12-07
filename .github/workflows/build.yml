@@ -4,7 +4,7 @@
 # On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
 # The plicea jobs check the types and the formatting, build the pages and the program, as the publishing
 # workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
-# five parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
+# eight parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
 # The plicea-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
 # program (etalii.adp spec 096, SC-013); on a pull request it runs when what it measures changed.
 name: Build
@@ -19,8 +19,10 @@ on:
 permissions:
   contents: read
 
+# A pull request's newer run ends its older one. Every change to develop runs on its own and at once: they were run one
+# after the other, so that a merge waited for the run before it, and GitHub cancelled a run that waited behind another.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -43,7 +45,7 @@ jobs:
           python "$RUNNER_TEMP/terminology-check.py" --name "${{ github.event.repository.name }}" --config "$SOURCE/docs/terminology-check.json"
 
   # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
-  # into five parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
+  # into eight parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
   plicea:
     name: plicea (${{ matrix.part }})
     runs-on: ubuntu-latest
@@ -56,20 +58,28 @@ jobs:
           # the unit tests, the merge of two clones, the looks of the table and the web pages against their record, and
           # a collaboration of a host and two guests through a relay on the loopback
           - part: unit
-            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs
+            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/about.mjs
           # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
           # projects, the search for a password anywhere, and the first tools on a clone
           - part: program 1
             tests: npm run test:workspace:1
           - part: program 2
             tests: npm run test:workspace:2
-          # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in two halves
+          - part: program 3
+            tests: npm run test:workspace:3
+          # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
+          # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below)
           - part: pages 1
-            tests: E2E_SHARD=1/2 node test/e2e/run.mjs
-          # and, after them, the published showcase on a clone against a stand-in of GitHub behind the relay's code
-          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the showcase on it
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
           - part: pages 2
-            tests: E2E_SHARD=2/2 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "showcase clone:"
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
+          - part: pages 3
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs
+          # and, after them, the published showcase on a clone against a stand-in of GitHub behind the relay's code
+          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the showcase on it,
+          # which run there only, since only the published build is what plicea.net serves
+          - part: pages 4
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=4/4 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "showcase clone:"
     defaults:
       run:
         working-directory: plicea
@@ -77,6 +87,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: plicea
+      # The walks on the browser, on the wire and behind a WebSocket go the same steps as the one on memory and differ
+      # only in how a call reaches the storage: on a pull request they run where that code, or the walk, changed, and
+      # on develop always. The walks on memory and on a clone run always.
+      - name: See whether the walks on the other backends can find something
+        if: github.event_name == 'pull_request' && startsWith(matrix.part, 'pages')
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          walked="src/storage src/service src/common test/e2e/walk.mjs test/e2e/service.mjs package-lock.json .github/workflows/build.yml"
+          if git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $walked | grep -q .; then
+            echo "E2E_SKIP_WALKS=|walk: the same" >> "$GITHUB_ENV"
+            echo "Nothing the walks on the other backends go through changed; they run on develop."
+          fi
       # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp
       - uses: actions/checkout@v7
         with:
@@ -96,6 +119,12 @@ jobs:
         run: for f in index.html login/index.html projects/index.html ide/index.html admin/index.html common/boot.js splash/splash.js login/login.js projects/projects.js ide/main.js; do test -s "dist/$f" || { echo "dist/$f is missing"; exit 1; }; done
       - name: Check the program is built, as one file
         run: test -s dist-workspace/adp-workspace.mjs || { echo "dist-workspace/adp-workspace.mjs is missing"; exit 1; }
+      # the browser is kept between runs for the version of Playwright the lock file names; the system's libraries for
+      # it are installed every time
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
       - name: Install the browser the tests drive
         run: npx playwright install --with-deps chromium
       - name: Run the tests of this part
@@ -145,14 +174,19 @@ jobs:
   # vX.Y.Z attaches them to its GitHub release (release.yml).
   outputs:
     uses: ./.github/workflows/outputs.yml
+    with:
+      # the macOS app is built on develop and on tags only: a macOS runner can take a quarter of an hour to come, which
+      # held every pull request's run open and red
+      macos: ${{ github.event_name != 'pull_request' }}
 
-  # Starts the Publish workflow of etalii.adp.ide.plicea.site once a change to develop passed every check, so it
-  # reaches plicea.net within minutes (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,
+  # Starts the Publish workflow of etalii.adp.ide.plicea.site for a change to develop, which builds and checks the pages
+  # itself, so it reaches plicea.net within two minutes. It does not wait for the tests of develop: the required checks
+  # are strict, so every pull request passed them on the develop it merged into, and the tests here confirm that again
+  # (relay, below, still waits for them) (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,
   # which GitHub did not run). The token is the secret PLICEA_SITE_DISPATCH_TOKEN: a fine-grained token with
   # "Actions: write" on etalii.adp.ide.plicea.site only. Without it the job says so and passes.
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: [plicea, plicea-large]
     runs-on: ubuntu-latest
     steps:
       - name: Start Publish of plicea.net
@@ -163,7 +197,8 @@ jobs:
             echo "::warning::PLICEA_SITE_DISPATCH_TOKEN is not set; plicea.net is published by its own schedule or by hand."
             exit 0
           fi
-          curl -fsS -X POST \
+          # GitHub answers a dispatch with an error now and then (HTTP 500 on 2026-12-07): it is asked again
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 10 -X POST \
             -H "Authorization: Bearer $TOKEN" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/etalii-adp/etalii.adp.ide.plicea.site/actions/workflows/publish.yml/dispatches \

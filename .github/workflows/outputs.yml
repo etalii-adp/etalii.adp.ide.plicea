@@ -9,6 +9,12 @@ name: Outputs
 
 on:
   workflow_call:
+    inputs:
+      # whether the macOS app is built too: Build leaves it out on pull requests, where a macOS runner kept the run
+      # waiting
+      macos:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -80,30 +86,12 @@ jobs:
   desktop:
     name: desktop (${{ matrix.os }})
     needs: version
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.os == 'windows' && 'windows-latest' || matrix.os == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows
-            runner: windows-latest
-            app: desktop/out/win-unpacked/Plicea.exe
-            # latest.yml and the blockmap are what the installed app updates itself from (desktop/updates.cjs)
-            files: |
-              desktop/out/Plicea-*.exe
-              desktop/out/Plicea-*.exe.blockmap
-              desktop/out/latest.yml
-          - os: macos
-            runner: macos-latest
-            app: desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea
-            files: desktop/out/Plicea-*.dmg
-          - os: linux
-            runner: ubuntu-latest
-            app: desktop/out/linux-unpacked/plicea
-            files: |
-              desktop/out/Plicea-*.AppImage
-              desktop/out/latest-linux.yml
-              desktop/out/Plicea-*.tar.gz
+        os: ${{ fromJSON(inputs.macos && '["windows", "macos", "linux"]' || '["windows", "linux"]') }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
       # the version the build writes into the pages and the program (build.mjs, src/service/version.ts)
@@ -114,6 +102,22 @@ jobs:
       run:
         shell: bash
     steps:
+      # the app each system starts, and the files kept of it; latest.yml, latest-linux.yml and the blockmap are what the
+      # installed app updates itself from (desktop/updates.cjs)
+      - name: Name the app and its files on ${{ matrix.os }}
+        id: files
+        run: |
+          case "${{ matrix.os }}" in
+            windows)
+              echo "app=desktop/out/win-unpacked/Plicea.exe" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\ndesktop/out/Plicea-*.exe\ndesktop/out/Plicea-*.exe.blockmap\ndesktop/out/latest.yml\nEND\n' >> "$GITHUB_OUTPUT" ;;
+            macos)
+              echo "app=desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\ndesktop/out/Plicea-*.dmg\nEND\n' >> "$GITHUB_OUTPUT" ;;
+            linux)
+              echo "app=desktop/out/linux-unpacked/plicea" >> "$GITHUB_OUTPUT"
+              printf 'files<<END\ndesktop/out/Plicea-*.AppImage\ndesktop/out/latest-linux.yml\ndesktop/out/Plicea-*.tar.gz\nEND\n' >> "$GITHUB_OUTPUT" ;;
+          esac
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -130,12 +134,12 @@ jobs:
       - name: Start the app once
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a node test/desktop/smoke.mjs "${{ matrix.app }}"
+            xvfb-run -a node test/desktop/smoke.mjs "${{ steps.files.outputs.app }}"
           else
-            node test/desktop/smoke.mjs "${{ matrix.app }}"
+            node test/desktop/smoke.mjs "${{ steps.files.outputs.app }}"
           fi
       - uses: actions/upload-artifact@v7
         with:
           name: plicea-desktop-${{ matrix.os }}
-          path: ${{ matrix.files }}
+          path: ${{ steps.files.outputs.files }}
           if-no-files-found: error
