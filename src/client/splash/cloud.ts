@@ -19,6 +19,8 @@ export interface Cloud {
   /* turns to a picture; byHand is the visitor's choice: the chosen picture's time starts again, even when it already shows,
      and the cloud goes on turning by itself from there */
   show(index: number, byHand?: boolean): void;
+  /* stops drawing and listening, for a cloud on a part of a page that goes away, such as a dialog */
+  stop(): void;
 }
 
 /* dots along the strokes of a picture, n of them, ordered from top to bottom so that a point keeps roughly its height
@@ -79,8 +81,10 @@ export function makeCloud(
   colours: () => CloudColours,
   /* how long a picture stays in front before the cloud turns by itself, in milliseconds */
   hold = 3200,
+  /* how many points: fewer for a small cloud, whose points would otherwise run together */
+  points = innerWidth < 700 ? 1500 : 2600,
 ): Cloud {
-  const N = innerWidth < 700 ? 1500 : 2600;
+  const N = points;
   const P = pictures.map(picture => cloudPoints(picture, N));
   const context = canvas.getContext('2d')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,6 +107,7 @@ export function makeCloud(
   let col = colours();
   let styled = known(col);
   let asked = 0;
+  let stopped = false;
   for (let i = 0; i < N; i++) {
     depth[i] = P[1][i * 2];
     tone[i] = i % 9 === 0 ? 1 : 0;
@@ -123,6 +128,14 @@ export function makeCloud(
         p = 1;
         land();
       }
+    },
+    stop() {
+      stopped = true;
+      removeEventListener('resize', size);
+      removeEventListener('pointermove', nudge);
+      resized.disconnect();
+      dark.removeEventListener('change', look);
+      themes.disconnect();
     },
   };
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -156,6 +169,7 @@ export function makeCloud(
   }
   const mix = (a: Rgb, b: Rgb, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
   function frame(now: number): void {
+    if (stopped) return;
     const dt = Math.min(50, now - last || 16);
     last = now;
     if (p < 1) {
@@ -227,16 +241,20 @@ export function makeCloud(
     context.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', size);
-  /* the canvas takes its size from the style sheet, which may arrive after this has started */
-  new ResizeObserver(size).observe(canvas);
-  addEventListener('pointermove', event => {
+  function nudge(event: PointerEvent): void {
     if (still) return;
     yawTo = Math.max(-0.5, Math.min(0.5, yawTo + (event.movementX || 0) * 0.0016));
     pitchTo = Math.max(-0.3, Math.min(0.3, pitchTo + (event.movementY || 0) * 0.0012));
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);
-  new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  addEventListener('resize', size);
+  /* the canvas takes its size from the style sheet, which may arrive after this has started */
+  const resized = new ResizeObserver(size);
+  resized.observe(canvas);
+  addEventListener('pointermove', nudge);
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  dark.addEventListener('change', look);
+  const themes = new MutationObserver(look);
+  themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   size();
   requestAnimationFrame(frame);
   return api;
