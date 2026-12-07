@@ -6,7 +6,7 @@
   storage.open(id)     opens a project and gives its stores: solution, levels, content, git, status, workbench, history, agent
   visit, personal      what this browser keeps by itself, in local.ts */
 import { methodName, type Backend, type BackendState } from './backend';
-import { backendFor, BACKENDS, DEFAULT_BACKEND, type BackendName } from './backends';
+import { backendFor, BACKENDS, DEFAULT_BACKEND, type BackendName } from '../backend/backends';
 import { Git } from './gen/adp/storage/v1/git_pb';
 import { History } from './gen/adp/storage/v1/history_pb';
 import { Link } from './link';
@@ -30,8 +30,6 @@ export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
 export { copied, lastLayout, personal, visit } from './local';
 export type { Copied } from './local';
-/* the objects of a drawing as the lines its file holds, and back: what is copied is kept as those (spec 100) */
-export { objectLines as scribblesLines, objectsOf as scribblesObjects } from './disk/scribbles';
 /* the call a refusal names where it offers "Push…": the page shows what goes out before it pushes */
 export const PUSH_ACTION = methodName(Git.method.push);
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';
@@ -223,4 +221,4 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
 
 /* The storage of the shared view of a collaboration (spec 102): the shared drawing alone, as the host sent it, which
    the page draws as any project; and the backend that is handed what the host sends from then on. */
-export { GuestBackend, type GuestPort, type Welcomed } from './backends/guest';
+export { GuestBackend, type GuestPort, type Welcomed } from '../backend/backends/guest';

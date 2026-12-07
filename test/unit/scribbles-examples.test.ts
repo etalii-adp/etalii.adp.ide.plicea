@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
+import { makeWorld } from '../../src/backend/backends/common/server';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
-import type { DocumentIdentity } from '../../src/storage/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
-import { readSettings } from '../../src/storage/disk/settings';
+import type { DocumentIdentity } from '../../src/backend/disk/identity';
+import { readScribbles, writeScribbles } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { readSettings } from '../../src/backend/disk/settings';
 import {
   DASHES,
   DEFAULTS,

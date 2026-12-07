@@ -1,14 +1,14 @@
 /* The examples in a real workspace: the New Project wizard offers them as the showcase does, and a copy of one is the
    files of the example, written into the folder that was named, as any new project is. The files are those of the
-   module of the example that the build wrote (src/storage/backends/_example/gen/examples/), which the program loads
+   module of the example that the build wrote (src/backend/backends/_example/gen/examples/), which the program loads
    only when the wizard is opened; the showcase loads the same modules. Nothing here writes a file. */
-import { exampleSeed } from '../src/storage/backends/_example';
-import { examplesIn } from '../src/storage/backends/_example/load';
-import { data } from '../src/storage/backends/_example/gen/data';
-import { exampleInfo } from '../src/storage/backends/common/server/create';
-import type { Example } from '../src/storage/backends/common/server/seed';
+import { exampleSeed } from '../src/backend/backends/_example';
+import { examplesIn } from '../src/backend/backends/_example/load';
+import { data } from '../src/backend/backends/_example/gen/data';
+import { exampleInfo } from '../src/backend/backends/common/server/create';
+import type { Example } from '../src/backend/backends/common/server/seed';
 import { Refused } from '../src/storage/backend';
-import { readSettings, writeSettings } from '../src/storage/disk/settings';
+import { readSettings, writeSettings } from '../src/backend/disk/settings';
 import type { ProjectExample } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE, slug } from '../src/storage/rules';
 

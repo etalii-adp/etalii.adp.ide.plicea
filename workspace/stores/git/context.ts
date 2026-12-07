@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../src/storage/backend';
-import type { Call } from '../../../src/storage/backends/common/server/core';
+import type { Call } from '../../../src/backend/backends/common/server/core';
 import {
   ChangeState,
   GitSnapshotSchema,

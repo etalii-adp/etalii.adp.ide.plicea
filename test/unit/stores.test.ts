@@ -16,20 +16,20 @@ import {
   type ScribblesStroke,
   type Writable,
 } from '../../src/storage';
-import { empty } from '../../src/storage/backends/empty/seed';
+import { empty } from '../../src/backend/backends/empty/seed';
 import { example, exampleFiles } from './example-seed';
-import { InPage } from '../../src/storage/backends/common/in-page';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { World } from '../../src/storage/backends/common/server/core';
-import { sectionLinesOf, writePageHtml } from '../../src/storage/disk/page';
-import { readPageHtml } from '../../src/storage/disk/page-html';
-import { readScribbles } from '../../src/storage/disk/scribbles';
-import { readSettings } from '../../src/storage/disk/settings';
-import { readTable } from '../../src/storage/disk/table';
+import { InPage } from '../../src/backend/backends/common/in-page';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { World } from '../../src/backend/backends/common/server/core';
+import { sectionLinesOf, writePageHtml } from '../../src/backend/tools/adp/web-page/disk/tools-disk';
+import { readPageHtml } from '../../src/backend/tools/adp/web-page/disk/tools-html';
+import { readScribbles } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { readSettings } from '../../src/backend/disk/settings';
+import { readTable } from '../../src/backend/tools/adp/knowledge-designer/disk/tools-disk';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
-import { starter } from '../../src/tools/adp/web-page/tools-starter';
+import { starter } from '../../src/backend/tools/adp/web-page/disk/tools-starter';
 import { named, opened, pageOn, refused, soon } from './support';
 
 /* a page on a world: its storage, the project that opens, and how often it was told of a change it did not make */

@@ -5,10 +5,10 @@
    exists. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { data } from '../../src/storage/backends/_example/gen/data';
-import { adminCatalogue } from '../../src/storage/backends/common/catalogue/admin';
-import { readProject, writeProject, type Folder, type Part } from '../../src/storage/disk/project';
-import { readSettings } from '../../src/storage/disk/settings';
+import { data } from '../../src/backend/backends/_example/gen/data';
+import { adminCatalogue } from '../../src/backend/backends/common/catalogue/admin';
+import { readProject, writeProject, type Folder, type Part } from '../../src/backend/disk/project';
+import { readSettings } from '../../src/backend/disk/settings';
 import { ATTRIBUTES, IGNORED } from '../../workspace/admin/data-folder';
 
 const { administration: files, admin } = data;

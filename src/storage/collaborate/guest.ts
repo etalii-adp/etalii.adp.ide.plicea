@@ -2,9 +2,9 @@
    is in the link, and answers no other (research R3). It holds the drawing as the host last sent it, with what this
    page drew and the host has not answered yet laid over it, and tells the page what changed. Nothing here draws or
    knows a network: it speaks through a Wire. */
-import type { DocumentIdentity } from '../disk/identity';
+import type { DocumentIdentity } from '../../backend/disk/identity';
 import type { From, Wire } from './channel';
-import { SCRIBBLES_FORM, sharedFormOf, type SharedForm } from './forms';
+import { sharedFormOf, type SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, type Change, type Shared } from './patch';
 import {
   hostMessage,
@@ -48,8 +48,8 @@ export class GuestCollaboration {
   private sentId = 0;
   private confirmed?: Shared;
   private identity?: DocumentIdentity;
-  /* how the document is shared, as the kind of the last item of its breadcrumb says */
-  private form: SharedForm = SCRIBBLES_FORM;
+  /* how the document is shared, as the kind of the last item of its breadcrumb says; none before the welcome */
+  private form?: SharedForm;
   /* what this page changed that the host has not answered yet, by the id it was sent with */
   private pending = new Map<number, Change>();
   private presenceAt = 0;
@@ -82,7 +82,7 @@ export class GuestCollaboration {
 
   /* the document as this page shows it: the host's, with what was sent and not answered laid over it */
   shown(): Shared | undefined {
-    if (!this.confirmed) return undefined;
+    if (!this.confirmed || !this.form) return undefined;
     let drawing = this.confirmed;
     for (const change of this.pending.values()) drawing = applied(drawing, change, this.form.lines);
     return drawing;
@@ -91,12 +91,13 @@ export class GuestCollaboration {
   /* this page changed the document to after, as the page holds it: the change goes to the host, and shows at once */
   changed(after: unknown, label: string): void {
     const before = this.shown();
-    if (!before || !this.host || this.over) return;
-    const change = changeOf(before, this.form.sharedOf(after, before), this.form.lines);
+    const form = this.form;
+    if (!before || !form || !this.host || this.over) return;
+    const change = changeOf(before, form.sharedOf(after, before), form.lines);
     if (isEmpty(change)) return;
     const id = ++this.sentId;
     this.pending.set(id, change);
-    this.wire.send({ v: 1, t: 'patch', id, patch: patchOf(change, label, this.form.lines) }, this.host.peer);
+    this.wire.send({ v: 1, t: 'patch', id, patch: patchOf(change, label, form.lines) }, this.host.peer);
     this.tell();
   }
   undo(redo = false): void {
@@ -127,7 +128,7 @@ export class GuestCollaboration {
 
   private tell(): void {
     const drawing = this.shown();
-    if (drawing && this.identity) this.events.drawing?.(drawing, this.identity, this.form);
+    if (drawing && this.identity && this.form) this.events.drawing?.(drawing, this.identity, this.form);
   }
   /* forgets the drawing, as when the collaboration ended (FR-013) */
   private forget(): void {
@@ -150,7 +151,13 @@ export class GuestCollaboration {
   private take(message: HostMessage): void {
     switch (message.t) {
       case 'welcome': {
-        const form = sharedFormOf(message.trail.at(-1)?.kind ?? '') ?? SCRIBBLES_FORM;
+        const form = sharedFormOf(message.trail.at(-1)?.kind ?? '');
+        if (!form) {
+          /* a kind no tool of this version shares: nothing of it can be shown */
+          this.forget();
+          this.events.refused?.('version', 'This link shares a kind of document this version of Plicea cannot show.');
+          return;
+        }
         const read = form.welcomed(message.document);
         if ('error' in read) return;
         this.form = form;
@@ -169,7 +176,7 @@ export class GuestCollaboration {
         return;
       }
       case 'patched': {
-        if (!this.confirmed) return;
+        if (!this.confirmed || !this.form) return;
         if (message.seq !== this.seq + 1) {
           this.wire.send({ v: 1, t: 'again' }, this.host!.peer);
           return;

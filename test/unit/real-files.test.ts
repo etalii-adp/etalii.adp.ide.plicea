@@ -7,7 +7,7 @@ import { readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { clone } from '@bufbuild/protobuf';
-import { catalogue } from '../../src/storage/backends/common/catalogue';
+import { catalogue } from '../../src/backend/backends/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';

@@ -3,11 +3,11 @@
    that hold the administrator alone, so a sign-in of the user portal is nothing here and the other way around. Admin
    answers how far the program is set up, and sets it up. */
 import { join } from 'node:path';
-import { adminCatalogue } from '../../src/storage/backends/common/catalogue/admin';
-import { icons } from '../../src/storage/backends/common/catalogue';
-import { Server } from '../../src/storage/backends/common/server/core';
-import { serveOn } from '../../src/storage/backends/common/wire/service';
-import type { Socket } from '../../src/storage/backends/common/wire/socket';
+import { adminCatalogue } from '../../src/backend/backends/common/catalogue/admin';
+import { icons } from '../../src/backend/backends/common/catalogue';
+import { Server } from '../../src/backend/backends/common/server/core';
+import { serveOn } from '../../src/backend/backends/common/wire/service';
+import type { Socket } from '../../src/backend/backends/common/wire/socket';
 import { methodName, Refused } from '../../src/storage/backend';
 import {
   Admin,
@@ -41,7 +41,7 @@ import { detailsOf } from './repository';
 import type { SetUp } from './setup';
 import { Sizes, type Size } from './sizes';
 import type { Step } from '../write';
-import type { Call } from '../../src/storage/backends/common/server/core';
+import type { Call } from '../../src/backend/backends/common/server/core';
 
 /* the calls a connection is answered before the administrator signed in over it */
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(

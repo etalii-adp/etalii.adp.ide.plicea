@@ -7,10 +7,10 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../src/storage/backend';
-import { projectWizard } from '../../src/storage/backends/common/catalogue';
-import type { Call } from '../../src/storage/backends/common/server/core';
-import { projectName } from '../../src/storage/backends/common/server/wizard-plan';
-import { readSettings } from '../../src/storage/disk/settings';
+import { projectWizard } from '../../src/backend/backends/common/catalogue';
+import type { Call } from '../../src/backend/backends/common/server/core';
+import { projectName } from '../../src/backend/backends/common/server/wizard-plan';
+import { readSettings } from '../../src/backend/disk/settings';
 import { Catalogue, type ProjectWizard } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import {
   Projects,

@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Storage, type Item, type ProjectStorage } from '../../src/storage';
-import { empty } from '../../src/storage/backends/empty/seed';
+import { empty } from '../../src/backend/backends/empty/seed';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { World } from '../../src/storage/backends/common/server/core';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { World } from '../../src/backend/backends/common/server/core';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 import { opened, pageOn, refused, soon } from './support';
 

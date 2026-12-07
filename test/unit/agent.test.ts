@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/storage';
-import { empty } from '../../src/storage/backends/empty/seed';
+import { empty } from '../../src/backend/backends/empty/seed';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { World } from '../../src/storage/backends/common/server/core';
-import type { Seed } from '../../src/storage/backends/common/server/seed';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { World } from '../../src/backend/backends/common/server/core';
+import type { Seed } from '../../src/backend/backends/common/server/seed';
 import { named, opened, pageOn, refused, wait } from './support';
 
 /* the agent answers at once in these tests, unless a test wants to catch it at work */

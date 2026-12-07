@@ -12,9 +12,9 @@ import {
 import { Storage, type Item, type ProjectStorage } from '../../src/storage';
 import type { CallOptions } from '../../src/storage/backend';
 import { example } from './example-seed';
-import { InPage } from '../../src/storage/backends/common/in-page';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { World } from '../../src/storage/backends/common/server/core';
+import { InPage } from '../../src/backend/backends/common/in-page';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { World } from '../../src/backend/backends/common/server/core';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';

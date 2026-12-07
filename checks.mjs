@@ -12,7 +12,10 @@ import { exampleData } from './example.mjs';
 
 const src = 'src';
 const storage = 'src/storage/';
-const example = 'src/storage/backends/_example/';
+/* what is behind the storage: the backends, the form of a project on disk and the backend folders of the tools */
+const backend = 'src/backend/';
+const behind = file => file.startsWith(storage) || file.startsWith(backend);
+const example = 'src/backend/backends/_example/';
 /* what the build writes: the code of the contract, and the example data as its YAML files have it */
 const written = [storage + 'gen/', example + 'gen/'];
 
@@ -45,7 +48,7 @@ const OPEN = new Set([
   'storage/rules',
   'storage/text',
   /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
-  'storage/disk/scribbles',
+  'backend/tools/adp/tools-disk',
   /* a collaboration of a drawing, which the page hosts and draws (spec 102); its connection is loaded by the page */
   'storage/collaborate/host',
   'storage/collaborate/link',
@@ -97,11 +100,39 @@ const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repai
 
    One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
-const disk = storage + 'disk/';
+const disk = backend + 'disk/';
+/* A tool provides the form of its documents in the disk/ folder of its backend folder
+   (src/backend/tools/<set>/<tool>/disk/), with the contract it implements (src/backend/tools/disk.ts), and the
+   gatherer of its set (src/backend/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
+   the form's own modules import, and the modules of the form. */
+const TOOL_DISK = /^src\/backend\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
+const DISK_CONTRACT = 'src/backend/tools/disk';
+const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
+/* a module of the form, as an import names it: one of src/backend/disk/, of a tool's disk/ folder, or a gatherer */
+const FORM_MODULE =
+  /^src\/backend\/(disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
-const HTML_READER = disk + 'page-html';
+/* what a tool declares in its disk/ folder (its kind and its starter) goes by the contracts of the catalogue
+   (src/tools/*.ts) and the shape of the tool's document (src/tools/adp/<tool>/tools-document.ts), which hold nothing
+   of Node or of a page either */
+const CATALOGUE = /^src\/tools\/([\w-]+|adp\/[\w-]+\/tools-document)$/;
+const HTML_READER = 'src/backend/tools/adp/web-page/disk/tools-html';
+/* and the gatherer that hands it on to the program */
+const HTML_READERS = [HTML_READER, 'src/backend/tools/adp/tools-html'];
 const HTML_PARSER = 'parse5';
-const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'\.\.\/documents'/g;
+const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(storage\/)?documents'/g;
+/* what a module of the form may import: a package and a module of the form, or a module the form goes by */
+function formMay(file, named) {
+  if (!named.startsWith('.')) return FORM.test(named);
+  const reached = posix.join(posix.dirname(file), named).replace(/\.ts$/, '');
+  return (
+    FORM_MODULE.test(reached) ||
+    reached === DISK_CONTRACT ||
+    CATALOGUE.test(reached) ||
+    reached === storage + 'rules' ||
+    reached === storage + 'ids'
+  );
+}
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
 /* The program on a person's computer is built from workspace/, beside the pages. It imports what the pages are made
@@ -135,17 +166,22 @@ export function copiesIn(texts) {
    only through the gatherers of a tool set (src/tools/adp/tools-*.ts, src/admin/tools/tools-*.ts). What kit and host
    import, to the end, holds nothing of the window (toolSideIn). */
 const TOOLS = ['src/tools/', 'src/admin/tools/'];
+/* the folders of tools, those of the pages and the backend folders (src/backend/tools/<set>/<tool>/) */
 const TOOL_SIDE = 'src/common/tool/';
 const isTool = file => TOOLS.some(dir => file.startsWith(dir));
+/* the folders of tools: those of the pages, and the backend folders (src/backend/tools/<set>/<tool>/) */
+const isToolFolder = file => isTool(file) || file.startsWith(backend + 'tools/');
 /* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
    program. The worker that holds a clone in the browser runs the program's service, not the IDE's window: it imports
    the program, which no page does, and nothing of src/common/ide/ or of a tool's folder. */
 const RELAY = 'relay/';
 const CLONE_WORKER = 'src/clone-worker/';
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
-const inToolFolder = file => file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/');
+const inToolFolder = file =>
+  file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/') || file.startsWith(backend + 'tools/');
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
-const GATHERER = /^src\/(tools\/adp|admin\/tools)\/tools-[\w-]+(\.ts)?$|^src\/tools\/[\w-]+(\.ts)?$/;
+const GATHERER =
+  /^src\/(tools\/adp|admin\/tools|backend\/tools\/[\w-]+)\/tools-[\w-]+(\.ts)?$|^src\/(backend\/)?tools\/[\w-]+(\.ts)?$/;
 /* what a tool may import of src/common/tool/ */
 const TOOL_SIDE_OPEN = /^src\/common\/tool\/(host|kit|contract|types)(\.ts)?$/;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
@@ -165,7 +201,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
       );
-    if (isTool(file) && named.startsWith('.') && !isTool(reached) && !TOOL_SIDE_OPEN.test(reached))
+    if (isTool(file) && named.startsWith('.') && !isToolFolder(reached) && !TOOL_SIDE_OPEN.test(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through src/common/tool/host, kit and contract alone`,
       );
@@ -173,7 +209,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/common/tool/types.ts) and the page implements them`,
       );
-    if (!isTool(file) && file.startsWith('src/') && isTool(reached) && !GATHERER.test(reached))
+    if (!isToolFolder(file) && file.startsWith('src/') && isToolFolder(reached) && !GATHERER.test(reached))
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
       );
@@ -185,7 +221,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
       );
-    if (reached.replace(/\.ts$/, '') === HTML_READER)
+    if (HTML_READERS.includes(reached.replace(/\.ts$/, '')) && file !== HTML_READERS[1] + '.ts')
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
@@ -193,21 +229,25 @@ export function findingsIn(file, source, names) {
   /* the worker of a clone is no page: it keeps the clone in the browser's database itself, and of the storage it holds
      the one end of the wire's connection over a port */
   const worker = file.startsWith(CLONE_WORKER);
-  if (!file.startsWith(storage) && !file.startsWith(RELAY)) {
+  if (!behind(file) && !file.startsWith(RELAY)) {
     if (!worker)
       for (const m of text.matchAll(KEPT))
         found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
-    for (const m of text.matchAll(/from\s+'([^']*\/)?(storage(?:\/[\w./-]+)?)'/g))
-      if (!OPEN.has(m[2]) && !(worker && m[2] === 'storage/backends/clone/port-socket'))
+    for (const m of text.matchAll(/from\s+'([^']*\/)?((?:storage|backend)(?:\/[\w./-]+)?)'/g))
+      if (
+        !OPEN.has(m[2]) &&
+        !(isTool(file) && m[2].startsWith('backend/tools/')) &&
+        !(worker && m[2] === 'backend/backends/clone/port-socket')
+      )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }
-  if (file.startsWith(disk))
+  if (isForm(file) || file === DISK_CONTRACT + '.ts')
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
-      if (!FORM.test(m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
+      if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
         );
-  if (file.endsWith('.ts') && !file.startsWith(storage))
+  if (file.endsWith('.ts') && !behind(file))
     for (const m of text.matchAll(DRAWN))
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);
   if (file.endsWith('.tsx'))
@@ -245,7 +285,7 @@ export function declarationsIn(texts) {
     }
   };
   for (const [file, text] of Object.entries(texts))
-    if (file.startsWith(storage))
+    if (behind(file))
       follow(file, text, (_named, to) => {
         if (to && inToolFolder(to) && !seen.has(to)) seen.add(to) && queue.push([to, file]);
       });
@@ -257,7 +297,7 @@ export function declarationsIn(texts) {
         found.push(
           `${file}: the storage reads it (through ${via}), and it imports ${named}, which is of a page; a declaration of a tool imports nothing of a page`,
         );
-      else if (to && isTool(to) && !seen.has(to)) seen.add(to) && queue.push([to, via]);
+      else if (to && isToolFolder(to) && !seen.has(to)) seen.add(to) && queue.push([to, via]);
     });
   }
   return found;

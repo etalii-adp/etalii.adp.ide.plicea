@@ -16,10 +16,10 @@
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
 import { readFile } from 'node:fs/promises';
 import { Refused } from '../src/storage/backend';
-import { starterOf } from '../src/storage/backends/common/server/starters';
-import { disables, join, settingsPath, userSettingsPath } from '../src/storage/disk/errors';
-import { PLAIN_FILE } from '../src/storage/disk/level';
-import { newDiskName, refusedIn } from '../src/storage/disk/names';
+import { starterOf } from '../src/backend/backends/common/server/starters';
+import { disables, join, settingsPath, userSettingsPath } from '../src/backend/disk/errors';
+import { PLAIN_FILE } from '../src/backend/disk/level';
+import { newDiskName, refusedIn } from '../src/backend/disk/names';
 import {
   isFlow,
   isPlace,
@@ -30,8 +30,8 @@ import {
   writeUserSettings,
   type Entry,
   type Settings,
-} from '../src/storage/disk/settings';
-import { readDocument, stampDocument } from '../src/storage/disk/document';
+} from '../src/backend/disk/settings';
+import { readDocument, stampDocument } from '../src/backend/disk/document';
 import { newShortGuid } from '../src/storage/ids';
 import { ICON_COLOURS, inSentence, SETTINGS_FILE, slug } from '../src/storage/rules';
 import { asFolder, keptAs, startedAs } from './create';

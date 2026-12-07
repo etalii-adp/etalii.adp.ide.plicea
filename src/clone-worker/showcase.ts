@@ -12,7 +12,7 @@ import { attach, makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
 import { ownValues } from '../../workspace/stores/identity';
 import { startedOn } from '../../workspace/stores/projects';
-import { portSocket, sayClosed, sayOpen } from '../storage/backends/clone/port-socket';
+import { portSocket, sayClosed, sayOpen } from '../backend/backends/clone/port-socket';
 import {
   AUTHOR_EMAIL,
   AUTHOR_NAME,

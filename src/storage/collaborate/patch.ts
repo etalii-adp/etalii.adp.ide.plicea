@@ -4,8 +4,6 @@
    document could not hold. A drawing of Scribbles is its objects as its file holds them; another kind says how its
    document is held as objects (forms.ts). The steps of each participant are kept at the host, and Undo of one takes
    back what that step changed and nothing another participant changed since. */
-import { lineOfObject, objectOfLine } from '../disk/scribbles';
-import type { ScribblesObject } from '../documents';
 import type { Patch } from './protocol';
 
 /* an object of a shared document: anything with an id */
@@ -24,12 +22,6 @@ export interface Lines<O extends SharedObject = SharedObject> {
   objectOf(line: string): O | undefined;
   settled?(document: Shared<O>): Shared<O>;
 }
-/* the objects of a drawing of Scribbles, as its file holds them */
-export const SCRIBBLES_LINES: Lines = {
-  lineOf: object => lineOfObject(object as ScribblesObject),
-  objectOf: line => objectOfLine(line),
-};
-
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
   remove: string[];
@@ -39,11 +31,7 @@ const byId = <O extends SharedObject>(document: Shared<O>): Map<string, O> =>
   new Map(document.objects.map(object => [object.id, object]));
 
 /* What changed from one document to another: an object is the same where it is written as the same line. */
-export function changeOf<O extends SharedObject>(
-  before: Shared<O>,
-  after: Shared<O>,
-  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
-): Change<O> {
+export function changeOf<O extends SharedObject>(before: Shared<O>, after: Shared<O>, lines: Lines<O>): Change<O> {
   const was = byId(before);
   const now = byId(after);
   const set = after.objects.filter(object => {
@@ -60,7 +48,7 @@ export const isEmpty = (change: Change<SharedObject>): boolean => !change.set.le
 export function applied<O extends SharedObject, D extends Shared<O>>(
   document: D,
   change: Change<O>,
-  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
+  lines: Lines<O>,
 ): D {
   const setting = new Map(change.set.map(object => [object.id, object]));
   const removing = new Set(change.remove);
@@ -77,20 +65,13 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
 }
 
 /* a change as it travels */
-export const patchOf = <O extends SharedObject>(
-  change: Change<O>,
-  label: string,
-  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
-): Patch => ({
+export const patchOf = <O extends SharedObject>(change: Change<O>, label: string, lines: Lines<O>): Patch => ({
   set: change.set.map(object => lines.lineOf(object)),
   remove: [...change.remove],
   label,
 });
 /* The change a patch holds, or what is wrong with it: a line that is not one the document holds, or an id twice. */
-export function changeFrom<O extends SharedObject>(
-  patch: Patch,
-  lines: Lines<O> = SCRIBBLES_LINES as unknown as Lines<O>,
-): Change<O> | { wrong: string } {
+export function changeFrom<O extends SharedObject>(patch: Patch, lines: Lines<O>): Change<O> | { wrong: string } {
   const set: O[] = [];
   const ids = new Set<string>();
   for (const line of patch.set) {
@@ -178,7 +159,7 @@ export class Steps {
 
   constructor(
     private readonly nameOf: (participant: string) => string,
-    private readonly lines: Lines = SCRIBBLES_LINES,
+    private readonly lines: Lines,
   ) {}
 
   private list(participant: string): Step[] {

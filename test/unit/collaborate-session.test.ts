@@ -4,10 +4,10 @@
    to FR-025, FR-030 to FR-032, FR-035, FR-047). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/storage/disk/identity';
+import type { DocumentIdentity } from '../../src/backend/disk/identity';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { SCRIBBLES_FORM } from '../../src/storage/collaborate/forms';
+import { form as scribblesForm } from '../../src/backend/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
 import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
 import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';
@@ -35,15 +35,15 @@ async function hosting(objects: ScribblesObject[] = [shape('aaaaaaaaaa')]) {
   const host = new HostCollaboration(
     wire,
     {
-      form: SCRIBBLES_FORM,
+      form: scribblesForm,
       drawing: () => ({ identity: IDENTITY, drawing }),
       write: async next => {
         drawing = next as ScribblesDocument;
         writes.push(next as ScribblesDocument);
       },
       trail: () => [
-        { name: 'Atlas Platform', kind: 'adp/structure-solution' },
-        { name: 'Sketch', kind: 'adp/knowledge-scribbles' },
+        { name: 'Atlas Platform', kind: 'solution' },
+        { name: 'Sketch', kind: 'scribbles' },
       ],
       now: () => clock,
       wait: async ms => void waited.push(ms),

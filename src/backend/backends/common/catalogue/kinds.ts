@@ -1,0 +1,63 @@
+/* The catalogue's kinds of item: what the kind is called in the files of a project, label, icon, colour, stored form,
+   tool, and the kinds an item of the kind takes. With them, what each tool is called and the lists the tools offer a
+   choice from. Each kind is what a tool says of itself, in the tools-kind.ts of its folder under src/tools/adp. */
+import type { MessageInitShape } from '@bufbuild/protobuf';
+import { KINDS as SAID } from '../../../tools/adp/tools-kinds';
+import type { ToolKind } from '../../../../tools/kind';
+import type { KindSchema } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
+
+type KindInit = MessageInitShape<typeof KindSchema>;
+
+/* what each tool says of itself, read as any tool may say it */
+const TOOLS: readonly ToolKind[] = SAID;
+
+/* The version every kind has now. A kind gets one of its own the day what is kept of its items changes. */
+const VERSION = '0.0.1';
+/* What a kind is called in the files of a project: a media type, adp/ and then what the kind belongs to and what it is,
+   with a semantic version after an @. */
+const typeOf = (called: string): string => `adp/${called}@${VERSION}`;
+
+/* A kind as the contract has it, of what a tool says of itself. stored says how an item is kept: a file suffix, the
+   files of its folder, or '@' for inside its parent's file. */
+export const kindOf = ({
+  name,
+  called,
+  label,
+  icon,
+  colour,
+  stored,
+  tool = '',
+  takes = [],
+  files,
+}: ToolKind): KindInit => ({
+  name,
+  type: typeOf(called),
+  label,
+  icon,
+  colour,
+  tool,
+  takes: [...takes],
+  storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '',
+  storedFiles: typeof stored === 'object' ? [...stored] : [],
+  storedInside: stored === '@',
+  files: !!files,
+});
+
+export const KINDS: KindInit[] = TOOLS.map(kindOf);
+
+/* what each tool is called: a diagram, a designer or an editor, as the kinds that open in it say */
+export const WORDS: Record<string, string> = Object.fromEntries(
+  TOOLS.filter(tool => tool.tool && tool.word).map(tool => [tool.tool, tool.word]),
+);
+
+/* the lists a tool offers a choice from, as the tools have them, and what every canvas offers */
+export const OPTIONS: Record<string, string[]> = {
+  ...Object.fromEntries(
+    TOOLS.flatMap(tool => Object.entries(tool.options ?? {}).map(([name, list]) => [name, [...list]])),
+  ),
+  /* the colours a note on a canvas can have; a new note gets the first */
+  'note-colours': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
+};
+
+/* what a level takes when it does not say */
+export const DEFAULT_ACCEPTS = ['group', 'doc'];

@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo, type TextDocument } from '../../src/storage';
-import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/storage/backends/common/catalogue/wizard';
-import { empty } from '../../src/storage/backends/empty/seed';
+import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/backend/backends/common/catalogue/wizard';
+import { empty } from '../../src/backend/backends/empty/seed';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { World } from '../../src/storage/backends/common/server/core';
-import { loopback } from '../../src/storage/backends/loopback';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { World } from '../../src/backend/backends/common/server/core';
+import { loopback } from '../../src/backend/backends/loopback';
 import { KeptProjectSchema } from '../../src/storage/gen/adp/storage/v1/kept_pb';
 import { opened, pageOn, refused, soon } from './support';
 

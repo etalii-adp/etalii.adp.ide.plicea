@@ -1,0 +1,11 @@
+/* A C# console application, as the catalogue has it. */
+import type { ToolKind } from '../../../../../tools/kind';
+
+export const kind = {
+  name: 'csapp',
+  called: 'application-console-csharp',
+  label: 'C# console application',
+  icon: 'terminal',
+  colour: 'purple',
+  takes: ['csharp', 'group'],
+} as const satisfies ToolKind;

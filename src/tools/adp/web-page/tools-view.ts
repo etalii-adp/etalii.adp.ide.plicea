@@ -2,8 +2,8 @@
 import { h } from 'preact';
 import { Page } from './tools-view.tsx';
 import { known, sectionIdOf, type PageDocument } from './tools-document';
-import { kind } from './tools-kind';
-import { starter } from './tools-starter';
+import { kind } from '../../../backend/tools/adp/web-page/disk/tools-kind';
+import { starter } from '../../../backend/tools/adp/web-page/disk/tools-starter';
 import { capability, host } from '../../../common/tool/host';
 import {
   $$,

@@ -5,10 +5,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Refused } from '../../src/storage';
-import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/storage/backends/clone/port-socket';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import { Wire } from '../../src/storage/backends/common/wire/client';
-import { serve } from '../../src/storage/backends/common/wire/service';
+import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/backend/backends/clone/port-socket';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import { Wire } from '../../src/backend/backends/common/wire/client';
+import { serve } from '../../src/backend/backends/common/wire/service';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';

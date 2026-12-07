@@ -1,4 +1,4 @@
-import { kind } from './tools-kind';
+import { kind } from '../../../backend/tools/adp/structure-link/disk/tools-kind';
 import { host } from '../../../common/tool/host';
 import { type Item, type PropGroup, type PropRow } from '../../../common/tool/kit';
 

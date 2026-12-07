@@ -12,9 +12,9 @@ import {
   removePrimitive,
   spelled,
 } from '../../src/tools/adp/knowledge-scribbles/tools-primitives';
-import { KINDS } from '../../src/tools/adp/tools-kinds';
+import { KINDS } from '../../src/backend/tools/adp/tools-kinds';
 import { READS } from '../../src/tools/adp/tools-reads';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import type { ToolKind } from '../../src/tools/kind';
 

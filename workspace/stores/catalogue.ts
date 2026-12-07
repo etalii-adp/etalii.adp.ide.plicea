@@ -3,7 +3,7 @@
    a folder opens as the contents of that folder, and each of its files as text. What is kept inside another's file
    does not show until the tool of that file is enabled. */
 import { clone, create } from '@bufbuild/protobuf';
-import { catalogue } from '../../src/storage/backends/common/catalogue';
+import { catalogue } from '../../src/backend/backends/common/catalogue';
 import {
   CatalogueSnapshotSchema,
   KindSchema,

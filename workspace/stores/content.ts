@@ -7,12 +7,12 @@
 import type { Stats } from 'node:fs';
 import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
-import { isPage } from '../../src/storage/backends/common/server/project';
-import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../src/storage/disk/errors';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/storage/disk/page';
-import { readPageHtml } from '../../src/storage/disk/page-html';
-import { readSettings } from '../../src/storage/disk/settings';
+import type { Call } from '../../src/backend/backends/common/server/core';
+import { isPage } from '../../src/backend/backends/common/server/project';
+import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../src/backend/disk/errors';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../../src/backend/tools/adp/tools-disk';
+import { readPageHtml } from '../../src/backend/tools/adp/tools-html';
+import { readSettings } from '../../src/backend/disk/settings';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../src/storage/rules';
 import { OUTSIDE, partsOf } from '../paths';

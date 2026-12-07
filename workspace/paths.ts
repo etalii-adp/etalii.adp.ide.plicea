@@ -5,7 +5,7 @@
 import { lstat, readdir, realpath, stat } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { Refused } from '../src/storage/backend';
-import { refusedName } from '../src/storage/disk/names';
+import { refusedName } from '../src/backend/disk/names';
 
 export const OUTSIDE = 'outside';
 const outside = (path: string, why: string): Refused => new Refused(OUTSIDE, `${path || 'The path'} ${why}`);

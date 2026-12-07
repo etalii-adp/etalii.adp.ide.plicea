@@ -3,10 +3,10 @@
    (FR-050). It answers who is signed in, a person's settings and list of projects, the catalogue of a real workspace,
    and what is in a project's folder, read a level at a time and changed as a command changes it: as a whole, or not
    at all. */
-import { Server } from '../src/storage/backends/common/server/core';
-import { icons } from '../src/storage/backends/common/catalogue';
-import { serveOn } from '../src/storage/backends/common/wire/service';
-import type { Socket } from '../src/storage/backends/common/wire/socket';
+import { Server } from '../src/backend/backends/common/server/core';
+import { icons } from '../src/backend/backends/common/catalogue';
+import { serveOn } from '../src/backend/backends/common/wire/service';
+import type { Socket } from '../src/backend/backends/common/wire/socket';
 import { methodName } from '../src/storage/backend';
 import { Catalogue } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { realCatalogue } from './stores/catalogue';

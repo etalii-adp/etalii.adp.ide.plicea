@@ -6,17 +6,17 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
-import { changesOf, unchanged } from '../../src/storage/disk/differ';
+import { KINDS } from '../../src/backend/backends/common/catalogue/kinds';
+import { changesOf, unchanged } from '../../src/backend/disk/differ';
 import {
   conflictError,
   disables,
   duplicateIds,
   hasConflictMarkers,
   settingsError,
-} from '../../src/storage/disk/errors';
-import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/storage/disk/level';
-import { newDiskName, refusedIn, refusedName } from '../../src/storage/disk/names';
+} from '../../src/backend/disk/errors';
+import { kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/backend/disk/level';
+import { newDiskName, refusedIn, refusedName } from '../../src/backend/disk/names';
 import {
   isNote,
   readSettings,
@@ -26,10 +26,10 @@ import {
   type NoteLine,
   type Settings,
   type UserSettings,
-} from '../../src/storage/disk/settings';
-import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/storage/disk/root-files';
-import { plainFiles, readProject, takenBy, writeProject } from '../../src/storage/disk/project';
-import { readTable, writeTable } from '../../src/storage/disk/table';
+} from '../../src/backend/disk/settings';
+import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/backend/disk/root-files';
+import { plainFiles, readProject, takenBy, writeProject } from '../../src/backend/disk/project';
+import { readTable, writeTable } from '../../src/backend/tools/adp/knowledge-designer/disk/tools-disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/storage/rules';
 
 /* the kinds as the catalogue serves them */

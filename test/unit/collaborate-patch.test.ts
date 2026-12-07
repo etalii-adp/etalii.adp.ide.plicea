@@ -3,7 +3,7 @@
    what another changed since stays. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lineOfObject } from '../../src/storage/disk/scribbles';
+import { lineOfObject } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import {
   applied,
@@ -14,6 +14,7 @@ import {
   Steps,
   type Change,
 } from '../../src/storage/collaborate/patch';
+import { LINES } from '../../src/backend/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>
   ({
@@ -35,35 +36,35 @@ const names: Record<string, string> = { h: 'Peter', a: 'Ana', b: 'Bo' };
 
 /* a participant makes a change: it is applied, and kept as that participant's step */
 function make(steps: Steps, who: string, document: ScribblesDocument, after: ScribblesDocument, label: string) {
-  const change = changeOf(document, after);
+  const change = changeOf(document, after, LINES);
   steps.did(who, label, document, change);
-  return applied(document, change);
+  return applied(document, change, LINES);
 }
 const take = (document: ScribblesDocument, taken: ReturnType<Steps['undo']>): ScribblesDocument => {
   assert.ok(!('refused' in taken), 'refused' in taken ? taken.refused : '');
-  return applied(document, (taken as { change: Change }).change);
+  return applied(document, (taken as { change: Change }).change, LINES);
 };
 
 test('a change is what was added, changed and removed, and travels as the lines of a file', () => {
   const before = drawing(shape('aaaaaaaaaa'), shape('bbbbbbbbbb'));
   const after = drawing(shape('aaaaaaaaaa', { x: 50 }), stroke('cccccccccc'));
-  const change = changeOf(before, after);
+  const change = changeOf(before, after, LINES);
   assert.deepEqual(
     change.set.map(o => o.id),
     ['aaaaaaaaaa', 'cccccccccc'],
   );
   assert.deepEqual(change.remove, ['bbbbbbbbbb']);
-  const back = changeFrom(patchOf(change, 'Move'));
+  const back = changeFrom(patchOf(change, 'Move', LINES), LINES);
   assert.ok(!('wrong' in back));
-  assert.deepEqual(lines(applied(before, back as Change)), lines(after));
+  assert.deepEqual(lines(applied(before, back as Change, LINES)), lines(after));
 });
 
 test('a line of a change that a file could not hold, or an object twice, is refused whole', () => {
-  assert.ok('wrong' in changeFrom({ set: ['  - { id: x, type: rocket, order: 1 }'], remove: [], label: 'X' }));
-  assert.ok('wrong' in changeFrom({ set: ['<script>alert(1)</script>'], remove: [], label: 'X' }));
+  assert.ok('wrong' in changeFrom({ set: ['  - { id: x, type: rocket, order: 1 }'], remove: [], label: 'X' }, LINES));
+  assert.ok('wrong' in changeFrom({ set: ['<script>alert(1)</script>'], remove: [], label: 'X' }, LINES));
   const line = lineOfObject(shape('aaaaaaaaaa'));
-  assert.ok('wrong' in changeFrom({ set: [line, line], remove: [], label: 'X' }));
-  assert.ok('wrong' in changeFrom({ set: [line], remove: ['aaaaaaaaaa'], label: 'X' }));
+  assert.ok('wrong' in changeFrom({ set: [line, line], remove: [], label: 'X' }, LINES));
+  assert.ok('wrong' in changeFrom({ set: [line], remove: ['aaaaaaaaaa'], label: 'X' }, LINES));
 });
 
 test('an end of a line that names a shape the change does not hold stays attached', () => {
@@ -74,12 +75,12 @@ test('an end of a line that names a shape the change does not hold stays attache
     from: { object: 'aaaaaaaaaa', anchor: 'right', x: 40, y: 10 },
     to: { x: 100, y: 10 },
   } as ScribblesObject;
-  const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line')) as Change;
+  const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line', LINES), LINES) as Change;
   assert.equal((back.set[0] as unknown as { from: { object?: string } }).from.object, 'aaaaaaaaaa');
 });
 
 test("each participant undoes its own last step, and the others' work stays", () => {
-  const steps = new Steps(id => names[id]);
+  const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa'), stroke('ssssssssss')), 'Stroke');
   doc = make(steps, 'h', doc, drawing(shape('aaaaaaaaaa', { x: 80 }), stroke('ssssssssss')), 'Move');
@@ -93,7 +94,7 @@ test("each participant undoes its own last step, and the others' work stays", ()
 });
 
 test('Undo puts back only the properties that are still as the step left them', () => {
-  const steps = new Steps(id => names[id]);
+  const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 50, fill: 'red' })), 'Change');
   /* the host then turns the same shape blue */
@@ -103,7 +104,7 @@ test('Undo puts back only the properties that are still as the step left them', 
 });
 
 test('an Undo whose object another deleted is refused with who, and set aside', () => {
-  const steps = new Steps(id => names[id]);
+  const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'), shape('bbbbbbbbbb'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 5 }), shape('bbbbbbbbbb')), 'Move A');
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 5 }), shape('bbbbbbbbbb', { x: 9 })), 'Move B');
@@ -116,7 +117,7 @@ test('an Undo whose object another deleted is refused with who, and set aside', 
 });
 
 test('Undo of an addition removes it, Undo of a removal brings it back', () => {
-  const steps = new Steps(id => names[id]);
+  const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'b', doc, drawing(), 'Delete');
   doc = make(steps, 'b', doc, drawing(stroke('ssssssssss')), 'Stroke');
@@ -128,7 +129,7 @@ test('Undo of an addition removes it, Undo of a removal brings it back', () => {
 });
 
 test('a new step drops what was undone, and fifty steps are kept', () => {
-  const steps = new Steps(id => names[id]);
+  const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   for (let x = 1; x <= KEPT_STEPS + 5; x++)
     doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x })), `Move ${x}`);
@@ -137,7 +138,7 @@ test('a new step drops what was undone, and fifty steps are kept', () => {
   assert.equal(steps.labels('a').redo, '');
   let undone = 0;
   for (let taken = steps.undo('a', doc); !('refused' in taken); taken = steps.undo('a', doc)) {
-    doc = applied(doc, taken.change);
+    doc = applied(doc, taken.change, LINES);
     undone++;
   }
   assert.equal(undone, KEPT_STEPS);

@@ -1,5 +1,5 @@
 /* Reads the examples (examples/, each a project as its files) and the YAML files of what the showcase draws around a
-   project, and writes them as one module, which the seed (src/storage/backends/_example/index.ts) imports and the type
+   project, and writes them as one module, which the seed (src/backend/backends/_example/index.ts) imports and the type
    check holds against the shapes in shape.ts: node example.mjs. It writes nothing into examples/.
 
    A web page of the examples is its .adp, its page.html and its page.css (project-format.md, section 12). HTML is read
@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { ownFiles } from './own-files.mjs';
 
-const dir = 'src/storage/backends/_example/';
+const dir = 'src/backend/backends/_example/';
 const examples = 'examples';
 /* the folder of the examples that is a data folder, as the administration portal of the showcase starts with it */
 const ADMINISTRATION = 'administration';
@@ -49,9 +49,9 @@ const pageModules = () =>
     const outfile = join('node_modules', '.cache', 'adp-hosted', `page-modules-${process.pid}.mjs`);
     await build({
       stdin: {
-        contents: `export { readPageHtml } from './src/storage/disk/page-html';
-export { pageOf, PAGE_CSS, PAGE_HTML } from './src/storage/disk/page';
-export { readSettings } from './src/storage/disk/settings';`,
+        contents: `export { readPageHtml } from './src/backend/tools/adp/tools-html';
+export { pageOf, PAGE_CSS, PAGE_HTML } from './src/backend/tools/adp/tools-disk';
+export { readSettings } from './src/backend/disk/settings';`,
         resolveDir: '.',
         loader: 'ts',
       },

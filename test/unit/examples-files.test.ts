@@ -9,18 +9,18 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { example, exampleFiles } from './example-seed';
-import { data } from '../../src/storage/backends/_example/gen/data';
-import { started } from '../../src/storage/backends/_example/project';
-import { aroundOf } from '../../src/storage/backends/_example/reading';
-import { catalogue } from '../../src/storage/backends/common/catalogue';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import { enteredFiles } from '../../src/storage/backends/common/server/files';
-import { kindOf } from '../../src/storage/backends/common/server/project';
-import { isPlainFile } from '../../src/storage/disk/level';
-import { readProject, writeProject, type Files, type Part } from '../../src/storage/disk/project';
-import { rootWarnings } from '../../src/storage/disk/root-files';
-import { readSettings } from '../../src/storage/disk/settings';
-import { readTable } from '../../src/storage/disk/table';
+import { data } from '../../src/backend/backends/_example/gen/data';
+import { started } from '../../src/backend/backends/_example/project';
+import { aroundOf } from '../../src/backend/backends/_example/reading';
+import { catalogue } from '../../src/backend/backends/common/catalogue';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import { enteredFiles } from '../../src/backend/backends/common/server/files';
+import { kindOf } from '../../src/backend/backends/common/server/project';
+import { isPlainFile } from '../../src/backend/disk/level';
+import { readProject, writeProject, type Files, type Part } from '../../src/backend/disk/project';
+import { rootWarnings } from '../../src/backend/disk/root-files';
+import { readSettings } from '../../src/backend/disk/settings';
+import { readTable } from '../../src/backend/tools/adp/knowledge-designer/disk/tools-disk';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';
@@ -173,7 +173,7 @@ test('the examples hold their seven knowledge tables, each an element of its lev
 
 test('every .adp of the examples is what the schema of its kind allows, and every id is of one element', () => {
   const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(
-    JSON.parse(readFileSync('src/tools/adp/tools-settings-all-schemas.json', 'utf8')),
+    JSON.parse(readFileSync('src/backend/tools/adp/tools-settings-all-schemas.json', 'utf8')),
   );
   const kinds = new Set<string>();
   let files = 0;
