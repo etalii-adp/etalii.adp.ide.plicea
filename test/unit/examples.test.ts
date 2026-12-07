@@ -330,7 +330,7 @@ test('a copy of the knowledge management example has its ten tools in four areas
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);
   /* the document that says how to read the project, and what git knows of it */
   const text = await read(project, root.children![4]);
-  assert.match(text!.html, /Smart charging/i);
+  assert.match(String(text), /Smart charging/i);
   assert.equal(project.git.commits.length, 6);
   assert.deepEqual(
     project.git.changes.map(change => change.item.name),

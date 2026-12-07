@@ -23,13 +23,13 @@ import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, locked
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
 import { askManageRemotes, noRemoteWarning } from './remotes';
-import { repaint, repaintEverything } from './repaint';
+import { repaint } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
 import { next } from './views';
-import { keep, settle, state } from './state';
-import { act, inTurn, project, refused, storage } from './storage';
-import { saveTyped } from './tools/code';
+import { undo, undoLabels } from './undo';
+import { keep, state } from './state';
+import { act, project, refused, storage } from './storage';
 import { goingEntries } from './tools/merge';
 
 const search = (): void => {
@@ -43,38 +43,6 @@ const git = (command: Promise<{ message: string }>): void => {
   });
 };
 const fetched = (): void => git(project.git.fetch());
-/* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
-   text that was typed in and not saved yet is saved first, so that it is the last change, and it has its turn after
-   the edits that are on their way, which are the changes before it. */
-/* the collaboration whose steps Undo takes back in a document: of a shared document, but not of the canvas of a shared
-   area or group, whose changes are the project's */
-const sharedSteps = (item: Item | null) => (item && !item.children ? hostings.of(item) : undefined);
-const undo = (again = false): void => {
-  /* while a shared document shows, the host's own steps in it are taken back by its collaboration (spec 102) */
-  const sharing = sharedSteps(state.document);
-  if (sharing) {
-    void sharing.collaboration.hostUndo(again, state.document?.id).then(why => {
-      if (why) toast(why);
-      repaintEverything();
-    });
-    return;
-  }
-  void saveTyped()
-    .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
-    .then(done => {
-      if (done) {
-        settle();
-        repaintEverything();
-      }
-    });
-};
-/* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the
-   project's */
-const undoLabels = (): { undo: string; redo: string } =>
-  sharedSteps(state.document)?.collaboration.hostLabels(state.document?.id) ?? {
-    undo: project.history.undoLabel,
-    redo: project.history.redoLabel,
-  };
 const signOut = (): void => {
   void hostings.stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */

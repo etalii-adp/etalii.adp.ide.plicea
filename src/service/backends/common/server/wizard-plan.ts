@@ -3,7 +3,6 @@
    Nothing in such a project is written yet, but a brief of what the wizard was told and what a tool starts a new item
    with. Nothing here keeps or writes a project: a backend makes its own of the plan. */
 import { Refused } from '../../../../storage/backend';
-import type { TextDocument } from '../../../../storage/documents';
 import type {
   ProjectWizard,
   Recipe,
@@ -11,8 +10,9 @@ import type {
   SolutionSize,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { answersOf, fits } from '../../../../storage/rules';
-import { escapeHtml } from '../../../../storage/text';
+import { markdownText } from '../../../../storage/text';
 import { keptStarterOf } from './starters';
+import { BRIEF_KIND, DEFAULT_ACCEPTS } from '../catalogue/kinds';
 
 /* an element of a project that is to be made */
 export interface Planned {
@@ -114,7 +114,7 @@ export function planOf(
     for (const child of element.children) put(made, child);
   };
 
-  const root = make(null, { name, kind: 'solution', accepts: ['area', 'group', 'doc'], level: true });
+  const root = make(null, { name, kind: 'solution', accepts: ['area', ...DEFAULT_ACCEPTS], level: true });
   for (const area of wizard.areas) {
     const mine = recipes.filter(recipe => recipe.area === area.name);
     if (!mine.length) continue;
@@ -123,19 +123,33 @@ export function planOf(
   }
 
   /* what the wizard was told, as the first document of the project */
-  const brief = make(root, { name: wizard.brief, kind: 'doc' });
+  const brief = make(root, { name: wizard.brief, kind: BRIEF_KIND });
   brief.fresh = false;
   const answers = answersOf(wizard.questions, chosen);
-  brief.document = JSON.stringify({
-    html:
-      `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${escapeHtml(size.label.toLowerCase())}. ${escapeHtml(size.about)}</p>` +
-      (answers.length
-        ? `<h2>What it is built with</h2><ul>${answers.map(([title, labels]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(labels.join(', '))}</li>`).join('')}</ul>`
-        : '') +
-      (recipes.length
-        ? `<h2>The recipes it started from</h2><p>Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.</p><ul>${recipes.map(recipe => `<li><strong>${escapeHtml(recipe.name)}</strong>, in ${escapeHtml(recipe.area)}. ${escapeHtml(recipe.about)}</li>`).join('')}</ul>`
-        : '<p>No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.</p>'),
-  } satisfies TextDocument);
+  brief.document = [
+    `# ${markdownText(name)}`,
+    `${markdownText(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${markdownText(size.label.toLowerCase())}. ${markdownText(size.about)}`,
+    ...(answers.length
+      ? [
+          '## What it is built with',
+          answers
+            .map(([title, labels]) => `- **${markdownText(title)}**: ${markdownText(labels.join(', '))}`)
+            .join('\n'),
+        ]
+      : []),
+    ...(recipes.length
+      ? [
+          '## The recipes it started from',
+          'Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.',
+          recipes
+            .map(
+              recipe =>
+                `- **${markdownText(recipe.name)}**, in ${markdownText(recipe.area)}. ${markdownText(recipe.about)}`,
+            )
+            .join('\n'),
+        ]
+      : ['No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.']),
+  ].join('\n\n');
 
   const made = all.filter(one => one !== root && one.kind !== 'area').length - 1;
   return {

@@ -1,14 +1,19 @@
-/* A document, as the catalogue has it. */
+/* A Markdown document, as the catalogue has it: one .md file of Markdown, shown as rich text and changed there and in
+   its text (etalii.adp spec 107). */
 import type { ToolKind } from '../../../../../client/tools/kind';
 
 export const kind = {
   name: 'doc',
   called: 'document-markdown',
-  label: 'Document',
+  label: 'Markdown document',
   icon: 'doc',
   colour: 'muted',
   stored: '.md',
-  tool: 'doc',
+  tool: 'markdown',
   word: 'Editor',
+  files: true,
+  text: true,
+  everywhere: true,
+  brief: true,
   areas: ['Knowledge management', 'Documentation'],
 } as const satisfies ToolKind;

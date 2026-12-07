@@ -39,15 +39,18 @@ export function highlight(source: string, language?: Language): string {
     .map(line => {
       const match = line.match(language?.comment ?? COMMENT);
       const comment = match ? match[2] : '';
-      let code = escapeHtml(match ? match[1] : line).replace(
-        marks,
-        (_all, quoted?: string, numeral?: string, lead?: string, key?: string, colon?: string) =>
-          quoted
-            ? `<span class="s">${quoted}</span>`
-            : numeral
-              ? `<span class="nu">${numeral}</span>`
-              : `${lead}<span class="ky">${key}</span>${colon}`,
-      );
+      const before = escapeHtml(match ? match[1] : line);
+      let code = language?.prose
+        ? before
+        : before.replace(
+            marks,
+            (_all, quoted?: string, numeral?: string, lead?: string, key?: string, colon?: string) =>
+              quoted
+                ? `<span class="s">${quoted}</span>`
+                : numeral
+                  ? `<span class="nu">${numeral}</span>`
+                  : `${lead}<span class="ky">${key}</span>${colon}`,
+          );
       if (keywords)
         code = code.replace(
           keywords,

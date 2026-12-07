@@ -9,7 +9,7 @@ import {
   type GitSnapshotSchema,
 } from '../../../storage/gen/adp/storage/v1/git_pb';
 import type { WorkbenchSnapshotSchema } from '../../../storage/gen/adp/storage/v1/workbench_pb';
-import { escapeHtml, momentOf } from '../../../storage/text';
+import { escapeHtml, markdownText, momentOf } from '../../../storage/text';
 import type { Change, GitData, WorkbenchData } from './shape';
 
 const stateOf: Record<Change, ChangeState> = { modified: ChangeState.MODIFIED, added: ChangeState.ADDED };
@@ -20,9 +20,15 @@ export const at = <T>(under: Partial<Record<string, T>>, name: string): T | unde
   Object.hasOwn(under, name) ? under[name] : undefined;
 /* a text with every part between {{ and }} filled in; a part nothing is known of stays as it is. Where the text is
    HTML, what is filled in is escaped. */
-export const fill = (text: string, parts: Record<string, string>, html = false): string =>
+export const fill = (text: string, parts: Record<string, string>, html: boolean | 'markdown' = false): string =>
   text.replace(/\{\{(\w+)\}\}/g, (all, part: string) =>
-    Object.hasOwn(parts, part) ? (html ? escapeHtml(parts[part]) : parts[part]) : all,
+    Object.hasOwn(parts, part)
+      ? html === 'markdown'
+        ? markdownText(parts[part])
+        : html
+          ? escapeHtml(parts[part])
+          : parts[part]
+      : all,
   );
 /* what git knows of an example, where id gives the id of the item that has a name */
 export const gitOf = (git: GitData, id: (name: string) => string): MessageInitShape<typeof GitSnapshotSchema> => ({

@@ -107,6 +107,8 @@ export interface HostOpen {
 /* the items of the project as the window has them */
 export interface HostItems {
   byId(id: string): Item | undefined;
+  /* the item whose file a relative address in the document of another leads to, if any */
+  byPath(from: Item, address: string): Item | undefined;
   everyItem(): readonly Item[];
   ofKind(kind: string): Item[];
   ofTool(tool: ToolName): readonly Item[];
@@ -177,6 +179,8 @@ export interface HostDocuments {
   unreadable(area: HTMLElement, item: Item): void;
   /* the rows that say where an element leads, and change it */
   leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
+  /* takes the last change back, or makes it again, as Undo and Redo of the page do */
+  undo(redo: boolean): void;
 }
 
 /* the tools of the page that other tools open in or are made of */

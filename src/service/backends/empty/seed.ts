@@ -5,6 +5,7 @@ import { RefKind } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { gitHashOf, shortGuidOf } from '../../../storage/ids';
 import { plainFile } from '../common/server/files';
 import type { Seed } from '../common/server/seed';
+import { DEFAULT_ACCEPTS } from '../common/catalogue/kinds';
 
 const PROJECT = shortGuidOf('project/empty');
 const ROOT = shortGuidOf('empty');
@@ -36,7 +37,9 @@ export const empty: Seed = {
       revision: 1,
       rootId: ROOT,
       path: 'new-project',
-      items: [{ id: ROOT, name: 'New project', kind: 'solution', container: true, accepts: ['area', 'group', 'doc'] }],
+      items: [
+        { id: ROOT, name: 'New project', kind: 'solution', container: true, accepts: ['area', ...DEFAULT_ACCEPTS] },
+      ],
     },
     levels: { revision: 1 },
     git: {

@@ -83,8 +83,8 @@ test('a new project is written into a folder that is not there yet, in a reposit
   assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');
   /* the brief says what the wizard was told, as the file of a text document holds it */
   const brief = await readFile(join(folder, 'project-brief.md'), 'utf8');
-  assert.match(brief, /^<h1>Web Shop<\/h1><p>Web Shop was started as a /);
-  assert.ok(brief.endsWith('</ul>\n'), brief.slice(-40));
+  assert.match(brief, /^# Web Shop\n\nWeb Shop was started as a /);
+  assert.ok(brief.endsWith('of its API.\n') && !brief.endsWith('\n\n'), brief.slice(-40));
   assert.match(
     root,
     /\n {2}- \{ id: [0-9a-z]{25}, file: project-brief\.md, name: "Project brief", kind: adp\/document-markdown@[\d.]+ \}\n$/,

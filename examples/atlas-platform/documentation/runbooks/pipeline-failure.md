@@ -1,1 +1,13 @@
-<h1>Pipeline failure</h1><p>This runbook belongs to Runbooks in Atlas Platform.</p><h2>First response</h2><ul><li>Check the Data quality monitor for the affected source.</li><li>Open the pipeline in its diagram and look for a step marked in red.</li><li>Re-run the pipeline on Staging before touching Production.</li></ul><h2>Who to call</h2><p>Grid data team during office hours, the operations rota outside them.</p>
+# Pipeline failure
+
+This runbook belongs to Runbooks in Atlas Platform.
+
+## First response
+
+- Check the Data quality monitor for the affected source.
+- Open the pipeline in its diagram and look for a step marked in red.
+- Re-run the pipeline on Staging before touching Production.
+
+## Who to call
+
+Grid data team during office hours, the operations rota outside them.

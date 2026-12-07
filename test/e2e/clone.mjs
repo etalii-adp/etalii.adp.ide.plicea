@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, shownText } from './page.mjs';
+import { asText, expand, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -130,6 +130,7 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
     await row(page, 'Onboarding guide').click();
+    await asText(page);
     await page.locator('#doc .code').waitFor();
     const written = await text(clone, 'documentation/onboarding-guide.md');
     equal(await shownText(page), written.replace(/\n$/, '\n').split('\n').join('\n'), 'the text of the document');
@@ -234,6 +235,7 @@ await test('what is changed in a terminal shows without a reload, also after the
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
     await row(page, 'Onboarding guide').click();
+    await asText(page);
     await page.locator('#doc .code').waitFor();
     const took = { made: [], renamed: [], changed: [], deleted: [] };
     const settings = await text(clone, 'documentation/.adp');

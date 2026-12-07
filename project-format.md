@@ -831,3 +831,18 @@ Each is a row of the Problems that names the file, and the element cannot be cha
 ### 14.8 Merging
 
 Every list entry is one line and `account` and `settings` are one line each, so git's union merge reads as section 7 says. Two `account` lines or two `settings` lines that differ are an error that names both.
+
+## 15. A Markdown document: a file that is its text
+
+A Markdown document (`adp/document-markdown`) is one file ending in `.md`, an element of its level. The file holds Markdown and nothing else: no id, no name, no kind and no front matter of Plicea's. What the element is, its id, its name and its kind, is its entry in the `children` of its level's `.adp` (section 4), as for every element that is one file:
+
+```yaml
+children:
+  - { id: arch0000000000000000000001, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
+```
+
+A `.md` file of a level that no entry names, such as a `README.md` that was copied in, is a Markdown document all the same: it shows under an id made from its path, and its file is not changed for that.
+
+The tool reads the file as it is: CommonMark with GitHub's tables, task lists, strikethrough and footnotes, and a front matter between `---` lines at the top. It shows the document as rich text, block by block, and the file as its text. A change made in the rich text changes the lines of the block it was made in and no other: what was not touched, the front matter, HTML, a footnote, a line end of either kind and the line end at the end of the file, are kept byte for byte. A block that the rich text cannot write back as it is, as HTML or a footnote, is shown and is changed in the text.
+
+A new Markdown document starts as a heading of its name and a paragraph to type over. The document the New Project wizard writes, which says what it was told, is a Markdown document.

@@ -2,7 +2,6 @@
    of. It shows the tools of knowledge management on one subject, each leading to the others: in its files an element
    names the item it leads to by that item's id. What is around it is in the YAML files of knowledge/. */
 import { withoutGone } from '../../disk/document';
-import type { TextDocument } from '../../../storage/documents';
 import { plainFile } from '../common/server/files';
 import { keptAsAdp, kindOf } from '../common/server/project';
 import type { Example } from '../common/server/seed';
@@ -24,9 +23,7 @@ export function knowledgeOf(examples: ExampleFiles): Example {
   const READING = reading(
     STARTED,
     (_state, item, world) =>
-      kindOf(world, item).tool === 'doc'
-        ? JSON.stringify({ html: fill(documents.otherwise, { name: item.name }, true) } satisfies TextDocument)
-        : '',
+      kindOf(world, item).text ? fill(documents.otherwise, { name: item.name }, 'markdown') : '',
     (state, owner, path, world) => plainFile(world, state, owner, path),
   );
 
@@ -55,10 +52,9 @@ export function knowledgeOf(examples: ExampleFiles): Example {
     }),
     ...READING,
     document(state, item, world) {
-      const tool = kindOf(world, item).tool;
       const text = READING.document(state, item, world);
       /* a text names no item and is no JSON: it is given as its file holds it */
-      if (!text || tool === 'doc') return text;
+      if (!text || kindOf(world, item).text) return text;
       /* a document kept as an .adp of its own is given in the form of its file, with what it names of items that
          are gone left out */
       if (keptAsAdp(kindOf(world, item))) return withoutGone(text, id => state.items.has(id));

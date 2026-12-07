@@ -3,12 +3,11 @@
    The frame of a section is the tool's: its box, the mark with its name and the outline under the pointer. What the
    section shows is the page's, and is in a tree of its own that hangs on an element of the box (a shadow tree), with
    the style sheet of the page: a rule of the page reaches the sections of the page and nothing of the IDE, and no rule
-   of the IDE reaches a section. What is in that tree is built by tools-safe.ts, and no HTML is handed to the browser. */
+   of the IDE reaches a section. What is in that tree is built by the kit's safeHtml, and no HTML is handed to the browser. */
 import { render, type VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import type { PageDocument } from './tools-document';
-import { sectionOf, sheetOf } from './tools-safe';
-import { Side, type DeepReadonly } from '../../../common/tool/kit';
+import { safeHtml, safeSheet, Side, type DeepReadonly } from '../../../common/tool/kit';
 
 type Section = DeepReadonly<PageDocument['sections'][number]>;
 /* the widths the page can be looked at in */
@@ -21,7 +20,7 @@ const DEVICES: readonly (readonly [width: number, name: string])[] = [
 /* What a section shows, in a tree of its own with the style sheet of its page. */
 const Shown = ({ html, sheet }: { html: string; sheet: CSSStyleSheet }): VNode => {
   const host = useRef<HTMLDivElement>(null);
-  const built = useMemo(() => sectionOf(html), [html]);
+  const built = useMemo(() => safeHtml(html), [html]);
   useLayoutEffect(() => {
     const on = host.current;
     if (!on) return;
@@ -117,7 +116,7 @@ export const Page = ({
           {sections.map((section, i) => (
             <SectionBox
               section={section}
-              sheet={sheetOf(css)}
+              sheet={safeSheet(css)}
               at={i}
               on={i === picked}
               pick={() => pick(i)}

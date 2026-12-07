@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { COMMITS, FILES, fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
-import { expand, row } from './page.mjs';
+import { expand, opened, row } from './page.mjs';
 import {
   assert,
   createAccount,
@@ -98,11 +98,11 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
     /* a file opens as text, and the keys go from row to row, also to rows that are not drawn yet */
     await within('opening a file', async () => {
       await row(page, nameOf(FILES / 2)).click();
-      await page.locator('#doc .code', { hasText: nameOf(FILES / 2) }).waitFor();
+      await opened(page, nameOf(FILES / 2)).waitFor();
     });
     await within('going down a row', async () => {
       await page.locator('#tree').press('ArrowDown');
-      await page.locator('#doc .code', { hasText: nameOf(FILES / 2 + 1) }).waitFor();
+      await opened(page, nameOf(FILES / 2 + 1)).waitFor();
     });
     await within('going to the last row', async () => {
       await page.locator('#tree').evaluate(tree => (tree.scrollTop = tree.scrollHeight));
@@ -111,7 +111,7 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
       await row(page, nameOf(1)).waitFor();
       /* the selected row is not drawn now: the key goes up from it all the same, and brings it into view */
       await page.locator('#tree').press('ArrowUp');
-      await page.locator('#doc .code', { hasText: nameOf(FILES - 1) }).waitFor();
+      await opened(page, nameOf(FILES - 1)).waitFor();
       await row(page, nameOf(FILES - 1)).waitFor();
     });
     assert(

@@ -51,9 +51,11 @@ test('every store reads', async () => {
   assert.equal((await backend.call(History.method.read, { projectId })).entries.length, 0);
   for (const x of solution.items) {
     const doc = await backend.call(Content.method.read, { projectId, itemId: x.id });
-    const tool = catalogue.kinds.find(k => k.name === x.kind)!.tool;
-    /* a drawing and a knowledge table are read in the form of their files, as text and an entity type are */
-    if (tool && tool !== 'code' && tool !== 'entity' && tool !== 'scribbles' && tool !== 'table')
+    const kind = catalogue.kinds.find(k => k.name === x.kind)!;
+    const tool = kind.tool;
+    /* a drawing and a knowledge table are read in the form of their files, as text, a Markdown document and an entity
+       type are */
+    if (tool && !kind.text && tool !== 'code' && tool !== 'entity' && tool !== 'scribbles' && tool !== 'table')
       assert.doesNotThrow(() => JSON.parse(doc.text), x.name);
   }
 });

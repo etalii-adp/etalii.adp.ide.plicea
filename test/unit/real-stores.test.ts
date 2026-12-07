@@ -107,7 +107,9 @@ test('every error of a project’s files is a problem with the files it touches,
   const isFile = (path: string): boolean => files.includes(path);
   assert.deepEqual(await disabled(), [...touched].filter(isFile).sort());
   /* and through the item whose document it is */
-  const write_ = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
+  /* a text a person typed, as the page saves it */
+  const write_ = (itemId: string) =>
+    page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n', typed: true });
   for (const item of all) {
     if (item.container || !item.path.endsWith('.md')) continue;
     const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);

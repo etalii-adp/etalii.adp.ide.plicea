@@ -7,4 +7,5 @@ export const kind = {
   label: 'Group',
   icon: 'folder',
   colour: 'muted',
+  everywhere: true,
 } as const satisfies ToolKind;

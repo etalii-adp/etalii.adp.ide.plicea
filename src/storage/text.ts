@@ -6,6 +6,14 @@
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (text: unknown): string => String(text).replace(/[&<>"]/g, character => entities[character]);
 
+/* A text as the text of Markdown: each character that Markdown would read as more than itself is escaped, so that the
+   text shows as it is written, as a name in a new project's brief does. */
+export const markdownText = (text: unknown): string =>
+  String(text)
+    .replace(/[\\`*_[\]|<>~]/g, character => '\\' + character)
+    .replace(/^(\s*)(\d+)([.)])/gm, '$1$2\\$3')
+    .replace(/^(\s*)([-+#=])/gm, '$1\\$2');
+
 /* a count with what is counted, as one or as more */
 export const plural = (count: number, one: string, more = one + 's'): string => `${count} ${count === 1 ? one : more}`;
 /* a text with a capital on its first letter */

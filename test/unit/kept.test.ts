@@ -36,7 +36,7 @@ test('what a tool reads as JSON is kept over several lines, so a change is a cha
   assert.equal(readOf(k('flow'), file), text);
   /* however the file was laid out, the tool reads the one form */
   assert.equal(readOf(k('flow'), '{ "nodes": [ { "id": "a", "label": "Start" } ],\n\t"edges": [] }'), text);
-  for (const tool of ['flow', 'doc', 'onto', 'code', 'page']) {
+  for (const tool of ['flow', 'markdown', 'onto', 'code', 'page']) {
     assert.equal(keptOf(k(tool), '', nobody), '', tool);
     assert.equal(readOf(k(tool), ''), '', tool);
   }
@@ -45,8 +45,10 @@ test('what a tool reads as JSON is kept over several lines, so a change is a cha
 test('code is kept as it is, and a text document as its text and not an object around it', () => {
   assert.equal(keptOf(k('code'), '{"not": "read as JSON"}', nobody), '{"not": "read as JSON"}\n');
   assert.equal(readOf(k('code'), '{"not": "read as JSON"}\n'), '{"not": "read as JSON"}');
-  assert.equal(keptOf(k('doc'), '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}', nobody), '<h1>Plan</h1>\n<p>First.</p>\n');
-  assert.equal(readOf(k('doc'), '<h1>Plan</h1>\n<p>First.</p>\n'), '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}');
+  /* a kind that says its document is its file's text, as the Markdown document does (spec 107) */
+  const markdown = { tool: 'markdown', storedSuffix: '', text: true };
+  assert.equal(keptOf(markdown, '# Plan\n\nFirst.', nobody), '# Plan\n\nFirst.\n');
+  assert.equal(readOf(markdown, '# Plan\n\nFirst.\n'), '# Plan\n\nFirst.');
 });
 
 test('the file of an ontology model names its entity types, which no file of their own holds', () => {
@@ -83,7 +85,7 @@ test('every document of the example is kept and read back as what its tool read'
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
     assert.equal(readOf(kind, file), text, `${item.name}: its document is not what was kept`);
   }
-  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc', 'code'])
+  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code'])
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
 });
 

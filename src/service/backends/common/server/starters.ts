@@ -5,6 +5,9 @@ import { writeDocument, type AdpDocument } from '../../../disk/document';
 import { SETTINGS_FILE } from '../../../../storage/rules';
 import { KINDS } from '../catalogue/kinds';
 
+/* a starter that is a text, as a Markdown document's, is that text; any other is JSON */
+const textOf = (starter: unknown): string => (typeof starter === 'string' ? starter : JSON.stringify(starter));
+
 /* the kinds that are kept as an .adp of their own, with the type a file names each by */
 const OWN_ADP = new Map(KINDS.filter(kind => kind.storedSuffix === SETTINGS_FILE).map(kind => [kind.name, kind.type]));
 
@@ -16,7 +19,7 @@ export const starterOf = (kind: string, name: string): string | undefined =>
     ? undefined
     : OWN_ADP.has(kind)
       ? writeDocument({ header: [], id: '', name, kind: OWN_ADP.get(kind)! }, STARTERS[kind](name) as AdpDocument)
-      : JSON.stringify(STARTERS[kind](name));
+      : textOf(STARTERS[kind](name));
 
 /* a web page, by the name of its kind */
 const PAGE = 'page';

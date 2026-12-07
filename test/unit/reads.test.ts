@@ -18,12 +18,17 @@ import { STARTERS } from '../../src/service/tools/adp/tools-starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import type { ToolKind } from '../../src/client/tools/kind';
 
-/* The kinds whose tool reads real files that are JSON, and is not the text editor. A document that is an .adp of its
+/* The kinds whose tool reads real files that are JSON, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
    own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a
    web page, which is the files of a folder that the program reads as one (real-page.test.ts). */
 const REAL = (KINDS as readonly ToolKind[]).filter(
   kind =>
-    kind.files && kind.tool && kind.tool !== 'code' && typeof kind.stored === 'string' && kind.stored !== SETTINGS_FILE,
+    kind.files &&
+    !kind.text &&
+    kind.tool &&
+    kind.tool !== 'code' &&
+    typeof kind.stored === 'string' &&
+    kind.stored !== SETTINGS_FILE,
 );
 /* every file under a folder, by its path */
 function filesUnder(folder: string): string[] {
