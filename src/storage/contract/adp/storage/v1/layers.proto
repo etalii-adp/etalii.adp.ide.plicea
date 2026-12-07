@@ -14,12 +14,13 @@ service Layers {
   rpc Set(SetLayerRequest) returns (Done);
 }
 
-// The levels a page writes to here; the host instance is set by its administrator, and a person's own by the
-// identity's settings.
+// The levels a page writes to here; a person's own is set by the identity's settings. The host instance is written
+// by its administrator alone, at the administration portal.
 enum Layer {
   LAYER_UNSPECIFIED = 0;
   LAYER_WORKSPACE = 1;
   LAYER_PROJECT = 2;
+  LAYER_HOST = 3;
 }
 
 message LayersSnapshot {
@@ -34,6 +35,7 @@ message LayersSnapshot {
   string workspace_locked = 7;
   string project_locked = 8;
   uint32 revision = 9;
+  string host_locked = 10;
 }
 
 message SetLayerRequest {

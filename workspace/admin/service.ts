@@ -28,6 +28,7 @@ import { serveContent } from '../stores/content';
 import { serveGit } from '../stores/git';
 import { carryOut, inTurn, serveHistory } from '../stores/history';
 import { serveIdentity } from '../stores/identity';
+import { HOST_SETTINGS, serveHostLayer } from '../stores/layers';
 import { serveLevels } from '../stores/levels';
 import { OpenProjects } from '../stores/opened';
 import { serveOthers } from '../stores/others';
@@ -129,6 +130,8 @@ export function makeAdmin(given: {
   serveLevels(workspace);
   serveGit(workspace);
   serveOthers(workspace);
+  /* the settings of the host instance, which the user portal reads from the program's settings folder */
+  serveHostLayer(server, join(given.folders.settings, HOST_SETTINGS));
   /* Projects: the one there is, read and opened; nothing is added to the list, cloned, made or taken off it */
   let revision = 1;
   const project = async (errors = 0) => {

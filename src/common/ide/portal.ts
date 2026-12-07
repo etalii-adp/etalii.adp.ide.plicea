@@ -41,6 +41,10 @@ export interface Portal {
      shared drawing alone; what its tools ask of the collaboration; and that the page shows the canvas, the Toolbox,
      the Properties, a breadcrumb that leads nowhere and the theme, and nothing else of the IDE. */
   storage?: () => Storage;
+  /* What the Settings dialog shows here, where it is less than everything: its pages, and the levels its changes can
+     be kept at (layered.ts), from the least specific to the most. The administration portal sets the host instance
+     alone, for every person of the user portal. */
+  settings?: { pages: readonly string[]; levels: readonly ('host' | 'user' | 'workspace' | 'project')[] };
   collaborate?: HostCollaborate;
   guest?: boolean;
 }

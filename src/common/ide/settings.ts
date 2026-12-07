@@ -12,6 +12,7 @@ import { DEFAULT_STUN } from '../../storage/collaborate/channel';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { keyOf } from './keys';
+import { portal } from './portal';
 import {
   LEVEL_NAMES,
   LEVELS,
@@ -82,9 +83,14 @@ function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: s
   return setting ? valueAt(level, setting) : undefined;
 }
 /* the rows of every page, as they hold with the changes that wait for OK */
-function rowsOf(staged: ReadonlyMap<string, Staged>, level: LevelName): (SettingRow & { page: string })[] {
+function rowsOf(
+  staged: ReadonlyMap<string, Staged>,
+  level: LevelName,
+  levels: readonly LevelName[],
+  pages: readonly string[],
+): (SettingRow & { page: string })[] {
   const holds = (key: string): { value: string | boolean; from: string } => {
-    for (const one of [...LEVELS].reverse()) {
+    for (const one of [...levels].reverse()) {
       const value = valueWith(staged, one, key);
       if (value !== undefined) return { value, from: LEVEL_NAMES[one] };
     }
@@ -97,24 +103,33 @@ function rowsOf(staged: ReadonlyMap<string, Staged>, level: LevelName): (Setting
       const value = holds(setting.key).value;
       if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
     }
-  return settings().map(setting => {
-    const now = holds(setting.key);
-    return {
-      key: setting.key,
-      page: setting.page,
-      label: setting.label,
-      kind: setting.kind,
-      ...(setting.options ? { options: setting.options } : {}),
-      value: now.value,
-      from: now.from,
-      setHere: valueWith(staged, level, setting.key) !== undefined,
-      clashes:
-        setting.kind === 'key' && typeof now.value === 'string'
-          ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
-          : [],
-    };
-  });
+  return settings()
+    .filter(setting => pages.includes(setting.page))
+    .map(setting => {
+      const now = holds(setting.key);
+      return {
+        key: setting.key,
+        page: setting.page,
+        label: setting.label,
+        kind: setting.kind,
+        ...(setting.options ? { options: setting.options } : {}),
+        value: now.value,
+        from: now.from,
+        setHere: valueWith(staged, level, setting.key) !== undefined,
+        clashes:
+          setting.kind === 'key' && typeof now.value === 'string'
+            ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
+            : [],
+      };
+    });
 }
+
+/* the pages and the levels the dialog shows on this page: everything, where the page says nothing less */
+const shownHere = (): { pages: readonly string[]; levels: readonly LevelName[] } =>
+  portal.settings ?? {
+    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration],
+    levels: LEVELS,
+  };
 
 /* The dialog's body: it keeps the page, the search and the level that is chosen, and the changes that wait for OK in
    staged, which OK reads. */
@@ -127,35 +142,40 @@ const Body = ({
   collaboration: CollaborationShown;
   first: string;
 }): ComponentChild => {
-  const [page, setPage] = useState(first);
+  const { pages, levels } = shownHere();
+  const [page, setPage] = useState(pages.includes(first) ? first : pages[0]!);
   const [sought, seek] = useState('');
-  const [level, setLevel] = useState<LevelName>(first === PAGES.tools && !lockedWhy('project') ? 'project' : 'user');
+  const [level, setLevel] = useState<LevelName>(
+    levels.length === 1 ? levels[0]! : first === PAGES.tools && !lockedWhy('project') ? 'project' : 'user',
+  );
   const [, redraw] = useState(0);
   return h(SettingsDialog, {
     shown: {
-      pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration],
+      pages,
       page,
       about: sought ? '' : (PAGE_ABOUT[page] ?? ''),
       sought,
-      levels: LEVELS.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
+      levels: levels.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
-      rows: rowsOf(staged, level),
-      sections: [
-        {
-          page: PAGES.collaboration,
-          words: COLLABORATION_WORDS,
-          about:
-            'How the pages of a shared drawing find each other. Leave a field empty for the default it shows. Kept as your own settings, in this browser and in your account.',
-          content: h(CollaborationSettings, collaboration),
-        },
-      ],
+      rows: rowsOf(staged, level, levels, pages),
+      sections: pages.includes(PAGES.collaboration)
+        ? [
+            {
+              page: PAGES.collaboration,
+              words: COLLABORATION_WORDS,
+              about:
+                'How the pages of a shared drawing find each other. Leave a field empty for the default it shows. Kept as your own settings, in this browser and in your account.',
+              content: h(CollaborationSettings, collaboration),
+            },
+          ]
+        : [],
     },
     on: {
       page: one => {
         seek('');
         setPage(one);
         /* the tools are the project's: their page keeps its changes there, where the project can be written */
-        if (one === PAGES.tools && !lockedWhy('project')) setLevel('project');
+        if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) setLevel('project');
       },
       seek,
       level: one => setLevel(one as LevelName),
@@ -211,6 +231,8 @@ export function openSettings(page: string = PAGES.appearance): void {
     }),
     'OK',
     form => {
+      void keep(staged);
+      if (!shownHere().pages.includes(PAGES.collaboration)) return;
       const read = (id: string) => $<HTMLInputElement>(id, form).value;
       const { kept, wrong } = collaborationOf({
         relays: read('#set-relays'),
@@ -221,7 +243,6 @@ export function openSettings(page: string = PAGES.appearance): void {
       });
       if (JSON.stringify(kept) !== JSON.stringify(personal.get().collaborate)) personal.set({ collaborate: kept });
       if (wrong.length) toast(`Not kept, as no address of its kind: ${wrong.join(', ')}`);
-      void keep(staged);
     },
     'Cancel',
     undefined,

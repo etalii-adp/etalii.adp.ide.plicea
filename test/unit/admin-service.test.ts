@@ -2,7 +2,7 @@
    answered before the administrator signed in, the set-up with the start code, signing in and out, a new password,
    and a user portal that answers nothing until the set-up is done. */
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -12,6 +12,7 @@ import { noFaults, pair } from '../../src/storage/backends/loopback/pair';
 import { Admin, AdminState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
+import { Layer, Layers } from '../../src/storage/gen/adp/storage/v1/layers_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { attachAdmin, makeAdmin, type AdminPortal } from '../../workspace/admin/service';
@@ -199,4 +200,43 @@ test('until the set-up is done the user portal refuses every call, and then answ
   await refused(page(workspace, signed.session).wire.call(Projects.method.read, {}), 'signed-out');
   /* and the administrator is no account of the user portal */
   await refused(visitor.wire.call(Identity.method.signIn, { email: 'admin', password: PASSWORD }), 'wrong');
+});
+
+test('the administrator sets the host instance alone, in the file of the settings folder the user portal reads', async () => {
+  const { portal, home } = await made();
+  const signed = await window(portal).wire.call(Admin.method.setUp, {
+    name: 'admin',
+    password: PASSWORD,
+    startCode: CODE.text,
+    folder: join(home, 'chosen'),
+  });
+  const { wire } = window(portal, signed.session);
+  const projectId = 'data';
+  const before = await wire.call(Layers.method.read, { projectId });
+  assert.equal(before.hostLocked, '');
+  assert.notEqual(before.workspaceLocked, '');
+  assert.notEqual(before.projectLocked, '');
+
+  await wire.call(Layers.method.set, { projectId, layer: Layer.HOST, key: 'appearance.theme', value: '"dark"' });
+  assert.deepEqual((await wire.call(Layers.method.read, { projectId })).host, { 'appearance.theme': '"dark"' });
+  assert.match(await readFile(join(home, 'settings', 'host-settings.yaml'), 'utf8'), /^appearance\.theme: dark$/m);
+
+  /* the workspace and the project are the people's of the user portal; nobody signed in sets nothing */
+  await refused(
+    wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'appearance.theme', value: '"light"' }),
+    'read-only',
+  );
+  await refused(
+    window(portal).wire.call(Layers.method.set, {
+      projectId,
+      layer: Layer.HOST,
+      key: 'appearance.theme',
+      value: '"light"',
+    }),
+    'signed-out',
+  );
+
+  /* an empty value takes it away */
+  await wire.call(Layers.method.set, { projectId, layer: Layer.HOST, key: 'appearance.theme', value: '' });
+  assert.deepEqual((await wire.call(Layers.method.read, { projectId })).host, {});
 });
