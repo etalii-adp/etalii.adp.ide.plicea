@@ -1345,11 +1345,11 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
   const { call, projectId, id, read, close } = await opened(folder);
   const commitAndPush = (message: string) =>
     call(Git.method.commit, { projectId, message, push: true, files: [{ itemId: id('Notes'), path: 'notes.md' }] });
-  /* no remote: the commit is made, and the words say that it was, and in git's own why it did not go out */
+  /* no remote: the commit is made, and the words say that it was, and that a remote is to be defined (spec 106) */
   await write(repository, { 'notes.md': '# Notes\n\nOne.\n' });
   const alone = await refused(commitAndPush('One'));
-  assert.equal(alone.code, 'git');
-  assert.match(alone.message, /^Committed 1 file to main\. [^]*origin/);
+  assert.equal(alone.code, 'invalid');
+  assert.match(alone.message, /^Committed 1 file to main\. [^]*no remote yet/);
   assert.equal(git('log', '-1', '--format=%s').trim(), 'One');
   /* a remote that was added and never pushed to: every commit of the branch goes out, the first with every file of
      the project, and the push makes the branch there, which the branch follows from then on */
