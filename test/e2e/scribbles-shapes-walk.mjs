@@ -324,7 +324,7 @@ export async function shapes(page, { read } = {}) {
     fail('a primitive added by a double click is not one line more');
 
   /* ---- at another zoom a primitive is as large on the screen: half the size in the drawing at 200% ---- */
-  await tool.locator('#sc-in').click();
+  await page.locator('#sc-in').click();
   await shows('that the surface is zoomed in', async () => (await viewOf(page)).k > 1, true);
   [view, room] = [await viewOf(page), await roomOf(page)];
   await seek(page, 'ellipse');
@@ -353,7 +353,7 @@ export async function shapes(page, { read } = {}) {
   await holds('Undo of the primitive at another zoom', 7);
   await undo('Add shape');
   await holds('Undo of the primitive of the double click', 6);
-  await tool.locator('#sc-out').click();
+  await page.locator('#sc-out').click();
   await seek(page, '');
 
   /* ---- a shape with no fill is clicked on its line, and what is within it is not the shape ---- */

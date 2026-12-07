@@ -48,15 +48,86 @@ export const Search = ({
   </label>
 );
 
-/* The header at the top left of a canvas, a diagram and a map, the same on every one: the button that leads a level
-   higher, and nothing else, as the name of what shows is in the tab and the crumbs already. up is what that button
-   does; without it there is nothing higher, and the button says so. */
+/* Where the parts that stay where they are while the document area tweens are drawn: over the document area, and over
+   the picture of what showed in a tween (.doc-over, in the shell). */
+const OVER = 'doc-over';
+/* where a room is, from the top left of what the steady parts are drawn in, as laid out and not as a tween moves it:
+   the offsets of the page leave out every transform, so a room that is zoomed into or panned to is measured where it
+   will be once the tween is over */
+function laidOut(room: HTMLElement, over: HTMLElement): { left: number; top: number; width: number; height: number } {
+  let [left, top] = [0, 0];
+  let at: HTMLElement | null = room;
+  const to = over.offsetParent;
+  while (at && at !== to) {
+    left += at.offsetLeft;
+    top += at.offsetTop;
+    const up: Element | null = at.offsetParent;
+    if (up instanceof HTMLElement && up !== to) [left, top] = [left - up.scrollLeft, top - up.scrollTop];
+    at = up instanceof HTMLElement ? up : null;
+  }
+  return {
+    left: left - over.offsetLeft,
+    top: top - over.offsetTop,
+    width: room.offsetWidth,
+    height: room.offsetHeight,
+  };
+}
+
+/* What stays where it is while the document area tweens, the same for a canvas, a diagram, a map and a drawing: it is
+   drawn where it belongs, at the place and the size of the room it would be drawn in, but over the document area and
+   out of what a tween zooms, pans and fades, as the controls of the canvas of a level are. Where the page has no such
+   place it is drawn where it is. */
+export const Steady = ({ children }: { children: ComponentChildren }): VNode => {
+  const at = useRef<HTMLSpanElement>(null);
+  const box = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const over = document.getElementById(OVER);
+    const room = at.current;
+    if (!over || !room) return;
+    const held = document.createElement('div');
+    held.className = 'steady';
+    over.append(held);
+    box.current = held;
+    const place = (): void => {
+      const { left, top, width, height } = laidOut(room, over);
+      Object.assign(held.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(room);
+    watch.observe(over);
+    return () => {
+      watch.disconnect();
+      render(null, held);
+      held.remove();
+      box.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (box.current) render(<>{children}</>, box.current);
+  });
+  return document.getElementById(OVER) ? (
+    <span class="steady-at" ref={at} aria-hidden="true" />
+  ) : (
+    <>
+      <span ref={at} hidden />
+      {children}
+    </>
+  );
+};
+
+/* The header at the top left of a canvas, a diagram, a map and a drawing, the same on every one: the button that leads
+   a level higher, and nothing else, as the name of what shows is in the tab and the crumbs already. up is what that
+   button does; without it there is nothing higher, and the button says so. It stays where it is while the document
+   area tweens. */
 export const LevelHead = ({ up }: { up?: (() => void) | undefined }): VNode => (
-  <div class="cv-tl">
-    <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
-      {ico('up')}
-    </button>
-  </div>
+  <Steady>
+    <div class="cv-tl">
+      <button class="ib" id="cv-up" title="Up one level" disabled={!up} onClick={up}>
+        {ico('up')}
+      </button>
+    </div>
+  </Steady>
 );
 
 /* What the surface of a diagram has as its ref: a diagram that is larger than its surface opens with its middle in the
@@ -71,7 +142,8 @@ export const middle = (surface: HTMLElement | null): void => {
 /* The bar at the bottom right of what is zoomed: a canvas, a diagram, a map. Its buttons zoom out and in, each only
    while there is further to go, and Fit shows everything. says is how far it is zoomed, where that is a number a
    person reads; id is what its buttons are called by, and clear is how far it stays from the right and the bottom of
-   its room, as over a ruler. What a page adds to the bar goes before the buttons. */
+   its room, as over a ruler. What a page adds to the bar goes before the buttons. It stays where it is while the
+   document area tweens. */
 export const ZoomBar = ({
   id,
   out,
@@ -91,25 +163,27 @@ export const ZoomBar = ({
   clear?: { right: number; bottom: number };
   children?: ComponentChildren;
 }): VNode => (
-  <div class="cv-br" style={clear ? `right:${10 + clear.right}px;bottom:${10 + clear.bottom}px` : undefined}>
-    {children}
-    <button class="ib" id={`${id}-out`} title="Zoom out" disabled={!out} onClick={out}>
-      {ico('minus')}
-    </button>
-    {says === undefined ? (
-      ''
-    ) : (
-      <span class="zl" id={`${id}-z`}>
-        {says}
-      </span>
-    )}
-    <button class="ib" id={`${id}-in`} title="Zoom in" disabled={!into} onClick={into}>
-      {ico('plus')}
-    </button>
-    <button class="tbtn" style="height:24px" id={`${id}-fit`} title={fits} onClick={fit}>
-      Fit
-    </button>
-  </div>
+  <Steady>
+    <div class="cv-br" style={clear ? `right:${10 + clear.right}px;bottom:${10 + clear.bottom}px` : undefined}>
+      {children}
+      <button class="ib" id={`${id}-out`} title="Zoom out" disabled={!out} onClick={out}>
+        {ico('minus')}
+      </button>
+      {says === undefined ? (
+        ''
+      ) : (
+        <span class="zl" id={`${id}-z`}>
+          {says}
+        </span>
+      )}
+      <button class="ib" id={`${id}-in`} title="Zoom in" disabled={!into} onClick={into}>
+        {ico('plus')}
+      </button>
+      <button class="tbtn" style="height:24px" id={`${id}-fit`} title={fits} onClick={fit}>
+        Fit
+      </button>
+    </div>
+  </Steady>
 );
 
 /* how far a diagram is zoomed: no further out or in than this, and a step of the buttons; the wheel zooms as it does
