@@ -3,9 +3,9 @@
    the parts of a table of rows, and the arrowhead of a diagram. */
 import { createContext, render, type ComponentChildren, type VNode } from 'preact';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { ico } from '../../tool/icon.tsx';
+import { ico } from '../icon.tsx';
 import { isTaken, still } from '../../drag';
-import { PLANE, wheelFactor, ZOOM_STEP } from '../zoom';
+import { PLANE, wheelFactor, ZOOM_STEP } from './zoom';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
    long as the tool shows, and is gone with it. Nothing in it is higher than the breadcrumbs are. */

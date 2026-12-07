@@ -463,4 +463,16 @@ export const form: DiskForm<KnowledgeTableDocument> = {
   },
   write: writeTable,
   empty: () => ({ properties: [], views: [], rows: [] }),
+  /* the table a relation names rows of, and what the links of its rows lead to, left out where they are gone */
+  without(table, held) {
+    const kept = structuredClone(table);
+    for (const property of kept.properties)
+      if (property.target !== undefined && !held(property.target)) delete property.target;
+    for (const row of kept.rows) {
+      const cells = row.cells?.filter(cell => cell.item === undefined || held(cell.item));
+      if (cells?.length) row.cells = cells;
+      else delete row.cells;
+    }
+    return kept;
+  },
 };

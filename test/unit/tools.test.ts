@@ -120,6 +120,8 @@ const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
+  'tools-opened.ts',
+  'tools-thumb.tsx',
   'tools-parts.tsx',
   'tools-objects.tsx',
   'tools-geometry.ts',
@@ -142,6 +144,7 @@ const OWN = [
   'tools-document.ts',
   'tools-reads.ts',
   'tools-language.ts',
+  'tools-live.ts',
   'tools-properties.ts',
 ];
 /* the folders of the pages that are there */

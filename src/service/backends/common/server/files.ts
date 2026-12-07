@@ -5,9 +5,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { FileTextSchema } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { ViewMode, type Place } from '../../../../storage/gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import type { PageDocument } from '../../../../storage/documents';
 import { PLAIN_FILE } from '../../../disk/level';
-import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../../../tools/adp/tools-disk';
 import { plainFiles } from '../../../disk/project';
 import {
   writeSettings,
@@ -23,7 +21,7 @@ import {
 import { shortGuidOf } from '../../../../storage/ids';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../../storage/rules';
 import type { ProjectState, World } from './core';
-import { childrenOf, disk, exampleOf, isPage, keptAsAdp, kindOf, levelOf, startText } from './project';
+import { childrenOf, disk, exampleOf, folderOf, keptAsAdp, kindOf, levelOf, startText } from './project';
 import { starterOf } from './starters';
 
 /* a child as the .adp of its level enters it: a folder by its name, a file with its name and kind as well, and a file
@@ -59,30 +57,30 @@ export function enteredFiles(files: readonly string[], needed: readonly string[]
   return read.every((name, i) => name === files[i]) ? must : [...files];
 }
 
-/* A web page is kept as three files (project-format.md, section 12): its .adp with where its components come from,
-   the components and a line a section, its page.html with the sections and its page.css. Its document is what its
-   tool is handed of the three, and each of the three is written from it. */
-/* the page a document is, from its text; a page nothing was written of yet is what a new page starts as */
-const pageOf = (world: World, item: Item, document: string): PageDocument =>
-  JSON.parse(document || starterOf(kindOf(world, item).name, item.name) || '{}') as PageDocument;
+/* A kind kept as the files of a folder (project-format.md, section 12; a web page) is its .adp and the files its tool's
+   folder form names. Its document is what its tool is handed of them, and each of them is written from it. */
+/* the document of such an item, from its text; one nothing was written of yet is what a new one starts as */
+const folderDocument = (world: World, item: Item, document: string): unknown =>
+  JSON.parse(document || starterOf(kindOf(world, item).name, item.name) || '{}');
 /* the text of an item's document as it is now */
 const documentText = (world: World, state: ProjectState, item: Item): string =>
   state.documents.get(item.id)?.text ?? startText(world, state, item);
 /* The text of a file that is written from the document of its item, from the text of that document and without the
-   line end it ends in: the page.html and the page.css of a web page. Any other file is none. */
+   line end it ends in: a file the folder form of its kind names. Any other file is none. */
 export function writtenFile(world: World, item: Item, path: string, document: string): string | undefined {
-  if (!isPage(kindOf(world, item)) || (path !== PAGE_HTML && path !== PAGE_CSS)) return undefined;
-  const page = pageOf(world, item, document);
-  const text = path === PAGE_HTML ? writePageHtml(item.name, page) : page.css;
+  const form = folderOf(kindOf(world, item));
+  if (!form?.files.includes(path)) return undefined;
+  const text = form.write(item.name, folderDocument(world, item, document))[path] ?? '';
   return text.endsWith('\n') ? text.slice(0, -1) : text;
 }
-/* The files a change of an item's document can change, each with the text it has now, by their names: the three files
-   of a web page. None for any other item, whose document is one file. */
+/* The files a change of an item's document can change, each with the text it has now, by their names: the files of a
+   kind kept as a folder and its .adp. None for any other item, whose document is one file. */
 export function writtenFiles(world: World, state: ProjectState, item: Item): Map<string, string> {
   const files = new Map<string, string>();
-  if (!isPage(kindOf(world, item))) return files;
+  const form = folderOf(kindOf(world, item));
+  if (!form) return files;
   const document = documentText(world, state, item);
-  for (const path of [PAGE_HTML, PAGE_CSS]) files.set(path, writtenFile(world, item, path, document) ?? '');
+  for (const path of form.files) files.set(path, writtenFile(world, item, path, document) ?? '');
   files.set(SETTINGS_FILE, settingsText(world, state, item, false));
   return files;
 }
@@ -137,12 +135,8 @@ export function settingsOf(world: World, state: ProjectState, owner: Item): Sett
       text: note.text,
     })),
   ];
-  if (isPage(kindOf(world, owner))) {
-    const page = pageOf(world, owner, documentText(world, state, owner));
-    settings.from = page.from;
-    settings.components = page.components;
-    settings.sections = sectionLinesOf(page);
-  }
+  const form = folderOf(kindOf(world, owner));
+  if (form) Object.assign(settings, form.settings(folderDocument(world, owner, documentText(world, state, owner))));
   world.settingsMore(state, owner, settings);
   return settings;
 }

@@ -185,7 +185,7 @@ await test('signing out ends the sign-in in every window at once, and the progra
   await onPage(other, 'login');
   equal(await tokenOf(second), { tab: null, browser: null }, 'what the browser keeps after signing out');
   /* the token that was kept is good for nothing: a browser that still has it is not signed in */
-  await second.evaluate(kept => localStorage.setItem('adp-hosted-session', kept), token);
+  await second.evaluate(kept => localStorage.setItem('plicea-session', kept), token);
   await open(second, program, 'projects/');
   await onPage(second, 'login');
   /* and another person stays signed in */

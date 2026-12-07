@@ -10,6 +10,8 @@ import { catalogue } from '../../src/service/backends/common/catalogue';
 import { kindOf } from '../../src/service/backends/common/server/project';
 import { starterOf } from '../../src/service/backends/common/server/starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
+/* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
+const k = (tool: string) => ({ tool, storedSuffix: '' });
 
 const nobody = (): string => '';
 
@@ -26,25 +28,25 @@ test('a file is its text with a line end, and nothing when there is no text', ()
 
 test('what a tool reads as JSON is kept over several lines, so a change is a change of a few lines', () => {
   const text = '{"nodes":[{"id":"a","label":"Start"}],"edges":[]}';
-  const file = keptOf('flow', text, nobody);
+  const file = keptOf(k('flow'), text, nobody);
   assert.equal(
     file,
     '{\n  "nodes": [\n    {\n      "id": "a",\n      "label": "Start"\n    }\n  ],\n  "edges": []\n}\n',
   );
-  assert.equal(readOf('flow', file), text);
+  assert.equal(readOf(k('flow'), file), text);
   /* however the file was laid out, the tool reads the one form */
-  assert.equal(readOf('flow', '{ "nodes": [ { "id": "a", "label": "Start" } ],\n\t"edges": [] }'), text);
+  assert.equal(readOf(k('flow'), '{ "nodes": [ { "id": "a", "label": "Start" } ],\n\t"edges": [] }'), text);
   for (const tool of ['flow', 'doc', 'onto', 'code', 'page']) {
-    assert.equal(keptOf(tool, '', nobody), '', tool);
-    assert.equal(readOf(tool, ''), '', tool);
+    assert.equal(keptOf(k(tool), '', nobody), '', tool);
+    assert.equal(readOf(k(tool), ''), '', tool);
   }
 });
 
 test('code is kept as it is, and a text document as its text and not an object around it', () => {
-  assert.equal(keptOf('code', '{"not": "read as JSON"}', nobody), '{"not": "read as JSON"}\n');
-  assert.equal(readOf('code', '{"not": "read as JSON"}\n'), '{"not": "read as JSON"}');
-  assert.equal(keptOf('doc', '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}', nobody), '<h1>Plan</h1>\n<p>First.</p>\n');
-  assert.equal(readOf('doc', '<h1>Plan</h1>\n<p>First.</p>\n'), '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}');
+  assert.equal(keptOf(k('code'), '{"not": "read as JSON"}', nobody), '{"not": "read as JSON"}\n');
+  assert.equal(readOf(k('code'), '{"not": "read as JSON"}\n'), '{"not": "read as JSON"}');
+  assert.equal(keptOf(k('doc'), '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}', nobody), '<h1>Plan</h1>\n<p>First.</p>\n');
+  assert.equal(readOf(k('doc'), '<h1>Plan</h1>\n<p>First.</p>\n'), '{"html":"<h1>Plan</h1>\\n<p>First.</p>"}');
 });
 
 test('the file of an ontology model names its entity types, which no file of their own holds', () => {
@@ -53,7 +55,7 @@ test('the file of an ontology model names its entity types, which no file of the
     relations: [{ from: 'e1', to: 'e2', label: 'serves' }],
   });
   const names: Record<string, string> = { e1: 'Feeder', e2: 'Customer' };
-  const file = keptOf('onto', text, id => names[id]);
+  const file = keptOf(k('onto'), text, id => names[id]);
   const kept = JSON.parse(file);
   assert.deepEqual(Object.keys(kept.entities.e1), ['name', 'x', 'y', 'attrs']);
   assert.equal(kept.entities.e2.name, 'Customer');
@@ -63,7 +65,7 @@ test('the file of an ontology model names its entity types, which no file of the
   ]);
   assert.deepEqual(entitiesOf(''), []);
   /* the tool reads the model without the names: an entity type is called what its item is called */
-  assert.equal(readOf('onto', file), text);
+  assert.equal(readOf(k('onto'), file), text);
 });
 
 test('every document of the example is kept and read back as what its tool read', () => {
@@ -72,13 +74,14 @@ test('every document of the example is kept and read back as what its tool read'
   const nameOf = (id: string): string => state.items.get(id)?.name ?? '';
   const tools = new Set<string>();
   for (const item of state.items.values()) {
-    const tool = kindOf(world, item).tool;
+    const kind = kindOf(world, item);
+    const tool = kind.tool;
     const text = example.document(state, item, world);
     if (!text) continue;
     tools.add(tool);
-    const file = keptOf(tool, text, nameOf);
+    const file = keptOf(kind, text, nameOf);
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
-    assert.equal(readOf(tool, file), text, `${item.name}: its document is not what was kept`);
+    assert.equal(readOf(kind, file), text, `${item.name}: its document is not what was kept`);
   }
   for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc', 'code'])
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
@@ -91,7 +94,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     const starts = starterOf(kind.name, 'New one');
     assert.ok(starts !== undefined, kind.name);
     const file = `id: abcd0000\nname: "New one"\nkind: ${kind.type}\n${starts}`;
-    assert.equal(keptOf(kind.tool, file, nobody), file, kind.name);
-    assert.equal(readOf(kind.tool, file), file, kind.name);
+    assert.equal(keptOf(kind, file, nobody), file, kind.name);
+    assert.equal(readOf(kind, file), file, kind.name);
   }
 });

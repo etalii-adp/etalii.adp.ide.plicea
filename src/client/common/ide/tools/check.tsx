@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../icons.tsx';
 import type { CheckDocument, DeepReadonly } from '../types';
-import { Side } from './shared.tsx';
+import { Side } from '../../tool/shared/shared.tsx';
 
 /* column is what a row is called for this kind of item; run starts every row */
 export const Check = ({

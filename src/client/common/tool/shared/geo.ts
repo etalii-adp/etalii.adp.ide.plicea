@@ -1,7 +1,7 @@
 /* What the tools of a map share in how they read the earth: where a place is on the flat plane the tiles of a map are
    cut from, which tiles a map needs, the box around features and the zoom at which it fits, how far two places are
    apart, and whether a place is inside an area. A place is its longitude and latitude, as GeoJSON has it. */
-import type { DeepReadonly, GeoFeature, Geometry, Position } from '../types';
+import type { DeepReadonly, GeoFeature, Geometry, Position } from '../../ide/types';
 
 type Place = Readonly<Position>;
 type Feature = DeepReadonly<GeoFeature>;

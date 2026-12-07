@@ -35,8 +35,10 @@ export interface Personal {
 /* what a visit remembers from one page to the next */
 export type VisitKey = 'from' | 'transition' | 'backend' | 'service' | 'project' | 'made' | 'git-relay' | 'git-commit';
 
-const VISIT = 'adp-hosted-';
-const PERSONAL = 'adp-hosted-prefs';
+/* every name this browser keeps something of Plicea under begins so */
+const KEPT_UNDER = 'plicea-';
+const VISIT = KEPT_UNDER;
+const PERSONAL = `${KEPT_UNDER}prefs`;
 /* where the animation setting was kept before it joined the others */
 const LEGACY_ANIM = 'adp-ide-anim';
 
@@ -48,6 +50,30 @@ const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
     return null;
   }
 };
+
+/* What the pages kept under the names they had before Plicea was named (adp-hosted-...) is kept under Plicea's from the
+   first page that loads this: the settings, the layouts, the sign-ins, what was copied and the visit. A name already
+   kept under Plicea's wins, and the former name is removed either way. */
+export const FORMERLY_UNDER = 'adp-hosted-';
+export function moveFormerNames(): void {
+  for (const name of ['localStorage', 'sessionStorage'] as const)
+    try {
+      const store = area(name);
+      if (!store) continue;
+      const former = Array.from({ length: store.length }, (_, at) => store.key(at)).filter(
+        (key): key is string => !!key?.startsWith(FORMERLY_UNDER),
+      );
+      for (const key of former) {
+        const now = KEPT_UNDER + key.slice(FORMERLY_UNDER.length);
+        const value = store.getItem(key);
+        if (store.getItem(now) === null && value !== null) store.setItem(now, value);
+        store.removeItem(key);
+      }
+    } catch {
+      /* storage is off, or full: what was kept stays where it was */
+    }
+}
+moveFormerNames();
 
 /* the visit: kept as long as the tab is, and lost without harm where the browser keeps nothing */
 export const visit = {
@@ -132,8 +158,7 @@ export interface LastLayout {
   docks: Record<string, string>;
   active: Record<string, string>;
 }
-const LAYOUT =
-  'adp-hosted-layout-' + (typeof document === 'undefined' ? '' : (document.documentElement.dataset.page ?? ''));
+const LAYOUT = `${KEPT_UNDER}layout-${typeof document === 'undefined' ? '' : (document.documentElement.dataset.page ?? '')}`;
 export const lastLayout = {
   get(): LastLayout | null {
     try {
@@ -157,8 +182,8 @@ export const lastLayout = {
    its storage is the administration portal's. */
 const SESSION =
   typeof document !== 'undefined' && document.documentElement.dataset.storage === 'admin'
-    ? 'adp-hosted-admin-session'
-    : 'adp-hosted-session';
+    ? `${KEPT_UNDER}admin-session`
+    : `${KEPT_UNDER}session`;
 const ended = new Set<() => void>();
 /* The sign-in of a storage that has accounts: the token it gave, which the page sends with its hello from then on. It
    is kept for the tab, or for this browser where the person asked to stay signed in on this computer. The password is
@@ -197,7 +222,7 @@ export const session = {
   },
 };
 
-const COPIED = 'adp-hosted-copied';
+const COPIED = `${KEPT_UNDER}copied`;
 /* What was copied in a tool: what it is of, the document it was copied from, the lines a file would hold of it, and
    the document it was pasted into last and how often, so that another paste there goes a step further. */
 export interface Copied {

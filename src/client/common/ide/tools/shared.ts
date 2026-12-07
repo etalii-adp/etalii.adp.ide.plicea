@@ -15,7 +15,7 @@ import { act, inTurn, project } from '../storage';
 import { toolOffers } from '../toolbox';
 import type { ToolboxGroup } from '../toolbox.tsx';
 import type { Choice, DeepReadonly, DocMode, Item, PropGroup, PropSheet } from '../types';
-import { Unread, Waiting } from './shared.tsx';
+import { Unread, Waiting } from '../../tool/shared/shared.tsx';
 import {
   choice,
   onPlane,

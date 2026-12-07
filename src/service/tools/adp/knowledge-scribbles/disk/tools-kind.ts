@@ -11,4 +11,5 @@ export const kind = {
   tool: 'scribbles',
   word: 'Diagram',
   files: true,
+  areas: ['Knowledge management'],
 } as const satisfies ToolKind;

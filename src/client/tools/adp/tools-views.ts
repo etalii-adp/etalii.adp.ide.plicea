@@ -43,6 +43,7 @@ import * as python from './source-python/tools-view';
 import * as typescript from './source-tscript/tools-view';
 import * as page from './web-page/tools-view';
 import * as theme from './web-theme/tools-view';
+import type { VNode } from 'preact';
 import { type DocMode, type KeptView, type Tool } from '../../common/tool/kit';
 
 /* the kinds that open in a tool */
@@ -58,6 +59,8 @@ interface Shows {
   ownText?: boolean;
   /* the file of its folder that is its text, where it is kept as more files than one and its text is one of them */
   textFile?: string;
+  /* the small picture on the card of an item of it on a canvas, where the tool draws one of its own */
+  thumb?: () => VNode;
 }
 
 const VIEWS: Record<Opening, Shows> = {
@@ -118,3 +121,5 @@ export const keptOf = (kind: string): Shows['kept'] => of(kind)?.kept;
 export const ownTextOf = (kind: string): boolean => !!of(kind)?.ownText;
 /* the file of its folder that the text of a kind is, where its tool names one */
 export const textFileOf = (kind: string): string | undefined => of(kind)?.textFile;
+/* the small picture of a kind's tool on the card of an item on a canvas, where the tool draws one */
+export const thumbOf = (kind: string): (() => VNode) | undefined => of(kind)?.thumb;

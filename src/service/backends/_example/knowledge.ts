@@ -1,11 +1,10 @@
 /* The knowledge management example: a second project, in examples/, which the New Project wizard offers to make a copy
    of. It shows the tools of knowledge management on one subject, each leading to the others: in its files an element
    names the item it leads to by that item's id. What is around it is in the YAML files of knowledge/. */
-import { readTable, writeTable } from '../../tools/adp/tools-disk';
+import { withoutGone } from '../../disk/document';
 import type { TextDocument } from '../../../storage/documents';
-import type { ProjectState } from '../common/server/core';
 import { plainFile } from '../common/server/files';
-import { kindOf } from '../common/server/project';
+import { keptAsAdp, kindOf } from '../common/server/project';
 import type { Example } from '../common/server/seed';
 import type { ExampleFiles } from './bundle';
 import { data } from './gen/data';
@@ -14,22 +13,6 @@ import { aroundOf, naming, reading } from './reading';
 import { fill, gitOf, logOf, workbenchOf } from './start';
 
 const { project, documents } = data.knowledge;
-
-/* a knowledge table with the items it names that are gone left out: the table a relation names rows of, and what the
-   links of its rows lead to */
-const tabled = (text: string, state: ProjectState): string => {
-  const read = readTable(text);
-  if ('error' in read) return text;
-  const { identity, table } = read;
-  const held = (id: string | undefined): boolean => !!id && state.items.has(id);
-  for (const property of table.properties) if (!held(property.target)) delete property.target;
-  for (const row of table.rows) {
-    const cells = row.cells?.filter(cell => cell.item === undefined || held(cell.item));
-    if (cells?.length) row.cells = cells;
-    else delete row.cells;
-  }
-  return writeTable(identity, table);
-};
 
 /* the example, from the files of the examples */
 export function knowledgeOf(examples: ExampleFiles): Example {
@@ -74,9 +57,12 @@ export function knowledgeOf(examples: ExampleFiles): Example {
     document(state, item, world) {
       const tool = kindOf(world, item).tool;
       const text = READING.document(state, item, world);
-      /* a text and a drawing name no item, and neither is JSON: each is given as its file holds it */
-      if (!text || tool === 'doc' || tool === 'scribbles') return text;
-      return tool === 'table' ? tabled(text, state) : naming(text, 'link', state);
+      /* a text names no item and is no JSON: it is given as its file holds it */
+      if (!text || tool === 'doc') return text;
+      /* a document kept as an .adp of its own is given in the form of its file, with what it names of items that
+         are gone left out */
+      if (keptAsAdp(kindOf(world, item))) return withoutGone(text, id => state.items.has(id));
+      return naming(text, 'link', state);
     },
   };
 }

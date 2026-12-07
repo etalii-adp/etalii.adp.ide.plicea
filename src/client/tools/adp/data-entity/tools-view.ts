@@ -37,7 +37,7 @@ export const view: Tool = (area, entity) => {
   const attributes = entity.attributes ?? [];
   const required = entity.required ?? attributes.map((_, i) => i < 2);
   const definedIn = entity.definedIn ? host.items.modelNamed(entity.definedIn) : undefined;
-  const types = host.stores.storage.catalogue.options('attribute-types');
+  const types = host.stores.options('attribute-types');
   /* adds an attribute of a data type and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>
     change(entity, held => {

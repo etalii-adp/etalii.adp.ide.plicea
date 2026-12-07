@@ -8,13 +8,14 @@ import type { Stats } from 'node:fs';
 import { access, constants, readFile, stat } from 'node:fs/promises';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../backends/common/server/core';
-import { isPage } from '../../backends/common/server/project';
+import { folderOf } from '../../backends/common/server/project';
 import { conflictError, disables, hasConflictMarkers, join, type DiskError } from '../../disk/errors';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../../tools/adp/tools-disk';
-import { readPageHtml } from '../../tools/adp/tools-html';
+import type { FolderForm } from '../../tools/disk';
+import { folderReaderOf } from '../../tools/readers';
 import { readSettings } from '../../disk/settings';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
-import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
+import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
+import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { OUTSIDE, partsOf } from '../paths';
 import { type DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
@@ -40,7 +41,8 @@ interface Answered {
 }
 const LEADS_OUT = 'It is a link in the file system that leads out of the project, and is not read.';
 /* why a web page is not written: its tool shows it here, and what changes it is its files as text (spec 099, FR-007) */
-const PAGE_SHOWN = 'A web page is shown here, and not changed.';
+/* what an element kept as the files of its folder says: it is shown, and not changed */
+const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown here, and not changed.`;
 
 /* True where a file is read-only on disk: nobody may write it, as after `chmod a-w` and with the read-only mark of
    Windows, or the system does not let whoever runs the program write it. A save writes a file beside the one that is
@@ -115,14 +117,15 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   };
 }
 
-/* The document of a web page, as its tool reads it (spec 099; project-format.md, section 12): made of the sections of
-   its `page.html`, of what its `.adp` says of them, and of the text of its `page.css`. Its version is of the three
-   files, so it is another when any of them is. A page whose files cannot be read as one has no document, and says
-   why: a file of it is not there, is not opened, is empty or holds a conflict, or the three do not agree. No page
-   is made of a part of them (FR-017). */
-async function pageAt(disk: DiskProject, node: Node): Promise<Answered> {
-  const names = [PAGE_HTML, PAGE_CSS, SETTINGS_FILE];
-  const [html, css, adp] = await Promise.all(
+/* The document of an element kept as the files of its folder (spec 099; project-format.md, section 12; a web page), as
+   its tool reads it: made of the files its tool's folder form names and of what its `.adp` says of them. Its version
+   is of all of them, so it is another when any of them is. One whose files cannot be read as one has no document, and
+   says why: a file of it is not there, is not opened, is empty or holds a conflict, or they do not agree. None is
+   made of a part of them (FR-017). */
+async function folderAt(disk: DiskProject, node: Node, kind: Kind, form: FolderForm<unknown>): Promise<Answered> {
+  const reader = folderReaderOf(kind.type);
+  const names = [...form.files, SETTINGS_FILE];
+  const files = await Promise.all(
     names.map(name =>
       fileAt(disk, join(node.path, name)).catch((error: unknown) => {
         if (error instanceof Refused && error.code === 'gone') return null;
@@ -130,24 +133,29 @@ async function pageAt(disk: DiskProject, node: Node): Promise<Answered> {
       }),
     ),
   );
-  const version = text.versionOf(Buffer.from([html, css, adp].map(file => file?.version ?? '').join('\n'), 'utf8'));
-  const shown = { version, readOnly: true, editable: false, notWritten: PAGE_SHOWN };
+  const version = text.versionOf(Buffer.from(files.map(file => file?.version ?? '').join('\n'), 'utf8'));
+  const shown = { version, readOnly: true, editable: false, notWritten: shownWords(kind) };
   const none = (why: string): Answered => ({ text: '', notText: why, ...shown });
-  for (const [at, file] of [html, css, adp].entries()) {
+  const a = inSentence(kind.label);
+  for (const [at, file] of files.entries()) {
     const path = join(node.path, names[at]);
-    if (!file) return none(`"${node.found.name}" is a web page and its file, ${path}, is not there.`);
+    if (!file) return none(`"${node.found.name}" is a ${a} and its file, ${path}, is not there.`);
     if (file.notText) return none(`${path} is not opened. ${file.notText}`);
     if (hasConflictMarkers(file.text)) return none(conflictError(path, node.id).message);
     if (names[at] !== SETTINGS_FILE && !file.text.trim()) return none(`${path} cannot be read. It is empty.`);
   }
-  if (!html || !css || !adp) return none('');
+  const adp = files.at(-1);
+  if (!reader || !adp || files.some(file => !file)) return none('');
   const settings = readSettings(adp.text);
   if ('error' in settings) return none(settings.error);
-  const sections = readPageHtml(html.text);
-  if ('error' in sections) return none(`${join(node.path, PAGE_HTML)} cannot be read. ${sections.error}`);
-  const read = pageOf(node.path, settings.settings, sections.sections, css.text);
+  const read = reader.read(
+    node.path,
+    settings.settings,
+    Object.fromEntries(form.files.map((name, at) => [name, files[at]?.text ?? ''])),
+  );
+  if ('unreadable' in read) return none(`${join(node.path, read.unreadable)} cannot be read. ${read.why}`);
   if ('error' in read) return none(read.error);
-  return { text: JSON.stringify(read.page), notText: '', ...shown };
+  return { text: JSON.stringify(read.document), notText: '', ...shown };
 }
 
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
@@ -230,8 +238,9 @@ function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boole
   const path = documentOf(disk, node);
   if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
   const kind = disk.kind(node);
-  /* a web page is shown, and neither its tool nor a text that is typed as its document changes its files */
-  if (kind && isPage(kind)) throw new Refused(READ_ONLY, PAGE_SHOWN);
+  /* an element kept as the files of its folder is shown, and neither its tool nor a text that is typed as its document
+     changes its files */
+  if (kind && folderOf(kind)) throw new Refused(READ_ONLY, shownWords(kind));
   return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code' };
 }
 
@@ -256,8 +265,9 @@ export function serveContent(workspace: Workspace): void {
           : { itemId: node.id, revision: 1 };
       }
       const kind = disk.kind(node);
-      /* a web page is three files, and no file is its document as the tool reads it */
-      if (kind && isPage(kind)) return { itemId: node.id, revision: 1, ...(await pageAt(disk, node)) };
+      /* an element kept as the files of its folder is several files, and no file is its document as the tool reads it */
+      const form = kind && folderOf(kind);
+      if (kind && form) return { itemId: node.id, revision: 1, ...(await folderAt(disk, node, kind, form)) };
       /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
       if (kind && SHOWN_FROM_TEXT.has(kind.name))
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };

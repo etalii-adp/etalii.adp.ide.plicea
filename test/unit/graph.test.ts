@@ -2,7 +2,7 @@
    graph of the example with its views and its queries. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { place } from '../../src/client/common/ide/tools/graph-layout';
+import { place } from '../../src/client/common/tool/shared/graph-layout';
 import {
   ask,
   find,
@@ -11,7 +11,7 @@ import {
   partOf,
   QueryError,
   type ReadGraph,
-} from '../../src/client/common/ide/tools/graph-query';
+} from '../../src/client/common/tool/shared/graph-query';
 import { example as seed } from './example-seed';
 import { makeWorld } from '../../src/service/backends/common/server';
 import { documentsOf } from './support';

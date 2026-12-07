@@ -81,6 +81,7 @@ import {
   type PlaneView,
   type Shown,
 } from '../../../common/tool/kit';
+import { liveLine, liveOf } from './tools-live';
 import { PointerMark, PresenceRow, SelectionFrame, type Collaborator, type Presence } from '../../../common/tool/kit';
 
 /* how far a drawing zooms out and in: further both ways than a level, as what is drawn can be small and can be much */
@@ -137,7 +138,7 @@ export interface Together {
     pointer?: { x: number; y: number } | null;
     selection?: readonly string[];
     view?: { x: number; y: number; zoom: number };
-    live?: ScribblesObject | null;
+    live?: string | null;
   }) => void;
   followOne: (id: string | null) => void;
 }
@@ -380,7 +381,7 @@ const Others = ({
     {others.map(who =>
       who.live ? (
         <g class="co-live" data-id={who.id}>
-          <Objects objects={[who.live as ScribblesObject]} among={among} />
+          <Objects objects={liveOf(who.live)} among={among} />
         </g>
       ) : null,
     )}
@@ -610,10 +611,11 @@ export const Scribbles = ({
     /* the others see the stroke grow while it is drawn (FR-015) */
     if (sharing.current)
       report({
-        live:
+        live: liveLine(
           pen.current && look
-            ? (addStroke({ objects: [] }, { ...look, points: pen.current.points }).objects[0] ?? null)
-            : null,
+            ? addStroke({ objects: [] }, { ...look, points: pen.current.points }).objects[0]
+            : undefined,
+        ),
       });
   };
   /* the stroke that was being drawn is not one */

@@ -3,7 +3,7 @@
    page drew and the host has not answered yet laid over it, and tells the page what changed. Nothing here draws or
    knows a network: it speaks through a Wire. */
 import type { DocumentIdentity } from '../../service/disk/identity';
-import type { From, Wire } from './channel';
+import type { From, Wire } from './wire';
 import { sharedFormOf, type SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, type Change, type Shared } from './patch';
 import {

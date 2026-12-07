@@ -118,9 +118,9 @@ export function reading(
 ): Pick<Seed, 'document' | 'file' | 'view'> {
   return {
     document(state, item, world) {
-      const tool = kindOf(world, item).tool;
+      const kind = kindOf(world, item);
       const file = from.documents.get(item.id);
-      return file === undefined ? unwritten(state, item, world) : now(tool, readOf(tool, file), state, from);
+      return file === undefined ? unwritten(state, item, world) : now(kind.tool, readOf(kind, file), state, from);
     },
     file(state, owner, path, world) {
       const name = path.split('/').pop() ?? path;
@@ -134,7 +134,7 @@ export function reading(
         return {
           text: textOf(
             keptOf(
-              kind.tool,
+              kind,
               state.documents.get(owner.id)?.text ?? startText(world, state, owner),
               id => state.items.get(id)?.name ?? '',
             ),

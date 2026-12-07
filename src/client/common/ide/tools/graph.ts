@@ -6,9 +6,9 @@ import { KINDS } from '../kinds';
 import { repaint } from '../repaint';
 import { project } from '../storage';
 import type { Choice, DeepReadonly, GraphValue, Item, KnowledgeGraphDocument, PropSheet } from '../types';
-import { ask, loaded, ready, type Found } from './graph-query';
+import { ask, loaded, ready, type Found } from '../../tool/shared/graph-query';
 import { choice, removes, typed, type Sheets } from './shared';
-import { Waiting } from './shared.tsx';
+import { Waiting } from '../../tool/shared/shared.tsx';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;

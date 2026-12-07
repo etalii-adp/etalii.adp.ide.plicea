@@ -8,7 +8,7 @@
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
 import { personal } from '../../../storage';
-import { DEFAULT_STUN } from '../../../storage/collaborate/channel';
+import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { keyOf } from './keys';

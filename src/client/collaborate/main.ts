@@ -16,14 +16,14 @@ import type { Item } from '../common/ide/types';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
 import { personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
-import { DEFAULT_CONNECTING } from '../../storage/collaborate/channel';
+import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
 import { LANGUAGES } from '../tools/adp/tools-languages';
 import { linkedOf, propertiesOf } from '../tools/adp/tools-properties';
 import { READS } from '../tools/adp/tools-reads';
-import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from '../tools/adp/tools-views';
+import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from '../tools/adp/tools-views';
 import { CannotJoin, Joining, JoinForm } from './forms.tsx';
 
 const WORDS = {
@@ -129,7 +129,7 @@ function portalOf(presence: GuestPresence, scoped?: ScopeGuestBackend): Portal {
     guest: true,
     storage: () => storage!,
     collaborate: presence.collaborate,
-    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+    views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
     properties: { linkedOf, propertiesOf },
     languages: LANGUAGES,
     reads: READS,

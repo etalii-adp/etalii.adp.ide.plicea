@@ -1,5 +1,5 @@
 /* Compares two traces: node diff.mjs a.json b.json [how many to show]. A trace whose name ends in .br is read as
-   brotli, which is how the trace of the stable state is kept (README.md, "The stable state").
+   brotli, which is how the trace of the stable state is kept (docs/tools.md, "The stable state").
 
    Where an allowed.json is beside the first trace, a difference its entries explain is counted and not shown, and
    only another one makes the comparison fail (allowed.mjs says what an entry is). */

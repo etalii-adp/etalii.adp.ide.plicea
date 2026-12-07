@@ -4,9 +4,9 @@
    The map view draws its layers with it, and GeoJSON data its features. */
 import type { ComponentChildren, VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { DeepReadonly, GeoFeature, Position } from '../types';
+import type { DeepReadonly, GeoFeature, Position } from '../../ide/types';
 import { boxOf, fit, levelOf, namedAt, nameOf, tilesFor, toPlace, toPlane, ZOOM, type Tile } from './geo';
-import { drag } from '../../tool/parts';
+import { drag } from '../parts';
 import { ZoomBar } from './shared.tsx';
 
 type Feature = DeepReadonly<GeoFeature>;

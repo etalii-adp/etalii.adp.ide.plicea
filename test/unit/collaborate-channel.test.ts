@@ -3,7 +3,7 @@
    set (FR-041, FR-042, FR-044). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { APP_ID, DEFAULT_CONNECTING, DEFAULT_STUN, roomConfig } from '../../src/storage/collaborate/channel';
+import { APP_ID, DEFAULT_CONNECTING, DEFAULT_STUN, roomConfig } from '../../src/storage/collaborate/wire';
 
 test('a room is joined with its name as password, an identity of this page alone, and the STUN servers of the settings', () => {
   const config = roomConfig('room-name-0123456789ab', DEFAULT_CONNECTING);

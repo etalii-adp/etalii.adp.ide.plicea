@@ -25,4 +25,19 @@ export interface ToolKind {
   /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text
      (research R8) */
   files?: boolean;
+  /* the areas of a new project (the New Project wizard) that take items of the kind, beside the kinds an area names
+     itself */
+  areas?: readonly string[];
+  /* what the New Project wizard offers of the tool among the tools a team thinks with: the option it is picked by and
+     what that says, and the one item a new project then starts with and what that says */
+  offer?: ToolOffer;
+}
+
+export interface ToolOffer {
+  /* what the option and the recipe are known by: km-<id> and knowledge-<id> */
+  readonly id: string;
+  readonly option: string;
+  readonly about: string;
+  readonly item: string;
+  readonly itemAbout: string;
 }

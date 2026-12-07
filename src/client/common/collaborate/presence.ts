@@ -1,7 +1,6 @@
 /* What a tool asks of a collaboration at the host (spec 102, contracts/tool-contract.md): the entry "Collaborate" of
    the context menu of a shared kind's canvas, what the others are doing in the document, what this page is doing, and
-   whom it follows. A drawing's objects travel as the lines its file holds them in, and reach the tool as objects. */
-import { lineOfObject, objectOfLine } from '../../../service/tools/adp/tools-disk';
+   whom it follows. What a tool is drawing meanwhile travels in the tool's own words, which the page does not read. */
 import type { Participant } from '../../../storage/collaborate/protocol';
 import type { Doing as Reported } from '../../../storage/collaborate/protocol';
 import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';
@@ -23,7 +22,7 @@ export function collaborator(one: Participant, doing: Reported | undefined, me: 
     looks: one.access === 'look',
     ...(doing?.pointer ? { pointer: doing.pointer } : {}),
     selection: doing?.selection ?? [],
-    ...(doing?.live ? { live: objectOfLine(doing.live) } : {}),
+    ...(doing?.live ? { live: doing.live } : {}),
     ...(doing?.view ? { view: doing.view } : {}),
     ...(doing?.follows ? { follows: doing.follows } : {}),
   };
@@ -35,8 +34,7 @@ export function reported(what: Doing): Reported {
   if (what.pointer !== undefined) doing.pointer = what.pointer && { x: what.pointer.x, y: what.pointer.y };
   if (what.selection !== undefined) doing.selection = [...what.selection];
   if (what.view !== undefined) doing.view = { ...what.view };
-  if (what.live !== undefined)
-    doing.live = what.live === null ? null : lineOfObject(what.live as Parameters<typeof lineOfObject>[0]);
+  if (what.live !== undefined) doing.live = what.live;
   return doing;
 }
 

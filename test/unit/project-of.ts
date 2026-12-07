@@ -16,7 +16,7 @@ import type { Item } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 export function projectOf(world: World, state: ProjectState, moment: (at: string) => string): Part {
   const text = (item: Item): string =>
     keptOf(
-      kindOf(world, item).tool,
+      kindOf(world, item),
       state.documents.get(item.id)?.text ?? startText(world, state, item),
       id => state.items.get(id)?.name ?? '',
     );

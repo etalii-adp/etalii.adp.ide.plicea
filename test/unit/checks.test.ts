@@ -440,11 +440,9 @@ test('a page reaches what is behind the storage only through the gatherers of th
   /* a backend, and a file of a tool's backend folder that no gatherer is */
   assert.ok(find(page, "import { x } from '../../../service/backends/memory';").length >= 1);
   assert.ok(find(page, "import { kind } from '../../../service/tools/adp/web-page/disk/tools-kind';").length >= 1);
-  /* the gatherer of the forms on disk, which the kit hands the tools */
-  assert.equal(
-    find('src/client/common/tool/kit.ts', "import { objectLines } from '../../../service/tools/adp/tools-disk';")
-      .length,
-    0,
+  /* the gatherer of the forms on disk: a page asks a form by the kind, and hands no tool's form on to the tools */
+  assert.ok(
+    find('src/client/common/tool/kit.ts', "import { FORMS } from '../../../service/tools/adp/tools-disk';").length >= 1,
   );
   /* a tool of the pages and what it declares in its backend folder */
   assert.equal(

@@ -5,8 +5,8 @@ import { KINDS } from '../kinds';
 import { ofTool } from '../model';
 import { project } from '../storage';
 import type { DeepReadonly, GeoDocument, GeoFeature, GeoValue, Item, MapDocument, PropRow, PropSheet } from '../types';
-import { GEOMETRY, nameOf, placesOf, propertiesOf } from './geo';
-import { keep, loaded, ready } from './geo-filter';
+import { GEOMETRY, nameOf, placesOf, propertiesOf } from '../../tool/shared/geo';
+import { keep, loaded, ready } from '../../tool/shared/geo-filter';
 import { removes, typed, unread, type Sheets } from './shared';
 
 type Feature = DeepReadonly<GeoFeature>;

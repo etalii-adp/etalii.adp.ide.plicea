@@ -309,6 +309,54 @@ await test("browser storage: a change and the window's own state are there after
   );
 });
 
+await test("browser storage: what a browser kept under the names from before Plicea was named is kept under Plicea's", async (context, errors) => {
+  const first = await newPage(context, errors);
+  await first.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(first);
+  await expand(first, 'Ingestion');
+  await expand(first, 'Pipelines');
+  await rename(first, 'Customer sync', 'Customer feed');
+  await first.waitForTimeout(600);
+  await first.close();
+  /* the browser as a page of before kept it: its projects in the database adp-hosted, the rest under adp-hosted-...;
+     made in a page of the same site that keeps no database open */
+  const before = await newPage(context, errors);
+  await before.goto(site.url + 'common/css/tokens.css');
+  await before.evaluate(async () => {
+    const asked = request =>
+      new Promise((done, fail) => {
+        request.onsuccess = () => done(request.result);
+        request.onerror = () => fail(request.error);
+      });
+    const now = await asked(indexedDB.open('plicea'));
+    const from = now.transaction('projects').objectStore('projects');
+    const [keys, values] = await Promise.all([asked(from.getAllKeys()), asked(from.getAll())]);
+    now.close();
+    const opened = indexedDB.open('adp-hosted', 1);
+    opened.onupgradeneeded = () => opened.result.createObjectStore('projects');
+    const former = await asked(opened);
+    const into = former.transaction('projects', 'readwrite');
+    keys.forEach((key, at) => into.objectStore('projects').put(values[at], key));
+    await new Promise(done => (into.oncomplete = done));
+    former.close();
+    await asked(indexedDB.deleteDatabase('plicea'));
+    localStorage.setItem('adp-hosted-prefs', JSON.stringify({ theme: 'light' }));
+    localStorage.removeItem('plicea-prefs');
+  });
+  const page = before;
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await row(page, 'Customer feed').waitFor();
+  const kept = await page.evaluate(async () => ({
+    prefs: localStorage.getItem('plicea-prefs'),
+    former: Object.keys(localStorage).filter(key => key.startsWith('adp-hosted-')),
+    databases: (await indexedDB.databases()).map(database => database.name).sort(),
+  }));
+  assert(kept.prefs === JSON.stringify({ theme: 'light' }), `the settings were not moved: ${kept.prefs}`);
+  assert(!kept.former.length, `kept under the former names still: ${kept.former.join(', ')}`);
+  assert(!kept.databases.includes('adp-hosted'), `the former database is still there: ${kept.databases.join(', ')}`);
+});
+
 await test('browser storage: another tab shows a change without a reload, and keeps its own selection', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);

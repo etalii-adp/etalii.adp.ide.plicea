@@ -274,8 +274,8 @@ export const projectNames = page => page.locator('#pj-list .pj-row b').allTextCo
 /* the token of the sign-in a page holds, and where it is kept */
 export const tokenOf = page =>
   page.evaluate(() => ({
-    tab: sessionStorage.getItem('adp-hosted-session'),
-    browser: localStorage.getItem('adp-hosted-session'),
+    tab: sessionStorage.getItem('plicea-session'),
+    browser: localStorage.getItem('plicea-session'),
   }));
 
 /* A connection to the program as a page of it makes one: a WebSocket from the program's own address, with the calls

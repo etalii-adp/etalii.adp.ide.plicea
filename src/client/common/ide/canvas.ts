@@ -30,7 +30,7 @@ import type { ToolboxGroup } from './toolbox.tsx';
 import { curve, curveLeft } from './tools/shared';
 import { layoutOf } from './card-places';
 import type { Item, KindName, Point, View } from './types';
-import { wheelFactor, zoomedAround } from './zoom';
+import { wheelFactor, zoomedAround } from '../tool/shared/zoom';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of

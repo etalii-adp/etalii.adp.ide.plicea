@@ -49,8 +49,8 @@ const pageModules = () =>
     const outfile = join('node_modules', '.cache', 'adp-hosted', `page-modules-${process.pid}.mjs`);
     await build({
       stdin: {
-        contents: `export { readPageHtml } from './src/service/tools/adp/tools-html';
-export { pageOf, PAGE_CSS, PAGE_HTML } from './src/service/tools/adp/tools-disk';
+        contents: `export { folderReaderOf } from './src/service/tools/readers';
+export { folderFormOf } from './src/service/disk/folder';
 export { readSettings } from './src/service/disk/settings';`,
         resolveDir: '.',
         loader: 'ts',
@@ -70,25 +70,30 @@ export { readSettings } from './src/service/disk/settings';`,
     }
   })());
 
-const WEB_PAGE = /^adp\/web-page(@|$)/;
-/* The web pages among the files of the examples, each as the document its tool is handed, by the id of the page. A
-   page that cannot be read stops the build with what is wrong. */
+/* The elements among the files of the examples whose documents are the files of their folders (a web page), each as
+   the document its tool is handed, by the id of the element. One that cannot be read stops the build with what is
+   wrong. */
 export async function pagesOf(texts) {
-  const { readPageHtml, pageOf, readSettings, PAGE_CSS, PAGE_HTML } = await pageModules();
+  const { folderReaderOf, folderFormOf, readSettings } = await pageModules();
   const pages = {};
   for (const [path, text] of Object.entries(texts)) {
     if (!path.endsWith('/.adp')) continue;
     const folder = path.slice(0, -'/.adp'.length);
     const read = readSettings(text);
-    if ('error' in read || !WEB_PAGE.test(read.settings.kind)) continue;
+    if ('error' in read) continue;
+    const form = folderFormOf(read.settings.kind ?? '');
+    const reader = folderReaderOf(read.settings.kind ?? '');
+    if (!form || !reader) continue;
     const wrong = why => new Error(`${examples}/${folder}: ${why}`);
-    for (const file of [PAGE_HTML, PAGE_CSS])
-      if (!(texts[`${folder}/${file}`] ?? '').trim()) throw wrong(`a web page without what its ${file} holds`);
-    const html = readPageHtml(texts[`${folder}/${PAGE_HTML}`]);
-    if ('error' in html) throw wrong(`${PAGE_HTML} cannot be read. ${html.error}`);
-    const page = pageOf(folder, read.settings, html.sections, texts[`${folder}/${PAGE_CSS}`]);
+    const files = {};
+    for (const file of form.files) {
+      files[file] = texts[`${folder}/${file}`] ?? '';
+      if (!files[file].trim()) throw wrong(`a ${read.settings.kind} without what its ${file} holds`);
+    }
+    const page = reader.read(folder, read.settings, files);
+    if ('unreadable' in page) throw wrong(`${page.unreadable} cannot be read. ${page.why}`);
     if ('error' in page) throw wrong(page.error);
-    pages[read.settings.id] = page.page;
+    pages[read.settings.id] = page.document;
   }
   return pages;
 }

@@ -43,12 +43,21 @@ import type { Adding, KeptView, Sheets, Shown, Tool } from './parts';
    Tool side to page: what a tool may ask of the page it is drawn in. Each group says what it is for.
    ------------------------------------------------------------------------------------------------------------------ */
 
-/* the stores of the page, and the one way a tool carries out a command on them */
+/* What a tool reads of the stores of the page, and the one way it carries out a command on them. A tool reaches no
+   store itself: it reads the documents of the open project and the lists of the catalogue through these, and asks
+   for a change with act. */
 export interface HostStores {
-  /* what every page shares: the catalogue, the account, the projects */
-  readonly storage: Storage;
-  /* the project that is open */
-  readonly project: ProjectStorage;
+  /* the document of an item as its tool reads it: null where it cannot be read, undefined until it arrives */
+  doc: ProjectStorage['content']['doc'];
+  /* what is known of the file of an item's document, and what of it is held here */
+  state: ProjectStorage['content']['state'];
+  held: ProjectStorage['content']['held'];
+  /* calls back whenever a document arrives; answers how to stop */
+  onArrive: ProjectStorage['content']['onArrive'];
+  /* adds an item of a kind under another, as a command to carry out with act */
+  add: ProjectStorage['solution']['add'];
+  /* a list the catalogue offers a choice from, by its name */
+  options: Storage['catalogue']['options'];
   /* carries out a command and says what came of it; null where it was refused, which was said */
   act<T extends Done>(command: Promise<T>): Promise<T | null>;
   /* says why something was not done */
@@ -247,6 +256,19 @@ export interface HostClipboard {
 }
 
 /* what an administrator does to an account; a page without an administrator refuses it */
+/* what the administration portal has and no project has (spec 101): its users, repositories and their sizes, which
+   only the portal's own tools read; each is the portal's store's own */
+type Admin = Storage['admin'];
+export interface HostAdministration {
+  readonly users: Admin['users'];
+  loadUsers: Admin['loadUsers'];
+  readonly sizes: Admin['sizes'];
+  loadSizes: Admin['loadSizes'];
+  calculateSize: Admin['calculateSize'];
+  stopSize: Admin['stopSize'];
+  repository: Admin['repository'];
+}
+
 export interface HostAccounts {
   lockOut(user: Item): void;
   unlock(user: Item): void;
@@ -267,7 +289,9 @@ export interface Collaborator {
   readonly looks: boolean;
   readonly pointer?: Point;
   readonly selection: readonly string[];
-  readonly live?: unknown;
+  /* the object it is drawing or moving meanwhile, as the tool wrote it for others (Doing.live); the page carries it as
+     it is */
+  readonly live?: string;
   readonly view?: { x: number; y: number; zoom: number };
   readonly follows?: string;
 }
@@ -285,7 +309,9 @@ export interface Doing {
   pointer?: Point | null;
   selection?: readonly string[];
   view?: { x: number; y: number; zoom: number };
-  live?: unknown | null;
+  /* the object this page is drawing or moving meanwhile, written by the tool in a form of its own (a drawing writes it
+     as the line its file would hold); null takes it away */
+  live?: string | null;
 }
 /* a document shared with others while it shows (spec 102) */
 export interface HostCollaborate {
@@ -317,7 +343,7 @@ export interface ToolHost {
 
 /* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
    that the core above stays what every tool uses and a page that offers no such thing (as the administration portal
-   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-contract.test.ts. */
+   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-interface.test.ts. */
 export interface ToolCapabilities {
   readonly toolbox: HostToolbox;
   readonly edits: HostEdits;
@@ -326,6 +352,7 @@ export interface ToolCapabilities {
   readonly clipboard: HostClipboard;
   readonly accounts: HostAccounts;
   readonly collaborate: HostCollaborate;
+  readonly administration: HostAdministration;
 }
 export type CapabilityName = keyof ToolCapabilities;
 
@@ -344,6 +371,8 @@ export interface ToolViews {
   keptOf: (kind: string) => KeptView<any> | undefined;
   ownTextOf: (kind: string) => boolean;
   textFileOf: (kind: string) => string | undefined;
+  /* the small picture on the card of an item on a canvas, where its tool draws one of its own */
+  thumbOf: (kind: string) => (() => VNode) | undefined;
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {

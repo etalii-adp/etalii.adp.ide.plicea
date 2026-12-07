@@ -1,6 +1,6 @@
 # Plicea: architecture diagrams
 
-Diagrams of Plicea, the hosted experiment, as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) says the same in prose and is where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
+Diagrams of Plicea as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) and the pages of [docs/](docs/) say the same in prose and are where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
 
 The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/`: the pages under `src/client/`, the storage under `src/storage/`, and what answers it under `src/service/`.
 
@@ -14,6 +14,7 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
   - [A call over the wire](#a-call-over-the-wire)
   - [The program](#the-program)
   - [The administration portal](#the-administration-portal)
+  - [Tenancy: who reaches what](#tenancy-who-reaches-what)
   - [A tool's folder](#a-tools-folder)
   - [A tool's backend folder](#a-tools-backend-folder)
 - [Type hierarchies](#type-hierarchies)
@@ -454,6 +455,59 @@ flowchart TB
 ```
 
 What authenticates is in the system's data folder alone, and no arrow leads from it to the page: no call of `Admin` answers it, and nothing of it is written into the data folder (`test/safety/admin-secrets.mjs`). Of a user's repository git is asked for what is shown and the sizes of its files are counted; no file of it is read.
+
+### Tenancy: who reaches what
+
+The program is made for one computer and the people who sign in to it. What separates them is the account a connection signed in with: every call of the user portal's WebSocket names its account through the token of its hello, and each store answers it for that account alone. It is not a boundary between tenants that do not trust each other: they share the program's process, its files and the git credentials of the computer, so a deployment for several organizations, or for people who must not reach each other's work, runs one program for each of them, in a container of its own, with the variables of `deployment.ts` (`ADP_BIND_ADDRESS`, `ADP_TRUSTED_HOSTS`, `ADP_TRUSTED_ORIGINS`, `ADP_PUBLIC_URL`, `ADP_DATA_FOLDER`, `ADP_SETTINGS_FOLDER`).
+
+```mermaid
+flowchart TB
+  subgraph computer["One program, one computer"]
+    subgraph user["User portal (its own origin)"]
+      a["account A: token of the tab or the browser"]
+      b["account B"]
+    end
+    subgraph admin["Administration portal (another port, another origin)"]
+      adm["the administrator"]
+    end
+    subgraph perAccount["Kept per account"]
+      lists["the list of projects"]
+      undo["Undo and Redo (Commands, byAccount)"]
+      own["changelists and the shelf"]
+    end
+    subgraph shared["Shared by everybody"]
+      started["the project the program was started on"]
+      outside["folders outside the data folder"]
+      gitCred["git and its credential helper"]
+      kept[("the system's data folder: passwords, sign-ins")]
+    end
+    subgraph dataFolder["The data folder"]
+      wsA["A's workspaces"]
+      wsB["B's workspaces"]
+    end
+  end
+
+  a --> lists & undo & own
+  a --> wsA
+  a -. "refused (projects.ts, confined)" .-> wsB
+  a & b --> started & outside & gitCred
+  adm --> dataFolder
+  adm -. "never" .-> kept
+```
+
+| What | Kept for | Where it is held |
+| --- | --- | --- |
+| A sign-in | The tab, or the browser for thirty days; the program keeps its SHA-256 | `accounts.ts`, `src/storage/local.ts` (`plicea-session`, and `plicea-admin-session` for the administration portal) |
+| The list of projects, what was opened last | The account | `stores/projects.ts` |
+| Undo and Redo | The account and the project, while the program runs | `stores/history.ts` (`byAccount`) |
+| Changelists and the shelf | The account and the project | The system's data folder, `accounts/<account>/projects/<project>/` |
+| A workspace in the data folder | The account: what is entered, made, cloned into or cloned from in the data folder must be in one of the person's own workspaces (spec 101, FR-018) | `stores/projects.ts` (`confined`), `links.ts` (`confine`) |
+| A folder outside the data folder, and the project the program was started on | Everybody who signs in (spec 101: "Open" of any folder of the computer) | `stores/projects.ts` |
+| git's credentials | The computer: the program asks git, which asks its credential helper, and never asks for or keeps a credential itself | `git/run.ts` |
+| A TURN credential of a collaboration | A signed-in account, made for twelve hours from the secret the TURN server shares | `deployment.ts` (`turnFor`), `stores/identity.ts` |
+| The administrator's account and what authenticates | The administration portal alone; no call answers it | The system's data folder, `admin/` |
+
+In the showcase every project is in the page's own backend, so the only tenant is the tab: the browser keeps what it keeps under `plicea-` and the database `plicea`, and a collaboration's guest sees only what its host shares.
 
 ### A tool's folder
 

@@ -116,3 +116,18 @@ export const KINDS = [
   channel,
   platformservice,
 ] as const satisfies readonly ToolKind[];
+
+/* the tools a team thinks with, in the order the New Project wizard offers them (each says what it offers in its
+   tools-kind.ts, offer) */
+export const OFFERED = [
+  mindmap,
+  timeline,
+  depgraph,
+  knowledgetable,
+  knowledgebase,
+  hypegraph,
+  hypecycle,
+  wardley,
+  causalloop,
+  requirements,
+] as const;

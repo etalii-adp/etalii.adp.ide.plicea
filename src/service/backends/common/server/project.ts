@@ -4,6 +4,8 @@ import { clone, create, toBinary, type DescMessage, type MessageShape } from '@b
 import { Refused } from '../../../../storage/backend';
 import type { Kind } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { emptyDocument, stampDocument, writeDocument } from '../../../disk/document';
+import { folderFormOf } from '../../../disk/folder';
+import type { FolderForm } from '../../../tools/disk';
 import { ContentChangesSchema, DocumentSchema, type Document } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import {
   ChangedFileSchema,
@@ -92,15 +94,18 @@ export const pathOf = (world: World, state: ProjectState, item: Item): string =>
     root: () => state.kept.solution!.path,
     rootIn: () => state.kept.solution!.root,
   });
-/* a web page: the one kind whose document is written to more files than one, its .adp among them */
-export const isPage = (kind: Kind): boolean => kind.tool === 'page';
+/* the folder form of a kind whose document is written to the files of its folder, its .adp among them (a web page);
+   none for any other kind */
+export const folderOf = (kind: Kind): FolderForm<unknown> | undefined => folderFormOf(kind.type);
 /* the files an item is stored in, as they show among the changes */
 export const filesOf = (world: World, state: ProjectState, item: Item): string[] => {
   const kind = kindOf(world, item);
   const parent = parentOf(state, item);
   if (kind.storedInside) return parent ? [kindOf(world, parent).storedFiles[0] ?? rules.SETTINGS_FILE] : [];
-  /* a web page is written to its .adp as well, from the same document (project-format.md, section 12) */
-  if (kind.storedFiles.length) return isPage(kind) ? [...kind.storedFiles, rules.SETTINGS_FILE] : [...kind.storedFiles];
+  /* a kind kept as the files of a folder is written to its .adp as well, from the same document (project-format.md,
+     section 12) */
+  if (kind.storedFiles.length)
+    return folderOf(kind) ? [...kind.storedFiles, rules.SETTINGS_FILE] : [...kind.storedFiles];
   return item.container ? [rules.SETTINGS_FILE] : [disk(world, item)];
 };
 /* a kind's label as it reads inside a sentence */

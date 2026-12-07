@@ -10,7 +10,7 @@
    Its grammar is written for Lark and read by @etalii/lark, as LALR(1). The parser is loaded when a tool first needs
    it, so a page that shows no graph does not carry it. */
 import type { Tree } from '@etalii/lark';
-import type { GraphEdge, GraphNode, GraphValue } from '../types';
+import type { GraphEdge, GraphNode, GraphValue } from '../../ide/types';
 import { QueryError, reader, trees, word, isTree } from './lark';
 
 export { QueryError } from './lark';
@@ -219,7 +219,7 @@ interface Match {
   nodes: string[];
   edges: number[];
 }
-import type { Cell, Found } from '../../tool/types';
+import type { Cell, Found } from '../types';
 export type { Cell, Found };
 /* no more ways than this are followed, so a query that fits everything still answers */
 const MOST = 20000;

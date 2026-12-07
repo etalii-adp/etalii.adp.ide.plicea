@@ -1,0 +1,13 @@
+/* The readers of the elements whose documents are the files of their folders (src/service/tools/disk.ts,
+   FolderReader), from every tool set, by the type of the kind their .adp names. A reader may read with a parser that
+   is for Node, so the program, the worker of a clone and the build import this, and no page does (checks.mjs). */
+import { READERS as ADP } from './adp/tools-html';
+import type { FolderReader } from './disk';
+
+const READERS: Readonly<Record<string, FolderReader<unknown>>> = { ...ADP };
+
+/* the reader of a kind, by its type with or without a version; none for a kind kept any other way */
+export function folderReaderOf(type: string): FolderReader<unknown> | undefined {
+  const bare = type.replace(/@.*$/, '');
+  return Object.hasOwn(READERS, bare) ? READERS[bare] : undefined;
+}

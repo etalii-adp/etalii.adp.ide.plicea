@@ -4,9 +4,8 @@
    The page hands it the drawing as it is, a way to write it for the collaboration, and the breadcrumb; it hands the
    page what the others are doing. Nothing here draws or knows a network: it speaks through a Wire. */
 import type { DocumentIdentity } from '../../service/disk/identity';
-import type { ScribblesDocument } from '../documents';
 import { Avatars } from './avatars';
-import type { From, Wire } from './channel';
+import type { From, Wire } from './wire';
 import { randomCode } from './link';
 import type { SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, Steps, type Change, type Shared } from './patch';
@@ -631,4 +630,3 @@ export class HostCollaboration {
 }
 
 export { PROTOCOL_VERSION };
-export type { ScribblesDocument };

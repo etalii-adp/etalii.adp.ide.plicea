@@ -35,7 +35,7 @@ import { checkGit, checkGitBefore, gitSettings, noticeAdmin } from './git';
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
 import { calculateSize } from './tools/tools-actions';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
-import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
+import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from './tools/tools-views';
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */
@@ -179,12 +179,26 @@ async function start(): Promise<void> {
       /* no Agent: nothing here is asked of one */
       panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'git'],
       canvas: false,
-      views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+      views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
       properties: { linkedOf, propertiesOf },
       languages: [],
       reads: {},
       /* what the tools of an account ask of the administrator's page (contract.ts, HostAccounts) */
       accounts: { lockOut, unlock, setEmail },
+      /* the portal's store as its tools ask it (contract.ts, HostAdministration), each call made of the store itself */
+      administration: {
+        get users() {
+          return storage.admin.users;
+        },
+        get sizes() {
+          return storage.admin.sizes;
+        },
+        loadUsers: () => storage.admin.loadUsers(),
+        loadSizes: () => storage.admin.loadSizes(),
+        calculateSize: id => storage.admin.calculateSize(id),
+        stopSize: id => storage.admin.stopSize(id),
+        repository: id => storage.admin.repository(id),
+      },
       menus: menus => {
         /* the user portal asks for the start code where an account is made: it goes along as it came */
         const userPortal: MenuEntry = {
