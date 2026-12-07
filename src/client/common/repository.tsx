@@ -1,5 +1,6 @@
 /* What the set-up of a remote looks like (spec 106), in the New Project wizard and in Manage Remotes alike. */
 import type { VNode } from 'preact';
+import { ico } from './icons.tsx';
 import type { RemoteSetup } from './repository';
 
 /* the label of a field a hosting service asks */
@@ -47,7 +48,9 @@ export const Repository = ({
   const choices = [
     ...setup.services.map(one => ({ id: one.id, label: one.name, about: `A repository at ${one.name}` })),
     { id: 'other', label: 'Another address', about: 'Any address git pushes to' },
-    ...(notNow ? [{ id: 'none', label: 'Not now', about: 'Commits stay here until a remote is defined' }] : []),
+    ...(notNow
+      ? [{ id: 'none', label: 'Not now', about: 'Commits stay local until a remote is defined', warn: true }]
+      : []),
   ];
   return (
     <>
@@ -61,6 +64,7 @@ export const Repository = ({
             data-host={one.id}
             onClick={() => choose(one.id)}
           >
+            {'warn' in one ? ico('warning', 'c-yellow') : ''}
             <span class="rs-hostt">
               <b>{one.label}</b>
               <small>{one.about}</small>
