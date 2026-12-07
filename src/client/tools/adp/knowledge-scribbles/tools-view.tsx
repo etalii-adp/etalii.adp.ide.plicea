@@ -6,12 +6,12 @@
    What a drag with the left button does is the way to work that is chosen (tools-ways.ts). With a pen it draws a
    stroke: one path that follows the pointer and is written to directly, from every place the browser has for the
    pointer, and one write of the document when the pointer is let go. With Select a click selects the object under
-   it alone, with Shift or Ctrl held it adds the object or takes it out, and a drag with Shift held draws a frame
-   that selects what it touches. What is selected shows one frame with eight handles and one over it: a drag of the
-   selection moves it, a handle scales it and the one over it turns it, on a layer of its own that is placed anew
-   while nothing else is drawn again, and each is one write of the document when the pointer is let go. A drag from
-   the empty surface moves the surface. The middle button moves the surface in every way, and so does a drag while
-   Space is held.
+   it alone, with Shift or Ctrl held it adds the object or takes it out, and a drag from the empty surface draws a
+   frame that selects what it touches, beside what is selected with Shift held. What is selected shows one frame
+   with eight handles and one over it: a drag of the selection moves it, a handle scales it and the one over it
+   turns it, on a layer of its own that is placed anew while nothing else is drawn again, and each is one write of
+   the document when the pointer is let go. A drag from the empty surface of a document that cannot be changed
+   moves the surface. The middle button moves the surface in every way, and so does a drag while Space is held.
 
    With a connection line as the way a drag draws a line from where it starts to where it is let go: an end on a shape
    is on the anchor point of it that is nearest, and an end beside every shape is loose. The anchor points of the
@@ -201,7 +201,7 @@ function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
 /* A gesture on what is selected: the pointer that makes it, where on the surface and on the page it went down, and
    whether it went further than a click does. A move is of the selection, from an object of it or from within its
    frame; a scaling is by a handle of the frame as it was, and a turn about its middle; a frame is drawn to select
-   what it touches. A line is drawn from the end it started at; an end of a line that is selected is put elsewhere,
+   what it touches, instead of what is selected or, with Shift held, beside it. A line is drawn from the end it started at; an end of a line that is selected is put elsewhere,
    and the bend of a curve is. A label is clicked, and the box of a memo is drawn. */
 type Acting = { pointer: number; x: number; y: number; at: { x: number; y: number }; far: boolean } & (
   | { kind: 'label' }
@@ -209,7 +209,7 @@ type Acting = { pointer: number; x: number; y: number; at: { x: number; y: numbe
   | { kind: 'move'; ids: readonly string[]; on: string }
   | { kind: 'scale'; ids: readonly string[]; frame: Frame; handle: Handle }
   | { kind: 'turn'; ids: readonly string[]; frame: Frame }
-  | { kind: 'band' }
+  | { kind: 'band'; adds: boolean }
   | { kind: 'join'; from: ScribblesEnd }
   | { kind: 'end'; line: ScribblesLine; which: 'from' | 'to' }
   | { kind: 'bend'; line: ScribblesLine }
@@ -413,7 +413,7 @@ export const Scribbles = ({
   choose,
   size: sized,
   selected,
-  select,
+  select: selectIn,
   did,
   asks,
   writes,
@@ -489,17 +489,23 @@ export const Scribbles = ({
      and what the element that is typed in is told. */
   const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
   /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, and letting it go
-     chooses the way that was chosen before again; a way chosen in the Toolbox meanwhile stays chosen. A gesture that
-     is going on when Shift is let go ends first. */
+     chooses the way that was chosen before again; a way chosen in the Toolbox meanwhile stays chosen, and so does
+     Select once something was selected while Shift was held, so that what was selected stays selected. A gesture
+     that is going on when Shift is let go ends first. */
   const pointed = useRef(false);
-  const shifted = useRef<{ back: Way; going: boolean } | null>(null);
+  const shifted = useRef<{ back: Way; going: boolean; picked: boolean } | null>(null);
+  /* what is selected from here on; while Shift chose Select, whether that is something is remembered */
+  const select = (ids: readonly string[]): void => {
+    if (shifted.current) shifted.current.picked = ids.length > 0;
+    selectIn(ids);
+  };
   const latest = useRef({ way, locked, typing: false, choose });
   latest.current = { way, locked, typing: !!typing, choose };
   const unshift = (): void => {
     const was = shifted.current;
     if (!was || acting.current || pen.current || rub.current) return;
     shifted.current = null;
-    if (latest.current.way === SELECT) latest.current.choose(was.back);
+    if (latest.current.way === SELECT && !was.picked) latest.current.choose(was.back);
   };
   useEffect(() => {
     const down = (event: KeyboardEvent): void => {
@@ -509,7 +515,7 @@ export const Scribbles = ({
       if (chosenWay === SELECT || shifted.current || pen.current || rub.current || acting.current) return;
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
         return;
-      shifted.current = { back: chosenWay, going: true };
+      shifted.current = { back: chosenWay, going: true, picked: false };
       chooses(SELECT);
     };
     const up = (event: KeyboardEvent): void => {
@@ -892,9 +898,11 @@ export const Scribbles = ({
 
   /* A press with Select chosen takes what is selected, where it is on it (FR-028, FR-029): a handle of the frame
      scales or turns; with Shift held a frame is drawn, or the object is added or taken out by a click; an object is
-     selected alone, unless it is selected already, and is moved with the selection; and a place within the frame
-     moves the selection. A document that cannot be changed is selected in and nothing more. Answers whether the press
-     is taken: one that is not moves the surface. */
+     selected alone, unless it is selected already, and is moved with the selection; a place within the frame moves
+     the selection; and the empty surface draws a frame that selects what it touches, or a click there selects
+     nothing. A document that cannot be changed is selected in and nothing more. Answers whether the press is taken:
+     one that is not, with Ctrl held or on a document that cannot be changed, is a click or moves the surface. Space,
+     the middle button and two fingers move the surface with Select chosen as well. */
   const take = (event: PointerEvent, where: { x: number; y: number }): boolean => {
     const [x, y] = onPlane(where.x, where.y);
     const began = { pointer: event.pointerId, x, y, at: where, far: false };
@@ -914,19 +922,24 @@ export const Scribbles = ({
       return true;
     }
     if (event.shiftKey) {
-      acting.current = { ...began, kind: 'band' };
+      acting.current = { ...began, kind: 'band', adds: true };
       return true;
     }
     if (locked || event.ctrlKey || event.metaKey) return false;
     const slack = CLICK / at.current.k;
     const on = under(current, x, y, slack);
+    const within = !!frame && inFrame(frame, x, y, slack);
+    if (!on && !within) {
+      acting.current = { ...began, kind: 'band', adds: false };
+      return true;
+    }
     if (on) {
       const among = selected.includes(on.id);
       if (!among) select([on.id]);
       acting.current = { ...began, kind: 'move', ids: among ? ids : [on.id], on: on.id };
       return true;
     }
-    if (frame && inFrame(frame, x, y, slack)) {
+    if (within) {
       acting.current = { ...began, kind: 'move', ids, on: '' };
       return true;
     }
@@ -1002,15 +1015,18 @@ export const Scribbles = ({
     }
     if (doing.kind === 'band') {
       stretch();
-      if (!doing.far) toggle(x, y);
-      else {
+      if (!doing.far) {
+        if (doing.adds) toggle(x, y);
+        else if (selected.length) select([]);
+      } else {
         const within = touched(current, {
           x: Math.min(x, doing.x),
           y: Math.min(y, doing.y),
           width: Math.abs(x - doing.x),
           height: Math.abs(y - doing.y),
         }).map(object => object.id);
-        if (within.length) select([...selected, ...within.filter(id => !selected.includes(id))]);
+        if (!doing.adds) select(within);
+        else if (within.length) select([...selected, ...within.filter(id => !selected.includes(id))]);
       }
       return;
     }

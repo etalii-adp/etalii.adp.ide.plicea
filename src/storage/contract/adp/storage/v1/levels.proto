@@ -121,6 +121,8 @@ message AddNoteRequest {
   NoteBox box = 3;
   string colour = 4;
   string text = 5;
+  // The id the note is to have, where a collaboration gave it one; another is made where it is empty or taken.
+  string note_id = 6;
 }
 
 message NoteAdded {

@@ -47,6 +47,7 @@ import {
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
 import { portal } from './portal';
+import { toolCapabilities } from './tool-host';
 import { viewsOf } from './views';
 import { painted, repaint, repaintAll } from './repaint';
 import { settle, state } from './state';
@@ -529,6 +530,11 @@ function gitOfFile(item: Item): MenuEntry[] {
     },
   ];
 }
+/* the entry Collaborate of an item whose tool collaborates, where the page offers it */
+function collaborateEntry(item: Item): MenuEntry[] {
+  const entry = toolCapabilities.collaborate.offer(item);
+  return entry ? [entry] : [];
+}
 /* the context menu of an item: what it offers depends on the item */
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
@@ -581,6 +587,8 @@ function shellMenu(item: Item): MenuEntry[] {
         pick(item);
       },
     },
+    /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
+    ...collaborateEntry(item),
     '-',
     { label: 'Rename…', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
     {

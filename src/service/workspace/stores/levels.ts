@@ -261,8 +261,12 @@ export function serveLevels(workspace: Workspace): void {
     Levels.method.addNote,
     noted((sheet, request, call) => {
       const { x, y, width, height } = boxOf(request.box);
+      const asked = request.noteId;
+      const free =
+        /^[A-Za-z0-9_-]{1,30}$/.test(asked) &&
+        !sheet.settings.canvas.some(line => 'note' in line && line.note === asked);
       const note: NoteLine = {
-        note: newShortGuid(),
+        note: free ? asked : newShortGuid(),
         by: accountOf(workspace, call).name,
         at: new Date(workspace.clock.now()).toISOString(),
         colour: colourOf(request.colour || FIRST_COLOUR),

@@ -4,6 +4,7 @@
 import type { GuestCollaboration } from '../../../storage/collaborate/guest';
 import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
 import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';
+import type { Item } from '../ide/types';
 import { collaborator, reported } from './presence';
 
 export class GuestPresence {
@@ -12,7 +13,7 @@ export class GuestPresence {
   private following: string | null = null;
   private readonly listeners = new Set<() => void>();
 
-  constructor(private readonly guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing'>) {}
+  constructor(private readonly guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing' | 'scoped'>) {}
 
   /* the host said who takes part, or what one of them does */
   roster(participants: readonly Participant[]): void {
@@ -33,14 +34,22 @@ export class GuestPresence {
     for (const listener of this.listeners) listener();
   }
 
-  private all(): Collaborator[] {
-    return this.participants.map(one => collaborator(one, this.doings.get(one.id), this.guest.you));
+  /* everybody, with what they do in a document: where a hierarchy is shared, only what they do in that one */
+  private all(item: Item): Collaborator[] {
+    return this.participants.map(one => {
+      const doing = this.doings.get(one.id);
+      return collaborator(one, !this.guest.scoped || doing?.doc === item.id ? doing : undefined, this.guest.you);
+    });
+  }
+  /* what this page does, in the document it does it in where a hierarchy is shared */
+  private of(item: Item, doing: Reported): Reported {
+    return this.guest.scoped ? { ...doing, doc: item.id } : doing;
   }
 
   readonly collaborate: HostCollaborate = {
     offer: () => null,
-    presence: (): Presence | null => {
-      const all = this.all();
+    presence: (item): Presence | null => {
+      const all = this.all(item);
       const me = all.find(one => one.me);
       if (!me) return null;
       const followed = this.following ? all.find(one => one.id === this.following && !one.me) : undefined;
@@ -51,11 +60,11 @@ export class GuestPresence {
         ...(followed ? { following: { id: followed.id, ...(followed.view ? { view: followed.view } : {}) } } : {}),
       };
     },
-    report: (_item, what: Doing) => this.guest.doing(reported(what)),
-    follow: (_item, id) => {
+    report: (item, what: Doing) => this.guest.doing(this.of(item, reported(what))),
+    follow: (item, id) => {
       if (this.following === id) return;
       this.following = id;
-      this.guest.doing({ follows: id });
+      this.guest.doing(this.of(item, { follows: id }));
       this.tell();
     },
     watch: (_item, changed) => {

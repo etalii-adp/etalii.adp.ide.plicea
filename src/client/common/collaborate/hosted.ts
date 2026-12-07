@@ -1,12 +1,78 @@
 /* The collaborations of the IDE page (spec 102), on its content store: a document is read as the page holds it and
    written for a collaboration, which keeps no command of the history (research R8). The connection is loaded the
    first time a collaboration starts, so a page that shares nothing never loads it. */
+import { layoutOf } from '../ide/card-places';
 import { byId } from '../ide/model';
-import { repaint } from '../ide/repaint';
+import { onRepainted, repaint } from '../ide/repaint';
 import { personal } from '../../../storage';
 import { act, project, storage } from '../ide/storage';
 import type { Item } from '../ide/types';
+import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { connectingFor, Hostings, sharedViewFor, type Page } from './session';
+
+/* the canvas of a level as a guest sees it: the places of the cards it shows, the arrows between them, and the notes */
+function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
+  const children = level.children ?? [];
+  const places = layoutOf(level);
+  return {
+    places: children.flatMap((child, at) =>
+      shown.has(child.id) ? [{ item: child.id, x: Math.round(places[at].x), y: Math.round(places[at].y) }] : [],
+    ),
+    flows: (level.flows ?? [])
+      .filter(([from, to]) => shown.has(from.id) && shown.has(to.id))
+      .map(([from, to]) => [from.id, to.id] as [string, string]),
+    notes: (level.notes ?? []).map(note => ({
+      id: note.id,
+      x: note.x,
+      y: note.y,
+      width: note.width,
+      height: note.height,
+      colour: note.colour,
+      text: note.text,
+      author: note.author,
+      addedAt: note.addedAt.toISOString(),
+    })),
+  };
+}
+/* Writes what a collaboration changed of the canvas of a level: the places of the cards, which are this person's own
+   layout, the arrows that were added or taken away, and the notes. */
+async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void> {
+  const key = (place: { x: number; y: number }): string => `${place.x},${place.y}`;
+  const was = new Map(before.places.map(place => [place.item, key(place)]));
+  if (after.places.some(place => was.get(place.item) !== key(place))) {
+    const children = level.children ?? [];
+    const places = layoutOf(level);
+    const moved = new Map(after.places.map(place => [place.item, { x: place.x, y: place.y }]));
+    await act(
+      project.levels.setLayout(
+        level,
+        new Map(children.map((child, at) => [child.id, moved.get(child.id) ?? places[at]])),
+      ),
+    );
+  }
+  const pair = ([from, to]: readonly [string, string]): string => `${from}>${to}`;
+  const had = new Set(before.flows.map(pair));
+  const has = new Set(after.flows.map(pair));
+  for (const flow of before.flows) if (!has.has(pair(flow))) await act(project.levels.setFlow(level, flow, null));
+  for (const flow of after.flows) if (!had.has(pair(flow))) await act(project.levels.setFlow(level, null, flow));
+  const notes = new Map(before.notes.map(note => [note.id, note]));
+  const kept = new Set(after.notes.map(note => note.id));
+  for (const note of before.notes) if (!kept.has(note.id)) await act(project.levels.removeNote(level, note.id));
+  for (const note of after.notes) {
+    const old = notes.get(note.id);
+    const box = { x: note.x, y: note.y, width: note.width, height: note.height };
+    if (!old) await act(project.levels.addNote(level, box, note.colour, note.text, note.id));
+    else {
+      const moved = old.x !== note.x || old.y !== note.y || old.width !== note.width || old.height !== note.height;
+      const change = {
+        ...(moved ? { box } : {}),
+        ...(old.colour !== note.colour ? { colour: note.colour } : {}),
+        ...(old.text !== note.text ? { text: note.text } : {}),
+      };
+      if (Object.keys(change).length) await act(project.levels.changeNote(level, note.id, change));
+    }
+  }
+}
 
 /* the address of the shared view beside the page of the IDE (src/client/collaborate/), where the storage names none */
 const SHARED_VIEW = '../collaborate/';
@@ -27,6 +93,21 @@ export const ide: Page = {
   /* the shared view, with the relays this page meets its guests at */
   sharedView: () =>
     sharedViewFor(new URL(storage.identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
+  children: (item, holder) => {
+    if (!project.solution.held(item, holder)) void project.solution.expand(item, holder);
+    return item.children;
+  },
+  release: holder => project.solution.release(holder),
+  canvas: canvasOf,
+  writeCanvas,
+  onChanged: listener => {
+    const unrepainted = onRepainted(listener);
+    const unarrived = project.solution.onArrived(listener);
+    return () => {
+      unrepainted();
+      unarrived();
+    };
+  },
 };
 
 export const hostings = new Hostings(ide);
@@ -36,6 +117,6 @@ export const hostings = new Hostings(ide);
 export async function changedShared(item: Item, doc: unknown, label: string): Promise<boolean> {
   const hosting = hostings.of(item);
   if (!hosting) return false;
-  await hosting.collaboration.hostChanged(doc, label);
+  await hosting.collaboration.hostChanged(doc, label, item.id);
   return true;
 }

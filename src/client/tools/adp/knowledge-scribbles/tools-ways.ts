@@ -38,7 +38,7 @@ export const WAYS: readonly ToolboxGroup[] = [
         icon: 'cursor',
         colour: 'muted',
         key: 'V',
-        hint: 'Click an object to select it, drag it to move it, and drag with Shift held to select with a frame',
+        hint: 'Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame',
       },
       { id: 'pen', label: 'Pen', icon: 'pen', colour: 'orange', key: 'P' },
       { id: 'pencil', label: 'Pencil', icon: 'pencil', colour: 'orange' },

@@ -132,6 +132,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     'src/client/tools/adp/data-knowledge-graph': ['graph'],
     'src/client/tools/adp/data-ontology': ['toolbox'],
     'src/client/tools/adp/data-schema': ['toolbox'],
+    'src/client/tools/adp/knowledge-causal-loop': ['collaborate'],
     'src/client/tools/adp/knowledge-mind-map': ['collaborate'],
     'src/client/tools/adp/knowledge-scribbles': ['clipboard', 'collaborate', 'edits', 'toolbox'],
     'src/client/tools/adp/web-page': ['toolbox'],

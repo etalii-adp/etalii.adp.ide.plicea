@@ -1,9 +1,10 @@
 /* What keeps the causal loop diagram's tool from reading a document: its variables, the links between them and the
-   loops they make, each with what the tool draws it by. A link names its variables by their place in the list. */
+   loops they make, each with what the tool draws it by. A link names its variables by their place in the list; a variable and a loop may keep an id. */
 import { document, first, flag, list, maybe, needed, number, object, oneOf, text } from '../../reading';
 
 const variable = object((members, at) =>
   first(
+    maybe(members.id, `${at}.id`, text),
     needed(members.name, `${at}.name`, text),
     needed(members.x, `${at}.x`, number),
     needed(members.y, `${at}.y`, number),
@@ -12,6 +13,7 @@ const variable = object((members, at) =>
 );
 const loop = object((members, at) =>
   first(
+    maybe(members.id, `${at}.id`, text),
     needed(members.name, `${at}.name`, text),
     needed(members.type, `${at}.type`, oneOf('R', 'B')),
     needed(members.x, `${at}.x`, number),

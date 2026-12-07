@@ -1,5 +1,6 @@
 /* The shared view of a collaboration (spec 102, FR-005 to FR-009): the canvas, the Toolbox and the Properties, a
-   breadcrumb that leads nowhere and the theme, and nothing else of the IDE. */
+   breadcrumb that leads nowhere and the theme, and nothing else of the IDE. Where a hierarchy is shared (scoped), the
+   Explorer shows it on the left, and a tab of a document can be closed. */
 html.guest #burger,
 html.guest #menus,
 html.guest #w-proj,
@@ -12,10 +13,10 @@ html.guest #w-search,
 html.guest #w-user,
 html.guest #status,
 html.guest #dm,
-html.guest #tabs .x,
-html.guest #stripe-l,
-html.guest #dock-left,
-html.guest .split[data-split='left'],
+html.guest:not(.scoped) #tabs .x,
+html.guest:not(.scoped) #stripe-l,
+html.guest:not(.scoped) #dock-left,
+html.guest:not(.scoped) .split[data-split='left'],
 html.guest #dock-bottom,
 html.guest .split[data-split='bottom'] {
   display: none !important;
