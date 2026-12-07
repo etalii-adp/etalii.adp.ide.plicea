@@ -19,3 +19,8 @@ export const kind = {
     itemAbout: 'The goals, and the requirements under them.',
   },
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 450;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 10;

@@ -21,8 +21,15 @@ export type DocumentRead = FormRead<AdpDocument>;
 type Form = DiskForm<AdpDocument>;
 const FORMS: Readonly<Record<string, Form>> = { ...ADP, ...ADMIN } as Record<string, Form>;
 /* what a file that names no kind of these is read as: the kind the tool set names for it (UNNAMED), which is what
-   every such file was before a second kind was kept this way */
-const TABLE = FORMS[UNNAMED];
+   every such file was before a second kind was kept this way; where no tool reads such a file, it cannot be read */
+const NONE: Form = {
+  read: () => ({ error: 'The file names no kind that a tool here reads.' }),
+  write: () => {
+    throw new Error('A document of a kind that no tool here reads cannot be written.');
+  },
+  empty: () => ({}),
+};
+const TABLE: Form = (UNNAMED !== undefined && FORMS[UNNAMED]) || NONE;
 
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;

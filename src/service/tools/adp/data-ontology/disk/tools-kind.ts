@@ -12,3 +12,6 @@ export const kind = {
   word: 'Diagram',
   takes: ['entity'],
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 90;

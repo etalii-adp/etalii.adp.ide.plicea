@@ -511,7 +511,7 @@ In the showcase every project is in the page's own backend, so the only tenant i
 
 ### A tool's folder
 
-A tool the pages show has a folder in `src/client/tools/adp/`, named as the type of its kind without `adp/` and the version; what every kind declares (its kind, settings schema, relations and starter) is in the `disk/` folder of its backend folder ([A tool's backend folder](#a-tools-backend-folder)). The gathering modules beside the folders are the only modules that name a folder; the storage reads the kinds, the starters and the shapes, the IDE page the others.
+A tool the pages show has a folder in `src/client/tools/adp/`, named as the type of its kind without `adp/` and the version; what every kind declares (its kind, settings schema, relations and starter) is in the `disk/` folder of its backend folder ([A tool's backend folder](#a-tools-backend-folder)). The gathering modules beside the folders are the only modules that name a folder, and `tools.mjs` writes them from the folders (`npm run generate`): a tool is added by adding its folders and taken away by removing them. Where a tool stands in the catalogue is in its `tools-kind.ts` (`at`, and `offered` for the wizard), and a tool made of another one says so there (`needs`). `npm run test:tools` takes every tool away in a copy of the sources and type-checks what is left; the tools that cannot be taken away yet are in `test/tools/removable.json`, with what still knows them. The storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR

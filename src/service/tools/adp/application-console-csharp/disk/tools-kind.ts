@@ -9,3 +9,6 @@ export const kind = {
   colour: 'purple',
   takes: ['csharp', 'group'],
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 270;

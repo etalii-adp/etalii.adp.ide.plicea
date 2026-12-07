@@ -1,0 +1,132 @@
+/* Every tool can be taken away by removing its folders (review of 2026-12-07, findings 1 and 2): for each tool of ADP's
+   set, a copy of the sources without the tool's folders (src/client/tools/adp/<tool>/, src/service/tools/adp/<tool>/),
+   with the gatherers written again from the folders that are left (tools.mjs), passes the type check of the pages, the
+   storage and the program. A tool that fails names a file outside its folders that knows it.
+
+   node test/tools/removable.mjs [tool ...]   every tool, or the ones named; TOOLS_AT_ONCE sets how many at a time
+
+   A tool may be made of another tool: it says so in its tools-kind.ts (export const needs = ['<folder>', ...]), and
+   is taken away with the tool it needs.
+
+   The tools that cannot be taken away yet are in removable.json, each with what still knows it outside its folders.
+   One of them that can be taken away now fails this too, so that it is taken off the list and stays removable. */
+import { execFile } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { writeGatherers } from '../../tools.mjs';
+
+const run = promisify(execFile);
+const ROOT = resolve('.');
+const SERVICE = 'src/service/tools/adp';
+const CLIENT = 'src/client/tools/adp';
+/* what is copied of the repository: what the type check reads */
+const COPIED = ['src', 'tsconfig.json', '.prettierrc.json', 'package.json'];
+/* the type checks of what is left: the pages and the storage, and the program (the worker that clones in a page knows
+   no tool) */
+const CHECKS = [
+  ['-p', '.'],
+  ['-p', 'src/service/workspace'],
+];
+
+const folders = readdirSync(SERVICE, { withFileTypes: true })
+  .filter(one => one.isDirectory())
+  .map(one => one.name)
+  .sort();
+/* the tools each tool is made of, as its tools-kind.ts says */
+const needs = new Map(
+  folders.map(folder => {
+    const text = readFileSync(join(SERVICE, folder, 'disk/tools-kind.ts'), 'utf8');
+    const list = text.match(/^export const needs = \[([^\]]*)\]/m)?.[1] ?? '';
+    return [folder, [...list.matchAll(/'([\w-]+)'/g)].map(m => m[1])];
+  }),
+);
+/* a tool and every tool that is made of it, as far as it goes */
+function withDependents(folder) {
+  const gone = new Set([folder]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [one, list] of needs)
+      if (!gone.has(one) && list.some(need => gone.has(need))) {
+        gone.add(one);
+        grew = true;
+      }
+  }
+  return [...gone];
+}
+
+async function without(folder) {
+  const gone = withDependents(folder);
+  const copy = mkdtempSync(join(tmpdir(), `plicea-without-${folder}-`));
+  try {
+    for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
+    symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
+    for (const one of gone)
+      for (const side of [SERVICE, CLIENT]) rmSync(join(copy, side, one), { recursive: true, force: true });
+    await writeGatherers({ root: copy });
+    const failed = [];
+    for (const check of CHECKS) {
+      if (!existsSync(join(copy, check[1] === '.' ? 'tsconfig.json' : join(check[1], 'tsconfig.json')))) continue;
+      try {
+        await run(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--noEmit', ...check], {
+          cwd: copy,
+          maxBuffer: 1 << 24,
+        });
+      } catch (e) {
+        failed.push(
+          ...String(e.stdout)
+            .split('\n')
+            .filter(line => /^src\//.test(line)),
+        );
+      }
+    }
+    return { folder, gone, failed: [...new Set(failed)] };
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+
+const asked = process.argv.slice(2);
+for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SERVICE}`);
+const queue = [...(asked.length ? asked : folders)];
+const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
+const results = [];
+await Promise.all(
+  Array.from({ length: atOnce }, async () => {
+    while (queue.length) results.push(await without(queue.shift()));
+  }),
+);
+const KNOWN = JSON.parse(readFileSync(new URL('./removable.json', import.meta.url), 'utf8'));
+for (const one of Object.keys(KNOWN))
+  if (!folders.includes(one)) throw new Error(`removable.json names ${one}, no tool`);
+let failures = 0;
+let known = 0;
+for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCompare(b.folder))) {
+  const others = gone.filter(one => one !== folder);
+  const also = others.length
+    ? ` (with ${others.join(', ')}, which ${others.length > 1 ? 'are' : 'is'} made of it)`
+    : '';
+  if (!failed.length && Object.hasOwn(KNOWN, folder)) {
+    failures++;
+    console.log(`FAIL  ${folder}${also} can be taken away now: take it off test/tools/removable.json`);
+    continue;
+  }
+  if (!failed.length) {
+    console.log(`ok    ${folder}${also}`);
+    continue;
+  }
+  if (Object.hasOwn(KNOWN, folder)) {
+    known++;
+    console.log(`known ${folder}${also}: ${KNOWN[folder]}`);
+    continue;
+  }
+  failures++;
+  const files = [...new Set(failed.map(line => line.replace(/\(.*$/, '')))];
+  console.log(`FAIL  ${folder}${also}: ${files.length} files outside its folders know it`);
+  for (const line of failed.slice(0, 8)) console.log(`      ${line.slice(0, 200)}`);
+}
+console.log(
+  `${results.length - failures - known} of ${results.length} tools can be taken away by removing their folders; ${known} are known not to yet`,
+);
+process.exit(failures ? 1 : 0);

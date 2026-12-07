@@ -2,7 +2,7 @@ import { kind } from '../../../../service/tools/adp/structure-link/disk/tools-ki
 import { host } from '../../../common/tool/host';
 import { type Item, type PropGroup, type PropRow } from '../../../common/tool/kit';
 
-export const properties = (item: Item): PropGroup | false =>
+export const linked = (item: Item): PropGroup | false =>
   !!item.link && [
     'Linked repository',
     [

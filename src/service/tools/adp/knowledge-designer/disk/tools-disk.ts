@@ -476,3 +476,7 @@ export const form: DiskForm<KnowledgeTableDocument> = {
     return kept;
   },
 };
+
+/* a file of this form that names no kind is read as a knowledge table, which is what every such file was before a second
+   kind was kept this way */
+export const unnamed = true;

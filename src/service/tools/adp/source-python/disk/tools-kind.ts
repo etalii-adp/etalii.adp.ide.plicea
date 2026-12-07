@@ -12,3 +12,6 @@ export const kind = {
   word: 'Editor',
   files: true,
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 300;

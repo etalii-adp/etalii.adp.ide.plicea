@@ -15,3 +15,6 @@ export const kind = {
   text: true,
   areas: ['Documentation'],
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 470;

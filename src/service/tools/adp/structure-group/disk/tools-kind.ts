@@ -9,3 +9,6 @@ export const kind = {
   colour: 'muted',
   everywhere: true,
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 30;

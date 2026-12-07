@@ -11,3 +11,6 @@ export const kind = {
   tool: 'form',
   word: 'Designer',
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 160;

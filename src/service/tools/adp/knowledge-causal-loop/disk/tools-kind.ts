@@ -20,3 +20,8 @@ export const kind = {
     itemAbout: 'A diagram of what drives what.',
   },
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 440;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 9;
