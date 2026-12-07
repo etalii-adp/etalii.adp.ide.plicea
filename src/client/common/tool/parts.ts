@@ -203,15 +203,26 @@ export function later(load: () => Promise<{ view: Tool }>): Tool {
   return (area, item) => {
     if (loaded) return loaded(area, item);
     draw(area, null);
-    loading ??= load().then(
+    if (loading) return;
+    toolsLoading(1);
+    loading = load().then(
       module => {
         loaded = module.view;
         host.window.redraw();
+        toolsLoading(-1);
       },
       () => {
         loading = null;
+        toolsLoading(-1);
         host.ui.toast('The tool could not be loaded. Check the connection and open the item again.');
       },
     );
   };
+}
+/* how many tools are being loaded; while any is, the page's root says so (data-tools-loading), which is how a test
+   knows the document area is not drawn yet */
+let loadingTools = 0;
+function toolsLoading(by: number): void {
+  loadingTools += by;
+  document.documentElement.toggleAttribute('data-tools-loading', loadingTools > 0);
 }
