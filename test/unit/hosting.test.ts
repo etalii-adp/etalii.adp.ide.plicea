@@ -43,6 +43,7 @@ test('the wizard offers GitHub, Azure DevOps, GitLab and Bitbucket, each making 
   }
   /* a field that is not given stays to be typed */
   assert.equal(filled(of('github').address, { name: 'x' }), 'https://github.com/{owner}/x.git');
+  assert.equal(filled(of('github').address, { owner: '', name: 'x' }), 'https://github.com/{owner}/x.git');
 });
 
 test('a repository is named after its project as every service takes a name', () => {

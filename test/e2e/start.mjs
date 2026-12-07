@@ -244,6 +244,8 @@ await test('started on a repository that holds no project the projects are liste
     await page.locator('#wz-name').fill('Harbour Design');
     await page.locator('#wz-path').fill(join(own, 'design'));
     await page.locator('.wz [data-next]').click();
+    /* where its repository goes: Not now (spec 106) */
+    await page.locator('.wz [data-next]').click();
     await opened(page, 'Harbour Design');
     /* it is of the repository it was made in, as that person's first change there */
     assert(existsSync(join(own, 'design', '.adp')), 'The project is not in the folder that was named.');

@@ -22,5 +22,5 @@ export function askAddRemote(): void {
 export function noRemoteWarning(): string {
   const git = project.git;
   if (git.unavailable || (!git.branch && !git.refs.length) || git.remotes.length) return '';
-  return `No remote: commits stay on ${commitsStay()}`;
+  return `No remote: commits stay ${commitsStay()}`;
 }

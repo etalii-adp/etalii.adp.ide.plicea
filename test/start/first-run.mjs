@@ -180,6 +180,8 @@ try {
     await page.locator('#wz-name').fill('My Design');
     await page.locator('#wz-path').fill(join(own, 'design'));
     await page.locator('.wz [data-next]').click();
+    /* where its repository goes: Not now (spec 106) */
+    await page.locator('.wz [data-next]').click();
     await onPage(page, 'ide');
     await row(page, 'My Design').waitFor();
     await page.locator('#doc .card').first().waitFor();

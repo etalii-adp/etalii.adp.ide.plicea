@@ -7,6 +7,7 @@ import type {
   IconGroup,
   KindInfo,
   KindName,
+  HostingServiceInfo,
   ProjectExampleInfo,
   RecipeAreaInfo,
   RecipeElementInfo,
@@ -25,6 +26,7 @@ interface Wizard {
   areas: RecipeAreaInfo[];
   brief: string;
   examples: ProjectExampleInfo[];
+  hosting: HostingServiceInfo[];
 }
 
 export interface Icons {
@@ -137,6 +139,15 @@ export class CatalogueStore {
         branch: example.branch,
         summary: example.summary,
       })),
+      hosting: wizard.hosting.map(service => ({
+        id: service.id,
+        name: service.name,
+        asks: service.asks,
+        address: service.address,
+        newPage: service.newPage,
+        tokenPage: service.tokenPage,
+        username: service.username,
+      })),
     };
   }
   get sizes(): readonly SolutionSizeInfo[] {
@@ -148,6 +159,10 @@ export class CatalogueStore {
   /* the examples a new project can be made as a copy of */
   get examples(): readonly ProjectExampleInfo[] {
     return this.wizard?.examples ?? [];
+  }
+  /* the services a new project's repository can be set to go to (spec 106) */
+  get hosting(): readonly HostingServiceInfo[] {
+    return this.wizard?.hosting ?? [];
   }
   /* the name of the document a new project starts with */
   get brief(): string {

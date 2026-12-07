@@ -216,7 +216,11 @@ export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
     FR-010): on the computer the program runs on, on the server of a hosted service, or in this browser. */
 export const commitsStay = (): string => {
   const name = chosen().split(':')[0];
-  return name === 'workspace' || name === 'admin' ? 'this computer' : name === 'hosted' ? 'the server' : 'this browser';
+  return name === 'workspace' || name === 'admin'
+    ? 'on this computer'
+    : name === 'hosted'
+      ? 'on the server'
+      : 'in this browser';
 };
 
 /* the backend this visit uses, taking in what the page's address asks for */
