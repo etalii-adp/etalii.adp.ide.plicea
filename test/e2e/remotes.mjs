@@ -123,7 +123,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       const folder = join(program.home, name.toLowerCase().replace(/ /g, '-'));
       await page.locator('#wz-path').fill(folder);
       await page.locator('.wz [data-next]').click();
-      equal(await page.locator('.wz-ex.on').getAttribute('data-host'), 'none', 'what the last step starts with');
+      equal(await page.locator('.rs-host.on').getAttribute('data-host'), 'none', 'what the last step starts with');
       await choose();
       equal(await page.locator('.wz [data-next]').innerText(), 'Create Project', 'what the last step offers');
       await page.locator('.wz [data-next]').click();
@@ -161,7 +161,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       await page.locator('#wz-f-organization').fill('contoso');
       await page.locator('#wz-f-project').fill('Harbour');
       assert(
-        /and name it Tide-Tables/.test(await page.locator('.wz-new').innerText()),
+        /and name it Tide-Tables/.test(await page.locator('.rs-new').innerText()),
         'the name to type at Azure DevOps',
       );
       /* a field that is missing is said, and nothing is made */

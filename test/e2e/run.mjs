@@ -1043,7 +1043,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   /* where its repository goes is the last step, which starts at Not now and offers to create the project (spec 106) */
   assert(
     (await stepAt(page)) === 'Repository' &&
-      (await page.locator('.wz-ex.on').getAttribute('data-host')) === 'none' &&
+      (await page.locator('.rs-host.on').getAttribute('data-host')) === 'none' &&
       (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
     'the last step does not ask where the repository goes, or does not offer to create the project',
   );
