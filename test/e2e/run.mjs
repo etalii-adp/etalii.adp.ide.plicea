@@ -6716,7 +6716,7 @@ await test('scribbles: added: a Scribbles document that is added from the Toolbo
   await emptySurface(page);
 });
 
-await test('scribbles: surface: the wheel, the controls, a drag with the left and the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
+await test('scribbles: surface: the wheel, the controls, a drag with the middle button and two fingers zoom and move the surface of a document, and where it was left is kept for the document, as on a clone', async (context, errors) => {
   const page = await newPage(context, errors);
   /* the gestures of a clone (test/e2e/scribbles.mjs, "surface"), on a document that holds nothing yet: the showcase
      has no document with strokes until a pen draws one */
