@@ -19,6 +19,7 @@ import { starter as timeline } from './knowledge-timeline/disk/tools-starter';
 import { starter as wardley } from './knowledge-wardley-map/disk/tools-starter';
 import { starter as page } from './web-page/disk/tools-starter';
 import { starter as doc } from './document-markdown/disk/tools-starter';
+import { starter as htmldoc } from './document-html/disk/tools-starter';
 
 export const STARTERS: Record<string, (name: string) => unknown> = {
   ontology,
@@ -40,4 +41,5 @@ export const STARTERS: Record<string, (name: string) => unknown> = {
   requirements,
   page,
   doc,
+  htmldoc,
 };

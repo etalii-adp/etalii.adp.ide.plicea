@@ -44,8 +44,6 @@ export interface RichFormat<B extends RichBlock> {
   form(text: string, block: B, form: Form): string | undefined;
   /* the forms the bar offers, in its order */
   readonly forms: readonly Form[];
-  /* whether a picture's address is one the view shows */
-  picture?(address: string): string | undefined;
 }
 
 export interface RichProps<B extends RichBlock> {
@@ -63,6 +61,10 @@ export interface RichProps<B extends RichBlock> {
   follow(address: string, at: { x: number; y: number }): void;
   /* a class the document's element gets, for the look of the tool */
   className?: string;
+  /* a picture of the document that is a file of the project, as an address an img shows, once it is read */
+  picture?: (address: string) => Promise<string | undefined>;
+  /* the width the document is looked at in, as a page is; none is the width of the view */
+  width?: number | null;
   /* drawn in each block after its content, as the carets of others */
   extra?: (index: number) => ComponentChild;
   /* told where the caret is: the block and the stretch of its text content that is selected */
@@ -74,19 +76,22 @@ export interface RichProps<B extends RichBlock> {
 const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\s]+$/i;
 
 /* the elements a shown node is drawn as */
-function drawn(node: ShownNode, picture?: (address: string) => string | undefined): ComponentChild {
+function drawn(node: ShownNode): ComponentChild {
   if (node.tag === '#text') return node.text ?? '';
   if (node.tag === '#keep') {
-    const block = node.attrs['data-k'] === 'html' && /\n/.test(node.text ?? '');
-    const inner =
-      node.attrs['data-k'] === 'html' || node.attrs['data-k'] === 'htmlInline' ? safeHtml(node.text ?? '') : node.text;
+    const kind = node.attrs['data-k'];
+    /* a comment is kept and not shown */
+    if (kind === 'comment')
+      return h('span', { class: 'rich-keep', hidden: true, contentEditable: 'false', ...node.attrs });
+    const block = (kind === 'html' && /\n/.test(node.text ?? '')) || kind === 'block';
+    const inner = kind === 'html' || kind === 'htmlInline' || kind === 'block' ? safeHtml(node.text ?? '') : node.text;
     return h(block ? 'div' : 'span', { class: 'rich-keep', contentEditable: 'false', ...node.attrs }, inner);
   }
   if (node.tag === 'img') {
     const address = node.attrs['data-h'] ?? '';
-    const src = PICTURE.test(address) ? address : picture?.(address);
-    return src
-      ? h('img', { ...node.attrs, src, contentEditable: 'false' })
+    /* a picture in the document is shown at once; one that is a file of the project once it is read (pictured) */
+    return PICTURE.test(address)
+      ? h('img', { ...node.attrs, src: address, contentEditable: 'false' })
       : h('span', { class: 'rich-alt', ...node.attrs }, node.attrs.alt || address);
   }
   if (node.tag === 'li' && node.attrs['data-c'] !== undefined)
@@ -94,13 +99,13 @@ function drawn(node: ShownNode, picture?: (address: string) => string | undefine
       'li',
       { ...node.attrs, class: 'rich-task' },
       h('input', { type: 'checkbox', checked: node.attrs['data-c'] === 'x', contentEditable: 'false', tabIndex: -1 }),
-      ...node.children.map(child => drawn(child, picture)),
+      ...node.children.map(child => drawn(child)),
     );
   if (node.tag === 'a') {
     const { ['data-h']: address = '', ...rest } = node.attrs;
-    return h('a', { ...rest, 'data-h': address, title: address }, ...node.children.map(child => drawn(child, picture)));
+    return h('a', { ...rest, 'data-h': address, title: address }, ...node.children.map(child => drawn(child)));
   }
-  return h(node.tag, node.attrs, ...node.children.map(child => drawn(child, picture)));
+  return h(node.tag, node.attrs, ...node.children.map(child => drawn(child)));
 }
 
 /* what an element of a block holds, read back */
@@ -185,8 +190,28 @@ interface BlockProps {
   nodes: () => ShownNode[];
   editable: boolean;
   type: string;
-  picture?: (address: string) => string | undefined;
+  picture?: (address: string) => Promise<string | undefined>;
   extra?: ComponentChild;
+}
+
+/* The pictures of a block that are files of the project, shown in the place of their words once they are read; one
+   that is refused or not there keeps its words. An address with a scheme is never read: a picture from the network is
+   not shown (FR-015). */
+function pictured(at: HTMLElement, picture: (address: string) => Promise<string | undefined>): void {
+  for (const alt of Array.from(at.querySelectorAll<HTMLElement>('.rich-alt[data-h]'))) {
+    const address = alt.dataset.h ?? '';
+    if (!address || /^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//')) continue;
+    void picture(address).then(src => {
+      if (!src || !alt.isConnected) return;
+      const img = document.createElement('img');
+      for (const attribute of Array.from(alt.attributes))
+        if (attribute.name !== 'class') img.setAttribute(attribute.name, attribute.value);
+      if (!img.hasAttribute('alt')) img.setAttribute('alt', alt.textContent ?? '');
+      img.contentEditable = 'false';
+      img.src = src;
+      alt.replaceWith(img);
+    });
+  }
 }
 
 /* the elements of the blocks a person is typing in, which no change of theirs draws over */
@@ -203,7 +228,8 @@ function Block({ index, source, nodes, editable, type, picture, extra }: BlockPr
     const caret = at.contains(document.activeElement) || document.activeElement === at ? caretIn(at) : null;
     render(null, at);
     at.textContent = '';
-    render(h('div', { class: 'rich-in' }, ...nodes().map(node => drawn(node, picture))), at);
+    render(h('div', { class: 'rich-in' }, ...nodes().map(node => drawn(node))), at);
+    if (picture) pictured(at, picture);
     drawnFrom.current = source;
     if (caret) putCaret(at, caret.from, caret.to);
   });
@@ -503,6 +529,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
         <article
           ref={root}
           class="prose rich-doc"
+          style={props.width ? `max-width:${props.width}px` : undefined}
           onInput={onInput}
           onKeyDown={onKeyDown}
           onClick={onClick}
@@ -517,7 +544,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
               nodes={() => format.shown(block, text)}
               editable={block.editable && !locked}
               type={block.type}
-              picture={format.picture}
+              picture={props.picture}
               extra={props.extra?.(index)}
             />
           ))}

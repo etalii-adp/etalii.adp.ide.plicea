@@ -13,7 +13,7 @@ import type { Item } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import type { ProjectState, World } from '../common/server/core';
 import { settingsText } from '../common/server/files';
-import { childrenOf, kindOf, startText } from '../common/server/project';
+import { childrenOf, kindOf, pathOf, startText } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
 import { data } from './gen/data';
 import { keptOf, readOf, textOf } from './kept';
@@ -109,14 +109,25 @@ function now(tool: string, text: string, state: ProjectState, start: Started): s
   return text;
 }
 
-/* The text of a document and of a file of a project that started from an example. unwritten gives what an item
-   starts with that the example does not hold, and plain a file of such an item. */
+/* what is said of a file that is no text, as the program says it */
+const NOT_TEXT = 'It is not text: it does not read as UTF-8, or as UTF-16 with a byte order mark.';
+/* the bytes of base64 */
+const bytesOf = (base64: string): Uint8Array => Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+
+/* The text of a document and of a file of a project that started from an example, and its pictures. unwritten gives
+   what an item starts with that the example does not hold, plain a file of such an item, and pictures the pictures of
+   the examples, in base64 by their path from the folder of the examples. */
 export function reading(
   from: Started,
   unwritten: (state: ProjectState, item: Item, world: World) => string,
   plain: Seed['file'],
-): Pick<Seed, 'document' | 'file' | 'view'> {
+  pictures: Record<string, string> = {},
+): Pick<Seed, 'document' | 'file' | 'view' | 'picture'> {
   return {
+    picture(path) {
+      const base64 = pictures[`${from.path}/${path}`];
+      return base64 === undefined ? undefined : bytesOf(base64);
+    },
     document(state, item, world) {
       const kind = kindOf(world, item);
       const file = from.documents.get(item.id);
@@ -143,6 +154,13 @@ export function reading(
           syntax,
         };
       const kept = from.files.get(owner.id)?.get(path);
+      /* a picture is no text, as the program says of it */
+      if (
+        kept === '' &&
+        pictures[`${from.path}${pathOf(world, state, owner).slice(state.kept.solution!.path.length)}/${path}`] !==
+          undefined
+      )
+        return { text: '', holds, notText: NOT_TEXT, readOnly: true };
       if (kept !== undefined) return { text: textOf(kept), holds, syntax };
       /* what is on this computer and git ignores */
       const ignored = at(files.texts, name);

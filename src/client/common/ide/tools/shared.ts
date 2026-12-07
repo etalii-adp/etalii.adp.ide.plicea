@@ -121,6 +121,25 @@ export function editSeveral(
 /* The way an item shows in, of the row of views of the document area. The row says it and tells it here, so that a
    tool is handed it without knowing the row. */
 let way: (item: Item) => DocMode | undefined = () => undefined;
+/* The pictures the documents show that are files of the project (spec 107), as blob: addresses, by the item and the
+   address in its document: each is read once while the page is open, and none where it is refused. */
+const pictures = new WeakMap<object, Map<string, Promise<string | undefined>>>();
+export function picture(item: Item, address: string): Promise<string | undefined> {
+  let ofProject = pictures.get(project.content);
+  if (!ofProject) pictures.set(project.content, (ofProject = new Map()));
+  const key = `${item.id}\n${address}`;
+  let read = ofProject.get(key);
+  if (!read)
+    ofProject.set(
+      key,
+      (read = project.content.picture(item, address).then(
+        ({ bytes, type }) => URL.createObjectURL(new Blob([bytes as BlobPart], { type })),
+        () => undefined,
+      )),
+    );
+  return read;
+}
+
 export function showsBy(of: (item: Item) => DocMode | undefined): void {
   way = of;
 }

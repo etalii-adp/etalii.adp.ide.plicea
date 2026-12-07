@@ -5,8 +5,7 @@ import { h } from 'preact';
 import { blocksOf, formOf, lastBlock, shownOfBlock, writeBlock, type Block } from './tools-blocks';
 import type { MarkdownDocument } from './tools-document';
 import { host } from '../../../common/tool/host';
-import { draw, RichText, type Item, type RichFormat, type Tool } from '../../../common/tool/kit';
-import { followed, linkAsked } from './tools-links';
+import { draw, richLinks, RichText, type Item, type RichFormat, type Tool } from '../../../common/tool/kit';
 
 /* Markdown as the rich view reads and writes it; a text without a block has one after its end, to type in */
 const MARKDOWN: RichFormat<Block> = {
@@ -24,6 +23,9 @@ const MARKDOWN: RichFormat<Block> = {
 const written = (item: Item) => (text: string, label: string) =>
   void host.documents.editSeveral(() => [{ item, doc: text }], label);
 
+/* the links of a document: the page's dialog, menu and items */
+const linksOf = (item: Item) => richLinks({ ...host.ui, byPath: host.items.byPath, pick: host.open.pick }, item);
+
 export const view: Tool = (area, item) => {
   const doc = host.stores.doc<MarkdownDocument>(item);
   if (doc === undefined) {
@@ -39,8 +41,8 @@ export const view: Tool = (area, item) => {
       locked: host.items.unwritable(item),
       write: written(item),
       undo: redo => host.documents.undo(redo),
-      askLink: linkAsked,
-      follow: (address, at) => followed(item, address, at),
+      picture: (address: string) => host.documents.picture(item, address),
+      ...linksOf(item),
       className: 'markdown',
     }),
   );

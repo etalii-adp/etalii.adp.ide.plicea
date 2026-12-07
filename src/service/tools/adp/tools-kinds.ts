@@ -30,6 +30,7 @@ import { kind as vocabulary } from './data-vocabulary/disk/tools-kind';
 import { kind as environment } from './deployment-environment/disk/tools-kind';
 import { kind as release } from './deployment-release/disk/tools-kind';
 import { kind as doc } from './document-markdown/disk/tools-kind';
+import { kind as htmldoc } from './document-html/disk/tools-kind';
 import { kind as knowledgebase } from './knowledge-base/disk/tools-kind';
 import { kind as causalloop } from './knowledge-causal-loop/disk/tools-kind';
 import { kind as depgraph } from './knowledge-dependency-graph/disk/tools-kind';
@@ -105,6 +106,7 @@ export const KINDS = [
   causalloop,
   requirements,
   doc,
+  htmldoc,
   code,
   file,
   webapp,

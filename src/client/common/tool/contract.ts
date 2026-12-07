@@ -181,6 +181,9 @@ export interface HostDocuments {
   leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
   /* takes the last change back, or makes it again, as Undo and Redo of the page do */
   undo(redo: boolean): void;
+  /* a picture a document of an item shows that is a file of the project, as an address an img can show, and none
+     where it is refused or not there */
+  picture(item: Item, address: string): Promise<string | undefined>;
 }
 
 /* the tools of the page that other tools open in or are made of */

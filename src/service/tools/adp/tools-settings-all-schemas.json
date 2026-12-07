@@ -53,6 +53,7 @@
         "adp/knowledge-causal-loop@0.0.1",
         "adp/knowledge-requirements@0.0.1",
         "adp/document-markdown@0.0.1",
+        "adp/document-html@0.0.1",
         "adp/analysis-query@0.0.1",
         "adp/structure-file@0.0.1",
         "adp/application-web@0.0.1",
@@ -626,6 +627,18 @@
       "if": {
         "properties": {
           "kind": {
+            "const": "adp/document-html@0.0.1"
+          }
+        }
+      },
+      "then": {
+        "$ref": "document-html/tools-settings-schema.json"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
             "const": "adp/analysis-query@0.0.1"
           }
         }
@@ -809,6 +822,7 @@
             "adp/knowledge-causal-loop",
             "adp/knowledge-requirements",
             "adp/document-markdown",
+            "adp/document-html",
             "adp/analysis-query",
             "adp/structure-file",
             "adp/application-web",
@@ -1256,7 +1270,8 @@
               "adp/structure-area",
               "adp/structure-group",
               "adp/structure-link",
-              "adp/document-markdown"
+              "adp/document-markdown",
+              "adp/document-html"
             ]
           }
         }
@@ -1331,6 +1346,7 @@
               "adp/knowledge-causal-loop",
               "adp/knowledge-requirements",
               "adp/document-markdown",
+              "adp/document-html",
               "adp/analysis-query",
               "adp/application-web",
               "adp/application-mobile",
@@ -3142,6 +3158,30 @@
           "type": "string",
           "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
           "pattern": "\\.md$"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "document-html": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://plicea.net/tools/adp/document-html/tools-settings-schema.json",
+      "title": "HTML document",
+      "description": "The settings of an HTML document, as the .adp file of its level keeps them: its file, *.html, holds only its HTML, so it has no folder of its own and its id and name are its entry in the level.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "../tools-settings-common-schema.json#/$defs/element"
+        }
+      ],
+      "properties": {
+        "kind": {
+          "const": "adp/document-html@0.0.1"
+        },
+        "file": {
+          "description": "The name of its file, where that is not made from its name. It ends in .html.",
+          "type": "string",
+          "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+          "pattern": "\\.html$"
         }
       },
       "unevaluatedProperties": false

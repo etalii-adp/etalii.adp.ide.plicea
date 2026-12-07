@@ -51,7 +51,13 @@ const OPENS = projectId(workspace.opens);
 
 /* the seed, from the files of the examples */
 function seedOf(examples: ExampleFiles): Seed {
-  const STARTED = started(examples.files, workspace.examples.opens, aroundOf(git.refs, examples.pages));
+  /* a picture is a file beside the elements as any other file is, and is no text (spec 107) */
+  const pictured = Object.fromEntries(Object.keys(examples.pictures ?? {}).map(path => [path, '']));
+  const STARTED = started(
+    { ...examples.files, ...pictured },
+    workspace.examples.opens,
+    aroundOf(git.refs, examples.pages),
+  );
   /* what the project overview says of the one project that opens: counted, so it agrees with what validation counts */
   const count = (is: (item: (typeof STARTED.items)[number]) => boolean): string =>
     String(STARTED.items.filter(is).length);
@@ -206,14 +212,19 @@ function seedOf(examples: ExampleFiles): Seed {
     return '';
   }
 
-  const READING = reading(STARTED, unwritten, (_state, owner, path, world) => {
-    const name = path.split('/').pop() ?? path;
-    const parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
-    return {
-      text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts),
-      holds: at(files.holds, name) ?? '',
-    };
-  });
+  const READING = reading(
+    STARTED,
+    unwritten,
+    (_state, owner, path, world) => {
+      const name = path.split('/').pop() ?? path;
+      const parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
+      return {
+        text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts),
+        holds: at(files.holds, name) ?? '',
+      };
+    },
+    examples.pictures,
+  );
 
   return {
     version: workspace.version,

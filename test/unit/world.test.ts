@@ -60,11 +60,42 @@ test('every store reads', async () => {
   }
 });
 
+/* a picture of the example that a document shows is read from the files the project started from (spec 107) */
+test('the release notes of the example show its picture, and nothing out of the project', async () => {
+  const { backend, projectId } = await open();
+  const notes = (await hierarchy(backend, projectId)).items.find(item => item.name === 'Release notes')!;
+  const banner = await backend.call(Content.method.readPicture, {
+    projectId,
+    itemId: notes.id,
+    path: 'release-banner.png',
+  });
+  assert.equal(banner.type, 'image/png');
+  assert.ok(banner.bytes.length > 100);
+  /* the picture is a file of its level, which is no text */
+  const documentation = (await hierarchy(backend, projectId)).items.find(item => item.name === 'Documentation')!;
+  assert.ok(documentation.files.includes('release-banner.png'));
+  const file = await backend.call(Content.method.readFile, {
+    projectId,
+    ownerId: documentation.id,
+    path: 'release-banner.png',
+  });
+  assert.deepEqual([file.text, !!file.notText], ['', true]);
+  assert.equal(
+    (await refused(backend.call(Content.method.readPicture, { projectId, itemId: notes.id, path: '../../x.png' })))
+      .code,
+    'outside',
+  );
+  assert.equal(
+    (await refused(backend.call(Content.method.readPicture, { projectId, itemId: notes.id, path: 'gone.png' }))).code,
+    'gone',
+  );
+});
+
 test('validation counts the items as the project page does', async () => {
   const { backend, projectId } = await open();
   assert.equal(
     (await backend.call(Status.method.validate, { projectId })).message,
-    'Validated 172 items: 2 errors, 3 warnings, 3 notes',
+    'Validated 173 items: 2 errors, 3 warnings, 3 notes',
   );
   assert.equal(
     (await backend.call(Status.method.run, { projectId, scope: RunScope.TEST_SUITES })).message,

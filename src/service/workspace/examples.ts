@@ -24,7 +24,8 @@ export const exampleOffers = async (): Promise<ProjectExample[]> => (await examp
 /* what a copy of an example is: its files, by their path from the folder it is written into, and the project's root
    folder among them, where that is not the folder itself; and the branch the example is on */
 export interface Copy {
-  files: Map<string, string>;
+  /* a picture's bytes, and every other file's text */
+  files: Map<string, string | Uint8Array>;
   root: string;
   branch: string;
 }
@@ -56,17 +57,25 @@ function adapted(text: string, named: string | undefined, linkRoot: (root: strin
 export async function exampleCopy(exampleId: string, name: string, inRepository: string): Promise<Copy> {
   const example = (await examples()).find(one => one.id === exampleId);
   if (!example) throw new Refused('invalid', 'That example is not here.');
-  const { files } = await examplesIn([example.folder]);
+  const { files, pictures = {} } = await examplesIn([example.folder]);
   const own = example.folder + '/';
   const linksOut = Object.keys(files).some(path => !path.startsWith(own));
   const root = linksOut ? slug(name) || example.folder : '';
   const under = (path: string): string => (root ? root + '/' + path : path);
   const linkRoot = (path: string): string => (inRepository ? inRepository + '/' : '') + path;
-  const copy = new Map<string, string>();
+  const copy = new Map<string, string | Uint8Array>();
   for (const [path, text] of Object.entries(files)) {
     const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
     const isSettings = at.split('/').pop() === SETTINGS_FILE;
     copy.set(at, isSettings ? adapted(text, at === under(SETTINGS_FILE) ? name : undefined, linkRoot) : text);
+  }
+  /* a picture of the example is written as the bytes it is (spec 107) */
+  for (const [path, base64] of Object.entries(pictures)) {
+    const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
+    copy.set(
+      at,
+      Uint8Array.from(atob(base64), character => character.charCodeAt(0)),
+    );
   }
   return { files: copy, root, branch: example.opened().git?.roots?.[0]?.branch || 'main' };
 }

@@ -33,6 +33,7 @@ export type { Copied } from './local';
 /* the call a refusal names where it offers "Push…": the page shows what goes out before it pushes */
 export const PUSH_ACTION = methodName(Git.method.push);
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';
+export { pictureType } from './pictures';
 export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';

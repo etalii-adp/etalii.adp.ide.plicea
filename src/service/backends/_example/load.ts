@@ -32,6 +32,7 @@ export async function examplesIn(folders: readonly string[]): Promise<ExampleFil
   const all = await Promise.all(folderWith(folders).map(once));
   return {
     files: Object.assign({}, ...all.map(one => one.files)) as Record<string, string>,
+    pictures: Object.assign({}, ...all.map(one => one.pictures ?? {})) as Record<string, string>,
     pages: Object.assign({}, ...all.map(one => one.pages)) as ExampleFiles['pages'],
   };
 }
