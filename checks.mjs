@@ -3,7 +3,8 @@
    template, a template that holds state, a module of the form of a project on disk that leans on where it runs, and
    a page that imports the reader of HTML, a file of the administration portal that is a page of the user portal's
    or a copy of one, a tool that reaches into the page past its interface, and a declaration of a tool that the
-   storage reads and that imports something of a page. */
+   storage reads and that imports something of a page, the relay to GitHub that imports anything of Plicea's, and the
+   worker of a clone that imports something of the IDE's window. */
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
@@ -133,6 +134,11 @@ export function copiesIn(texts) {
 const TOOLS = ['src/tools/', 'src/admin/tools/'];
 const TOOL_SIDE = 'src/common/tool/';
 const isTool = file => TOOLS.some(dir => file.startsWith(dir));
+/* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
+   program. The worker that holds a clone in the browser runs the program's service, not the IDE's window, so it
+   imports nothing of src/common/ide/ or of a tool's folder. */
+const RELAY = 'relay/';
+const CLONE_WORKER = 'src/clone-worker/';
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
 const inToolFolder = file => file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/');
 /* what the page may import of a tool set: its gatherers and the contracts of the catalogue */
@@ -168,12 +174,20 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
       );
+    if (file.startsWith(RELAY) && named.startsWith('.') && !reached.startsWith(RELAY))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: the relay imports ${named}; it is deployed on its own and holds nothing of Plicea's`,
+      );
+    if (file.startsWith(CLONE_WORKER) && (reached.startsWith('src/common/ide/') || inToolFolder(reached)))
+      found.push(
+        `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
+      );
     if (reached.replace(/\.ts$/, '') === HTML_READER)
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
   }
-  if (!file.startsWith(storage)) {
+  if (!file.startsWith(storage) && !file.startsWith(RELAY)) {
     for (const m of text.matchAll(KEPT))
       found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
     for (const m of text.matchAll(/from\s+'([^']*\/)?(storage(?:\/[\w./-]+)?)'/g))
@@ -282,7 +296,7 @@ export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
   const texts = {};
-  for (const file of await files(src)) texts[file] = await readFile(file, 'utf8');
+  for (const file of [...(await files(src)), ...(await files('relay'))]) texts[file] = await readFile(file, 'utf8');
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
   return [...found, ...copiesIn(texts), ...declarationsIn(texts), ...toolSideIn(texts)];
 }

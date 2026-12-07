@@ -342,3 +342,32 @@ test('every backend has a folder of its own, beside what they share and the exam
   for (const name of [...BACKENDS, ...MADE_BY_PAGES])
     assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
 });
+
+test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
+  assert.equal(find('relay/worker.ts', "import { relay } from './handler';").length, 0);
+  assert.equal(
+    find('relay/handler.ts', "const a = await fetch('https://github.com');").length,
+    0,
+    'the relay reaches GitHub',
+  );
+  assert.ok(
+    find('relay/handler.ts', "import { x } from '../src/storage/rules';").some(found =>
+      /the relay imports/.test(found),
+    ),
+  );
+  assert.ok(
+    find('relay/handler.ts', "import { x } from '../workspace/git/run';").some(found =>
+      /the relay imports/.test(found),
+    ),
+  );
+  assert.ok(
+    find('src/clone-worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
+      /the worker of a clone/.test(found),
+    ),
+  );
+  assert.ok(
+    find('src/clone-worker/main.ts', "import { x } from '../tools/adp/scribbles/draw';").some(found =>
+      /the worker of a clone/.test(found),
+    ),
+  );
+});

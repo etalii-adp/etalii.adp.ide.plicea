@@ -159,3 +159,23 @@ jobs:
             https://api.github.com/repos/etalii-adp/etalii.adp.ide.plicea.site/actions/workflows/publish.yml/dispatches \
             -d '{"ref":"develop"}'
           echo "Publish of plicea.net started for ${{ github.sha }}."
+
+  relay:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: [hosted-experiment, hosted-large]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Deploy the relay to GitHub (relay/, etalii.adp spec 105)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1b708143a2e8669346e03dae8ea010b8
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN is not set; the relay plicea-git is not deployed."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy --config relay/wrangler.toml
