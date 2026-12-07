@@ -45,6 +45,17 @@ export const licenseOf = manifest => {
   return 'Unknown';
 };
 
+/* a page at an https address: one of a code host at http is asked for at https, which each of them answers; any other
+   http address is left out, since plicea.net links only to https addresses */
+const secure = url =>
+  typeof url !== 'string'
+    ? ''
+    : url.startsWith('https://')
+      ? url
+      : /^http:\/\/(www\.)?(github\.com|gitlab\.com|bitbucket\.org|npmjs\.com)\//.test(url)
+        ? url.replace(/^http:/, 'https:')
+        : '';
+
 /* a repository as a page a browser opens: git+https://github.com/a/b.git and github:a/b are https://github.com/a/b */
 export const repositoryPage = repository => {
   const url = typeof repository === 'string' ? repository : repository?.url;
@@ -61,14 +72,13 @@ export const repositoryPage = repository => {
     .replace(/#.*$/, '');
   /* a package in a folder of a larger repository says so */
   const folder = typeof repository === 'object' && repository.directory ? repository.directory : '';
-  return /^https?:\/\//.test(page) ? (folder && /github\.com/.test(page) ? `${page}/tree/HEAD/${folder}` : page) : '';
+  const shown = secure(page);
+  return shown && folder && /github\.com/.test(shown) ? `${shown}/tree/HEAD/${folder}` : shown;
 };
 
-/* the page of a package: its homepage, else its repository, else its page on the npm registry */
+/* the page of a package: its homepage, else its repository, else its page on the npm registry, each at https */
 export const websiteOf = manifest =>
-  (typeof manifest.homepage === 'string' && /^https?:\/\//.test(manifest.homepage) && manifest.homepage) ||
-  repositoryPage(manifest.repository) ||
-  `https://www.npmjs.com/package/${manifest.name}`;
+  secure(manifest.homepage) || repositoryPage(manifest.repository) || `https://www.npmjs.com/package/${manifest.name}`;
 
 /* the file of a package's own license text, where it has one */
 const LICENSE_FILE = /^(licen[cs]e|copying|unlicense)(\.[\w-]+)?$/i;
