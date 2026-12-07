@@ -83,6 +83,9 @@ export class IdentityStore {
   /* true where the workspace is the computer itself: its name shows and cannot be changed, and accounts are made on
      the sign-in page */
   fixedWorkspace = false;
+  /* true where the accounts are kept in this browser only, the showcase's (etalii.adp spec 105, amendment 1): an account
+     is made without a start code, and a password is not reset */
+  inBrowser = false;
   /* how a collaboration connects where the person set nothing, and the shared view its links open, where the
      storage's deployment says so (spec 102, R11) */
   collaborateDefaults: Personal['collaborate'] = undefined;
@@ -121,6 +124,7 @@ export class IdentityStore {
     this.ways = i.ways.map(way => WAYS[way]).filter(Boolean);
     this.accounts = i.accounts;
     this.fixedWorkspace = i.fixedWorkspace;
+    this.inBrowser = i.inBrowser;
     this.collaborateDefaults = i.collaborateDefaults ? collaborateOf(i.collaborateDefaults) : undefined;
     this.sharedView = i.sharedView;
     if (i.user) this.user = { id: i.user.id, name: i.user.name, email: i.user.email, initials: i.user.initials };

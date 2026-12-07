@@ -87,6 +87,9 @@ message IdentitySnapshot {
   Collaborating collaborate_defaults = 9;
   // The address of the shared view a link of a collaboration opens, where this deployment serves its own.
   string shared_view = 10;
+  // True where the accounts are kept in this browser only (the showcase, etalii.adp spec 105, amendment 1): accounts
+  // are made without a start code, and a password is not reset.
+  bool in_browser = 11;
 }
 
 message SignInRequest {

@@ -13,7 +13,7 @@ import type { Socket } from './socket';
 export interface Serving {
   peer: string;
   greeted?: (hello: Hello, connection: Connection) => void;
-  allow?: (method: string, connection: Connection) => void;
+  allow?: (method: string, connection: Connection) => void | Promise<void>;
 }
 
 export const serve = (world: World, socket: Socket): void => {
@@ -45,8 +45,7 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
     else if (kind.case === 'request') {
       const { id, method, message } = kind.value;
       const answered = new Promise<void>(allowed => {
-        serving.allow?.(method, connection);
-        allowed();
+        allowed(serving.allow?.(method, connection));
       }).then(() => server.handle(method, message, id, connection));
       answered.then(
         result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),

@@ -6,7 +6,7 @@ import { ico } from '../icons.tsx';
 import { go } from '../nav';
 import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
-import { personal, visit } from '../../../storage';
+import { personal, visit, visitsClone } from '../../../storage';
 import { PAGES } from './layered';
 import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
@@ -94,13 +94,14 @@ const startOver = (): void =>
       void storage.startOver().then(() => location.reload());
     },
   );
-/* the entries a visitor of the showcase gets in place of signing out, who is signed in to nothing (FR-021, FR-023) */
-const leaving = (): MenuEntry[] =>
-  storage.visitor
-    ? storage.canStartOver
-      ? [{ label: 'Start Over…', action: startOver }]
-      : []
-    : [{ label: 'Sign Out', action: signOut }];
+/* the showcase's administration portal is signed in by the showcase itself, and has nothing to sign out of (spec 105,
+   FR-023); every other page of it signs out as the program's do (amendment 1, FR-036) */
+const signsOut = (): boolean => !(visitsClone() && portal.single);
+/* Sign Out, and Start Over in the showcase on a clone (FR-021) */
+const leaving = (): MenuEntry[] => [
+  ...(storage.canStartOver ? [{ label: 'Start Over…', action: startOver }] : []),
+  ...(signsOut() ? [{ label: 'Sign Out', action: signOut }] : []),
+];
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
@@ -524,7 +525,7 @@ export function mountTitlebar(): void {
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings…', icon: 'user' },
         ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
-        ...(storage.visitor ? [] : ['-' as const, { label: 'Sign Out', action: signOut }]),
+        ...(signsOut() ? ['-' as const, { label: 'Sign Out', action: signOut }] : []),
       ],
       rect.right - 230,
       rect.bottom + 3,

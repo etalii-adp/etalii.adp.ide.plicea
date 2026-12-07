@@ -5,6 +5,10 @@
    where the worker could not serve it. */
 import type { Socket } from '../common/wire/socket';
 
+/** What the worker refuses a call with that needs the clone where it could not be brought up: the page says it as a
+    storage it cannot reach, with Try Again (amendment 1, research R13). */
+export const CLONE_FAILED = 'clone-failed';
+
 /** What crosses a port besides the envelopes. */
 export type PortWord = { open: true; session: string } | { closed: string };
 

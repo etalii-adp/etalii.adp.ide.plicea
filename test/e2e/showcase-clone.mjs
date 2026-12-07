@@ -31,6 +31,42 @@ async function becomes(read, expected, what, within = SOON) {
 }
 const drawn = page =>
   page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 30000 });
+/* A person makes an account on the showcase's sign-in page, as amendment 1 of spec 105 has it: no start code, the
+   password twice, kept in this browser; signing up leads on to the projects. */
+export async function signedUp(page, stand, site, { name = 'Ada Lovelace', email = 'ada@example.org', commit } = {}) {
+  await page.goto(stand.address(site, 'login/', commit ?? stand.commit));
+  await drawn(page);
+  await createForm(page);
+  equal(await page.locator('#cr-code').count(), 0, 'the start code field of the showcase');
+  await page.fill('#cr-name', name);
+  await page.fill('#cr-email', email);
+  await page.fill('#cr-pw', 'a password of theirs');
+  await page.fill('#cr-pw2', 'a password of theirs');
+  await page.locator('#createForm [type=submit]').click();
+  /* on to the projects, or to Atlas in the IDE, which the showcase is started on as the program can be */
+  await page.waitForURL(/\/(projects|ide)\//, { timeout: 60000 });
+  await drawn(page);
+  if (!/\/projects\//.test(page.url())) {
+    await page.goto(stand.address(site, 'projects/', commit ?? stand.commit));
+    await drawn(page);
+  }
+}
+/* the form to make an account: shown at once in a browser with no account, a step away otherwise */
+async function createForm(page) {
+  /* the page offers accounts once it heard from the storage: the form, or the line that sits under the sign-in */
+  await page.locator('#createForm:visible, #lg-in-browser:visible').first().waitFor({ timeout: 30000 });
+  if (!(await page.locator('#createForm').isVisible())) await page.locator('[data-step="createForm"]').first().click();
+}
+/* signs in on the sign-in page with an account made before */
+async function signsIn(page, stand, site, email, password = 'a password of theirs') {
+  await page.goto(stand.address(site, 'login/'));
+  await drawn(page);
+  /* the form is the page's once it heard from the storage */
+  await page.locator('#lg-in-browser').waitFor({ timeout: 30000 });
+  await page.fill('#lg-email', email);
+  await page.fill('#lg-pw', password);
+  await page.locator('#loginForm [type=submit]').click();
+}
 const said = (page, words) => page.locator('body > .toast span', { hasText: words }).first().waitFor();
 const commitPanel = page => page.locator('[data-panel="commit"]');
 /* the Explorer, where the Commit tool window took its place */
@@ -98,6 +134,7 @@ export async function standIn() {
 
 export async function showcaseClone(context, site, newPage, stand) {
   const page = await newPage(context);
+  await signedUp(page, stand, site);
   await page.goto(stand.address(site));
   await drawn(page);
   /* Atlas opens, on the visitor's branch of the clone */
@@ -157,11 +194,11 @@ export async function showcaseClone(context, site, newPage, stand) {
   await row(page, 'Pipelines kept').waitFor({ timeout: SOON });
   equal(stand.asked(), asked, 'the requests to the repository of a second visit');
 
-  /* the visitor signs out of nothing, and can start over */
+  /* a person signs out of the showcase as of the program, and can start over */
   await page.click('#menus [data-m="File"]');
   await page.locator('body > .menu > .mi').first().waitFor();
   const entries = (await page.locator('body > .menu > .mi').allInnerTexts()).map(text => text.split('\n')[0].trim());
-  assert(!entries.includes('Sign Out'), 'the File menu offers the visitor to sign out');
+  assert(entries.includes('Sign Out'), 'the File menu does not offer to sign out: ' + entries.join(', '));
   assert(entries.includes('Start Over…'), 'the File menu does not offer to start over: ' + entries.join(', '));
   await page.keyboard.press('Escape');
 
@@ -174,13 +211,17 @@ export async function showcaseClone(context, site, newPage, stand) {
       names.some(one => one.includes(name)),
       `${name} is not listed: ${names.join(', ')}`,
     );
-  assert(!(await page.locator('#pj-me').innerText()).includes('Sign out'), 'the projects page offers to sign out');
+  assert(
+    (await page.locator('#pj-me').innerText()).includes('Sign out'),
+    'the projects page does not offer to sign out',
+  );
   await second.close();
 }
 
 /* GitHub out of reach, with nothing kept: the page says why and offers to try again */
 export async function showcaseBlocked(context, site, newPage, stand) {
   const page = await newPage(context);
+  await signedUp(page, stand, site, { commit: 'f'.repeat(40) });
   await page.goto(stand.address(site, 'ide/', 'f'.repeat(40)));
   await page.locator('text=Try Again').first().waitFor({ timeout: 30000 });
 }
@@ -190,6 +231,7 @@ export async function showcaseBlocked(context, site, newPage, stand) {
    says the storage does not answer. */
 export async function showcaseNewer(context, site, newPage, stand) {
   const older = await newPage(context);
+  await signedUp(older, stand, site);
   await older.goto(stand.address(site));
   await row(older, 'Atlas Platform').waitFor({ timeout: 30000 });
   const reloaded = older.waitForEvent('load', { timeout: 30000 });
@@ -216,8 +258,7 @@ export async function noRelay(context, site, newPage, stand) {
    in the clone and opens. */
 export async function showcaseWizard(context, site, newPage, stand) {
   const page = await newPage(context);
-  await page.goto(stand.address(site, 'projects/'));
-  await drawn(page);
+  await signedUp(page, stand, site);
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
   await drawn(page);
@@ -267,9 +308,9 @@ export async function showcaseAdmin(context, site, newPage, stand) {
 }
 
 /* What opens no example asks nothing of the repository (T031, FR-006, SC-002): the splash page and the page a browser
-   that is offline shows, in a browser that keeps no clone yet, of a visit that asked for the clone; sign-in, which the
-   visitor has no use for, leads on to the projects at once without asking anything itself. (The documentation is
-   akmeon.net's, of another repository.) */
+   that is offline shows, in a browser that keeps no clone yet, of a visit that asked for the clone, and the sign-in
+   page with making an account (amendment 1, research R13). (The documentation is akmeon.net's, of another
+   repository.) */
 export async function quietPages(context, site, newPage, stand) {
   const asked = stand.asked();
   const page = await newPage(context);
@@ -279,9 +320,84 @@ export async function quietPages(context, site, newPage, stand) {
     /* a moment for whatever a page would ask after it showed */
     await page.waitForTimeout(1000);
   }
-  equal(stand.asked(), asked, 'the requests to the relay of pages that open no example');
   await page.goto(stand.address(site, 'login/'));
-  await page.waitForURL(/\/projects\//);
+  await drawn(page);
+  assert(
+    (await page.locator('#lg-in-browser').innerText()).includes('kept in this browser only'),
+    'the sign-in page says where accounts are kept',
+  );
+  equal(await page.locator('[data-step="resetForm"]').count(), 0, 'a reset of a password, offered');
+  await createForm(page);
+  await page.fill('#cr-name', 'Ada Lovelace');
+  await page.fill('#cr-email', 'ada@example.org');
+  await page.fill('#cr-pw', 'a password of theirs');
+  await page.fill('#cr-pw2', 'another password');
+  await page.locator('#createForm [type=submit]').click();
+  await page.locator('#cr-msg', { hasText: 'The two passwords differ' }).waitFor();
+  await page.waitForTimeout(1000);
+  equal(stand.asked(), asked, 'the requests to the relay of pages that open no example');
+  await page.fill('#cr-pw2', 'a password of theirs');
+  await page.locator('#createForm [type=submit]').click();
+  await page.waitForURL(/\/(projects|ide)\//);
+}
+
+/* Two accounts in one browser (amendment 1, SC-008): each signs out and in again, each sees Atlas from the clone, and
+   a project one makes is in its list only. */
+export async function showcaseAccounts(context, site, newPage, stand) {
+  const page = await newPage(context);
+  const names = async () => {
+    await page.goto(stand.address(site, 'projects/'));
+    await drawn(page);
+    await page.locator('.pj-row').first().waitFor({ timeout: 30000 });
+    return page.locator('.pj-row .pj-name, .pj-row b').allTextContents();
+  };
+  await signedUp(page, stand, site, { name: 'Ada Lovelace', email: 'ada@example.org' });
+  assert(
+    (await names()).some(name => name.includes('Atlas Platform')),
+    'Atlas is in the first account’s list',
+  );
+  /* a project of the first account, made in the wizard */
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
+  await drawn(page);
+  await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
+  await page.locator('[data-example="knowledge"]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.waitForURL(/ide/);
+  await drawn(page);
+  const own = await names();
+  assert(
+    own.some(name => name.includes('Smart Charging Strategy')),
+    'the copy is in its list: ' + own.join(', '),
+  );
+  /* signed out, the pages lead to the sign-in page */
+  await page.locator('#pj-me').click();
+  await page.waitForURL(/\/login\//);
+  /* a second account of the same browser has Atlas, and not the first one's project */
+  await signedUp(page, stand, site, { name: 'Grace Hopper', email: 'grace@example.org' });
+  const theirs = await names();
+  assert(
+    theirs.some(name => name.includes('Atlas Platform')),
+    'Atlas is in the second account’s list',
+  );
+  assert(
+    !theirs.some(name => name.includes('Smart Charging Strategy')),
+    'the first account’s project is listed: ' + theirs.join(', '),
+  );
+  await page.locator('#pj-me').click();
+  await page.waitForURL(/\/login\//);
+  /* a wrong password is refused in words; the right one signs in, and the list is as it was */
+  await signsIn(page, stand, site, 'ada@example.org', 'not their password');
+  await page.locator('#lg-err').filter({ hasText: /\w/ }).waitFor({ timeout: 15000 });
+  await signsIn(page, stand, site, 'ada@example.org');
+  await page.waitForURL(/\/(projects|ide)\//);
+  const again = await names();
+  assert(
+    again.some(name => name.includes('Smart Charging Strategy')),
+    'the first account’s project after signing in again',
+  );
 }
 
 /* A visitor's own repository (spec 106, T019; SC-004, SC-005): a new project of the showcase gets a remote on GitHub in
@@ -290,8 +406,7 @@ export async function quietPages(context, site, newPage, stand) {
    nothing. */
 export async function showcasePush(context, site, newPage, stand) {
   const page = await newPage(context);
-  await page.goto(stand.address(site, 'projects/'));
-  await drawn(page);
+  await signedUp(page, stand, site);
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
   await drawn(page);
