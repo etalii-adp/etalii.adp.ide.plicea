@@ -16,6 +16,7 @@ import { startedOn } from './stores/projects';
 import { deploymentOf, PUBLISHED_SHARED_VIEW, reachable } from './deployment';
 import { foldersOf, type Folders } from './system';
 import { readGitPath, useGitPath } from './git/executable';
+import { VERSION } from '../version';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
@@ -33,7 +34,7 @@ export interface Arguments {
   open: boolean;
 }
 
-export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open]`;
+export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open] | --version`;
 
 /* the arguments as they were given, or the words for what is wrong with them */
 export function parse(given: readonly string[]): Arguments | { error: string } {
@@ -78,6 +79,7 @@ export const banner = (url: string, startCode: string, project = '', admin = `${
     `  Admin       ${admin}`,
     ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when an account is made or a password is set)`,
+    `  Version     ${VERSION}`,
     '  Stop with Ctrl+C',
     '',
   ].join('\n');
@@ -93,6 +95,7 @@ export const setUpBanner = (admin: string, startCode: string, project = '', user
     /* the project it was started on, which opens for whoever signs in once the portal is set up */
     ...(project ? [`  Project     ${project}`] : []),
     `  Start code  ${startCode}   (asked for when the portal is set up, an account is made or a password is set)`,
+    `  Version     ${VERSION}`,
     '  The user portal opens once the administration portal is set up.',
     '  Stop with Ctrl+C',
     '',

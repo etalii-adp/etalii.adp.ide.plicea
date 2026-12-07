@@ -1,5 +1,6 @@
 /* The catalogue every backend in this page serves: the kinds, the words and the icons of the product. It is the same
    whatever project is open, so it is here once and not in the data of a project. */
+import { VERSION as RELEASE } from '../../../version';
 import { create } from '@bufbuild/protobuf';
 import {
   CatalogueSnapshotSchema,
@@ -20,7 +21,7 @@ const VERSION = '2026.3-6';
 export const catalogue = (): CatalogueSnapshot =>
   create(CatalogueSnapshotSchema, {
     version: VERSION,
-    product: '2026.3',
+    product: RELEASE,
     kinds: KINDS,
     words: WORDS,
     defaultAccepts: DEFAULT_ACCEPTS,

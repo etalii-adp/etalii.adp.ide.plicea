@@ -2,8 +2,8 @@
    that it says where its set-up is and answers there. Its data and settings go to a folder of the test's own.
 
    node test/hosting/smoke.mjs <folder of the download> */
-import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,6 +12,14 @@ if (!folder) {
   console.error('Usage: node test/hosting/smoke.mjs <folder of the download>');
   process.exit(2);
 }
+/* the program says the version of its download, which the build wrote into it from the tag (src/service/version.ts) */
+const version = (await readFile(resolve(folder, 'VERSION'), 'utf8')).trim();
+const said = spawnSync(process.execPath, [resolve(folder, 'adp-workspace.mjs'), '--version'], { encoding: 'utf8' });
+if (said.stdout.trim() !== `Plicea ${version}`) {
+  console.error(`The program says "${said.stdout.trim()}" for --version, not "Plicea ${version}".`);
+  process.exit(1);
+}
+console.log(`ok the program says it is Plicea ${version}`);
 const scratch = await mkdtemp(join(tmpdir(), 'plicea-hosting-'));
 const program = spawn(process.execPath, [resolve(folder, 'adp-workspace.mjs'), scratch, '--no-open'], {
   cwd: scratch,

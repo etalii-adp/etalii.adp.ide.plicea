@@ -50,7 +50,7 @@ function folderToOpen() {
 
 /* Reads one line of the banner (src/service/workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
 function read(line) {
-  const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code)\s{2,}(.+)$/.exec(line);
+  const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code|Version)\s{2,}(.+)$/.exec(line);
   if (!match) return;
   const [, key, value] = match;
   if (key === 'Start code') said.startCode = value.split(/\s/)[0];
@@ -245,6 +245,7 @@ function showStartCode() {
     said.Open || said.Users ? `User portal: ${said.Open ?? said.Users}` : '',
     said.Admin || said['Set up'] ? `Administration portal: ${said.Admin ?? said['Set up']}` : '',
     said.Project ? `Project: ${said.Project}` : '',
+    `Version: ${said.Version ?? app.getVersion()}`,
   ]
     .filter(Boolean)
     .concat(

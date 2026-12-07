@@ -134,7 +134,18 @@ if (publish && !published.PLICEA_COMMIT) {
   );
   process.exit(1);
 }
+/* The version (src/service/version.ts): what the workflow worked out from the tag (PLICEA_VERSION, outputs.yml), else
+   what git describe says of the last tag, as 0.1.3-preview.2-4-g1a2b3c4 and -dirty where the working tree differs, else
+   the desktop app's version as a build between releases */
+const described = git('describe', '--tags', '--match', 'v[0-9]*', '--dirty');
+const version =
+  process.env.PLICEA_VERSION ||
+  (described.status === 0 && described.stdout.trim().replace(/^v/, '')) ||
+  `${JSON.parse(await readFile('desktop/package.json', 'utf8')).version}-dev`;
+console.log(`Plicea ${version}`);
+const versioned = { PLICEA_VERSION: JSON.stringify(version) };
 const defined = {
+  ...versioned,
   ...published,
   PLICEA_PUBLISH: String(publish),
   ...(publish ? { PLICEA_RELAY: JSON.stringify(RELAY) } : {}),
@@ -162,6 +173,7 @@ const worker = await build({
   format: 'esm',
   platform: 'browser',
   inject: [`${shims}/process.ts`],
+  define: versioned,
   /* the examples are read from the clone, not carried (src/client/clone-worker/examples.ts) */
   plugins: [
     {
@@ -305,6 +317,7 @@ await build({
   /* what a package asks Node for by require is there in a module as well; the two packages ws can do without are not */
   banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
   external: ['bufferutil', 'utf-8-validate'],
+  define: versioned,
   plugins: [
     {
       name: 'adp-pages',
