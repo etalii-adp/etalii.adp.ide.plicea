@@ -10,4 +10,12 @@ export const kind = {
   stored: '.kb.yaml',
   tool: 'knowledge',
   word: 'Designer',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'knowledge',
+    option: 'Knowledge base',
+    about: 'Decisions, insights and questions, kept as a list',
+    item: 'Knowledge base',
+    itemAbout: 'A list of decisions, insights and questions.',
+  },
 } as const satisfies ToolKind;

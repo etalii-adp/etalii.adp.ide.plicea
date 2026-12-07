@@ -12,6 +12,10 @@ export const FORMS: Readonly<Record<string, DiskForm<unknown>>> = {
   'adp/knowledge-scribbles': scribbles,
 };
 
+/* what a file that names no kind of these is read as: a knowledge table, which is what every such file was before a
+   second kind was kept this way */
+export const UNNAMED = 'adp/knowledge-designer';
+
 export const FOLDERS: Readonly<Record<string, FolderForm<unknown>>> = {
   'adp/web-page': webPage as FolderForm<unknown>,
 };

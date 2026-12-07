@@ -3,54 +3,8 @@
    field that is missing or misspelt in a file fails the build. */
 import type { CheckRow, DashboardDocument, FlowDocument, SchemaField, SectionType } from '../../../storage/documents';
 
-export type KindName =
-  | 'solution'
-  | 'area'
-  | 'group'
-  | 'source'
-  | 'pipeline'
-  | 'schema'
-  | 'entity'
-  | 'ontology'
-  | 'vocabulary'
-  | 'kgraph'
-  | 'graphview'
-  | 'graphquery'
-  | 'geodata'
-  | 'geomap'
-  | 'model'
-  | 'prompt'
-  | 'agent'
-  | 'evalset'
-  | 'dashboard'
-  | 'notebook'
-  | 'page'
-  | 'theme'
-  | 'component'
-  | 'tscomponent'
-  | 'typescript'
-  | 'csapp'
-  | 'csharp'
-  | 'pyproject'
-  | 'python'
-  | 'release'
-  | 'environment'
-  | 'testsuite'
-  | 'procedure'
-  | 'mindmap'
-  | 'timeline'
-  | 'depgraph'
-  | 'knowledgebase'
-  | 'knowledgetable'
-  | 'scribbles'
-  | 'hypegraph'
-  | 'hypecycle'
-  | 'wardley'
-  | 'causalloop'
-  | 'requirements'
-  | 'doc'
-  | 'code'
-  | 'file';
+/* a kind of item, as the tools-kind.ts of its tool names it; no list of them is kept here */
+export type KindName = string;
 /* modified, or added and not committed */
 export type Change = 'modified' | 'added';
 export type Severity = 'error' | 'warning' | 'info';

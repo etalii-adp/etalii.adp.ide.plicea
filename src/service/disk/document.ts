@@ -1,18 +1,18 @@
 /* A document that is an .adp of its own (project-format.md, section 11): one file `<name>.adp` that holds what
    identifies the document and everything in it. What identifies it is the same for every kind that is kept that way
    (identity.ts); what the rest of the file holds is read and written by the form of the kind the file names, which
-   its tool provides (src/service/tools/<set>/<tool>/disk/). A file that names no kind of these is read as a knowledge
-   table, which is what every such file was before a second kind was kept this way, and says what is wrong with it in
-   that form's words. Nothing here reads a disk. */
-import type { KnowledgeTableDocument, ScribblesDocument } from '../../storage/documents';
-import { FORMS as ADMIN, type RepositoryDocument } from '../tools/admin/tools-disk';
-import { FORMS as ADP } from '../tools/adp/tools-disk';
+   its tool provides (src/service/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
+   tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
+   way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
+import { FORMS as ADMIN } from '../tools/admin/tools-disk';
+import { FORMS as ADP, UNNAMED } from '../tools/adp/tools-disk';
 import type { DiskForm, FormRead } from '../tools/disk';
 import type { DocumentIdentity } from './identity';
 
 export type { DocumentIdentity } from './identity';
-/* what such a file holds beside what identifies it */
-export type AdpDocument = KnowledgeTableDocument | ScribblesDocument | RepositoryDocument;
+/* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
+   reads (its tools-document.ts) */
+export type AdpDocument = object;
 /* what a file read as: what identifies the document and the document; or why it cannot be read */
 export type DocumentRead = FormRead<AdpDocument>;
 
@@ -20,9 +20,9 @@ export type DocumentRead = FormRead<AdpDocument>;
    the tools provide in their disk/ folders (src/service/tools/disk.ts), by the type of the kind a file names */
 type Form = DiskForm<AdpDocument>;
 const FORMS: Readonly<Record<string, Form>> = { ...ADP, ...ADMIN } as Record<string, Form>;
-/* what a file that names no kind of these is read as: a knowledge table, which is what every such file was before a
-   second kind was kept this way */
-const TABLE = FORMS['adp/knowledge-designer'];
+/* what a file that names no kind of these is read as: the kind the tool set names for it (UNNAMED), which is what
+   every such file was before a second kind was kept this way */
+const TABLE = FORMS[UNNAMED];
 
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;

@@ -11,4 +11,12 @@ export const kind = {
   tool: 'loops',
   word: 'Diagram',
   files: true,
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'causalloop',
+    option: 'Causal loop diagram',
+    about: 'What drives what, and the loops that makes',
+    item: 'Causal loops',
+    itemAbout: 'A diagram of what drives what.',
+  },
 } as const satisfies ToolKind;

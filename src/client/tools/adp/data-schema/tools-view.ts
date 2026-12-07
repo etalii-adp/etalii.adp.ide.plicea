@@ -141,3 +141,6 @@ export const view: Tool = (area, schemaItem) => {
 export const shows = ['text', 'form'] as const;
 /* its text is the JSON Schema it stands for, which it shows itself */
 export const ownText = true;
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb } from './tools-view.tsx';

@@ -230,3 +230,6 @@ export const view: Tool = (area, item) => {
 export const shows = ['text', 'designer'] as const;
 /* as text it is its page.html, the file its sections are in */
 export const textFile = kind.stored[0];
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb } from './tools-view.tsx';

@@ -6,11 +6,14 @@ import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
 import { Arrow, LevelHead, Steady, ZoomBar } from './tools/shared.tsx';
-import type { Item, Point, ToolName, View } from './types';
+import { portal } from './portal';
+import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from './zoom';
 
-/* the small picture on the card of an item, by its tool */
-const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
+/* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
+   the text that every other item without a picture of its own shows); a tool of its own folder gives its own
+   (src/client/tools/<set>/<tool>/tools-view.ts, thumb) */
+const THUMB: Readonly<Record<string, () => VNode>> & { doc: () => VNode } = {
   flow: () => (
     <>
       <rect x="4" y="12" width="40" height="16" rx="3" />
@@ -19,96 +22,8 @@ const THUMB: Partial<Record<ToolName, () => VNode>> & { doc: () => VNode } = {
       <path d="M44 20h32M116 20h32" />
     </>
   ),
-  onto: () => (
-    <>
-      <rect x="8" y="2" width="46" height="14" rx="3" />
-      <rect x="134" y="2" width="46" height="14" rx="3" />
-      <rect x="70" y="24" width="46" height="14" rx="3" />
-      <path d="M54 9h80M40 16l40 8M150 16l-40 8" />
-    </>
-  ),
-  page: () => (
-    <>
-      <rect x="4" y="2" width="184" height="8" rx="2" />
-      <rect x="4" y="15" width="184" height="12" rx="2" />
-      <rect x="4" y="32" width="56" height="8" rx="2" />
-      <rect x="68" y="32" width="56" height="8" rx="2" />
-      <rect x="132" y="32" width="56" height="8" rx="2" />
-    </>
-  ),
-  dash: () => (
-    <>
-      <path d="M4 36l30-16 30 8 34-22 30 12 30-10 30 6" />
-      <path d="M4 39h184" opacity=".5" />
-    </>
-  ),
   form: () => <path d="M4 6h40M60 6h128M4 20h40M60 20h128M4 34h40M60 34h80" />,
-  schema: () => <path d="M4 3h184v36H4zM4 15h184M4 27h184M70 3v36M130 3v36" />,
   check: () => <path d="M6 8l4 4 7-8M28 8h150M6 22l4 4 7-8M28 22h120M8 34h6M28 36h140" />,
-  mind: () => (
-    <>
-      <rect x="74" y="13" width="44" height="16" rx="8" />
-      <path d="M118 21c20 0 14-14 34-14h30M118 21c20 0 14 14 34 14h30M74 21c-20 0-14-14-34-14H10M74 21c-20 0-14 14-34 14H10" />
-    </>
-  ),
-  timeline: () => (
-    <>
-      <rect x="6" y="4" width="52" height="10" rx="3" />
-      <rect x="84" y="4" width="64" height="10" rx="3" />
-      <rect x="40" y="22" width="56" height="10" rx="3" />
-      <path d="M58 9h26M96 27c14 0 8-18 22-18M150 27l5-5 5 5-5 5z" />
-      <path d="M4 38h184M30 36v4M82 36v4M134 36v4M186 36v4" opacity=".5" />
-    </>
-  ),
-  deps: () => (
-    <>
-      <rect x="4" y="4" width="44" height="13" rx="3" />
-      <rect x="4" y="25" width="44" height="13" rx="3" />
-      <rect x="74" y="14" width="44" height="13" rx="3" />
-      <rect x="144" y="14" width="44" height="13" rx="3" />
-      <path d="M48 10c14 0 12 10 26 10M48 32c14 0 12-11 26-11M118 20h26" />
-    </>
-  ),
-  knowledge: () => <path d="M4 3h184v36H4zM4 12h184M4 21h184M4 30h184M64 3v36M112 3v36M150 3v36" />,
-  table: () => (
-    <>
-      <path d="M4 10h184v29H4zM4 19h184M4 29h184M70 10v29M118 10v29M152 10v29" />
-      <path d="M4 3h30M40 3h22" />
-    </>
-  ),
-  hypegraph: () => (
-    <>
-      <path d="M8 3h70l5 5-5 5H8zM46 17h104l5 5-5 5H46zM96 31h80l5 5-5 5H96z" />
-      <path d="M36 3v10M62 3v10M88 17v10M120 17v10" opacity=".6" />
-    </>
-  ),
-  hype: () => (
-    <>
-      <path d="M6 38c20 0 22-34 34-34s14 28 38 28 36-12 108-13" />
-      <path d="M4 40h184" opacity=".5" />
-    </>
-  ),
-  wardley: () => (
-    <>
-      <path d="M6 2v37h182" opacity=".5" />
-      <path d="M60 7l36 12 28 10 44 6M96 19l50-6" />
-      <circle cx="60" cy="7" r="3" />
-      <circle cx="96" cy="19" r="3" />
-      <circle cx="124" cy="29" r="3" />
-      <circle cx="168" cy="35" r="3" />
-      <circle cx="146" cy="13" r="3" />
-    </>
-  ),
-  loops: () => (
-    <>
-      <rect x="10" y="14" width="40" height="13" rx="6" />
-      <rect x="76" y="2" width="40" height="13" rx="6" />
-      <rect x="76" y="27" width="40" height="13" rx="6" />
-      <rect x="142" y="14" width="40" height="13" rx="6" />
-      <path d="M40 14c8-8 20-8 36-6M76 34c-16 2-28 0-36-7M116 8c16-2 28 0 36 6M152 27c-8 8-20 8-36 6" />
-    </>
-  ),
-  reqs: () => <path d="M4 5h70M20 14h120M36 23h100M36 32h80M20 40h60" />,
   doc: () => <path d="M4 5h90M4 15h184M4 24h170M4 33h120" />,
   code: () => <path d="M4 5h60M20 14h120M20 23h90M4 32h40" />,
 };
@@ -162,7 +77,7 @@ const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Po
       ) : (
         <div class="th">
           <svg viewBox="0 0 192 42" preserveAspectRatio="xMinYMid meet">
-            {((kind.tool && THUMB[kind.tool]) || THUMB.doc)()}
+            {(portal.views.thumbOf(item.kind) ?? (kind.tool ? THUMB[kind.tool] : undefined) ?? THUMB.doc)()}
           </svg>
         </div>
       )}

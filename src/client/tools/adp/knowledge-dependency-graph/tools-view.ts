@@ -101,3 +101,6 @@ export const view: Tool = toolBy(() =>
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'diagram'] as const;
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb } from './tools-view.tsx';

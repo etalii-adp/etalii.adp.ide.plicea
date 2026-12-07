@@ -348,6 +348,8 @@ export interface ToolViews {
   keptOf: (kind: string) => KeptView<any> | undefined;
   ownTextOf: (kind: string) => boolean;
   textFileOf: (kind: string) => string | undefined;
+  /* the small picture on the card of an item on a canvas, where its tool draws one of its own */
+  thumbOf: (kind: string) => (() => VNode) | undefined;
 }
 /* what the Properties say of an item of a kind beside what they say of every item (tools-properties.ts) */
 export interface ToolProperties {

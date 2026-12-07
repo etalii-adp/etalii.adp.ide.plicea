@@ -10,4 +10,5 @@ export const kind = {
   stored: '.md',
   tool: 'doc',
   word: 'Editor',
+  areas: ['Knowledge management', 'Documentation'],
 } as const satisfies ToolKind;

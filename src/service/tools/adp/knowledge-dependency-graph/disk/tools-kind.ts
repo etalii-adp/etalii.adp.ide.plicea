@@ -10,4 +10,12 @@ export const kind = {
   stored: '.dgr',
   tool: 'deps',
   word: 'Diagram',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'dependencies',
+    option: 'Dependency graph',
+    about: 'What has to be there before what',
+    item: 'Dependency graph',
+    itemAbout: 'A graph of what has to be there first.',
+  },
 } as const satisfies ToolKind;

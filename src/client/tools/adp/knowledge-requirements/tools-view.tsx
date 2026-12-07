@@ -65,3 +65,6 @@ export const Requirements = ({ doc, picked, pick, named, open }: Shown<Requireme
     </div>
   );
 };
+
+/* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
+export const Thumb = () => <path d="M4 5h70M20 14h120M36 23h100M36 32h80M20 40h60" />;

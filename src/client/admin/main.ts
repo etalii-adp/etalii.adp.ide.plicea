@@ -34,7 +34,7 @@ import {
 import { FolderForm, SetUpForm, SignInForm } from './setup.tsx';
 import { calculateSize } from './tools/tools-actions';
 import { linkedOf, propertiesOf } from './tools/tools-properties';
-import { keptOf, ownTextOf, showsOf, textFileOf, viewOf } from './tools/tools-views';
+import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from './tools/tools-views';
 
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */
@@ -176,7 +176,7 @@ async function start(): Promise<void> {
       /* no Agent: nothing here is asked of one */
       panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'git'],
       canvas: false,
-      views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf },
+      views: { viewOf, showsOf, keptOf, ownTextOf, textFileOf, thumbOf },
       properties: { linkedOf, propertiesOf },
       languages: [],
       reads: {},

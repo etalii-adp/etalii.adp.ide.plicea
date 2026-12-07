@@ -28,3 +28,5 @@ export const showsOf = (kind: string): Shows['shows'] => of(kind)?.shows ?? [];
 export const keptOf = (kind: string): Shows['kept'] => of(kind)?.kept;
 export const ownTextOf = (kind: string): boolean => !!of(kind)?.ownText;
 export const textFileOf = (kind: string): string | undefined => of(kind)?.textFile;
+/* the small picture on the card of an item on a canvas: the portal's tools draw none, and the page's own is shown */
+export const thumbOf = (_kind: string): undefined => undefined;

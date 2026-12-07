@@ -10,4 +10,12 @@ export const kind = {
   stored: '.requirements.md',
   tool: 'reqs',
   word: 'Designer',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'requirements',
+    option: 'Hierarchical requirement designer',
+    about: 'Goals, and the requirements under them',
+    item: 'Requirements',
+    itemAbout: 'The goals, and the requirements under them.',
+  },
 } as const satisfies ToolKind;

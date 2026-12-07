@@ -9,12 +9,21 @@ import type {
   SolutionSizeSchema,
   WizardQuestionSchema,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { KINDS, OFFERED } from '../../../tools/adp/tools-kinds';
+import type { ToolKind } from '../../../../client/tools/kind';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
 type Recipe = MessageInitShape<typeof RecipeSchema>;
 type Element = MessageInitShape<typeof RecipeElementSchema>;
 type Area = MessageInitShape<typeof RecipeAreaSchema>;
+
+/* the kinds an area takes: those it names, and those whose tools say they go in it (tools-kind.ts, areas), and groups */
+const accepting = (area: string, ...named: string[]): string[] => [
+  ...named,
+  ...KINDS.filter(kind => (kind as ToolKind).areas?.includes(area)).map(kind => kind.name),
+  'group',
+];
 
 /* changes when anything in this file does */
 export const WIZARD_VERSION = '2026.3-3';
@@ -154,18 +163,10 @@ const AI = options(
   ['llm', 'Language models and agents', 'Agents, prompts and their evaluation'],
   ['ml', 'Machine learning models', 'Models that are trained and evaluated'],
 );
-/* knowledge management: one option for each of the ADP tools a team thinks with */
+/* knowledge management: one option for each of the ADP tools a team thinks with, as each tool offers itself
+   (src/service/tools/adp/tools-kinds.ts, OFFERED) */
 const KNOWLEDGE = options(
-  ['km-mindmap', 'Mind map diagram', 'Ideas that branch out from one topic'],
-  ['km-timeline', 'Timeline diagram', 'What lasts how long, the moments that matter, and what leads to what'],
-  ['km-dependencies', 'Dependency graph', 'What has to be there before what'],
-  ['km-designer', 'Knowledge designer', 'Tables of what is known, with typed properties, views and relations'],
-  ['km-knowledge', 'Knowledge base', 'Decisions, insights and questions, kept as a list'],
-  ['km-hypegraph', 'Gartner hype cycle graph', 'Each technology as a bar over time, in the phases of its hype'],
-  ['km-hypecycle', 'Technology radar', 'How far along the curve of the hype each technology is'],
-  ['km-wardley', 'Wardley map', 'A value chain, by how evolved each part of it is'],
-  ['km-causalloop', 'Causal loop diagram', 'What drives what, and the loops that makes'],
-  ['km-requirements', 'Hierarchical requirement designer', 'Goals, and the requirements under them'],
+  ...OFFERED.map(({ offer }): [string, string, string] => [`km-${offer.id}`, offer.option, offer.about]),
 );
 const DELIVERY = options(
   ['tests', 'Automated tests', 'Suites of tests that run with every change'],
@@ -256,26 +257,9 @@ export const AREAS: Area[] = [
   { name: 'Platform', icon: 'cloud', accepts: ['platformservice', 'group'] },
   { name: 'Delivery', icon: 'rocket', accepts: ['group'] },
   { name: 'Quality', icon: 'shield', accepts: ['group'] },
-  {
-    name: 'Knowledge management',
-    icon: 'bulb',
-    accepts: [
-      'mindmap',
-      'timeline',
-      'depgraph',
-      'knowledgebase',
-      'knowledgetable',
-      'scribbles',
-      'hypecycle',
-      'hypegraph',
-      'wardley',
-      'causalloop',
-      'requirements',
-      'doc',
-      'group',
-    ],
-  },
-  { name: 'Documentation', icon: 'book', accepts: ['doc', 'group'] },
+  { name: 'Knowledge management', icon: 'bulb', accepts: accepting('Knowledge management') },
+
+  { name: 'Documentation', icon: 'book', accepts: accepting('Documentation') },
 ];
 
 /* elements */
@@ -734,40 +718,17 @@ const other: Recipe[] = [
 ];
 
 /* knowledge management: each tool that was chosen brings one item to think with */
-const knowledge = (
-  [
-    ['mindmap', 'km-mindmap', 'Mind map', 'mindmap', 'A mind map to collect ideas in, around one topic.'],
-    ['timeline', 'km-timeline', 'Timeline', 'timeline', 'A timeline of the periods and moments ahead.'],
-    ['dependencies', 'km-dependencies', 'Dependency graph', 'depgraph', 'A graph of what has to be there first.'],
-    [
-      'designer',
-      'km-designer',
-      'Knowledge',
-      'knowledgetable',
-      'A table of what is known, to add properties and views to.',
-    ],
-    ['knowledge', 'km-knowledge', 'Knowledge base', 'knowledgebase', 'A list of decisions, insights and questions.'],
-    ['hypegraph', 'km-hypegraph', 'Hype cycle graph', 'hypegraph', 'The technologies that matter here, over time.'],
-    [
-      'hypecycle',
-      'km-hypecycle',
-      'Technology radar',
-      'hypecycle',
-      'Where each technology is on the curve of the hype.',
-    ],
-    ['wardley', 'km-wardley', 'Wardley map', 'wardley', 'A map of the value chain and how evolved its parts are.'],
-    ['causalloop', 'km-causalloop', 'Causal loops', 'causalloop', 'A diagram of what drives what.'],
-    ['requirements', 'km-requirements', 'Requirements', 'requirements', 'The goals, and the requirements under them.'],
-  ] as const
-).map(([id, needs, name, kind, about]): Recipe => ({
-  id: 'knowledge-' + id,
-  name,
-  area: 'Knowledge management',
-  sizes: all,
-  needs: [needs],
-  about,
-  elements: [item(name, kind)],
-}));
+const knowledge = OFFERED.map(
+  ({ name: kind, offer }): Recipe => ({
+    id: 'knowledge-' + offer.id,
+    name: offer.item,
+    area: 'Knowledge management',
+    sizes: all,
+    needs: [`km-${offer.id}`],
+    about: offer.itemAbout,
+    elements: [item(offer.item, kind)],
+  }),
+);
 
 export const RECIPES: Recipe[] = [
   ...perLanguage,

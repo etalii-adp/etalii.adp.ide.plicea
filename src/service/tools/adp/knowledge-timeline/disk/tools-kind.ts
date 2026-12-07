@@ -10,4 +10,12 @@ export const kind = {
   stored: '.tml',
   tool: 'timeline',
   word: 'Diagram',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'timeline',
+    option: 'Timeline diagram',
+    about: 'What lasts how long, the moments that matter, and what leads to what',
+    item: 'Timeline',
+    itemAbout: 'A timeline of the periods and moments ahead.',
+  },
 } as const satisfies ToolKind;

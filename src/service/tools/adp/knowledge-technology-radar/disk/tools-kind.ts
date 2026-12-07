@@ -10,4 +10,12 @@ export const kind = {
   stored: '.radar.yaml',
   tool: 'hype',
   word: 'Diagram',
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'hypecycle',
+    option: 'Technology radar',
+    about: 'How far along the curve of the hype each technology is',
+    item: 'Technology radar',
+    itemAbout: 'Where each technology is on the curve of the hype.',
+  },
 } as const satisfies ToolKind;

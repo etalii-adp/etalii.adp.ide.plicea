@@ -76,3 +76,6 @@ export const Knowledge = ({ doc, picked, pick, named, open }: Shown<KnowledgeDoc
     </div>
   );
 };
+
+/* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
+export const Thumb = () => <path d="M4 3h184v36H4zM4 12h184M4 21h184M4 30h184M64 3v36M112 3v36M150 3v36" />;
