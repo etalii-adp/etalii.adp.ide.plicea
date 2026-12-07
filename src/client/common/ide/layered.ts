@@ -48,7 +48,7 @@ export const PAGES = {
 /* what a page says above its settings, where it says something */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
-    'The tools that can be used in this project. A tool that is switched off is not loaded: what it would show opens as text.',
+    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. Latest is the newest release of a tool, Latest preview its newest preview; today every tool is the one this Plicea comes with, whichever is chosen.',
   [PAGES.updates]:
     'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
   [PAGES.git]:
@@ -63,6 +63,15 @@ export const AUTHOR_NAME = 'git.authorName';
 export const AUTHOR_EMAIL = 'git.authorEmail';
 /* the key of the setting that switches the tool of a kind on or off */
 export const TOOL_KEY = 'tools.';
+/* the key of the setting that says which version of the tool of a kind is used */
+export const TOOL_VERSION_KEY = 'toolVersions.';
+/* the versions a tool can be chosen at: its newest release, or its newest preview. Every tool comes with Plicea and has
+   one version, so both are that one until tools have versions of their own; each version a tool has is added here
+   then. */
+export const TOOL_VERSIONS = [
+  ['latest', 'Latest'],
+  ['latest-preview', 'Latest preview'],
+] as const;
 
 const SIZES = [
   ['12px', 'Small'],
@@ -160,19 +169,34 @@ const FIXED: readonly Setting[] = [
     fallback: DEFAULT_KEYS[command],
   })),
 ];
-/* every setting: the fixed ones, and one for the tool of each kind that opens in a tool of its own, as the catalogue the
-   page read has them */
+/* every setting: the fixed ones, and two for the tool of each kind that opens in a tool of its own, as the catalogue
+   the page read has them: whether it is used, and at which version */
 export const settings = (): readonly Setting[] => [
   ...FIXED,
-  ...toolKinds().map((kind): Setting => ({
-    key: TOOL_KEY + kind.name,
-    page: PAGES.tools,
-    label: kind.label,
-    kind: 'toggle',
-    fallback: true,
-  })),
+  ...toolKinds().flatMap((kind): Setting[] => [
+    {
+      key: TOOL_KEY + kind.name,
+      page: PAGES.tools,
+      label: kind.label,
+      kind: 'toggle',
+      fallback: true,
+    },
+    {
+      key: TOOL_VERSION_KEY + kind.name,
+      page: PAGES.tools,
+      label: `${kind.label} version`,
+      kind: 'choice',
+      options: TOOL_VERSIONS,
+      fallback: TOOL_VERSIONS[0][0],
+    },
+  ]),
 ];
 export const settingOf = (key: string): Setting | undefined => settings().find(one => one.key === key);
+/* the version of the tool of a kind that holds: what the most specific level says, or Latest */
+export function toolVersion(kind: string): string {
+  const setting = settingOf(TOOL_VERSION_KEY + kind);
+  return setting ? String(resolved(setting).value) : TOOL_VERSIONS[0][0];
+}
 
 /* what a level sets of a setting, or undefined where it sets nothing */
 export function valueAt(level: LevelName, setting: Setting): string | boolean | undefined {
