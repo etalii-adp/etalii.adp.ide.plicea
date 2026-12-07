@@ -204,7 +204,7 @@ export const Dialog = ({
                         if (!one.why) one.act();
                       }}
                     >
-                      <span class="lead"></span>
+                      <span class="lead">{leadOf({ label: one.label })}</span>
                       <span>{one.label}</span>
                       {one.why ? <span class="why">{one.why}</span> : ''}
                     </button>

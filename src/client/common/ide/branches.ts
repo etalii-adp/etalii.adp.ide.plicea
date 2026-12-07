@@ -109,7 +109,7 @@ function actionsOf(ref: GitRef): MenuEntry[] {
   if (ref.kind === 'tag') return [{ label: 'Checkout', action: () => void checkout(ref.name) }];
   return [
     !current && { label: 'Checkout', action: () => void checkout(ref.name) },
-    { label: `New Branch from '${ref.name}'…`, action: () => askNewBranch(ref.name) },
+    { label: `New Branch from '${ref.name}'`, action: () => askNewBranch(ref.name) },
     !current && '-',
     !current && { label: `Compare with '${here}'`, action: () => void compare(ref.name) },
     !current && '-',

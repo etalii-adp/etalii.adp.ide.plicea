@@ -1083,7 +1083,7 @@ await test('the Branches popup lists the branches and the tags under their folde
       await offered(page, 'local/main'),
       [
         'Checkout',
-        "New Branch from 'main'…",
+        "New Branch from 'main'",
         "Compare with 'features/one'",
         "Rebase 'features/one' onto 'main'",
         "Merge 'main' into 'features/one'",
@@ -1101,7 +1101,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     );
     equal(
       await offered(page, 'local/features/one'),
-      ["New Branch from 'features/one'…", 'Update', 'Push', 'Rename'],
+      ["New Branch from 'features/one'", 'Update', 'Push', 'Rename'],
       'what the branch that is checked out offers',
     );
     equal(await entry(page, 'local/features/one', 'Push').getAttribute('title'), null, 'why it would not be pushed');
@@ -1109,7 +1109,7 @@ await test('the Branches popup lists the branches and the tags under their folde
       await offered(page, 'remote/origin/main'),
       [
         'Checkout',
-        "New Branch from 'origin/main'…",
+        "New Branch from 'origin/main'",
         "Compare with 'features/one'",
         "Rebase 'features/one' onto 'origin/main'",
         "Merge 'origin/main' into 'features/one'",
@@ -1119,7 +1119,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     equal(await offered(page, 'tags/v1'), ['Checkout'], 'what a tag offers');
 
     /* a branch from another one, at the commit that one is at, which is not checked out where that is not asked */
-    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'");
     equal(
       await page.locator('.dlg h2').textContent(),
       'Create Branch from origin/main',
@@ -3095,7 +3095,7 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await after('rollback', 'a change was rolled back');
 
     /* 6 and 7, a new branch from what the remote has, checked out, and a commit on it */
-    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'");
     await page.fill('#nb-n', 'features/one');
     await confirm(page);
     await toast('Branch features/one was created');

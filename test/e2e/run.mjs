@@ -2324,7 +2324,7 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
     await menuOf('features/load-forecast'),
     [
       'Checkout',
-      "New Branch from 'features/load-forecast'…",
+      "New Branch from 'features/load-forecast'",
       "Compare with 'develop'",
       "Rebase 'develop' onto 'features/load-forecast'",
       "Merge 'features/load-forecast' into 'develop'",
@@ -2337,12 +2337,12 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
   );
   equal(
     await menuOf('develop'),
-    ["New Branch from 'develop'…", 'Update', 'Push', 'Rename'],
+    ["New Branch from 'develop'", 'Update', 'Push', 'Rename'],
     'the menu of the branch that is checked out',
   );
   equal(
     (await menuOf('origin/develop')).slice(0, 2),
-    ['Checkout', "New Branch from 'origin/develop'…"],
+    ['Checkout', "New Branch from 'origin/develop'"],
     'the menu of a branch of a remote',
   );
 
