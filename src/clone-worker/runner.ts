@@ -357,6 +357,12 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   const cache = {};
   const at = (dir: string) => ({ fs, dir, cache });
 
+  const hasRemote = async (dir: string, name: string): Promise<boolean> =>
+    (await git.listRemotes({ ...at(dir) })).some(one => one.remote === name);
+  /* the clone of the published examples: where it goes stays as the showcase made it (spec 106, FR-019) */
+  const examplesClone = async (dir: string): Promise<boolean> =>
+    (await git.listRemotes({ ...at(dir) })).some(one => one.url === settings.address);
+
   const shallowOf = async (dir: string): Promise<Set<string>> => {
     const text = (await fs.promises.readFile(`${dir}/.git/shallow`, 'utf8').catch(() => '')) as string;
     return new Set(text.split('\n').filter(Boolean));
@@ -802,6 +808,85 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
         (push ? await git.getConfig({ ...at(dir), path: `remote.${name}.pushurl` }) : undefined) ??
         (await git.getConfig({ ...at(dir), path: `remote.${name}.url` }));
       return url ? answer(`${url}\n`) : refuse(`error: No such remote '${name}'`, 2);
+    },
+    /* `remote -v`: each remote's address to fetch from and to push to */
+    remotesWithAddresses: async dir => {
+      const lines: string[] = [];
+      /* git names them in the order of their names */
+      const remotes = (await git.listRemotes({ ...at(dir) })).sort((a, b) =>
+        a.remote < b.remote ? -1 : a.remote > b.remote ? 1 : 0,
+      );
+      for (const { remote, url } of remotes) {
+        const push = (await git.getConfig({ ...at(dir), path: `remote.${remote}.pushurl` })) ?? url;
+        lines.push(`${remote}\t${url} (fetch)\n`, `${remote}\t${push} (push)\n`);
+      }
+      return answer(lines.join(''));
+    },
+    remoteAdd: async (dir, [name, to]) => {
+      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      const remote = String(name);
+      if (await hasRemote(dir, remote)) return refuse(`error: remote ${remote} already exists.`, 3);
+      await git.addRemote({ ...at(dir), remote, url: String(to) });
+      return answer();
+    },
+    /* the remote's section, its branches and the branches that follow one of them, under the other name */
+    remoteRename: async (dir, [from, to]) => {
+      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      const [a, b] = [String(from), String(to)];
+      if (!(await hasRemote(dir, a))) return refuse(`error: No such remote: '${a}'`, 2);
+      if (a !== b && (await hasRemote(dir, b))) return refuse(`error: remote ${b} already exists.`, 3);
+      if (a === b) return answer();
+      const config = (key: string) => git.getConfigAll({ ...at(dir), path: `remote.${a}.${key}` });
+      const [urls, pushes, fetches] = await Promise.all([config('url'), config('pushurl'), config('fetch')]);
+      const moved = (value: unknown): string => String(value).split(`refs/remotes/${a}/`).join(`refs/remotes/${b}/`);
+      for (const [key, values] of [
+        ['url', urls],
+        ['pushurl', pushes],
+        ['fetch', fetches.map(moved)],
+      ] as const)
+        for (const value of values)
+          await git.setConfig({ ...at(dir), path: `remote.${b}.${key}`, value: String(value), append: true });
+      await git.deleteRemote({ ...at(dir), remote: a });
+      for (const ref of await git.listBranches({ ...at(dir), remote: a })) {
+        /* a symbolic one, as HEAD of a remote, says "ref: " and the ref it stands for */
+        const value = (await git.resolveRef({ ...at(dir), ref: `refs/remotes/${a}/${ref}`, depth: 1 })).replace(
+          /^ref: /,
+          '',
+        );
+        await git.writeRef({
+          ...at(dir),
+          ref: `refs/remotes/${b}/${ref}`,
+          value: moved(value),
+          symbolic: !/^[0-9a-f]{40}$/.test(value),
+          force: true,
+        });
+        await git.deleteRef({ ...at(dir), ref: `refs/remotes/${a}/${ref}` });
+      }
+      for (const branch of await git.listBranches({ ...at(dir) }))
+        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === a)
+          await git.setConfig({ ...at(dir), path: `branch.${branch}.remote`, value: b });
+      return answer();
+    },
+    remoteSetUrl: async (dir, [name, to]) => {
+      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      const remote = String(name);
+      if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote '${remote}'`, 2);
+      await git.setConfig({ ...at(dir), path: `remote.${remote}.url`, value: String(to) });
+      return answer();
+    },
+    /* the remote, its branches, and what the branches that followed one of them said of it */
+    remoteRemove: async (dir, [name]) => {
+      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      const remote = String(name);
+      if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote: '${remote}'`, 2);
+      for (const branch of await git.listBranches({ ...at(dir) }))
+        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === remote)
+          for (const key of ['remote', 'merge'])
+            await git.setConfig({ ...at(dir), path: `branch.${branch}.${key}`, value: undefined });
+      for (const ref of await git.listBranches({ ...at(dir), remote }))
+        await git.deleteRef({ ...at(dir), ref: `refs/remotes/${remote}/${ref}` });
+      await git.deleteRemote({ ...at(dir), remote });
+      return answer();
     },
     headBranch: async dir => {
       const branch = await branchOf(dir);
