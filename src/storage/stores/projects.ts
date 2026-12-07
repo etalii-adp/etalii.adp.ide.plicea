@@ -70,6 +70,7 @@ export class ProjectsStore {
         recipeIds: [...answers.recipeIds],
         exampleId: answers.exampleId ?? '',
         workspaceId: answers.workspaceId ?? '',
+        remote: answers.remote ?? '',
       })
     ).project;
     if (!made) throw new Error('The storage made no project.');

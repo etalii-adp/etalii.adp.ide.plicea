@@ -99,6 +99,8 @@ export async function pagesOf(texts) {
    the data folder. */
 export async function exampleData() {
   const data = await folderData(dir);
+  /* the hosting services are the product's, offered by the wizard of every backend: a module of their own */
+  delete data.hosting;
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name)))
     if (entry.isDirectory() && entry.name !== 'gen') data[entry.name] = await folderData(dir + entry.name + '/');
   /* the example data folder of the administration portal is no project of the user portal: its files are their own
@@ -141,6 +143,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await writeFile(
     dir + 'gen/data.ts',
     `/* Written by example.mjs from the YAML files of this folder. Change those, not this. */\nimport type { Data } from '../shape';\n\nexport const data: Data = ${JSON.stringify(data, null, 1)};\n`,
+  );
+  const hosting = parse(await readFile(dir + 'hosting.yaml', 'utf8'));
+  await writeFile(
+    dir + 'gen/hosting.ts',
+    `/* Written by example.mjs from hosting.yaml. Change that, not this. */\nexport const hosting: { id: string; name: string; asks: string[]; address: string; new: string; token: string; username: string }[] = ${JSON.stringify(hosting, null, 1)};\n`,
   );
   /* The projects the example workspace lists, apart: the showcase on a clone lists them beside the one it opens from
      its clone, as the showcase in the page does (etalii.adp spec 105), without loading the rest of the example data. */

@@ -1,0 +1,33 @@
+# The hosting services a new project's repository can be set to go to, as the New Project wizard and Manage Remotes offer them (etalii.adp spec 106, research R2).
+# asks: what the set-up asks, in that order. address: the remote's address, and new: the service's page for a new repository, each with every {field} filled in; a field of a page that names none is shown to type there.
+# token: the service's page that makes a token, and username: the user name a token goes with, where the showcase pushes (research R5).
+# Nothing here calls a service: no account, no programming interface.
+
+- id: github
+  name: GitHub
+  asks: [ owner, name ]
+  address: https://github.com/{owner}/{name}.git
+  new: https://github.com/new?name={name}&owner={owner}
+  token: https://github.com/settings/personal-access-tokens/new
+  username: x-access-token
+- id: azure
+  name: Azure DevOps
+  asks: [ organization, project, name ]
+  address: https://dev.azure.com/{organization}/{project}/_git/{name}
+  new: https://dev.azure.com/{organization}/{project}/_git
+  token: https://dev.azure.com/{organization}/_usersSettings/tokens
+  username: azure
+- id: gitlab
+  name: GitLab
+  asks: [ namespace, name ]
+  address: https://gitlab.com/{namespace}/{name}.git
+  new: https://gitlab.com/projects/new#blank_project
+  token: https://gitlab.com/-/user_settings/personal_access_tokens
+  username: oauth2
+- id: bitbucket
+  name: Bitbucket
+  asks: [ workspace, name ]
+  address: https://bitbucket.org/{workspace}/{name}.git
+  new: https://bitbucket.org/repo/create?workspace={workspace}
+  token: https://bitbucket.org/account/settings/app-passwords/
+  username: x-token-auth

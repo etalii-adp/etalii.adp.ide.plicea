@@ -223,6 +223,15 @@ export function gitNow(state: ProjectState): GitSnapshot {
   const at = headOf(state, root);
   const log = state.kept.log;
   root.lastMessage = (log.find(commit => commit.hash === at) ?? log[0])?.message ?? '';
+  /* the branches that follow a branch of each remote */
+  for (const remote of root.remotes)
+    remote.followedBy = root.refs
+      .filter(
+        ref =>
+          ref.kind === RefKind.LOCAL &&
+          (ref.name === root.branch ? root.upstream : ref.upstream).startsWith(`${remote.name}/`),
+      )
+      .map(ref => ref.name);
   for (const branch of root.refs.filter(ref => ref.kind === RefKind.LOCAL)) {
     const up = refOf(root, branch.upstream);
     if (branch.name === root.branch)

@@ -45,6 +45,8 @@ async function showcaseOfCharging(another, errors) {
   await drawn(page);
   await page.locator('[data-example="knowledge"]').dblclick();
   await page.locator('.wz [data-next]').click();
+  /* where its repository goes: Not now (spec 106) */
+  await page.locator('.wz [data-next]').click();
   await page.waitForURL(/ide/);
   await drawn(page);
   return page;

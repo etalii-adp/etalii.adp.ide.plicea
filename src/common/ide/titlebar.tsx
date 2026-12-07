@@ -77,6 +77,8 @@ export const Status = ({
   ahead,
   fetched,
   storage,
+  noRemote,
+  defineRemote,
   toggle,
 }: {
   trail: string;
@@ -93,6 +95,9 @@ export const Status = ({
   ahead: number;
   fetched: string;
   storage: StorageNote | null;
+  /* what the warning that the repository goes nowhere says, or nothing; pressed, it sets a remote up (spec 106) */
+  noRemote: string;
+  defineRemote: () => void;
   toggle: (toolWindow: 'problems' | 'git') => void;
 }): VNode => (
   <>
@@ -123,6 +128,14 @@ export const Status = ({
       {`${branch} ${behind ? '↓' + behind : ''} ${ahead ? '↑' + ahead : ''}`}
     </button>
     <span class="st hide-s">{fetched}</span>
+    {noRemote ? (
+      <button class="st" id="st-remote" title="Define a remote" onClick={defineRemote}>
+        {ico('warning', 'c-yellow')}
+        {noRemote}
+      </button>
+    ) : (
+      ''
+    )}
     {storage ? (
       <span class="st" id="st-storage" role="status">
         {ico(storage.offline ? 'warning' : 'fetch', storage.offline ? 'c-yellow' : 'c-muted')}

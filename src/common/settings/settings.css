@@ -34,9 +34,9 @@
   margin-top: 6px;
 }
 
-/* The Settings dialog, as IntelliJ has it: the pages in a tree at the left under a field that searches every setting,
+/* The Settings dialog, as IntelliJ has it (st-dialog, not st, which is every item of the status bar): the pages in a tree at the left under a field that searches every setting,
    and the page that is chosen at the right, with the level its changes are kept at over its settings. */
-.st {
+.st-dialog {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   height: min(520px, calc(100vh - 200px));
@@ -164,7 +164,7 @@
   font-size: 11px;
 }
 @media (max-width: 700px) {
-  .st {
+  .st-dialog {
     grid-template-columns: 1fr;
     height: auto;
   }

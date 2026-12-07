@@ -3,6 +3,8 @@
 
 branch: develop
 upstream: origin/develop
+remotes:
+  - { name: origin, address: https://git.example.org/atlas/atlas-platform.git }
 ahead: 1
 behind: 3
 fetched: Fetched 4 min ago

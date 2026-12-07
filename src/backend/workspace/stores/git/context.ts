@@ -26,6 +26,7 @@ import { KeptLists, listOf, prune, type Lists } from '../../git/changelists';
 import { GitRefused } from '../../git/run';
 import { KeptShelf } from '../../git/shelf';
 import type { Changed, RootRead } from '../../git/status';
+import { remotesOf } from '../../git/remotes';
 import type { CommitRead, FileRead, Taking } from '../../git/update';
 import { type DiskProject } from '../../project';
 import { readOnly, type Node } from '../../nodes';
@@ -252,6 +253,7 @@ export function gitContext(workspace: Workspace) {
           fetched: state.fetched,
           unavailable: state.unavailable,
           lastMessage: state.lastMessage,
+          remotes: remotesOf(state),
           refs: state.refs.map(ref => ({
             name: ref.name,
             label: ref.label,

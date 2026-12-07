@@ -17,6 +17,7 @@ import { serveBranches } from './branches';
 import { serveHistory } from './history';
 import { serveConflicts } from './conflicts';
 import { serveIgnore } from './ignore';
+import { serveRemotes } from './remotes';
 
 export { BY_GIT, NO_REMOTE, NO_UPSTREAM } from './context';
 
@@ -34,4 +35,5 @@ export function serveGit(workspace: Workspace): void {
   serveHistory(context);
   serveConflicts(context);
   serveIgnore(context);
+  serveRemotes(context);
 }

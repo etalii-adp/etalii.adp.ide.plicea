@@ -34,6 +34,12 @@ export interface RefRead {
   ahead: number;
   behind: number;
 }
+/* a remote of the repository: its name and its fetch address, and its push address where that is another (spec 106) */
+export interface RemoteRead {
+  name: string;
+  address: string;
+  pushAddress: string;
+}
 export interface RootRead {
   /* the branch that is checked out, or the tag or the commit where none is */
   branch: string;
@@ -48,6 +54,7 @@ export interface RootRead {
   operation: Operation;
   fetched: string;
   refs: RefRead[];
+  remotes: RemoteRead[];
   changed: Changed[];
   /* what git ignores of the project's root folder, each from there: a file, or a folder as a whole with a / at its
      end */
@@ -74,6 +81,7 @@ const unavailable = (why: string): RootRead => ({
   operation: Operation.UNSPECIFIED,
   fetched: '',
   refs: [],
+  remotes: [],
   changed: [],
   ignored: [],
   unavailable: why,
@@ -160,6 +168,24 @@ export function parseRefs(out: string): RefRead[] {
   return refs;
 }
 
+/* reads `remote -v`: a line for the fetch address and one for the push address of each remote */
+export function parseRemotes(out: string): RemoteRead[] {
+  const remotes = new Map<string, RemoteRead>();
+  for (const line of out.split('\n')) {
+    const found = /^(\S+)\t(.*) \((fetch|push)\)$/.exec(line);
+    if (!found) continue;
+    const [, name, address, which] = found;
+    const remote = remotes.get(name) ?? { name, address: '', pushAddress: '' };
+    if (which === 'fetch') remote.address = address;
+    else remote.pushAddress = address;
+    remotes.set(name, remote);
+  }
+  return [...remotes.values()].map(remote => ({
+    ...remote,
+    pushAddress: remote.pushAddress === remote.address ? '' : remote.pushAddress,
+  }));
+}
+
 /* ---- the repository ---------------------------------------------------------------------------------------------- */
 
 /* the folders of the repository a folder is in; null where it is in none */
@@ -206,6 +232,9 @@ export interface Kept {
   /* the branches and tags as git last said them, and what the files it keeps them in said then */
   refs?: RefRead[];
   refsMark?: string;
+  /* the remotes as git last said them, and what the configuration files said then */
+  remotes?: RemoteRead[];
+  remotesMark?: string;
   /* the commit whose message was read, and that message */
   head?: string;
   lastMessage?: string;
@@ -274,6 +303,20 @@ async function refsOf(
   return refs;
 }
 
+/* The remotes: as they were kept where the configuration did not change, and from git where it did (spec 106,
+   research R4). A remote is in the configuration and nowhere else, so nothing else asks for them again. */
+async function remotesOf(repository: string, kept: Kept | undefined, folders: GitFolders): Promise<RemoteRead[]> {
+  const mark = kept
+    ? (
+        await Promise.all([aboutFile(join(folders.common, 'config')), aboutFile(join(folders.own, 'config.worktree'))])
+      ).join(' ')
+    : undefined;
+  if (kept?.remotes && mark === kept.remotesMark) return kept.remotes;
+  const remotes = parseRemotes((await runGit(repository, 'remotesWithAddresses')).out);
+  if (kept) Object.assign(kept, { remotes, remotesMark: mark });
+  return remotes;
+}
+
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
    folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
    was kept of the read before, it asks git only for what may be another by now, and says the same. */
@@ -291,9 +334,10 @@ export async function readRoot(repository: string, root: string, now = new Date(
     const refsMark = kept ? refsMarkOf(folders) : Promise.resolve(undefined);
     if (kept) Object.assign(kept, { folders, ownMark: await ownMarkOf(folders, refsMark) });
     /* one run says what changed and what is ignored: an entry of the one is no entry of the other */
-    const [ran, refs, operation, fetched] = await Promise.all([
+    const [ran, refs, remotes, operation, fetched] = await Promise.all([
       runGit(repository, 'status', root),
       refsOf(repository, kept, refsMark),
+      remotesOf(repository, kept, folders),
       operationOf(folders.own),
       fetchedOf(folders.common, now),
     ]);
@@ -330,6 +374,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
       operation,
       fetched,
       refs,
+      remotes,
       changed,
       ignored: ignored.flatMap(path => within(path) || []),
       unavailable: '',
