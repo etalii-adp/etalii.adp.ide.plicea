@@ -13,6 +13,8 @@ examples/**/bin/
 examples/**/obj/
 # agent-local settings (may hold machine-specific or private state)
 .claude/settings.local.json
+# what a JetBrains IDE writes when it opens the folder (personal editor state)
+.idea/
 # what an operating system leaves in a folder
 .DS_Store
 Thumbs.db
