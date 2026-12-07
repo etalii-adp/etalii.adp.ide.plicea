@@ -37,7 +37,7 @@ jobs:
 
           - **Desktop app**: Plicea-*-win-x64.exe (Windows installer), Plicea-*-mac-arm64.dmg and Plicea-*-mac-x64.dmg (macOS), Plicea-*-linux-x86_64.AppImage and Plicea-*-linux-x64.tar.gz (Linux). It needs git 2.38 or newer. The app is not signed with a certificate: Windows asks once (More info, Run anyway), and macOS once (System Settings, Privacy & Security, Open Anyway).
           - **To host**: plicea-${TAG#v}.zip or .tar.gz holds the program, its README and a Dockerfile. It needs Node.js 22 or newer and git 2.38 or newer.
-          - **Online**: https://plicea.net/ shows Plicea with example data."
+          - **Online**: https://plicea.net/ lets you use Plicea cloud-native, and shows what it can do without installing anything."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" assets/* --clobber --repo "$GITHUB_REPOSITORY"
           else
