@@ -27,12 +27,13 @@ export interface LevelChoice {
   locked: string;
 }
 /* A page that draws its fields itself and keeps them in its own way, not at a level: what the field that searches
-   finds it by (the names of its fields), what it says of where it is kept, and the fields. Its fields stay in the
+   finds it by (the names of its fields), what it says above its fields, where it is kept included, and the fields.
+   Its name is said once: by the heading of the dialog on its page, and by a heading of its own while the field searches. Its fields stay in the
    dialog while another page is shown, so that OK reads them wherever the dialog is. */
 export interface SettingsSection {
   page: string;
   words: readonly string[];
-  kept: string;
+  about: string;
   content: ComponentChild;
 }
 export interface SettingsShown {
@@ -218,11 +219,7 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
       </div>
       <div class="st-main">
         <div class="st-crumb">{seeking ? `Settings with "${shown.sought}"` : shown.page}</div>
-        {own ? (
-          <p class="set-about">{sections[0]!.kept}</p>
-        ) : (
-          <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />
-        )}
+        {own ? '' : <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />}
         {own || !level ? '' : <p class="st-where">{`Kept in ${level.where}.`}</p>}
         {shown.about && !own ? <p class="set-about st-about">{shown.about}</p> : ''}
         <div class="st-rows" hidden={own}>
@@ -234,7 +231,8 @@ export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: Settin
         </div>
         {shown.sections.map(section => (
           <div class="st-own" data-page={section.page} hidden={!sections.includes(section)}>
-            {own ? '' : <p class="set-about">{section.kept}</p>}
+            {seeking ? <h3 class="st-own-head">{section.page}</h3> : ''}
+            <p class="set-about">{section.about}</p>
             {section.content}
           </div>
         ))}

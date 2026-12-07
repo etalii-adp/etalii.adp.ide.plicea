@@ -27,10 +27,6 @@ export const COLLABORATION_WORDS = [
 
 export const CollaborationSettings = (shown: CollaborationShown): VNode => (
   <div class="set-section" id="set-collaborate">
-    <h3>Collaboration</h3>
-    <p class="set-about">
-      How the pages of a shared drawing find each other. Leave a field empty for the default it shows.
-    </p>
     <label for="set-relays">Signalling relays, one per line</label>
     <textarea class="in mono" id="set-relays" rows={3} placeholder={shown.defaults.relays} spellcheck={false}>
       {shown.relays}

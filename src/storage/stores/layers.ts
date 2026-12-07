@@ -15,7 +15,8 @@ export interface LayerValues {
   readonly locked: string;
 }
 
-const HOST_LOCKED = 'The host instance is set by its administrator.';
+/* why the host instance cannot be written, by a storage that says so (layers.proto, host_locked) */
+export const HOST_LOCKED = 'The host instance is set by its administrator, at the administration portal.';
 
 export class LayersStore {
   host: LayerValues = { values: {}, where: '', locked: HOST_LOCKED };
@@ -43,23 +44,24 @@ export class LayersStore {
     return () => this.listeners.delete(listener);
   }
 
-  /* Sets a setting at the workspace or the project, or takes it away from there where value is undefined. It holds
-     here at once, so that what is asked next has it; the storage's answer is what holds from then on. */
-  set(layer: 'workspace' | 'project', key: string, value: unknown): Promise<Done> {
+  /* Sets a setting at a level, or takes it away from there where value is undefined: the workspace or the project, or
+     the host instance at the administration portal. It holds here at once, so that what is asked next has it; the
+     storage's answer is what holds from then on. */
+  set(layer: StoredLayer, key: string, value: unknown): Promise<Done> {
     const values = { ...this[layer].values };
     if (value === undefined) delete values[key];
     else values[key] = JSON.stringify(value);
     this[layer] = { ...this[layer], values };
     for (const listener of this.listeners) listener();
     return this.call(Layers.method.set, {
-      layer: layer === 'workspace' ? Layer.WORKSPACE : Layer.PROJECT,
+      layer: layer === 'host' ? Layer.HOST : layer === 'workspace' ? Layer.WORKSPACE : Layer.PROJECT,
       key,
       value: value === undefined ? '' : JSON.stringify(value),
     });
   }
 
   private take(snapshot: LayersSnapshot): void {
-    this.host = { values: { ...snapshot.host }, where: snapshot.hostWhere, locked: HOST_LOCKED };
+    this.host = { values: { ...snapshot.host }, where: snapshot.hostWhere, locked: snapshot.hostLocked };
     this.workspace = {
       values: { ...snapshot.workspace },
       where: snapshot.workspaceWhere,

@@ -1,9 +1,11 @@
 /* The levels of the settings of the Settings dialog, in a storage in the page (layers.proto): the workspace's level is
    kept with the workspace, and the project's with the project, as the rest of what is kept of it is. A storage in the
-   page has no host instance of its own, so that level sets nothing. */
+   page of the user portal has no host instance of its own, so that level sets nothing there. The administration
+   portal of the showcase sets the host instance and nothing else: it keeps it with its one project, the data folder. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../../../gen/adp/storage/v1/layers_pb';
+import { HOST_LOCKED } from '../../../stores/layers';
 import type { Call, ProjectState, World } from './core';
 
 /* the revision of what is told of the levels: one for every project, as a change of a workspace is one of each */
@@ -15,7 +17,21 @@ const workspaceOf = (world: World, state: ProjectState) => {
   return world.projects.workspaces.find(workspace => workspace.id === id);
 };
 
+/* the levels at the administration portal: the host instance alone */
+const ADMIN_LOCKED = 'Set by the people of the user portal, not here.';
+function adminSnapshotOf(state: ProjectState): LayersSnapshot {
+  return create(LayersSnapshotSchema, {
+    revision,
+    host: { ...state.kept.settings },
+    hostWhere: 'this page, for the host instance of the showcase',
+    hostLocked: '',
+    workspaceLocked: ADMIN_LOCKED,
+    projectLocked: ADMIN_LOCKED,
+  });
+}
+
 function snapshotOf(world: World, state: ProjectState): LayersSnapshot {
+  if (world.seed.admin) return adminSnapshotOf(state);
   const workspace = workspaceOf(world, state);
   return create(LayersSnapshotSchema, {
     revision,
@@ -23,6 +39,7 @@ function snapshotOf(world: World, state: ProjectState): LayersSnapshot {
     workspace: { ...workspace?.settings },
     project: { ...state.kept.settings },
     hostWhere: 'this page, which has no host instance of its own',
+    hostLocked: HOST_LOCKED,
     workspaceWhere: workspace ? `the workspace "${workspace.name}" in this browser` : '',
     projectWhere: 'the project in this browser',
     workspaceLocked: workspace ? '' : 'This project is in no workspace.',
@@ -47,13 +64,19 @@ export function serveLayers(world: World): void {
     if (!request.key) throw new Refused('invalid', 'A setting is named by its key.');
     const value = checked(request.value);
     let into: { [key: string]: string };
-    if (request.layer === Layer.PROJECT) into = state.kept.settings;
+    if (world.seed.admin) {
+      if (request.layer !== Layer.HOST) throw new Refused('read-only', ADMIN_LOCKED);
+      into = state.kept.settings;
+    } else if (request.layer === Layer.PROJECT) into = state.kept.settings;
     else if (request.layer === Layer.WORKSPACE) {
       const workspace = workspaceOf(world, state);
       if (!workspace) throw new Refused('read-only', 'This project is in no workspace.');
       into = workspace.settings;
     } else
-      throw new Refused('invalid', 'The host instance is set by its administrator, and your own settings as yours.');
+      throw new Refused(
+        'read-only',
+        request.layer === Layer.HOST ? HOST_LOCKED : 'Your own settings are set as yours.',
+      );
     if (value) into[request.key] = value;
     else delete into[request.key];
     revision++;

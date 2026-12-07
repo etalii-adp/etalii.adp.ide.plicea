@@ -173,7 +173,6 @@ export function whereOf(level: LevelName): string {
 
 /* sets a setting at a level, or takes it away from there where value is undefined */
 export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
-  if (level === 'host') throw new Error(lockedWhy('host'));
   if (level === 'user') {
     if (setting.own)
       personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value } as Personal);

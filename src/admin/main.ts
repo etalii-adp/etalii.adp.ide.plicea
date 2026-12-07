@@ -13,6 +13,7 @@ import { say } from '../common/sign-in/say';
 import { connect } from '../storage';
 import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
+import { PAGES } from '../common/ide/layered';
 import { says } from '../common/ide/portal';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
@@ -215,6 +216,9 @@ async function start(): Promise<void> {
         return [...own, own.length ? '-' : null, ...without(menu)];
       },
       signedOut: () => location.reload(),
+      /* the host instance alone, which the administrator sets for every person of the user portal; the tools, the
+         workspace, the project and a person's own are the people's of the user portal */
+      settings: { pages: [PAGES.appearance, PAGES.keymap], levels: ['host'] },
     });
     ownTheBrowser();
     /* the parts measure where they are drawn, so the shell is in sight while it is mounted */

@@ -316,11 +316,10 @@ test('the levels of the settings are files: the host’s only read, the workspac
   /* the project's file of settings is no item of the project and nothing it finds wrong */
   assert.deepEqual(await problems(), before);
 
-  /* the host instance is its administrator's, and a value that is no JSON is refused */
-  const host = await refused(
-    page.wire.call(Layers.method.set, { projectId, layer: Layer.UNSPECIFIED, key: 'x', value: '1' }),
-  );
-  assert.equal(host.code, 'invalid');
+  /* the host instance is its administrator's, at the administration portal, and a value that is no JSON is refused */
+  const host = await refused(page.wire.call(Layers.method.set, { projectId, layer: Layer.HOST, key: 'x', value: '1' }));
+  assert.equal(host.code, 'read-only');
+  assert.notEqual((await read()).hostLocked, '');
   const bad = await refused(
     page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'x', value: 'not json' }),
   );
