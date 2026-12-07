@@ -61,22 +61,14 @@ export interface RunnerSettings {
 }
 
 /* the rows git answers outside a repository: what it is, where one is, and making one */
-const OUTSIDE: ReadonlySet<GitRow> = new Set<GitRow>(['version', 'where', 'clone', 'cloneBare', 'init']);
+const OUTSIDE: ReadonlySet<GitRow> = new Set<GitRow>(['version', 'where', 'clone', 'cloneBare', 'init', 'checkName']);
 
 /** What the showcase cannot do in a browser (FR-004). */
 export const NOT_HERE = 'This is not available in the showcase: it keeps its repository in this browser.';
 /** What would send something to the repository (FR-019). */
 export const SENDS_NOTHING = 'The showcase keeps its commits in this browser and sends nothing to the repository.';
 
-const NOT_AVAILABLE: readonly GitRow[] = [
-  'rebase',
-  'rebaseGoing',
-  'revert',
-  'revertGoing',
-  'blame',
-  'mergePreview',
-  'init',
-];
+const NOT_AVAILABLE: readonly GitRow[] = ['rebase', 'rebaseGoing', 'revert', 'revertGoing', 'blame', 'mergePreview'];
 
 /* ---- answering ---------------------------------------------------------------------------------------------------- */
 
@@ -1417,6 +1409,11 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     cloneBare: async (_dir, [from, into]) =>
       String(from).startsWith('/') ? cloneFolder(String(from), String(into)) : refuse(NOT_HERE, 1),
     worktree: async (dir, [into, rev]) => addWorktree(dir, String(into), String(rev)),
+    /* a repository of its own in the folder, as a project the New Project wizard made is (spec 105, T029) */
+    init: async (dir, [branch]) => {
+      await git.init({ fs, dir, defaultBranch: String(branch) });
+      return answer();
+    },
     clone: async (dir, [from, into, ref]) => {
       if (from !== settings.address || !settings.http || !settings.through) return refuse(NOT_HERE, 1);
       await git.clone({
@@ -1531,22 +1528,33 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     if ((await unmerged(dir)).length)
       return refuse('error: Committing is not possible because you have unmerged files.', 128);
     const head = await headOf(dir);
-    const branch = await branchOf(dir);
+    /* the first commit of a repository is on the branch HEAD names, which is not there yet */
+    const branch =
+      (await branchOf(dir)) ??
+      (head
+        ? undefined
+        : (await git.currentBranch({ ...at(dir), fullname: false }).catch(() => undefined)) || undefined);
     const previous = head ? await commitOf(dir, head, await shallowOf(dir)) : undefined;
     if (amend && !previous) return refuse('fatal: You have nothing to amend.');
     const committed = await treeFiles(dir, head);
     const index = await indexTree(dir);
     let files: Map<string, Leaf>;
+    /* a folder names what git knows below it, as git's pathspec does */
+    const known = [...new Set([...committed.keys(), ...index.keys()])];
+    const named = paths.flatMap(path =>
+      committed.has(path) || index.has(path) ? [path] : known.filter(file => file.startsWith(`${path}/`)),
+    );
     if (!paths.length) {
       /* an amended commit that names no file gets another message alone */
       if (!amend) return refuse('fatal: No paths with --include/--only does not make sense.');
       files = committed;
     } else {
       files = new Map(committed);
-      for (const path of paths) {
-        const there = await exists(dir, path);
-        if (!committed.has(path) && !index.has(path))
+      for (const path of paths)
+        if (!named.some(file => file === path || file.startsWith(`${path}/`)))
           return refuse(`error: pathspec '${path}' did not match any file(s) known to git`, 1);
+      for (const path of named) {
+        const there = await exists(dir, path);
         if (!there) files.delete(path);
         else {
           const { oid } = await git.hashBlob({ object: await contentOf(dir, path) });
@@ -1561,7 +1569,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     const committer = await person(dir, as);
     const author = amend && !as ? (previous as Commit).author : committer;
     const oid = await makeCommit(dir, tree, parents, message, author, committer);
-    for (const path of paths) {
+    for (const path of named) {
       if (await exists(dir, path)) await git.add({ ...at(dir), filepath: path });
       else if (index.has(path)) await git.remove({ ...at(dir), filepath: path });
     }

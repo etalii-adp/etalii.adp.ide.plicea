@@ -176,6 +176,19 @@ const isToolFolder = file => isTool(file) || file.startsWith(backend + 'tools/')
    the program, which no page does, and nothing of src/common/ide/ or of a tool's folder. */
 const RELAY = 'relay/';
 const CLONE_WORKER = 'src/clone-worker/';
+/* what the worker of a clone holds of the storage: the one end of the wire's connection over a port, and what each
+   folder of the examples is, whose files it reads from its clone (src/clone-worker/examples.ts) */
+const WORKER_READS = new Set([
+  'backend/backends/clone/port-socket',
+  'backend/backends/_example/bundle',
+  'backend/backends/_example/gen/examples/folders',
+  'backend/backends/_example/gen/examples/window',
+  'storage/v1/workbench_pb',
+  'storage/documents',
+  'backend/disk/settings',
+  'backend/tools/adp/tools-disk',
+  'backend/tools/adp/tools-html',
+]);
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
 const inToolFolder = file =>
   file.startsWith('src/tools/adp/') || file.startsWith('src/admin/tools/') || file.startsWith(backend + 'tools/');
@@ -217,11 +230,19 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the relay imports ${named}; it is deployed on its own and holds nothing of Plicea's`,
       );
-    if (file.startsWith(CLONE_WORKER) && (reached.startsWith('src/common/ide/') || inToolFolder(reached)))
+    if (
+      file.startsWith(CLONE_WORKER) &&
+      (reached.startsWith('src/common/ide/') || (inToolFolder(reached) && !reached.startsWith(backend + 'tools/')))
+    )
       found.push(
         `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
       );
-    if (HTML_READERS.includes(reached.replace(/\.ts$/, '')) && file !== HTML_READERS[1] + '.ts')
+    /* the worker of a clone is the program, which reads the web pages of its folders as on a computer */
+    if (
+      HTML_READERS.includes(reached.replace(/\.ts$/, '')) &&
+      file !== HTML_READERS[1] + '.ts' &&
+      !file.startsWith(CLONE_WORKER)
+    )
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
@@ -237,7 +258,7 @@ export function findingsIn(file, source, names) {
       if (
         !OPEN.has(m[2]) &&
         !(isTool(file) && m[2].startsWith('backend/tools/')) &&
-        !(worker && m[2] === 'backend/backends/clone/port-socket')
+        !(worker && WORKER_READS.has(m[2]))
       )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }

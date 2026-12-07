@@ -17,16 +17,31 @@ export interface PortSocket extends Socket {
 
 /**
  * A connection over `port`. The worker's side is open at once (`opened: true`) and tells the page so with `open`; the
- * page's side opens when it is told.
+ * page's side opens when it is told. Where `kept` is given, what is sent waits for it, in order: the worker sends an
+ * answer only once what the call wrote is in the browser's database, so that a page that goes elsewhere at once, and
+ * with it the worker, loses nothing.
  */
-export function portSocket(port: MessagePort, { opened = false }: { opened?: boolean } = {}): PortSocket {
+export function portSocket(
+  port: MessagePort,
+  { opened = false, kept }: { opened?: boolean; kept?: () => Promise<void> } = {},
+): PortSocket {
   let closed = false;
   const early: Uint8Array[] = [];
+  let sending = Promise.resolve();
   const socket: PortSocket = {
     reason: '',
     session: '',
     send: data => {
-      if (!closed) port.postMessage(data);
+      if (!kept) {
+        if (!closed) port.postMessage(data);
+        return;
+      }
+      sending = sending
+        .then(kept)
+        .catch(() => undefined)
+        .then(() => {
+          if (!closed) port.postMessage(data);
+        });
     },
     close: () => {
       if (closed) return;

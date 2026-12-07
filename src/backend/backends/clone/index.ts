@@ -42,11 +42,12 @@ export function published(): { commit: string; relay: string } {
 function wireOver(
   control: MessagePort,
   options: Partial<WireOptions>,
+  portal: Portal,
 ): [string, () => PortSocket, Partial<WireOptions>] {
   let socket: PortSocket | undefined;
   const connect = () => {
     const { port1, port2 } = new MessageChannel();
-    control.postMessage({ connect: port2 }, [port2]);
+    control.postMessage({ connect: port2, portal }, [port2]);
     return (socket = portSocket(port1));
   };
   return ['clone', connect, { ...options, session: () => socket?.session ?? '' }];
@@ -58,8 +59,9 @@ export class CloneWire extends Wire {
   constructor(
     private readonly control: MessagePort,
     options: Partial<WireOptions> = {},
+    private readonly portal: Portal = 'user',
   ) {
-    super(...wireOver(control, options));
+    super(...wireOver(control, options, portal));
     control.addEventListener('message', (event: MessageEvent) => {
       const data = event.data as CloneState | undefined;
       if (!data || typeof data !== 'object' || !('state' in data)) return;
@@ -74,6 +76,7 @@ export class CloneWire extends Wire {
     request: MessageInitShape<I>,
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
+    if (this.portal === 'admin') return super.call(method, request, options);
     const asked = (request as { projectId?: string }).projectId;
     if (method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
       throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
@@ -145,11 +148,14 @@ const OTHERS = new Map(
 /* a first clone takes longer than a call: the page waits for it rather than counting the storage as offline */
 const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2000, 4000, 8000] };
 
-/** The backend of the showcase on a clone; `worker` is the address of the worker's script. */
-export function clone(worker = '../clone-worker/main.js'): CloneWire {
+/** The portal a connection is to: the user portal, or the administration portal (etalii.adp spec 105, T028). */
+export type Portal = 'user' | 'admin';
+
+/** The backend of the showcase on a clone, of one of its portals; `worker` is the address of the worker's script. */
+export function clone(portal: Portal = 'user', worker = '../clone-worker/main.js'): CloneWire {
   const { commit, relay } = published();
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('commit', commit);
   url.searchParams.set('relay', relay);
-  return new CloneWire(workerPort(url.href), CLONING);
+  return new CloneWire(workerPort(url.href), CLONING, portal);
 }

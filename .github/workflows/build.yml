@@ -47,6 +47,8 @@ jobs:
   hosted-experiment:
     name: hosted-experiment (${{ matrix.part }})
     runs-on: ubuntu-latest
+    # a part takes ten minutes at most; a test that hangs ends the part rather than holding a runner for hours
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -64,8 +66,10 @@ jobs:
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in two halves
           - part: pages 1
             tests: E2E_SHARD=1/2 node test/e2e/run.mjs
+          # and, after them, the published showcase on a clone against a stand-in of GitHub behind the relay's code
+          # (etalii.adp spec 105): the published build, which carries no example, and the tests of the showcase on it
           - part: pages 2
-            tests: E2E_SHARD=2/2 node test/e2e/run.mjs
+            tests: E2E_SHARD=2/2 node test/e2e/run.mjs && PLICEA_PUBLISH=1 node build.mjs && node test/e2e/run.mjs "showcase clone:"
     defaults:
       run:
         working-directory: plicea

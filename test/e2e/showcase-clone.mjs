@@ -188,3 +188,73 @@ export async function noRelay(context, site, newPage, stand) {
   await drawn(page);
   equal(stand.asked(), asked, 'the requests to a relay of the pages on another backend');
 }
+
+/* The New Project wizard on the clone (T029, FR-013): it offers the examples the clone holds, and a copy of one is made
+   in the clone and opens. */
+export async function showcaseWizard(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await page.goto(stand.address(site, 'projects/'));
+  await drawn(page);
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
+  await drawn(page);
+  await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
+  equal(
+    await page.locator('.wz-ex b').allInnerTexts(),
+    ['Atlas Platform', 'Smart Charging Strategy'],
+    'the examples offered',
+  );
+  await page.locator('[data-example="knowledge"]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.waitForURL(/ide/);
+  await drawn(page);
+  await becomes(
+    async () => (await page.locator('#tree .row .nm').first().innerText()).trim(),
+    'Smart Charging Strategy',
+    'the copy that opens',
+    30000,
+  );
+}
+
+/* The administration portal on the clone (T028): the example data folder of the clone, signed in with no set-up, its
+   users listed, and a lock-out a change to commit in the data folder's own repository. */
+export async function showcaseAdmin(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await page.goto(stand.address(site, 'admin/'));
+  await drawn(page);
+  await page.locator('#w-proj[title]').waitFor({ timeout: 30000 });
+  equal(await page.locator('#ad-step form').count(), 0, 'the forms of a set-up or a sign-in');
+  const users = ['Sam Rivera', 'Priya Nair', 'Jonas Weber', 'Mei Tanaka', 'Lena Okafor'];
+  await expand(page, 'Administration');
+  await expand(page, 'Users');
+  await becomes(
+    async () => (await page.locator('#tree .row .nm').allTextContents()).slice(2).sort(),
+    [...users].sort(),
+    'the users of the example data folder',
+    30000,
+  );
+  await row(page, 'Sam Rivera').click({ button: 'right' });
+  await page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("Lock Out")') }).click();
+  await page.locator('body > .toast span', { hasText: 'Sam Rivera is locked out' }).first().waitFor();
+  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  await becomes(() => commitPanel(page).locator('.cm-f').count(), 1, 'the files to commit after a lock-out');
+}
+
+/* What opens no example asks nothing of the repository (T031, FR-006, SC-002): the splash page and the page a browser
+   that is offline shows, in a browser that keeps no clone yet, of a visit that asked for the clone; sign-in, which the
+   visitor has no use for, leads on to the projects at once without asking anything itself. (The documentation is
+   akmeon.net's, of another repository.) */
+export async function quietPages(context, site, newPage, stand) {
+  const asked = stand.asked();
+  const page = await newPage(context);
+  for (const shown of ['', 'offline/']) {
+    await page.goto(stand.address(site, shown));
+    await drawn(page);
+    /* a moment for whatever a page would ask after it showed */
+    await page.waitForTimeout(1000);
+  }
+  equal(stand.asked(), asked, 'the requests to the relay of pages that open no example');
+  await page.goto(stand.address(site, 'login/'));
+  await page.waitForURL(/\/projects\//);
+}

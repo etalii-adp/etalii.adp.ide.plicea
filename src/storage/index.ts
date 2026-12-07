@@ -197,6 +197,23 @@ export class Storage {
 /* Picks the backend this visit uses and connects to it. A page's address can ask for one with ?backend=…, and for a
    hosted service with ?service=wss://…; the choice is kept for the visit, so it holds from page to page. */
 export async function connect(inPage?: BackendName): Promise<Storage> {
+  const choice = chosen(inPage);
+  /* what a backend loads before it answers, the page waits for before it shows itself (common/boot.ts) */
+  const root = typeof document === 'undefined' ? null : document.documentElement;
+  root?.classList.add('loading');
+  try {
+    return new Storage(await backendFor(choice, visit.get('service')));
+  } finally {
+    root?.classList.remove('loading');
+  }
+}
+
+/** Whether this visit is the showcase's visitor on a clone, who signs in to nothing (etalii.adp spec 105, FR-023): a
+    page asks it before it connects, and connects to nothing where it has nothing to show such a visitor (FR-006). */
+export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
+
+/* the backend this visit uses, taking in what the page's address asks for */
+function chosen(inPage?: BackendName): string {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
   const backend = asked.get('backend');
   const service = asked.get('service');
@@ -208,15 +225,13 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   const own = typeof document === 'undefined' ? '' : (document.documentElement.dataset.storage ?? '');
   /* a page that has a storage in the page of its own, as the administration portal has its example, starts with that
      one wherever no program served it: the storage a visit asked for holds the example of the user portal */
-  const choice = inPage && !own ? inPage : visit.get('backend') || own || DEFAULT_BACKEND;
-  /* what a backend loads before it answers, the page waits for before it shows itself (common/boot.ts) */
-  const root = typeof document === 'undefined' ? null : document.documentElement;
-  root?.classList.add('loading');
-  try {
-    return new Storage(await backendFor(choice, visit.get('service')));
-  } finally {
-    root?.classList.remove('loading');
-  }
+  const visited = visit.get('backend');
+  /* the showcase on a clone has the administration portal in its worker too (etalii.adp spec 105, T028) */
+  return inPage && !own
+    ? inPage === 'administration' && visited.split(':')[0] === 'clone'
+      ? 'clone:admin'
+      : inPage
+    : visited || own || DEFAULT_BACKEND;
 }
 
 /* The storage of the shared view of a collaboration (spec 102): the shared drawing alone, as the host sent it, which

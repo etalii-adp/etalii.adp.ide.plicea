@@ -76,13 +76,15 @@ const read = () => {
   };
 };
 
-export async function walk(page, base, { backend } = {}) {
+export async function walk(page, base, { backend, through } = {}) {
   const trace = [];
   const problems = [];
   page.setDefaultTimeout(3000);
   on.errorsTo(page, problems);
+  /* nothing is asked of another site, but of the relay a walk of the showcase on a clone goes through (etalii.adp
+     spec 105) */
   await page.route(
-    u => !u.href.startsWith(base),
+    u => !u.href.startsWith(base) && !(through && u.href.startsWith(through)),
     r => r.abort(),
   );
 
@@ -161,26 +163,35 @@ export async function walk(page, base, { backend } = {}) {
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
 
   /* login */
-  await visit('login', 'login/index.html');
-  await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
-  await step('login: wrong password', async () => {
-    await page.fill('#lg-pw', 'wrong');
-    await page.locator('#loginForm [type=submit]').click();
-  });
-  await step('login: single sign-on', () => page.locator('[data-step="ssoForm"]').click());
-  await step('login: single sign-on asks', () => page.locator('#ssoForm [type=submit]').click());
-  await step('login: single sign-on answers', () => page.waitForTimeout(1100));
-  await step('login: back', () => page.locator('#ssoForm [data-step="loginForm"]').click());
-  await step('login: git provider', () => page.locator('[data-step="gitStep"]').click());
-  await step('login: git provider asks', () => page.locator('[data-provider="GitLab"]').click());
-  await step('login: git provider answers', () => page.waitForTimeout(1100));
-  await step('login: back again', () => page.locator('#gitStep [data-step="loginForm"]').click());
-  await step('login: sign in', async () => {
-    await page.fill('#lg-pw', '42!');
-    await page.locator('#loginForm [type=submit]').click();
-    await page.waitForURL(/projects/);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
-  });
+  const signIn = async () => {
+    await visit('login', 'login/index.html');
+    await step('login: no password', () => page.locator('#loginForm [type=submit]').click());
+    await step('login: wrong password', async () => {
+      await page.fill('#lg-pw', 'wrong');
+      await page.locator('#loginForm [type=submit]').click();
+    });
+    await step('login: single sign-on', () => page.locator('[data-step="ssoForm"]').click());
+    await step('login: single sign-on asks', () => page.locator('#ssoForm [type=submit]').click());
+    await step('login: single sign-on answers', () => page.waitForTimeout(1100));
+    await step('login: back', () => page.locator('#ssoForm [data-step="loginForm"]').click());
+    await step('login: git provider', () => page.locator('[data-step="gitStep"]').click());
+    await step('login: git provider asks', () => page.locator('[data-provider="GitLab"]').click());
+    await step('login: git provider answers', () => page.waitForTimeout(1100));
+    await step('login: back again', () => page.locator('#gitStep [data-step="loginForm"]').click());
+    await step('login: sign in', async () => {
+      await page.fill('#lg-pw', '42!');
+      await page.locator('#loginForm [type=submit]').click();
+      await page.waitForURL(/projects/);
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    });
+  };
+  /* login: the showcase's visitor on a clone is signed in for good, and sign-in leads it on to the projects, where the
+     first visit waits for the clone (etalii.adp spec 105, FR-023) */
+  if (through) {
+    await page.goto(base + 'projects/index.html' + (backend ? '?backend=' + backend : ''));
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 60000 });
+    await page.locator('.pj-row').first().waitFor({ timeout: 60000 });
+  } else await signIn();
 
   /* projects */
   await step('projects: search', () => page.fill('#pj-q', 'tar'));

@@ -8,9 +8,16 @@
    (`connect`, with the port of it), to try again (`again`), and to start over (`startOver`). Nothing here knows which
    file system or which network it runs on: main.ts gives it the browser's, the tests Node's. */
 import { readFile, writeFile } from 'node:fs/promises';
+import { create, toJson } from '@bufbuild/protobuf';
+import { stringify } from 'yaml';
+import { attachAdmin } from '../../workspace/admin/service';
 import { attach, makeWorkspace } from '../../workspace/service';
 import type { Workspace } from '../../workspace/stores/shared';
 import { ownValues } from '../../workspace/stores/identity';
+import { windowFileOf } from '../../workspace/stores/others';
+import { readKept, writeKept } from '../../workspace/system';
+import { FIRST_WINDOW } from '../backend/backends/_example/gen/examples/window';
+import { WorkbenchSnapshotSchema } from '../storage/gen/adp/storage/v1/workbench_pb';
 import { startedOn } from '../../workspace/stores/projects';
 import { portSocket, sayClosed, sayOpen } from '../backend/backends/clone/port-socket';
 import {
@@ -24,6 +31,7 @@ import {
   type Outcome,
   type Published,
 } from './published';
+import { adminFolders, administration } from './administration';
 
 /** Where the clone stands, as a page is told it. */
 export type CloneState =
@@ -35,7 +43,9 @@ export type CloneState =
   | { state: 'failed'; reason: string };
 
 /** What a page sends over its control port. */
-export type ControlWord = { connect: MessagePort } | { again: true } | { startOver: true };
+export type ControlWord = { connect: MessagePort; portal?: Portal } | { again: true } | { startOver: true };
+/** The portal a connection is to: the user portal, or the administration portal (T028). */
+export type Portal = 'user' | 'admin';
 
 export interface ShowcaseSettings extends Omit<Published, 'record'> {
   /** the version the page was published from */
@@ -46,6 +56,10 @@ export interface ShowcaseSettings extends Omit<Published, 'record'> {
   opens: string;
   /** what the program says, where somebody listens */
   says?: (text: string) => void;
+  /** settles once what was written is kept in the browser's database: an answer to a page waits for it */
+  kept?: () => Promise<void>;
+  /** where the user portal is, for the administration portal's "Open User Portal" */
+  userPortal?: string;
 }
 
 /** Why the relay or GitHub did not answer, in the words a visitor reads (FR-027). */
@@ -66,6 +80,8 @@ export interface Showcase {
   readonly now: CloneState;
   /** the program, once it is made */
   ready(): Promise<{ workspace: Workspace; session: string } | undefined>;
+  /** stops what watches the browser's files, of both portals */
+  close(): Promise<void>;
 }
 
 export function showcase(settings: ShowcaseSettings): Showcase {
@@ -91,7 +107,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       passwordCost: 1024,
     });
     workspace.commitsAs = account => authorOf(workspace, account);
-    return { workspace, session: await visitor(workspace, `${settings.settings}/visitor.json`) };
+    const session = await visitor(workspace, `${settings.settings}/visitor.json`);
+    await firstWindow(workspace, session);
+    return { workspace, session };
   };
 
   const prepare = () =>
@@ -117,10 +135,26 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       }
     })());
 
-  const connect = async (port: MessagePort) => {
+  /* the administration portal, made at its first connection once the clone is there */
+  let admin: ReturnType<typeof administration> | undefined;
+  const connect = async (port: MessagePort, portal: Portal = 'user') => {
     const ready = await prepare();
     if (!ready) return sayClosed(port, now.state === 'failed' ? now.reason : 'The showcase is not ready.');
-    attach(ready.workspace, portSocket(port, { opened: true }));
+    if (portal === 'admin') {
+      admin ??= administration(settings, settings.userPortal ?? '');
+      const made = await admin.catch((error: unknown) => {
+        admin = undefined;
+        sayClosed(
+          port,
+          `The administration portal cannot be opened: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return undefined;
+      });
+      if (!made) return;
+      attachAdmin(made.portal, portSocket(port, { opened: true, kept: settings.kept }));
+      return sayOpen(port, made.session);
+    }
+    attach(ready.workspace, portSocket(port, { opened: true, kept: settings.kept }));
     sayOpen(port, ready.session);
   };
 
@@ -131,9 +165,22 @@ export function showcase(settings: ShowcaseSettings): Showcase {
   const fresh = async () => {
     const ready = await program;
     ready?.workspace.opened.close();
+    (await admin?.catch(() => undefined))?.portal.close();
     program = undefined;
     preparing = undefined;
+    admin = undefined;
     try {
+      /* the administration portal's data folder is the visitor's work too */
+      const folders = adminFolders(settings.settings);
+      for (const folder of [
+        folders.data,
+        folders.program.data,
+        folders.program.settings,
+        folders.users.data,
+        folders.users.settings,
+        folders.session,
+      ])
+        await settings.fs.promises.rm(folder, { recursive: true, force: true });
       await startOver(published, settings.commit);
     } catch (error) {
       tell({ state: 'failed', reason: reasonOf(error) });
@@ -155,7 +202,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       );
       control.onmessage = (event: MessageEvent) => {
         const word = event.data as ControlWord;
-        if ('connect' in word) void connect(word.connect);
+        if ('connect' in word) void connect(word.connect, word.portal);
         else if ('again' in word) void again();
         else if ('startOver' in word) void fresh();
       };
@@ -167,6 +214,10 @@ export function showcase(settings: ShowcaseSettings): Showcase {
       return now;
     },
     ready: prepare,
+    async close() {
+      (await program?.catch(() => undefined))?.workspace.opened.close();
+      (await admin?.catch(() => undefined))?.portal.close();
+    },
   };
 }
 
@@ -203,4 +254,32 @@ async function visitor(workspace: Workspace, file: string): Promise<string> {
   const session = await workspace.accounts.signIn(account, true);
   await writeFile(file, JSON.stringify({ session }) + '\n');
   return session;
+}
+
+/* The visitor's first window of the project that opens is the one the showcase in the page opens with: its tabs, what
+   is selected and the levels that are open, by the names of its items (FR-003). A window the visitor kept is left as
+   it is. */
+async function firstWindow(workspace: Workspace, session: string): Promise<void> {
+  const projectId = workspace.started?.id;
+  const account = workspace.accounts.who(session);
+  if (!projectId || !account) return;
+  const file = windowFileOf(workspace, account.id, projectId);
+  if (await readKept(file)) return;
+  const call = { id: '', user: '', connection: { account: account.id } } as unknown as Parameters<
+    Workspace['opened']['of']
+  >[0];
+  const { disk } = await workspace.opened.of(call, projectId);
+  await disk.whole();
+  const ids = new Map<string, string>();
+  for (const item of await disk.items(disk.all()))
+    if (item.name && item.id && !ids.has(item.name)) ids.set(item.name, item.id);
+  const id = (name: string): string => ids.get(name) ?? '';
+  const known = (names: string[]): string[] => names.map(id).filter(Boolean);
+  const window = create(WorkbenchSnapshotSchema, {
+    selectedId: id(FIRST_WINDOW.selected),
+    documentId: id(FIRST_WINDOW.document),
+    tabIds: known(FIRST_WINDOW.tabs),
+    expandedIds: known(FIRST_WINDOW.expanded),
+  });
+  await writeKept(file, stringify(toJson(WorkbenchSnapshotSchema, window)));
 }

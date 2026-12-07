@@ -23,8 +23,7 @@ export function serveOthers(workspace: Workspace): void {
   };
 
   /* ---- the window's state: a person's own, of one project, on this computer ---- */
-  const windowFile = (accountId: string, projectId: string): string =>
-    join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'window.yaml');
+  const windowFile = (accountId: string, projectId: string): string => windowFileOf(workspace, accountId, projectId);
   server.on(
     Workbench.method.read,
     async (request, call) => {
@@ -64,3 +63,7 @@ export function serveOthers(workspace: Workspace): void {
   server.on(Agent.method.rename, noConversation);
   server.on(Agent.method.delete, noConversation);
 }
+
+/** Where a person's window of one project is kept, on this computer. */
+export const windowFileOf = (workspace: Workspace, accountId: string, projectId: string): string =>
+  join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'window.yaml');

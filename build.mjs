@@ -5,6 +5,7 @@
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { posix } from 'node:path';
 import { checkBoundary } from './checks.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { steps } from './steps.mjs';
@@ -120,6 +121,23 @@ const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
 const clean = git('status', '--porcelain').stdout === '';
 const commit = clean ? process.env.GITHUB_SHA || git('rev-parse', 'HEAD').stdout.trim() : '';
 const published = /^[0-9a-f]{40}$/.test(commit) ? { PLICEA_COMMIT: JSON.stringify(commit) } : {};
+/* The published showcase (PLICEA_PUBLISH=1, spec 105 T027, FR-002, FR-028): the showcase on a clone of the commit it
+   is built from is what every page starts on, through the relay PLICEA_RELAY names (the deployed one where it names
+   none); the backends that start from the examples bundled in the page are left out, and so are the examples. A
+   published build that knows no commit is refused: the showcase would not know what to clone. */
+const publish = process.env.PLICEA_PUBLISH === '1';
+const RELAY = process.env.PLICEA_RELAY || 'https://plicea-git.notion-adp.workers.dev';
+if (publish && !published.PLICEA_COMMIT) {
+  console.error(
+    'A published build needs the commit it is built from: build from a clean checkout, or name it in GITHUB_SHA.',
+  );
+  process.exit(1);
+}
+const defined = {
+  ...published,
+  PLICEA_PUBLISH: String(publish),
+  ...(publish ? { PLICEA_RELAY: JSON.stringify(RELAY) } : {}),
+};
 
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
 const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
@@ -131,18 +149,31 @@ const result = await build({
   format: 'esm',
   splitting: true,
   chunkNames: 'common/chunks/[hash]',
-  define: published,
+  define: defined,
 });
 
 /* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
    of Node answered by src/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
 const shims = `${src}/clone-worker/shims`;
-await build({
+const worker = await build({
   ...shared,
   entryPoints: [`${src}/clone-worker/main.ts`],
   format: 'esm',
   platform: 'browser',
   inject: [`${shims}/process.ts`],
+  /* the examples are read from the clone, not carried (src/clone-worker/examples.ts) */
+  plugins: [
+    {
+      name: 'examples-of-the-clone',
+      setup(built) {
+        built.onResolve({ filter: /^\.\/gen\/examples$/ }, found =>
+          found.importer.replaceAll('\\', '/').endsWith('/_example/load.ts')
+            ? { path: `${process.cwd()}/${src}/clone-worker/examples.ts` }
+            : undefined,
+        );
+      },
+    },
+  ],
   alias: {
     'node:path': `./${shims}/path.ts`,
     'node:fs/promises': `./${shims}/fs-promises.ts`,
@@ -154,6 +185,39 @@ await build({
     'node:net': `./${shims}/net.ts`,
   },
 });
+
+/* What the published showcase carries of the examples: nothing (FR-002). The backends that start from them are left
+   out of its code, but esbuild still writes the chunks they would have loaded: those that no page loads are removed,
+   and none that is loaded may hold a module the build wrote of examples/, but the list of its folders. */
+if (publish) {
+  /* what a page loads, as its code names it: the metafile also names what the left-out code would have loaded */
+  const outputs = result.metafile.outputs;
+  const reached = new Set();
+  const reach = async file => {
+    if (reached.has(file) || !outputs[file]) return;
+    reached.add(file);
+    const code = await readFile(file, 'utf8');
+    for (const [, named] of code.matchAll(/["'](\.{1,2}\/[^"']+\.js)["']/g))
+      await reach(posix.join(posix.dirname(file), named));
+  };
+  /* from the scripts of the pages: esbuild counts a module that is loaded when asked for as an entry point too */
+  for (const page of pages) await reach(`${out}/${page}.js`);
+  for (const file of Object.keys(outputs))
+    if (!reached.has(file) && !file.endsWith('.map')) {
+      await rm(file);
+      await rm(file + '.map', { force: true });
+    }
+  const carried = [...[...reached].map(file => outputs[file]), ...Object.values(worker.metafile.outputs)]
+    .flatMap(output => Object.entries(output.inputs))
+    .filter(
+      ([file, input]) => input.bytesInOutput > 0 && /_example\/gen\/examples\/(?!(folders|window)\.ts$)/.test(file),
+    )
+    .map(([file]) => file);
+  if (carried.length) {
+    console.error('The published showcase carries the examples:\n  ' + [...new Set(carried)].join('\n  '));
+    process.exit(1);
+  }
+}
 
 /* Modules may not import each other in a circle: a module in a circle can run before a module it reads from, and then
    finds its names empty. That holds for the modules of the experiment; a package answers for its own. */

@@ -7,7 +7,7 @@ import { go, pageReady } from '../common/nav';
 import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { connect, visit } from '../storage';
+import { connect, visit, visitsClone } from '../storage';
 import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
 import { say } from '../common/sign-in/say';
 
@@ -15,6 +15,8 @@ const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(select
 
 async function start(): Promise<void> {
   startPage();
+  /* the showcase's visitor is signed in for good, and the page asks nothing of the repository for it (FR-006) */
+  if (visitsClone()) return go('projects');
   const { identity, projects } = await connect();
   await identity.load();
   /* Where signing in leads: the list of projects, or, on a workspace that was started on a project, that project in
