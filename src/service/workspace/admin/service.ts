@@ -172,6 +172,7 @@ export function makeAdmin(given: {
   server.on(Projects.method.add, notHere);
   server.on(Projects.method.clone, notHere);
   server.on(Projects.method.create, notHere);
+  server.on(Projects.method.readRepositoryAt, () => ({}));
   server.on(Projects.method.forget, notHere);
   server.on(Projects.method.createWorkspace, notHere);
   server.on(Projects.method.renameWorkspace, notHere);

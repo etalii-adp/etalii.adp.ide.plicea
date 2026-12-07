@@ -113,6 +113,9 @@ export function serveCreate(world: World): void {
 
   server.on(Catalogue.method.readProjectWizard, () => asked());
 
+  /* a project the page makes is a repository of its own, in no other (spec 106, FR-003) */
+  server.on(Projects.method.readRepositoryAt, () => ({}));
+
   server.on(Projects.method.create, (request, call) => {
     const name = projectName(request.name);
     /* where its repository goes, checked before anything is made (spec 106, FR-006) */

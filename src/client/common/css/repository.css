@@ -84,3 +84,32 @@
     grid-template-columns: 1fr;
   }
 }
+.rs-kept p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.rs-kept code {
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+}
+.rs-kept-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+}
+.rs-kept-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.rs-kept-list span {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

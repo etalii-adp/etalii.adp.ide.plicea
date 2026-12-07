@@ -146,3 +146,40 @@ test('a project the wizard made with a remote pushes through git, with no creden
     workspace.opened.close();
   }
 });
+
+test('a project made in a repository that goes somewhere keeps its remotes, which the wizard is told before it makes it', async () => {
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const outer = await tempFolder('program-remotes-outer');
+  const git = (...args: string[]): string => execFileSync('git', args, { cwd: outer, encoding: 'utf8' });
+  git('init', '--quiet', '--initial-branch=main');
+  git('remote', 'add', 'origin', 'https://example.org/dana/outer.git');
+  git('remote', 'add', 'mirror', 'https://example.org/dana/mirror.git');
+  const at = (path: string) => page.wire.call(Projects.method.readRepositoryAt, { name: 'Shop', path });
+
+  /* a folder in it, not made yet: the repository and its remotes */
+  const inside = join(outer, 'shop');
+  const found = await at(inside);
+  assert.equal(found.folder, outer);
+  assert.deepEqual(
+    found.remotes.map(remote => [remote.name, remote.address]),
+    [
+      ['mirror', 'https://example.org/dana/mirror.git'],
+      ['origin', 'https://example.org/dana/outer.git'],
+    ],
+  );
+  /* a folder in no repository is a repository of its own, which goes nowhere yet */
+  const apart = join(await tempFolder('program-remotes-apart'), 'shop');
+  assert.deepEqual([(await at(apart)).folder, (await at(apart)).remotes], ['', []]);
+
+  /* made there with a remote all the same: the repository keeps the remotes it has, and gets no second origin */
+  await page.wire.call(Projects.method.create, {
+    name: 'Shop',
+    path: inside,
+    sizeId: 'console',
+    remote: 'https://example.org/dana/other.git',
+  });
+  assert.equal(existsSync(join(inside, '.git')), false, 'no repository is made inside the one it is in');
+  assert.equal(git('remote', 'get-url', 'origin').trim(), 'https://example.org/dana/outer.git');
+  assert.deepEqual(git('remote').trim().split('\n'), ['mirror', 'origin']);
+});

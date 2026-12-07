@@ -527,6 +527,8 @@ export class GitStore {
       name: one.name,
       at: one.branch || one.detached,
       tag: !one.branch,
+      repository: one.repository,
+      remotes: one.remotes.map(({ name, address }) => ({ name, address })),
       refs: one.refs.map(ref => ({
         name: ref.name,
         label: ref.label,

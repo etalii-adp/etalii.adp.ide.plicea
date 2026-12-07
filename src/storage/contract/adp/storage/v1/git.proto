@@ -231,6 +231,8 @@ message GitRoot {
   repeated string recent = 15;
   // The remotes it has, by name; none where it was never told where it goes.
   repeated GitRemote remotes = 16;
+  // A linked repository: where it is, as its link names it, an address or a folder of this computer (spec 106, FR-010).
+  string repository = 17;
 }
 
 // A remote of a repository, as `git remote -v` names it. No credential is ever part of it.

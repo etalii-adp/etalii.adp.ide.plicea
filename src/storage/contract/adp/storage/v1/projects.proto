@@ -8,6 +8,9 @@ service Projects {
   rpc Open(OpenProjectRequest) returns (ProjectOpened);
   // Makes a project from the answers of the New Project wizard: the recipes that were chosen become its hierarchy.
   rpc Create(CreateProjectRequest) returns (ProjectOpened);
+  // The repository a new project of that name and path would be made in, and the remotes it has (spec 106, FR-003):
+  // nothing where it would be a repository of its own. Asks nothing of the network; refused by no backend.
+  rpc ReadRepositoryAt(RepositoryAtRequest) returns (RepositoryAt);
   // Enters a project that is a folder on the computer in the person's list. Refused where the root folder holds no
   // .adp of a solution, and by a backend that has no folders.
   rpc Add(AddProjectRequest) returns (ProjectOpened);
@@ -119,6 +122,25 @@ message CloneProjectRequest {
   string root = 4;
   // The workspace it is cloned into where no folder is named; empty for the person's first.
   string workspace_id = 5;
+}
+
+message RepositoryAtRequest {
+  // As CreateProjectRequest names them.
+  string name = 1;
+  string path = 2;
+  string workspace_id = 3;
+}
+
+message RepositoryAt {
+  // The folder of the repository the project would be made in; empty where it would be a repository of its own.
+  string folder = 1;
+  // Its remotes, as `git remote -v` names them; none where it goes nowhere.
+  repeated FolderRemote remotes = 2;
+}
+
+message FolderRemote {
+  string name = 1;
+  string address = 2;
 }
 
 message ForgetProjectRequest {
