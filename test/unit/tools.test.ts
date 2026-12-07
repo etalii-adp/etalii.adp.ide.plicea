@@ -139,6 +139,8 @@ const OWN = [
   'tools-cells.tsx',
   'tools-rows.tsx',
   'tools-safe.ts',
+  'tools-blocks.ts',
+  'tools-links.ts',
   'tools-operations.ts',
   'tools-query.ts',
   'tools-document.ts',

@@ -102,9 +102,5 @@
   {
     "step": "commit: commit and push",
     "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
-  },
-  {
-    "step": "leave: sign out",
-    "why": "the visitor of the clone has no account to leave, so Sign Out is not shown (record.md section 4)"
   }
 ]

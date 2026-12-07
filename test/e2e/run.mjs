@@ -26,6 +26,8 @@ import {
   quietPages,
   showcaseAdmin,
   showcaseBlocked,
+  showcaseNewer,
+  showcaseAccounts,
   showcaseClone,
   showcasePush,
   showcaseWizard,
@@ -7244,7 +7246,10 @@ const standing = async () => (stand ??= await standIn());
 await test('showcase clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
   await showcaseClone(context, site.url, one => newPage(one, errors), await standing());
 });
-await test('showcase clone: the splash and offline pages ask nothing of the repository, and sign-in leads on to the projects', async (context, errors) => {
+await test('showcase clone: two accounts of one browser sign up, out and in, each sees Atlas, and a project of one is in its list only', async (context, errors) => {
+  await showcaseAccounts(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: the splash, offline and sign-in pages ask nothing of the repository, and an account is made without a start code', async (context, errors) => {
   await quietPages(context, site.url, one => newPage(one, errors), await standing());
 });
 await test('showcase clone: the New Project wizard offers the examples of the clone, and a copy of one opens', async (context, errors) => {
@@ -7255,6 +7260,9 @@ await test("showcase clone: a new project gets a remote on the visitor's hosting
 });
 await test('showcase clone: the administration portal opens on the example data folder of the clone, signed in, and a lock-out is a change to commit', async (context, errors) => {
   await showcaseAdmin(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: a page of a newer version is answered at once, and a page of the older one loads again', async (context, errors) => {
+  await showcaseNewer(context, site.url, one => newPage(one, []), await standing());
 });
 await test('showcase clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
   /* the page that cannot reach the repository says so in the console too */

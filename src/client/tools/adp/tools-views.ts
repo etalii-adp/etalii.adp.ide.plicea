@@ -21,6 +21,7 @@ import * as vocabulary from './data-vocabulary/tools-view';
 import * as environment from './deployment-environment/tools-view';
 import * as release from './deployment-release/tools-view';
 import * as doc from './document-markdown/tools-view';
+import * as htmldoc from './document-html/tools-view';
 import * as knowledgebase from './knowledge-base/tools-view';
 import * as causalloop from './knowledge-causal-loop/tools-view';
 import * as depgraph from './knowledge-dependency-graph/tools-view';
@@ -103,6 +104,7 @@ const VIEWS: Record<Opening, Shows> = {
   causalloop,
   requirements,
   doc,
+  htmldoc,
   code,
   srcfile,
   datastore,

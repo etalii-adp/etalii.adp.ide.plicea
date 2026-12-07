@@ -28,32 +28,54 @@ export const CodeField = ({ id }: { id: string }): VNode => (
 );
 
 /* under the sign-in form: the ways to an account, and to a password that is known again */
-export const AccountLinks = (): VNode => (
+/* resets is false in the showcase, whose accounts are kept in the browser and whose passwords are not reset (etalii.adp
+   spec 105, FR-037) */
+export const AccountLinks = ({ resets = true }: { resets?: boolean }): VNode => (
   <div class="lg-more">
     <button class="btn" type="button" data-step="createForm">
       Create your account
     </button>
-    <button class="btn" type="button" data-step="resetForm">
-      Forgot your password?
-    </button>
+    {resets ? (
+      <button class="btn" type="button" data-step="resetForm">
+        Forgot your password?
+      </button>
+    ) : null}
   </div>
 );
 
-/* first is true while the computer has no account: there is no sign-in to go back to then */
-export const CreateAccount = ({ first }: { first: boolean }): VNode => (
+/* what the showcase's sign-in page says of its accounts (FR-037) */
+export const IN_BROWSER =
+  'Accounts of the showcase are kept in this browser only: nothing of them leaves it, and a forgotten password cannot be reset.';
+
+/* first is true while the computer has no account: there is no sign-in to go back to then. inBrowser is the showcase's:
+   no start code, the password twice, and where the account is kept (FR-032, FR-037) */
+export const CreateAccount = ({ first, inBrowser = false }: { first: boolean; inBrowser?: boolean }): VNode => (
   <form class="lg-step" id="createForm" novalidate hidden>
     <h2>Create your account</h2>
-    {first ? <p class="lg-hint">This computer has no account yet. Your account is kept on this computer.</p> : ''}
+    {inBrowser ? (
+      <p class="lg-hint">{IN_BROWSER}</p>
+    ) : first ? (
+      <p class="lg-hint">This computer has no account yet. Your account is kept on this computer.</p>
+    ) : (
+      ''
+    )}
     <label for="cr-name">Name</label>
     <input class="in" id="cr-name" autocomplete="name" />
     <label for="cr-email">Email</label>
     <input class="in" id="cr-email" type="email" autocomplete="email" />
     <label for="cr-pw">Password</label>
     <input class="in" id="cr-pw" type="password" autocomplete="new-password" />
-    <CodeField id="cr-code" />
+    {inBrowser ? (
+      <>
+        <label for="cr-pw2">Password again</label>
+        <input class="in" id="cr-pw2" type="password" autocomplete="new-password" />
+      </>
+    ) : (
+      <CodeField id="cr-code" />
+    )}
     <p class="lg-msg" id="cr-msg" role="alert" hidden></p>
     <label class="ckl" for="cr-keep">
-      <input type="checkbox" id="cr-keep" checked /> Keep me signed in on this computer
+      <input type="checkbox" id="cr-keep" checked /> Keep me signed in {inBrowser ? 'here' : 'on this computer'}
     </label>
     <button class="btn pri" type="submit">
       Create Account

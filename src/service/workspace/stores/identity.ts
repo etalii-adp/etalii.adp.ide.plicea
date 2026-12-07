@@ -141,6 +141,7 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
         ? { collaborateDefaults: collaborateDefaults(workspace.collaborate, account.id) }
         : {}),
       sharedView: workspace.sharedView ?? '',
+      inBrowser: !!workspace.inBrowser,
     };
   });
   workspace.signedOut = account => end(account, { id: '', user: '' });
@@ -161,9 +162,12 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
     Identity.method.createAccount,
     async (request, call) => {
       if (!creates) throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
-      await withCode(request.startCode);
+      /* in the showcase anybody makes an account in their own browser, which no start code could guard (R12) */
+      if (!workspace.inBrowser) await withCode(request.startCode);
       await inLine(call);
-      const account = await accounts.create(request.name, request.email, request.password);
+      const account =
+        (await workspace.inBrowser?.adopts?.(request.name, request.email, request.password)) ??
+        (await accounts.create(request.name, request.email, request.password));
       await workspace.users?.created(account);
       return signIn(account, request.keep, call);
     },
@@ -172,6 +176,11 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   server.on(
     Identity.method.resetPassword,
     async (request, call) => {
+      if (workspace.inBrowser)
+        throw new Refused(
+          'not-offered',
+          'Accounts of the showcase are kept in this browser only: a password cannot be reset.',
+        );
       await withCode(request.startCode);
       end(await accounts.setPassword(request.email, request.password), call);
       return {};

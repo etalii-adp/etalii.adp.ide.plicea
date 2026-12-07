@@ -45,6 +45,7 @@ children:
     - adp/knowledge-causal-loop
     - adp/knowledge-requirements
     - adp/document-markdown
+    - adp/document-html
     - adp/analysis-query
     - adp/application-web
     - adp/application-mobile

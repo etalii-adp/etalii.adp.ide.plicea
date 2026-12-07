@@ -80,6 +80,12 @@ export { PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 export { partOf, WORDS } from './shared/graph-query';
 export type { Found } from './types';
 export { colourOf, Legend, Plane, typesIn } from './shared/graph.tsx';
+export { safeHtml, safeSheet } from './shared/safe-html';
+/* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */
+export { RichText, type Form, type RichFormat, type ShownNode } from './shared/rich.tsx';
+export { richLinks } from './shared/rich-links';
+/* the widths a page is looked at in: a web page's and an HTML document's */
+export { Widths } from './shared/widths.tsx';
 
 /* what the tools of a map share: the features and the map itself */
 export { boxOf, GEOMETRY, nameOf, propertiesOf } from './shared/geo';

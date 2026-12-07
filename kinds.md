@@ -2,18 +2,18 @@
 
 Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.
 
-Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Document.
+Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Markdown document.
 
-In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: GeoJSON data, Map view, Web page, Mind map, Knowledge table, Scribbles, Causal loop diagram. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
+In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: GeoJSON data, Map view, Web page, Mind map, Knowledge table, Scribbles, Causal loop diagram, Markdown document, HTML document. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
 
-This file lists the 56 kinds of the catalogue (the `disk/tools-kind.ts` of each folder under `src/service/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 57 kinds of the catalogue (the `disk/tools-kind.ts` of each folder under `src/service/tools/adp/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
 
 ## Structure
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Solution | `adp/structure-solution@0.0.1` | A folder | Canvas |  |
-| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Scribbles, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Document |
+| Area | `adp/structure-area@0.0.1` | A folder | Canvas | Group, Data source, Data pipeline, Schema, Ontology model, Vocabulary, Knowledge graph, GeoJSON data, Map view, AI model, Prompt, Agent, Evaluation set, Analysis view, Query, Notebook, Web page, Theme, Component, TypeScript component, C# console application, Python project, Release pipeline, Environment, Test suite, Validation procedure, Mind map, Timeline, Dependency graph, Knowledge base, Knowledge table, Scribbles, Technology radar, Gartner hype cycle graph, Wardley map, Causal loop diagram, Hierarchical requirements, Markdown document |
 | Group | `adp/structure-group@0.0.1` | A folder | Canvas |  |
 | Link | `adp/structure-link@0.0.1` | A folder | Canvas |  |
 | File | `adp/structure-file@0.0.1` | Any file in the folder of an element | Editor |  |
@@ -119,7 +119,8 @@ This file lists the 56 kinds of the catalogue (the `disk/tools-kind.ts` of each 
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| Document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
+| Markdown document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
+| HTML document | `adp/document-html@0.0.1` | One file, `*.html` | Editor |  |
 
 ## Platform
 

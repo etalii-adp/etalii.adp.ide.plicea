@@ -15,7 +15,6 @@ import type {
   PageSection,
   SchemaDocument,
   SectionType,
-  TextDocument,
 } from '../../../storage/documents';
 import { Author } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { KeptProjectSchema } from '../../../storage/gen/adp/storage/v1/kept_pb';
@@ -52,7 +51,13 @@ const OPENS = projectId(workspace.opens);
 
 /* the seed, from the files of the examples */
 function seedOf(examples: ExampleFiles): Seed {
-  const STARTED = started(examples.files, workspace.examples.opens, aroundOf(git.refs, examples.pages));
+  /* a picture is a file beside the elements as any other file is, and is no text (spec 107) */
+  const pictured = Object.fromEntries(Object.keys(examples.pictures ?? {}).map(path => [path, '']));
+  const STARTED = started(
+    { ...examples.files, ...pictured },
+    workspace.examples.opens,
+    aroundOf(git.refs, examples.pages),
+  );
   /* what the project overview says of the one project that opens: counted, so it agrees with what validation counts */
   const count = (is: (item: (typeof STARTED.items)[number]) => boolean): string =>
     String(STARTED.items.filter(is).length);
@@ -169,11 +174,12 @@ function seedOf(examples: ExampleFiles): Seed {
       ]),
     };
   }
-  function textDocument(state: ProjectState, item: Item): TextDocument {
+  /* the text of a document whose tool reads its file's text as it is: Markdown */
+  function textDocument(state: ProjectState, item: Item): string {
     const folder = parentOf(state, item)?.name ?? '';
     const parts = { name: item.name, folder };
-    if (item.fresh) return { html: fill(documents.fresh, parts, true) };
-    return { html: fill(at(documents.folders, folder) ?? documents.otherwise, parts, true) };
+    if (item.fresh) return fill(documents.fresh, parts, 'markdown');
+    return fill(at(documents.folders, folder) ?? documents.otherwise, parts, 'markdown');
   }
   /* What an item that is in no example starts with: one that was just made, and one a linked repository brought. */
   function unwritten(state: ProjectState, item: Item, world: World): string {
@@ -198,7 +204,7 @@ function seedOf(examples: ExampleFiles): Seed {
         rows: item.fresh ? [] : (at(checks.kinds, item.kind) ?? []),
         lastRun: checks.lastRun,
       } satisfies CheckDocument);
-    if (tool === 'doc') return JSON.stringify(textDocument(state, item));
+    if (kindOf(world, item).text) return textDocument(state, item);
     if (tool === 'code')
       return item.fresh || item.kind === 'csharp' || item.kind === 'python' || item.kind === 'typescript'
         ? ''
@@ -206,14 +212,19 @@ function seedOf(examples: ExampleFiles): Seed {
     return '';
   }
 
-  const READING = reading(STARTED, unwritten, (_state, owner, path, world) => {
-    const name = path.split('/').pop() ?? path;
-    const parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
-    return {
-      text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts),
-      holds: at(files.holds, name) ?? '',
-    };
-  });
+  const READING = reading(
+    STARTED,
+    unwritten,
+    (_state, owner, path, world) => {
+      const name = path.split('/').pop() ?? path;
+      const parts = { file: name, name: owner.name, id: owner.id, kind: kindOf(world, owner).type };
+      return {
+        text: fill(name.endsWith('.sql') ? files.sql : files.otherwise, parts),
+        holds: at(files.holds, name) ?? '',
+      };
+    },
+    examples.pictures,
+  );
 
   return {
     version: workspace.version,

@@ -204,6 +204,57 @@ test('a file is answered with its text and its version, or with why it is not op
   workspace.opened.close();
 });
 
+/* A picture a document shows that is a file of the project (etalii.adp spec 107, research R8): its bytes and what it
+   is, by its first bytes; refused for a path out of the root, an SVG, a file that only ends in .png, and one over 5 MB */
+test('a picture a document shows is read where it is a picture of the project, and refused otherwise', async () => {
+  const outside = await tempFolder('outside-picture');
+  await write(outside, { 'secret.png': PICTURE });
+  const folder = join(await tempFolder('pictures'), 'shop');
+  await write(folder, {
+    ...FILES,
+    'docs/drawing.svg': '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+    'docs/fake.png': 'not a picture\n',
+    'docs/huge.png': Buffer.concat([Buffer.from(PICTURE), Buffer.alloc(5 * 1024 * 1024)]),
+    'docs/shot.png': PICTURE,
+  });
+  await symlink(join(outside, 'secret.png'), join(folder, 'docs', 'away.png'));
+  commit(folder);
+  const before = await moments(folder);
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const picture = (itemId: string, path: string) =>
+    page.wire.call(Content.method.readPicture, { projectId, itemId, path });
+
+  /* from the folder of the document: beside it, and up and down from there */
+  const shot = await picture('guid0000', 'shot.png');
+  assert.equal(shot.type, 'image/png');
+  assert.deepEqual([...shot.bytes], [...PICTURE]);
+  assert.equal((await picture('guid0000', '../assets/logo.png')).type, 'image/png');
+  assert.equal((await picture('note0000', 'assets/logo.png')).type, 'image/png');
+  assert.equal((await picture('note0000', './docs/shot.png?size=2#top')).type, 'image/png');
+  /* what is refused, and why */
+  const why = async (itemId: string, path: string): Promise<string> => (await refused(picture(itemId, path))).code;
+  assert.equal(
+    await why('guid0000', '../../outside-picture/secret.png'),
+    'outside',
+    '../../outside-picture/secret.png',
+  );
+  assert.equal(await why('note0000', '/etc/passwd'), 'outside', '/etc/passwd');
+  assert.equal(await why('note0000', 'https://example.com/a.png'), 'outside', 'https://example.com/a.png');
+  assert.equal(await why('guid0000', 'away.png'), 'outside', 'away.png');
+  assert.equal(await why('guid0000', 'drawing.svg'), 'invalid', 'drawing.svg');
+  assert.equal(await why('guid0000', 'fake.png'), 'invalid', 'fake.png');
+  assert.equal(await why('guid0000', 'huge.png'), 'invalid', 'huge.png');
+  assert.equal(await why('guid0000', 'missing.png'), 'gone', 'missing.png');
+  assert.equal(await why('docs0000', 'shot.png'), 'invalid', 'shot.png');
+
+  assert.deepEqual(await moments(folder), before);
+  page.wire.close();
+  workspace.opened.close();
+});
+
 test('a kind that is kept as the files of a folder answers the first of them, and each of them as a file', async () => {
   const { folder } = await cloneOfExample('atlas-platform');
   const { workspace } = await program({ watching: { watcher: SILENT } });
@@ -298,8 +349,10 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .sort(),
     [
       'causalloop in loops',
+      'doc in markdown',
       'geodata in geodata',
       'geomap in geomap',
+      'htmldoc in html',
       'knowledgetable in table',
       'mindmap in mind',
       'page in page',

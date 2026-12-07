@@ -1,6 +1,6 @@
 /* Plicea as a desktop app: the program of a real workspace (dist-workspace/adp-workspace.mjs), started by Electron as
    Node.js on a folder of the person's computer, and its pages in a window of their own in place of the browser. The
-   program is the one `npm run workspace` starts, unchanged: it keeps its data where it always does, asks for its start
+   program is the one `npm run service` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
 const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
 const { spawn } = require('node:child_process');

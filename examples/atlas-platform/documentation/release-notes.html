@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas Platform release notes</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; line-height: 1.55; padding: 24px 32px; }
+  h1 { color: #1f6f5c; border-bottom: 2px solid #1f6f5c; padding-bottom: 6px; }
+  h2 { color: #2b4a6f; margin-top: 28px; }
+  .badge { background: #e3f3ec; color: #1f6f5c; border-radius: 10px; padding: 1px 8px; font-size: 0.85em; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #c9d6d1; padding: 6px 10px; text-align: left; }
+  th { background: #f1f6f4; }
+</style>
+<script>document.title = 'This script never runs in Plicea';</script>
+</head>
+<body>
+<main>
+<h1>Atlas Platform release notes</h1>
+<p><img src="release-banner.png" alt="Atlas Platform banner"></p>
+<p>What changed on the platform this quarter, for the teams that build on it. <span class="badge">Q4</span></p>
+<h2>Highlights</h2>
+<ul>
+<li>The grid data pipeline re-runs a single failed step instead of the whole run.</li>
+<li>Data quality alerts name the source and the step that raised them.</li>
+<li>Staging and Production share one runbook for a failed load.</li>
+</ul>
+<h2>Versions</h2>
+<table>
+<thead><tr><th>Component</th><th>Version</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Ingestion service</td><td>4.2</td><td>Live</td></tr>
+<tr><td>Data quality monitor</td><td>2.7</td><td>Live</td></tr>
+<tr><td>Forecast API</td><td>1.9</td><td>On Staging</td></tr>
+</tbody>
+</table>
+<h2>Status at a glance</h2>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAANUlEQVR42mP4TyJgoIIGvQUpcERAA7JSXNoYCKpG00OuBvyqkfUMXg20DyVyIo6cpEGT1AoAB5A0T1C7Df8AAAAASUVORK5CYII=" alt="green"> All services are up. The status page is <img src="https://status.example.com/badge.png" alt="the live badge (not shown here)">.</p>
+<h2>Next</h2>
+<p>The forecast API moves to Production once its load tests pass. Questions go to the platform team.</p>
+</main>
+</body>
+</html>

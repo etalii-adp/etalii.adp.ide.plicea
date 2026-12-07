@@ -6,7 +6,20 @@ import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import type { Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
 import type { ProjectState, World } from './core';
 import { startFile, writtenFiles } from './files';
-import { documentOf, itemOf, mark, sealHistory, step, tellContent, tellGit, writable } from './project';
+import {
+  documentOf,
+  exampleOf,
+  itemOf,
+  mark,
+  parentOf,
+  pathOf,
+  sealHistory,
+  step,
+  tellContent,
+  tellGit,
+  writable,
+} from './project';
+import { pictureOf, picturePath } from '../../../../storage/pictures';
 import { keepDocument } from './solution';
 
 export function serveContent(world: World): void {
@@ -16,6 +29,23 @@ export function serveContent(world: World): void {
 
   world.on(Content.method.readFile, (state, request) => {
     return startFile(world, state, itemOf(state, request.ownerId), request.path);
+  });
+
+  /* A picture a document shows that is a file of the project (spec 107): what the files the project started from hold,
+     where they hold one; this storage keeps no other file that is no text. */
+  world.on(Content.method.readPicture, (state, request) => {
+    const item = itemOf(state, request.itemId);
+    /* the folder the document is in: a level's own, where it is kept in its folder */
+    const folder = item.container ? item : parentOf(state, item);
+    const root = pathOf(world, state, itemOf(state, state.kept.solution!.rootId));
+    const at = folder ? pathOf(world, state, folder) : root;
+    if (at !== root && !at.startsWith(root + '/'))
+      throw new Refused('outside', `${request.path} is no picture of the project.`);
+    const path = picturePath(at.slice(root.length + 1), request.path);
+    const from = state.kept.made ? exampleOf(world, state) : world.seed;
+    const bytes = from?.picture?.(path);
+    if (!bytes) throw new Refused('gone', `${path} is not there.`);
+    return pictureOf(path, bytes);
   });
 
   /* a file beside the items is made from the items here: it is changed through them, and never as text */

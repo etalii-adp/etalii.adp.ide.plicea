@@ -38,7 +38,7 @@ import { keepDocument } from '../common/server/solution';
 /* what refuses everything a guest's page may not do */
 export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
 /* why a guest that may only look does not change the drawing (FR-031) */
-export const ONLY_LOOKED_AT = 'You can look at this drawing; the host decides who draws on it.';
+export const ONLY_LOOKED_AT = 'You can look at this document; the host decides who changes it.';
 /* what a guest's page may ask: what it reads to draw the drawing, its own layout, the drawing's writes, and Undo */
 export const ALLOWED = new Set([
   'Agent.Read',

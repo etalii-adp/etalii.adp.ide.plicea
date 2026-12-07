@@ -33,6 +33,8 @@ export type { Copied } from './local';
 /* the call a refusal names where it offers "Push…": the page shows what goes out before it pushes */
 export const PUSH_ACTION = methodName(Git.method.push);
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';
+export { pictureType } from './pictures';
+export { mergedText } from './collaborate/text';
 export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';
@@ -180,10 +182,6 @@ export class Storage {
   startOver(): Promise<void> {
     return this.link.startOver();
   }
-  /* whether the one signed in is the backend's visitor, who signs in and out of nothing (backend.ts) */
-  get visitor(): boolean {
-    return this.link.visitor;
-  }
   /* told when an answer takes long enough to say so, and when it is there */
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.link.onWaiting(listener);
@@ -209,8 +207,8 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   }
 }
 
-/** Whether this visit is the showcase's visitor on a clone, who signs in to nothing (etalii.adp spec 105, FR-023): a
-    page asks it before it connects, and connects to nothing where it has nothing to show such a visitor (FR-006). */
+/** Whether this visit is the showcase on a clone (etalii.adp spec 105), whose accounts are kept in this browser
+    (amendment 1). */
 export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
 
 /** Where the commits of a repository with no remote stay, as the status bar's warning says it (etalii.adp spec 106,

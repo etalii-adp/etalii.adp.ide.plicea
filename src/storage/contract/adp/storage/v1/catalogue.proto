@@ -35,6 +35,8 @@ message Kind {
   // True where its tool reads and writes real files. A real workspace opens a kind that keeps a document and is not
   // enabled as text.
   bool files = 11;
+  // True where the document its tool reads is the text of its file as it is, as a Markdown or HTML document's is.
+  bool text = 12;
 }
 
 message OptionList {
@@ -171,6 +173,8 @@ message ProjectWizard {
   repeated ProjectExample examples = 7;
   // The hosting services a new project's repository can be set to go to (spec 106).
   repeated HostingService hosting = 8;
+  // The kind of the document a new project starts with (brief), as the kind declares it.
+  string brief_kind = 9;
 }
 
 // A service that keeps repositories. Each pattern has its fields between { and }; nothing here calls the service.

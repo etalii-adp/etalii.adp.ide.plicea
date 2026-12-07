@@ -8,6 +8,7 @@ export type * from './data-knowledge-graph/tools-document';
 export type * from './data-ontology/tools-document';
 export type * from './data-schema/tools-document';
 export type * from './document-markdown/tools-document';
+export type * from './document-html/tools-document';
 export type * from './knowledge-base/tools-document';
 export type * from './knowledge-causal-loop/tools-document';
 export type * from './knowledge-dependency-graph/tools-document';

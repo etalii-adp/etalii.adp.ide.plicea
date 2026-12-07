@@ -18,7 +18,7 @@ Two unit tests hold the code to documents of etalii.adp: `test/unit/table-query.
 
 ## Checks
 
-`npm run check` generates, checks the types and the formatting, and builds the pages and the program. `npm test` runs every test; the Build workflow runs them in five parts at once (`hosted-experiment (unit, program 1, program 2, pages 1, pages 2)`) and `hosted-large` where what it measures changed. A full run takes long: run it on a computer of your own or let the pull request's checks run it, and run only what failed while fixing it.
+`npm run check` generates, checks the types and the formatting, and builds the pages and the program. `npm test` runs every test; the Build workflow runs them in five parts at once (`plicea (unit, program 1, program 2, pages 1, pages 2)`) and `plicea-large` where what it measures changed. A full run takes long: run it on a computer of your own or let the pull request's checks run it, and run only what failed while fixing it.
 
 ## Where it is published
 

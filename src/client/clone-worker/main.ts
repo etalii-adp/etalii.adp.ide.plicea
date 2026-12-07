@@ -81,12 +81,42 @@ else
     if (event.data && typeof event.data === 'object' && 'control' in event.data)
       serve(event.data.control as MessagePort);
   };
+/* A worker of another published version, which a page of it started while a page of this one is still open, waits
+   for the lock and says so: the one that holds it hands over, tells its pages to load again (which brings them the
+   newest version), and ends. Without this a page of a newer version waited for good, and said the storage does not
+   answer. */
+const mine = given.get('commit') ?? '';
+const versions = new BroadcastChannel('plicea-showcase');
+let holds = false;
+const beaten = new Set<string>();
+versions.onmessage = (event: MessageEvent) => {
+  const said = event.data as { retired?: unknown; for?: unknown } | null;
+  if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+};
+const asking = setInterval(() => versions.postMessage({ waiting: mine }), 1000);
+versions.postMessage({ waiting: mine });
 void navigator.locks.request(
   'plicea-showcase',
   () =>
-    new Promise<void>(() => {
+    new Promise<void>(release => {
+      clearInterval(asking);
+      holds = true;
       const shown = made();
       serve = control => shown.serve(control);
       for (const control of waiting.splice(0)) serve(control);
+      versions.onmessage = (event: MessageEvent) => {
+        const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
+        /* a version that handed over to this one does not take it back: its pages load the newest version */
+        if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+        const other = said?.waiting;
+        if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
+        holds = false;
+        versions.postMessage({ retired: mine, for: other });
+        void shown.retire().finally(() => {
+          versions.close();
+          release();
+          self.close();
+        });
+      };
     }),
 );

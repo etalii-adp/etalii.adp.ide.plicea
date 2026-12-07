@@ -97,7 +97,9 @@ export async function walk(page, base, { backend, through } = {}) {
           let timer;
           const quiet = () => {
             clearTimeout(timer);
+            /* a tool that is still being loaded draws the document area once it is there */
             timer = setTimeout(() => {
+              if (document.documentElement.hasAttribute('data-tools-loading')) return quiet();
               watch.disconnect();
               done();
             }, 40);
@@ -185,9 +187,19 @@ export async function walk(page, base, { backend, through } = {}) {
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
     });
   };
-  /* login: the showcase's visitor on a clone is signed in for good, and sign-in leads it on to the projects, where the
-     first visit waits for the clone (etalii.adp spec 105, FR-023) */
+  /* login: on a clone a person makes an account, kept in this browser (etalii.adp spec 105, amendment 1), and the
+     projects page waits for the clone at the first visit */
   if (through) {
+    await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''));
+    await page.locator('#createForm:visible, #lg-in-browser:visible').first().waitFor({ timeout: 60000 });
+    if (!(await page.locator('#createForm').isVisible()))
+      await page.locator('[data-step="createForm"]').first().click();
+    await page.fill('#cr-name', 'Ada Lovelace');
+    await page.fill('#cr-email', 'ada@example.org');
+    await page.fill('#cr-pw', 'a password of theirs');
+    await page.fill('#cr-pw2', 'a password of theirs');
+    await page.locator('#createForm [type=submit]').click();
+    await page.waitForURL(/\/(projects|ide)\//, { timeout: 60000 });
     await page.goto(base + 'projects/index.html' + (backend ? '?backend=' + backend : ''));
     await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 60000 });
     await page.locator('.pj-row').first().waitFor({ timeout: 60000 });
@@ -467,7 +479,7 @@ export async function walk(page, base, { backend, through } = {}) {
     await page.keyboard.press('Enter');
   });
   await step('add: a document in it', async () => {
-    await context('Guides', 'New', 'Document');
+    await context('Guides', 'New', 'Markdown document');
     await typed('Style guide');
     await page.keyboard.press('Enter');
   });

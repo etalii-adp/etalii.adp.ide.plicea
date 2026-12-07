@@ -17,7 +17,9 @@ import type { Query, SolutionStore } from './solution';
 
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
    of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
-type Form = 'json' | 'text' | 'adp';
+/* how a document is held: JSON its tool reads, a text the code editor shows, an .adp of its own, or a text its tool
+   reads as it is (a kind that says `text` of itself) */
+type Form = 'json' | 'text' | 'adp' | 'plain';
 interface Held extends FileState {
   revision: number;
   text: string;
@@ -44,6 +46,7 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
     } catch {
       /* not a document a tool can read: it shows as empty */
     }
+  if (form === 'plain') parsed = doc.text;
   if (form === 'adp') {
     /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
     const read = readDocument(doc.text);
@@ -304,13 +307,18 @@ export class ContentStore {
     return { text: doc.text, version: doc.version };
   }
 
+  /* a picture a document of an item shows, by its address in it, that is a file of the project (spec 107) */
+  picture(item: Item, address: string): Promise<{ bytes: Uint8Array; type: string }> {
+    return this.ask(Content.method.readPicture, { itemId: item.id, path: address });
+  }
+
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }
   private form(itemId: string): Form {
     const item = this.solution.byId(itemId);
     const kind = item && this.catalogue.kind(item.kind);
-    return kind?.tool === 'code' ? 'text' : kind?.stored === SETTINGS_FILE ? 'adp' : 'json';
+    return kind?.tool === 'code' ? 'text' : kind?.text ? 'plain' : kind?.stored === SETTINGS_FILE ? 'adp' : 'json';
   }
   /* What is held of an item's document, read as the form its item has now. An item is of another kind when its file
      says so: a table whose file could not be read is a text, and a table again once the file is put right. What was

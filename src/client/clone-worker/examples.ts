@@ -9,6 +9,7 @@ import type { ExampleFiles } from '../../service/backends/_example/bundle';
 import { FOLDER_FACTS } from '../../service/backends/_example/gen/examples/folders';
 import { folderReaderOf } from '../../service/tools/readers';
 import { readSettings } from '../../service/disk/settings';
+import { pictureType } from '../../storage';
 
 /* the elements among the files whose documents are the files of their folders (a web page), each as the document its
    tool is handed, by the id of the element; one that cannot be read is left out, and opens as the program opens any
@@ -39,16 +40,27 @@ export function examplesOf(dir: string): void {
   clone = dir.replace(/\/+$/, '');
 }
 
-/* the text of every file of a folder of the examples, by its path from the folder of the examples */
+/* the text of every file of a folder of the examples, and its pictures in base64 (spec 107), by its path from the
+   folder of the examples */
 async function filesOf(folder: string): Promise<ExampleFiles> {
   const examples = `${clone}/examples`;
   const files: Record<string, string> = {};
+  const pictures: Record<string, string> = {};
   for (const entry of await readdir(`${examples}/${folder}`, { recursive: true, withFileTypes: true }))
     if (entry.isFile()) {
       const path = `${entry.parentPath}/${entry.name}`;
-      files[path.slice(examples.length + 1)] = String(await readFile(path, 'utf8')).replace(/\r\n/g, '\n');
+      const read = await readFile(path);
+      const bytes = typeof read === 'string' ? new TextEncoder().encode(read) : read;
+      if (pictureType(bytes)) pictures[path.slice(examples.length + 1)] = base64Of(bytes);
+      else files[path.slice(examples.length + 1)] = new TextDecoder().decode(bytes).replace(/\r\n/g, '\n');
     }
-  return { files, pages: pagesOf(files) };
+  return { files, pictures, pages: pagesOf(files) };
+}
+/* bytes as base64 */
+function base64Of(bytes: Uint8Array): string {
+  let text = '';
+  for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+  return btoa(text);
 }
 
 export const FOLDERS: Record<string, { load: () => Promise<ExampleFiles>; leads: string[]; project: boolean }> =

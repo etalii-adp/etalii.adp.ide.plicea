@@ -20,6 +20,7 @@ import { OUTSIDE, partsOf } from '../paths';
 import { type DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
 import * as text from '../text';
+import { PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
 import { CONFLICT, type Step } from '../write';
 import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
@@ -287,6 +288,26 @@ export function serveContent(workspace: Workspace): void {
         ...(await fileAt(disk, join(owner.path, request.path))),
         syntax: name === SETTINGS_FILE || name === USER_SETTINGS_FILE ? 'settings' : '',
       };
+    },
+    true,
+  );
+
+  /* A picture a document shows that is a file of the project (spec 107): read where it is inside the root folder and
+     no link leads out of it, and refused where it is none, by its first bytes, or larger than 5 MB. */
+  server.on(
+    Content.method.readPicture,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const node = await nodeOf(disk, request.itemId);
+      const document = documentOf(disk, node);
+      if (document === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+      const path = picturePath(document.split('/').slice(0, -1).join('/'), request.path);
+      if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+      const file = await disk.absolute(path);
+      const about = await stat(file).catch(() => null);
+      if (!about?.isFile()) throw new Refused('gone', `${path} is not there.`);
+      if (about.size > PICTURE_MOST) throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+      return pictureOf(path, await readFile(file));
     },
     true,
   );

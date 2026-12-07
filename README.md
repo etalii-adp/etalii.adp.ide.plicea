@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/etalii-adp/etalii.adp.ide.plicea/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/etalii-adp/etalii.adp.ide.plicea/actions/workflows/build.yml?query=branch%3Adevelop)
 
-Plicea is a host of ADP, and the name its pages show. It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026 and has its own repository since, with its history ([spec 103](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/103-plicea-website)). Its package is `plicea`, what a browser keeps of it is under `plicea-`, and what a browser kept under the names from before (`adp-hosted-`) is moved over by the first page that loads; the jobs of its Build workflow keep their names (`hosted-experiment (...)`), which the rules of `develop` require. Its specifications stay in [etalii.adp](https://github.com/etalii-adp/etalii.adp) under `specs/`, and the website at plicea.net is published from [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site). A pull request number in a commit message from before the move ("Merge pull request #1053 …") is one of [etalii.adp](https://github.com/etalii-adp/etalii.adp/pulls), not of this repository.
+Plicea is a host of ADP, and the name its pages show. It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026 and has its own repository since, with its history ([spec 103](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/103-plicea-website)). Its package is `plicea`, what a browser keeps of it is under `plicea-`, and what a browser kept under the names from before (`adp-hosted-`) is moved over by the first page that loads; the jobs of its Build workflow are `plicea (...)` and `plicea-large`. Its specifications stay in [etalii.adp](https://github.com/etalii-adp/etalii.adp) under `specs/`, and the website at plicea.net is published from [etalii.adp.ide.plicea.site](https://github.com/etalii-adp/etalii.adp.ide.plicea.site). A pull request number in a commit message from before the move ("Merge pull request #1053 …") is one of [etalii.adp](https://github.com/etalii-adp/etalii.adp/pulls), not of this repository.
 
 A solution's knowledge lives in many places at once: documents and wikis, diagrams and tickets, spreadsheets, repositories, and the memories of the people who built it. Plicea gathers all of it into one hierarchy that everyone works in, people and agents alike: requirements, designs, decisions, code and knowledge each have their place, described in the same consistent form, and each part opens in the specialized ADP tool made for it. With the context unfolded, connections appear that no single tool could show, so a team can decide where the solution goes next. Plicea is one of ADP's hosts, and the one built around the tools; a whole solution, from a small application to a platform, is designed and developed in it as one hierarchy. It comes in two forms that are one set of pages. The showcase, which is what is online, has no service behind it: the pages ask a storage for everything they show, and the storage they use there lives in the page and starts from example data ("Atlas Platform", a platform for an energy utility). A real workspace is the same pages on a person's own computer, on the files of a clone of a git repository and with the git of that computer; [specs/096-hosted-real-files-git](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/hosted-real-files-git.spec.md) specifies it, and [Start a real workspace](#start-a-real-workspace) says how one is started.
 
@@ -16,7 +16,7 @@ npm start
 
 `npm run check` writes the code of the storage contract, reads the example data from its YAML files, checks the types and builds the pages; `npm start` serves `dist/` at `http://localhost:8080/`. The pages are modules, which a browser loads from a server and not straight from disk. `npm test` runs the tests (see [Tests](#tests)).
 
-`npm run workspace` starts the program that serves the same pages on a person's own computer, with accounts and a sign-in of its own (see [The program](docs/program.md#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
+`npm run service` starts the program that serves the same pages on a person's own computer to its browser, and `npm run application` starts the same program in the window of the desktop app (`desktop/run.mjs`, which installs Electron in `desktop/` the first time); both build what is behind first and take a folder after `--`. The program has accounts and a sign-in of its own (see [The program](docs/program.md#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
 
 ## Downloads
 
@@ -28,7 +28,7 @@ The Build workflow makes three outputs of every change to `develop`:
 | The download to host | The program of a real workspace as one file, its README and a `Dockerfile` ([hosting/README.md](hosting/README.md)), as `plicea-<version>.zip` and `.tar.gz` | The artifact `plicea-hostable` of the Build run |
 | The desktop app | The program in a window of its own, with an installer for Windows, disk images for macOS and an AppImage for Linux ([desktop/README.md](desktop/README.md)) | The artifacts `plicea-desktop-windows`, `-macos` and `-linux` of the Build run |
 
-A tag `vX.Y.Z` on `develop` makes a GitHub release of that version with the download to host and the desktop app attached (`.github/workflows/release.yml`); the version of a run on `develop` is that of `desktop/package.json` with `-dev.<run number>`. Both outputs are made by `.github/workflows/outputs.yml`, which starts each of them once before it keeps it.
+A tag `vX.Y.Z` on `develop` makes a GitHub release of that version with the download to host and the desktop app attached (`.github/workflows/release.yml`). New changes are released as previews: the next patch number after the last release and `-preview.N`, where N counts each further preview of that version (`v0.1.3-preview.1`, then `v0.1.3-preview.2`, after `v0.1.2`). A preview is made a pre-release. Raise `desktop/package.json` to the same version first. The version of a run on `develop` is that of `desktop/package.json` with `-dev.<run number>`. Both outputs are made by `.github/workflows/outputs.yml`, which starts each of them once before it keeps it.
 
 ## Start a real workspace
 
@@ -52,10 +52,10 @@ Then, in a terminal (PowerShell on Windows, Terminal on macOS, a shell on Linux)
 2. Start it on the example project:
 
    ```text
-   npm run workspace -- examples/atlas-platform
+   npm run service -- examples/atlas-platform
    ```
 
-   The first time this installs what the build needs and builds the pages and the program. After that it starts at once, and after a pull that brought other sources it builds them again by itself, saying so.
+   Or, in a window of its own as the desktop app: `npm run application -- examples/atlas-platform`. The first time this installs what the build needs and builds the pages and the program. After that it starts at once, and after a pull that brought other sources it builds them again by itself, saying so.
 
 3. The first time on a computer the program is not set up yet. It says where it is set up, which project it opens afterwards and what its start code is, and opens your browser there:
 
@@ -83,7 +83,7 @@ Ctrl+C in the terminal stops the program. The same command starts it again. From
 Start it on the folder of a clone of yours, as your computer names it:
 
 ```text
-npm run workspace -- C:\git\my-repository
+npm run service -- C:\git\my-repository
 ```
 
 - Where that folder holds a project, or exactly one folder below it does, that project opens after signing in. A folder holds a project when it has the `.adp` file of a solution.

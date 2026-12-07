@@ -831,3 +831,28 @@ Each is a row of the Problems that names the file, and the element cannot be cha
 ### 14.8 Merging
 
 Every list entry is one line and `account` and `settings` are one line each, so git's union merge reads as section 7 says. Two `account` lines or two `settings` lines that differ are an error that names both.
+
+## 15. A Markdown document: a file that is its text
+
+A Markdown document (`adp/document-markdown`) is one file ending in `.md`, an element of its level. The file holds Markdown and nothing else: no id, no name, no kind and no front matter of Plicea's. What the element is, its id, its name and its kind, is its entry in the `children` of its level's `.adp` (section 4), as for every element that is one file:
+
+```yaml
+children:
+  - { id: arch0000000000000000000001, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
+```
+
+A `.md` file of a level that no entry names, such as a `README.md` that was copied in, is a Markdown document all the same: it shows under an id made from its path, and its file is not changed for that.
+
+The tool reads the file as it is: CommonMark with GitHub's tables, task lists, strikethrough and footnotes, and a front matter between `---` lines at the top. It shows the document as rich text, block by block, and the file as its text. A change made in the rich text changes the lines of the block it was made in and no other: what was not touched, the front matter, HTML, a footnote, a line end of either kind and the line end at the end of the file, are kept byte for byte. A block that the rich text cannot write back as it is, as HTML or a footnote, is shown and is changed in the text.
+
+A new Markdown document starts as a heading of its name and a paragraph to type over. The document the New Project wizard writes, which says what it was told, is a Markdown document.
+
+## 16. An HTML document: a file that is its text
+
+An HTML document (`adp/document-html`) is one file ending in `.html` or `.htm`, an element of its level, which holds HTML and nothing else of Plicea's. Its id, its name and its kind are its entry in the `children` of its level's `.adp` (section 4), as for a Markdown document (section 15); a `.html` file of a level that no entry names is an HTML document all the same. A web page of the project (section 12) is not an HTML document: its `page.html` is the web page's.
+
+The tool reads the file as a browser does, and shows its body as it looks, with the document's own `<style>` and nothing that runs or loads: no script, no handler, no frame, no form that sends, no style sheet or picture from the network. A picture shows where it is in the document (a `data:` address) or a PNG, JPEG, GIF or WebP file of the project, by its path from the document's folder; any other is its words. A paragraph, a heading, a list, a quote or a block of code that holds only text and its marks is typed in where it shows, and a change of it changes that element and nothing else of the file: its start and end tags, the head, the scripts and every element it leaves out are kept byte for byte. Everything else, as a table or a form, shows as it looks and is changed in the text. The document is looked at in the widths of a web page: Desktop, Tablet and Phone.
+
+A new HTML document starts as a page with its name as its title and its heading, and a paragraph to type over.
+
+A Markdown document and an HTML document are shared by Collaborate as the other documents are (spec 102), alone or with the area or group they are in. While it is shared, the document is its blocks, each with an id that is made when it is shared and never written in the file, and whatever a participant changes reaches the others as the blocks it changed, each with the text it was changed from. Where the host holds a block otherwise by then, because another changed it at the same time, both changes are kept, and where they meet at one place what reached the host first comes first. A participant's Undo takes back their own change and keeps what others changed beside it. The host's file is written as for any change of the host's own.

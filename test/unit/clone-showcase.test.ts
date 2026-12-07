@@ -1,8 +1,8 @@
 /* The showcase's program in its worker (etalii.adp spec 105, T019, research R2): the clone is made at the published
    version through the relay, the program's own service runs on it with git in the browser, and a page reaches it over
-   ports with the visitor's token, without signing in. Atlas opens, its log is the repository's real history, a commit
-   of the visitor's is kept in the clone, a second page hears it, and GitHub out of reach is said with its reason, while
-   a browser that keeps a clone works from it. Node's file system stands in for the browser's here, as browser-git does. */
+   ports. People make accounts and sign in over them, kept in the browser (amendment 1). Atlas opens, its log is the
+   repository's real history, a commit is kept in the clone, a second page hears it, and GitHub out of reach is said
+   with its reason, while a browser that keeps a clone works from it. Node's file system stands in for the browser's here, as browser-git does. */
 // tag: real git
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
@@ -45,6 +45,8 @@ function pageOf(of: Showcase, portal: 'user' | 'admin' = 'user') {
   control.start();
   of.serve(port2);
   let socket: PortSocket | undefined;
+  /* the sign-in of the page, as the page keeps it; the administration portal is signed in by the worker */
+  let token = '';
   const wire = new Wire(
     'clone',
     () => {
@@ -52,9 +54,27 @@ function pageOf(of: Showcase, portal: 'user' | 'admin' = 'user') {
       control.postMessage({ connect: theirs, portal }, [theirs]);
       return (socket = portSocket(port1));
     },
-    { ...PATIENT, session: () => socket?.session ?? '' },
+    { ...PATIENT, session: () => (portal === 'admin' ? (socket?.session ?? '') : token) },
   );
-  return { wire, states, control, close: () => (wire.close(), control.close()) };
+  const signed = (answer: { session: string }) => {
+    token = answer.session;
+    return answer;
+  };
+  return {
+    wire,
+    states,
+    control,
+    close: () => (wire.close(), control.close()),
+    /* makes an account and is signed in with it, as the sign-in page does: no start code */
+    create: async (name: string, email: string, password = 'a password of theirs') =>
+      signed(await wire.call(Identity.method.createAccount, { name, email, password, keep: true })),
+    signIn: async (email: string, password = 'a password of theirs') =>
+      signed(await wire.call(Identity.method.signIn, { email, password, keep: true })),
+    signOut: async () => {
+      await wire.call(Identity.method.signOut, {});
+      token = '';
+    },
+  };
 }
 
 before(async () => {
@@ -93,6 +113,7 @@ after(async () => {
 
 test('Atlas opens from the clone with the repository’s history, and a visitor’s commit is kept and told to every page', async () => {
   const one = pageOf(shown);
+  await one.create('Ada', 'ada@example.org');
   const projects = await one.wire.call(Projects.method.read, {});
   const atlas = projects.projects.find(project => project.id === projects.lastOpenedId);
   assert.ok(atlas, 'a project opens');
@@ -123,6 +144,7 @@ test('Atlas opens from the clone with the repository’s history, and a visitor�
 
   /* the visitor renames an item and commits it; a second page of the same browser hears it */
   const two = pageOf(shown);
+  await two.signIn('ada@example.org');
   await two.wire.call(Projects.method.open, { projectId: atlas.id });
   const item = solution.items.find(found => !found.container && found.parentId)!;
   await one.wire.call(Solution.method.rename, { projectId: atlas.id, itemId: item.id, name: `${item.name} renamed` });
@@ -193,6 +215,77 @@ test('the administration portal runs on the example data folder of the clone, si
   await wait(10);
 });
 
+test('two accounts of one browser each sign in and out, see Atlas, and have projects of their own; no password is reset (amendment 1)', async () => {
+  const one = pageOf(shown);
+  const two = pageOf(shown);
+  await one.create('Cas', 'cas@example.org');
+  await two.create('Dee', 'dee@example.org');
+  /* an email address is one account's */
+  await assert.rejects(two.create('Dee again', 'dee@example.org'));
+  const made = await one.wire.call(Projects.method.create, {
+    name: 'Cas Notes',
+    sizeId: 'web',
+    path: join(into, 'cas-notes'),
+  });
+  const listOf = async (page: ReturnType<typeof pageOf>) =>
+    (await page.wire.call(Projects.method.read, {})).projects.map(project => project.name);
+  assert.ok((await listOf(one)).includes('Cas Notes'));
+  assert.ok(!(await listOf(two)).includes('Cas Notes'), 'a project of one account is not in another’s list');
+  for (const page of [one, two])
+    assert.ok(
+      (await listOf(page)).some(name => /Atlas/.test(name)),
+      'Atlas is in both lists',
+    );
+  /* signed out, nothing of the account is answered; signed in again, it is as it was */
+  await one.signOut();
+  await assert.rejects(one.wire.call(Projects.method.read, {}));
+  await assert.rejects(one.signIn('cas@example.org', 'not their password'));
+  await one.signIn('cas@example.org');
+  assert.ok((await listOf(one)).includes('Cas Notes'));
+  assert.ok(made.project);
+  /* a password cannot be reset: no mail reaches anybody from a browser (FR-037) */
+  await assert.rejects(
+    two.wire.call(Identity.method.resetPassword, { email: 'dee@example.org', password: 'another', startCode: '' }),
+    /kept in this browser only/,
+  );
+  const read = await two.wire.call(Identity.method.read, {});
+  assert.equal(read.inBrowser, true);
+  one.close();
+  two.close();
+  await wait(10);
+});
+
+test('the first account made where the former visitor worked takes the visitor’s projects over (FR-038)', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'clone-showcase-visitor-'));
+  const of = showcase({ ...settingsOf(shown), settings: join(folder, 'settings'), commit: published });
+  /* the visitor as the showcase made it before amendment 1: its account, a project of its own, and visitor.json */
+  const before = pageOf(of);
+  const { session } = await before.create('Visitor of the showcase', 'visitor@showcase.plicea.net');
+  await before.wire.call(Projects.method.create, {
+    name: 'Visitor Notes',
+    sizeId: 'web',
+    path: join(folder, 'visitor-notes'),
+  });
+  fs.writeFileSync(join(folder, 'settings', 'visitor.json'), JSON.stringify({ session }) + '\n');
+  before.close();
+  const page = pageOf(of);
+  await page.create('Eve', 'eve@example.org');
+  assert.equal((await page.wire.call(Identity.method.read, {})).user?.name, 'Eve');
+  const names = (await page.wire.call(Projects.method.read, {})).projects.map(project => project.name);
+  assert.ok(names.includes('Visitor Notes'), 'the visitor’s project is the first account’s');
+  assert.ok(!fs.existsSync(join(folder, 'settings', 'visitor.json')));
+  /* the visitor's email address signs in no more; a second account is a new one */
+  await assert.rejects(page.signIn('visitor@showcase.plicea.net'));
+  const other = pageOf(of);
+  await other.create('Fay', 'fay@example.org');
+  const theirs = (await other.wire.call(Projects.method.read, {})).projects.map(project => project.name);
+  assert.ok(!theirs.includes('Visitor Notes'));
+  page.close();
+  other.close();
+  await of.close();
+  await rm(folder, { recursive: true, force: true });
+});
+
 test('the worker reads the author of commits by the keys of the Settings dialog', () => {
   /* the page's module draws, and is read as text here */
   const page = fs.readFileSync('src/client/common/ide/layered.ts', 'utf8');
@@ -204,21 +297,23 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   const asked = served.standIn.requests.length;
   const again = showcase({ ...settingsOf(shown), commit: published });
   const page = pageOf(again);
+  await page.signIn('ada@example.org');
   await page.wire.call(Projects.method.read, {});
   assert.equal(served.standIn.requests.length, asked, 'the clone is current: nothing is fetched');
   page.close();
-  (await again.ready())?.workspace.opened.close();
+  (await again.ready())?.opened.close();
 
   /* a newer version, and GitHub not reachable: the kept clone is worked from, and the page is told why */
   served.standIn.block(true);
   const blocked = showcase({ ...settingsOf(shown), commit: 'f'.repeat(40) });
   const kept = pageOf(blocked);
+  await kept.signIn('ada@example.org');
   await kept.wire.call(Projects.method.read, {});
   const said = kept.states.at(-1);
   assert.equal(said?.state, 'kept');
   assert.match((said as { reason: string }).reason, /GitHub cannot be reached/);
   kept.close();
-  (await blocked.ready())?.workspace.opened.close();
+  (await blocked.ready())?.opened.close();
 
   /* a browser that keeps nothing cannot show a project: it says why, and tries again when asked */
   const empty = await mkdtemp(join(tmpdir(), 'clone-showcase-empty-'));
@@ -229,6 +324,10 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
     commit: published,
   });
   const nothing = pageOf(none);
+  /* an account is made without the repository: signing in fetches nothing of it (research R13) */
+  const before = served.standIn.requests.length;
+  await nothing.create('Bea', 'bea@example.org');
+  assert.equal(served.standIn.requests.length, before, 'nothing was asked of the repository');
   const failed = await nothing.wire.call(Projects.method.read, {}).catch((error: unknown) => error);
   assert.ok(failed instanceof Error);
   assert.equal(nothing.states.at(-1)?.state, 'failed');
@@ -237,7 +336,7 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   for (let n = 0; n < 200 && nothing.states.at(-1)?.state !== 'ready'; n++) await wait(25);
   assert.equal(nothing.states.at(-1)?.state, 'ready');
   nothing.close();
-  (await none.ready())?.workspace.opened.close();
+  (await none.ready())?.opened.close();
   await rm(empty, { recursive: true, force: true });
 });
 

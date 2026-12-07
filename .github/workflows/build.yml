@@ -2,10 +2,10 @@
 # contracts/publish-workflow.md), and makes Plicea's three outputs: the pages at plicea.net (the publish job), the
 # download to host and the desktop app (the outputs job).
 # On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
-# The hosted-experiment jobs check the types and the formatting, build the pages and the program, as the publishing
+# The plicea jobs check the types and the formatting, build the pages and the program, as the publishing
 # workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
 # five parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
-# The hosted-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
+# The plicea-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
 # program (etalii.adp spec 096, SC-013); on a pull request it runs when what it measures changed.
 name: Build
 
@@ -44,8 +44,8 @@ jobs:
 
   # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
   # into five parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
-  hosted-experiment:
-    name: hosted-experiment (${{ matrix.part }})
+  plicea:
+    name: plicea (${{ matrix.part }})
     runs-on: ubuntu-latest
     # a part takes ten minutes at most; a test that hangs ends the part rather than holding a runner for hours
     timeout-minutes: 30
@@ -56,7 +56,7 @@ jobs:
           # the unit tests, the merge of two clones, the looks of the table and the web pages against their record, and
           # a collaboration of a host and two guests through a relay on the loopback
           - part: unit
-            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs
+            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/text-collaborate.mjs
           # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
           # projects, the search for a password anywhere, and the first tools on a clone
           - part: program 1
@@ -105,7 +105,7 @@ jobs:
   # Explorer and of the log there within two seconds (etalii.adp spec 096, SC-013). The repository is made by the test
   # and is not in this one. A job of its own, so that its seconds are measured on a runner that does nothing else; it
   # is skipped where nothing it measures changed.
-  hosted-large:
+  plicea-large:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -152,7 +152,7 @@ jobs:
   # "Actions: write" on etalii.adp.ide.plicea.site only. Without it the job says so and passes.
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: [hosted-experiment, hosted-large]
+    needs: [plicea, plicea-large]
     runs-on: ubuntu-latest
     steps:
       - name: Start Publish of plicea.net
@@ -172,7 +172,7 @@ jobs:
 
   relay:
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: [hosted-experiment, hosted-large]
+    needs: [plicea, plicea-large]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

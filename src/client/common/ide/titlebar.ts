@@ -6,7 +6,7 @@ import { ico } from '../icons.tsx';
 import { go } from '../nav';
 import { dialog, menu, menuAt, toast, type MenuEntry } from '../popups';
 import { setTheme, setVar } from '../prefs';
-import { personal, visit } from '../../../storage';
+import { personal, visit, visitsClone } from '../../../storage';
 import { PAGES } from './layered';
 import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
@@ -23,13 +23,13 @@ import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, locked
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
 import { askManageRemotes, noRemoteWarning } from './remotes';
-import { repaint, repaintEverything } from './repaint';
+import { repaint } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
 import { next } from './views';
-import { keep, settle, state } from './state';
-import { act, inTurn, project, refused, storage } from './storage';
-import { saveTyped } from './tools/code';
+import { undo, undoLabels } from './undo';
+import { keep, state } from './state';
+import { act, project, refused, storage } from './storage';
 import { goingEntries } from './tools/merge';
 
 const search = (): void => {
@@ -43,38 +43,6 @@ const git = (command: Promise<{ message: string }>): void => {
   });
 };
 const fetched = (): void => git(project.git.fetch());
-/* takes the last change back, or does it again; what was selected or open and is gone gives way to what is there. A
-   text that was typed in and not saved yet is saved first, so that it is the last change, and it has its turn after
-   the edits that are on their way, which are the changes before it. */
-/* the collaboration whose steps Undo takes back in a document: of a shared document, but not of the canvas of a shared
-   area or group, whose changes are the project's */
-const sharedSteps = (item: Item | null) => (item && !item.children ? hostings.of(item) : undefined);
-const undo = (again = false): void => {
-  /* while a shared document shows, the host's own steps in it are taken back by its collaboration (spec 102) */
-  const sharing = sharedSteps(state.document);
-  if (sharing) {
-    void sharing.collaboration.hostUndo(again, state.document?.id).then(why => {
-      if (why) toast(why);
-      repaintEverything();
-    });
-    return;
-  }
-  void saveTyped()
-    .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
-    .then(done => {
-      if (done) {
-        settle();
-        repaintEverything();
-      }
-    });
-};
-/* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the
-   project's */
-const undoLabels = (): { undo: string; redo: string } =>
-  sharedSteps(state.document)?.collaboration.hostLabels(state.document?.id) ?? {
-    undo: project.history.undoLabel,
-    redo: project.history.redoLabel,
-  };
 const signOut = (): void => {
   void hostings.stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
@@ -94,13 +62,14 @@ const startOver = (): void =>
       void storage.startOver().then(() => location.reload());
     },
   );
-/* the entries a visitor of the showcase gets in place of signing out, who is signed in to nothing (FR-021, FR-023) */
-const leaving = (): MenuEntry[] =>
-  storage.visitor
-    ? storage.canStartOver
-      ? [{ label: 'Start Over…', action: startOver }]
-      : []
-    : [{ label: 'Sign Out', action: signOut }];
+/* the showcase's administration portal is signed in by the showcase itself, and has nothing to sign out of (spec 105,
+   FR-023); every other page of it signs out as the program's do (amendment 1, FR-036) */
+const signsOut = (): boolean => !(visitsClone() && portal.single);
+/* Sign Out, and Start Over in the showcase on a clone (FR-021) */
+const leaving = (): MenuEntry[] => [
+  ...(storage.canStartOver ? [{ label: 'Start Over…', action: startOver }] : []),
+  ...(signsOut() ? [{ label: 'Sign Out', action: signOut }] : []),
+];
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
@@ -524,7 +493,7 @@ export function mountTitlebar(): void {
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings…', icon: 'user' },
         ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
-        ...(storage.visitor ? [] : ['-' as const, { label: 'Sign Out', action: signOut }]),
+        ...(signsOut() ? ['-' as const, { label: 'Sign Out', action: signOut }] : []),
       ],
       rect.right - 230,
       rect.bottom + 3,

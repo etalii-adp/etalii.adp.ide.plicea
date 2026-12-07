@@ -21,6 +21,12 @@ export interface Lines<O extends SharedObject = SharedObject> {
   lineOf(object: O): string;
   objectOf(line: string): O | undefined;
   settled?(document: Shared<O>): Shared<O>;
+  /* An object as a change sends it, with what it was before where the kind keeps that, and the object the host holds
+     once such a change of it arrives, where the host no longer holds what it was changed from (spec 102 data-model,
+     amended for spec 107, FR-036): a block of a text carries the text it was changed from, and the host merges both
+     changes. A kind that says neither has an object replaced whole. */
+  sent?(object: O, before: O | undefined): O;
+  merged?(held: O, incoming: O): O;
 }
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
@@ -62,6 +68,32 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
   for (const object of setting.values()) if (!removing.has(object.id)) objects.push(object);
   const next = { ...document, objects };
   return lines.settled ? { ...next, objects: lines.settled(next).objects } : next;
+}
+
+/* a change as a participant sends it: each object with what the kind keeps of it as it was before */
+export function sentChange<O extends SharedObject>(change: Change<O>, before: Shared<O>, lines: Lines<O>): Change<O> {
+  const sent = lines.sent;
+  if (!sent) return change;
+  const was = byId(before);
+  return { ...change, set: change.set.map(object => sent(object, was.get(object.id))) };
+}
+/* a change as the host carries it out on its document: each object merged with the one it holds, where the kind
+   merges */
+export function mergedChange<O extends SharedObject>(
+  document: Shared<O>,
+  change: Change<O>,
+  lines: Lines<O>,
+): Change<O> {
+  const merged = lines.merged;
+  if (!merged) return change;
+  const held = byId(document);
+  return {
+    ...change,
+    set: change.set.map(object => {
+      const now = held.get(object.id);
+      return now ? merged(now, object) : merged(object, object);
+    }),
+  };
 }
 
 /* a change as it travels */
@@ -144,7 +176,10 @@ function reversal(
     if (!current) return { refused: gone(id) };
     if (wanted === undefined) change.remove.push(id);
     else {
-      const next = restored(current, left, wanted);
+      /* a kind that merges takes its own change back as a change of what is there now, so that what another
+         changed in the same object since is kept (a block of a text, spec 107 FR-038) */
+      const next =
+        lines.sent && lines.merged ? lines.merged(current, lines.sent(wanted, left)) : restored(current, left, wanted);
       if (lines.lineOf(next) !== lines.lineOf(current)) change.set.push(next);
     }
   }

@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { FAULTS, FINE, make, repair } from '../errors/make.mjs';
-import { row } from './page.mjs';
+import { opened, row } from './page.mjs';
 import { assert, committed, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { openEveryRow, settled } from './tree.mjs';
 
@@ -85,7 +85,7 @@ await test('each error is a row of the Problems with its files, disables exactly
     const conflict = FAULTS.find(fault => fault.code === 'conflict');
     await row(page, 'Merged').click();
     await page.locator('#doc-disabled', { hasText: conflict.says }).waitFor();
-    await page.locator('#doc .code', { hasText: '<<<<<<< HEAD' }).waitFor();
+    await opened(page, '<<<<<<< HEAD').waitFor();
     await page.locator('#tree').press('F2');
     await settled(page);
     assert((await page.locator('#rn').count()) === 0, 'The name of a disabled item can be changed.');
@@ -99,7 +99,7 @@ await test('each error is a row of the Problems with its files, disables exactly
       );
     await page.keyboard.press('Escape');
     await row(page, FINE.name).click();
-    await page.locator('#doc .code').waitFor();
+    await opened(page).waitFor();
     assert((await page.locator('#doc-disabled').count()) === 0, 'A document nothing is wrong with shows as disabled.');
     await page.locator('#tree').press('F2');
     await page.locator('#rn').waitFor();

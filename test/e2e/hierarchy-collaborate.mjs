@@ -67,7 +67,16 @@ async function test(name, run) {
 const host = await pageOf({ width: 1440, height: 900 });
 let ana;
 let link;
-const SHARED = ['Documentation', 'Platform map', 'Data quality dynamics', 'Platform sketch'];
+/* every item under the area is of a kind that collaborates: the Markdown and HTML documents too (spec 107) */
+const SHARED = [
+  'Documentation',
+  'Architecture overview',
+  'Onboarding guide',
+  'Release notes',
+  'Platform map',
+  'Data quality dynamics',
+  'Platform sketch',
+];
 
 await test('hierarchy: the host starts collaborating on an area from the Explorer', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
@@ -97,8 +106,6 @@ await test('hierarchy: the guest sees the area, the shared items under it and th
   );
   const rows = await rowsOf(ana);
   for (const name of SHARED) if (!rows.includes(name)) fail(`the guest's Explorer has no ${name}: ${rows.join(', ')}`);
-  for (const name of ['Architecture overview', 'Onboarding guide'])
-    if (rows.includes(name)) fail(`the guest's Explorer shows ${name}, which is not shared`);
   const above = await row(host, 'Documentation').evaluate(one => {
     const names = [];
     for (let at = one.previousElementSibling; at; at = at.previousElementSibling)
@@ -118,7 +125,6 @@ await test("hierarchy: the area's canvas shows at the guest, and an item above i
     async () => `the guest's canvas shows ${(await cardsOf(ana)).join(', ')}`,
   );
   const cards = await cardsOf(ana);
-  if (cards.includes('Architecture overview')) fail('the canvas at the guest shows a card that is not shared');
   const project = (await rowsOf(ana))[0];
   await row(ana, project).dblclick();
   await new Promise(done => setTimeout(done, 300));
@@ -147,7 +153,7 @@ await test('hierarchy: the host sees which items are shared in its Explorer, and
     async () => `the host's Explorer marks ${(await markedOf(host)).join(', ')} as shared`,
   );
   const marked = await markedOf(host);
-  for (const name of ['Architecture overview', 'Onboarding guide', 'Atlas Platform'])
+  for (const name of ['Team', 'Atlas Platform'])
     if (marked.includes(name)) fail(`the host's Explorer marks ${name} as shared, which is not`);
   if ((await markedOf(ana)).length) fail("the guest's Explorer marks items as shared");
   await row(host, 'Documentation').dblclick();
@@ -180,6 +186,20 @@ await test("hierarchy: a card the guest moves on the area's canvas moves at the 
     async () => (await placeOf(host, 'Platform map')) === moved,
     async () =>
       `the card is at ${await placeOf(host, 'Platform map')} at the host (${before} before), ${moved} at the guest`,
+  );
+});
+
+await test('hierarchy: a Markdown document under the area opens at the guest, and a word it types shows at the host', async () => {
+  await row(ana, 'Architecture overview').dblclick();
+  await ana.locator('#doc .rich-doc').waitFor();
+  await row(host, 'Architecture overview').dblclick();
+  await host.locator('#doc .rich-doc').waitFor();
+  await ana.locator('#doc .rich-block').nth(1).click();
+  await ana.keyboard.press('End');
+  await ana.keyboard.type(' Typed in the shared area.');
+  await until(
+    async () => (await host.locator('#doc .rich-doc').innerText()).includes('Typed in the shared area.'),
+    "the guest's words do not show at the host",
   );
 });
 
@@ -290,7 +310,7 @@ await test('hierarchy: the project is shared from its root, with every shared it
     },
     async () => `the guest of the project's Explorer shows ${(await rowsOf(bo)).join(', ')}`,
   );
-  if ((await rowsOf(bo)).includes('Architecture overview')) fail('the guest of the project sees a text no tool shares');
+  if ((await rowsOf(bo)).includes('Team')) fail('the guest of the project sees a knowledge table no tool shares');
   /* the root opens as the project's canvas, with the cards of its areas */
   await until(
     async () => (await cardsOf(bo)).includes('Documentation'),
