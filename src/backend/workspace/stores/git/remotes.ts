@@ -1,0 +1,64 @@
+/* The remotes of the project's own repository, as the program answers it (spec 106, FR-013 to FR-019): adding,
+   renaming, pointing elsewhere and removing one. A linked repository is read-only, and refused. */
+import { Refused } from '../../../../storage/backend';
+import { Git } from '../../../../storage/gen/adp/storage/v1/git_pb';
+import { addRemote, removeRemote, renameRemote, setRemoteAddress } from '../../git/remotes';
+import { inTurn } from '../history';
+import type { Opened } from '../opened';
+import type { Call } from '../../../backends/common/server/core';
+import type { GitContext } from './steps';
+
+const named = (name: string): string => {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Refused('invalid', 'A remote needs a name.');
+  return trimmed;
+};
+const addressed = (address: string): string => {
+  const trimmed = address.trim();
+  if (!trimmed) throw new Refused('invalid', 'A remote needs an address.');
+  return trimmed;
+};
+
+export function serveRemotes(context: GitContext): void {
+  const { server, project, own, now, byGit, tell } = context;
+  /* does what git is asked for in the project's turn, and tells every window what git says after it */
+  const change = async (
+    request: { projectId: string; root: string },
+    call: Call,
+    does: (opened: Opened) => Promise<void>,
+    message: string,
+  ): Promise<{ message: string }> => {
+    const opened = await project(request, call);
+    await own(opened, request.root);
+    return inTurn(opened, async () => {
+      await now(opened);
+      await byGit(() => does(opened));
+      await opened.git.settled();
+      await tell(opened, call);
+      return { message };
+    });
+  };
+  server.on(Git.method.addRemote, (request, call) => {
+    const [name, address] = [named(request.name), addressed(request.address)];
+    return change(request, call, opened => addRemote(opened.git.repository, name, address), `Added remote ${name}`);
+  });
+  server.on(Git.method.renameRemote, (request, call) => {
+    const [from, to] = [named(request.from), named(request.to)];
+    return change(request, call, opened => renameRemote(opened.git.repository, from, to), `Renamed ${from} to ${to}`);
+  });
+  server.on(Git.method.setRemoteAddress, (request, call) => {
+    const [name, address] = [named(request.name), addressed(request.address)];
+    return change(
+      request,
+      call,
+      opened => setRemoteAddress(opened.git.repository, name, address),
+      `${name} now goes to ${address}`,
+    );
+  });
+  server.on(Git.method.removeRemote, (request, call) => {
+    const name = named(request.name);
+    return change(request, call, opened => removeRemote(opened.git.repository, name), `Removed remote ${name}`);
+  });
+  /* the program keeps no credential: git's own helper does */
+  server.on(Git.method.forgetCredentials, () => ({ message: 'This computer keeps no credentials of its own.' }));
+}
