@@ -55,7 +55,10 @@ test('a commit that is not the tip of a branch is cloned by its id, one commit d
   await rm(dir, { recursive: true, force: true });
 });
 
-test('a newer commit is fetched by its id relative to what is held, and the log deepens on demand', async () => {
+/* The log deepens to a depth counted from the commit shown, not by `relative`: what git's server answers to a relative
+   deepening of a history with two shallow ends differs between git 2.43 and 2.56, and GitHub's version is not ours to
+   know. */
+test('a newer commit is fetched by its id, and the log deepens on demand', async () => {
   const dir = await fresh();
   await git.clone({ fs, http, dir, url: served.url, ref: commits[1], depth: 1, singleBranch: true, headers });
   await git.fetch({
@@ -79,8 +82,7 @@ test('a newer commit is fetched by its id relative to what is held, and the log 
     dir,
     url: served.url,
     ref: commits[2],
-    depth: 1,
-    relative: true,
+    depth: 3,
     singleBranch: true,
     headers,
     tags: false,
