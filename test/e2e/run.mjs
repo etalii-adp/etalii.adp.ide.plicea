@@ -259,8 +259,13 @@ await test('start page: comes up without loading the storage', async (context, e
     loaded.every(l => l.endsWith(' 200')),
     'something did not load: ' + loaded.filter(l => !l.endsWith(' 200')).join(', '),
   );
-  const scripts = loaded.filter(l => /\.js /.test(l));
-  assert(scripts.length <= 4, 'the start page loads more scripts than its own: ' + scripts.join(', '));
+  /* how its code is cut into files is the bundler's; what matters is that none of it is the storage's: the source maps
+     of what it loaded name no backend, no example and nothing of the program */
+  const scripts = loaded.filter(l => /\.js 200$/.test(l)).map(l => l.slice(0, -' 200'.length));
+  const sources = [];
+  for (const script of scripts) sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
+  const storage = sources.filter(s => /src\/storage\/(?!local\.ts|text\.ts)|_example|workspace\//.test(s));
+  assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
 
 await test("browser storage: a change and the window's own state are there after a reload", async (context, errors) => {
