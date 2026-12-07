@@ -161,6 +161,12 @@ export class Link {
   onState(listener: (state: BackendState) => void): () => void {
     return this.backend.onState(listener);
   }
+  get notice(): string {
+    return this.backend.notice ?? '';
+  }
+  onNotice(listener: () => void): () => void {
+    return this.backend.onNotice?.(listener) ?? (() => undefined);
+  }
 
   private route(event: Event): void {
     const apply = this.stores.get(event.store + '/' + event.projectId);

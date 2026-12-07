@@ -50,6 +50,11 @@ export interface Backend {
   watch(listener: (event: Event) => void): () => void;
   readonly state: BackendState;
   onState(listener: (state: BackendState) => void): () => void;
+  /* what a backend says of where it keeps the data beside its state, where there is something to say: the showcase on
+     a clone working from what the browser keeps (etalii.adp spec 105, FR-026), or the visitor's work differing from the
+     published version (FR-022) */
+  readonly notice?: string;
+  onNotice?(listener: () => void): () => void;
   close(): void;
 }
 

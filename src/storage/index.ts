@@ -167,6 +167,13 @@ export class Storage {
   onState(listener: (state: BackendState) => void): () => void {
     return this.link.onState(listener);
   }
+  /* what the backend says of where it keeps the data, where there is something to say (backend.ts) */
+  get notice(): string {
+    return this.link.notice;
+  }
+  onNotice(listener: () => void): () => void {
+    return this.link.onNotice(listener);
+  }
   /* told when an answer takes long enough to say so, and when it is there */
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.link.onWaiting(listener);

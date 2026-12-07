@@ -4,7 +4,7 @@
    worker says of the clone (preparing, ready, working from what is kept, failed and why) the backend holds, so that a
    page can say it, and it can ask the worker to try again or to start over. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import { Refused, type CallOptions } from '../../backend';
+import { Refused, Unreachable, type CallOptions } from '../../backend';
 import { Projects } from '../../gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../ids';
 import { visit } from '../../local';
@@ -77,7 +77,11 @@ export class CloneWire extends Wire {
     const asked = (request as { projectId?: string }).projectId;
     if (method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
       throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
-    const answer = await super.call(method, request, options);
+    const answer = await super.call(method, request, options).catch((error: unknown) => {
+      /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
+      if (error instanceof Unreachable && this.said.state === 'failed') throw new Unreachable(this.said.reason);
+      throw error;
+    });
     if (method === (Projects.method.read as unknown)) {
       const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
       const named = new Set(snapshot.projects.map(project => project.name));
@@ -88,6 +92,17 @@ export class CloneWire extends Wire {
   /** what the worker last said of the clone */
   get clone(): CloneState {
     return this.said;
+  }
+  /* what the page says beside the state of the storage (backend.ts) */
+  get notice(): string {
+    const said = this.said;
+    if (said.state === 'ready') return said.record.differs ? DIFFERS : '';
+    if (said.state === 'kept')
+      return `${said.reason} The showcase works from what this browser keeps.${said.record.differs ? ' ' + DIFFERS : ''}`;
+    return '';
+  }
+  onNotice(listener: () => void): () => void {
+    return this.onClone(() => listener());
   }
   onClone(listener: (state: CloneState) => void): () => void {
     this.cloneListeners.add(listener);
@@ -102,6 +117,10 @@ export class CloneWire extends Wire {
     this.control.postMessage({ startOver: true });
   }
 }
+
+/** What the page says where the visitor's work could not be placed on a newer published version (FR-022). */
+export const DIFFERS =
+  'Your work here differs from the newest published version of the showcase. File › Start Over takes that version.';
 
 /* the projects of the example workspace that do not open, by the id the showcase in the page gives them */
 const OTHERS = new Map(

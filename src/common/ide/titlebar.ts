@@ -301,7 +301,7 @@ const storageNote = (): string =>
       ? 'Connecting to the storage…'
       : waiting
         ? 'Waiting for the storage…'
-        : '';
+        : storage.notice;
 
 /* draws the status bar, for the selected item */
 export function renderStatus(): void {
@@ -510,6 +510,7 @@ export function mountTitlebar(): void {
     renderStatus();
   });
   storage.onState(renderStatus);
+  storage.onNotice(renderStatus);
 
   /* Alt+C shows the open item in the next of its ways; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
      field, where they belong to the typing. The keys of the commands for what is selected in the document that shows
