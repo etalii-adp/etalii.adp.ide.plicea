@@ -3,7 +3,14 @@
    by the parts. Which storage a page starts with is said on the first element of its page (frame.mjs), where
    connect() reads it. */
 import type { connect, Storage } from '../../../storage';
-import type { HostAccounts, HostCollaborate, ToolProperties, ToolReads, ToolViews } from '../tool/contract';
+import type {
+  HostAccounts,
+  HostAdministration,
+  HostCollaborate,
+  ToolProperties,
+  ToolReads,
+  ToolViews,
+} from '../tool/contract';
 import type { Language } from '../../tools/language';
 import type { MenuEntry } from '../popups';
 import type { Item, PanelId } from './types';
@@ -34,6 +41,8 @@ export interface Portal {
   itemMenu?: (item: Item, menu: MenuEntry[]) => MenuEntry[];
   /* what an administrator does to an account, where the page's tools act on accounts (contract.ts, HostAccounts) */
   accounts?: HostAccounts;
+  /* the administration portal's own store, where the page is that portal (contract.ts, HostAdministration) */
+  administration?: HostAdministration;
   /* what the page does once its person signed out, where it has a sign-in of its own; without it the page goes to
      the login page */
   signedOut?: () => void;

@@ -41,7 +41,7 @@ let marked: string | null = null;
 /* The entity types of a model as its document holds them, where the storage brings none as items of their own: a real
    workspace shows such a model from its text, read-only, and its entity types are only in that text. */
 function fromText(item: Item): { entities: Item[]; relations: Relation[] } {
-  const doc = host.stores.project.content.doc<OntologyDocument>(item);
+  const doc = host.stores.doc<OntologyDocument>(item);
   const entities = Object.entries(doc?.entities ?? {}).map(
     ([id, content]): Item =>
       ({
@@ -102,7 +102,7 @@ function paint(area: HTMLElement, item: Item): void {
 async function add(area: HTMLElement, item: Item, entry: string, at?: Point): Promise<void> {
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
-  const made = await host.stores.act(host.stores.project.solution.add(item, needs.toolbox.kindOf(entry)));
+  const made = await host.stores.act(host.stores.add(item, needs.toolbox.kindOf(entry)));
   if (!made) return;
   const entity = made.item;
   if (on)

@@ -48,12 +48,12 @@ const hosting = collaborateOf(hostings, collaboratePanel);
 
 export const toolHost: ToolHost = {
   stores: {
-    get storage() {
-      return storage;
-    },
-    get project() {
-      return project;
-    },
+    doc: item => project.content.doc(item),
+    state: item => project.content.state(item),
+    held: item => project.content.held(item),
+    onArrive: listener => project.content.onArrive(listener),
+    add: (parent, kind) => project.solution.add(parent, kind),
+    options: name => storage.catalogue.options(name),
     act,
     refused,
   },
@@ -99,6 +99,10 @@ export const toolCapabilities: ToolCapabilities = {
   /* the host's collaborations, or the shared view's own where the page is one */
   get collaborate() {
     return portal.collaborate ?? hosting;
+  },
+  /* the administration portal's store, where the page is that portal; elsewhere none is offered */
+  get administration() {
+    return portal.administration as ToolCapabilities['administration'];
   },
 };
 

@@ -74,14 +74,14 @@ const relatedTo = (
 ): { item: Item | undefined; doc: Doc | null | undefined } => {
   if (!property.target) return { item, doc };
   const other = host.items.byId(property.target);
-  return { item: other, doc: other && host.stores.project.content.doc<KnowledgeTableDocument>(other) };
+  return { item: other, doc: other && host.stores.doc<KnowledgeTableDocument>(other) };
 };
 
 /* The table of an item once it is read: nothing for one that cannot be read, and for one the storage does not
    answer for within the time a person waits. */
 const tableOf = (item: Item): Promise<Doc | null> =>
   new Promise(done => {
-    const now = host.stores.project.content.doc<KnowledgeTableDocument>(item);
+    const now = host.stores.doc<KnowledgeTableDocument>(item);
     if (now !== undefined) return done(now);
     const end = (read: Doc | null): void => {
       stop();
@@ -89,9 +89,8 @@ const tableOf = (item: Item): Promise<Doc | null> =>
       done(read);
     };
     /* what is held is looked at without asking again: a reading that failed is not started over and over */
-    const stop = host.stores.project.content.onArrive(() => {
-      if (host.stores.project.content.held(item))
-        end(host.stores.project.content.doc<KnowledgeTableDocument>(item) ?? null);
+    const stop = host.stores.onArrive(() => {
+      if (host.stores.held(item)) end(host.stores.doc<KnowledgeTableDocument>(item) ?? null);
     });
     const late = setTimeout(() => end(null), 3000);
   });
@@ -305,7 +304,7 @@ export const view: Tool = toolBy(() =>
        taken for one that changes nothing. */
       const id = shown.item.id;
       const ahead = aheadOf(id);
-      const now = (): Doc => ahead.now() ?? host.stores.project.content.doc<KnowledgeTableDocument>(shown.item) ?? doc;
+      const now = (): Doc => ahead.now() ?? host.stores.doc<KnowledgeTableDocument>(shown.item) ?? doc;
       const does: TableShown['does'] = (by, pick) => {
         const { after, refused } = attempted(now(), by);
         if (after) {
@@ -363,8 +362,8 @@ export const view: Tool = toolBy(() =>
           .editSeveral(() => {
             /* worked out again on the two tables as they are when its turn comes */
             const [there, held] = [
-              host.stores.project.content.doc<KnowledgeTableDocument>(other),
-              host.stores.project.content.doc<KnowledgeTableDocument>(shown.item),
+              host.stores.doc<KnowledgeTableDocument>(other),
+              host.stores.doc<KnowledgeTableDocument>(shown.item),
             ];
             if (!there || !held) return undefined;
             const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];

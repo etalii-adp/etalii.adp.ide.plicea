@@ -61,13 +61,13 @@ const jsonSchema = (item: Item, fields: DeepReadonly<SchemaField[]>): string =>
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking a field
    away or adding one draws it again. */
 export const view: Tool = (area, schemaItem) => {
-  const doc = host.stores.project.content.doc<SchemaDocument>(schemaItem);
+  const doc = host.stores.doc<SchemaDocument>(schemaItem);
   if (doc === undefined) {
     host.documents.waiting(area, schemaItem);
     return;
   }
   const { fields, settings } = doc ?? EMPTY;
-  const options = (list: string) => host.stores.storage.catalogue.options(list);
+  const options = (list: string) => host.stores.options(list);
   const change = (by: (doc: SchemaDocument) => void): Promise<unknown> => host.documents.edit(schemaItem, EMPTY, by);
   /* adds a field of a type, in the designer, and puts the caret in its name, to give it one */
   const add = (type: string): Promise<void> =>

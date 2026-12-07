@@ -113,7 +113,16 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
   assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'tools', 'ui']);
-  assert.deepEqual(capabilities, ['toolbox', 'edits', 'graph', 'map', 'clipboard', 'accounts', 'collaborate']);
+  assert.deepEqual(capabilities, [
+    'toolbox',
+    'edits',
+    'graph',
+    'map',
+    'clipboard',
+    'accounts',
+    'collaborate',
+    'administration',
+  ]);
   const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
   for (const file of tools) {
     const text = await readFile(file, 'utf8');
@@ -123,7 +132,8 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
     assert.doesNotMatch(text, /\brepaint\(/, `${file} names parts of the page`);
   }
   assert.deepEqual(await capabilitiesByFolder(), {
-    'src/client/admin/tools/admin-user': ['accounts'],
+    'src/client/admin/tools/admin-repository': ['administration'],
+    'src/client/admin/tools/admin-user': ['accounts', 'administration'],
     'src/client/tools/adp/analysis-map': ['map'],
     'src/client/tools/adp/data-entity': ['toolbox'],
     'src/client/tools/adp/data-geojson': ['map'],

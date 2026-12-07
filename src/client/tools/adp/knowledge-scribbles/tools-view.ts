@@ -154,7 +154,7 @@ const END_NAMES: Record<ScribblesLineEnd, string> = {
 const written = (item: Item, label: string, by: (doc: ScribblesDocument) => ScribblesDocument): Promise<boolean> =>
   host.documents
     .editSeveral(() => {
-      const held = host.stores.project.content.doc<ScribblesDocument>(item);
+      const held = host.stores.doc<ScribblesDocument>(item);
       if (held === undefined) return undefined;
       const doc = (held ?? { objects: [] }) as ScribblesDocument;
       const next = by(doc);

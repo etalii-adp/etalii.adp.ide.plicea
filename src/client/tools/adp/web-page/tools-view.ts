@@ -40,11 +40,11 @@ let shown: PropSheet | null = null;
 /* True where a page has no document to draw: its files cannot be read as one page, and it says why. No page is drawn
    of a part of it, nor the empty page of one nothing was written of yet (spec 099, FR-017). */
 const unreadPage = (item: Item, doc: DeepReadonly<PageDocument> | null): boolean =>
-  host.documents.unread(item, doc) || (doc === null && !!host.stores.project.content.state(item)?.notText);
+  host.documents.unread(item, doc) || (doc === null && !!host.stores.state(item)?.notText);
 
 /* draws the designer of a page, or that its document is on its way */
 function paint(area: HTMLElement, item: Item): void {
-  const doc = host.stores.project.content.doc<PageDocument>(item);
+  const doc = host.stores.doc<PageDocument>(item);
   if (doc === undefined) {
     host.documents.waiting(area, item);
     return;
@@ -95,7 +95,7 @@ const fromOf = (own: Item): string =>
 /* what the Properties show of the section at a place, as the page is now; nothing where the page has no such section
    or cannot be read */
 function sheetOf(item: Item, at: number): PropSheet | null {
-  const doc = host.stores.project.content.doc<PageDocument>(item);
+  const doc = host.stores.doc<PageDocument>(item);
   if (doc === undefined || unreadPage(item, doc)) return null;
   const sections = sectionsOf(doc);
   const section = sections[at];
@@ -186,12 +186,8 @@ function add(area: HTMLElement, item: Item, component: string, at?: Point): Prom
       });
     })
     .then(() =>
-      added(
-        area,
-        '.pg',
-        made,
-        host.stores.project.content.doc<PageDocument>(item)?.sections[made]?.name === component,
-        section => pick(area, item, section),
+      added(area, '.pg', made, host.stores.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
+        pick(area, item, section),
       ),
     );
 }
@@ -206,7 +202,7 @@ export const view: Tool = (area, item) => {
     shown = null;
   }
   showing = item.id;
-  const doc = host.stores.project.content.doc<PageDocument>(item);
+  const doc = host.stores.doc<PageDocument>(item);
   needs.toolbox.offers(
     item,
     'the page',

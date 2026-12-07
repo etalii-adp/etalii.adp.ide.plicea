@@ -1,14 +1,18 @@
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import { type Item } from '../../../common/tool/kit';
 
-export type Details = Awaited<ReturnType<typeof host.stores.storage.admin.repository>>;
+/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts): the portal's
+   own store of its users, repositories and their sizes */
+const needs = { administration: capability('administration') } as const;
+
+export type Details = Awaited<ReturnType<typeof needs.administration.repository>>;
 const details = new Map<string, Details>();
 const asked = new Set<string>();
 /* the details of a repository; none until they are there, and the parts are drawn again when they are */
 export function detailsOf(repository: Item): Details | undefined {
   if (!asked.has(repository.id)) {
     asked.add(repository.id);
-    host.stores.storage.admin.repository(repository.id).then(
+    needs.administration.repository(repository.id).then(
       read => {
         details.set(repository.id, read);
         host.window.redraw({ sheet: true });
@@ -27,15 +31,15 @@ export function readAgain(repository: Item): void {
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
 export function sizeOf(item: Item) {
-  sizes ??= host.stores.storage.admin.loadSizes().then(() => host.window.redraw({ sheet: true }));
-  return host.stores.storage.admin.sizes.get(item.id);
+  sizes ??= needs.administration.loadSizes().then(() => host.window.redraw({ sheet: true }));
+  return needs.administration.sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
 export const calculate = (item: Item): void => {
-  host.stores.storage.admin.calculateSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+  needs.administration.calculateSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
 };
 export const stop = (item: Item): void => {
-  host.stores.storage.admin.stopSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
+  needs.administration.stopSize(item.id).then(() => host.window.redraw({ sheet: true }), host.stores.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];
