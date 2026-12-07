@@ -1,6 +1,9 @@
 /* What runs a step of making the pages and the program: the build, which writes what is generated first (build.mjs),
    and the one action that starts a real workspace (src/service/workspace/run.mjs). */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { stale } from './src/service/workspace/fresh.mjs';
 
 /* What runs the steps of making the program in a folder, each stopping this process with the words and the code of a
    step that fails. Node is started by its full path and never through a command shell: on Windows that path has a
@@ -19,4 +22,16 @@ export function steps(here) {
     if (ran.status !== 0) process.exit(ran.status ?? 1);
   };
   return { node, npm };
+}
+
+/* Builds the pages and the program where they are not built yet, or are behind what they are built from, as after a
+   pull: what npm run service and npm run application do before they start anything. */
+export function built(here) {
+  const { node, npm } = steps(here);
+  const why = stale(here);
+  if (!why) return;
+  console.log(`Building the pages and the program. ${why}`);
+  if (!existsSync(resolve(here, 'node_modules'))) npm(['ci']);
+  /* the build writes what it generates again itself, so the pages never carry what an earlier state left */
+  node(['build.mjs']);
 }
