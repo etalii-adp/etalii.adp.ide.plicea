@@ -13,7 +13,8 @@ import type { ItemSchema } from '../../../storage/gen/adp/storage/v1/solution_pb
 import { gitHashOf } from '../../../storage/ids';
 import { diskOf } from '../../../storage/rules';
 import { catalogue } from '../common/catalogue';
-import { entitiesOf } from './kept';
+import { heldIn } from './kept';
+import { insideFormOf } from '../../tools/insides';
 import { at } from './start';
 
 type ItemInit = MessageInitShape<typeof ItemSchema>;
@@ -114,7 +115,8 @@ export function started(all: Record<string, string>, folder: string, around: Aro
   const kindOf = (type: string, where: string): Kind => kindIn(of, type, where);
   const items: ItemInit[] = [];
   const levels: LevelInit[] = [];
-  const modelled: { item: ItemInit; file: string }[] = [];
+  /* the items whose documents hold items of their own, with their kind and their file */
+  const modelled: { item: ItemInit; kind: Kind; file: string }[] = [];
   const documents = new Map<string, string>();
   const files = new Map<string, Map<string, string>>();
   const views = new Map<string, ViewMode>();
@@ -204,18 +206,19 @@ export function started(all: Record<string, string>, folder: string, around: Aro
           addedAt: moment(note.at, around.asOf),
         })),
       });
-    if (kind.tool === 'onto') modelled.push({ item, file: documents.get(part.id) ?? '' });
+    if (insideFormOf(kind.type)) modelled.push({ item, kind, file: documents.get(part.id) ?? '' });
     return part.id;
   };
   const root = folder ? read(all, folder, of) : read(all, folder, of, around.inRepository);
   adopt(root, '', folder || around.inRepository);
-  /* each ontology model carries its entity types as child items, so the hierarchy and the diagram show the same
-     things */
-  for (const { item: model, file } of modelled) {
-    const made = entitiesOf(file).map((entity): ItemInit => ({
+  /* a document that holds items of its own (an ontology model its entity types) carries them as child items, so the
+     hierarchy and its tool show the same things */
+  for (const { item: model, kind, file } of modelled) {
+    const holds = insideFormOf(kind.type)!.holds;
+    const made = heldIn(kind, file).map((entity): ItemInit => ({
       id: entity.id,
       name: entity.name,
-      kind: 'entity',
+      kind: holds,
       parentId: model.id,
       icon: entity.external ? 'link' : '',
     }));

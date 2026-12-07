@@ -64,6 +64,7 @@ export class CatalogueStore {
         label: kind.label,
         icon: kind.icon,
         colour: kind.colour,
+        ...(kind.type ? { type: kind.type } : {}),
         stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
         tool: (kind.tool || undefined) as ToolName | undefined,
         ...(kind.files ? { files: true } : {}),
@@ -188,6 +189,10 @@ export class CatalogueStore {
   /* the names of the kinds a tool is for */
   kindsOf(tool: ToolName): KindName[] {
     return Object.keys(this.kinds).filter(name => this.kinds[name].tool === tool);
+  }
+  /* the kinds that are what is asked */
+  kindsWhere(is: (kind: KindInfo) => boolean): KindName[] {
+    return Object.keys(this.kinds).filter(name => is(this.kinds[name]));
   }
   /* a kind the catalogue does not know still shows, as a plain file */
   kind(name: KindName): KindInfo {

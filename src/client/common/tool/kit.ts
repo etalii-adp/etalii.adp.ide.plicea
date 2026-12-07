@@ -12,7 +12,6 @@ export type {
   DeepReadonly,
   DocMode,
   Item,
-  OntologyDocument,
   Point,
   PropControl,
   PropField,

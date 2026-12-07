@@ -177,6 +177,7 @@ const CAPABILITIES: Record<string, string[]> = {
   ],
   collaborate: ['tools-collaborate.ts', 'tools-nodes.ts', 'tools-objects.ts'],
   example: ['tools-example.ts', 'tools-example.yaml'],
+  inside: ['tools-inside.ts'],
 };
 
 test('every kind of the catalogue has a backend folder with what its tool declares, and no folder is of another', () => {
@@ -211,6 +212,7 @@ test('every kind of the catalogue has a backend folder with what its tool declar
       'tools-disk.ts',
       'tools-examples.ts',
       'tools-html.ts',
+      'tools-inside.ts',
       'tools-kinds.ts',
       RELATIONS,
       ALL,

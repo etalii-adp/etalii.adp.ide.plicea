@@ -5,7 +5,7 @@ import { Refused } from '../../../../storage/backend';
 import { DocumentSchema } from '../../../../storage/gen/adp/storage/v1/content_pb';
 import { ChangeState } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { ItemSchema, Solution, type Item } from '../../../../storage/gen/adp/storage/v1/solution_pb';
-import type { EntityContent, OntologyDocument } from '../../../../storage/documents';
+import { insideFormOf } from '../../../tools/insides';
 import { gitHashOf, newShortGuid } from '../../../../storage/ids';
 import { ICON_COLOURS } from '../../../../storage/rules';
 import type { ProjectState, World } from './core';
@@ -45,9 +45,9 @@ function nameable(state: ProjectState, item: Item, name: string): void {
     throw new Refused('taken', `"${name}" already exists in ${parent.name}.`);
 }
 
-/* the document of a model, as it is kept or as it starts */
-export const ontologyOf = (world: World, state: ProjectState, model: Item): OntologyDocument =>
-  JSON.parse(state.documents.get(model.id)?.text ?? startText(world, state, model)) as OntologyDocument;
+/* the document of an item that holds items of its own, as it is kept or as it starts */
+const holderOf = (world: World, state: ProjectState, holder: Item): unknown =>
+  JSON.parse(state.documents.get(holder.id)?.text ?? startText(world, state, holder));
 /* keeps a document, as a write does, and gives it back to be told about */
 export function keepDocument(state: ProjectState, itemId: string, text: string) {
   const was = state.documents.get(itemId);
@@ -136,25 +136,13 @@ export function serveSolution(world: World): void {
       put(state, item, parent);
       mark(world, state, item, ChangeState.ADDED);
       tellSolution(world, state, call, [item, parent]);
-      /* it starts with what its tool starts a new item with, and an entity type gets a place in its model's document,
-         under the others */
+      /* it starts with what its tool starts a new item with, and an item kept inside its parent's document (an entity
+         type) gets its place there */
       const starter = keptStarterOf(kind.name, item.name);
       if (starter !== undefined) tellContent(world, state, call, [keepDocument(state, item.id, starter)]);
-      if (kind.storedInside && kindOf(world, parent).tool === 'onto') {
-        const doc = ontologyOf(world, state, parent);
-        const placed = siblings.filter(sibling => doc.entities[sibling.id]?.x !== undefined);
-        const height = (entity: EntityContent) => 38 + entity.attrs.length * 19;
-        doc.entities[item.id] = {
-          attrs: [],
-          x: (placed.filter(other => other.fresh).length % 4) * 250,
-          y:
-            Math.max(
-              0,
-              ...placed
-                .filter(other => !other.fresh)
-                .map(other => (doc.entities[other.id].y ?? 0) + height(doc.entities[other.id])),
-            ) + 40,
-        };
+      const inside = kind.storedInside ? insideFormOf(kindOf(world, parent).type) : undefined;
+      if (inside) {
+        const doc = inside.added(holderOf(world, state, parent), item.id, siblings);
         tellContent(world, state, call, [keepDocument(state, parent.id, JSON.stringify(doc))]);
       }
       tellGit(world, state, call);
@@ -205,11 +193,10 @@ export function serveSolution(world: World): void {
       const status = state.kept.status!;
       const problems = status.problems.filter(problem => !ids.has(problem.itemId));
       tellSolution(world, state, call, [parent], gone);
-      /* an entity type leaves its model's document as well, with the relations it was in */
-      if (kindOf(world, item).storedInside && kindOf(world, parent).tool === 'onto') {
-        const doc = ontologyOf(world, state, parent);
-        delete doc.entities[item.id];
-        doc.relations = doc.relations.filter(([from, to]) => from !== item.id && to !== item.id);
+      /* an item kept inside its parent's document (an entity type) leaves that document as well */
+      const inside = kindOf(world, item).storedInside ? insideFormOf(kindOf(world, parent).type) : undefined;
+      if (inside) {
+        const doc = inside.removed(holderOf(world, state, parent), item.id);
         tellContent(world, state, call, [keepDocument(state, parent.id, JSON.stringify(doc))]);
       } else tellContent(world, state, call);
       tellGit(world, state, call);

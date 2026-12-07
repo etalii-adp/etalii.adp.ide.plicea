@@ -562,7 +562,7 @@ A tool's view reaches the page through the contract of `src/client/common/tool/`
 
 ### A tool's backend folder
 
-What the storage does for one tool alone, and what every tool declares of itself, is in `src/service/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, `collaborate/`, and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
+What the storage does for one tool alone, and what every tool declares of itself, is in `src/service/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, `collaborate/`, `inside/` where its document holds the items under one of its items (an ontology model its entity types), and `example/` with what the showcase's example data asks of it. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR

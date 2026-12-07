@@ -5,13 +5,13 @@
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
 import { readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../service/disk/document';
-import type { EntityContent, OntologyDocument } from '../documents';
+import { insideFormOf } from '../../service/tools/insides';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
 import { SETTINGS_FILE } from '../rules';
-import type { DeepReadonly, Done, FileState, FileText, Item, Relation, Writable } from '../views';
+import type { DeepReadonly, Done, FileState, FileText, Item, Writable } from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
 
@@ -339,7 +339,7 @@ export class ContentStore {
     return !was || was.text !== doc.text;
   }
   private query(): Query {
-    return { kinds: this.catalogue.kindsOf('onto') };
+    return { kinds: this.catalogue.kindsWhere(kind => !!insideFormOf(kind.type)) };
   }
   private models(): readonly Item[] {
     /* a search for no kind finds every item, and no item is a model then */
@@ -446,28 +446,13 @@ export class ContentStore {
     this.reading = Promise.all([this.reading, read]).then(() => undefined);
   }
 
-  /* puts what the documents of the models hold onto the items: the relations on a model, and on each entity type its
-     attributes and its place */
+  /* puts what the documents of the models say onto the items, as the form of their kind says (an ontology model: its
+     relations, and on each entity type its attributes and its place) */
   private show(): void {
     for (const model of this.models() as Writable<Item>[]) {
-      const doc = this.docs.get(model.id)?.parsed as OntologyDocument | null | undefined;
+      const doc = this.docs.get(model.id)?.parsed;
       if (doc === undefined) continue;
-      const entities = doc?.entities ?? {};
-      const item = (id: string): Item | undefined => this.solution.byId(id);
-      model.relations = (doc?.relations ?? []).flatMap(([fromId, toId, label]): Relation[] => {
-        const from = item(fromId);
-        const to = item(toId);
-        return from && to ? [[from, to, label]] : [];
-      });
-      for (const entity of (model.children ?? []) as Writable<Item>[]) {
-        const content: EntityContent = entities[entity.id] ?? { attrs: [] };
-        entity.attributes = content.attrs;
-        /* where nobody said, the first two attributes are the required ones */
-        entity.required = content.req ?? content.attrs.map((_, i) => i < 2);
-        entity.definedIn = content.ext;
-        entity.diagramX = content.x;
-        entity.diagramY = content.y;
-      }
+      insideFormOf(this.catalogue.kind(model.kind).type)?.shown(doc, model, id => this.solution.byId(id));
     }
   }
   private shown(): string {
