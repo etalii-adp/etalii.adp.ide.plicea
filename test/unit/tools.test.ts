@@ -115,7 +115,9 @@ const said = (check: ValidateFunction): string =>
    and what it shows of its document; and where what it is opened in is too much for one file, the parts that is
    drawn with and how its columns are, or the objects it draws, their geometry, the routes of its lines and the ways
    to work on them; and where it has primitives, what one is, the list of them, and their descriptions, one file a
-   group */
+   group; and where other tools are made of it, what they share of it: what it reads and the sheets of its parts
+   (tools-shared), its drawing, its layout, its query or filter language and its grammar, the earth and the map, the
+   sheet of a feature, and the layers a map reads */
 const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
@@ -143,6 +145,15 @@ const OWN = [
   'tools-links.ts',
   'tools-operations.ts',
   'tools-query.ts',
+  'tools-shared.ts',
+  'tools-graph.tsx',
+  'tools-layout.ts',
+  'tools-lark.ts',
+  'tools-geo.ts',
+  'tools-map.tsx',
+  'tools-feature.ts',
+  'tools-filter.ts',
+  'tools-layers.ts',
   'tools-document.ts',
   'tools-reads.ts',
   'tools-language.ts',

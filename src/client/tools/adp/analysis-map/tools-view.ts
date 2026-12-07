@@ -6,22 +6,23 @@ import { h, type VNode } from 'preact';
 import { free } from '../data-knowledge-graph/tools-view.tsx';
 import type { MapDocument, MapLayer } from './tools-document';
 import { COLOURS, MapView } from './tools-view.tsx';
-import { capability, host } from '../../../common/tool/host';
+import { host } from '../../../common/tool/host';
 import {
   Waiting,
   choice,
   removes,
   typed,
   type KeptView,
-  type MapAt,
   type PropField,
   type PropRow,
   type Shown,
   toolBy,
   type Tool,
 } from '../../../common/tool/kit';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { map: capability('map') } as const;
+/* what a map reads of its layers, and the sheet of a feature, which is the data's */
+import { featureSheet } from '../data-geojson/tools-feature';
+import type { MapAt } from '../data-geojson/tools-map';
+import { geoItems, readLayers } from './tools-layers';
 
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
 const left = new Map<string, MapAt | null>();
@@ -31,7 +32,7 @@ export const view: Tool = toolBy(() =>
   host.documents.editor<MapDocument>({
     View: (shown: Shown<MapDocument>): VNode => {
       const { item, doc } = shown;
-      const layers = doc ? needs.map.readLayers(doc, shown.named, arrives) : [];
+      const layers = doc ? readLayers(doc, shown.named, arrives) : [];
       if (!layers) return h(Waiting, { key: item.id }) as VNode;
       const opens: MapAt | null =
         doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
@@ -48,7 +49,7 @@ export const view: Tool = toolBy(() =>
     /* a layer that is added goes over the others, and shows the first data of the project no layer shows yet */
     add: doc => {
       const shows = doc.layers.map(layer => layer.data);
-      const data = needs.map.geoItems().find(item => !shows.includes(item.id));
+      const data = geoItems().find(item => !shows.includes(item.id));
       doc.layers.unshift({
         name: free(
           data?.name ?? 'New layer',
@@ -65,10 +66,10 @@ export const view: Tool = toolBy(() =>
       const at = Number(place);
       const layer = doc.layers[at];
       if (!layer) return null;
-      const read = needs.map.readLayers(doc, named, arrives)?.[at];
+      const read = readLayers(doc, named, arrives)?.[at];
       if (what === 'f')
         return read?.data && read.item
-          ? needs.map.featureSheet(
+          ? featureSheet(
               read.data,
               rest.join('.'),
               { item: read.item, named: () => undefined, change: () => Promise.resolve(), locked: true },
@@ -102,7 +103,7 @@ export const view: Tool = toolBy(() =>
                 'Data',
                 choice(
                   named(layer.data)?.id ?? '',
-                  [['', 'Nothing'], ...needs.map.geoItems().map((item): [string, string] => [item.id, item.name])],
+                  [['', 'Nothing'], ...geoItems().map((item): [string, string] => [item.id, item.name])],
                   id => void change(doc => void (mine(doc).data = id || undefined)),
                   locked,
                 ),

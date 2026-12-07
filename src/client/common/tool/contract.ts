@@ -17,15 +17,9 @@ import type {
   DocMode,
   EditCommand,
   Edits,
-  Found,
-  GeoDocument,
-  GeoFeature,
   Item,
   KindInfo,
   KindName,
-  KnowledgeGraphDocument,
-  MapDocument,
-  MapLayer,
   Point,
   PropGroup,
   PropSheet,
@@ -203,50 +197,6 @@ export interface HostTools {
   flow(types: readonly StepType[]): Tool;
 }
 
-/* what the tools of a knowledge graph share */
-export interface HostGraph {
-  asked(
-    item: Item,
-    text: string,
-  ):
-    | { waits: VNode }
-    | { graph: DeepReadonly<KnowledgeGraphDocument> | null; holder?: Item; found: Found | { error: string } | null };
-  nodeSheet(
-    doc: DeepReadonly<KnowledgeGraphDocument>,
-    id: string,
-    sheets: Sheets<KnowledgeGraphDocument>,
-    icon?: string,
-  ): PropSheet | null;
-  readSheet(item: Item, id: string): PropSheet | null;
-}
-
-/* A layer of a map as it is read: the layer, its place, the item that holds its data and that data, the features it
-   has and the ones its filter keeps, and what is wrong with the filter. */
-export interface ReadLayer {
-  layer: DeepReadonly<MapLayer>;
-  at: number;
-  item?: Item;
-  data?: DeepReadonly<GeoDocument>;
-  all: readonly DeepReadonly<GeoFeature>[];
-  kept: readonly DeepReadonly<GeoFeature>[];
-  wrong?: string;
-}
-/* what the tools of a map share */
-export interface HostMap {
-  featureSheet(
-    doc: DeepReadonly<GeoDocument>,
-    id: string,
-    sheets: Sheets<GeoDocument>,
-    layer?: string,
-  ): PropSheet | null;
-  geoItems(): readonly Item[];
-  readLayers(
-    doc: DeepReadonly<MapDocument>,
-    named: (link: string | undefined) => Item | undefined,
-    arrives: () => void,
-  ): ReadLayer[] | undefined;
-}
-
 /* the menus, messages and dialogs of the page */
 export interface HostUi {
   menu(items: MenuEntry[], x: number, y: number): void;
@@ -357,13 +307,11 @@ export interface ToolHost {
 }
 
 /* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
-   that the core above stays what every tool uses and a page that offers no such thing (as the administration portal
-   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-interface.test.ts. */
+   that the core above stays what every tool uses and a page that offers no such thing (as a project without an
+   administrator offers no administration) is said to offer none. Which tool asks for which is held by test/unit/tool-interface.test.ts. */
 export interface ToolCapabilities {
   readonly toolbox: HostToolbox;
   readonly edits: HostEdits;
-  readonly graph: HostGraph;
-  readonly map: HostMap;
   readonly clipboard: HostClipboard;
   readonly accounts: HostAccounts;
   readonly collaborate: HostCollaborate;

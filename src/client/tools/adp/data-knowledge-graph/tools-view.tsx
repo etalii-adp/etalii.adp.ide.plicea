@@ -4,7 +4,8 @@
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from './tools-document';
-import { Leads, Search, Side, colourOf, ico, type DeepReadonly, type Shown } from '../../../common/tool/kit';
+import { Leads, Search, Side, ico, type DeepReadonly, type Shown } from '../../../common/tool/kit';
+import { colourOf } from './tools-graph.tsx';
 
 type Doc = DeepReadonly<KnowledgeGraphDocument>;
 type Tab = 'nodes' | 'relations' | 'types';

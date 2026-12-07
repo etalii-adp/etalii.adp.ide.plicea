@@ -1,9 +1,8 @@
 import type { KnowledgeGraphDocument } from './tools-document';
 import { addNode, COLOURS, free, Manage } from './tools-view.tsx';
-import { capability, host } from '../../../common/tool/host';
+import { host } from '../../../common/tool/host';
 import { choice, removes, typed, type PropGroup, toolBy, type Tool } from '../../../common/tool/kit';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { graph: capability('graph') } as const;
+import { nodeSheet } from './tools-shared';
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<KnowledgeGraphDocument>({
@@ -48,7 +47,7 @@ export const view: Tool = toolBy(() =>
       const { change, locked } = sheets;
       const what = element.slice(0, 1);
       const at = Number(element.slice(2));
-      if (what === 'n') return needs.graph.nodeSheet(doc, element.slice(2), sheets);
+      if (what === 'n') return nodeSheet(doc, element.slice(2), sheets);
       if (what === 'e') {
         const edge = doc.edges[at];
         if (!edge) return null;

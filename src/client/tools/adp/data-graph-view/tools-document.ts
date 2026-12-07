@@ -1,6 +1,7 @@
 /* Diagram of a graph view: the query that says which nodes of the knowledge graph it shows, how they are laid out, and
    where a person put the ones that were moved, by their ids */
-export type GraphLayout = 'layers' | 'rings' | 'web';
+import type { GraphLayout } from '../data-knowledge-graph/tools-document';
+
 export interface GraphViewDocument {
   query: string;
   layout?: GraphLayout;

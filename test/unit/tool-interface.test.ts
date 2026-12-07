@@ -113,16 +113,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   const capabilities = groupsOf(contract, 'ToolCapabilities').map(([group]) => group);
   assert.deepEqual(core, ['stores', 'window', 'open', 'items', 'catalogue', 'documents', 'tools', 'ui']);
-  assert.deepEqual(capabilities, [
-    'toolbox',
-    'edits',
-    'graph',
-    'map',
-    'clipboard',
-    'accounts',
-    'collaborate',
-    'administration',
-  ]);
+  assert.deepEqual(capabilities, ['toolbox', 'edits', 'clipboard', 'accounts', 'collaborate', 'administration']);
   const tools = [...(await sources('src/client/tools')), ...(await sources('src/client/admin/tools'))];
   for (const file of tools) {
     const text = await readFile(file, 'utf8');
@@ -134,12 +125,7 @@ test('what a tool needs of the page besides the core it asks for by name, and wh
   assert.deepEqual(await capabilitiesByFolder(), {
     'src/client/admin/tools/admin-repository': ['administration'],
     'src/client/admin/tools/admin-user': ['accounts', 'administration'],
-    'src/client/tools/adp/analysis-map': ['map'],
     'src/client/tools/adp/data-entity': ['toolbox'],
-    'src/client/tools/adp/data-geojson': ['map'],
-    'src/client/tools/adp/data-graph-query': ['graph'],
-    'src/client/tools/adp/data-graph-view': ['graph'],
-    'src/client/tools/adp/data-knowledge-graph': ['graph'],
     'src/client/tools/adp/data-ontology': ['toolbox'],
     'src/client/tools/adp/data-schema': ['toolbox'],
     'src/client/tools/adp/document-html': ['collaborate'],

@@ -4,21 +4,10 @@ import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { says } from '../data-geojson/tools-view.tsx';
 import type { MapDocument } from './tools-document';
-import {
-  GEOMETRY,
-  Leads,
-  LevelHead,
-  MapPlane,
-  Nothing,
-  Search,
-  Side,
-  ico,
-  nameOf,
-  propertiesOf,
-  type MapAt,
-  type ReadLayer,
-  type Shown,
-} from '../../../common/tool/kit';
+import { Leads, LevelHead, Nothing, Search, Side, ico, type Shown } from '../../../common/tool/kit';
+import { GEOMETRY, nameOf, propertiesOf } from '../data-geojson/tools-geo';
+import { MapPlane, type MapAt } from '../data-geojson/tools-map';
+import type { ReadLayer } from './tools-layers';
 
 /* the colours a layer can have; the layers of a map get them by turns */
 export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red', 'muted'];

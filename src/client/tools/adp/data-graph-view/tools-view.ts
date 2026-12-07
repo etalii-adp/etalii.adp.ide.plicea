@@ -3,20 +3,20 @@
 import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from './tools-document';
 import { GraphView } from './tools-view.tsx';
-import { capability, host } from '../../../common/tool/host';
+import { host } from '../../../common/tool/host';
 import { type Shown, toolBy, type Tool } from '../../../common/tool/kit';
-/* what this tool needs of the page besides the core of the contract (src/client/common/tool/contract.ts) */
-const needs = { graph: capability('graph') } as const;
+/* what the tools of a knowledge graph share, from the graph's folder, which this tool is made of */
+import * as graph from '../data-knowledge-graph/tools-shared';
 
 export const view: Tool = toolBy(() =>
   host.documents.editor<GraphViewDocument>({
     View: (shown: Shown<GraphViewDocument>): VNode => {
-      const read = needs.graph.asked(shown.item, shown.doc?.query ?? '');
+      const read = graph.asked(shown.item, shown.doc?.query ?? '');
       return 'waits' in read ? read.waits : (h(GraphView, { ...shown, graph: read.graph, found: read.found }) as VNode);
     },
     empty: () => ({ query: '' }),
     sheet: (_doc, element, sheets) =>
-      element.startsWith('n.') ? needs.graph.readSheet(sheets.item, element.slice(2)) : null,
+      element.startsWith('n.') ? graph.readSheet(sheets.item, element.slice(2)) : null,
   }),
 );
 

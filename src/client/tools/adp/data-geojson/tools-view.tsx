@@ -3,19 +3,9 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import type { GeoDocument, GeoFeature } from './tools-document';
-import {
-  GEOMETRY,
-  LevelHead,
-  MapPlane,
-  Search,
-  Side,
-  ico,
-  nameOf,
-  propertiesOf,
-  type DeepReadonly,
-  type MapAt,
-  type Shown,
-} from '../../../common/tool/kit';
+import { LevelHead, Search, Side, ico, type DeepReadonly, type Shown } from '../../../common/tool/kit';
+import { GEOMETRY, nameOf, propertiesOf } from './tools-geo';
+import { MapPlane, type MapAt } from './tools-map';
 
 /* whether a feature says what is looked for, in any of its properties */
 export const says = (feature: DeepReadonly<GeoFeature>, looked: string): boolean =>
