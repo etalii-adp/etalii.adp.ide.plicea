@@ -4383,8 +4383,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   );
   await next(page);
   assert((await stepAt(page)) === 'Name and location', 'an example does not go on to the name');
+  /* the three it is not asked, and where its repository goes, which is not reached yet */
   assert(
-    (await page.locator('.wz-step:disabled').count()) === 3 && (await page.locator('.wz-step.done').count()) === 1,
+    (await page.locator('.wz-step:disabled').count()) === 4 && (await page.locator('.wz-step.done').count()) === 1,
     'the steps an example is not asked can be gone to, or count as done',
   );
   assert(
@@ -6665,6 +6666,8 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     await projectsAgain(page);
     await wizard(page);
     await page.locator('[data-example="knowledge"]').dblclick();
+    await next(page);
+    /* where its repository goes: Not now (spec 106) */
     await next(page);
     await page.waitForURL(/\/ide\//);
     await ready(page);
