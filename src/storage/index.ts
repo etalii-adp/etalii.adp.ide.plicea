@@ -193,7 +193,14 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   /* a page that has a storage in the page of its own, as the administration portal has its example, starts with that
      one wherever no program served it: the storage a visit asked for holds the example of the user portal */
   const choice = inPage && !own ? inPage : visit.get('backend') || own || DEFAULT_BACKEND;
-  return new Storage(await backendFor(choice, visit.get('service')));
+  /* what a backend loads before it answers, the page waits for before it shows itself (common/boot.ts) */
+  const root = typeof document === 'undefined' ? null : document.documentElement;
+  root?.classList.add('loading');
+  try {
+    return new Storage(await backendFor(choice, visit.get('service')));
+  } finally {
+    root?.classList.remove('loading');
+  }
 }
 
 /* The storage of the shared view of a collaboration (spec 102): the shared drawing alone, as the host sent it, which
