@@ -272,8 +272,13 @@ test('the first account made where the former visitor worked takes the visitor�
   const page = pageOf(of);
   await page.create('Eve', 'eve@example.org');
   assert.equal((await page.wire.call(Identity.method.read, {})).user?.name, 'Eve');
-  const names = (await page.wire.call(Projects.method.read, {})).projects.map(project => project.name);
+  const listed = await page.wire.call(Projects.method.read, {});
+  const names = listed.projects.map(project => project.name);
   assert.ok(names.includes('Visitor Notes'), 'the visitor’s project is the first account’s');
+  /* a project made before amendment 2 is in Default (FR-047) */
+  const defaultId = listed.workspaces.find(workspace => workspace.name === 'Default')?.id;
+  assert.ok(defaultId);
+  assert.equal(listed.projects.find(project => project.name === 'Visitor Notes')?.workspaceId, defaultId);
   assert.ok(!fs.existsSync(join(folder, 'settings', 'visitor.json')));
   /* the visitor's email address signs in no more; a second account is a new one */
   await assert.rejects(page.signIn('visitor@showcase.plicea.net'));
