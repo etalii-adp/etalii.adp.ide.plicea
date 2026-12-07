@@ -51,26 +51,24 @@ const cloud = makeCloud(
 );
 
 const pick = $('#sp-pick');
-const line = $('#sp-line');
-const story = $('#sp-story');
+/* each stage's line and story, all in the page and only the current one shown */
+const texts = (box: HTMLElement, at: 3 | 4): HTMLElement[] =>
+  STAGES.map(stage => {
+    const p = document.createElement('p');
+    p.textContent = stage[at];
+    box.append(p);
+    return p;
+  });
+const lines = texts($('#sp-line'), 3);
+const stories = texts($('#sp-story'), 4);
 const ways = (shown: number): void =>
   draw(pick, h(Ways, { names: STAGES.map(stage => stage[0]), shown, choose: i => cloud.show(i, true) }));
 const tell = (i: number): void => {
-  line.textContent = STAGES[i][3];
-  story.textContent = STAGES[i][4];
-};
-ways(0);
-tell(0);
-cloud.onturn = i => {
   ways(i);
-  line.classList.add('out');
-  story.classList.add('out');
-  setTimeout(() => {
-    tell(i);
-    line.classList.remove('out');
-    story.classList.remove('out');
-  }, 260);
+  for (const list of [lines, stories]) list.forEach((p, j) => p.classList.toggle('shown', i === j));
 };
+tell(0);
+cloud.onturn = tell;
 
 /* one bar per stage: full for the stages that were shown, filling for the one in front */
 const bars = $$<HTMLElement>('#sp-bars i');
