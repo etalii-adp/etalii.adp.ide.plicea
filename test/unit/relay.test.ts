@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answers, MOST_BODY, relay, REPOSITORY, type Settings } from '../../relay/handler';
+// The second passage (etalii.adp spec 106, contracts/relay-push.md) is tested at the end of this file.
 
 const RELAY = 'https://plicea-git.example.workers.dev';
 const ORIGIN = 'https://plicea.net';
@@ -211,4 +212,115 @@ test('no credential or cookie crosses the relay, in either direction', async () 
   assert.equal(answer.headers.get('Set-Cookie'), null);
   assert.equal(answer.headers.get('WWW-Authenticate'), null);
   assert.deepEqual([...answer.headers.keys()].sort(), ['access-control-allow-origin', 'content-type', 'vary']);
+});
+
+/* The second passage (spec 106, contracts/relay-push.md; FR-023, FR-024): a visitor's own repository on a listed
+   hosting service, fetched and pushed with the visitor's own Authorization. */
+const OWN = '/github.com/dana/shop.git';
+
+test("a visitor's fetch and push of their own repository on a listed host are passed on there, with their Authorization", async () => {
+  const { reached, ask } = relayTo(
+    () =>
+      new Response('refs', {
+        status: 200,
+        headers: { 'Content-Type': 'application/x-git-receive-pack-advertisement', 'X-Other': 'no' },
+      }),
+  );
+  const answer = await ask(`${OWN}/info/refs?service=git-receive-pack`, {
+    headers: { Authorization: 'Basic eC1hY2Nlc3MtdG9rZW46dG9rZW4=', 'Git-Protocol': 'version=2', Cookie: 'a=b' },
+  });
+  assert.equal(answer.status, 200);
+  assert.equal(reached[0].url, 'https://github.com/dana/shop.git/info/refs?service=git-receive-pack');
+  assert.equal(reached[0].headers.get('Authorization'), 'Basic eC1hY2Nlc3MtdG9rZW46dG9rZW4=');
+  /* only the named headers pass on, and only the named ones come back */
+  assert.deepEqual([...reached[0].headers.keys()].sort(), ['authorization', 'git-protocol', 'user-agent']);
+  assert.equal(answer.headers.get('X-Other'), null);
+
+  const body = new Uint8Array(2 * MOST_BODY);
+  const pushed = await ask(`${OWN}/git-receive-pack`, {
+    method: 'POST',
+    body,
+    headers: { 'Content-Type': 'application/x-git-receive-pack-request', Authorization: 'Basic x' },
+  });
+  assert.equal(pushed.status, 200, 'a push may be larger than a fetch asks');
+  assert.equal(reached[1].url, 'https://github.com/dana/shop.git/git-receive-pack');
+  assert.equal(reached[1].body?.byteLength, body.byteLength);
+
+  /* Azure DevOps, whose addresses have no .git */
+  await ask('/dev.azure.com/contoso/Harbour/_git/tides/info/refs?service=git-upload-pack');
+  assert.equal(reached[2].url, 'https://dev.azure.com/contoso/Harbour/_git/tides/info/refs?service=git-upload-pack');
+});
+
+test('a refusal of the service comes back as the service said it, with its question for a credential', async () => {
+  const { ask } = relayTo(
+    () =>
+      new Response('Authentication failed', {
+        status: 401,
+        headers: { 'Content-Type': 'text/plain', 'WWW-Authenticate': 'Basic realm="GitHub"', 'Set-Cookie': 's=1' },
+      }),
+  );
+  const answer = await ask(`${OWN}/info/refs?service=git-receive-pack`);
+  assert.equal(answer.status, 401);
+  assert.equal(answer.headers.get('WWW-Authenticate'), 'Basic realm="GitHub"');
+  assert.equal(answer.headers.get('Access-Control-Expose-Headers'), 'WWW-Authenticate');
+  assert.equal(answer.headers.get('Set-Cookie'), null);
+  assert.equal(await answer.text(), 'Authentication failed');
+});
+
+test("an unlisted host, Plicea's own repository, a page that is not Plicea's, and a push too large are refused there", async () => {
+  const { reached, ask } = relayTo();
+  for (const path of [
+    '/example.org/dana/shop.git/info/refs?service=git-receive-pack',
+    '/localhost:8080/dana/shop.git/git-receive-pack',
+    '/169.254.169.254/latest/meta.git/info/refs?service=git-upload-pack',
+  ]) {
+    const answer = await ask(path, {
+      method: path.endsWith('pack') ? 'POST' : 'GET',
+      body: path.endsWith('pack') ? 'x' : undefined,
+    });
+    assert.equal(answer.status, 404, path);
+  }
+  for (const path of [
+    `/github.com${REPOSITORY}/info/refs?service=git-receive-pack`,
+    '/github.com/Etalii-ADP/etalii.adp.ide.plicea.git/info/refs?service=git-upload-pack',
+  ]) {
+    const answer = await ask(path);
+    assert.equal(answer.status, 403, path);
+    assert.equal(await answer.text(), "Plicea's own repository is read-only here.");
+  }
+  assert.equal((await ask(`${OWN}/info/refs?service=git-upload-pack`, { origin: 'https://evil.example' })).status, 403);
+  for (const path of [
+    `${OWN}/info/refs?service=git-upload-pack&x=1`,
+    `${OWN}/info/refs`,
+    `${OWN}/HEAD`,
+    '/github.com/shop.git/git-receive-pack',
+  ])
+    assert.equal((await ask(path)).status, 404, path);
+  const { ask: small } = relayTo(undefined, { mostPush: 10 });
+  assert.equal((await small(`${OWN}/git-receive-pack`, { method: 'POST', body: new Uint8Array(11) })).status, 413);
+  assert.equal(reached.length, 0);
+});
+
+test('the second passage logs nothing of a request or its answer', async () => {
+  const logged: unknown[] = [];
+  const kept = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
+  for (const name of Object.keys(kept) as (keyof typeof kept)[])
+    console[name] = (...args: unknown[]) => void logged.push(args);
+  try {
+    const { ask } = relayTo();
+    await ask(`${OWN}/info/refs?service=git-receive-pack`, { headers: { Authorization: 'Basic secret' } });
+    await ask(`${OWN}/git-receive-pack`, { method: 'POST', body: 'pack', headers: { Authorization: 'Basic secret' } });
+    await ask('/example.org/dana/shop.git/info/refs?service=git-receive-pack');
+  } finally {
+    Object.assign(console, kept);
+  }
+  assert.deepEqual(logged, []);
+});
+
+test("a browser's preflight of the second passage allows Authorization", async () => {
+  const { reached, ask } = relayTo();
+  const answer = await ask(`${OWN}/git-receive-pack`, { method: 'OPTIONS' });
+  assert.equal(answer.status, 204);
+  assert.match(answer.headers.get('Access-Control-Allow-Headers') ?? '', /Authorization/);
+  assert.equal(reached.length, 0);
 });

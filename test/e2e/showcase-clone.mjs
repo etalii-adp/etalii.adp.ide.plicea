@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import { expand, row, typed } from './page.mjs';
 
 const SOON = 5000;
+/* the token the stand-in of the visitor's hosting service takes */
+const VISITOR_TOKEN = 'github_pat_of_the_visitor';
 const equal = (actual, expected, what) => {
   if (JSON.stringify(actual) !== JSON.stringify(expected))
     throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
@@ -54,6 +56,9 @@ export async function standIn() {
     logLevel: 'error',
   });
   const { relayed } = await import(join(process.cwd(), 'test/out/e2e/relayed.mjs'));
+  const { startHostingStandIn } = await import(join(process.cwd(), 'test/support/git-stand-in.mjs'));
+  /* a visitor's own repository on GitHub, as the relay's second passage reaches it (spec 106) */
+  const hosting = await startHostingStandIn({ path: '/dana/smart-charging-strategy.git', token: VISITOR_TOKEN });
   const source = await mkdtemp(join(tmpdir(), 'showcase-clone-'));
   await cp('examples', join(source, 'examples'), { recursive: true });
   const git = (...args) => execFileSync('git', args, { cwd: source, encoding: 'utf8' });
@@ -72,18 +77,20 @@ export async function standIn() {
     'The examples as published',
   );
   const commit = git('rev-parse', 'HEAD').trim();
-  const served = await relayed(source);
+  const served = await relayed(source, { hosts: 'github.com', upstreamOf: () => hosting.url });
   const relay = served.url.replace('/etalii-adp/etalii.adp.ide.plicea.git', '');
   return {
     commit,
     relay,
     served,
+    hosting,
     /* how many requests reached the stand-in so far */
     asked: () => served.standIn.requests.length,
     address: (site, page = 'ide/', commitOf = commit) =>
       `${site}${page}?backend=clone&git-relay=${encodeURIComponent(relay)}&git-commit=${commitOf}`,
     close: async () => {
       await served.close();
+      await hosting.close();
       await rm(source, { recursive: true, force: true });
     },
   };
@@ -259,4 +266,105 @@ export async function quietPages(context, site, newPage, stand) {
   equal(stand.asked(), asked, 'the requests to the relay of pages that open no example');
   await page.goto(stand.address(site, 'login/'));
   await page.waitForURL(/\/projects\//);
+}
+
+/* A visitor's own repository (spec 106, T019; SC-004, SC-005): a new project of the showcase gets a remote on GitHub in
+   the wizard and pushes there through the relay's second passage, with a token of theirs. A wrong token is refused
+   and nothing is kept; after a reload a token that was not to be remembered is asked again; the examples' clone sends
+   nothing. */
+export async function showcasePush(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await page.goto(stand.address(site, 'projects/'));
+  await drawn(page);
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
+  await drawn(page);
+  await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
+  await page.locator('[data-example="knowledge"]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.locator('[data-host="github"]').click();
+  await page.locator('#wz-f-owner').fill('dana');
+  equal(
+    await page.locator('#wz-remote').inputValue(),
+    'https://github.com/dana/Smart-Charging-Strategy.git',
+    'the address the wizard makes',
+  );
+  await page.locator('#wz-remote').fill('https://github.com/dana/smart-charging-strategy.git');
+  await page.locator('.wz [data-next]').click();
+  await page.waitForURL(/ide/);
+  await drawn(page);
+  await becomes(
+    async () => (await page.locator('#tree .row .nm').first().innerText()).trim(),
+    'Smart Charging Strategy',
+    'the copy that opens',
+    30000,
+  );
+  const received = () => stand.hosting.requests.filter(request => request.path.endsWith('/git-receive-pack')).length;
+  const arrived = () => {
+    try {
+      return execFileSync('git', ['rev-parse', '--verify', '--quiet', 'refs/heads/main'], {
+        cwd: stand.hosting.bare,
+        encoding: 'utf8',
+      }).trim();
+    } catch {
+      return '';
+    }
+  };
+  const pushWith = async (token, remember) => {
+    await page.locator('#w-push').click();
+    await page.locator('.dlg #push-token').waitFor();
+    await page.locator('.dlg #push-token').fill(token);
+    await page.locator('.dlg #push-remember').setChecked(remember);
+    await page.locator('.dlg .btn.pri', { hasText: 'Push' }).first().click();
+  };
+
+  /* what the wizard wrote is committed first, as a visitor does */
+  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  await commitPanel(page).waitFor();
+  await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'the files to commit');
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  await page.fill('#cm-msg', 'Start');
+  await page.click('#cm-go');
+  await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit', 15000);
+
+  /* a wrong token: the service's refusal, nothing arrives, and nothing is kept */
+  await pushWith('not-the-token', true);
+  await said(page, 'refused the token');
+  equal(arrived(), '', 'what arrived with a wrong token');
+  /* the right one, not to be remembered: the branch arrives */
+  await pushWith(VISITOR_TOKEN, false);
+  await said(page, 'Pushed');
+  assert(arrived(), 'the branch did not arrive');
+  const pushes = received();
+
+  /* one more commit: an item renamed */
+  await explorer(page);
+  await expand(page, 'Smart Charging Strategy');
+  const item = page.locator('#tree .row').nth(1);
+  const name = (await item.locator('.nm').innerText()).trim();
+  await item.click();
+  await page.keyboard.press('F2');
+  await typed(page, `${name} kept`);
+  await page.keyboard.press('Enter');
+  await row(page, `${name} kept`).waitFor();
+  await page.locator('.stripe [data-tw="commit"]').click();
+  await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'the rename to commit');
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  await page.fill('#cm-msg', 'Rename');
+  await page.click('#cm-go');
+  await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the rename', 15000);
+
+  /* after a reload, the token is asked again: a push with none is refused in words and sends nothing */
+  await page.reload();
+  await drawn(page);
+  await becomes(
+    async () => (await page.locator('#w-branch').innerText()).trim(),
+    'main',
+    'the branch after the reload',
+    30000,
+  );
+  await pushWith('', false);
+  await said(page, 'A token is needed');
+  equal(received(), pushes, 'what was sent without a token');
 }

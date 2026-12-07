@@ -1,4 +1,5 @@
-# The relay between Plicea's pages and GitHub's git service (etalii.adp spec 105, contracts/relay.md).
+# The relay between Plicea's pages and the git services they reach (etalii.adp spec 105, contracts/relay.md, and
+# spec 106, contracts/relay-push.md).
 # It has no secret. The `relay` job of the Build workflow deploys it on a push to develop, with the
 # GitHub secret CLOUDFLARE_API_TOKEN.
 name = "plicea-git"
@@ -7,6 +8,9 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://plicea.net,https://www.plicea.net,https://etalii-adp.github.io,http://localhost:*,http://127.0.0.1:*"
+# The hosting services a visitor's own repository may be on, and the largest push passed on to one (50 MB).
+HOSTS = "github.com,dev.azure.com,gitlab.com,bitbucket.org"
+MOST_PUSH = "52428800"
 
 # 60 requests in 60 seconds per caller's address. A first clone is two requests.
 [[ratelimits]]

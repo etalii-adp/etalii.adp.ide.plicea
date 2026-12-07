@@ -1,0 +1,86 @@
+/* where a repository goes: the quick set-up of a remote (spec 106), in the wizard and in Manage Remotes */
+.rs-hosts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.rs-host {
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.rs-host:hover {
+  background: var(--hover);
+}
+.rs-host.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+/* a warning sign sits in the top-right corner, so the texts start where those of the other choices do */
+.rs-host {
+  position: relative;
+}
+.rs-host > .i {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+}
+.rs-hostt {
+  padding-right: 24px;
+}
+.rs-hostt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rs-host b {
+  font-weight: 600;
+}
+.rs-host small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.rs-form {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  max-width: 560px;
+}
+.rs-form label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rs-form .in {
+  height: 30px;
+}
+.rs-form .in[aria-invalid] {
+  border-color: var(--red);
+}
+.rs-err {
+  grid-column: 2;
+  margin: -2px 0 2px;
+  color: var(--red);
+  font-size: 12px;
+}
+.rs-new {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .rs-hosts {
+    grid-template-columns: 1fr;
+  }
+}

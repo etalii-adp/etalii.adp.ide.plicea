@@ -53,3 +53,29 @@ export async function relayed(from: string, settings: Partial<Settings> = {}): P
     },
   };
 }
+
+/** The relay's second passage in front of a stand-in of a hosting service (spec 106): `host` is passed on to it. */
+export async function relayedHost(
+  standInUrl: string,
+  host = 'github.com',
+): Promise<{ relay: string; close(): Promise<void> }> {
+  const server = createServer(async (message, response) => {
+    const answer = await relay(await requestOf(message), {
+      upstream: 'http://127.0.0.1:1',
+      allowedOrigins: 'http://localhost:*,http://127.0.0.1:*',
+      hosts: host,
+      upstreamOf: () => standInUrl,
+    });
+    response.writeHead(answer.status, Object.fromEntries(answer.headers));
+    response.end(Buffer.from(await answer.arrayBuffer()));
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  const { port } = server.address() as AddressInfo;
+  return {
+    relay: `http://127.0.0.1:${port}`,
+    close: async () => {
+      server.closeAllConnections();
+      await new Promise(done => server.close(done));
+    },
+  };
+}

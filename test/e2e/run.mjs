@@ -27,6 +27,7 @@ import {
   showcaseAdmin,
   showcaseBlocked,
   showcaseClone,
+  showcasePush,
   showcaseWizard,
   standIn,
 } from './showcase-clone.mjs';
@@ -1043,7 +1044,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   /* where its repository goes is the last step, which starts at Not now and offers to create the project (spec 106) */
   assert(
     (await stepAt(page)) === 'Repository' &&
-      (await page.locator('.wz-ex.on').getAttribute('data-host')) === 'none' &&
+      (await page.locator('.rs-host.on').getAttribute('data-host')) === 'none' &&
       (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
     'the last step does not ask where the repository goes, or does not offer to create the project',
   );
@@ -7200,6 +7201,9 @@ await test('showcase clone: the splash and offline pages ask nothing of the repo
 });
 await test('showcase clone: the New Project wizard offers the examples of the clone, and a copy of one opens', async (context, errors) => {
   await showcaseWizard(context, site.url, one => newPage(one, errors), await standing());
+});
+await test("showcase clone: a new project gets a remote on the visitor's hosting service and pushes there with their token, which is kept only where asked", async (context, errors) => {
+  await showcasePush(context, site.url, one => newPage(one, errors), await standing());
 });
 await test('showcase clone: the administration portal opens on the example data folder of the clone, signed in, and a lock-out is a change to commit', async (context, errors) => {
   await showcaseAdmin(context, site.url, one => newPage(one, errors), await standing());

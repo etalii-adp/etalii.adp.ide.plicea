@@ -2579,7 +2579,16 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     clone.git('checkout', '--quiet', 'main');
   });
   try {
-    const USUAL = ['Commit…', 'Push…', 'Update Project…', 'Fetch', 'Update Method', 'On a Rejected Push'];
+    const USUAL = [
+      'Commit…',
+      'Push…',
+      'Update Project…',
+      'Fetch',
+      'Manage Remotes…',
+      'Forget Credentials',
+      'Update Method',
+      'On a Rejected Push',
+    ];
     const yours = lines(...NOTES.map(line => (line === 'One.' ? 'One of yours.' : line)), 'Six.');
     await part(page, 'problems');
     await conflicted(page, 0, 'the files in conflict the Problems part names before anything was merged');

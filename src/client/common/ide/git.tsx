@@ -653,6 +653,7 @@ export interface OutgoingFolder {
    many files each holds. The line is selected at first, and shows the files of all of the commits. filesOf gives the
    files of a commit by its place in the list, and of all of them for -1. */
 export const PushForm = ({
+  define,
   branch,
   remote,
   remoteBranch,
@@ -661,6 +662,8 @@ export const PushForm = ({
   filesOf,
   count,
 }: {
+  /* what is asked of a repository with no remote, or nothing */
+  define: ComponentChild;
   branch: string;
   remote: string;
   remoteBranch: string;
@@ -671,55 +674,58 @@ export const PushForm = ({
 }): VNode => {
   const [chosen, choose] = useState(-1);
   return (
-    <div class="push">
-      <div class="push-c" id="push-commits" role="listbox" aria-label="Commits to push">
-        <button
-          type="button"
-          role="option"
-          class={'push-l' + (chosen < 0 ? ' on' : '')}
-          aria-selected={chosen < 0}
-          onClick={() => choose(-1)}
-        >
-          {branch}
-          {' → '}
-          <b>{remote}</b>
-          {' : '}
-          <b>{remoteBranch}</b>
-          {isNew ? ' ' : ''}
-          {isNew ? <span class="push-new">New</span> : ''}
-        </button>
-        {rows.map((row, at) => (
+    <>
+      {define}
+      <div class="push">
+        <div class="push-c" id="push-commits" role="listbox" aria-label="Commits to push">
           <button
             type="button"
             role="option"
-            class={'push-r' + (chosen === at ? ' on' : '')}
-            aria-selected={chosen === at}
-            title={row.about}
-            data-c={at}
-            onClick={() => choose(at)}
+            class={'push-l' + (chosen < 0 ? ' on' : '')}
+            aria-selected={chosen < 0}
+            onClick={() => choose(-1)}
           >
-            {row.message}
+            {branch}
+            {' → '}
+            <b>{remote}</b>
+            {' : '}
+            <b>{remoteBranch}</b>
+            {isNew ? ' ' : ''}
+            {isNew ? <span class="push-new">New</span> : ''}
           </button>
-        ))}
-      </div>
-      <div class="push-f" id="push-files" aria-label="Files of what is selected">
-        {filesOf(chosen).map(group => (
-          <>
-            <div class="push-d">
-              {ico('folder', 'c-muted')}
-              <span class="nm">{group.folder}</span>
-              <small>{count(group.files.length)}</small>
-            </div>
-            {group.files.map(file => (
-              <div class="sf-f">
-                {ico('file', 'c-muted')}
-                <span class={'mono nm v' + file.vcs}>{file.name}</span>
+          {rows.map((row, at) => (
+            <button
+              type="button"
+              role="option"
+              class={'push-r' + (chosen === at ? ' on' : '')}
+              aria-selected={chosen === at}
+              title={row.about}
+              data-c={at}
+              onClick={() => choose(at)}
+            >
+              {row.message}
+            </button>
+          ))}
+        </div>
+        <div class="push-f" id="push-files" aria-label="Files of what is selected">
+          {filesOf(chosen).map(group => (
+            <>
+              <div class="push-d">
+                {ico('folder', 'c-muted')}
+                <span class="nm">{group.folder}</span>
+                <small>{count(group.files.length)}</small>
               </div>
-            ))}
-          </>
-        ))}
+              {group.files.map(file => (
+                <div class="sf-f">
+                  {ico('file', 'c-muted')}
+                  <span class={'mono nm v' + file.vcs}>{file.name}</span>
+                </div>
+              ))}
+            </>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 /* what "Force Push" asks before it writes over what the remote has */

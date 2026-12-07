@@ -366,10 +366,12 @@ export function serveGit(world: World): void {
       const [file] = item ? filesOf(world, state, item) : [];
       return item && file ? [{ path: fromRoot(state, item.id, file), state: touched.state, itemId: item.id }] : [];
     });
-  /* where a push of the branch that is checked out goes: the branch it follows, or one of its own name on origin */
+  /* where a push of the branch that is checked out goes: the branch it follows, or one of its own name on origin, or
+     on the one remote the repository has where that is not origin */
   const pushing = (root: GitRoot) => {
     const cut = root.upstream.indexOf('/');
-    const remote = cut > 0 ? root.upstream.slice(0, cut) : 'origin';
+    const fallback = root.remotes.some(one => one.name === 'origin') ? 'origin' : (root.remotes[0]?.name ?? 'origin');
+    const remote = cut > 0 ? root.upstream.slice(0, cut) : fallback;
     const branch = cut > 0 ? root.upstream.slice(cut + 1) : root.branch;
     const head = refOf(root, root.branch);
     if (!head) throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
@@ -399,6 +401,13 @@ export function serveGit(world: World): void {
      unless it writes over: then they are gone from the log, as far as no other branch or tag has them. */
   world.on(Git.method.push, (state, request, call) => {
     const root = own(state, request.root);
+    /* a repository with no remote defines one first, or is told to (FR-015) */
+    if (request.define?.name) {
+      const [name, address] = [remoteNamed(request.define.name), addressed(request.define.address)];
+      remoteFree(root, name);
+      root.remotes.push(create(GitRemoteSchema, { name, address }));
+    } else if (!root.remotes.length)
+      throw new Refused('invalid', 'This repository has no remote yet: define one to push to.');
     const { branch, tracking, head, there } = pushing(root);
     const force = request.forceWithLease;
     if (force && PROTECTED_BRANCHES.includes(branch))

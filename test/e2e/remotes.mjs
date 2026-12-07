@@ -3,6 +3,8 @@
    warning away within two seconds, removing the last one brings it back, and pressing it sets a remote up. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import {
@@ -11,6 +13,7 @@ import {
   createAccount,
   equal,
   inIde,
+  menuEntry,
   newPage,
   newPassword,
   onPage,
@@ -30,7 +33,8 @@ const WARNING = 'No remote: commits stay on this computer';
 /* what the warning of the status bar says, or nothing where it shows none */
 const warning = async page => {
   const shown = page.locator('#st-remote');
-  return (await shown.count()) ? (await shown.textContent()).trim() : '';
+  /* it may go between the two questions */
+  return (await shown.count()) ? ((await shown.textContent({ timeout: 200 }).catch(() => '')) ?? '').trim() : '';
 };
 async function warns(page, expected, what, within = SOON) {
   const until = Date.now() + within;
@@ -66,26 +70,30 @@ await test('the status bar warns while the repository has no remote, follows a t
     clone.git('remote', 'remove', 'origin');
     await warns(page, WARNING, 'the warning after a terminal removed the last remote');
 
-    /* pressed, it asks for the remote, origin to start with */
+    /* pressed, it opens Manage Remotes with the set-up of a remote open, origin to start with */
     await page.locator('#st-remote').click();
     equal(await page.locator('.dlg #rm-n').inputValue(), 'origin', 'the name the set-up starts with');
-    await page.locator('.dlg #rm-a').fill('https://example.org/atlas-platform.git');
-    await page.locator('.dlg .btn.pri').click();
+    await page.locator('.dlg [data-host="other"]').click();
+    await page.locator('.dlg #wz-remote').fill('https://example.org/atlas-platform.git');
+    await page.locator('.dlg #rm-ok').click();
+    await page.locator('.dlg [data-remote="origin"]').waitFor();
     await warns(page, '', 'the warning after a remote was set up from it');
     equal(
       clone.git('remote', '-v').trim().split('\n')[0],
       'origin\thttps://example.org/atlas-platform.git (fetch)',
       'what git in a terminal says of the remote that was set up',
     );
+    await page.locator('.dlg .btn.pri', { hasText: 'Close' }).click();
 
     /* an address with a password in it is refused, and nothing is added */
     clone.git('remote', 'remove', 'origin');
     await warns(page, WARNING, 'the warning once the remote is gone again');
     await page.locator('#st-remote').click();
-    await page.locator('.dlg #rm-a').fill('https://dana:secret@example.org/atlas-platform.git');
-    await page.locator('.dlg .btn.pri').click();
-    /* git is never asked: the address is refused in words */
-    await page.locator('body > .toast', { hasText: 'password or a token' }).waitFor();
+    await page.locator('.dlg [data-host="other"]').click();
+    await page.locator('.dlg #wz-remote').fill('https://dana:secret@example.org/atlas-platform.git');
+    await page.locator('.dlg #wz-remote').press('Enter');
+    /* git is never asked: the address is refused in words, and the dialog stays */
+    await page.locator('.dlg #wz-rerr', { hasText: 'password or a token' }).waitFor();
     equal(clone.git('remote').trim(), '', 'the remotes after an address with a password in it');
     await warns(page, WARNING, 'the warning after a refused address');
   } finally {
@@ -123,7 +131,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       const folder = join(program.home, name.toLowerCase().replace(/ /g, '-'));
       await page.locator('#wz-path').fill(folder);
       await page.locator('.wz [data-next]').click();
-      equal(await page.locator('.wz-ex.on').getAttribute('data-host'), 'none', 'what the last step starts with');
+      equal(await page.locator('.rs-host.on').getAttribute('data-host'), 'none', 'what the last step starts with');
       await choose();
       equal(await page.locator('.wz [data-next]').innerText(), 'Create Project', 'what the last step offers');
       await page.locator('.wz [data-next]').click();
@@ -161,7 +169,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       await page.locator('#wz-f-organization').fill('contoso');
       await page.locator('#wz-f-project').fill('Harbour');
       assert(
-        /and name it Tide-Tables/.test(await page.locator('.wz-new').innerText()),
+        /and name it Tide-Tables/.test(await page.locator('.rs-new').innerText()),
         'the name to type at Azure DevOps',
       );
       /* a field that is missing is said, and nothing is made */
@@ -190,6 +198,98 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     const none = await make('Closed Door', async () => undefined);
     equal(remotesOf(none), '', 'the remotes of a project made with Not now');
     await warns(page, WARNING, 'the warning of a project made with Not now', 15000);
+  } finally {
+    await program.stop();
+  }
+});
+
+/* a bare repository in a folder of its own, as a server keeps one */
+async function bare() {
+  const folder = await mkdtemp(join(tmpdir(), 'adp-bare-'));
+  execFileSync('git', ['init', '--bare', '-q', '-b', 'main', folder]);
+  return folder;
+}
+/* a dialog's row of a remote, and what it says */
+const row = (page, name) => page.locator(`.dlg [data-remote="${name}"]`);
+
+await test('Manage Remotes adds, renames, changes the address of and removes a remote, and a first push defines one, each as git then says', async ({
+  another,
+  errors,
+}) => {
+  const program = await startProgram();
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const [first, second] = [await bare(), await bare()];
+    /* the server has a branch of its own before the remote is known here */
+    clone.git('push', '-q', first, 'HEAD:refs/heads/shared');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    await warns(page, WARNING, 'the warning of a repository with no remote', 15000);
+
+    /* add: upstream, at another address */
+    await menuEntry(page, 'Git', 'Manage Remotes…');
+    await page.locator('.dlg #rm-n').fill('upstream');
+    await page.locator('.dlg [data-host="other"]').click();
+    await page.locator('.dlg #wz-remote').fill(first);
+    await page.locator('.dlg #rm-ok').click();
+    await row(page, 'upstream').waitFor();
+    equal(remotesOf(clone.folder), `upstream\t${first} (fetch)\nupstream\t${first} (push)`, 'git after Add');
+    await warns(page, '', 'the warning once a remote was added');
+    await page.locator('.dlg .btn.pri', { hasText: 'Close' }).click();
+
+    /* fetch brings the branches of the remote */
+    await menuEntry(page, 'Git', 'Fetch');
+    const until = Date.now() + 10000;
+    while (!clone.git('branch', '-r').includes('upstream/shared')) {
+      assert(Date.now() < until, 'the branch of the remote after Fetch');
+      await new Promise(next => setTimeout(next, 50));
+    }
+    clone.git('branch', '-q', '--track', 'local-shared', 'upstream/shared');
+
+    /* rename, and change the address: the branch that followed it follows it under its new name */
+    await menuEntry(page, 'Git', 'Manage Remotes…');
+    await row(page, 'upstream').locator('[data-edit]').click();
+    await page.locator('.dlg #rm-n').fill('mirror');
+    await page.locator('.dlg #rm-a').fill(second);
+    await page.locator('.dlg #rm-ok').click();
+    await row(page, 'mirror').waitFor();
+    equal(remotesOf(clone.folder), `mirror\t${second} (fetch)\nmirror\t${second} (push)`, 'git after Edit');
+    equal(
+      clone.git('config', 'branch.local-shared.remote').trim(),
+      'mirror',
+      'the remote the branch follows after Edit',
+    );
+    assert(clone.git('branch', '-r').includes('mirror/shared'), 'the fetched branch under the new name');
+
+    /* remove: it is said first which branches follow it */
+    await row(page, 'mirror').locator('[data-remove]').click();
+    assert(
+      /The branch local-shared follows mirror/.test(await page.locator('.dlg #rm-leaves').innerText()),
+      'what removing it leaves',
+    );
+    await page.locator('.dlg #rm-ok').click();
+    await page.locator('.dlg #rm-none').waitFor();
+    equal(remotesOf(clone.folder), '', 'git after Remove');
+    equal(clone.git('branch', '-r').trim(), '', 'the fetched branches after Remove');
+    await warns(page, WARNING, 'the warning once the last remote was removed');
+    await page.locator('.dlg .btn.pri', { hasText: 'Close' }).click();
+
+    /* the first push defines the remote it goes to, and the branch follows it (FR-015) */
+    const branch = clone.git('branch', '--show-current').trim();
+    await menuEntry(page, 'Git', 'Push…');
+    await page.locator('.dlg #push-define').waitFor();
+    equal(await page.locator('.dlg #rm-n').inputValue(), 'origin', 'the name a defined remote starts with');
+    await page.locator('.dlg [data-host="other"]').click();
+    await page.locator('.dlg #wz-remote').fill(first);
+    await page.locator('.dlg .btn.pri', { hasText: 'Push' }).click();
+    await warns(page, '', 'the warning once the push defined a remote');
+    equal(remotesOf(clone.folder), `origin\t${first} (fetch)\norigin\t${first} (push)`, 'git after the push');
+    equal(clone.git('rev-parse', '--abbrev-ref', '@{upstream}').trim(), `origin/${branch}`, 'what the branch follows');
+    equal(
+      execFileSync('git', ['rev-parse', branch], { cwd: first, encoding: 'utf8' }).trim(),
+      clone.git('rev-parse', 'HEAD').trim(),
+      'what the server has of the branch',
+    );
   } finally {
     await program.stop();
   }

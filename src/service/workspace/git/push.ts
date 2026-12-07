@@ -44,10 +44,11 @@ const branchesOf = (state: RootRead, remote: string): string[] =>
     .filter(ref => ref.kind === RefKind.REMOTE && ref.name.startsWith(remote + '/') && !ref.name.endsWith('/HEAD'))
     .map(ref => ref.name);
 /* The branch that is followed, where one is; otherwise a branch of the same name on the remote the repository has
-   branches of, or on origin where it has none yet. */
+   branches of, or on origin where it has none yet, or the remote it has where that is not origin. */
 export function targetOf(state: RootRead): Target {
   const cut = state.upstream.indexOf('/');
-  const known = state.refs.filter(ref => ref.kind === RefKind.REMOTE).map(ref => ref.name.split('/', 1)[0]);
+  const fetched = state.refs.filter(ref => ref.kind === RefKind.REMOTE).map(ref => ref.name.split('/', 1)[0]);
+  const known = fetched.length ? fetched : state.remotes.map(remote => remote.name);
   const remote =
     cut > 0
       ? state.upstream.slice(0, cut)

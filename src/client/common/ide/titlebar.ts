@@ -22,7 +22,7 @@ import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
-import { askAddRemote, noRemoteWarning } from './remotes';
+import { askManageRemotes, noRemoteWarning } from './remotes';
 import { repaint, repaintEverything } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
 import type { Item } from './types';
@@ -240,6 +240,8 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.push,
     GIT.update,
     GIT.fetch,
+    { label: 'Manage Remotes…', action: () => void askManageRemotes() },
+    { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
     {
       label: 'Update Method',
       submenu: [
@@ -359,7 +361,7 @@ export function renderStatus(): void {
       fetched: when,
       storage: note ? { text: note, offline: storage.state === 'offline' } : null,
       noRemote: noRemoteWarning(),
-      defineRemote: askAddRemote,
+      defineRemote: () => void askManageRemotes(),
       toggle,
     }),
   );

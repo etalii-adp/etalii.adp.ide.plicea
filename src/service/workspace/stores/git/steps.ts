@@ -300,6 +300,12 @@ export function gitSteps(context: GitBase) {
     if (!state.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
     return targetOf(state);
   };
+  /* where a push can go at all: a repository with no remote is told to define one (FR-015) */
+  const sendable = (state: RootRead): Target => {
+    if (!state.remotes.length)
+      throw new Refused('invalid', 'This repository has no remote yet: define one to push to.');
+    return pushing(state);
+  };
   /* Sends the branch that is checked out, and says in words what went. A push the remote took none of because it has
      commits that are not here is told apart from any other refusal, for which the remote's own words are the answer:
      the remote is asked what it has, as a fetch does, and where that is more than is here the push is "rejected". A
@@ -307,7 +313,7 @@ export function gitSteps(context: GitBase) {
   async function send(opened: Opened, call: Call, force: boolean): Promise<{ message: string; tracking: string }> {
     const { git } = opened;
     const state = await now(opened);
-    const target = pushing(state);
+    const target = sendable(state);
     const { tracking } = target;
     if (force && isProtected(target.branch))
       throw new Refused('invalid', `${target.branch} is a protected branch: it is not force pushed.`);
