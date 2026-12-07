@@ -147,6 +147,14 @@ const TABLE = {
      far it is ahead and behind. git's configuration is never read as text, and no credential is asked for. */
   remotes: () => reads('remote'),
   remoteAddress: (name: string, push: boolean) => reads('remote', 'get-url', ...(push ? ['--push'] : []), remote(name)),
+  /* The remotes, changed as IntelliJ's Manage Remotes changes them (etalii.adp spec 106, contracts/git-remotes.md): each
+     remote's name and its fetch and push addresses, and a remote added, renamed, given another address and removed.
+     A name is what a remote's name may be here, an address what a repository is cloned from (no password in it). */
+  remotesWithAddresses: () => reads('remote', '-v'),
+  remoteAdd: (name: string, to: string) => does('remote', 'add', remote(name), address(to)),
+  remoteRename: (from: string, to: string) => does('remote', 'rename', remote(from), remote(to)),
+  remoteSetUrl: (name: string, to: string) => does('remote', 'set-url', remote(name), address(to)),
+  remoteRemove: (name: string) => does('remote', 'remove', remote(name)),
   headBranch: (): Row => ({ args: ['symbolic-ref', '--quiet', '--short', 'HEAD'], reads: true, answers: [1] }),
   headTag: (): Row => ({ args: ['describe', '--tags', '--exact-match', 'HEAD'], reads: true, answers: [128] }),
   lastCommit: (): Row => ({
