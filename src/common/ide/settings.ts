@@ -25,7 +25,8 @@ import {
   whereOf,
   type LevelName,
 } from './layered';
-import { SettingsDialog, type CollaborationShown, type SettingRow } from './settings.tsx';
+import { SettingsDialog, type SettingRow } from '../settings/dialog.tsx';
+import { COLLABORATION_WORDS, CollaborationSettings, type CollaborationShown } from './settings.tsx';
 import { storage } from './storage';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -139,8 +140,14 @@ const Body = ({
       levels: LEVELS.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
       rows: rowsOf(staged, level),
-      collaboration,
-      collaborationPage: PAGES.collaboration,
+      sections: [
+        {
+          page: PAGES.collaboration,
+          words: COLLABORATION_WORDS,
+          kept: 'Kept as your own settings, in this browser and in your account.',
+          content: h(CollaborationSettings, collaboration),
+        },
+      ],
     },
     on: {
       page: one => {
