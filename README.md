@@ -16,7 +16,7 @@ npm start
 
 `npm run check` writes the code of the storage contract, reads the example data from its YAML files, checks the types and builds the pages; `npm start` serves `dist/` at `http://localhost:8080/`. The pages are modules, which a browser loads from a server and not straight from disk. `npm test` runs the tests (see [Tests](#tests)).
 
-`npm run service` (or `npm run workspace`) starts the program that serves the same pages on a person's own computer to its browser, and `npm run application` starts the same program in the window of the desktop app (`desktop/run.mjs`, which installs Electron in `desktop/` the first time); both build what is behind first and take a folder after `--`. The program has accounts and a sign-in of its own (see [The program](docs/program.md#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
+`npm run service` starts the program that serves the same pages on a person's own computer to its browser, and `npm run application` starts the same program in the window of the desktop app (`desktop/run.mjs`, which installs Electron in `desktop/` the first time); both build what is behind first and take a folder after `--`. The program has accounts and a sign-in of its own (see [The program](docs/program.md#the-program)). It lists the folders a person opened as projects, shows what is in them (the hierarchy as the project's own files hold it, and each document as its text), changes their files, and commits what was changed with the git of the computer.
 
 ## Downloads
 

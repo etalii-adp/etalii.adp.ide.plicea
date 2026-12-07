@@ -1,5 +1,5 @@
 /* Starting it on a clone, in a browser on the program as a person starts it (user story 9, FR-045, SC-011):
-   node test/e2e/start.mjs [name]. The program is started on a folder, as "npm run workspace -- <folder>" starts it:
+   node test/e2e/start.mjs [name]. The program is started on a folder, as "npm run service -- <folder>" starts it:
    it says the project it opens, and whoever makes the first account on the address it opens the browser on has that
    project open in the IDE. A repository that holds no project lists the projects, and "New Project" makes one in a
    new folder of it. Every password is made for this run and typed only into the program on this computer. */
@@ -117,7 +117,7 @@ await test('started on a folder that holds a project, the program says which, an
   }
 });
 
-await test('started after what it is built from changed, as after a pull, "npm run workspace" builds the pages and the program anew with what the build generates, and the sign-in page offers an account and a new password', async ({
+await test('started after what it is built from changed, as after a pull, "npm run service" builds the pages and the program anew with what the build generates, and the sign-in page offers an account and a new password', async ({
   another,
   errors,
 }) => {
