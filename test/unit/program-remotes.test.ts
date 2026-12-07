@@ -112,7 +112,7 @@ test('a project the wizard made with a remote pushes through git, with no creden
 
     /* what the wizard wrote is committed, as a person does first */
     git('add', '--all');
-    git('commit', '--quiet', '-m', 'Start');
+    git('-c', 'user.name=Dana', '-c', 'user.email=dana@example.test', 'commit', '--quiet', '-m', 'Start');
     /* the first push makes the branch there, and the branch follows it */
     const before = { ...gitStarts() };
     const first = await call(Git.method.push, { projectId });
@@ -122,7 +122,17 @@ test('a project the wizard made with a remote pushes through git, with no creden
     assert.equal(git('rev-parse', '--abbrev-ref', '@{upstream}').trim(), `origin/${branch}`);
 
     /* the remote refuses: git's words, and the remote's, are the answer */
-    git('commit', '--quiet', '--allow-empty', '-m', 'Second');
+    git(
+      '-c',
+      'user.name=Dana',
+      '-c',
+      'user.email=dana@example.test',
+      'commit',
+      '--quiet',
+      '--allow-empty',
+      '-m',
+      'Second',
+    );
     remote.refuse('denied by the policy of the stand-in');
     const no = await refused(call(Git.method.push, { projectId }));
     assert.match(no.message, /denied by the policy of the stand-in/);

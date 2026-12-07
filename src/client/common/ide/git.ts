@@ -216,63 +216,68 @@ export function askPush(): void {
   showPush();
 }
 function showPush(setup?: RemoteSetup, name = 'origin'): void {
-  void Promise.all([project.git.outgoing(), project.git.remotes.length ? [] : services()]).then(([out, offered]) => {
-    /* a repository with no remote is asked where the push goes (FR-015); what was chosen is kept where it is asked again */
-    const defining = project.git.remotes.length
-      ? null
-      : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
-    const target = `${out.remote}/${out.remoteBranch}`;
-    const now = new Date();
-    dialog(
-      `Push Commits to ${project.info.name}`,
-      h(PushForm, {
-        define: defining ? h(DefineRemote, { setup: defining, name }) : null,
-        branch: out.branch,
-        remote: out.remote,
-        remoteBranch: out.remoteBranch,
-        isNew: out.newBranch,
-        rows: out.commits.map(commit => ({
-          hash: commit.hash,
-          message: commit.message,
-          about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
-        })),
-        filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
-        count: files => plural(files, 'file'),
-      }),
-      'Push',
-      form => {
-        if (!defining) return void push();
-        const named = $<HTMLInputElement>('#rm-n', form).value.trim();
-        const refusal = named ? defining.check() : 'A remote needs a name.';
-        if (refusal) {
-          toast(refusal);
-          return showPush(defining, named);
-        }
-        void push(false, { name: named, address: defining.address() });
-      },
-      'Cancel',
-      undefined,
-      {
-        wide: true,
-        disabled: !out.commits.length && !out.newBranch,
-        more: defining
-          ? undefined
-          : [
-              {
-                label: 'Force Push',
-                why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
-                action: () =>
-                  dialog(
-                    'Force Push',
-                    h(ForceAsk, { branch: out.branch, target }),
-                    'Force Push',
-                    () => void push(true),
-                  ),
-              },
-            ],
-      },
-    );
-  }, refused);
+  /* where no remote is known yet, git is read again first: one may have been added in a terminal a moment ago */
+  const known = project.git.remotes.length ? Promise.resolve() : project.git.load();
+  void Promise.all([project.git.outgoing(), known.then(() => (project.git.remotes.length ? [] : services()))]).then(
+    ([out, offered]) => {
+      /* a repository with no remote is asked where the push goes (FR-015); what was chosen is kept where it is asked again */
+      const defining = project.git.remotes.length
+        ? null
+        : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
+      const target = `${out.remote}/${out.remoteBranch}`;
+      const now = new Date();
+      dialog(
+        `Push Commits to ${project.info.name}`,
+        h(PushForm, {
+          define: defining ? h(DefineRemote, { setup: defining, name }) : null,
+          branch: out.branch,
+          remote: out.remote,
+          remoteBranch: out.remoteBranch,
+          isNew: out.newBranch,
+          rows: out.commits.map(commit => ({
+            hash: commit.hash,
+            message: commit.message,
+            about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
+          })),
+          filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
+          count: files => plural(files, 'file'),
+        }),
+        'Push',
+        form => {
+          if (!defining) return void push();
+          const named = $<HTMLInputElement>('#rm-n', form).value.trim();
+          const refusal = named ? defining.check() : 'A remote needs a name.';
+          if (refusal) {
+            toast(refusal);
+            return showPush(defining, named);
+          }
+          void push(false, { name: named, address: defining.address() });
+        },
+        'Cancel',
+        undefined,
+        {
+          wide: true,
+          disabled: !out.commits.length && !out.newBranch,
+          more: defining
+            ? undefined
+            : [
+                {
+                  label: 'Force Push',
+                  why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
+                  action: () =>
+                    dialog(
+                      'Force Push',
+                      h(ForceAsk, { branch: out.branch, target }),
+                      'Force Push',
+                      () => void push(true),
+                    ),
+                },
+              ],
+        },
+      );
+    },
+    refused,
+  );
 }
 /* an update that is refused because the branch follows none offers the push, which shows what goes out first */
 onAction(PUSH_ACTION, askPush);
