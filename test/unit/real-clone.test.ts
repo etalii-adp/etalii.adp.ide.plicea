@@ -12,7 +12,7 @@ import { InPage } from '../../src/backend/backends/common/in-page';
 import { makeWorld } from '../../src/backend/backends/common/server';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { cloneFolderName } from '../../src/storage/rules';
-import { NO_GIT } from '../../workspace/git/run';
+import { NO_GIT } from '../../src/backend/workspace/git/run';
 import { gitIn, tempFolder } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { shop } from './real-shop';

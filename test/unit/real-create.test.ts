@@ -17,9 +17,9 @@ import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Severity, Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { starter as newPage } from '../../src/backend/tools/adp/web-page/disk/tools-starter';
-import { newProject } from '../../workspace/create';
-import { realCatalogue } from '../../workspace/stores/catalogue';
-import { writeNew } from '../../workspace/write';
+import { newProject } from '../../src/backend/workspace/create';
+import { realCatalogue } from '../../src/backend/workspace/stores/catalogue';
+import { writeNew } from '../../src/backend/workspace/write';
 import { gitIn, tempFolder } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
 import { hierarchy, refused } from './support';

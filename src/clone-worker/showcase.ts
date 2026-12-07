@@ -10,15 +10,15 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { create, toJson } from '@bufbuild/protobuf';
 import { stringify } from 'yaml';
-import { attachAdmin } from '../../workspace/admin/service';
-import { attach, makeWorkspace } from '../../workspace/service';
-import type { Workspace } from '../../workspace/stores/shared';
-import { ownValues } from '../../workspace/stores/identity';
-import { windowFileOf } from '../../workspace/stores/others';
-import { readKept, writeKept } from '../../workspace/system';
+import { attachAdmin } from '../backend/workspace/admin/service';
+import { attach, makeWorkspace } from '../backend/workspace/service';
+import type { Workspace } from '../backend/workspace/stores/shared';
+import { ownValues } from '../backend/workspace/stores/identity';
+import { windowFileOf } from '../backend/workspace/stores/others';
+import { readKept, writeKept } from '../backend/workspace/system';
 import { FIRST_WINDOW } from '../backend/backends/_example/gen/examples/window';
 import { WorkbenchSnapshotSchema } from '../storage/gen/adp/storage/v1/workbench_pb';
-import { startedOn } from '../../workspace/stores/projects';
+import { startedOn } from '../backend/workspace/stores/projects';
 import { portSocket, sayClosed, sayOpen } from '../backend/backends/clone/port-socket';
 import {
   AUTHOR_EMAIL,

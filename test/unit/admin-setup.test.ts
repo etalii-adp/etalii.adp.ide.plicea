@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Refused } from '../../src/storage/backend';
 import { newShortGuid } from '../../src/storage/ids';
-import { ADMIN_NAME, folderFor, SetUp } from '../../workspace/admin/setup';
-import type { Folders } from '../../workspace/system';
+import { ADMIN_NAME, folderFor, SetUp } from '../../src/backend/workspace/admin/setup';
+import type { Folders } from '../../src/backend/workspace/system';
 import { clock } from './program';
 
 const home = async (): Promise<Folders & { home: string }> => {

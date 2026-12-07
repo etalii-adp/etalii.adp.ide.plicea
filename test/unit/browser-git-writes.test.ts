@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { browserRunner } from '../../src/clone-worker/runner';
-import { GitRefused, runGit, type GitRow, type Ran } from '../../workspace/git/run';
+import { GitRefused, runGit, type GitRow, type Ran } from '../../src/backend/workspace/git/run';
 import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';

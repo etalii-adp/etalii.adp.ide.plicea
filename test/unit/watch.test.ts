@@ -12,7 +12,7 @@ import { fromBinary } from '@bufbuild/protobuf';
 import { Content, ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution, SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
-import { byFolder, watch, type Timing, type Watcher } from '../../workspace/watch';
+import { byFolder, watch, type Timing, type Watcher } from '../../src/backend/workspace/watch';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { account, program, type Page } from './program';
 import { refused, wait } from './support';

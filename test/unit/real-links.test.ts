@@ -20,8 +20,8 @@ import { Solution, SolutionChangesSchema, type Item } from '../../src/storage/ge
 import { shortGuidOf } from '../../src/storage/ids';
 import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import { Refused } from '../../src/storage/backend';
-import { DiskProject } from '../../workspace/project';
-import type { Watcher } from '../../workspace/watch';
+import { DiskProject } from '../../src/backend/workspace/project';
+import type { Watcher } from '../../src/backend/workspace/watch';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told } from './program';
 import { hierarchy, refused, wait } from './support';

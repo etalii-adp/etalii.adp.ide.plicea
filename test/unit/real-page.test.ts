@@ -13,7 +13,7 @@ import { readSettings } from '../../src/backend/disk/settings';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 import { cloneOfExamples, EXAMPLES } from './on-disk';
-import type { Timing } from '../../workspace/watch';
+import type { Timing } from '../../src/backend/workspace/watch';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';
 

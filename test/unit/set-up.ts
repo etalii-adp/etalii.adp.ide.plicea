@@ -2,9 +2,9 @@
    administrator and a data folder, so that the user portal the test works on is open. No password here is anybody's. */
 import { join } from 'node:path';
 import { newShortGuid } from '../../src/storage/ids';
-import { SetUp } from '../../workspace/admin/setup';
-import type { Clock } from '../../workspace/accounts';
-import type { Folders } from '../../workspace/system';
+import { SetUp } from '../../src/backend/workspace/admin/setup';
+import type { Clock } from '../../src/backend/workspace/accounts';
+import type { Folders } from '../../src/backend/workspace/system';
 
 export const ADMIN = { name: 'administrator', password: 'a pass phrase of the administrator of the test' };
 const NOW: Clock = { now: () => Date.now(), wait: () => Promise.resolve() };

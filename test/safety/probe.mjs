@@ -524,7 +524,7 @@ await probe(
     const out = 'test/out/e2e/probe-git.mjs';
     await build({
       stdin: {
-        contents: `export { runGit, GitRefused } from './workspace/git/run';
+        contents: `export { runGit, GitRefused } from './src/backend/workspace/git/run';
           export { Refused } from './src/storage/backend';`,
         resolveDir: '.',
         loader: 'ts',

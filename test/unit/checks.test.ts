@@ -192,18 +192,21 @@ test('a tool provides the form of its documents in the disk folder of its backen
 
 test('no page imports from the program, wherever the page is and however it imports', () => {
   for (const [file, named] of [
-    ['src/ide/part.ts', '../../workspace/accounts'],
-    ['src/login/login.ts', '../../workspace/stores/identity'],
-    ['src/backend/backends/workspace/index.ts', '../../../../workspace/service'],
-    ['src/storage/stores/identity.ts', '../../../workspace'],
+    ['src/ide/part.ts', '../backend/workspace/accounts'],
+    ['src/login/login.ts', '../backend/workspace/stores/identity'],
+    ['src/backend/backends/workspace/index.ts', '../../workspace/service'],
+    ['src/storage/stores/identity.ts', '../../backend/workspace'],
   ]) {
-    assert.equal(find(file, `import { a } from '${named}';`).length, 1, named);
-    assert.equal(find(file, `import type { A } from '${named}';`).length, 1, 'a type of ' + named);
-    assert.match(find(file, `const a = 1;\nconst b = await import('${named}');`)[0], /:2: a page imports /);
+    const ofProgram = (text: string) => find(file, text).filter(found => /which is the program's/.test(found));
+    assert.equal(ofProgram(`import { a } from '${named}';`).length, 1, named);
+    assert.equal(ofProgram(`import type { A } from '${named}';`).length, 1, 'a type of ' + named);
+    assert.match(ofProgram(`const a = 1;\nconst b = await import('${named}');`)[0], /:2: a page imports /);
   }
   /* the backend of the same name is the page's own side of it */
   assert.equal(find('src/backend/backends/index.ts', "import { workspace } from './workspace';").length, 0);
   assert.equal(find('src/storage/index.ts', "import { a } from './backends/workspace/index';").length, 0);
+  /* the program is no page: its own files import each other */
+  assert.equal(find('src/backend/workspace/service.ts', "import { a } from './stores/identity';").length, 0);
 });
 
 test('a script draws through its template, and a template holds no state', () => {
@@ -370,7 +373,7 @@ test('every backend has a folder of its own, beside what they share and the exam
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
   assert.equal(
-    find('src/clone-worker/runner.ts', "import { runGit } from '../../workspace/git/run';").length,
+    find('src/clone-worker/runner.ts', "import { runGit } from '../../src/backend/workspace/git/run';").length,
     0,
     'it runs the program',
   );
@@ -386,7 +389,7 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
     ),
   );
   assert.ok(
-    find('relay/handler.ts', "import { x } from '../workspace/git/run';").some(found =>
+    find('relay/handler.ts', "import { x } from '../src/backend/workspace/git/run';").some(found =>
       /the relay imports/.test(found),
     ),
   );
