@@ -4,7 +4,7 @@
    where a file the command touched is no longer as the command left it. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
+import type { Call } from '../../src/backend/backends/common/server/core';
 import { History, HistorySnapshotSchema } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import type { Done, Step } from '../write';
 import type { Opened } from './opened';

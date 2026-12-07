@@ -2,7 +2,7 @@
    the project, pushing it, and what a commit and the middle of a merge are. Each part is handed them with the
    context (context.ts). */
 import { methodName, Refused } from '../../../src/storage/backend';
-import type { Call } from '../../../src/storage/backends/common/server/core';
+import type { Call } from '../../../src/backend/backends/common/server/core';
 import { ChangeState, Git, RefKind } from '../../../src/storage/gen/adp/storage/v1/git_pb';
 import { newShortGuid } from '../../../src/storage/ids';
 import { REJECTED } from '../../../src/storage/changes';

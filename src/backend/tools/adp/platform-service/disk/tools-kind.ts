@@ -1,0 +1,14 @@
+/* A platform service, as the catalogue has it. A recipe of the New Project wizard brings it: no kind takes one
+   unless a level says so. */
+import type { ToolKind } from '../../../../../tools/kind';
+
+export const kind = {
+  name: 'platformservice',
+  called: 'platform-service',
+  label: 'Platform service',
+  icon: 'cloud',
+  colour: 'red',
+  stored: '.service.yaml',
+  tool: 'form',
+  word: 'Designer',
+} as const satisfies ToolKind;

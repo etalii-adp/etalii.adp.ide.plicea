@@ -6,10 +6,10 @@
    A note that is added, changed or removed is a command: it is carried out as one change to the .adp and can be taken
    back. What a person set for themselves is written and is no command, as in any backend. */
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
-import { flowsAfter } from '../../src/storage/backends/common/server/flows';
-import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../src/storage/backends/common/server/notes';
-import { settingsPath, userSettingsPath } from '../../src/storage/disk/errors';
+import type { Call } from '../../src/backend/backends/common/server/core';
+import { flowsAfter } from '../../src/backend/backends/common/server/flows';
+import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../src/backend/backends/common/server/notes';
+import { settingsPath, userSettingsPath } from '../../src/backend/disk/errors';
 import {
   isFlow,
   isNote,
@@ -21,7 +21,7 @@ import {
   type NoteLine,
   type UserSettings,
   type View,
-} from '../../src/storage/disk/settings';
+} from '../../src/backend/disk/settings';
 import { Levels, ViewMode } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../src/storage/ids';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';

@@ -100,9 +100,9 @@ flowchart TB
     modules -- "draw(element, h(Component, props))" --> templates
   end
 
-  subgraph tools["src/tools/adp/ — one folder per kind"]
+  subgraph tools["src/tools/adp/ — a folder per tool the pages show"]
     views["tools-view.ts / .tsx / .css"]
-    kindsT["tools-kind.ts · tools-starter.ts · tools-document.ts"]
+    docT["tools-document.ts"]
   end
 
   subgraph boundary["Storage boundary (what a page may import)"]
@@ -115,11 +115,14 @@ flowchart TB
     stores["stores/<br/>11 stores"]
     link["link.ts · listeners.ts"]
     backendI["backend.ts<br/>interface Backend"]
-    backends["backends/<br/>memory · browser · empty · slow · loopback · hosted · workspace"]
-    disk["disk/<br/>the form of a project on disk"]
-    backendTools["tools/&lt;set&gt;/&lt;tool&gt;/<br/>disk · collaborate"]
     gen["gen/<br/>TypeScript of the contract"]
     contract["contract/*.proto"]
+  end
+
+  subgraph backendF["What answers the storage (src/backend/)"]
+    backends["backends/<br/>memory · browser · empty · slow · loopback · hosted · workspace"]
+    disk["disk/<br/>the form of a project on disk"]
+    backendTools["tools/&lt;set&gt;/&lt;tool&gt;/<br/>disk (declarations, form) · collaborate"]
   end
 
   modules --> index & local & rules
@@ -128,7 +131,7 @@ flowchart TB
   backends -. implements .-> backendI
   backends --> disk
   disk & backends -- "through tools-*.ts" --> backendTools
-  backends -- "catalogue" --> kindsT
+  backendTools -. "shape of a document" .-> docT
   stores & backends --> gen
   contract -- "npm run generate (buf)" --> gen
 ```
@@ -311,14 +314,14 @@ sequenceDiagram
 
 ### The program
 
-`workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/storage/disk/` with the storage in the page, so both read and write the same form.
+`workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/backend/disk/` with the storage in the page, so both read and write the same form.
 
 ```mermaid
 flowchart TB
   mainP["main.ts · adp-workspace.ts · run.mjs<br/>arguments, banner, start code"]
   http["http.ts<br/>serves dist/, upgrades to a WebSocket"]
   service["service.ts<br/>makeWorkspace · attach"]
-  serverP["Server + serveOn<br/>(from src/storage/backends/common/)"]
+  serverP["Server + serveOn<br/>(from src/backend/backends/common/)"]
 
   subgraph storesP["workspace/stores/ (one per service)"]
     sCat["catalogue"]
@@ -353,7 +356,7 @@ flowchart TB
 
   accounts["accounts.ts<br/>Accounts · StartCode"]
   system["system.ts<br/>the folders of the system"]
-  diskShared["src/storage/disk/<br/>settings · level · differ · errors · names · root-files"]
+  diskShared["src/backend/disk/<br/>settings · level · differ · errors · names · root-files"]
   fs[("files of the clone")]
   gitBin[("git")]
 
@@ -426,29 +429,35 @@ What authenticates is in the system's data folder alone, and no arrow leads from
 
 ### A tool's folder
 
-Every kind of the catalogue has a folder in `src/tools/adp/`, named as its type without `adp/` and the version. The gathering modules beside the folders are the only modules that name a folder; the storage reads the first three, the IDE page the others.
+A tool the pages show has a folder in `src/tools/adp/`, named as the type of its kind without `adp/` and the version; what every kind declares (its kind, settings schema, relations and starter) is in the `disk/` folder of its backend folder ([A tool's backend folder](#a-tools-backend-folder)). The gathering modules beside the folders are the only modules that name a folder; the storage reads the kinds, the starters and the shapes, the IDE page the others.
 
 ```mermaid
 flowchart LR
-  subgraph folder["src/tools/adp/&lt;family-name&gt;/"]
+  subgraph declared["src/backend/tools/adp/&lt;family-name&gt;/disk/"]
     kind["tools-kind.ts<br/>name, label, icon, colour, kept as, tool, word, takes, options"]
     schema["tools-settings-schema.json<br/>.adp (and .user.adp)"]
     relations["tools-relations.yml<br/>parents · children"]
+    starter["tools-starter.ts"]
+  end
+
+  subgraph folder["src/tools/adp/&lt;family-name&gt;/"]
     view["tools-view.ts / .tsx / .css"]
     document["tools-document.ts"]
-    starter["tools-starter.ts"]
     language["tools-language.ts"]
     props["tools-properties.ts"]
   end
 
-  subgraph gather["src/tools/adp/"]
+  subgraph gatherB["src/backend/tools/adp/"]
     gKinds["tools-kinds.ts"]
     gStarters["tools-starters.ts"]
+    gSchemas["tools-settings-all-schemas.json<br/>tools-settings-common-schema.json<br/>tools-relations-schema.json"]
+  end
+
+  subgraph gather["src/tools/adp/"]
     gDocs["tools-documents.ts"]
     gViews["tools-views.ts"]
     gLang["tools-languages.ts"]
     gProps["tools-properties.ts"]
-    gSchemas["tools-settings-all-schemas.json<br/>tools-settings-common-schema.json<br/>tools-relations-schema.json"]
   end
 
   kind --> gKinds
@@ -471,28 +480,32 @@ A tool's view reaches the page through the contract of `src/common/tool/` alone:
 
 ### A tool's backend folder
 
-What the storage does for one tool alone is in `src/storage/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides. The gatherers of a set are the only modules that name a tool's backend folder.
+What the storage does for one tool alone, and what every tool declares of itself, is in `src/backend/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides: `disk/` with its declarations and its form on disk, and `collaborate/`. The gatherers of a set are the only modules that name a tool's backend folder, but that a view of a tool may import its own declarations.
 
 ```mermaid
 flowchart LR
-  subgraph tool["src/storage/tools/adp/&lt;family-name&gt;/"]
+  subgraph tool["src/backend/tools/adp/&lt;family-name&gt;/"]
+    declF["disk/tools-kind.ts · tools-starter.ts<br/>tools-settings-schema.json · tools-relations.yml"]
     diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
     collabF["collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
   end
 
-  subgraph gatherB["src/storage/tools/adp/ (and admin/)"]
+  subgraph gatherB2["src/backend/tools/adp/ (and admin/)"]
+    gDeclared["tools-kinds.ts · tools-starters.ts"]
     gDisk["tools-disk.ts"]
     gHtml["tools-html.ts"]
     gCollab["tools-collaborate.ts"]
   end
 
+  declF --> gDeclared
+  gDeclared --> catalogueB["the catalogue and the starters of the backends"]
   diskF --> gDisk & gHtml
   collabF --> gCollab
-  gDisk --> document["src/storage/disk/document.ts<br/>the form by the kind a file names"]
+  gDisk --> document["src/backend/disk/document.ts<br/>the form by the kind a file names"]
   gDisk --> others["backends · the program · the kit"]
   gHtml --> program["the program and the build, no page"]
   gCollab --> forms["src/storage/collaborate/forms.ts<br/>sharedFormOf · SHARED_KINDS"]
-  contracts["src/storage/tools/disk.ts · src/storage/collaborate/forms.ts"] -. implemented by .-> diskF & collabF
+  contracts["src/backend/tools/disk.ts · src/storage/collaborate/forms.ts"] -. implemented by .-> diskF & collabF
 ```
 
 ### A collaboration
@@ -505,10 +518,10 @@ A collaboration shares one Scribbles drawing or mind map between the host's IDE 
 | Channel | `src/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/common/collaborate/session.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
 | Protocol | `src/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
 | Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as their lines) and the ids removed, and each participant's own steps, so that Undo takes back one's own. The lines are those of the form of the kind that is shared, which every call is handed |
-| Forms | `src/storage/collaborate/forms.ts`, and `collaborate/tools-collaborate.ts` in the backend folder of each tool that is shared (`src/storage/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). The guest's kind is the kind of the last crumb of the trail |
+| Forms | `src/storage/collaborate/forms.ts`, and `collaborate/tools-collaborate.ts` in the backend folder of each tool that is shared (`src/backend/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). The guest's kind is the kind of the last crumb of the trail |
 | Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
 | Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
-| Guest backend | `src/storage/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too |
+| Guest backend | `src/backend/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too |
 | IDE side | `src/common/collaborate/` | `session.ts` starts and stops a page's collaborations (`Hostings`), `hosted.ts` binds them to the IDE's stores, `panel.ts(x)` is the host's panel, `presence.ts` and `guest.ts` hand a tool the others (`HostCollaborate` of the tool contract) |
 
 A host's own step is written as a command of no history (`collaborated`), and the drawing's file is written as any other; a guest's page keeps nothing of the drawing once it left. `test/e2e/collaborate.mjs` and `test/safety/collaborate-guest.mjs` run a host and its guests through a relay on the loopback (`test/support/relay.mjs`).
@@ -865,7 +878,7 @@ classDiagram
 
 ### The form on disk
 
-What `src/storage/disk/` reads and writes, used by the storage in the page and by the program alike: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
+What `src/backend/disk/` reads and writes, used by the storage in the page and by the program alike: every folder element has a `.adp` (`Settings`) and may have a `.user.adp` (`UserSettings`) that git ignores and that wins over it.
 
 ```mermaid
 classDiagram

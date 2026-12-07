@@ -53,8 +53,9 @@ if (refused.length) {
 
 await rm(out, { recursive: true, force: true });
 /* the storage has nothing a page loads as a file: its contract and its modules are built into the scripts; and neither
-   have the tools, whose schemas and relations no page reads and whose style sheets are written as one below */
-const unloaded = [src + '/storage', src + '/tools', src + '/admin/tools'];
+   has what is behind it (src/backend/, with the declarations of the tools, whose schemas and relations no page reads),
+   nor have the tools, whose style sheets are written as one below */
+const unloaded = [src + '/storage', src + '/backend', src + '/tools', src + '/admin/tools'];
 await cp(src, out, {
   recursive: true,
   filter: file =>
@@ -161,7 +162,7 @@ const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inp
       Object.keys(result.metafile.outputs[i.path]?.inputs ?? {}),
     ),
   )
-  .filter(f => f.startsWith(`${src}/storage/`) && !light.includes(f));
+  .filter(f => (f.startsWith(`${src}/storage/`) || f.startsWith(`${src}/backend/`)) && !light.includes(f));
 if (heavy.length) {
   console.error('The start page loads the storage:\n  ' + heavy.join('\n  '));
   process.exit(1);

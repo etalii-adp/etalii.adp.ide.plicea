@@ -1,9 +1,9 @@
 /* What more than one file of unit tests uses: a page on a world, an item by its name, a refusal caught, and a wait. */
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/storage';
 import type { Backend } from '../../src/storage/backend';
-import { InPage } from '../../src/storage/backends/common/in-page';
-import type { World } from '../../src/storage/backends/common/server/core';
-import type { Seed } from '../../src/storage/backends/common/server/seed';
+import { InPage } from '../../src/backend/backends/common/in-page';
+import type { World } from '../../src/backend/backends/common/server/core';
+import type { Seed } from '../../src/backend/backends/common/server/seed';
 import { Solution, type SolutionSnapshot } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 
 /* a page on a world: its storage with what every page reads first, and how often it was told of a change it did not

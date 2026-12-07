@@ -4,8 +4,8 @@
 import { mkdtemp, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Wire } from '../../src/storage/backends/common/wire/client';
-import { noFaults, pair } from '../../src/storage/backends/loopback/pair';
+import { Wire } from '../../src/backend/backends/common/wire/client';
+import { noFaults, pair } from '../../src/backend/backends/loopback/pair';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { newShortGuid } from '../../src/storage/ids';

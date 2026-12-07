@@ -1,14 +1,14 @@
-/* A document as its file in an example holds it, and as its tool reads it (src/storage/backends/_example/kept.ts): a
+/* A document as its file in an example holds it, and as its tool reads it (src/backend/backends/_example/kept.ts): a
    file is text that ends in a line end, JSON is written over several lines, a text document is its text, and the file
    of an ontology model names its entity types. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { example } from './example-seed';
-import { entitiesOf, fileOf, keptOf, readOf, textOf } from '../../src/storage/backends/_example/kept';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import { catalogue } from '../../src/storage/backends/common/catalogue';
-import { kindOf } from '../../src/storage/backends/common/server/project';
-import { starterOf } from '../../src/storage/backends/common/server/starters';
+import { entitiesOf, fileOf, keptOf, readOf, textOf } from '../../src/backend/backends/_example/kept';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import { catalogue } from '../../src/backend/backends/common/catalogue';
+import { kindOf } from '../../src/backend/backends/common/server/project';
+import { starterOf } from '../../src/backend/backends/common/server/starters';
 import { SETTINGS_FILE } from '../../src/storage/rules';
 
 const nobody = (): string => '';

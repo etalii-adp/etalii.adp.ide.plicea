@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import { example } from './example-seed';
-import { InPage } from '../../src/storage/backends/common/in-page';
-import { makeWorld } from '../../src/storage/backends/common/server';
+import { InPage } from '../../src/backend/backends/common/in-page';
+import { makeWorld } from '../../src/backend/backends/common/server';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import {

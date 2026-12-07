@@ -1,7 +1,7 @@
 /* What a tool asks of a collaboration at the host (spec 102, contracts/tool-contract.md): the entry "Collaborate" of
    the context menu of a shared kind's canvas, what the others are doing in the document, what this page is doing, and
    whom it follows. A drawing's objects travel as the lines its file holds them in, and reach the tool as objects. */
-import { lineOfObject, objectOfLine } from '../../storage/tools/adp/tools-disk';
+import { lineOfObject, objectOfLine } from '../../backend/tools/adp/tools-disk';
 import type { Participant } from '../../storage/collaborate/protocol';
 import type { Doing as Reported } from '../../storage/collaborate/protocol';
 import type { Collaborator, Doing, HostCollaborate, Presence } from '../tool/contract';

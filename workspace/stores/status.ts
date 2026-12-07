@@ -3,8 +3,8 @@
    longer finds it. Nothing is started from here: no environment is connected. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
-import type { DiskError, ErrorCode } from '../../src/storage/disk/errors';
+import type { Call } from '../../src/backend/backends/common/server/core';
+import type { DiskError, ErrorCode } from '../../src/backend/disk/errors';
 import { ChangeState } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Severity, Status, type ProblemSchema } from '../../src/storage/gen/adp/storage/v1/status_pb';
 import type { RootRead } from '../git/status';

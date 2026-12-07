@@ -1,7 +1,0 @@
-/* The tools of this set whose documents a collaboration shares (spec 102), each with how it is shared: from the
-   collaborate/ folder of its tool. src/storage/collaborate/forms.ts reads them. */
-import type { SharedForm } from '../../collaborate/forms';
-import { form as mindMap } from './knowledge-mind-map/collaborate/tools-collaborate';
-import { form as scribbles } from './knowledge-scribbles/collaborate/tools-collaborate';
-
-export const SHARED: readonly SharedForm[] = [scribbles, mindMap];

@@ -21,7 +21,7 @@ import {
 } from '../../src/storage';
 import type { Backend, BackendState } from '../../src/storage/backend';
 import { Content } from '../../src/storage/gen/adp/storage/v1/content_pb';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
 import { cloneOfExample } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { refused, soon } from './support';

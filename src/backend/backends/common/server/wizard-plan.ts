@@ -1,0 +1,149 @@
+/* What the New Project wizard makes of its answers, the same for every backend: the recipes a person kept become the
+   hierarchy of the project. Each recipe puts its elements in an area, and a group two recipes share is made once.
+   Nothing in such a project is written yet, but a brief of what the wizard was told and what a tool starts a new item
+   with. Nothing here keeps or writes a project: a backend makes its own of the plan. */
+import { Refused } from '../../../../storage/backend';
+import type { TextDocument } from '../../../../storage/documents';
+import type {
+  ProjectWizard,
+  Recipe,
+  RecipeElement,
+  SolutionSize,
+} from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
+import { answersOf, fits } from '../../../../storage/rules';
+import { escapeHtml } from '../../../../storage/text';
+import { keptStarterOf } from './starters';
+
+/* an element of a project that is to be made */
+export interface Planned {
+  /* the place it has among all of them, in the order they were made */
+  order: number;
+  name: string;
+  /* its kind, by name */
+  kind: string;
+  icon: string;
+  /* its name on disk, where that is not made from its name */
+  file: string;
+  /* the kinds it takes, by name */
+  accepts: string[];
+  /* true for one that holds items */
+  level: boolean;
+  /* the text its tool reads, where it starts with one */
+  document?: string;
+  /* false for the brief, which is written already */
+  fresh: boolean;
+  children: Planned[];
+}
+export interface Plan {
+  size: SolutionSize;
+  recipes: Recipe[];
+  root: Planned;
+  /* every element, the root first, in the order they were made */
+  all: Planned[];
+  /* the document that says what the wizard was told */
+  brief: Planned;
+  /* what the list of projects says of it */
+  about: string;
+}
+
+/* the name a project is given, as it is kept; refused where it is none */
+export function projectName(given: string): string {
+  const name = given.trim().replace(/\s+/g, ' ');
+  if (!name) throw new Refused('invalid', 'A project needs a name.');
+  if (/[\\/:*?"<>|]/.test(name)) throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
+  return name;
+}
+
+/* kindOf gives what a kind takes, by its name, and nothing for a kind the backend does not have: an element of such a
+   kind is not made, nor what the recipe puts in it. */
+export function planOf(
+  wizard: ProjectWizard,
+  kindOf: (name: string) => { readonly name: string; readonly takes: readonly string[] } | undefined,
+  name: string,
+  request: { readonly sizeId: string; readonly optionIds: readonly string[]; readonly recipeIds: readonly string[] },
+): Plan {
+  const size = wizard.sizes.find(size => size.id === request.sizeId);
+  const chosen = new Set(request.optionIds);
+  if (!size) throw new Refused('invalid', 'Choose what kind of solution it is.');
+  /* only what is offered for the answers is made, in the order the wizard lists it */
+  const recipes = wizard.recipes.filter(
+    recipe => fits(recipe, size.id, chosen) && request.recipeIds.includes(recipe.id),
+  );
+
+  const all: Planned[] = [];
+  const make = (
+    parent: Planned | null,
+    init: { name: string; kind: string; icon?: string; file?: string; accepts?: readonly string[]; level?: boolean },
+  ): Planned => {
+    let unique = init.name;
+    let next = 2;
+    while (parent?.children.some(sibling => sibling.name.toLowerCase() === unique.toLowerCase()))
+      unique = `${init.name} ${next++}`;
+    const made: Planned = {
+      order: all.length,
+      name: unique,
+      kind: init.kind,
+      icon: init.icon ?? '',
+      file: init.file ?? '',
+      accepts: [...(init.accepts ?? [])],
+      level: !!init.level,
+      fresh: !init.level,
+      children: [],
+    };
+    all.push(made);
+    parent?.children.push(made);
+    return made;
+  };
+  const put = (parent: Planned, element: RecipeElement): void => {
+    const kind = kindOf(element.kind);
+    if (!kind) return;
+    const accepts = element.accepts.length ? element.accepts : kind.takes;
+    const level = accepts.length > 0 || element.children.length > 0;
+    /* a group that is there already takes what this recipe brings for it */
+    const same =
+      element.kind === 'group'
+        ? parent.children.find(sibling => sibling.kind === 'group' && sibling.name === element.name)
+        : undefined;
+    const made =
+      same ??
+      make(parent, { name: element.name, kind: element.kind, icon: element.icon, file: element.file, accepts, level });
+    if (same) made.accepts = [...new Set([...made.accepts, ...accepts])];
+    /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
+    const starter = same ? undefined : keptStarterOf(kind.name, made.name);
+    if (starter !== undefined) made.document = starter;
+    for (const child of element.children) put(made, child);
+  };
+
+  const root = make(null, { name, kind: 'solution', accepts: ['area', 'group', 'doc'], level: true });
+  for (const area of wizard.areas) {
+    const mine = recipes.filter(recipe => recipe.area === area.name);
+    if (!mine.length) continue;
+    const level = make(root, { name: area.name, kind: 'area', icon: area.icon, accepts: area.accepts, level: true });
+    for (const recipe of mine) for (const element of recipe.elements) put(level, element);
+  }
+
+  /* what the wizard was told, as the first document of the project */
+  const brief = make(root, { name: wizard.brief, kind: 'doc' });
+  brief.fresh = false;
+  const answers = answersOf(wizard.questions, chosen);
+  brief.document = JSON.stringify({
+    html:
+      `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${escapeHtml(size.label.toLowerCase())}. ${escapeHtml(size.about)}</p>` +
+      (answers.length
+        ? `<h2>What it is built with</h2><ul>${answers.map(([title, labels]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(labels.join(', '))}</li>`).join('')}</ul>`
+        : '') +
+      (recipes.length
+        ? `<h2>The recipes it started from</h2><p>Each recipe put its elements in the hierarchy. They are yours to compose from here: rename them, move them, and add what is missing with New in the Explorer.</p><ul>${recipes.map(recipe => `<li><strong>${escapeHtml(recipe.name)}</strong>, in ${escapeHtml(recipe.area)}. ${escapeHtml(recipe.about)}</li>`).join('')}</ul>`
+        : '<p>No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.</p>'),
+  } satisfies TextDocument);
+
+  const made = all.filter(one => one !== root && one.kind !== 'area').length - 1;
+  return {
+    size,
+    recipes,
+    root,
+    all,
+    brief,
+    about: `${size.label} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
+  };
+}

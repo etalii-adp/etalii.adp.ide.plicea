@@ -20,7 +20,7 @@ import {
   objectsOf,
   readScribbles,
   writeScribbles,
-} from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
+} from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesObject,

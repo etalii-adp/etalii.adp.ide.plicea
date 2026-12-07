@@ -4,8 +4,8 @@
 import { join } from 'node:path';
 import type { DescMessage, MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
-import type { Connection } from '../../src/storage/backends/common/server/open-levels';
+import type { Call } from '../../src/backend/backends/common/server/core';
+import type { Connection } from '../../src/backend/backends/common/server/open-levels';
 import { ContentChangesSchema } from '../../src/storage/gen/adp/storage/v1/content_pb';
 import { LevelsSnapshotSchema } from '../../src/storage/gen/adp/storage/v1/levels_pb';
 import { SolutionChangesSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';

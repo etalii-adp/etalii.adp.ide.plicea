@@ -1,4 +1,4 @@
-import type { KINDS } from './tools-kinds';
+import type { KINDS } from '../../backend/tools/adp/tools-kinds';
 import * as agent from './ai-agent/tools-view';
 import * as evalset from './ai-evaluation-set/tools-view';
 import * as model from './ai-model/tools-view';
