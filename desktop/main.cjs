@@ -136,19 +136,13 @@ const OVERLAY_HEIGHT = 39;
 /* What the app adds to every page while the window has no title bar, as a style sheet of the app's own, which no
    Content-Security-Policy of a page refuses (preload.cjs adds the strip and the button it styles):
    - the IDE's header (.titlebar) moves the window, except what is in it, and keeps the window buttons' width free;
-   - a page without that header (sign-in, projects, set-up) gets a strip along its top that moves the window;
-   - the button of the app's menu (Open Folder…, the start code), which the window has no menu bar for, drawn as one
-     more of the window buttons beside it: as wide and as high as they are, square, and lit as they are under the
-     pointer. */
+   - a page without that header (sign-in, projects, set-up) gets a strip along its top that moves the window.
+   The app's commands (Open Folder…, the start code) are in the menus of the IDE and the administration portal. */
 const DESKTOP_CSS = `
 .titlebar { -webkit-app-region: drag; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) !important; }
 .titlebar > :not(.sp) { -webkit-app-region: no-drag; }
-.plicea-drag { position: fixed; top: 0; left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100vw); height: env(titlebar-area-height, 39px); z-index: 2147483000; display: flex; align-items: stretch; justify-content: flex-end; box-sizing: border-box; -webkit-app-region: drag; pointer-events: none; }
+.plicea-drag { position: fixed; top: 0; left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100vw); height: env(titlebar-area-height, 39px); z-index: 2147483000; -webkit-app-region: drag; pointer-events: none; }
 .plicea-drag[hidden] { display: none; }
-.plicea-drag > * { pointer-events: auto; -webkit-app-region: no-drag; }
-.plicea-app-menu { flex: none; align-self: stretch; width: 46px; height: auto; min-height: env(titlebar-area-height, 39px); margin: 0; border: 0; border-radius: 0; padding: 0; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: default; -webkit-app-region: no-drag; }
-.plicea-app-menu:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-.plicea-app-menu:active { background: color-mix(in srgb, currentColor 20%, transparent); }
 `;
 
 function createWindow() {
@@ -195,12 +189,22 @@ ipcMain.on('plicea:colours', (event, colours) => {
   if (!OVERLAY || !owner || !hex.test(colours?.color) || !hex.test(colours?.symbolColor)) return;
   owner.setTitleBarOverlay({ color: colours.color, symbolColor: colours.symbolColor, height: OVERLAY_HEIGHT });
 });
-/* the app's menu, from its button in the header, under that button */
-ipcMain.on('plicea:menu', (event, at) => {
-  const owner = BrowserWindow.fromWebContents(event.sender);
-  const menu = Menu.getApplicationMenu();
-  if (!owner || !menu) return;
-  menu.popup({ window: owner, x: Math.round(at?.x ?? 0), y: Math.round(at?.y ?? 0) });
+/* the commands of the app that the menus of the page ask for (src/client/common/ide/app.ts), by their names */
+const COMMANDS = {
+  openFolder: () => chooseFolder(),
+  restart: () => open(folderToOpen()),
+  adminPortal: () => go(said.Admin ?? said['Set up']),
+  openInBrowser: () => window && shell.openExternal(window.webContents.getURL()),
+  startCode: () => showStartCode(),
+  output: () => showOutput(),
+  reload: () => window?.webContents.reload(),
+  developerTools: () => window?.webContents.toggleDevTools(),
+  source: () => shell.openExternal(SOURCE),
+  quit: () => app.quit(),
+};
+ipcMain.on('plicea:run', (event, command) => {
+  if (!window || event.sender !== window.webContents || !Object.hasOwn(COMMANDS, command)) return;
+  COMMANDS[command]();
 });
 
 /* Starts the program on a folder and shows its first page; where it does not start, says why. */
@@ -260,6 +264,13 @@ function showStartCode() {
     });
 }
 
+function showOutput() {
+  dialog.showMessageBox(window ?? undefined, { message: 'Output', detail: output.slice(-8000) });
+}
+
+const SOURCE = 'https://github.com/etalii-adp/etalii.adp.ide.plicea';
+const GETTING_STARTED = 'https://plicea.net/docs/getting-started/';
+
 function go(address) {
   if (address && window) window.loadURL(address);
 }
@@ -289,16 +300,10 @@ function buildMenu() {
         role: 'help',
         submenu: [
           { label: 'Start Code and Addresses…', click: () => showStartCode() },
-          {
-            label: 'Program Output…',
-            click: () => dialog.showMessageBox({ message: 'Output', detail: output.slice(-8000) }),
-          },
+          { label: 'Program Output…', click: () => showOutput() },
           { type: 'separator' },
-          { label: 'plicea.net', click: () => shell.openExternal('https://plicea.net/') },
-          {
-            label: 'Source and Issues',
-            click: () => shell.openExternal('https://github.com/etalii-adp/etalii.adp.ide.plicea'),
-          },
+          { label: 'Getting Started', click: () => shell.openExternal(GETTING_STARTED) },
+          { label: 'Source and Issues', click: () => shell.openExternal(SOURCE) },
         ],
       },
     ]),
