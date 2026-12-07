@@ -178,7 +178,7 @@ for (const [kind, name, [a, b]] of [
     );
     /* the paragraph is as it was with Ana's last words taken out, and the host's beside them kept */
     const now = (await wordsOf(host))[b];
-    if (now !== was.replace(' Ana types these fifty characters in at the end ok.', ''))
+    if (now !== was.replace(/\s?Ana types these fifty characters in at the end ok\./, ''))
       fail(`the guest's Undo did more than take its words back: ${JSON.stringify(was)} became ${JSON.stringify(now)}`);
     if (!(await wordsOf(host)).some(one => one.includes('Host at once.')))
       fail("the guest's Undo took the host's words");
