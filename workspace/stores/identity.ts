@@ -72,6 +72,15 @@ const valuesOf = (kept: unknown): Record<string, string> =>
       )
     : {};
 
+/* the values of the person's own level of the Settings dialog, as kept for an account: what a part of the program
+   that is no page reads of them (the author of the showcase's commits, etalii.adp spec 105 FR-012) */
+export async function ownValues(workspace: Workspace, account: Account): Promise<Record<string, string>> {
+  if (workspace.users)
+    return valuesOf(((await workspace.users.settingsOf(account)) as Partial<Settings> | null)?.values);
+  const text = await readKept(join(workspace.folders.settings, 'accounts', account.id, 'settings.yaml'));
+  return valuesOf(text ? (parse(text) as Partial<Settings> | null)?.values : undefined);
+}
+
 export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
   let revision = 0;

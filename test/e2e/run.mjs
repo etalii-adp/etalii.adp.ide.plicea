@@ -20,6 +20,7 @@ import { relationsOfRisks } from './table-relations.mjs';
 import { rowsOfTechnologies } from './table-rows.mjs';
 import { viewsOfRisks } from './table-views.mjs';
 import { adminShowcase } from './admin-showcase-walk.mjs';
+import { noRelay, showcaseBlocked, showcaseClone, standIn } from './showcase-clone.mjs';
 import { compare, normalise, walk } from './walk.mjs';
 
 const only = process.argv[2];
@@ -258,8 +259,13 @@ await test('start page: comes up without loading the storage', async (context, e
     loaded.every(l => l.endsWith(' 200')),
     'something did not load: ' + loaded.filter(l => !l.endsWith(' 200')).join(', '),
   );
-  const scripts = loaded.filter(l => /\.js /.test(l));
-  assert(scripts.length <= 4, 'the start page loads more scripts than its own: ' + scripts.join(', '));
+  /* how its code is cut into files is the bundler's; what matters is that none of it is the storage's: the source maps
+     of what it loaded name no backend, no example and nothing of the program */
+  const scripts = loaded.filter(l => /\.js 200$/.test(l)).map(l => l.slice(0, -' 200'.length));
+  const sources = [];
+  for (const script of scripts) sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
+  const storage = sources.filter(s => /src\/storage\/(?!local\.ts|text\.ts)|_example|workspace\//.test(s));
+  assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
 
 await test("browser storage: a change and the window's own state are there after a reload", async (context, errors) => {
@@ -7119,15 +7125,19 @@ await test('mind map: a right click on the background, beside the mind map as we
     ['beside the mind map', beside],
     ['between its nodes', between],
   ]) {
-    const browsers = page.evaluate(
-      ([x, y]) =>
-        new Promise(done =>
-          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true }),
-        ).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className })),
+    /* the page listens before the click, and a click that brings no contextmenu at all is said rather than waited for */
+    await page.evaluate(
+      ([x, y]) => {
+        window.contextmenuSeen = new Promise(done => {
+          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true });
+          setTimeout(() => done('no contextmenu'), 5000);
+        }).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className }));
+      },
       [at.x, at.y],
     );
     await page.mouse.click(at.x, at.y, { button: 'right' });
-    const { prevented, on } = await browsers;
+    const { prevented, on } = await page.evaluate(() => window.contextmenuSeen);
+    assert(prevented !== 'no contextmenu', `a right click ${where} brings no contextmenu`);
     assert(prevented, `the browser's own menu opens ${where}`);
     assert(!String(on).includes('kn'), `the click ${where} is on a node`);
     const menu = page.locator('body > .menu');
@@ -7143,6 +7153,23 @@ await test('admin: the administration portal opens on the example data folder wi
   await adminShowcase(await newPage(context, errors), site.url);
 });
 
+/* the showcase on a clone (etalii.adp spec 105), against a stand-in of GitHub behind the relay's code; made once, for
+   the tests of this part that need it */
+let stand = null;
+const standing = async () => (stand ??= await standIn());
+await test('showcase clone: Atlas opens from a real clone, a commit and a rename are kept and seen by a second tab, Push sends nothing, a second visit asks nothing, and the other projects are listed', async (context, errors) => {
+  await showcaseClone(context, site.url, one => newPage(one, errors), await standing());
+});
+await test('showcase clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
+  /* the page that cannot reach the repository says so in the console too */
+  await showcaseBlocked(context, site.url, one => newPage(one, []), await standing());
+  errors.length = 0;
+});
+await test('showcase clone: the pages on another backend ask nothing of a relay', async (context, errors) => {
+  await noRelay(context, site.url, one => newPage(one, errors), await standing());
+});
+
+await stand?.close();
 await browser.close();
 await site.close();
 console.log(`${ran - failed} of ${ran} passed`);

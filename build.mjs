@@ -3,6 +3,7 @@
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
 import { build } from 'esbuild';
+import { spawnSync } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { checkBoundary } from './checks.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
@@ -112,6 +113,14 @@ const shared = {
   metafile: true,
   logLevel: 'info',
 };
+/* The commit the pages are built from (etalii.adp spec 105, research R9): a workflow names it, else git does; a working
+   tree that differs from it names none, since what the pages show would not be that commit, and the showcase on a
+   clone then refuses to start (FR-028). */
+const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
+const clean = git('status', '--porcelain').stdout === '';
+const commit = clean ? process.env.GITHUB_SHA || git('rev-parse', 'HEAD').stdout.trim() : '';
+const published = /^[0-9a-f]{40}$/.test(commit) ? { PLICEA_COMMIT: JSON.stringify(commit) } : {};
+
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
 const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
 /* The pages are modules that share what they have in common as chunks, so a browser loads the storage once for all of
@@ -122,6 +131,28 @@ const result = await build({
   format: 'esm',
   splitting: true,
   chunkNames: 'common/chunks/[hash]',
+  define: published,
+});
+
+/* The worker of the showcase on a clone (etalii.adp spec 105, research R2): the program's own service, with what it asks
+   of Node answered by src/clone-worker/shims/. A page starts it by its address and imports nothing of it. */
+const shims = `${src}/clone-worker/shims`;
+await build({
+  ...shared,
+  entryPoints: [`${src}/clone-worker/main.ts`],
+  format: 'esm',
+  platform: 'browser',
+  inject: [`${shims}/process.ts`],
+  alias: {
+    'node:path': `./${shims}/path.ts`,
+    'node:fs/promises': `./${shims}/fs-promises.ts`,
+    'node:fs': `./${shims}/fs.ts`,
+    'node:crypto': `./${shims}/crypto.ts`,
+    'node:os': `./${shims}/os.ts`,
+    'node:zlib': `./${shims}/zlib.ts`,
+    'node:child_process': `./${shims}/child_process.ts`,
+    'node:net': `./${shims}/net.ts`,
+  },
 });
 
 /* Modules may not import each other in a circle: a module in a circle can run before a module it reads from, and then
@@ -188,7 +219,8 @@ const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
   const ending = path.slice(path.lastIndexOf('.') + 1);
-  if (ending === 'map') continue;
+  /* the program has its files on the computer: the worker that runs it in a browser is the showcase's alone */
+  if (ending === 'map' || path.startsWith('clone-worker/')) continue;
   let body = await readFile(`${out}/${path}`);
   if (ending === 'html')
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));

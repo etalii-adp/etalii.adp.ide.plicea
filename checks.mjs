@@ -226,11 +226,19 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
   }
+  /* the worker of a clone is no page: it keeps the clone in the browser's database itself, and of the storage it holds
+     the one end of the wire's connection over a port */
+  const worker = file.startsWith(CLONE_WORKER);
   if (!behind(file) && !file.startsWith(RELAY)) {
-    for (const m of text.matchAll(KEPT))
-      found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
+    if (!worker)
+      for (const m of text.matchAll(KEPT))
+        found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
     for (const m of text.matchAll(/from\s+'([^']*\/)?((?:storage|backend)(?:\/[\w./-]+)?)'/g))
-      if (!OPEN.has(m[2]) && !(isTool(file) && m[2].startsWith('backend/tools/')))
+      if (
+        !OPEN.has(m[2]) &&
+        !(isTool(file) && m[2].startsWith('backend/tools/')) &&
+        !(worker && m[2] === 'backend/backends/clone/port-socket')
+      )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }
   if (isForm(file) || file === DISK_CONTRACT + '.ts')

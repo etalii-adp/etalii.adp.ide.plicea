@@ -28,8 +28,9 @@ export interface Setting {
   readonly key: string;
   readonly page: string;
   readonly label: string;
-  readonly kind: 'choice' | 'toggle' | 'key';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text';
   readonly options?: readonly (readonly [string, string])[];
+  readonly placeholder?: string;
   readonly fallback: string | boolean;
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
@@ -40,12 +41,19 @@ export const PAGES = {
   keymap: 'Keymap',
   tools: 'Tools',
   collaboration: 'Collaboration',
+  git: 'Git',
 } as const;
 /* what a page says above its settings, where it says something */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
     'The tools that can be used in this project. A tool that is switched off is not loaded: what it would show opens as text.',
+  [PAGES.git]:
+    'Who your commits in the showcase are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the showcase.',
 };
+/* the keys of the author of the commits a visitor of the showcase makes (etalii.adp spec 105, FR-012); the worker
+   that answers for the showcase reads them of the person's own level */
+export const AUTHOR_NAME = 'git.authorName';
+export const AUTHOR_EMAIL = 'git.authorEmail';
 /* the key of the setting that switches the tool of a kind on or off */
 export const TOOL_KEY = 'tools.';
 
@@ -106,6 +114,22 @@ const FIXED: readonly Setting[] = [
     label: 'Show the dot grid on canvases and diagrams',
     kind: 'toggle',
     fallback: true,
+  },
+  {
+    key: AUTHOR_NAME,
+    page: PAGES.git,
+    label: 'Author name',
+    kind: 'text',
+    fallback: '',
+    placeholder: 'Visitor of the showcase',
+  },
+  {
+    key: AUTHOR_EMAIL,
+    page: PAGES.git,
+    label: 'Author email',
+    kind: 'text',
+    fallback: '',
+    placeholder: 'visitor@showcase.plicea.net',
   },
   ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
     key: 'keymap.' + command,

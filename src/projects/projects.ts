@@ -20,10 +20,12 @@ async function start(): Promise<void> {
   let list: 'all' | 'reuse' = 'all';
   const search = $<HTMLInputElement>('#pj-q');
   $('#pj-ver').textContent = catalogue.product;
-  draw($('#pj-me'), h(SignedIn, { user: identity.user }));
-  $('#pj-me').onclick = () => {
-    void identity.signOut().catch(() => undefined);
-  };
+  draw($('#pj-me'), h(SignedIn, { user: identity.user, signsOut: !storage.visitor }));
+  if (storage.visitor) $('#pj-me').removeAttribute('data-go');
+  else
+    $('#pj-me').onclick = () => {
+      void identity.signOut().catch(() => undefined);
+    };
 
   /* the IDE page opens the project the visit remembers */
   const open = (id: string): void => {

@@ -50,6 +50,16 @@ export interface Backend {
   watch(listener: (event: Event) => void): () => void;
   readonly state: BackendState;
   onState(listener: (state: BackendState) => void): () => void;
+  /* what a backend says of where it keeps the data beside its state, where there is something to say: the showcase on
+     a clone working from what the browser keeps (etalii.adp spec 105, FR-026), or the visitor's work differing from the
+     published version (FR-022) */
+  readonly notice?: string;
+  onNotice?(listener: () => void): () => void;
+  /* drops what the visitor did and takes the published version again, where the backend keeps a copy of a repository
+     for a visitor (the showcase on a clone, spec 105 FR-021); it settles once the copy is there again */
+  startOver?(): Promise<void>;
+  /* the backend's visitor is not signed in by a person and has nothing to sign out of (spec 105 FR-023) */
+  readonly visitor?: boolean;
   close(): void;
 }
 

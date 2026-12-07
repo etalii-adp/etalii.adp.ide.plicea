@@ -33,7 +33,7 @@ export interface Personal {
 }
 
 /* what a visit remembers from one page to the next */
-export type VisitKey = 'from' | 'transition' | 'backend' | 'service' | 'project' | 'made';
+export type VisitKey = 'from' | 'transition' | 'backend' | 'service' | 'project' | 'made' | 'git-relay' | 'git-commit';
 
 const VISIT = 'adp-hosted-';
 const PERSONAL = 'adp-hosted-prefs';

@@ -165,6 +165,24 @@ export class Storage {
   onState(listener: (state: BackendState) => void): () => void {
     return this.link.onState(listener);
   }
+  /* what the backend says of where it keeps the data, where there is something to say (backend.ts) */
+  get notice(): string {
+    return this.link.notice;
+  }
+  onNotice(listener: () => void): () => void {
+    return this.link.onNotice(listener);
+  }
+  /* whether the backend can drop what the visitor did and take the published version again, and does it (backend.ts) */
+  get canStartOver(): boolean {
+    return this.link.canStartOver;
+  }
+  startOver(): Promise<void> {
+    return this.link.startOver();
+  }
+  /* whether the one signed in is the backend's visitor, who signs in and out of nothing (backend.ts) */
+  get visitor(): boolean {
+    return this.link.visitor;
+  }
   /* told when an answer takes long enough to say so, and when it is there */
   onWaiting(listener: (waiting: boolean) => void): () => void {
     return this.link.onWaiting(listener);
