@@ -96,6 +96,10 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   await one.wire.call(Projects.method.open, { projectId: atlas.id });
   const solution = await hierarchy(one.wire, atlas.id);
   assert.ok(solution.items.length > 10);
+  /* opening it changes nothing in the clone, as git itself sees it */
+  assert.equal(gitIn(join(into, 'plicea'))('status', '--porcelain'), '');
+  const before = await one.wire.call(Git.method.read, { projectId: atlas.id });
+  assert.deepEqual(before.items, [], 'nothing shows as changed');
   const log = await one.wire.call(Git.method.log, { projectId: atlas.id });
   assert.deepEqual(
     log.commits.map(commit => commit.message),

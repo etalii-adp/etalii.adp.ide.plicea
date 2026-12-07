@@ -17,6 +17,9 @@ import type { RunnerFs, RunnerSettings } from './runner';
 
 /** The visitor's branch (data-model.md). */
 export const BRANCH = 'showcase';
+/** The branch that is the published version, as `develop` of the repository was when the page was published: the
+    links of a project to its own repository follow it (the examples' links name `develop`). */
+export const PUBLISHED = 'develop';
 /** The record of the clone kept beside the program's settings (data-model.md, `showcase.json`). */
 export interface CloneRecord {
   format: 1;
@@ -100,6 +103,7 @@ async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   ])
     await git.setConfig({ fs: p.fs as never, dir: p.dir, path, value });
   await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: commit, force: true });
+  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
   await git.checkout({ fs: p.fs as never, dir: p.dir, ref: BRANCH, force: true });
   return keep(p, { format: 1, published: commit, branch: BRANCH, deepest: commit });
 }
@@ -168,6 +172,7 @@ async function replayOn(
     force: true,
   });
   await putBack();
+  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
   const next: CloneRecord = { format: 1, published: commit, branch: BRANCH, deepest: commit };
   return { outcome: 'updated', record: await keep(p, next) };
 }

@@ -75,8 +75,6 @@ const NOT_AVAILABLE: readonly GitRow[] = [
   'revertGoing',
   'blame',
   'mergePreview',
-  'worktree',
-  'cloneBare',
   'init',
 ];
 
@@ -1241,6 +1239,12 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       return answer();
     },
     switchDetached: async (dir, [rev]) => {
+      if (await isWorktree(dir)) {
+        const gitdir = (/^gitdir: (.+)$/m.exec((await fs.promises.readFile(`${dir}/.git`, 'utf8')) as string) ?? [])[1];
+        const oid = await git.resolveRef({ fs, dir, gitdir, ref: String(rev) }).catch(() => String(rev));
+        await git.checkout({ fs, dir, gitdir, ref: oid, force: true, cache });
+        return answer();
+      }
       const oid = await commitNamed(dir, String(rev));
       await moveFiles(dir, await headOf(dir), oid);
       await pointHead(dir, undefined, oid);
@@ -1392,6 +1396,11 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       if (!from && !(await git.listRemotes({ ...at(dir) })).length) return answer();
       const remote = String(from || 'origin');
       const url = await git.getConfig({ ...at(dir), path: `remote.${remote}.url` });
+      if (typeof url === 'string' && url.startsWith('/')) {
+        if (!(await isRepository(url))) return refuse(`fatal: '${url}' does not appear to be a git repository`);
+        await fetchFolder(dir, url, remote);
+        return answer();
+      }
       if (url !== settings.address || !settings.http || !settings.through) return refuse(NOT_HERE, 1);
       const shallow = (await shallowOf(dir)).size > 0;
       await git.fetch({
@@ -1407,6 +1416,9 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       });
       return answer();
     },
+    cloneBare: async (_dir, [from, into]) =>
+      String(from).startsWith('/') ? cloneFolder(String(from), String(into)) : refuse(NOT_HERE, 1),
+    worktree: async (dir, [into, rev]) => addWorktree(dir, String(into), String(rev)),
     clone: async (dir, [from, into, ref]) => {
       if (from !== settings.address || !settings.http || !settings.through) return refuse(NOT_HERE, 1);
       await git.clone({
@@ -1424,6 +1436,88 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       return answer();
     },
   };
+
+  /* ---- a repository of this browser, cloned and fetched from its folder (the links of a project to its own
+     repository, research R2) ---- */
+
+  /* whether a folder holds a repository of its own */
+  const isRepository = (folder: string) =>
+    fs.promises.stat(`${folder}/.git`).then(
+      stats => stats.isDirectory(),
+      () => false,
+    );
+  /* every file below `from` that is not below `to` yet, copied there: git's objects never change once written */
+  const copyMissing = async (from: string, to: string): Promise<void> => {
+    await fs.promises.mkdir(to, { recursive: true }).catch(() => undefined);
+    for (const name of await fs.promises.readdir(from)) {
+      const [source, target] = [`${from}/${name}`, `${to}/${name}`];
+      if ((await fs.promises.stat(source)).isDirectory()) await copyMissing(source, target);
+      else if (
+        !(await fs.promises.lstat(target).then(
+          () => true,
+          () => false,
+        ))
+      )
+        await fs.promises.writeFile(target, (await fs.promises.readFile(source)) as Bytes);
+    }
+  };
+  /* what `git fetch` of a folder of this browser does: its objects, and its branches as the remote's */
+  const fetchFolder = async (dir: string, from: string, remote: string): Promise<void> => {
+    await copyMissing(`${from}/.git/objects`, `${dir}/.git/objects`);
+    const shallow = (await fs.promises.readFile(`${from}/.git/shallow`, 'utf8').catch(() => '')) as string;
+    if (shallow) {
+      const known = await shallowOf(dir);
+      for (const oid of shallow.split('\n').filter(Boolean)) known.add(oid);
+      await fs.promises.writeFile(`${dir}/.git/shallow`, [...known].join('\n') + '\n');
+    }
+    const theirs = new Map<string, string>();
+    for (const branch of await git.listBranches({ ...at(from) }))
+      theirs.set(branch, await git.resolveRef({ ...at(from), ref: `refs/heads/${branch}` }));
+    for (const branch of await git.listBranches({ ...at(dir), remote }))
+      if (branch !== 'HEAD' && !theirs.has(branch))
+        await git.deleteRef({ ...at(dir), ref: `refs/remotes/${remote}/${branch}` });
+    for (const [branch, oid] of theirs)
+      await git.writeRef({ ...at(dir), ref: `refs/remotes/${remote}/${branch}`, value: oid, force: true });
+  };
+  /* `clone --no-checkout -- <folder> <into>` of a folder of this browser */
+  const cloneFolder = async (from: string, into: string): Promise<Ran> => {
+    if (!(await isRepository(from))) return refuse(`fatal: repository '${from}' does not exist`);
+    await git.init({ fs, dir: into, defaultBranch: (await git.currentBranch({ ...at(from) })) ?? 'main' });
+    await git.addRemote({ fs, dir: into, remote: 'origin', url: from });
+    await fetchFolder(into, from, 'origin');
+    const branch = await git.currentBranch({ ...at(from) });
+    if (branch) {
+      const oid = await git.resolveRef({ fs, dir: into, ref: `refs/remotes/origin/${branch}` });
+      await git.writeRef({ fs, dir: into, ref: `refs/heads/${branch}`, value: oid, force: true });
+      await git.setConfig({ fs, dir: into, path: `branch.${branch}.remote`, value: 'origin' });
+      await git.setConfig({ fs, dir: into, path: `branch.${branch}.merge`, value: `refs/heads/${branch}` });
+    }
+    return answer();
+  };
+  /* `worktree add <into> <commit>`: a folder with the commit's files, whose .git names a folder of the repository's that
+     holds its own HEAD and index and reaches the repository's objects through a link, as isomorphic-git reads it */
+  const addWorktree = async (dir: string, into: string, rev: string): Promise<Ran> => {
+    const oid = await commitNamed(dir, rev);
+    const name = into.slice(into.lastIndexOf('/') + 1);
+    const own = `${dir}/.git/worktrees/${name}`;
+    if (!fs.promises.symlink) return refuse(NOT_HERE, 1);
+    await fs.promises.mkdir(own, { recursive: true });
+    await fs.promises.symlink(`${dir}/.git/objects`, `${own}/objects`);
+    await fs.promises.writeFile(`${own}/HEAD`, oid + '\n');
+    await fs.promises.writeFile(`${own}/commondir`, '../..\n');
+    await fs.promises.writeFile(`${own}/gitdir`, `${into}/.git\n`);
+    const shallow = (await fs.promises.readFile(`${dir}/.git/shallow`, 'utf8').catch(() => '')) as string;
+    if (shallow) await fs.promises.writeFile(`${own}/shallow`, shallow);
+    await fs.promises.mkdir(into, { recursive: true });
+    await fs.promises.writeFile(`${into}/.git`, `gitdir: ${own}\n`);
+    await git.checkout({ fs, dir: into, gitdir: own, ref: oid, force: true, cache });
+    return answer();
+  };
+  const isWorktree = (dir: string) =>
+    fs.promises.lstat(`${dir}/.git`).then(
+      stats => stats.isFile(),
+      () => false,
+    );
 
   /* `commit -F <file> [--amend] --only -- <paths>`: what the named files are in the folder is committed, and nothing
      else that is staged; with no file named, what is staged */
