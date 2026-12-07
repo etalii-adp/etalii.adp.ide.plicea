@@ -489,7 +489,14 @@ export const MindMap = ({
         onClick={looked}
       >
         <LevelHead up={up} />
-        <Surface of={item.id} opens={centred}>
+        <Surface
+          of={item.id}
+          opens={centred}
+          menu={event => {
+            if ((event.target as Element).closest('.kx,.km-fold')) return;
+            host.ui.menu(everything(), event.clientX, event.clientY);
+          }}
+        >
           <div
             class={'dg km-mind' + (dragging ? ' km-moving' : '')}
             ref={plane}
@@ -500,11 +507,6 @@ export const MindMap = ({
             }}
             onPointerLeave={() => {
               if (shared) together?.report({ pointer: null });
-            }}
-            onContextMenu={event => {
-              if ((event.target as Element).closest('.kx,.km-fold')) return;
-              event.preventDefault();
-              host.ui.menu(everything(), event.clientX, event.clientY);
             }}
           >
             <svg>
