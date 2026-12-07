@@ -590,3 +590,38 @@ button.st:hover {
   background: var(--accent);
   box-shadow: 0 0 0 1.5px var(--bg, transparent);
 }
+/* Help, About Plicea (about.tsx): the picture beside what is said, as a JetBrains IDE lays its About dialog out */
+.dlg:has(.about) {
+  width: min(620px, 100%);
+}
+.about {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 6px 0 0;
+}
+.about-cloud {
+  flex: none;
+  width: 190px;
+  height: 120px;
+  margin-top: 4px;
+}
+.about-text {
+  min-width: 0;
+  user-select: text;
+}
+.about-text h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.about-text p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.about-text .about-own {
+  margin: 4px 0 0;
+}
+.about-text a {
+  color: var(--link);
+}

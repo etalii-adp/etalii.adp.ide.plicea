@@ -366,7 +366,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   now.current = { ...props, text, given: props.text };
   /* where the caret goes once the view is drawn from what it wrote: the start of the block a paragraph split by Enter
      made, before the next key */
-  const caretAfter = useRef<{ index: number; count: number } | null>(null);
+  const caretAfter = useRef<{ index: number; count: number; at: number } | null>(null);
   useLayoutEffect(() => {
     const after = caretAfter.current;
     if (!after || blocks.length <= after.count) return;
@@ -374,9 +374,12 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${after.index}"]`);
     if (next) {
       next.focus();
-      putCaret(next, 0);
+      putCaret(next, Math.min(after.at, next.textContent?.length ?? 0));
     }
   });
+  /* the paragraph Enter opened at the end of a block: it has no words yet, and a paragraph of no words is no block,
+     so it is written once something is typed in it */
+  const opened = useRef<{ element: HTMLElement; paragraph: HTMLElement; index: number } | null>(null);
   const writeOwn = (next: string, label: string, from: string): void => {
     now.current.write(next, label, from);
     setOwn({ text: next, given: now.current.given });
@@ -398,6 +401,16 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     clearTimeout(was.timer);
     pending.current = null;
     typing.delete(was.element);
+    const open = opened.current?.element === was.element ? opened.current : null;
+    if (open) {
+      opened.current = null;
+      if (!open.paragraph.textContent) open.paragraph.remove();
+      else {
+        /* the caret stays where it is in the new paragraph, once it is a block of its own */
+        const at = caretIn(open.paragraph);
+        if (at) caretAfter.current = { index: open.index + 1, count: blocksNow.current.length, at: at.from };
+      }
+    }
     const found = blockOf(was.element);
     if (!found) return current;
     const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
@@ -405,6 +418,8 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
        is not kept as a heading of no words */
     const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
     let next = shape.write(current, found.block, emptied ? [] : shownFrom(inner.childNodes));
+    /* the opened paragraph is drawn as a block of its own from now on, also where the block it left did not change */
+    if (open?.paragraph.isConnected) open.paragraph.remove();
     /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
        typed here is a change of the text it was drawn from, and both changes are kept */
     const base = drawnOf.get(was.element);
@@ -538,8 +553,22 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
         node.replaceWith(...Array.from(node.childNodes));
       inner.append(paragraph);
       typing.add(place.element);
+      if (!paragraph.textContent) {
+        /* Enter at the end of a block: the caret goes in the new paragraph, which is written with what is typed in it */
+        paragraph.replaceChildren(document.createElement('br'));
+        const caret = document.createRange();
+        caret.setStart(paragraph, 0);
+        selection.removeAllRanges();
+        selection.addRange(caret);
+        if (pending.current && pending.current.element !== place.element) settle();
+        if (pending.current) clearTimeout(pending.current.timer);
+        opened.current = { element: place.element, paragraph, index: place.index };
+        pending.current = { element: place.element, timer: window.setTimeout(() => settle(), QUIET) };
+        return;
+      }
+      if (pending.current && pending.current.element !== place.element) settle();
       pending.current = { element: place.element, timer: 0 };
-      caretAfter.current = { index: place.index + 1, count: blocksNow.current.length };
+      caretAfter.current = { index: place.index + 1, count: blocksNow.current.length, at: 0 };
       settle('Typing');
     }
   };

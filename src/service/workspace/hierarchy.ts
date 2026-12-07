@@ -303,6 +303,7 @@ export async function rename(
   }
   /* and so does a file that is an .adp of its own */
   if (found.adp) steps.push(...(await stamped(disk, node, { name }, path)));
+  else if (!found.own && !found.folder) steps.push(...(await restarted(disk, node, found.name, name, path)));
   if (parent) {
     const sheet = await sheetOf(disk, parent);
     const entry = entryOf(sheet, node)!;
@@ -312,6 +313,18 @@ export async function rename(
     steps.push(...written(sheet));
   }
   return { label: `Rename ${found.name} to ${name}`, steps, answer: {} };
+}
+
+/* A new document that is still what its kind starts one with, as a Markdown document's heading of its name, starts
+   with its new name: it was given the name it was made with only until it was named. */
+async function restarted(disk: DiskProject, node: Node, was: string, name: string, path: string): Promise<Step[]> {
+  const kind = disk.kind(node);
+  const before = kind && starterOf(kind.name, was);
+  if (!kind || before === undefined) return [];
+  const bytes = await bytesAt(disk, node.path);
+  if (!bytes || Buffer.from(bytes).toString('utf8') !== keptAs(kind.name, before)) return [];
+  const after = keptAs(kind.name, starterOf(kind.name, name) ?? '');
+  return [{ do: 'write', path, bytes: text.saved(bytes, after, path), base: text.versionOf(bytes) }];
 }
 
 /* An element is deleted with everything under it: its file or folder, its entry, and what the canvas of its level

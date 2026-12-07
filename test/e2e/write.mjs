@@ -617,8 +617,8 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     await elsewhere('Meeting notes');
     equal(
       await text(clone, `${DOCS}/meeting-notes.md`),
-      '# New Markdown document\n\nStart writing here.\n',
-      'the file of a new document',
+      '# Meeting notes\n\nStart writing here.\n',
+      'the file of a new document, which starts with the name it was given',
     );
     equal(staged(clone), [`A  ${DOCS}/meeting-notes.md`, `M  ${DOCS}/.adp`], 'what git says changed after an add');
     const added = changedLines(clone, `${DOCS}/.adp`);

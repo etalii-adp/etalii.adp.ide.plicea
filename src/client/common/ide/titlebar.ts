@@ -22,6 +22,7 @@ import { KINDS } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
+import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates, updateEntries } from './app-updates';
 import { askManageRemotes, noRemoteWarning } from './remotes';
@@ -276,7 +277,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       action: () => window.open('https://plicea.net/docs/getting-started/', '_blank', 'noopener'),
     },
     { label: 'Keyboard Shortcuts' },
-    { label: 'About Plicea ' + storage.catalogue.product },
+    { label: 'About Plicea', action: openAbout },
   ],
 });
 /* the menus this page has, in their order: the shell's, or what the page makes of them (portal.ts), with the desktop

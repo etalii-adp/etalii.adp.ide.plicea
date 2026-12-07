@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Devicon",
+    "version": "",
+    "description": "The mark of Azure DevOps, which the set-up of a remote shows beside its name.",
+    "website": "https://devicon.dev/",
+    "license": "MIT",
+    "text": "MIT License\n\nCopyright (c) 2015 konpa\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+  },
+  {
+    "name": "Simple Icons",
+    "version": "",
+    "description": "The marks of GitHub, GitLab and Bitbucket, which the set-up of a remote shows beside their names.",
+    "website": "https://simpleicons.org/",
+    "license": "CC0-1.0",
+    "textUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  {
+    "name": "Inter",
+    "version": "Google Fonts",
+    "description": "The typeface of Plicea's pages, loaded from Google Fonts.",
+    "website": "https://rsms.me/inter/",
+    "license": "OFL-1.1",
+    "textUrl": "https://openfontlicense.org/open-font-license-official-text/"
+  },
+  {
+    "name": "JetBrains Mono",
+    "version": "Google Fonts",
+    "description": "The typeface of code and text files in Plicea's pages, loaded from Google Fonts.",
+    "website": "https://www.jetbrains.com/lp/mono/",
+    "license": "OFL-1.1",
+    "textUrl": "https://openfontlicense.org/open-font-license-official-text/"
+  },
+  {
+    "name": "OpenStreetMap",
+    "version": "",
+    "description": "The map tiles under the maps of Plicea's tools, © OpenStreetMap contributors.",
+    "website": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL-1.0",
+    "textUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+  }
+]

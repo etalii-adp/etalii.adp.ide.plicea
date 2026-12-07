@@ -4,10 +4,12 @@
    boundary (checks.mjs). */
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { checkBoundary } from './checks.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
+import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
 
 /* the pages: everything a browser loads is under src/client/; the storage and the service are built into them */
@@ -143,7 +145,10 @@ const version =
   (described.status === 0 && described.stdout.trim().replace(/^v/, '')) ||
   `${JSON.parse(await readFile('desktop/package.json', 'utf8')).version}-dev`;
 console.log(`Plicea ${version}`);
-const versioned = { PLICEA_VERSION: JSON.stringify(version) };
+/* the day the pages are built from: the day of their commit, so that two builds of one commit say the same, else today */
+const day = git('log', '-1', '--format=%cs');
+const built = (day.status === 0 && day.stdout.trim()) || new Date().toISOString().slice(0, 10);
+const versioned = { PLICEA_VERSION: JSON.stringify(version), PLICEA_BUILT: JSON.stringify(built) };
 const defined = {
   ...versioned,
   ...published,
@@ -296,15 +301,67 @@ const types = {
   woff2: 'font/woff2',
   txt: 'text/plain; charset=utf-8',
 };
+/* the program, built with the pages it serves (pages): once without them, for the packages it has code of, and then
+   with them */
+const pagesOf = pagesServed => ({
+  name: 'adp-pages',
+  setup(plugin) {
+    plugin.onResolve({ filter: /^adp-pages$/ }, () => ({ path: 'adp-pages', namespace: 'adp-pages' }));
+    plugin.onLoad({ filter: /.*/, namespace: 'adp-pages' }, () => ({
+      contents: JSON.stringify(pagesServed),
+      loader: 'json',
+    }));
+  },
+});
+const programBuild = {
+  entryPoints: ['src/service/workspace/adp-workspace.ts'],
+  outfile: `${program}/adp-workspace.mjs`,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
+  jsx: 'automatic',
+  jsxImportSource: 'preact',
+  /* what a package asks Node for by require is there in a module as well; the two packages ws can do without are not */
+  banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
+  external: ['bufferutil', 'utf-8-validate'],
+  define: versioned,
+  logLevel: 'info',
+};
+const programAlone = await build({
+  ...programBuild,
+  write: false,
+  metafile: true,
+  logLevel: 'warning',
+  plugins: [pagesOf({})],
+});
+
+/* The open-source software Plicea is made of, as the page open-source/ lists it (open-source.mjs): the packages that
+   what is delivered has code of, of the pages that are kept, the worker and the program */
+const lists = await openSource(
+  bundledFolders([boot.metafile, result.metafile, worker.metafile, programAlone.metafile], existsSync),
+);
+const listed = await writeOpenSource(
+  out,
+  lists,
+  version,
+  JSON.parse(await readFile('open-source.vendored.json', 'utf8')),
+);
+console.log(`Open-source software: ${listed} listed`);
+
 /* A page names its scripts and style sheets by addresses that stay the same from version to version, and GitHub Pages
    lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them
    longer where a browser guesses. Each address in a page carries what it was built from, so a new page asks for its own
    scripts, and the chunks they import are named by their content already. */
 const stamp = (commit && commit.slice(0, 12)) || version;
-for (const page of Object.keys(roots)) {
-  const html = await readFile(`${out}/${page}`, 'utf8');
+for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(
+  entry => entry.isFile() && entry.name.endsWith('.html'),
+)) {
+  const at = `${file.parentPath}/${file.name}`;
+  const html = await readFile(at, 'utf8');
   await writeFile(
-    `${out}/${page}`,
+    at,
     html.replace(
       /\b(src|href)="((?!https?:|\/\/|data:)[^"?#]+\.(?:js|css))"/g,
       (_whole, name, address) => `${name}="${address}?v=${encodeURIComponent(stamp)}"`,
@@ -323,31 +380,4 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
 await rm(program, { recursive: true, force: true });
-await build({
-  entryPoints: ['src/service/workspace/adp-workspace.ts'],
-  outfile: `${program}/adp-workspace.mjs`,
-  bundle: true,
-  platform: 'node',
-  format: 'esm',
-  target: 'node22',
-  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
-  jsx: 'automatic',
-  jsxImportSource: 'preact',
-  /* what a package asks Node for by require is there in a module as well; the two packages ws can do without are not */
-  banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
-  external: ['bufferutil', 'utf-8-validate'],
-  define: versioned,
-  plugins: [
-    {
-      name: 'adp-pages',
-      setup(plugin) {
-        plugin.onResolve({ filter: /^adp-pages$/ }, () => ({ path: 'adp-pages', namespace: 'adp-pages' }));
-        plugin.onLoad({ filter: /.*/, namespace: 'adp-pages' }, () => ({
-          contents: JSON.stringify(served),
-          loader: 'json',
-        }));
-      },
-    },
-  ],
-  logLevel: 'info',
-});
+await build({ ...programBuild, plugins: [pagesOf(served)] });

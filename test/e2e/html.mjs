@@ -146,7 +146,7 @@ await test('a paragraph becomes a heading by the bar, and only its line changes'
   assert(changed.length === 1 && now[changed[0]].startsWith('<h3>The forecast API'), `heading: ${now[changed[0]]}`);
 });
 
-await test('a new HTML document from the Explorer opens in the Designer and is typed in at once', async page => {
+await test('a new HTML document from the Explorer starts with the name it is given, opens in the Designer and is typed in at once', async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Documentation').click({ button: 'right' });
@@ -164,7 +164,10 @@ await test('a new HTML document from the Explorer opens in the Designer and is t
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' And more.');
   await settled(page);
-  assert((await textOf(page)).includes(' And more.</p>'), 'what was typed is not in the text');
+  const text = await textOf(page);
+  assert(text.includes(' And more.</p>'), 'what was typed is not in the text');
+  /* it starts with the name it was given, not the one it was made with */
+  assert(text.includes('<title>Status page</title>') && text.includes('<h1>Status page</h1>'), `the name: ${text}`);
 });
 
 await browser.close();
