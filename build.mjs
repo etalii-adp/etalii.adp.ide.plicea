@@ -151,6 +151,10 @@ const defined = {
   ...(publish ? { PLICEA_RELAY: JSON.stringify(RELAY) } : {}),
 };
 
+/* what a service a test starts beside the pages says of its version, which is theirs (test/e2e/service.mjs) */
+await mkdir(out, { recursive: true });
+await writeFile(`${out}/VERSION`, `${version}\n`);
+
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
 const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
 /* The pages are modules that share what they have in common as chunks, so a browser loads the storage once for all of

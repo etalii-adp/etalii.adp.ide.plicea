@@ -2,6 +2,7 @@
    world to every connection, as a service would, and can be stopped and started again to show what a page does
    meanwhile. The world is made of the example, or of what seeded makes of it. */
 import { build } from 'esbuild';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -20,6 +21,8 @@ export async function startService(seeded = example => example) {
     platform: 'node',
     format: 'esm',
     target: 'node22',
+    /* the version of the pages it serves, which the build wrote beside them (build.mjs) */
+    define: { PLICEA_VERSION: JSON.stringify(readFileSync('dist/VERSION', 'utf8').trim()) },
     logLevel: 'warning',
   });
   const { makeWorld, exampleSeed, serve } = await import(pathToFileURL(resolve(out)).href);
