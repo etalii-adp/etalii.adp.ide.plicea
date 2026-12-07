@@ -8,9 +8,11 @@ Install it from the release of a version (Releases of this repository): `Plicea-
 
 The app is not signed with a certificate. Windows says it protected the computer the first time: "More info", then "Run anyway". macOS refuses it the first time: open System Settings, Privacy & Security, and "Open Anyway" under the message about Plicea.
 
+On Windows and Linux the window has no title bar of its own: Plicea's header is the title bar, as in IntelliJ, with the system's window buttons at its right end in the header's colours. Its empty space moves the window, a double click on it maximises it, and snapping to a side or corner works as for any window. A page without the IDE's header, such as the sign-in, has a strip along its top that does the same. The app's own menu is the ⋮ button just left of the window buttons. macOS keeps its title bar, with the menu in the menu bar. The app adds this to the pages itself (`preload.cjs` and `DESKTOP_CSS` in `main.cjs`), so the pages are the same as in a browser.
+
 It starts on the folder chosen last, or on the person's Documents folder, where it lists the projects. The first time it shows the set-up of the administration portal, as the program does in a browser.
 
-| Menu | Does |
+| App menu (⋮) | Does |
 |---|---|
 | File, Open Folder… | Starts the program again on another folder, such as the folder of a clone; the app remembers it |
 | File, Restart Program | Starts the program again on the same folder |
