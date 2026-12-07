@@ -18,7 +18,7 @@ Two unit tests hold the code to documents of etalii.adp: `test/unit/table-query.
 
 ## Checks
 
-`npm run check` generates, checks the types and the formatting, and builds the pages and the program. `npm test` runs every test; the Build workflow runs them in five parts at once (`plicea (unit, program 1, program 2, pages 1, pages 2)`) and `plicea-large` where what it measures changed. A full run takes long: run it on a computer of your own or let the pull request's checks run it, and run only what failed while fixing it.
+`npm run check` generates, checks the types and the formatting, and builds the pages and the program. `npm test` runs every test; the Build workflow runs them in eight parts at once (`plicea (unit, program 1, program 2, program 3, pages 1, pages 2, pages 3, pages 4)`) and `plicea-large` where what it measures changed. Its `publish` job starts the publication of plicea.net without waiting for the tests of develop, because the required checks are strict: a pull request passed them on the develop it merges into. A full run takes long: run it on a computer of your own or let the pull request's checks run it, and run only what failed while fixing it.
 
 ## Where it is published
 
