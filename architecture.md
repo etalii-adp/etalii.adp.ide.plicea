@@ -284,7 +284,7 @@ flowchart TB
 
 ### The showcase on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/service/workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do (push sends nothing). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/service/workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
@@ -297,16 +297,18 @@ flowchart LR
       fs[("lightning-fs<br/>IndexedDB")]
     end
   end
-  relay["relay/ (Cloudflare Worker plicea-git)<br/>reads only, this repository only"]
+  relay["relay/ (Cloudflare Worker plicea-git)<br/>1: this repository, read only<br/>2: a visitor's own repository, with their token"]
   github[("GitHub<br/>etalii-adp/etalii.adp.ide.plicea")]
+  own[("The visitor's repository<br/>GitHub, Azure DevOps, GitLab, Bitbucket")]
 
   tab1 & tab2 -- "MessagePort (port-socket)" --> service
   service --> runner --> fs
   service --> fs
   runner -- "info/refs, git-upload-pack" --> relay --> github
+  runner -- "git-receive-pack, Authorization" --> relay --> own
 ```
 
-Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for one visitor, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing and carries no credential.
+Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for one visitor, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
 
 ### A call over the wire
 
