@@ -81,6 +81,41 @@ export const Toast = ({ message, action, act }: { message: string; action?: stri
   </div>
 );
 
+/* A notice that stays until it is closed, as IntelliJ's balloon of a notification ("Git is not installed", with
+   "Download and Install" and "Configure…"): a title, what is wrong, and what can be done about it. */
+export const Notice = ({
+  title,
+  text,
+  actions,
+  close,
+}: {
+  title: string;
+  text: string;
+  actions: readonly { label: string; act: () => void }[];
+  close: () => void;
+}): VNode => (
+  <div class="notice" role="alert">
+    <div class="notice-head">
+      <b>{title}</b>
+      <button type="button" class="ib notice-close" title="Close" aria-label="Close" onClick={close}>
+        ✕
+      </button>
+    </div>
+    <p>{text}</p>
+    {actions.length ? (
+      <div class="notice-actions">
+        {actions.map(action => (
+          <button type="button" onClick={action.act}>
+            {action.label}
+          </button>
+        ))}
+      </div>
+    ) : (
+      ''
+    )}
+  </div>
+);
+
 /* a dialog with a form around its body */
 export const Dialog = ({
   title,

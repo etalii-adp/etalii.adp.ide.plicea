@@ -3,3 +3,12 @@
 .ad {
   width: min(420px, 100%);
 }
+
+/* the Git page of its Settings: the path of git beside a button that is as wide as its word, and Download and Install
+   under what is said of git */
+#set-git .set-pair {
+  grid-template-columns: 1fr auto;
+}
+#set-git > .btn {
+  margin-top: 8px;
+}

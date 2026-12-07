@@ -93,6 +93,8 @@ export class GitStore {
   fetched = '';
   /* why git cannot be asked, where it cannot */
   unavailable = '';
+  /* why no git can be run on the computer of the program, or why its git will not do; empty where it can */
+  gitMissing = '';
   refs: readonly GitRef[] = [];
   /* where the repository goes; none where it was never told (spec 106) */
   remotes: readonly GitRemote[] = [];
@@ -502,6 +504,7 @@ export class GitStore {
     this.people = snapshot.people;
     this.suggestedMessage = snapshot.suggestedMessage;
     this.recentMessages = snapshot.recentMessages;
+    this.gitMissing = snapshot.gitMissing;
     this.changelists = snapshot.changelists.map(list => ({ id: list.id, name: list.name, active: list.active }));
     this.refs = (root?.refs ?? []).map(ref => ({
       name: ref.name,
@@ -524,6 +527,8 @@ export class GitStore {
       name: one.name,
       at: one.branch || one.detached,
       tag: !one.branch,
+      repository: one.repository,
+      remotes: one.remotes.map(({ name, address }) => ({ name, address })),
       refs: one.refs.map(ref => ({
         name: ref.name,
         label: ref.label,

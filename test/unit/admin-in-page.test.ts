@@ -271,3 +271,14 @@ test('a repository and a workspace are deleted for good, and the last workspace 
   await wait(admin.countMs + 50);
   assert.equal(storage.admin.sizes.size, 0, 'The size of what is gone is known no more.');
 });
+
+test('the showcase says which git answers there, and sets and installs none', async () => {
+  const { storage } = await portal();
+  const git = await storage.admin.readGit();
+  assert.equal(git.problem, '');
+  assert.equal(git.installer, '');
+  assert.match(git.installHint, /runs git in the page/);
+  assert.equal((await storage.admin.testGit('/usr/bin/git')).found, git.found);
+  assert.equal((await refused(storage.admin.setGitPath('/usr/bin/git'))).code, 'not-here');
+  assert.equal((await refused(storage.admin.installGit())).code, 'not-here');
+});

@@ -415,4 +415,22 @@ export function serveAdmin(world: World, seed: AdminSeed): void {
     tell(state, call);
     return {};
   });
+  /* The git of the showcase is the one in the page: there is no git of a computer to find, set or install, and the Git
+     page of the Settings says so. */
+  const inPage = {
+    path: '',
+    found: 'The git in this page',
+    version: '',
+    problem: '',
+    installer: '',
+    installHint: 'The showcase runs git in the page; the program on a computer runs the git of that computer.',
+  };
+  server.on(Admin.method.readGit, () => inPage, true);
+  server.on(Admin.method.testGit, () => inPage, true);
+  server.on(Admin.method.setGitPath, () => {
+    throw new Refused('not-here', 'The showcase has no git of a computer to set.');
+  });
+  server.on(Admin.method.installGit, () => {
+    throw new Refused('not-here', 'The showcase has no computer to install git on.');
+  });
 }

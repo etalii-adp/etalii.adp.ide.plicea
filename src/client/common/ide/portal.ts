@@ -13,6 +13,7 @@ import type {
 } from '../tool/contract';
 import type { Language } from '../../tools/language';
 import type { MenuEntry } from '../popups';
+import type { SettingsSection } from '../settings/dialog.tsx';
 import type { Item, PanelId } from './types';
 
 export interface Portal {
@@ -53,12 +54,28 @@ export interface Portal {
   /* What the Settings dialog shows here, where it is less than everything: its pages, and the levels its changes can
      be kept at (layered.ts), from the least specific to the most. The administration portal sets the host instance
      alone, for every person of the user portal. */
-  settings?: { pages: readonly string[]; levels: readonly ('host' | 'user' | 'workspace' | 'project')[] };
+  settings?: {
+    pages: readonly string[];
+    levels: readonly ('host' | 'user' | 'workspace' | 'project')[];
+    /* pages of the page's own that draw their fields themselves and keep them in their own way, each with what OK
+       does with them */
+    sections?: () => readonly OwnSettings[];
+  };
   collaborate?: HostCollaborate;
   guest?: boolean;
   /* whether an item opens in the document area; without it every item does. The shared view of a hierarchy opens the
      items the host shares, and not the ones above or between them. */
   opens?: (item: Item) => boolean;
+  /* What the page says where the computer of the program has no git it can run (git-missing.ts): without it, that the
+     administrator sets it right. */
+  gitMissing?: (why: string) => void;
+}
+
+/* a page of the Settings dialog that a page draws itself (dialog.tsx, SettingsSection), and what OK does with what its
+   fields hold */
+export interface OwnSettings {
+  section: SettingsSection;
+  accept?: (form: HTMLElement) => void;
 }
 
 /* what the page said; a part asks it when it draws, which is after the page said it */

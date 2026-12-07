@@ -61,6 +61,8 @@ export interface RootRead {
   ignored: string[];
   /* why git cannot be asked, where it cannot */
   unavailable: string;
+  /* why no git can be run on this computer, where that is why */
+  gitMissing?: string;
 }
 /* where git keeps its own of a clone, and of every clone of the repository */
 export interface GitFolders {
@@ -317,12 +319,21 @@ async function remotesOf(repository: string, kept: Kept | undefined, folders: Gi
   return remotes;
 }
 
+/* The remotes of a repository that is not a project's root, such as one a link reads (spec 106, FR-010): kept as the
+   remotes of a root are, so that git is asked again only where its configuration changed. None where the folder is
+   in no repository. */
+export async function remotesKept(repository: string, kept: Kept): Promise<RemoteRead[]> {
+  kept.folders ??= (await foldersOf(repository).catch(() => null)) ?? undefined;
+  if (!kept.folders) return [];
+  return remotesOf(repository, kept, kept.folders).catch(() => []);
+}
+
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
    folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
    was kept of the read before, it asks git only for what may be another by now, and says the same. */
 export async function readRoot(repository: string, root: string, now = new Date(), kept?: Kept): Promise<RootRead> {
   const missing = await gitMissing();
-  if (missing) return unavailable(missing);
+  if (missing) return { ...unavailable(missing), gitMissing: missing };
   const known = kept?.folders;
   try {
     const folders = known ?? (await foldersOf(repository));
@@ -384,7 +395,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
     if (kept) forget(kept);
     /* git refused where the repository was known to be: it may be no repository any more, which is asked */
     if (known) return readRoot(repository, root, now, kept);
-    return unavailable(error.words);
+    return error.missing ? { ...unavailable(error.words), gitMissing: error.words } : unavailable(error.words);
   }
 }
 

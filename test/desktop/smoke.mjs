@@ -43,6 +43,30 @@ try {
   if (!/Plicea/.test(title)) fail(`the window's title is "${title}", not one of Plicea`);
   else
     console.log(`ok the window shows the set-up of the program at ${address.origin}${address.pathname} ("${title}")`);
+  /* on Windows and Linux the window has no title bar: the system's window buttons are over the page, and the page has
+     a strip that moves the window with the button of the app's menu in it (desktop/preload.cjs) */
+  if (process.platform !== 'darwin') {
+    const overlay = await window.evaluate(() => navigator.windowControlsOverlay?.visible === true);
+    if (!overlay) fail('the window has a title bar of its own, where the page should be its title bar');
+    else console.log('ok the window has no title bar and its buttons are drawn over the page');
+    /* the header of the IDE where it shows, else a strip of the app's own (the set-up shows a form, not the IDE) */
+    const menu = window.locator('.plicea-app-menu:visible');
+    await menu.waitFor({ timeout: 10_000 }).catch(() => {});
+    if ((await menu.count()) !== 1) fail('the page has no button of the app menu');
+    else {
+      const [holder, region] = await window.evaluate(() => {
+        const bar = [...document.querySelectorAll('.plicea-app-menu')].find(
+          one => one.getClientRects().length,
+        ).parentElement;
+        const style = getComputedStyle(bar);
+        return [bar.className, style.getPropertyValue('-webkit-app-region') || style.getPropertyValue('app-region')];
+      });
+      if (region !== 'drag')
+        fail(`the ${holder} that holds the app menu is "${region}", not a region that moves the window`);
+      else console.log(`ok the ${holder} at the top moves the window and holds the button of the app menu`);
+    }
+    if (process.env.SMOKE_SCREENSHOT) await window.screenshot({ path: process.env.SMOKE_SCREENSHOT });
+  }
   const answered = await fetch(`${address.origin}/admin/`).then(
     response => response.status,
     () => 0,

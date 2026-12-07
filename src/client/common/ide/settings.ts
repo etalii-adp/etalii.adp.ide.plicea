@@ -12,7 +12,7 @@ import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { keyOf } from './keys';
-import { portal } from './portal';
+import { portal, type OwnSettings } from './portal';
 import {
   LEVEL_NAMES,
   LEVELS,
@@ -103,30 +103,38 @@ function rowsOf(
       const value = holds(setting.key).value;
       if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
     }
-  return settings()
-    .filter(setting => pages.includes(setting.page))
-    .map(setting => {
-      const now = holds(setting.key);
-      return {
-        key: setting.key,
-        page: setting.page,
-        label: setting.label,
-        kind: setting.kind,
-        ...(setting.options ? { options: setting.options } : {}),
-        ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
-        value: now.value,
-        from: now.from,
-        setHere: valueWith(staged, level, setting.key) !== undefined,
-        clashes:
-          setting.kind === 'key' && typeof now.value === 'string'
-            ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
-            : [],
-      };
-    });
+  return (
+    settings()
+      /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
+       not show it */
+      .filter(setting => pages.includes(setting.page) && (setting.page !== PAGES.git || !!storage.visitor))
+      .map(setting => {
+        const now = holds(setting.key);
+        return {
+          key: setting.key,
+          page: setting.page,
+          label: setting.label,
+          kind: setting.kind,
+          ...(setting.options ? { options: setting.options } : {}),
+          ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
+          value: now.value,
+          from: now.from,
+          setHere: valueWith(staged, level, setting.key) !== undefined,
+          clashes:
+            setting.kind === 'key' && typeof now.value === 'string'
+              ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
+              : [],
+        };
+      })
+  );
 }
 
 /* the pages and the levels the dialog shows on this page: everything, where the page says nothing less */
-const shownHere = (): { pages: readonly string[]; levels: readonly LevelName[] } =>
+const shownHere = (): {
+  pages: readonly string[];
+  levels: readonly LevelName[];
+  sections?: () => readonly OwnSettings[];
+} =>
   portal.settings ?? {
     /* the author of commits is a page of the showcase on a clone alone: elsewhere git's own configuration says it */
     pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration, ...(storage.visitor ? [PAGES.git] : [])],
@@ -139,10 +147,12 @@ const Body = ({
   staged,
   collaboration,
   first,
+  own,
 }: {
   staged: Map<string, Staged>;
   collaboration: CollaborationShown;
   first: string;
+  own: readonly OwnSettings[];
 }): ComponentChild => {
   const { pages, levels } = shownHere();
   const [page, setPage] = useState(pages.includes(first) ? first : pages[0]!);
@@ -169,8 +179,9 @@ const Body = ({
                 'How the pages of a shared drawing find each other. Leave a field empty for the default it shows. Kept as your own settings, in this browser and in your account.',
               content: h(CollaborationSettings, collaboration),
             },
+            ...own.map(one => one.section),
           ]
-        : [],
+        : own.map(one => one.section),
     },
     on: {
       page: one => {
@@ -213,10 +224,14 @@ export function openSettings(page: string = PAGES.appearance): void {
   const now = personal.get().collaborate;
   const deployed = storage.identity.collaborateDefaults;
   const staged = new Map<string, Staged>();
+  /* the pages of the page's own, made once with the dialog, so that their fields keep what was typed, and what OK
+     does with them */
+  const sections = shownHere().sections?.() ?? [];
   dialog(
     'Settings',
     h(Body, {
       staged,
+      own: sections,
       first: page,
       collaboration: {
         relays: (now?.relays ?? []).join('\n'),
@@ -234,6 +249,7 @@ export function openSettings(page: string = PAGES.appearance): void {
     'OK',
     form => {
       void keep(staged);
+      for (const one of sections) one.accept?.(form);
       if (!shownHere().pages.includes(PAGES.collaboration)) return;
       const read = (id: string) => $<HTMLInputElement>(id, form).value;
       const { kept, wrong } = collaborationOf({

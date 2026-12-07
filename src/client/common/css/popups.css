@@ -2,7 +2,8 @@
 
 /* the surface of what is raised over the page */
 .menu,
-.toast {
+.toast,
+.notice {
   background: var(--pop);
   border: 1px solid var(--popb);
   border-radius: 8px;
@@ -201,4 +202,34 @@
   .toast {
     right: 16px;
   }
+}
+
+/* a notice that stays until it is closed (popups.ts, notice), as IntelliJ's balloon of a notification */
+.notice {
+  position: fixed;
+  top: 48px;
+  right: 12px;
+  z-index: 60;
+  width: min(380px, calc(100vw - 24px));
+  padding: 10px 12px;
+}
+.notice-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notice-head b {
+  flex: 1;
+}
+.notice p {
+  margin: 6px 0 0;
+  white-space: pre-line;
+}
+.notice-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+.notice-actions button {
+  color: var(--link);
 }

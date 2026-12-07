@@ -26,6 +26,7 @@ import type { DataFolder, DataUser, DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
 import { exampleCopy, exampleOffers } from '../examples';
 import { GitRefused, runGit } from '../git/run';
+import { parseRemotes } from '../git/status';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
@@ -400,6 +401,34 @@ export function serveProjects(workspace: Workspace): void {
     if (remote && (made || (repository && !(await runGit(repository, 'remotes')).out.trim())))
       await runGit(repository ?? folder, 'remoteAdd', 'origin', remote);
     return enter(account, folder, copy?.root ?? '', call);
+  });
+
+  /* The repository a new project would be made in, and where that goes (spec 106, FR-003): the wizard says so in its
+     step "Repository" and asks nothing where it has a remote. A folder that would be a repository of its own, or that
+     the person may not make a project in, is none: the create says why. */
+  server.on(Projects.method.readRepositoryAt, async (request, call) => {
+    const account = accountOf(workspace, call);
+    const asked = request.path.trim();
+    const place = await placeOf(account);
+    const into = place ? chosen(place, request.workspaceId) : undefined;
+    const name = request.name.trim();
+    if (!asked && !name) return {};
+    const folder = asked ? fromHome(asked) : join(into?.path ?? join(homedir(), 'git'), slug(name));
+    if (!isAbsolute(folder)) return {};
+    if (
+      await confined(account, folder, '').then(
+        () => false,
+        () => true,
+      )
+    )
+      return {};
+    const repository = holding(place, folder) ? null : await repositoryOf(folder);
+    if (!repository) return {};
+    const remotes = await runGit(repository, 'remotesWithAddresses').then(
+      ran => parseRemotes(ran.out).map(({ name, address }) => ({ name, address })),
+      () => [],
+    );
+    return { folder: repository, remotes };
   });
 
   /* A project from an address (FR-006): the repository is cloned into the folder the person names, or one of the

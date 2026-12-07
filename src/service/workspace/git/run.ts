@@ -17,6 +17,7 @@
 import { execFile } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { Refused } from '../../../storage/backend';
+import { gitCommand, NO_GIT, onGitChanged, tooOld } from './executable';
 import { addressRefusal, remoteNameRefusal } from '../../../storage/remotes';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
@@ -335,7 +336,7 @@ export class GitRefused extends Error {
     super(words);
   }
 }
-export const NO_GIT = 'git is not installed on this computer, or not where the program finds it.';
+export { NO_GIT, tooOld } from './executable';
 
 /* What git said, as a page shows it: an address that holds a name and a password, or a name alone on the web, where
    the name is often a token, is cut to its host. */
@@ -439,7 +440,7 @@ function execute(within: string, row: Row): Promise<Ran> {
   ];
   return new Promise((done, refused) => {
     const child = execFile(
-      'git',
+      gitCommand(),
       args,
       { cwd: within, env, encoding: 'buffer', maxBuffer: MOST, windowsHide: true },
       (error, out, err) => {
@@ -494,18 +495,11 @@ export function changing<T>(repository: string, change: () => Promise<T>): Promi
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
-/* the oldest git the program works with: merge-tree --write-tree is of 2.38 */
-const OLDEST = [2, 38];
-/* why a git that says this of its version cannot be asked; empty where it can */
-export function tooOld(version: string): string {
-  const [, major, minor] = /(\d+)\.(\d+)/.exec(version) ?? [];
-  if (major === undefined) return 'The git on this computer does not say which version it is.';
-  const old = Number(major) < OLDEST[0] || (Number(major) === OLDEST[0] && Number(minor) < OLDEST[1]);
-  return old
-    ? `The git on this computer is ${major}.${minor}. The program needs git ${OLDEST.join('.')} or newer.`
-    : '';
-}
 let asked: { at: number; why: Promise<string> } | undefined;
+/* a git that is run from now on is asked anew */
+onGitChanged(() => {
+  asked = undefined;
+});
 /* Why git cannot be asked, in words for the git views; empty where it can. It is looked at again after a minute, so
    that a git that was installed meanwhile is found without starting the program again. */
 export function gitMissing(now = Date.now()): Promise<string> {

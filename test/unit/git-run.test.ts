@@ -433,7 +433,7 @@ test('what changes a repository is carried out one at a time, and another reposi
   assert.deepEqual(order, ['first starts', 'elsewhere', 'first ends', 'second starts', 'third starts']);
 });
 
-test('the program starts another program in two places, git and the browser it opens, and never through a shell', async () => {
+test('the program starts another program where it runs git, asks git its version, installs git and opens the browser, and never through a shell', async () => {
   const sources: [string, string][] = [];
   const read = async (folder: string): Promise<void> => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
@@ -447,12 +447,22 @@ test('the program starts another program in two places, git and the browser it o
     /node:child_process|\bexecFile|(?<![.\w])(?:spawn|exec|fork)\(/.test(text),
   );
   assert.deepEqual(starting.map(([at]) => at).sort(), [
+    'src/service/workspace/git/executable.ts',
+    'src/service/workspace/git/install.ts',
     'src/service/workspace/git/run.ts',
     'src/service/workspace/main.ts',
     'src/service/workspace/run.mjs',
   ]);
   const run = sources.find(([at]) => at === 'src/service/workspace/git/run.ts')![1];
   assert.equal(run.match(/execFile\(/g)?.length, 1, 'git is started in one place');
+  /* where git is looked for it is asked its version and nothing else (git4idea's GitExecutableManager), and an
+     installation starts the installer of Git for Windows it checked, or Apple's xcode-select, in one place */
+  const executable = sources.find(([at]) => at === 'src/service/workspace/git/executable.ts')![1];
+  assert.equal(executable.match(/execFile\(/g)?.length, 1, 'git is asked its version in one place');
+  assert.match(executable, /execFile\(\s*command,\s*\['--version'\]/);
+  const install = sources.find(([at]) => at === 'src/service/workspace/git/install.ts')![1];
+  assert.equal(install.match(/execFile\(/g)?.length, 1, 'an installer is started in one place');
+  assert.deepEqual([...install.matchAll(/\brun\(\s*([\w'-]+)/g)].map(m => m[1]).sort(), ["'xcode-select'", 'file']);
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */
   for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
 });

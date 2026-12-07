@@ -1,7 +1,7 @@
 {
   "name": "plicea-desktop",
   "productName": "Plicea",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Plicea, where every context unfolds: the program of a real workspace in a window of its own.",
   "author": "Peter Vrenken",
   "license": "Apache-2.0",
@@ -27,6 +27,7 @@
     },
     "files": [
       "main.cjs",
+      "preload.cjs",
       "package.json"
     ],
     "extraResources": [

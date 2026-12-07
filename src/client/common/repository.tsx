@@ -129,3 +129,32 @@ export const Repository = ({
     </>
   );
 };
+
+/* The repository a new project is made in where it is one that goes somewhere already (spec 106, FR-003): which one,
+   and the remote its commits go to; nothing is asked, and no second origin is added. */
+export const KeptRemotes = ({
+  folder,
+  remotes,
+}: {
+  folder: string;
+  remotes: readonly { name: string; address: string }[];
+}): VNode => {
+  const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
+  return (
+    <div class="rs-kept" id="wz-kept">
+      <p>
+        This project is made in the repository at <code>{folder}</code>, which already goes somewhere. It keeps the
+        remotes it has, and its commits go to <b data-used-remote="">{used.name}</b> once they are pushed.
+      </p>
+      <ul class="rs-kept-list">
+        {remotes.map(remote => (
+          <li key={remote.name} data-kept-remote={remote.name}>
+            {ico('branch', 'c-muted')}
+            <b>{remote.name}</b>
+            <span>{remote.address}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};

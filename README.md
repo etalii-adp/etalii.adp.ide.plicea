@@ -36,7 +36,7 @@ A real workspace is this IDE on your own computer, on the files of a clone of a 
 
 What is needed:
 
-- git 2.38 or newer. `git --version` says which one there is.
+- git 2.38 or newer. `git --version` says which one there is. Where the program finds none, it says so when it starts, and the administration portal offers to install it (Settings, Git: "Download and Install" on Windows and macOS) or takes the path of one.
 - Node.js 22 or newer, which brings `npm`. `node --version` says which one there is.
 - A clone of [etalii-adp/etalii.adp](https://github.com/etalii-adp/etalii.adp), with `git clone https://github.com/etalii-adp/etalii.adp.git`.
 - On Windows, where PowerShell answers `npm` with "running scripts is disabled on this system": type `npm.cmd` where these steps say `npm`, or allow scripts for your account once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.

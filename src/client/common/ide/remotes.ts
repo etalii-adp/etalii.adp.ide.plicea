@@ -29,16 +29,37 @@ async function change(command: Promise<Done>): Promise<boolean> {
   return done !== null;
 }
 
-/* "Manage Remotes…": with the set-up of a new remote open where the repository has none yet */
-export async function askManageRemotes(): Promise<void> {
+/* "Manage Remotes…": with the set-up of a new remote open where the repository has none yet. Where the project has
+   linked repositories it shows each of them too, starting with the first that goes nowhere (FR-010, FR-011). */
+export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Promise<void> {
   const offered = await services();
+  const nowhere = new Set(goingNowhere().map(one => one.id));
+  const linked = (id: string) => project.git.linked.find(one => one.id === id);
   dialog(
     'Manage Remotes',
     h(ManageRemotes, {
-      remotes: () => project.git.remotes,
+      remotes: (id: string) =>
+        id
+          ? (linked(id)?.remotes ?? []).map(remote => ({ ...remote, pushAddress: '', followedBy: [] }))
+          : project.git.remotes,
+      repositories: project.git.linked.length
+        ? [
+            { id: '', name: project.info.name, nowhere: nowhere.has('') },
+            ...project.git.linked.map(one => ({ id: one.id, name: one.name, nowhere: nowhere.has(one.id) })),
+          ]
+        : [],
+      root,
+      linkedWhy: (id: string) => {
+        const one = id ? linked(id) : undefined;
+        if (!one) return '';
+        if (!one.repository)
+          return `${one.name} is read from the project's own repository: it goes where the project goes.`;
+        const where = one.remotes.length ? '' : ` Its commits stay ${commitsStay()}.`;
+        return `${one.name} is a linked repository: it is read here, and nothing of it is changed. Define its remotes where it is, at ${one.repository}, by opening it as a project.${where}`;
+      },
       services: offered,
       projectName: () => project.info.name,
-      adding: !project.git.remotes.length,
+      adding: !root && !project.git.remotes.length,
       /* the showcase's copy of the examples keeps where it comes from (FR-019) */
       readOnly: visitsClone() && project.git.remotes.some(remote => remote.address === PLICEA_REPOSITORY),
       add: (name: string, address: string) => change(project.git.addRemote(name, address)),
@@ -51,10 +72,24 @@ export async function askManageRemotes(): Promise<void> {
   );
 }
 
-/* what the status bar warns of while the project's repository goes nowhere, or nothing (FR-010): not where git cannot
-   be asked, nor before git was read */
-export function noRemoteWarning(): string {
+/* The repositories of the project that go nowhere (FR-010): its own, where git was read and has no remote, and each
+   linked one that is a folder of this computer whose repository has none. By the root, empty for the project's own,
+   and the name each shows by. */
+export function goingNowhere(): { id: string; name: string }[] {
   const git = project.git;
-  if (git.unavailable || (!git.branch && !git.refs.length) || git.remotes.length) return '';
-  return `No remote: commits stay ${commitsStay()}`;
+  const own = !git.unavailable && (git.branch || git.refs.length) && !git.remotes.length;
+  return [
+    ...(own ? [{ id: '', name: project.info.name }] : []),
+    ...git.linked.filter(one => one.repository && !one.remotes.length).map(({ id, name }) => ({ id, name })),
+  ];
+}
+
+/* what the status bar warns of while a repository of the project goes nowhere, or nothing (FR-010) */
+export function noRemoteWarning(): string {
+  const nowhere = goingNowhere();
+  if (!nowhere.length) return '';
+  if (nowhere.length > 1) return `${nowhere.length} repositories have no remote: their commits stay ${commitsStay()}`;
+  return nowhere[0].id
+    ? `No remote for ${nowhere[0].name}: its commits stay ${commitsStay()}`
+    : `No remote: commits stay ${commitsStay()}`;
 }

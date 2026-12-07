@@ -2,8 +2,8 @@
    Node.js on a folder of the person's computer, and its pages in a window of their own in place of the browser. The
    program is the one `npm run workspace` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
-const { app, BrowserWindow, dialog, Menu, shell, clipboard } = require('electron');
-const { spawn, spawnSync } = require('node:child_process');
+const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require('electron');
+const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 
@@ -46,12 +46,6 @@ function folderToOpen() {
   if (folder && existsSync(folder)) return folder;
   const documents = app.getPath('documents');
   return existsSync(documents) ? documents : app.getPath('home');
-}
-
-/* the program reads and writes clones with the git of the computer, so without git it cannot start */
-function hasGit() {
-  const found = spawnSync('git', ['--version'], { stdio: 'ignore', windowsHide: true });
-  return !found.error && found.status === 0;
 }
 
 /* Reads one line of the banner (src/service/workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
@@ -132,6 +126,28 @@ function isOwn(url) {
   }
 }
 
+/* On Windows and Linux the window has no title bar of its own: Plicea's own header is the title bar, as in IntelliJ,
+   with the system's window buttons drawn over its right end (Window Controls Overlay). The header's empty space moves
+   the window, a double click on it maximises it, and snapping is the system's. macOS keeps its title bar, since its
+   window buttons would sit on the left end of the header, where its menus are. */
+const OVERLAY = process.platform === 'win32' || process.platform === 'linux';
+/* the height of the window buttons: the header of the IDE is 40 pixels with its border at the bottom */
+const OVERLAY_HEIGHT = 39;
+/* What the app adds to every page while the window has no title bar, as a style sheet of the app's own, which no
+   Content-Security-Policy of a page refuses (preload.cjs adds the strip and the button it styles):
+   - the IDE's header (.titlebar) moves the window, except what is in it, and keeps the window buttons' width free;
+   - a page without that header (sign-in, projects, set-up) gets a strip along its top that moves the window;
+   - the button of the app's menu (Open Folder…, the start code), which the window has no menu bar for. */
+const DESKTOP_CSS = `
+.titlebar { -webkit-app-region: drag; padding-right: calc(8px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) !important; }
+.titlebar > :not(.sp) { -webkit-app-region: no-drag; }
+.plicea-drag { position: fixed; top: 0; left: env(titlebar-area-x, 0px); width: env(titlebar-area-width, 100vw); height: 32px; z-index: 2147483000; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; box-sizing: border-box; -webkit-app-region: drag; pointer-events: none; }
+.plicea-drag[hidden] { display: none; }
+.plicea-drag > * { pointer-events: auto; -webkit-app-region: no-drag; }
+.plicea-app-menu { flex: none; width: 28px; height: 28px; margin-left: 4px; border: 0; border-radius: 5px; padding: 0; background: transparent; color: inherit; opacity: 0.8; display: inline-flex; align-items: center; justify-content: center; cursor: default; -webkit-app-region: no-drag; }
+.plicea-app-menu:hover { opacity: 1; background: var(--hover, rgba(128, 128, 128, 0.2)); }
+`;
+
 function createWindow() {
   window = new BrowserWindow({
     width: 1440,
@@ -139,8 +155,21 @@ function createWindow() {
     title: 'Plicea',
     backgroundColor: '#14201b',
     autoHideMenuBar: process.platform !== 'darwin',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    ...(OVERLAY
+      ? {
+          titleBarStyle: 'hidden',
+          titleBarOverlay: { color: '#1e1f22', symbolColor: '#dfe1e5', height: OVERLAY_HEIGHT },
+        }
+      : {}),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, 'preload.cjs'),
+      additionalArguments: OVERLAY ? ['--plicea-overlay'] : [],
+    },
   });
+  if (OVERLAY) window.webContents.on('dom-ready', () => window?.webContents.insertCSS(DESKTOP_CSS));
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (isOwn(url)) return { action: 'allow' };
     shell.openExternal(url);
@@ -155,6 +184,21 @@ function createWindow() {
     window = null;
   });
 }
+
+/* the window buttons take the colours of the header under them, in either theme (preload.cjs says them) */
+ipcMain.on('plicea:colours', (event, colours) => {
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  const hex = /^#[0-9a-f]{6}$/i;
+  if (!OVERLAY || !owner || !hex.test(colours?.color) || !hex.test(colours?.symbolColor)) return;
+  owner.setTitleBarOverlay({ color: colours.color, symbolColor: colours.symbolColor, height: OVERLAY_HEIGHT });
+});
+/* the app's menu, from its button in the header, under that button */
+ipcMain.on('plicea:menu', (event, at) => {
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  const menu = Menu.getApplicationMenu();
+  if (!owner || !menu) return;
+  menu.popup({ window: owner, x: Math.round(at?.x ?? 0), y: Math.round(at?.y ?? 0) });
+});
 
 /* Starts the program on a folder and shows its first page; where it does not start, says why. */
 async function open(folder) {
@@ -278,18 +322,6 @@ else {
         message: 'The program of Plicea is missing.',
         detail: `${PROGRAM} is not there. Build it with "npm run build" in the folder above.`,
       });
-      app.quit();
-      return;
-    }
-    if (!hasGit()) {
-      const { response } = await dialog.showMessageBox({
-        type: 'error',
-        message: 'Plicea needs git.',
-        detail:
-          'Plicea reads and writes clones of git repositories with the git of this computer, and git was not found. Install git 2.38 or newer, then start Plicea again.',
-        buttons: ['Get git', 'Close'],
-      });
-      if (response === 0) await shell.openExternal('https://git-scm.com/downloads');
       app.quit();
       return;
     }

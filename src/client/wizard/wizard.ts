@@ -15,7 +15,7 @@ import { connect, visit, type RecipeElementInfo, type RecipeInfo } from '../../s
 import { answersOf, folderIn } from '../../storage/rules';
 import { plural } from '../../storage/text';
 import { RemoteSetup } from '../common/repository';
-import { Repository } from '../common/repository.tsx';
+import { KeptRemotes, Repository } from '../common/repository.tsx';
 import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard, type Level } from './wizard.tsx';
 
 const STEPS = [
@@ -94,6 +94,22 @@ async function start(): Promise<void> {
   let branch = 'main';
   /* where the repository goes (spec 106) */
   const setup = new RemoteSetup(catalogue.hosting, () => name);
+  /* the repository the project is made in where it is one already, and its remotes (spec 106, FR-003), for the name,
+     the path and the workspace it was asked for */
+  let existing: { folder: string; remotes: { name: string; address: string }[] } | null = null;
+  let existingFor = '';
+  const keeps = (): boolean => !!existing?.remotes.length;
+  function askExisting(): void {
+    const key = [name.trim(), path.trim(), into].join('\n');
+    if (key === existingFor) return;
+    existingFor = key;
+    existing = null;
+    void projects.repositoryAt(name.trim(), path.trim(), into).then(at => {
+      if (existingFor !== key) return;
+      existing = at;
+      if (STEPS[step].id === 'repository') render(false);
+    });
+  }
   const options = new Set<string>();
   /* every recipe that is offered is kept, but the ones that were put aside */
   const aside = new Set<string>();
@@ -103,7 +119,7 @@ async function start(): Promise<void> {
   const LAST = STEPS.length - 1;
   const NAMING = STEPS.findIndex(one => one.id === 'name');
   /* the address the repository goes to, or nothing for "Not now" */
-  const remote = (): string => setup.address();
+  const remote = (): string => (keeps() ? '' : setup.address());
   /* a name no project has yet: the one that is wanted, or that with a number after it */
   const free = (wanted: string): string => {
     const taken = new Set(projects.list.map(project => project.name.toLowerCase()));
@@ -173,13 +189,16 @@ async function start(): Promise<void> {
   /* What a step asks. Each step is a piece of the page of its own (its key), so a step never takes over the fields or
      the focus of the one before it. */
   function body(id: StepId): ComponentChild {
-    if (id === 'repository')
+    if (id === 'repository') {
+      askExisting();
+      if (existing && keeps()) return h(KeptRemotes, { key: id, folder: existing.folder, remotes: existing.remotes });
       return h(Repository, {
         key: id,
         setup,
         notNow: true,
         changed: idle((focus?: string) => (focus ? show(focus) : draw(stage, view()))),
       });
+    }
     if (id === 'size')
       return h(
         Fragment,
@@ -498,7 +517,7 @@ async function start(): Promise<void> {
       render();
       return;
     }
-    if (setup.check()) {
+    if (!keeps() && setup.check()) {
       render(false);
       return;
     }

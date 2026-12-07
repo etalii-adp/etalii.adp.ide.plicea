@@ -39,6 +39,7 @@ export type { Icons } from './stores/catalogue';
 export type { Added, Query, Removed } from './stores/solution';
 export type { NoteAdded } from './stores/levels';
 export type { LayerValues, StoredLayer } from './stores/layers';
+export type { GitInfo } from './stores/admin';
 
 /* the stores of one open project */
 export class ProjectStorage {

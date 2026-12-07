@@ -4,13 +4,15 @@ The program of a real workspace (`src/service/workspace/`, built as `dist-worksp
 
 ## Using it
 
-Install it from the release of a version (Releases of this repository): `Plicea-<version>-win-x64.exe` on Windows, `Plicea-<version>-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) on macOS, `Plicea-<version>-linux-x86_64.AppImage` or `-linux-x64.tar.gz` on Linux. Every change to `develop` has the same files as artifacts of its Build run. It needs git 2.38 or newer on the computer, and says so where there is none.
+Install it from the release of a version (Releases of this repository): `Plicea-<version>-win-x64.exe` on Windows, `Plicea-<version>-mac-arm64.dmg` (Apple silicon) or `-mac-x64.dmg` (Intel) on macOS, `Plicea-<version>-linux-x86_64.AppImage` or `-linux-x64.tar.gz` on Linux. Every change to `develop` has the same files as artifacts of its Build run. It needs git 2.38 or newer on the computer. Where it finds none, it says so in a notice, and its administration portal (menu File, Administration Portal; then Settings, Git) installs git on Windows and macOS with "Download and Install", or takes the path of one.
 
 The app is not signed with a certificate. Windows says it protected the computer the first time: "More info", then "Run anyway". macOS refuses it the first time: open System Settings, Privacy & Security, and "Open Anyway" under the message about Plicea.
 
+On Windows and Linux the window has no title bar of its own: Plicea's header is the title bar, as in IntelliJ, with the system's window buttons at its right end in the header's colours. Its empty space moves the window, a double click on it maximises it, and snapping to a side or corner works as for any window. A page without the IDE's header, such as the sign-in, has a strip along its top that does the same. The app's own menu is the ⋮ button just left of the window buttons. macOS keeps its title bar, with the menu in the menu bar. The app adds this to the pages itself (`preload.cjs` and `DESKTOP_CSS` in `main.cjs`), so the pages are the same as in a browser.
+
 It starts on the folder chosen last, or on the person's Documents folder, where it lists the projects. The first time it shows the set-up of the administration portal, as the program does in a browser.
 
-| Menu | Does |
+| App menu (⋮) | Does |
 |---|---|
 | File, Open Folder… | Starts the program again on another folder, such as the folder of a clone; the app remembers it |
 | File, Restart Program | Starts the program again on the same folder |

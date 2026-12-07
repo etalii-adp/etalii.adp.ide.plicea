@@ -10,6 +10,7 @@ import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderEditor } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { renderGit } from './git';
+import { noticeGit } from './git-missing';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
 import { PLACES_OF } from './places';
@@ -60,7 +61,10 @@ export async function startShell(): Promise<boolean> {
       title: renderTitle,
       problems: renderProblems,
       commit: renderCommit,
-      git: renderGit,
+      git: () => {
+        renderGit();
+        noticeGit();
+      },
       agent: agent ? renderAgent : () => undefined,
       marks: markSelected,
     },
