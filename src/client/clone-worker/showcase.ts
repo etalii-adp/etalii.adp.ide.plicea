@@ -9,6 +9,7 @@
    reason where it failed, so that the page says it (FR-025, FR-026, FR-027). A page asks for a connection
    (`connect`, with the port of it), to try again (`again`), and to start over (`startOver`). Nothing here knows which
    file system or which network it runs on: main.ts gives it the browser's, the tests Node's. */
+import { ignored, log } from '../../log';
 import { readFile, rm } from 'node:fs/promises';
 import { create, toJson } from '@bufbuild/protobuf';
 import { stringify } from 'yaml';
@@ -166,7 +167,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         tell({ state: 'ready', outcome, record });
         return workspace;
       } catch (error) {
-        console.error('The clone could not be brought up', error);
+        log.error('clone-worker', 'The clone could not be brought up', error);
         const kept = await recordOf(published);
         if (kept) {
           await opens();
@@ -222,9 +223,9 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     await prepare();
   };
   const fresh = async () => {
-    (await program?.catch(() => undefined))?.opened.close();
+    (await program?.catch(ignored('client/clone-worker/showcase')))?.opened.close();
     windowed.clear();
-    (await admin?.catch(() => undefined))?.portal.close();
+    (await admin?.catch(ignored('client/clone-worker/showcase')))?.portal.close();
     program = undefined;
     preparing = undefined;
     admin = undefined;
@@ -280,12 +281,12 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     },
     ready: prepare,
     async close() {
-      (await program?.catch(() => undefined))?.opened.close();
-      (await admin?.catch(() => undefined))?.portal.close();
+      (await program?.catch(ignored('client/clone-worker/showcase')))?.opened.close();
+      (await admin?.catch(ignored('client/clone-worker/showcase')))?.portal.close();
     },
     async retire() {
       await this.close();
-      await settings.kept?.().catch(() => undefined);
+      await settings.kept?.().catch(ignored('client/clone-worker/showcase'));
       for (const control of controls) control.postMessage(NEWER);
     },
   };
@@ -323,7 +324,7 @@ async function adopted(
 ): Promise<Account | undefined> {
   const kept = await readFile(file, 'utf8')
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(() => undefined);
+    .catch(ignored('client/clone-worker/showcase'));
   if (!kept) return undefined;
   const visitor =
     (kept.session ? workspace.accounts.who(kept.session) : undefined) ??

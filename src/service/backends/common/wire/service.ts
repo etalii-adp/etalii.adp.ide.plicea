@@ -1,6 +1,7 @@
 /* The far end of the wire: serves a world over a connection, one envelope in and one out. A hosted service does the
    same behind a WebSocket; here it runs in the page, so the wire can be shown and tested without one. */
 import { create, fromBinary, toBinary, type MessageInitShape } from '@bufbuild/protobuf';
+import { log } from '../../../../log';
 import { Refused } from '../../../../storage/backend';
 import { EnvelopeSchema, type Envelope, type Hello } from '../../../../storage/gen/adp/storage/v1/envelope_pb';
 import type { Server, World } from '../server/core';
@@ -49,7 +50,9 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
       }).then(() => server.handle(method, message, id, connection));
       answered.then(
         result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),
-        (error: unknown) =>
+        (error: unknown) => {
+          /* a call that failed with something no store refused it with is a fault of the service, and is written down */
+          if (!(error instanceof Refused)) log.error('service', `${method} failed`, error);
           send({
             case: 'response',
             value: {
@@ -67,7 +70,8 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
                     }
                   : { case: 'fault', value: { message: error instanceof Error ? error.message : String(error) } },
             },
-          }),
+          });
+        },
       );
     }
     /* a cancel has nothing to stop: every call is answered at once */

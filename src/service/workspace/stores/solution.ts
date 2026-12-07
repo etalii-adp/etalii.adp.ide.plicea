@@ -2,6 +2,7 @@
    FR-015). Read answers the root and its children, Expand the children of one item, and a connection is told what
    changes in the levels it holds open. A command that changes the hierarchy is worked out as the steps of one change
    to the files (hierarchy.ts), carried out as a whole or not at all, and kept for Undo (FR-017, FR-019, FR-022). */
+import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../backends/common/server/core';
@@ -112,7 +113,7 @@ export function serveSolution(workspace: Workspace): void {
         if (node) named.push(node);
       } else
         for (const id of request.itemIds) {
-          const node = await nodeOf(disk, id).catch(() => undefined);
+          const node = await nodeOf(disk, id).catch(ignored('workspace/stores/solution'));
           if (node) named.push(node);
         }
       return { levels: await levelsTo(disk, named, call), itemId: request.path ? (named[0]?.id ?? '') : '' };

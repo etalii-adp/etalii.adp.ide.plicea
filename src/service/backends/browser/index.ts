@@ -2,6 +2,7 @@
    reload, and that tells the other tabs of this browser. One write of a whole project per command keeps a command all
    or nothing; a lock over the tabs lets one of them write at a time, and a tab first takes in what another one
    wrote. */
+import { ignored } from '../../../log';
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { readsOnly, type CallOptions } from '../../../storage/backend';
 import { InPage } from '../common/in-page';
@@ -159,7 +160,7 @@ class Browser extends InPage {
   private alone<T>(run: () => Promise<T>): Promise<T> {
     if (typeof navigator !== 'undefined' && navigator.locks) return navigator.locks.request(LOCK, run) as Promise<T>;
     const next = this.queue.then(run, run);
-    this.queue = next.catch(() => undefined);
+    this.queue = next.catch(ignored('service/backends/browser/index'));
     return next;
   }
 

@@ -6,6 +6,7 @@
 
    What is read here is only read: the rows it runs take no lock and run nothing of the repository, so that a page
    that is open changes nothing git keeps. */
+import { ignored, log } from '../../../log';
 import { watch as watchFolder } from 'node:fs';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
@@ -447,7 +448,7 @@ export class WatchedRoot {
   async seen(): Promise<RootRead> {
     /* a read that is going on began before this was asked: whether git did something since it began is what git's
        files say once it is there, and several that ask meanwhile start nothing more */
-    if (this.running) await this.running.catch(() => undefined);
+    if (this.running) await this.running.catch(ignored('workspace/git/status'));
     if (!this.current || !(await this.unchanged())) return this.refresh();
     gitTrace?.('seen: git did nothing since the last read');
     return this.current;
@@ -476,14 +477,12 @@ export class WatchedRoot {
     this.telling ||= tell;
     if (!this.running) return (this.running = this.read());
     this.tellingNext ||= tell;
-    return (this.following ??= this.running
-      .catch(() => undefined)
-      .then(() => {
-        this.following = undefined;
-        this.telling ||= this.tellingNext;
-        this.tellingNext = false;
-        return (this.running = this.read());
-      }));
+    return (this.following ??= this.running.catch(ignored('workspace/git/status')).then(() => {
+      this.following = undefined;
+      this.telling ||= this.tellingNext;
+      this.tellingNext = false;
+      return (this.running = this.read());
+    }));
   }
   /* Whether a state is of this moment as far as the program knows: it is in the middle of no change of its own, and
      began or ended none since the state began to be read. Only such a state says that a file is no longer changed;
@@ -524,7 +523,7 @@ export class WatchedRoot {
       gitTrace?.('watcher settled');
       /* the watcher says a file of git's own was written, which git also does where it changes nothing, and which a
          command of the program did that read the state itself afterwards: git is asked where its files say more */
-      void this.seen().catch(() => undefined);
+      void this.seen().catch(ignored('workspace/git/status'));
     }, SETTLE_MS);
     this.settle.unref?.();
   }
@@ -555,8 +554,9 @@ export class WatchedRoot {
         });
         watching.on('error', () => watching.close());
         this.stops.push(() => watching.close());
-      } catch {
+      } catch (error) {
         /* a folder that cannot be watched: the state is read again when a file of the project changes */
+        log.debug('workspace/git/status', 'An error was let go', error);
       }
     }
     this.stops.push(

@@ -2,6 +2,7 @@
    folder by itself. What it says is only a hint: a moment after the last one, the paths that were named are handed on
    to be read again. Where the system cannot watch a folder, as on some network drives, the levels somebody holds open
    are read again every two seconds, and the program says so once in its own output. */
+import { ignored } from '../../log';
 import { watch as watchFolder, type FSWatcher } from 'node:fs';
 import { lstat, readdir } from 'node:fs/promises';
 import { join, sep } from 'node:path';
@@ -130,7 +131,7 @@ export function watch(
     settle = undefined;
     const paths = [...hints];
     hints = new Set();
-    if (paths.length) void Promise.resolve(to.changed(paths)).catch(() => undefined);
+    if (paths.length) void Promise.resolve(to.changed(paths)).catch(ignored('workspace/watch'));
   };
   const hint = (name: string | null, folders = to.read ?? to.held): void => {
     if (stopped) return;

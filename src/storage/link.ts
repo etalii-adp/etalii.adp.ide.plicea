@@ -1,6 +1,7 @@
 /* What the stores share: one way to a backend. It gives every call an id, knows which changes this page caused itself,
    hands each change to the store it belongs to, and says when the page is waiting and when the storage cannot be
    reached. */
+import { ignored } from '../log';
 import {
   fromBinary,
   type DescMessage,
@@ -51,7 +52,7 @@ export class Link {
       }
       if (!this.wasDown) return;
       this.wasDown = false;
-      void Promise.all([...this.resyncs].map(read => read().catch(() => undefined)))
+      void Promise.all([...this.resyncs].map(read => read().catch(ignored('storage/link'))))
         .then(() => this.idle())
         .then(() => this.tell());
     });
@@ -89,7 +90,7 @@ export class Link {
   }
   /* something a store reads because of what it was told; a call that is under way is answered after it */
   busy(work: Promise<unknown>): void {
-    const done: Promise<unknown> = work.catch(() => undefined).finally(() => this.work.delete(done));
+    const done: Promise<unknown> = work.catch(ignored('storage/link')).finally(() => this.work.delete(done));
     this.work.add(done);
   }
   /* once no store reads anything any more */

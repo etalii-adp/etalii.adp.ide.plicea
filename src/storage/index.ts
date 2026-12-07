@@ -5,6 +5,7 @@
   connect()            picks the backend and gives the stores every page can use: catalogue, identity, projects
   storage.open(id)     opens a project and gives its stores: solution, levels, content, git, status, workbench, history, agent
   visit, personal      what this browser keeps by itself, in local.ts */
+import { ignored } from '../log';
 import { methodName, type Backend, type BackendState } from './backend';
 import { backendFor, BACKENDS, DEFAULT_BACKEND, type BackendName } from '../service/backends';
 import { Git } from './gen/adp/storage/v1/git_pb';
@@ -80,11 +81,11 @@ export class ProjectStorage {
   async load(settle = true): Promise<void> {
     /* what the window kept is read beside the hierarchy: it names items wherever they are, and the levels it had open */
     const kept = this.workbench.load();
-    kept.catch(() => undefined);
+    kept.catch(ignored('storage/index'));
     const hierarchy = this.solution.load();
     /* the documents the hierarchy shows are those of items found in it: they are asked for beside it */
     const content = this.content.load();
-    content.catch(() => undefined);
+    content.catch(ignored('storage/index'));
     await hierarchy;
     await Promise.all([
       this.levels.load(),
@@ -95,7 +96,7 @@ export class ProjectStorage {
       this.history.load(),
       this.agent.load(),
       /* a storage that keeps no levels of the settings leaves the defaults and the person's own in place */
-      this.layers.load().catch(() => undefined),
+      this.layers.load().catch(ignored('storage/index')),
     ]);
     if (settle) await this.link.idle();
   }
@@ -123,7 +124,7 @@ export class ProjectStorage {
           this.content.load(),
           this.history.load(),
           this.agent.load(),
-          this.layers.load().catch(() => undefined),
+          this.layers.load().catch(ignored('storage/index')),
         ]);
       } catch {
         /* the storage is away: it is read again when it is back */

@@ -1,5 +1,6 @@
 /* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
    who a call is made by. */
+import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import type { Call, Server } from '../../backends/common/server/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
@@ -123,7 +124,7 @@ export function codeChecked(startCode: StartCode, clock: Clock): (given: string)
         'The start code is not right. It is in the output of the program that was started on this computer.',
       );
     });
-    coding = checked.catch(() => undefined);
+    coding = checked.catch(ignored('workspace/stores/shared'));
     return checked;
   };
 }

@@ -5,6 +5,7 @@
    opened again. The journal of a command that was carried out is what Undo takes back (FR-019, FR-022).
 
    A file is written beside itself and renamed over what was there, so nobody reads half a file. */
+import { ignored, log } from '../../log';
 import { chmod, copyFile, cp, lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
@@ -268,7 +269,7 @@ export class Changes {
     } catch (error) {
       if (error instanceof Stopped) throw error;
       for (let back = Math.min(at, steps.length - 1); back >= 0; back--)
-        await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(() => undefined);
+        await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
       await rm(folder, { recursive: true, force: true });
       const why = error instanceof Error ? error.message : String(error);
       throw new Refused(FAILED, `${label} could not be carried out, and nothing was changed. ${why}`);
@@ -337,13 +338,14 @@ export class Changes {
       let journal: Journal | undefined;
       try {
         journal = JSON.parse(await readFile(join(folder, 'journal.json'), 'utf8')) as Journal;
-      } catch {
+      } catch (error) {
         /* a journal that was never written whole: no step of it was carried out */
+        log.debug('workspace/write', 'An error was let go', error);
       }
       if (journal && (journal.run === this.run || (journal.pid !== process.pid && running(journal.pid)))) continue;
       if (journal?.state === 'doing') {
         for (let back = journal.steps.length - 1; back >= 0; back--)
-          await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(() => undefined);
+          await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
         taken.push(journal.label);
       }
       await rm(folder, { recursive: true, force: true });
@@ -381,7 +383,7 @@ export async function writeNew(folder: string, files: ReadonlyMap<string, string
       back.push(() => rm(file));
     }
   } catch (error) {
-    for (const undo of back.reverse()) await undo().catch(() => undefined);
+    for (const undo of back.reverse()) await undo().catch(ignored('workspace/write'));
     const why = error instanceof Error ? error.message : String(error);
     throw new Refused(FAILED, `It could not be written, and nothing was left behind. ${why}`);
   }
