@@ -38,6 +38,9 @@ export const asText = async page => {
   if ((await button.count()) && !(await button.evaluate(element => element.classList.contains('on'))))
     await button.click();
 };
+/* a document that is open, shown as its text or, as a Markdown document is, in a view of its own */
+export const opened = (page, text) =>
+  page.locator('#doc .code, #doc .rich-doc', text === undefined ? {} : { hasText: text });
 /* the text a document shows, whether it can be typed in or not */
 export const shownText = async page =>
   (await page.locator('#doc .code > div, #doc .code .lines > div').allTextContents()).join('\n');
