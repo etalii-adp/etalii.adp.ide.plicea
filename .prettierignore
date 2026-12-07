@@ -9,3 +9,5 @@ package-lock.json
 *.md
 *.yaml
 *.json
+desktop/out/
+out/

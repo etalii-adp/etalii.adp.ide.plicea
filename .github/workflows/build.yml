@@ -1,5 +1,6 @@
 # Checks every pull request into develop and every change to develop (etalii.adp spec 001-ci-and-badges; spec 103,
-# contracts/publish-workflow.md).
+# contracts/publish-workflow.md), and makes Plicea's three outputs: the pages at plicea.net (the publish job), the
+# download to host and the desktop app (the outputs job).
 # On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
 # The hosted-experiment jobs check the types and the formatting, build the pages and the program, as the publishing
 # workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
@@ -135,6 +136,11 @@ jobs:
       - name: Open a folder with ten thousand files in a repository with ten thousand commits
         if: steps.changed.outputs.run == 'true'
         run: npm run test:large
+
+  # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
+  # vX.Y.Z attaches them to its GitHub release (release.yml).
+  outputs:
+    uses: ./.github/workflows/outputs.yml
 
   # Starts the Publish workflow of etalii.adp.ide.plicea.site once a change to develop passed every check, so it
   # reaches plicea.net within minutes (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,

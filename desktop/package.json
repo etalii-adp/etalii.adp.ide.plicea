@@ -1,0 +1,94 @@
+{
+  "name": "plicea-desktop",
+  "productName": "Plicea",
+  "version": "0.1.0",
+  "description": "Plicea, where every context unfolds: the program of a real workspace in a window of its own.",
+  "author": "Peter Vrenken",
+  "license": "Apache-2.0",
+  "homepage": "https://plicea.net/",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "net.plicea.desktop",
+    "productName": "Plicea",
+    "copyright": "Copyright © Peter Vrenken 2026",
+    "artifactName": "Plicea-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist-workspace/adp-workspace.mjs",
+        "to": "program/adp-workspace.mjs"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      }
+    ],
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "../LICENSE"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "syncDesktopName": true,
+      "executableName": "plicea"
+    },
+    "afterPack": "after-pack.cjs"
+  },
+  "desktopName": "plicea.desktop"
+}
