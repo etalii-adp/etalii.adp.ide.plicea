@@ -3,7 +3,12 @@
    wire's envelopes as it does to the program on a computer, through a MessagePort instead of a WebSocket. What the
    worker says of the clone (preparing, ready, working from what is kept, failed and why) the backend holds, so that a
    page can say it, and it can ask the worker to try again or to start over. */
+import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
+import { Refused, type CallOptions } from '../../backend';
+import { Projects } from '../../gen/adp/storage/v1/projects_pb';
+import { shortGuidOf } from '../../ids';
 import { visit } from '../../local';
+import { listed } from '../_example/gen/projects';
 import { Wire, type WireOptions } from '../common/wire/client';
 import { portSocket, type PortSocket } from './port-socket';
 import { workerPort } from './tabs';
@@ -62,6 +67,24 @@ export class CloneWire extends Wire {
       for (const listener of this.cloneListeners) listener(data);
     });
   }
+  /* The other projects of the example workspace are listed beside the one that opens from the clone, as the showcase
+     in the page lists them, and say, when one is opened, that only that one is there (Peter, 2026-12-07). */
+  override async call<I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ): Promise<MessageShape<O>> {
+    const asked = (request as { projectId?: string }).projectId;
+    if (method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
+      throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
+    const answer = await super.call(method, request, options);
+    if (method === (Projects.method.read as unknown)) {
+      const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
+      const named = new Set(snapshot.projects.map(project => project.name));
+      for (const other of OTHERS.values()) if (!named.has(other.name)) snapshot.projects.push({ ...other });
+    }
+    return answer;
+  }
   /** what the worker last said of the clone */
   get clone(): CloneState {
     return this.said;
@@ -79,6 +102,16 @@ export class CloneWire extends Wire {
     this.control.postMessage({ startOver: true });
   }
 }
+
+/* the projects of the example workspace that do not open, by the id the showcase in the page gives them */
+const OTHERS = new Map(
+  listed.projects
+    .filter(project => project.name !== listed.opens)
+    .map(project => {
+      const id = shortGuidOf('project/' + project.name);
+      return [id, { ...project, id, errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
+    }),
+);
 
 /* a first clone takes longer than a call: the page waits for it rather than counting the storage as offline */
 const CLONING: Partial<WireOptions> = { limitMs: 120_000, retryMs: [500, 1000, 2000, 4000, 8000] };
