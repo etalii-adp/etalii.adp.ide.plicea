@@ -144,7 +144,8 @@ const Body = ({
         {
           page: PAGES.collaboration,
           words: COLLABORATION_WORDS,
-          kept: 'Kept as your own settings, in this browser and in your account.',
+          about:
+            'How the pages of a shared drawing find each other. Leave a field empty for the default it shows. Kept as your own settings, in this browser and in your account.',
           content: h(CollaborationSettings, collaboration),
         },
       ],
