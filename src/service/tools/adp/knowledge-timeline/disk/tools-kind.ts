@@ -19,3 +19,8 @@ export const kind = {
     itemAbout: 'A timeline of the periods and moments ahead.',
   },
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 360;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 2;

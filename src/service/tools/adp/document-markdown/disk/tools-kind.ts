@@ -17,3 +17,6 @@ export const kind = {
   brief: true,
   areas: ['Knowledge management', 'Documentation'],
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 460;

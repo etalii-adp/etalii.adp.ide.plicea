@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "generate": "buf lint src/storage/contract && buf generate && node example.mjs",
+    "generate": "buf lint src/storage/contract && buf generate && node tools.mjs && node example.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p src/service/workspace && tsc --noEmit -p relay && tsc --noEmit -p src/client/clone-worker",
     "build": "node build.mjs",
     "format": "prettier --write .",
@@ -18,6 +18,7 @@
     "test:workspace:1": "node test/safety/probe.mjs && node test/e2e/set-up.mjs && node test/e2e/admin.mjs && node test/e2e/sign-in.mjs && node test/e2e/start.mjs && node test/e2e/own.mjs && node test/safety/find-passwords.mjs && node test/safety/admin-secrets.mjs && node test/e2e/clone.mjs && node test/e2e/links.mjs && node test/e2e/errors.mjs && node test/e2e/write.mjs && node test/e2e/text-harm.mjs && node test/e2e/text-large.mjs",
     "test:workspace:2": "node test/e2e/maps.mjs && node test/e2e/maps-same.mjs && node test/e2e/tables.mjs && node test/safety/collaborate-guest.mjs && node test/e2e/pages.mjs && node test/e2e/remotes.mjs",
     "test:workspace:3": "node test/e2e/scribbles.mjs && node test/e2e/git.mjs",
+    "test:tools": "node test/tools/removable.mjs",
     "test:large": "node test/e2e/many-files.mjs",
     "test": "npm run test:unit && npm run test:merge && npm run test:workspace && npm run test:e2e",
     "start": "node test/e2e/serve.mjs dist 8080",

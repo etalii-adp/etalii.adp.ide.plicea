@@ -8,3 +8,6 @@ export const kind = {
   icon: 'file',
   colour: 'muted',
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 490;

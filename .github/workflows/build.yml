@@ -69,8 +69,9 @@ jobs:
             tests: npm run test:workspace:3
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below)
+          # the first part also takes every tool away by removing its folders (test/tools/removable.mjs)
           - part: pages 1
-            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
+            tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs && npm run test:tools
           - part: pages 2
             tests: E2E_SKIP="showcase clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
           - part: pages 3

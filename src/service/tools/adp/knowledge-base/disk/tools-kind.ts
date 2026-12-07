@@ -19,3 +19,8 @@ export const kind = {
     itemAbout: 'A list of decisions, insights and questions.',
   },
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 380;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 5;

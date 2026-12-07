@@ -12,3 +12,8 @@ export const kind = {
   word: 'Editor',
   files: true,
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 210;
+/* the tools it is made of, which it is taken away with (test/tools/removable.mjs) */
+export const needs = ['analysis-query'];

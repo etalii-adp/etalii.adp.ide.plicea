@@ -20,3 +20,8 @@ export const kind = {
     itemAbout: 'A mind map to collect ideas in, around one topic.',
   },
 } as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 350;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 1;
