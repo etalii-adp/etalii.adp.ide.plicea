@@ -6953,6 +6953,13 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
     'off off new-password',
     'what the fields of the dialog let a browser fill in',
   );
+  /* the search finds the fields of Collaboration, a page that draws its fields itself, by what they are called */
+  for (const sought of ['relay', 'turn server']) {
+    await page.locator('#st-q').fill(sought);
+    assert(await page.locator('#set-relays').isVisible(), `"${sought}" does not find the fields of Collaboration`);
+  }
+  await page.locator('#st-q').fill('');
+  await page.locator('.st-page.on[data-page="Keymap"]').waitFor();
   /* a key is recorded as it is pressed, kept in the project */
   await page.locator('.st-seg [data-level="project"]').click();
   await page.locator('[id="st-keymap.commit"]').click();

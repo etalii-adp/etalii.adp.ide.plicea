@@ -1,0 +1,244 @@
+/* The Settings dialog, as IntelliJ has its Settings, the same on every page that opens it (the IDE page and the
+   administration portal): the pages in a tree at the left with a field that searches every setting, and at the right
+   the page that is chosen, with the level its changes are kept at. It is made of parts that are drawn here once: the
+   field that searches, the tree of the pages, the level picker, the rows of the settings, and a section a page draws
+   itself, such as Collaboration, which the field finds by the names of its fields. Its style is settings.css. */
+import type { ComponentChild, VNode } from 'preact';
+import { found } from './search';
+
+/* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
+   it, and the other commands that have the same key, for a key */
+export interface SettingRow {
+  key: string;
+  label: string;
+  kind: 'choice' | 'toggle' | 'key';
+  options?: readonly (readonly [string, string])[];
+  value: string | boolean;
+  from: string;
+  /* whether the level that is chosen sets it, so that it can be taken away there */
+  setHere: boolean;
+  clashes: readonly string[];
+}
+/* a level the changes can be kept at: its name, where it is kept, and why it cannot be written here, where it cannot */
+export interface LevelChoice {
+  id: string;
+  name: string;
+  where: string;
+  locked: string;
+}
+/* A page that draws its fields itself and keeps them in its own way, not at a level: what the field that searches
+   finds it by (the names of its fields), what it says of where it is kept, and the fields. Its fields stay in the
+   dialog while another page is shown, so that OK reads them wherever the dialog is. */
+export interface SettingsSection {
+  page: string;
+  words: readonly string[];
+  kept: string;
+  content: ComponentChild;
+}
+export interface SettingsShown {
+  pages: readonly string[];
+  page: string;
+  /* what the page says above its settings */
+  about: string;
+  sought: string;
+  levels: readonly LevelChoice[];
+  level: string;
+  rows: readonly (SettingRow & { page: string })[];
+  sections: readonly SettingsSection[];
+}
+export interface SettingsActions {
+  page: (page: string) => void;
+  seek: (text: string) => void;
+  level: (level: string) => void;
+  /* changes a setting at the level that is chosen; undefined takes it away there */
+  change: (key: string, value: string | boolean | undefined) => void;
+  /* a key that was pressed in the field of a command's key, as the Keymap writes it */
+  record: (event: KeyboardEvent) => string;
+}
+
+export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
+  <input
+    class="in"
+    id="st-q"
+    type="search"
+    name="settings-search"
+    autocomplete="off"
+    data-1p-ignore
+    data-lpignore="true"
+    placeholder="Search settings"
+    aria-label="Search settings"
+    value={sought}
+    onInput={event => seek(event.currentTarget.value)}
+  />
+);
+
+export const PageTree = ({
+  pages,
+  chosen,
+  choose,
+}: {
+  pages: readonly string[];
+  /* the page that is shown, or nothing while the field searches */
+  chosen: string;
+  choose: (page: string) => void;
+}): VNode => (
+  <div class="st-tree" role="tree" aria-label="Pages">
+    {pages.map(page => (
+      <button
+        type="button"
+        role="treeitem"
+        class={'st-page' + (page === chosen ? ' on' : '')}
+        aria-selected={page === chosen}
+        data-page={page}
+        onClick={() => choose(page)}
+      >
+        {page}
+      </button>
+    ))}
+  </div>
+);
+
+export const LevelPicker = ({
+  levels,
+  level,
+  choose,
+}: {
+  levels: readonly LevelChoice[];
+  level: string;
+  choose: (level: string) => void;
+}): VNode => (
+  <div class="st-levels">
+    <span>Store changes in</span>
+    <div class="st-seg" role="radiogroup" aria-label="Store changes in">
+      {levels.map(one => (
+        <button
+          type="button"
+          role="radio"
+          class={one.id === level ? 'on' : ''}
+          aria-checked={one.id === level}
+          data-level={one.id}
+          disabled={!!one.locked}
+          title={one.locked || `Kept in ${one.where}`}
+          onClick={() => choose(one.id)}
+        >
+          {one.name}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+const Control = ({ row, on }: { row: SettingRow; on: SettingsActions }): VNode =>
+  row.kind === 'toggle' ? (
+    <input
+      type="checkbox"
+      id={'st-' + row.key}
+      checked={row.value === true}
+      onChange={event => on.change(row.key, event.currentTarget.checked)}
+    />
+  ) : row.kind === 'choice' ? (
+    <select
+      class="in"
+      id={'st-' + row.key}
+      value={String(row.value)}
+      onChange={event => on.change(row.key, event.currentTarget.value)}
+    >
+      {(row.options ?? []).map(([value, label]) => (
+        <option value={value}>{label}</option>
+      ))}
+    </select>
+  ) : (
+    <input
+      class="in mono st-key"
+      id={'st-' + row.key}
+      value={String(row.value)}
+      readOnly
+      placeholder="None"
+      title="Press the keys for this command here"
+      aria-label={`Key of ${row.label}`}
+      onKeyDown={event => {
+        if (event.key === 'Tab' && !event.ctrlKey && !event.altKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const key = on.record(event);
+        if (key) on.change(row.key, key);
+      }}
+    />
+  );
+
+export const SettingRowShown = ({
+  row,
+  on,
+  levelName,
+}: {
+  row: SettingRow;
+  on: SettingsActions;
+  levelName: string;
+}): VNode => (
+  <div class="st-row" data-key={row.key}>
+    <label for={'st-' + row.key}>{row.label}</label>
+    <Control row={row} on={on} />
+    <span class={'st-from' + (row.from === 'Default' ? '' : ' set')} title={`Set by: ${row.from}`}>
+      {row.from}
+    </span>
+    {row.setHere ? (
+      <button
+        type="button"
+        class="ib st-reset"
+        title={`Take it away from ${levelName}`}
+        aria-label={`Take ${row.label} away from ${levelName}`}
+        onClick={() => on.change(row.key, undefined)}
+      >
+        ✕
+      </button>
+    ) : (
+      <span class="st-reset" />
+    )}
+    {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
+  </div>
+);
+
+export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: SettingsActions }): VNode => {
+  const level = shown.levels.find(one => one.id === shown.level);
+  const seeking = !!shown.sought;
+  const rows = seeking
+    ? shown.rows.filter(row => found(shown.sought, [row.label, row.page]))
+    : shown.rows.filter(row => row.page === shown.page);
+  /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
+  const sections = shown.sections.filter(section =>
+    seeking ? found(shown.sought, [section.page, ...section.words]) : section.page === shown.page,
+  );
+  /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
+  const own = sections.length > 0 && !rows.length;
+  return (
+    <div class="st" id="settings">
+      <div class="st-side">
+        <SearchField sought={shown.sought} seek={on.seek} />
+        <PageTree pages={shown.pages} chosen={seeking ? '' : shown.page} choose={on.page} />
+      </div>
+      <div class="st-main">
+        <div class="st-crumb">{seeking ? `Settings with "${shown.sought}"` : shown.page}</div>
+        {own ? (
+          <p class="set-about">{sections[0]!.kept}</p>
+        ) : (
+          <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />
+        )}
+        {own || !level ? '' : <p class="st-where">{`Kept in ${level.where}.`}</p>}
+        {shown.about && !own ? <p class="set-about st-about">{shown.about}</p> : ''}
+        <div class="st-rows" hidden={own}>
+          {rows.length ? (
+            rows.map(row => <SettingRowShown row={row} on={on} levelName={level?.name ?? ''} />)
+          ) : (
+            <div class="hint">{`No setting is called "${shown.sought}".`}</div>
+          )}
+        </div>
+        {shown.sections.map(section => (
+          <div class="st-own" data-page={section.page} hidden={!sections.includes(section)}>
+            {own ? '' : <p class="set-about">{section.kept}</p>}
+            {section.content}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
