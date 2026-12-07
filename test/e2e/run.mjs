@@ -1,6 +1,7 @@
 /* The tests in a browser: node test/e2e/run.mjs [name]. They walk the built pages on every backend and compare the
    walks, and they show what the pages do with a storage that is in the browser, empty, slow, away, or behind a real
    WebSocket. */
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { harmfulPage } from './harm.mjs';
@@ -7181,6 +7182,21 @@ await test('showcase clone: GitHub out of reach with nothing kept is said, with 
   /* the page that cannot reach the repository says so in the console too */
   await showcaseBlocked(context, site.url, one => newPage(one, []), await standing());
   errors.length = 0;
+});
+/* the whole walk on the clone (etalii.adp spec 105, T030): every step works but those the clone refuses, each with its
+   reason in test/golden/clone-refused.json, which Peter accepted on 2026-12-07 */
+await test('walk on a clone: every step works but the ones the clone refuses for a stated reason', async context => {
+  const s = await standing();
+  const backend = s.address('', '').replace(/^\?backend=/, '');
+  const through = new URL(new URLSearchParams(s.address('', '').slice(1)).get('git-relay')).origin;
+  const page = await context.newPage();
+  const { problems } = await walk(page, site.url, { backend, through });
+  const refused = JSON.parse(await readFile('test/golden/clone-refused.json', 'utf8')).map(one => one.step);
+  const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
+  assert(
+    JSON.stringify([...failed].sort()) === JSON.stringify([...refused].sort()),
+    `the steps of the walk on a clone that failed: ${failed.join('; ')} where ${refused.join('; ')} were expected`,
+  );
 });
 await test('relay: the pages on another backend ask nothing of a relay', async (context, errors) => {
   await noRelay(context, site.url, one => newPage(one, errors), await standing());

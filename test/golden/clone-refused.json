@@ -1,0 +1,110 @@
+[
+  {
+    "step": "entity: rename an attribute",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: change a type",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: required",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: add an attribute",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: name the new attribute",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: remove an attribute",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: a relation",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: a reference",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "entity: to its model",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "add: an entity type",
+    "why": "an ontology model and its entity types open read-only from their text, as in the program (catalogue.ts SHOWN_FROM_TEXT); accepted by Peter on 2026-12-07 (card, \"Accept, record as allowed\")"
+  },
+  {
+    "step": "check: run",
+    "why": "a pipeline opens read-only from its text on the clone, as in the program (catalogue.ts SHOWN_FROM_TEXT), so its check is not offered; accepted by Peter on 2026-12-07"
+  },
+  {
+    "step": "applications: a folder git ignores",
+    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
+  },
+  {
+    "step": "link: follow another tag",
+    "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
+  },
+  {
+    "step": "link: update",
+    "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
+  },
+  {
+    "step": "link: read-only inside",
+    "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
+  },
+  {
+    "step": "link: unlink",
+    "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
+  },
+  {
+    "step": "properties: follow another tag",
+    "why": "a link of the example follows a branch of the one clone (record.md section 4) and has no tags of its own to follow, update or unlink"
+  },
+  {
+    "step": "git: rollback",
+    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
+  },
+  {
+    "step": "git: one branch",
+    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
+  },
+  {
+    "step": "git: update info",
+    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
+  },
+  {
+    "step": "problems: go to one",
+    "why": "the clone shows the repository's real state (spec 105, FR-003), where the walk expects what the in-page example simulates: a change to roll back, a second branch, a remote change, a problem at a given place, a folder that git ignores"
+  },
+  {
+    "step": "title: push with commits to take in",
+    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+  },
+  {
+    "step": "title: update project",
+    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+  },
+  {
+    "step": "title: update from the toast",
+    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+  },
+  {
+    "step": "title: push",
+    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+  },
+  {
+    "step": "commit: commit and push",
+    "why": "the showcase sends nothing to GitHub and takes nothing in from it after the clone (spec 105, FR-019): Push and Update say so instead"
+  },
+  {
+    "step": "leave: sign out",
+    "why": "the visitor of the clone has no account to leave, so Sign Out is not shown (record.md section 4)"
+  }
+]
