@@ -4,13 +4,17 @@
 // tag: real git
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { gitStarts } from '../../src/backend/workspace/git/run';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { tempFolder } from './on-disk';
+import { account, program, SILENT } from './program';
 import { refused } from './support';
-import { opened, shop, until } from './real-shop';
+import { opened, shop, until, windowOn } from './real-shop';
 
 test('the remotes of a project are what git says, and a call adds, renames, points and removes one as git would', async () => {
   const { folder, git } = await shop('program-remotes');
@@ -77,5 +81,58 @@ test('a push of a repository with no remote is told to define one, and one that 
     );
   } finally {
     close();
+  }
+});
+
+/* a bare repository as a server keeps one, which refuses what is pushed while a file beside it says why */
+function server(): { folder: string; refuse: (why: string) => void } {
+  const folder = mkdtempSync(join(tmpdir(), 'adp-bare-'));
+  execFileSync('git', ['init', '--bare', '--quiet', folder]);
+  const hook = join(folder, 'hooks', 'pre-receive');
+  writeFileSync(hook, '#!/bin/sh\nif [ -f "$GIT_DIR/refuse" ]; then cat "$GIT_DIR/refuse" >&2; exit 1; fi\n');
+  chmodSync(hook, 0o755);
+  return { folder, refuse: why => writeFileSync(join(folder, 'refuse'), why) };
+}
+
+test('a project the wizard made with a remote pushes through git, with no credential asked or kept, and a refusal quotes git', async () => {
+  const { workspace, home } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const remote = server();
+  const folder = join(await tempFolder('program-remotes-wizard'), 'shop');
+  try {
+    await page.wire.call(Projects.method.create, {
+      name: 'Shop',
+      path: folder,
+      sizeId: 'console',
+      remote: remote.folder,
+    });
+    const { projectId, call } = await windowOn(page, folder);
+    const git = (...args: string[]): string => execFileSync('git', args, { cwd: folder, encoding: 'utf8' });
+    assert.equal(git('remote', '-v').trim().split('\n')[0], `origin\t${remote.folder} (fetch)`);
+
+    /* what the wizard wrote is committed, as a person does first */
+    git('add', '--all');
+    git('commit', '--quiet', '-m', 'Start');
+    /* the first push makes the branch there, and the branch follows it */
+    const before = { ...gitStarts() };
+    const first = await call(Git.method.push, { projectId });
+    assert.equal((gitStarts().pushNew ?? 0) - (before.pushNew ?? 0), 1, 'the first push is one pushNew');
+    const branch = git('branch', '--show-current').trim();
+    assert.match(first.message, new RegExp(branch));
+    assert.equal(git('rev-parse', '--abbrev-ref', '@{upstream}').trim(), `origin/${branch}`);
+
+    /* the remote refuses: git's words, and the remote's, are the answer */
+    git('commit', '--quiet', '--allow-empty', '-m', 'Second');
+    remote.refuse('denied by the policy of the stand-in');
+    const no = await refused(call(Git.method.push, { projectId }));
+    assert.match(no.message, /denied by the policy of the stand-in/);
+    assert.equal((gitStarts().push ?? 0) - (before.push ?? 0), 1, 'the second push is one push');
+
+    /* nothing of a credential was written to the repository, nor beside the program */
+    assert.throws(() => git('config', '--get-regexp', '^credential'), 'no credential setting in the repository');
+    assert.equal(existsSync(join(home, '.git-credentials')), false);
+  } finally {
+    page.wire.close();
+    workspace.opened.close();
   }
 });
