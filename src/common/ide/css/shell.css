@@ -246,6 +246,29 @@ html {
   display: flex;
   flex-direction: column;
   background: var(--editor);
+  position: relative;
+}
+/* What stays where it is over the document area while it tweens: the button that leads a level higher and the bar that
+   zooms (Steady, in ide/tools/shared.tsx). It is over the picture of what showed as well, so nothing of a tween moves,
+   fades or covers them. Only what is in it takes the pointer. */
+.doc-over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.doc-over > .steady {
+  position: absolute;
+}
+.doc-over > .steady > * {
+  pointer-events: auto;
+}
+/* where a steady part belongs: the room it would be drawn in, which it takes the place and the size of */
+.steady-at {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 .panel {
   flex: 1;

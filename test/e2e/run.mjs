@@ -459,7 +459,9 @@ await test('empty storage: every page draws, and every kind of item opens in its
       await page
         .waitForFunction(() => {
           const doc = document.querySelector('#doc');
-          return doc.textContent.trim().length > 0 || !!doc.querySelector('.code > div');
+          /* what stays over the document area while it tweens, as the bar that zooms, is part of what it says */
+          const over = document.querySelector('#doc-over')?.textContent ?? '';
+          return (doc.textContent + over).trim().length > 0 || !!doc.querySelector('.code > div');
         })
         .catch(() => {
           throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
@@ -2925,10 +2927,10 @@ await test('diagrams: every diagram has the same button that leads a level highe
   await page.locator('#doc .surf.pans .kg-plane').waitFor();
   /* the header at the top left is the button alone, as on the canvas of a level */
   assert(
-    (await page.locator('#doc .cv-tl').innerText()).trim() === '' &&
-      (await page.locator('#doc .cv-tl > *').count()) === 1 &&
-      (await page.locator('#doc .cv-tl #cv-up').count()) === 1,
-    `the header of a diagram is not the up button alone: ${await page.locator('#doc .cv-tl').innerHTML()}`,
+    (await page.locator('#doc-over .cv-tl').innerText()).trim() === '' &&
+      (await page.locator('#doc-over .cv-tl > *').count()) === 1 &&
+      (await page.locator('#doc-over .cv-tl #cv-up').count()) === 1,
+    `the header of a diagram is not the up button alone: ${await page.locator('#doc-over .cv-tl').innerHTML()}`,
   );
   const surface = page.locator('#doc .surf');
   const now = () =>
@@ -5583,7 +5585,7 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   await page.locator('#doc .form').waitFor();
   const plain = await rowOf();
   assert(plain.beside === 0, 'a tool with nothing to add has something beside the breadcrumbs');
-  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a form has the header of a diagram');
+  assert((await page.locator('#doc-over .cv-tl').count()) === 0, 'a form has the header of a diagram');
   assert(
     plain.height === plain.tabs,
     `the row of the breadcrumbs is not as high as the row of the tabs: ${JSON.stringify(plain)}`,
@@ -5644,8 +5646,8 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
   );
   assert(
-    (await page.locator('#doc .tbody > .cv-tl #cv-up').count()) === 1 &&
-      (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === '',
+    (await page.locator('#doc-over .cv-tl #cv-up').count()) === 1 &&
+      (await page.locator('#doc-over .cv-tl').innerText()).trim() === '',
     'the diagram of a pipeline does not have the header of a canvas, with its button alone',
   );
   const ofRun = await controlOf('#crumb-side #f-run');
@@ -5765,7 +5767,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   );
   const ask = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(ask === tabs, `the bar with the query is ${ask} high and the row of the tabs ${tabs}`);
-  const head = await page.locator('#doc .cv-tl').innerText();
+  const head = await page.locator('#doc-over .cv-tl').innerText();
   assert(head.trim() === '', `the view has ${head} beside the button of the header of its diagram`);
   /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
   const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
@@ -6006,7 +6008,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   );
   const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(bar === tabs, `the bar with the filter is ${bar} high and the row of the tabs ${tabs}`);
-  const head = await page.locator('#doc .cv-tl').innerText();
+  const head = await page.locator('#doc-over .cv-tl').innerText();
   assert(head.trim() === '', `the map has ${head} beside the button of the header of its diagram`);
   assert(
     (await views(page)) === 'text,table,map*' &&
@@ -6122,10 +6124,10 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   /* the map zooms with its buttons and with the wheel, around the pointer, and is dragged; Fit shows everything */
   const far = await apart('f.4.sub-ov', 'f.4.sub-ng');
   const was = await at('f.4.sub-ov');
-  await page.locator('#doc #gm-in').click();
+  await page.locator('#gm-in').click();
   const near = await apart('f.4.sub-ov', 'f.4.sub-ng');
   assert(Math.abs(near / far - 2) < 0.02, `a step closer shows the map ${near / far} times as large, not twice`);
-  await page.locator('#doc #gm-out').click();
+  await page.locator('#gm-out').click();
   const under = await at('f.4.sub-lu');
   await page.mouse.move(under.x, under.y);
   await page.mouse.wheel(0, -120);
@@ -6147,7 +6149,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
     Math.abs(after.x - before.x - 90) < 1.5 && Math.abs(after.y - before.y + 50) < 1.5,
     `dragged by 90 and -50, the map went ${after.x - before.x} and ${after.y - before.y}`,
   );
-  await page.locator('#doc #gm-fit').click();
+  await page.locator('#gm-fit').click();
   const fitted = await at('f.4.sub-ov');
   assert(Math.abs(fitted.x - was.x) < 1.5 && Math.abs(fitted.y - was.y) < 1.5, 'Fit does not show everything again');
 
@@ -6191,10 +6193,10 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   const tabs = () => page.locator('.tabbar').evaluate(bar => bar.getBoundingClientRect().height);
   /* what the header at the top left says, and whether its button leads anywhere */
   const head = () =>
-    page.locator('#doc .cv-tl').evaluate(head => ({
+    page.locator('#doc-over .cv-tl').evaluate(head => ({
       says: head.textContent.trim(),
       leads: !head.querySelector('#cv-up').disabled,
-      under: head.getBoundingClientRect().top - head.closest('.tbody, #doc').getBoundingClientRect().top,
+      under: head.getBoundingClientRect().top - head.closest('.steady').getBoundingClientRect().top,
     }));
   /* how far the middle of the diagram is from the middle of its surface */
   const off = () =>
@@ -6245,7 +6247,7 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
      beside the breadcrumbs, and the bar is as high as the rows over it */
   await openTool(page, 'Technologies');
   await page.locator('#doc .km-views #km-find').waitFor();
-  assert((await page.locator('#doc .cv-tl').count()) === 0, 'a table has the header of a diagram');
+  assert((await page.locator('#doc-over .cv-tl').count()) === 0, 'a table has the header of a diagram');
   assert(
     (await page.locator('#crumb-side .find').count()) === 0 &&
       (await page.locator('#doc .km-views .find').count()) === 0,
@@ -6283,8 +6285,8 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
      room the diagram is scrolled in, how far over the ruler, and where the diagram, its ruler and its room are */
   const zoomBar = page =>
     page.locator('#doc').evaluate(doc => {
-      const [bar, surface, plane, ruler] = ['.cv-br', '.surf', '.surf .dg', '.surf .km-ruler'].map(selector =>
-        doc.querySelector(selector),
+      const [bar, surface, plane, ruler] = ['#doc-over .cv-br', '.surf', '.surf .dg', '.surf .km-ruler'].map(
+        selector => (selector.startsWith('#') ? document.querySelector(selector) : doc.querySelector(selector)),
       );
       if (!bar || !surface || !plane) return null;
       const [box, room, on] = [bar, surface, plane].map(element => element.getBoundingClientRect());
@@ -6302,7 +6304,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
       };
     });
   const zoomTo = async (page, button, says) => {
-    await page.locator(`#doc #dg-${button}`).click();
+    await page.locator(`#doc-over #dg-${button}`).click();
     if (says) await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent === z, says);
   };
   /* every diagram of knowledge management: the bar is 10 from the right and the bottom of its room, and over the
@@ -6318,7 +6320,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   ]) {
     await openTool(page, name);
     await page.locator('#doc .surf .dg').waitFor();
-    await page.locator('#doc .cv-br').waitFor();
+    await page.locator('#doc-over .cv-br').waitFor();
     const bar = await zoomBar(page);
     assert(
       bar.has === 4 && bar.says === '100%' && bar.right === 10,
@@ -6331,7 +6333,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   }
   /* a table is no diagram, and has no such bar */
   await openTool(page, 'Technologies');
-  assert((await page.locator('#doc .cv-br').count()) === 0, 'a table has the bar that zooms a diagram');
+  assert((await page.locator('#doc-over .cv-br').count()) === 0, 'a table has the bar that zooms a diagram');
 
   /* a hype cycle graph is larger than its room. The wheel with Ctrl zooms it around the pointer: what was under the
      pointer still is. */
@@ -6408,9 +6410,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     parseInt((await zoomBar(page)).says) > parseInt(fitted.says),
     'the button that zooms in does not zoom a diagram in',
   );
-  for (let i = 0; i < 12 && !(await page.locator('#doc #dg-out').isDisabled()); i++) await zoomTo(page, 'out');
+  for (let i = 0; i < 12 && !(await page.locator('#doc-over #dg-out').isDisabled()); i++) await zoomTo(page, 'out');
   assert(
-    (await zoomBar(page)).says === '25%' && (await page.locator('#doc #dg-out').isDisabled()),
+    (await zoomBar(page)).says === '25%' && (await page.locator('#doc-over #dg-out').isDisabled()),
     `a diagram is zoomed out further than there is to go: ${(await zoomBar(page)).says}`,
   );
   /* a diagram that is too high for its room, with the room the header and the bar take over and under it, is fitted
@@ -6490,7 +6492,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     const drawing = atlas.locator('#dm [data-dm="diagram"]:not(.on), #dm [data-dm="graph"]:not(.on)');
     if (await drawing.count()) await drawing.click();
     await atlas.locator('#doc .surf .dg').waitFor();
-    await atlas.locator('#doc .cv-br').waitFor();
+    await atlas.locator('#doc-over .cv-br').waitFor();
     const bar = await zoomBar(atlas);
     assert(
       bar.has === 4 && bar.says === '100%' && bar.right === 10 && bar.bottom === 10,
@@ -6505,11 +6507,11 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await row(atlas, 'Large transformers').dblclick();
   await atlas.locator('#dm [data-dm="graph"]').click();
   await atlas.locator('#doc .kg-found .kg-plane').waitFor();
-  await atlas.locator('#doc .cv-br').waitFor();
+  await atlas.locator('#doc-over .cv-br').waitFor();
   assert((await zoomBar(atlas)).has === 4, 'what a graph query finds, as a graph, has no bar that zooms it');
   await atlas.locator('#dm [data-dm="table"]').click();
   await atlas.locator('#doc #kg-rows').waitFor();
-  assert((await atlas.locator('#doc .cv-br').count()) === 0, 'what a graph query finds, as a table, has the bar');
+  assert((await atlas.locator('#doc-over .cv-br').count()) === 0, 'what a graph query finds, as a table, has the bar');
   /* a step that is dropped on a zoomed pipeline is at the place of the grid under the pointer */
   const flow = (await diagram('Telemetry stream')).plane;
   await zoomTo(atlas, 'out');

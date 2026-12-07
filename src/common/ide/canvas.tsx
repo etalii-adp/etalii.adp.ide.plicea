@@ -5,7 +5,7 @@ import { ico } from '../icons.tsx';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
-import { Arrow, LevelHead, ZoomBar } from './tools/shared.tsx';
+import { Arrow, LevelHead, Steady, ZoomBar } from './tools/shared.tsx';
 import type { Item, Point, ToolName, View } from './types';
 import { ZOOM_STEP } from './zoom';
 
@@ -307,23 +307,25 @@ export const Canvas = ({
     </div>
     <LevelHead up={level.parent ? on.up : undefined} />
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
-    <div class="cv-bl" id="cv-note" hidden={!level.own}>
-      {level.own ? (
-        <>
-          {'Your own layout, saved in .user.adp. '}
-          <button id="cv-reset" aria-label="Revert to shared layout" onClick={on.shared}>
-            Revert
-          </button>
-          {' to or '}
-          <button id="cv-share" aria-label="Update shared layout" onClick={on.share}>
-            Update
-          </button>
-          {' shared layout.'}
-        </>
-      ) : (
-        ''
-      )}
-    </div>
+    <Steady>
+      <div class="cv-bl" id="cv-note" hidden={!level.own}>
+        {level.own ? (
+          <>
+            {'Your own layout, saved in .user.adp. '}
+            <button id="cv-reset" aria-label="Revert to shared layout" onClick={on.shared}>
+              Revert
+            </button>
+            {' to or '}
+            <button id="cv-share" aria-label="Update shared layout" onClick={on.share}>
+              Update
+            </button>
+            {' shared layout.'}
+          </>
+        ) : (
+          ''
+        )}
+      </div>
+    </Steady>
     <ZoomBar
       id="cv"
       out={() => on.zoom(1 / ZOOM_STEP)}

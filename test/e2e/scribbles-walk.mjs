@@ -292,9 +292,9 @@ export async function surface(page, { read, leave, again }) {
   );
 
   /* ---- the controls: +, − and Fit ---- */
-  await tool.locator('#sc-fit').click();
+  await page.locator('#sc-fit').click();
   viewIs('Fit after the wheel', await viewOf(page), first);
-  await tool.locator('#sc-in').click();
+  await page.locator('#sc-in').click();
   const into = await viewOf(page);
   if (!(into.k > first.k)) fail(`+ does not zoom in: ${into.k} after ${first.k}`);
   /* the controls zoom around the middle of the surface */
@@ -302,17 +302,17 @@ export async function surface(page, { read, leave, again }) {
   if (!near(middle.x, stays.x, 1) || !near(middle.y, stays.y, 1))
     fail('+ does not zoom around the middle of the surface');
   await shows('what the controls say after +', () => zoomSaid(page), `${Math.round(into.k * 100)}%`);
-  await tool.locator('#sc-out').click();
+  await page.locator('#sc-out').click();
   viewIs('− after +', await viewOf(page), first);
   /* as far out and as far in as a drawing goes, where the control that goes further is not in use */
   await page.mouse.move(room.x + midX, room.y + midY);
   for (let turns = 0; turns < 40 && (await viewOf(page)).k > 0.1; turns++) await page.mouse.wheel(0, 600);
   await shows('how far out the surface zooms', () => zoomSaid(page), '10%');
-  if (!(await tool.locator('#sc-out').isDisabled())) fail('− is in use at 10%');
+  if (!(await page.locator('#sc-out').isDisabled())) fail('− is in use at 10%');
   for (let turns = 0; turns < 60 && (await viewOf(page)).k < 8; turns++) await page.mouse.wheel(0, -600);
   await shows('how far in the surface zooms', () => zoomSaid(page), '800%');
-  if (!(await tool.locator('#sc-in').isDisabled())) fail('+ is in use at 800%');
-  await tool.locator('#sc-fit').click();
+  if (!(await page.locator('#sc-in').isDisabled())) fail('+ is in use at 800%');
+  await page.locator('#sc-fit').click();
   viewIs('Fit after the limits', await viewOf(page), first);
 
   /* ---- a drag moves the surface: with the left button where Select is chosen, and with the middle one ---- */
@@ -398,7 +398,7 @@ export async function surface(page, { read, leave, again }) {
   }
   if (read && (await read()) !== was) fail('zooming and moving the surface changed the file of the document');
   /* and Fit shows everything again */
-  await tool.locator('#sc-fit').click();
+  await page.locator('#sc-fit').click();
   viewIs('Fit at the end', await viewOf(page), first);
   if ((await inSight()).length) fail(`not in sight after Fit: ${await inSight()}`);
 }
@@ -715,7 +715,7 @@ export async function draws(page, { read } = {}) {
           1000,
         )
       : [];
-  await tool.locator('#sc-fit').click();
+  await page.locator('#sc-fit').click();
   await shows('the zoom the walk draws at', () => zoomSaid(page), '100%');
   const room = await roomOf(page);
 
@@ -898,7 +898,7 @@ export async function draws(page, { read } = {}) {
   if ((await objectsOf(page)) !== drawn.length) fail('a stroke that was given up with Escape is in the document');
 
   /* ---- zoomed in, a stroke is kept in the units of the drawing ---- */
-  await tool.locator('#sc-in').click();
+  await page.locator('#sc-in').click();
   const zoomed = await viewOf(page);
   await line('a stroke drawn zoomed in', (made, said) => {
     if (!read) return;
@@ -908,7 +908,7 @@ export async function draws(page, { read } = {}) {
     if (!near(Number(box[1]), (80 - zoomed.x) / zoomed.k, 2))
       fail(`a stroke from 80 px at ${zoomed.k} is at ${box[1]}`);
   });
-  await tool.locator('#sc-out').click();
+  await page.locator('#sc-out').click();
 
   /* ---- a touch screen: one finger draws, two fingers zoom and move and draw nothing ---- */
   const touch = (events, places) =>
@@ -966,7 +966,7 @@ export async function draws(page, { read } = {}) {
   if ((await live()) !== '') fail('a stroke that a second finger gave up still shows');
   await page.waitForTimeout(300);
   if ((await objectsOf(page)) !== drawn.length) fail('two fingers drew something');
-  await tool.locator('#sc-fit').click();
+  await page.locator('#sc-fit').click();
 
   /* ---- the look of a stroke is changed afterwards: Select marks it, and the Properties change it ---- */
   await tool.locator('#sc-surface').focus();
@@ -1201,5 +1201,5 @@ export async function offersNothing(page, why) {
   if ((await objectsOf(page)) !== were) fail('something was drawn on a document that cannot be changed');
   if (await tool.locator('#sc-live').getAttribute('d'))
     fail('a stroke follows the pointer on a document that cannot be changed');
-  await tool.locator('#sc-fit').click();
+  await page.locator('#sc-fit').click();
 }
