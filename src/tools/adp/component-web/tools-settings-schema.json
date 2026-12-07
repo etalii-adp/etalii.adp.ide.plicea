@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/component-web/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/component-web/tools-settings-schema.json",
   "title": "Component",
   "description": "The settings of a component, as its .adp file keeps them. It is kept as a folder with component.ded, component.tsx and component.css, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

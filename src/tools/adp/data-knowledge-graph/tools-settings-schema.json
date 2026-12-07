@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/data-knowledge-graph/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/data-knowledge-graph/tools-settings-schema.json",
   "title": "Knowledge graph",
   "description": "The settings of a knowledge graph, as its .adp file keeps them. It is kept as a folder with graph.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/ai-agent/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/ai-agent/tools-settings-schema.json",
   "title": "Agent",
   "description": "The settings of an agent, as its .adp file keeps them. It is kept as a folder with agent.ded, instructions.md and tools.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

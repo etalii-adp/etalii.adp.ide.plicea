@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/admin/tools/admin-user/tools-settings-schema.json",
+  "$id": "https://plicea.net/admin/tools/admin-user/tools-settings-schema.json",
   "title": "User",
   "description": "The settings of a user of a data folder, as the .adp file of the user's folder keeps them (specs/101-hosted-admin-portal/contracts/data-folder.md, section 3): the account and the settings that belong to no project, each one line. The file never holds a password, anything made of one, a sign-in, a token or a key.",
   "type": "object",

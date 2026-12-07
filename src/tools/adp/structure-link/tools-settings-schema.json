@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/structure-link/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/structure-link/tools-settings-schema.json",
   "title": "Link",
   "description": "The settings of a link, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. What shows under a link is what the .adp in the root folder it names holds, read-only, so a link has no elements and no canvas of its own. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

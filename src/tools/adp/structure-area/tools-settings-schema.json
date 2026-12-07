@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/structure-area/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/structure-area/tools-settings-schema.json",
   "title": "Area",
   "description": "The settings of an area, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

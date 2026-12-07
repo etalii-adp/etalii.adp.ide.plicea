@@ -25,7 +25,7 @@ import type { ToolKind } from '../../src/tools/kind';
 import { pageOn } from './support';
 
 const ROOT = 'src/tools/adp';
-const BASE = 'https://etalii.net/adp/tools/adp/';
+const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
 const RELATIONS = 'tools-relations-schema.json';
 const ALL = 'tools-settings-all-schemas.json';

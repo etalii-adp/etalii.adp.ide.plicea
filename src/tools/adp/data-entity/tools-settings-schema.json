@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/data-entity/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/data-entity/tools-settings-schema.json",
   "title": "Entity type",
   "description": "The settings of an entity type, as its .adp file keeps them. It is kept inside the file of its ontology model, so it has no folder and no file of its own. The experiment writes no .adp file for it; this is what one would hold.",
   "type": "object",

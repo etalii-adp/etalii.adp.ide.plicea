@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/application-console-csharp/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/application-console-csharp/tools-settings-schema.json",
   "title": "C# console application",
   "description": "The settings of a C# console application, as its .adp file keeps them. It is kept as a folder, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

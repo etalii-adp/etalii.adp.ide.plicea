@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://etalii.net/adp/tools/adp/data-ontology/tools-settings-schema.json",
+  "$id": "https://plicea.net/tools/adp/data-ontology/tools-settings-schema.json",
   "title": "Ontology model",
   "description": "The settings of an ontology model, as its .adp file keeps them. It is kept as a folder with model.did and shapes.ttl, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",

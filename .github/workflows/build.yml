@@ -2,7 +2,7 @@
 # contracts/publish-workflow.md).
 # On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
 # The hosted-experiment jobs check the types and the formatting, build the pages and the program, as the publishing
-# workflows of etalii.adp.ide.plicea.site and etalii.adp.site do before they publish them, and then run the tests, in
+# workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
 # five parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
 # The hosted-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
 # program (etalii.adp spec 096, SC-013); on a pull request it runs when what it measures changed.

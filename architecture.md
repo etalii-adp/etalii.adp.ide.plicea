@@ -32,7 +32,7 @@ The same pages run in two forms. In the showcase the storage lives in the page a
 
 ```mermaid
 flowchart LR
-  subgraph showcase["Showcase (etalii.net/adp/experiment/hosting)"]
+  subgraph showcase["Showcase (plicea.net)"]
     direction TB
     pagesA["Pages<br/>dist/"]
     inpage["Storage in the page<br/>memory · browser · empty · slow · loopback"]
