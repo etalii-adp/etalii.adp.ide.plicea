@@ -1,5 +1,5 @@
-/* The four pictures the point cloud can be read as: text, a diagram, a hierarchy and knowledge. Each is a list of
-   strokes in a box of -1.6..1.6 by -1..1; a stroke is [x1, y1, x2, y2, weight], and the weight says how densely it is
+/* The three pictures the point cloud turns through: data silos, one structure, and a handshake under a rising sun. Each
+   is a list of strokes in a box of -1.6..1.6 by -1..1; a stroke is [x1, y1, x2, y2, weight], and the weight says how densely it is
    dotted. */
 
 export type Stroke = [x1: number, y1: number, x2: number, y2: number, weight: number];
@@ -17,170 +17,215 @@ const frame = (strokes: Stroke[], cx: number, cy: number, w: number, h: number, 
   stroke(strokes, r, b, l, b, wt);
   stroke(strokes, l, b, l, t, wt);
 };
-const ring = (strokes: Stroke[], cx: number, cy: number, r: number, wt = 1): void => {
-  const n = 14;
+const arc = (
+  strokes: Stroke[],
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  from: number,
+  to: number,
+  n = 14,
+  wt = 1,
+): void => {
   for (let i = 0; i < n; i++) {
-    const p = (i / n) * Math.PI * 2;
-    const q = ((i + 1) / n) * Math.PI * 2;
-    stroke(strokes, cx + r * Math.cos(p), cy + r * Math.sin(p), cx + r * Math.cos(q), cy + r * Math.sin(q), wt);
+    const p = from + ((to - from) * i) / n;
+    const q = from + ((to - from) * (i + 1)) / n;
+    stroke(strokes, cx + rx * Math.cos(p), cy + ry * Math.sin(p), cx + rx * Math.cos(q), cy + ry * Math.sin(q), wt);
   }
 };
-const arrow = (strokes: Stroke[], x1: number, y1: number, x2: number, y2: number): void => {
-  stroke(strokes, x1, y1, x2, y2, 0.8);
-  const d = Math.atan2(y2 - y1, x2 - x1);
-  for (const s of [-0.45, 0.45]) stroke(strokes, x2, y2, x2 - 0.09 * Math.cos(d + s), y2 - 0.09 * Math.sin(d + s), 1.2);
+type Point = [x: number, y: number];
+const line = (strokes: Stroke[], points: Point[], wt = 1): void => {
+  for (let i = 1; i < points.length; i++)
+    stroke(strokes, points[i - 1][0], points[i - 1][1], points[i][0], points[i][1], wt);
 };
 
-/* Text: lines of code, as indentation and the lengths of their words. */
-export function shapeText(): Stroke[] {
+/* Chaos: data silos of every size, joined only by point-to-point links that cross, and some that break off. */
+export function shapeSilos(): Stroke[] {
   const strokes: Stroke[] = [];
-  const rows: ([indent: number, words: number[]] | null)[] = [
-    [0, [0.42, 0.3, 0.12]],
-    [1, [0.24, 0.5, 0.2]],
-    [1, [0.3, 0.18, 0.62]],
-    [2, [0.5, 0.26]],
-    [2, [0.2, 0.36, 0.3, 0.2]],
-    [2, [0.44, 0.12]],
-    [1, [0.14]],
-    [0, [0.1]],
-    null,
-    [0, [0.34, 0.56, 0.12]],
-    [1, [0.3, 0.3, 0.46]],
-    [2, [0.62, 0.2]],
-    [1, [0.26, 0.4]],
-    [0, [0.1]],
-  ];
-  rows.forEach((row, i) => {
-    if (!row) return;
-    const y = -0.91 + i * 0.14;
-    let x = -1.5 + row[0] * 0.27;
-    for (const len of row[1]) {
-      stroke(strokes, x, y - 0.011, x + len, y - 0.011);
-      stroke(strokes, x, y + 0.011, x + len, y + 0.011);
-      x += len + 0.075;
-    }
-  });
-  return strokes;
-}
-
-/* Diagram: parts, and the flows between them. */
-export function shapeDiagram(): Stroke[] {
-  const strokes: Stroke[] = [];
-  const W = 0.58;
-  const H = 0.32;
-  const B: [number, number][] = [
-    [-1.28, 0],
-    [-0.42, -0.56],
-    [-0.42, 0.56],
-    [0.44, 0],
-    [1.28, -0.56],
-    [1.28, 0.56],
-  ];
-  B.forEach(([x, y]) => {
-    frame(strokes, x, y, W, H);
-    stroke(strokes, x - 0.17, y - 0.03, x + 0.17, y - 0.03, 0.7);
-    stroke(strokes, x - 0.17, y + 0.06, x + 0.05, y + 0.06, 0.5);
-  });
-  const flows: [number, number][] = [
-    [0, 1],
-    [0, 2],
-    [1, 3],
-    [2, 3],
-    [3, 4],
-    [3, 5],
-  ];
-  for (const [i, j] of flows) arrow(strokes, B[i][0] + W / 2, B[i][1], B[j][0] - W / 2 - 0.02, B[j][1]);
-  return strokes;
-}
-
-/* Hierarchy: the whole at the top, the detail below. */
-export function shapeHierarchy(): Stroke[] {
-  type Box = [x: number, y: number, h: number];
-  const strokes: Stroke[] = [];
-  const node = (x: number, y: number, w: number, h: number): Box => {
-    frame(strokes, x, y, w, h);
-    stroke(strokes, x - w * 0.28, y, x + w * 0.28, y, 0.6);
-    return [x, y, h];
+  const silo = (cx: number, cy: number, rx: number, h: number): [x: number, y: number, r: number] => {
+    const ry = rx * 0.32;
+    const top = cy - h / 2;
+    const bottom = cy + h / 2;
+    arc(strokes, cx, top, rx, ry, 0, Math.PI * 2, 18, 1.1);
+    arc(strokes, cx, bottom, rx, ry, 0, Math.PI, 10, 1.1);
+    arc(strokes, cx, cy, rx, ry, 0, Math.PI, 10, 0.6);
+    stroke(strokes, cx - rx, top, cx - rx, bottom);
+    stroke(strokes, cx + rx, top, cx + rx, bottom);
+    return [cx, cy, rx];
   };
-  const link = (p: Box, kids: Box[]): void => {
-    const first = kids[0];
-    const last = kids[kids.length - 1];
-    const my = (p[1] + p[2] / 2 + first[1] - first[2] / 2) / 2;
-    stroke(strokes, p[0], p[1] + p[2] / 2, p[0], my, 0.8);
-    stroke(strokes, Math.min(p[0], first[0]), my, Math.max(p[0], last[0]), my, 0.8);
-    kids.forEach(child => stroke(strokes, child[0], my, child[0], child[1] - child[2] / 2, 0.8));
-  };
-  const root = node(0, -0.82, 0.56, 0.2);
-  const l1 = [-1.05, 0, 1.05].map(x => node(x, -0.3, 0.46, 0.18));
-  link(root, l1);
-  const l2 = [
-    [-1.33, -0.77],
-    [-0.3, 0.3],
-    [0.77, 1.33],
-  ].map(xs => xs.map(x => node(x, 0.24, 0.38, 0.16)));
-  l1.forEach((p, i) => link(p, l2[i]));
-  link(
-    l2[0][1],
-    [-0.92, -0.62].map(x => node(x, 0.8, 0.24, 0.14)),
-  );
-  link(
-    l2[1][1],
-    [0.15, 0.45].map(x => node(x, 0.8, 0.24, 0.14)),
-  );
-  link(
-    l2[2][1],
-    [1.18, 1.48].map(x => node(x, 0.8, 0.24, 0.14)),
-  );
-  return strokes;
-}
-
-/* Knowledge: things, and what connects them, for people and AI to reason over. */
-export function shapeKnowledge(): Stroke[] {
-  const strokes: Stroke[] = [];
-  const N: [x: number, y: number, r: number][] = [
-    [0, 0, 0.17],
-    [-0.95, -0.56, 0.1],
-    [-1.32, 0.14, 0.08],
-    [-0.72, 0.6, 0.11],
-    [-0.1, -0.76, 0.09],
-    [0.56, -0.6, 0.12],
-    [1.16, -0.3, 0.08],
-    [1.36, 0.42, 0.1],
-    [0.66, 0.56, 0.1],
-    [0.05, 0.8, 0.07],
-    [-0.47, -0.16, 0.07],
-    [0.52, 0.04, 0.07],
+  const silos = [
+    silo(-1.22, -0.42, 0.24, 0.5),
+    silo(-0.48, 0.38, 0.32, 0.72),
+    silo(0.18, -0.58, 0.18, 0.4),
+    silo(0.82, 0.12, 0.38, 0.86),
+    silo(1.38, -0.62, 0.14, 0.32),
+    silo(-1.3, 0.62, 0.16, 0.34),
+    silo(0.42, 0.78, 0.13, 0.26),
   ];
-  N.forEach(([x, y, r], i) => {
-    ring(strokes, x, y, r, 1.3);
-    if (!i) ring(strokes, x, y, r * 0.5, 1);
-  });
-  const links: [number, number][] = [
-    [0, 10],
-    [0, 11],
-    [0, 4],
-    [0, 9],
-    [0, 3],
-    [0, 8],
-    [10, 1],
-    [1, 2],
-    [2, 3],
-    [1, 4],
-    [4, 5],
-    [11, 5],
-    [5, 6],
-    [6, 7],
-    [7, 8],
-    [11, 7],
-    [8, 9],
-  ];
-  for (const [i, j] of links) {
-    const [x1, y1, r1] = N[i];
-    const [x2, y2, r2] = N[j];
+  /* a link leaves one silo's side and enters another's, dashed; a broken one has a gap in the middle */
+  const link = (i: number, j: number, broken = false): void => {
+    const [x1, y1, r1] = silos[i];
+    const [x2, y2, r2] = silos[j];
     const d = Math.hypot(x2 - x1, y2 - y1);
     const ux = (x2 - x1) / d;
     const uy = (y2 - y1) / d;
-    stroke(strokes, x1 + ux * r1, y1 + uy * r1, x2 - ux * r2, y2 - uy * r2, 0.75);
+    const a = r1 + 0.05;
+    const b = d - r2 - 0.05;
+    const n = Math.max(3, Math.round((b - a) / 0.09));
+    for (let k = 0; k < n; k++) {
+      if (broken && k > n * 0.45 && k < n * 0.62) continue;
+      const t0 = a + ((b - a) * k) / n;
+      const t1 = t0 + ((b - a) / n) * 0.55;
+      stroke(strokes, x1 + ux * t0, y1 + uy * t0, x1 + ux * t1, y1 + uy * t1, 0.6);
+    }
+  };
+  link(0, 2);
+  link(2, 4);
+  link(0, 1);
+  link(1, 3, true);
+  link(3, 4);
+  link(5, 1);
+  link(1, 6);
+  link(2, 3, true);
+  link(0, 3);
+  return strokes;
+}
+
+/* Structure: one consistent hierarchy, every part the same shape and in its place. */
+export function shapeStructure(): Stroke[] {
+  const strokes: Stroke[] = [];
+  frame(strokes, 0, -0.8, 2.9, 0.2, 1.2);
+  stroke(strokes, -0.9, -0.8, 0.9, -0.8, 0.5);
+  const columns = [-1.2, -0.4, 0.4, 1.2];
+  for (const x of columns) {
+    stroke(strokes, x, -0.7, x, -0.5, 0.8);
+    for (let j = 0; j < 4; j++) {
+      const y = -0.36 + j * 0.37;
+      frame(strokes, x, y, 0.62, 0.24);
+      stroke(strokes, x - 0.18, y, x + 0.18, y, 0.55);
+      if (j < 3) stroke(strokes, x, y + 0.12, x, y + 0.25, 0.7);
+    }
   }
+  for (const y of [-0.36 + 0.37, -0.36 + 0.37 * 2])
+    for (const x of columns.slice(0, 3)) stroke(strokes, x + 0.31, y, x + 0.49, y, 0.5);
+  return strokes;
+}
+
+/* Insight: a handshake between a person and a machine, under a rising sun. The person's hand is one smooth outline and
+   flowing lines run into it; the machine's is four straight-edged fingers, and circuit traces run into it. */
+export function shapeHandshake(): Stroke[] {
+  const strokes: Stroke[] = [];
+  const oy = 0.5;
+  const put = (points: Point[], wt: number, place: (point: Point) => Point): void =>
+    line(
+      strokes,
+      points.map(place).map(([x, y]): Point => [x, y + oy]),
+      wt,
+    );
+  /* the clasp is drawn larger than the lines that run into it */
+  const hand = (points: Point[], wt = 1.3): void => put(points, wt, ([x, y]) => [x * 1.45, y * 1.45]);
+  const out = (x: number): number => Math.sign(x) * (0.58 + (Math.abs(x) - 0.36) * 0.85);
+  const wire = (points: Point[]): void => put(points, 0.9, ([x, y]) => [out(x), y * 1.35]);
+  const dot = (x: number, y: number): void => arc(strokes, out(x), y * 1.35 + oy, 0.04, 0.04, 0, Math.PI * 2, 10, 1.3);
+  const bend = (p0: Point, p1: Point, p2: Point, n = 8): Point[] =>
+    Array.from({ length: n + 1 }, (_, i): Point => {
+      const t = i / n;
+      return [
+        (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+        (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1],
+      ];
+    });
+  const round = (cx: number, cy: number, r: number, from: number, to: number, n = 6): Point[] =>
+    Array.from({ length: n + 1 }, (_, i): Point => {
+      const a = from + ((to - from) * i) / n;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    });
+  /* the sun on its horizon, well above the clasp */
+  const hy = -0.3;
+  stroke(strokes, -1.55, hy, -0.46, hy, 0.8);
+  stroke(strokes, 0.46, hy, 1.55, hy, 0.8);
+  arc(strokes, 0, hy, 0.33, 0.33, Math.PI, Math.PI * 2, 18, 1.1);
+  for (let i = 0; i <= 6; i++) {
+    const a = Math.PI + (Math.PI * (i + 0.5)) / 7;
+    const far = 0.58 + (i % 2 ? 0 : 0.08);
+    stroke(strokes, Math.cos(a) * 0.44, hy + Math.sin(a) * 0.44, Math.cos(a) * far, hy + Math.sin(a) * far, 0.7);
+  }
+  /* the person's hand, from the left: the thumb hooked over the top, three knuckles below */
+  hand([
+    [-0.36, -0.22],
+    [-0.12, -0.22],
+    ...bend([-0.12, -0.22], [-0.04, -0.2], [0.04, -0.1]).slice(1),
+    ...round(0, -0.06, 0.057, -Math.PI / 4, Math.PI * 0.75).slice(1),
+    ...bend([-0.04, -0.02], [-0.08, -0.06], [-0.1, -0.08]).slice(1),
+    [-0.3, 0.12],
+  ]);
+  for (let i = 0; i < 3; i++) hand(round(-0.275 + i * 0.062, 0.145 + i * 0.062, 0.044, Math.PI * 1.25, Math.PI * 0.25));
+  /* the machine's hand, from the right: four fingers laid over the person's */
+  const u = Math.SQRT1_2;
+  for (let i = 0; i < 4; i++) {
+    const cx = 0.25 - i * 0.085;
+    const cy = 0.02 + i * 0.085;
+    const a = 0.12;
+    const b = 0.034;
+    hand([
+      [cx - a * u + b * u, cy - a * u - b * u],
+      [cx + a * u + b * u, cy + a * u - b * u],
+      [cx + a * u - b * u, cy + a * u + b * u],
+      [cx - a * u - b * u, cy - a * u + b * u],
+      [cx - a * u + b * u, cy - a * u - b * u],
+    ]);
+  }
+  hand([
+    [0.06, -0.22],
+    [0.36, -0.22],
+  ]);
+  /* what each side brings: flowing lines from the person, circuit traces from the machine */
+  const flow = (x0: number, y0: number, x1: number, y1: number): void => {
+    wire(
+      Array.from({ length: 15 }, (_, i): Point => {
+        const t = i / 14;
+        const e = t * t * (3 - 2 * t);
+        return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * e + Math.sin(t * Math.PI * 2) * 0.03];
+      }),
+    );
+    dot(x1 - 0.045, y1);
+  };
+  flow(-0.4, -0.22, -1.46, -0.16);
+  flow(-0.42, -0.08, -1.12, -0.03);
+  flow(-0.44, 0.06, -1.4, 0.12);
+  flow(-0.42, 0.2, -1.05, 0.3);
+  const trace = (points: Point[]): void => {
+    wire(points);
+    const end = points[points.length - 1];
+    dot(end[0] + 0.045, end[1]);
+  };
+  trace([
+    [0.4, -0.22],
+    [0.78, -0.22],
+    [0.88, -0.12],
+    [1.42, -0.12],
+  ]);
+  trace([
+    [0.5, -0.22],
+    [0.6, -0.32],
+    [1.0, -0.32],
+  ]);
+  trace([
+    [0.5, 0],
+    [1.14, 0],
+  ]);
+  trace([
+    [0.5, 0.12],
+    [0.98, 0.12],
+    [1.08, 0.22],
+    [1.4, 0.22],
+  ]);
+  trace([
+    [0.36, 0.26],
+    [0.72, 0.26],
+    [0.8, 0.34],
+    [1.0, 0.34],
+  ]);
   return strokes;
 }

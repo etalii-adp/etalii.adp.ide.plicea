@@ -14,6 +14,8 @@ export interface Cloud {
   index: number;
   /* called when the cloud starts turning to another picture */
   onturn: ((index: number) => void) | null;
+  /* how far the picture in front is through its time, from 0 to 1; 0 once the cloud was turned by hand */
+  progress: number;
   /* turns to a picture; byHand stops the cloud turning by itself */
   show(index: number, byHand?: boolean): void;
 }
@@ -70,7 +72,13 @@ const known = (c: CloudColours): boolean =>
 /* draws pictures[0] on the canvas and keeps it moving. colours() is asked again whenever the theme changes, and once a
    second besides: a browser may run this before the style sheets are in, on a first visit, and then the colours are not
    there yet and the canvas has no place. Nothing is drawn or sized until they are. */
-export function makeCloud(canvas: HTMLCanvasElement, pictures: Stroke[][], colours: () => CloudColours): Cloud {
+export function makeCloud(
+  canvas: HTMLCanvasElement,
+  pictures: Stroke[][],
+  colours: () => CloudColours,
+  /* how long a picture stays in front before the cloud turns by itself, in milliseconds */
+  hold = 3200,
+): Cloud {
   const N = innerWidth < 700 ? 1500 : 2600;
   const P = pictures.map(picture => cloudPoints(picture, N));
   const context = canvas.getContext('2d')!;
@@ -101,6 +109,7 @@ export function makeCloud(canvas: HTMLCanvasElement, pictures: Stroke[][], colou
   const api: Cloud = {
     index: 0,
     onturn: null,
+    progress: 0,
     show(i, byHand) {
       if (byHand) auto = false;
       if (i === to || p < 1) return;
@@ -155,8 +164,9 @@ export function makeCloud(canvas: HTMLCanvasElement, pictures: Stroke[][], colou
       held += dt;
       const next = P[(at + 1) % P.length];
       for (let i = 0; i < N; i++) depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004);
-      if (auto && held > 3200) api.show((at + 1) % P.length);
+      if (auto && held > hold) api.show((at + 1) % P.length);
     }
+    api.progress = auto && p === 1 ? Math.min(1, held / hold) : 0;
     /* a nudge from the pointer rocks the cloud, and it settles back into the picture */
     yawTo *= Math.pow(0.9, dt / 16);
     pitchTo *= Math.pow(0.9, dt / 16);
