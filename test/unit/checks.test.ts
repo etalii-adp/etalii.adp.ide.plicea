@@ -375,4 +375,18 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
       /the worker of a clone/.test(found),
     ),
   );
+  /* it keeps the clone in the browser's database, and holds the worker's end of the wire's connection over a port */
+  assert.equal(
+    find(
+      'src/clone-worker/showcase.ts',
+      "import { portSocket } from '../storage/backends/clone/port-socket';\nvoid navigator.locks.request('x', () => 1);",
+    ).length,
+    0,
+  );
+  assert.ok(
+    find('src/clone-worker/showcase.ts', "import { x } from '../storage/backends/hosted';").some(found =>
+      /pages read through storage\/index/.test(found),
+    ),
+  );
+  assert.ok(find('src/common/ide/x.ts', "void navigator.locks.request('x', () => 1);").length > 0);
 });

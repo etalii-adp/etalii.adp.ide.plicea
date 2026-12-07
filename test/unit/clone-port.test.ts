@@ -1,0 +1,83 @@
+/* The wire's connection over a MessagePort (etalii.adp spec 105, T020): a page reaches the program in the showcase's
+   worker with the same envelopes as over a WebSocket. A call, a refusal and a change cross it as they cross the
+   loopback's connection; the page's side opens only when the worker says so, with the visitor's token; a connection the
+   worker closes is made again; and one the worker cannot serve says why. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Refused } from '../../src/storage';
+import { portSocket, sayClosed, sayOpen, type PortSocket } from '../../src/storage/backends/clone/port-socket';
+import { makeWorld } from '../../src/storage/backends/common/server';
+import { Wire } from '../../src/storage/backends/common/wire/client';
+import { serve } from '../../src/storage/backends/common/wire/service';
+import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
+import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { example } from './example-seed';
+import { hierarchy, wait } from './support';
+
+const quick = { limitMs: 500, retryMs: [5, 5, 5], pingMs: 0 };
+
+test('calls, refusals and changes cross a port, and the page’s side opens with the token the worker gives', async () => {
+  const world = makeWorld(example);
+  const sockets: PortSocket[] = [];
+  let tokenSeen = '';
+  const wire = new Wire(
+    'clone',
+    () => {
+      const { port1, port2 } = new MessageChannel();
+      /* the worker's side, as src/clone-worker/main.ts makes it */
+      serve(world, portSocket(port2, { opened: true }));
+      sayOpen(port2, 'token-of-the-visitor');
+      const near = portSocket(port1);
+      sockets.push(near);
+      return near;
+    },
+    { ...quick, session: () => (tokenSeen = sockets.at(-1)?.session ?? '') },
+  );
+  const events: Event[] = [];
+  wire.watch(e => events.push(e));
+  const projects = await wire.call(Projects.method.read, {});
+  assert.equal(tokenSeen, 'token-of-the-visitor');
+  await wire.call(Projects.method.open, { projectId: projects.lastOpenedId });
+  const solution = await hierarchy(wire, projects.lastOpenedId);
+  const pipelines = solution.items.find(x => x.name === 'Pipelines')!.id;
+  events.length = 0;
+  const added = await wire.call(Solution.method.add, {
+    projectId: projects.lastOpenedId,
+    parentId: pipelines,
+    kind: 'pipeline',
+  });
+  assert.ok(events.some(e => e.store === 'Solution'));
+  const no = await wire
+    .call(Solution.method.rename, { projectId: projects.lastOpenedId, itemId: added.itemId, name: 'Customer sync' })
+    .catch((e: unknown) => e);
+  assert.ok(no instanceof Refused);
+
+  /* the worker lets a connection go: the page makes another, and goes on */
+  sockets[0].close();
+  await wait(30);
+  assert.equal((await wire.call(Projects.method.read, {})).lastOpenedId, projects.lastOpenedId);
+  assert.ok(sockets.length >= 2);
+  wire.close();
+});
+
+test('a connection the worker cannot serve is closed with the reason, and the page counts as offline after its tries', async () => {
+  const reasons: string[] = [];
+  const wire = new Wire(
+    'clone',
+    () => {
+      const { port1, port2 } = new MessageChannel();
+      const near = portSocket(port1);
+      setTimeout(() => sayClosed(port2, 'GitHub cannot be reached.'));
+      setTimeout(() => reasons.push(near.reason), 20);
+      return near;
+    },
+    quick,
+  );
+  const failed = await wire.call(Projects.method.read, {}).catch((e: unknown) => e);
+  assert.ok(failed instanceof Error);
+  assert.equal(wire.state, 'offline');
+  await wait(25);
+  assert.ok(reasons.includes('GitHub cannot be reached.'), reasons.join(','));
+  wire.close();
+});

@@ -49,6 +49,8 @@
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "ignore": "5.3.2"
+    "buffer": "6.0.3",
+    "ignore": "5.3.2",
+    "pako": "1.0.11"
   }
 }

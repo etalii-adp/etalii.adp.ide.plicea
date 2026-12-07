@@ -15,7 +15,7 @@ import { Slow } from './slow';
 import { workspace } from './workspace';
 
 /* the backends by the name a visit asks for them with: ?backend=memory, browser, loopback, empty, slow, hosted,
-   workspace, admin or administration. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
+   workspace, admin, administration or clone. slow takes what it does after a colon: slow:1500 for the delay, slow:offline, slow:read-only. workspace is
    what a page starts with that the program on a person's computer served, admin what a page of its administration
    portal starts with, and administration what the administration portal of the showcase starts with: the example
    data folder, in the page. */
@@ -29,6 +29,7 @@ export const BACKENDS = [
   'workspace',
   'admin',
   'administration',
+  'clone',
 ] as const;
 export type BackendName = (typeof BACKENDS)[number];
 /* the backends that no visit asks for, which a page makes itself: guest, the drawing a collaboration shares, made by
@@ -61,6 +62,10 @@ export async function backendFor(choice: string, service: string): Promise<Backe
     /* the administration portal of the showcase: a world in the page that starts from the example data folder */
     case 'administration':
       return administration();
+    /* the showcase on a real clone of Plicea's repository, in a worker of the page (etalii.adp spec 105): loaded only
+       by a visit that asks for it */
+    case 'clone':
+      return (await import('./clone')).clone();
     default:
       return memory(await example());
   }
