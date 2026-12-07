@@ -3,7 +3,12 @@
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../backend';
 import { CHANGES } from '../../../changes';
-import { Catalogue, ProjectExampleSchema, type ProjectWizard } from '../../../gen/adp/storage/v1/catalogue_pb';
+import {
+  Catalogue,
+  ProjectExampleSchema,
+  type ProjectExample,
+  type ProjectWizard,
+} from '../../../gen/adp/storage/v1/catalogue_pb';
 import { RefKind } from '../../../gen/adp/storage/v1/git_pb';
 import { KeptProjectSchema, type KeptProject } from '../../../gen/adp/storage/v1/kept_pb';
 import { Projects, ProjectSchema, ProjectsSnapshotSchema, type Project } from '../../../gen/adp/storage/v1/projects_pb';
@@ -22,6 +27,18 @@ export function tellProjects(world: World, call: Call): void {
   world.server.emit('Projects', '', world.projects.revision, call, ProjectsSnapshotSchema, world.projects);
 }
 
+/* what the wizard shows of an example, here and in a real workspace */
+export const exampleInfo = (example: Example): ProjectExample =>
+  create(ProjectExampleSchema, {
+    id: example.id,
+    name: example.name,
+    about: example.about,
+    icon: example.icon,
+    parts: example.parts,
+    branch: example.opened().git?.roots?.[0]?.branch ?? '',
+    summary: example.summary,
+  });
+
 export function serveCreate(world: World): void {
   const { server } = world;
   let wizard: ProjectWizard | null = null;
@@ -29,18 +46,7 @@ export function serveCreate(world: World): void {
   const asked = (): ProjectWizard => {
     if (!wizard) {
       wizard = projectWizard();
-      for (const example of world.seed.examples)
-        wizard.examples.push(
-          create(ProjectExampleSchema, {
-            id: example.id,
-            name: example.name,
-            about: example.about,
-            icon: example.icon,
-            parts: example.parts,
-            branch: example.opened().git?.roots?.[0]?.branch ?? '',
-            summary: example.summary,
-          }),
-        );
+      wizard.examples.push(...world.seed.examples.map(exampleInfo));
     }
     return wizard;
   };

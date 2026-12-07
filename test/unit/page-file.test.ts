@@ -4,7 +4,7 @@
    is wrong with it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { data } from '../../src/storage/backends/_example/gen/data';
+import { exampleFiles } from './example-seed';
 import type { PageDocument } from '../../src/storage/documents';
 import {
   PAGE_CSS,
@@ -295,7 +295,7 @@ test('an empty file, a file that is cut short and one id on two sections are wha
 });
 
 test('each web page of the examples is its three files: written again from what was read they are the same bytes, every section has its line, and its page.css is what a new page starts with', () => {
-  const { examples, examplePages } = data;
+  const { files: examples, pages: examplePages } = exampleFiles;
   const pages = Object.keys(examples).filter(
     path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(examples[path]),
   );

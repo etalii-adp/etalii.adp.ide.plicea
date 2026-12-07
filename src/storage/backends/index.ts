@@ -2,9 +2,9 @@
    common/, and the example data most of them start from is in _example/. Whatever is picked, the stores ask it the same
    calls; nothing else in the page knows which one it is. */
 import type { Backend } from '../backend';
-import { admin } from './admin';
 import { administration } from './administration';
-import { example } from './_example';
+import { exampleSeed as example } from './_example';
+import { admin } from './admin';
 import { browserBackend } from './browser';
 import { carried } from './common/carried';
 import { emptyBackend } from './empty';
@@ -41,13 +41,13 @@ export async function backendFor(choice: string, service: string): Promise<Backe
   const [name, how = ''] = choice.split(':');
   switch (name as BackendName) {
     case 'browser':
-      return browserBackend(example);
+      return browserBackend(await example());
     case 'loopback':
-      return loopback(carried(example));
+      return loopback(carried(await example()));
     case 'empty':
       return emptyBackend();
     case 'slow':
-      return new Slow(memory(example), {
+      return new Slow(memory(await example()), {
         delayMs: Number(how) || 700,
         offline: how === 'offline',
         refuseCommands: how === 'read-only',
@@ -62,6 +62,6 @@ export async function backendFor(choice: string, service: string): Promise<Backe
     case 'administration':
       return administration();
     default:
-      return memory(example);
+      return memory(await example());
   }
 }

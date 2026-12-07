@@ -40,5 +40,13 @@ addEventListener('pageshow', event => {
     root.classList.add('ready');
   }
 });
-/* a page shows itself once its scripts have drawn it (pageReady in nav.ts); should a script fail, it still shows */
-addEventListener('load', () => setTimeout(() => root.classList.add('ready'), 60));
+/* A page shows itself once its scripts have drawn it (pageReady in nav.ts); should a script fail, it still shows. A
+   storage that is still loading what it starts from after the page loaded, as the storage in the page loads the
+   examples, says so with the class loading (connect in storage/index.ts), and the page waits for it, up to a limit. */
+const LOADING_AT_MOST_MS = 10_000;
+const loaded = Date.now();
+const show = (): void => {
+  if (root.classList.contains('loading') && Date.now() - loaded < LOADING_AT_MOST_MS) setTimeout(show, 30);
+  else setTimeout(() => root.classList.add('ready'), 60);
+};
+addEventListener('load', show);

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import type { DocumentIdentity } from '../../src/storage/disk/identity';

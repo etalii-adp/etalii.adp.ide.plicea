@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { KINDS, OPTIONS, WORDS } from '../../src/storage/backends/common/catalogue/kinds';
 import { RECIPES, AREAS } from '../../src/storage/backends/common/catalogue/wizard';
 import { makeWorld } from '../../src/storage/backends/common/server';

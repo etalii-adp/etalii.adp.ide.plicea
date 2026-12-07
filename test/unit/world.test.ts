@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Backend } from '../../src/storage/backend';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';

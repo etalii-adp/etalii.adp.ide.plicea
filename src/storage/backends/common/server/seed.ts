@@ -24,6 +24,8 @@ export interface Repository {
    written. */
 export interface Example {
   id: string;
+  /* its folder among the examples, whose files a copy of it on a computer is written from */
+  folder: string;
   name: string;
   about: string;
   icon: string;

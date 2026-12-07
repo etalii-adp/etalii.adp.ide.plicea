@@ -3,7 +3,7 @@
    of an ontology model names its entity types. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { entitiesOf, fileOf, keptOf, readOf, textOf } from '../../src/storage/backends/_example/kept';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import { catalogue } from '../../src/storage/backends/common/catalogue';

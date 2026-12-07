@@ -14,7 +14,7 @@ import {
 } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/storage/backend';
 import { empty } from '../../src/storage/backends/empty/seed';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import * as agent from '../../src/storage/gen/adp/storage/v1/agent_pb';
 import * as catalogue from '../../src/storage/gen/adp/storage/v1/catalogue_pb';

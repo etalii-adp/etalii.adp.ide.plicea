@@ -17,8 +17,7 @@ import {
   type Writable,
 } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
-import { example } from '../../src/storage/backends/_example';
-import { data } from '../../src/storage/backends/_example/gen/data';
+import { example, exampleFiles } from './example-seed';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
@@ -779,7 +778,7 @@ const changedOf = (project: ProjectStorage, item: Item): string[] =>
 test('a web page shows as its three files, written from its document, and a change of it is one write, one step of Undo and the lines that changed', async () => {
   const { project } = await page();
   const home = named(project, 'Home');
-  const kept = (file: string): string => data.examples[`atlas-platform/portal/pages/home/${file}`];
+  const kept = (file: string): string => exampleFiles.files[`atlas-platform/portal/pages/home/${file}`];
   const start = await filesOfPage(project, home);
   for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
   assert.deepEqual(changedOf(project, home), []);

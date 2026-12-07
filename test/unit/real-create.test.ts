@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/storage/backends/common/catalogue';
-import { ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Catalogue, ProjectWizardSchema } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { writePageHtml } from '../../src/storage/disk/page';
 import { readPageHtml } from '../../src/storage/disk/page-html';
 import { readTable } from '../../src/storage/disk/table';
@@ -201,6 +201,67 @@ test('a new project in a folder of a repository is of that repository, and one i
   assert.deepEqual([fresh.project!.repository, fresh.project!.root, fresh.project!.branch], [clone, '', 'main']);
 });
 
+test('the examples are offered in a real workspace, and a copy of each is its files under the name it was given, with what its links lead to beside it, and opens without an error', async () => {
+  const { page, says } = await workspaceOf();
+  const { examples } = await page.wire.call(Catalogue.method.readProjectWizard, {});
+  assert.ok(examples.length >= 2, `${examples.length} examples are offered`);
+  const base = await tempFolder('create-example');
+  let linking = '';
+  for (const [index, example] of examples.entries()) {
+    const folder = join(base, `copy-${index}`);
+    const name = `Copy ${index}`;
+    const { project } = await page.wire.call(Projects.method.create, {
+      name,
+      path: folder,
+      branch: example.branch,
+      exampleId: example.id,
+    });
+    assert.equal(project!.name, name);
+    assert.equal(project!.repository, folder);
+    assert.equal(project!.branch, example.branch);
+    assert.equal(gitIn(folder)('symbolic-ref', '--short', 'HEAD').trim(), example.branch);
+    const root = join(folder, ...project!.root.split('/').filter(Boolean));
+    assert.match(await readFile(join(root, '.adp'), 'utf8'), new RegExp(`\nname: "${name}"\n`));
+    const opened = await page.wire.call(Projects.method.open, { projectId: project!.id });
+    assert.equal(opened.project!.errors, 0, example.name);
+    const items = (await hierarchy(page.wire, project!.id)).items;
+    assert.equal(items[0].name, name);
+    /* a link into its own repository leads to what was written beside it, read as it is checked out */
+    const links = items.filter(item => item.link);
+    for (const link of links) {
+      assert.ok(
+        items.some(item => item.parentId === link.id),
+        `${example.name}: the link ${link.name} shows nothing`,
+      );
+    }
+    if (links.length) linking = example.id;
+    if (links.length) assert.notEqual(project!.root, '', `${example.name} has links and is the folder itself`);
+    else assert.equal(project!.root, '', `${example.name} has no links and is not the folder itself`);
+  }
+  assert.deepEqual(says, []);
+  assert.ok(linking, 'no example links what is beside it');
+
+  /* in a folder of a repository, a link leads to what is beside the copy from the root of that repository */
+  const repository = join(await tempFolder('create-example-in'), 'clone');
+  await mkdir(join(repository, 'design'), { recursive: true });
+  gitIn(repository)('init', '--quiet', '--initial-branch=develop');
+  const inside = await page.wire.call(Projects.method.create, {
+    name: 'Inside',
+    path: join(repository, 'design', 'copy'),
+    exampleId: linking,
+  });
+  assert.equal(inside.project!.repository, repository);
+  assert.equal((await page.wire.call(Projects.method.open, { projectId: inside.project!.id })).project!.errors, 0);
+  const inner = (await hierarchy(page.wire, inside.project!.id)).items;
+  for (const link of inner.filter(item => item.link)) {
+    assert.match(link.link!.root, /^design\/copy\//);
+    assert.ok(
+      inner.some(item => item.parentId === link.id),
+      `the link ${link.name} shows nothing`,
+    );
+  }
+});
+
 test('a location that is not given is made of the name in the person’s own folder, and ~ is that folder', async () => {
   const home = await tempFolder('create-home');
   const before = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
@@ -240,7 +301,7 @@ test('a new project is refused without a name or a kind of solution, under a nam
   assert.deepEqual(await code({ name: '  ' }), ['invalid', 'A project needs a name.']);
   assert.deepEqual(await code({ name: 'a/b' }), ['invalid', 'A name cannot contain \\ / : * ? " < > |']);
   assert.deepEqual(await code({ sizeId: '' }), ['invalid', 'Choose what kind of solution it is.']);
-  assert.deepEqual(await code({ exampleId: 'atlas' }), ['invalid', 'That example is not here.']);
+  assert.deepEqual(await code({ exampleId: 'nothing' }), ['invalid', 'That example is not here.']);
   assert.deepEqual(await code({ path: 'relative/folder' }), [
     'not-a-folder',
     'relative/folder is not a whole path. Enter the folder as your computer names it.',
