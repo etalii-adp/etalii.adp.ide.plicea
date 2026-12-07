@@ -14,6 +14,9 @@ import { browserRunner, NOT_HERE } from '../../src/clone-worker/runner';
 import { GitRefused, runGit } from '../../workspace/git/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
+import { utcOfGit } from './git-utc';
+
+const utc = utcOfGit();
 
 const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 let source: string;
@@ -40,7 +43,8 @@ after(async () => {
   await rm(into, { recursive: true, force: true });
 });
 
-const runner = () => browserRunner({ fs, http, address: ADDRESS, through: served.url, headers: { Origin: ORIGIN } });
+const runner = () =>
+  browserRunner({ fs, http, address: ADDRESS, through: served.url, headers: { Origin: ORIGIN }, utc });
 
 test('the published repository is cloned one commit deep through the relay, and its log is what git prints', async () => {
   const dir = join(into, 'plicea');

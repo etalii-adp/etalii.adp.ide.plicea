@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { browserRunner } from '../../src/clone-worker/runner';
 import { GitRefused, runGit, type GitRow, type Ran } from '../../workspace/git/run';
+import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'browser-writes-'));
@@ -19,7 +20,12 @@ after(() => rmSync(top, { recursive: true, force: true }));
 const A = join(top, 'git');
 const B = join(top, 'runner');
 let time = Date.parse('2026-02-01T09:00:00Z') / 1000;
-const runner = browserRunner({ fs, address: 'https://example.test/repo.git', now: () => new Date(time * 1000) });
+const runner = browserRunner({
+  fs,
+  address: 'https://example.test/repo.git',
+  now: () => new Date(time * 1000),
+  utc: utcOfGit(),
+});
 
 const plain = (dir: string, ...args: string[]): string =>
   execFileSync('git', ['-c', 'core.quotepath=false', ...args], {

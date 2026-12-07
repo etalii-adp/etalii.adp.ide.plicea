@@ -56,6 +56,8 @@ export interface RunnerSettings {
   now?: () => Date;
   /** what isomorphic-git says it is */
   version?: string;
+  /* how a time in UTC ends: "Z" as newer git prints it (2.56 does), or "+00:00" as older git does (2.43) */
+  utc?: 'Z' | '+00:00';
 }
 
 /** What the showcase cannot do in a browser (FR-004). */
@@ -227,24 +229,25 @@ interface Commit {
 }
 
 /* a time as git's strict ISO 8601 says it, in the zone it was written in */
-function iso(who: Who): string {
+function iso(who: Who, utc: 'Z' | '+00:00' = 'Z'): string {
   const offset = -who.timezoneOffset;
+  if (offset === 0) return new Date(who.timestamp * 1000).toISOString().slice(0, 19) + utc;
   const local = new Date((who.timestamp + offset * 60) * 1000).toISOString().slice(0, 19);
   const sign = offset < 0 ? '-' : '+';
   const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
   const minutes = String(Math.abs(offset) % 60).padStart(2, '0');
   return `${local}${sign}${hours}:${minutes}`;
 }
-const COMMIT = (commit: Commit, parents = commit.parents): string =>
+const COMMIT = (commit: Commit, parents = commit.parents, utc?: 'Z' | '+00:00'): string =>
   [
     commit.oid,
     short(commit.oid),
     parents.join(' '),
     commit.author.name,
     commit.author.email,
-    iso(commit.author),
+    iso(commit.author, utc),
     commit.committer.name,
-    iso(commit.committer),
+    iso(commit.committer, utc),
     commit.message,
   ].join('\x1f');
 
@@ -762,7 +765,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   const printLog = (shown: Array<{ commit: Commit; parents: string[] }>, limit: number, skip: number): string =>
     shown
       .slice(skip, skip + limit)
-      .map(({ commit, parents }) => COMMIT(commit, parents) + '\0')
+      .map(({ commit, parents }) => COMMIT(commit, parents, settings.utc) + '\0')
       .join('');
 
   /* what two trees differ in, as `diff --name-status -z` prints it, with a file that moved unchanged as renamed */
@@ -821,7 +824,8 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const commit = await commitOf(dir, head, await shallowOf(dir));
       const subject = commit.message.split('\n\n')[0].replace(/\n/g, ' ').trim();
       return answer(
-        [commit.oid, short(commit.oid), commit.author.name, iso(commit.author), subject].join('\x1f') + '\n',
+        [commit.oid, short(commit.oid), commit.author.name, iso(commit.author, settings.utc), subject].join('\x1f') +
+          '\n',
       );
     },
     aheadBehind: async (dir, [upstream]) => {
@@ -872,7 +876,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const oid = await commitNamed(dir, String(hash));
       const commit = await commitOf(dir, oid, await shallowOf(dir));
       const within = root === '' || root === '.' ? '' : String(root);
-      let out = COMMIT(commit) + '\0';
+      let out = COMMIT(commit, commit.parents, settings.utc) + '\0';
       if (commit.parents.length > 1) return answer(out + '\0');
       const before = commit.parents.length
         ? await filesOf(fs, dir, (await commitOf(dir, commit.parents[0], new Set())).tree, within)
@@ -911,7 +915,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const theirs = await commitNamed(dir, String(upstream));
       const ours = await commitNamed(dir, String(branch));
       const shown = await logOf(dir, [ours], '', await reachable(dir, theirs));
-      return answer(shown.map(({ commit }) => COMMIT(commit) + '\0').join(''));
+      return answer(shown.map(({ commit }) => COMMIT(commit, commit.parents, settings.utc) + '\0').join(''));
     },
     checkName: async (dir, [name]) => {
       void dir;

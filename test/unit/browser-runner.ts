@@ -4,5 +4,8 @@
 import * as fs from 'node:fs';
 import { browserRunner } from '../../src/clone-worker/runner';
 import { useGitRunner } from '../../workspace/git/run';
+import { utcOfGit } from './git-utc';
 
-useGitRunner(browserRunner({ fs, address: 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git' }));
+const utc = utcOfGit();
+
+useGitRunner(browserRunner({ fs, address: 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git', utc }));

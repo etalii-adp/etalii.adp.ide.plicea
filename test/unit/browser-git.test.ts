@@ -12,6 +12,9 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { browserRunner, NOT_HERE, SENDS_NOTHING } from '../../src/clone-worker/runner';
 import { GitRefused, runGit, type GitRow, type Ran } from '../../workspace/git/run';
+import { utcOfGit } from './git-utc';
+
+const utc = utcOfGit();
 
 const top = mkdtempSync(join(tmpdir(), 'browser-git-'));
 const repo = join(top, 'repo');
@@ -158,7 +161,7 @@ test('every reading row prints what git prints', async () => {
   const fromGit: Said[] = [];
   for (const [name, ...values] of ASKED)
     fromGit.push(await said((runGit as (...a: unknown[]) => Promise<Ran>)(repo, name, ...valuesOf(values))));
-  const runner = browserRunner({ fs, address: origin });
+  const runner = browserRunner({ fs, address: origin, utc });
   const failures: string[] = [];
   for (const [n, [name, ...values]] of ASKED.entries()) {
     /* `show` of HEAD~1 is asked by its commit, as the program asks it */
@@ -179,7 +182,7 @@ test('every reading row prints what git prints', async () => {
 /* git itself refuses `check-ignore` with the literal paths the program starts it with, and no reader asks it: the
    runner says what git says without them */
 test('what is ignored is said of each path asked', async () => {
-  const runner = browserRunner({ fs, address: origin });
+  const runner = browserRunner({ fs, address: origin, utc });
   assert.deepEqual(await said(runner(repo, 'checkIgnore', [['app.log', 'notes.md', 'dist/out.js']])), {
     out: 'app.log\0dist/out.js\0',
     code: 0,
@@ -189,13 +192,13 @@ test('what is ignored is said of each path asked', async () => {
 
 test('the version passes what the program asks of one', async () => {
   const { tooOld } = await import('../../workspace/git/run');
-  const ran = await browserRunner({ fs, address: origin })(repo, 'version', []);
+  const ran = await browserRunner({ fs, address: origin, utc })(repo, 'version', []);
   assert.match(ran.out, /^git version 2\.47\.0 \(isomorphic-git \d+\.\d+\.\d+\)\n$/);
   assert.equal(tooOld(ran.out), '');
 });
 
 test('what the showcase cannot do is refused in words, and nothing is sent', async () => {
-  const runner = browserRunner({ fs, address: origin });
+  const runner = browserRunner({ fs, address: origin, utc });
   for (const name of [
     'rebase',
     'rebaseGoing',
