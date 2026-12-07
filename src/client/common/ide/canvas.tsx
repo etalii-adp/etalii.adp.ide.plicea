@@ -6,6 +6,8 @@ import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
 import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
+import type { Presence } from '../tool/contract';
+import { PresenceRow } from '../tool/presence.tsx';
 import { portal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
@@ -136,6 +138,7 @@ export const Canvas = ({
   colours,
   noteOn,
   animated,
+  together,
   on,
 }: {
   level: Item;
@@ -150,6 +153,8 @@ export const Canvas = ({
   colours: readonly string[];
   noteOn: NoteActions;
   animated: boolean;
+  /* who takes part where the level is shared with others, and null where it is not */
+  together: Presence | null;
   on: CanvasActions;
 }): VNode => (
   <>
@@ -221,6 +226,7 @@ export const Canvas = ({
       )}
     </div>
     <LevelHead up={level.parent ? on.up : undefined} />
+    {together ? <PresenceRow presence={together} lift={level.own ? 34 : 0} /> : ''}
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
     <Steady>
       <div class="cv-bl" id="cv-note" hidden={!level.own}>
