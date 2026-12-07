@@ -86,7 +86,13 @@ export interface Showcase {
   ready(): Promise<{ workspace: Workspace; session: string } | undefined>;
   /** stops what watches the browser's files, of both portals */
   close(): Promise<void>;
+  /** hands the browser's database over to the worker of another published version: every page of this one is told to
+      load again, and what was written is kept first */
+  retire(): Promise<void>;
 }
+
+/** What a worker tells its pages where a worker of another published version waits for the browser's database. */
+export const NEWER = { newer: true } as const;
 
 export function showcase(settings: ShowcaseSettings): Showcase {
   const published: Published = { ...settings, record: `${settings.settings}/showcase.json` };
@@ -223,6 +229,11 @@ export function showcase(settings: ShowcaseSettings): Showcase {
     async close() {
       (await program?.catch(() => undefined))?.workspace.opened.close();
       (await admin?.catch(() => undefined))?.portal.close();
+    },
+    async retire() {
+      await this.close();
+      await settings.kept?.().catch(() => undefined);
+      for (const control of controls) control.postMessage(NEWER);
     },
   };
 }

@@ -185,6 +185,22 @@ export async function showcaseBlocked(context, site, newPage, stand) {
   await page.locator('text=Try Again').first().waitFor({ timeout: 30000 });
 }
 
+/* A page of another published version while a page of this one is open: the worker of this one hands the browser's
+   database over, its page loads again, and the other version's page is answered at once instead of waiting until it
+   says the storage does not answer. */
+export async function showcaseNewer(context, site, newPage, stand) {
+  const older = await newPage(context);
+  await older.goto(stand.address(site));
+  await row(older, 'Atlas Platform').waitFor({ timeout: 30000 });
+  const reloaded = older.waitForEvent('load', { timeout: 30000 });
+  const newer = await newPage(context);
+  /* a version whose commit the stand-in does not have: its worker works from what this browser keeps */
+  await newer.goto(stand.address(site, 'ide/', 'e'.repeat(40)));
+  await reloaded;
+  await row(newer, 'Atlas Platform').waitFor({ timeout: 30000 });
+  equal(await newer.locator('#away-t').count(), 0, 'the notice that the storage does not answer');
+}
+
 /* the program's pages, and the showcase on another backend, ask nothing of a relay (FR-005, SC-007) */
 export async function noRelay(context, site, newPage, stand) {
   const asked = stand.asked();
