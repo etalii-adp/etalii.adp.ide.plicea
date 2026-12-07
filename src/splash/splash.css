@@ -1,16 +1,4 @@
-/* The start page: one cloud of points in the middle, the line of thought beneath it, and the way in. */
-
-:root {
-  --mark: #32cd32;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --mark: #1f9d2f;
-  }
-}
-:root[data-theme='light'] {
-  --mark: #1f9d2f;
-}
+/* The start page: one cloud of points in the middle, the stage of its story beneath it, and the way in. */
 
 .splash {
   height: 100%;
@@ -79,15 +67,38 @@
   height: 26px;
   padding: 0 12px;
 }
+/* one bar per stage, filling while its stage is in front */
+.sp-bars {
+  display: flex;
+  gap: 6px;
+}
+.sp-bars b {
+  position: relative;
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--ctl);
+}
+.sp-bars i {
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform-origin: left;
+  transform: scaleX(0);
+}
 #sp-line {
   margin: 0;
-  height: 20px;
-  color: var(--muted);
+  min-height: 20px;
+  color: var(--blue);
+  font-weight: 600;
+  text-align: center;
   transition:
     opacity 0.25s,
     transform 0.25s;
 }
-#sp-line.out {
+#sp-line.out,
+#sp-story.out {
   opacity: 0;
   transform: translateY(4px);
 }
@@ -109,15 +120,20 @@
 }
 .sp-copy h1 em {
   font-style: normal;
-  color: var(--mark);
+  color: var(--blue);
 }
 .sp-copy p {
   margin: 14px auto 0;
-  max-width: 54ch;
+  max-width: 60ch;
+  /* as high as the longest story, so the buttons below keep their place when the story changes */
+  min-height: 7.75em;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
   text-wrap: pretty;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
 }
 .sp-acts {
   display: flex;
@@ -143,7 +159,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #sp-line {
+  #sp-line,
+  #sp-story {
     transition: none;
   }
 }
