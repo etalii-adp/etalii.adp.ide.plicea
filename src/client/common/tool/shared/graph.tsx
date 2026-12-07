@@ -2,10 +2,10 @@
    name under it, and an arrow for each relation with what it is called. The graph view draws what its query finds with
    it, and the graph query what was found. */
 import type { VNode } from 'preact';
-import type { GraphLayout } from '../types';
+import type { GraphLayout } from '../../ide/types';
 import { place } from './graph-layout';
 import type { ReadGraph } from './graph-query';
-import { drag } from '../../tool/parts';
+import { drag } from '../parts';
 import { Arrow } from './shared.tsx';
 
 /* how large the dot of a node is, from its middle, how far an arrow stops before it, and how long a relation is at

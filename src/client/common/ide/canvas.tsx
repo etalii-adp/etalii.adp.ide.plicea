@@ -5,10 +5,10 @@ import { ico } from '../icons.tsx';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
 import { worstSeverity } from './severity';
-import { Arrow, LevelHead, Steady, ZoomBar } from './tools/shared.tsx';
+import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
 import { portal } from './portal';
 import type { Item, Point, View } from './types';
-import { ZOOM_STEP } from './zoom';
+import { ZOOM_STEP } from '../tool/shared/zoom';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
    the text that every other item without a picture of its own shows); a tool of its own folder gives its own

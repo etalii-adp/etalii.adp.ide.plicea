@@ -1,7 +1,7 @@
 /* Where the nodes of a graph stand when they are drawn. Three ways: in layers, each node under what leads to it; in
    rings around what leads to everything else; and as a web, where what is related pulls together and everything else
    pushes apart. Each gives the same places for the same graph, every time. */
-import type { GraphLayout } from '../types';
+import type { GraphLayout } from '../../ide/types';
 
 export interface Placed {
   at: Map<string, { x: number; y: number }>;

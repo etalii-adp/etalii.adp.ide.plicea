@@ -1,7 +1,7 @@
 /* How a plane without an edge is zoomed and moved: the canvas of a level, and the surface of a tool that is one. A
    view says how far the plane is zoomed (k) and where its origin is on the room it shows in (x, y), in pixels of the
    page. The wheel zooms around the pointer, at the same pace everywhere. */
-import { clamp } from '../dom';
+import { clamp } from '../../dom';
 
 export interface PlaneView {
   x: number;

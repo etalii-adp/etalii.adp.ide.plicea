@@ -9,7 +9,7 @@
    within() keeps what is inside the area of that name, and near() what is no further from the feature of that name
    than so many kilometres. Its grammar is written for Lark and read by @etalii/lark (lark.ts). */
 import type { Tree } from '@etalii/lark';
-import type { DeepReadonly, GeoFeature, GeoValue } from '../types';
+import type { DeepReadonly, GeoFeature, GeoValue } from '../../ide/types';
 import { isWithin, kmFrom } from './geo';
 import { compare } from './graph-query';
 import { QueryError, reader, trees, word } from './lark';
