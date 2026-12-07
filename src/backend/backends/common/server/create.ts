@@ -2,6 +2,7 @@
    the page keeps a project. A project can be made as a copy of an example instead: then it is all the example is. */
 import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../../../storage/backend';
+import { addressRefusal } from '../../../../storage/remotes';
 import { CHANGES } from '../../../../storage/changes';
 import {
   Catalogue,
@@ -9,7 +10,7 @@ import {
   type ProjectExample,
   type ProjectWizard,
 } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
-import { RefKind } from '../../../../storage/gen/adp/storage/v1/git_pb';
+import { GitRemoteSchema, RefKind } from '../../../../storage/gen/adp/storage/v1/git_pb';
 import { KeptProjectSchema, type KeptProject } from '../../../../storage/gen/adp/storage/v1/kept_pb';
 import {
   Projects,
@@ -94,8 +95,12 @@ export function serveCreate(world: World): void {
     path: string,
     call: Call,
     workspaceId: string,
+    remote: string,
   ): { project: Project } => {
     const kept = create(KeptProjectSchema, example.opened());
+    /* a copy is a repository of its own: it goes where the person said, or nowhere yet */
+    const own = kept.git?.roots[0];
+    if (own) own.remotes = remote ? [create(GitRemoteSchema, { name: 'origin', address: remote })] : [];
     const about = listed(name, path, kept.git?.roots[0]?.branch ?? 'main', example.summary, workspaceId);
     const root = kept.solution!.items.find(item => item.id === kept.solution!.rootId);
     if (root) root.name = name;
@@ -110,13 +115,17 @@ export function serveCreate(world: World): void {
 
   server.on(Projects.method.create, (request, call) => {
     const name = projectName(request.name);
+    /* where its repository goes, checked before anything is made (spec 106, FR-006) */
+    const remote = request.remote.trim();
+    const refusal = remote ? addressRefusal(remote) : '';
+    if (refusal) throw new Refused('invalid', refusal);
     const wizard = asked();
     if (world.projects.projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
       throw new Refused('taken', `There is already a project called "${name}".`);
     if (request.exampleId) {
       const example = world.seed.examples.find(example => example.id === request.exampleId);
       if (!example) throw new Refused('invalid', 'That example is not here.');
-      return copyOf(example, name, request.path, call, request.workspaceId);
+      return copyOf(example, name, request.path, call, request.workspaceId, remote);
     }
     /* the hierarchy the recipes make, as the items of a project: each under the one that holds it */
     const plan = planOf(wizard, kind => world.kinds.get(kind), name, request);
@@ -168,6 +177,7 @@ export function serveCreate(world: World): void {
               branch: about.branch,
               upstream: 'origin/' + about.branch,
               fetched: 'Never fetched',
+              remotes: remote ? [{ name: 'origin', address: remote }] : [],
               refs: [{ name: about.branch, label: about.branch, kind: RefKind.LOCAL, hash: first }],
             },
           ],

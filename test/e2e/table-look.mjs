@@ -103,6 +103,8 @@ try {
   await page.locator('.wz').waitFor();
   await page.locator('[data-example="knowledge"]').dblclick();
   await page.locator('.wz [data-next]').click();
+  /* where its repository goes: Not now (spec 106) */
+  await page.locator('.wz [data-next]').click();
   await page.waitForURL(/ide/);
   await ready();
   await expand(page, 'Knowledge');

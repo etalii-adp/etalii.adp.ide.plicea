@@ -3,6 +3,7 @@
 import type { ComponentChild, VNode } from 'preact';
 import { ico } from '../common/icons.tsx';
 import type {
+  HostingServiceInfo,
   ProjectExampleInfo,
   RecipeAreaInfo,
   RecipeInfo,
@@ -27,8 +28,8 @@ interface Drawn {
 }
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
-   skipped says the project is made as a copy of an example, which the steps between the first and the last ask nothing
-   about. */
+   skipped says the project is made as a copy of an example, which the steps between the first and the last two (its
+   name, and where its repository goes) ask nothing about. */
 const Steps = ({
   labels,
   step,
@@ -43,25 +44,29 @@ const Steps = ({
   sized: boolean;
   skipped: boolean;
   go: (step: number) => void;
-}): VNode => (
-  <>
-    {labels.map((label, i) => (
-      <li>
-        <button
-          type="button"
-          class={'wz-step' + (i === step ? ' on' : '') + (i < step && !(skipped && i > 0) ? ' done' : '')}
-          data-step={i}
-          aria-current={i === step ? 'step' : undefined}
-          disabled={i > reached || (i > 0 && !sized) || (skipped && i > 0 && i < labels.length - 1)}
-          onClick={() => go(i)}
-        >
-          <span class="wz-n">{i < step && !(skipped && i > 0) ? ico('check') : i + 1}</span>
-          {label}
-        </button>
-      </li>
-    ))}
-  </>
-);
+}): VNode => {
+  /* a step a copy of an example asks nothing in */
+  const asksNothing = (i: number): boolean => skipped && i > 0 && i < labels.length - 2;
+  return (
+    <>
+      {labels.map((label, i) => (
+        <li>
+          <button
+            type="button"
+            class={'wz-step' + (i === step ? ' on' : '') + (i < step && !asksNothing(i) ? ' done' : '')}
+            data-step={i}
+            aria-current={i === step ? 'step' : undefined}
+            disabled={i > reached || (i > 0 && !sized) || asksNothing(i)}
+            onClick={() => go(i)}
+          >
+            <span class="wz-n">{i < step && !asksNothing(i) ? ico('check') : i + 1}</span>
+            {label}
+          </button>
+        </li>
+      ))}
+    </>
+  );
+};
 
 /* The wizard: the steps, the step it is at with what that step asks (body), and the way back and on. busy says a
    project is being made. What a step asks is a piece of its own (wz-page), which turns into that of the next step. */
@@ -473,3 +478,114 @@ export const Naming = ({
     </div>
   </>
 );
+
+/* the label of a field a hosting service asks */
+const FIELDS: Record<string, string> = {
+  owner: 'Owner',
+  organization: 'Organization',
+  project: 'Project',
+  namespace: 'Namespace',
+  workspace: 'Workspace',
+  name: 'Repository',
+};
+/* Where the project's repository goes (spec 106): a hosting service with what its address needs, another address, or
+   not now. The address that is written is shown and can be changed; a service's page for a new repository opens in a
+   new tab, with the name to type there where its address takes none. Where the folder's repository goes somewhere
+   already, that is said, and nothing is asked. */
+export const Repository = ({
+  services,
+  choice,
+  fields,
+  address,
+  newPage,
+  nameToType,
+  refused,
+  choose,
+  field,
+  typedAddress,
+}: {
+  services: readonly HostingServiceInfo[];
+  /* a service's id, other or none */
+  choice: string;
+  fields: Readonly<Record<string, string>>;
+  address: string;
+  newPage: string;
+  nameToType: string;
+  refused: string;
+  choose: (choice: string) => void;
+  field: (name: string, value: string) => void;
+  typedAddress: (value: string) => void;
+}): VNode => {
+  const service = services.find(one => one.id === choice);
+  const choices = [
+    ...services.map(one => ({ id: one.id, label: one.name, about: `A repository at ${one.name}` })),
+    { id: 'other', label: 'Another address', about: 'Any address git pushes to' },
+    { id: 'none', label: 'Not now', about: 'Commits stay here until a remote is defined' },
+  ];
+  return (
+    <>
+      <div class="wz-sizes wz-hosts" role="radiogroup" aria-label="Where the repository goes">
+        {choices.map(one => (
+          <button
+            type="button"
+            class={'wz-ex' + (one.id === choice ? ' on' : '')}
+            role="radio"
+            aria-checked={one.id === choice ? 'true' : 'false'}
+            data-host={one.id}
+            onClick={() => choose(one.id)}
+          >
+            <span class="wz-ext">
+              <b>{one.label}</b>
+              <small>{one.about}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+      {choice === 'none' ? (
+        ''
+      ) : (
+        <div class="wz-form wz-remote">
+          {(service?.asks ?? []).map(name => (
+            <>
+              <label for={`wz-f-${name}`}>{FIELDS[name] ?? name}</label>
+              <input
+                class="in mono"
+                id={`wz-f-${name}`}
+                autocomplete="off"
+                spellcheck={false}
+                value={fields[name] ?? ''}
+                onInput={event => field(name, event.currentTarget.value)}
+              />
+            </>
+          ))}
+          <label for="wz-remote">Address</label>
+          <input
+            class="in mono"
+            id="wz-remote"
+            autocomplete="off"
+            spellcheck={false}
+            value={address}
+            placeholder="https://example.org/team/repository.git"
+            aria-invalid={refused ? 'true' : undefined}
+            aria-describedby={refused ? 'wz-rerr' : undefined}
+            onInput={event => typedAddress(event.currentTarget.value)}
+          />
+          <p class="wz-err" id="wz-rerr" role="alert" hidden={!refused}>
+            {refused}
+          </p>
+          {service ? (
+            <p class="wz-new">
+              <a href={newPage} target="_blank" rel="noopener noreferrer" data-new-repository="">
+                {`Create the repository on ${service.name}`}
+              </a>
+              {nameToType ? ` and name it ${nameToType}` : ''}
+              {'. Its address goes in as origin; the first push sends the branch there.'}
+            </p>
+          ) : (
+            ''
+          )}
+        </div>
+      )}
+    </>
+  );
+};

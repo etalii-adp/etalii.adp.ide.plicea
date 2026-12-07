@@ -212,6 +212,17 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
     page asks it before it connects, and connects to nothing where it has nothing to show such a visitor (FR-006). */
 export const visitsClone = (): boolean => chosen().split(':')[0] === 'clone';
 
+/** Where the commits of a repository with no remote stay, as the status bar's warning says it (etalii.adp spec 106,
+    FR-010): on the computer the program runs on, on the server of a hosted service, or in this browser. */
+export const commitsStay = (): string => {
+  const name = chosen().split(':')[0];
+  return name === 'workspace' || name === 'admin'
+    ? 'on this computer'
+    : name === 'hosted'
+      ? 'on the server'
+      : 'in this browser';
+};
+
 /* the backend this visit uses, taking in what the page's address asks for */
 function chosen(inPage?: BackendName): string {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);

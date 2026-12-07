@@ -207,6 +207,8 @@ export async function showcaseWizard(context, site, newPage, stand) {
   await page.locator('[data-example="knowledge"]').click();
   await page.locator('.wz [data-next]').click();
   await page.locator('.wz [data-next]').click();
+  /* where its repository goes: Not now (spec 106) */
+  await page.locator('.wz [data-next]').click();
   await page.waitForURL(/ide/);
   await drawn(page);
   await becomes(
