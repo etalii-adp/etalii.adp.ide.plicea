@@ -20,7 +20,7 @@ import { isPlainFile } from '../../src/storage/disk/level';
 import { readProject, writeProject, type Files, type Part } from '../../src/storage/disk/project';
 import { rootWarnings } from '../../src/storage/disk/root-files';
 import { readSettings } from '../../src/storage/disk/settings';
-import { readTable } from '../../src/storage/disk/table';
+import { readTable } from '../../src/storage/tools/adp/knowledge-designer/disk/tools-disk';
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';

@@ -9,7 +9,7 @@ import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import type { DocumentIdentity } from '../../src/storage/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import { readScribbles, writeScribbles } from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
 import { readSettings } from '../../src/storage/disk/settings';
 import {
   DASHES,

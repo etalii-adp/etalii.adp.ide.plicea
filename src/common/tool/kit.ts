@@ -88,4 +88,4 @@ export { follow, still, take } from '../drag';
 export { slug } from '../../storage/rules';
 export { newShortGuid } from '../../storage/ids';
 /* the objects of a drawing as the lines its file holds, and back (spec 100) */
-export { objectLines as scribblesLines, objectsOf as scribblesObjects } from '../../storage/disk/scribbles';
+export { objectLines as scribblesLines, objectsOf as scribblesObjects } from '../../storage/tools/adp/tools-disk';

@@ -25,8 +25,8 @@ import {
   type DiskError,
 } from '../src/storage/disk/errors';
 import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../src/storage/disk/level';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/storage/disk/page';
-import { readPageHtml } from '../src/storage/disk/page-html';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/storage/tools/adp/tools-disk';
+import { readPageHtml } from '../src/storage/tools/adp/tools-html';
 import { takenBy } from '../src/storage/disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/storage/disk/root-files';
 import { readDocument, type DocumentRead } from '../src/storage/disk/document';

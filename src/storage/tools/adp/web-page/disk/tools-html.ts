@@ -6,7 +6,7 @@
    browser reads it. The parser is for Node: the program that serves a real folder and the build that reads the
    examples import this module, and no page does (checks.mjs). Nothing here reads a disk. */
 import { parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
-import type { HtmlSection } from './page';
+import type { HtmlSection } from './tools-disk';
 
 type Node = DefaultTreeAdapterTypes.ChildNode;
 type Element = DefaultTreeAdapterTypes.Element;

@@ -5,8 +5,8 @@
 
    Nothing here reads a disk, and nothing here reads HTML: `page-html.ts` finds the sections of a `page.html`, and what
    is written is the joining of lines. The page is the document its tool has (tools-document.ts of the page tool). */
-import type { PageDocument, PageSection } from '../documents';
-import type { SectionLine, Settings } from './settings';
+import type { PageDocument, PageSection } from '../../../../documents';
+import type { SectionLine, Settings } from '../../../../disk/settings';
 
 /* a section as `page.html` has it: the `id` of its element where it has one, the element's name, the element as the
    source has it, and the line of the file it starts on */

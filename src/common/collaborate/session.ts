@@ -123,7 +123,9 @@ export class Hosting {
     wire: Wire,
     room: string,
   ) {
-    this.form = sharedFormOf(item.kind) ?? sharedFormOf('scribbles')!;
+    const form = sharedFormOf(item.kind);
+    if (!form) throw new Error(`A ${item.kind} is not shared by a collaboration.`);
+    this.form = form;
     const side: HostSide = {
       form: this.form,
       drawing: () => {

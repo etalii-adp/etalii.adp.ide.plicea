@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Item, KnowledgeTableDocument } from '../../src/storage';
 import { Refused } from '../../src/storage/backend';
-import { readTable, writeTable } from '../../src/storage/disk/table';
+import { readTable, writeTable } from '../../src/storage/tools/adp/knowledge-designer/disk/tools-disk';
 import { ContentStore } from '../../src/storage/stores/content';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import { adp, cloneOfExample, commit, moments, tempFolder, write } from './on-disk';

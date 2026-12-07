@@ -19,9 +19,22 @@ import type {
   TableRow,
   TableSort,
   TableView,
-} from '../documents';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
-import { fail, flag, list as listed, number, once, pairsOf, quoted, scalar, text, Unreadable, word } from './settings';
+} from '../../../../documents';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
+import {
+  fail,
+  flag,
+  list as listed,
+  number,
+  once,
+  pairsOf,
+  quoted,
+  scalar,
+  text,
+  Unreadable,
+  word,
+} from '../../../../disk/settings';
+import type { DiskForm } from '../../../disk';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
 export type TableIdentity = DocumentIdentity;
@@ -441,3 +454,13 @@ export function writeTable(identity: TableIdentity, table: KnowledgeTableDocumen
   if (table.rows.length) lines.push('rows:', ...table.rows.map(row => '  - ' + rowLine(row)));
   return lines.join('\n') + '\n';
 }
+
+/* a knowledge table as the form of a project on disk reads and writes it (src/storage/tools/disk.ts) */
+export const form: DiskForm<KnowledgeTableDocument> = {
+  read: source => {
+    const read = readTable(source);
+    return 'error' in read ? read : { identity: read.identity, document: read.table };
+  },
+  write: writeTable,
+  empty: () => ({ properties: [], views: [], rows: [] }),
+};

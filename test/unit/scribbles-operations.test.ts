@@ -15,7 +15,12 @@
    another size of its letters, measured by what the caller hands. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { objectLines, objectsOf, readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import {
+  objectLines,
+  objectsOf,
+  readScribbles,
+  writeScribbles,
+} from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesObject,

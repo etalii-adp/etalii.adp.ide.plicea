@@ -7,7 +7,7 @@ import { ViewMode, type Place } from '../../../gen/adp/storage/v1/levels_pb';
 import type { Item } from '../../../gen/adp/storage/v1/solution_pb';
 import type { PageDocument } from '../../../documents';
 import { PLAIN_FILE } from '../../../disk/level';
-import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../../../disk/page';
+import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../../../tools/adp/tools-disk';
 import { plainFiles } from '../../../disk/project';
 import {
   writeSettings,

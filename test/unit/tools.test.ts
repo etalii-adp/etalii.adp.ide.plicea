@@ -192,7 +192,8 @@ test('every kind of the catalogue has a folder with what its tool says of it, an
 function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
-    if (entry.isDirectory()) return path === 'src/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+    if (entry.isDirectory())
+      return path === 'src/tools' || path === 'src/storage/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }
