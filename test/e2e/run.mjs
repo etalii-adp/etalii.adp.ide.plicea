@@ -7125,15 +7125,19 @@ await test('mind map: a right click on the background, beside the mind map as we
     ['beside the mind map', beside],
     ['between its nodes', between],
   ]) {
-    const browsers = page.evaluate(
-      ([x, y]) =>
-        new Promise(done =>
-          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true }),
-        ).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className })),
+    /* the page listens before the click, and a click that brings no contextmenu at all is said rather than waited for */
+    await page.evaluate(
+      ([x, y]) => {
+        window.contextmenuSeen = new Promise(done => {
+          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true });
+          setTimeout(() => done('no contextmenu'), 5000);
+        }).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className }));
+      },
       [at.x, at.y],
     );
     await page.mouse.click(at.x, at.y, { button: 'right' });
-    const { prevented, on } = await browsers;
+    const { prevented, on } = await page.evaluate(() => window.contextmenuSeen);
+    assert(prevented !== 'no contextmenu', `a right click ${where} brings no contextmenu`);
     assert(prevented, `the browser's own menu opens ${where}`);
     assert(!String(on).includes('kn'), `the click ${where} is on a node`);
     const menu = page.locator('body > .menu');
