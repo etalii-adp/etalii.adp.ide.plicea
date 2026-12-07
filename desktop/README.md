@@ -26,6 +26,12 @@ It starts on the folder chosen last, or on the person's Documents folder, where 
 
 Help, Getting Started opens the getting-started page of plicea.net, in the app and in a browser alike.
 
+## Updates
+
+The app looks for a newer version among the releases of this repository on GitHub when it starts and every 15 minutes after (Settings, Updates: every 15 minutes, hour, 4 hours, day, or only at the start and when asked), and when asked (Help, Check for Updates, right above About). A preview of the app (a version such as 0.1.3-preview.2) is told of newer previews and releases, a release only of newer releases (`releases.cjs`). A newer version shows as a blue dot on the settings button at the top right, whose tooltip says which, and at the top of that button's menu.
+
+The Windows installer's app and the AppImage download it at once and install it when Plicea is quit, or at once with Restart to Update (electron-updater, from the `latest.yml` and `latest-linux.yml` every release carries; `updates.cjs`). The macOS app, which is not signed, the tar.gz and an app started from a clone say where to download it instead.
+
 A folder named on the command line (`Plicea C:\git\my-repository`) is opened in place of the one remembered.
 
 ## Building it

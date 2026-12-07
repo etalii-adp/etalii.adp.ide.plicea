@@ -4,6 +4,7 @@
    What a setting is is what the most specific level that sets it says: the project over the workspace over the user
    over the host instance, and its default where none sets it. The look of the page and the keys of the commands
    follow what holds, from the moment the project is open and every time a level changes. */
+import { updateEvery } from './app-updates';
 import { personal } from '../../../storage';
 import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
@@ -42,14 +43,20 @@ export const PAGES = {
   tools: 'Tools',
   collaboration: 'Collaboration',
   git: 'Git',
+  updates: 'Updates',
 } as const;
 /* what a page says above its settings, where it says something */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
     'The tools that can be used in this project. A tool that is switched off is not loaded: what it would show opens as text.',
+  [PAGES.updates]:
+    'How often Plicea looks for a newer version on GitHub. A preview is told of previews too, a release only of releases. Where Plicea can install it, it is downloaded at once and installed when Plicea restarts.',
   [PAGES.git]:
     'Who your commits in the showcase are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the showcase.',
 };
+/* how often the desktop app looks for a newer version, in minutes, 0 for only at its start and when asked (desktop/
+   updates.cjs); the page is the app's alone */
+export const UPDATE_EVERY = 'updates.every';
 /* the keys of the author of the commits a visitor of the showcase makes (etalii.adp spec 105, FR-012); the worker
    that answers for the showcase reads them of the person's own level */
 export const AUTHOR_NAME = 'git.authorName';
@@ -114,6 +121,20 @@ const FIXED: readonly Setting[] = [
     label: 'Show the dot grid on canvases and diagrams',
     kind: 'toggle',
     fallback: true,
+  },
+  {
+    key: UPDATE_EVERY,
+    page: PAGES.updates,
+    label: 'Check for updates',
+    kind: 'choice',
+    options: [
+      ['15', 'Every 15 minutes'],
+      ['60', 'Every hour'],
+      ['240', 'Every 4 hours'],
+      ['1440', 'Every day'],
+      ['0', 'Only at the start and when asked'],
+    ],
+    fallback: '15',
   },
   {
     key: AUTHOR_NAME,
@@ -242,6 +263,7 @@ export function applyLayered(): void {
     repaint('editor', 'explorer', 'properties', 'title');
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
   document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
+  updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;
 }

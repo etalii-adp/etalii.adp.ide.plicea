@@ -6,6 +6,7 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, shell, clipboard } = require(
 const { spawn } = require('node:child_process');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
+const updates = require('./updates.cjs');
 
 /* where the program is: beside the app once it is installed, in the build of the folder above while it is developed */
 const PROGRAM = app.isPackaged
@@ -201,7 +202,19 @@ const COMMANDS = {
   developerTools: () => window?.webContents.toggleDevTools(),
   source: () => shell.openExternal(SOURCE),
   quit: () => app.quit(),
+  checkUpdates: () => updates.check(),
+  installUpdate: () => updates.install(),
 };
+/* what is known of a newer version, for the page's settings button and menus (updates.cjs) */
+const sayUpdate = state => window?.webContents.send('plicea:update', state);
+ipcMain.handle('plicea:update', event => (event.sender === window?.webContents ? updates.state() : undefined));
+/* how often to look for a newer version, from the Updates page of the Settings; the app keeps it for its next start */
+ipcMain.on('plicea:update-every', (event, minutes) => {
+  const each = Number(minutes);
+  if (event.sender !== window?.webContents || !Number.isFinite(each) || each < 0) return;
+  if (remembered().updateMinutes !== each) remember({ updateMinutes: each });
+  updates.every(each);
+});
 ipcMain.on('plicea:run', (event, command) => {
   if (!window || event.sender !== window.webContents || !Object.hasOwn(COMMANDS, command)) return;
   COMMANDS[command]();
@@ -302,6 +315,7 @@ function buildMenu() {
         submenu: [
           { label: 'Start Code and Addresses', click: () => showStartCode() },
           { label: 'Program Output', click: () => showOutput() },
+          { label: 'Check for Updates', click: () => updates.check() },
           { type: 'separator' },
           { label: 'Getting Started', click: () => shell.openExternal(GETTING_STARTED) },
           { label: 'Source and Issues', click: () => shell.openExternal(SOURCE) },
@@ -335,5 +349,6 @@ else {
       return;
     }
     if (!(await open(named ? resolve(named) : folderToOpen()))) app.quit();
+    updates.start(sayUpdate, remembered().updateMinutes ?? 15);
   });
 }

@@ -16,14 +16,44 @@ type Command =
   | 'developerTools'
   | 'reload'
   | 'source'
-  | 'quit';
+  | 'quit'
+  | 'checkUpdates'
+  | 'installUpdate';
+
+/* what the app knows of a newer version of Plicea (desktop/updates.cjs) */
+export interface UpdateState {
+  state: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'failed';
+  current: string;
+  version?: string;
+  url?: string;
+  preview?: boolean;
+  installs?: boolean;
+  percent?: number;
+  reason?: string;
+  failed?: string;
+}
 
 interface PliceaApp {
   run: (command: Command) => void;
   platform: string;
+  update: () => Promise<UpdateState | undefined>;
+  onUpdate: (told: (state: UpdateState) => void) => void;
+  updateEvery: (minutes: number) => void;
 }
 
-const app = (): PliceaApp | undefined => (window as unknown as { pliceaApp?: PliceaApp }).pliceaApp;
+export const app = (): PliceaApp | undefined => (window as unknown as { pliceaApp?: PliceaApp }).pliceaApp;
+
+/* whether the person asked to look for a newer version, so that what is found, or that nothing is, is said once */
+let asked = false;
+export const askedForUpdates = (): boolean => {
+  const was = asked;
+  asked = false;
+  return was;
+};
+export const checkForUpdates = (): void => {
+  asked = true;
+  app()?.run('checkUpdates');
+};
 
 /* whether the page runs in the desktop app */
 export const inApp = (): boolean => !!app();
@@ -50,7 +80,7 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
     project < 0 ? 0 : project + 1,
     0,
     command('Open Folder', 'openFolder', 'folder'),
-    command('Restart Program', 'restart', 'update'),
+    command('Restart Program', 'restart', 'play'),
   );
   file.push(
     '-',
@@ -61,7 +91,16 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
   );
   /* View: what a browser has and the app has no bar for */
   at('View').push('-', command('Reload Page', 'reload', 'fetch'), command('Developer Tools', 'developerTools', 'code'));
-  /* Help: what the program said when it started */
+  /* Help: Check for Updates right above About, as an IDE has it; what the program said when it started at the top */
+  const help = at('Help');
+  const about = help.findIndex(
+    entry => !!entry && typeof entry === 'object' && 'label' in entry && /^About /.test(entry.label),
+  );
+  help.splice(about < 0 ? help.length : about, 0, {
+    label: 'Check for Updates',
+    icon: 'update',
+    action: checkForUpdates,
+  });
   at('Help').unshift(
     command('Start Code and Addresses', 'startCode', 'lock'),
     command('Program Output', 'output', 'server'),

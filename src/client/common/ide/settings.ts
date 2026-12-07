@@ -5,6 +5,7 @@
    "Collaboration" (spec 102, FR-044, research R11) is the signalling relays, the STUN servers and a TURN server a
    collaboration connects through, kept as the person's other settings are, in the browser or in the account. What is
    left empty is the deployment's, or else the default. */
+import { inApp } from './app';
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
 import { personal, visitsClone } from '../../../storage';
@@ -107,7 +108,12 @@ function rowsOf(
     settings()
       /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
        not show it */
-      .filter(setting => pages.includes(setting.page) && (setting.page !== PAGES.git || visitsClone()))
+      .filter(
+        setting =>
+          pages.includes(setting.page) &&
+          (setting.page !== PAGES.git || visitsClone()) &&
+          (setting.page !== PAGES.updates || inApp()),
+      )
       .map(setting => {
         const now = holds(setting.key);
         return {
@@ -137,7 +143,14 @@ const shownHere = (): {
 } =>
   portal.settings ?? {
     /* the author of commits is a page of the showcase on a clone alone: elsewhere git's own configuration says it */
-    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration, ...(visitsClone() ? [PAGES.git] : [])],
+    pages: [
+      PAGES.appearance,
+      PAGES.keymap,
+      PAGES.tools,
+      PAGES.collaboration,
+      ...(visitsClone() ? [PAGES.git] : []),
+      ...(inApp() ? [PAGES.updates] : []),
+    ],
     levels: LEVELS,
   };
 
