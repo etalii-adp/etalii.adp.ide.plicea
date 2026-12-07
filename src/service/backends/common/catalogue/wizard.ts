@@ -718,17 +718,15 @@ const other: Recipe[] = [
 ];
 
 /* knowledge management: each tool that was chosen brings one item to think with */
-const knowledge = OFFERED.map(
-  ({ name: kind, offer }): Recipe => ({
-    id: 'knowledge-' + offer.id,
-    name: offer.item,
-    area: 'Knowledge management',
-    sizes: all,
-    needs: [`km-${offer.id}`],
-    about: offer.itemAbout,
-    elements: [item(offer.item, kind)],
-  }),
-);
+const knowledge = OFFERED.map(({ name: kind, offer }): Recipe => ({
+  id: 'knowledge-' + offer.id,
+  name: offer.item,
+  area: 'Knowledge management',
+  sizes: all,
+  needs: [`km-${offer.id}`],
+  about: offer.itemAbout,
+  elements: [item(offer.item, kind)],
+}));
 
 export const RECIPES: Recipe[] = [
   ...perLanguage,

@@ -91,8 +91,8 @@ export const Dashboard = ({ doc }: { doc: DeepReadonly<DashboardDocument> | null
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
 export const Thumb = () => (
-    <>
-      <path d="M4 36l30-16 30 8 34-22 30 12 30-10 30 6" />
-      <path d="M4 39h184" opacity=".5" />
-    </>
-  );
+  <>
+    <path d="M4 36l30-16 30 8 34-22 30 12 30-10 30 6" />
+    <path d="M4 39h184" opacity=".5" />
+  </>
+);
