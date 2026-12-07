@@ -8,7 +8,7 @@ export interface LinkHost {
   dialog(title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void): void;
   menu(items: { label: string; icon?: string; action?: () => void }[], x: number, y: number): void;
   byPath(from: Item, address: string): Item | undefined;
-  pick(item: Item): void;
+  open(item: Item): void;
 }
 
 export const richLinks = (of: LinkHost, item: Item) => ({
@@ -26,7 +26,7 @@ export const richLinks = (of: LinkHost, item: Item) => ({
   follow(address: string, at: { x: number; y: number }): void {
     const found = of.byPath(item, address);
     if (found) {
-      of.pick(found);
+      of.open(found);
       return;
     }
     of.menu(

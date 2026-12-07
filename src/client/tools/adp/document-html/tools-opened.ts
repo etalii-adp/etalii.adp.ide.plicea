@@ -67,7 +67,8 @@ function Styled({ css }: { css: string }): null {
 /* writes the text of a document as one change, made from the text from */
 const written = (item: Item) => (text: string, label: string, from: string) =>
   void host.documents.editSeveral(() => [{ item, doc: text, from }], label);
-const linksOf = (item: Item) => richLinks({ ...host.ui, byPath: host.items.byPath, pick: host.open.pick }, item);
+const linksOf = (item: Item) =>
+  richLinks({ ...host.ui, byPath: host.items.byPath, open: item => host.open.openDoc(item) }, item);
 
 /* the width each document is looked at in, once one was chosen, by its id: kept while the page is open */
 const widths = new Map<string, number>();

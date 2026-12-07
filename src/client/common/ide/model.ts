@@ -312,5 +312,16 @@ export const byPath = (from: Item, address: string): Item | undefined => {
     else if (part && part !== '.') at.push(part);
   }
   const wanted = at.join('/');
-  return everyItem().find(one => one !== from && path(one) === wanted);
+  const is = (one: Item): boolean => one !== from && !one.pseudo && path(one) === wanted;
+  /* the hierarchy as it is drawn first, which holds every item of a level that was opened; every item of the project
+     is asked for the first time a link is followed and is here a moment later */
+  return inHierarchy(ROOT, is) ?? everyItem().find(is);
+};
+const inHierarchy = (item: Item, is: (one: Item) => boolean): Item | undefined => {
+  if (is(item)) return item;
+  for (const child of item.children ?? []) {
+    const found = inHierarchy(child, is);
+    if (found) return found;
+  }
+  return undefined;
 };
