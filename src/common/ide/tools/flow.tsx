@@ -52,8 +52,8 @@ export const Flow = ({
         </button>
       </Side>
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
-        <Surface of={item.id} plane>
+        <LevelHead up={up} />
+        <Surface of={item.id}>
           {flow.nodes.length ? (
             <div class="dg" style={`width:${width}px;height:${height}px`}>
               <svg>

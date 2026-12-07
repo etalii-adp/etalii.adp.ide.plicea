@@ -5,6 +5,7 @@ import { useState } from 'preact/hooks';
 import type { GeoDocument, GeoFeature } from './tools-document';
 import {
   GEOMETRY,
+  LevelHead,
   MapPlane,
   Search,
   Side,
@@ -30,6 +31,7 @@ export const GeoData = ({
   locked,
   colour,
   add,
+  up,
 }: Shown<GeoDocument> & { colour: string; add: () => void }): VNode => {
   const mode = shows === 'map' ? 'map' : 'table';
   const [search, find] = useState('');
@@ -108,7 +110,9 @@ export const GeoData = ({
             move={move}
             picked={picked}
             pick={pick}
-          />
+          >
+            <LevelHead up={up} />
+          </MapPlane>
         </div>
       )}
     </div>

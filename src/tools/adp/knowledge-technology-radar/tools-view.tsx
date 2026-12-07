@@ -47,7 +47,7 @@ export const HypeCycle = ({
   if (!doc?.trends.length)
     return (
       <Nothing says="This technology radar has no trends yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
@@ -70,7 +70,7 @@ export const HypeCycle = ({
         </span>
       </Side>
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           <div class="dg km-hype" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>

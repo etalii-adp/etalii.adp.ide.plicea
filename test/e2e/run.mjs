@@ -2915,6 +2915,65 @@ await test('pipeline: the wheel zooms the diagram of a pipeline around the point
   await page.locator('#doc .dn.on').waitFor();
 });
 
+await test('diagrams: every diagram has the same button that leads a level higher and no name beside it, is moved and zoomed as the canvas of a level, and has the dots of the grid, which the Settings switch off', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Ontology');
+  await expand(page, 'Grid knowledge graph');
+  await row(page, 'Network of Lage Weide').dblclick();
+  await page.locator('#doc .surf.pans .kg-plane').waitFor();
+  /* the header at the top left is the button alone, as on the canvas of a level */
+  assert(
+    (await page.locator('#doc .cv-tl').innerText()).trim() === '' &&
+      (await page.locator('#doc .cv-tl > *').count()) === 1 &&
+      (await page.locator('#doc .cv-tl #cv-up').count()) === 1,
+    `the header of a diagram is not the up button alone: ${await page.locator('#doc .cv-tl').innerHTML()}`,
+  );
+  const surface = page.locator('#doc .surf');
+  const now = () =>
+    surface.evaluate(room => {
+      const on = room.querySelector('.dg').getBoundingClientRect();
+      return {
+        zoom: Number(room.dataset.zoom),
+        left: on.left,
+        top: on.top,
+        grid: getComputedStyle(room).backgroundImage,
+      };
+    });
+  const box = await surface.boundingBox();
+  const before = await now();
+  assert(before.grid.includes('radial-gradient'), 'a diagram has no dots of the grid');
+  /* the wheel zooms without Ctrl, and a press beside the nodes that moves drags the diagram along */
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -200);
+  await page.waitForFunction(was => Number(document.querySelector('#doc .surf').dataset.zoom) > was, before.zoom);
+  const zoomed = await now();
+  await page.mouse.move(box.x + 30, box.y + box.height - 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 130, box.y + box.height - 60, { steps: 5 });
+  await page.mouse.up();
+  const dragged = await now();
+  assert(
+    Math.abs(dragged.left - zoomed.left - 100) <= 2 && Math.abs(dragged.top - zoomed.top + 30) <= 2,
+    `dragging the diagram does not move it along with the pointer: ${JSON.stringify([zoomed, dragged])}`,
+  );
+  /* the grid is switched off for the person, and is gone from the diagram and from the canvas of a level */
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Appearance"]').click();
+  await page.locator('.st-seg [data-level="user"]').click();
+  await page.locator('[id="st-appearance.grid"]').uncheck();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  assert((await now()).grid === 'none', 'the grid shows on a diagram where the Settings switched it off');
+  await page.locator('#cv-up').click();
+  await page.locator('#doc .cv').waitFor();
+  assert(
+    (await page.locator('#doc .cv').evaluate(canvas => getComputedStyle(canvas).backgroundImage)) === 'none',
+    'the grid shows on the canvas of a level where the Settings switched it off',
+  );
+});
+
 await test('toolbox: every tool offers what can be added to it, and adds it where it was dropped or where it belongs, selected', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
@@ -5585,8 +5644,9 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
     `Run does not fit the row of the breadcrumbs: ${JSON.stringify(run)}`,
   );
   assert(
-    (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === 'Telemetry stream',
-    'the diagram of a pipeline does not have the header of a canvas',
+    (await page.locator('#doc .tbody > .cv-tl #cv-up').count()) === 1 &&
+      (await page.locator('#doc .tbody > .cv-tl').innerText()).trim() === '',
+    'the diagram of a pipeline does not have the header of a canvas, with its button alone',
   );
   const ofRun = await controlOf('#crumb-side #f-run');
   assert(
@@ -5706,7 +5766,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   const ask = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(ask === tabs, `the bar with the query is ${ask} high and the row of the tabs ${tabs}`);
   const head = await page.locator('#doc .cv-tl').innerText();
-  assert(head.trim() === 'Network of Lage Weide', `the view has ${head} as the header of its diagram`);
+  assert(head.trim() === '', `the view has ${head} beside the button of the header of its diagram`);
   /* in layers a node is under what leads to it; as a web it is elsewhere, and the choice is kept */
   const top = element => mark(page, element).evaluate(node => node.getBoundingClientRect().top);
   assert(
@@ -5947,7 +6007,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
   assert(bar === tabs, `the bar with the filter is ${bar} high and the row of the tabs ${tabs}`);
   const head = await page.locator('#doc .cv-tl').innerText();
-  assert(head.trim() === 'Loaded transformers', `the map has ${head} as the header of its diagram`);
+  assert(head.trim() === '', `the map has ${head} beside the button of the header of its diagram`);
   assert(
     (await views(page)) === 'text,table,map*' &&
       (await page.locator('#crumb-side .seg').count()) === 0 &&
@@ -6157,7 +6217,7 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await page.locator('#doc .km-graph').waitFor();
   const graph = await head();
   assert(
-    graph.says === 'Technology hype cycle' && graph.leads && graph.under === 10,
+    graph.says === '' && graph.leads && graph.under === 10,
     `a hype cycle graph does not have the header of a canvas at the top left of its diagram: ${JSON.stringify(graph)}`,
   );
   const bar = await page.locator('#doc .tb').evaluate(bar => bar.getBoundingClientRect().height);
@@ -6174,7 +6234,7 @@ await test('diagrams: a diagram has the header of a canvas, which leads a level 
   await middle('a technology radar');
   /* the button of the header leads to the canvas of the level the diagram is in */
   await openTool(page, 'Rollout roadmap');
-  assert((await head()).says === 'Rollout roadmap', 'the header of a diagram does not say which diagram shows');
+  assert((await head()).says === '', 'the header of a diagram says something beside its button');
   await page.locator('#cv-up').click();
   await page.locator('#doc .card').first().waitFor();
   assert(
@@ -6318,10 +6378,13 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
       wheeled.overRuler === 10,
     `the ruler of a zoomed diagram is not as wide as the diagram, or the bar is not over it: ${JSON.stringify(wheeled)}`,
   );
-  /* without Ctrl the wheel scrolls, as it did */
+  /* without Ctrl the wheel zooms as well, as on the canvas of a level */
   await page.mouse.wheel(0, 60);
-  await page.waitForTimeout(150);
-  assert((await zoomBar(page)).says === wheeled.says, 'the wheel without Ctrl zooms a diagram');
+  await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
+  assert(
+    parseInt((await zoomBar(page)).says) < parseInt(wheeled.says),
+    'the wheel without Ctrl does not zoom a diagram out',
+  );
   /* Fit shows the whole diagram, in the middle of its room, and is no closer than 100% */
   await zoomTo(page, 'fit');
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
@@ -6350,12 +6413,13 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     (await zoomBar(page)).says === '25%' && (await page.locator('#doc #dg-out').isDisabled()),
     `a diagram is zoomed out further than there is to go: ${(await zoomBar(page)).says}`,
   );
-  /* a diagram that is too high for its room is fitted to how high the room is: nothing of it has to be scrolled to */
+  /* a diagram that is too high for its room, with the room the header and the bar take over and under it, is fitted
+     to how high the room is: all of it shows */
   await openTool(page, 'Charging value chain');
   await page.locator('#doc .km-wardley').waitFor();
   const high = await zoomBar(page);
   assert(
-    high.scrolls[1] > 0,
+    high.plane.bottom - high.plane.top + 2 * 48 > high.room.bottom - high.room.top,
     `a Wardley map is not too high for its room, so Fit is not asked much: ${JSON.stringify(high)}`,
   );
   await zoomTo(page, 'fit');

@@ -61,7 +61,7 @@ export const Ontology = ({
   return (
     <div class="tool">
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           {entities.length ? (
             <div class="dg" style={`width:${width}px;height:${h}px`}>

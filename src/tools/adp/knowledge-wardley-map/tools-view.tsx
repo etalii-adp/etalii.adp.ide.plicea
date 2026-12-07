@@ -35,14 +35,14 @@ export const Wardley = ({
   if (!doc?.components.length)
     return (
       <Nothing says="This Wardley map has no components yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const { components } = doc;
   return (
     <div class="tool">
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           <div class="dg km-wardley" style={`width:${PLANE.width}px;height:${PLANE.height}px`}>
             <svg>

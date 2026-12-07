@@ -7,6 +7,12 @@ export const SLACK = 4;
 /* whether the pointer is still where it was pressed, give or take */
 export const still = (dx: number, dy: number, slack = SLACK): boolean => Math.hypot(dx, dy) < slack;
 
+/* The presses that something on a plane took for itself, as an element that is dragged to another place: the plane
+   under it is not dragged along by them. Whoever takes a press says so before it reaches the plane. */
+const taken = new WeakSet<Event>();
+export const take = (event: Event): void => void taken.add(event);
+export const isTaken = (event: Event): boolean => taken.has(event);
+
 /* what follows the pointer after a press */
 export interface Followed {
   /* the pointer moved: how far it is from where it was pressed; answering false stops hearing of its moves */

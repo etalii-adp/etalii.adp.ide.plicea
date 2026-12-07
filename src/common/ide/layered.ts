@@ -100,6 +100,13 @@ const FIXED: readonly Setting[] = [
     fallback: true,
     own: 'anim',
   },
+  {
+    key: 'appearance.grid',
+    page: PAGES.appearance,
+    label: 'Show the dot grid on canvases and diagrams',
+    kind: 'toggle',
+    fallback: true,
+  },
   ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
     key: 'keymap.' + command,
     page: PAGES.keymap,
@@ -210,6 +217,8 @@ export function applyLayered(): void {
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
   if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length)))))
     repaint('editor', 'explorer', 'properties', 'title');
+  /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
+  document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;
 }

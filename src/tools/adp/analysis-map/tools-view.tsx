@@ -33,7 +33,6 @@ export interface MapShown extends Shown<MapDocument> {
 }
 
 export const MapView = ({
-  item,
   doc,
   shows,
   layers,
@@ -51,7 +50,7 @@ export const MapView = ({
   if (!doc || !layers.length)
     return (
       <Nothing says="This map view has no layers yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const move = (to: MapAt | null): void => {
@@ -119,7 +118,7 @@ export const MapView = ({
             pick={pick}
             clear={LAYERS_WIDE}
           >
-            <LevelHead name={item.name} up={up} />
+            <LevelHead up={up} />
             <div class="gm-layers" id="gm-layers">
               {layers.map(one => (
                 <div

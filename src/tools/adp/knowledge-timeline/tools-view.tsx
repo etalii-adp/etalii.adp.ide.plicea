@@ -66,7 +66,7 @@ export const Timeline = ({
   if (!doc?.elements.length)
     return (
       <Nothing says="This timeline has no elements yet. The Toolbox adds one.">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
       </Nothing>
     );
   const { first, count, wide, rows } = laidOut(doc);
@@ -83,7 +83,7 @@ export const Timeline = ({
   return (
     <div class="tool">
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id} ruled>
           <div class="dg km-time" style={`width:${width}px;min-height:${height}px`}>
             <svg>

@@ -75,7 +75,7 @@ export const GraphView = ({ item, doc, graph, found, picked, pick, locked, chang
         </span>
       </div>
       <div class="tbody">
-        <LevelHead name={item.name} up={up} />
+        <LevelHead up={up} />
         <Surface of={item.id}>
           {graph && part && !says ? (
             <Plane
