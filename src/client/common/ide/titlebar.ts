@@ -23,6 +23,7 @@ import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, locked
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
 import { withApp } from './app';
+import { followUpdates, updateEntries } from './app-updates';
 import { askManageRemotes, noRemoteWarning } from './remotes';
 import { repaint } from './repaint';
 import { Avatar, BranchLabel, CommitCount, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
@@ -359,6 +360,7 @@ export function mountTitlebar(): void {
     h(Menus, { names: Object.keys(shownMenus()), open: (name, button) => menuAt(button, shownMenus()[name]) }),
   );
   draw($('#burger'), ico('menu'));
+  followUpdates();
   $('#burger').onclick = event => {
     const all = shownMenus();
     menuAt(at(event), [
@@ -473,6 +475,7 @@ export function mountTitlebar(): void {
     if (portal.guest) return menu(themes, rect.right - 210, rect.bottom + 3);
     menu(
       [
+        ...updateEntries(),
         ...themes,
         { heading: 'Font size' },
         ...sizes.map(([value, label]) => ({ label, checked: fontSize === value, action: () => setVar('--fs', value) })),

@@ -574,3 +574,19 @@ button.st:hover {
   align-items: center;
   padding-left: 58px;
 }
+
+/* a newer version of the desktop app is known (app-updates.ts): a blue dot at the top right of the settings button */
+#w-gear.has-update {
+  position: relative;
+}
+#w-gear.has-update::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--bg, transparent);
+}

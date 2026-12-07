@@ -28,6 +28,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
+      "updates.cjs",
+      "releases.cjs",
       "package.json"
     ],
     "extraResources": [
@@ -40,7 +42,11 @@
         "to": "LICENSE"
       }
     ],
-    "publish": null,
+    "publish": {
+      "provider": "github",
+      "owner": "etalii-adp",
+      "repo": "etalii.adp.ide.plicea"
+    },
     "win": {
       "target": [
         {
@@ -89,7 +95,11 @@
       "syncDesktopName": true,
       "executableName": "plicea"
     },
-    "afterPack": "after-pack.cjs"
+    "afterPack": "after-pack.cjs",
+    "detectUpdateChannel": false
   },
-  "desktopName": "plicea.desktop"
+  "desktopName": "plicea.desktop",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
 }

@@ -11,6 +11,14 @@ const OVERLAY = process.argv.includes('--plicea-overlay');
 contextBridge.exposeInMainWorld('pliceaApp', {
   platform: process.platform,
   run: command => ipcRenderer.send('plicea:run', String(command)),
+  /* what is known of a newer version (updates.cjs): now, and each time it changes */
+  update: () => ipcRenderer.invoke('plicea:update'),
+  onUpdate: told => {
+    ipcRenderer.removeAllListeners('plicea:update');
+    ipcRenderer.on('plicea:update', (_event, state) => told(state));
+  },
+  /* how often to look for one, in minutes, from the Settings */
+  updateEvery: minutes => ipcRenderer.send('plicea:update-every', Number(minutes)),
 });
 
 /* a colour as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */

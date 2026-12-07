@@ -54,6 +54,7 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
     'Program Output',
     '-',
     'Getting Started',
+    'Check for Updates',
     'About Plicea',
     '-',
     'Source and Issues',

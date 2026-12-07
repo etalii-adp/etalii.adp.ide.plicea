@@ -88,7 +88,11 @@ jobs:
           - os: windows
             runner: windows-latest
             app: desktop/out/win-unpacked/Plicea.exe
-            files: desktop/out/Plicea-*.exe
+            # latest.yml and the blockmap are what the installed app updates itself from (desktop/updates.cjs)
+            files: |
+              desktop/out/Plicea-*.exe
+              desktop/out/Plicea-*.exe.blockmap
+              desktop/out/latest.yml
           - os: macos
             runner: macos-latest
             app: desktop/out/mac-arm64/Plicea.app/Contents/MacOS/Plicea
@@ -98,6 +102,7 @@ jobs:
             app: desktop/out/linux-unpacked/plicea
             files: |
               desktop/out/Plicea-*.AppImage
+              desktop/out/latest-linux.yml
               desktop/out/Plicea-*.tar.gz
     env:
       VERSION: ${{ needs.version.outputs.version }}
