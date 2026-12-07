@@ -2,7 +2,7 @@
 
 Plicea, where every context unfolds: the host of ADP that gathers a solution's knowledge into one hierarchy that people and agents work in, and opens each part in the specialized tool made for it, so a whole solution is designed and developed as one hierarchy, as a showcase in the browser and as a program on a person's own computer (`src/service/workspace/`). Every ADP tool is a diagram, a designer or an editor; these words, and the specification and definition languages (DISL/DID, DESL/DED, EDSL/EDD), mean what [ADP terminology](https://github.com/etalii-adp/etalii.adp/blob/develop/docs/terminology.md) says they mean, which is their single source.
 
-It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says what each folder holds and how the code is written; `architecture.md` says how the parts fit.
+It lived in etalii.adp's folder `hosts/_experiments/hosted` until 6 December 2026, and was moved here with its history by etalii.adp's spec `103-plicea-website`. `README.md` says how to start and how the code is written, and links the pages of `docs/` that describe each part (the IDE page, where things are, the storage, the program, the tools); `architecture.md` says how the parts fit.
 
 ## How work is done here: spec-driven development (GitHub Spec Kit)
 

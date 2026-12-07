@@ -343,7 +343,7 @@ export interface ToolHost {
 
 /* What some tools need of the page besides, each a capability a tool asks for by name (capability in host.ts), so
    that the core above stays what every tool uses and a page that offers no such thing (as the administration portal
-   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-contract.test.ts. */
+   offers no map) is said to offer none. Which tool asks for which is held by test/unit/tool-interface.test.ts. */
 export interface ToolCapabilities {
   readonly toolbox: HostToolbox;
   readonly edits: HostEdits;
