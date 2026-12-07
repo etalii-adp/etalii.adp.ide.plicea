@@ -149,6 +149,45 @@ await test('Enter splits a paragraph in two at once, and what is typed straight 
   assert(/one shared model\n\nThen of the grid/.test(text), `the text: ${text.slice(0, 400)}`);
 });
 
+await test('Enter at the end of a paragraph opens a new one, and what is typed in it, before and after a pause, is a paragraph of its own', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const before = await blocksShown(page);
+  await block(page, 1).click();
+  await block(page, 1).evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  });
+  await page.keyboard.type(' Typed');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second');
+  await settled(page);
+  await page.keyboard.type(' paragraph');
+  await settled(page);
+  const now = await blocksShown(page);
+  assert(now.length === before.length + 1, `not one block more: ${JSON.stringify(now.slice(0, 4))}`);
+  assert(now[1].endsWith(' Typed'), `the first: ${now[1]}`);
+  assert(now[2] === 'paragraph: Second paragraph', `the second: ${now[2]}`);
+  assert(now[3] === before[2], `the block after: ${now[3]}`);
+  const text = await textOf(page);
+  assert(/ Typed\n\nSecond paragraph\n\n/.test(text), `the text: ${text.slice(0, 500)}`);
+  /* Enter at the end with nothing typed after it leaves the text as it was */
+  await block(page, 2).click();
+  await block(page, 2).evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    range.collapse(false);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  });
+  await page.keyboard.press('Enter');
+  await settled(page);
+  assert((await blocksShown(page)).length === now.length, 'an empty paragraph was kept');
+  assert((await textOf(page)) === text, 'Enter alone changed the text');
+});
+
 await test('a heading whose words are all taken out is gone at once, and leaves nothing in the text', async page => {
   await opened(page, 'Architecture overview', 'Documentation');
   const before = await blocksShown(page);
@@ -252,7 +291,7 @@ await test('the Properties count the words and list the headings, and Show bring
   }
 });
 
-await test('a new document from the Explorer opens in Rich text and is typed in at once', async page => {
+await test('a new document from the Explorer starts with the name it is given, opens in Rich text and is typed in at once', async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Documentation').click({ button: 'right' });
@@ -269,7 +308,10 @@ await test('a new document from the Explorer opens in Rich text and is typed in 
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' And more.');
   await settled(page);
-  assert((await textOf(page)).includes('Start writing here. And more.'), 'what was typed is not in the text');
+  const text = await textOf(page);
+  assert(text.includes('Start writing here. And more.'), 'what was typed is not in the text');
+  /* it starts with the name it was given, not the one it was made with */
+  assert(text.startsWith('# Meeting notes\n'), `the heading: ${text}`);
 });
 
 await browser.close();

@@ -170,11 +170,19 @@ export function serveSolution(world: World): void {
     if (name === item.name) return {};
     return step(world, state, call, `Rename ${item.name} to ${name}`, () => {
       const added = state.kept.git!.items.find(tracked => tracked.itemId === item.id)?.state === ChangeState.ADDED;
+      /* a new document that is still what its kind starts one with starts with its new name (hierarchy.ts, restarted) */
+      const kindName = kindOf(world, item).name;
+      const before = keptStarterOf(kindName, item.name);
+      const restarted =
+        before !== undefined && state.documents.get(item.id)?.text === before
+          ? keptStarterOf(kindName, name)
+          : undefined;
       item.name = name;
       if (item.link) item.link.resolved = gitHashOf(item.link.ref + item.name);
       mark(world, state, item, added ? ChangeState.ADDED : ChangeState.MODIFIED);
       tellSolution(world, state, call, [item]);
       tellGit(world, state, call);
+      if (restarted !== undefined) keepDocument(state, item.id, restarted);
       tellContent(world, state, call);
       return {};
     });
