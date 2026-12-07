@@ -467,7 +467,7 @@ export async function walk(page, base, { backend, through } = {}) {
     await page.keyboard.press('Enter');
   });
   await step('add: a document in it', async () => {
-    await context('Guides', 'New', 'Document');
+    await context('Guides', 'New', 'Markdown document');
     await typed('Style guide');
     await page.keyboard.press('Enter');
   });

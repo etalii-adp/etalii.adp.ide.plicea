@@ -1,0 +1,80 @@
+{
+  "examples/smart-charging-strategy/read-me-first.md": [
+    "Smart charging strategy",
+    "More electric cars arrive in every street, and most of them start charging when their drivers come home. This project is how a grid operator thinks that through: what could be done, what will be done, and when.",
+    "How it is composed",
+    "Each area in the Explorer is one step of the thinking, and each item opens in the tool that fits it.",
+    "Knowledge: the tables everything else builds on: the technologies, the stakeholders, the milestones and the risks, each row related to rows of the other tables.",
+    "Explore: a mind map of the options, the technologies over time in a hype cycle graph and on a radar, and a causal loop diagram of why streets get congested.",
+    "Decide: a Wardley map of the value chain, and a knowledge base that logs every decision, insight and open question.",
+    "Plan: the requirements of smart charging, a timeline of the rollout, and a graph of what the rollout depends on.",
+    "How the tools lead to each other",
+    "An element that builds on something elsewhere in the project carries a small button with the icon of that item. Click it to go there: from an option in the mind map to the technology it relies on, from a decision to the map it was taken on, from a requirement to the loop it has to break.",
+    "Open the root in Canvas to see the three areas and the flow between them."
+  ],
+  "examples/atlas-platform/documentation/architecture-overview.md": [
+    "Architecture overview",
+    "Atlas Platform turns meter readings, grid telemetry and customer data into one shared model of the grid, and serves that model to analysts, AI models and the customer portal.",
+    "How the solution is composed",
+    "Each area in the Explorer is one concern. Ingestion lands data in Bronze and Silver tables. Ontology gives that data meaning. Schemas describe every record that enters or leaves. AI and Data analysis read through the ontology, never from raw tables. Portal shows the results to customers.",
+    "Open the root in Canvas to see these areas and the flows between them.",
+    "What is reused",
+    "Design system, linked at a tag, supplies every portal component.",
+    "Identity and access supplies sign-in, roles and the access review.",
+    "Audit logging supplies the audit trail pipeline and its viewer.",
+    "Linked repositories appear as ordinary items. Their branch or tag is chosen per link.",
+    "How a change ships",
+    "Build and verify runs the test suites and validation procedures. Deploy to staging follows on every merge into develop. Deploy to production waits for an approval."
+  ],
+  "examples/atlas-platform/documentation/onboarding-guide.md": [
+    "Onboarding guide",
+    "This document belongs to Documentation in Atlas Platform.",
+    "Summary",
+    "Check the Data quality monitor for the affected source.",
+    "Open the pipeline in its diagram and look for a step marked in red.",
+    "Re-run the pipeline on Staging before touching Production.",
+    "Who to call",
+    "Grid data team during office hours, the operations rota outside them."
+  ],
+  "examples/atlas-platform/documentation/runbooks/portal-outage.md": [
+    "Portal outage",
+    "This runbook belongs to Runbooks in Atlas Platform.",
+    "First response",
+    "Check the Data quality monitor for the affected source.",
+    "Open the pipeline in its diagram and look for a step marked in red.",
+    "Re-run the pipeline on Staging before touching Production.",
+    "Who to call",
+    "Grid data team during office hours, the operations rota outside them."
+  ],
+  "examples/atlas-platform/documentation/decisions/001-ontology-first.md": [
+    "001 Ontology first",
+    "This document belongs to Decisions in Atlas Platform.",
+    "Summary",
+    "Check the Data quality monitor for the affected source.",
+    "Open the pipeline in its diagram and look for a step marked in red.",
+    "Re-run the pipeline on Staging before touching Production.",
+    "Who to call",
+    "Grid data team during office hours, the operations rota outside them."
+  ],
+  "examples/atlas-platform/documentation/decisions/002-linked-repositories-for-reuse.md": [
+    "002 Linked repositories for reuse",
+    "Context",
+    "Three projects need the same sign-in pages, audit trail and component library. Copying them makes the copies drift apart, and git submodules tie the layout of one repository to another.",
+    "Decision",
+    "A reusable feature lives in its own repository and is linked into a project. The Explorer continues the hierarchy from the other location, and the link names the branch or tag to follow. The link is recorded in the parent item's .adp file.",
+    "Consequences",
+    "Items from a linked repository are read-only in the project that links them.",
+    "Production releases expect every link to follow a tag. The Release readiness procedure checks this.",
+    "A newer tag shows up as a note in Problems, so an upgrade is a decision and never a surprise."
+  ],
+  "examples/atlas-platform/documentation/runbooks/pipeline-failure.md": [
+    "Pipeline failure",
+    "This runbook belongs to Runbooks in Atlas Platform.",
+    "First response",
+    "Check the Data quality monitor for the affected source.",
+    "Open the pipeline in its diagram and look for a step marked in red.",
+    "Re-run the pipeline on Staging before touching Production.",
+    "Who to call",
+    "Grid data team during office hours, the operations rota outside them."
+  ]
+}

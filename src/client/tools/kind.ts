@@ -25,6 +25,12 @@ export interface ToolKind {
   /* true where the tool reads and writes real files; until a tool does, a real workspace opens its documents as text
      (research R8) */
   files?: boolean;
+  /* true where the document its tool reads is the text of its file as it is, with nothing around it */
+  text?: boolean;
+  /* true where a level that says nothing of what it takes takes items of the kind */
+  everywhere?: boolean;
+  /* true for the one kind a new project's first document, which says what the New Project wizard was told, is of */
+  brief?: boolean;
   /* the areas of a new project (the New Project wizard) that take items of the kind, beside the kinds an area names
      itself */
   areas?: readonly string[];

@@ -1,0 +1,528 @@
+/* What the rich views of the text documents share (etalii.adp spec 107, research R4 and R5): a document drawn as its
+   blocks, in which a person types where they read, and the bar of formats above it. A tool says how its text is made
+   of blocks, what each block shows, and how a block is written back (RichFormat); everything else is here, and names
+   no tool.
+
+   A block is an element of its own whose content is drawn from the block's text, and drawn again only when that text
+   changes. Typing changes the element; when a change of a block ends (700 ms without a key, leaving the block, a key
+   or button of the bar), what the element shows is read back as ShownNodes, the tool writes the block's new text, and
+   the document is written as one change, which is one step of Undo. What the browser holds of a block a person is
+   typing in is never drawn over by the change it made. */
+import { h, render, type ComponentChild, type VNode } from 'preact';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { safeHtml } from './safe-html';
+
+/* A node as a rich view shows it: an element of the tool's closed list by its tag, a text ('#text'), or a part the
+   view shows and never changes ('#keep'). attrs holds the data-* the tool reads back, and alt of a picture. */
+export interface ShownNode {
+  tag: string;
+  text?: string;
+  attrs: Record<string, string>;
+  children: ShownNode[];
+}
+
+export interface RichBlock {
+  /* where the block's own text starts and ends in the document's text */
+  readonly start: number;
+  readonly end: number;
+  readonly editable: boolean;
+  /* what the block is, as a word the bar and the hover say: a heading, a list, a paragraph, ... */
+  readonly type: string;
+}
+
+/* the formats of the bar: marks on what is selected, and the forms a block can take */
+export type Mark = 'bold' | 'italic' | 'code' | 'strike' | 'link';
+export type Form = 'h1' | 'h2' | 'h3' | 'p' | 'ul' | 'ol' | 'check' | 'quote' | 'pre' | 'rule';
+
+export interface RichFormat<B extends RichBlock> {
+  blocks(text: string): B[];
+  /* what a block shows */
+  shown(block: B, text: string): ShownNode[];
+  /* the document's text once a block shows `shown`; the same text where nothing of it changed */
+  write(text: string, block: B, shown: readonly ShownNode[]): string;
+  /* the document's text once a block takes another form; undefined where it cannot */
+  form(text: string, block: B, form: Form): string | undefined;
+  /* the forms the bar offers, in its order */
+  readonly forms: readonly Form[];
+  /* whether a picture's address is one the view shows */
+  picture?(address: string): string | undefined;
+}
+
+export interface RichProps<B extends RichBlock> {
+  text: string;
+  format: RichFormat<B>;
+  /* why the document cannot be changed, or nothing */
+  locked: string | null;
+  /* writes the document's text as one change, with its label */
+  write(text: string, label: string): void;
+  /* Undo and Redo of the page */
+  undo(redo: boolean): void;
+  /* asks the address of a link, and calls back with it */
+  askLink(given: string, then: (address: string) => void): void;
+  /* a link was clicked with Ctrl (Cmd): its address */
+  follow(address: string, at: { x: number; y: number }): void;
+  /* a class the document's element gets, for the look of the tool */
+  className?: string;
+  /* drawn in each block after its content, as the carets of others */
+  extra?: (index: number) => ComponentChild;
+  /* told where the caret is: the block and the stretch of its text content that is selected */
+  caret?: (at: { block: number; from: number; to: number } | null) => void;
+}
+
+/* ---- the DOM of a block as ShownNodes, and back ---------------------------------------------------------------- */
+
+const PICTURE = /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=\s]+$/i;
+
+/* the elements a shown node is drawn as */
+function drawn(node: ShownNode, picture?: (address: string) => string | undefined): ComponentChild {
+  if (node.tag === '#text') return node.text ?? '';
+  if (node.tag === '#keep') {
+    const block = node.attrs['data-k'] === 'html' && /\n/.test(node.text ?? '');
+    const inner =
+      node.attrs['data-k'] === 'html' || node.attrs['data-k'] === 'htmlInline' ? safeHtml(node.text ?? '') : node.text;
+    return h(block ? 'div' : 'span', { class: 'rich-keep', contentEditable: 'false', ...node.attrs }, inner);
+  }
+  if (node.tag === 'img') {
+    const address = node.attrs['data-h'] ?? '';
+    const src = PICTURE.test(address) ? address : picture?.(address);
+    return src
+      ? h('img', { ...node.attrs, src, contentEditable: 'false' })
+      : h('span', { class: 'rich-alt', ...node.attrs }, node.attrs.alt || address);
+  }
+  if (node.tag === 'li' && node.attrs['data-c'] !== undefined)
+    return h(
+      'li',
+      { ...node.attrs, class: 'rich-task' },
+      h('input', { type: 'checkbox', checked: node.attrs['data-c'] === 'x', contentEditable: 'false', tabIndex: -1 }),
+      ...node.children.map(child => drawn(child, picture)),
+    );
+  if (node.tag === 'a') {
+    const { ['data-h']: address = '', ...rest } = node.attrs;
+    return h('a', { ...rest, 'data-h': address, title: address }, ...node.children.map(child => drawn(child, picture)));
+  }
+  return h(node.tag, node.attrs, ...node.children.map(child => drawn(child, picture)));
+}
+
+/* what an element of a block holds, read back */
+export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
+  const shown: ShownNode[] = [];
+  for (const node of nodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      shown.push({ tag: '#text', text: node.textContent ?? '', attrs: {}, children: [] });
+      continue;
+    }
+    if (!(node instanceof HTMLElement)) continue;
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'input') continue;
+    const attrs: Record<string, string> = {};
+    for (const attribute of Array.from(node.attributes))
+      if (attribute.name.startsWith('data-') || (tag === 'img' && attribute.name === 'alt'))
+        attrs[attribute.name] = attribute.value;
+    if (node.classList.contains('rich-keep')) {
+      shown.push({ tag: '#keep', text: '', attrs, children: [] });
+      continue;
+    }
+    if (node.classList.contains('rich-alt')) {
+      shown.push({ tag: 'img', attrs: { ...attrs, alt: attrs.alt ?? node.textContent ?? '' }, children: [] });
+      continue;
+    }
+    if (tag === 'li') {
+      const box = node.querySelector(':scope > input[type=checkbox]');
+      if (box instanceof HTMLInputElement) attrs['data-c'] = box.checked ? 'x' : ' ';
+    }
+    shown.push({ tag, attrs, children: shownFrom(node.childNodes) });
+  }
+  return shown;
+}
+
+/* ---- the caret, as a place in the text content of a block -------------------------------------------------------- */
+
+function offsetIn(root: Node, node: Node, offset: number): number {
+  const range = document.createRange();
+  range.setStart(root, 0);
+  range.setEnd(node, offset);
+  return range.toString().length;
+}
+export function caretIn(root: HTMLElement): { from: number; to: number } | null {
+  const selection = getSelection();
+  if (!selection?.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
+  return {
+    from: offsetIn(root, range.startContainer, range.startOffset),
+    to: offsetIn(root, range.endContainer, range.endOffset),
+  };
+}
+/* the text node and the offset in it at a place in the text content of an element */
+export function placeOf(root: Node, at: number): { node: Node; offset: number } {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let left = at;
+  let last: Node | null = null;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const length = node.textContent?.length ?? 0;
+    if (left <= length) return { node, offset: left };
+    left -= length;
+    last = node;
+  }
+  return last ? { node: last, offset: last.textContent?.length ?? 0 } : { node: root, offset: root.childNodes.length };
+}
+function putCaret(root: HTMLElement, from: number, to = from): void {
+  const start = placeOf(root, from);
+  const end = placeOf(root, to);
+  const range = document.createRange();
+  range.setStart(start.node, start.offset);
+  range.setEnd(end.node, end.offset);
+  const selection = getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+}
+
+/* ---- a block ------------------------------------------------------------------------------------------------------ */
+
+interface BlockProps {
+  index: number;
+  source: string;
+  nodes: () => ShownNode[];
+  editable: boolean;
+  type: string;
+  picture?: (address: string) => string | undefined;
+  extra?: ComponentChild;
+}
+
+/* the elements of the blocks a person is typing in, which no change of theirs draws over */
+const typing = new WeakSet<HTMLElement>();
+
+function Block({ index, source, nodes, editable, type, picture, extra }: BlockProps): VNode {
+  const element = useRef<HTMLDivElement>(null);
+  const drawnFrom = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const at = element.current;
+    if (!at || drawnFrom.current === source) return;
+    /* a block a person is typing in keeps what they typed; it is drawn anew once they leave it */
+    if (typing.has(at) && drawnFrom.current !== null) return;
+    const caret = at.contains(document.activeElement) || document.activeElement === at ? caretIn(at) : null;
+    render(null, at);
+    at.textContent = '';
+    render(h('div', { class: 'rich-in' }, ...nodes().map(node => drawn(node, picture))), at);
+    drawnFrom.current = source;
+    if (caret) putCaret(at, caret.from, caret.to);
+  });
+  return (
+    <div class="rich-block-row">
+      <div
+        ref={element}
+        class={'rich-block' + (editable ? '' : ' rich-fixed')}
+        data-b={index}
+        data-type={type}
+        contentEditable={editable ? 'true' : 'false'}
+        spellcheck={editable}
+        title={editable ? undefined : 'This part is changed in the Text view'}
+      />
+      {extra}
+    </div>
+  );
+}
+
+/* ---- the document ----------------------------------------------------------------------------------------------- */
+
+const QUIET = 700;
+const BAR: readonly { mark?: Mark; form?: Form; label: string; keys: string; icon: string }[] = [
+  { mark: 'bold', label: 'Bold', keys: 'Ctrl+B', icon: 'B' },
+  { mark: 'italic', label: 'Italic', keys: 'Ctrl+I', icon: 'I' },
+  { mark: 'strike', label: 'Strikethrough', keys: 'Ctrl+Shift+X', icon: 'S' },
+  { mark: 'code', label: 'Code', keys: 'Ctrl+E', icon: '</>' },
+  { mark: 'link', label: 'Link', keys: 'Ctrl+K', icon: '🔗' },
+  { form: 'h1', label: 'Heading 1', keys: 'Ctrl+Alt+1', icon: 'H1' },
+  { form: 'h2', label: 'Heading 2', keys: 'Ctrl+Alt+2', icon: 'H2' },
+  { form: 'h3', label: 'Heading 3', keys: 'Ctrl+Alt+3', icon: 'H3' },
+  { form: 'p', label: 'Paragraph', keys: 'Ctrl+Alt+0', icon: '¶' },
+  { form: 'ul', label: 'Bulleted list', keys: 'Ctrl+Shift+8', icon: '•' },
+  { form: 'ol', label: 'Numbered list', keys: 'Ctrl+Shift+7', icon: '1.' },
+  { form: 'check', label: 'Check list', keys: 'Ctrl+Shift+9', icon: '☑' },
+  { form: 'quote', label: 'Quote', keys: 'Ctrl+Shift+.', icon: '❝' },
+  { form: 'pre', label: 'Code block', keys: 'Ctrl+Alt+C', icon: '{ }' },
+  { form: 'rule', label: 'Rule', keys: 'Ctrl+Alt+-', icon: '—' },
+];
+
+/* the button of the bar a key stands for */
+function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
+  if (!(event.ctrlKey || event.metaKey)) return undefined;
+  const key = event.key.toLowerCase();
+  const code = event.code;
+  const named = (event.shiftKey ? 'Shift+' : '') + (event.altKey ? 'Alt+' : '');
+  return BAR.find(button => {
+    const [, ...rest] = button.keys.split('+');
+    const last = rest[rest.length - 1].toLowerCase();
+    const wants = rest
+      .slice(0, -1)
+      .map(part => part + '+')
+      .join('');
+    if (wants !== named) return false;
+    if (/^[0-9]$/.test(last)) return code === 'Digit' + last;
+    if (last === '.') return code === 'Period';
+    if (last === '-') return code === 'Minus';
+    return key === last;
+  });
+}
+
+const MARK_COMMAND: Partial<Record<Mark, string>> = { bold: 'bold', italic: 'italic', strike: 'strikeThrough' };
+
+export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
+  const { text, format, locked } = props;
+  const blocks = useMemo(() => format.blocks(text), [format, text]);
+  const root = useRef<HTMLElement>(null);
+  /* what is pending of a change: the block typed in, and the timer that ends the change */
+  const pending = useRef<{ element: HTMLElement; timer: number } | null>(null);
+  /* what the props are now, for what is called back after they changed */
+  const now = useRef(props);
+  now.current = props;
+  const blocksNow = useRef(blocks);
+  blocksNow.current = blocks;
+
+  /* the block an element belongs to, by its place */
+  const blockOf = (element: HTMLElement): { block: B; index: number } | undefined => {
+    const index = Number(element.dataset.b);
+    const block = blocksNow.current[index];
+    return block ? { block, index } : undefined;
+  };
+  /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was */
+  const settle = (label = 'Typing'): string => {
+    const was = pending.current;
+    const { text: current, format: shape, write } = now.current;
+    if (!was) return current;
+    clearTimeout(was.timer);
+    pending.current = null;
+    typing.delete(was.element);
+    const found = blockOf(was.element);
+    if (!found) return current;
+    const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
+    const next = shape.write(current, found.block, shownFrom(inner.childNodes));
+    if (next !== current) write(next, label);
+    return next;
+  };
+
+  useEffect(() => () => void settle(), []);
+
+  const blockElement = (node: Node | null): HTMLElement | null =>
+    node instanceof Element
+      ? node.closest<HTMLElement>('.rich-block')
+      : (node?.parentElement?.closest<HTMLElement>('.rich-block') ?? null);
+
+  const onInput = (event: Event): void => {
+    const element = blockElement(event.target as Node);
+    if (!element || locked) return;
+    if (pending.current && pending.current.element !== element) settle();
+    typing.add(element);
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = { element, timer: window.setTimeout(() => settle(), QUIET) };
+  };
+
+  /* the block the caret is in, and where in it */
+  const caretBlock = (): { element: HTMLElement; block: B; index: number; at: { from: number; to: number } } | null => {
+    const selection = getSelection();
+    const element = blockElement(selection?.anchorNode ?? null);
+    if (!element || !root.current?.contains(element)) return null;
+    const found = blockOf(element);
+    const at = caretIn(element);
+    return found && at ? { element, ...found, at } : null;
+  };
+
+  const mark = (which: Mark): void => {
+    const place = caretBlock();
+    if (!place || !place.block.editable) return;
+    const command = MARK_COMMAND[which];
+    if (command) document.execCommand(command);
+    else if (which === 'code') {
+      const selection = getSelection();
+      if (!selection?.rangeCount || selection.isCollapsed) return;
+      const range = selection.getRangeAt(0);
+      const code = document.createElement('code');
+      code.textContent = range.toString();
+      range.deleteContents();
+      range.insertNode(code);
+    } else if (which === 'link') {
+      const selection = getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+      if (!range || range.collapsed) return;
+      const given = (range.startContainer.parentElement?.closest('a') as HTMLElement | null)?.dataset.h ?? '';
+      now.current.askLink(given, address => {
+        const link = document.createElement('a');
+        link.dataset.h = address;
+        link.title = address;
+        link.textContent = range.toString();
+        range.deleteContents();
+        range.insertNode(link);
+        typing.add(place.element);
+        pending.current = { element: place.element, timer: 0 };
+        settle('Link');
+      });
+      return;
+    }
+    typing.add(place.element);
+    if (pending.current && pending.current.element !== place.element) settle();
+    pending.current = { element: place.element, timer: 0 };
+    settle(BAR.find(button => button.mark === which)!.label);
+  };
+
+  const form = (which: Form): void => {
+    const written = settle();
+    const place = caretBlock();
+    if (!place) return;
+    const block = now.current.format.blocks(written)[place.index];
+    if (!block) return;
+    const next = now.current.format.form(written, block, which);
+    if (next !== undefined && next !== written)
+      now.current.write(next, BAR.find(button => button.form === which)!.label);
+  };
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (locked) return;
+    const z = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z';
+    const y = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'y';
+    if (z || y) {
+      event.preventDefault();
+      event.stopPropagation();
+      settle();
+      now.current.undo(y || event.shiftKey);
+      return;
+    }
+    const button = barKey(event);
+    if (button) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.mark) mark(button.mark);
+      else if (button.form) form(button.form);
+      return;
+    }
+    if (event.key === 'Enter' && !event.shiftKey) {
+      const place = caretBlock();
+      if (!place) return;
+      if (place.element.querySelector('pre')) {
+        event.preventDefault();
+        document.execCommand('insertText', false, '\n');
+        return;
+      }
+      /* a list makes its next item itself; a paragraph or a heading ends there, and what is after the caret is a
+         paragraph of its own */
+      if (place.element.querySelector('li')) return;
+      event.preventDefault();
+      const inner = place.element.querySelector(':scope > .rich-in') ?? place.element;
+      const selection = getSelection();
+      if (!selection?.rangeCount) return;
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      const after = document.createRange();
+      after.setStart(range.endContainer, range.endOffset);
+      after.setEnd(inner, inner.childNodes.length);
+      const rest = after.extractContents();
+      const paragraph = document.createElement('p');
+      paragraph.append(...Array.from(rest.textContent ? rest.childNodes : [document.createTextNode('')]));
+      for (const node of Array.from(paragraph.querySelectorAll('h1,h2,h3,h4,h5,h6,p')))
+        node.replaceWith(...Array.from(node.childNodes));
+      inner.append(paragraph);
+      typing.add(place.element);
+      pending.current = { element: place.element, timer: 0 };
+      settle('Typing');
+      requestAnimationFrame(() => {
+        const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${place.index + 1}"]`);
+        if (next) {
+          next.focus();
+          putCaret(next, 0);
+        }
+      });
+    }
+  };
+
+  const onClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement;
+    const link = target.closest<HTMLElement>('a[data-h]');
+    if (link && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      now.current.follow(link.dataset.h ?? '', { x: event.clientX, y: event.clientY });
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+      const element = blockElement(target);
+      if (!element || locked) {
+        event.preventDefault();
+        return;
+      }
+      if (pending.current && pending.current.element !== element) settle();
+      typing.add(element);
+      pending.current = { element, timer: 0 };
+      settle(target.checked ? 'Tick' : 'Untick');
+    }
+  };
+
+  const onFocusOut = (event: FocusEvent): void => {
+    const element = blockElement(event.target as Node);
+    if (!element) return;
+    if (pending.current?.element === element) settle();
+    else typing.delete(element);
+  };
+
+  const onSelection = (): void => {
+    if (!props.caret) return;
+    const place = caretBlock();
+    props.caret(place ? { block: place.index, ...place.at } : null);
+  };
+  useEffect(() => {
+    if (!props.caret) return;
+    document.addEventListener('selectionchange', onSelection);
+    return () => document.removeEventListener('selectionchange', onSelection);
+  }, [props.caret]);
+
+  /* a paste is its text: nothing of what was copied comes in as HTML */
+  const onPaste = (event: ClipboardEvent): void => {
+    event.preventDefault();
+    document.execCommand('insertText', false, event.clipboardData?.getData('text/plain') ?? '');
+  };
+
+  return (
+    <div class={'tool rich' + (props.className ? ' ' + props.className : '')}>
+      {locked ? (
+        <div class="rich-locked">{locked}</div>
+      ) : (
+        <div class="rich-bar" role="toolbar" aria-label="Formats">
+          {BAR.filter(button => !button.form || format.forms.includes(button.form)).map(button => (
+            <button
+              key={button.label}
+              type="button"
+              class={'rich-button rich-' + (button.mark ?? button.form)}
+              title={`${button.label} (${button.keys})`}
+              aria-label={button.label}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
+            >
+              {button.icon}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="scroll">
+        <article
+          ref={root}
+          class="prose rich-doc"
+          onInput={onInput}
+          onKeyDown={onKeyDown}
+          onClick={onClick}
+          onFocusOut={onFocusOut}
+          onPaste={onPaste}
+        >
+          {blocks.map((block, index) => (
+            <Block
+              key={index}
+              index={index}
+              source={text.slice(block.start, block.end)}
+              nodes={() => format.shown(block, text)}
+              editable={block.editable && !locked}
+              type={block.type}
+              picture={format.picture}
+              extra={props.extra?.(index)}
+            />
+          ))}
+        </article>
+      </div>
+    </div>
+  );
+}

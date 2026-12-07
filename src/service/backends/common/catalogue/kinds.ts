@@ -29,6 +29,7 @@ export const kindOf = ({
   tool = '',
   takes = [],
   files,
+  text,
 }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
@@ -41,6 +42,7 @@ export const kindOf = ({
   storedFiles: typeof stored === 'object' ? [...stored] : [],
   storedInside: stored === '@',
   files: !!files,
+  text: !!text,
 });
 
 export const KINDS: KindInit[] = TOOLS.map(kindOf);
@@ -59,5 +61,11 @@ export const OPTIONS: Record<string, string[]> = {
   'note-colours': ['yellow', 'green', 'teal', 'blue', 'purple', 'red', 'orange'],
 };
 
-/* what a level takes when it does not say */
-export const DEFAULT_ACCEPTS = ['group', 'doc'];
+/* what a level takes when it does not say: the kinds that say they are taken everywhere */
+export const DEFAULT_ACCEPTS = TOOLS.filter(tool => tool.everywhere).map(tool => tool.name);
+
+/* the kind of the document a new project starts with, which says what the New Project wizard was told */
+export const BRIEF_KIND: string = TOOLS.find(tool => tool.brief)?.name ?? '';
+
+/* whether the document of a kind is the text of its file as it is */
+export const isText = (name: string): boolean => !!TOOLS.find(tool => tool.name === name)?.text;

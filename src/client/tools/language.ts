@@ -10,4 +10,6 @@ export interface Language {
   comment: RegExp;
   /* whether the keys of settings are marked in it, as they are in a text of no language */
   keys?: boolean;
+  /* whether it is prose, in which a quote or a number is no more than a word: nothing of a line is marked but its comment */
+  prose?: boolean;
 }

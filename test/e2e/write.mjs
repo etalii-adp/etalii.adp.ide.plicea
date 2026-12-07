@@ -6,7 +6,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
-import { expand, fromEdit, row, shownText } from './page.mjs';
+import { asText, expand, fromEdit, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -137,6 +137,7 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
     /* the document of an item, with the Tab key and a new line */
     await expand(page, 'Documentation');
     await row(page, 'Architecture overview').click();
+    await asText(page);
     await page.locator('#doc .code.editing').waitFor();
     const document = await text(clone, DOCUMENT);
     const count = document.split('\n').length;
@@ -170,11 +171,48 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
     await onDisk(clone, DOCUMENT, now => now.endsWith('And more. The end.'), 400);
     await page.waitForTimeout(300);
     equal(await page.evaluate(() => window.drawnOver), [], 'the tabs a text that was saved later was drawn over');
+    await asText(page);
     equal(
       await shownText(page),
       await text(clone, GUIDE),
       'the text that shows once the text of another tab was saved',
     );
+  } finally {
+    await program.stop();
+  }
+});
+
+/* the Markdown document in a real workspace (etalii.adp spec 107, T009): a change in its Rich text is in its file a
+   moment later, git names the line of that block alone, the file holds only Markdown, and Undo takes the change back */
+await test('a change of a Markdown document in its Rich text is the line of that block in its file and nothing else, and Undo takes it back', async ({
+  another,
+  errors,
+}) => {
+  const { program, clone, page } = await atlas(another, errors);
+  try {
+    await expand(page, 'Atlas Platform');
+    await expand(page, 'Documentation');
+    await row(page, 'Architecture overview').click();
+    await page.locator('#doc .rich-doc').waitFor();
+    const was = await text(clone, DOCUMENT);
+    const before = await moments(clone.folder);
+    await page.locator('#doc .rich-block').nth(1).click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(' Typed in Rich text.');
+    const now = await onDisk(clone, DOCUMENT, file => file.includes(' Typed in Rich text.'));
+    const line = was.split('\n').findIndex(one => one.startsWith('Atlas Platform turns'));
+    equal(
+      changedLines(clone, DOCUMENT),
+      ['-' + was.split('\n')[line], '+' + was.split('\n')[line] + ' Typed in Rich text.'],
+      'what git says the edit in Rich text is',
+    );
+    equal(status(clone), [` M ${DOCUMENT}`], 'what git says changed after an edit in Rich text');
+    equal(await touched(clone, before, DOCUMENT, dirname(DOCUMENT)), [], 'what else was touched by the edit');
+    assert(!/^(id|kind):/m.test(now), 'The file of a Markdown document holds an id or a kind.');
+    await page.locator('#tree').click({ position: { x: 5, y: 5 } });
+    await fromEdit(page, 'Undo');
+    await onDisk(clone, DOCUMENT, file => file === was);
+    equal(status(clone), [], 'what git says changed after Undo of an edit in Rich text');
   } finally {
     await program.stop();
   }
@@ -337,6 +375,7 @@ await test('a file that changed on disk while it was typed in is not written ove
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
     await row(page, 'Architecture overview').click();
+    await asText(page);
     await page.locator('#doc .code.editing').waitFor();
     const was = await text(clone, DOCUMENT);
     const count = was.split('\n').length;
@@ -425,6 +464,7 @@ await test('a text that is typed in while the program is stopped is kept, and is
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
     await row(page, 'Architecture overview').click();
+    await asText(page);
     await page.locator('#doc .code.editing').waitFor();
     const was = await text(clone, DOCUMENT);
     const count = was.split('\n').length;

@@ -64,8 +64,9 @@ async function shop(files = FILES) {
   };
   const { page, projectId } = await open('Dana Lee', 'dana@example.test');
   const read = (itemId: string) => page.wire.call(Content.method.read, { projectId, itemId });
+  /* a text that a person typed, as the page saves it (a Markdown document is written by its tool otherwise) */
   const save = (itemId: string, baseVersion: string, written: string) =>
-    page.wire.call(Content.method.write, { projectId, itemId, baseVersion, text: written });
+    page.wire.call(Content.method.write, { projectId, itemId, baseVersion, text: written, typed: true });
   const file = (ownerId: string, path: string) => page.wire.call(Content.method.readFile, { projectId, ownerId, path });
   const saveFile = (ownerId: string, path: string, baseVersion: string, written: string) =>
     page.wire.call(Content.method.writeFile, { projectId, ownerId, path, baseVersion, text: written });

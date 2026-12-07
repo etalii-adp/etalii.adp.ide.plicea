@@ -699,10 +699,11 @@ export class DiskProject {
   }
   /* What keeps the tool of an element from reading its file, where its tool reads real files and is not the text
      editor: the file holds nothing, it is not JSON, or it is JSON and not what the tool reads, which the tool's own
-     folder says (tools-reads.ts). Each is said in its own words. */
+     folder says (tools-reads.ts). Each is said in its own words. A tool that reads the text of its file as it is reads
+     any text. */
   private unreadByTool(node: Node, read: string): string | undefined {
     const kind = this.kind(node);
-    if (!kind?.files || !kind.tool || kind.tool === 'code') return undefined;
+    if (!kind?.files || !kind.tool || kind.tool === 'code' || kind.text) return undefined;
     if (!read.trim()) return 'It is empty.';
     let document: unknown;
     try {

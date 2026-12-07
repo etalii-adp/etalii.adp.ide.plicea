@@ -1,5 +1,6 @@
-/* What the page tool shows of a web page somebody else wrote, made so that it runs nothing, loads nothing and reaches
-   nothing of the IDE (spec 099, FR-016; the contract web-page-files.md, section 5).
+/* What a tool shows of HTML somebody else wrote, made so that it runs nothing, loads nothing and reaches nothing of the
+   IDE (spec 099, FR-016; the contract web-page-files.md, section 5). The web page shows its sections with it, and the
+   Markdown and HTML documents what they hold of HTML (spec 107, FR-003, FR-014).
 
    A section is built node by node from a closed list of elements and attributes: its HTML is read by the browser's own
    parser into a document that is not shown, in which no script runs and nothing is loaded, and what the list knows of
@@ -146,8 +147,8 @@ function shown(node: Node, drawn: boolean): ComponentChild {
   return h(name, attributesOf(element, false), ...within(element, false));
 }
 
-/* What is shown of a section, from its HTML. */
-export function sectionOf(html: string): ComponentChildren {
+/* What is shown of a piece of HTML, as a section of a page or HTML within Markdown. */
+export function safeHtml(html: string): ComponentChildren {
   const read = new DOMParser().parseFromString(html, 'text/html');
   return within(read.body, false);
 }
@@ -217,7 +218,7 @@ let last: { css: string; sheet: CSSStyleSheet } | undefined;
 
 /* The style sheet of a page, for the trees of its sections. Nothing of it is in use while it is made safe, so nothing
    it names is asked for. */
-export function sheetOf(css: string): CSSStyleSheet {
+export function safeSheet(css: string): CSSStyleSheet {
   if (last?.css === css) return last.sheet;
   const sheet = new CSSStyleSheet();
   try {

@@ -415,5 +415,27 @@
     "field": "popups\\.0",
     "either": "<span>About (?:ADP|Plicea) ",
     "why": "the experiment is named Plicea, where its pages said ADP: the Help menu has \"About Plicea\" and its version (the owner's choice of 2026-12-06). ADP is still the family of tools, and its mark the mark"
+  },
+  {
+    "field": ".*",
+    "either": ">(?:Markdown d|D)ocument<",
+    "why": "the document of a project is a Markdown document, and is called so wherever its kind is named: the Toolbox, the New menu, the card of a canvas and the Properties (etalii.adp spec 107, FR-001, FR-024)"
+  },
+  {
+    "field": "doc",
+    "either": "<path d=\"M4 5h90M4 15h184M4 24h170M4 33h120\"></path>|<path d=\"M60 8h72\" stroke-width=\"4\"></path><path d=\"M60 20h72M60 28h64M60 36h70\"></path>",
+    "why": "the small picture on the card of a Markdown document is a heading over its lines (etalii.adp spec 107)"
+  },
+  {
+    "step": "tool: (?:Architecture overview|Pipeline failure)|add: a document in it",
+    "field": "doc|panels\\.properties\\.html",
+    "both": "(?:)",
+    "why": "a Markdown document opens in Rich text, with its bar of formats, where its HTML was shown as it was; its Properties count its words and list its headings (etalii.adp spec 107, FR-003, FR-007, FR-012)"
+  },
+  {
+    "step": "tool: Summarize outage",
+    "field": "doc",
+    "both": "(?:)",
+    "why": "a file whose name ends in .md is highlighted as Markdown, which is prose: a number or a quote in it is no more than a word, and only a comment of HTML is marked (etalii.adp spec 107)"
   }
 ]

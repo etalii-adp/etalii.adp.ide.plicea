@@ -31,6 +31,13 @@ export const expand = async (page, name) => {
   const tw = row(page, name).locator('.tw');
   if (!(await tw.evaluate(e => e.classList.contains('open')))) await tw.click();
 };
+/* shows the document that is open as its text, where it has a view of its own beside it, as a Markdown document has */
+export const asText = async page => {
+  const button = page.locator('#dm button[data-dm="text"]');
+  await page.waitForTimeout(0);
+  if ((await button.count()) && !(await button.evaluate(element => element.classList.contains('on'))))
+    await button.click();
+};
 /* the text a document shows, whether it can be typed in or not */
 export const shownText = async page =>
   (await page.locator('#doc .code > div, #doc .code .lines > div').allTextContents()).join('\n');

@@ -216,7 +216,7 @@ async function start(): Promise<void> {
     if (id === 'recipes') {
       const all = offered();
       const root = catalogue.kind('solution');
-      const brief = catalogue.kind('doc');
+      const brief = catalogue.kind(catalogue.briefKind);
       if (!all.length) return h(NoRecipes, { key: id });
       return h(Recipes, {
         key: id,

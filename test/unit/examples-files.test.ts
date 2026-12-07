@@ -24,6 +24,7 @@ import { readTable } from '../../src/service/tools/adp/knowledge-designer/disk/t
 // @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../own-files.mjs';
 import { projectOf } from './project-of';
+import { blocksOf, shownOfBlock, textOf } from '../../src/client/tools/adp/document-markdown/tools-blocks';
 
 const CATALOGUE = catalogue();
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
@@ -380,4 +381,26 @@ test("reading the examples for the build writes nothing into them, and reads the
   assert.deepEqual(Object.keys(read).sort(), paths);
   for (const path of paths)
     assert.equal(read[path], readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n'), path);
+});
+
+/* the Markdown documents of the examples (etalii.adp spec 107, FR-031): each is Markdown, with no line of the HTML it
+   held before, and shows the words it showed then, block by block (test/golden/markdown-text.json) */
+test('every Markdown document of the examples is Markdown, and shows the words it showed as HTML', () => {
+  const golden = JSON.parse(readFileSync('test/golden/markdown-text.json', 'utf8')) as Record<string, string[]>;
+  assert.ok(Object.keys(golden).length >= 7);
+  for (const [file, words] of Object.entries(golden)) {
+    const text = examples[file.replace(/^examples\//, '')];
+    assert.ok(text !== undefined, `${file} is not a file of the examples`);
+    assert.doesNotMatch(text, /^\s*<[a-z]/im, `${file} holds a line of HTML`);
+    const blocks = blocksOf(text);
+    assert.ok(!blocks.some(block => block.type === 'html' || block.type === 'other'), `${file} has a block of HTML`);
+    const shown = blocks.flatMap(block =>
+      block.type === 'list' ? shownOfBlock(block, text).flatMap(list => list.children) : shownOfBlock(block, text),
+    );
+    assert.deepEqual(
+      shown.map(node => textOf(node)),
+      words,
+      file,
+    );
+  }
 });

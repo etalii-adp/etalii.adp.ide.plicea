@@ -15,7 +15,6 @@ import type {
   PageSection,
   SchemaDocument,
   SectionType,
-  TextDocument,
 } from '../../../storage/documents';
 import { Author } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { KeptProjectSchema } from '../../../storage/gen/adp/storage/v1/kept_pb';
@@ -169,11 +168,12 @@ function seedOf(examples: ExampleFiles): Seed {
       ]),
     };
   }
-  function textDocument(state: ProjectState, item: Item): TextDocument {
+  /* the text of a document whose tool reads its file's text as it is: Markdown */
+  function textDocument(state: ProjectState, item: Item): string {
     const folder = parentOf(state, item)?.name ?? '';
     const parts = { name: item.name, folder };
-    if (item.fresh) return { html: fill(documents.fresh, parts, true) };
-    return { html: fill(at(documents.folders, folder) ?? documents.otherwise, parts, true) };
+    if (item.fresh) return fill(documents.fresh, parts, 'markdown');
+    return fill(at(documents.folders, folder) ?? documents.otherwise, parts, 'markdown');
   }
   /* What an item that is in no example starts with: one that was just made, and one a linked repository brought. */
   function unwritten(state: ProjectState, item: Item, world: World): string {
@@ -198,7 +198,7 @@ function seedOf(examples: ExampleFiles): Seed {
         rows: item.fresh ? [] : (at(checks.kinds, item.kind) ?? []),
         lastRun: checks.lastRun,
       } satisfies CheckDocument);
-    if (tool === 'doc') return JSON.stringify(textDocument(state, item));
+    if (kindOf(world, item).text) return textDocument(state, item);
     if (tool === 'code')
       return item.fresh || item.kind === 'csharp' || item.kind === 'python' || item.kind === 'typescript'
         ? ''

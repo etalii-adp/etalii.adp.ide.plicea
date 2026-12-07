@@ -25,6 +25,7 @@ interface Wizard {
   recipes: (RecipeInfo & { sizes: readonly string[]; needs: readonly string[] })[];
   areas: RecipeAreaInfo[];
   brief: string;
+  briefKind: string;
   examples: ProjectExampleInfo[];
   hosting: HostingServiceInfo[];
 }
@@ -66,6 +67,7 @@ export class CatalogueStore {
         stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
         tool: (kind.tool || undefined) as ToolName | undefined,
         ...(kind.files ? { files: true } : {}),
+        ...(kind.text ? { text: true } : {}),
       };
       if (kind.takes.length) this.takes[kind.name] = kind.takes;
     }
@@ -130,6 +132,7 @@ export class CatalogueStore {
       }),
       areas: wizard.areas.map(area => ({ name: area.name, icon: area.icon })),
       brief: wizard.brief,
+      briefKind: wizard.briefKind,
       examples: wizard.examples.map(example => ({
         id: example.id,
         name: example.name,
@@ -167,6 +170,10 @@ export class CatalogueStore {
   /* the name of the document a new project starts with */
   get brief(): string {
     return this.wizard?.brief ?? '';
+  }
+  /* the kind of the document a new project starts with */
+  get briefKind(): string {
+    return this.wizard?.briefKind ?? '';
   }
   /* the questions that are asked for a size, and the recipes that are offered for a size and the options that were
      chosen */

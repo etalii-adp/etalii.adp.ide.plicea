@@ -680,9 +680,10 @@ test('a storage that holds nothing yet still gives a project to work in', async 
   const doc = await project.solution.add(made.item, 'doc');
   project.content.doc(doc.item);
   await soon();
-  assert.equal(project.content.doc(doc.item), null, 'nothing was written of it yet');
-  await project.content.write(doc.item, { html: '<p>First words</p>' });
-  assert.deepEqual(project.content.doc(doc.item), { html: '<p>First words</p>' });
+  /* a new Markdown document starts with its name as a heading (spec 107) */
+  assert.equal(project.content.doc(doc.item), '# New markdown document\n\nStart writing here.');
+  await project.content.write(doc.item, 'First words\n');
+  assert.equal(project.content.doc(doc.item), 'First words\n');
 });
 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {

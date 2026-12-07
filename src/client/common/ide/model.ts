@@ -293,3 +293,24 @@ export function shownChildren(item: Item): Item[] {
   }
   return shown;
 }
+
+/* the item whose file a relative address in the document of another leads to (spec 107, FR-016): read from the folder
+   of that document's file, or from the project's root folder where it begins with a slash; nothing for an address of
+   the web or a mark in the same document */
+export const byPath = (from: Item, address: string): Item | undefined => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) return undefined;
+  let plain: string;
+  try {
+    plain = decodeURIComponent(address.split(/[?#]/)[0]);
+  } catch {
+    return undefined;
+  }
+  if (!plain) return undefined;
+  const at = plain.startsWith('/') ? path(ROOT).split('/') : path(from).split('/').slice(0, -1);
+  for (const part of plain.split('/')) {
+    if (part === '..') at.pop();
+    else if (part && part !== '.') at.push(part);
+  }
+  const wanted = at.join('/');
+  return everyItem().find(one => one !== from && path(one) === wanted);
+};

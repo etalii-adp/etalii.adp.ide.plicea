@@ -18,6 +18,8 @@ export interface KindInfo {
   readonly tool?: ToolName;
   /* its tool reads and writes real files: it opens in that tool wherever its file is */
   readonly files?: boolean;
+  /* the document its tool reads is the text of its file as it is */
+  readonly text?: boolean;
 }
 
 /* modified, or added and not committed */

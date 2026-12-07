@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
-import { Storage, type Item, type ProjectStorage, type RecipeElementInfo, type TextDocument } from '../../src/storage';
+import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/storage';
 import { AREAS, QUESTIONS, RECIPES, SIZES } from '../../src/service/backends/common/catalogue/wizard';
 import { empty } from '../../src/service/backends/empty/seed';
 import { example } from './example-seed';
@@ -226,11 +226,11 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
 
   /* nothing is written but the brief, which says what the wizard was told */
   const brief = child(root, 'Project brief');
-  const text = (await read<TextDocument>(project, brief))!.html;
-  assert.match(text, /^<h1>Harbour Logistics<\/h1><p>Harbour Logistics was started as a web application\./);
-  assert.match(text, /<li><strong>Web front end<\/strong>: React<\/li>/);
-  assert.match(text, /<li><strong>Languages and runtimes<\/strong>: TypeScript on Node\.js<\/li>/);
-  assert.match(text, /<li><strong>React web client<\/strong>, in Web\. /);
+  const text = (await read<string>(project, brief))!;
+  assert.match(text, /^# Harbour Logistics\n\nHarbour Logistics was started as a web application\./);
+  assert.match(text, /^- \*\*Web front end\*\*: React$/m);
+  assert.match(text, /^- \*\*Languages and runtimes\*\*: TypeScript on Node\.js$/m);
+  assert.match(text, /^- \*\*React web client\*\*, in Web\. /m);
   const source = [...project.solution.all()].find(x => x.kind === 'srcfile')!;
   assert.equal(await read(project, source), null, 'a file of a recipe is empty');
   /* the project is a repository with one commit, and nothing to commit or to fix */
@@ -305,7 +305,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   const none = await opened(storage, bare.id);
   assert.deepEqual(names(none.solution.root), ['Project brief']);
   assert.match(
-    (await read<TextDocument>(none, none.solution.root.children![0]))!.html,
+    (await read<string>(none, none.solution.root.children![0]))!,
     /No recipe was chosen, so the hierarchy starts empty\./,
   );
   const first = await none.solution.add(none.solution.root, 'area');
@@ -430,8 +430,5 @@ test('the wizard and the project it makes cross the wire, and a second page at t
     'Documentation',
     'Project brief',
   ]);
-  assert.match(
-    (await read<TextDocument>(project, child(project.solution.root, 'Project brief')))!.html,
-    /^<h1>Across<\/h1>/,
-  );
+  assert.match((await read<string>(project, child(project.solution.root, 'Project brief')))!, /^# Across\n/);
 });

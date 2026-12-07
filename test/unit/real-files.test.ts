@@ -298,6 +298,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .sort(),
     [
       'causalloop in loops',
+      'doc in markdown',
       'geodata in geodata',
       'geomap in geomap',
       'knowledgetable in table',

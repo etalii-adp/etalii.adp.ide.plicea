@@ -11,10 +11,22 @@ import { copied } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
 import { acceptsOf, iconColour, KINDS } from './kinds';
-import { byId, everyItem, lockedWhy, modelNamed, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
+import {
+  byId,
+  byPath,
+  everyItem,
+  lockedWhy,
+  modelNamed,
+  ofKind,
+  ofTool,
+  readOnlyBy,
+  repositoryOf,
+  unwritable,
+} from './model';
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { repaint } from './repaint';
+import { undo } from './undo';
 import { keep, state } from './state';
 import { act, project, refused, storage } from './storage';
 import { kindEntries, kindOf, lockedBy, toolOffers } from './toolbox';
@@ -75,13 +87,13 @@ export const toolHost: ToolHost = {
     shownAs,
   },
   open: { openDoc, openNow, pick, higher, inspect, uninspect },
-  items: { byId, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },
+  items: { byId, byPath, everyItem, ofKind, ofTool, modelNamed, repositoryOf, lockedWhy, readOnlyBy, unwritable },
   catalogue: {
     kind: name => KINDS[name],
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
     acceptsOf,
   },
-  documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads },
+  documents: { editor, edit, editSeveral, unread, waiting, unreadable, leads, undo: redo => undo(redo) },
   tools: { code: codeTool, highlight, form: formTool, check: checkTool, flow: flowTool },
   ui: { menu, toast, dialog, popup, closePopup },
 };
