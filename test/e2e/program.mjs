@@ -288,7 +288,7 @@ export async function connection(program, token = '', origin = undefined, storag
   if (!wire) {
     await build({
       stdin: {
-        contents: `export { Wire } from './src/backend/backends/common/wire/client';
+        contents: `export { Wire } from './src/service/backends/common/wire/client';
           export { Refused } from './src/storage/backend';
           export { Identity } from './src/storage/gen/adp/storage/v1/identity_pb';
           export { Admin, AdminState } from './src/storage/gen/adp/storage/v1/admin_pb';

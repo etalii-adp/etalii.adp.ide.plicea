@@ -42,12 +42,12 @@ const bundle = resolve('test/out/merge/disk.mjs');
 await build({
   stdin: {
     contents: [
-      "export * from './src/backend/disk/settings';",
-      "export * from './src/backend/disk/root-files';",
-      "export * from './src/backend/tools/adp/knowledge-designer/disk/tools-disk';",
-      "export { readScribbles, writeScribbles } from './src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';",
-      "export { readLevel } from './src/backend/disk/level';",
-      "export { hasConflictMarkers } from './src/backend/disk/errors';",
+      "export * from './src/service/disk/settings';",
+      "export * from './src/service/disk/root-files';",
+      "export * from './src/service/tools/adp/knowledge-designer/disk/tools-disk';",
+      "export { readScribbles, writeScribbles } from './src/service/tools/adp/knowledge-scribbles/disk/tools-disk';",
+      "export { readLevel } from './src/service/disk/level';",
+      "export { hasConflictMarkers } from './src/service/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",
     ].join('\n'),
     resolveDir: process.cwd(),

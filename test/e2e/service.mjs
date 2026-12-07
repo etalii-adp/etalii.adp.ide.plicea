@@ -10,7 +10,7 @@ export async function startService(seeded = example => example) {
   const out = 'test/out/e2e/service.mjs';
   await build({
     stdin: {
-      contents: `export { makeWorld } from './src/backend/backends/common/server'; export { exampleSeed } from './src/backend/backends/_example'; export { serve } from './src/backend/backends/common/wire/service';`,
+      contents: `export { makeWorld } from './src/service/backends/common/server'; export { exampleSeed } from './src/service/backends/_example'; export { serve } from './src/service/backends/common/wire/service';`,
       resolveDir: '.',
       loader: 'ts',
     },
