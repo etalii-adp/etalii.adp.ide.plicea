@@ -87,6 +87,7 @@ else
    newest version), and ends. Without this a page of a newer version waited for good, and said the storage does not
    answer. */
 const mine = given.get('commit') ?? '';
+const RETIRE_WITHIN = 3000;
 const versions = new BroadcastChannel('plicea-showcase');
 let holds = false;
 const beaten = new Set<string>();
@@ -113,7 +114,9 @@ void navigator.locks.request(
         if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
         holds = false;
         versions.postMessage({ retired: mine, for: other });
-        void shown.retire().finally(() => {
+        /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
+           goes after a few seconds whatever it does, or the newer version waits for good */
+        void Promise.race([shown.retire(), new Promise(after => setTimeout(after, RETIRE_WITHIN))]).finally(() => {
           versions.close();
           release();
           self.close();

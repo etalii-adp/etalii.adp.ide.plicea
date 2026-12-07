@@ -328,13 +328,17 @@ async function adopted(
   const visitor =
     (kept.session ? workspace.accounts.who(kept.session) : undefined) ??
     workspace.accounts.all.find(found => found.email === VISITOR.email);
+  if (!visitor) {
+    await rm(file, { force: true });
+    return undefined;
+  }
+  /* an email address another account has is refused before anything changes, as a new account's would be */
+  await workspace.accounts.change(visitor.id, { name, email });
   await rm(file, { force: true });
-  if (!visitor) return undefined;
   await workspace.accounts.signOut(visitor);
   /* the visitor's user of the data folder is the account's too, with its new name (amendment 2) */
   const place = await workspace.users?.placeOf(visitor);
   if (place) await place.data.writeUser({ ...place.user, name, account: { ...place.user.account, email } });
-  await workspace.accounts.change(visitor.id, { name, email });
   return workspace.accounts.setPasswordOf(visitor.id, password, { name, email });
 }
 

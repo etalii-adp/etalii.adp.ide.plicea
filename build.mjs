@@ -350,6 +350,24 @@ const listed = await writeOpenSource(
 );
 console.log(`Open-source software: ${listed} listed`);
 
+/* A page names its scripts and style sheets by addresses that stay the same from version to version, and GitHub Pages
+   lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them
+   longer where a browser guesses. Each address in a page carries what it was built from, so a new page asks for its own
+   scripts, and the chunks they import are named by their content already. */
+const stamp = (commit && commit.slice(0, 12)) || version;
+for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(
+  entry => entry.isFile() && entry.name.endsWith('.html'),
+)) {
+  const at = `${file.parentPath}/${file.name}`;
+  const html = await readFile(at, 'utf8');
+  await writeFile(
+    at,
+    html.replace(
+      /\b(src|href)="((?!https?:|\/\/|data:)[^"?#]+\.(?:js|css))"/g,
+      (_whole, name, address) => `${name}="${address}?v=${encodeURIComponent(stamp)}"`,
+    ),
+  );
+}
 const served = {};
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())) {
   const path = `${file.parentPath}/${file.name}`.replaceAll('\\', '/').slice(out.length + 1);
