@@ -251,6 +251,8 @@ A backend is chosen by the address of a page, and the choice holds for the visit
 | `hosted` with `&service=wss://…` | At a service behind a WebSocket. None is hosted; the tests run one on localhost |
 | `workspace` | At the program that served the page, behind a WebSocket at the page's own address. A page the program serves starts with it and needs no `?backend=`; a page of the site cannot use it |
 | `administration` | In the page, starting from the example data folder on every load, and keeping nothing. The administration portal of the showcase starts with it and needs no `?backend=`; no other page uses it |
+| `clone` | In this browser, in a real git clone of this repository at the commit the pages were built from, which a shared worker of the page reads and writes with the program's own stores (etalii.adp spec 105). The visitor's changes are commits on a branch of the clone, kept from visit to visit and seen by every tab; push sends nothing. The published showcase starts with it and has no other backend |
+| `clone:admin` | The administration portal of the same worker, on its own repository made from `examples/administration/` in this browser. The published administration portal starts with it |
 
 A hosted service is reached with Protocol Buffers messages over one WebSocket, in an envelope of this contract's own (hello, request, response, cancel, event, ping, pong). A command carries an id; when its answer is lost it is sent again under the same id and is carried out once. What changes is told to every page as events, and the events a command caused arrive before its answer. A page that was cut off reads again what it missed when the connection is back.
 
@@ -259,6 +261,12 @@ The hierarchy is read a level at a time (`Solution` in the contract). `Read` ans
 In a page the solution store (`stores/solution.ts`) is the one place that asks. It counts who holds a level open (the Explorer for a row that is open, the document area for the level it shows, the content store for the models it reads) and tells the backend when nobody does. An item another store names, such as the item of a problem or of a change, is answered where it is here and asked for where it is not, several in one call. What a search finds is kept and asked again when the hierarchy changes, for as long as somebody reads it. Opening a project asks what does not depend on each other at once: the hierarchy, the window's state and the models first, then the other stores, the levels the window had open and the items it names. `common/ide/levels.ts` holds the levels the Explorer and the document area draw, and `common/ide/repaint.ts` draws a part of the page again when what it asked for is here, and no other part.
 
 `checks.mjs` holds the boundary, and the build runs it first and builds nothing when it finds something: a page that uses what a browser keeps or a way to a network itself (`localStorage`, `indexedDB`, `fetch`, `WebSocket` and the like), a page that imports past the five modules above, a page that imports anything of the program (`workspace/`), and a name of the example data anywhere but in the examples and its YAML files, the TypeScript beside them included.
+
+### The showcase on a clone
+
+The published showcase is built with `PLICEA_PUBLISH=1 node build.mjs`. Its pages start on the `clone` backend and carry no example data: the examples are what the visitor's browser clones from this repository, at the commit the pages were built from, which the build writes into the pages as `PLICEA_COMMIT` (the checkout's `HEAD`, or `GITHUB_SHA` where it is set; a build from a tree with changes is refused). The clone is fetched through a relay, `relay/`, a Cloudflare Worker that passes the reads of git's smart HTTP protocol to GitHub for this one repository and refuses everything else; `PLICEA_RELAY` names it, the deployed one at `https://plicea-git.notion-adp.workers.dev` by default. A build without `PLICEA_PUBLISH` keeps every backend and the examples, and `?backend=clone` tries the clone there too.
+
+No test reaches GitHub or the deployed relay: `test/support/git-stand-in.mjs` serves a bare repository with `git http-backend` on localhost and `test/unit/relayed.ts` puts the relay's own handler in front of it, and the tests of `test/e2e/showcase-clone.mjs` and `test/unit/clone-*.test.ts` clone from it.
 
 ### The example data
 
