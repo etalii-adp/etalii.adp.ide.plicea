@@ -70,7 +70,9 @@ export function reasonOf(error: unknown): string {
   if (status === 403) return 'The relay to GitHub does not answer this address.';
   if (status && status >= 500) return 'GitHub cannot be reached at the moment.';
   if (status) return `GitHub answered ${status}${said ? `: ${String(said).trim()}` : ''}.`;
-  return 'The repository cannot be reached: this browser may be offline.';
+  /* what failed is said too, since an error that is no answer of the relay is not always the network */
+  const what = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  return `The repository cannot be reached: this browser may be offline. (${what})`;
 }
 
 export interface Showcase {
@@ -122,6 +124,7 @@ export function showcase(settings: ShowcaseSettings): Showcase {
         tell({ state: 'ready', outcome, record });
         return ready;
       } catch (error) {
+        console.error('The clone could not be brought up', error);
         const kept = await recordOf(published);
         if (kept) {
           program ??= made();
