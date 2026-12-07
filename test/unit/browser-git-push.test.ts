@@ -135,3 +135,83 @@ test("a visitor's repository is pushed through the relay with the token of the p
     await standIn.close();
   }
 });
+
+test('a push reaches a stand-in of each listed hosting service through the relay, with the name that service takes a token by', async () => {
+  for (const [host, path, username] of [
+    ['github.com', '/dana/shop.git', 'x-access-token'],
+    ['dev.azure.com', '/contoso/Harbour/_git/tides', 'azure'],
+    ['gitlab.com', '/dana/shop.git', 'oauth2'],
+    ['bitbucket.org', '/dana/shop.git', 'x-token-auth'],
+  ]) {
+    const standIn = await startHostingStandIn({ path, token: TOKEN });
+    const passage = await relayedHost(standIn.url, host);
+    const credentials = new Credentials(memoryTokens());
+    const runner = browserRunner({
+      fs,
+      http,
+      address: 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git',
+      relay: passage.relay,
+      credentials,
+      headers: { Origin: ORIGIN },
+      now: () => new Date(),
+      utc: utcOfGit(),
+    });
+    const dir = join(top, `to-${host}`);
+    try {
+      fs.mkdirSync(dir);
+      plain(dir, 'init', '--quiet', '--initial-branch=main');
+      plain(
+        dir,
+        '-c',
+        'user.name=Dana',
+        '-c',
+        'user.email=dana@example.test',
+        'commit',
+        '--quiet',
+        '--allow-empty',
+        '-m',
+        'Start',
+      );
+      const address = `https://${host}${path}`;
+      await runner(dir, 'remoteAdd', ['origin', address]);
+      await credentials.lend(address, TOKEN, false);
+      await runner(dir, 'pushNew', ['origin', 'main']);
+      assert.equal(plain(standIn.bare, 'rev-parse', 'main'), plain(dir, 'rev-parse', 'main'), host);
+      const names = standIn.requests
+        .map(one => /^Basic (.+)$/.exec(String(one.headers.authorization ?? ''))?.[1])
+        .filter(Boolean)
+        .map(
+          given =>
+            Buffer.from(given as string, 'base64')
+              .toString()
+              .split(':')[0],
+        );
+      assert.ok(names.length && names.every(name => name === username), `${host}: ${names.join(', ')}`);
+    } finally {
+      await passage.close();
+      await standIn.close();
+    }
+  }
+});
+
+test('the showcase takes only an https address of a listed hosting service for a remote', async () => {
+  const runner = browserRunner({
+    fs,
+    address: 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git',
+    credentials: new Credentials(memoryTokens()),
+    now: () => new Date(),
+    utc: utcOfGit(),
+  });
+  const dir = join(top, 'only-listed');
+  fs.mkdirSync(dir);
+  plain(dir, 'init', '--quiet', '--initial-branch=main');
+  for (const address of [
+    'git@github.com:dana/shop.git',
+    'ssh://github.com/dana/shop.git',
+    'https://example.org/dana/shop.git',
+    '/tmp/shop',
+  ])
+    assert.match(await refusal(runner(dir, 'remoteAdd', ['origin', address])), /pushes over HTTPS to GitHub/, address);
+  await runner(dir, 'remoteAdd', ['origin', 'https://gitlab.com/dana/shop.git']);
+  assert.equal(plain(dir, 'remote', 'get-url', 'origin').trim(), 'https://gitlab.com/dana/shop.git');
+});

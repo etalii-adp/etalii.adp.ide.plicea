@@ -3,7 +3,8 @@
    bar while there is none, which says where the commits stay and opens Manage Remotes. */
 import { h } from 'preact';
 import { dialog } from '../popups';
-import { commitsStay, type Done, type HostingServiceInfo } from '../../../storage';
+import { commitsStay, visitsClone, type Done, type HostingServiceInfo } from '../../../storage';
+import { PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
 import { repaintGit } from './repaint';
 import { act, project, storage } from './storage';
@@ -38,6 +39,8 @@ export async function askManageRemotes(): Promise<void> {
       services: offered,
       projectName: () => project.info.name,
       adding: !project.git.remotes.length,
+      /* the showcase's copy of the examples keeps where it comes from (FR-019) */
+      readOnly: visitsClone() && project.git.remotes.some(remote => remote.address === PLICEA_REPOSITORY),
       add: (name: string, address: string) => change(project.git.addRemote(name, address)),
       rename: (from: string, to: string) => change(project.git.renameRemote(from, to)),
       setAddress: (name: string, address: string) => change(project.git.setRemoteAddress(name, address)),

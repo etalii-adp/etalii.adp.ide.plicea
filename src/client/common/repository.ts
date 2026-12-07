@@ -1,8 +1,8 @@
 /* Where a repository goes (spec 106): the set-up of a remote that the New Project wizard and Manage Remotes share. A
    hosting service with what its address needs, another address, or (in the wizard) not now; the address the choice
    makes, which can be typed over; and why it cannot be written, where it cannot. */
-import type { HostingServiceInfo } from '../../storage';
-import { addressRefusal, filled, repositoryName } from '../../storage/remotes';
+import { addressRefusal, filled, hostOf, repositoryName } from '../../storage/remotes';
+import { visitsClone, type HostingServiceInfo } from '../../storage';
 
 export class RemoteSetup {
   /* a hosting service's id, other, or none */
@@ -71,6 +71,11 @@ export class RemoteSetup {
     if (!address) return 'Enter the address of the repository, or choose Not now.';
     const missing = /\{(\w+)\}/.exec(address);
     if (missing) return `Fill in the ${missing[1]} of the address.`;
-    return addressRefusal(address);
+    const refusal = addressRefusal(address);
+    if (refusal) return refusal;
+    /* the showcase pushes over HTTPS to the listed hosting services only (spec 106, FR-016) */
+    if (visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address)))
+      return `The showcase pushes over HTTPS to ${this.services.map(one => one.name).join(', ')} only.`;
+    return '';
   }
 }

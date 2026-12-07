@@ -371,6 +371,17 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   const examplesClone = async (dir: string): Promise<boolean> =>
     (await git.listRemotes({ ...at(dir) })).some(one => one.url === settings.address);
 
+  /* the showcase takes only an https:// address of a listed hosting service for a visitor's remote (FR-016) */
+  const SHOWCASE_ONLY = `The showcase pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only.`;
+  const serviceOf = (address: string) => {
+    const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
+    const host = parsed?.[1].toLowerCase();
+    const service = host && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === host);
+    return parsed && service ? { host: host as string, path: parsed[2], service } : undefined;
+  };
+  const showcaseAddress = (address: string): void => {
+    if (settings.credentials && !serviceOf(address)) refuse(`${SHOWCASE_ONLY} ${address} is not one of them.`, 1);
+  };
   /* A visitor's push of their own repository (spec 106, FR-020): through the relay's second passage, with the token
      given for this push or the one this browser remembers for the repository. The examples' clone sends nothing
      (FR-019). A refusal of the service forgets the token and says what the service said. */
@@ -388,14 +399,10 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       return refuse(
         `fatal: '${to}' does not appear to be a git repository\nfatal: Could not read from remote repository.`,
       );
-    const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
-    const service =
-      parsed && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === parsed[1].toLowerCase());
-    if (!parsed || !service || !settings.relay || !settings.http || !settings.credentials)
-      return refuse(
-        `The showcase pushes over HTTPS to ${hosting.map(one => one.name).join(', ')} only: ${address} is not one of them.`,
-        1,
-      );
+    const reached = serviceOf(address);
+    if (!reached || !settings.relay || !settings.http || !settings.credentials)
+      return refuse(`${SHOWCASE_ONLY} ${address} is not one of them.`, 1);
+    const { service } = reached;
     const credentials = settings.credentials;
     const token = await credentials.forPush(address);
     if (!token)
@@ -408,7 +415,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       const pushed = await git.push({
         ...at(dir),
         http: settings.http,
-        url: `${settings.relay}/${parsed[1].toLowerCase()}${parsed[2]}`,
+        url: `${settings.relay}/${reached.host}${reached.path}`,
         remote: to,
         ref: branch,
         remoteRef: as,
@@ -918,6 +925,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     },
     remoteAdd: async (dir, [name, to]) => {
       if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      showcaseAddress(String(to));
       const remote = String(name);
       if (await hasRemote(dir, remote)) return refuse(`error: remote ${remote} already exists.`, 3);
       await git.addRemote({ ...at(dir), remote, url: String(to) });
@@ -963,6 +971,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     },
     remoteSetUrl: async (dir, [name, to]) => {
       if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      showcaseAddress(String(to));
       const remote = String(name);
       if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote '${remote}'`, 2);
       await git.setConfig({ ...at(dir), path: `remote.${remote}.url`, value: String(to) });

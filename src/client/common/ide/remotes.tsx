@@ -18,6 +18,7 @@ export const ManageRemotes = ({
   services,
   projectName,
   adding,
+  readOnly = false,
   add,
   rename,
   setAddress,
@@ -28,6 +29,8 @@ export const ManageRemotes = ({
   projectName: () => string;
   /* the set-up of a new remote is open to start with */
   adding: boolean;
+  /* the remotes are shown and nothing of them is changed */
+  readOnly?: boolean;
   add: (name: string, address: string) => Promise<boolean>;
   rename: (from: string, to: string) => Promise<boolean>;
   setAddress: (name: string, address: string) => Promise<boolean>;
@@ -160,7 +163,7 @@ export const ManageRemotes = ({
                     ''
                   )}
                 </td>
-                <td class="rm-row">
+                <td class="rm-row" hidden={readOnly}>
                   <button
                     type="button"
                     class="btn"
@@ -186,7 +189,14 @@ export const ManageRemotes = ({
           This repository has no remote yet.
         </p>
       )}
-      <div class="rm-acts">
+      {readOnly ? (
+        <p class="dlg-hint" id="rm-read-only">
+          This copy of the examples keeps the repository it comes from, and sends nothing there.
+        </p>
+      ) : (
+        ''
+      )}
+      <div class="rm-acts" hidden={readOnly}>
         <button
           type="button"
           class="btn"
