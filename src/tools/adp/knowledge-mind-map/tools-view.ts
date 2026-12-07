@@ -1,6 +1,6 @@
 import { MindMap } from './tools-view.tsx';
 import type { MindMapDocument } from './tools-document';
-import { addChild, COLOUR_VALUE, colourCss, COLOURS, inherited, nodeAt, remove } from './tools-operations';
+import { addChild, newNodeId, COLOUR_VALUE, colourCss, COLOURS, inherited, nodeAt, remove } from './tools-operations';
 import { capability, host } from '../../../common/tool/host';
 import { removes, typed, toolBy, type Tool } from '../../../common/tool/kit';
 
@@ -24,7 +24,7 @@ export const view: Tool = toolBy(() =>
           follow: id => collaborate.follow(shown.item, id),
         },
       }),
-    empty: () => ({ root: { text: 'Central topic' } }),
+    empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
     offers: [{ title: 'Nodes', entries: [{ id: 'branch', label: 'Branch', icon: 'mindmap', colour: 'purple' }] }],
     /* a branch goes under the node that is marked, and under the central topic when none is */
     add: (doc, { picked }) => addChild(doc, picked || 'r'),
