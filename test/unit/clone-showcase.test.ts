@@ -280,8 +280,16 @@ test('the first account made where the former visitor worked takes the visitorâ€
   assert.ok(defaultId);
   assert.equal(listed.projects.find(project => project.name === 'Visitor Notes')?.workspaceId, defaultId);
   assert.ok(!fs.existsSync(join(folder, 'settings', 'visitor.json')));
-  /* the visitor's email address signs in no more; a second account is a new one */
+  /* the visitor's email address signs in no more; the account it became signs in again, as one user */
   await assert.rejects(page.signIn('visitor@showcase.plicea.net'));
+  await page.wire.call(Identity.method.signOut, {});
+  await page.signIn('eve@example.org');
+  assert.equal((await page.wire.call(Identity.method.read, {})).user?.name, 'Eve');
+  /* an email address in use is refused, for a new account as for the one that takes the visitor's work over */
+  const again = pageOf(of);
+  await assert.rejects(again.create('Eve again', 'eve@example.org'), /eve@example.org/);
+  again.close();
+  /* a second account is a new one */
   const other = pageOf(of);
   await other.create('Fay', 'fay@example.org');
   const theirs = (await other.wire.call(Projects.method.read, {})).projects.map(project => project.name);
