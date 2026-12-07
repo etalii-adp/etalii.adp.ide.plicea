@@ -215,3 +215,30 @@ test('what the showcase cannot do is refused in words, and nothing is sent', asy
     false,
   );
 });
+
+/* A file changed to the same size in the second the index was written keeps the time the index has of it (racily
+   clean, as git calls it): git compares its content and says it is modified, and so does the runner, as when a user of
+   the showcase's administration portal is locked out at once (`state: active` becomes `state: locked`). */
+test('a file changed to the same size in the second of the index is modified', async () => {
+  const racy = join(top, 'racy');
+  fs.mkdirSync(racy);
+  const here = (...args: string[]) =>
+    execFileSync('git', ['-c', 'user.name=A', '-c', 'user.email=a@example.test', ...args], {
+      cwd: racy,
+      encoding: 'utf8',
+    });
+  here('init', '--quiet', '--initial-branch=develop');
+  const file = join(racy, 'user.adp');
+  const second = new Date(Math.floor(Date.now() / 1000) * 1000);
+  writeFileSync(file, 'state: active\n');
+  fs.utimesSync(file, second, second);
+  here('add', '.');
+  here('commit', '--quiet', '-m', 'first');
+  writeFileSync(file, 'state: locked\n');
+  fs.utimesSync(file, second, second);
+  fs.utimesSync(join(racy, '.git', 'index'), second, second);
+  const fromGit = (await runGit(racy, 'status', '')).out;
+  const ours = (await browserRunner({ fs, address: origin, utc })(racy, 'status', [''])).out;
+  assert.match(fromGit, /1 \.M .* user\.adp/);
+  assert.equal(ours, fromGit);
+});

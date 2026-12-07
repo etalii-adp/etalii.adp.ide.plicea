@@ -599,6 +599,13 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     for (const entry of index.filter(entry => entry.stage > 0))
       conflicted.set(entry.path, [...(conflicted.get(entry.path) ?? []), entry]);
     const files = await worktreeOf(dir, within);
+    /* An entry written in the same second as the index is racily clean, as git calls it: a file changed in that second
+       to the same size, as `state: active` becomes `state: locked`, keeps the time the index has, so its content is
+       compared instead. */
+    const indexed = await fs.promises
+      .lstat(`${dir}/.git/index`)
+      .then(stats => Math.floor(stats.mtimeMs / 1000))
+      .catch(() => 0);
     const lines: Array<[string, string]> = [];
     const removed: Array<{ path: string; leaf: Leaf; worktree: number }> = [];
     const added: Array<{ path: string; entry: Entry; xy: string; worktree: number }> = [];
@@ -616,7 +623,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
       if (entry) {
         if (!file) y = 'D';
         else if (file.mode !== entry.mode) y = 'M';
-        else if (file.size !== entry.size || file.mtime !== entry.mtime) {
+        else if (file.size !== entry.size || file.mtime !== entry.mtime || entry.mtime >= indexed) {
           if ((await hashOf(dir, path)) !== entry.oid) y = 'M';
         }
       } else worktree = 0;
