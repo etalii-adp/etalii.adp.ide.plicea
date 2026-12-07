@@ -38,7 +38,7 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
   assert.deepEqual(labels(menus.File), [
     'New Item…',
     'Open Project…',
-    'Open Folder…',
+    'Open Folder',
     'Restart Program',
     '-',
     'Close Project',
@@ -50,8 +50,8 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
   ]);
   assert.deepEqual(labels(menus.View), ['Full Screen', '-', 'Reload Page', 'Developer Tools']);
   assert.deepEqual(labels(menus.Help), [
-    'Start Code and Addresses…',
-    'Program Output…',
+    'Start Code and Addresses',
+    'Program Output',
     '-',
     'Getting Started',
     'About Plicea',
@@ -67,5 +67,5 @@ test('the administration portal has its own Open User Portal, and no entry that 
   says({ administration: {} } as Portal);
   const file = labels(withApp(shell()).File);
   assert.ok(!file.includes('Open Administration Portal'));
-  assert.ok(file.includes('Open Folder…') && file.includes('Exit'));
+  assert.ok(file.includes('Open Folder') && file.includes('Exit'));
 });

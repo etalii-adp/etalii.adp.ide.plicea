@@ -14,14 +14,14 @@ It starts on the folder chosen last, or on the person's Documents folder, where 
 
 | App command in the menus | Does |
 |---|---|
-| File, Open Folder… | Starts the program again on another folder, such as the folder of a clone; the app remembers it |
+| File, Open Folder | Starts the program again on another folder, such as the folder of a clone; the app remembers it |
 | File, Restart Program | Starts the program again on the same folder |
 | File, Open Administration Portal | Shows the administration portal in the window (the administration portal has Open User Portal of its own) |
 | File, Open in Browser | Opens the page of the window in the person's browser |
 | File, Exit (Quit Plicea on macOS) | Stops the program and closes the app |
 | View, Reload Page / Developer Tools | What a browser has and the app has no bar for |
-| Help, Start Code and Addresses… | The start code, which is asked for when an account is made or a password is set, and where the two portals are |
-| Help, Program Output… | What the program said, as a terminal would show it |
+| Help, Start Code and Addresses | The start code, which is asked for when an account is made or a password is set, and where the two portals are |
+| Help, Program Output | What the program said, as a terminal would show it |
 | Help, Source and Issues | The repository of Plicea on GitHub |
 
 Help, Getting Started opens the getting-started page of plicea.net, in the app and in a browser alike.

@@ -137,7 +137,7 @@ const OVERLAY_HEIGHT = 39;
    Content-Security-Policy of a page refuses (preload.cjs adds the strip and the button it styles):
    - the IDE's header (.titlebar) moves the window, except what is in it, and keeps the window buttons' width free;
    - a page without that header (sign-in, projects, set-up) gets a strip along its top that moves the window.
-   The app's commands (Open Folder…, the start code) are in the menus of the IDE and the administration portal. */
+   The app's commands (Open Folder, the start code) are in the menus of the IDE and the administration portal. */
 const DESKTOP_CSS = `
 .titlebar { -webkit-app-region: drag; padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)) !important; }
 .titlebar > :not(.sp) { -webkit-app-region: no-drag; }
@@ -283,7 +283,7 @@ function buildMenu() {
       {
         label: 'File',
         submenu: [
-          { label: 'Open Folder…', accelerator: 'CmdOrCtrl+Shift+O', click: () => chooseFolder() },
+          { label: 'Open Folder', accelerator: 'CmdOrCtrl+Shift+O', click: () => chooseFolder() },
           { label: 'Restart Program', click: () => open(folderToOpen()) },
           { type: 'separator' },
           { label: 'User Portal', click: () => go(said.Open ?? said.Users) },
@@ -299,8 +299,8 @@ function buildMenu() {
       {
         role: 'help',
         submenu: [
-          { label: 'Start Code and Addresses…', click: () => showStartCode() },
-          { label: 'Program Output…', click: () => showOutput() },
+          { label: 'Start Code and Addresses', click: () => showStartCode() },
+          { label: 'Program Output', click: () => showOutput() },
           { type: 'separator' },
           { label: 'Getting Started', click: () => shell.openExternal(GETTING_STARTED) },
           { label: 'Source and Issues', click: () => shell.openExternal(SOURCE) },

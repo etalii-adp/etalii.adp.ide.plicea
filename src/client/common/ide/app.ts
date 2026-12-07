@@ -28,7 +28,11 @@ const app = (): PliceaApp | undefined => (window as unknown as { pliceaApp?: Pli
 /* whether the page runs in the desktop app */
 export const inApp = (): boolean => !!app();
 
-const command = (label: string, name: Command): MenuEntry => ({ label, action: () => app()?.run(name) });
+const command = (label: string, name: Command, icon: string): MenuEntry => ({
+  label,
+  icon,
+  action: () => app()?.run(name),
+});
 
 /* the menus with the app's commands in them, where the page runs in the app */
 export function withApp(menus: Record<string, MenuEntry[]>): Record<string, MenuEntry[]> {
@@ -45,20 +49,24 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
   file.splice(
     project < 0 ? 0 : project + 1,
     0,
-    command('Open Folder…', 'openFolder'),
-    command('Restart Program', 'restart'),
+    command('Open Folder', 'openFolder', 'folder'),
+    command('Restart Program', 'restart', 'update'),
   );
   file.push(
     '-',
-    ...(portal.administration ? [] : [command('Open Administration Portal', 'adminPortal')]),
-    command('Open in Browser', 'openInBrowser'),
+    ...(portal.administration ? [] : [command('Open Administration Portal', 'adminPortal', 'shield')]),
+    command('Open in Browser', 'openInBrowser', 'globe'),
     '-',
-    command(mac ? 'Quit Plicea' : 'Exit', 'quit'),
+    command(mac ? 'Quit Plicea' : 'Exit', 'quit', 'x'),
   );
   /* View: what a browser has and the app has no bar for */
-  at('View').push('-', command('Reload Page', 'reload'), command('Developer Tools', 'developerTools'));
+  at('View').push('-', command('Reload Page', 'reload', 'fetch'), command('Developer Tools', 'developerTools', 'code'));
   /* Help: what the program said when it started */
-  at('Help').unshift(command('Start Code and Addresses…', 'startCode'), command('Program Output…', 'output'), '-');
-  at('Help').push('-', command('Source and Issues', 'source'));
+  at('Help').unshift(
+    command('Start Code and Addresses', 'startCode', 'lock'),
+    command('Program Output', 'output', 'server'),
+    '-',
+  );
+  at('Help').push('-', command('Source and Issues', 'source', 'branch'));
   return menus;
 }
