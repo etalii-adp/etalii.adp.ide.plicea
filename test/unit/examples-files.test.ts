@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { example } from '../../src/storage/backends/_example';
+import { example, exampleFiles } from './example-seed';
 import { data } from '../../src/storage/backends/_example/gen/data';
 import { started } from '../../src/storage/backends/_example/project';
 import { aroundOf } from '../../src/storage/backends/_example/reading';
@@ -28,8 +28,9 @@ import { projectOf } from './project-of';
 const CATALOGUE = catalogue();
 const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 const TAKEN = CATALOGUE.defaultAccepts.map(name => typeOf(CATALOGUE.kinds.find(kind => kind.name === name)!.type));
-const { examples, workspace, knowledge, git } = data;
-const AROUND = aroundOf(git.refs);
+const { workspace, knowledge, git } = data;
+const examples = exampleFiles.files;
+const AROUND = aroundOf(git.refs, exampleFiles.pages);
 
 /* the files of one folder of the examples, by their path from that folder */
 const under = (folder: string): Map<string, string> =>
@@ -367,8 +368,9 @@ test("reading the examples for the build writes nothing into them, and reads the
   const run = spawnSync(process.execPath, ['example.mjs'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.equal(await snapshot(), before, 'example.mjs changed a file under examples/');
-  /* what it read is what is there: the module the showcase starts from holds every such file as it is */
-  const paths = await own();
+  /* what it read is what is there: the modules of the examples hold every file of a folder of them as it is, and the
+     files of the folder of the examples itself, which say how git keeps them, are of no example */
+  const paths = (await own()).filter(path => path.includes('/'));
   /* the files of the data folder are read apart, by their paths from it (spec 101, FR-050) */
   const DATA = 'administration/';
   const read: Record<string, string> = {

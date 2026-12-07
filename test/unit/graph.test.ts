@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { place } from '../../src/common/ide/tools/graph-layout';
 import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/common/ide/tools/graph-query';
-import { example as seed } from '../../src/storage/backends/_example';
+import { example as seed } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import { documentsOf } from './support';
 

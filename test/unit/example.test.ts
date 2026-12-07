@@ -3,7 +3,7 @@
    readable. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { example } from '../../src/storage/backends/_example';
+import { example, exampleFiles } from './example-seed';
 import { data } from '../../src/storage/backends/_example/gen/data';
 import { KINDS } from '../../src/storage/backends/common/catalogue/kinds';
 import { makeWorld } from '../../src/storage/backends/common/server';
@@ -53,7 +53,8 @@ test('every item a file names is one item of the hierarchy', () => {
 });
 
 test('what the files say of a kind is said of a kind that is there, and of a folder of the examples that is there', () => {
-  const { flows, checks, code, forms, pages, workspace, knowledge, examples } = data;
+  const { flows, checks, code, forms, pages, workspace, knowledge } = data;
+  const examples = exampleFiles.files;
   const world = makeWorld(example);
   const kinds = [
     ...Object.keys(flows.kinds),

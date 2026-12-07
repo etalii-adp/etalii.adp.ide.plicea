@@ -94,8 +94,9 @@ export async function pagesOf(texts) {
 }
 
 /* The example data: every YAML file of its folder, by its name without the ending, under the name of each folder in it
-   (but the one the build writes) the files of that folder, under examples the text of every file of the examples but those of the data folder, which are
-   under administration, and under examplePages the web pages among them as their documents. */
+   (but the one the build writes) the files of that folder, under examples the text of every file of the examples but
+   those of the data folder, which the build writes as a module per folder of them, and under administration those of
+   the data folder. */
 export async function exampleData() {
   const data = await folderData(dir);
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name)))
@@ -110,15 +111,57 @@ export async function exampleData() {
       .filter(([path]) => inFolder(path))
       .map(([path, text]) => [path.slice(ADMINISTRATION.length + 1), text]),
   );
-  data.examplePages = await pagesOf(data.examples);
   return data;
 }
 
+/* The folders of the examples that become a bundle of their own, which the storage loads when it needs them: every
+   folder of examples/ but the data folder. A folder that holds a project (its root .adp) is an example the wizard can
+   make a copy of; the others hold what the links of an example lead into, and are loaded with it. */
+export function bundlesOf(examples) {
+  const folders = [...new Set(Object.keys(examples).map(path => path.split('/')[0]))]
+    .filter(folder => Object.keys(examples).some(path => path.startsWith(folder + '/')))
+    .sort();
+  const bundles = {};
+  for (const folder of folders) {
+    const files = Object.fromEntries(Object.entries(examples).filter(([path]) => path.startsWith(folder + '/')));
+    /* the folders of the examples that the links of this one lead into: what a link names after the folder the
+       examples are in, through the links of those as well */
+    const leads = new Set();
+    for (const text of Object.values(files))
+      for (const [, root] of text.matchAll(/^ {2}root: (?:examples\/)([^/\s]+)/gm))
+        if (root !== folder) leads.add(root);
+    bundles[folder] = { files, leads: [...leads].sort(), project: `${folder}/.adp` in files };
+  }
+  return bundles;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const data = await exampleData();
+  const { examples, ...data } = await exampleData();
   await mkdir(dir + 'gen', { recursive: true });
   await writeFile(
     dir + 'gen/data.ts',
     `/* Written by example.mjs from the YAML files of this folder. Change those, not this. */\nimport type { Data } from '../shape';\n\nexport const data: Data = ${JSON.stringify(data, null, 1)};\n`,
+  );
+  /* One module per folder of the examples, which a page loads only where its storage starts from the example data,
+     and the program only where a copy of an example is made: so the examples are in no script every page loads. */
+  const gen = dir + 'gen/examples/';
+  await rm(gen, { recursive: true, force: true });
+  await mkdir(gen, { recursive: true });
+  const bundles = bundlesOf(examples);
+  for (const [folder, bundle] of Object.entries(bundles))
+    await writeFile(
+      `${gen}${folder}.ts`,
+      `/* Written by example.mjs from examples/${folder}. Change those files, not this. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const bundle: ExampleFiles = ${JSON.stringify({ files: bundle.files, pages: await pagesOf(bundle.files) }, null, 1)};\n`,
+    );
+  await writeFile(
+    `${gen}index.ts`,
+    `/* Written by example.mjs: the folders of the examples, each loaded as a module of its own when it is asked for. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const FOLDERS: Record<string, { load: () => Promise<ExampleFiles>; leads: string[]; project: boolean }> = {\n${Object.entries(
+      bundles,
+    )
+      .map(
+        ([folder, bundle]) =>
+          ` ${JSON.stringify(folder)}: { load: () => import('./${folder}').then(module => module.bundle), leads: ${JSON.stringify(bundle.leads)}, project: ${bundle.project} },`,
+      )
+      .join('\n')}\n};\n`,
   );
 }

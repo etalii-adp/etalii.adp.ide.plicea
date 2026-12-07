@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/storage';
 import { empty } from '../../src/storage/backends/empty/seed';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import type { Seed } from '../../src/storage/backends/common/server/seed';

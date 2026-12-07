@@ -11,7 +11,7 @@ import { projectWizard } from '../../src/storage/backends/common/catalogue';
 import type { Call } from '../../src/storage/backends/common/server/core';
 import { projectName } from '../../src/storage/backends/common/server/wizard-plan';
 import { readSettings } from '../../src/storage/disk/settings';
-import { Catalogue } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
+import { Catalogue, type ProjectWizard } from '../../src/storage/gen/adp/storage/v1/catalogue_pb';
 import {
   Projects,
   ProjectsSnapshotSchema,
@@ -23,6 +23,7 @@ import { BADGE_COLOURS, initialsOf } from '../../src/storage/text';
 import type { Account } from '../accounts';
 import type { DataFolder, DataUser, DataWorkspace } from '../admin/data-folder';
 import { newProject } from '../create';
+import { exampleCopy, exampleOffers } from '../examples';
 import { GitRefused, runGit } from '../git/run';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
@@ -331,7 +332,16 @@ export function serveProjects(workspace: Workspace): void {
 
   /* ---- the New Project wizard: what it asks is the product's, and what it makes is written as files ---- */
   const wizard = projectWizard();
-  server.on(Catalogue.method.readProjectWizard, () => wizard);
+  /* with the examples, which are loaded the first time the wizard is opened */
+  let offered: Promise<ProjectWizard> | undefined;
+  server.on(
+    Catalogue.method.readProjectWizard,
+    () =>
+      (offered ??= exampleOffers().then(examples => {
+        wizard.examples.push(...examples);
+        return wizard;
+      })),
+  );
   /* The folder a new project is made in, or a repository is cloned into: the one that was named, with ~ for the
      person's own folder, or one of the name that is given where none was, as the page shows it. It is empty or not
      there; for a new project what git keeps of a clone that holds nothing yet does not count. */
@@ -359,9 +369,6 @@ export function serveProjects(workspace: Workspace): void {
     const name = projectName(request.name);
     if ((await listOf(account)).projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
       throw new Refused('taken', `There is already a project called "${name}".`);
-    /* a copy of an example is of the storage in the page, which has the examples */
-    if (request.exampleId) throw new Refused('invalid', 'That example is not here.');
-    const { files } = newProject(wizard, workspace.catalogue, name, request);
     /* where no folder is named it is one in the workspace that was chosen, or the person's first */
     const place = await placeOf(account);
     const into = place ? chosen(place, request.workspaceId) : undefined;
@@ -369,14 +376,19 @@ export function serveProjects(workspace: Workspace): void {
     await confined(account, folder, 'A project is made in one of them.');
     /* a folder in a repository is of that repository, on the branch that is checked out there; one in a workspace is
        a repository of its own, although the data folder around it is one too */
-    const inRepository = !holding(place, folder) && !!(await repositoryOf(folder));
-    const branch = request.branch.trim() || 'main';
-    if (!inRepository && !(await branchNamed(branch)))
+    const repository = holding(place, folder) ? null : await repositoryOf(folder);
+    /* a copy of an example is the example's files, and what its links lead to beside it (examples.ts) */
+    const copy = request.exampleId
+      ? await exampleCopy(request.exampleId, name, repository ? relative(repository, folder).split(sep).join('/') : '')
+      : null;
+    const files = copy?.files ?? newProject(wizard, workspace.catalogue, name, request).files;
+    const branch = request.branch.trim() || copy?.branch || 'main';
+    if (!repository && !(await branchNamed(branch)))
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
     await writeNew(folder, files);
-    if (!inRepository && !(await runGit(folder, 'init', branch).then(Boolean, () => false)))
+    if (!repository && !(await runGit(folder, 'init', branch).then(Boolean, () => false)))
       workspace.says(`git made no repository in ${folder}: the new project is in none.`);
-    return enter(account, folder, '', call);
+    return enter(account, folder, copy?.root ?? '', call);
   });
 
   /* A project from an address (FR-006): the repository is cloned into the folder the person names, or one of the

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import { Refused, Storage, Unreachable, type BackendState } from '../../src/storage';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { World } from '../../src/storage/backends/common/server/core';
 import { PROTOCOL, Wire, type WireOptions } from '../../src/storage/backends/common/wire/client';

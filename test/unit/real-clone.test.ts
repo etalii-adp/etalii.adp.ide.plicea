@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { InPage } from '../../src/storage/backends/common/in-page';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';

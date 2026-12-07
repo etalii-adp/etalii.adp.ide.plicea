@@ -10,7 +10,7 @@ export async function startService(seeded = example => example) {
   const out = 'test/out/e2e/service.mjs';
   await build({
     stdin: {
-      contents: `export { makeWorld } from './src/storage/backends/common/server'; export { example } from './src/storage/backends/_example'; export { serve } from './src/storage/backends/common/wire/service';`,
+      contents: `export { makeWorld } from './src/storage/backends/common/server'; export { exampleSeed } from './src/storage/backends/_example'; export { serve } from './src/storage/backends/common/wire/service';`,
       resolveDir: '.',
       loader: 'ts',
     },
@@ -22,8 +22,8 @@ export async function startService(seeded = example => example) {
     target: 'node22',
     logLevel: 'warning',
   });
-  const { makeWorld, example, serve } = await import(pathToFileURL(resolve(out)).href);
-  const world = makeWorld(seeded(example));
+  const { makeWorld, exampleSeed, serve } = await import(pathToFileURL(resolve(out)).href);
+  const world = makeWorld(seeded(await exampleSeed()));
   const service = { world, connections: 0, url: '', port: 0, stop: async () => {}, start: async () => {} };
   let server = null;
   service.start = () =>

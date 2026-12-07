@@ -3,8 +3,6 @@
    calls; nothing else in the page knows which one it is. */
 import type { Backend } from '../backend';
 import { admin } from './admin';
-import { administration } from './administration';
-import { example } from './_example';
 import { browserBackend } from './browser';
 import { carried } from './common/carried';
 import { emptyBackend } from './empty';
@@ -39,15 +37,18 @@ export const DEFAULT_BACKEND: BackendName = 'memory';
 /* the backend a choice names; what follows a colon in the choice says how a slow one behaves */
 export async function backendFor(choice: string, service: string): Promise<Backend> {
   const [name, how = ''] = choice.split(':');
+  /* the example data, with the examples, is loaded only by the backends that start from it, and so is the example
+     data folder below */
+  const example = async () => (await import('./_example')).exampleSeed();
   switch (name as BackendName) {
     case 'browser':
-      return browserBackend(example);
+      return browserBackend(await example());
     case 'loopback':
-      return loopback(carried(example));
+      return loopback(carried(await example()));
     case 'empty':
       return emptyBackend();
     case 'slow':
-      return new Slow(memory(example), {
+      return new Slow(memory(await example()), {
         delayMs: Number(how) || 700,
         offline: how === 'offline',
         refuseCommands: how === 'read-only',
@@ -60,8 +61,8 @@ export async function backendFor(choice: string, service: string): Promise<Backe
       return admin();
     /* the administration portal of the showcase: a world in the page that starts from the example data folder */
     case 'administration':
-      return administration();
+      return (await import('./administration')).administration();
     default:
-      return memory(example);
+      return memory(await example());
   }
 }

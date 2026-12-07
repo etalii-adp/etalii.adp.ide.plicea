@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { boxOf, fit, inside, kmBetween, tilesFor, TILE, toPlace, toPlane } from '../../src/common/ide/tools/geo';
 import { keep, loaded, parse } from '../../src/common/ide/tools/geo-filter';
-import { example } from '../../src/storage/backends/_example';
+import { example } from './example-seed';
 import { makeWorld } from '../../src/storage/backends/common/server';
 import type { GeoFeature, Position } from '../../src/storage';
 import { documentsOf } from './support';

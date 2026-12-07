@@ -24,12 +24,12 @@ const { workspace, pages, files } = data;
 
 /* what an example is told beside its files; a link into the project's own repository can follow its branches and
    tags */
-export const aroundOf = (refs: { name: string; kind: string }[]): Around => ({
+export const aroundOf = (refs: { name: string; kind: string }[], pages: Around['pages']): Around => ({
   inRepository: workspace.examples.inRepository,
   asOf: workspace.examples.asOf,
   refs: refs.filter(ref => ref.kind !== 'remote').map(ref => ref.name),
   ignored: workspace.examples.ignored,
-  pages: data.examplePages,
+  pages,
 });
 
 /* What a document of an example says of the project around it is read from the project as it is now, and not from its
