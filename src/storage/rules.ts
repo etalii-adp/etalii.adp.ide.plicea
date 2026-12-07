@@ -120,7 +120,7 @@ export const inherited = <T, V>(
 
 /* a kind's label as it reads inside a sentence: without its capital, unless it starts with a name */
 export const inSentence = (label: string): string =>
-  /^(AI|C#|Gartner|Python|TypeScript|Wardley) /.test(label) ? label : label[0].toLowerCase() + label.slice(1);
+  /^(?:[A-Z][A-Z0-9#]+|Gartner|Markdown|Python|TypeScript|Wardley) /.test(label) ? label : label[0].toLowerCase() + label.slice(1);
 
 /* whether the New Project wizard offers a recipe for a size and the options that were chosen */
 export const fits = (

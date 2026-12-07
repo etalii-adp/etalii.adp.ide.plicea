@@ -134,9 +134,9 @@ await test('a new document from the Explorer opens in Rich text and is typed in 
     .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Markdown document")') })
     .first()
     .click();
-  await typed(page, 'Release notes');
+  await typed(page, 'Meeting notes');
   await page.keyboard.press('Enter');
-  await row(page, 'Release notes').click();
+  await row(page, 'Meeting notes').click();
   await page.locator('#doc .rich-doc').waitFor();
   await block(page, 1).click();
   await page.keyboard.press('Control+End');

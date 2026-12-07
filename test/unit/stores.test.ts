@@ -681,7 +681,7 @@ test('a storage that holds nothing yet still gives a project to work in', async 
   project.content.doc(doc.item);
   await soon();
   /* a new Markdown document starts with its name as a heading (spec 107) */
-  assert.equal(project.content.doc(doc.item), '# New markdown document\n\nStart writing here.');
+  assert.equal(project.content.doc(doc.item), '# New Markdown document\n\nStart writing here.');
   await project.content.write(doc.item, 'First words\n');
   assert.equal(project.content.doc(doc.item), 'First words\n');
 });

@@ -159,40 +159,40 @@ test('Add makes the file of a new item and enters it as the last line of its lev
 
   const made = await add('side0000', 'doc');
   assert.match(made.itemId, /^[0-9a-z]{25}$/);
-  assert.equal(await onDisk('side/new-markdown-document.md'), '# New markdown document\n\nStart writing here.\n');
+  assert.equal(await onDisk('side/new-markdown-document.md'), '# New Markdown document\n\nStart writing here.\n');
   assert.equal(
     await onDisk('side/.adp'),
-    SIDE + entry(made.itemId, 'new-markdown-document.md', 'New markdown document') + '\n',
+    SIDE + entry(made.itemId, 'new-markdown-document.md', 'New Markdown document') + '\n',
   );
-  assert.deepEqual(lines('side/.adp'), ['+' + entry(made.itemId, 'new-markdown-document.md', 'New markdown document')]);
+  assert.deepEqual(lines('side/.adp'), ['+' + entry(made.itemId, 'new-markdown-document.md', 'New Markdown document')]);
   assert.deepEqual(staged(), ['A  side/new-markdown-document.md', 'M  side/.adp']);
-  assert.ok((await items()).includes(`side/new-markdown-document.md | New markdown document | ${made.itemId}`));
+  assert.ok((await items()).includes(`side/new-markdown-document.md | New Markdown document | ${made.itemId}`));
   /* every window that has the project open is told, before the call is answered */
-  assert.deepEqual(toldOf(page, mine), [{ upserted: ['New markdown document', 'Side'], removed: 0 }]);
+  assert.deepEqual(toldOf(page, mine), [{ upserted: ['New Markdown document', 'Side'], removed: 0 }]);
   assert.deepEqual(toldOf(other.page, theirs), [{ upserted: ['Side'], removed: 0 }]);
-  assert.deepEqual(await history(), ['Add New markdown document', '', ['Add New markdown document']]);
+  assert.deepEqual(await history(), ['Add New Markdown document', '', ['Add New Markdown document']]);
 
   /* another of the same kind gets another name, and another name on disk */
   const second = await add('side0000', 'doc');
   assert.ok(await there('side/new-markdown-document-2.md'));
   assert.deepEqual(lines('side/.adp'), [
-    '+' + entry(made.itemId, 'new-markdown-document.md', 'New markdown document'),
-    '+' + entry(second.itemId, 'new-markdown-document-2.md', 'New markdown document 2'),
+    '+' + entry(made.itemId, 'new-markdown-document.md', 'New Markdown document'),
+    '+' + entry(second.itemId, 'new-markdown-document-2.md', 'New Markdown document 2'),
   ]);
 
   /* Undo takes the last one back, and the files are as they were before it; Redo makes it again under the id it had */
   await undo();
   assert.equal(await there('side/new-markdown-document-2.md'), false);
-  assert.deepEqual(lines('side/.adp'), ['+' + entry(made.itemId, 'new-markdown-document.md', 'New markdown document')]);
+  assert.deepEqual(lines('side/.adp'), ['+' + entry(made.itemId, 'new-markdown-document.md', 'New Markdown document')]);
   await redo();
-  assert.ok((await items()).includes(`side/new-markdown-document-2.md | New markdown document 2 | ${second.itemId}`));
+  assert.ok((await items()).includes(`side/new-markdown-document-2.md | New Markdown document 2 | ${second.itemId}`));
   await undo();
   await undo();
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), [
     '',
-    'Add New markdown document',
-    ['Add New markdown document (undone)', 'Add New markdown document 2 (undone)'],
+    'Add New Markdown document',
+    ['Add New Markdown document (undone)', 'Add New Markdown document 2 (undone)'],
   ]);
 });
 
@@ -865,7 +865,7 @@ test('Undo of a command on the hierarchy is refused where one of its files chang
   await writeFile(join(folder, 'side', 'new-markdown-document.md'), '# Written since\n');
   assert.deepEqual(await tried(), [
     'changed',
-    'Add New markdown document cannot be taken back: side/new-markdown-document.md changed since. Nothing was changed.',
+    'Add New Markdown document cannot be taken back: side/new-markdown-document.md changed since. Nothing was changed.',
   ]);
   assert.equal(await onDisk('side/new-markdown-document.md'), '# Written since\n');
 });

@@ -528,7 +528,7 @@ const remove = async (page, name) => {
 };
 const depth = (page, name) => row(page, name).evaluate(e => e.style.getPropertyValue('--d'));
 const ENTRY =
-  /^\+ {2}- \{ id: [0-9a-z]{25}, file: release-notes\.md, name: "Release notes", kind: adp\/document-markdown@[\d.]+ \}$/;
+  /^\+ {2}- \{ id: [0-9a-z]{25}, file: meeting-notes\.md, name: "Meeting notes", kind: adp\/document-markdown@[\d.]+ \}$/;
 const DOCS = 'documentation';
 
 await test('an add, a rename, a move and a delete are each that change in the files and nothing else, a second window shows each within a second, and Undo takes each back', async ({
@@ -554,15 +554,19 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     const elsewhere = (name, state = 'visible') => row(two, name).waitFor({ state, timeout: SOON });
 
     /* a new document: its file, and one line more in the .adp of its level */
-    await newIn(page, 'Documentation', 'Document', 'Release notes');
-    await row(page, 'Release notes').waitFor();
-    await elsewhere('Release notes');
-    equal(await text(clone, `${DOCS}/release-notes.md`), '', 'the file of a new document');
-    equal(staged(clone), [`A  ${DOCS}/release-notes.md`, `M  ${DOCS}/.adp`], 'what git says changed after an add');
+    await newIn(page, 'Documentation', 'Markdown document', 'Meeting notes');
+    await row(page, 'Meeting notes').waitFor();
+    await elsewhere('Meeting notes');
+    equal(
+      await text(clone, `${DOCS}/meeting-notes.md`),
+      '# New Markdown document\n\nStart writing here.\n',
+      'the file of a new document',
+    );
+    equal(staged(clone), [`A  ${DOCS}/meeting-notes.md`, `M  ${DOCS}/.adp`], 'what git says changed after an add');
     const added = changedLines(clone, `${DOCS}/.adp`);
     assert(added.length === 1 && ENTRY.test(added[0]), `An add changes the .adp by ${JSON.stringify(added)}.`);
     clone.git('add', '--all');
-    clone.git('commit', '--quiet', '-m', 'Release notes');
+    clone.git('commit', '--quiet', '-m', 'Meeting notes');
 
     /* another name: the file is renamed, which git sees as one rename, and one line of the .adp is another */
     await rename(page, 'Onboarding guide', 'Getting started');
@@ -622,10 +626,10 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     }
 
     /* deleted: its file is gone, and its line */
-    await remove(page, 'Release notes');
-    await row(page, 'Release notes').waitFor({ state: 'detached' });
-    await elsewhere('Release notes', 'detached');
-    equal(staged(clone), [`D  ${DOCS}/release-notes.md`, `M  ${DOCS}/.adp`], 'what git says changed after a delete');
+    await remove(page, 'Meeting notes');
+    await row(page, 'Meeting notes').waitFor({ state: 'detached' });
+    await elsewhere('Meeting notes', 'detached');
+    equal(staged(clone), [`D  ${DOCS}/meeting-notes.md`, `M  ${DOCS}/.adp`], 'what git says changed after a delete');
     const removed = changedLines(clone, `${DOCS}/.adp`);
     assert(
       removed.length === 1 && ENTRY.test(removed[0].replace(/^-/, '+')),
@@ -633,8 +637,8 @@ await test('an add, a rename, a move and a delete are each that change in the fi
     );
     /* Undo, from the message that says it was deleted, puts all of it back */
     await page.locator('.toast button').click();
-    await row(page, 'Release notes').waitFor();
-    await elsewhere('Release notes');
+    await row(page, 'Meeting notes').waitFor();
+    await elsewhere('Meeting notes');
     equal(status(clone), [], 'what git says changed after Undo of a delete');
 
     /* what a person sets for themselves is in no file git offers, and nothing of who they are is in the project */
@@ -784,7 +788,7 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
       'An add',
       () =>
         menuItem(page, 'New')
-          .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Document")') })
+          .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Markdown document")') })
           .first()
           .click(),
       () => page.locator('#rn').waitFor(),
