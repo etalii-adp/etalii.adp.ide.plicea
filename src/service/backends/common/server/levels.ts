@@ -117,8 +117,10 @@ export function serveLevels(world: World): void {
   /* who adds a note and when is said here, not by the page */
   world.on(Levels.method.addNote, (state, request, call) => {
     const item = noteLevel(state, request.itemId);
+    const asked = request.noteId;
+    const free = /^[A-Za-z0-9_-]{1,30}$/.test(asked) && !levelOf(state, item.id)?.notes.some(note => note.id === asked);
     const note = create(NoteSchema, {
-      id: newShortGuid(),
+      id: free ? asked : newShortGuid(),
       box: boxOf(request.box),
       colour: colourOf(request.colour || FIRST_COLOUR),
       text: textOf(request.text),

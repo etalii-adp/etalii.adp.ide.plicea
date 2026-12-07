@@ -16,6 +16,7 @@ import {
   type HostMessage,
   type Participant,
   type RefusedCode,
+  type SharedItem,
 } from './protocol';
 
 /* how often this page's presence is sent, at most (research R6) */
@@ -23,8 +24,13 @@ const PRESENCE_MS = 1000 / 30;
 
 /* what the guest's page is told */
 export interface GuestEvents {
-  /* the document as it is to be shown now, as its objects, what identifies it, and how it is shared */
+  /* a document as it is to be shown now, as its objects, what identifies it (its id is its item's), and how it is
+     shared */
   drawing?(drawing: Shared, identity: DocumentIdentity, form: SharedForm): void;
+  /* the items of a shared hierarchy, as the host has them now: first with the welcome, then whenever they change */
+  items?(items: readonly SharedItem[]): void;
+  /* the labels of this page's own Undo and Redo of one document of a shared hierarchy */
+  docLabels?(doc: string, labels: { undo: string; redo: string }): void;
   roster?(participants: readonly Participant[]): void;
   presence?(by: string, doing: Doing): void;
   access?(access: Access): void;
@@ -42,16 +48,23 @@ export const ENDED_WORDS: Record<EndedWhy, string> = {
   away: 'The host has been away too long; the collaboration ended.',
 };
 
+/* a document this page holds: as the host last sent it, what identifies it, how it is shared, and what this page
+   changed that the host has not answered yet, by the id it was sent with */
+interface Held {
+  confirmed: Shared;
+  identity: DocumentIdentity;
+  form: SharedForm;
+  pending: Map<number, Change>;
+}
+
 export class GuestCollaboration {
   private host?: From;
   private seq = 0;
   private sentId = 0;
-  private confirmed?: Shared;
-  private identity?: DocumentIdentity;
-  /* how the document is shared, as the kind of the last item of its breadcrumb says; none before the welcome */
-  private form?: SharedForm;
-  /* what this page changed that the host has not answered yet, by the id it was sent with */
-  private pending = new Map<number, Change>();
+  /* the documents this page holds, by the id of their item; '' where one document is shared */
+  private readonly held = new Map<string, Held>();
+  /* the items of a shared hierarchy, where one is shared */
+  items: readonly SharedItem[] | undefined;
   private presenceAt = 0;
   private presenceWaiting?: Doing;
   you = '';
@@ -80,28 +93,47 @@ export class GuestCollaboration {
     });
   }
 
-  /* the document as this page shows it: the host's, with what was sent and not answered laid over it */
-  shown(): Shared | undefined {
-    if (!this.confirmed || !this.form) return undefined;
-    let drawing = this.confirmed;
-    for (const change of this.pending.values()) drawing = applied(drawing, change, this.form.lines);
+  /* whether a hierarchy is shared, and not one document */
+  get scoped(): boolean {
+    return this.items !== undefined;
+  }
+  /* the key a document is held by: its id in a shared hierarchy, '' where one document is shared */
+  private keyOf = (doc?: string): string => (this.scoped ? (doc ?? '') : '');
+  private ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
+
+  /* a document as this page shows it: the host's, with what was sent and not answered laid over it */
+  shown(doc?: string): Shared | undefined {
+    const held = this.held.get(this.keyOf(doc));
+    if (!held) return undefined;
+    let drawing = held.confirmed;
+    for (const change of held.pending.values()) drawing = applied(drawing, change, held.form.lines);
     return drawing;
   }
+  /* whether this page holds a document of a shared hierarchy */
+  holds(doc: string): boolean {
+    return this.held.has(doc);
+  }
 
-  /* this page changed the document to after, as the page holds it: the change goes to the host, and shows at once */
-  changed(after: unknown, label: string): void {
-    const before = this.shown();
-    const form = this.form;
-    if (!before || !form || !this.host || this.over) return;
+  /* this page changed a document to after, as the page holds it: the change goes to the host, and shows at once */
+  changed(after: unknown, label: string, doc?: string): void {
+    const key = this.keyOf(doc);
+    const held = this.held.get(key);
+    const before = this.shown(doc);
+    if (!held || !before || !this.host || this.over) return;
+    const { form } = held;
     const change = changeOf(before, form.sharedOf(after, before), form.lines);
     if (isEmpty(change)) return;
     const id = ++this.sentId;
-    this.pending.set(id, change);
-    this.wire.send({ v: 1, t: 'patch', id, patch: patchOf(change, label, form.lines) }, this.host.peer);
-    this.tell();
+    held.pending.set(id, change);
+    this.wire.send(
+      { v: 1, t: 'patch', id, patch: patchOf(change, label, form.lines), ...this.ofDoc(key) },
+      this.host.peer,
+    );
+    this.tell(key);
   }
-  undo(redo = false): void {
-    if (this.host && !this.over) this.wire.send({ v: 1, t: redo ? 'redo' : 'undo' }, this.host.peer);
+  undo(redo = false, doc?: string): void {
+    if (this.host && !this.over)
+      this.wire.send({ v: 1, t: redo ? 'redo' : 'undo', ...this.ofDoc(this.keyOf(doc)) }, this.host.peer);
   }
   /* what this page does now; sent at most thirty times a second, the last of a burst always */
   doing(doing: Doing): void {
@@ -126,15 +158,23 @@ export class GuestCollaboration {
     await this.wire.close();
   }
 
-  private tell(): void {
-    const drawing = this.shown();
-    if (drawing && this.identity && this.form) this.events.drawing?.(drawing, this.identity, this.form);
+  private tell(key: string): void {
+    const held = this.held.get(key);
+    const drawing = this.shown(key || undefined);
+    if (held && drawing) this.events.drawing?.(drawing, held.identity, held.form);
   }
   /* forgets the drawing, as when the collaboration ended (FR-013) */
   private forget(): void {
     this.over = true;
-    this.confirmed = undefined;
-    this.pending.clear();
+    this.held.clear();
+    this.items = undefined;
+  }
+  /* holds a document as the host sent it */
+  private hold(key: string, form: SharedForm, text: string): boolean {
+    const read = form.welcomed(text);
+    if ('error' in read) return false;
+    this.held.set(key, { confirmed: read.shared, identity: read.identity, form, pending: new Map() });
+    return true;
   }
 
   private heard(raw: unknown, from: From): void {
@@ -151,6 +191,19 @@ export class GuestCollaboration {
   private take(message: HostMessage): void {
     switch (message.t) {
       case 'welcome': {
+        if (message.items) {
+          /* a hierarchy: its items now, its documents each in a message of its own after it */
+          this.held.clear();
+          this.items = message.items;
+          this.you = message.you;
+          this.seq = message.seq;
+          this.access = message.participants.find(one => one.id === message.you)?.access ?? 'look';
+          this.events.roster?.(message.participants);
+          this.events.trail?.(message.trail);
+          this.events.access?.(this.access);
+          this.events.items?.(message.items);
+          return;
+        }
         const form = sharedFormOf(message.trail.at(-1)?.kind ?? '');
         if (!form) {
           /* a kind no tool of this version shares: nothing of it can be shown */
@@ -158,40 +211,61 @@ export class GuestCollaboration {
           this.events.refused?.('version', 'This link shares a kind of document this version of Plicea cannot show.');
           return;
         }
-        const read = form.welcomed(message.document);
-        if ('error' in read) return;
-        this.form = form;
+        if (!this.hold('', form, message.document)) return;
         this.you = message.you;
         this.seq = message.seq;
-        this.confirmed = read.shared;
-        this.identity = read.identity;
-        this.pending.clear();
         this.access = message.participants.find(one => one.id === message.you)?.access ?? 'look';
         this.labels = { undo: message.undo, redo: message.redo };
         this.events.roster?.(message.participants);
         this.events.trail?.(message.trail);
         this.events.access?.(this.access);
         this.events.labels?.(this.labels);
-        this.tell();
+        this.tell('');
+        return;
+      }
+      case 'items': {
+        if (!this.items) return;
+        this.items = message.items;
+        const open = new Set(message.items.filter(item => item.open).map(item => item.id));
+        for (const key of this.held.keys()) if (!open.has(key)) this.held.delete(key);
+        this.events.items?.(message.items);
+        return;
+      }
+      case 'document': {
+        const item = this.items?.find(one => one.id === message.doc && one.open);
+        const form = item && sharedFormOf(item.kind);
+        if (!form || !this.hold(message.doc, form, message.document)) return;
+        this.events.docLabels?.(message.doc, { undo: message.undo, redo: message.redo });
+        this.tell(message.doc);
         return;
       }
       case 'patched': {
-        if (!this.confirmed || !this.form) return;
         if (message.seq !== this.seq + 1) {
-          this.wire.send({ v: 1, t: 'again' }, this.host!.peer);
+          if (this.host) this.wire.send({ v: 1, t: 'again' }, this.host.peer);
           return;
         }
-        const change = changeFrom(message.patch, this.form.lines);
+        const key = this.keyOf(message.doc);
+        const held = this.held.get(key);
+        /* a change of a document this page does not hold yet: it comes whole, with the changes up to now */
+        if (!held) {
+          this.seq = message.seq;
+          return;
+        }
+        const change = changeFrom(message.patch, held.form.lines);
         if ('wrong' in change) {
-          this.wire.send({ v: 1, t: 'again' }, this.host!.peer);
+          if (this.host) this.wire.send({ v: 1, t: 'again' }, this.host.peer);
           return;
         }
         this.seq = message.seq;
-        this.confirmed = applied(this.confirmed, change, this.form.lines);
-        if (message.of !== undefined) this.pending.delete(message.of);
-        this.labels = { undo: message.undo, redo: message.redo };
-        this.events.labels?.(this.labels);
-        this.tell();
+        held.confirmed = applied(held.confirmed, change, held.form.lines);
+        if (message.of !== undefined) held.pending.delete(message.of);
+        const labels = { undo: message.undo, redo: message.redo };
+        if (key) this.events.docLabels?.(key, labels);
+        else {
+          this.labels = labels;
+          this.events.labels?.(labels);
+        }
+        this.tell(key);
         return;
       }
       case 'presence': {

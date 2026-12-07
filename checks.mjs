@@ -60,6 +60,8 @@ const OPEN = new Set([
   /* the kinds it shares and how (a drawing, a mind map), and the shape of a shared document */
   'storage/collaborate/forms',
   'storage/collaborate/patch',
+  /* the canvas of an area or a group as a shared document, which the page reads from its levels and writes to them */
+  'storage/collaborate/canvas',
 ]);
 
 /* the names the example data gives its projects, its people and its items, read from the examples and its YAML

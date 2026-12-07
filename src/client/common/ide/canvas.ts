@@ -28,6 +28,7 @@ import { act, project, refused } from './storage';
 import { kindEntries, kindOf, lockedBy, offerFor, offers } from './toolbox';
 import type { ToolboxGroup } from './toolbox.tsx';
 import { curve, curveLeft } from './tools/shared';
+import { layoutOf } from './card-places';
 import type { Item, KindName, Point, View } from './types';
 import { wheelFactor, zoomedAround } from './zoom';
 
@@ -284,27 +285,6 @@ export function play(motion: Tween, area: HTMLElement): void {
     motion.kind !== 'move' ? TIMING : { duration: motion.scale === 1 ? 210 : 280, easing: 'cubic-bezier(.2,.7,.2,1)' },
   );
 }
-
-/* where the cards of a level are before anyone moved them: the shared layout, the places of a model's entity types, or
-   a grid */
-function defaultLayout(level: Item): Point[] {
-  const children = level.children || [];
-  const columns = children.length > 6 ? 4 : 3;
-  const placed = children.every(child => child.diagramX !== undefined);
-  const hasLevels = children.some(child => child.children);
-  return children.map(
-    (child, i) =>
-      level.shared?.get(child.id) ??
-      (child.diagramX !== undefined && placed
-        ? { x: child.diagramX * 1.12, y: child.diagramY ?? 0 }
-        : { x: (i % columns) * 270, y: Math.floor(i / columns) * (hasLevels ? 215 : 150) }),
-  );
-}
-/* where the cards of a level are: where a person put them, and for the rest where they are by themselves */
-const layoutOf = (level: Item): Point[] => {
-  const places = defaultLayout(level);
-  return (level.children || []).map((child, i) => level.own?.get(child.id) ?? places[i]);
-};
 
 /* The canvas the document area shows: its level and the items on it, where each card is (a copy: a card that is dragged
    moves here, and its place is kept when it is let go), how far the plane is moved and zoomed, whether it is being

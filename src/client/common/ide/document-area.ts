@@ -1,6 +1,7 @@
 /* The document area: tabs, breadcrumbs, and the open item in the way it shows: its tool, its text or a canvas. */
 import { h } from 'preact';
 import { hostings } from '../collaborate/hosted';
+import { ScopeHosting } from '../collaborate/session';
 import { $, $maybe, draw } from '../dom';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
@@ -37,8 +38,10 @@ function close(tab: Item): void {
   if (!item) return;
   const i = state.tabs.indexOf(item);
   state.tabs.splice(i, 1);
-  /* a shared document that is closed is no longer shared (FR-034) */
-  if (hostings.of(item)) void hostings.stop(item);
+  /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
+     from the Explorer */
+  const own = hostings.started(item);
+  if (own && !(own instanceof ScopeHosting)) void hostings.stop(item);
   if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
   else renderEditor();
 }

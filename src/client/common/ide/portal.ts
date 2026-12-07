@@ -47,6 +47,9 @@ export interface Portal {
   settings?: { pages: readonly string[]; levels: readonly ('host' | 'user' | 'workspace' | 'project')[] };
   collaborate?: HostCollaborate;
   guest?: boolean;
+  /* whether an item opens in the document area; without it every item does. The shared view of a hierarchy opens the
+     items the host shares, and not the ones above or between them. */
+  opens?: (item: Item) => boolean;
 }
 
 /* what the page said; a part asks it when it draws, which is after the page said it */

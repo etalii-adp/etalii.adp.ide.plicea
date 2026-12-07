@@ -38,8 +38,9 @@ export interface Participant {
   access: Access;
   state: State;
 }
-/* what a participant is doing now; null takes a thing away */
+/* what a participant is doing now, and in which document of a shared hierarchy; null takes a thing away */
 export interface Doing {
+  doc?: string;
   pointer?: Place | null;
   selection?: string[];
   view?: ViewAt;
@@ -54,11 +55,23 @@ export interface Crumb {
   colour?: string;
 }
 
+/* an item of a shared hierarchy: open where a guest opens it, as an item whose tool collaborates; an item that only
+   leads to those, as one above the item that is shared, is not */
+export interface SharedItem {
+  id: string;
+  parent: string;
+  name: string;
+  kind: string;
+  icon?: string;
+  colour?: string;
+  open: boolean;
+}
+
 export type GuestMessage =
   | { v: 1; t: 'join'; link: string; name: string }
-  | { v: 1; t: 'patch'; id: number; patch: Patch }
-  | { v: 1; t: 'undo' }
-  | { v: 1; t: 'redo' }
+  | { v: 1; t: 'patch'; id: number; patch: Patch; doc?: string }
+  | { v: 1; t: 'undo'; doc?: string }
+  | { v: 1; t: 'redo'; doc?: string }
   | ({ v: 1; t: 'presence' } & Doing)
   | { v: 1; t: 'again' }
   | { v: 1; t: 'leave' };
@@ -79,16 +92,20 @@ export interface Welcome {
   seq: number;
   undo: string;
   redo: string;
+  /* the shared hierarchy, where an area or a group is shared; its documents follow, each as a document message */
+  items?: SharedItem[];
 }
 
 export type HostMessage =
   | Welcome
   | { v: 1; t: 'refused'; code: RefusedCode; message: string }
-  | { v: 1; t: 'patched'; seq: number; by: string; patch: Patch; of?: number; undo: string; redo: string }
+  | { v: 1; t: 'patched'; seq: number; by: string; patch: Patch; of?: number; undo: string; redo: string; doc?: string }
   | ({ v: 1; t: 'presence'; by: string } & Doing)
   | { v: 1; t: 'roster'; participants: Participant[] }
   | { v: 1; t: 'access'; access: Access }
   | { v: 1; t: 'trail'; trail: Crumb[] }
+  | { v: 1; t: 'items'; items: SharedItem[] }
+  | { v: 1; t: 'document'; doc: string; document: string; undo: string; redo: string }
   | { v: 1; t: 'ended'; why: EndedWhy };
 
 /* ---- the checks ---------------------------------------------------------------------------------------------- */
@@ -140,47 +157,59 @@ const patch = shape({ set: list(str(), 10_000), remove: list(ID, 10_000), label:
 const avatar = shape({ figure: str(40), colour: str(40) });
 const participant = shape({ id: ID, name: nameOk, avatar, access: oneOf(ACCESSES), state: oneOf(STATES) });
 const crumb = shape({ name: str(400), kind: str(200) }, { icon: str(200), colour: str(40) });
+const sharedItem = shape(
+  { id: ID, parent: str(64), name: str(400), kind: str(200), open: value => typeof value === 'boolean' },
+  { icon: str(200), colour: str(40) },
+);
+/* the most items a shared hierarchy shows */
+export const MOST_ITEMS = 5_000;
 const doing = {
   pointer: nullable(place),
   selection: list(ID, 10_000),
   view: viewAt,
   live: nullable(str()),
   follows: nullable(ID),
+  doc: ID,
 };
 const V = { v: (value: unknown) => value === PROTOCOL_VERSION };
 
 /* every message a guest may send, by its type (contracts/protocol.md, "Guest → host") */
 export const GUEST_MESSAGES: Record<GuestMessage['t'], Check> = {
   join: shape({ ...V, t: oneOf(['join']), link: str(64), name: nameOk }),
-  patch: shape({ ...V, t: oneOf(['patch']), id: count, patch }),
-  undo: shape({ ...V, t: oneOf(['undo']) }),
-  redo: shape({ ...V, t: oneOf(['redo']) }),
+  patch: shape({ ...V, t: oneOf(['patch']), id: count, patch }, { doc: ID }),
+  undo: shape({ ...V, t: oneOf(['undo']) }, { doc: ID }),
+  redo: shape({ ...V, t: oneOf(['redo']) }, { doc: ID }),
   presence: shape({ ...V, t: oneOf(['presence']) }, doing),
   again: shape({ ...V, t: oneOf(['again']) }),
   leave: shape({ ...V, t: oneOf(['leave']) }),
 };
 /* every message the host may send, by its type (contracts/protocol.md, "Host → guest") */
 export const HOST_MESSAGES: Record<HostMessage['t'], Check> = {
-  welcome: shape({
-    ...V,
-    t: oneOf(['welcome']),
-    you: ID,
-    participants: list(participant, 64),
-    document: str(),
-    trail: list(crumb, 64),
-    seq: count,
-    undo: str(80),
-    redo: str(80),
-  }),
+  welcome: shape(
+    {
+      ...V,
+      t: oneOf(['welcome']),
+      you: ID,
+      participants: list(participant, 64),
+      document: str(),
+      trail: list(crumb, 64),
+      seq: count,
+      undo: str(80),
+      redo: str(80),
+    },
+    { items: list(sharedItem, MOST_ITEMS) },
+  ),
   refused: shape({ ...V, t: oneOf(['refused']), code: oneOf(REFUSED_CODES), message: str(400) }),
   patched: shape(
     { ...V, t: oneOf(['patched']), seq: count, by: ID, patch, undo: str(80), redo: str(80) },
-    { of: count },
+    { of: count, doc: ID },
   ),
   presence: shape({ ...V, t: oneOf(['presence']), by: ID }, doing),
   roster: shape({ ...V, t: oneOf(['roster']), participants: list(participant, 64) }),
   access: shape({ ...V, t: oneOf(['access']), access: oneOf(ACCESSES) }),
   trail: shape({ ...V, t: oneOf(['trail']), trail: list(crumb, 64) }),
+  items: shape({ ...V, t: oneOf(['items']), items: list(sharedItem, MOST_ITEMS) }),
+  document: shape({ ...V, t: oneOf(['document']), doc: ID, document: str(), undo: str(80), redo: str(80) }),
   ended: shape({ ...V, t: oneOf(['ended']), why: oneOf(ENDED_WHY) }),
 };
 

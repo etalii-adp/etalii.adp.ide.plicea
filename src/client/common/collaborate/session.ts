@@ -6,14 +6,24 @@
    and the presence a tool draws (presence.ts) read it. */
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../storage/collaborate/channel';
 import { sharedFormOf, SHARED_KINDS, type SharedForm } from '../../../storage/collaborate/forms';
-import { DEFAULT_LINK_MINUTES, HostCollaboration, type HostSide, type Link } from '../../../storage/collaborate/host';
+import {
+  DEFAULT_LINK_MINUTES,
+  HostCollaboration,
+  type DocSide,
+  type HostSide,
+  type Link,
+} from '../../../storage/collaborate/host';
 import { linkTo, randomCode } from '../../../storage/collaborate/link';
 import type { Shared } from '../../../storage/collaborate/patch';
-import type { Crumb, EndedWhy } from '../../../storage/collaborate/protocol';
+import type { Crumb, EndedWhy, SharedItem } from '../../../storage/collaborate/protocol';
+import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import type { Item } from '../ide/types';
 
-/* the kinds of item a collaboration shares: a Scribbles drawing (FR-001) and a mind map */
+/* the kinds of item a collaboration shares: a Scribbles drawing (FR-001), a mind map, a causal loop diagram, and an
+   area or a group with what is under it */
 export const isShared = (kind: string): boolean => SHARED_KINDS.includes(kind);
+/* whether an item is shared with what is under it: one that holds items, as an area or a group */
+export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !!item.children;
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
 
@@ -33,6 +43,14 @@ export interface Page {
   wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
   /* the address of the shared view */
   sharedView(): string;
+  /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
+     while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
+     items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
+  children?(item: Item, holder: object): readonly Item[] | undefined;
+  release?(holder: object): void;
+  canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
+  writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
+  onChanged?(listener: () => void): () => void;
 }
 
 /* A relay of one's own that an address names, as a test or a program on one network names one: the pages then meet
@@ -203,15 +221,211 @@ export class Hosting {
   }
 }
 
+/* One collaboration of a hierarchy: an area or a group, the canvas of it and of each area and group under it, and every
+   item under it whose tool collaborates, with the items above them, which a guest sees and cannot open. An item that
+   is added under it, or taken away, is shown to the guests or taken from them; so is a rename or a move. */
+export class ScopeHosting {
+  readonly collaboration: HostCollaboration;
+  following: string | null = null;
+  /* the items a guest sees, as last sent, and the ones of them it opens, by id */
+  private sentItems = '';
+  private open = new Map<string, Item>();
+  /* each document as the page held it when it was last seen, and its objects then */
+  private readonly seen = new Map<string, { doc: unknown; shared: Shared }>();
+  private readonly unarrive: () => void;
+  private readonly unchanged: () => void;
+  private readonly ticking: ReturnType<typeof setInterval>;
+  private looking = false;
+  /* how many writes of the collaboration are on their way: what the page shows meanwhile is no change of its own */
+  private writing = 0;
+
+  constructor(
+    private root: Item,
+    name: string,
+    private readonly page: Page,
+    wire: Wire,
+    room: string,
+  ) {
+    const side: HostSide = {
+      scope: { items: () => this.items(), doc: id => this.side(id) },
+      trail: () => trailOf(this.root),
+    };
+    this.collaboration = new HostCollaboration(wire, side, name, room);
+    this.items();
+    this.unarrive = this.page.onArrive(() => this.look());
+    this.unchanged = this.page.onChanged?.(() => this.look()) ?? (() => undefined);
+    this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
+    (this.ticking as { unref?: () => void }).unref?.();
+  }
+
+  /* whether an item is one of the hierarchy that is shared */
+  covers(item: Item | string): boolean {
+    const id = typeof item === 'string' ? item : item.id;
+    return id === this.root.id || this.open.has(id);
+  }
+
+  /* the items a guest sees: the path to the item that is shared, which it cannot open, and under it every item whose
+     tool collaborates, with the ones that lead to them */
+  private items(): SharedItem[] {
+    const items: SharedItem[] = [];
+    const open = new Map<string, Item>();
+    const shared = (item: Item, parent: string, opens: boolean): SharedItem => ({
+      id: item.id,
+      parent,
+      name: item.name,
+      kind: item.kind,
+      ...(item.icon ? { icon: item.icon } : {}),
+      ...(item.colour ? { colour: item.colour } : {}),
+      open: opens,
+    });
+    const above: Item[] = [];
+    for (let at = this.root.parent; at; at = at.parent) above.unshift(at);
+    above.forEach((item, at) => items.push(shared(item, at ? above[at - 1].id : '', false)));
+    /* an item and what is under it, where any of it is shared: answers whether it is */
+    const walk = (item: Item, parent: string): boolean => {
+      const opens = isShared(item.kind);
+      const children = item.children ? (this.page.children?.(item, this) ?? item.children) : undefined;
+      const mine = shared(item, parent, opens);
+      const at = items.push(mine);
+      let any = false;
+      for (const child of children ?? []) any = walk(child, item.id) || any;
+      if (opens || any) {
+        if (opens) open.set(item.id, item);
+        return true;
+      }
+      items.splice(at - 1);
+      return false;
+    };
+    walk(this.root, above.at(-1)?.id ?? '');
+    this.open = open;
+    return items;
+  }
+
+  /* the side of a document of the hierarchy */
+  private side(id: string): DocSide | undefined {
+    const item = this.open.get(id);
+    const form = item && sharedFormOf(item.kind);
+    if (!item || !form) return undefined;
+    return {
+      form,
+      drawing: () => {
+        const now = this.open.get(id);
+        const doc = now && this.docOf(now);
+        if (!now || doc === undefined) return undefined;
+        return { identity: { header: [], id, name: now.name, kind: form.fileKind }, drawing: this.sharedOf(id, doc) };
+      },
+      write: async drawing => {
+        const now = this.open.get(id);
+        if (!now) return;
+        const doc = form.docOf(drawing);
+        const before = this.seen.get(id)?.doc as CanvasDocument | undefined;
+        this.seen.set(id, { doc, shared: drawing });
+        this.writing++;
+        try {
+          if (now.children && this.page.writeCanvas)
+            await this.page.writeCanvas(now, before ?? { places: [], flows: [], notes: [] }, doc as CanvasDocument);
+          else await this.page.write(now, doc);
+        } finally {
+          this.writing--;
+        }
+        this.page.repaint();
+        this.look();
+      },
+    };
+  }
+  /* the document of an item as the page holds it: its canvas, with the cards a guest sees, or its content */
+  private docOf(item: Item): unknown {
+    if (!item.children) return this.page.doc(item);
+    const shown = new Set((this.page.children?.(item, this) ?? item.children).map(child => child.id));
+    return this.page.canvas?.(item, shown);
+  }
+  /* the objects of a document, which keep what they were where the page's is the same */
+  private sharedOf(id: string, doc: unknown): Shared {
+    const was = this.seen.get(id);
+    if (was && (was.doc === doc || JSON.stringify(was.doc) === JSON.stringify(doc))) return was.shared;
+    const form = sharedFormOf(this.open.get(id)!.kind)!;
+    const shared = form.sharedOf(doc, was?.shared);
+    this.seen.set(id, { doc, shared });
+    return shared;
+  }
+
+  /* The page drew again, or read something anew: what changed otherwise reaches the guests, as items or as the
+     changes of a document; a shared item that was deleted ends the collaboration. */
+  private look(): void {
+    if (this.looking || this.writing || !this.collaboration.running) return;
+    this.looking = true;
+    try {
+      const now = this.page.now(this.root);
+      if (!now) {
+        void this.stop('deleted');
+        return;
+      }
+      this.root = now;
+      const items = JSON.stringify(this.items());
+      let arrived = false;
+      for (const [id, item] of this.open) {
+        const doc = this.docOf(item);
+        if (doc === undefined) continue;
+        const was = this.seen.get(id);
+        if (!was) {
+          this.sharedOf(id, doc);
+          arrived = true;
+          continue;
+        }
+        if (was.doc === doc) continue;
+        const before = was.shared;
+        const after = this.sharedOf(id, doc);
+        if (after !== before) this.collaboration.outside(before, after, id);
+      }
+      for (const id of this.seen.keys()) if (!this.open.has(id)) this.seen.delete(id);
+      if (items !== this.sentItems || arrived) {
+        this.sentItems = items;
+        this.collaboration.itemsChanged();
+      }
+    } finally {
+      this.looking = false;
+    }
+  }
+
+  address(link: Link): string {
+    return linkTo(this.page.sharedView(), {
+      room: this.collaboration.room,
+      link: link.code,
+      host: this.collaboration.hostKey,
+    });
+  }
+
+  async stop(why?: EndedWhy): Promise<void> {
+    this.unarrive();
+    this.unchanged();
+    this.page.release?.(this);
+    clearInterval(this.ticking);
+    await this.collaboration.stop(why);
+  }
+}
+
+/* a collaboration of a page: of one document, or of a hierarchy */
+export type AnyHosting = Hosting | ScopeHosting;
+
 /* The collaborations of a page, by the id of the document each shares, and what is told when one starts or stops. */
 export class Hostings {
-  private readonly running = new Map<string, Hosting>();
+  private readonly running = new Map<string, AnyHosting>();
   private readonly listeners = new Map<string, Set<() => void>>();
   private readonly everyone = new Set<() => void>();
 
   constructor(private readonly page: Page) {}
 
-  of(item: Item | string): Hosting | undefined {
+  /* the collaboration an item is shared by: its own, or that of a hierarchy it is in */
+  of(item: Item | string): AnyHosting | undefined {
+    const id = typeof item === 'string' ? item : item.id;
+    const own = this.running.get(id);
+    if (own?.collaboration.running) return own;
+    for (const hosting of this.running.values())
+      if (hosting instanceof ScopeHosting && hosting.collaboration.running && hosting.covers(id)) return hosting;
+    return undefined;
+  }
+  /* the collaboration that was started on an item itself */
+  started(item: Item | string): AnyHosting | undefined {
     const hosting = this.running.get(typeof item === 'string' ? item : item.id);
     return hosting?.collaboration.running ? hosting : undefined;
   }
@@ -221,18 +435,20 @@ export class Hostings {
     item: Item,
     choice: { name: string; access: 'edit' | 'look'; minutes?: number },
     connecting?: Connecting,
-  ): Promise<{ hosting: Hosting; link: string }> {
-    const before = this.of(item);
+  ): Promise<{ hosting: AnyHosting; link: string }> {
+    const before = this.started(item);
     if (before) return { hosting: before, link: before.address(before.collaboration.links[0]) };
     const room = randomCode();
     const wire = await this.page.wire(room, connecting ?? DEFAULT_CONNECTING);
     /* a start asked twice while the first was connecting starts once */
-    const meanwhile = this.of(item);
+    const meanwhile = this.started(item);
     if (meanwhile) {
       await wire.close();
       return { hosting: meanwhile, link: meanwhile.address(meanwhile.collaboration.links[0]) };
     }
-    const hosting = new Hosting(item, choice.name, this.page, wire, room);
+    const hosting = sharesHierarchy(item)
+      ? new ScopeHosting(item, choice.name, this.page, wire, room)
+      : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
     const told = hosting.collaboration.watch(() => {
       if (!hosting.collaboration.running) {
@@ -243,15 +459,18 @@ export class Hostings {
     });
     await hosting.collaboration.ready;
     const first = hosting.collaboration.addLink(choice.access, choice.minutes ?? DEFAULT_LINK_MINUTES);
+    if (hosting instanceof ScopeHosting) hosting.collaboration.itemsChanged();
     this.tell(item.id);
     return { hosting, link: hosting.address(first) };
   }
 
-  /* stops sharing a document */
+  /* stops sharing a document, or the hierarchy it is in */
   async stop(item: Item | string): Promise<void> {
-    const id = typeof item === 'string' ? item : item.id;
-    const hosting = this.running.get(id);
-    if (!hosting) return;
+    const asked = typeof item === 'string' ? item : item.id;
+    const hosting = this.of(asked) ?? this.running.get(asked);
+    const id = [...this.running].find(([, one]) => one === hosting)?.[0];
+    if (!hosting || id === undefined) return;
+    this.tell(id);
     this.running.delete(id);
     await hosting.stop();
     this.tell(id);
@@ -274,7 +493,11 @@ export class Hostings {
     return () => this.everyone.delete(changed);
   }
   private tell(id: string): void {
-    for (const listener of this.listeners.get(id) ?? []) listener();
+    /* the items of a hierarchy that is shared are told with it */
+    const hosting = this.running.get(id);
+    const ids = new Set([id]);
+    if (hosting instanceof ScopeHosting) for (const one of this.listeners.keys()) if (hosting.covers(one)) ids.add(one);
+    for (const one of ids) for (const listener of this.listeners.get(one) ?? []) listener();
     for (const listener of this.everyone) listener();
   }
 }

@@ -16,6 +16,21 @@ export function paints(by: Record<Part, () => void>, then: () => void): void {
 export function repaint(...parts: Part[]): void {
   for (const part of parts) painted(part, () => painters[part]?.());
   after?.();
+  if (!repaintedSoon && repainted.size) {
+    repaintedSoon = true;
+    queueMicrotask(() => {
+      repaintedSoon = false;
+      for (const listener of repainted) listener();
+    });
+  }
+}
+/* what wants to know that the page drew anything again, once for the parts drawn at one time, as a collaboration of
+   a hierarchy, which sends what changed in it */
+const repainted = new Set<() => void>();
+let repaintedSoon = false;
+export function onRepainted(listener: () => void): () => void {
+  repainted.add(listener);
+  return () => repainted.delete(listener);
 }
 /* The part that is being drawn, and the parts that drew without something they asked the storage for: an item
    somebody names, or what a search finds. Those are drawn again when it is here, and no other part is: drawing a part

@@ -47,14 +47,19 @@ const alike = (what, pages = [host, ana]) =>
 const variable = (page, name) => page.locator('#doc .km-loops .kn', { hasText: name }).first();
 /* a right click at a point: the menu of the diagram opens, with the entries asked for, and not the browser's */
 async function menuAt(page, at, entries, where) {
-  const browsers = page.evaluate(
-    () =>
-      new Promise(done =>
-        addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true }),
-      ),
-  );
+  /* the listener is in place before the click, and what it heard is read after it: a click that came first is never
+     waited for */
+  await page.evaluate(() => {
+    window.__prevented = undefined;
+    addEventListener('contextmenu', event => setTimeout(() => (window.__prevented = event.defaultPrevented)), {
+      once: true,
+    });
+  });
   await page.mouse.click(at.x, at.y, { button: 'right' });
-  if (!(await browsers)) fail(`the browser's own menu opens ${where}`);
+  await page
+    .waitForFunction(() => window.__prevented !== undefined, null, { timeout: 2000 })
+    .catch(() => fail(`a right click ${where} reaches no context menu event`));
+  if (!(await page.evaluate(() => window.__prevented))) fail(`the browser's own menu opens ${where}`);
   const menu = page.locator('body > .menu');
   await menu.waitFor({ timeout: 2000 }).catch(() => fail(`no context menu opens ${where}`));
   const text = await menu.innerText();

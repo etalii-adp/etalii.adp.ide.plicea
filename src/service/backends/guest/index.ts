@@ -21,6 +21,7 @@ import {
 } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { RefKind } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
+import type { Item, ItemSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { gitHashOf, shortGuidOf } from '../../../storage/ids';
 import type { DocumentIdentity } from '../../disk/identity';
 import type { SharedForm } from '../../../storage/collaborate/forms';
@@ -28,7 +29,7 @@ import type { Shared } from '../../../storage/collaborate/patch';
 import type { Crumb } from '../../../storage/collaborate/protocol';
 import { InPage } from '../common/in-page';
 import { makeWorld } from '../common/server';
-import type { Call } from '../common/server/core';
+import type { Call, World } from '../common/server/core';
 import { plainFile } from '../common/server/files';
 import { documentOf } from '../common/server/project';
 import type { Seed } from '../common/server/seed';
@@ -39,7 +40,7 @@ export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
 /* why a guest that may only look does not change the drawing (FR-031) */
 export const ONLY_LOOKED_AT = 'You can look at this drawing; the host decides who draws on it.';
 /* what a guest's page may ask: what it reads to draw the drawing, its own layout, the drawing's writes, and Undo */
-const ALLOWED = new Set([
+export const ALLOWED = new Set([
   'Agent.Read',
   'Catalogue.Read',
   'Catalogue.ReadIcons',
@@ -82,10 +83,76 @@ export interface Welcomed {
   form: SharedForm;
 }
 
-const PROJECT = shortGuidOf('project/shared');
+export const PROJECT = shortGuidOf('project/shared');
 const FIRST = gitHashOf('shared/first');
 /* the call the host's changes are told under: no page made it */
-const HOST_CALL: Call = { id: 'host', user: '' };
+export const HOST_CALL: Call = { id: 'host', user: '' };
+
+/* a seed of one project of items: its name, the items, what the workbench opens with, and the text of a document */
+export function seedWith(
+  name: string,
+  items: (world: World) => MessageInitShape<typeof ItemSchema>[],
+  workbench: { documentId: string; expandedIds: string[] },
+  document: (item: Item) => string,
+): Seed {
+  return {
+    version: 'shared-1',
+    workspace: '',
+    user: { id: shortGuidOf('user/guest'), name: 'Guest', email: '', initials: 'G' },
+    password: '',
+    answerMs: 0,
+    providers: [],
+    projects: [
+      {
+        id: PROJECT,
+        name,
+        initials: 'SD',
+        colour: 'blue',
+        path: '',
+        branch: 'main',
+        about: 'A shared drawing',
+        opened: 'Now',
+      },
+    ],
+    lastOpenedId: PROJECT,
+    examples: [],
+    project: (_about, world) => {
+      const made = items(world);
+      return {
+        solution: { revision: 1, rootId: made[0]?.id ?? '', path: '', items: made },
+        levels: { revision: 1 },
+        git: {
+          revision: 1,
+          people: [],
+          changelists: [{ ...CHANGES, active: true }],
+          roots: [
+            {
+              branch: 'main',
+              upstream: '',
+              fetched: '',
+              refs: [{ name: 'main', label: 'main', kind: RefKind.LOCAL, hash: FIRST }],
+            },
+          ],
+        },
+        log: [],
+        status: { revision: 1 },
+        workbench: {
+          selectedId: workbench.documentId,
+          documentId: workbench.documentId,
+          tabIds: [workbench.documentId],
+          expandedIds: workbench.expandedIds,
+        },
+        contentRevision: 1,
+      };
+    },
+    document: (_state, item) => document(item),
+    file: (state, owner, path, world) => plainFile(world, state, owner, path),
+    suggestedLink: { repository: '', name: '', refs: [] },
+    repository: () => ({ icon: '', refs: ['main'], items: [] }),
+    sinceFetch: '',
+    environment: '',
+  };
+}
 
 /* a seed of one project: the path to the drawing, each a level that holds the next, and the drawing */
 function seedOf(welcomed: Welcomed): Seed {
@@ -104,60 +171,12 @@ function seedOf(welcomed: Welcomed): Seed {
     entered: true,
   }));
   const text = welcomed.form.pageText(identity, welcomed.drawing);
-  return {
-    version: 'shared-1',
-    workspace: '',
-    user: { id: shortGuidOf('user/guest'), name: 'Guest', email: '', initials: 'G' },
-    password: '',
-    answerMs: 0,
-    providers: [],
-    projects: [
-      {
-        id: PROJECT,
-        name: trail[0]?.name ?? identity.name,
-        initials: 'SD',
-        colour: 'blue',
-        path: '',
-        branch: 'main',
-        about: 'A shared drawing',
-        opened: 'Now',
-      },
-    ],
-    lastOpenedId: PROJECT,
-    examples: [],
-    project: () => ({
-      solution: { revision: 1, rootId: ids[0], path: '', items },
-      levels: { revision: 1 },
-      git: {
-        revision: 1,
-        people: [],
-        changelists: [{ ...CHANGES, active: true }],
-        roots: [
-          {
-            branch: 'main',
-            upstream: '',
-            fetched: '',
-            refs: [{ name: 'main', label: 'main', kind: RefKind.LOCAL, hash: FIRST }],
-          },
-        ],
-      },
-      log: [],
-      status: { revision: 1 },
-      workbench: {
-        selectedId: identity.id,
-        documentId: identity.id,
-        tabIds: [identity.id],
-        expandedIds: ids.slice(0, -1),
-      },
-      contentRevision: 1,
-    }),
-    document: (_state, item) => (item.id === identity.id ? text : ''),
-    file: (state, owner, path, world) => plainFile(world, state, owner, path),
-    suggestedLink: { repository: '', name: '', refs: [] },
-    repository: () => ({ icon: '', refs: ['main'], items: [] }),
-    sinceFetch: '',
-    environment: '',
-  };
+  return seedWith(
+    trail[0]?.name ?? identity.name,
+    () => items,
+    { documentId: identity.id, expandedIds: ids.slice(0, -1) },
+    item => (item.id === identity.id ? text : ''),
+  );
 }
 
 export class GuestBackend extends InPage {
