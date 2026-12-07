@@ -60,6 +60,9 @@ export interface RunnerSettings {
   utc?: 'Z' | '+00:00';
 }
 
+/* the rows git answers outside a repository: what it is, where one is, and making one */
+const OUTSIDE: ReadonlySet<GitRow> = new Set<GitRow>(['version', 'where', 'clone', 'cloneBare', 'init']);
+
 /** What the showcase cannot do in a browser (FR-004). */
 export const NOT_HERE = 'This is not available in the showcase: it keeps its repository in this browser.';
 /** What would send something to the repository (FR-019). */
@@ -1588,7 +1591,7 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
     const row = rows[name];
     if (!row) return refuse(NOT_HERE, 1);
     /* as git: every row but those that make a repository or ask where one is needs one around it */
-    if (name !== 'clone' && name !== 'where' && !(await git.findRoot({ fs, filepath: within }).catch(() => undefined)))
+    if (!OUTSIDE.has(name) && !(await git.findRoot({ fs, filepath: within }).catch(() => undefined)))
       return refuse('fatal: not a git repository (or any of the parent directories): .git');
     return row(within, values);
   };
