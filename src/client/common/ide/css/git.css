@@ -456,3 +456,10 @@
   margin-top: 12px;
   grid-template-columns: repeat(2, 1fr);
 }
+.rm-token {
+  margin: 4px 0 10px;
+}
+.rm-hint,
+.rm-remember {
+  grid-column: 2;
+}

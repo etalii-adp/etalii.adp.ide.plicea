@@ -338,8 +338,18 @@ export class GitStore {
   /* Sends the branch that is checked out to the one it follows. force writes over what the remote has, unless
      somebody pushed there since the last fetch. */
   /* where the repository has no remote yet, define names the one the push adds first and the branch then follows */
-  push(force = false, define?: { name: string; address: string }): Promise<Done> {
-    return this.remote(Git.method.push, { forceWithLease: force, define });
+  /* in the showcase, credential is the visitor's token for this push and whether this browser remembers it */
+  push(
+    force = false,
+    define?: { name: string; address: string },
+    credential?: { token: string; remember: boolean },
+  ): Promise<Done> {
+    return this.remote(Git.method.push, {
+      forceWithLease: force,
+      define,
+      credential: credential?.token ?? '',
+      remember: credential?.remember ?? false,
+    });
   }
   /* Takes in what the upstream branch has, after asking the remote: merged, rebased, or with the branch reset to it.
      What came in is kept as updateInfo. The shelf is read again, as an update sets the local changes aside on it.

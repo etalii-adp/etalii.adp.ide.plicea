@@ -218,3 +218,29 @@ export const DefineRemote = ({ setup, name }: { setup: RemoteSetup; name: string
     </div>
   );
 };
+
+/* What the showcase's push asks of a visitor (spec 106, FR-020): a token of the hosting service, with the service's
+   page that makes one, and whether this browser remembers it. One left empty is the one this browser remembers. */
+export const TokenAsk = ({ service }: { service: HostingServiceInfo | undefined }): VNode => (
+  <div class="rs-form rm-token" id="push-credential">
+    <label for="push-token">Token</label>
+    <input class="in mono" id="push-token" type="password" autocomplete="off" spellcheck={false} />
+    <p class="dlg-hint rm-hint">
+      {`A token of ${service?.name ?? 'the hosting service'} that may push to the repository. It goes there through Plicea's relay and nowhere else. Leave it empty to use the one this browser remembers.`}
+      {service && !/\{\w+\}/.test(service.tokenPage) ? (
+        <>
+          {' '}
+          <a href={service.tokenPage} target="_blank" rel="noopener noreferrer" data-token-page="">
+            {`Make a token at ${service.name}`}
+          </a>
+        </>
+      ) : (
+        ''
+      )}
+    </p>
+    <label class="cm-opt rm-remember">
+      <input type="checkbox" id="push-remember" />
+      Remember in this browser
+    </label>
+  </div>
+);

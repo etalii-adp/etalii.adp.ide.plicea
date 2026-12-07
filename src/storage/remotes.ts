@@ -40,3 +40,11 @@ export function filled(pattern: string, fields: Record<string, string>): string 
     Object.hasOwn(fields, field) && fields[field] ? encodeURIComponent(fields[field]) : all,
   );
 }
+
+/** Plicea's own repository, which the showcase's clone of the examples is of: it sends nothing there (spec 105). */
+export const PLICEA_REPOSITORY = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
+/** the host of an address or of a hosting service's pattern of one, in lower case, or nothing */
+export function hostOf(address: string): string {
+  const found = /^https:\/\/([^/@:?#]+)/i.exec(address);
+  return found ? found[1].toLowerCase() : '';
+}

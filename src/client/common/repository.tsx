@@ -1,6 +1,7 @@
 /* What the set-up of a remote looks like (spec 106), in the New Project wizard and in Manage Remotes alike. */
 import type { VNode } from 'preact';
 import { ico } from './icons.tsx';
+import { LOGOS } from './logos';
 import type { RemoteSetup } from './repository';
 
 /* the label of a field a hosting service asks */
@@ -64,7 +65,15 @@ export const Repository = ({
             data-host={one.id}
             onClick={() => choose(one.id)}
           >
-            {'warn' in one ? ico('warning', 'c-yellow') : ''}
+            {'warn' in one ? (
+              ico('warning', 'c-yellow')
+            ) : LOGOS[one.id] ? (
+              <svg class="i rs-logo" viewBox={LOGOS[one.id].viewBox} aria-hidden="true">
+                <path fill={LOGOS[one.id].colour} d={LOGOS[one.id].path} />
+              </svg>
+            ) : (
+              ico('globe', 'c-muted')
+            )}
             <span class="rs-hostt">
               <b>{one.label}</b>
               <small>{one.about}</small>

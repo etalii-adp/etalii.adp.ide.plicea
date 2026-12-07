@@ -18,6 +18,8 @@ import {
   type Outgoing,
   type UpdateWay,
   type Vcs,
+  type HostingServiceInfo,
+  visitsClone,
 } from '../../../storage';
 import type { UpdateMethod } from '../../../storage/local';
 import { body, show } from './docks';
@@ -51,7 +53,8 @@ import { EVERY_ROOT, keep, state } from './state';
 import { act, onAction, project, refused, storage } from './storage';
 import { RemoteSetup } from '../repository';
 import { services } from './remotes';
-import { DefineRemote } from './remotes.tsx';
+import { DefineRemote, TokenAsk } from './remotes.tsx';
+import { hostOf, PLICEA_REPOSITORY } from '../../../storage/remotes';
 import { diffOfCommit, diffWithLocal } from './tools/diff';
 import { inFull, plural, whenOf } from '../../../storage/text';
 
@@ -179,9 +182,13 @@ function foldersOf(commits: Outgoing['commits']): OutgoingFolder[] {
 }
 /* Sends what is not pushed, and says what came of it. A push the remote rejected because it has more is not said as
    a refusal: "Push Rejected" offers to take that in first and push again. */
-async function push(force = false, define?: { name: string; address: string }): Promise<void> {
+async function push(
+  force = false,
+  define?: { name: string; address: string },
+  credential?: { token: string; remember: boolean },
+): Promise<void> {
   try {
-    toast((await project.git.push(force, define)).message);
+    toast((await project.git.push(force, define, credential)).message);
   } catch (error) {
     if (error instanceof Refused && error.code === REJECTED && !force) rejected(error.message);
     else refused(error);
@@ -218,66 +225,84 @@ export function askPush(): void {
 function showPush(setup?: RemoteSetup, name = 'origin'): void {
   /* where no remote is known yet, git is read again first: one may have been added in a terminal a moment ago */
   const known = project.git.remotes.length ? Promise.resolve() : project.git.load();
-  void Promise.all([project.git.outgoing(), known.then(() => (project.git.remotes.length ? [] : services()))]).then(
-    ([out, offered]) => {
-      /* a repository with no remote is asked where the push goes (FR-015); what was chosen is kept where it is asked again */
-      const defining = project.git.remotes.length
-        ? null
-        : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
-      const target = `${out.remote}/${out.remoteBranch}`;
-      const now = new Date();
-      dialog(
-        `Push Commits to ${project.info.name}`,
-        h(PushForm, {
-          define: defining ? h(DefineRemote, { setup: defining, name }) : null,
-          branch: out.branch,
-          remote: out.remote,
-          remoteBranch: out.remoteBranch,
-          isNew: out.newBranch,
-          rows: out.commits.map(commit => ({
-            hash: commit.hash,
-            message: commit.message,
-            about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
-          })),
-          filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
-          count: files => plural(files, 'file'),
-        }),
-        'Push',
-        form => {
-          if (!defining) return void push();
-          const named = $<HTMLInputElement>('#rm-n', form).value.trim();
-          const refusal = named ? defining.check() : 'A remote needs a name.';
-          if (refusal) {
-            toast(refusal);
-            return showPush(defining, named);
+  void Promise.all([
+    project.git.outgoing(),
+    known.then(() => (project.git.remotes.length && !visitsClone() ? [] : services())),
+  ]).then(([out, offered]) => {
+    /* a repository with no remote is asked where the push goes (FR-015); what was chosen is kept where it is asked again */
+    const defining = project.git.remotes.length
+      ? null
+      : (setup ?? new RemoteSetup(offered, () => project.info.name, offered[0]?.id ?? 'other'));
+    const target = `${out.remote}/${out.remoteBranch}`;
+    const now = new Date();
+    /* the showcase pushes a visitor's own repository with a token of theirs (FR-020); the examples' clone sends
+         nothing, so nothing is asked of it */
+    const address = project.git.remotes.find(remote => remote.name === out.remote)?.address ?? '';
+    const asksToken = visitsClone() && address !== PLICEA_REPOSITORY;
+    const service = (): HostingServiceInfo | undefined =>
+      defining ? defining.service() : offered.find(one => hostOf(one.address) === hostOf(address));
+    const credential = (form: HTMLElement): { token: string; remember: boolean } | undefined =>
+      asksToken
+        ? {
+            token: $<HTMLInputElement>('#push-token', form).value.trim(),
+            remember: $<HTMLInputElement>('#push-remember', form).checked,
           }
-          void push(false, { name: named, address: defining.address() });
-        },
-        'Cancel',
-        undefined,
-        {
-          wide: true,
-          disabled: !out.commits.length && !out.newBranch,
-          more: defining
-            ? undefined
-            : [
-                {
-                  label: 'Force Push',
-                  why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
-                  action: () =>
-                    dialog(
-                      'Force Push',
-                      h(ForceAsk, { branch: out.branch, target }),
-                      'Force Push',
-                      () => void push(true),
-                    ),
+        : undefined;
+    dialog(
+      `Push Commits to ${project.info.name}`,
+      h(PushForm, {
+        define: [
+          defining ? h(DefineRemote, { setup: defining, name }) : null,
+          asksToken ? h(TokenAsk, { service: service() }) : null,
+        ],
+        branch: out.branch,
+        remote: out.remote,
+        remoteBranch: out.remoteBranch,
+        isNew: out.newBranch,
+        rows: out.commits.map(commit => ({
+          hash: commit.hash,
+          message: commit.message,
+          about: `${commit.hash} · ${commit.author} · ${whenOf(commit.at, now)}`,
+        })),
+        filesOf: at => foldersOf(at < 0 ? out.commits : [out.commits[at]]),
+        count: files => plural(files, 'file'),
+      }),
+      'Push',
+      form => {
+        if (!defining) return void push(false, undefined, credential(form));
+        const named = $<HTMLInputElement>('#rm-n', form).value.trim();
+        const refusal = named ? defining.check() : 'A remote needs a name.';
+        if (refusal) {
+          toast(refusal);
+          return showPush(defining, named);
+        }
+        void push(false, { name: named, address: defining.address() }, credential(form));
+      },
+      'Cancel',
+      undefined,
+      {
+        wide: true,
+        disabled: !out.commits.length && !out.newBranch,
+        more: defining
+          ? undefined
+          : [
+              {
+                label: 'Force Push',
+                why: out.protectedBranch ? `${out.remoteBranch} is protected` : undefined,
+                action: form => {
+                  const given = credential(form);
+                  dialog(
+                    'Force Push',
+                    h(ForceAsk, { branch: out.branch, target }),
+                    'Force Push',
+                    () => void push(true, undefined, given),
+                  );
                 },
-              ],
-        },
-      );
-    },
-    refused,
-  );
+              },
+            ],
+      },
+    );
+  }, refused);
 }
 /* an update that is refused because the branch follows none offers the push, which shows what goes out first */
 onAction(PUSH_ACTION, askPush);
