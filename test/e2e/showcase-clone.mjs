@@ -199,7 +199,7 @@ export async function showcaseClone(context, site, newPage, stand) {
   await page.locator('body > .menu > .mi').first().waitFor();
   const entries = (await page.locator('body > .menu > .mi').allInnerTexts()).map(text => text.split('\n')[0].trim());
   assert(entries.includes('Sign Out'), 'the File menu does not offer to sign out: ' + entries.join(', '));
-  assert(entries.includes('Start Over…'), 'the File menu does not offer to start over: ' + entries.join(', '));
+  assert(entries.includes('Start Over'), 'the File menu does not offer to start over: ' + entries.join(', '));
   await page.keyboard.press('Escape');
 
   /* the projects page lists Atlas and the example's other projects, which do not open */
@@ -516,7 +516,7 @@ export async function showcaseWorkspaces(context, site, newPage, stand) {
   );
   /* Examples is neither renamed nor deleted */
   await page.locator('.pj-ws[data-ws="examples"] .pj-ws-more').click();
-  for (const label of ['Rename…', 'Delete…'])
+  for (const label of ['Rename', 'Delete'])
     assert(
       await page.locator('body > .menu > .mi.dis', { hasText: label }).count(),
       `${label} of Examples is not disabled`,
@@ -528,11 +528,11 @@ export async function showcaseWorkspaces(context, site, newPage, stand) {
     await menuOf(name).click();
     await page.locator('body > .menu > .mi', { hasText: label }).click();
   };
-  await choose('Default', 'New Workspace…');
+  await choose('Default', 'New Workspace');
   await page.fill('#ws-name', 'Research');
   await page.locator('.dlg .btn.pri').click();
   await page.locator('.pj-ws b', { hasText: 'Research' }).waitFor();
-  await choose('Research', 'Rename…');
+  await choose('Research', 'Rename');
   await page.fill('#ws-name', 'Lab');
   await page.locator('.dlg .btn.pri').click();
   await page.locator('.pj-ws b', { hasText: 'Lab' }).waitFor();
@@ -554,7 +554,7 @@ export async function showcaseWorkspaces(context, site, newPage, stand) {
   await drawn(page);
   await page.locator('section:has(> .pj-ws:has(b:text-is("Lab"))) .pj-row').first().waitFor({ timeout: 30000 });
   /* its delete names what is lost for good, and waits for the name */
-  await choose('Lab', 'Delete…');
+  await choose('Lab', 'Delete');
   await page.locator('#ws-lost li').first().waitFor();
   assert((await page.locator('#ws-lost').innerText()).includes('no remote'), 'the project with no remote is named');
   const ok = page.locator('.dlg .btn.pri');

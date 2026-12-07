@@ -507,10 +507,10 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await shows('the properties the bar sets', menuLines, [
     'Maturity',
     'Tags',
-    'Since…',
+    'Since',
     'In the strategy',
-    ...(moments ? ['When…', 'At…'] : []),
-    'Reviewed…',
+    ...(moments ? ['When', 'At'] : []),
+    'Reviewed',
   ]);
   await choose('Maturity');
   await inner('Proven').click();
@@ -536,7 +536,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await shows('what the bar says after one Undo', selected, '2 rows selected');
   /* a number is asked, and set for both */
   await tool.locator('#km-set').click();
-  await choose('Since…');
+  await choose('Since');
   await asked.waitFor();
   await shows('what the dialog asks', async () => (await asked.locator('label').innerText()).trim(), 'Since of 2 rows');
   await asked.locator('#km-value').fill('2031');

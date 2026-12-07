@@ -513,7 +513,11 @@ function gitOfFile(item: Item): MenuEntry[] {
   const beside = (tag: boolean): MenuEntry[] =>
     project.git.refs
       .filter(ref => (ref.kind === 'tag') === tag)
-      .map(ref => ({ label: ref.name, action: () => diffWithLocal(file, name, ref.name, ref.name) }));
+      .map(ref => ({
+        label: ref.name,
+        icon: tag ? 'tagi' : 'branch',
+        action: () => diffWithLocal(file, name, ref.name, ref.name),
+      }));
   const [branches, tags] = [beside(false), beside(true)];
   return [
     one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
@@ -527,7 +531,7 @@ function gitOfFile(item: Item): MenuEntry[] {
       },
     },
     one && {
-      label: 'Compare with Branch or Tag…',
+      label: 'Compare with Branch or Tag',
       submenu: [branches, tags.length && branches.length ? ('-' as const) : null, tags].flat(),
     },
   ];
@@ -592,15 +596,15 @@ function shellMenu(item: Item): MenuEntry[] {
     /* sharing it with others, an area or a group with what is under it, where the page offers it (spec 102) */
     ...collaborateEntry(item),
     '-',
-    { label: 'Rename…', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
     {
-      label: 'Move…',
+      label: 'Move',
       shortcut: KEYS.move,
       disabled: item === ROOT ? 'The project root stays' : why,
       action: () => void move(item),
     },
     {
-      label: 'Change Icon…',
+      label: 'Change Icon',
       disabled: why,
       action: () => {
         const rect = $maybe(`.row[data-id="${item.id}"]`)?.getBoundingClientRect();
@@ -646,21 +650,21 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     link && { label: 'Update from Remote', icon: 'fetch', action: () => void act(project.solution.updateLink(item)) },
     link && { label: 'Unlink Repository', action: () => void remove(item) },
-    pure && !link && { label: 'Link Repository…', icon: 'link', disabled: why, action: () => linkRepo(item) },
+    pure && !link && { label: 'Link Repository', icon: 'link', disabled: why, action: () => linkRepo(item) },
     '-',
     {
       label: 'Git',
       icon: 'branch',
       submenu: [
         {
-          label: 'Commit…',
+          label: 'Commit',
           shortcut: KEYS.commit,
           disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
           action: () => askCommit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
         },
         ...gitOfFile(item),
         {
-          label: 'Rollback…',
+          label: 'Rollback',
           shortcut: KEYS.rollback,
           disabled: changedFiles(item).length ? null : 'No local changes',
           action: () => rollback(changedFiles(item)),
@@ -668,7 +672,7 @@ function shellMenu(item: Item): MenuEntry[] {
       ],
     },
     box && {
-      label: `Find in ${item.name}…`,
+      label: `Find in ${item.name}`,
       shortcut: KEYS.find,
       icon: 'search',
       action: () => {

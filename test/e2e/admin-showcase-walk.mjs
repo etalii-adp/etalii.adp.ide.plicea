@@ -97,7 +97,7 @@ export async function adminShowcase(page, site) {
 
   /* a new user, with the workspace every user starts with; an email that is taken is refused in words */
   const newUser = async email => {
-    await fromMenu(page, 'Users', 'New User…');
+    await fromMenu(page, 'Users', 'New User');
     await page.fill('#nu-name', 'Noor Haddad');
     await page.fill('#nu-email', email);
     await page.fill('#nu-pw', 'a pass phrase of the showcase');

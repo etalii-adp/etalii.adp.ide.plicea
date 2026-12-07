@@ -90,7 +90,7 @@ await test('each error is a row of the Problems with its files, disables exactly
     await settled(page);
     assert((await page.locator('#rn').count()) === 0, 'The name of a disabled item can be changed.');
     await row(page, 'Merged').click({ button: 'right' });
-    for (const what of ['Rename…', 'Move…', 'Delete'])
+    for (const what of ['Rename', 'Move', 'Delete'])
       assert(
         await page
           .locator('body > .menu > .mi.dis, body > .menu > .mi[aria-disabled="true"]', { hasText: what })

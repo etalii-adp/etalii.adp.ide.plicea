@@ -792,7 +792,7 @@ test('the shelf takes the named changes out and brings them back, whole or file 
     'gone',
   );
 
-  /* "Delete…" lists it as deleted, from where it is restored */
+  /* "Delete" lists it as deleted, from where it is restored */
   await backend.call(Git.method.dropShelved, { projectId, id: one.id });
   assert.deepEqual(await said(), ['(deleted) For later: 2']);
   await backend.call(Git.method.restoreShelved, { projectId, id: one.id });

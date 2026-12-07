@@ -326,7 +326,7 @@ export const CausalLoops = ({
       const loop = doc.loops[at];
       if (!loop) return [];
       return [
-        { label: 'Rename…', shortcut: 'F2', disabled: no, action: () => rename(element) },
+        { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
         {
           label: 'Type',
           submenu: (['R', 'B'] as const).map(type => ({
@@ -343,7 +343,7 @@ export const CausalLoops = ({
     }
     if (!doc.variables[at]) return [];
     return [
-      { label: 'Rename…', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
       doc.variables.length > 1 && { label: 'Causes', submenu: causes(at) },
       '-',
       { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeVariable(d, at)) },

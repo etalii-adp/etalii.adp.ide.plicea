@@ -344,7 +344,7 @@ export const IconPicker = ({
     </div>
     <div class="msep"></div>
     <button class="mi" data-ic="">
-      <span class="lead"></span>
+      <span class="lead">{ico('reset')}</span>
       {`Use the default for ${kind}`}
     </button>
   </div>

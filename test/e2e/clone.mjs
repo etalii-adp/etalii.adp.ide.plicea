@@ -572,7 +572,7 @@ await test('a workspace is made from the project overview and a repository is cl
     };
     equal(await headers(), [`Default | ${home} | 0`], 'the workspace a person starts with');
 
-    await choose('Default', 'New Workspace…');
+    await choose('Default', 'New Workspace');
     await page.fill('#ws-name', 'Client work');
     await page.click('.dlg .btn.pri');
     await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
@@ -600,14 +600,14 @@ await test('a workspace is made from the project overview and a repository is cl
     /* renamed, its folder stays where it is, and what is cloned into it with it */
     await page.goto(program.url + 'projects/');
     await onPage(page, 'projects');
-    await choose('Client work', 'Rename…');
+    await choose('Client work', 'Rename');
     await page.fill('#ws-name', 'Clients');
     await page.click('.dlg .btn.pri');
     await page.locator('.pj-ws b', { hasText: 'Clients' }).waitFor();
     equal(await headers(), [`Default | ${home} | 0`, `Clients | ${client} | 1`], 'the workspaces after the rename');
 
     /* deleted, it says what goes with it, and that is gone: the folder, the clone, and the project in the list */
-    await choose('Clients', 'Delete…');
+    await choose('Clients', 'Delete');
     equal(
       await page.locator('#ws-goes').textContent(),
       'Clients holds 1 repository. It is deleted with it, files and all.',
@@ -621,7 +621,7 @@ await test('a workspace is made from the project overview and a repository is cl
     /* the last one stays */
     await page.locator('.pj-ws-more').click();
     equal(
-      await page.locator('.mi.dis', { hasText: 'Delete…' }).count(),
+      await page.locator('.mi.dis', { hasText: 'Delete' }).count(),
       1,
       'Delete of the only workspace, switched off',
     );

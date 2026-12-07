@@ -184,7 +184,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
         return [
           {
             ...sign,
-            label: `${name}…`,
+            label: `${name}`,
             action: () =>
               host.ui.dialog(
                 `Set ${name}`,

@@ -79,7 +79,7 @@ export const Conflicts = ({
             Accept Theirs
           </button>
           <button type="button" class="btn pri" id="cf-merge" disabled={!mergeable} onClick={() => on.merge()}>
-            Merge…
+            Merge
           </button>
         </div>
       </div>

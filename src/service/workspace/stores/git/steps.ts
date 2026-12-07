@@ -233,7 +233,7 @@ export function gitSteps(context: GitBase) {
       throw new Refused(
         NO_UPSTREAM,
         `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
-        'Push…',
+        'Push',
         methodName(Git.method.push),
       );
     }
@@ -340,7 +340,7 @@ export function gitSteps(context: GitBase) {
       throw new Refused(
         REJECTED,
         `Push of ${state.branch} was rejected: ${tracking} has ${plural(behind, 'commit')} that ${behind === 1 ? 'is' : 'are'} not here. Remote changes need to be merged before pushing.`,
-        'Update Project…',
+        'Update Project',
         methodName(Git.method.update),
       );
     }

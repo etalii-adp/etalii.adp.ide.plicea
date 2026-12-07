@@ -155,7 +155,7 @@ export function askUpdate(): void {
     { label: 'Reset to the Remote Branch', action: askReset },
   );
 }
-/* "Update Project…", as the key, the arrow of the window's frame and the menus ask for it: it asks every time until
+/* "Update Project", as the key, the arrow of the window's frame and the menus ask for it: it asks every time until
    "Don't show again" was ticked, and updates as the person's settings say from then on */
 export function updateProject(): void {
   const kept = personal.get().update;
@@ -217,7 +217,7 @@ function rejected(words: string): void {
     action: go('rebase'),
   });
 }
-/* "Push…": what would go out is read and shown before it goes. "Force Push", under the arrow of "Push", asks once
+/* "Push": what would go out is read and shown before it goes. "Force Push", under the arrow of "Push", asks once
    more; it is not offered for a branch nobody writes over. */
 export function askPush(): void {
   showPush();

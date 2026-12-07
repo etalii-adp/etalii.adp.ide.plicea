@@ -171,7 +171,7 @@ test('a mind map is shared: Collaborate is offered on it, its nodes get ids once
   const host = page({ root: { text: 'Topic', children: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] } });
   const offered = host.collaborate.offer(MAP);
   assert.ok(offered && typeof offered === 'object' && 'label' in offered);
-  assert.equal(offered.label, 'Collaborate…');
+  assert.equal(offered.label, 'Collaborate');
   const { link } = await host.hostings.start(MAP, { name: 'Peter', access: 'edit' });
   await settle();
   /* the mind map was written with an id on every node, as no step of anyone */

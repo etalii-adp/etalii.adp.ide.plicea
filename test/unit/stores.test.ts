@@ -451,7 +451,7 @@ test('a commit takes the chosen files, clears their marks and ends what Undo can
   assert.ok(going.commits.every(commit => commit.hash && commit.author && !Number.isNaN(commit.at.getTime())));
   /* the remote has more: the push is rejected, which the page answers with "Push Rejected" */
   const push = await refused(project.git.push());
-  assert.deepEqual([push.code, push.actionLabel], [REJECTED, 'Update Project…']);
+  assert.deepEqual([push.code, push.actionLabel], [REJECTED, 'Update Project']);
   assert.equal(project.git.updateInfo, null);
   assert.match((await project.git.update('merge')).message, /^\d+ files? updated in 3 commits$/);
   assert.equal(project.git.behind, 0);

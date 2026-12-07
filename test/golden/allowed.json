@@ -41,8 +41,8 @@
   },
   {
     "field": "popups\\.\\d+",
-    "either": "<span>Rename…</span>(?:<kbd>F2</kbd>|<span class=\"why\">[^<]*</span>)</button>(?:<button class=\"mi(?: dis)?\" role=\"menuitem\"(?: title=\"[^\"]*\")?><span class=\"lead\"></span><span>Move…</span>(?:<kbd>F6</kbd>|<span class=\"why\">[^<]*</span>)</button>)?",
-    "why": "the Edit menu and the menu of an item offer Move… after Rename…, which is how an item is moved with the keyboard (spec 096, FR-019)"
+    "either": "<span>Rename(?:…)?</span>(?:<kbd>F2</kbd>|<span class=\"why\">[^<]*</span>)</button>(?:<button class=\"mi(?: dis)?\" role=\"menuitem\"(?: title=\"[^\"]*\")?><span class=\"lead\"></span><span>Move(?:…)?</span>(?:<kbd>F6</kbd>|<span class=\"why\">[^<]*</span>)</button>)?",
+    "why": "the Edit menu and the menu of an item offer Move after Rename, which is how an item is moved with the keyboard (spec 096, FR-019)"
   },
   {
     "added": "explorer: move( to a level| back)?",
@@ -56,12 +56,12 @@
   {
     "field": "panels\\.commit\\.(?:html|controls\\.\\d+)",
     "both": "^(?:<|[^=<]*=|undefined$)",
-    "why": "the Commit part is as a JetBrains IDE has it: the changelists with a tick each, the files git does not track, the recent messages, Amend and Rollback… (spec 096, FR-027, FR-029, FR-035), and it lists the files that are changed at the moment it shows, where it listed those of the last time it was drawn"
+    "why": "the Commit part is as a JetBrains IDE has it: the changelists with a tick each, the files git does not track, the recent messages, Amend and Rollback (spec 096, FR-027, FR-029, FR-035), and it lists the files that are changed at the moment it shows, where it listed those of the last time it was drawn"
   },
   {
     "field": "popups\\.\\d+",
-    "either": "<span>Rollback…</span>(?:<kbd>Ctrl\\+Alt\\+Z</kbd>)?",
-    "why": "Rollback… has the key it has in a JetBrains IDE, and asks which files in a dialog before it takes their changes back (spec 096, FR-035)"
+    "either": "<span>Rollback(?:…)?</span>(?:<kbd>Ctrl\\+Alt\\+Z</kbd>)?",
+    "why": "Rollback has the key it has in a JetBrains IDE, and asks which files in a dialog before it takes their changes back (spec 096, FR-035)"
   },
   {
     "added": "commit: (?:shelve a file|the shelf|unshelve|forget what was shelved)",
@@ -97,7 +97,7 @@
   },
   {
     "field": "popups\\.\\d+",
-    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With…</span></button></div></button>)?(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>On a Rejected Push</span>.*?<span>Rebase and Push Again</span></button></div></button>)?",
+    "either": "<span>Fetch</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Update Method</span>.*?<span>Update Project With(?:…)?</span></button></div></button>)?(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>On a Rejected Push</span>.*?<span>Rebase and Push Again</span></button></div></button>)?",
     "why": "the Git menu says how \"Update Project\" updates and lets it ask again, and what is done on a rejected push, which a JetBrains IDE has in its settings (spec 096, FR-031, FR-032)"
   },
   {
@@ -132,16 +132,16 @@
   {
     "field": "popups\\.0",
     "both": "^<div class=\"toast\" role=\"status\"><span>(?:Committed \\d+ files? to \\S+ and pushed to origin<|Pushed \\d+ commits? to origin/)",
-    "why": "\"Commit and Push…\" commits and then shows what goes out before it pushes, as a JetBrains IDE does, so the last thing said is what was pushed (spec 096, FR-027, FR-032)"
+    "why": "\"Commit and Push\" commits and then shows what goes out before it pushes, as a JetBrains IDE does, so the last thing said is what was pushed (spec 096, FR-027, FR-032)"
   },
   {
     "field": "popups\\.0",
-    "either": "(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Branches…</span></button>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>New Branch…</span></button>",
-    "why": "the Git menu offers \"Branches…\", which opens the popup of the branch in the title bar (spec 096, FR-033)"
+    "either": "(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Branches(?:…)?</span></button>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>New Branch(?:…)?</span></button>",
+    "why": "the Git menu offers \"Branches\", which opens the popup of the branch in the title bar (spec 096, FR-033)"
   },
   {
     "field": "popups\\.0",
-    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\"></path></svg></span><span>Update Project…</span>",
+    "both": "^<div class=\"menu(?: branches)?\" role=\"menu\"(?: aria-label=\"Git Branches\")? style=\"[^\"]*\">(?:<div class=\"br-find\">.*?</div>)?<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"><svg[^>]*><path d=\"(?:M8 2\\.500v10M4 9l4 4 4-4|M12 4l-7\\.500 7\\.500M4\\.500 6v5\\.500H10)\"></path></svg></span><span>Update Project(?:…)?</span>",
     "why": "the branch in the title bar opens the Branches popup as a JetBrains IDE has it: a field to search with, the commands, and the branches and tags under Recent, Local, Remote and Tags, each with what can be done with it, where it listed the commands and the branches in one menu (spec 096, FR-027, FR-033)"
   },
   {
@@ -191,8 +191,8 @@
   },
   {
     "field": "popups\\.\\d+",
-    "either": "<span class=\"lead\">(?:<svg[^>]*>(?:<circle[^>]*></circle>)?<path[^>]*></path></svg>)?</span><span>Show History</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Compare with Branch…</span></button>)?",
-    "why": "\"Show History\" of the Explorer's \"Git\" submenu shows the history of a file where it showed the Git tool window, so it has the history's icon, and \"Compare with Branch…\" is \"Compare with Branch or Tag…\", as a JetBrains IDE calls it, on a single file, where it names the branches and the tags, and no longer on a level, where it said that it was not there yet (spec 096, FR-027, FR-035). The browser tests of a file's history and of a file beside a branch look at both"
+    "either": "<span class=\"lead\">(?:<svg[^>]*>(?:<circle[^>]*></circle>)?<path[^>]*></path></svg>)?</span><span>Show History</span></button>(?:<button class=\"mi\" role=\"menuitem\"><span class=\"lead\"></span><span>Compare with Branch(?:…)?</span></button>)?",
+    "why": "\"Show History\" of the Explorer's \"Git\" submenu shows the history of a file where it showed the Git tool window, so it has the history's icon, and \"Compare with Branch\" is \"Compare with Branch or Tag\", as a JetBrains IDE calls it, on a single file, where it names the branches and the tags, and no longer on a level, where it said that it was not there yet (spec 096, FR-027, FR-035). The browser tests of a file's history and of a file beside a branch look at both"
   },
   {
     "field": "popups\\.\\d+",

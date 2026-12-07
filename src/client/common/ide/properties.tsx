@@ -110,7 +110,7 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
           if (event.currentTarget.value) control.add(event.currentTarget.value);
         }}
       >
-        <option value="">Add…</option>
+        <option value="">Add</option>
         {control.options.map(([value, name]) => (
           <option value={value}>{name}</option>
         ))}

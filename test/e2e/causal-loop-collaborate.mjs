@@ -103,7 +103,7 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
   let menu = await menuAt(
     host,
     { x: first.x + first.width / 2, y: first.y + first.height / 2 },
-    ['Rename…', 'Causes', 'Delete', 'Collaborate…'],
+    ['Rename', 'Causes', 'Delete', 'Collaborate'],
     'on a variable',
   );
   await host.keyboard.press('Escape');
@@ -112,7 +112,7 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
   menu = await menuAt(
     host,
     { x: loop.x + loop.width / 2, y: loop.y + 8 },
-    ['Rename…', 'Type', 'Delete', 'Collaborate…'],
+    ['Rename', 'Type', 'Delete', 'Collaborate'],
     'on a loop',
   );
   await host.keyboard.press('Escape');
@@ -122,7 +122,7 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
   menu = await menuAt(
     host,
     { x: room.x + 12, y: room.y + room.height - 12 },
-    ['Add Variable', 'Add Reinforcing Loop', 'Add Balancing Loop', 'Collaborate…'],
+    ['Add Variable', 'Add Reinforcing Loop', 'Add Balancing Loop', 'Collaborate'],
     'beside the diagram',
   );
   await menu.locator('.mi', { hasText: 'Add Variable' }).click();
@@ -137,7 +137,7 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
 
 await test('causal loop: the host starts collaborating from the context menu of the diagram', async () => {
   await host.locator('#doc .km-loops .kn').first().click({ button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborate…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
   if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
@@ -213,7 +213,7 @@ await test("causal loop: the guest's Undo takes back its own variable and keeps 
 
 await test('causal loop: stopping ends it for the guest', async () => {
   await host.locator('#doc .km-loops .kn').first().click({ button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborating…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),

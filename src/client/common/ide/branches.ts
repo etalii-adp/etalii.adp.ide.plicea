@@ -48,7 +48,7 @@ export async function checkout(ref: string, how: CheckoutWay = ''): Promise<void
   }
   moved();
 }
-/* "New Branch…": a branch at what is checked out, or at the branch, tag or commit that is named */
+/* "New Branch": a branch at what is checked out, or at the branch, tag or commit that is named */
 export function askNewBranch(from = ''): void {
   dialog(from ? `Create Branch from ${from}` : 'Create New Branch', h(NewBranchForm, { from }), 'Create', form =>
     run(
@@ -60,7 +60,7 @@ export function askNewBranch(from = ''): void {
     ),
   );
 }
-/* "Checkout Tag or Revision…": the tags and the branches of the remotes are offered, and a hash can be typed */
+/* "Checkout Tag or Revision": the tags and the branches of the remotes are offered, and a hash can be typed */
 function askRevision(): void {
   const names = project.git.refs
     .filter(ref => ref.kind !== 'local')
@@ -109,7 +109,7 @@ function actionsOf(ref: GitRef): MenuEntry[] {
   if (ref.kind === 'tag') return [{ label: 'Checkout', action: () => void checkout(ref.name) }];
   return [
     !current && { label: 'Checkout', action: () => void checkout(ref.name) },
-    { label: `New Branch from '${ref.name}'…`, action: () => askNewBranch(ref.name) },
+    { label: `New Branch from '${ref.name}'`, action: () => askNewBranch(ref.name) },
     !current && '-',
     !current && { label: `Compare with '${here}'`, action: () => void compare(ref.name) },
     !current && '-',
@@ -125,9 +125,9 @@ function actionsOf(ref: GitRef): MenuEntry[] {
     },
     local && '-',
     local && { label: 'Update', disabled: first, action: updateProject },
-    local && { label: 'Push…', disabled: first, action: askPush },
+    local && { label: 'Push', disabled: first, action: askPush },
     local && '-',
-    local && { label: 'Rename…', action: () => askRename(ref.name) },
+    local && { label: 'Rename', action: () => askRename(ref.name) },
     local && !current && { label: 'Delete', action: () => void remove(ref) },
   ];
 }
@@ -193,8 +193,8 @@ export function openBranches(button: HTMLElement, commands: readonly MenuItem[])
     h(Branches, {
       commands: [
         ...commands,
-        { label: 'New Branch…', icon: 'plus', action: () => askNewBranch() },
-        { label: 'Checkout Tag or Revision…', action: askRevision },
+        { label: 'New Branch', icon: 'plus', action: () => askNewBranch() },
+        { label: 'Checkout Tag or Revision', action: askRevision },
       ],
       groups: groupsOf,
       closed: [],

@@ -160,7 +160,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
       await row(page, 'Architecture overview').locator('.nm.vM').count(),
       'A changed item is not blue in the Explorer.',
     );
-    /* "Commit…" by its key shows the Commit part with the files of the active changelist ticked, and the message
+    /* "Commit" by its key shows the Commit part with the files of the active changelist ticked, and the message
        ready to be typed */
     await page.keyboard.press('Control+k');
     await shows(
@@ -175,9 +175,9 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
         '  release-notes',
         '    [ ] release-notes.md U',
       ],
-      'what "Commit…" ticks',
+      'what "Commit" ticks',
     );
-    equal(await page.evaluate(() => document.activeElement?.id), 'cm-msg', 'what has the keyboard after "Commit…"');
+    equal(await page.evaluate(() => document.activeElement?.id), 'cm-msg', 'what has the keyboard after "Commit"');
 
     /* one change is left out, the new file is taken with the commit */
     await file(page, 'transform.sql').locator('input').click();
@@ -264,7 +264,7 @@ await test('what git did in a terminal shows, and a commit takes the ticked file
   }
 });
 
-await test('changelists are the person\'s own, "Rollback…" takes the named files back, and a hook that refuses is quoted', async ({
+await test('changelists are the person\'s own, "Rollback" takes the named files back, and a hook that refuses is quoted', async ({
   another,
   errors,
 }) => {
@@ -277,20 +277,20 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
 
     /* a changelist of its own for one of the two changes */
     await list(page, 'Changes').click({ button: 'right' });
-    await menuItem(page, 'New Changelist…').click();
+    await menuItem(page, 'New Changelist').click();
     await page.fill('#cl-n', 'Soon');
     await confirm(page);
     await list(page, 'Soon').waitFor();
-    /* "Edit Changelist…" by its key, on the row that is selected */
+    /* "Edit Changelist" by its key, on the row that is selected */
     await list(page, 'Soon').locator('span', { hasText: 'Soon' }).click();
     await page.keyboard.press('F2');
-    equal(await page.inputValue('#cl-n'), 'Soon', 'the name "Edit Changelist…" starts from');
+    equal(await page.inputValue('#cl-n'), 'Soon', 'the name "Edit Changelist" starts from');
     await page.fill('#cl-n', 'Later');
     await confirm(page);
     await list(page, 'Later').waitFor();
-    /* "Move to Another Changelist…" asks which one, and starts from the other one there is */
+    /* "Move to Another Changelist" asks which one, and starts from the other one there is */
     await file(page, 'transform.sql').click({ button: 'right' });
-    await menuItem(page, 'Move to Another Changelist…').click();
+    await menuItem(page, 'Move to Another Changelist').click();
     equal(await page.inputValue('#mv-n'), 'Later', 'the changelist the dialog starts from');
     await confirm(page);
     await shows(
@@ -312,7 +312,7 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     assert((await readFile(kept[0], 'utf8')).includes('Later'), 'The changelist is not kept in the data folder.');
     /* a name that is taken is refused in words */
     await list(page, 'Changes').click({ button: 'right' });
-    await menuItem(page, 'New Changelist…').click();
+    await menuItem(page, 'New Changelist').click();
     await page.fill('#cl-n', 'later');
     await confirm(page);
     await said(page).filter({ hasText: 'There is a changelist called later already.' }).waitFor();
@@ -332,7 +332,7 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     equal(status(clone), [` M ${DOCUMENT}`, ` M ${SQL}`], 'what git says after a hook refused');
     await writeFile(hook, '#!/bin/sh\nexit 0\n');
 
-    /* "Rollback…" lists every change with the selected one ticked, counts what is ticked, and is left with "Close";
+    /* "Rollback" lists every change with the selected one ticked, counts what is ticked, and is left with "Close";
        the change of the one is taken back and the other stays */
     await file(page, 'architecture-overview.md').locator('.nm').click();
     await page.click('#cm-rollback');
@@ -368,7 +368,7 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     clone.git('add', NOTE);
     await commit(page).locator('.cm-f .nm.vA:text-is("release-notes.md")').waitFor();
     await file(page, 'release-notes.md').click({ button: 'right' });
-    await menuItem(page, 'Rollback…').click();
+    await menuItem(page, 'Rollback').click();
     equal(await rolled(page), ['[x] release-notes.md', '[ ] transform.sql'], 'the files of the second rollback');
     equal(await page.locator('.dlg .cm-count').textContent(), '1 added', 'what the second rollback counts');
     await page.check('#rb-del');
@@ -387,16 +387,16 @@ await test('changelists are the person\'s own, "Rollback…" takes the named fil
     await expand(page, 'Pipelines');
     await row(page, 'Customer sync').click({ button: 'right' });
     await menuItem(page, 'Git').hover();
-    await menuItem(page, 'Commit…').click();
+    await menuItem(page, 'Commit').click();
     await shows(
       page,
       ['*Changes (1 file)', '  Customer sync', '    [x] transform.sql M'],
-      'what "Commit…" on an item ticks',
+      'what "Commit" on an item ticks',
     );
     await part(page, 'explorer');
     await row(page, 'Customer sync').click({ button: 'right' });
     await menuItem(page, 'Git').hover();
-    await menuItem(page, 'Rollback…').click();
+    await menuItem(page, 'Rollback').click();
     equal(await rolled(page), ['[x] transform.sql'], 'the files the rollback from the Explorer ticks');
     await confirm(page);
     await part(page, 'commit');
@@ -460,12 +460,12 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
       'the files of the shelved change',
     );
 
-    /* "Shelve Changes…" asks which changes and under what name; a file git does not track is no file any more */
+    /* "Shelve Changes" asks which changes and under what name; a file git does not track is no file any more */
     await page.click('#cm-tab-commit');
     await file(page, 'release-notes.md').click({ button: 'right' });
-    await menuItem(page, 'Shelve Changes…').click();
-    equal(await rolled(page), ['[x] release-notes.md'], 'the files "Shelve Changes…" lists');
-    equal(await page.inputValue('#sh-n'), 'Changes', 'the name "Shelve Changes…" starts from');
+    await menuItem(page, 'Shelve Changes').click();
+    equal(await rolled(page), ['[x] release-notes.md'], 'the files "Shelve Changes" lists');
+    equal(await page.inputValue('#sh-n'), 'Changes', 'the name "Shelve Changes" starts from');
     await page.fill('#sh-n', 'Notes');
     await confirm(page);
     await said(page).filter({ hasText: 'Shelved 1 file as Notes' }).waitFor();
@@ -473,11 +473,11 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
     equal(status(clone), [], 'what git says with everything shelved');
     await shows(page, ['*Changes (0 files)'], 'the Commit part with everything shelved');
 
-    /* "Unshelve…" of one file asks the changelist, here a new one, and takes the file off the shelf */
+    /* "Unshelve" of one file asks the changelist, here a new one, and takes the file off the shelf */
     await page.click('#cm-tab-shelf');
     await shelvedFile(page, 'transform.sql').click({ button: 'right' });
-    await menuItem(page, 'Unshelve…').click();
-    equal(await page.inputValue('#us-n'), 'Changes', 'the changelist "Unshelve…" starts from');
+    await menuItem(page, 'Unshelve').click();
+    equal(await page.inputValue('#us-n'), 'Changes', 'the changelist "Unshelve" starts from');
     assert(await page.isChecked('#us-rm'), 'What came back stays on the shelf unless somebody says otherwise.');
     await page.fill('#us-n', 'Later');
     await confirm(page);
@@ -527,12 +527,12 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
       ['Notes (1 file, moments ago)', 'Changes (1 file, moments ago)', '  architecture-overview.md M documentation'],
       'the Shelf tab after a shelved change was restored',
     );
-    /* "Delete…" by its key lists it as deleted again, and from there it is deleted for good, which is asked first */
+    /* "Delete" by its key lists it as deleted again, and from there it is deleted for good, which is asked first */
     await shelved(page, 'Notes').locator('span', { hasText: 'Notes' }).click();
     await page.keyboard.press('Delete');
     await shelved(page, 'Notes').and(page.locator('.sf-u')).waitFor();
     await shelved(page, 'Notes').click({ button: 'right' });
-    await menuItem(page, 'Delete…').click();
+    await menuItem(page, 'Delete').click();
     equal(await page.locator('.dlg h2').textContent(), 'Delete Shelved Changes', 'what is asked');
     await confirm(page);
     await shelves(
@@ -546,7 +546,7 @@ await test('the shelf sets changes aside and brings them back, whole or file by 
       'the patches that are left',
     );
 
-    /* somebody commits another change of the same lines meanwhile: "Unshelve…" by its key merges, and says where
+    /* somebody commits another change of the same lines meanwhile: "Unshelve" by its key merges, and says where
        the conflict is */
     await add(clone, DOCUMENT, '\nAnother line.\n');
     clone.git('commit', '--quiet', '-m', 'Another line', '--', DOCUMENT);
@@ -898,7 +898,7 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     clone.git('commit', '--quiet', '-m', 'One', '--', SQL);
     await page.click('#w-pull');
     await confirm(page);
-    await page.locator('body > .toast button', { hasText: 'Push…' }).click();
+    await page.locator('body > .toast button', { hasText: 'Push' }).click();
     await page.locator('.dlg.wide').waitFor();
     equal(
       [(await going(page)).line, (await going(page)).commits],
@@ -934,19 +934,19 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     same('features/one', 'the branch on the remote after the force push');
     equal(there('log', '-1', '--format=%s', 'features/one').trim(), 'One, amended', 'the commit the remote has now');
 
-    /* "Commit and Push…" commits, and shows what goes out before it goes */
+    /* "Commit and Push" commits, and shows what goes out before it goes */
     await add(clone, SQL, '\n-- two\n');
     await shows(page, ['*Changes (1 file)', '  Customer sync', '    [ ] transform.sql M'], 'a change to commit');
     await file(page, 'transform.sql').locator('input').click();
     await page.fill('#cm-msg', 'Two');
     await page.click('#cm-push');
     await page.locator('.dlg.wide').waitFor();
-    equal(clone.git('log', '-1', '--format=%s').trim(), 'Two', 'the commit "Commit and Push…" made');
-    equal((await going(page)).commits, ['Two'], 'what goes out after "Commit and Push…"');
+    equal(clone.git('log', '-1', '--format=%s').trim(), 'Two', 'the commit "Commit and Push" made');
+    equal((await going(page)).commits, ['Two'], 'what goes out after "Commit and Push"');
     equal(there('log', '-1', '--format=%s', 'features/one').trim(), 'One, amended', 'what the remote has until then');
     await pushNow(page).click();
     await said(page).filter({ hasText: 'Pushed 1 commit to origin/features/one' }).waitFor();
-    same('features/one', 'the branch on the remote after "Commit and Push…"');
+    same('features/one', 'the branch on the remote after "Commit and Push"');
   } finally {
     await program.stop();
   }
@@ -1035,7 +1035,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     );
     equal(
       await page.locator('.menu.branches > .mi:not([data-k]) > span:nth-child(2)').allTextContents(),
-      ['Update Project…', 'Commit…', 'Push…', 'Fetch', 'New Branch…', 'Checkout Tag or Revision…'],
+      ['Update Project', 'Commit', 'Push', 'Fetch', 'New Branch', 'Checkout Tag or Revision'],
       'the commands of the popup',
     );
     /* a folder closes and opens, and what is searched for shows by its whole name, whatever folder it is in */
@@ -1056,16 +1056,16 @@ await test('the Branches popup lists the branches and the tags under their folde
     equal(await page.locator('.menu.branches > .mi:not([data-k])').count(), 0, 'the commands kept to that text');
     await page.fill('#br-q', 'tag or');
     equal(await listed(page), [], 'the branches kept to the words of a command');
-    equal(await command(page, 'Checkout Tag or Revision…').count(), 1, 'the command that was searched for');
+    equal(await command(page, 'Checkout Tag or Revision').count(), 1, 'the command that was searched for');
     await page.fill('#br-q', 'nowhere');
     equal(await page.locator('.menu.branches > .mhead').allTextContents(), ['Nothing found'], 'a text nothing holds');
     await page.fill('#br-q', '');
 
-    /* "New Branch…": made where the branch is, and checked out */
-    await command(page, 'New Branch…').click();
-    equal(await page.locator('.dlg h2').textContent(), 'Create New Branch', 'what "New Branch…" asks under');
+    /* "New Branch": made where the branch is, and checked out */
+    await command(page, 'New Branch').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Create New Branch', 'what "New Branch" asks under');
     assert(await page.locator('#nb-co').isChecked(), '"Checkout branch" is not ticked.');
-    equal(await buttons(page), ['Cancel', 'Create'], 'the buttons of "New Branch…"');
+    equal(await buttons(page), ['Cancel', 'Create'], 'the buttons of "New Branch"');
     await page.fill('#nb-n', 'features/one');
     await confirm(page);
     await said(page).filter({ hasText: 'Branch features/one was created' }).waitFor();
@@ -1083,33 +1083,33 @@ await test('the Branches popup lists the branches and the tags under their folde
       await offered(page, 'local/main'),
       [
         'Checkout',
-        "New Branch from 'main'…",
+        "New Branch from 'main'",
         "Compare with 'features/one'",
         "Rebase 'features/one' onto 'main'",
         "Merge 'main' into 'features/one'",
         'Update',
-        'Push…',
-        'Rename…',
+        'Push',
+        'Rename',
         'Delete',
       ],
       'what a branch offers',
     );
     equal(
-      await entry(page, 'local/main', 'Push…').getAttribute('title'),
+      await entry(page, 'local/main', 'Push').getAttribute('title'),
       'Check it out first',
       'why a branch that is not checked out is not pushed',
     );
     equal(
       await offered(page, 'local/features/one'),
-      ["New Branch from 'features/one'…", 'Update', 'Push…', 'Rename…'],
+      ["New Branch from 'features/one'", 'Update', 'Push', 'Rename'],
       'what the branch that is checked out offers',
     );
-    equal(await entry(page, 'local/features/one', 'Push…').getAttribute('title'), null, 'why it would not be pushed');
+    equal(await entry(page, 'local/features/one', 'Push').getAttribute('title'), null, 'why it would not be pushed');
     equal(
       await offered(page, 'remote/origin/main'),
       [
         'Checkout',
-        "New Branch from 'origin/main'…",
+        "New Branch from 'origin/main'",
         "Compare with 'features/one'",
         "Rebase 'features/one' onto 'origin/main'",
         "Merge 'origin/main' into 'features/one'",
@@ -1119,7 +1119,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     equal(await offered(page, 'tags/v1'), ['Checkout'], 'what a tag offers');
 
     /* a branch from another one, at the commit that one is at, which is not checked out where that is not asked */
-    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'");
     equal(
       await page.locator('.dlg h2').textContent(),
       'Create Branch from origin/main',
@@ -1132,12 +1132,12 @@ await test('the Branches popup lists the branches and the tags under their folde
     assert(at('origin/main') !== at('main'), 'The branch of the remote is where what is checked out is.');
     equal([current(), at('spike')], ['features/one', at('origin/main')], 'the branch that was made from another');
 
-    /* "Rename…" starts from the name it has */
-    await on(page, 'local/spike', 'Rename…');
+    /* "Rename" starts from the name it has */
+    await on(page, 'local/spike', 'Rename');
     equal(
       [await page.locator('.dlg h2').textContent(), await page.locator('#rb-n').inputValue()],
       ['Rename Branch spike', 'spike'],
-      'what "Rename…" asks',
+      'what "Rename" asks',
     );
     /* the name it has is no new name: git is asked nothing */
     await confirm(page);
@@ -1147,7 +1147,7 @@ await test('the Branches popup lists the branches and the tags under their folde
       0,
       'what a rename to the same name says',
     );
-    await on(page, 'local/spike', 'Rename…');
+    await on(page, 'local/spike', 'Rename');
     await page.fill('#rb-n', 'trial');
     await confirm(page);
     await said(page).filter({ hasText: 'Renamed spike to trial' }).waitFor();
@@ -1188,10 +1188,10 @@ await test('the Branches popup lists the branches and the tags under their folde
       .filter({ hasText: /^Deleted branch features\/load$/ })
       .waitFor();
 
-    /* "Checkout Tag or Revision…": a tag, with no branch then, and what needs a branch says so */
+    /* "Checkout Tag or Revision": a tag, with no branch then, and what needs a branch says so */
     await popup(page);
-    await command(page, 'Checkout Tag or Revision…').click();
-    equal(await page.locator('.dlg h2').textContent(), 'Checkout', 'what "Checkout Tag or Revision…" asks under');
+    await command(page, 'Checkout Tag or Revision').click();
+    equal(await page.locator('.dlg h2').textContent(), 'Checkout', 'what "Checkout Tag or Revision" asks under');
     equal(
       await page.locator('#rv-names option').evaluateAll(options => options.map(option => option.value)),
       ['v1', 'origin/features/theirs', 'origin/main'],
@@ -1212,7 +1212,7 @@ await test('the Branches popup lists the branches and the tags under their folde
     );
     /* a commit by its hash */
     const hash = clone.git('rev-parse', '--short', 'main').trim();
-    await command(page, 'Checkout Tag or Revision…').click();
+    await command(page, 'Checkout Tag or Revision').click();
     await page.fill('#rv-n', hash);
     await confirm(page);
     await said(page)
@@ -1803,9 +1803,9 @@ await test('the log shows the commits of the repository a part at a time with th
         'Cherry-Pick',
         `Checkout Revision '${short(apart)}'`,
         'Compare with Local',
-        'Reset Current Branch to Here…',
+        'Reset Current Branch to Here',
         'Revert Commit',
-        'New Branch…',
+        'New Branch',
       ],
       'what a commit offers',
     );
@@ -1866,9 +1866,9 @@ await test('the log shows the commits of the repository a part at a time with th
     );
     await logs(page, ['Revert "Main two"', 'Apart', ...everything].slice(0, 100), 'the log after a revert');
 
-    /* "Reset Current Branch to Here…" asks how, with mixed chosen. Soft: the branch is at the commit, and what the
+    /* "Reset Current Branch to Here" asks how, with mixed chosen. Soft: the branch is at the commit, and what the
        commits after it changed is to be committed */
-    await fromCommit(page, 'Main two', 'Reset Current Branch to Here…');
+    await fromCommit(page, 'Main two', 'Reset Current Branch to Here');
     equal(
       [
         await page.locator('.dlg h2').textContent(),
@@ -1884,7 +1884,7 @@ await test('the log shows the commits of the repository a part at a time with th
         'rs-mixed',
         ['Cancel', 'Reset'],
       ],
-      'what "Reset Current Branch to Here…" asks',
+      'what "Reset Current Branch to Here" asks',
     );
     await page.check('#rs-soft');
     await confirm(page);
@@ -1898,7 +1898,7 @@ await test('the log shows the commits of the repository a part at a time with th
     );
     await logs(page, everything.slice(0, 100), 'the log after a soft reset');
     /* mixed, as the dialog opens: the files stay, and nothing is to be committed */
-    await fromCommit(page, "Merge branch 'features/side'", 'Reset Current Branch to Here…');
+    await fromCommit(page, "Merge branch 'features/side'", 'Reset Current Branch to Here');
     await confirm(page);
     await said(page)
       .filter({ hasText: `Reset main to ${short(merge)}` })
@@ -1909,7 +1909,7 @@ await test('the log shows the commits of the repository a part at a time with th
       'the branch and the changes after a mixed reset',
     );
     /* hard: the files are as the commit has them */
-    await fromCommit(page, 'Main one', 'Reset Current Branch to Here…');
+    await fromCommit(page, 'Main one', 'Reset Current Branch to Here');
     await page.check('#rs-hard');
     await confirm(page);
     await said(page)
@@ -1925,10 +1925,10 @@ await test('the log shows the commits of the repository a part at a time with th
     await logs(page, after.slice(0, 100), 'the log after a hard reset');
     equal(await labelsOf(page, 'Main one'), ['HEAD → main'], 'where the branch is in the log');
 
-    /* "New Branch…" from a commit; the details of the commit name the branch it is in now */
+    /* "New Branch" from a commit; the details of the commit name the branch it is in now */
     await logRow(page, 'Side one').click();
     await page.locator('#g-det .g-in', { hasText: /^In 2 branches: features\/later, features\/side$/ }).waitFor();
-    await fromCommit(page, 'Side one', 'New Branch…');
+    await fromCommit(page, 'Side one', 'New Branch');
     equal(
       await page.locator('.dlg h2').textContent(),
       `Create Branch from ${short(sideOne)}`,
@@ -1979,7 +1979,7 @@ await test('the log shows the commits of the repository a part at a time with th
     equal([current(), at('HEAD')], ['', at('v1~1')], 'the commit that is checked out');
     await logRow(page, 'Side one').click({ button: 'right' });
     equal(
-      await menuItem(page, 'Reset Current Branch to Here…').getAttribute('title'),
+      await menuItem(page, 'Reset Current Branch to Here').getAttribute('title'),
       'No branch is checked out',
       'why nothing is reset with no branch checked out',
     );
@@ -2414,7 +2414,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
       'History: release-notes.md',
       'a history from the Explorer',
     );
-    /* "Compare with Branch or Tag…": the file as a branch or a tag has it beside the file as it is on disk; both are
+    /* "Compare with Branch or Tag": the file as a branch or a tag has it beside the file as it is on disk; both are
        made in a terminal, so the menu has them once the page was told */
     clone.git('branch', 'earlier-notes', 'HEAD~1');
     clone.git('tag', 'first-notes', 'HEAD~3');
@@ -2422,7 +2422,7 @@ await test('a file of a commit shows what the commit did to it and is compared w
       for (let tries = 0; ; tries++) {
         await row(page, 'release-notes').click({ button: 'right' });
         await menuItem(page, 'Git').hover();
-        await menuItem(page, 'Compare with Branch or Tag…').hover();
+        await menuItem(page, 'Compare with Branch or Tag').hover();
         if (await menuItem(page, name).count()) break;
         assert(tries < 40, `${name}, which was made in a terminal, is not offered`);
         await page.keyboard.press('Escape');
@@ -2500,7 +2500,7 @@ const conflicts = page =>
     ),
   }));
 const conflicting = (page, expected, what) => shows(page, expected, what, 2 * SOON, conflicts);
-/* The three panes of "Merge…": how many changes wait, the lines of each side with what the change they are of is and
+/* The three panes of "Merge": how many changes wait, the lines of each side with what the change they are of is and
    whether it was dealt with on that side, and the result as it can be typed in. */
 const panes = page =>
   page.locator('#doc .merge').evaluate(viewer => {
@@ -2580,11 +2580,11 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
   });
   try {
     const USUAL = [
-      'Commit…',
-      'Push…',
-      'Update Project…',
+      'Commit',
+      'Push',
+      'Update Project',
       'Fetch',
-      'Manage Remotes…',
+      'Manage Remotes',
       'Forget Credentials',
       'Update Method',
       'On a Rejected Push',
@@ -2632,15 +2632,15 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
       'the files in conflict the Problems part names as soon as the merge answered',
     );
 
-    /* a file more is selected with Ctrl, and "Merge…" is for one file */
-    equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge…" is out of use for one file');
+    /* a file more is selected with Ctrl, and "Merge" is for one file */
+    equal(await page.locator('#cf-merge').isDisabled(), false, 'whether "Merge" is out of use for one file');
     await page.locator('#cf-files tr', { hasText: 'transform.sql' }).click({ modifiers: [KEYS.mod] });
     equal(
       (await conflicts(page)).files.map(one => one[0]),
       ['*', ' ', '*'],
       'the files that are selected after one more was, with Ctrl',
     );
-    equal(await page.locator('#cf-merge').isDisabled(), true, 'whether "Merge…" is out of use for two files');
+    equal(await page.locator('#cf-merge').isDisabled(), true, 'whether "Merge" is out of use for two files');
     await page.locator('#cf-files tr', { hasText: 'architecture-overview.md' }).click();
     equal(
       (await conflicts(page)).files.map(one => one[0]),
@@ -2705,7 +2705,7 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     );
     await conflicted(page, 1, 'the files in conflict the Problems part names after two were accepted');
 
-    /* "Merge…": yours on the left, the result in the middle, which starts as what both started from, theirs on the
+    /* "Merge": yours on the left, the result in the middle, which starts as what both started from, theirs on the
        right */
     await page.click('#cf-merge');
     await page.locator('.dlg.cf').waitFor({ state: 'detached' });
@@ -2840,7 +2840,7 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     );
     equal(
       await gitMenu(page),
-      ['Resolve Conflicts…', 'Continue Merge (off)', 'Abort Merge'],
+      ['Resolve Conflicts', 'Continue Merge (off)', 'Abort Merge'],
       'the top of the menu "Git" in the middle of a merge with a file in conflict',
     );
     const one = { words: 'Merging: 1 file in conflict', files: ['*release-notes.md | Modified | Modified'] };
@@ -2851,9 +2851,9 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
     await file(page, 'release-notes.md').dblclick();
     await conflicting(page, one, '"Conflicts" from a double click on a file in conflict');
     await page.keyboard.press('Escape');
-    await fromGitMenu(page, 'Resolve Conflicts…');
+    await fromGitMenu(page, 'Resolve Conflicts');
     await conflicting(page, one, '"Conflicts" from the menu "Git"');
-    /* "Merge…": the arrows go to a change, which is marked in all three panes, and "Apply" asks first while a
+    /* "Merge": the arrows go to a change, which is marked in all three panes, and "Apply" asks first while a
        conflict waits */
     await page.locator('#cf-files tbody tr').dblclick();
     await page.locator('#doc .merge #mg-text').waitFor();
@@ -3047,12 +3047,12 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await clone.write('docs/faq.md', '# Questions\n');
     await file(page, 'plan.md').waitFor();
     await list(page, 'Changes').click({ button: 'right' });
-    await menuItem(page, 'New Changelist…').click();
+    await menuItem(page, 'New Changelist').click();
     await page.fill('#cl-n', 'Later');
     await confirm(page);
     await list(page, 'Later').waitFor();
     await file(page, 'plan.md').click({ button: 'right' });
-    await menuItem(page, 'Move to Another Changelist…').click();
+    await menuItem(page, 'Move to Another Changelist').click();
     await confirm(page);
     await list(page, 'Later').locator('small', { hasText: '1 file' }).waitFor();
     await agrees(page, clone, 'with changes in two changelists and a file git does not track');
@@ -3073,7 +3073,7 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     /* 3 and 4, the shelf: a change is set aside, and brought back */
     await edit(PLAN, 'Seven.', 'Seven, and then some.');
     await file(page, 'plan.md').click({ button: 'right' });
-    await menuItem(page, 'Shelve Changes…').click();
+    await menuItem(page, 'Shelve Changes').click();
     await confirm(page);
     await toast('Shelved 1 file as');
     equal(status(clone), [], 'what git says with the change on the shelf');
@@ -3095,7 +3095,7 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await after('rollback', 'a change was rolled back');
 
     /* 6 and 7, a new branch from what the remote has, checked out, and a commit on it */
-    await on(page, 'remote/origin/main', "New Branch from 'origin/main'…");
+    await on(page, 'remote/origin/main', "New Branch from 'origin/main'");
     await page.fill('#nb-n', 'features/one');
     await confirm(page);
     await toast('Branch features/one was created');
@@ -3119,7 +3119,7 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await after('merge', 'a branch was merged');
 
     /* 10 and 11, a branch is renamed, and deleted */
-    await on(page, 'local/features/one', 'Rename…');
+    await on(page, 'local/features/one', 'Rename');
     await page.fill('#rb-n', 'features/done');
     await confirm(page);
     await toast('Renamed features/one to features/done');
@@ -3209,7 +3209,7 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await toast('Revert successful:');
     equal(tip()[0], 'Revert "A page on a branch of theirs"', 'the commit a revert made');
     await after('revert', 'a revert');
-    await fromCommit(page, 'A note from a terminal', 'Reset Current Branch to Here…');
+    await fromCommit(page, 'A note from a terminal', 'Reset Current Branch to Here');
     await page.check('#rs-hard');
     await confirm(page);
     await toast('Reset main to');
@@ -3273,7 +3273,7 @@ await test('in a repository whose branches conflict, git in a terminal says what
     );
 
     /* the conflict is resolved in the three panes: their side of it is taken, and yours is left out */
-    await fromGitMenu(page, 'Resolve Conflicts…');
+    await fromGitMenu(page, 'Resolve Conflicts');
     await page.click('#cf-merge');
     await page.locator('#doc .merge #mg-text').waitFor();
     await page.click('#mg-theirs [data-c="0"] .mg-take');
@@ -3391,11 +3391,11 @@ await test('"Add to VCS" on a file git does not track makes it a change of the a
       SOON,
       async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
     );
-    /* its menu starts with "Add to VCS", and has no "Rollback…": there is nothing of it to take back */
+    /* its menu starts with "Add to VCS", and has no "Rollback": there is nothing of it to take back */
     await file(page, 'release-notes.md').click({ button: 'right' });
     equal(
       (await page.locator('body > .menu > .mi > span:nth-child(2)').allTextContents()).slice(0, 2),
-      ['Add to VCS', 'Commit File…'],
+      ['Add to VCS', 'Commit File'],
       'the first entries of the menu of a file git does not track',
     );
     await menuItem(page, 'Add to VCS').click();
@@ -3408,10 +3408,10 @@ await test('"Add to VCS" on a file git does not track makes it a change of the a
       async () => (await shown(page)).filter(line => !/^ {2}\S/.test(line)),
     );
     equal(status(clone), [`A  ${NOTE}`], 'what git in a terminal says after "Add to VCS"');
-    /* the file is a change like any other: its menu has "Rollback…" and no "Add to VCS" */
+    /* the file is a change like any other: its menu has "Rollback" and no "Add to VCS" */
     await file(page, 'release-notes.md').click({ button: 'right' });
     assert(!(await menuItem(page, 'Add to VCS').count()), 'A file that is added still offers "Add to VCS".');
-    assert(await menuItem(page, 'Rollback…').count(), 'A file that is added does not offer "Rollback…".');
+    assert(await menuItem(page, 'Rollback').count(), 'A file that is added does not offer "Rollback".');
     await page.keyboard.press('Escape');
   } finally {
     await program.stop();

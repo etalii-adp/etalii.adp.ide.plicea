@@ -307,7 +307,7 @@ export function serveGit(world: World): void {
       throw new Refused(
         'no-upstream',
         `${root.branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
-        'Push…',
+        'Push',
         methodName(Git.method.push),
       );
     const incoming = without(state.kept.log, theirs.hash, head.hash);
@@ -419,7 +419,7 @@ export function serveGit(world: World): void {
       throw new Refused(
         REJECTED,
         `Push of ${root.branch} was rejected: ${tracking} has ${plural(theirs.length, 'commit')} that ${theirs.length === 1 ? 'is' : 'are'} not here. Remote changes need to be merged before pushing.`,
-        'Update Project…',
+        'Update Project',
         methodName(Git.method.update),
       );
     if (there) there.hash = head.hash;
@@ -678,7 +678,7 @@ export function serveGit(world: World): void {
       : '';
     return { message: `Unshelved ${plural(applied.length, 'file')}${stays}` };
   });
-  /* "Delete…": a shelved change is listed as deleted first, and deleted for good from there */
+  /* "Delete": a shelved change is listed as deleted first, and deleted for good from there */
   world.on(Git.method.dropShelved, (state, request) => {
     const kept = shelvedOf(state, request.id);
     if (kept.shelved!.deleted) state.kept.shelf = state.kept.shelf.filter(one => one !== kept);
@@ -923,7 +923,7 @@ export function serveGit(world: World): void {
     };
   world.on(Git.method.cherryPick, applying('cherry-pick'));
   world.on(Git.method.revert, applying('revert'));
-  /* "Reset Current Branch to Here…": the branch is at the commit, and the commits it had on top of it are gone from
+  /* "Reset Current Branch to Here": the branch is at the commit, and the commits it had on top of it are gone from
      the log as far as no other branch or tag has them. Soft and mixed leave what they changed as changes that are not
      committed, which are one and the same here, as nothing is staged; hard leaves no change at all. */
   world.on(Git.method.reset, (state, request, call) => {

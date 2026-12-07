@@ -106,7 +106,7 @@ export const Branches = ({
   );
 };
 
-/* what "New Branch…" asks: the name, and whether the branch is checked out; from says where it starts, where that is
+/* what "New Branch" asks: the name, and whether the branch is checked out; from says where it starts, where that is
    not what is checked out */
 export const NewBranchForm = ({ from }: { from: string }): VNode => (
   <>
@@ -119,14 +119,14 @@ export const NewBranchForm = ({ from }: { from: string }): VNode => (
     </label>
   </>
 );
-/* what "Rename…" asks */
+/* what "Rename" asks */
 export const RenameBranchForm = ({ name }: { name: string }): VNode => (
   <>
     <label for="rb-n">New branch name</label>
     <input class="in mono" id="rb-n" value={name} autocomplete="off" spellcheck={false} />
   </>
 );
-/* what "Checkout Tag or Revision…" asks: a tag, a branch or the hash of a commit */
+/* what "Checkout Tag or Revision" asks: a tag, a branch or the hash of a commit */
 export const RevisionForm = ({ names }: { names: readonly string[] }): VNode => (
   <>
     <label for="rv-n">Enter reference (branch, tag) name or commit hash</label>

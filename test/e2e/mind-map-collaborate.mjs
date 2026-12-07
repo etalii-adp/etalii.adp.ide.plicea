@@ -85,7 +85,7 @@ await test('mind map: the host starts collaborating from the context menu of the
   await row(host, 'Platform map').dblclick();
   await host.locator('#doc .km-mind').waitFor();
   await host.locator('#doc .km-mind .kn[data-el="r"]').click({ button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborate…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
   if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
@@ -180,7 +180,7 @@ await test("mind map: the guest's Undo takes back its own branch and keeps the h
 
 await test('mind map: stopping ends it for the guest', async () => {
   await host.locator('#doc .km-mind .kn[data-el="r"]').click({ button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborating…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),

@@ -40,16 +40,16 @@ import { keptOf, ownTextOf, showsOf, textFileOf, thumbOf, viewOf } from './tools
 /* the entries of a menu of the shell that are of a project of the user portal, by what they are called; and the menus
    that hold nothing else */
 const OF_PROJECTS = new Set([
-  'New Item…',
-  'Open Project…',
-  'Link Repository…',
+  'New Item',
+  'Open Project',
+  'Link Repository',
   'Close Project',
-  'Move…',
+  'Move',
   /* of an item in the Explorer: what the data folder holds is added, moved and deleted by the actions of this portal */
   'New',
   'Show in Canvas',
   'Delete',
-  'Change Icon…',
+  'Change Icon',
 ]);
 const NO_MENU = new Set(['Tools']);
 /* a menu without them, and without a line that is left at an end or beside another */
@@ -222,12 +222,12 @@ async function start(): Promise<void> {
           item.kind === USER
             ? userEntries(item)
             : item.kind === USERS
-              ? [{ label: 'New User…', icon: 'plus', action: newUser }]
+              ? [{ label: 'New User', icon: 'plus', action: newUser }]
               : item.kind === WORKSPACE || item.kind === REPOSITORY
                 ? [
                     { label: 'Calculate Size', icon: 'clock', action: () => calculateSize(item) },
                     '-',
-                    { label: 'Delete…', action: () => deleteData(item) },
+                    { label: 'Delete', action: () => deleteData(item) },
                   ]
                 : [];
         return [...own, own.length ? '-' : null, ...without(menu)];

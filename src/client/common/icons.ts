@@ -5,6 +5,30 @@ import { circle } from '../../storage/text';
 /* a page that needs more icons adds them with addIcons */
 export const ICONS: Record<string, string> = {
   folder: '<path d="M1.5 3.5h4.5l1.5 2h7v7.5h-13z"/>',
+  /* the icons of the menus' commands that no part draws otherwise (menu-icons.ts) */
+  trash: '<path d="M2.500 4h11M6 4V2.500h4V4M4 4l.700 9.500h6.600L12 4M6.500 6.500v5M9.500 6.500v5"/>',
+  copy: '<path d="M5.500 5.500h8v8h-8zM10.500 5.500v-3h-8v8h3"/>',
+  move: '<path d="M8 1.500v13M1.500 8h13M6 3.500l2-2 2 2M6 12.500l2 2 2-2M3.500 6l-2 2 2 2M12.500 6l2 2-2 2"/>',
+  undo: '<path d="M3 6.500h7a3.500 3.500 0 010 7H7M3 6.500l3-3M3 6.500l3 3"/>',
+  redo: '<path d="M13 6.500H6a3.500 3.500 0 000 7h3M13 6.500l-3-3M13 6.500l-3 3"/>',
+  'sign-out': '<path d="M6.500 2.500h-4v11h4M10 5l3 3-3 3M13 8H6"/>',
+  keyboard: '<path d="M1.500 4h13v8h-13zM4 6.500h.01M6.500 6.500h.01M9.500 6.500h.01M12 6.500h.01M4.500 9.500h7"/>',
+  merge:
+    circle(4.5, 3, 1.5) +
+    circle(4.5, 13, 1.5) +
+    circle(11.5, 13, 1.5) +
+    '<path d="M4.500 4.500v7M4.500 6c0 4 7 3 7 5.500"/>',
+  rebase:
+    circle(4.5, 3, 1.5) +
+    circle(11.5, 8, 1.5) +
+    circle(11.5, 13, 1.5) +
+    '<path d="M4.500 4.500V14M11.500 9.500v2M6 3c4 0 5.500 1.500 5.500 3.500"/>',
+  cherry: circle(5, 11.5, 2.5) + circle(11, 11.5, 2.5) + '<path d="M5 9c0-3 2-5.500 5-7M11 9c0-3-1-5-1-7"/>',
+  reset: '<path d="M3 8a5 5 0 105-5H5.500M5.500 3l2-2M5.500 3l2 2"/>',
+  'full-screen': '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>',
+  left: '<path d="M13 8H3M7 4L3 8l4 4"/>',
+  right: '<path d="M3 8h10M9 4l4 4-4 4"/>',
+  help: circle(8, 8, 6.2) + '<path d="M6 6.200a2 2 0 113 1.700c-.700.400-1 .800-1 1.600M8 11.500h.01"/>',
   rollback: '<path d="M2.5 6h7.5a3.5 3.5 0 010 7H6M2.5 6l3-3M2.5 6l3 3"/>',
   file: '<path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3"/>',
   cube: '<path d="M8 1.5l5.5 3v7L8 14.5l-5.5-3v-7zM2.5 4.5L8 7.5l5.5-3M8 7.5v7"/>',

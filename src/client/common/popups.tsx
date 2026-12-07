@@ -3,6 +3,13 @@ import type { ComponentChild, VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { hit } from './dom';
 import { ico } from './icons.tsx';
+import { menuIcon } from './menu-icons';
+
+/* the icon before a line of a menu: its own, or the one its label calls for (menu-icons.ts); a choice has none */
+const leadOf = (item: MenuItem) => {
+  const icon = item.icon ?? menuIcon(item.label, item.checked !== undefined);
+  return icon ? ico(icon) : '';
+};
 import type { MenuEntry, MenuItem } from './popups';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
@@ -35,7 +42,7 @@ export const MenuLine = ({
         else if (!disabled) choose(item);
       }}
     >
-      <span class="lead">{item.checked ? ico('check') : item.icon ? ico(item.icon) : ''}</span>
+      <span class="lead">{item.checked ? ico('check') : leadOf(item)}</span>
       <span>{item.label}</span>
       {/* the shortcut of a line stays at its end where the line is out of use too; why it is, is then its title */}
       {item.shortcut ? (
@@ -82,7 +89,7 @@ export const Toast = ({ message, action, act }: { message: string; action?: stri
 );
 
 /* A notice that stays until it is closed, as IntelliJ's balloon of a notification ("Git is not installed", with
-   "Download and Install" and "Configure…"): a title, what is wrong, and what can be done about it. */
+   "Download and Install" and "Configure"): a title, what is wrong, and what can be done about it. */
 export const Notice = ({
   title,
   text,
@@ -197,7 +204,7 @@ export const Dialog = ({
                         if (!one.why) one.act();
                       }}
                     >
-                      <span class="lead"></span>
+                      <span class="lead">{leadOf({ label: one.label })}</span>
                       <span>{one.label}</span>
                       {one.why ? <span class="why">{one.why}</span> : ''}
                     </button>

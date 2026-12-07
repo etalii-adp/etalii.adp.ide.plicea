@@ -1,4 +1,4 @@
-/* The Commit tool window, and "Commit…" and "Rollback…" wherever they are asked for. Its tab "Shelf" is drawn by
+/* The Commit tool window, and "Commit" and "Rollback" wherever they are asked for. Its tab "Shelf" is drawn by
    shelf.ts. */
 import { Fragment, h } from 'preact';
 import { $, $$, $maybe, clamp, draw } from '../dom';
@@ -32,7 +32,7 @@ import { keep, state } from './state';
 import { act, project } from './storage';
 
 /* What a person ticked in or out of the next commit, by item and file. Nothing is in until it is ticked, by its box or
-   by asking for "Commit…"; what was ticked stays so until it is ticked again or the file is no longer changed. */
+   by asking for "Commit"; what was ticked stays so until it is ticked again or the file is no longer changed. */
 const chosen = new Map<string, boolean>();
 /* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
 const closed = new Set<string>();
@@ -127,7 +127,7 @@ const then = (command: Promise<Done>): void => {
 /* asks git again what is changed */
 const refresh = (): void => void project.git.load().then(shown);
 
-/* "Commit…": the tool window with the files that were asked for ticked, or those of the active changelist where none
+/* "Commit": the tool window with the files that were asked for ticked, or those of the active changelist where none
    was, and the message ready to be typed */
 export function askCommit(asked?: readonly FileOf[]): void {
   const lists = listed();
@@ -139,7 +139,7 @@ export function askCommit(asked?: readonly FileOf[]): void {
   $maybe<HTMLTextAreaElement>('#cm-msg', body('commit'))?.focus();
 }
 
-/* "Rollback…": a dialog with every change, of which the ones that were asked for are ticked, that takes the changes
+/* "Rollback": a dialog with every change, of which the ones that were asked for are ticked, that takes the changes
    of the ticked ones back */
 export function rollback(asked: readonly FileOf[]): void {
   const lists = listed().filter(list => !list.unversioned && list.groups.length);
@@ -165,7 +165,7 @@ const everyChange = (): Rolled[] =>
   project.git.changes.flatMap(change =>
     change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })),
   );
-/* "Rollback…" by its key or from the toolbar: of the row that is selected while the tool window has the keyboard, and
+/* "Rollback" by its key or from the toolbar: of the row that is selected while the tool window has the keyboard, and
    of every change otherwise */
 export function rollbackSelected(): void {
   const lists = listed();
@@ -190,7 +190,7 @@ function editChangelist(list: CommitList): void {
     then(project.git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value)),
   );
 }
-/* "Move to Another Changelist…": to one that is there, or to a new one of the name that is typed */
+/* "Move to Another Changelist": to one that is there, or to a new one of the name that is typed */
 function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
   const lists = listed().filter(list => !list.unversioned);
   const first = lists.find(list => list.id !== from.id);
@@ -266,22 +266,22 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
       disabled: none,
       action: () => then(git.add(files)),
     },
-    line.file && { label: 'Commit File…', icon: 'commit', action: () => askCommit(files) },
+    line.file && { label: 'Commit File', icon: 'commit', action: () => askCommit(files) },
     !list.unversioned && {
-      label: 'Rollback…',
+      label: 'Rollback',
       shortcut: KEYS.rollback,
       icon: 'rollback',
       disabled: none,
       action: () => rollback(files),
     },
     !list.unversioned && {
-      label: 'Move to Another Changelist…',
+      label: 'Move to Another Changelist',
       shortcut: KEYS.moveToChangelist,
       disabled: none,
       action: () => moveToAnother(list, files),
     },
     {
-      label: 'Shelve Changes…',
+      label: 'Shelve Changes',
       icon: 'shelve',
       disabled: none,
       action: () =>
@@ -314,8 +314,8 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
   if (!list.unversioned)
     entries.push(
       '-',
-      { label: 'New Changelist…', icon: 'plus', action: newChangelist },
-      { label: 'Edit Changelist…', shortcut: KEYS.rename, action: () => editChangelist(list) },
+      { label: 'New Changelist', icon: 'plus', action: newChangelist },
+      { label: 'Edit Changelist', shortcut: KEYS.rename, action: () => editChangelist(list) },
     );
   if (!list.unversioned && !line.group)
     entries.push(
@@ -388,7 +388,7 @@ export function renderCommit(): void {
     amend = false;
     typed = '';
     shown();
-    /* "Commit and Push…": the commit is made, and what goes out shows before it goes */
+    /* "Commit and Push": the commit is made, and what goes out shows before it goes */
     if (push) askPush();
   };
   /* ticks files in or out of the commit, and shows what that leaves */

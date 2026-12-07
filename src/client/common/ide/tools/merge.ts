@@ -1,5 +1,5 @@
 /* Conflicts, as a JetBrains IDE has them (FR-026, FR-035). "Conflicts" lists the files git has in conflict: each is
-   resolved as one side has it, or merged. "Merge…" is a tab of the document area with three panes: yours on the left,
+   resolved as one side has it, or merged. "Merge" is a tab of the document area with three panes: yours on the left,
    the result in the middle, theirs on the right; every change is taken from a side or left out, the result is typed
    in, and "Apply" writes it and has git know the file as resolved. What the repository is in the middle of is
    continued or aborted from the menu "Git". */
@@ -66,7 +66,7 @@ export function goingEntries(): MenuEntry[] {
   const conflicts = project.git.conflicts.length;
   if (!name && !conflicts) return [];
   return [
-    conflicts ? { label: 'Resolve Conflicts…', action: askConflicts } : null,
+    conflicts ? { label: 'Resolve Conflicts', action: askConflicts } : null,
     name
       ? {
           label: `Continue ${name}`,
@@ -215,7 +215,7 @@ interface Open {
 const open = new WeakMap<Item, Open>();
 export const isMerge = (item: Item): boolean => open.has(item);
 
-/* "Merge…": opens the three panes of a file in conflict in a tab of its own; a tab that was closed starts anew */
+/* "Merge": opens the three panes of a file in conflict in a tab of its own; a tab that was closed starts anew */
 export function openMerge(file: FileOf): void {
   const item = tabItem(`merge/${keyOf(file)}`, 'Merge: ' + nameOf(file.file), 'Merge');
   if (!open.has(item) || !state.tabs.includes(item)) open.set(item, { file, asked: false, at: -1, touched: false });

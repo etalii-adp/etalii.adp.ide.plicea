@@ -92,3 +92,11 @@ export const fromEdit = async (page, name, { caret = false, within = 3000 } = {}
     await page.waitForTimeout(50);
   }
 };
+/* opens the collaboration of the Markdown or HTML document that is open, from the context menu of its page */
+export const collaborateOn = async page => {
+  await page.locator('#doc .rich-doc').click({ button: 'right', position: { x: 40, y: 20 } });
+  await page
+    .locator('body > .menu > .mi', { has: page.locator(':scope > span', { hasText: /^Collaborat(e|ing)$/ }) })
+    .first()
+    .click();
+};
