@@ -22,3 +22,21 @@ export function addressRefusal(value: string): string {
     return 'An address with a password or a token in it is not taken here. Leave it out: git asks its credential helper, as in a terminal.';
   return '';
 }
+
+/* A repository's name made of a project's name, as each hosting service takes one: letters, digits, - _ and . kept,
+   spaces as one -, nothing else (research R2). */
+export function repositoryName(projectName: string): string {
+  return projectName
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^A-Za-z0-9._-]/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^[.-]+|-+$/g, '');
+}
+
+/* a pattern of a hosting service with every {field} filled in; a field that is not given stays as it is */
+export function filled(pattern: string, fields: Record<string, string>): string {
+  return pattern.replace(/\{(\w+)\}/g, (all, field: string) =>
+    Object.hasOwn(fields, field) ? encodeURIComponent(fields[field]) : all,
+  );
+}

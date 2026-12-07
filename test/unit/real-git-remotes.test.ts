@@ -51,7 +51,10 @@ test('a name or an address that git could read as something else, or that holds 
     ['ok', 'ext::sh -c touch% x'],
     ['ok', 'https://example.com/a.git\nfetch = x'],
   ])
-    await assert.rejects(runGit(repository, 'remoteAdd', name, to), /is not a remote|not an address|password or a token/);
+    await assert.rejects(
+      runGit(repository, 'remoteAdd', name, to),
+      /is not a remote|not an address|password or a token/,
+    );
   await assert.rejects(runGit(repository, 'remoteSetUrl', 'origin', '-x'), /not an address/);
   assert.equal(listed(git), before, 'nothing changed');
 });
