@@ -67,11 +67,12 @@ export class SetUp {
     private readonly newId: () => string,
   ) {}
 
-  /* what the system's data folder says of the set-up */
-  static async open(folders: Folders, clock: Clock, newId: () => string): Promise<SetUp> {
+  /* what the system's data folder says of the set-up; `passwordCost` as Accounts has it, smaller where nobody types
+     the password (the showcase) */
+  static async open(folders: Folders, clock: Clock, newId: () => string, passwordCost?: number): Promise<SetUp> {
     const made = new SetUp(
       join(folders.data, 'admin.yaml'),
-      await Accounts.open(join(folders.data, 'admin'), clock, ADMIN_NAME),
+      await Accounts.open(join(folders.data, 'admin'), clock, ADMIN_NAME, passwordCost),
       join(folders.data, 'data'),
       newId,
     );

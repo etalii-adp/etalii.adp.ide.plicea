@@ -159,6 +159,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       `${gen}${folder}.ts`,
       `/* Written by example.mjs from examples/${folder}. Change those files, not this. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const bundle: ExampleFiles = ${JSON.stringify({ files: bundle.files, pages: await pagesOf(bundle.files) }, null, 1)};\n`,
     );
+  /* what each folder is without its files: the worker of the showcase on a clone reads the files from its clone
+     (etalii.adp spec 105, FR-013) and so carries none of them */
+  await writeFile(
+    `${gen}folders.ts`,
+    `/* Written by example.mjs: what each folder of the examples is, without its files. */\nexport const FOLDER_FACTS: Record<string, { leads: string[]; project: boolean }> = ${JSON.stringify(
+      Object.fromEntries(
+        Object.entries(bundles).map(([folder, bundle]) => [folder, { leads: bundle.leads, project: bundle.project }]),
+      ),
+      null,
+      1,
+    )};\n`,
+  );
+  /* the window as the project that opens shows it the first time, by the names of its items: the showcase on a clone
+     opens its visitor's first window so (etalii.adp spec 105, FR-003) */
+  await writeFile(
+    `${gen}window.ts`,
+    `/* Written by example.mjs from workbench.yaml. Change that file, not this. */\nexport const FIRST_WINDOW: { selected: string; document: string; tabs: string[]; expanded: string[] } = ${JSON.stringify(
+      parse(await readFile(dir + 'workbench.yaml', 'utf8')),
+      null,
+      1,
+    )};\n`,
+  );
   await writeFile(
     `${gen}index.ts`,
     `/* Written by example.mjs: the folders of the examples, each loaded as a module of its own when it is asked for. */\nimport type { ExampleFiles } from '../../bundle';\n\nexport const FOLDERS: Record<string, { load: () => Promise<ExampleFiles>; leads: string[]; project: boolean }> = {\n${Object.entries(

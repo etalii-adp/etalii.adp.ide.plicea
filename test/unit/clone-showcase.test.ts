@@ -17,10 +17,13 @@ import { browserRunner } from '../../src/clone-worker/runner';
 import { showcase, type CloneState, type Showcase } from '../../src/clone-worker/showcase';
 import { portSocket, type PortSocket } from '../../src/backend/backends/clone/port-socket';
 import { Wire } from '../../src/backend/backends/common/wire/client';
+import { Admin, AdminState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Git } from '../../src/storage/gen/adp/storage/v1/git_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
+import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
+import { FIRST_WINDOW } from '../../src/backend/backends/_example/gen/examples/window';
 import { useGitRunner } from '../../workspace/git/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
@@ -35,7 +38,7 @@ let published: string;
 let shown: Showcase;
 
 /* a page of the showcase: its control port, and a wire that asks the worker for a connection over it */
-function pageOf(of: Showcase) {
+function pageOf(of: Showcase, portal: 'user' | 'admin' = 'user') {
   const { port1: control, port2 } = new MessageChannel();
   const states: CloneState[] = [];
   control.onmessage = event => states.push(event.data as CloneState);
@@ -46,7 +49,7 @@ function pageOf(of: Showcase) {
     'clone',
     () => {
       const { port1, port2: theirs } = new MessageChannel();
-      control.postMessage({ connect: theirs }, [theirs]);
+      control.postMessage({ connect: theirs, portal }, [theirs]);
       return (socket = portSocket(port1));
     },
     { ...PATIENT, session: () => socket?.session ?? '' },
@@ -78,10 +81,11 @@ before(async () => {
     settings: join(into, 'settings'),
     opens: 'examples/atlas-platform',
     commit: published,
+    userPortal: '../',
   });
 });
 after(async () => {
-  (await shown.ready())?.workspace.opened.close();
+  await shown.close();
   await served.close();
   await rm(source, { recursive: true, force: true });
   await rm(into, { recursive: true, force: true });
@@ -97,6 +101,14 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   await one.wire.call(Projects.method.open, { projectId: atlas.id });
   const solution = await hierarchy(one.wire, atlas.id);
   assert.ok(solution.items.length > 10);
+  /* the first window is the one the showcase in the page opens with: its tabs and the levels that are open */
+  const window = await one.wire.call(Workbench.method.read, { projectId: atlas.id });
+  const named = new Map(solution.items.map(item => [item.id, item.name]));
+  assert.deepEqual(
+    window.tabIds.map(id => named.get(id)),
+    FIRST_WINDOW.tabs,
+  );
+  assert.equal(window.expandedIds.length, FIRST_WINDOW.expanded.length);
   /* opening it changes nothing in the clone, as git itself sees it */
   assert.equal(gitIn(join(into, 'plicea'))('status', '--porcelain'), '');
   const before = await one.wire.call(Git.method.read, { projectId: atlas.id });
@@ -144,6 +156,40 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   assert.ok(!served.standIn.requests.some(request => request.path.includes('receive-pack')));
   one.close();
   two.close();
+  await wait(10);
+});
+
+test('the administration portal runs on the example data folder of the clone, signed in, in a repository of its own', async () => {
+  const page = pageOf(shown, 'admin');
+  const read = await page.wire.call(Admin.method.read, {});
+  assert.equal(read.state, AdminState.READY);
+  assert.equal(read.userPortal, '../');
+  const { users } = await page.wire.call(Admin.method.readUsers, {});
+  const folders = fs.readdirSync('examples/administration/users', { withFileTypes: true });
+  /* every user is named by its folder, as its name is written in small letters with hyphens */
+  assert.deepEqual(
+    users.map(user => user.name.toLowerCase().replace(/ /g, '-')).sort(),
+    folders
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name)
+      .sort(),
+  );
+  /* the data folder is a repository of its own, its files committed once, and nothing of it is in the clone's */
+  const data = join(into, 'settings', 'admin-data');
+  const log = await git.log({ fs, dir: data });
+  assert.equal(log.length, 1);
+  assert.equal(await git.currentBranch({ fs, dir: data }), 'main');
+  assert.match(log[0].commit.message, new RegExp(`examples/administration of ${published}`));
+  const status = await git.statusMatrix({ fs, dir: data });
+  assert.ok(
+    status.every(([, head, work, stage]) => head === 1 && work === 1 && stage === 1),
+    'all committed',
+  );
+  /* a second visit is the same administrator, and finds the data folder as it was */
+  page.close();
+  const again = pageOf(shown, 'admin');
+  assert.equal((await again.wire.call(Admin.method.readUsers, {})).users.length, users.length);
+  again.close();
   await wait(10);
 });
 

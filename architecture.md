@@ -282,6 +282,32 @@ flowchart TB
   empty --> emptySeed
 ```
 
+### The showcase on a clone
+
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do (push sends nothing). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+
+```mermaid
+flowchart LR
+  subgraph browser["The visitor's browser"]
+    tab1["Tab: IDE page<br/>clone backend (Wire)"]
+    tab2["Tab: projects / admin page<br/>clone backend (Wire)"]
+    subgraph worker["SharedWorker src/clone-worker/"]
+      service["workspace/ service<br/>stores, projects, admin"]
+      runner["runner.ts<br/>isomorphic-git"]
+      fs[("lightning-fs<br/>IndexedDB")]
+    end
+  end
+  relay["relay/ (Cloudflare Worker plicea-git)<br/>reads only, this repository only"]
+  github[("GitHub<br/>etalii-adp/etalii.adp.ide.plicea")]
+
+  tab1 & tab2 -- "MessagePort (port-socket)" --> service
+  service --> runner --> fs
+  service --> fs
+  runner -- "info/refs, git-upload-pack" --> relay --> github
+```
+
+Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for one visitor, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing and carries no credential.
+
 ### A call over the wire
 
 A call travels in an `Envelope`. A command carries an id; when its answer is lost it is sent again under the same id and carried out once. The events a command caused arrive before its answer.

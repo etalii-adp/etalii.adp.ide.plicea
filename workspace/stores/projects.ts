@@ -145,8 +145,11 @@ export function serveProjects(workspace: Workspace): void {
     lists.set(account.id, kept);
     await writeKept(file(account), stringify(kept));
   };
-  workspace.listed = async (account, projectId) =>
-    (await listOf(account)).projects.find(project => project.id === projectId);
+  /* the project the program was started on is in the list as soon as anything asks for one of it */
+  workspace.listed = async (account, projectId) => {
+    if (projectId === workspace.started?.id) await withStarted(account);
+    return (await listOf(account)).projects.find(project => project.id === projectId);
+  };
   /* ---- the workspaces of who is signed in (spec 101, user story 3): folders of that person's own in the data
      folder. A program without a data folder has none ---- */
   type Held = DataWorkspace & { path: string };

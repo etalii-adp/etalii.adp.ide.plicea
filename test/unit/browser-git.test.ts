@@ -201,7 +201,7 @@ test('the version passes what the program asks of one', async () => {
 
 test('what the showcase cannot do is refused in words, and nothing is sent', async () => {
   const runner = browserRunner({ fs, address: origin, utc });
-  for (const name of ['rebase', 'rebaseGoing', 'revert', 'revertGoing', 'blame', 'mergePreview', 'init'] as GitRow[])
+  for (const name of ['rebase', 'rebaseGoing', 'revert', 'revertGoing', 'blame', 'mergePreview'] as GitRow[])
     await assert.rejects(runner(repo, name, []), (error: GitRefused) => error.words === NOT_HERE);
   const remote = () => execFileSync('git', ['for-each-ref'], { cwd: origin, encoding: 'utf8' });
   const before = remote();

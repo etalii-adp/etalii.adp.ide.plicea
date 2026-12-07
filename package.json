@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "buf lint src/storage/contract && buf generate && node example.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p workspace && tsc --noEmit -p relay",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test && tsc --noEmit -p workspace && tsc --noEmit -p relay && tsc --noEmit -p src/clone-worker",
     "build": "node build.mjs",
     "format": "prettier --write .",
     "check": "npm run generate && npm run typecheck && prettier --check . && npm run build",

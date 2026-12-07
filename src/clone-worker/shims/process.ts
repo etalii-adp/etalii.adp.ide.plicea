@@ -6,13 +6,13 @@ import { Buffer } from 'buffer';
 /* the package buffer knows no base64url, which the program writes a token in */
 const toString = Buffer.prototype.toString;
 Buffer.prototype.toString = function (this: Buffer, encoding?: string, start?: number, end?: number): string {
-  if (encoding !== 'base64url') return toString.call(this, encoding as BufferEncoding, start, end);
+  if (encoding !== 'base64url') return (toString as (...values: unknown[]) => string).call(this, encoding, start, end);
   return toString.call(this, 'base64', start, end).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 const from = Buffer.from;
 (Buffer as unknown as { from: unknown }).from = function (value: unknown, encoding?: unknown, length?: unknown) {
   if (typeof value === 'string' && encoding === 'base64url')
-    return from.call(Buffer, value.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+    return Buffer.from(value.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
   return (from as (...values: unknown[]) => Buffer).call(Buffer, value, encoding, length);
 };
 

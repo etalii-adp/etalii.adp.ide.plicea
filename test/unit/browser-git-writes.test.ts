@@ -149,6 +149,13 @@ test('the rows that change a repository leave it as git leaves it', async () => 
   await both('commitAs', message('By the program\n'), 'The Program', 'program@example.test', ['admin.md']);
   await both('add', ['admin.md']);
   await both('commitAs', message('By the program\n'), 'The Program', 'program@example.test', ['admin.md']);
+  /* a folder names the files git knows below it: what was added and what changed, not what is untracked */
+  write('docs/b.md', 'bravo\n');
+  write('docs/c.md', 'charlie\n');
+  write('docs/a.md', 'alpha\nbeta\ngamma\n');
+  await both('add', ['docs/b.md']);
+  await both('commitAs', message('A folder\n'), 'The Program', 'program@example.test', ['docs']);
+  await both('commit', message('Nowhere\n'), false, ['nowhere']);
   await both('commit', message('Nothing\n'), false, ['notes.md']);
   await both('commit', message('\n\n'), false, ['notes.md']);
   await both('commit', message('No file\n'), false, []);
