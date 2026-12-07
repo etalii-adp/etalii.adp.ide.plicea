@@ -1,6 +1,6 @@
 /* The git the program runs, in the administration portal: the Git page of its Settings (git-settings.tsx draws it),
    and the notice that says git cannot be run, with what sets it right, as IntelliJ's "Git is not installed" with
-   "Download and Install" and "Configure…". The path is kept in the program's settings folder (git.yaml), for every user
+   "Download and Install" and "Configure". The path is kept in the program's settings folder (git.yaml), for every user
    of the program; in the showcase nothing is run, and the page says which git answers there. */
 import { h, type ComponentChild } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -101,12 +101,12 @@ export function gitSettings(): OwnSettings {
 }
 
 /* the notice of the administration portal: why, and what sets it right, as IntelliJ's "Git is not installed" with
-   "Download and Install" and "Configure…" */
+   "Download and Install" and "Configure" */
 export function noticeAdmin(why: string, git?: GitInfo): void {
   const offer = (known: GitInfo | undefined): void =>
     notice(GIT_NOTICE, 'Git cannot be run', `${why}\nThe git views stay empty until git can be run.`, [
       ...(known?.installer ? [{ label: 'Download and Install', action: () => void install() }] : []),
-      { label: 'Configure…', action: () => openSettings(PAGES.git) },
+      { label: 'Configure', action: () => openSettings(PAGES.git) },
     ]);
   if (git) offer(git);
   else storage.admin.readGit().then(offer, () => offer(undefined));

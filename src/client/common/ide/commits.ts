@@ -15,7 +15,7 @@ import { act, project } from './storage';
 const done = (command: Promise<{ message: string }>): void => {
   void act(command).then(repaintGit);
 };
-/* "Reset Current Branch to Here…": asks how, and says what a hard reset loses before it is asked for */
+/* "Reset Current Branch to Here": asks how, and says what a hard reset loses before it is asked for */
 function askResetTo(commit: Commit): void {
   dialog(
     'Git Reset',
@@ -43,13 +43,13 @@ function commitMenu(commit: Commit, x: number, y: number): void {
       { label: 'Compare with Local', action: () => void compare(commit.hash) },
       '-',
       {
-        label: 'Reset Current Branch to Here…',
+        label: 'Reset Current Branch to Here',
         disabled: git.detached ? 'No branch is checked out' : null,
         action: () => askResetTo(commit),
       },
       { label: 'Revert Commit', action: () => done(git.revert(commit.hash)) },
       '-',
-      { label: 'New Branch…', action: () => askNewBranch(commit.hash) },
+      { label: 'New Branch', action: () => askNewBranch(commit.hash) },
     ],
     x,
     y,

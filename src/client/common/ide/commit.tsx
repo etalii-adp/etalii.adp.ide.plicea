@@ -204,7 +204,7 @@ export const Commit = ({
       <div class="cm-h">
         <span class="cm-tools">
           {tool('cm-refresh', 'fetch', 'Refresh', on.refresh)}
-          {tool('cm-rollback', 'rollback', `Rollback… (${KEYS.rollback})`, on.rollback, !tracked)}
+          {tool('cm-rollback', 'rollback', `Rollback (${KEYS.rollback})`, on.rollback, !tracked)}
           {tool('cm-diff', 'diff', `Show Diff (${KEYS.diff})`, on.diff, !file)}
           {tool('cm-shelve', 'shelve', `Shelve Silently (${KEYS.shelveSilently})`, on.shelve, !lines.length)}
           {tool('cm-expand', 'unfold', 'Expand All', () => on.unfold(true), !lines.length)}
@@ -302,7 +302,7 @@ export const Commit = ({
             {amend ? 'Amend Commit' : 'Commit'}
           </button>
           <button class="btn" id="cm-push" disabled={!picked && !amend} onClick={() => on.commit(true)}>
-            {amend ? 'Amend Commit and Push…' : 'Commit and Push…'}
+            {amend ? 'Amend Commit and Push' : 'Commit and Push'}
           </button>
         </div>
       </div>
@@ -325,7 +325,7 @@ export const ChangelistForm = ({ name, asksActive }: { name: string; asksActive:
     )}
   </>
 );
-/* what "Move to Another Changelist…" asks: a changelist that is there, chosen or typed, or the name of a new one, and
+/* what "Move to Another Changelist" asks: a changelist that is there, chosen or typed, or the name of a new one, and
    whether it is the active one from then on */
 export const MoveForm = ({ names, name }: { names: readonly string[]; name: string }): VNode => (
   <>
@@ -417,7 +417,7 @@ const useTicks = (
   ];
 };
 
-/* What "Shelve Changes…" asks: every change, of which the ones that were asked for are ticked, and the name they are
+/* What "Shelve Changes" asks: every change, of which the ones that were asked for are ticked, and the name they are
    set aside under, which a JetBrains IDE asks for as a commit message. */
 export const ShelveForm = ({
   lists,
@@ -439,7 +439,7 @@ export const ShelveForm = ({
   );
 };
 
-/* What "Rollback…" asks: every change, as the tree the Commit tool window has, with a tick for whether it is taken
+/* What "Rollback" asks: every change, as the tree the Commit tool window has, with a tick for whether it is taken
    back, of which the ones that were asked for are ticked; how many that are; and whether a file that was added and
    never committed is deleted, where it otherwise stays as a file git does not track. */
 export const RollbackForm = ({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }): VNode => {

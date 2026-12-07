@@ -100,7 +100,7 @@ const showCommit = async page => {
 /* the name of what is selected, typed into the Properties */
 /* an entry of the menu of an item in the Explorer */
 const fromMenu = async (page, name, entry) => {
-  if (name === 'Users' && entry === 'New User…') await row(page, 'Users').click({ button: 'right' });
+  if (name === 'Users' && entry === 'New User') await row(page, 'Users').click({ button: 'right' });
   else await row(page, name).click({ button: 'right' });
   await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) }).click();
 };
@@ -285,7 +285,7 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
 
   /* a new user, who signs in at the user portal with what the administrator typed */
   const eli = { name: 'Eli Roth', email: 'eli@example.test', password: newPassword() };
-  await menuEntry(page, 'Users', 'New User…');
+  await menuEntry(page, 'Users', 'New User');
   await page.fill('#nu-name', eli.name);
   await page.fill('#nu-email', eli.email);
   await page.fill('#nu-pw', eli.password);
@@ -305,7 +305,7 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
   };
   equal(await signs(eli), true, 'the sign-in of the new user');
   /* an email another user has is refused in words, and nobody is added */
-  await fromMenu(page, 'Users', 'New User…');
+  await fromMenu(page, 'Users', 'New User');
   await page.fill('#nu-name', 'Eli the second');
   await page.fill('#nu-email', eli.email.toUpperCase());
   await page.fill('#nu-pw', newPassword());
@@ -316,7 +316,7 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
   /* a password set by the administrator: the old one is refused, the new one signs in */
   const old = eli.password;
   eli.password = newPassword();
-  await fromMenu(page, eli.name, 'Set Password…');
+  await fromMenu(page, eli.name, 'Set Password');
   await page.fill('#sp-pw', eli.password);
   await page.click('.dlg .btn.pri');
   await said(page, `${eli.name} has a new password`);
@@ -328,7 +328,7 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
 
   /* deleted with its data kept: it says what the user has, the user is under "Without a user", and signs in no more */
   const folderOf = name => join(folder, 'users', name.toLowerCase().replaceAll(' ', '-'));
-  await fromMenu(page, eli.name, 'Delete…');
+  await fromMenu(page, eli.name, 'Delete');
   equal(
     await page.innerText('#du-who'),
     `${eli.name} (${eli.email}) has 1 workspace and 0 repositories. The user can no longer sign in.`,
@@ -346,14 +346,14 @@ await test('the administrator adds, locks out, unlocks and deletes a user, and s
 
   /* deleted with its data: the dialog says that it cannot be brought back, and the folder is gone from the disk */
   const kim = { name: 'Kim Tran' };
-  await menuEntry(page, 'Users', 'New User…');
+  await menuEntry(page, 'Users', 'New User');
   await page.fill('#nu-name', kim.name);
   await page.fill('#nu-email', 'kim@example.test');
   await page.fill('#nu-pw', newPassword());
   await page.click('.dlg .btn.pri');
   await said(page, `Added ${kim.name}`);
   assert(existsSync(folderOf(kim.name)), 'A new user has no folder.');
-  await fromMenu(page, kim.name, 'Delete…');
+  await fromMenu(page, kim.name, 'Delete');
   await page.check('#du-data');
   equal(
     await page.innerText('#du-says'),
@@ -534,7 +534,7 @@ await test('a workspace is the table of its repositories, a repository a form of
   /* a repository is deleted for good, asked once more with what goes */
   assert(existsSync(lab), 'A repository has no folder.');
   await expand(page, 'Research');
-  await fromMenu(page, 'lab', 'Delete…');
+  await fromMenu(page, 'lab', 'Delete');
   equal(
     await page.innerText('#dd-goes'),
     `The repository lab of ${dana.name}, with everything in its folder.`,
@@ -546,7 +546,7 @@ await test('a workspace is the table of its repositories, a repository a form of
   await becomes(() => existsSync(lab), false, 'the folder of the repository');
   await becomes(async () => (await rows(page)).includes('lab'), false, 'the repository in the Explorer');
   /* and so is a workspace */
-  await fromMenu(page, 'Research', 'Delete…');
+  await fromMenu(page, 'Research', 'Delete');
   equal(
     await page.innerText('#dd-goes'),
     `The workspace Research of ${dana.name}, with 0 repositories and everything in them.`,

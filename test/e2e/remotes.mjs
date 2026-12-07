@@ -307,7 +307,7 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
     await warns(page, WARNING, 'the warning of a repository with no remote', 15000);
 
     /* add: upstream, at another address */
-    await menuEntry(page, 'Git', 'Manage Remotes…');
+    await menuEntry(page, 'Git', 'Manage Remotes');
     await page.locator('.dlg #rm-n').fill('upstream');
     await page.locator('.dlg [data-host="other"]').click();
     await page.locator('.dlg #wz-remote').fill(first);
@@ -327,7 +327,7 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
     clone.git('branch', '-q', '--track', 'local-shared', 'upstream/shared');
 
     /* rename, and change the address: the branch that followed it follows it under its new name */
-    await menuEntry(page, 'Git', 'Manage Remotes…');
+    await menuEntry(page, 'Git', 'Manage Remotes');
     await row(page, 'upstream').locator('[data-edit]').click();
     await page.locator('.dlg #rm-n').fill('mirror');
     await page.locator('.dlg #rm-a').fill(second);
@@ -356,7 +356,7 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
 
     /* the first push defines the remote it goes to, and the branch follows it (FR-015) */
     const branch = clone.git('branch', '--show-current').trim();
-    await menuEntry(page, 'Git', 'Push…');
+    await menuEntry(page, 'Git', 'Push');
     await page.locator('.dlg #push-define').waitFor();
     equal(await page.locator('.dlg #rm-n').inputValue(), 'origin', 'the name a defined remote starts with');
     await page.locator('.dlg [data-host="other"]').click();

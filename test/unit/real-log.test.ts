@@ -573,7 +573,7 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
   assert.match(
     stopped.message,
     new RegExp(
-      `^Cherry-picking ${short(notes)} stopped at a conflict in 1 file\\. Resolve it and continue the cherry-pick\\. Your uncommitted changes are on the shelf as "Uncommitted changes before Cherry-Pick at .* \\[Changes\\]", and come back with "Unshelve…"\\.$`,
+      `^Cherry-picking ${short(notes)} stopped at a conflict in 1 file\\. Resolve it and continue the cherry-pick\\. Your uncommitted changes are on the shelf as "Uncommitted changes before Cherry-Pick at .* \\[Changes\\]", and come back with "Unshelve"\\.$`,
     ),
   );
   assert.equal((await read()).roots[0].operation, Operation.CHERRY_PICK);

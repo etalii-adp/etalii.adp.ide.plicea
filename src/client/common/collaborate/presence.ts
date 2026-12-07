@@ -54,7 +54,7 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
     offer: item =>
       isShared(item.kind)
         ? {
-            label: hostings.of(item) ? 'Collaborating…' : 'Collaborate…',
+            label: hostings.of(item) ? 'Collaborating' : 'Collaborate',
             icon: 'people',
             action: () => panel(item),
           }

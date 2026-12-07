@@ -98,7 +98,7 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.goto(`${site.url}ide/index.html?backend=browser`);
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await page.locator('#menus [data-m="File"]').click();
-  await page.locator('body > .menu > .mi', { hasText: 'Settings…' }).click();
+  await page.locator('body > .menu > .mi', { hasText: 'Settings' }).click();
   await page.locator('.st-page[data-page="Collaboration"]').click();
   await page.locator('#set-relays').fill('wss://relay.example.org\nnot-a-relay');
   await page.locator('#set-stun').fill('stun:stun.example.org:3478');
@@ -117,7 +117,7 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.locator('#doc #sc-surface').waitFor();
   const room = await roomOf(page);
   await page.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
-  await page.locator('body > .menu .mi', { hasText: 'Collaborate…' }).click();
+  await page.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const address = await page.locator('#co-running .co-address').first().inputValue();
   if (new URL(address).searchParams.get('collaborate-relays') !== 'wss://relay.example.org')
@@ -139,7 +139,7 @@ await test('collaborate: the host starts and gives a link', async () => {
   await host.locator('#doc #sc-surface').waitFor();
   const room = await roomOf(host);
   await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborate…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
   if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
@@ -299,7 +299,7 @@ await test("collaborate: Undo and Redo take back one's own step and keep another
 async function hostPanel() {
   const room = await roomOf(host);
   await host.mouse.click(room.x + room.width - 40, room.y + 30, { button: 'right' });
-  await host.locator('body > .menu .mi', { hasText: 'Collaborating…' }).click();
+  await host.locator('body > .menu .mi', { hasText: 'Collaborating' }).click();
   await host.locator('#co-running').waitFor();
 }
 const closePanel = () => host.locator('.dlg button[data-x]').click();

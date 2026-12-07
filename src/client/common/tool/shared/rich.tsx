@@ -13,6 +13,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { Carets, caretLine, placeOf, type RichTogether } from './carets.tsx';
 import { PresenceRow } from '../presence.tsx';
 import { safeHtml } from './safe-html';
+import { Steady } from './shared.tsx';
+import type { MenuEntry } from '../../popups';
 
 /* A node as a rich view shows it: an element of the tool's closed list by its tag, a text ('#text'), or a part the
    view shows and never changes ('#keep'). attrs holds the data-* the tool reads back, and alt of a picture. */
@@ -79,6 +81,8 @@ export interface RichProps<B extends RichBlock> {
   caret?: (at: { block: number; from: number; to: number } | null) => void;
   /* the collaboration on the document, where the page offers one (spec 107, FR-034 to FR-041) */
   together?: RichTogether;
+  /* the page's context menu, at a point: it offers Collaborate where the page does */
+  menu?: (items: MenuEntry[], x: number, y: number) => void;
 }
 
 /* ---- the DOM of a block as ShownNodes, and back ---------------------------------------------------------------- */
@@ -339,8 +343,6 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     props.locked ??
     (shared?.looks ? 'You may only look at this document: whoever shared it did not let you change it.' : null);
   const others = shared ? shared.others.filter(one => !one.away) : [];
-  const offered = together?.offer();
-  const collaborate = offered && typeof offered === 'object' && 'label' in offered ? offered : null;
   /* a large text is read a part at a time, and drawn a stretch of blocks at a time, so that the page answers keys in
      between (spec 107, SC-004) */
   const [reads, readMore] = useState(0);
@@ -588,6 +590,14 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     return () => document.removeEventListener('selectionchange', onSelection);
   }, [props.caret, together]);
 
+  /* the context menu of the document: Collaborate, where the page offers it; elsewhere the browser's own */
+  const onContextMenu = (event: MouseEvent): void => {
+    const entry = together?.offer();
+    if (!entry || !props.menu) return;
+    event.preventDefault();
+    props.menu([entry], event.clientX, event.clientY);
+  };
+
   /* a paste is its text: nothing of what was copied comes in as HTML */
   const onPaste = (event: ClipboardEvent): void => {
     event.preventDefault();
@@ -596,36 +606,29 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
 
   return (
     <div class={'tool rich' + (props.className ? ' ' + props.className : '')}>
-      {locked ? (
-        <div class="rich-locked">{locked}</div>
-      ) : (
-        <div class="rich-bar" role="toolbar" aria-label="Formats">
-          {BAR.filter(button => !button.form || format.forms.includes(button.form)).map(button => (
-            <button
-              key={button.label}
-              type="button"
-              class={'rich-button rich-' + (button.mark ?? button.form)}
-              title={`${button.label} (${button.keys})`}
-              aria-label={button.label}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
-            >
-              {button.icon}
-            </button>
-          ))}
-          {collaborate ? (
-            <button
-              type="button"
-              class="rich-button rich-collaborate"
-              title={collaborate.hint ?? collaborate.label}
-              disabled={!!collaborate.disabled}
-              onClick={() => collaborate.action?.()}
-            >
-              {collaborate.label}
-            </button>
-          ) : null}
-        </div>
-      )}
+      {/* the bar of formats stays where it is while the document area tweens, over the document as the controls of a
+         canvas are */}
+      <Steady>
+        {locked ? (
+          <div class="rich-head rich-locked">{locked}</div>
+        ) : (
+          <div class="rich-head rich-bar" role="toolbar" aria-label="Formats">
+            {BAR.filter(button => !button.form || format.forms.includes(button.form)).map(button => (
+              <button
+                key={button.label}
+                type="button"
+                class={'rich-button rich-' + (button.mark ?? button.form)}
+                title={`${button.label} (${button.keys})`}
+                aria-label={button.label}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
+              >
+                {button.icon}
+              </button>
+            ))}
+          </div>
+        )}
+      </Steady>
       <div class="scroll">
         <article
           ref={root}
@@ -636,6 +639,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
           onClick={onClick}
           onFocusOut={onFocusOut}
           onPaste={onPaste}
+          onContextMenu={onContextMenu}
         >
           {blocks.slice(0, drawn).map((block, index) => (
             <KeptBlock

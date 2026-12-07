@@ -93,7 +93,7 @@ export function stoppedAt(
 /* where the changes that were set aside are, while what they were set aside for is not concluded */
 export const onShelf = (shelved: string[]): string =>
   shelved.length
-    ? ` Your uncommitted changes are on the shelf as "${shelved.join('", "')}", and come back with "Unshelve…".`
+    ? ` Your uncommitted changes are on the shelf as "${shelved.join('", "')}", and come back with "Unshelve".`
     : '';
 /* what a cherry-pick or a revert that did not conclude says: at a conflict where it stopped, and otherwise in git's
    own words, as for a commit whose change is here already */

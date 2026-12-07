@@ -86,7 +86,7 @@ test('"Collaborate" is offered on a drawing alone, and opens its panel', () => {
   const { collaborate, opened } = page();
   const offered = collaborate.offer(SKETCH);
   assert.ok(offered && typeof offered === 'object' && 'label' in offered);
-  assert.equal(offered.label, 'Collaborate…');
+  assert.equal(offered.label, 'Collaborate');
   offered.action?.();
   assert.deepEqual(opened, [SKETCH]);
   assert.equal(collaborate.offer(NOTE), null);
@@ -100,7 +100,7 @@ test('a start gives a link to the shared view that a guest joins by, and a secon
   assert.equal((await hostings.start(SKETCH, { name: 'Peter', access: 'edit' })).link, link);
   const offered = collaborate.offer(SKETCH);
   assert.ok(offered && typeof offered === 'object' && 'label' in offered);
-  assert.equal(offered.label, 'Collaborating…');
+  assert.equal(offered.label, 'Collaborating');
   const ana = guest(room, link);
   await settle();
   assert.deepEqual(

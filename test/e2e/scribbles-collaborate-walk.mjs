@@ -27,7 +27,7 @@ export async function collaborates(page) {
   const room = await roomOf(page);
   /* on the empty canvas */
   await page.mouse.click(room.x + room.width - 60, room.y + 40, { button: 'right' });
-  await offered(page, 'Collaborate…', 'the menu of the empty canvas has no "Collaborate…"');
+  await offered(page, 'Collaborate', 'the menu of the empty canvas has no "Collaborate"');
   /* with nothing selected the lines for a selection are out of use, and each still shows its key at its end */
   const cut = menuLine(page, 'Cut');
   if (!(await cut.evaluate(line => line.classList.contains('dis'))))
@@ -39,9 +39,9 @@ export async function collaborates(page) {
   /* on a selection: the stroke, selected with Select chosen */
   await chooseWay(page, 'select');
   await page.mouse.click(room.x + 200, room.y + 180, { button: 'right' });
-  await offered(page, 'Collaborate…', 'the menu of a selection has no "Collaborate…"');
-  /* two actions start it: "Collaborate…", then "Start" with what is filled in (FR-002) */
-  await menuLine(page, 'Collaborate…').click();
+  await offered(page, 'Collaborate', 'the menu of a selection has no "Collaborate"');
+  /* two actions start it: "Collaborate", then "Start" with what is filled in (FR-002) */
+  await menuLine(page, 'Collaborate').click();
   const name = await page.locator('#co-n').inputValue();
   if (!name.trim()) fail("the host's name is not filled in");
   await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
@@ -66,7 +66,7 @@ export async function collaborates(page) {
     fail("Undo took back a step made before the collaboration, not the host's own step in it");
   /* "Collaborate" again opens the collaboration that runs, which stops for everyone */
   await page.mouse.click(room.x + room.width - 60, room.y + 40, { button: 'right' });
-  await menuLine(page, 'Collaborating…').click();
+  await menuLine(page, 'Collaborating').click();
   if ((await page.locator('#co-running .co-address').first().inputValue()) !== address)
     fail('the panel of the collaboration that runs shows another link');
   await page.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();

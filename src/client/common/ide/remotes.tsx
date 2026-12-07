@@ -208,10 +208,10 @@ export const ManageRemotes = ({
                       setPart({ is: 'edit', remote });
                     }}
                   >
-                    Edit…
+                    Edit
                   </button>
                   <button type="button" class="btn" data-remove="" onClick={() => setPart({ is: 'remove', remote })}>
-                    Remove…
+                    Remove
                   </button>
                 </td>
               </tr>
@@ -244,7 +244,7 @@ export const ManageRemotes = ({
             setPart({ is: 'add', setup: newSetup() });
           }}
         >
-          Add Remote…
+          Add Remote
         </button>
       </div>
     </div>

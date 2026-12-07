@@ -195,8 +195,8 @@ await test('projects: the projects are under their workspace, and a workspace is
   };
   /* the only workspace stays */
   await page.locator('.pj-ws-more').click();
-  assert(await page.locator('.mi.dis', { hasText: 'Delete…' }).count(), 'the only workspace can be deleted');
-  await page.locator('.mi', { hasText: 'New Workspace…' }).click();
+  assert(await page.locator('.mi.dis', { hasText: 'Delete' }).count(), 'the only workspace can be deleted');
+  await page.locator('.mi', { hasText: 'New Workspace' }).click();
   await page.fill('#ws-name', 'Client work');
   await page.click('.dlg .btn.pri');
   await page.locator('.pj-ws b', { hasText: 'Client work' }).waitFor();
@@ -215,11 +215,11 @@ await test('projects: the projects are under their workspace, and a workspace is
     'an empty workspace does not say that it is empty',
   );
   /* a name another workspace has is refused in words */
-  await choose('Client work', 'Rename…');
+  await choose('Client work', 'Rename');
   await page.fill('#ws-name', 'default');
   await page.click('.dlg .btn.pri');
   await page.locator('.toast', { hasText: 'You have a workspace called "default" already.' }).waitFor();
-  await choose('Client work', 'Rename…');
+  await choose('Client work', 'Rename');
   assert((await page.inputValue('#ws-name')) === 'Client work', 'Rename does not start from the name it has');
   await page.fill('#ws-name', 'Clients');
   await page.click('.dlg .btn.pri');
@@ -228,7 +228,7 @@ await test('projects: the projects are under their workspace, and a workspace is
   await page.fill('#pj-q', 'atlas');
   assert((await headers()).length === 1, 'a workspace with no match shows under a search');
   await page.fill('#pj-q', '');
-  await choose('Clients', 'Delete…');
+  await choose('Clients', 'Delete');
   assert(
     (await page.locator('#ws-goes').textContent()) === 'Clients holds nothing. Its folder is deleted.',
     'the dialog does not say what is deleted',
@@ -388,7 +388,7 @@ await test('browser storage: another tab shows a change without a reload, and ke
   );
 });
 
-await test('explorer: an item is moved to another level with Move…, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
+await test('explorer: an item is moved to another level with Move, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);
   for (const page of [one, two]) {
@@ -444,7 +444,7 @@ await test('explorer: an item is moved to another level with Move…, F6 and a d
   );
   /* the menu of the row and the Edit menu offer the same */
   await row(one, 'Customer sync').click({ button: 'right' });
-  await menuItem(one, 'Move…').click();
+  await menuItem(one, 'Move').click();
   await one.locator('.dlg #mv-to').waitFor();
   await one.locator('.dlg [data-x]').click();
   await one.locator('.dlg').waitFor({ state: 'detached' });
@@ -813,7 +813,7 @@ await test('agent: conversations that are over open, a question is answered from
   );
   await page.locator('.ag-row').first().hover();
   await page.locator('.ag-row').first().locator('[data-cm]').click();
-  await menuItem(page, 'Rename…').click();
+  await menuItem(page, 'Rename').click();
   await page.locator('.dlg input').fill('Ingestion and what changed');
   await page.keyboard.press('Enter');
   await page.locator('.ag-row b', { hasText: 'Ingestion and what changed' }).waitFor();
@@ -2118,9 +2118,9 @@ await test('git: a commit of the log is selected by itself and shows its message
       'Cherry-Pick',
       "Checkout Revision 'd3371f9'",
       'Compare with Local',
-      'Reset Current Branch to Here…',
+      'Reset Current Branch to Here',
       'Revert Commit',
-      'New Branch…',
+      'New Branch',
     ],
     'what a commit offers',
   );
@@ -2154,14 +2154,14 @@ await test('git: a commit of the log is selected by itself and shows its message
   );
   /* a branch at the commit the revert made, which is not checked out */
   await page.locator('#g-rows .g-row').first().click({ button: 'right' });
-  await menuItem(page, 'New Branch…').click();
+  await menuItem(page, 'New Branch').click();
   await page.fill('#nb-n', 'spike');
   await page.locator('#nb-co').uncheck();
   await page.locator('.dlg .btn.pri').click();
   await said('Branch spike was created');
-  /* "Reset Current Branch to Here…" asks how, with mixed chosen; the branch is at the commit then, and the commits
+  /* "Reset Current Branch to Here" asks how, with mixed chosen; the branch is at the commit then, and the commits
      after it stay in the log as long as another branch has them */
-  await from('a91f3c2', 'Reset Current Branch to Here…');
+  await from('a91f3c2', 'Reset Current Branch to Here');
   equal(
     [
       await page.locator('.dlg h2').textContent(),
@@ -2173,7 +2173,7 @@ await test('git: a commit of the log is selected by itself and shows its message
       'develop will be at a91f3c2 Add dedupe step to the meter readings pipeline. What becomes of the files and of what is to be committed is as chosen here:',
       'rs-mixed',
     ],
-    'what "Reset Current Branch to Here…" asks',
+    'what "Reset Current Branch to Here" asks',
   );
   await page.locator('.dlg .btn.pri').click();
   await said('Reset develop to a91f3c2');
@@ -2329,15 +2329,15 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
       "Rebase 'develop' onto 'features/load-forecast'",
       "Merge 'features/load-forecast' into 'develop'",
       'Update',
-      'Push…',
-      'Rename…',
+      'Push',
+      'Rename',
       'Delete',
     ],
     'the menu of a local branch in the Git tool window',
   );
   equal(
     await menuOf('develop'),
-    ["New Branch from 'develop'…", 'Update', 'Push…', 'Rename…'],
+    ["New Branch from 'develop'…", 'Update', 'Push', 'Rename'],
     'the menu of the branch that is checked out',
   );
   equal(
@@ -3668,7 +3668,7 @@ await test('components: a component of the project shows the TypeScript files it
      with a name */
   const defaultOf = async name => {
     await row(page, name).click({ button: 'right' });
-    await menuItem(page, 'Change Icon…').click();
+    await menuItem(page, 'Change Icon').click();
     const text = (await page.locator('.mi[data-ic=""]').innerText()).trim();
     await page.keyboard.press('Escape');
     return text;
@@ -3841,7 +3841,7 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
   };
   const picker = async name => {
     await row(page, name).click({ button: 'right' });
-    await menuItem(page, 'Change Icon…').click();
+    await menuItem(page, 'Change Icon').click();
     await page.locator('.ipick').waitFor();
   };
   const offered = () =>
@@ -7034,7 +7034,7 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
   await ready(page);
   /* the gear opens it on the page it names */
   await page.locator('#w-gear').click();
-  await menuItem(page, 'Keymap…').click();
+  await menuItem(page, 'Keymap').click();
   await page.locator('.st-page.on[data-page="Keymap"]').waitFor();
   /* no password manager takes the search for a name: the credential of the TURN server is one to make, not to fill */
   equal(
@@ -7068,7 +7068,7 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
   await page.locator('#settings').waitFor({ state: 'detached' });
   await page.locator('#menus [data-m="Git"]').click();
   equal(
-    await page.locator('body > .menu > .mi', { hasText: 'Commit…' }).first().locator('kbd').innerText(),
+    await page.locator('body > .menu > .mi', { hasText: 'Commit' }).first().locator('kbd').innerText(),
     'Ctrl+Shift+L',
     'the key the Git menu shows for Commit',
   );
@@ -7162,7 +7162,7 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   /* its context menu */
   await page.locator('#doc [data-el="r.0.1"]').click({ button: 'right' });
   const menu = await page.locator('body > .menu').innerText();
-  for (const entry of ['Add Branch', 'Add Sibling', 'Rename…', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
+  for (const entry of ['Add Branch', 'Add Sibling', 'Rename', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
     assert(menu.includes(entry), `the context menu has no ${entry}`);
   await page.keyboard.press('Escape');
   /* dragged onto the last of its siblings, it goes there */

@@ -1,5 +1,5 @@
-/* What the administrator does with a user (spec 101, FR-022 to FR-026): "New User…", "Lock Out", "Unlock", "Set
-   Password…", "End Sign-ins" and "Delete…", in the menu of a user in the Explorer and in the menu "Users" of the
+/* What the administrator does with a user (spec 101, FR-022 to FR-026): "New User", "Lock Out", "Unlock", "Set
+   Password…", "End Sign-ins" and "Delete", in the menu of a user in the Explorer and in the menu "Users" of the
    title bar. What asks for something asks it in a dialog; what cannot be taken back says so before it is done. */
 import { h } from 'preact';
 import { $ } from '../common/dom';
@@ -110,7 +110,7 @@ function goes(item: Item): string {
     return `The workspace ${item.name}${of}, with ${count(held, 'repository', 'repositories')} and everything in them.`;
   return `What was kept of ${item.name}: ${count(held, 'workspace', 'workspaces')} and every repository in them.`;
 }
-/* "Delete…" of a workspace, a repository or a former user (FR-036): asked once more, with what goes */
+/* "Delete" of a workspace, a repository or a former user (FR-036): asked once more, with what goes */
 export function deleteData(item: Item): void {
   dialog('Delete ' + item.name, h(DeleteData, { goes: goes(item) }), 'Delete', () => {
     void carry(
@@ -122,16 +122,16 @@ export function deleteData(item: Item): void {
 
 /* the actions for one user, as a menu has them: a user that is locked out is unlocked, any other is locked out */
 export function userEntries(user: Item): MenuEntry[] {
-  if (isFormer(user)) return [{ label: 'Delete…', action: () => deleteData(user) }];
+  if (isFormer(user)) return [{ label: 'Delete', action: () => deleteData(user) }];
   const locked = storage.admin.users.get(user.id)?.state === 'locked';
   return [
     locked
       ? { label: 'Unlock', icon: 'user', action: () => unlock(user) }
       : { label: 'Lock Out', icon: 'lock', action: () => lockOut(user) },
-    { label: 'Set Password…', action: () => setPassword(user) },
+    { label: 'Set Password', action: () => setPassword(user) },
     { label: 'End Sign-ins', action: () => endSignIns(user) },
     '-',
-    { label: 'Delete…', action: () => deleteUser(user) },
+    { label: 'Delete', action: () => deleteUser(user) },
   ];
 }
 const NO_USER = 'Select a user first';
@@ -140,8 +140,8 @@ export function usersMenu(): MenuEntry[] {
   const user = !state.selected.pseudo && state.selected.kind === USER ? state.selected : null;
   const entries = user
     ? userEntries(user)
-    : (['Lock Out', 'Set Password…', 'End Sign-ins', '-', 'Delete…'] as const).map((label): MenuEntry =>
+    : (['Lock Out', 'Set Password', 'End Sign-ins', '-', 'Delete'] as const).map((label): MenuEntry =>
         label === '-' ? '-' : { label, disabled: NO_USER },
       );
-  return [{ label: 'New User…', icon: 'plus', action: newUser }, '-', ...entries];
+  return [{ label: 'New User', icon: 'plus', action: newUser }, '-', ...entries];
 }

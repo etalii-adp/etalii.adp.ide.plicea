@@ -2,7 +2,7 @@
    node test/e2e/links.mjs [name]. The example is in a repository as it is in this one, beside the components its four
    links lead to, on the branch they name. Each link shows what it leads to as the showcase has it, read-only and with
    where it comes from; nothing is written into the repository and nothing is cloned beside the project; a link is made
-   with "Link Repository…" and taken away again; a root that is changed by hand to a folder that is not there is an
+   with "Link Repository" and taken away again; a root that is changed by hand to a folder that is not there is an
    error with nothing under the link, which leaves when the file is put right; and each linked repository is a root of
    its own in the git views (FR-041): in the Branches popup, in the log and in "Update Project". */
 import '../git-settings.mjs';
@@ -144,19 +144,19 @@ await test('what a link brings is read-only and says where it comes from, and a 
         `The Properties of an item under the link do not say: ${said}`,
       );
     await row(page, 'Theme tokens').click({ button: 'right' });
-    const rename = menuItem(page, 'Rename…');
+    const rename = menuItem(page, 'Rename');
     assert(await rename.evaluate(one => one.classList.contains('dis')), 'An item under a link can be renamed.');
     /* the line keeps its key at its end, and says why it is out of use in its title */
     assert(
       ((await rename.getAttribute('title')) ?? '').includes(`Read-only, from Design system @ ${BRANCH}`),
-      `Rename… says of an item under a link: ${await rename.getAttribute('title')}`,
+      `Rename says of an item under a link: ${await rename.getAttribute('title')}`,
     );
     await page.keyboard.press('Escape');
     equal(git('status', '--porcelain'), '', 'what git says changed after looking at a link');
 
-    /* "Link Repository…" asks for the repository, the root folder, a name and the branch or tag */
+    /* "Link Repository" asks for the repository, the root folder, a name and the branch or tag */
     await row(page, 'Components').click({ button: 'right' });
-    await menuItem(page, 'Link Repository…').click();
+    await menuItem(page, 'Link Repository').click();
     await page.fill('#lr-u', '.');
     await page.fill('#lr-f', `${EXAMPLES}/components/nowhere`);
     await page.fill('#lr-n', 'Audit trail');
@@ -169,7 +169,7 @@ await test('what a link brings is read-only and says where it comes from, and a 
     equal(git('status', '--porcelain'), '', 'what git says changed after a link that was refused');
 
     await row(page, 'Components').click({ button: 'right' });
-    await menuItem(page, 'Link Repository…').click();
+    await menuItem(page, 'Link Repository').click();
     await page.fill('#lr-u', '.');
     await page.fill('#lr-f', `${EXAMPLES}/components/audit-logging`);
     await page.fill('#lr-n', 'Audit trail');

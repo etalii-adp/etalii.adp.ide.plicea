@@ -126,7 +126,7 @@ function conversationMenu(id: string, x: number, y: number): void {
     [
       { label: 'Open', action: () => showConversation(id) },
       {
-        label: 'Rename…',
+        label: 'Rename',
         action: () =>
           dialog('Rename Conversation', h(RenameConversation, { title: conversation.title }), 'Rename', dlg => {
             void act(project.agent.rename(id, $<HTMLInputElement>('input', dlg).value));

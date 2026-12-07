@@ -731,7 +731,7 @@ const iconOf = (page, name) =>
     .evaluate(svg => [...svg.classList].filter(one => one.startsWith('c-')).join(' '));
 const colourIn = async (page, name, colour) => {
   await row(page, name).click({ button: 'right' });
-  await menuItem(page, 'Change Icon…').click();
+  await menuItem(page, 'Change Icon').click();
   await page.locator(`.ipick [data-colour="${colour}"]`).click();
   await page.waitForFunction(() => !document.querySelector('.ipick'));
 };

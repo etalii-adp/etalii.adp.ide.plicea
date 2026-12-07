@@ -912,7 +912,7 @@ test('the shelf sets changes aside and brings them back, whole or file by file, 
   assert.deepEqual(await changes(), ['Guide: guide.md MODIFIED in Changes', 'Notes: notes.md MODIFIED in Later']);
   assert.deepEqual(await shelf(), ['For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
 
-  /* "Delete…" lists it as deleted, from where it is restored */
+  /* "Delete" lists it as deleted, from where it is restored */
   await call(Git.method.dropShelved, { projectId, id: one.id });
   assert.deepEqual(await shelf(), ['(deleted) For later: docs/plain/loose.txt DELETED, docs/new.md ADDED']);
   await call(Git.method.restoreShelved, { projectId, id: one.id });
@@ -1191,7 +1191,7 @@ test('where there is nothing to update from, an update and a fetch say what is m
     [
       'no-upstream',
       'solo follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.',
-      'Push…',
+      'Push',
       methodName(Git.method.push),
     ],
   );
@@ -1602,7 +1602,7 @@ test('a branch is merged and rebased with the changes set aside, stops at a conf
   const stopped = await call(Git.method.merge, { projectId, ref: 'features/one' });
   assert.match(
     stopped.message,
-    /^features\/one was merged with a conflict in 1 file\. Resolve it and conclude the merge\. Your uncommitted changes are on the shelf as "Uncommitted changes before Merge at .* \[Changes\]", and come back with "Unshelve…"\.$/,
+    /^features\/one was merged with a conflict in 1 file\. Resolve it and conclude the merge\. Your uncommitted changes are on the shelf as "Uncommitted changes before Merge at .* \[Changes\]", and come back with "Unshelve"\.$/,
   );
   assert.equal((await read()).roots[0].operation, Operation.MERGE);
   /* in the middle of it nothing else moves the branch */

@@ -1,4 +1,4 @@
-/* The Shelf tab of the Commit tool window, and "Shelve Changes…" and "Unshelve…" wherever they are asked for. */
+/* The Shelf tab of the Commit tool window, and "Shelve Changes" and "Unshelve" wherever they are asked for. */
 import { h, type ComponentChild } from 'preact';
 import { $, $$ } from '../dom';
 import { dialog, menu } from '../popups';
@@ -25,7 +25,7 @@ function shown(): void {
 }
 const then = (command: Promise<Done>): void => void act(command).then(shown);
 
-/* "Shelve Changes…": a dialog with every change, of which the ones that were asked for are ticked, and the name the
+/* "Shelve Changes": a dialog with every change, of which the ones that were asked for are ticked, and the name the
    ticked ones are set aside under */
 export function askShelve(lists: readonly CommitList[], asked: readonly FileOf[], name: string): void {
   const every = lists.flatMap(list =>
@@ -54,7 +54,7 @@ const lists = (): readonly Changelist[] =>
   project.git.changelists.length ? project.git.changelists : [{ ...CHANGES, active: true }];
 const listNamed = (name: string): Changelist | undefined =>
   lists().find(list => list.name.toLowerCase() === name.trim().toLowerCase());
-/* "Unshelve…": asks the changelist the changes go to, one that is there or a new one of the name that is typed, and
+/* "Unshelve": asks the changelist the changes go to, one that is there or a new one of the name that is typed, and
    whether what came back is taken off the shelf. paths names the files; all of them where it names none. */
 function askUnshelve(one: Shelved, paths: readonly string[]): void {
   const known = lists();
@@ -81,7 +81,7 @@ function askUnshelve(one: Shelved, paths: readonly string[]): void {
 }
 /* "Unshelve Silently": into the active changelist, and off the shelf, without asking */
 const silently = (one: Shelved, paths: readonly string[]): void => then(project.git.unshelve(one.id, paths, '', true));
-/* "Delete…": a shelved change is listed as deleted from then on, and one that is listed so is deleted for good, which
+/* "Delete": a shelved change is listed as deleted from then on, and one that is listed so is deleted for good, which
    is asked first */
 function remove(one: Shelved): void {
   if (!one.deleted) then(project.git.dropShelved(one.id));
@@ -144,7 +144,7 @@ export function shelfView(): ComponentChild {
         menu(
           [
             {
-              label: 'Unshelve…',
+              label: 'Unshelve',
               shortcut: KEYS.unshelve,
               icon: 'unshelve',
               action: () => askUnshelve(one, pathsOf(line)),
@@ -156,7 +156,7 @@ export function shelfView(): ComponentChild {
             },
             !line.file && one.deleted && { label: 'Restore', action: () => then(project.git.restoreShelved(one.id)) },
             !line.file && '-',
-            !line.file && { label: 'Delete…', shortcut: KEYS.remove, action: () => remove(one) },
+            !line.file && { label: 'Delete', shortcut: KEYS.remove, action: () => remove(one) },
           ],
           x,
           y,

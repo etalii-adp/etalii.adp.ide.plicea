@@ -112,6 +112,7 @@ export const view: Tool = (area, item) => {
         picture: (address: string) => host.documents.picture(item, address),
         merged: host.documents.merged,
         together: togetherOf(item),
+        menu: host.ui.menu,
         ...linksOf(item),
         className: 'htmldoc',
         width: widths.get(item.id) ?? null,

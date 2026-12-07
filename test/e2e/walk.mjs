@@ -492,14 +492,14 @@ export async function walk(page, base, { backend, through } = {}) {
     await row('Guides').click();
     await page.locator('#tree').press('Delete');
   });
-  await step('icon: the picker', () => context('Billing export', 'Change Icon…'));
+  await step('icon: the picker', () => context('Billing export', 'Change Icon'));
   await step('icon: search', () => page.fill('#ip-q', 'rocket'));
   await step('icon: choose', () => page.locator('#ip-q').press('Enter'));
   await step('icon: back to the default', async () => {
-    await context('Billing export', 'Change Icon…');
+    await context('Billing export', 'Change Icon');
     await page.locator('.ipick > .mi[data-ic=""]').click();
   });
-  await step('link: the dialog', () => context('Components', 'Link Repository…'));
+  await step('link: the dialog', () => context('Components', 'Link Repository'));
   await step('link: link it', () => page.locator('.dlg .btn.pri').click());
   await step('link: follow another tag', () => context('Notification service', 'Switch Branch or Tag', 'v1.3.2'));
   await step('link: update', () => context('Notification service', 'Update from Remote'));
@@ -511,9 +511,9 @@ export async function walk(page, base, { backend, through } = {}) {
     await page.keyboard.press('Escape');
     await context('Notification service', 'Unlink Repository');
   });
-  /* "Rollback…" asks which files in a dialog; the step is over when their changes are taken back */
+  /* "Rollback" asks which files in a dialog; the step is over when their changes are taken back */
   await step('git: rollback', async () => {
-    await context('Telemetry feed', 'Git', 'Rollback…');
+    await context('Telemetry feed', 'Git', 'Rollback');
     await page.locator('.dlg .btn.pri').click();
   });
   await step('copy: id', () => context('Pipelines', 'Copy', 'ID'));
@@ -549,13 +549,13 @@ export async function walk(page, base, { backend, through } = {}) {
   await step('commit: show', () => stripe('commit'));
   await step('commit: a changelist', async () => {
     await panel('commit').locator('.cm-l').first().click({ button: 'right' });
-    await item('New Changelist…').click();
+    await item('New Changelist').click();
     await page.fill('#cl-n', 'Later');
     await page.locator('.dlg .btn.pri').click();
   });
   await step('commit: move a file to it', async () => {
     await panel('commit').locator('.cm-f').first().click({ button: 'right' });
-    await item('Move to Another Changelist…').click();
+    await item('Move to Another Changelist').click();
     await page.fill('#mv-n', 'Later');
     await page.locator('.dlg .btn.pri').click();
   });
@@ -567,7 +567,7 @@ export async function walk(page, base, { backend, through } = {}) {
      changes as they were and the tool window without its tabs again */
   await step('commit: shelve a file', async () => {
     await panel('commit').locator('.cm-f').last().click({ button: 'right' });
-    await item('Shelve Changes…').click();
+    await item('Shelve Changes').click();
     await page.locator('.dlg .btn.pri').click();
   });
   await step('commit: the shelf', async () => {
@@ -581,12 +581,12 @@ export async function walk(page, base, { backend, through } = {}) {
   await step('commit: forget what was shelved', async () => {
     await panel('commit').locator('.sf-d .tw').click();
     await panel('commit').locator('.sf-s').click({ button: 'right' });
-    await item('Delete…').click();
+    await item('Delete').click();
     await page.locator('.dlg .btn.pri').click();
   });
   await step('commit: amend', () => page.locator('#cm-amend').click());
   await step('commit: not after all', () => page.locator('#cm-amend').click());
-  /* nothing is ticked until it is asked for: the changes of the active changelist are, as "Commit…" ticks them */
+  /* nothing is ticked until it is asked for: the changes of the active changelist are, as "Commit" ticks them */
   await step('commit: tick the changes', () => panel('commit').locator('.cm-l input').first().click());
   await step('commit: leave a file out', () => panel('commit').locator('.cm-f input').nth(1).click());
   await step('commit: leave an item out', () => panel('commit').locator('.cm-g input').nth(3).click());
@@ -678,7 +678,7 @@ export async function walk(page, base, { backend, through } = {}) {
     await top('Tools', 'Validate Solution');
   });
   await step('menu: run test suites', () => top('Tools', 'Run Test Suites'));
-  await step('menu: new item', () => top('File', 'New Item…'));
+  await step('menu: new item', () => top('File', 'New Item'));
   await step('menu: branch', async () => {
     await page.keyboard.press('Escape');
     await page.locator('#w-branch').click();

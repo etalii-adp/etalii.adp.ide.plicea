@@ -1,4 +1,4 @@
-/* The remotes of the project's repository (spec 106): Git › Manage Remotes…, which lists them and adds (with the quick
+/* The remotes of the project's repository (spec 106): Git › Manage Remotes, which lists them and adds (with the quick
    set-up of the New Project wizard), renames, changes the address of and removes one; and the warning of the status
    bar while there is none, which says where the commits stay and opens Manage Remotes. */
 import { h } from 'preact';
@@ -29,7 +29,7 @@ async function change(command: Promise<Done>): Promise<boolean> {
   return done !== null;
 }
 
-/* "Manage Remotes…": with the set-up of a new remote open where the repository has none yet. Where the project has
+/* "Manage Remotes": with the set-up of a new remote open where the repository has none yet. Where the project has
    linked repositories it shows each of them too, starting with the first that goes nowhere (FR-010, FR-011). */
 export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Promise<void> {
   const offered = await services();

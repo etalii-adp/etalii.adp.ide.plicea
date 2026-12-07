@@ -6,7 +6,7 @@
    node test/e2e/text-collaborate.mjs (needs dist/, npm run build) */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { asText, errorsTo, expand, row, shownText } from './page.mjs';
+import { asText, collaborateOn, errorsTo, expand, row, shownText } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -86,7 +86,7 @@ async function test(name, run) {
 
 /* starts collaborating on the document the host has open, and answers the link; may: whether guests may change it */
 async function started(host, may = true) {
-  await host.locator('#doc .rich-collaborate').click();
+  await collaborateOn(host);
   if (!may) await host.locator('#co-a').selectOption('look');
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const link = await host.locator('#co-running .co-address').first().inputValue();
@@ -104,7 +104,7 @@ async function joined(link, name) {
   return guest;
 }
 async function stopped(host, guest) {
-  await host.locator('#doc .rich-collaborate').click();
+  await collaborateOn(host);
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await until(
     async () => (await guest.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
@@ -240,7 +240,7 @@ for (const [kind, name, [a, b]] of [
     if ((await wordsOf(host)).some(one => one.includes('Not allowed.')))
       fail("the looking guest's words reach the host");
     if (JSON.stringify(await wordsOf(host)) !== JSON.stringify(before)) fail('the host document changed');
-    const why = await ben.locator('#doc .rich-locked').innerText();
+    const why = await ben.locator('.rich-locked').innerText();
     if (!/look at this document/.test(why)) fail(`the looking guest is not told why: ${why}`);
     await stopped(host, ben);
   });

@@ -83,7 +83,7 @@ await test('hierarchy: the host starts collaborating on an area from the Explore
   await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await expand(host, 'Documentation');
   await row(host, 'Documentation').click({ button: 'right' });
-  await menuItem(host, 'Collaborate…').click();
+  await menuItem(host, 'Collaborate').click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
   if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
@@ -282,7 +282,7 @@ await test('hierarchy: an item the host adds under the area shows at the guest, 
 
 await test('hierarchy: stopping ends it for the guest', async () => {
   await row(host, 'Documentation').click({ button: 'right' });
-  await menuItem(host, 'Collaborating…').click();
+  await menuItem(host, 'Collaborating').click();
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await until(
     async () => (await ana.locator('#co-step').textContent())?.includes('The host ended the collaboration'),
@@ -293,7 +293,7 @@ await test('hierarchy: stopping ends it for the guest', async () => {
 await test('hierarchy: the project is shared from its root, with every shared item in it', async () => {
   const project = (await rowsOf(host))[0];
   await row(host, project).click({ button: 'right' });
-  await menuItem(host, 'Collaborate…').click();
+  await menuItem(host, 'Collaborate').click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const whole = await host.locator('#co-running .co-address').first().inputValue();
   await host.locator('.dlg button[data-x]').click();
@@ -321,7 +321,7 @@ await test('hierarchy: the project is shared from its root, with every shared it
     "the host's Explorer does not mark the project as shared",
   );
   await row(host, project).click({ button: 'right' });
-  await menuItem(host, 'Collaborating…').click();
+  await menuItem(host, 'Collaborating').click();
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await until(
     async () => (await bo.locator('#co-step').textContent())?.includes('The host ended the collaboration'),

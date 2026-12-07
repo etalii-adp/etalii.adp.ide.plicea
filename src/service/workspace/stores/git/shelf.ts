@@ -64,7 +64,7 @@ export function serveShelf(context: GitContext): void {
       return { message: `Unshelved ${plural(done.applied.length, 'file')}${cameBack(done)}` };
     });
   });
-  /* "Delete…": a shelved change is listed as deleted first, and deleted for good from there */
+  /* "Delete": a shelved change is listed as deleted first, and deleted for good from there */
   server.on(Git.method.dropShelved, async (request, call) => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);

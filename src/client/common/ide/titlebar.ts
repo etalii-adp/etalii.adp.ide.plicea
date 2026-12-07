@@ -50,7 +50,7 @@ const signOut = (): void => {
   void storage.identity.signOut().catch(() => undefined);
   go('login');
 };
-/* "Start Over…" of the showcase on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
+/* "Start Over" of the showcase on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
    after it, then opens the published version afresh */
 const startOver = (): void =>
   dialog(
@@ -67,28 +67,28 @@ const startOver = (): void =>
 const signsOut = (): boolean => !(visitsClone() && portal.single);
 /* Sign Out, and Start Over in the showcase on a clone (FR-021) */
 const leaving = (): MenuEntry[] => [
-  ...(storage.canStartOver ? [{ label: 'Start Over…', action: startOver }] : []),
+  ...(storage.canStartOver ? [{ label: 'Start Over', action: startOver }] : []),
   ...(signsOut() ? [{ label: 'Sign Out', action: signOut }] : []),
 ];
 
 /* the commands of Git that more than one menu has, each written once; a menu adds an icon where it shows one */
 const GIT = {
   update: {
-    label: 'Update Project…',
+    label: 'Update Project',
     get shortcut() {
       return KEYS.update;
     },
     action: updateProject,
   },
   commit: {
-    label: 'Commit…',
+    label: 'Commit',
     get shortcut() {
       return KEYS.commit;
     },
     action: () => askCommit(),
   },
   push: {
-    label: 'Push…',
+    label: 'Push',
     get shortcut() {
       return KEYS.push;
     },
@@ -115,11 +115,11 @@ const selectionEdits = (): MenuEntry[] => {
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
-    { label: 'New Item…', shortcut: KEYS.newItem, action: () => menu(newItemMenu(), 220, 60) },
-    { label: 'Open Project…' },
-    { label: 'Link Repository…', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
+    { label: 'New Item', shortcut: KEYS.newItem, action: () => menu(newItemMenu(), 220, 60) },
+    { label: 'Open Project' },
+    { label: 'Link Repository', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
     '-',
-    settings('Settings…'),
+    settings('Settings'),
     '-',
     { label: 'Close Project', action: () => go('projects') },
     ...leaving(),
@@ -140,20 +140,20 @@ const menus = (): Record<string, MenuEntry[]> => ({
     ...selectionEdits(),
     '-',
     {
-      label: 'Rename…',
+      label: 'Rename',
       shortcut: KEYS.rename,
       action: () => {
         if (!state.selected.pseudo && !lockedWhy(state.selected)) rename(state.selected);
       },
     },
     {
-      label: 'Move…',
+      label: 'Move',
       shortcut: KEYS.move,
       action: () => {
         if (movable(state.selected)) void move(state.selected);
       },
     },
-    { label: 'Find in Items…', shortcut: KEYS.find, action: search },
+    { label: 'Find in Items', shortcut: KEYS.find, action: search },
   ],
   View: [
     { heading: 'Tool windows' },
@@ -186,7 +186,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
   ],
   Navigate: [
     { label: 'Search Everywhere', shortcut: KEYS.search, action: search },
-    { label: 'Go to Item by ID…' },
+    { label: 'Go to Item by ID' },
     { label: 'Select Open Document in Explorer', action: () => pick(state.document) },
     {
       label: 'Up One Level',
@@ -212,7 +212,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.push,
     GIT.update,
     GIT.fetch,
-    { label: 'Manage Remotes…', action: () => void askManageRemotes('') },
+    { label: 'Manage Remotes', action: () => void askManageRemotes('') },
     { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
     {
       label: 'Update Method',
@@ -229,7 +229,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
           action: () => personal.set({ update: 'rebase' }),
         },
         '-',
-        { label: 'Update Project With…', action: askUpdate },
+        { label: 'Update Project With', action: askUpdate },
       ],
     },
     {
@@ -253,8 +253,8 @@ const menus = (): Record<string, MenuEntry[]> => ({
       ],
     },
     '-',
-    { label: 'Branches…', action: () => $('#w-branch').click() },
-    { label: 'New Branch…', action: () => askNewBranch() },
+    { label: 'Branches', action: () => $('#w-branch').click() },
+    { label: 'New Branch', action: () => askNewBranch() },
     { label: 'Show Git Log', action: () => show('git') },
   ],
   Window: [
@@ -390,7 +390,7 @@ export function mountTitlebar(): void {
         .slice(0, 2)
         .map(project => ({ label: project.name, action: () => open(project.id) })),
       '-',
-      { label: 'All Projects…', action: () => go('projects') },
+      { label: 'All Projects', action: () => go('projects') },
       { label: 'Close Project', action: () => go('projects') },
     ]);
   $('#w-branch').onclick = event =>
@@ -476,9 +476,9 @@ export function mountTitlebar(): void {
         '-',
         { label: 'Restore Default Layout', action: resetLayout },
         '-',
-        { label: 'Appearance…', action: () => openSettings(PAGES.appearance) },
-        { label: 'Keymap…', action: () => openSettings(PAGES.keymap) },
-        settings('All Settings…'),
+        { label: 'Appearance', action: () => openSettings(PAGES.appearance) },
+        { label: 'Keymap', action: () => openSettings(PAGES.keymap) },
+        settings('All Settings'),
       ],
       rect.right - 210,
       rect.bottom + 3,
@@ -491,8 +491,8 @@ export function mountTitlebar(): void {
     menu(
       [
         { heading: `${user.name} · ${user.email}` },
-        { label: 'Account Settings…', icon: 'user' },
-        ...(portal.single ? [] : [{ label: 'Switch Project…', action: () => go('projects') }]),
+        { label: 'Account Settings', icon: 'user' },
+        ...(portal.single ? [] : [{ label: 'Switch Project', action: () => go('projects') }]),
         ...(signsOut() ? ['-' as const, { label: 'Sign Out', action: signOut }] : []),
       ],
       rect.right - 230,

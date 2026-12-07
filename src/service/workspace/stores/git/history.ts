@@ -60,7 +60,7 @@ export function serveHistory(context: GitContext): void {
     };
   server.on(Git.method.cherryPick, applying('cherry-pick'));
   server.on(Git.method.revert, applying('revert'));
-  /* "Reset Current Branch to Here…": soft leaves the files and what is to be committed, mixed leaves the files, and
+  /* "Reset Current Branch to Here": soft leaves the files and what is to be committed, mixed leaves the files, and
      hard leaves neither, which the page says before it asks for it. A hard reset gives up the changes of the project,
      and is refused where it would lose a change of the repository outside the project's root folder. */
   server.on(Git.method.reset, async (request, call) => {

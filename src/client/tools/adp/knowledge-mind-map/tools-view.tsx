@@ -343,7 +343,7 @@ export const MindMap = ({
         disabled: no,
         action: () => run(d => addSibling(d, path), true),
       },
-      { label: 'Rename…', shortcut: 'F2', disabled: no, action: () => rename(path) },
+      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(path) },
       !!one.children?.length && {
         label: one.folded ? 'Expand' : 'Collapse',
         shortcut: 'Space',

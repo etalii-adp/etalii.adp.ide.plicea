@@ -25,7 +25,7 @@ const Control = ({
     return (
       <select class="in" id={id} value={field[2]} disabled={locked}>
         <option>{field[2]}</option>
-        <option>Other…</option>
+        <option>Other</option>
       </select>
     );
   if (field[1] === 'area') return <textarea class="in" id={id} rows={4} disabled={locked} value={field[2]} />;

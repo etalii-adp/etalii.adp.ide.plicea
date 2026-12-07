@@ -100,17 +100,17 @@ async function start(): Promise<void> {
   function workspaceMenu(workspace: WorkspaceInfo, button: HTMLElement): void {
     menuAt(button, [
       {
-        label: 'New Workspace…',
+        label: 'New Workspace',
         action: () => named('New Workspace', 'Create', '', name => projects.createWorkspace(name)),
       },
       {
-        label: 'Rename…',
+        label: 'Rename',
         disabled: fixed(workspace),
         action: () =>
           named('Rename Workspace', 'Rename', workspace.name, name => projects.renameWorkspace(workspace.id, name)),
       },
       {
-        label: 'Delete…',
+        label: 'Delete',
         disabled:
           fixed(workspace) || (projects.makesIn.length === 1 && `${workspace.name} is your only workspace, and stays.`),
         action: () => void deleting(workspace).catch(said),

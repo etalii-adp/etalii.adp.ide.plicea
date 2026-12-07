@@ -8,7 +8,7 @@ import '../git-settings.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { collaborateOn, expand, row } from './page.mjs';
 import { assert, cloneOfExample, inIde, newPage, runner, startProgram } from './program.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -160,7 +160,7 @@ for (const { name, file, text } of DOCUMENTS)
       await expand(page, 'Atlas Platform');
       await expand(page, 'Documentation');
       await row(page, name).click();
-      await page.locator('#doc .rich-collaborate').click();
+      await collaborateOn(page);
       await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
       /* the link names the published shared view; the program serves the same page */
       const link = (await page.locator('#co-running .co-address').first().inputValue()).replace(

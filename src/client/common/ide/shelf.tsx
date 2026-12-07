@@ -1,7 +1,7 @@
 /* What the Shelf tab of the Commit tool window looks like, as a JetBrains IDE has it: a toolbar, and each shelved
    change as its name followed in grey by how many files it holds and when it was made, with its files under it, each
    as its coloured name followed in grey by its folder. What was unshelved or deleted is under "Recently Deleted".
-   Beside it, what "Unshelve…" asks. */
+   Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
 import { ico } from '../icons.tsx';
 import type { Shelved, ShelvedFile } from '../../../storage';
@@ -109,7 +109,7 @@ export const Shelf = ({
   </>
 );
 
-/* What "Unshelve…" asks: the changelist the changes go to, one that is there, chosen or typed, or the name of a new
+/* What "Unshelve" asks: the changelist the changes go to, one that is there, chosen or typed, or the name of a new
    one; whether it is the active one from then on; and whether what came back is taken off the shelf. */
 export const UnshelveForm = ({ names, name }: { names: readonly string[]; name: string }): VNode => (
   <>
