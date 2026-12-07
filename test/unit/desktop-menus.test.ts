@@ -7,7 +7,7 @@ import { inApp, withApp } from '../../src/client/common/ide/app';
 import { says, type Portal } from '../../src/client/common/ide/portal';
 
 const shell = (): Record<string, MenuEntry[]> => ({
-  File: [{ label: 'New Item…' }, { label: 'Open Project…' }, '-', { label: 'Close Project' }],
+  File: [{ label: 'New Item' }, { label: 'Open Project' }, '-', { label: 'Close Project' }],
   View: [{ label: 'Full Screen' }],
   Help: [{ label: 'Getting Started' }, { label: 'About Plicea' }],
 });
@@ -36,8 +36,8 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
   says({} as Portal);
   const menus = withApp(shell());
   assert.deepEqual(labels(menus.File), [
-    'New Item…',
-    'Open Project…',
+    'New Item',
+    'Open Project',
     'Open Folder',
     'Restart Program',
     '-',
