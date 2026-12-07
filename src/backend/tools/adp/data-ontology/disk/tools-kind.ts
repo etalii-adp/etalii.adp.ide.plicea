@@ -1,0 +1,14 @@
+/* An ontology model, as the catalogue has it. */
+import type { ToolKind } from '../../../../../tools/kind';
+
+export const kind = {
+  name: 'ontology',
+  called: 'data-ontology',
+  label: 'Ontology model',
+  icon: 'graph',
+  colour: 'purple',
+  stored: ['model.did', 'shapes.ttl'],
+  tool: 'onto',
+  word: 'Diagram',
+  takes: ['entity'],
+} as const satisfies ToolKind;

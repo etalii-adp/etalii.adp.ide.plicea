@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Storage, type Item } from '../../src/storage';
 import { example } from './example-seed';
-import { memory } from '../../src/storage/backends/memory';
+import { memory } from '../../src/backend/backends/memory';
 import type { ScribblesDocument } from '../../src/storage/documents';
 import { soon } from './support';
 

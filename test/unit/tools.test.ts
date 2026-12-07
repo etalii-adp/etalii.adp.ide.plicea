@@ -1,7 +1,7 @@
-/* src/tools/adp has a folder for every kind of the catalogue, which is a tool, with what is of that tool alone: what the
-   catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed in and
-   hold, and where it has them its view, its styles, the shape of what it keeps, what a new one starts with and the
-   language of its files. These tests hold the folders to the catalogue and to the files the example writes. One file
+/* Every kind of the catalogue is a tool with a backend folder, src/backend/tools/adp/<tool>/, whose disk/ folder says
+   what the catalogue says of it, the schema of its settings, which are what an .adp file holds, what it can be placed
+   in and hold, and where it has one what a new one starts with. A tool the pages show has a folder in src/tools/adp/
+   too, with its view, its styles, the shape of what it keeps and the language of its files. These tests hold the folders to the catalogue and to the files the example writes. One file
    holds every schema, written from the others: WRITE_TOOLS=1 node test/unit/run.mjs tools writes it again. */
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
@@ -10,21 +10,24 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { example } from './example-seed';
-import { KINDS, OPTIONS, WORDS } from '../../src/storage/backends/common/catalogue/kinds';
-import { RECIPES, AREAS } from '../../src/storage/backends/common/catalogue/wizard';
-import { makeWorld } from '../../src/storage/backends/common/server';
-import type { ProjectState, World } from '../../src/storage/backends/common/server/core';
-import { plainFile } from '../../src/storage/backends/common/server/files';
-import { kindOf } from '../../src/storage/backends/common/server/project';
-import { empty } from '../../src/storage/backends/empty/seed';
-import { readSettings, writeSettings, type Settings } from '../../src/storage/disk/settings';
-import { KINDS as SAID } from '../../src/tools/adp/tools-kinds';
+import { KINDS, OPTIONS, WORDS } from '../../src/backend/backends/common/catalogue/kinds';
+import { RECIPES, AREAS } from '../../src/backend/backends/common/catalogue/wizard';
+import { makeWorld } from '../../src/backend/backends/common/server';
+import type { ProjectState, World } from '../../src/backend/backends/common/server/core';
+import { plainFile } from '../../src/backend/backends/common/server/files';
+import { kindOf } from '../../src/backend/backends/common/server/project';
+import { empty } from '../../src/backend/backends/empty/seed';
+import { readSettings, writeSettings, type Settings } from '../../src/backend/disk/settings';
+import { KINDS as SAID } from '../../src/backend/tools/adp/tools-kinds';
 import { LANGUAGES } from '../../src/tools/adp/tools-languages';
-import { STARTERS } from '../../src/tools/adp/tools-starters';
+import { STARTERS } from '../../src/backend/tools/adp/tools-starters';
 import type { ToolKind } from '../../src/tools/kind';
 import { pageOn } from './support';
 
 const ROOT = 'src/tools/adp';
+/* the backend folders of the tools, and the folder of one tool's declarations */
+const BACK = 'src/backend/tools/adp';
+const declared = (folder: string): string => `${BACK}/${folder}/disk`;
 const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
 const RELATIONS = 'tools-relations-schema.json';
@@ -37,7 +40,7 @@ type Kind = (typeof KINDS)[number];
 type Side = { allowed?: string[]; disallowed?: string[] };
 type Relations = { tool: string; parents: Side; children: Side };
 
-const json = (path: string): Json => JSON.parse(readFileSync(`${ROOT}/${path}`, 'utf8'));
+const json = (path: string): Json => JSON.parse(readFileSync(`${BACK}/${path}`, 'utf8'));
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
 const toolOf = (kind: Kind): string => kind.type!.slice(0, kind.type!.indexOf('@'));
 const folderOf = (kind: Kind): string => toolOf(kind).slice('adp/'.length);
@@ -50,11 +53,11 @@ const toolSaid = (file: unknown, otherwise: string): string =>
 const TOOLS = KINDS.map(toolOf);
 
 const common = json(COMMON);
-const settings = new Map(KINDS.map(kind => [toolOf(kind), json(`${folderOf(kind)}/${SETTINGS}`)]));
+const settings = new Map(KINDS.map(kind => [toolOf(kind), json(`${folderOf(kind)}/disk/${SETTINGS}`)]));
 const relations = new Map(
   KINDS.map(kind => [
     toolOf(kind),
-    parse(readFileSync(`${ROOT}/${folderOf(kind)}/tools-relations.yml`, 'utf8')) as Relations,
+    parse(readFileSync(`${declared(folderOf(kind))}/tools-relations.yml`, 'utf8')) as Relations,
   ]),
 );
 
@@ -79,7 +82,7 @@ function written(): string {
     $id: BASE + ALL,
     title: 'The settings of every tool',
     description:
-      'Every schema of src/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.',
+      'Every schema of src/backend/tools/adp in one file: an .adp file is checked with the settings schema of the kind it names. It is written from the separate files, which are under $defs as they are, and is never changed by hand.',
     type: 'object',
     properties: { kind: { enum: KINDS.map(kind => kind.type) } },
     required: ['kind'],
@@ -137,54 +140,103 @@ const OWN = [
   'tools-operations.ts',
   'tools-query.ts',
   'tools-document.ts',
-  'tools-starter.ts',
   'tools-reads.ts',
   'tools-language.ts',
   'tools-properties.ts',
 ];
-/* the folders that have a file of a name */
+/* the folders of the pages that are there */
+const shown = (): string[] =>
+  readdirSync(ROOT, { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .map(entry => entry.name);
+/* the folders that have a file of a name, of the pages or, for a declaration, of the backend */
 const having = (file: string): string[] =>
   KINDS.map(folderOf)
-    .filter(folder => readdirSync(`${ROOT}/${folder}`).includes(file))
+    .filter(folder =>
+      file === 'tools-starter.ts'
+        ? readdirSync(declared(folder)).includes(file)
+        : shown().includes(folder) && readdirSync(`${ROOT}/${folder}`).includes(file),
+    )
     .sort();
+/* what the backend folder of a tool can hold, by its capabilities: what it declares and its form on disk, and how a
+   collaboration shares it */
+const CAPABILITIES: Record<string, string[]> = {
+  disk: [
+    'tools-kind.ts',
+    'tools-relations.yml',
+    SETTINGS,
+    'tools-starter.ts',
+    'tools-disk.ts',
+    'tools-values.ts',
+    'tools-html.ts',
+  ],
+  collaborate: ['tools-collaborate.ts', 'tools-nodes.ts'],
+};
 
-test('every kind of the catalogue has a folder with what its tool says of it, and no folder is of another', () => {
-  const folders = readdirSync(ROOT, { withFileTypes: true })
+test('every kind of the catalogue has a backend folder with what its tool declares, and no folder is of another', () => {
+  const folders = readdirSync(BACK, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name);
   assert.deepEqual(folders.sort(), KINDS.map(folderOf).sort());
   for (const kind of KINDS) {
     const folder = folderOf(kind);
-    const files = readdirSync(`${ROOT}/${folder}`);
+    const capabilities = readdirSync(`${BACK}/${folder}`);
+    for (const capability of capabilities) {
+      assert.ok(capability in CAPABILITIES, `${folder} has a folder ${capability}, which is no capability`);
+      const files = readdirSync(`${BACK}/${folder}/${capability}`);
+      assert.deepEqual(
+        files.filter(file => !CAPABILITIES[capability].includes(file)),
+        [],
+        `${folder}/${capability} holds a file no tool has there`,
+      );
+    }
+    const files = readdirSync(declared(folder));
     for (const needed of ['tools-kind.ts', 'tools-relations.yml', SETTINGS])
-      assert.ok(files.includes(needed), `${folder} has no ${needed}`);
+      assert.ok(files.includes(needed), `${folder}/disk has no ${needed}`);
+  }
+  /* beside the folders: the schemas every folder shares, and what gathers the folders */
+  assert.deepEqual(
+    readdirSync(BACK, { withFileTypes: true })
+      .filter(entry => entry.isFile())
+      .map(entry => entry.name)
+      .sort(),
+    [
+      'tools-collaborate.ts',
+      'tools-disk.ts',
+      'tools-html.ts',
+      'tools-kinds.ts',
+      RELATIONS,
+      ALL,
+      COMMON,
+      'tools-starters.ts',
+    ],
+  );
+});
+
+test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {
+  for (const folder of shown()) {
+    const kind = KINDS.find(one => folderOf(one) === folder);
+    assert.ok(kind, `${folder} is of no kind of the catalogue`);
+    const files = readdirSync(`${ROOT}/${folder}`);
     assert.deepEqual(
-      files.filter(file => !['tools-kind.ts', 'tools-relations.yml', SETTINGS, ...OWN].includes(file)),
+      files.filter(file => !OWN.includes(file)),
       [],
       `${folder} holds a file no folder of a tool has`,
     );
-    /* what opens in a tool has the view of that tool, and nothing else has one */
-    assert.equal(files.includes('tools-view.ts'), !!kind.tool, `${folder}: its view, and the tool the catalogue names`);
     assert.ok(!files.includes('tools-view.tsx') || files.includes('tools-view.ts'), `${folder}: a template of no view`);
   }
-  /* beside the folders: the schemas every folder shares, and what gathers the folders */
+  /* what opens in a tool has the view of that tool, and nothing else has one */
+  for (const kind of KINDS) {
+    const folder = folderOf(kind);
+    const viewed = shown().includes(folder) && readdirSync(`${ROOT}/${folder}`).includes('tools-view.ts');
+    assert.equal(viewed, !!kind.tool, `${folder}: its view, and the tool the catalogue names`);
+  }
   assert.deepEqual(
     readdirSync(ROOT, { withFileTypes: true })
       .filter(entry => entry.isFile())
       .map(entry => entry.name)
       .sort(),
-    [
-      'tools-documents.ts',
-      'tools-kinds.ts',
-      'tools-languages.ts',
-      'tools-properties.ts',
-      'tools-reads.ts',
-      RELATIONS,
-      ALL,
-      COMMON,
-      'tools-starters.ts',
-      'tools-views.ts',
-    ],
+    ['tools-documents.ts', 'tools-languages.ts', 'tools-properties.ts', 'tools-reads.ts', 'tools-views.ts'],
   );
 });
 
@@ -193,7 +245,7 @@ function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
     if (entry.isDirectory())
-      return path === 'src/tools' || path === 'src/storage/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+      return path === 'src/tools' || path === 'src/backend/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -300,9 +352,9 @@ test('a settings schema is of the kind the catalogue names, and the common parts
 });
 
 test('the file with all schemas holds the others as they are', () => {
-  if (process.env.WRITE_TOOLS) writeFileSync(`${ROOT}/${ALL}`, written());
+  if (process.env.WRITE_TOOLS) writeFileSync(`${BACK}/${ALL}`, written());
   assert.equal(
-    readFileSync(`${ROOT}/${ALL}`, 'utf8'),
+    readFileSync(`${BACK}/${ALL}`, 'utf8'),
     written(),
     `${ALL} is not what the other files say: write it again with WRITE_TOOLS=1 node test/unit/run.mjs tools`,
   );

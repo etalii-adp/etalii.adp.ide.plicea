@@ -1,5 +1,5 @@
 /* A project that is a folder in a clone (research R5, R6, R11): where it is, and its hierarchy read from disk a level at
-   a time with the reader every program uses (src/storage/disk/). A level is read when it is asked for and kept; the
+   a time with the reader every program uses (src/backend/disk/). A level is read when it is asked for and kept; the
    whole project is read in the background for what spans it, the ids two elements carry and the errors of its files,
    and none of that is sent to a page. When a folder changed it is read again, and what differs is handed back to be
    told. Nothing here writes: opening and browsing a project leave every file as it was (FR-012), and what changes a
@@ -13,7 +13,7 @@ import { open, readFile, stat } from 'node:fs/promises';
 import { join as onDisk } from 'node:path';
 
 import { Refused } from '../src/storage/backend';
-import { isPage } from '../src/storage/backends/common/server/project';
+import { isPage } from '../src/backend/backends/common/server/project';
 import {
   conflictError,
   duplicateIds,
@@ -23,13 +23,13 @@ import {
   userSettingsPath,
   type Carried,
   type DiskError,
-} from '../src/storage/disk/errors';
-import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../src/storage/disk/level';
-import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/storage/tools/adp/tools-disk';
-import { readPageHtml } from '../src/storage/tools/adp/tools-html';
-import { takenBy } from '../src/storage/disk/project';
-import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/storage/disk/root-files';
-import { readDocument, type DocumentRead } from '../src/storage/disk/document';
+} from '../src/backend/disk/errors';
+import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../src/backend/disk/level';
+import { PAGE_CSS, PAGE_HTML, pageOf } from '../src/backend/tools/adp/tools-disk';
+import { readPageHtml } from '../src/backend/tools/adp/tools-html';
+import { takenBy } from '../src/backend/disk/project';
+import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../src/backend/disk/root-files';
+import { readDocument, type DocumentRead } from '../src/backend/disk/document';
 import {
   isFlow,
   isNote,
@@ -40,7 +40,7 @@ import {
   type Read,
   type Settings,
   type UserSettings,
-} from '../src/storage/disk/settings';
+} from '../src/backend/disk/settings';
 import type { CatalogueSnapshot, Kind } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { ViewMode } from '../src/storage/gen/adp/storage/v1/levels_pb';
 

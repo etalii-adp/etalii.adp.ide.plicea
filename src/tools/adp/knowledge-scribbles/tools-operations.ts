@@ -711,7 +711,7 @@ export function setText(doc: ScribblesDocument, id: string, text: string, measur
 
 /* How objects are written as the lines a file holds, and read from such lines as a file's are, where an end of a
    line that names a shape that is not among them is loose, and lines that are no objects are nothing. The form of a
-   project on disk has both (storage/disk/scribbles.ts); what works on a drawing is handed them, and knows no file. */
+   project on disk has both (backend/disk/scribbles.ts); what works on a drawing is handed them, and knows no file. */
 export interface AsLines {
   lines: (objects: readonly ScribblesObject[]) => string[];
   objects: (lines: readonly string[]) => readonly ScribblesObject[] | undefined;

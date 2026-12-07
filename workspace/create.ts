@@ -2,17 +2,17 @@
    hierarchy its answers make (wizard-plan.ts), as the files of a project. Every level is a folder with its .adp,
    every other element the file or the folder its kind is kept as, with what its tool starts a new one with, and the
    root has the .gitignore and .gitattributes a project needs for git. Nothing here writes a file. */
-import { keptOf } from '../src/storage/backends/_example/kept';
-import { catalogue } from '../src/storage/backends/common/catalogue';
-import { isPage } from '../src/storage/backends/common/server/project';
-import { starterOf } from '../src/storage/backends/common/server/starters';
-import { planOf, type Plan, type Planned } from '../src/storage/backends/common/server/wizard-plan';
+import { keptOf } from '../src/backend/backends/_example/kept';
+import { catalogue } from '../src/backend/backends/common/catalogue';
+import { isPage } from '../src/backend/backends/common/server/project';
+import { starterOf } from '../src/backend/backends/common/server/starters';
+import { planOf, type Plan, type Planned } from '../src/backend/backends/common/server/wizard-plan';
 import type { PageDocument } from '../src/storage/documents';
-import { newDiskName } from '../src/storage/disk/names';
-import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../src/storage/tools/adp/tools-disk';
-import { writeProject, type Folder, type Part } from '../src/storage/disk/project';
-import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../src/storage/disk/root-files';
-import { SHARED_HEADER, type Settings } from '../src/storage/disk/settings';
+import { newDiskName } from '../src/backend/disk/names';
+import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../src/backend/tools/adp/tools-disk';
+import { writeProject, type Folder, type Part } from '../src/backend/disk/project';
+import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../src/backend/disk/root-files';
+import { SHARED_HEADER, type Settings } from '../src/backend/disk/settings';
 import type { CatalogueSnapshot, Kind, ProjectWizard } from '../src/storage/gen/adp/storage/v1/catalogue_pb';
 import { newShortGuid } from '../src/storage/ids';
 import { SETTINGS_FILE } from '../src/storage/rules';

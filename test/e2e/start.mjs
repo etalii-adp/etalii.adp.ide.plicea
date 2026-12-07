@@ -129,7 +129,7 @@ await test('started after what it is built from changed, as after a pull, "npm r
   await symlink(resolve('node_modules'), join(copy, 'node_modules'), 'junction');
   /* What an earlier state of the clone left, and git does not keep: example data that is not of these sources, and
      a program that was built before the sources were written. */
-  const data = join(copy, 'src/storage/backends/_example/gen/data.ts');
+  const data = join(copy, 'src/backend/backends/_example/gen/data.ts');
   const built = join(copy, 'dist-workspace/adp-workspace.mjs');
   for (const file of [data, built]) await mkdir(dirname(file), { recursive: true });
   await writeFile(data, "export const data = { left: 'by an earlier state' } as never;\n");

@@ -10,7 +10,7 @@ import type { Item } from '../../src/common/ide/types';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import type { Participant } from '../../src/storage/collaborate/protocol';
-import { lineOfObject } from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
+import { lineOfObject } from '../../src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { Room, settle } from './collaborate-wires';
 

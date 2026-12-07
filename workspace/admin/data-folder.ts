@@ -7,8 +7,8 @@
    settings that belong to no project. */
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { newDiskName } from '../../src/storage/disk/names';
-import { readRepository, writeRepository, type RepositoryDocument } from '../../src/storage/tools/admin/tools-disk';
+import { newDiskName } from '../../src/backend/disk/names';
+import { readRepository, writeRepository, type RepositoryDocument } from '../../src/backend/tools/admin/tools-disk';
 import {
   readSettings,
   SHARED_HEADER,
@@ -17,8 +17,8 @@ import {
   type Entry,
   type KeptSettings,
   type Settings,
-} from '../../src/storage/disk/settings';
-import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/storage/disk/root-files';
+} from '../../src/backend/disk/settings';
+import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../src/backend/disk/root-files';
 import { SETTINGS_FILE, slug } from '../../src/storage/rules';
 import { changing, runGit } from '../git/run';
 import { versionOf } from '../text';

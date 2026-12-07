@@ -2,7 +2,7 @@
 
 A project as files in a folder of a git repository: what a folder holds, what its settings files say, how git merges them, and what counts as an error. Version 0.1, as [spec 096](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/096-hosted-real-files-git/) has it; its contract, [project-on-disk.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/096-hosted-real-files-git/contracts/project-on-disk.md), is where a change to the form starts. Section 11, the file of a knowledge table, is as [spec 098](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/098-hosted-knowledge-designer/) has it in its contract, [table-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/098-hosted-knowledge-designer/contracts/table-file.md), and section 13, the file of a Scribbles document, as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). The key words **MUST**, **MUST NOT**, **SHOULD** and **MAY** are to be read as in RFC 2119 and RFC 8174.
 
-The modules under `src/storage/disk/`, with the `disk/` folders of the tools under `src/storage/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
+The modules under `src/backend/disk/`, with the `disk/` folders of the tools under `src/backend/tools/` for the documents of one tool, read and write this form, and know neither Node nor a page: the storage in the page uses them today, and the program that serves a real folder will. This is the form the concept's own settings files have. It says nothing of what FBL calls an `.adp` registration and changes nothing of it.
 
 ## 1. A project
 
@@ -64,7 +64,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
 | `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
-The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in that tool's folder, with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+The JSON Schema of each kind's `.adp` is the `tools-settings-schema.json` in the `disk/` folder of that tool's backend folder (`src/backend/tools/adp/<tool>/disk/`), with what the kinds share in `tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
 Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
 
@@ -217,11 +217,11 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/storage/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/backend/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
-A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/storage/disk/table.ts` reads and writes it.
+A knowledge table holds its properties, its views and its rows. The names and their meaning are those of the Knowledge designer's definition ([`definitions/designers/knowledge.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/knowledge.md)) wherever the definition has them; 11.6 lists what differs. `src/backend/disk/table.ts` reads and writes it.
 
 ### 11.1 The document
 
@@ -379,7 +379,7 @@ A web page is a folder element of the kind `adp/web-page` (section 4): its level
 | `page.html` | What the page shows: its sections, as HTML (12.3) | A browser, and the page tool |
 | `page.css` | How the page looks, as CSS (12.4) | A browser, through the `link` of `page.html`, and the page tool |
 
-What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/storage/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/storage/disk/page-html.ts` reads `page.html`.
+What a section shows **MUST** be in `page.html` and nowhere else, and how it looks in `page.css` and nowhere else. A file `page.ded` is no file of a web page: where a folder still holds one it is a file beside the page's own, and is text. `src/backend/disk/page.ts` makes the page of the three files and writes `page.html`, and `src/backend/disk/page-html.ts` reads `page.html`.
 
 ### 12.2 `.adp`: the metadata of a page
 
@@ -539,7 +539,7 @@ What the program that serves a real folder does with a page:
 
 ## 13. A Scribbles document: a drawing that is an `.adp` of its own
 
-A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/storage/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/storage/disk/scribbles-values.ts`.
+A Scribbles document is one file, `<name>.adp`, as a knowledge table is (section 11): it holds what identifies the document and every object on its surface, each on a line of its own. This section is as [spec 100](https://github.com/etalii-adp/etalii.adp/tree/develop/specs/100-hosted-scribbles/) has it in its contract, [scribbles-file.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/100-hosted-scribbles/contracts/scribbles-file.md). `src/backend/disk/scribbles.ts` reads and writes it, with the values a key takes in `src/backend/disk/scribbles-values.ts`.
 
 ### 13.1 The file, and how a level names it
 

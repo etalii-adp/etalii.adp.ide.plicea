@@ -112,7 +112,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          measured="workspace src/storage src/common/ide/explorer.ts src/common/ide/explorer.tsx src/common/ide/git.ts src/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
+          measured="workspace src/storage src/backend src/common/ide/explorer.ts src/common/ide/explorer.tsx src/common/ide/git.ts src/common/ide/git.tsx test/git test/e2e/many-files.mjs test/e2e/program.mjs package-lock.json .github/workflows/build.yml"
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif git diff --name-only "$BASE" HEAD -- $measured | grep -q .; then

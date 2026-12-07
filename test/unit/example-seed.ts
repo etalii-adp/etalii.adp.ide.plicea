@@ -1,7 +1,7 @@
 /* The example data as the seed of a storage in the page, with its examples loaded, for the tests that start from it. */
-import { exampleSeed } from '../../src/storage/backends/_example';
-import { examplesIn } from '../../src/storage/backends/_example/load';
-import { FOLDERS } from '../../src/storage/backends/_example/gen/examples';
+import { exampleSeed } from '../../src/backend/backends/_example';
+import { examplesIn } from '../../src/backend/backends/_example/load';
+import { FOLDERS } from '../../src/backend/backends/_example/gen/examples';
 
 export const example = await exampleSeed();
 

@@ -4,10 +4,10 @@
    to FR-025, FR-030 to FR-032, FR-035, FR-047). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../src/storage/disk/identity';
+import type { DocumentIdentity } from '../../src/backend/disk/identity';
 import type { ScribblesDocument, ScribblesObject } from '../../src/storage/documents';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
-import { form as scribblesForm } from '../../src/storage/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
+import { form as scribblesForm } from '../../src/backend/tools/adp/knowledge-scribbles/collaborate/tools-collaborate';
 import { HostCollaboration, MOST_GUESTS } from '../../src/storage/collaborate/host';
 import type { Participant, RefusedCode } from '../../src/storage/collaborate/protocol';
 import { Room, settle, type MemoryWire } from './collaborate-wires';

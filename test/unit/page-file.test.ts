@@ -13,11 +13,11 @@ import {
   sectionLinesOf,
   writePageHtml,
   type HtmlSection,
-} from '../../src/storage/tools/adp/web-page/disk/tools-disk';
-import { readPageHtml } from '../../src/storage/tools/adp/web-page/disk/tools-html';
-import { readSettings, writeSettings, type SectionLine } from '../../src/storage/disk/settings';
+} from '../../src/backend/tools/adp/web-page/disk/tools-disk';
+import { readPageHtml } from '../../src/backend/tools/adp/web-page/disk/tools-html';
+import { readSettings, writeSettings, type SectionLine } from '../../src/backend/disk/settings';
 import { sectionIdOf } from '../../src/tools/adp/web-page/tools-document';
-import { starter } from '../../src/tools/adp/web-page/tools-starter';
+import { starter } from '../../src/backend/tools/adp/web-page/disk/tools-starter';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const HEADER = '<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span></div></section>';

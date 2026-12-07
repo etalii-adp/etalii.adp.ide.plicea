@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { place } from '../../src/common/ide/tools/graph-layout';
 import { ask, find, loaded, parse, partOf, QueryError, type ReadGraph } from '../../src/common/ide/tools/graph-query';
 import { example as seed } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
+import { makeWorld } from '../../src/backend/backends/common/server';
 import { documentsOf } from './support';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */

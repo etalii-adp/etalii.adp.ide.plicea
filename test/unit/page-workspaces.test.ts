@@ -13,7 +13,7 @@ import {
 } from '@bufbuild/protobuf';
 import { methodName } from '../../src/storage/backend';
 import { example } from './example-seed';
-import { makeWorld } from '../../src/storage/backends/common/server';
+import { makeWorld } from '../../src/backend/backends/common/server';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { refused as caught } from './support';
 

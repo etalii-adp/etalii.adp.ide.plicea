@@ -1,7 +1,7 @@
 /* What the stores of the program share: the object that answers the calls, the accounts, the folders of the system, and
    who a call is made by. */
 import { Refused } from '../../src/storage/backend';
-import type { Call, Server } from '../../src/storage/backends/common/server/core';
+import type { Call, Server } from '../../src/backend/backends/common/server/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
 import type { Links } from '../links';
 import type { ProjectForm } from '../nodes';

@@ -4,7 +4,7 @@
    to the files (hierarchy.ts), carried out as a whole or not at all, and kept for Undo (FR-017, FR-019, FR-022). */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../src/storage/backend';
-import type { Call } from '../../src/storage/backends/common/server/core';
+import type { Call } from '../../src/backend/backends/common/server/core';
 import { Solution, type ChildrenSchema } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { add, link, move, remove, rename, setColour, setIcon, setRef, type Worked } from '../hierarchy';
 import type { DiskProject } from '../project';

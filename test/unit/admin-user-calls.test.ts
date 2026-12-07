@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Admin, UserState } from '../../src/storage/gen/adp/storage/v1/admin_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
-import { readSettings } from '../../src/storage/disk/settings';
+import { readSettings } from '../../src/backend/disk/settings';
 import { NOW, portal, refused } from './admin-portal';
 import { PASSWORD } from './program';
 import { ADMIN } from './set-up';

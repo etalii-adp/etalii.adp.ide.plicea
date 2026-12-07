@@ -2,12 +2,12 @@
    node test/merge/two-clones.mjs [rounds] [--without-union] [--keep]
 
    It makes a repository and two clones of it in a temporary folder. In every round each clone changes the .adp of the
-   same folder through the writer of src/storage/disk, commits, and one merges the other's commit with git. A round
+   same folder through the writer of src/backend/disk, commits, and one merges the other's commit with git. A round
    is good when the merge ended without a conflict and the merged file reads as what both meant. The rounds go through
    the pairs of changes below, so ten rounds try each of them twice, each on what the round before left.
 
    Then the same for a knowledge table, which is one file `<name>.adp` with every property, view and row on a line of
-   its own: in every round each clone changes the same table through the writer of src/storage/tools/adp/knowledge-designer/disk/tools-disk.ts. Then
+   its own: in every round each clone changes the same table through the writer of src/backend/tools/adp/knowledge-designer/disk/tools-disk.ts. Then
    ten tries in which each of the two adds a row and a property to the table, which is what spec 098 counts (SC-003).
    And once the two each change the same row, which no merge can decide: git keeps both lines, and the table is an
    error that names the row and the two lines.
@@ -42,12 +42,12 @@ const bundle = resolve('test/out/merge/disk.mjs');
 await build({
   stdin: {
     contents: [
-      "export * from './src/storage/disk/settings';",
-      "export * from './src/storage/disk/root-files';",
-      "export * from './src/storage/tools/adp/knowledge-designer/disk/tools-disk';",
-      "export { readScribbles, writeScribbles } from './src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';",
-      "export { readLevel } from './src/storage/disk/level';",
-      "export { hasConflictMarkers } from './src/storage/disk/errors';",
+      "export * from './src/backend/disk/settings';",
+      "export * from './src/backend/disk/root-files';",
+      "export * from './src/backend/tools/adp/knowledge-designer/disk/tools-disk';",
+      "export { readScribbles, writeScribbles } from './src/backend/tools/adp/knowledge-scribbles/disk/tools-disk';",
+      "export { readLevel } from './src/backend/disk/level';",
+      "export { hasConflictMarkers } from './src/backend/disk/errors';",
       "export { newShortGuid } from './src/storage/ids';",
     ].join('\n'),
     resolveDir: process.cwd(),
