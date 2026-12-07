@@ -54,10 +54,24 @@ section > p {
   flex-wrap: wrap;
   gap: 16px;
 }
+/* every section's table has the same columns, as wide in each, so the lists line up from one section to the next */
 table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin-top: 8px;
+}
+.c-package {
+  width: 26%;
+}
+.c-version {
+  width: 13%;
+}
+.c-license {
+  width: 15%;
+}
+.c-description {
+  width: 46%;
 }
 th,
 td {
@@ -71,9 +85,8 @@ th {
   font-weight: 500;
   font-size: 12px;
 }
-td:first-child,
-td.v {
-  white-space: nowrap;
+td {
+  overflow-wrap: anywhere;
 }
 td.v {
   font-family: var(--mono);
