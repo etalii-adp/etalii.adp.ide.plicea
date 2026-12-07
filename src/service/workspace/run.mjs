@@ -1,5 +1,5 @@
 /* The one action that starts a real workspace on a clone as a service, the program that serves the pages to a
-   browser: npm run service -- [folder] [arguments] (npm run workspace is the same). It builds the pages and the
+   browser: npm run service -- [folder] [arguments]. It builds the pages and the
    program where they are not built yet, and again where what they are built from changed since, as after a pull;
    then it starts the program with what it was given. npm run application starts the same program in the window of
    the desktop app (desktop/run.mjs). */
