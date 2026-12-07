@@ -30,8 +30,8 @@
    The gatherers are written, never edited: .gitignore and .prettierignore name them, and npm run generate writes
    them before the type check and the build. --check writes nothing and fails where one differs from what it would
    write. */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { format } from 'prettier';
 
 const SET = 'src/tools/adp';
@@ -335,7 +335,12 @@ export async function writeGatherers({ root = '.', check = false } = {}) {
     const path = join(root, file);
     if (read(path) === formatted) continue;
     if (check) differ.push(file);
-    else writeFileSync(path, formatted);
+    else {
+      /* the client/ and service/ folders of a set hold nothing but gatherers, which are not in the repository, so a
+         fresh checkout has neither */
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, formatted);
+    }
   }
   return differ;
 }
