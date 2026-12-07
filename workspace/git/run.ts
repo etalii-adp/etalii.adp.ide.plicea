@@ -398,11 +398,11 @@ export function runGit<N extends GitRow>(
   } catch (error) {
     return Promise.reject(error);
   }
-  if (runner) return runner(within, name, values);
+  /* a row a runner answers counts as a start as well: in the showcase's worker, every row is answered so */
   starts[name] = (starts[name] ?? 0) + 1;
   const began = Date.now();
   if (!row.reads) writes.begun++;
-  return execute(within, row).finally(() => {
+  return (runner ? runner(within, name, values) : execute(within, row)).finally(() => {
     if (!row.reads) writes.ended++;
     gitTrace?.(`git ${name} ${Date.now() - began} ms`);
   });

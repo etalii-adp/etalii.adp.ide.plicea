@@ -138,8 +138,8 @@ const TOOLS = ['src/tools/', 'src/admin/tools/'];
 const TOOL_SIDE = 'src/common/tool/';
 const isTool = file => TOOLS.some(dir => file.startsWith(dir));
 /* The relay to GitHub's git service (spec 105) is deployed on its own: it imports nothing of the pages or the
-   program. The worker that holds a clone in the browser runs the program's service, not the IDE's window, so it
-   imports nothing of src/common/ide/ or of a tool's folder. */
+   program. The worker that holds a clone in the browser runs the program's service, not the IDE's window: it imports
+   the program, which no page does, and nothing of src/common/ide/ or of a tool's folder. */
 const RELAY = 'relay/';
 const CLONE_WORKER = 'src/clone-worker/';
 /* the folders of the tools themselves, as against the contracts every tool and the catalogue go by (src/tools/*.ts) */
@@ -159,7 +159,7 @@ export function findingsIn(file, source, names) {
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
-    if (reached === program || reached.startsWith(program + '/'))
+    if (!file.startsWith(CLONE_WORKER) && (reached === program || reached.startsWith(program + '/')))
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
     if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
       found.push(

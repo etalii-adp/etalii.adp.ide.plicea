@@ -12,7 +12,10 @@
 
    How long a file may take: TEST_TIMEOUT where it is set, and otherwise five minutes. Node's --test-timeout bounds each
    test file as a whole, not each test in it, so the 30 seconds it was failed every test still running in a file that
-   took longer, as files do on a computer that is busy with many at once. */
+   took longer, as files do on a computer that is busy with many at once.
+
+   --browser-git runs the files of real git (real-git*.test.ts) once more with every row of git answered by the
+   showcase's browser runner (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
@@ -22,10 +25,15 @@ import { availableParallelism } from 'node:os';
 const given = process.argv.slice(2);
 const only = given.find(arg => !arg.startsWith('--'));
 const set = given.includes('--fast') ? 'fast' : given.includes('--slow') ? 'slow' : 'both';
+const browserGit = given.includes('--browser-git');
 const out = 'test/out/unit';
 const slow = f => /^\/\/ tag: real git$/m.test(readFileSync(`test/unit/${f}`, 'utf8'));
 const tests = readdirSync('test/unit').filter(
-  f => f.endsWith('.test.ts') && (!only || f.includes(only)) && (set === 'both' || (set === 'slow') === slow(f)),
+  f =>
+    f.endsWith('.test.ts') &&
+    (!only || f.includes(only)) &&
+    (set === 'both' || (set === 'slow') === slow(f)) &&
+    (!browserGit || f.startsWith('real-git')),
 );
 const concurrency = Number(process.env.TEST_CONCURRENCY) || Math.min(2 * availableParallelism(), 8);
 const timeout = Number(process.env.TEST_TIMEOUT) || 300_000;
@@ -42,6 +50,7 @@ await build({
   sourcemap: 'inline',
   logLevel: 'warning',
   outExtension: { '.js': '.mjs' },
+  ...(browserGit ? { inject: ['test/unit/browser-runner.ts'] } : {}),
 });
 const run = spawnSync(
   process.execPath,
