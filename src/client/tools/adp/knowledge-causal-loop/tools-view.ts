@@ -1,13 +1,28 @@
 import { CausalLoops, placeAt } from './tools-view.tsx';
 import type { CausalLoopDocument } from './tools-document';
-import { host } from '../../../common/tool/host';
+import { addLoop, addVariable, below, removeLoop, removeVariable } from './tools-operations';
+import { capability, host } from '../../../common/tool/host';
 import { choice, removes, typed, type Choice, type PropField, toolBy, type Tool } from '../../../common/tool/kit';
 
 type Link = CausalLoopDocument['links'][number];
 
+/* what this tool needs of the page besides the core of the contract: a causal loop diagram can be shared with others
+   (spec 102) */
+const collaborate = capability('collaborate');
+
 export const view: Tool = toolBy(() =>
   host.documents.editor<CausalLoopDocument>({
-    View: CausalLoops,
+    View: shown =>
+      CausalLoops({
+        ...shown,
+        together: {
+          offer: () => collaborate.offer(shown.item),
+          presence: () => collaborate.presence(shown.item),
+          watch: changed => collaborate.watch(shown.item, changed),
+          report: what => collaborate.report(shown.item, what),
+          follow: id => collaborate.follow(shown.item, id),
+        },
+      }),
     empty: () => ({ variables: [], links: [], loops: [] }),
     offers: [
       {
@@ -21,14 +36,8 @@ export const view: Tool = toolBy(() =>
     ],
     /* what is dropped goes where it was dropped; otherwise under everything there is */
     add: (doc, { entry, at }) => {
-      const place = at
-        ? placeAt(doc, at)
-        : {
-            x: 0,
-            y: Math.max(-60, ...doc.variables.map(variable => variable.y), ...doc.loops.map(loop => loop.y)) + 70,
-          };
-      if (entry === 'variable') return `v.${doc.variables.push({ name: 'New variable', ...place }) - 1}`;
-      return `o.${doc.loops.push({ name: entry === 'R' ? 'Reinforcing' : 'Balancing', type: entry === 'R' ? 'R' : 'B', ...place }) - 1}`;
+      const place = at ? placeAt(doc, at) : below(doc);
+      return entry === 'variable' ? addVariable(doc, place) : addLoop(doc, entry === 'R' ? 'R' : 'B', place);
     },
     sheet: (doc, element, sheets) => {
       const [what, place] = element.split('.');
@@ -64,7 +73,7 @@ export const view: Tool = toolBy(() =>
                     ['In', sheets.item.name],
                   ],
                 ],
-                removes('loop', () => void change(doc => void doc.loops.splice(at, 1), ''), locked),
+                removes('loop', () => void change(doc => removeLoop(doc, at), ''), locked),
               ],
             }
           : null;
@@ -139,21 +148,7 @@ export const view: Tool = toolBy(() =>
             ],
           ],
           host.documents.leads(variable.link, sheets, (doc, link) => void (doc.variables[at].link = link)),
-          removes(
-            'variable',
-            () =>
-              void change(doc => {
-                doc.variables.splice(at, 1);
-                doc.links = doc.links
-                  .filter(link => link.from !== at && link.to !== at)
-                  .map(link => ({
-                    ...link,
-                    from: link.from - (link.from > at ? 1 : 0),
-                    to: link.to - (link.to > at ? 1 : 0),
-                  }));
-              }, ''),
-            locked,
-          ),
+          removes('variable', () => void change(doc => removeVariable(doc, at), ''), locked),
         ],
       };
     },
