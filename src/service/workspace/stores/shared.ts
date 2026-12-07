@@ -53,6 +53,10 @@ export interface Workspace {
   /* the projects that are open, and a project of an account's list by its id */
   opened: OpenProjects;
   listed: (account: Account, projectId: string) => Promise<Listed | undefined>;
+  /* the showcase in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
+     code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
+     gives the first account made where the former visitor of the showcase worked that visitor's account (R14) */
+  inBrowser?: { adopts?: (name: string, email: string, password: string) => Promise<Account | undefined> };
   /* the project the program was started on, where it was started on one (contracts/workspace-service.md) */
   started?: Placed;
   /* how a project's folder is watched, where a test says so: the system's own watching and its usual times otherwise */

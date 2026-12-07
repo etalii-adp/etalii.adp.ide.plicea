@@ -31,6 +31,7 @@ import { FORMER_FOLDER, USERS_FOLDER, type DataFolder } from './admin/data-folde
 import { isWithin } from './where';
 import { Users } from './admin/users';
 
+const IDENTITY: ReadonlySet<string> = new Set(Object.values(Identity.method).map(methodName));
 const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
   [
     Identity.method.read,
@@ -60,6 +61,8 @@ export async function makeWorkspace(given: {
   /* how a collaboration connects, and its shared view, from the deployment (spec 102, R11) */
   collaborate?: Workspace['collaborate'];
   sharedView?: string;
+  /* the showcase in a browser (spec 105, amendment 1) */
+  inBrowser?: Workspace['inBrowser'];
 }): Promise<Workspace> {
   const clock = given.clock ?? { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
   const workspace: Workspace = {
@@ -70,6 +73,7 @@ export async function makeWorkspace(given: {
     name: given.name,
     ...(given.collaborate ? { collaborate: given.collaborate } : {}),
     ...(given.sharedView ? { sharedView: given.sharedView } : {}),
+    ...(given.inBrowser ? { inBrowser: given.inBrowser } : {}),
     clock,
     catalogue: realCatalogue(),
     links: new Links(join(given.folders.data, 'links')),
@@ -107,7 +111,9 @@ export async function makeWorkspace(given: {
 
 /* serves a page over its connection: the sign-in its hello carries is looked up, and from then on every call is held
    against who is signed in over the connection at that moment */
-export function attach(workspace: Workspace, socket: Socket): void {
+/* before, where given, is waited for ahead of every call but Identity's: the showcase brings its clone up then, so that
+   signing in fetches nothing of the repository (etalii.adp spec 105, amendment 1, research R13) */
+export function attach(workspace: Workspace, socket: Socket, before?: (account: string) => Promise<void>): void {
   serveOn(workspace.server, socket, {
     peer: 'adp-workspace',
     greeted: (hello, connection) => {
@@ -117,6 +123,7 @@ export function attach(workspace: Workspace, socket: Socket): void {
       /* until the administration portal is set up, nothing of the user portal is answered (spec 101, FR-010) */
       if (workspace.open && !workspace.open()) throw notSetUp();
       if (!WITHOUT_SIGN_IN.has(method) && !workspace.accounts.byId(connection.account)) throw signedOut();
+      if (before && !IDENTITY.has(method)) return before(connection.account);
     },
   });
 }

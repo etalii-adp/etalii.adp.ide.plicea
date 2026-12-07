@@ -7,10 +7,10 @@ import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } fro
 import { Refused, Unreachable, type CallOptions } from '../../../storage/backend';
 import { Projects } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../../storage/ids';
-import { visit } from '../../../storage/local';
+import { session, visit } from '../../../storage/local';
 import { listed } from '../_example/gen/projects';
 import { Wire, type WireOptions } from '../common/wire/client';
-import { portSocket, type PortSocket } from './port-socket';
+import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
 import { workerPort } from './tabs';
 
 /* what the build of the published website writes in (research R9); a build that names none leaves them out */
@@ -50,7 +50,9 @@ function wireOver(
     control.postMessage({ connect: port2, portal }, [port2]);
     return (socket = portSocket(port1));
   };
-  return ['clone', connect, { ...options, session: () => socket?.session ?? '' }];
+  /* the user portal signs in over the connection, and keeps its sign-in as the program's pages do (amendment 1); the
+     administration portal is signed in by the worker */
+  return ['clone', connect, { session: portal === 'admin' ? () => socket?.session ?? '' : session.get, ...options }];
 }
 
 export class CloneWire extends Wire {
@@ -88,6 +90,7 @@ export class CloneWire extends Wire {
     const answer = await super.call(method, request, options).catch((error: unknown) => {
       /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
       if (error instanceof Unreachable && this.said.state === 'failed') throw new Unreachable(this.said.reason);
+      if (error instanceof Refused && error.code === CLONE_FAILED) throw new Unreachable(error.message);
       throw error;
     });
     if (method === (Projects.method.read as unknown)) {
@@ -132,8 +135,6 @@ export class CloneWire extends Wire {
       this.control.postMessage({ startOver: true });
     });
   }
-  /* the visitor of the showcase signs in and out of nothing (FR-023) */
-  readonly visitor = true;
 }
 
 /** What the page says where the visitor's work could not be placed on a newer published version (FR-022). */

@@ -285,7 +285,7 @@ flowchart TB
 
 ### The showcase on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/service/workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/client/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/service/workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do. A push of the examples' clone sends nothing; a push of a visitor's own project goes to their own repository through the relay's second passage, with their token (spec 106). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). People make accounts and sign in on the sign-in page as on a computer, without a start code; the accounts are kept in that browser only, and the clone is brought up at the first call that is not of signing in, so the sign-in page fetches nothing of the repository (spec 105, amendment 1). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
@@ -309,7 +309,7 @@ flowchart LR
   runner -- "git-receive-pack, Authorization" --> relay --> own
 ```
 
-Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for one visitor, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
+Tenancy (the architecture review's recommendation 9): the showcase runs one program per browser, for the accounts made in that browser, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
 
 ### A call over the wire
 

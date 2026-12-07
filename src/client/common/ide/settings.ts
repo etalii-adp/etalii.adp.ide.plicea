@@ -7,7 +7,7 @@
    left empty is the deployment's, or else the default. */
 import { h, type ComponentChild } from 'preact';
 import { useState } from 'preact/hooks';
-import { personal } from '../../../storage';
+import { personal, visitsClone } from '../../../storage';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
@@ -107,7 +107,7 @@ function rowsOf(
     settings()
       /* the author of commits is the showcase's alone: a page of its own named Git, as the administration portal's, does
        not show it */
-      .filter(setting => pages.includes(setting.page) && (setting.page !== PAGES.git || !!storage.visitor))
+      .filter(setting => pages.includes(setting.page) && (setting.page !== PAGES.git || visitsClone()))
       .map(setting => {
         const now = holds(setting.key);
         return {
@@ -137,7 +137,7 @@ const shownHere = (): {
 } =>
   portal.settings ?? {
     /* the author of commits is a page of the showcase on a clone alone: elsewhere git's own configuration says it */
-    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration, ...(storage.visitor ? [PAGES.git] : [])],
+    pages: [PAGES.appearance, PAGES.keymap, PAGES.tools, PAGES.collaboration, ...(visitsClone() ? [PAGES.git] : [])],
     levels: LEVELS,
   };
 
