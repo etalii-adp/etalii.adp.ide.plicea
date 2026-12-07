@@ -1,5 +1,5 @@
 /* What runs a step of making the pages and the program: the build, which writes what is generated first (build.mjs),
-   and the one action that starts a real workspace (workspace/run.mjs). */
+   and the one action that starts a real workspace (src/backend/workspace/run.mjs). */
 import { spawnSync } from 'node:child_process';
 
 /* What runs the steps of making the program in a folder, each stopping this process with the words and the code of a

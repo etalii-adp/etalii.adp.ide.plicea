@@ -1,6 +1,6 @@
 # Plicea as a desktop app
 
-The program of a real workspace (`workspace/`, built as `dist-workspace/adp-workspace.mjs`) in a window of its own: an Electron app that starts the program with its own Node.js on a folder of the computer, reads where the program says it is and what its start code is, and opens that page in its window. The program is the one `npm run workspace` starts, unchanged: it keeps its data in the same folders, has the same accounts and asks for the same start code.
+The program of a real workspace (`src/backend/workspace/`, built as `dist-workspace/adp-workspace.mjs`) in a window of its own: an Electron app that starts the program with its own Node.js on a folder of the computer, reads where the program says it is and what its start code is, and opens that page in its window. The program is the one `npm run workspace` starts, unchanged: it keeps its data in the same folders, has the same accounts and asks for the same start code.
 
 ## Using it
 

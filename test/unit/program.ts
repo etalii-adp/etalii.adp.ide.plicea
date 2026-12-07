@@ -9,11 +9,11 @@ import { noFaults, pair } from '../../src/backend/backends/loopback/pair';
 import type { Event } from '../../src/storage/gen/adp/storage/v1/envelope_pb';
 import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { StartCode, type Clock } from '../../workspace/accounts';
-import { DataFolder } from '../../workspace/admin/data-folder';
-import { attach, makeWorkspace } from '../../workspace/service';
-import type { Workspace } from '../../workspace/stores/shared';
-import type { Watcher } from '../../workspace/watch';
+import { StartCode, type Clock } from '../../src/backend/workspace/accounts';
+import { DataFolder } from '../../src/backend/workspace/admin/data-folder';
+import { attach, makeWorkspace } from '../../src/backend/workspace/service';
+import type { Workspace } from '../../src/backend/workspace/stores/shared';
+import type { Watcher } from '../../src/backend/workspace/watch';
 
 /* a clock on which waiting takes no time, and is written down */
 export const clock = (): Clock & { waited: number[] } => {

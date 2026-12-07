@@ -54,7 +54,7 @@ function hasGit() {
   return !found.error && found.status === 0;
 }
 
-/* Reads one line of the banner (workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
+/* Reads one line of the banner (src/backend/workspace/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
 function read(line) {
   const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code)\s{2,}(.+)$/.exec(line);
   if (!match) return;
@@ -64,7 +64,7 @@ function read(line) {
 }
 
 /* the address the window opens first: the set-up while the program is not set up, else the sign-in, each with the
-   start code after the #, which the page takes out of the address at once (workspace/main.ts, firstAddress) */
+   start code after the #, which the page takes out of the address at once (src/backend/workspace/main.ts, firstAddress) */
 function firstAddress() {
   if (said['Set up']) return `${said['Set up']}#code=${said.startCode}`;
   return `${said.Open}login/#code=${said.startCode}`;

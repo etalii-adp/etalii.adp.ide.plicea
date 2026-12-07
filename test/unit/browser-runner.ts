@@ -3,7 +3,7 @@
    a browser, so that the program's own tests of git say what of it works there. */
 import * as fs from 'node:fs';
 import { browserRunner } from '../../src/clone-worker/runner';
-import { useGitRunner } from '../../workspace/git/run';
+import { useGitRunner } from '../../src/backend/workspace/git/run';
 import { utcOfGit } from './git-utc';
 
 const utc = utcOfGit();

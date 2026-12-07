@@ -1,6 +1,6 @@
 /* What the program reads of Node's globals, in the worker of the showcase (etalii.adp spec 105, research R2): put in
    front of the worker's bundle. `platform` is "browser", so the program watches folders as it does where a watcher
-   tells the paths below a folder (workspace/watch.ts). */
+   tells the paths below a folder (src/backend/workspace/watch.ts). */
 import { Buffer } from 'buffer';
 
 /* the package buffer knows no base64url, which the program writes a token in */

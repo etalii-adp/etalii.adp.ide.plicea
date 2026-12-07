@@ -135,9 +135,11 @@ function formMay(file, named) {
 }
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
-/* The program on a person's computer is built from workspace/, beside the pages. It imports what the pages are made
-   of; a page imports nothing of it, so that no page holds what reads a disk or keeps an account (research R15). */
-const program = 'workspace';
+/* The program on a person's computer is built from src/backend/workspace/, behind the storage like the backends. It
+   imports what the pages are made of; a page imports nothing of it, so that no page holds what reads a disk or keeps
+   an account (research R15). The program itself is no page, so what holds a page is not asked of it. */
+const program = 'src/backend/workspace';
+const isProgram = file => file.startsWith(program + '/');
 
 /* The administration portal is drawn by what the user portal is drawn by (spec 101, SC-008): what both use is in a
    common folder, and the portal's own folder holds what is its own. So nothing there imports from a page of the user
@@ -208,7 +210,11 @@ export function findingsIn(file, source, names) {
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
-    if (!file.startsWith(CLONE_WORKER) && (reached === program || reached.startsWith(program + '/')))
+    if (
+      !file.startsWith(CLONE_WORKER) &&
+      !isProgram(file) &&
+      (reached === program || reached.startsWith(program + '/'))
+    )
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
     if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
       found.push(
@@ -222,7 +228,13 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/common/tool/types.ts) and the page implements them`,
       );
-    if (!isToolFolder(file) && file.startsWith('src/') && isToolFolder(reached) && !GATHERER.test(reached))
+    if (
+      !isToolFolder(file) &&
+      !isProgram(file) &&
+      file.startsWith('src/') &&
+      isToolFolder(reached) &&
+      !GATHERER.test(reached)
+    )
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the gatherers of its tool set (tools-*.ts)`,
       );
@@ -241,7 +253,8 @@ export function findingsIn(file, source, names) {
     if (
       HTML_READERS.includes(reached.replace(/\.ts$/, '')) &&
       file !== HTML_READERS[1] + '.ts' &&
-      !file.startsWith(CLONE_WORKER)
+      !file.startsWith(CLONE_WORKER) &&
+      !isProgram(file)
     )
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
@@ -258,7 +271,8 @@ export function findingsIn(file, source, names) {
       if (
         !OPEN.has(m[2]) &&
         !(isTool(file) && m[2].startsWith('backend/tools/')) &&
-        !(worker && WORKER_READS.has(m[2]))
+        !(worker && WORKER_READS.has(m[2])) &&
+        !(worker && isProgram('src/' + m[2]))
       )
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }

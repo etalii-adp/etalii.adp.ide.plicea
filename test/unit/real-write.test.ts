@@ -13,7 +13,7 @@ import { History, HistorySnapshotSchema } from '../../src/storage/gen/adp/storag
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Status } from '../../src/storage/gen/adp/storage/v1/status_pb';
-import * as text from '../../workspace/text';
+import * as text from '../../src/backend/workspace/text';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';

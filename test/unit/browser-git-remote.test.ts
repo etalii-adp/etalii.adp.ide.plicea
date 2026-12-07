@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import http from 'isomorphic-git/http/node';
 import { browserRunner, NOT_HERE } from '../../src/clone-worker/runner';
-import { GitRefused, runGit } from '../../workspace/git/run';
+import { GitRefused, runGit } from '../../src/backend/workspace/git/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { utcOfGit } from './git-utc';

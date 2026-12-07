@@ -12,7 +12,7 @@
    git's work is done by the browser runner's own rows (cherry-pick, reset, patch and apply), so the replay is what the
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
 import git from 'isomorphic-git';
-import type { GitRow, GitRunner } from '../../workspace/git/run';
+import type { GitRow, GitRunner } from '../backend/workspace/git/run';
 import type { RunnerFs, RunnerSettings } from './runner';
 
 /** The visitor's branch (data-model.md). */

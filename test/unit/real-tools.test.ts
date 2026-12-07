@@ -5,7 +5,7 @@
    tool reads) is an error that is repaired in its text. */
 // tag: real git
 import assert from 'node:assert/strict';
-import { SHOWN_WORDS } from '../../workspace/stores/catalogue';
+import { SHOWN_WORDS } from '../../src/backend/workspace/stores/catalogue';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';

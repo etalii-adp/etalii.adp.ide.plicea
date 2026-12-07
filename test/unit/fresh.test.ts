@@ -1,12 +1,12 @@
 /* Whether the program that was built is behind what it is built from: what the one action that starts a real workspace
-   asks before it starts the program (workspace/run.mjs). */
+   asks before it starts the program (src/backend/workspace/run.mjs). */
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 // @ts-expect-error a script of the program's start, without types of its own
-import { BUILT_FROM, PROGRAM, stale, WRITTEN } from '../../workspace/fresh.mjs';
+import { BUILT_FROM, PROGRAM, stale, WRITTEN } from '../../src/backend/workspace/fresh.mjs';
 
 const whyStale = (root: string): string => stale(root) as string;
 /* a folder of the concept as far as the question goes: files written at moments, in seconds from a start */
@@ -37,7 +37,7 @@ test('a program that is as new as everything it is built from is started as it i
     asked({
       'src/ide/main.ts': 10,
       'src/login/login.tsx': 20,
-      'workspace/main.ts': 30,
+      'src/backend/workspace/main.ts': 30,
       'build.mjs': 40,
       'package-lock.json': 50,
       [PROGRAM]: 50,

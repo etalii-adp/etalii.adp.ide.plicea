@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import * as text from '../../workspace/text';
+import * as text from '../../src/backend/workspace/text';
 import { cloneOfExample } from './on-disk';
 
 const bytesOf = (...parts: (string | number[])[]): Uint8Array =>

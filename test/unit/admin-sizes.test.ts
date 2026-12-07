@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { link, lstat, mkdir, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Sizes, type Size } from '../../workspace/admin/sizes';
+import { Sizes, type Size } from '../../src/backend/workspace/admin/sizes';
 import { tempFolder, write } from './on-disk';
 
 /* what a file takes on disk, as the system says it */

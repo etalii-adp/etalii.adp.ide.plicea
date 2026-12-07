@@ -15,10 +15,10 @@ import { History } from '../../src/storage/gen/adp/storage/v1/history_pb';
 import { Identity, IdentityChangesSchema } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { attachAdmin, makeAdmin } from '../../workspace/admin/service';
-import { SetUp } from '../../workspace/admin/setup';
-import { makeWorkspace } from '../../workspace/service';
-import type { Workspace } from '../../workspace/stores/shared';
+import { attachAdmin, makeAdmin } from '../../src/backend/workspace/admin/service';
+import { SetUp } from '../../src/backend/workspace/admin/setup';
+import { makeWorkspace } from '../../src/backend/workspace/service';
+import type { Workspace } from '../../src/backend/workspace/stores/shared';
 import { clock, CODE, page, PASSWORD, PASSWORD_COST, PATIENT, SILENT, told, type Page } from './program';
 import { ADMIN } from './set-up';
 

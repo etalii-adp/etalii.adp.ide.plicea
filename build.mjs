@@ -292,7 +292,7 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
 }
 await rm(program, { recursive: true, force: true });
 await build({
-  entryPoints: ['workspace/adp-workspace.ts'],
+  entryPoints: ['src/backend/workspace/adp-workspace.ts'],
   outfile: `${program}/adp-workspace.mjs`,
   bundle: true,
   platform: 'node',

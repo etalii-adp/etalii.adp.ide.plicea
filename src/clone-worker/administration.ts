@@ -4,11 +4,11 @@
    and committed there once, in a repository the visitor's changes stay in and that is never pushed. The administrator
    is made at once with a password nobody knows, and signed in for good, as the visitor of the user portal is. */
 import { cp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { StartCode, type Clock } from '../../workspace/accounts';
-import { makeAdmin, type AdminPortal } from '../../workspace/admin/service';
-import { makeWorkspace } from '../../workspace/service';
-import { SetUp } from '../../workspace/admin/setup';
-import { runGit } from '../../workspace/git/run';
+import { StartCode, type Clock } from '../backend/workspace/accounts';
+import { makeAdmin, type AdminPortal } from '../backend/workspace/admin/service';
+import { makeWorkspace } from '../backend/workspace/service';
+import { SetUp } from '../backend/workspace/admin/setup';
+import { runGit } from '../backend/workspace/git/run';
 import { newShortGuid } from '../storage/ids';
 import type { ShowcaseSettings } from './showcase';
 
@@ -16,7 +16,7 @@ import type { ShowcaseSettings } from './showcase';
 export const ADMINISTRATOR = 'administrator';
 /** The folder of the clone that is the example data folder. */
 export const EXAMPLE_DATA = 'examples/administration';
-/* the data folder's branch, as the program makes a data folder (workspace/admin/data-folder.ts) */
+/* the data folder's branch, as the program makes a data folder (src/backend/workspace/admin/data-folder.ts) */
 const BRANCH = 'main';
 
 /** What the showcase keeps of its administration portal, from its settings folder: all of it goes with Start Over. */

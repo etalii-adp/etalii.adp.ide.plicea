@@ -24,7 +24,7 @@ import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/storage/gen/adp/storage/v1/solution_pb';
 import { Workbench } from '../../src/storage/gen/adp/storage/v1/workbench_pb';
 import { FIRST_WINDOW } from '../../src/backend/backends/_example/gen/examples/window';
-import { useGitRunner } from '../../workspace/git/run';
+import { useGitRunner } from '../../src/backend/workspace/git/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { hierarchy, wait } from './support';

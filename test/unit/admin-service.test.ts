@@ -15,9 +15,9 @@ import { Identity } from '../../src/storage/gen/adp/storage/v1/identity_pb';
 import { Layer, Layers } from '../../src/storage/gen/adp/storage/v1/layers_pb';
 import { Projects } from '../../src/storage/gen/adp/storage/v1/projects_pb';
 import { newShortGuid } from '../../src/storage/ids';
-import { attachAdmin, makeAdmin, type AdminPortal } from '../../workspace/admin/service';
-import { SetUp } from '../../workspace/admin/setup';
-import { makeWorkspace } from '../../workspace/service';
+import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/backend/workspace/admin/service';
+import { SetUp } from '../../src/backend/workspace/admin/setup';
+import { makeWorkspace } from '../../src/backend/workspace/service';
 import { account, clock, CODE, page, PASSWORD, PATIENT } from './program';
 
 const made = async (): Promise<{

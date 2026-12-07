@@ -13,10 +13,10 @@ import { Refused } from '../../src/storage/backend';
 import { readRepository } from '../../src/backend/tools/admin/admin-repository/disk/tools-disk';
 import { readSettings } from '../../src/backend/disk/settings';
 import { newShortGuid } from '../../src/storage/ids';
-import { Accounts } from '../../workspace/accounts';
-import { DataFolder } from '../../workspace/admin/data-folder';
-import { Users } from '../../workspace/admin/users';
-import type { Folders } from '../../workspace/system';
+import { Accounts } from '../../src/backend/workspace/accounts';
+import { DataFolder } from '../../src/backend/workspace/admin/data-folder';
+import { Users } from '../../src/backend/workspace/admin/users';
+import type { Folders } from '../../src/backend/workspace/system';
 import { tempFolder } from './on-disk';
 import { clock, PASSWORD } from './program';
 

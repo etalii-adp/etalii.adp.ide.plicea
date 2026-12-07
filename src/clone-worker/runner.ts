@@ -1,12 +1,12 @@
 /* The browser runner (etalii.adp spec 105, contracts/browser-git.md): what answers the rows of the program's git table
-   (workspace/git/run.ts) in the showcase's worker, where no git can be started. Each row is answered with isomorphic-git
+   (src/backend/workspace/git/run.ts) in the showcase's worker, where no git can be started. Each row is answered with isomorphic-git
    on the clone's file system, and printed as git itself prints it for the row's arguments, so that every reader of
-   git's output in workspace/git/ stays as it is. A row the browser cannot do is refused in words, and nothing is ever
+   git's output in src/backend/workspace/git/ stays as it is. A row the browser cannot do is refused in words, and nothing is ever
    sent to the repository. */
 import { sha1 } from '@noble/hashes/legacy.js';
 import ignore from 'ignore';
 import git from 'isomorphic-git';
-import { GitRefused, type GitRow, type GitRunner, type Ran } from '../../workspace/git/run';
+import { GitRefused, type GitRow, type GitRunner, type Ran } from '../backend/workspace/git/run';
 import { hunks, linesOf, steps } from './diff';
 
 /* ---- what the runner is handed ------------------------------------------------------------------------------------ */

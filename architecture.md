@@ -2,7 +2,7 @@
 
 Diagrams of Plicea, the hosted experiment, as its code is now: the parts it is built of and how they reach each other, and the hierarchies of the types it works with. The [README](README.md) says the same in prose and is where the rules are; [kinds.md](kinds.md) lists every kind and [project-format.md](project-format.md) the form of a project on disk. Where a diagram and the code disagree, the code is right and the diagram is stale.
 
-The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/` and `workspace/`.
+The diagrams are Mermaid, which GitHub draws. A diagram names folders and modules as they are under `src/`.
 
 - [Parts](#parts)
   - [The two forms](#the-two-forms)
@@ -47,7 +47,7 @@ flowchart LR
   subgraph real["Real workspace (a person's computer)"]
     direction TB
     pagesB["The same pages<br/>dist/"]
-    program["The program<br/>workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
+    program["The program<br/>src/backend/workspace/ → dist-workspace/<br/>http://127.0.0.1:4850/"]
     clone[("Files of a clone<br/>.adp · .user.adp · documents")]
     git[("git of the computer")]
     data[("Accounts, settings,<br/>project lists, links")]
@@ -267,7 +267,7 @@ flowchart TB
 
   example["_example/<br/>seed from examples/ and the YAML files"]
   emptySeed["empty/seed.ts"]
-  program["workspace/ program"]
+  program["src/backend/workspace/ program"]
 
   memory & browser & empty & slow & loopback & hosted & workspaceB -. implements .-> backendI
   slow --> memory
@@ -284,7 +284,7 @@ flowchart TB
 
 ### The showcase on a clone
 
-The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do (push sends nothing). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
+The published showcase (etalii.adp spec 105) runs the program's own stores in the visitor's browser. A shared worker, `src/clone-worker/`, holds one program for every tab of the site: its file system is lightning-fs in IndexedDB, and its git is a runner on isomorphic-git (`runner.ts`) that answers the rows of `src/backend/workspace/git/run.ts` as the computer's git would, or refuses the ones a browser cannot do (push sends nothing). The worker clones this repository at the commit the pages were built from, through the relay, and the visitor's changes are commits on a branch of that clone. Each tab talks to the worker over a `MessagePort` with the same bytes as over the program's WebSocket (`port-socket.ts`). Where a browser has no shared worker, every tab runs the worker itself and a Web Lock lets one of them at a time write.
 
 ```mermaid
 flowchart LR
@@ -292,7 +292,7 @@ flowchart LR
     tab1["Tab: IDE page<br/>clone backend (Wire)"]
     tab2["Tab: projects / admin page<br/>clone backend (Wire)"]
     subgraph worker["SharedWorker src/clone-worker/"]
-      service["workspace/ service<br/>stores, projects, admin"]
+      service["src/backend/workspace/ service<br/>stores, projects, admin"]
       runner["runner.ts<br/>isomorphic-git"]
       fs[("lightning-fs<br/>IndexedDB")]
     end
@@ -340,7 +340,7 @@ sequenceDiagram
 
 ### The program
 
-`workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/backend/disk/` with the storage in the page, so both read and write the same form.
+`src/backend/workspace/` serves the pages at `http://127.0.0.1:4850/` and answers their storage over one WebSocket at the same address. It reuses the in-page `Server` and the wire service, with handlers of its own per store that work on real files and real git. It shares `src/backend/disk/` with the storage in the page, so both read and write the same form.
 
 ```mermaid
 flowchart TB
@@ -349,7 +349,7 @@ flowchart TB
   service["service.ts<br/>makeWorkspace · attach"]
   serverP["Server + serveOn<br/>(from src/backend/backends/common/)"]
 
-  subgraph storesP["workspace/stores/ (one per service)"]
+  subgraph storesP["src/backend/workspace/stores/ (one per service)"]
     sCat["catalogue"]
     sId["identity"]
     sProj["projects"]
@@ -374,7 +374,7 @@ flowchart TB
     links["links.ts<br/>Links"]
   end
 
-  subgraph gitP["workspace/git/"]
+  subgraph gitP["src/backend/workspace/git/"]
     run["run.ts<br/>runs git, GitRefused"]
     gstatus["status.ts<br/>WatchedRoot"]
     others["log · commit · branches · update · push ·<br/>shelf · changelists · conflicts · file · ignore"]
@@ -417,7 +417,7 @@ flowchart TB
 
   storeA["storage/stores/admin.ts<br/>AdminStore"]
 
-  subgraph programA["The program (workspace/admin/)"]
+  subgraph programA["The program (src/backend/workspace/admin/)"]
     serviceA["service.ts<br/>makeAdmin · attachAdmin"]
     setUp["setup.ts<br/>SetUp: the administrator, admin.yaml"]
     dataFolder["data-folder.ts<br/>DataFolder"]
@@ -974,7 +974,7 @@ classDiagram
 
 ### The program's types
 
-The main objects of `workspace/`: one `Workspace` per program, an `Opened` per project that a person has open, and the git a project's root is watched with.
+The main objects of `src/backend/workspace/`: one `Workspace` per program, an `Opened` per project that a person has open, and the git a project's root is watched with.
 
 ```mermaid
 classDiagram
