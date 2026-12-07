@@ -9,6 +9,7 @@ import { useCredentials, useGitRunner } from '../../service/workspace/git/run';
 import { browserTokens, Credentials } from './credentials';
 import { browserFs } from './fs';
 import { browserRunner } from './runner';
+import { VISITOR } from './published';
 import { showcase } from './showcase';
 import { useFs, written } from './shims/current';
 
@@ -36,7 +37,15 @@ useFs(fs);
 /* the tokens a visitor pushes their own repositories with (spec 106): remembered only where they ask */
 const credentials = new Credentials(browserTokens());
 useCredentials(credentials);
-const run = browserRunner({ fs, http, address: ADDRESS, through: relay + PATH, relay, credentials });
+const run = browserRunner({
+  fs,
+  http,
+  address: ADDRESS,
+  through: relay + PATH,
+  relay,
+  credentials,
+  identity: VISITOR,
+});
 useGitRunner(run);
 
 const made = () =>

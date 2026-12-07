@@ -58,6 +58,8 @@ export interface RunnerSettings {
   now?: () => Date;
   /** what isomorphic-git says it is */
   version?: string;
+  /** who commits where a repository names nobody, as git's global configuration says it: the showcase's visitor */
+  identity?: { name: string; email: string };
   /** the relay's address, whose second passage takes a visitor's push of their own repository (spec 106) */
   relay?: string;
   /** the tokens a visitor pushes with */
@@ -1143,8 +1145,15 @@ export function browserRunner(settings: RunnerSettings): GitRunner {
   /* who a commit is by, now: the name and address of git's configuration, as git takes them */
   const person = async (dir: string, given?: { name: string; email: string }): Promise<Who> => {
     const when = now();
-    const name = given?.name ?? ((await git.getConfig({ ...at(dir), path: 'user.name' })) as string | undefined);
-    const email = given?.email ?? ((await git.getConfig({ ...at(dir), path: 'user.email' })) as string | undefined);
+    /* a repository's own identity first, then the browser's own, as git reads its global configuration */
+    const name =
+      given?.name ??
+      ((await git.getConfig({ ...at(dir), path: 'user.name' })) as string | undefined) ??
+      settings.identity?.name;
+    const email =
+      given?.email ??
+      ((await git.getConfig({ ...at(dir), path: 'user.email' })) as string | undefined) ??
+      settings.identity?.email;
     if (!name || !email) return refuse('Author identity unknown\n\n*** Please tell me who you are.');
     return { name, email, timestamp: Math.floor(when.getTime() / 1000), timezoneOffset: when.getTimezoneOffset() };
   };
