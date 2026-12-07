@@ -136,6 +136,9 @@ await test('started after what it is built from changed, as after a pull, "npm r
   await writeFile(built, "console.log('The program of an earlier state.');\n");
   const earlier = new Date(Date.now() - 24 * 60 * 60 * 1000);
   await utimes(built, earlier, earlier);
+  /* the packages are this one's, installed after its package-lock.json: a copy is newer than they are, and would
+     have npm ci run through the link, emptying this one's node_modules */
+  await utimes(join(copy, 'package-lock.json'), earlier, earlier);
 
   const program = await startProgram({
     home,
