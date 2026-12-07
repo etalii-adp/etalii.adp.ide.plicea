@@ -28,7 +28,7 @@ The Build workflow makes three outputs of every change to `develop`:
 | The download to host | The program of a real workspace as one file, its README and a `Dockerfile` ([hosting/README.md](hosting/README.md)), as `plicea-<version>.zip` and `.tar.gz` | The artifact `plicea-hostable` of the Build run |
 | The desktop app | The program in a window of its own, with an installer for Windows, disk images for macOS and an AppImage for Linux ([desktop/README.md](desktop/README.md)) | The artifacts `plicea-desktop-windows`, `-macos` and `-linux` of the Build run |
 
-A tag `vX.Y.Z` on `develop` makes a GitHub release of that version with the download to host and the desktop app attached (`.github/workflows/release.yml`); the version of a run on `develop` is that of `desktop/package.json` with `-dev.<run number>`. Both outputs are made by `.github/workflows/outputs.yml`, which starts each of them once before it keeps it.
+A tag `vX.Y.Z` on `develop` makes a GitHub release of that version with the download to host and the desktop app attached (`.github/workflows/release.yml`). New changes are released with the next patch number and `-preview` (`v0.1.3-preview` after `v0.1.2`), which is made a pre-release; raise `desktop/package.json` to the same version first. the version of a run on `develop` is that of `desktop/package.json` with `-dev.<run number>`. Both outputs are made by `.github/workflows/outputs.yml`, which starts each of them once before it keeps it.
 
 ## Start a real workspace
 
