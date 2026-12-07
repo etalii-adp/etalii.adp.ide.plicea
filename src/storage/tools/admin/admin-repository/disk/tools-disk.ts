@@ -3,8 +3,9 @@
    workspace or the whole path of a clone outside the data folder, and when it was added. It holds no address of a
    remote: what git says of a repository is asked of git. Nothing here reads a disk. */
 import { parseDocument, type Node } from 'yaml';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
-import { fail, once, pairsOf, quoted, text, Unreadable, word } from './settings';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
+import { fail, once, pairsOf, quoted, text, Unreadable, word } from '../../../../disk/settings';
+import type { DiskForm } from '../../../disk';
 
 export interface RepositoryDocument {
   /* the name of the clone's folder, in the workspace's folder */
@@ -56,3 +57,14 @@ export function writeRepository(identity: DocumentIdentity, repository: Reposito
   lines.push(`added: ${quoted(repository.added)}`);
   return lines.join('\n') + '\n';
 }
+
+/* a repository of a data folder (spec 101) as the form of a project on disk reads and writes it: where its clone is,
+   and when it was added (src/storage/tools/disk.ts) */
+export const form: DiskForm<RepositoryDocument> = {
+  read: source => {
+    const read = readRepository(source);
+    return 'error' in read ? read : { identity: read.identity, document: read.repository };
+  },
+  write: writeRepository,
+  empty: () => ({ added: '' }),
+};

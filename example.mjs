@@ -49,8 +49,8 @@ const pageModules = () =>
     const outfile = join('node_modules', '.cache', 'adp-hosted', `page-modules-${process.pid}.mjs`);
     await build({
       stdin: {
-        contents: `export { readPageHtml } from './src/storage/disk/page-html';
-export { pageOf, PAGE_CSS, PAGE_HTML } from './src/storage/disk/page';
+        contents: `export { readPageHtml } from './src/storage/tools/adp/tools-html';
+export { pageOf, PAGE_CSS, PAGE_HTML } from './src/storage/tools/adp/tools-disk';
 export { readSettings } from './src/storage/disk/settings';`,
         resolveDir: '.',
         loader: 'ts',

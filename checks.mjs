@@ -45,7 +45,7 @@ const OPEN = new Set([
   'storage/rules',
   'storage/text',
   /* the objects of a drawing as lines and back, which the kit gives the tools (spec 100) */
-  'storage/disk/scribbles',
+  'storage/tools/adp/tools-disk',
   /* a collaboration of a drawing, which the page hosts and draws (spec 102); its connection is loaded by the page */
   'storage/collaborate/host',
   'storage/collaborate/link',
@@ -98,10 +98,33 @@ const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|repai
    One module of the form reads HTML, with a parser that is for Node (spec 099, research R4): it alone imports the
    parser, the program and the build import it, and no page does, so that no page's bundle holds the parser. */
 const disk = storage + 'disk/';
+/* A tool provides the form of its documents in the disk/ folder of its backend folder
+   (src/storage/tools/<set>/<tool>/disk/), with the contract it implements (src/storage/tools/disk.ts), and the
+   gatherer of its set (src/storage/tools/<set>/tools-disk.ts) names it: those are of the form too, and import what
+   the form's own modules import, and the modules of the form. */
+const TOOL_DISK = /^src\/storage\/tools\/[\w-]+\/([\w-]+\/disk\/|tools-(disk|html)(\.ts)?$)/;
+const DISK_CONTRACT = 'src/storage/tools/disk';
+const isForm = file => file.startsWith(disk) || TOOL_DISK.test(file);
+/* a module of the form, as an import names it: one of src/storage/disk/, of a tool's disk/ folder, or a gatherer */
+const FORM_MODULE =
+  /^src\/storage\/(disk\/[\w-]+|tools\/[\w-]+\/[\w-]+\/disk\/[\w-]+|tools\/[\w-]+\/tools-(disk|html))$/;
 const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml)$/;
-const HTML_READER = disk + 'page-html';
+const HTML_READER = 'src/storage/tools/adp/web-page/disk/tools-html';
+/* and the gatherer that hands it on to the program */
+const HTML_READERS = [HTML_READER, 'src/storage/tools/adp/tools-html'];
 const HTML_PARSER = 'parse5';
-const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'\.\.\/documents'/g;
+const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+documents'/g;
+/* what a module of the form may import: a package and a module of the form, or a module the form goes by */
+function formMay(file, named) {
+  if (!named.startsWith('.')) return FORM.test(named);
+  const reached = posix.join(posix.dirname(file), named).replace(/\.ts$/, '');
+  return (
+    FORM_MODULE.test(reached) ||
+    reached === DISK_CONTRACT ||
+    reached === storage + 'rules' ||
+    reached === storage + 'ids'
+  );
+}
 const IMPORTED = /(?:from|import)\s+'([^']+)'|(?:import|require)\(\s*'([^']+)'\s*\)/g;
 
 /* The program on a person's computer is built from workspace/, beside the pages. It imports what the pages are made
@@ -185,7 +208,7 @@ export function findingsIn(file, source, names) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the worker of a clone imports ${named}; it runs the program's service, not the IDE's window`,
       );
-    if (reached.replace(/\.ts$/, '') === HTML_READER)
+    if (HTML_READERS.includes(reached.replace(/\.ts$/, '')) && file !== HTML_READERS[1] + '.ts')
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
@@ -197,9 +220,9 @@ export function findingsIn(file, source, names) {
       if (!OPEN.has(m[2]))
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${m[2]}; pages read through storage/index`);
   }
-  if (file.startsWith(disk))
+  if (isForm(file) || file === DISK_CONTRACT + '.ts')
     for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
-      if (!FORM.test(m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
+      if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
         );

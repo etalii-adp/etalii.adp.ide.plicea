@@ -15,6 +15,7 @@ The diagrams are Mermaid, which GitHub draws. A diagram names folders and module
   - [The program](#the-program)
   - [The administration portal](#the-administration-portal)
   - [A tool's folder](#a-tools-folder)
+  - [A tool's backend folder](#a-tools-backend-folder)
 - [Type hierarchies](#type-hierarchies)
   - [Kinds by how they are kept](#kinds-by-how-they-are-kept)
   - [Kinds by the tool they open in](#kinds-by-the-tool-they-open-in)
@@ -116,6 +117,7 @@ flowchart TB
     backendI["backend.ts<br/>interface Backend"]
     backends["backends/<br/>memory · browser · empty · slow · loopback · hosted · workspace"]
     disk["disk/<br/>the form of a project on disk"]
+    backendTools["tools/&lt;set&gt;/&lt;tool&gt;/<br/>disk · collaborate"]
     gen["gen/<br/>TypeScript of the contract"]
     contract["contract/*.proto"]
   end
@@ -125,6 +127,7 @@ flowchart TB
   index --> stores --> link --> backendI
   backends -. implements .-> backendI
   backends --> disk
+  disk & backends -- "through tools-*.ts" --> backendTools
   backends -- "catalogue" --> kindsT
   stores & backends --> gen
   contract -- "npm run generate (buf)" --> gen
@@ -466,6 +469,32 @@ flowchart LR
 
 A tool's view reaches the page through the contract of `src/common/tool/` alone: `host` (a `ToolHost`, which the page implements in `src/common/ide/tool-host.ts` and provides when the shell starts) for the core every tool asks of the page, and `capability(name)` for what only some tools need, which a tool names in its own module, and `kit.ts`, which holds nothing of the window, for what it is built from. The page reaches a tool only through the gatherers of its tool set, whose shapes are in `contract.ts` too. The words of the contract are its own (`types.ts`): the page implements them, and the contract imports nothing of it. What a tool declares, and the storage reads, imports nothing of a page. `checks.mjs` holds all of it.
 
+### A tool's backend folder
+
+What the storage does for one tool alone is in `src/storage/tools/<set>/<tool>/`, named as the tool's folder of the pages, with one folder per capability the tool provides. The gatherers of a set are the only modules that name a tool's backend folder.
+
+```mermaid
+flowchart LR
+  subgraph tool["src/storage/tools/adp/&lt;family-name&gt;/"]
+    diskF["disk/tools-disk.ts<br/>DiskForm: read, write, empty"]
+    collabF["collaborate/tools-collaborate.ts<br/>SharedForm: lines, objects, welcome, page text"]
+  end
+
+  subgraph gatherB["src/storage/tools/adp/ (and admin/)"]
+    gDisk["tools-disk.ts"]
+    gHtml["tools-html.ts"]
+    gCollab["tools-collaborate.ts"]
+  end
+
+  diskF --> gDisk & gHtml
+  collabF --> gCollab
+  gDisk --> document["src/storage/disk/document.ts<br/>the form by the kind a file names"]
+  gDisk --> others["backends · the program · the kit"]
+  gHtml --> program["the program and the build, no page"]
+  gCollab --> forms["src/storage/collaborate/forms.ts<br/>sharedFormOf · SHARED_KINDS"]
+  contracts["src/storage/tools/disk.ts · src/storage/collaborate/forms.ts"] -. implemented by .-> diskF & collabF
+```
+
 ### A collaboration
 
 A collaboration shares one Scribbles drawing or mind map between the host's IDE page and the shared view (`src/collaborate/`) of up to ten guests, browser to browser ([specs/102](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/102-hosted-scribbles-collaborate/hosted-scribbles-collaborate.spec.md), its `contracts/` and `research.md`). There is no server of its own: the pages meet in a Trystero room over public Nostr relays, or a relay a setting or the page's address names, and talk over encrypted WebRTC data channels.
@@ -475,8 +504,8 @@ A collaboration shares one Scribbles drawing or mind map between the host's IDE 
 | Link | `src/storage/collaborate/link.ts` | `<shared view>#v1.<room>.<link>.<host key>`: 128 random bits for the room (its name and the password of its handshakes) and for each link's code, and the host's key, by which a guest knows the host's peer. Everything secret is after `#`, which a browser sends to no server. The signalling relays the host uses travel in the query (`collaborate-relays`, or `collaborate-relay` for a relay of one's own) |
 | Channel | `src/storage/collaborate/channel.ts` | The room as a `Wire`: send, hear, who came and left, and trouble in words. The relays, STUN and TURN servers are a `Connecting`, which `connectingFor` (`src/common/collaborate/session.ts`) makes from the page's address, the person's settings, the deployment's (`ADP_COLLABORATE_*`) and the defaults, in that order |
 | Protocol | `src/storage/collaborate/protocol.ts` | The messages, each with the protocol's version. A guest sends `join`, `patch`, `undo`, `redo`, `presence`, `again` and `leave`; the host sends `welcome` (the drawing as its file's text, the trail, who takes part), `patched`, `presence`, `roster`, `access`, `trail`, `refused` and `ended` |
-| Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as their lines) and the ids removed, and each participant's own steps, so that Undo takes back one's own |
-| Forms | `src/storage/collaborate/forms.ts`, `mind-map.ts` | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). The guest's kind is the kind of the last crumb of the trail |
+| Patch | `src/storage/collaborate/patch.ts` | A change as the objects set (as their lines) and the ids removed, and each participant's own steps, so that Undo takes back one's own. The lines are those of the form of the kind that is shared, which every call is handed |
+| Forms | `src/storage/collaborate/forms.ts`, and `collaborate/tools-collaborate.ts` in the backend folder of each tool that is shared (`src/storage/tools/adp/knowledge-scribbles/`, `knowledge-mind-map/`, with its nodes in `tools-nodes.ts`) | The kinds that are shared and how each is held as objects with ids: a drawing as the objects of its file; a mind map as its nodes, each with the id of its parent and an order among its siblings that only a node that is added or moved changes, so that moves of two people among the same siblings both hold. A branch whose node another deleted is gone everywhere (`settled`). The guest's kind is the kind of the last crumb of the trail |
 | Host | `src/storage/collaborate/host.ts` | The one place the drawing changes: checks each join (code, time, banned keys, room), refuses what a look-only guest sends, carries out a change and sends it to everyone, keeps who is away and gone, links, access and disconnects |
 | Guest | `src/storage/collaborate/guest.ts` | Listens to the host's key alone, holds the drawing as the host sent it with its own changes laid over until answered |
 | Guest backend | `src/storage/backends/guest/` | The storage of the shared view: a world of one project, the path to the drawing and the drawing, which the stores draw as any project. Every call but reading and writing the drawing and Undo is refused; a look-only guest's writes too |

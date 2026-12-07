@@ -9,7 +9,7 @@ import { starterOf } from '../src/storage/backends/common/server/starters';
 import { planOf, type Plan, type Planned } from '../src/storage/backends/common/server/wizard-plan';
 import type { PageDocument } from '../src/storage/documents';
 import { newDiskName } from '../src/storage/disk/names';
-import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../src/storage/disk/page';
+import { PAGE_CSS, PAGE_HTML, sectionLinesOf, writePageHtml } from '../src/storage/tools/adp/tools-disk';
 import { writeProject, type Folder, type Part } from '../src/storage/disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../src/storage/disk/root-files';
 import { SHARED_HEADER, type Settings } from '../src/storage/disk/settings';

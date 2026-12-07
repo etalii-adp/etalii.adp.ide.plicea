@@ -1,7 +1,7 @@
 /* The knowledge management example: a second project, in examples/, which the New Project wizard offers to make a copy
    of. It shows the tools of knowledge management on one subject, each leading to the others: in its files an element
    names the item it leads to by that item's id. What is around it is in the YAML files of knowledge/. */
-import { readTable, writeTable } from '../../disk/table';
+import { readTable, writeTable } from '../../tools/adp/tools-disk';
 import type { TextDocument } from '../../documents';
 import type { ProjectState } from '../common/server/core';
 import { plainFile } from '../common/server/files';

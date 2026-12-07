@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { collaborateOf } from '../../src/common/collaborate/presence';
 import { Hostings, type Page } from '../../src/common/collaborate/session';
 import type { Item } from '../../src/common/ide/types';
-import { MIND_MAP_FORM } from '../../src/storage/collaborate/forms';
+import { form as mindMapForm } from '../../src/storage/tools/adp/knowledge-mind-map/collaborate/tools-collaborate';
 import { GuestCollaboration } from '../../src/storage/collaborate/guest';
 import { linkOf } from '../../src/storage/collaborate/link';
 import {
@@ -19,7 +19,7 @@ import {
   type MindShared,
   type MindTree,
   type MindTreeNode,
-} from '../../src/storage/collaborate/mind-map';
+} from '../../src/storage/tools/adp/knowledge-mind-map/collaborate/tools-nodes';
 import { applied, changeOf, Steps } from '../../src/storage/collaborate/patch';
 import { Room, settle } from './collaborate-wires';
 
@@ -179,7 +179,7 @@ test('a mind map is shared: Collaborate is offered on it, its nodes get ids once
   const ana = guest(host.room, link, 'Ana');
   const bo = guest(host.room, link, 'Bo');
   await settle();
-  assert.equal(ana.told.kind, MIND_MAP_FORM.fileKind);
+  assert.equal(ana.told.kind, mindMapForm.fileKind);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames B while Bo moves C to the front and the host adds a branch under A */
   const renamed = structuredClone(ana.told.doc!);

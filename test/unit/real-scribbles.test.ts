@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Item, ScribblesDocument, ScribblesStroke } from '../../src/storage';
 import { Refused } from '../../src/storage/backend';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import { readScribbles, writeScribbles } from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
 import { addStroke, setLook } from '../../src/tools/adp/knowledge-scribbles/tools-operations';
 import { STARTERS } from '../../src/tools/adp/tools-starters';
 import type { Opened } from '../../workspace/stores/opened';

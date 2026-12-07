@@ -8,8 +8,8 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import type { ScribblesDocument, ScribblesLine, ScribblesObject, ScribblesStroke } from '../../src/storage/documents';
 import type { DocumentIdentity } from '../../src/storage/disk/identity';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
-import * as form from '../../src/storage/disk/scribbles-values';
+import { readScribbles, writeScribbles } from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
+import * as form from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-values';
 import * as tool from '../../src/tools/adp/knowledge-scribbles/tools-document';
 
 const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';

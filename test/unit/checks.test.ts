@@ -130,27 +130,28 @@ test('the names of the example data are those of its projects, its people and th
 });
 
 test('one module of the form on disk reads HTML with a parser, and no page imports it', () => {
-  const reader = 'src/storage/disk/page-html.ts';
+  const reader = 'src/storage/tools/adp/web-page/disk/tools-html.ts';
+  const page = 'src/storage/tools/adp/web-page/disk/tools-disk.ts';
   /* the parser is that module's alone */
   assert.equal(find(reader, "import { parse, type ParserError } from 'parse5';").length, 0);
-  assert.equal(find(reader, "import type { HtmlSection } from './page';").length, 0);
+  assert.equal(find(reader, "import type { HtmlSection } from './tools-disk';").length, 0);
   assert.equal(find(reader, "import { readFileSync } from 'node:fs';").length, 1);
   assert.match(
-    find('src/storage/disk/page.ts', "const a = 1;\nimport { parse } from 'parse5';")[0],
-    /^src\/storage\/disk\/page\.ts:2: the form of a project on disk imports parse5/,
+    find(page, "const a = 1;\nimport { parse } from 'parse5';")[0],
+    /^src\/storage\/tools\/adp\/web-page\/disk\/tools-disk\.ts:2: the form of a project on disk imports parse5/,
   );
   assert.equal(find('src/storage/backends/common/server/files.ts', "import { parse } from 'parse5';").length, 0);
   /* and whatever a page is built of does not import the module, as what it is, as a type or when it runs */
   for (const [file, named] of [
-    ['src/storage/disk/page.ts', './page-html'],
-    ['src/storage/disk/project.ts', './page-html.ts'],
-    ['src/storage/backends/common/server/files.ts', '../../../disk/page-html'],
-    ['src/storage/stores/content.ts', '../disk/page-html'],
-    ['src/tools/adp/web-page/tools-view.ts', '../../../storage/disk/page-html'],
+    [page, './tools-html'],
+    ['src/storage/disk/project.ts', '../tools/adp/web-page/disk/tools-html.ts'],
+    ['src/storage/backends/common/server/files.ts', '../../../tools/adp/web-page/disk/tools-html'],
+    ['src/storage/stores/content.ts', '../tools/adp/web-page/disk/tools-html'],
+    ['src/tools/adp/web-page/tools-view.ts', '../../../storage/tools/adp/web-page/disk/tools-html'],
   ]) {
     assert.ok(
       find(file, `const a = 1;\nimport { readPageHtml } from '${named}';`).some(finding =>
-        /:2: a page imports .*page-html.*, which reads HTML with a parser for Node; no page holds it$/.test(finding),
+        /:2: a page imports .*tools-html.*, which reads HTML with a parser for Node; no page holds it$/.test(finding),
       ),
       file,
     );
@@ -159,10 +160,39 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
   }
   /* the module beside it is every page's to import */
   assert.equal(
-    find('src/storage/backends/common/server/files.ts', "import { pageOf } from '../../../disk/page';").length,
+    find(
+      'src/storage/backends/common/server/files.ts',
+      "import { pageOf } from '../../../tools/adp/web-page/disk/tools-disk';",
+    ).length,
     0,
   );
-  assert.equal(find('src/storage/disk/project.ts', "import { pageOf } from './page';").length, 0);
+  assert.equal(
+    find('src/storage/disk/project.ts', "import { pageOf } from '../tools/adp/web-page/disk/tools-disk';").length,
+    0,
+  );
+});
+
+test('a tool provides the form of its documents in the disk folder of its backend folder, which is of the form', () => {
+  const form = 'src/storage/tools/adp/knowledge-scribbles/disk/tools-disk.ts';
+  /* it imports the modules of the form, the contract it implements and the shapes of the documents */
+  assert.equal(find(form, "import { identityOf } from '../../../../disk/identity';").length, 0);
+  assert.equal(find(form, "import type { DiskForm } from '../../../disk';").length, 0);
+  assert.equal(find(form, "import type { ScribblesDocument } from '../../../../documents';").length, 0);
+  assert.equal(find(form, "import { parseDocument } from 'yaml';").length, 0);
+  /* and, as every module of the form, neither Node nor a page nor a backend */
+  for (const named of ['node:fs', '../../../../backends/common/server/files', '../../../../../common/ide/state'])
+    assert.ok(
+      find(form, `import { x } from '${named}';`).some(finding =>
+        finding.includes('the form of a project on disk imports'),
+      ),
+      named,
+    );
+  /* a module of a tool's backend folder that is not of its disk folder is not held to the form */
+  assert.equal(
+    find('src/storage/tools/adp/knowledge-scribbles/collaborate/tools-collaborate.ts', "import { x } from 'node:fs';")
+      .length,
+    0,
+  );
 });
 
 test('no page imports from the program, wherever the page is and however it imports', () => {

@@ -26,7 +26,7 @@ import {
   TEXT_SIZE_RANGE,
   WEIGHTS,
   WIDTH_RANGE,
-} from './scribbles-values';
+} from './tools-values';
 import type {
   ScribblesDocument,
   ScribblesEnd,
@@ -36,9 +36,21 @@ import type {
   ScribblesStroke,
   ScribblesText,
   ScribblesWords,
-} from '../documents';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
-import { fail, flag, list as listed, number, once, pairsOf, quoted, text, Unreadable, word } from './settings';
+} from '../../../../documents';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from '../../../../disk/identity';
+import {
+  fail,
+  flag,
+  list as listed,
+  number,
+  once,
+  pairsOf,
+  quoted,
+  text,
+  Unreadable,
+  word,
+} from '../../../../disk/settings';
+import type { DiskForm } from '../../../disk';
 
 /* what a file read as: what identifies the document and the drawing; or why it cannot be read */
 export type ScribblesRead = { identity: DocumentIdentity; drawing: ScribblesDocument } | { error: string };
@@ -562,3 +574,13 @@ export function writeScribbles(identity: DocumentIdentity, drawing: ScribblesDoc
   if (drawing.objects.length) lines.push('objects:', ...drawing.objects.map(lineFor));
   return lines.join('\n') + '\n';
 }
+
+/* a drawing as the form of a project on disk reads and writes it (src/storage/tools/disk.ts) */
+export const form: DiskForm<ScribblesDocument> = {
+  read: source => {
+    const read = readScribbles(source);
+    return 'error' in read ? read : { identity: read.identity, document: read.drawing };
+  },
+  write: writeScribbles,
+  empty: () => ({ objects: [] }),
+};

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readScribbles, writeScribbles } from '../../src/storage/disk/scribbles';
+import { readScribbles, writeScribbles } from '../../src/storage/tools/adp/knowledge-scribbles/disk/tools-disk';
 import type {
   ScribblesDocument,
   ScribblesLine,
