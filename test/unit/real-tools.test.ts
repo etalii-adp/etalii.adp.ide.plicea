@@ -323,6 +323,9 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
   }
 });
 
+/* a file as it is laid out, without the ids of the nodes of a mind map, which each new one gets anew at random */
+const idless = (text: string): string => text.replace(/^ *"id": "[0-9a-z]{12}",\n/gm, '');
+
 test('a new mind map, map view and GeoJSON data each get a file with what the showcase gives a new one, which their tool reads, and a map keeps its data when both are renamed and moved, and is deleted with its file', async () => {
   /* a document as a tool writes it to a real file */
   const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
@@ -342,7 +345,7 @@ test('a new mind map, map view and GeoJSON data each get a file with what the sh
     assert.equal(file.length, 1, `${kind}: ${file.join()}`);
     assert.ok(file[0]!.startsWith(`${level}/`) && file[0]!.endsWith(ending), file[0]);
     /* the file holds the starter of its kind, laid out as a tool writes it, and the level names it in one line */
-    assert.equal(await onDisk(file[0]!), laidOut(STARTERS[kind]!(added.name)));
+    assert.equal(idless(await onDisk(file[0]!)), idless(laidOut(STARTERS[kind]!(added.name))));
     const entry = (await onDisk(`${level}/.adp`)).split('\n').filter(line => line.includes(`id: ${added.id},`));
     assert.equal(entry.length, 1);
     assert.match(
@@ -350,7 +353,10 @@ test('a new mind map, map view and GeoJSON data each get a file with what the sh
       new RegExp(`file: ${file[0]!.slice(level.length + 1).replace('.', '\\.')}, name: "${added.name}"`),
     );
     /* its tool reads it, and it is no error */
-    assert.deepEqual(await doc<object>(added), STARTERS[kind]!(added.name));
+    assert.deepEqual(
+      JSON.parse(idless(JSON.stringify(await doc<object>(added), null, 2))),
+      JSON.parse(idless(JSON.stringify(STARTERS[kind]!(added.name), null, 2))),
+    );
     assert.deepEqual(
       project.status.problems.filter(problem => problem.paths.includes(file[0]!)),
       [],
