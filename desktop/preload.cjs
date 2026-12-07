@@ -1,10 +1,17 @@
-/* What the desktop app adds to a page of the program while its window has no title bar (main.cjs, OVERLAY): a strip
-   along the top that moves the window where the page has no header of the IDE, the button of the app's menu at the
-   right end of the header or the strip, and the colours of the header, which the window buttons over it take. It
-   runs in a world of its own beside the page's scripts and reads nothing of the page but its header's colours. */
-const { ipcRenderer } = require('electron');
+/* What the desktop app adds to a page of the program: pliceaApp, by which the menus of the IDE and the administration
+   portal know they run in the app and ask it for what it alone does (src/client/common/ide/app.ts), and, while the
+   window has no title bar (main.cjs, OVERLAY), a strip along the top that moves the window where the page has no
+   header of the IDE, and the colours of the header, which the window buttons over it take. It runs in a world of its
+   own beside the page's scripts and reads nothing of the page but its header's colours. */
+const { contextBridge, ipcRenderer } = require('electron');
 
 const OVERLAY = process.argv.includes('--plicea-overlay');
+
+/* the commands of the app the page's menus may ask for; main.cjs does each and knows no other */
+contextBridge.exposeInMainWorld('pliceaApp', {
+  platform: process.platform,
+  run: command => ipcRenderer.send('plicea:run', String(command)),
+});
 
 /* a colour as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */
 function hex(colour) {
@@ -38,45 +45,16 @@ function sayColours() {
   ipcRenderer.send('plicea:colours', now);
 }
 
-/* the button of the app's menu: three dots, drawn here, since the window has no menu bar */
-function menuButton() {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'plicea-app-menu';
-  button.title = 'Plicea app: open a folder, the start code';
-  button.setAttribute('aria-label', 'Plicea app menu');
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('width', '16');
-  svg.setAttribute('height', '16');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  for (const y of [3.5, 8, 12.5]) {
-    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('cx', '8');
-    dot.setAttribute('cy', String(y));
-    dot.setAttribute('r', '1.4');
-    dot.setAttribute('fill', 'currentColor');
-    svg.appendChild(dot);
-  }
-  button.appendChild(svg);
-  button.addEventListener('click', () => {
-    const box = button.getBoundingClientRect();
-    ipcRenderer.send('plicea:menu', { x: box.left, y: box.bottom });
-  });
-  return button;
-}
-
 /* whether the IDE's header shows: a page with the IDE's layout has it hidden until its view shows (the set-up of the
    administration portal shows a form first) */
 const shows = element => !!element && element.getBoundingClientRect().height > 0;
 
 function decorate() {
-  if (!OVERLAY || document.querySelector('.plicea-app-menu')) return;
+  if (!OVERLAY || document.querySelector('.plicea-drag')) return;
   const header = document.querySelector('.titlebar');
-  if (header) header.appendChild(menuButton());
   /* the strip moves the window while no header of the IDE shows, and gives way to it once it does */
   const strip = document.createElement('div');
   strip.className = 'plicea-drag';
-  strip.appendChild(menuButton());
   document.body.appendChild(strip);
   const place = () => {
     strip.hidden = shows(header);

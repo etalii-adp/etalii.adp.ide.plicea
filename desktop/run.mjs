@@ -3,16 +3,15 @@
    and the desktop app starts the program on the folder that was named, or on the one it was started on last, in a
    window of its own (main.cjs). Closing the window stops the program. */
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { built, steps } from '../steps.mjs';
+import { behind, built, steps } from '../steps.mjs';
 
 const desktop = dirname(fileURLToPath(import.meta.url));
 const here = resolve(desktop, '..');
 built(here);
-if (!existsSync(resolve(desktop, 'node_modules', 'electron'))) {
+if (behind(desktop)) {
   console.log('Installing Electron for the desktop app.');
   steps(here).npm(['ci', '--prefix', 'desktop']);
 }
