@@ -54,6 +54,7 @@ const OPEN = new Set([
   'storage/collaborate/link',
   'storage/collaborate/protocol',
   'storage/collaborate/channel',
+  'storage/collaborate/wire',
   'storage/collaborate/guest',
   /* the kinds it shares and how (a drawing, a mind map), and the shape of a shared document */
   'storage/collaborate/forms',

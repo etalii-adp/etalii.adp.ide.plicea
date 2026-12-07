@@ -120,6 +120,8 @@ const OWN = [
   'tools-view.ts',
   'tools-view.tsx',
   'tools-view.css',
+  'tools-opened.ts',
+  'tools-thumb.tsx',
   'tools-parts.tsx',
   'tools-objects.tsx',
   'tools-geometry.ts',

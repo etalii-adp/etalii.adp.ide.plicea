@@ -3,7 +3,8 @@
    they draw with. The parts several tools share are kept on the tools' side (src/client/common/tool/shared/), where the
    page uses them too. None of it reads the page of its own accord, so a template may import it as well as a script; what
    a tool asks of the page is the host's (host.ts, contract.ts). checks.mjs holds that nothing this file imports, to
-   the end, is a module that holds state of the window. Leads alone asks the host, for the icon of the item it names. */
+   the end, is a module that holds state of the window. Two parts ask the host: Leads, for the icon of the item it names,
+   and later, which draws the window again once a tool it loaded is there. */
 
 /* the shapes of the data a tool reads and hands back */
 export type {
@@ -36,6 +37,7 @@ export {
   curveLeft,
   drag,
   isMonth,
+  later,
   monthName,
   monthOf,
   monthText,

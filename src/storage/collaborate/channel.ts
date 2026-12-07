@@ -2,57 +2,14 @@
    name, finding the other pages through public signalling relays over WebSockets (Nostr, by default) or through a
    relay of one's own, and connects them over WebRTC, through the STUN servers and a TURN server of the settings. The
    room's name is its password too, so what the relays see of the handshakes is unreadable. Nothing here knows the
-   messages: a session (host.ts, guest.ts) speaks through a Wire, which tests give it in memory. */
+   messages: a session (host.ts, guest.ts) speaks through a Wire (wire.ts), which tests give it in memory. A page loads this
+   module only once it joins a room, so that Trystero is not loaded with every page. */
 import { joinRoom as joinNostr } from 'trystero';
 import { joinRoom as joinRelay } from '@trystero-p2p/ws-relay';
 import type { Room } from 'trystero';
+import { roomConfig, type Connecting, type Wire } from './wire';
 
-/* the one name every collaboration's rooms are under */
-export const APP_ID = 'etalii.net/adp/collaborate';
-/* the host and ten guests (FR-035), and one more for a guest that comes back while its old connection is still there */
-const MOST_USERS = 12;
-
-export const DEFAULT_STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] as const;
-
-/* how the pages find each other and connect (data-model.md, Settings of collaboration) */
-export interface Connecting {
-  /* public Nostr relays, by their addresses; none: Trystero's own list */
-  relays?: readonly string[];
-  /* a signalling relay of one's own (Trystero's ws-relay), which takes the place of the Nostr relays */
-  ownRelays?: readonly string[];
-  stun: readonly string[];
-  turn?: { urls: string; username?: string; credential?: string };
-}
-export const DEFAULT_CONNECTING: Connecting = { stun: [...DEFAULT_STUN] };
-
-/* who a message came from: the page (peer) and the person's key (user), which is the host's in the link */
-export interface From {
-  peer: string;
-  user: string;
-}
-/* what a session sends and hears; to is a peer, or everyone */
-export interface Wire {
-  self(): Promise<From>;
-  send(message: unknown, to?: string): void;
-  onMessage(handler: (message: unknown, from: From) => void): void;
-  onJoin(handler: (from: From) => void): void;
-  onLeave(handler: (from: From) => void): void;
-  /* a connection that could not be made, or the relays that cannot be reached, in words */
-  onTrouble(handler: (trouble: 'relays' | 'direct', words: string) => void): void;
-  close(): Promise<void>;
-}
-
-/* the configuration of a room, from the settings: a TURN server is used only where one is set (R2) */
-export function roomConfig(room: string, connecting: Connecting) {
-  return {
-    appId: APP_ID,
-    password: room,
-    identity: 'none' as const,
-    maxUsers: MOST_USERS,
-    rtcConfig: { iceServers: connecting.stun.length ? [{ urls: [...connecting.stun] }] : [] },
-    ...(connecting.turn ? { turnConfig: [{ ...connecting.turn }] } : {}),
-  };
-}
+export * from './wire';
 
 const RELAYS_WORDS =
   'The services that connect the pages cannot be reached. Check the connection to the internet; it is tried again.';

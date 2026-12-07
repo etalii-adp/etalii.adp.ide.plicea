@@ -16,7 +16,7 @@ import type { Item } from '../common/ide/types';
 import { repaint } from '../common/ide/repaint';
 import { startShell } from '../common/ide/shell';
 import { personal, Storage, GuestBackend, ScopeGuestBackend, type Welcomed } from '../../storage';
-import { DEFAULT_CONNECTING } from '../../storage/collaborate/channel';
+import { DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
 import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';

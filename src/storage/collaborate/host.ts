@@ -5,7 +5,7 @@
    page what the others are doing. Nothing here draws or knows a network: it speaks through a Wire. */
 import type { DocumentIdentity } from '../../service/disk/identity';
 import { Avatars } from './avatars';
-import type { From, Wire } from './channel';
+import type { From, Wire } from './wire';
 import { randomCode } from './link';
 import type { SharedForm } from './forms';
 import { applied, changeFrom, changeOf, isEmpty, patchOf, Steps, type Change, type Shared } from './patch';

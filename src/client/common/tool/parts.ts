@@ -1,7 +1,8 @@
 /* The parts a tool is made with that hold nothing of the window: the shapes a tool and the document area hand each
    other, the curves of a diagram, dragging an element on a plane, months, and the rows of a sheet. The page has them
    from here as well (src/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
-import { $maybe } from '../dom';
+import { $maybe, draw } from '../dom';
+import { host } from './host';
 import { still, take } from '../drag';
 import type { Choice, DeepReadonly, DocMode, Falsy, Item, Point, PropField, PropGroup } from './types';
 
@@ -192,4 +193,25 @@ export const removes = (what: string, run: () => void, locked: boolean): PropGro
 export function toolBy(make: () => Tool): Tool {
   let tool: Tool | null = null;
   return (area, item) => (tool ??= make())(area, item);
+}
+/* A tool whose module is loaded the first time it draws (load answers the module, whose view is the tool), so that a
+   page loads no tool it does not open. Until it is there the document area is empty; once it is, the window is drawn
+   again, and the tool with it. A module that could not be loaded is said so, and asked for again at the next draw. */
+export function later(load: () => Promise<{ view: Tool }>): Tool {
+  let loaded: Tool | null = null;
+  let loading: Promise<void> | null = null;
+  return (area, item) => {
+    if (loaded) return loaded(area, item);
+    draw(area, null);
+    loading ??= load().then(
+      module => {
+        loaded = module.view;
+        host.window.redraw();
+      },
+      () => {
+        loading = null;
+        host.ui.toast('The tool could not be loaded. Check the connection and open the item again.');
+      },
+    );
+  };
 }
