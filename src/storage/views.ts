@@ -13,6 +13,8 @@ export interface KindInfo {
   readonly label: string;
   readonly icon: string;
   readonly colour: string;
+  /* its type, the media type its files name it by (adp/<tool>@<version>) */
+  readonly type?: string;
   /* how an item of this kind is stored: a file suffix, the files of its folder, or '@' for inside its parent's file */
   readonly stored?: string | readonly string[];
   readonly tool?: ToolName;

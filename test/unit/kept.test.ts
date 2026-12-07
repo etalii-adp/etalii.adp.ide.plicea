@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { example } from './example-seed';
-import { entitiesOf, fileOf, keptOf, readOf, textOf } from '../../src/service/backends/_example/kept';
+import { fileOf, heldIn, keptOf, readOf, textOf } from '../../src/service/backends/_example/kept';
 import { makeWorld } from '../../src/service/backends/common/server';
 import { catalogue } from '../../src/service/backends/common/catalogue';
 import { kindOf } from '../../src/service/backends/common/server/project';
@@ -57,17 +57,18 @@ test('the file of an ontology model names its entity types, which no file of the
     relations: [{ from: 'e1', to: 'e2', label: 'serves' }],
   });
   const names: Record<string, string> = { e1: 'Feeder', e2: 'Customer' };
-  const file = keptOf(k('onto'), text, id => names[id]);
+  const model = { tool: 'onto', type: 'adp/data-ontology@1', storedSuffix: '' };
+  const file = keptOf(model, text, id => names[id]);
   const kept = JSON.parse(file);
   assert.deepEqual(Object.keys(kept.entities.e1), ['name', 'x', 'y', 'attrs']);
   assert.equal(kept.entities.e2.name, 'Customer');
-  assert.deepEqual(entitiesOf(file), [
+  assert.deepEqual(heldIn(model, file), [
     { id: 'e1', name: 'Feeder', external: false },
     { id: 'e2', name: 'Customer', external: true },
   ]);
-  assert.deepEqual(entitiesOf(''), []);
+  assert.deepEqual(heldIn(model, ''), []);
   /* the tool reads the model without the names: an entity type is called what its item is called */
-  assert.equal(readOf(k('onto'), file), text);
+  assert.equal(readOf(model, file), text);
 });
 
 test('every document of the example is kept and read back as what its tool read', () => {

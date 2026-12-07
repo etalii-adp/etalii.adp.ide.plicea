@@ -33,7 +33,6 @@ export type {
   Note,
   NoteBox,
   NoteChange,
-  OntologyDocument,
   Point,
   Position,
   Problem,

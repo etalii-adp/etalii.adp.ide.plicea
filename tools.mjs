@@ -9,6 +9,8 @@
                                                           unnamed where a file that names no kind is read by it
    src/service/tools/adp/<tool>/disk/tools-html.ts        reader, the reader of its folder that reads with a parser for Node
    src/service/tools/adp/<tool>/collaborate/tools-collaborate.ts   form, how a collaboration shares its document
+   src/service/tools/adp/<tool>/inside/tools-inside.ts     form, how its document holds the items under one of its
+                                                          items (an ontology model its entity types)
    src/service/tools/adp/<tool>/example/tools-example.ts   example, what the showcase's example data asks of it (with
                                                           tools-example.yaml beside it, which example.mjs reads)
    src/client/tools/adp/<tool>/tools-view.ts              view, shows, and what else the page knows before it opens
@@ -170,6 +172,20 @@ ${imports(shared, 'form')}
 export const SHARED: readonly SharedForm[] = [
 ${shared.map(one => `  ${one.id},`).join('\n')}
 ];
+`,
+  );
+
+  const inside = having(all, SERVICE, 'inside/tools-inside.ts', 'form');
+  service(
+    'tools-inside.ts',
+    `/* The tools of this set whose documents hold items of their own, each with how it holds them, by the type of their
+   kind: from the inside/ folder of its tool (src/service/tools/inside.ts). src/service/tools/insides.ts reads them. */
+import type { InsideForm } from '../inside';
+${imports(inside, 'form')}
+
+export const INSIDE: Readonly<Record<string, InsideForm<unknown>>> = {
+${inside.map(one => `  ${JSON.stringify(one.type)}: ${one.id} as InsideForm<unknown>,`).join('\n')}
+};
 `,
   );
 
