@@ -7,13 +7,14 @@ import { h } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { blocksOf, formOf, lastBlock, shownOfBlock, stylesOf, writeBlock, type Block } from './tools-blocks';
 import type { HtmlDocument } from './tools-document';
-import { host } from '../../../common/tool/host';
+import { capability, host } from '../../../common/tool/host';
 import {
   draw,
   richLinks,
   RichText,
   safeSheet,
   Widths,
+  type Doing,
   type Item,
   type RichFormat,
   type Tool,
@@ -63,12 +64,23 @@ function Styled({ css }: { css: string }): null {
   return null;
 }
 
-const written = (item: Item) => (text: string, label: string) =>
-  void host.documents.editSeveral(() => [{ item, doc: text }], label);
+/* writes the text of a document as one change, made from the text from */
+const written = (item: Item) => (text: string, label: string, from: string) =>
+  void host.documents.editSeveral(() => [{ item, doc: text, from }], label);
 const linksOf = (item: Item) => richLinks({ ...host.ui, byPath: host.items.byPath, pick: host.open.pick }, item);
 
 /* the width each document is looked at in, once one was chosen, by its id: kept while the page is open */
 const widths = new Map<string, number>();
+
+/* what this tool needs of the page besides the core of the contract: a document can be shared with others (spec 107) */
+const collaborate = capability('collaborate');
+const togetherOf = (item: Item) => ({
+  offer: () => collaborate.offer(item),
+  presence: () => collaborate.presence(item),
+  watch: (changed: () => void) => collaborate.watch(item, changed),
+  report: (what: Doing) => collaborate.report(item, what),
+  follow: (id: string | null) => collaborate.follow(item, id),
+});
 
 export const view: Tool = (area, item) => {
   const doc = host.stores.doc<HtmlDocument>(item);
@@ -97,6 +109,8 @@ export const view: Tool = (area, item) => {
         write: written(item),
         undo: redo => host.documents.undo(redo),
         picture: (address: string) => host.documents.picture(item, address),
+        merged: host.documents.merged,
+        together: togetherOf(item),
         ...linksOf(item),
         className: 'htmldoc',
         width: widths.get(item.id) ?? null,

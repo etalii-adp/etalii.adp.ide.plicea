@@ -97,7 +97,9 @@ export async function walk(page, base, { backend, through } = {}) {
           let timer;
           const quiet = () => {
             clearTimeout(timer);
+            /* a tool that is still being loaded draws the document area once it is there */
             timer = setTimeout(() => {
+              if (document.documentElement.hasAttribute('data-tools-loading')) return quiet();
               watch.disconnect();
               done();
             }, 40);

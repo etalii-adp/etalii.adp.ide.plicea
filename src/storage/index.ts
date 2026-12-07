@@ -34,6 +34,7 @@ export type { Copied } from './local';
 export const PUSH_ACTION = methodName(Git.method.push);
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, REJECTED } from './changes';
 export { pictureType } from './pictures';
+export { mergedText } from './collaborate/text';
 export type * from './documents';
 export type * from './views';
 export type { Icons } from './stores/catalogue';

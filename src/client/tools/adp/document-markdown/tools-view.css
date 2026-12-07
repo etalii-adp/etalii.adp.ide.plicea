@@ -1,6 +1,7 @@
 /* What a rich view draws (the kit's RichText): the bar of formats, and the blocks of the document, each typed in where
    it is read. The HTML document draws with the same classes. */
 .rich {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
@@ -161,4 +162,33 @@
 }
 .markdown .rich-doc img {
   max-width: 100%;
+}
+/* the others in a shared document (spec 107, FR-037): their carets and selections over the block they are in */
+.rich-carets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rich-caret {
+  position: absolute;
+  border-left: 2px solid;
+}
+.rich-caret-name {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  padding: 0 4px;
+  border-radius: 3px 3px 3px 0;
+  color: #fff;
+  font: 500 10px/14px var(--sans, sans-serif);
+  white-space: nowrap;
+}
+.rich-caret-band {
+  position: absolute;
+  opacity: 0.25;
+}
+.rich-collaborate {
+  margin-left: auto;
+  width: auto;
+  padding: 0 8px;
 }

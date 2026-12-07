@@ -5,7 +5,7 @@
 import type { DocumentIdentity } from '../../service/disk/identity';
 import type { From, Wire } from './wire';
 import { sharedFormOf, type SharedForm } from './forms';
-import { applied, changeFrom, changeOf, isEmpty, patchOf, type Change, type Shared } from './patch';
+import { applied, changeFrom, changeOf, isEmpty, patchOf, sentChange, type Change, type Shared } from './patch';
 import {
   hostMessage,
   otherVersion,
@@ -121,7 +121,7 @@ export class GuestCollaboration {
     const before = this.shown(doc);
     if (!held || !before || !this.host || this.over) return;
     const { form } = held;
-    const change = changeOf(before, form.sharedOf(after, before), form.lines);
+    const change = sentChange(changeOf(before, form.sharedOf(after, before), form.lines), before, form.lines);
     if (isEmpty(change)) return;
     const id = ++this.sentId;
     held.pending.set(id, change);

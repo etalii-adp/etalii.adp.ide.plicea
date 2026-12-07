@@ -9,7 +9,9 @@
    the document is written as one change, which is one step of Undo. What the browser holds of a block a person is
    typing in is never drawn over by the change it made. */
 import { h, render, type ComponentChild, type VNode } from 'preact';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Carets, caretLine, placeOf, type RichTogether } from './carets.tsx';
+import { PresenceRow } from '../presence.tsx';
 import { safeHtml } from './safe-html';
 
 /* A node as a rich view shows it: an element of the tool's closed list by its tag, a text ('#text'), or a part the
@@ -51,8 +53,9 @@ export interface RichProps<B extends RichBlock> {
   format: RichFormat<B>;
   /* why the document cannot be changed, or nothing */
   locked: string | null;
-  /* writes the document's text as one change, with its label */
-  write(text: string, label: string): void;
+  /* writes the document's text as one change, with its label; from is the text it was made from, so that what
+     reached the document since (another's change, where it is shared) is kept beside it */
+  write(text: string, label: string, from: string): void;
   /* Undo and Redo of the page */
   undo(redo: boolean): void;
   /* asks the address of a link, and calls back with it */
@@ -63,12 +66,17 @@ export interface RichProps<B extends RichBlock> {
   className?: string;
   /* a picture of the document that is a file of the project, as an address an img shows, once it is read */
   picture?: (address: string) => Promise<string | undefined>;
+  /* merges two changes of one stretch of text made from the same text, keeping both (the host's documents.merged);
+     without it, what was typed here is written as it is */
+  merged?: (was: string, first: string, second: string) => string;
   /* the width the document is looked at in, as a page is; none is the width of the view */
   width?: number | null;
   /* drawn in each block after its content, as the carets of others */
   extra?: (index: number) => ComponentChild;
   /* told where the caret is: the block and the stretch of its text content that is selected */
   caret?: (at: { block: number; from: number; to: number } | null) => void;
+  /* the collaboration on the document, where the page offers one (spec 107, FR-034 to FR-041) */
+  together?: RichTogether;
 }
 
 /* ---- the DOM of a block as ShownNodes, and back ---------------------------------------------------------------- */
@@ -158,19 +166,6 @@ export function caretIn(root: HTMLElement): { from: number; to: number } | null 
     to: offsetIn(root, range.endContainer, range.endOffset),
   };
 }
-/* the text node and the offset in it at a place in the text content of an element */
-export function placeOf(root: Node, at: number): { node: Node; offset: number } {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let left = at;
-  let last: Node | null = null;
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const length = node.textContent?.length ?? 0;
-    if (left <= length) return { node, offset: left };
-    left -= length;
-    last = node;
-  }
-  return last ? { node: last, offset: last.textContent?.length ?? 0 } : { node: root, offset: root.childNodes.length };
-}
 function putCaret(root: HTMLElement, from: number, to = from): void {
   const start = placeOf(root, from);
   const end = placeOf(root, to);
@@ -216,6 +211,8 @@ function pictured(at: HTMLElement, picture: (address: string) => Promise<string 
 
 /* the elements of the blocks a person is typing in, which no change of theirs draws over */
 const typing = new WeakSet<HTMLElement>();
+/* the text each block was drawn from: what a person typed in it is a change of that text */
+const drawnOf = new WeakMap<HTMLElement, string>();
 
 function Block({ index, source, nodes, editable, type, picture, extra }: BlockProps): VNode {
   const element = useRef<HTMLDivElement>(null);
@@ -231,6 +228,7 @@ function Block({ index, source, nodes, editable, type, picture, extra }: BlockPr
     render(h('div', { class: 'rich-in' }, ...nodes().map(node => drawn(node))), at);
     if (picture) pictured(at, picture);
     drawnFrom.current = source;
+    drawnOf.set(at, source);
     if (caret) putCaret(at, caret.from, caret.to);
   });
   return (
@@ -294,7 +292,18 @@ function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
 const MARK_COMMAND: Partial<Record<Mark, string>> = { bold: 'bold', italic: 'italic', strike: 'strikeThrough' };
 
 export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
-  const { text, format, locked } = props;
+  const { text, format, together } = props;
+  /* the others, where the document is shared: drawn again whenever they do something */
+  const [, again] = useState(0);
+  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  const shared = together?.presence() ?? null;
+  /* a participant who may only look is told so where the bar would be, and types in nothing (FR-039) */
+  const locked =
+    props.locked ??
+    (shared?.looks ? 'You may only look at this document: whoever shared it did not let you change it.' : null);
+  const others = shared ? shared.others.filter(one => !one.away) : [];
+  const offered = together?.offer();
+  const collaborate = offered && typeof offered === 'object' && 'label' in offered ? offered : null;
   const blocks = useMemo(() => format.blocks(text), [format, text]);
   const root = useRef<HTMLElement>(null);
   /* what is pending of a change: the block typed in, and the timer that ends the change */
@@ -314,7 +323,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was */
   const settle = (label = 'Typing'): string => {
     const was = pending.current;
-    const { text: current, format: shape, write } = now.current;
+    const { text: current, format: shape, write, merged } = now.current;
     if (!was) return current;
     clearTimeout(was.timer);
     pending.current = null;
@@ -322,8 +331,17 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     const found = blockOf(was.element);
     if (!found) return current;
     const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
-    const next = shape.write(current, found.block, shownFrom(inner.childNodes));
-    if (next !== current) write(next, label);
+    let next = shape.write(current, found.block, shownFrom(inner.childNodes));
+    /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
+       typed here is a change of the text it was drawn from, and both changes are kept */
+    const base = drawnOf.get(was.element);
+    const { start, end } = found.block;
+    const there = current.slice(start, end);
+    if (merged && base !== undefined && base !== there) {
+      const mine = next.slice(start, next.length - (current.length - end));
+      next = current.slice(0, start) + merged(base, there, mine) + current.slice(end);
+    }
+    if (next !== current) write(next, label, current);
     return next;
   };
 
@@ -398,7 +416,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     if (!block) return;
     const next = now.current.format.form(written, block, which);
     if (next !== undefined && next !== written)
-      now.current.write(next, BAR.find(button => button.form === which)!.label);
+      now.current.write(next, BAR.find(button => button.form === which)!.label, written);
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -487,16 +505,23 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     else typing.delete(element);
   };
 
+  /* where the caret is: told to whoever asked, and to the others where the document is shared (FR-037) */
+  const reported = useRef<string | null>(null);
   const onSelection = (): void => {
-    if (!props.caret) return;
     const place = caretBlock();
-    props.caret(place ? { block: place.index, ...place.at } : null);
+    const at = place ? { block: place.index, ...place.at } : null;
+    now.current.caret?.(at);
+    const tell = now.current.together;
+    if (tell?.presence()) {
+      const line = caretLine(at);
+      if (line !== reported.current) tell.report({ live: (reported.current = line) });
+    }
   };
   useEffect(() => {
-    if (!props.caret) return;
+    if (!props.caret && !together) return;
     document.addEventListener('selectionchange', onSelection);
     return () => document.removeEventListener('selectionchange', onSelection);
-  }, [props.caret]);
+  }, [props.caret, together]);
 
   /* a paste is its text: nothing of what was copied comes in as HTML */
   const onPaste = (event: ClipboardEvent): void => {
@@ -523,6 +548,17 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
               {button.icon}
             </button>
           ))}
+          {collaborate ? (
+            <button
+              type="button"
+              class="rich-button rich-collaborate"
+              title={collaborate.hint ?? collaborate.label}
+              disabled={!!collaborate.disabled}
+              onClick={() => collaborate.action?.()}
+            >
+              {collaborate.label}
+            </button>
+          ) : null}
         </div>
       )}
       <div class="scroll">
@@ -545,11 +581,19 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
               editable={block.editable && !locked}
               type={block.type}
               picture={props.picture}
-              extra={props.extra?.(index)}
+              extra={
+                others.length || props.extra ? (
+                  <>
+                    {props.extra?.(index)}
+                    {others.length ? <Carets index={index} others={others} /> : null}
+                  </>
+                ) : undefined
+              }
             />
           ))}
         </article>
       </div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
     </div>
   );
 }
