@@ -336,6 +336,10 @@
     "why": "the Atlas example has the knowledge table \"Team\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (Peter, 2026-12-05: knowledge table examples in Atlas)"
   },
   {
+    "item": "data-id=\"(ID\\d+)\"(?:(?!data-id=).)*<span class=\"nm\">Release notes</span>",
+    "why": "the Atlas example has the HTML document \"Release notes\" in \"Documentation\"; its id is not counted where it shows, so every item after it has the number it had (etalii.adp spec 107, T018: the example of the HTML document)"
+  },
+  {
     "field": "panels\\.explorer\\.html",
     "either": "(?:<div class=\"row[^\"]*\" data-id=\"ID\\+0\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Smart meter data flow</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+1\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Platform sketch</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+2\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Releases</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+3\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Release work</span></div>|<div class=\"row[^\"]*\" data-id=\"ID\\+4\"[^>]*>(?:(?!<div class=\"row).)*?<span class=\"nm\">Team</span></div>)*(?:<div class=\"row|</div></div></section>)",
     "why": "the Explorer has a row for each of the two drawings: \"Smart meter data flow\" under \"Ingestion\", after \"Pipelines\" and what it holds, and \"Platform sketch\" as the last row of \"Documentation\" once that is open (spec 100, FR-037: the example drawings) With the knowledge tables \"Releases\" and \"Release work\" in \"Delivery\" and \"Team\" in \"Documentation\" (Peter, 2026-12-05: knowledge table examples in Atlas): a row for each of the three, the two of \"Delivery\" after \"Environments\" and what it holds, and \"Team\" after \"Platform sketch\"."

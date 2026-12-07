@@ -3,7 +3,7 @@
    Every Markdown document of the example opens in Rich text and shows the words it showed as HTML before the examples
    were written as Markdown (test/golden/markdown-text.json); Text and Rich text switch; a change of each format by its
    key and by the bar changes only the lines of its block, and Undo and Redo take it back and make it again; a box of a
-   check list is ticked; a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
+   check list is ticked; a link is followed only by Ctrl-click, into the project; the Properties outline brings a heading into sight; Enter splits a paragraph and a heading emptied of its words is gone, both at once; a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -123,6 +123,133 @@ await test('bold by its key and a heading by the bar change only their block', a
   now = (await textOf(page)).split('\n');
   changed = now.flatMap((line, at) => (line === before[at] ? [] : [at]));
   assert(changed.length === 1 && now[changed[0]].startsWith('## **'), `heading: ${now[changed[0]]}`);
+});
+
+/* the kind and the first words of each block the rich view shows, as it shows them without being opened again */
+const blocksShown = page =>
+  page.locator('#doc .rich-block').evaluateAll(list => list.map(one => `${one.dataset.type}: ${one.innerText.trim()}`));
+
+await test('Enter splits a paragraph in two at once, and what is typed straight after goes in the second', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const before = await blocksShown(page);
+  await block(page, 1).click();
+  await block(page, 1).evaluate(element => {
+    const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid'));
+    getSelection().collapse(walk.currentNode, walk.currentNode.textContent.indexOf('of the grid'));
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Then ');
+  await settled(page);
+  const now = await blocksShown(page);
+  assert(now.length === before.length + 1, `not one block more: ${JSON.stringify(now.slice(0, 4))}`);
+  assert(now[1].endsWith('one shared model'), `the first half: ${now[1]}`);
+  assert(now[2].startsWith('paragraph: Then of the grid'), `the second half: ${now[2]}`);
+  const text = await textOf(page);
+  assert(/one shared model\n\nThen of the grid/.test(text), `the text: ${text.slice(0, 400)}`);
+});
+
+await test('a heading whose words are all taken out is gone at once, and leaves nothing in the text', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const before = await blocksShown(page);
+  assert(before[2] === 'heading: How the solution is composed', `the heading: ${before[2]}`);
+  await block(page, 2).click({ clickCount: 3 });
+  await page.keyboard.press('Backspace');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await settled(page);
+  const now = await blocksShown(page);
+  assert(
+    now.length === before.length - 1 && now[2] === before[3],
+    `the heading is still shown: ${JSON.stringify(now.slice(0, 4))}`,
+  );
+  const text = await textOf(page);
+  assert(
+    !/^#+\s*\\?\s*$/m.test(text) && !text.includes('How the solution'),
+    `the text keeps the heading: ${text.slice(0, 400)}`,
+  );
+});
+
+/* selects words of a block of the rich view */
+const select = (page, index, words) =>
+  block(page, index).evaluate((element, words) => {
+    const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode() && !walk.currentNode.textContent.includes(words));
+    const at = walk.currentNode.textContent.indexOf(words);
+    const range = document.createRange();
+    range.setStart(walk.currentNode, at);
+    range.setEnd(walk.currentNode, at + words.length);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+  }, words);
+/* makes the words a link by the key of the bar, to the address given in its dialog */
+async function linked(page, index, words, address) {
+  await block(page, index).click();
+  await select(page, index, words);
+  await page.keyboard.press('Control+k');
+  await page.locator('.dlg input[name=address]').fill(address);
+  await page.locator('.dlg button.pri').click();
+  await settled(page);
+  return page.locator('#doc .rich-doc a[data-h]', { hasText: words });
+}
+
+await test('a click on a link follows nothing; Ctrl-click opens a file of the project, and offers to copy any other address', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const inside = await linked(page, 1, 'Atlas Platform', 'onboarding-guide.md');
+  assert((await textOf(page)).includes('[Atlas Platform](onboarding-guide.md)'), 'the link is not in the text');
+  await inside.click();
+  await page.waitForTimeout(500);
+  assert(page.url().includes('ide/index.html'), `a click followed the link: ${page.url()}`);
+  assert(
+    await block(page, 0)
+      .innerText()
+      .then(words => words.includes('Architecture overview')),
+    'a click opened another document',
+  );
+  const outside = await linked(page, 3, 'Ingestion', 'https://example.com/ingestion');
+  await outside.click({ modifiers: ['Control'] });
+  await menuItem(page, 'Copy address').waitFor();
+  assert(page.url().includes('ide/index.html'), `Ctrl-click followed an address outside: ${page.url()}`);
+  await page.keyboard.press('Escape');
+  await page.locator('#doc .rich-doc a[data-h="onboarding-guide.md"]').click({ modifiers: ['Control'] });
+  await page.waitForFunction(() => document.querySelector('#doc .rich-block')?.innerText.includes('Onboarding guide'));
+  assert(
+    (await page.locator('#tree .sel').innerText()).includes('Onboarding guide'),
+    'the Explorer does not select it',
+  );
+});
+
+await test('the Properties count the words and list the headings, and Show brings a heading into sight', async page => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await opened(page, 'Architecture overview', 'Documentation');
+  const rows = page.locator('.pgrid .pr');
+  await rows.filter({ hasText: 'Words' }).waitFor();
+  const labels = await rows.locator(':scope > span .v').allInnerTexts();
+  for (const heading of [
+    'Architecture overview',
+    'How the solution is composed',
+    'What is reused',
+    'How a change ships',
+  ])
+    assert(
+      labels.some(label => label.trim() === heading),
+      `no heading ${heading} in ${JSON.stringify(labels)}`,
+    );
+  const last = page.locator('#doc .rich-block[data-type=heading]', { hasText: 'How a change ships' });
+  const inSight = () =>
+    last.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const view = element.closest('.scroll').getBoundingClientRect();
+      return box.top >= view.top - 1 && box.top < view.bottom;
+    });
+  await page.locator('#doc .scroll').evaluate(element => (element.scrollTop = 0));
+  assert(!(await inSight()), 'the last heading is in sight before Show');
+  await rows.filter({ hasText: 'How a change ships' }).locator('button', { hasText: 'Show' }).click();
+  await page.waitForFunction(() => true);
+  const end = Date.now() + 3000;
+  while (!(await inSight())) {
+    assert(Date.now() < end, 'Show did not bring the heading into sight');
+    await page.waitForTimeout(100);
+  }
 });
 
 await test('a new document from the Explorer opens in Rich text and is typed in at once', async page => {

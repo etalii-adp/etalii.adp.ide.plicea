@@ -25,7 +25,8 @@ const written = (item: Item) => (text: string, label: string, from: string) =>
   void host.documents.editSeveral(() => [{ item, doc: text, from }], label);
 
 /* the links of a document: the page's dialog, menu and items */
-const linksOf = (item: Item) => richLinks({ ...host.ui, byPath: host.items.byPath, pick: host.open.pick }, item);
+const linksOf = (item: Item) =>
+  richLinks({ ...host.ui, byPath: host.items.byPath, open: item => host.open.openDoc(item) }, item);
 
 /* what this tool needs of the page besides the core of the contract: a document can be shared with others (spec 107) */
 const collaborate = capability('collaborate');
