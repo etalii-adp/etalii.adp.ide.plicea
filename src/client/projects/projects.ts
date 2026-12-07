@@ -6,9 +6,12 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { dialog, menu, menuAt, toast } from '../common/popups';
-import { connect, visit, type WorkspaceInfo } from '../../storage';
+import { connect, visit, visitsClone, type WorkspaceInfo } from '../../storage';
 import { cloneFolderName, folderIn } from '../../storage/rules';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
+
+/* the id of the showcase's workspace of the published examples (etalii.adp spec 105, amendment 2) */
+const EXAMPLES = 'examples';
 
 async function start(): Promise<void> {
   startPage();
@@ -63,6 +66,37 @@ async function start(): Promise<void> {
     dialog(title, h(WorkspaceName, { name }), ok, form => {
       done($<HTMLInputElement>('#ws-name', form).value).then(renderProjects, said);
     });
+  /* the showcase's Examples are the published examples: never renamed or deleted (etalii.adp spec 105, FR-041) */
+  const fixed = (workspace: WorkspaceInfo): string | false =>
+    workspace.id === EXAMPLES && `${workspace.name} holds the published examples. Start Over takes them afresh.`;
+  /* In the showcase a deleted workspace is gone for good: what is lost is named, and the name is typed before Delete
+     can be pressed (FR-044); elsewhere the dialog asks as it did. */
+  const deleting = async (workspace: WorkspaceInfo): Promise<void> => {
+    if (!visitsClone())
+      return dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
+        projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
+      });
+    const losses = await projects.workspaceLoss(workspace.id);
+    let typed = '';
+    dialog(
+      'Delete Workspace',
+      h(WorkspaceGoes, { workspace, losses }),
+      'Delete for Good',
+      () => {
+        projects.deleteWorkspace(workspace.id, true, typed).then(renderProjects, said);
+      },
+      'Cancel',
+      undefined,
+      { wide: true },
+    );
+    const box = $<HTMLInputElement>('#ws-confirm');
+    const ok = box.closest('form')?.querySelector<HTMLButtonElement>('.btn.pri');
+    if (ok) ok.disabled = true;
+    box.addEventListener('input', () => {
+      typed = box.value;
+      if (ok) ok.disabled = typed !== workspace.name;
+    });
+  };
   function workspaceMenu(workspace: WorkspaceInfo, button: HTMLElement): void {
     menuAt(button, [
       {
@@ -71,16 +105,15 @@ async function start(): Promise<void> {
       },
       {
         label: 'Rename…',
+        disabled: fixed(workspace),
         action: () =>
           named('Rename Workspace', 'Rename', workspace.name, name => projects.renameWorkspace(workspace.id, name)),
       },
       {
         label: 'Delete…',
-        disabled: projects.workspaces.length === 1 && `${workspace.name} is your only workspace, and stays.`,
-        action: () =>
-          dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
-            projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
-          }),
+        disabled:
+          fixed(workspace) || (projects.makesIn.length === 1 && `${workspace.name} is your only workspace, and stays.`),
+        action: () => void deleting(workspace).catch(said),
       },
     ]);
   }
@@ -121,14 +154,14 @@ async function start(): Promise<void> {
     clones.onclick = () => {
       let [address, busy, refused] = ['', false, ''];
       /* the workspace it is cloned into where no directory is typed: the person's first until another is chosen */
-      let into = projects.workspaces[0]?.id ?? '';
+      let into = projects.makesIn[0]?.id ?? '';
       const view = (): ComponentChild =>
         h(CloneRepository, {
           folder: folderIn(
-            projects.workspaces.find(workspace => workspace.id === into)?.folder ?? '~/git',
+            projects.makesIn.find(workspace => workspace.id === into)?.folder ?? '~/git',
             address.trim() ? cloneFolderName(address) : '…',
           ),
-          workspaces: projects.workspaces,
+          workspaces: projects.makesIn,
           chosen: into,
           choose: id => {
             into = id;

@@ -57,6 +57,10 @@ export interface Workspace {
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
      gives the first account made where the former visitor of the showcase worked that visitor's account (R14) */
   inBrowser?: { adopts?: (name: string, email: string, password: string) => Promise<Account | undefined> };
+  /* the workspace "Examples" of the showcase (spec 105, amendment 2, research R16): the clone, listed for every account
+     beside the workspaces of the data folder and never one of them; its projects are the project the program was
+     started on and those of also */
+  examples?: { folder: string; also: Placed[] };
   /* the project the program was started on, where it was started on one (contracts/workspace-service.md) */
   started?: Placed;
   /* how a project's folder is watched, where a test says so: the system's own watching and its usual times otherwise */

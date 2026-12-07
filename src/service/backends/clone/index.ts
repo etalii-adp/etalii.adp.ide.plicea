@@ -96,7 +96,13 @@ export class CloneWire extends Wire {
     if (method === (Projects.method.read as unknown)) {
       const snapshot = answer as unknown as { projects: { id: string; name: string }[] };
       const named = new Set(snapshot.projects.map(project => project.name));
-      for (const other of OTHERS.values()) if (!named.has(other.name)) snapshot.projects.push({ ...other });
+      /* right after the project that opens, as the showcase in the page lists them */
+      const after = snapshot.projects.findIndex(project => project.name === listed.opens) + 1;
+      snapshot.projects.splice(
+        after,
+        0,
+        ...[...OTHERS.values()].filter(other => !named.has(other.name)).map(other => ({ ...other })),
+      );
     }
     return answer;
   }
@@ -147,7 +153,8 @@ const OTHERS = new Map(
     .filter(project => project.name !== listed.opens)
     .map(project => {
       const id = shortGuidOf('project/' + project.name);
-      return [id, { ...project, id, errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
+      /* in the workspace Examples, with the project that opens (spec 105, amendment 2) */
+      return [id, { ...project, id, workspaceId: 'examples', errors: 0, $typeName: 'adp.storage.v1.Project' as const }];
     }),
 );
 

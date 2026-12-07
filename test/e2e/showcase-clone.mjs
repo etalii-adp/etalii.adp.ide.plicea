@@ -277,7 +277,7 @@ export async function showcaseWizard(context, site, newPage, stand) {
   await drawn(page);
   await becomes(
     async () => (await page.locator('#tree .row .nm').first().innerText()).trim(),
-    'Smart Charging Strategy',
+    'Smart Charging Strategy 2',
     'the copy that opens',
     30000,
   );
@@ -369,7 +369,7 @@ export async function showcaseAccounts(context, site, newPage, stand) {
   await drawn(page);
   const own = await names();
   assert(
-    own.some(name => name.includes('Smart Charging Strategy')),
+    own.some(name => name.includes('Smart Charging Strategy 2')),
     'the copy is in its list: ' + own.join(', '),
   );
   /* signed out, the pages lead to the sign-in page */
@@ -383,7 +383,7 @@ export async function showcaseAccounts(context, site, newPage, stand) {
     'Atlas is in the second account’s list',
   );
   assert(
-    !theirs.some(name => name.includes('Smart Charging Strategy')),
+    !theirs.some(name => name.includes('Smart Charging Strategy 2')),
     'the first account’s project is listed: ' + theirs.join(', '),
   );
   await page.locator('#pj-me').click();
@@ -395,7 +395,7 @@ export async function showcaseAccounts(context, site, newPage, stand) {
   await page.waitForURL(/\/(projects|ide)\//);
   const again = await names();
   assert(
-    again.some(name => name.includes('Smart Charging Strategy')),
+    again.some(name => name.includes('Smart Charging Strategy 2')),
     'the first account’s project after signing in again',
   );
 }
@@ -418,7 +418,7 @@ export async function showcasePush(context, site, newPage, stand) {
   await page.locator('#wz-f-owner').fill('dana');
   equal(
     await page.locator('#wz-remote').inputValue(),
-    'https://github.com/dana/Smart-Charging-Strategy.git',
+    'https://github.com/dana/Smart-Charging-Strategy-2.git',
     'the address the wizard makes',
   );
   await page.locator('#wz-remote').fill('https://github.com/dana/smart-charging-strategy.git');
@@ -427,7 +427,7 @@ export async function showcasePush(context, site, newPage, stand) {
   await drawn(page);
   await becomes(
     async () => (await page.locator('#tree .row .nm').first().innerText()).trim(),
-    'Smart Charging Strategy',
+    'Smart Charging Strategy 2',
     'the copy that opens',
     30000,
   );
@@ -471,7 +471,7 @@ export async function showcasePush(context, site, newPage, stand) {
 
   /* one more commit: an item renamed */
   await explorer(page);
-  await expand(page, 'Smart Charging Strategy');
+  await expand(page, 'Smart Charging Strategy 2');
   const item = page.locator('#tree .row').nth(1);
   const name = (await item.locator('.nm').innerText()).trim();
   await item.click();
@@ -498,4 +498,77 @@ export async function showcasePush(context, site, newPage, stand) {
   await pushWith('', false);
   await said(page, 'A token is needed');
   equal(received(), pushes, 'what was sent without a token');
+}
+
+/* Workspaces in the showcase (amendment 2, SC-009): a new account has Examples, with Atlas, and Default; a workspace is
+   added and renamed, a project is made in it, and its delete names that project as lost for good and waits for the
+   name to be typed; a second account sees none of it. */
+export async function showcaseWorkspaces(context, site, newPage, stand) {
+  const page = await newPage(context);
+  await signedUp(page, stand, site, { name: 'Hal Workspaces', email: 'hal@example.org' });
+  await page.locator('.pj-ws[data-ws="examples"]').waitFor({ timeout: 30000 });
+  const headers = () => page.locator('.pj-ws b').allInnerTexts();
+  equal((await headers()).slice(0, 2), ['Examples', 'Default'], 'the workspaces of a new account');
+  const examples = page.locator('section:has(> .pj-ws[data-ws="examples"])');
+  assert(
+    (await examples.locator('.pj-row').allInnerTexts()).some(text => text.includes('Atlas Platform')),
+    'Atlas is in Examples',
+  );
+  /* Examples is neither renamed nor deleted */
+  await page.locator('.pj-ws[data-ws="examples"] .pj-ws-more').click();
+  for (const label of ['Rename…', 'Delete…'])
+    assert(
+      await page.locator('body > .menu > .mi.dis', { hasText: label }).count(),
+      `${label} of Examples is not disabled`,
+    );
+  await page.keyboard.press('Escape');
+  /* a workspace of one's own, added and renamed */
+  const menuOf = name => page.locator(`.pj-ws:has(b:text-is("${name}")) .pj-ws-more`);
+  const choose = async (name, label) => {
+    await menuOf(name).click();
+    await page.locator('body > .menu > .mi', { hasText: label }).click();
+  };
+  await choose('Default', 'New Workspace…');
+  await page.fill('#ws-name', 'Research');
+  await page.locator('.dlg .btn.pri').click();
+  await page.locator('.pj-ws b', { hasText: 'Research' }).waitFor();
+  await choose('Research', 'Rename…');
+  await page.fill('#ws-name', 'Lab');
+  await page.locator('.dlg .btn.pri').click();
+  await page.locator('.pj-ws b', { hasText: 'Lab' }).waitFor();
+  /* a project in it, from the wizard, which offers the workspaces of one's own */
+  await page.locator('#pj-new').click();
+  await page.waitForURL(/\/wizard\//);
+  await drawn(page);
+  await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
+  await page.locator('[data-example="knowledge"]').click();
+  await page.locator('.wz [data-next]').click();
+  const picker = page.locator('#wz-ws');
+  const options = await picker.locator('option').allInnerTexts();
+  assert(!options.includes('Examples'), 'the wizard offers Examples: ' + options.join(', '));
+  await picker.selectOption({ label: 'Lab' });
+  await page.locator('.wz [data-next]').click();
+  await page.locator('.wz [data-next]').click();
+  await page.waitForURL(/ide/);
+  await page.goto(stand.address(site, 'projects/'));
+  await drawn(page);
+  await page.locator('section:has(> .pj-ws:has(b:text-is("Lab"))) .pj-row').first().waitFor({ timeout: 30000 });
+  /* its delete names what is lost for good, and waits for the name */
+  await choose('Lab', 'Delete…');
+  await page.locator('#ws-lost li').first().waitFor();
+  assert((await page.locator('#ws-lost').innerText()).includes('no remote'), 'the project with no remote is named');
+  const ok = page.locator('.dlg .btn.pri');
+  equal(await ok.isDisabled(), true, 'Delete before the name is typed');
+  await page.fill('#ws-confirm', 'lab');
+  equal(await ok.isDisabled(), true, 'Delete with the name typed otherwise');
+  await page.fill('#ws-confirm', 'Lab');
+  equal(await ok.isDisabled(), false, 'Delete with the name typed');
+  await ok.click();
+  await becomes(async () => (await headers()).includes('Lab'), false, 'Lab after its delete');
+  /* a second account of the browser sees Examples and its own Default alone */
+  await page.locator('#pj-me').click();
+  await page.waitForURL(/\/login\//);
+  await signedUp(page, stand, site, { name: 'Ivy Workspaces', email: 'ivy@example.org' });
+  await page.locator('.pj-ws[data-ws="examples"]').waitFor({ timeout: 30000 });
+  equal(await headers(), ['Examples', 'Default'], 'the workspaces of a second account');
 }

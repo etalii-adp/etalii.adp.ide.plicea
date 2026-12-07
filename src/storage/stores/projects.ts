@@ -10,6 +10,9 @@ import type { Link } from '../link';
 import { Listeners } from '../listeners';
 import type { ProjectAnswers, ProjectInfo, WorkspaceInfo } from '../views';
 
+/** The id of the showcase's workspace of the published examples (etalii.adp spec 105, amendment 2). */
+export const EXAMPLES_WORKSPACE = 'examples';
+
 const info = (project: Project): ProjectInfo => ({
   id: project.id,
   name: project.name,
@@ -29,6 +32,11 @@ export class ProjectsStore {
   list: readonly ProjectInfo[] = [];
   /* the workspaces of who is signed in, in their order; none where the storage has no workspaces */
   workspaces: readonly WorkspaceInfo[] = [];
+  /* the workspaces something is made or cloned into: all but the showcase's Examples, which holds the published
+     examples alone (etalii.adp spec 105, FR-041) */
+  get makesIn(): readonly WorkspaceInfo[] {
+    return this.workspaces.filter(workspace => workspace.id !== EXAMPLES_WORKSPACE);
+  }
   lastOpenedId = '';
   /* the project the storage was started on, which the sign-in page leads to; empty where it was started on none */
   startedId = '';
@@ -142,8 +150,18 @@ export class ProjectsStore {
   }
   /* Deletes a workspace with its folder, or is refused with the reason: the last one stays, and one that holds
      repositories goes only where withRepositories says so, and they with it. */
-  async deleteWorkspace(id: string, withRepositories = false): Promise<void> {
-    this.take(await this.link.call(Projects.method.deleteWorkspace, { workspaceId: id, withRepositories }));
+  async deleteWorkspace(id: string, withRepositories = false, confirmName = ''): Promise<void> {
+    this.take(
+      await this.link.call(Projects.method.deleteWorkspace, { workspaceId: id, withRepositories, confirmName }),
+    );
+  }
+  /* what deleting a workspace loses for good, per project of it: lost is empty where all is on a remote (etalii.adp
+     spec 105, FR-044) */
+  async workspaceLoss(id: string): Promise<{ name: string; lost: string }[]> {
+    return (await this.link.call(Projects.method.readWorkspaceLoss, { workspaceId: id })).projects.map(one => ({
+      name: one.name,
+      lost: one.lost,
+    }));
   }
   /* takes a project off the person's list; its files stay as they are */
   async forget(id: string): Promise<void> {

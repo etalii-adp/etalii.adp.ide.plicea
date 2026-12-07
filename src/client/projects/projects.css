@@ -204,3 +204,17 @@
 .pj-ws-none {
   padding: 6px 10px;
 }
+
+/* deleting a workspace of the showcase: what is lost for good, and the name typed to confirm (etalii.adp spec 105,
+   FR-044) */
+.ws-perma {
+  color: var(--red);
+}
+#ws-lost {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+#ws-confirm {
+  width: 100%;
+  margin-top: 4px;
+}

@@ -100,6 +100,7 @@ before(async () => {
     dir: join(into, 'plicea'),
     settings: join(into, 'settings'),
     opens: 'examples/atlas-platform',
+    examples: ['examples/smart-charging-strategy'],
     commit: published,
     userPortal: '../',
   });
@@ -284,6 +285,82 @@ test('the first account made where the former visitor worked takes the visitorâ€
   other.close();
   await of.close();
   await rm(folder, { recursive: true, force: true });
+});
+
+test('every account has Examples and Default, and adds, renames and deletes workspaces of its own; a delete names what is lost and needs the name typed (amendment 2)', async () => {
+  const one = pageOf(shown);
+  const two = pageOf(shown);
+  await one.create('Hal', 'hal@example.org');
+  await two.create('Ivy', 'ivy@example.org');
+  const read = (page: ReturnType<typeof pageOf>) => page.wire.call(Projects.method.read, {});
+  const first = await read(one);
+  assert.deepEqual(
+    first.workspaces.map(workspace => workspace.name),
+    ['Examples', 'Default'],
+  );
+  const inExamples = first.projects.filter(project => project.workspaceId === 'examples').map(project => project.name);
+  assert.ok(
+    inExamples.some(name => /Atlas/.test(name)),
+    'Atlas is in Examples: ' + inExamples.join(', '),
+  );
+  assert.ok(inExamples.includes('Smart Charging Strategy'), 'Smart Charging Strategy is in Examples');
+  /* Examples is never renamed, deleted or made in */
+  await assert.rejects(
+    one.wire.call(Projects.method.renameWorkspace, { workspaceId: 'examples', name: 'Mine' }),
+    /published version/,
+  );
+  await assert.rejects(
+    one.wire.call(Projects.method.deleteWorkspace, { workspaceId: 'examples', confirmName: 'Examples' }),
+    /published version/,
+  );
+  /* a workspace of one's own: added, renamed, a project made in it */
+  let mine = await one.wire.call(Projects.method.createWorkspace, { name: 'Research' });
+  const research = mine.workspaces.find(workspace => workspace.name === 'Research')!;
+  await assert.rejects(one.wire.call(Projects.method.createWorkspace, { name: 'research' }), /already/);
+  mine = await one.wire.call(Projects.method.renameWorkspace, { workspaceId: research.id, name: 'Lab' });
+  assert.ok(mine.workspaces.some(workspace => workspace.name === 'Lab'));
+  const made = await one.wire.call(Projects.method.create, {
+    name: 'Lab Notes',
+    sizeId: 'web',
+    workspaceId: research.id,
+  });
+  assert.equal(made.project?.workspaceId, research.id);
+  assert.ok(!(await read(two)).workspaces.some(workspace => workspace.name === 'Lab'), 'another account sees no Lab');
+  /* what a delete loses for good: a project with no remote */
+  const loss = await one.wire.call(Projects.method.readWorkspaceLoss, { workspaceId: research.id });
+  assert.equal(loss.projects.length, 1);
+  assert.match(loss.projects[0].lost, /no remote/);
+  await assert.rejects(
+    one.wire.call(Projects.method.deleteWorkspace, {
+      workspaceId: research.id,
+      withRepositories: true,
+      confirmName: 'lab',
+    }),
+    /Type Lab/,
+  );
+  const after = await one.wire.call(Projects.method.deleteWorkspace, {
+    workspaceId: research.id,
+    withRepositories: true,
+    confirmName: 'Lab',
+  });
+  assert.deepEqual(
+    after.workspaces.map(workspace => workspace.name),
+    ['Examples', 'Default'],
+  );
+  assert.ok(!after.projects.some(project => project.name === 'Lab Notes'));
+  /* Default stays while it is the only one of one's own */
+  const defaultId = after.workspaces.find(workspace => workspace.name === 'Default')!.id;
+  await assert.rejects(
+    one.wire.call(Projects.method.deleteWorkspace, {
+      workspaceId: defaultId,
+      withRepositories: true,
+      confirmName: 'Default',
+    }),
+    /only workspace/,
+  );
+  one.close();
+  two.close();
+  await wait(10);
 });
 
 test('the worker reads the author of commits by the keys of the Settings dialog', () => {
