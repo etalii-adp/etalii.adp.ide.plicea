@@ -3,7 +3,7 @@
    Every Markdown document of the example opens in Rich text and shows the words it showed as HTML before the examples
    were written as Markdown (test/golden/markdown-text.json); Text and Rich text switch; a change of each format by its
    key and by the bar changes only the lines of its block, and Undo and Redo take it back and make it again; a box of a
-   check list is ticked; a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
+   check list is ticked; Enter splits a paragraph and a heading emptied of its words is gone, both at once; a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -123,6 +123,50 @@ await test('bold by its key and a heading by the bar change only their block', a
   now = (await textOf(page)).split('\n');
   changed = now.flatMap((line, at) => (line === before[at] ? [] : [at]));
   assert(changed.length === 1 && now[changed[0]].startsWith('## **'), `heading: ${now[changed[0]]}`);
+});
+
+/* the kind and the first words of each block the rich view shows, as it shows them without being opened again */
+const blocksShown = page =>
+  page.locator('#doc .rich-block').evaluateAll(list => list.map(one => `${one.dataset.type}: ${one.innerText.trim()}`));
+
+await test('Enter splits a paragraph in two at once, and what is typed straight after goes in the second', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const before = await blocksShown(page);
+  await block(page, 1).click();
+  await block(page, 1).evaluate(element => {
+    const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid'));
+    getSelection().collapse(walk.currentNode, walk.currentNode.textContent.indexOf('of the grid'));
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Then ');
+  await settled(page);
+  const now = await blocksShown(page);
+  assert(now.length === before.length + 1, `not one block more: ${JSON.stringify(now.slice(0, 4))}`);
+  assert(now[1].endsWith('one shared model'), `the first half: ${now[1]}`);
+  assert(now[2].startsWith('paragraph: Then of the grid'), `the second half: ${now[2]}`);
+  const text = await textOf(page);
+  assert(/one shared model\n\nThen of the grid/.test(text), `the text: ${text.slice(0, 400)}`);
+});
+
+await test('a heading whose words are all taken out is gone at once, and leaves nothing in the text', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const before = await blocksShown(page);
+  assert(before[2] === 'heading: How the solution is composed', `the heading: ${before[2]}`);
+  await block(page, 2).click({ clickCount: 3 });
+  await page.keyboard.press('Backspace');
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await settled(page);
+  const now = await blocksShown(page);
+  assert(
+    now.length === before.length - 1 && now[2] === before[3],
+    `the heading is still shown: ${JSON.stringify(now.slice(0, 4))}`,
+  );
+  const text = await textOf(page);
+  assert(
+    !/^#+\s*\\?\s*$/m.test(text) && !text.includes('How the solution'),
+    `the text keeps the heading: ${text.slice(0, 400)}`,
+  );
 });
 
 await test('a new document from the Explorer opens in Rich text and is typed in at once', async page => {

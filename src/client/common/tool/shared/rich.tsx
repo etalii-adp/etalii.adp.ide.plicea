@@ -147,6 +147,11 @@ export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
     }
     shown.push({ tag, attrs, children: shownFrom(node.childNodes) });
   }
+  /* a line break that ends an element shows nothing: it is the one a browser leaves in a block whose words were all
+     taken out, and read back it would become a hard line break of its own */
+  let last = shown.length - 1;
+  while (last >= 0 && shown[last].tag === '#text' && !shown[last].text) last--;
+  if (last >= 0 && shown[last].tag === 'br' && !shown[last].attrs['data-r']) shown.splice(last, 1);
   return shown;
 }
 
@@ -320,7 +325,11 @@ function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
 const MARK_COMMAND: Partial<Record<Mark, string>> = { bold: 'bold', italic: 'italic', strike: 'strikeThrough' };
 
 export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
-  const { text, format, together } = props;
+  /* what this view wrote itself is shown at once, before the page draws it again: a paragraph split by Enter is two
+     blocks for the next key, and a block a person emptied is gone */
+  const [own, setOwn] = useState<{ text: string; given: string } | null>(null);
+  const text = own && own.given === props.text ? own.text : props.text;
+  const { format, together } = props;
   /* the others, where the document is shared: drawn again whenever they do something */
   const [, again] = useState(0);
   useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
@@ -351,8 +360,25 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   /* what is pending of a change: the block typed in, and the timer that ends the change */
   const pending = useRef<{ element: HTMLElement; timer: number } | null>(null);
   /* what the props are now, for what is called back after they changed */
-  const now = useRef(props);
-  now.current = props;
+  const now = useRef({ ...props, text, given: props.text });
+  now.current = { ...props, text, given: props.text };
+  /* where the caret goes once the view is drawn from what it wrote: the start of the block a paragraph split by Enter
+     made, before the next key */
+  const caretAfter = useRef<{ index: number; count: number } | null>(null);
+  useLayoutEffect(() => {
+    const after = caretAfter.current;
+    if (!after || blocks.length <= after.count) return;
+    caretAfter.current = null;
+    const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${after.index}"]`);
+    if (next) {
+      next.focus();
+      putCaret(next, 0);
+    }
+  });
+  const writeOwn = (next: string, label: string, from: string): void => {
+    now.current.write(next, label, from);
+    setOwn({ text: next, given: now.current.given });
+  };
   const blocksNow = useRef(blocks);
   blocksNow.current = blocks;
 
@@ -365,7 +391,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was */
   const settle = (label = 'Typing'): string => {
     const was = pending.current;
-    const { text: current, format: shape, write, merged } = now.current;
+    const { text: current, format: shape, merged } = now.current;
     if (!was) return current;
     clearTimeout(was.timer);
     pending.current = null;
@@ -373,7 +399,10 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     const found = blockOf(was.element);
     if (!found) return current;
     const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
-    let next = shape.write(current, found.block, shownFrom(inner.childNodes));
+    /* a block whose words were all taken out, with no picture or rule left in it, is taken away: an empty heading
+       is not kept as a heading of no words */
+    const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
+    let next = shape.write(current, found.block, emptied ? [] : shownFrom(inner.childNodes));
     /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
        typed here is a change of the text it was drawn from, and both changes are kept */
     const base = drawnOf.get(was.element);
@@ -383,7 +412,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
       const mine = next.slice(start, next.length - (current.length - end));
       next = current.slice(0, start) + merged(base, there, mine) + current.slice(end);
     }
-    if (next !== current) write(next, label, current);
+    if (next !== current) writeOwn(next, label, current);
     return next;
   };
 
@@ -458,7 +487,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     if (!block) return;
     const next = now.current.format.form(written, block, which);
     if (next !== undefined && next !== written)
-      now.current.write(next, BAR.find(button => button.form === which)!.label, written);
+      writeOwn(next, BAR.find(button => button.form === which)!.label, written);
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -508,14 +537,8 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
       inner.append(paragraph);
       typing.add(place.element);
       pending.current = { element: place.element, timer: 0 };
+      caretAfter.current = { index: place.index + 1, count: blocksNow.current.length };
       settle('Typing');
-      requestAnimationFrame(() => {
-        const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${place.index + 1}"]`);
-        if (next) {
-          next.focus();
-          putCaret(next, 0);
-        }
-      });
     }
   };
 

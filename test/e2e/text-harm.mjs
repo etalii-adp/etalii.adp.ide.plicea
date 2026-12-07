@@ -3,15 +3,17 @@
    A document that holds every way HTML has to run a script, fetch something, follow a link or restyle the page around
    it, as an HTML document and within a Markdown document, on a clone in the program: while it is open, typed in and
    switched between its views, no script of it runs, nothing it names is fetched, no link of it is followed, and Plicea
-   around it looks as it did. It needs dist/ and dist-workspace/ (npm run build). */
+   around it looks as it did; shared with a guest, the guest's page runs and fetches nothing of it either. It needs dist/ and dist-workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, row } from './page.mjs';
 import { assert, cloneOfExample, inIde, newPage, runner, startProgram } from './program.mjs';
+import { startRelay } from '../support/relay.mjs';
 
 const browser = await chromium.launch();
+const relay = await startRelay();
 const { test, done } = runner(browser);
 
 /* what a document may hold that must do nothing */
@@ -128,11 +130,71 @@ for (const { name, file, text, rich } of DOCUMENTS)
       assert(!(await harmed()), 'a script of the document ran after it was typed in');
       assert((await around(page)) === was, 'Plicea around the document changed after it was typed in');
       assert(!fetched.length, `the page fetched ${fetched.join(', ')}`);
+
       errors.push(...said.filter(one => !/violates the following Content Security Policy directive/.test(one)));
     } finally {
       await program.stop();
     }
   });
 
+/* Shared with a guest, the guest's page shows the document with the same closed lists, and runs and fetches nothing of
+   it either (FR-041). The program's policy lets a page reach a relay only over wss:, and the tests' relay is on the
+   loopback, so these pages leave the policy out: what holds the document is then the closed lists alone. */
+for (const { name, file, text } of DOCUMENTS)
+  await test(`a harmful ${file.endsWith('.md') ? 'Markdown' : 'HTML'} document shared with a guest runs nothing and fetches nothing on the guest's page`, async ({
+    errors,
+  }) => {
+    const program = await startProgram();
+    const contexts = [];
+    const unguarded = async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+      contexts.push(context);
+      return context;
+    };
+    try {
+      const clone = await cloneOfExample(program.home, 'atlas-platform');
+      await writeFile(join(clone.folder, file), text);
+      const page = await newPage(await unguarded(), errors);
+      await inIde(page, program, clone.folder);
+      await page.goto(`${page.url().split('?')[0]}?collaborate-relay=${encodeURIComponent(relay.url)}`);
+      await expand(page, 'Atlas Platform');
+      await expand(page, 'Documentation');
+      await row(page, name).click();
+      await page.locator('#doc .rich-collaborate').click();
+      await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
+      /* the link names the published shared view; the program serves the same page */
+      const link = (await page.locator('#co-running .co-address').first().inputValue()).replace(
+        /^https:\/\/[^/]+\//,
+        program.url,
+      );
+      await page.locator('.dlg button[data-x]').click();
+      const guest = await newPage(await unguarded(), errors);
+      const fetched = [];
+      guest.on('request', request => {
+        if (!own(program, request.url()) && !request.url().startsWith(relay.url)) fetched.push(request.url());
+      });
+      guest.on('dialog', dialog => {
+        errors.push(`a dialog came up at the guest: ${dialog.message()}`);
+        void dialog.dismiss();
+      });
+      await guest.goto(link);
+      await guest.locator('#co-name').fill('Ana');
+      await guest.locator('#joinForm button.pri').click();
+      await guest.locator('#doc .rich-doc h1', { hasText: 'Harmless title' }).first().waitFor({ timeout: 8000 });
+      await guest.waitForTimeout(800);
+      assert(!(await guest.evaluate(() => !!window.harmed)), "a script of the document ran on the guest's page");
+      await guest.locator('#doc .rich-doc a', { hasText: 'with a link' }).click();
+      await guest.keyboard.type(' typed by the guest');
+      await guest.waitForTimeout(1500);
+      assert(!(await guest.evaluate(() => !!window.harmed)), 'a script of the document ran after the guest typed');
+      assert(guest.url().startsWith(program.url), `the guest's page went to ${guest.url()}`);
+      assert(!fetched.length, `the guest's page fetched ${fetched.join(', ')}`);
+    } finally {
+      for (const context of contexts) await context.close();
+      await program.stop();
+    }
+  });
+
 await browser.close();
+await relay.close();
 process.exit(done('tests of harmful documents in a browser'));
